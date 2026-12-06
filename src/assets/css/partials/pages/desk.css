@@ -253,3 +253,6 @@
   .desk-planner{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft);max-width:60rem}
   .desk-post-form{grid-template-columns:minmax(0,1fr)}
 }
+/* Partner keyboards (release 307): a row says what it is, and its two buttons wrap under it on a phone. */
+.desk-kb-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--rule)}
+.desk-kb-row__words{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}

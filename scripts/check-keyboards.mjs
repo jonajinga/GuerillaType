@@ -19,6 +19,12 @@
         the desk and on its stand, every key inside its case by a pixel at
         three sizes, its legends 3 to 1 on their caps, and a drawing's
         ids are its own (nothing shares one).
+     E. The keyboard on the desk as a skin (release 306, WQ7;
+        keyboards/skin.js): for every keyboard, in both themes, every legend
+        reads 4.5 to 1 on its cap, on the case, and on its cap with each of
+        the nine finger tints mixed in (or the cap falls back to the plain
+        one, whose legends onscreen-keyboard holds), and everything the
+        skin keeps is a plain color word the first paint may put on a box.
      D. The art's own checks (art/keyboards/check.mjs, art/STANDARD.md
         section 8): corners, legends, fingers, budgets, the edge of a
         figure with a board slung on its back, the partners' examples, the
@@ -109,6 +115,36 @@ const I = await import("../art/keyboards/items.mjs");
   chk(Object.keys(COLORWAYS).length >= 8, "the colorways the keycap sets use are in the site's tokens");
 }
 
+/* ---- E. the skin ---- */
+{
+  const SK = await import("../src/assets/js/keyboards/skin.js");
+  const TOK = await import("../src/assets/js/quarters/art/art-tokens.js");
+  const low = [], odd = [], fell = [];
+  let n = 0;
+  for (const k of KEYBOARDS) {
+    const def = { ...k.def, id: k.id };
+    for (const th of ["light", "dark"]) {
+      const S = SK.skinFor(def, th, KIT, TOK);
+      if (contrast(S.caseInk, S.case) < 4.5) low.push(`${k.id} ${th} case`);
+      for (const kind of ["a", "m", "x", "s"]) {
+        const c = S.caps[kind];
+        if (contrast(c.ink, c.cap) < 4.5) low.push(`${k.id} ${th} ${kind}`);
+        if (c.fingerBase) for (const f of SK.FINGER_TINTS) { if (contrast(c.fingerInk, SK.mixOklab(f, c.fingerBase, 22)) < 4.5) low.push(`${k.id} ${th} ${kind} ${f}`); }
+        else fell.push(`${k.id} ${th} ${kind}`);
+        n++;
+      }
+    }
+    const vars = SK.skinVars(def, KIT, TOK);
+    for (const [name, v] of Object.entries(vars)) if (!/^--kbs-[a-z-]+$/.test(name) || !/^[#a-zA-Z0-9(),. -]+$/.test(v)) odd.push(`${k.id} ${name}`);
+  }
+  chk(n === KEYBOARDS.length * 8, `every kind of key of every keyboard has a skin in both themes (${n})`);
+  chk(!low.length, "every legend reads 4.5 to 1 on its cap, on the case, and on the cap with each finger tint in it, in both themes", low.slice(0, 6).join("; "));
+  chk(!odd.length, "a skin is custom properties of plain color words, which the first paint may put on the keyboard's box", odd.slice(0, 6).join("; "));
+  console.log(`     ${fell.length} of ${n} caps keep the plain cap for the finger colors, where no legend reads on the cap and every tint`);
+  const none = SK.skinNow({ preferences: {} });
+  chk(none === null && SK.wantsPlain({ preferences: { plainKeyboard: true } }) && !SK.wantsPlain({ preferences: {} }), "with no keyboard on the desk there is no skin, and Use the plain keyboard asks for none");
+}
+
 /* ---- D. the art's own checks ---- */
 {
   const browser = await chromium.launch();
@@ -120,6 +156,37 @@ const I = await import("../art/keyboards/items.mjs");
     chk(r.corners.length > 1000 && r.desk.length > 0, "the art's checks ran in full", `corners ${r.corners.length}, desk ${r.desk.length}`);
     chk(r.pass, "art/keyboards/check.mjs passes: corners, legends, fingers, budgets, edge, partners, glyphs, hands and the desk", r.fails.slice(0, 8).map((x) => JSON.stringify(x)).join("\n       "));
   } finally { await browser.close(); }
+}
+
+/* ---- E. keyboards made with partners (release 307, WQ8) ---- */
+{
+  /* Only the made-up maker of art/keyboards/partners is used here. */
+  const P = await import("../src/assets/js/engine/partner-keyboards.js");
+  const dir = join(ROOT, "art/keyboards/partners");
+  const defs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+  const basecamp = defs.find((d) => d.id === "example-keyworks-basecamp");
+  chk(!!basecamp && D.itemById(basecamp.id) === null, "with no list from the service, a partner keyboard is no item: nothing is sold, shown or counted");
+  P.setPartnerKeyboards([{ ...basecamp }]);
+  const it = D.itemById(basecamp.id);
+  chk(!!it && it.slot === "keyboard" && it.partner && it.maker === "Example Keyworks", "a partner keyboard is a Depot item of the Keyboard slot, with its maker");
+  chk(D.priceOf(it) === 150 && D.refundOf(it) === 75, "it is priced by its grade (Rare 150) and sells back at half (75)");
+  chk(D.forSale(it, new Date("2027-01-05T12:00:00Z")) && !D.forSale(it, new Date("2026-12-01T12:00:00Z")), "it is sold only inside its sale's dates");
+  chk(!D.ITEMS.some((x) => x.id === basecamp.id) && D.catalogNow().every((x) => x.id !== basecamp.id), "the site's own catalog never holds it");
+  P.setPartnerKeyboards([{ ...basecamp, retired: true }]);
+  chk(D.itemById(basecamp.id) && !D.forSale(D.itemById(basecamp.id), new Date("2027-06-01T12:00:00Z")), "retired, it is no longer sold, and is still an item, so whoever has it keeps it");
+  const def = P.partnerDef(basecamp.id);
+  chk(def && def.retired === true, "a retired keyboard's definition is kept, marked retired, so it can still be drawn");
+  const desk = V.desk({ ...def }, { th: "light", roomPx: 800, layout: "qwerty" });
+  chk(desk && desk.svg.length > 400 && !/NaN|undefined/.test(desk.svg), "a retired keyboard still draws on the desk");
+  chk(def && def.plate && def.plate.text === "Example Keyworks", "its definition carries the maker's plate as the drawing takes it");
+  let drawn = 0;
+  for (const th of ["light", "dark"]) for (const view of [V.depotCard, V.showcase]) {
+    const svg = view === V.depotCard ? V.depotCard(def, { th, layout: "qwerty", width: 300 }) : V.showcase(def, { th, layout: "qwerty" }).svg;
+    if (svg.length > 400 && !/NaN|undefined/.test(svg)) drawn++;
+  }
+  chk(drawn === 4, "its definition draws on a card and on its stand, in both themes, from the same art code");
+  P.setPartnerKeyboards([]);
+  chk(D.itemById(basecamp.id) === null, "an empty or failed list leaves nothing behind");
 }
 
 console.log(`\ncheck-keyboards: ${count - bad} of ${count} checks passed`);

@@ -215,6 +215,10 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for the keyboard that teaches (December 6, 2026).** Release 304 adds one switch to Settings, Keyboard: "Keep the keyboard still". Under the owner's standing word of December 5, 2026, /settings/keyboard/ was raised by what it adds, in both builds: words 111 to 115 and 171 to 175 with accounts off, 114 to 118 and 185 to 189 with accounts on, and controls in the first screen at 1440 from 28 to 29 off and 30 to 31 on.
 
+**And for your keyboard under your hands (December 6, 2026).** Release 306 adds a second switch to Settings, Keyboard: "Use the plain keyboard". Under the owner's standing word, /settings/keyboard/ was raised by what it adds, in both builds: words 115 to 119 and 175 to 179 with accounts off, 118 to 122 and 189 to 193 with accounts on, and screens tall at 390 from 2.2 to 2.4.
+
+**And for pets (December 6, 2026).** Release 308 adds a Pets entry to "How quarters work" on Your quarters, written short. Under the owner's standing word, its word ceilings were raised by the 19 words it adds: 296 to 315 with accounts off and 298 to 317 with accounts on.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

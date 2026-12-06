@@ -88,9 +88,11 @@ const FINISH = Object.fromEntries([...R.WALLPAPERS, ...R.FLOORINGS].map((i) => [
 /* the Wallpaper and Flooring are the walls and floor as a whole, not things standing in the room: checked below, not placed and measured one by one */
 const INSIDE = Q.PLACES.map((p) => p.id).filter((id) => !["wallpaper", "flooring"].includes(id)), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
 const FLAG = OUTSIDE.includes("flag");
-const THINGS = (place) => Q.THINGS.filter((t) => t.place === place).map((t) => t.id);
+/* pets and their homes are drawn by the pets' own code (pets/art; scripts/check-pets.mjs) */
+const DRAWN = Q.THINGS.filter((t) => t.kind !== "pet" && t.kind !== "home");
+const THINGS = (place) => DRAWN.filter((t) => t.place === place).map((t) => t.id);
 const placesWithThings = [...INSIDE, "wallpaper", "flooring", ...OUTSIDE].filter((p) => THINGS(p).length);
-chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => (BYID[t.id] || FINISH[t.id]) && (BYID[t.id] || FINISH[t.id]).place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
+chk(DRAWN.length >= 50 && DRAWN.every((t) => (BYID[t.id] || FINISH[t.id]) && (BYID[t.id] || FINISH[t.id]).place === t.place), `${DRAWN.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
 /* Wallpaper and flooring (release 288): each of the 14 changes the room's
    drawing when placed, in the Tent and above, and a room with none placed
    is the room as it was. */

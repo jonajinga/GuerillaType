@@ -917,6 +917,11 @@ await category("Keyboard", async () => {
     return [await page.evaluate(() => document.getElementById("tt-live-keyboard").hasAttribute("data-still")), "the keyboard is marked still, so a mistake shows without a shake"];
   } });
 
+  await setting("Use the plain keyboard, on", "pref-plainKeyboard", { click: true }, { path: "p.plainKeyboard", value: true, before: withKeyboard, effect: async () => {
+    await openPractice();
+    return [!(await attr("#tt-live-keyboard", "data-skin")), "the keyboard under the text wears no skin"];
+  } });
+
   /* The two settings of this device, on a phone. */
   await setting("This device has a physical keyboard", "pref-physicalKeyboard", { click: true }, { path: "p.physicalKeyboard", value: true, effect: async () => {
     const store = await page.evaluate(() => localStorage.getItem("tt:profiles"));

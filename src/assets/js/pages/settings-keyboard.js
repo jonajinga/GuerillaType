@@ -31,6 +31,9 @@ export function patchKeyboardBox() {
     const p = getActive() || {};
     const pr = p.preferences || {};
     const layout = drawnLayout(pr, ($("set-layout") && $("set-layout").value) || (p.settings || {}).layout || "qwerty");
+    /* The desk keyboard's colors, kept for the first paint (keyboards/
+       skin.js), are dropped when the plain keyboard is chosen. */
+    if (pr.plainKeyboard === true) localStorage.removeItem("tt:kb-skin");
     const had = localStorage.getItem("tt:first-test");
     const rec = (had ? JSON.parse(had) : null) || {};
     const k = pr.showVirtualKeyboard === true && pr.mobileKeyboard !== true;
@@ -78,7 +81,7 @@ export function mountKeyboardSettings() {
   });
   /* The layout, the switch for the keyboard and the typing keyboard's:
      settings-boot.js saves them; the box follows a moment later. */
-  for (const id of ["set-layout", "pref-showVirtualKeyboard", "pref-mobileKeyboard"]) {
+  for (const id of ["set-layout", "pref-showVirtualKeyboard", "pref-mobileKeyboard", "pref-plainKeyboard"]) {
     const el = $(id);
     if (el) el.addEventListener("change", () => setTimeout(patchKeyboardBox, 0));
   }

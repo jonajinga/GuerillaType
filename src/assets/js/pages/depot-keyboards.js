@@ -21,6 +21,7 @@
    gear's, which the page hands in. */
 
 import { getActive } from "../profiles.js";
+import { partnerItems } from "../engine/partner-keyboards.js";
 import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
 import { kindOf, stepOf, STEPS, placesOf } from "../engine/quarters.js";
@@ -38,8 +39,12 @@ const withAccounts = () => typeof document !== "undefined" && !!document.querySe
 const DESK_FROM = 3;
 
 /* The shelves, in the groups' order; a shelf with nothing in it is not shown. */
-export const SECTIONS = KEYBOARD_GROUPS.map((g) => ({ slot: `k-${g.id}`, group: g.id, head: g.head, note: g.note }));
-const lineOf = (it) => it.note || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";
+export const SECTIONS = [
+  ...KEYBOARD_GROUPS.map((g) => ({ slot: `k-${g.id}`, group: g.id, head: g.head, note: g.note })),
+  /* Made with partners (release 307, WQ8): present only when the account service has told the page of some, in a build with accounts. */
+  { slot: "k-partners", group: "partners", head: "Made with partners", note: "Keyboards made with keyboard makers, sold for GuerillaCoin like any other." },
+];
+const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.maker}.` : "") || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";
 
 /* What a shelf holds for this profile: { key, id, name, grade, mine, line }. */
 export function entriesOf(slot, p) {
@@ -47,7 +52,8 @@ export function entriesOf(slot, p) {
   if (!sec) return [];
   return groupItems(sec.group).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: owns(p, it.id), line: lineOf(it) }));
 }
-const groupItems = (group) => ITEMS.filter((it) => it.slot === "keyboard" && it.group === group);
+/* The partners' shelf holds what is on sale and what you own, retired or not. */
+const groupItems = (group) => (group === "partners" ? partnerItems().filter((it) => forSale(it, new Date()) || owns(getActive(), it.id)) : ITEMS.filter((it) => it.slot === "keyboard" && it.group === group));
 export const allEntries = (p) => SECTIONS.flatMap((s) => entriesOf(s.slot, p).map((e) => ({ ...e, slot: s.slot })));
 export const findEntry = (key, p = getActive()) => allEntries(p).find((e) => e.key === key) || null;
 export const priceOf = (e) => depotPrice(itemById(e.key));
@@ -76,7 +82,7 @@ export function openKeyboard(e, ctx, said = "") {
   const it = itemById(e.key), p = getActive();
   const balance = ctx.balanceNow(), price = priceOf(e);
   const spec = {
-    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, where: e.line || "", wide: true,
+    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, where: it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || "", wide: true,
     pic: () => keyboardSvg(e.id, "card", { width: 300 }), line: said, buttons: [], links: [], onClose: ctx.onClose,
   };
   let sale = null;

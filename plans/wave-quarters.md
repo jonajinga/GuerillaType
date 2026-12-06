@@ -384,7 +384,7 @@ These need no isometric art, so they ship while the art track below draws the ro
 - **Files:** art/pets/ brought from art/pets, engine/quarters.js (pets as quarters keys, the earned one counted from the profile, never stored as a purchase), a names list in src/_data, quarters-page.js, the Depot and cache scripts, cleanQuarters.
 - **Gates:** `quarters`, `quarters-items`, a new `pets` gate (each pet and home draws in both themes and every coat), `depot`, `trading-post` (on), `voice` (the names list), `calm`.
 - **Calm:** one row in the list view.
-- **Migration:** none: the earned pet is computed, and bought ones are `q:` keys. **Art:** the pets board (art/pets, "not approved yet") comes to the owner as a design page first.
+- **Migration:** none: the earned pet is computed, and bought ones are `q:` keys. **Art:** the pets board (art/pets) was approved by the owner on December 6, 2026, and is wired in as built (release 308). **Built (release 308):** a pet is the quarters thing `animal-<id>` (place "pet"), a sold home `home-<id>` (place "home"); the first pet is `preferences.quarters.firstPet` and is never a purchase; a bought pet is the key `q:animal-<id>`; the owl, panther and pup are counted from the achievements Curriculum master (`lesson-500`), Triple digits (`wpm-100`) and Hundred-day streak (`streak-100`); a pet's name, coat, home, cloth and collar are `preferences.quarters.pets[<id>]`. The pet's drawing comes from `scripts/pets-art.mjs`; the gate is `npm run pets`.
 - **Glossary:** "pet" in the site's words, one word for one thing; "companion" stays in the plans only.
 
 ### Part 2. The new view
