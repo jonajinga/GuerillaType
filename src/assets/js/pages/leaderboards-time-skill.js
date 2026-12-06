@@ -35,6 +35,7 @@ import { swipeToClose } from "../util/sheet-swipe.js";
 import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
 import { mountPicker, leftShort } from "../lb/picker-ui.js";
 import { mountSearch } from "../lb/search-ui.js";
+import { mountFinder } from "../lb/finder.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -106,7 +107,11 @@ function paintControls() {
   f.layout.value = layout;
   picker.paint({ kind: pickerKind(), test: pickerKind(), quote: false, lang, win: "", periods: "none" });
   el.controls.hidden = false;
+  finder.show();
 }
+
+/* Change board (lb/finder.js): the three choices, in one sheet. */
+const finder = mountFinder();
 
 /* The kinds that are not this page's own are the other script's: the
    board of the choice opens, in the word list chosen last. */

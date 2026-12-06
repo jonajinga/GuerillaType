@@ -1,6 +1,8 @@
 /* The leaderboards page's three choices (release 275; the owner's design
-   of December 1, 2026, "Boards, Redesigned"): What, Which and Language,
-   each a row of chips, and the period as tabs. lb/picker.js says what
+   of December 1, 2026, "Boards, Redesigned"), in the Change board sheet:
+   What and Which, each a row of chips, and Language, a pop-up button
+   (a real select under a label, so the list is the browser's own); and
+   the period as tabs over the board. lb/picker.js says what
    each choice offers; the markup is in src/leaderboards.njk.
 
    A row of chips never wraps to a second line (the owner, December 1,
@@ -87,7 +89,9 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
   const data = links();
   let shownKind = KINDS[0].id;
 
-  for (const row of [kind, test, lang]) rove(row, false);
+  for (const row of [kind, test]) rove(row, false);
+  const langPop = lang.closest(".pop");
+  lang.replaceChildren(...LANGUAGES.map((l) => new Option(l.name, l.code)));
   if (tabs) rove(tabs, true);
   kind.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-kind]");
@@ -99,10 +103,7 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
     if (shownKind === "games" || shownKind === "endless") onLink(shownKind, b.dataset.test);
     else onTest(b.dataset.test);
   });
-  lang.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-lang]");
-    if (b) onLang(b.dataset.lang);
-  });
+  lang.addEventListener("change", () => onLang(lang.value));
   if (tabs) tabs.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-win]");
     if (b && !b.disabled) onWin(b.dataset.win);
@@ -129,7 +130,12 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
       }
 
       langBox.hidden = !hasWordList(k.id, s.test);
-      if (!langBox.hidden) fillRow(lang, LANGUAGES.map((l) => ({ value: l.code, name: l.name })), s.lang, "lang");
+      if (!langBox.hidden) {
+        lang.value = s.lang;
+        const o = lang.options[lang.selectedIndex];
+        const t = langPop && langPop.querySelector(".pop__text");
+        if (t) t.textContent = o ? o.textContent : "";
+      }
 
       if (tabs) {
         const list = Array.isArray(s.periods) ? s.periods : s.periods === "both" ? [{ id: "week", name: "This week" }, { id: "all", name: "All time" }] : [];

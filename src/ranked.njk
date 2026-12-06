@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Ranked runs"
-description: "Ranked runs: a card for each run, with when it resets, your best and your place, what it takes to climb, and one button to start it."
+description: "Ranked runs: every ranked run, grouped by when its board starts again, with your best or your place and one button to start it."
 pageSlug: ranked
 ---
 {#
@@ -16,21 +16,18 @@ pageSlug: ranked
   your place this week on the run chosen in Another run, and your best
   speed this week; a figure the service cannot give is left out.
 
-  Then a card per run: the Daily, the Weekly challenge, 60 seconds, 15
-  seconds, 50 words and the Text of the year, and Another run, whose
-  choices (the test, its length or, for code, the language, and
-  punctuation and numbers where a ranked run offers it) reach every
-  other run there is. Every card has the same lines: its period on top,
-  with Done once you have run it in this period; its name; what it is;
-  when its board resets; your best run of the period, from this
-  device's own saved runs; your place on its board, when the service
-  gives it; what it takes to climb, in plain words; and one Start
-  button named for the goal ("Try for 22nd", "Get ranked", "Try
-  again" in first place), with See the board beside it. The one shared
-  run that needs you today (the Daily, then the Weekly challenge, then
-  the Text of the year, each until you have run it) is marked in words.
-  Signed out the button is Sign in, and a line says a ranked run needs
-  an account.
+  Then the runs, grouped by when their boards start again: Today (the
+  Daily), This week (the Weekly challenge, 60 seconds, 15 seconds, 50
+  words, and Another run, whose choices of the test, its length or, for
+  code, the language, and punctuation and numbers where a ranked run
+  offers it, reach every other run there is), and This year (the Text
+  of the year). Each group's title says how long its boards have left.
+  Each run is one row, which is its button: its name, one line with
+  your place on its board, once the service gives it, or else your best
+  run of the period (from this device's own saved runs), and the goal ("Try for 22nd", "Get ranked", "Try again" in
+  first place). The one shared run that needs you today is marked in
+  words. Signed out each row leads to Sign in, and one line says a
+  ranked run needs an account. Each board is on the leaderboards page.
 
   A run begins at /practice/?ranked=<board>, at once. The rules of a
   ranked run are in the guide, behind the information button.
@@ -53,59 +50,55 @@ pageSlug: ranked
   </dl>
   {#- Signed out, the buttons are Sign in, and this line says why. -#}
   <p class="rk-note" id="ranked-signed-out" hidden>A ranked run needs an account.</p>
-  {#- A card per run. -#}
-  <ul class="rk-cards">
-    {%- for r in [
-      ["daily", "Today", "Daily 50 words", "The same 50 words for everyone, all day."],
-      ["weekly", "This week", "Weekly challenge", "One passage from the library for everyone, all week."],
-      ["time-60", "This week", "60 seconds", "Fresh words from the server for 60 seconds."],
-      ["time-15", "This week", "15 seconds", "Fresh words from the server for 15 seconds."],
-      ["words-50", "This week", "50 words", "50 fresh words from the server, against the clock."],
-      ["year", "This year", "Text of the year", "One passage for everyone, all year."]
-    ] %}
-    <li class="rk-card ranked__run" id="ranked-{{ r[0] }}" data-ranked-row="{{ r[0] }}">
-      <p class="rk-card__top"><span data-ranked-period>{{ r[1] }}</span><span class="rk-card__need" data-ranked-need hidden>Needs you today</span><span class="rk-card__done" data-ranked-done hidden>{% inlineSvg "check" %}Done</span></p>
-      <h2 class="rk-card__name" data-ranked-name>{{ r[2] }}</h2>
-      <p class="rk-card__what" data-ranked-what>{{ r[3] }}</p>
-      <div class="rk-card__lines">
-        <p class="rk-card__reset" data-ranked-reset hidden></p>
-        <p data-ranked-mine hidden></p>
-        <p data-ranked-place hidden></p>
-        <p class="rk-card__climb" data-ranked-climb hidden></p>
-      </div>
-      <div class="rk-card__acts">
-        <a class="btn btn--primary rk-card__go" data-ranked-go href="/practice/?ranked={{ r[0] }}">Start</a>
-        <a class="btn rk-card__board" data-ranked-board href="/leaderboards/?board={{ r[0] }}">See the board</a>
-      </div>
-    </li>
-    {%- endfor %}
-    {#- Another run: the choice reaches every other run. -#}
-    <li class="rk-card rk-card--choice ranked__run" id="ranked-choice" data-ranked-row="choice">
-      <p class="rk-card__top"><span data-ranked-period>This week</span><span class="rk-card__done" data-ranked-done hidden>{% inlineSvg "check" %}Done</span></p>
-      <h2 class="rk-card__name">Another run</h2>
-      <div class="glist rk-choice">
-        <div class="glist__group">
-          <div class="glist__rows">
-            <div class="glist__row"><span class="glist__label">Test</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-test" aria-label="Test"></select></label></div>
-            <div class="glist__row"><span class="glist__label" id="ranked-length-name">Length</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-length" aria-labelledby="ranked-length-name"></select></label></div>
-            <label class="glist__row" id="ranked-pn-row" hidden><span class="glist__label" id="ranked-pn-name">Punctuation and numbers</span><span class="switch"><input type="checkbox" id="ranked-pn" aria-labelledby="ranked-pn-name"><span class="switch__track"></span></span></label>
+  {#- The runs, grouped by when their boards start again: a row each,
+      which is its button. -#}
+  <section class="rk-group" data-ranked-group="day" aria-labelledby="rk-when-day">
+    <h2 class="rk-group__title" id="rk-when-day"><span data-ranked-when>Today</span><span class="rk-group__reset" data-ranked-reset hidden></span></h2>
+    <ul class="rk-list">
+      <li class="rk-row ranked__run" id="ranked-daily" data-ranked-row="daily">
+        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=daily"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>Daily 50 words</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+      </li>
+    </ul>
+  </section>
+  <section class="rk-group" data-ranked-group="week" aria-labelledby="rk-when-week">
+    <h2 class="rk-group__title" id="rk-when-week"><span data-ranked-when>This week</span><span class="rk-group__reset" data-ranked-reset hidden></span></h2>
+    <ul class="rk-list">
+      <li class="rk-row ranked__run" id="ranked-weekly" data-ranked-row="weekly">
+        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=weekly"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>Weekly challenge</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+      </li>
+      <li class="rk-row ranked__run" id="ranked-time-60" data-ranked-row="time-60">
+        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=time-60"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>60 seconds</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+      </li>
+      <li class="rk-row ranked__run" id="ranked-time-15" data-ranked-row="time-15">
+        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=time-15"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>15 seconds</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+      </li>
+      <li class="rk-row ranked__run" id="ranked-words-50" data-ranked-row="words-50">
+        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=words-50"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>50 words</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+      </li>
+      {#- Another run: the choice reaches every other run. -#}
+      <li class="rk-row rk-row--choice ranked__run" id="ranked-choice" data-ranked-row="choice">
+        <div class="glist rk-choice">
+          <div class="glist__group">
+            <div class="glist__rows">
+              <div class="glist__row"><span class="glist__label">Test</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-test" aria-label="Test"></select></label></div>
+              <div class="glist__row"><span class="glist__label" id="ranked-length-name">Length</span><label class="pop"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="ranked-length" aria-labelledby="ranked-length-name"></select></label></div>
+              <label class="glist__row" id="ranked-pn-row" hidden><span class="glist__label" id="ranked-pn-name">Punctuation and numbers</span><span class="switch"><input type="checkbox" id="ranked-pn" aria-labelledby="ranked-pn-name"><span class="switch__track"></span></span></label>
+            </div>
           </div>
         </div>
-      </div>
-      <p class="rk-card__what" data-ranked-what></p>
-      <div class="rk-card__lines">
-        <p class="rk-card__reset" data-ranked-reset hidden></p>
-        <p data-ranked-mine hidden></p>
-        <p data-ranked-place hidden></p>
-        <p class="rk-card__climb" data-ranked-climb hidden></p>
-      </div>
-      <div class="rk-card__acts">
-        <a class="btn btn--primary rk-card__go" id="ranked-start" data-ranked-go href="/practice/?ranked=time-120">Start</a>
-        <a class="btn rk-card__board" data-ranked-board href="/leaderboards/?board=time-120">See the board</a>
-      </div>
-      <p class="rk-start__note" id="ranked-lang-note" hidden></p>
-    </li>
-  </ul>
+        <a class="rk-row__go" id="ranked-start" data-ranked-go href="/practice/?ranked=time-120"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>2 minutes</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+        <p class="rk-start__note" id="ranked-lang-note" hidden></p>
+      </li>
+    </ul>
+  </section>
+  <section class="rk-group" data-ranked-group="year" aria-labelledby="rk-when-year">
+    <h2 class="rk-group__title" id="rk-when-year"><span data-ranked-when>This year</span><span class="rk-group__reset" data-ranked-reset hidden></span></h2>
+    <ul class="rk-list">
+      <li class="rk-row ranked__run" id="ranked-year" data-ranked-row="year">
+        <a class="rk-row__go" data-ranked-go href="/practice/?ranked=year"><span class="rk-row__text"><span class="rk-row__name" data-ranked-name>Text of the year</span><span class="rk-row__line" data-ranked-line hidden></span></span><span class="rk-row__goal" data-ranked-goal hidden></span>{% inlineSvg "chevron-right" %}</a>
+      </li>
+    </ul>
+  </section>
   </div>
 </div>
 

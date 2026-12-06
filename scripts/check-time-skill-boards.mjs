@@ -258,11 +258,15 @@ if (B && built && API) {
   {
     const { ctx, p } = await open({ path: "/leaderboards/?board=time-typed" });
     await shown(p);
+    chk(await p.evaluate(() => !document.getElementById("lb-boardhead").hidden && document.getElementById("lb-heading").textContent === "Time typed" && !document.getElementById("lb-find").open), "the board's name with Change board beside it");
+    await p.click("#lb-change");
+    await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    chk(await p.evaluate(() => document.getElementById("lb-find").open && document.activeElement && document.activeElement.id === "lb-find-title"), "Change board opens its sheet here too, focus on its title");
     chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Time typed" && document.getElementById("lb-which").hidden && document.getElementById("lb-language").hidden), "Time typed is a chip of What, with no Which and no Language (release 275)");
     await p.click('#lb-kind [data-kind="skill"]');
     await p.waitForURL((u) => u.search === "?board=skill", { timeout: 10000, waitUntil: "commit" }).catch(() => {});
     await shown(p);
-    chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Skill" && !document.getElementById("lb-language").hidden), "choosing Skill opens its board, with Language");
+    chk(await p.evaluate(() => (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).textContent === "Skill" && !document.getElementById("lb-language").hidden && document.getElementById("lb-lang").tagName === "SELECT"), "choosing Skill opens its board, with Language, a pop-up list");
     await ctx.close();
   }
   {
@@ -295,14 +299,19 @@ if (B && built && API) {
     chk(/so it can differ from the XP on your Stats\.$/.test(s.note), "the note says the board's XP is the server's measure", s.note);
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
-    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "More filters shows the layout (the language is a row of chips above the board)", JSON.stringify(await fields(p)));
-    /* The language is on the page, under the sheet: close it first, as a
-       person would, and open it again for the layout. */
+    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "More filters shows the layout (the language is in Change board)", JSON.stringify(await fields(p)));
+    /* The language is in Change board's sheet: close More filters first,
+       as a person would, and open it again for the layout. */
     await p.keyboard.press("Escape");
     await p.waitForSelector("#lb-filters:not([open])", { state: "attached", timeout: 5000 }).catch(() => {});
     asked.length = 0;
-    await p.click('#lb-lang [data-lang="pl"]');
+    await p.click("#lb-change");
+    await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    await p.selectOption("#lb-lang", "pl");
     await p.waitForFunction(() => document.getElementById("lb-heading").textContent === "Skill, Polish", null, { timeout: 5000 }).catch(() => {});
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => !document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.id === "lb-change"), "Escape closes the sheet, focus back on Change board");
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
     await p.selectOption("#lb-layout", "dvorak");

@@ -3,10 +3,12 @@
    Release 81 made it a hub of every board; release 202 (the owner's
    approval of November 28, 2026) made it one board with three pop-up
    buttons; release 275 (the owner's design of December 1, 2026, "Boards,
-   Redesigned") put where you stand first, then your boards, then every
-   board in three choices (rows of chips that never wrap), a search, the
-   list of a kind's boards, and the board as a real table with folded
-   places (src/leaderboards.njk, pages/leaderboards-boot.js, lb/picker.js,
+   Redesigned") put where you stand first, then your boards on one line,
+   then the board as a real table with folded places, its name beside
+   Change board, which opens every board in one sheet: a search, What and
+   Which (rows of chips that never wrap), Language as a pop-up list, and
+   the list of a kind's boards (src/leaderboards.njk,
+   pages/leaderboards-boot.js, lb/finder.js, lb/picker.js,
    lb/picker-ui.js, lb/standing.js). The account service's side (each
    board's leader, count and your place, GET /lb/hub) is tested in
    workers/api/test/lb-hub.test.ts; a board itself in check-leaderboards.
@@ -26,9 +28,11 @@
      D. Accounts off: no page, and no link to one. Accounts on: the controls.
    Browser (BASE_URL, accounts on; the service is answered by the gate):
      E. It opens on 60 seconds this week with you on it: your place with
-        its gap and its button, your boards, the three choices, each row
-        of chips on one line at 320, 390 and 1440 px (scrolling inside
-        itself, no chip cut), the search, the list with the open boards
+        its gap and its button, your boards on one line, Change board
+        opening its sheet as a dialog (focus in, Escape and Close shut
+        it, focus back), each row of chips in it on one line at 320, 390
+        and 1440 px (scrolling inside itself, no chip cut), Language a
+        pop-up list, the search, the list with the open boards
         last, and the board as a table with a caption, a header for each
         column and each row, the top ten, folds that open, and your row
         marked; each choice changes the board and the address; an old
@@ -195,32 +199,36 @@ console.log("\n## C. The site's source");
 {
   const page = read("src/leaderboards.njk");
   chk(/class="page-title__back lb__back" href="\/menu\/compete\/"/.test(page) && !/data-view=|lb-hub|All leaderboards<\/span>/.test(page), "one view, going back to Compete: no hub, no All leaderboards");
-  const order = ["id=\"lb-stand\"", "id=\"lb-yours\"", "id=\"lb-find\"".replace("lb-find", "lb-find-title"), "id=\"lb-search\"", "id=\"lb-kind\"", "id=\"lb-test\"", "id=\"lb-lang\"", "id=\"lb-list\"", "id=\"lb-board\"", "id=\"lb-periods\"", "id=\"lb-table\""].map((x) => page.indexOf(x));
-  chk(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), "in the owner's order: your place, your boards, every board in three choices with the search and the list, then the board with its tabs and its table", JSON.stringify(order));
+  const order = ["id=\"lb-stand\"", "id=\"lb-yours\"", "id=\"lb-heading\"", "id=\"lb-change\"", "id=\"lb-board\"", "id=\"lb-periods\"", "id=\"lb-table\"", "id=\"lb-find\"", "id=\"lb-find-title\"", "id=\"lb-search\"", "id=\"lb-kind\"", "id=\"lb-test\"", "id=\"lb-lang\"", "id=\"lb-list\""].map((x) => page.indexOf(x));
+  chk(order.every((i, k) => i > 0 && (k === 0 || i > order[k - 1])), "in the owner's order: your place, your boards, the board's name with Change board, then the board with its tabs and its table; every board in one sheet with the search, What, Which, Language and the list", JSON.stringify(order));
+  const sheet = (page.match(/<dialog class="sheet lc-sheet lb-find" id="lb-find" aria-labelledby="lb-find-title">[\s\S]*?<\/dialog>/) || [""])[0];
+  chk(/<button type="button" class="btn lb__change" id="lb-change" aria-haspopup="dialog" aria-controls="lb-find"/.test(page) && /<span>Change board<\/span>/.test(page) && /id="lb-find-title" tabindex="-1">Change board</.test(sheet) && /data-lb-find-close/.test(sheet) && /id="lb-search"/.test(sheet) && /id="lb-kind"/.test(sheet) && /id="lb-lang"/.test(sheet) && /id="lb-list"/.test(sheet), "one Change board button opens one sheet, a dialog named Change board with Close, holding the search, the choices and the list");
+  const fin = read("src/assets/js/lb/finder.js");
+  chk(/sheet\.showModal\(\)/.test(fin) && /\$\("lb-find-title"\)\.focus/.test(fin) && /addEventListener\("close", \(\) => \{ try \{ button\.focus/.test(fin), "the sheet opens modal, focus moves to its title, and on close it goes back to Change board");
   chk(/id="lb-stand-place"/.test(page) && /id="lb-stand-gap"/.test(page) && /id="lb-stand-go"/.test(page) && /id="lb-reset"/.test(page) && /id="lb-stand-last"/.test(page), "your place, its gap, its one button, the reset and how the period before finished");
-  chk((page.match(/role="toolbar"/g) || []).length === 3 && /role="tablist" aria-label="Period"/.test(page) && /<span>More filters<\/span>/.test(page), "What, Which and Language are toolbars; the period a tablist; More filters");
+  chk((page.match(/role="toolbar"/g) || []).length === 2 && /<select id="lb-lang" aria-labelledby="lb-lang-label"><\/select>/.test(page) && /role="tablist" aria-label="Period"/.test(page) && /<span>More filters<\/span>/.test(page), "What and Which are toolbars, Language a pop-up list; the period a tablist; More filters");
   chk(/<caption class="visually-hidden" id="lb-caption">/.test(page) && (page.match(/<th scope="col"/g) || []).length >= 6 && />Place<\/th>/.test(page) && />Typist<\/th>/.test(page) && />Accuracy<\/th>/.test(page) && />When<\/th>/.test(page), "the board is a real table: a caption, Place, Typist, Speed, Accuracy, When and the action, each a column header");
   const icons = [...page.matchAll(/inlineSvg "([^"]+)"/g)].map((m) => m[1]);
-  const lucide = new Set(["chevron-left", "chevron-right", "chevron-down", "info", "sliders-horizontal", "pin", "ellipsis", "x", "check", "play", "flag", "search"]);
+  const lucide = new Set(["chevron-left", "chevron-right", "chevron-down", "info", "sliders-horizontal", "pin", "ellipsis", "x", "check", "play", "flag", "search", "arrow-left-right"]);
   chk(icons.every((i) => lucide.has(i)), "Lucide icons only", icons.filter((i) => !lucide.has(i)).join(", "));
   const boot = read("src/assets/js/pages/leaderboards-boot.js");
   chk(/let kind = "timed";\s*let test = "time-60";/.test(boot) && /if \(TIME_SKILL_RE\.test\(params\.get\("board"\) \|\| ""\)\) import\("\.\/leaderboards-time-skill\.js"\);\s*else boot\(\);/.test(boot), "it opens on 60 seconds (or the board chosen last); Time typed and Skill have their own script, every other address is the board's");
   chk(/params\.get\("kind"\) \|\| location\.hash\.slice\(1\)/.test(boot) && /q\.set\("kind", kind\)/.test(boot), "Games and Endless are in the address too (?kind=games&pick=<id>, or #games)");
   chk(/try \{ localStorage\.setItem\(CHOICE_KEY, JSON\.stringify\(\{ kind, test, win, layout \}\)\); \} catch \{\}/.test(boot) && /try \{ return JSON\.parse\(localStorage\.getItem\(CHOICE_KEY\)/.test(boot), "every choice is kept in this browser, behind try and catch, as well as in the address");
   chk(/cell\(null, "lb__who", "th"\)/.test(boot) && /who\.setAttribute\("scope", "row"\)/.test(boot) && /tr\.setAttribute\("aria-current", "true"\)/.test(boot) && /span\("lb__you", "\(you\)"\)/.test(boot), "each row's typist is its header; your row is aria-current and says (you)");
-  chk(/lb\.getHub\(l, \{ anonymous: !signed \}\)/.test(boot) && /lb\.getMine\(\)/.test(boot) && /near: true/.test(boot), "the list asks GET /lb/hub (signed out without a cookie), your boards GET /lb/mine, and the places around yours near=1");
+  chk(/lb\.getHub\(l, \{ anonymous: !signed \}\)/.test(boot) && !/lb\.getMine\(\)/.test(boot) && /near: true/.test(boot), "the list asks GET /lb/hub (signed out without a cookie), and the places around yours near=1; your boards ask for nothing more");
   chk(!existsSync(join(ROOT, "src/assets/js/pages/leaderboards-hub.js")) && !existsSync(join(ROOT, "src/assets/js/pages/leaderboards-games-hub.js")), "the hub's scripts are gone");
   const css = read("src/assets/css/partials/pages/leaderboards.css");
   chk(/\.chips\{display:flex;flex-wrap:nowrap;[^}]*overflow-x:auto/.test(css) && /\.chip\{flex:none;[^}]*white-space:nowrap/.test(css) && !/\.chips?\{[^}]*(text-overflow|overflow:hidden|max-width)/.test(css), "a row of chips never wraps: it scrolls inside itself, and a chip is as wide as its words, never cut");
   chk(/\.lb-grid tr\.is-me > \*\{position:sticky;top:[^;]+;bottom:0/.test(css), "your row stays in view");
   const guide = squash(read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md"));
-  chk(guide.includes("page opens on a board, this week's 60 seconds or the board chosen last, in the word list chosen last, with you on it.") && guide.includes("Every board is three choices away") && guide.includes("marked Open, with a button to take first place"), "the guide says what the page opens on, the three choices and the open boards");
-  chk(squash(read("src/privacy.md")).includes("asks the account service for the board on screen: its entries. It also asks for the same board's period before, for how it finished, and for the boards listed under the three choices"), "the privacy page says what the page asks for");
+  chk(guide.includes("page opens on a board, this week's 60 seconds or the board chosen last, in the word list chosen last, with you on it.") && guide.includes("Change board, beside the board's name, opens every board in one sheet. There, a board is three choices away") && guide.includes("Choosing a board closes the sheet and shows it.") && guide.includes("Your boards is one line of up to four boards") && guide.includes("marked Open, with a button to take first place"), "the guide says what the page opens on, your boards, Change board with its three choices, and the open boards");
+  chk(squash(read("src/privacy.md")).includes("asks the account service for the board on screen: its entries. It also asks for the same board's period before, for how it finished, and for the boards listed under Change board") && squash(read("src/privacy.md")).includes("Signed in, each carries your sign-in cookie, for your own entry and your blocks. Signed in, the [Ranked runs](/ranked/) page asks in the same way for your places and your rating."), "the privacy page says what the page asks for, and no more");
   const entry = read("src/changelog/release-202.md");
   chk(/^release: 202$/m.test(entry) && /^order: 224$/m.test(entry) && /^accounts: true$/m.test(entry), "202's entry on What's new is about accounts, order 224");
   const ranked = read("src/ranked.njk"), rb = read("src/assets/js/pages/ranked-boot.js");
-  chk(/id="ranked-test"/.test(ranked) && /id="ranked-length"/.test(ranked) && /id="ranked-pn"/.test(ranked) && /id="ranked-start"/.test(ranked) && (ranked.match(/class="rk-card ranked__run"/g) || []).length === 1 && /\["daily", "Today"/.test(ranked) && /\["weekly", "This week"/.test(ranked) && /\["year", "This year"/.test(ranked) && /\["time-60", /.test(ranked) && /\["time-15", /.test(ranked) && /\["words-50", /.test(ranked) && /data-ranked-row="choice"/.test(ranked), "Ranked runs: standing, a card per run and Another run with the test, length and punctuation");
-  chk(/lb\.getMyRating\(\)/.test(rb) && /goalLabel\(me\)/.test(rb) && /"Sign in"/.test(rb), "its standing asks for the rating and the places, and a card's button is named for the goal, Sign in signed out");
+  chk(/id="ranked-test"/.test(ranked) && /id="ranked-length"/.test(ranked) && /id="ranked-pn"/.test(ranked) && /id="ranked-start"/.test(ranked) && (ranked.match(/<li class="rk-row ranked__run"/g) || []).length === 6 && (ranked.match(/data-ranked-group="(day|week|year)"/g) || []).length === 3 && ["daily", "weekly", "time-60", "time-15", "words-50", "year"].every((b) => ranked.includes(`data-ranked-row="${b}"`)) && /data-ranked-row="choice"/.test(ranked), "Ranked runs: standing, a row per run grouped Today, This week and This year, and Another run with the test, length and punctuation");
+  chk(/lb\.getMyRating\(\)/.test(rb) && /goalLabel\(me\)/.test(rb) && /: Sign in`/.test(rb), "its standing asks for the rating and the places, and a row's goal is named for it, Sign in signed out");
 }
 
 /* ================================================================ build */
@@ -307,7 +315,8 @@ if (B && built && API) {
     const on = (id) => { const box = document.getElementById(id); const b = box && box.querySelector('[aria-pressed="true"]'); return box && !box.closest("[hidden]") && b ? b.textContent : null; };
     const tabs = document.getElementById("lb-periods");
     return {
-      kind: on("lb-kind"), test: on("lb-test"), lang: on("lb-lang"),
+      kind: on("lb-kind"), test: on("lb-test"), lang: (() => { const l = document.getElementById("lb-lang"); return l && !l.closest("[hidden]") && l.selectedIndex >= 0 ? l.options[l.selectedIndex].textContent : null; })(),
+      heading: document.getElementById("lb-heading").textContent,
       reset: document.getElementById("lb-reset").textContent,
       seg: tabs.hidden ? null : [...tabs.querySelectorAll('[aria-selected="true"]')].map((b) => b.dataset.win).join(),
       tabs: tabs.hidden ? null : [...tabs.querySelectorAll("[role=tab]")].map((b) => b.textContent).join("|"),
@@ -327,23 +336,49 @@ if (B && built && API) {
       shown: !document.getElementById("lb-stand").hidden && !document.getElementById("lb-stand-main").hidden,
       place: document.getElementById("lb-stand-place").textContent, gap: document.getElementById("lb-stand-gap").textContent,
       go: document.getElementById("lb-stand-go").textContent, href: document.getElementById("lb-stand-go").getAttribute("href"),
-      first: document.getElementById("lb-stand").getBoundingClientRect().top < document.getElementById("lb-find-title").getBoundingClientRect().top,
+      first: document.getElementById("lb-stand").getBoundingClientRect().top < document.getElementById("lb-heading").getBoundingClientRect().top && document.getElementById("lb-heading").getBoundingClientRect().top < document.getElementById("lb-table").getBoundingClientRect().top,
     }));
     const above = 150 - 40 * 1.5, tenth = 150 - 10 * 1.5;
     chk(stand.shown && stand.first && stand.place === "41st of 120 this week · 60 seconds · English" && stand.gap === `${speedText(above - 88.4, "wpm")} from 40th, ${speedText(tenth - 88.4, "wpm")} from the top ten.`
-      && stand.go === "Try for 40th" && stand.href === "/practice/?ranked=time-60", "your place first: 41st of 120, the gap to 40th and the top ten with exact speeds, and Try for 40th starts that run", JSON.stringify(stand));
+      && stand.go === "Try for 40th" && stand.href === "/practice/?ranked=time-60", "your place first, then the board's name and its table: 41st of 120, the gap to 40th and the top ten with exact speeds, and Try for 40th starts that run", JSON.stringify(stand));
     await p.waitForFunction(() => !document.getElementById("lb-stand-last").hidden, null, { timeout: 8000 }).catch(() => {});
     chk(/^Last week: you finished 41st of 120, /.test(await p.textContent("#lb-stand-last")), "beside it, how the week before finished", await p.textContent("#lb-stand-last"));
-    /* Your boards. */
+    /* Your boards: one line of small buttons, each opening its board. */
     await p.waitForFunction(() => !document.getElementById("lb-yours").hidden, null, { timeout: 8000 }).catch(() => {});
-    const yours = await p.evaluate(() => [...document.querySelectorAll("#lb-yours-list .lb-card")].map((c) => ({ name: c.querySelector(".lb-card__name").textContent, place: c.querySelector(".lb-card__place").textContent, gap: (c.querySelector(".lb-card__gap") || {}).textContent || "", acts: [...c.querySelectorAll(".lb-card__acts > *")].map((a) => a.textContent) })));
-    chk(yours.length >= 2 && yours.length <= 4 && yours[0].name === "60-second test" && yours[0].place === "41st of 120 this week" && /from 40th/.test(yours[0].gap) && yours[0].acts.join("|") === "Try for 40th|Board"
-      && yours[1].name === "Daily 50 words" && yours[1].place === "Not on it yet today" && yours[1].acts.join("|") === "Get ranked|Board", "your boards: the setup you type and the Daily, each with your place, the gap, Start named for the goal, and Board", JSON.stringify(yours));
+    const yours = await p.evaluate(() => [...document.querySelectorAll("#lb-yours-list > li > button.lb-yours__btn[data-board]")].map((b) => ({ name: b.textContent, board: b.dataset.board, current: b.getAttribute("aria-current"), top: Math.round(b.getBoundingClientRect().top) })));
+    chk(yours.length >= 2 && yours.length <= 4 && yours[0].name === "60 seconds · English" && yours[0].board === "time-60" && yours[0].current === "true"
+      && yours[1].name === "Daily · English" && yours[1].board === "daily" && yours[1].current === null && new Set(yours.map((y) => y.top)).size === 1,
+      "your boards: one line of up to four buttons, the setup you type and the Daily, each named for its board, the one shown marked current", JSON.stringify(yours));
+    chk(!asked.some((x) => x.startsWith("/lb/mine")), "your boards ask the service for nothing more", asked.join(", "));
+    await p.click('#lb-yours-list [data-board="daily"]');
+    await p.waitForFunction(() => /board=daily/.test(location.search), null, { timeout: 8000 }).catch(() => {});
+    chk(await p.evaluate(() => /board=daily/.test(location.search) && document.querySelector('#lb-yours-list [data-board="daily"]').getAttribute("aria-current") === "true" && !document.querySelector('#lb-yours-list [data-board="time-60"]').hasAttribute("aria-current")), "one press on a board of yours shows it, and marks it current");
+    await p.click('#lb-yours-list [data-board="time-60"]');
+    await p.waitForFunction(() => /board=time-60/.test(location.search) && document.querySelector('#lb-rows tr[data-rank="40"]'), null, { timeout: 8000 }).catch(() => {});
+    /* Change board: one sheet, a real dialog. */
+    const shut = await p.evaluate(() => ({ open: document.getElementById("lb-find").open, head: !document.getElementById("lb-boardhead").hidden, heading: document.getElementById("lb-heading").textContent, change: document.getElementById("lb-change").textContent.trim(), chips: document.getElementById("lb-kind").getClientRects().length }));
+    chk(!shut.open && shut.head && shut.heading === "60-second test" && shut.change === "Change board" && shut.chips === 0, "the board's name with Change board beside it, and no chips on the page", JSON.stringify(shut));
+    await p.focus("#lb-change");
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    const opened = await p.evaluate(() => ({ open: document.getElementById("lb-find").open, modal: document.getElementById("lb-find").matches(":modal"), focus: document.activeElement && document.activeElement.id, name: document.getElementById("lb-find").getAttribute("aria-labelledby") }));
+    chk(opened.open && opened.modal && opened.focus === "lb-find-title" && opened.name === "lb-find-title", "Change board opens its sheet as a modal dialog, and focus moves to its title", JSON.stringify(opened));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(200);
+    const back = await p.evaluate(() => ({ open: document.getElementById("lb-find").open, focus: document.activeElement && document.activeElement.id }));
+    chk(!back.open && back.focus === "lb-change", "Escape closes it, and focus goes back to Change board", JSON.stringify(back));
+    const openFind = async () => { await p.click("#lb-change"); await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {}); };
+    await openFind();
+    await p.click("#lb-find [data-lb-find-close]");
+    chk(await p.evaluate(() => !document.getElementById("lb-find").open && document.activeElement && document.activeElement.id === "lb-change"), "Close closes it too, focus back on Change board");
+    await openFind();
     /* The list: typists first, then the open boards. */
     await p.waitForFunction(() => !document.getElementById("lb-list").hidden && document.querySelectorAll("#lb-list .lb-list__facts").length > 0, null, { timeout: 8000 }).catch(() => {});
     const list = await p.evaluate(() => [...document.querySelectorAll("#lb-list .lb-list__item")].map((li) => `${li.querySelector(".lb-list__name").textContent}:${(li.querySelector(".lb-list__facts") || {}).textContent || ""}:${(li.querySelector(".lb-list__go") || {}).textContent || ""}`));
-    chk(list.length === 7 && /^60 seconds:120 typists this week · 1st BraveFinch1, .+ · you 41st:Start$/.test(list[0]) && /^15 seconds:5 typists this week/.test(list[1]) && list.slice(2).every((x) => /:Open:Take 1st place$/.test(x)), "the boards of the kind: those with typists first, with how many, first place and your place, then the empty ones, Open, with Take 1st place", JSON.stringify(list));
+    chk(list.length === 7 && /^60 seconds:120 typists this week · 1st BraveFinch1, .+ · you 41st:Start$/.test(list[0]) && /^15 seconds:5 typists this week/.test(list[1]) && list.slice(2).every((x) => /:Open:Take 1st place$/.test(x)), "in the sheet, the boards of the kind: those with typists first, with how many, first place and your place, then the empty ones, Open, with Take 1st place", JSON.stringify(list));
     chk(await p.evaluate(() => /ranked=time-30/.test([...document.querySelectorAll("#lb-list .lb-list__go")].map((a) => a.getAttribute("href")).join(" "))), "Take 1st place starts that run");
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(150);
     /* The table. */
     const table = await p.evaluate(() => {
       const t = document.getElementById("lb-table");
@@ -376,7 +411,8 @@ if (B && built && API) {
       return { top: r.top, bottom: r.bottom, h: innerHeight };
     });
     chk(kept.top >= 0 && kept.bottom <= kept.h + 1, "your row stays in view while the board scrolls past it", JSON.stringify(kept));
-    /* The keyboard along a row of chips. */
+    /* The keyboard along a row of chips, in the sheet. */
+    await openFind();
     const keys = await p.evaluate(() => {
       const row = document.getElementById("lb-kind");
       const stops = [...row.querySelectorAll("button")].filter((b) => b.tabIndex === 0);
@@ -389,15 +425,22 @@ if (B && built && API) {
     await p.click('#lb-kind [data-kind="words"]');
     await p.waitForFunction(() => /words-50/.test(location.search), null, { timeout: 8000 }).catch(() => {});
     chk(/board=words-50/.test((await texts(p)).search) && (await texts(p)).test === "50 words", "What changes the board and the address");
+    chk(await p.evaluate(() => document.getElementById("lb-find").open), "What keeps the sheet open, for Which");
     await p.click('#lb-test [data-test="words-100"]');
-    await p.click('#lb-lang [data-lang="pl"]');
+    await p.waitForFunction(() => !document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    chk(await p.evaluate(() => !document.getElementById("lb-find").open && document.activeElement && document.activeElement.id === "lb-change"), "choosing a board closes the sheet and shows it, focus back on Change board");
+    await openFind();
+    await p.selectOption("#lb-lang", "pl");
     await p.waitForFunction(() => /words-100-pl/.test(location.search), null, { timeout: 8000 }).catch(() => {});
-    chk((await texts(p)).search === "?board=words-100-pl", "Which and Language too", (await texts(p)).search);
+    chk((await texts(p)).search === "?board=words-100-pl" && (await texts(p)).heading === "100-word test, Polish", "Which and Language too, and the board's name follows", JSON.stringify(await texts(p)));
+    chk(await p.evaluate(() => document.getElementById("lb-find").open && document.getElementById("lb-pop-lang").querySelector(".pop__text").textContent === "Polish"), "Language keeps the sheet open, its pop-up showing the language chosen");
+    await p.keyboard.press("Escape");
     chk(await p.evaluate(() => { try { const c = JSON.parse(localStorage.getItem("tt:lb-choice")); return c.kind === "words" && c.test === "words-100" && localStorage.getItem("tt:lb-lang") === "pl"; } catch { return false; } }), "and each choice is remembered in this browser");
     await p.click('#lb-periods [data-win="all"]');
     /* The address changes before the board's answer clears the reset. */
     await p.waitForFunction(() => /period=all/.test(location.search) && !document.getElementById("lb-reset").textContent, null, { timeout: 8000 }).catch(() => {});
     chk(/period=all/.test((await texts(p)).search) && (await texts(p)).reset === "" && (await texts(p)).seg === "all", "the All time tab: its period in the address, and no reset", JSON.stringify(await texts(p)));
+    await openFind();
     await p.click('#lb-kind [data-kind="daily"]');
     await p.waitForFunction(() => /daily/.test(location.search) && /^Resets in/.test(document.getElementById("lb-reset").textContent), null, { timeout: 8000 }).catch(() => {});
     const d = await texts(p);
@@ -405,13 +448,15 @@ if (B && built && API) {
     await p.click('#lb-kind [data-kind="code"]');
     await p.waitForFunction(() => /code-/.test(location.search), null, { timeout: 8000 }).catch(() => {});
     chk((await texts(p)).lang === null && /^[A-Z]/.test((await texts(p)).test || ""), "Code's Which is the language of the code, with no Language");
-    /* Search. */
+    /* Search, in the sheet. */
     await p.fill("#lb-search", "60 polish");
     const hits = await p.evaluate(() => ({ list: [...document.querySelectorAll("#lb-search-results .lb-search__hit")].map((b) => b.textContent), said: document.getElementById("lb-search-said").textContent }));
     chk(hits.list[0] === "60 seconds, Polish" && /^\d+ boards? found\.$/.test(hits.said), "the search finds a board by words, and says how many", JSON.stringify(hits));
     await p.press("#lb-search", "Enter");
     await p.waitForFunction(() => /board=time-60-pl/.test(location.search), null, { timeout: 8000 }).catch(() => {});
     chk(/board=time-60-pl/.test(await p.evaluate(() => location.search)) && (await texts(p)).lang === "Polish", "Enter shows the first board found, and the choices follow it");
+    chk(await p.evaluate(() => !document.getElementById("lb-find").open), "and closes the sheet");
+    await openFind();
     await p.fill("#lb-search", "zzzz");
     chk((await p.textContent("#lb-search-said")) === "No board has those words." && await p.evaluate(() => document.getElementById("lb-search-results").hidden), "nothing found says so");
     await p.fill("#lb-search", "");
@@ -438,6 +483,17 @@ if (B && built && API) {
     const { ctx, p } = await open({ width, signedIn: true });
     await ready(p);
     await p.waitForTimeout(300);
+    const page = await p.evaluate(() => {
+      const ys = [...document.querySelectorAll("#lb-yours-list .lb-yours__btn")];
+      const list = document.getElementById("lb-yours-list");
+      const head = document.getElementById("lb-boardhead").getBoundingClientRect(), change = document.getElementById("lb-change").getBoundingClientRect();
+      return { yours: ys.length, yoursLines: new Set(ys.map((b) => Math.round(b.offsetTop))).size, yoursCut: ys.filter((b) => b.scrollWidth > b.clientWidth + 1).map((b) => b.textContent), yoursX: getComputedStyle(list).overflowX,
+        change: Math.round(change.height), changeIn: change.right <= innerWidth + 0.5 && change.top >= head.top - 0.5 };
+    });
+    chk(page.yours >= 2 && page.yoursLines === 1 && !page.yoursCut.length && page.yoursX === "auto" && page.change >= 44 && page.changeIn, `at ${width} px: your boards on one line that scrolls inside itself, no button's words cut; Change board 44 px, beside the board's name`, JSON.stringify(page));
+    await p.click("#lb-change");
+    await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    await p.waitForTimeout(300);
     const m = await p.evaluate(() => {
       const rows = [...document.querySelectorAll(".chips")].filter((r) => r.getClientRects().length).map((r) => {
         const chips = [...r.querySelectorAll(".chip")];
@@ -447,16 +503,21 @@ if (B && built && API) {
       });
       const tabs = document.getElementById("lb-periods");
       const tabTops = new Set([...tabs.querySelectorAll("[role=tab]")].map((b) => Math.round(b.offsetTop)));
-      const targets = [...document.querySelectorAll(".chip, .lb-tab, .lb__fold-btn, .lb__play, .lb__filters-open, .lb-stand__go, .lb-list__go, .lb-card__acts .btn, .lb__act-btn, .lb-search__box")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height));
+      const pop = document.getElementById("lb-pop-lang"), popText = pop.querySelector(".pop__text"), sheet = document.getElementById("lb-find").getBoundingClientRect();
+      const box = document.getElementById("lb-search"), icon = document.querySelector(".lb-search__icon .icon");
+      const clear = icon.getBoundingClientRect().right + 2 <= box.getBoundingClientRect().left + parseFloat(getComputedStyle(box).paddingLeft);
+      const lang = { clear, h: Math.round(pop.getBoundingClientRect().height), cut: popText.scrollWidth > popText.clientWidth + 1 || getComputedStyle(popText).textOverflow === "ellipsis", options: document.getElementById("lb-lang").options.length, inSheet: sheet.left >= -0.5 && sheet.right <= innerWidth + 0.5 };
+      const targets = [...document.querySelectorAll(".chip, .lb-tab, .lb__fold-btn, .lb__play, .lb__filters-open, .lb-stand__go, .lb-list__go, .lb-yours__btn, .lb__change, .lb-find .pop, .lb__act-btn, .lb-search__box")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().height));
       const names = [...document.querySelectorAll(".lb__open")].every((o) => o.scrollWidth <= o.clientWidth + 1);
-      return { rows, tabLines: tabTops.size, targets: Math.min(...targets), names, wide: document.documentElement.scrollWidth - innerWidth,
+      return { rows, lang, tabLines: tabTops.size, targets: Math.min(...targets), names, wide: document.documentElement.scrollWidth - innerWidth,
         acc: getComputedStyle(document.querySelector("#lb-table td.lb__acc")).display, when: getComputedStyle(document.querySelector("#lb-table td.lb__when")).display,
         act: getComputedStyle(document.querySelector("#lb-table td.lb__act")).display, actHead: getComputedStyle(document.querySelector("#lb-table th.lb__act")).display,
         actWord: (() => { const w = document.querySelector("#lb-table .lb__act-word"); const r = w.getBoundingClientRect(); return r.width > 1 ? "shown" : "hidden"; })(),
         rk: (() => { const k = document.querySelector(".lb__rk"), cs = getComputedStyle(k), r = k.getBoundingClientRect(); return { display: cs.display, hidden: cs.position === "absolute" && r.width <= 1 && r.height <= 1, text: k.textContent }; })() };
     });
-    chk(m.rows.length === 3 && m.rows.every((r) => r.lines === 1 && r.h <= r.chipH + 8 && r.overflowX === "auto" && !r.cut.length) && m.tabLines === 1, `at ${width} px: What, Which and Language each on one line, scrolling inside themselves, no chip's words cut; the tabs on one line`, JSON.stringify(m.rows));
-    chk(width >= 1440 || m.rows.find((r) => r.id === "lb-lang").scrolls, `at ${width} px: the Language row is wider than the screen, so it scrolls`, JSON.stringify(m.rows.map((r) => [r.id, r.scrolls])));
+    chk(m.rows.length === 2 && m.rows.every((r) => r.lines === 1 && r.h <= r.chipH + 8 && r.overflowX === "auto" && !r.cut.length) && m.tabLines === 1, `at ${width} px: in the sheet, What and Which each on one line, scrolling inside themselves, no chip's words cut; the tabs on one line`, JSON.stringify(m.rows));
+    chk(m.lang.clear, `at ${width} px: the search's words start clear of its icon`, JSON.stringify(m.lang));
+    chk(m.lang.h >= 44 && !m.lang.cut && m.lang.options >= 30 && m.lang.inSheet, `at ${width} px: Language is one pop-up list of every language, 44 px, its name never cut, and the sheet fits the screen`, JSON.stringify(m.lang));
     chk(m.targets >= 44 && m.names && m.wide <= 0, `at ${width} px: 44 px targets, no name cut, no sideways scroll of the page`, JSON.stringify({ targets: m.targets, names: m.names, wide: m.wide }));
     /* The rank's name leaves only the eye (release 252): a screen reader
        still hears it, since the patch on the picture says nothing. */
@@ -554,14 +615,19 @@ if (B && built && API) {
         chk(!base.layer, `${where}: nothing in a row is stretched over the page by a positioned layer`);
         if (width === 390 && !noPole) chk(base.wpm === "83.84", "the row shows the board's speed to two places, as it keeps it (release 257)", base.wpm);
         /* Each control lands on itself. */
-        const controls = ["#lb-play", "#lb-filters-open", "#lb-pin", "#lb-more-open", '#lb-kind [data-kind="timed"]', '#lb-test [data-test="time-60"]', '#lb-lang [data-lang="en"]', '#lb-periods [data-win="all"]', '#lb-periods [data-win="week"]', "#lb-search"];
+        const controls = ["#lb-play", "#lb-filters-open", "#lb-pin", "#lb-more-open", "#lb-change", '#lb-periods [data-win="all"]', '#lb-periods [data-win="week"]'];
         const landed = {};
         for (const sel of controls) landed[sel] = await lands(p, sel);
+        await p.click("#lb-change");
+        await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+        for (const sel of ['#lb-kind [data-kind="timed"]', '#lb-test [data-test="time-60"]', "#lb-pop-lang", "#lb-search"]) landed[sel] = await lands(p, sel);
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(200);
         const missed = Object.entries(landed).filter(([s, v]) => v !== "ok" && !(v === "absent" && s === "#lb-pin"));
-        chk(!missed.length, `${where}: a press on Play, More filters, Pin, More, a chip of each row, the tabs and the search lands on it, not on the row`, JSON.stringify(landed));
+        chk(!missed.length, `${where}: a press on Play, More filters, Pin, More, Change board and the tabs lands on it, not on the row; in the sheet, a chip of each row, Language and the search`, JSON.stringify(landed));
         /* Pressed, each does its own job, and none opens the run. */
         const did = {};
-        for (const [sel, sheet] of [["#lb-filters-open", "#lb-filters"], ["#lb-more-open", "#lb-more"]]) {
+        for (const [sel, sheet] of [["#lb-filters-open", "#lb-filters"], ["#lb-more-open", "#lb-more"], ["#lb-change", "#lb-find"]]) {
           const c = await centre(p, sel);
           if (!c) { did[sel] = "absent"; continue; }
           await p.mouse.click(c.x, c.y);
@@ -570,7 +636,7 @@ if (B && built && API) {
           await p.keyboard.press("Escape");
           await p.waitForTimeout(250);
         }
-        for (const sel of ["#lb-pin", '#lb-kind [data-kind="timed"]', '#lb-periods [data-win="all"]']) {
+        for (const sel of ["#lb-pin", '#lb-periods [data-win="all"]']) {
           const c = await centre(p, sel);
           if (!c) { did[sel] = "absent"; continue; }
           await p.mouse.click(c.x, c.y);
@@ -584,9 +650,9 @@ if (B && built && API) {
         await p.click('#lb-periods [data-win="week"]').catch(() => {});
         await p.waitForSelector("#lb-rows tr.lb__row", { timeout: 8000 }).catch(() => {});
         await p.waitForTimeout(300);
-        chk(did["#lb-filters-open"].own && !did["#lb-filters-open"].run && did["#lb-more-open"].own && !did["#lb-more-open"].run
+        chk(did["#lb-filters-open"].own && !did["#lb-filters-open"].run && did["#lb-more-open"].own && !did["#lb-more-open"].run && did["#lb-change"].own && !did["#lb-change"].run
           && Object.values(did).every((v) => v === true || v === "absent" || !v.run) && did.period,
-          `${where}: More filters and More open their own sheets, All time changes the period, and Pin, a chip and the tabs open no run`, JSON.stringify(did));
+          `${where}: More filters, More and Change board open their own sheets, All time changes the period, and Pin and the tabs open no run`, JSON.stringify(did));
         /* White space: beside the pop-up buttons, between the board and
            Play, beside Play, and under the foot. */
         const blanks = await p.evaluate(() => {

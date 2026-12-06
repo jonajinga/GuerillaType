@@ -18,16 +18,18 @@ pageSlug: leaderboards
     that starts exactly that ranked run ("Try for 11th", "Get ranked").
     Beside it, when the board resets and how you finished the period
     before (lb/standing.js).
-  - Your boards, signed in: up to four cards worked out from your own
-    runs and pins (the setup you type most in your language, the Daily,
-    your pins, a second language you type), each with your place, the
-    gap, Start and Board.
-  - Every board, in three choices: What, Which and Language, each a row
-    of chips that never wraps (it scrolls sideways inside itself), a box
-    that finds a board by words, and the list of the boards of the What
-    chosen: the boards with typists first, then the empty ones, marked
-    Open, with Take 1st place. Quote boards are reached from the quote
-    itself, not from here.
+  - Your boards, signed in: one line of up to four small buttons worked
+    out from your own runs and pins (the setup you type most in your
+    language, the Daily, your pins, a second language you type), each
+    named for its board and opening it at once.
+  - The board's name, with Change board beside it. Change board opens
+    every board in one sheet (#lb-find, a modal dialog; lb/finder.js):
+    a box that finds a board by words, What and Which, each a row of
+    chips that never wraps (it scrolls sideways inside itself), Language
+    as a pop-up list, and the list of the boards of the What chosen: the
+    boards with typists first, then the empty ones, marked Open, with
+    Take 1st place. Quote boards are reached from the quote itself, not
+    from here.
   - The board: one board at a time, as a real table (a caption, a
     header for each column and each row) in larger type: Place, Typist,
     Speed, Accuracy, When, and an action (Watch, Race the place above
@@ -83,41 +85,19 @@ pageSlug: leaderboards
     </div>
   </section>
 
-  {#- Your boards (signed in): up to four cards. -#}
-  <section class="lb-yours" id="lb-yours" aria-labelledby="lb-yours-title" hidden>
-    <h2 class="lb-section__title" id="lb-yours-title">Your boards</h2>
+  {#- Your boards (signed in): one line of up to four buttons, each
+      showing one of your boards here. -#}
+  <nav class="lb-yours" id="lb-yours" aria-labelledby="lb-yours-title" hidden>
+    <h2 class="lb-yours__title" id="lb-yours-title">Your boards</h2>
     <ul class="lb-yours__list" id="lb-yours-list"></ul>
-  </section>
+  </nav>
 
-  {#- Every board, in three choices, and the box that finds one. -#}
-  <section class="lb-find" aria-labelledby="lb-find-title">
-    <h2 class="lb-section__title" id="lb-find-title">Every board, in three choices</h2>
-    <div class="lb-search" role="search">
-      <label class="visually-hidden" for="lb-search">Find a board</label>
-      <span class="lb-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>
-      <input class="lb-search__box" id="lb-search" type="search" placeholder="60 polish, python, daily" autocomplete="off" spellcheck="false" aria-controls="lb-search-results" aria-describedby="lb-search-said">
-      <span class="visually-hidden" id="lb-search-said" role="status"></span>
-      <ul class="lb-search__results" id="lb-search-results" hidden></ul>
-    </div>
-    {#- The rows' chips are drawn by the script (lb/picker-ui.js); the
-        room is held from the first paint. -#}
-    <div class="lb__controls" id="lb-controls" hidden>
-      <div class="chips-field" id="lb-what">
-        <span class="chips-field__label" id="lb-kind-label">What</span>
-        <div class="chips" id="lb-kind" role="toolbar" aria-labelledby="lb-kind-label"></div>
-      </div>
-      <div class="chips-field" id="lb-which" hidden>
-        <span class="chips-field__label" aria-hidden="true">Which</span>
-        <div class="chips" id="lb-test" role="toolbar" aria-label="Which"></div>
-      </div>
-      <div class="chips-field" id="lb-language" hidden>
-        <span class="chips-field__label" id="lb-lang-label">Language</span>
-        <div class="chips" id="lb-lang" role="toolbar" aria-labelledby="lb-lang-label"></div>
-      </div>
-    </div>
-    {#- The boards of the What chosen, in the language chosen. -#}
-    <ul class="lb-list" id="lb-list" aria-label="Boards" hidden></ul>
-  </section>
+  {#- The board's name, and Change board, which opens every board in
+      one sheet (below). -#}
+  <div class="lb__boardhead" id="lb-boardhead" hidden>
+    <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
+    <button type="button" class="btn lb__change" id="lb-change" aria-haspopup="dialog" aria-controls="lb-find" aria-describedby="lb-heading">{% inlineSvg "arrow-left-right" %}<span>Change board</span></button>
+  </div>
 
   {#- Games and Endless: their boards are on pages of their own. -#}
   <div class="glist lb__link" id="lb-link" hidden>
@@ -127,7 +107,6 @@ pageSlug: leaderboards
   </div>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
-    <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
     <div class="lb__tabs-bar">
       <div class="lb-tabs" id="lb-periods" role="tablist" aria-label="Period" hidden></div>
       <button type="button" class="btn btn--quiet lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>More filters</span></button>
@@ -211,9 +190,52 @@ pageSlug: leaderboards
   </div>
 </dialog>
 
+{# Change board (release 275, the owner's design of December 1, 2026):
+   every board in one sheet. A box that finds a board by words; What and
+   Which as rows of chips that never wrap (each scrolls sideways inside
+   itself); Language as a pop-up button; and the boards of the What
+   chosen, in the language chosen, the ones with typists first, then the
+   empty ones, marked Open, with Take 1st place. Choosing a board closes
+   the sheet and shows it; What and Language keep it open. Quote boards
+   are reached from the quote itself. A native dialog: focus moves in,
+   Escape closes it, and focus goes back to Change board. #}
+<dialog class="sheet lc-sheet lb-find" id="lb-find" aria-labelledby="lb-find-title">
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head">
+    <h2 class="sheet__title" id="lb-find-title" tabindex="-1">Change board</h2>
+    <button type="button" class="sheet__close" aria-label="Close" data-lb-find-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="sheet__body lc-sheet__body">
+    <div class="lb-search" role="search">
+      <label class="visually-hidden" for="lb-search">Find a board</label>
+      <span class="lb-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>
+      <input class="lb-search__box" id="lb-search" type="search" placeholder="60 polish, python, daily" autocomplete="off" spellcheck="false" aria-controls="lb-search-results" aria-describedby="lb-search-said">
+      <span class="visually-hidden" id="lb-search-said" role="status"></span>
+      <ul class="lb-search__results" id="lb-search-results" hidden></ul>
+    </div>
+    {#- The chips are drawn by the script (lb/picker-ui.js). -#}
+    <div class="lb__controls" id="lb-controls" hidden>
+      <div class="chips-field" id="lb-what">
+        <span class="chips-field__label" id="lb-kind-label">What</span>
+        <div class="chips" id="lb-kind" role="toolbar" aria-labelledby="lb-kind-label"></div>
+      </div>
+      <div class="chips-field" id="lb-which" hidden>
+        <span class="chips-field__label" aria-hidden="true">Which</span>
+        <div class="chips" id="lb-test" role="toolbar" aria-label="Which"></div>
+      </div>
+      <div class="chips-field" id="lb-language" hidden>
+        <span class="chips-field__label" id="lb-lang-label">Language</span>
+        <label class="pop lb__lang-pop" id="lb-pop-lang"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-lang" aria-labelledby="lb-lang-label"></select></label>
+      </div>
+    </div>
+    {#- The boards of the What chosen, in the language chosen. -#}
+    <ul class="lb-list" id="lb-list" aria-label="Boards" hidden></ul>
+  </div>
+</dialog>
+
 {# More filters (plans/boards.md, L1; release 275): the window, with This
    month and the arrows to the closed periods, the layout, and Everyone
-   or Friends when signed in. The three choices and the period's tabs
+   or Friends when signed in. Change board and the period's tabs
    are on the page. A change shows its board at once;
    the address carries it, so a board can be shared. The sheet opens
    nothing over itself. #}

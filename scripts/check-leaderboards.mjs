@@ -305,7 +305,7 @@ try {
      request (check-leaderboards-hub holds the controls). Release 275 (the
      owner's design of December 1, 2026) adds two more, each public with
      no cookie: the week before, for how it finished, and the figures of
-     the list under the three choices (GET /lb/hub). */
+     the list in Change board's sheet (GET /lb/hub). */
   await ap.goto(B + "/leaderboards/", { waitUntil: "load" });
   await ap.waitForSelector("#lb-board:not([hidden])", { timeout: 15000 });
   await ap.waitForTimeout(600);
@@ -321,8 +321,8 @@ try {
   /* The owner's look-round (15 November 2026): Remove my entries is
      never on the page itself, only in More. */
   chk(await ap.evaluate(() => !!document.getElementById("lb-remove").closest("dialog#lb-more") && !/Your entries|comes off every board at once/.test(document.querySelector("main").textContent)), "Remove my entries and its sentence are not on the page");
-  /* Release 275: What, Which and Language are rows of chips above the
-     board, the period its tabs; the window, the layout and who are in
+  /* Release 275: What, Which and Language are in Change board's sheet,
+     the period the board's tabs; the window, the layout and who are in
      More filters. */
   const head = await ap.evaluate(() => ({
     tabs: document.querySelectorAll(".lb__tabs, [data-board]").length, h: document.getElementById("lb-heading").textContent,
@@ -340,10 +340,12 @@ try {
   await ap.selectOption("#lb-window-pick", "month");
   await ap.waitForFunction(() => /period=\d{4}-\d{2}(&|$)/.test(location.search), null, { timeout: 5000 }).catch(() => {});
   await ap.click("#lb-filters .lc-sheet__foot [data-lb-close]");
+  await ap.click("#lb-change");
+  await ap.waitForSelector("#lb-find[open]", { timeout: 5000 });
+  await ap.selectOption("#lb-lang", "pl");
   await ap.click('#lb-test [data-test="time-60-pn"]');
-  await ap.click('#lb-lang [data-lang="pl"]');
   await ap.waitForFunction(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish", null, { timeout: 10000 }).catch(() => {});
-  chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "a chip pressed shows its board at once, and the address carries it", await ap.evaluate(() => location.search));
+  chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "in Change board, a language and a chip chosen show their board at once, and the address carries it", await ap.evaluate(() => location.search));
   chk(anonApi.some((x) => x.p.startsWith("/lb/time-60-pn-pl?period=")), "and asks for that board", anonApi.map((x) => x.p).join(", "));
   /* Q, signed out: Play is there for the board shown, and opens sign-in. */
   await ap.waitForSelector("#lb-play:not([hidden])", { timeout: 10000 }).catch(() => {});
@@ -353,23 +355,22 @@ try {
   chk(new URL(ap.url()).hash === "#account-card", "and it opens sign-in", ap.url());
   await ap.evaluate(() => { try { localStorage.removeItem("tt:lb-lang"); } catch {} });
 
-  /* The Ranked runs page (release 275): a card per run, each with Start
-     and See the board; signed out it asks for nothing and says an
-     account is needed. */
+  /* The Ranked runs page (release 275): a row per run, each its one
+     link; signed out it asks for nothing and says an account is needed. */
   anonApi = [];
   await ap.goto(B + "/ranked/", { waitUntil: "load" });
   await ap.waitForTimeout(900);
   const rk = await ap.evaluate(() => ({
-    cards: [...document.querySelectorAll(".rk-card [data-ranked-go]")].map((a) => [a.getAttribute("href"), a.textContent.trim()]),
-    start: document.getElementById("ranked-start").textContent.trim(), startHref: document.getElementById("ranked-start").getAttribute("href"),
+    cards: [...document.querySelectorAll(".rk-row [data-ranked-go]")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label") || ""]),
+    start: document.getElementById("ranked-start").getAttribute("aria-label"), startHref: document.getElementById("ranked-start").getAttribute("href"),
     standing: document.getElementById("ranked-standing").hidden,
     reset: (document.querySelector("[data-ranked-reset]") || {}).textContent || "",
     signedOut: !document.getElementById("ranked-signed-out").hidden,
     info: (document.querySelector(".page-title .info-btn") || {}).getAttribute?.("href") || "",
   }));
-  chk(rk.cards.length === 7 && rk.cards.every((r) => r[0] === "/you/account/" && r[1] === "Sign in") && rk.start === "Sign in" && rk.startHref === "/you/account/", "signed out, every card of the Ranked runs page, Another run's too, reads Sign in", JSON.stringify(rk));
+  chk(rk.cards.length === 7 && rk.cards.every((r) => r[0] === "/you/account/" && /: Sign in$/.test(r[1])) && rk.start === "2 minutes: Sign in" && rk.startHref === "/you/account/", "signed out, every row of the Ranked runs page, Another run's too, leads to Sign in and says so", JSON.stringify(rk));
   chk(rk.standing, "and shows no standing line");
-  chk(/^Resets in /.test(rk.reset), "the daily card says when its board resets", rk.reset);
+  chk(/^(\d+ h \d+ min|\d+ min) left$/.test(rk.reset), "Today's title says how long its board has left", rk.reset);
   chk(rk.info === "/guide/#ranked-runs", "the rules are in the guide, behind the information button", rk.info);
   chk(rk.signedOut && anonApi.length === 0, "it says an account is needed, and asks the API for nothing", anonApi.map((x) => x.p).join(", "));
   anonApi = [];
@@ -489,7 +490,7 @@ try {
   chk(plSub.accepted === true && plSub.board === "daily-pl", "the service replays it against the same Polish words and takes it", JSON.stringify(plSub).slice(0, 160));
   await pa.goto(`${B}/leaderboards/?board=daily-pl`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: (document.querySelector('#lb-lang [aria-pressed="true"]') || {}).dataset?.lang, test: (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).dataset?.kind }));
+  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, test: (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).dataset?.kind }));
   chk(pl.h === "Daily 50 words, Polish" && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(pl.day) && pl.lang === "pl" && pl.test === "daily", "the Polish daily board, its day in words between the arrows, with Daily and Polish chosen above the board", JSON.stringify(pl));
   chk(/^Resets in (\d+ d \d+ h|\d+ h \d+ min|\d+ min)$/.test(pl.reset), "it says how long is left until it resets (release 202)", pl.reset);
   /* The day before, and back: the daily board keeps its days. */
@@ -613,11 +614,11 @@ try {
   await pa.waitForFunction(() => !document.getElementById("ranked-standing").hidden && document.querySelector('[data-stand="best"]') && !document.querySelector('[data-stand="best"]').hidden, null, { timeout: 15000 }).catch(() => {});
   const stand = await pa.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-stand]")].map((d) => [d.dataset.stand, d.hidden ? null : d.querySelector("dd").textContent])));
   chk(stand.place === "Not entered" && /^\d+(\.\d{2})? wpm$/.test(stand.best || "") && !stand.rating, "signed in, the standing line has my place on the chosen board (60 seconds, not entered), my best this week, and no rating tier I do not have", JSON.stringify(stand));
-  chk(await pa.evaluate(() => document.getElementById("ranked-signed-out").hidden && document.getElementById("ranked-start").textContent.trim() === "Get ranked"), "no line about needing an account, and Another run's button is named for the goal: Get ranked, on a board I am not on (release 275)");
-  /* Every ranked run there is is a choice or a card (release 202; a card
+  chk(await pa.evaluate(() => document.getElementById("ranked-signed-out").hidden && document.querySelector("#ranked-start [data-ranked-goal]").textContent.trim() === "Get ranked"), "no line about needing an account, and Another run's button is named for the goal: Get ranked, on a board I am not on (release 275)");
+  /* Every ranked run there is is a choice or a row (release 202; a row
      per run since release 275). */
   const reach = await pa.evaluate(async () => {
-    const seen = new Set([...document.querySelectorAll(".rk-card:not(.rk-card--choice) [data-ranked-go]")].map((a) => new URL(a.href).searchParams.get("ranked")));
+    const seen = new Set([...document.querySelectorAll(".rk-row:not(.rk-row--choice) [data-ranked-go]")].map((a) => new URL(a.href).searchParams.get("ranked")));
     const t = document.getElementById("ranked-test"), l = document.getElementById("ranked-length"), pn = document.getElementById("ranked-pn");
     const set = (el, v) => { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
     for (const test of [...t.options].map((o) => o.value)) {
@@ -631,7 +632,7 @@ try {
     set(t, "time"); set(l, "time-60");
     return [...seen];
   });
-  chk(JSON.stringify([...reach].sort()) === JSON.stringify([...BOARD_ORDER].sort()), `each of the ${BOARD_ORDER.length} ranked runs is a choice or a card`, JSON.stringify(BOARD_ORDER.filter((b) => !reach.includes(b))));
+  chk(JSON.stringify([...reach].sort()) === JSON.stringify([...BOARD_ORDER].sort()), `each of the ${BOARD_ORDER.length} ranked runs is a choice or a row`, JSON.stringify(BOARD_ORDER.filter((b) => !reach.includes(b))));
   const [tapTicket] = await Promise.all([
     pa.waitForResponse((r) => r.url() === `${API}/lb/ticket` && r.request().method() === "POST", { timeout: 20000 }),
     pa.click("#ranked-start"),

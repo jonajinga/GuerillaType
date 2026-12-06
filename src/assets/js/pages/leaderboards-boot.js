@@ -27,8 +27,8 @@
    Who asks for what, which is the part of this page that matters most:
 
    - The board loads on open, for everyone (plans/quiet.md, section 7,
-     answer 2), and so do the figures of the list under the three
-     choices (GET /lb/hub: each board's count, first place and, signed
+     answer 2), and so do the figures of the list in Change board's
+     sheet (GET /lb/hub: each board's count, first place and, signed
      in, your place) and the period before the one shown (how it
      finished). Signed out, each is the public answer, the same for
      everyone, with no cookie, and the service keeps nothing about the
@@ -36,8 +36,8 @@
 
    - A signed-in person's board is personal: their own row and rank
      even outside the top 100, the five places either side of it, the
-     people they blocked left out, and a friends filter. Your boards ask
-     for your places (GET /lb/mine) and each of their boards.
+     people they blocked left out, and a friends filter. Your boards are
+     worked out in the browser and ask for nothing.
 
    Nothing on the page is free text from anyone: a row is a generated
    handle, numbers and a date. Report has three fixed reasons and no box
@@ -61,7 +61,8 @@ import { mountSearch } from "../lb/search-ui.js";
 import { mountPicker, leftShort, links } from "../lb/picker-ui.js";
 import { myPicture } from "../social/my-picture.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
-import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords } from "../lb/standing.js";
+import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
+import { mountFinder } from "../lb/finder.js";
 import { whenText, tick } from "../lb/countdown.js";
 import { boardFor, boardSpec, boardTest, boardLang, periodOf, periodStart, windowOf, shiftPeriod, layoutName, isRankedLayout, testHasLanguages, QUOTE_BOARD_RE } from "../engine/ranked.js";
 import { confirmModal } from "../util/modal.js";
@@ -317,7 +318,21 @@ function paintControls() {
   el.moreOpen.hidden = !signedIn();
   if (!signedIn() && el.more.open) el.more.close();
   el.controls.hidden = false;
+  /* The board's name, before its rows come: Change board sits beside
+     it, so a choice can be made whether the board loads or not. */
+  if (!linkKind() && (!current || current.board !== board())) el.heading.textContent = boardName(board());
+  if (finder) finder.show();
   paintLink();
+  paintYoursMark();
+}
+
+/* Your boards: the one on screen is marked. */
+function paintYoursMark() {
+  const on = quote || linkKind() ? null : board();
+  for (const b of el.yoursList.querySelectorAll("[data-board]")) {
+    if (b.dataset.board === on) b.setAttribute("aria-current", "true");
+    else b.removeAttribute("aria-current");
+  }
 }
 
 /* Games and Endless: the choice leads to the page of the game or the
@@ -337,6 +352,7 @@ function paintLink() {
   link = one.id;
   el.linkA.href = one.href;
   el.linkName.textContent = `${one.title} boards`;
+  el.heading.textContent = (kindById(kind) || {}).name || "Leaderboard";
   picker.paint({ kind, test, quote: false, lang, link, win: "", periods: "none" });
   paintList();
 }
@@ -858,80 +874,33 @@ function chooseBoard(b) {
   if (testHasLanguages(test)) { lang = boardLang(b); try { localStorage.setItem(LANG_KEY, lang); } catch {} }
   link = null;
   period = null;
+  if (finder) finder.close();
   go();
-  try { el.boardBox.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch {}
 }
 
 /* ── Your boards (release 275) ──────────────────────────────────────
-   Signed in: up to four cards (lb/standing.js yourBoards), each with
-   your place this period, the gap to the place above, Start (named for
-   the goal) and Board. One request for your places (GET /lb/mine), and
-   one for each board you are on, for the place above yours. */
-/* The rows that hold the place above `rank` and the tenth: the top 100,
-   and the places around yours when the top 100 does not reach it. */
-async function rowsNear(lb, b, rank) {
-  let rows = [];
-  try { rows = (await lb.getBoard(b)).entries || []; } catch {}
-  if (!rows.some((e) => e.rank === rank - 1)) {
-    try { rows = [...rows, ...((await lb.getBoard(b, { near: true })).entries || [])]; } catch {}
-  }
-  return rows;
-}
-let yoursSeq = 0;
-async function paintYours() {
-  const mineSeq = ++yoursSeq;
+   Signed in: one line of up to four buttons (lb/standing.js
+   yourBoards), each naming a board, such as "60 seconds · English"; a
+   press shows it here, and the one on screen is marked. Nothing is
+   asked of the service for them: your place is in Your place, on the
+   board itself. */
+function paintYours() {
   if (!signedIn()) { el.yours.hidden = true; return; }
   let p = null;
   try { p = getActive(); } catch {}
   const picks = yourBoards({ runs: (p && Array.isArray(p.sessions)) ? p.sessions : [], pins: pinsOf(p), lang });
   if (!picks.length) { el.yours.hidden = true; return; }
-  const lb = await loadApi();
-  let places = new Map();
-  try {
-    const d = await lb.getMine();
-    places = new Map((d.entries || []).map((e) => [e.board, e]));
-  } catch { /* places unknown: the cards still start the runs */ }
-  const cards = await Promise.all(picks.map(async ({ board: b }) => {
-    const spec = boardSpec(b);
-    const open = periodOf(fixedWindow(spec) || "week", now());
-    const m = places.get(b);
-    const me = m && m.period === open && m.rank > 0 ? m : null;
-    let rows = [];
-    if (me && me.rank > 1) rows = await rowsNear(lb, b, me.rank);
-    return { b, me, open, rows };
-  }));
-  if (mineSeq !== yoursSeq) return;
-  el.yoursList.replaceChildren(...cards.map(({ b, me, open, rows }) => {
+  const on = quote || linkKind() ? null : board();
+  el.yoursList.replaceChildren(...picks.map(({ board: b }) => {
     const li = document.createElement("li");
-    li.className = "lb-card";
-    const h = document.createElement("h3");
-    h.className = "lb-card__name";
-    h.textContent = boardName(b);
-    const place = document.createElement("p");
-    place.className = "lb-card__place";
-    place.textContent = placeLine({ rank: me ? me.rank : 0, total: me && me.total, period: open, board: b, now: now() }).replace(/ · .*$/, "");
-    const gapText = gapLine({ me, rows, unit: UNIT, total: me && me.total });
-    const acts = document.createElement("div");
-    acts.className = "lb-card__acts";
-    const start = document.createElement("a");
-    start.className = "btn btn--primary btn--small";
-    start.href = runHref(b);
-    start.textContent = goalLabel(me);
-    const see = document.createElement("button");
-    see.type = "button";
-    see.className = "btn btn--small";
-    see.textContent = "Board";
-    see.setAttribute("aria-label", `Board: ${boardName(b)}`);
-    see.addEventListener("click", () => chooseBoard(b));
-    acts.append(start, see);
-    li.append(h, place);
-    if (me && gapText) {
-      const g = document.createElement("p");
-      g.className = "lb-card__gap";
-      g.textContent = gapText;
-      li.appendChild(g);
-    }
-    li.appendChild(acts);
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "btn btn--small lb-yours__btn";
+    btn.dataset.board = b;
+    btn.textContent = fieldOf(b);
+    if (b === on) btn.setAttribute("aria-current", "true");
+    btn.addEventListener("click", () => chooseBoard(b));
+    li.appendChild(btn);
     return li;
   }));
   el.yours.hidden = false;
@@ -1188,6 +1157,8 @@ const pickerHandlers = ({
     quote = null;
     test = v;
     period = null;
+    /* Which is the choice of a board: the sheet closes on it. */
+    if (finder) finder.close();
     go();
   },
   onLang(v) {
@@ -1259,7 +1230,9 @@ function wire() {
   mountSearch({ lang: () => lang, onPick: chooseBoard });
 }
 
+let finder = null;
 async function boot() {
+  finder = mountFinder();
   picker = mountPicker(pickerHandlers);
   wire();
   paintControls();
