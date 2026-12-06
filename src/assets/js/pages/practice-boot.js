@@ -65,7 +65,8 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild } from "../viz/live-keyboard.js";
+import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { blankLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater } from "../keyboards/skin.js";
@@ -4018,11 +4019,13 @@ function startEngine(target) {
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
-    /* Its shape, labels and key count (Settings > Keyboard). */
-    const look = keyboardLook(prefs);
+    /* Its shape, labels and key count (Settings > Keyboard), with the
+       active build's form and legends over them (keyboards/build.js). */
+    const look = buildLook(prefs, keyboardLook(prefs));
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
-    /* What it lights and how wide it is (Settings > Visual aids). */
-    setKeyboardMode(prefs.keyboardMode);
+    /* What it lights and how a key feels (the build, where it chose, and
+       Settings > Keyboard where it did not), and how wide it is. */
+    setKeyboardBuild(resolveBuild(prefs));
     setKeyboardSize(prefs.keyboardSize);
     setKeyboardStill(prefs.keyboardStill === true);
     /* Fading labels: which letters are learned, read once here, from the
@@ -4035,7 +4038,7 @@ function startEngine(target) {
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
     const wear = skinNow(freshProfile);
     setKeyboardSkin(wear);
-    if (!wear && prefs.plainKeyboard !== true) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
+    if (!wear && !keepsPlain(prefs)) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
@@ -7632,8 +7635,8 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
-    mountLiveKeyboard(drawnLayout(pr, next), keyboardLook(pr));
-    setKeyboardMode(pr.keyboardMode);
+    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr)));
+    setKeyboardBuild(resolveBuild(pr));
     setKeyboardSize(pr.keyboardSize);
     setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
     showLiveKeyboard(true);
@@ -7802,7 +7805,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr)))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -8851,7 +8854,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);
