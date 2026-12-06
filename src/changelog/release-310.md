@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 310
 date: 2026-12-06
-order: 999
+order: 338
 title: "Your place on the boards, and a longer text of the year"
 labels: [compete, accessibility]
 ---
