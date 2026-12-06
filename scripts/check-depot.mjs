@@ -902,8 +902,19 @@ if (B && built) {
     });
     const j1 = await view();
     chk(j1.select === "cursor-brass" && JSON.stringify(j1.group) === JSON.stringify(["cursor-brass", "cursor-pencil"].filter((x) => j1.group.includes(x))) && j1.group.length === 2, "J. Settings lists the cursors you own from the Depot, and the one worn shows as chosen", JSON.stringify(j1));
+    /* The preview draws what is chosen: the Depot cursor, or the shape. */
+    const prev = () => p.evaluate(() => {
+      const box = document.getElementById("settings-preview-text"), c = box.querySelector(".tt-caret");
+      const cs = getComputedStyle(c);
+      return { depot: box.getAttribute("data-depot-cursor"), cls: c.className, img: cs.backgroundImage !== "none" && /url\(/.test(cs.backgroundImage), w: cs.borderTopWidth };
+    });
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").hasAttribute("data-depot-cursor"), null, { timeout: 8000 }).catch(() => {});
+    const pv1 = await prev();
+    chk(pv1.depot === "cursor-brass" && pv1.img, "J. the preview draws the Depot cursor that is chosen, not the line", JSON.stringify(pv1));
     await p.selectOption("#set-caret", "underline");
     await p.waitForTimeout(200);
+    const pv2 = await prev();
+    chk(!pv2.depot && !pv2.img && /tt-caret--underline/.test(pv2.cls), "J. and the shape once a shape is chosen", JSON.stringify(pv2));
     const j2 = await view();
     chk(j2.select === "underline" && j2.shape === "underline" && j2.worn.length === 0 && j2.outfit.includes("frame-rope"), "J. a shape chosen in Settings takes the worn Depot cursor off, and keeps the rest of the outfit", JSON.stringify(j2));
     await p.selectOption("#set-caret", "cursor-pencil");
@@ -911,8 +922,12 @@ if (B && built) {
     const j3 = await view();
     chk(j3.select === "cursor-pencil" && JSON.stringify(j3.worn) === '["cursor-pencil"]' && j3.shape === "underline", "J. a Depot cursor chosen in Settings is worn, and replaces any other", JSON.stringify(j3));
     /* The Depot's own way: wear another, then take it off; Settings follows without a reload. */
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").getAttribute("data-depot-cursor") === "cursor-pencil", null, { timeout: 8000 }).catch(() => {});
+    chk((await prev()).depot === "cursor-pencil", "J. the preview follows a Depot cursor chosen in the list", JSON.stringify(await prev()));
     await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.toggleItem("cursor-brass"); });
     await p.waitForTimeout(200);
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").getAttribute("data-depot-cursor") === "cursor-brass", null, { timeout: 8000 }).catch(() => {});
+    chk((await prev()).depot === "cursor-brass", "J. and one worn in the Depot", JSON.stringify(await prev()));
     const j4 = await view();
     chk(j4.select === "cursor-brass" && JSON.stringify(j4.worn) === '["cursor-brass"]', "J. wearing one in the Depot shows as chosen in Settings", JSON.stringify(j4));
     await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.toggleItem("cursor-brass"); });
