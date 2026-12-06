@@ -1,4 +1,4 @@
-## Service
+### Service
 
 Service counts effort, apart from speed, ranks and levels. Its unit is the **service point**, and every kind of typing earns them: tests, lessons, drills, books, quotes, dictation, endurance runs, your texts, races against a shared run, calls in the dispatcher, and the rounds of the games.
 
@@ -8,4 +8,4 @@ Service counts effort, apart from speed, ranks and levels. Its unit is the **ser
 
 **Where to see it.** Stats, under Progress, shows your service points this week, last week and all time, your last run in plain words, such as "+26 time typing, −1 accuracy at 99%", and how far you are from the next milestone. Your points are counted in your browser and kept with your profile.{% if site.accounts.enabled %} Signed in, each run's points and time also go to the account service, which checks them and puts you on the [Service board](/leaderboards/service/): this week, last week and all time, with each typist's service points and time typed. The board pays no coins. The Trading Post credits a milestone only when the account service counted that week's points itself. Post my runs to the boards off keeps you off the board, and Remove my entries takes your points off it.{% endif %}
 
-**One measure of typing time.** Since December 2026 the site counts time typed one way: the gaps between keys, each one second at most, and nothing while paused. Your totals in Stats, the daily goal, missions{% if site.accounts.enabled %}, Strength in Numbers, the time-typed board{% endif %} and Service all use it. A long run counts in pieces of about {{ service.pieceMinutes }} minutes as it goes, so no run is too long to count.
+**One measure of typing time.** Since December 2026 the site counts time typed one way: the gaps between keys, each one second at most, and nothing while paused. Your totals in Stats, the daily goal, missions{% if site.accounts.enabled %}, Strength in Numbers, the time-typed board{% endif %}, and Service all use it. A long run counts in pieces of about {{ service.pieceMinutes }} minutes as it goes, so no run is too long to count.
