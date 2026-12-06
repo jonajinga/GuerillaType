@@ -25,7 +25,7 @@ import { roomState } from "../engine/quarters-state.js";
 import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
-import { deskMarkup, fillKeyboards } from "../keyboards/draw.js";
+import { deskMarkup, fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
 import { sheetCore } from "../social/item-sheet.js";
@@ -868,6 +868,8 @@ if (root) {
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   sky = livingSky({ scene, outView, inView, tokens: VARS.light, clock: clockFrom(location.search), onChange: again });
   paint();
+  /* A keyboard made with a partner (release 306) is known once the service has told the page. */
+  knowPartnerKeyboards().then((count) => { if (count) again(); });
   setView(wantView(), { animate: false, focus: false });
   for (const ev of ["gt:synced", "storage", "gt:picture", QUARTERS_EVENT]) window.addEventListener(ev, again);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") again(); });

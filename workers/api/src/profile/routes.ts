@@ -13,6 +13,7 @@ import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE } from "../../../../src/assets/js/engine/quarters.js";
 import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
+import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -270,6 +271,7 @@ export async function putPublic(request: Request, env: Env, ctx: ExecutionContex
     throw new HttpError(400, "bad_profile_id", "Malformed profile id.");
   }
   if (!isPlainObject(body.summary)) throw new HttpError(400, "bad_summary", "A summary object is required.");
+  await loadPartnerKeyboards(env);
   const summary = cleanSummary(body.summary);
   const ts = nowIso();
   if (body.auto === true && (await optedOut(env, user.id, "public_page"))) {
@@ -372,6 +374,7 @@ export async function getPublicProfile(request: Request, env: Env, handle: strin
        FROM users u JOIN public_profiles p ON p.user_id = u.id WHERE u.handle = ?`,
   ).bind(handle).first<{ id: string; handle: string; created_at: string; summary: string; updated_at: string }>();
   if (!row) throw new HttpError(404, "not_found", "No such profile.");
+  await loadPartnerKeyboards(env);
   let summary: Summary;
   try { summary = cleanSummary(JSON.parse(row.summary)); } catch { summary = cleanSummary({}); }
   const verified = await verifiedFor(env, row.id, row.handle);

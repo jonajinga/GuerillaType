@@ -46,6 +46,7 @@ import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { mountQuarters, shelfOf } from "./depot-quarters.js";
 import { mountKeyboards } from "./depot-keyboards.js";
+import { knowPartnerKeyboards } from "../keyboards/draw.js";
 
 wireOpens();
 
@@ -429,6 +430,10 @@ keyboards = mountKeyboards({
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: () => { openNow = ""; paint(); },
 });
+/* Keyboards made with partners (release 306, WQ8): in a build with
+   accounts, the list is read now and the shelf appears when it is here;
+   with accounts off, nothing is asked and nothing shows. */
+knowPartnerKeyboards().then((count) => { if (count) paint(); });
 /* ---- The switch (release 301, a third part in release 303) ----
    You, Keyboards and Quarters. The one shown is kept for the visit
    (sessionStorage, shared with Your cache) and an address that names

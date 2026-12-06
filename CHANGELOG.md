@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 306: Keyboards made with partners (2026-12-06)
+
+- New: With accounts, the Supply Depot's Keyboards part can carry keyboards made with partner makers, on a shelf of their own (Made with partners). Each is one definition by art/keyboards/schema.json kept in the account service (migration 0079, table partner_keyboards), read when the page loads (GET /keyboards/partners, cached an hour), and drawn by the same art code. The maker's name is on that keyboard's own sheet and plate only. With accounts off nothing is fetched or shown.
+- New: A partner keyboard is bought by grade (50, 150, 400 GuerillaCoin only), sold back at half and traded as any keyboard is. A retired one stays owned, sold back and traded by those who have it.
+- New: The owner's desk has a Keyboards place to add, edit, retire and put on sale again; the service checks every definition against the schema (/desk/partner-keyboards, owner only).
+- Gates: the keyboards gate checks the partner registry with the made-up maker, the depot gate checks the shelf with accounts on and off, and the Worker has tests for the routes, the checker, auth, buying, selling back, trading and retiring.
+
 ## Release 303: Keyboards, I: owned and on the desk (2026-12-06)
 
 - New: The Supply Depot and Your cache gain a third part, Keyboards (You, Keyboards, Quarters): 31 keyboards in six groups (Boards, Keycaps, Cases, Artisan keys, Cables, Wrist rests), priced by grade (50, 150, 400). A keyboard is a Depot item of a Keyboard slot, bought, sold back at half and traded as gear is, and never worn: the body always holds the G board.
