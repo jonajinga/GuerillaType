@@ -196,7 +196,7 @@ let link = null;
     if (testHasLanguages(test)) lang = boardLang(b);
   } else {
     const k = params.get("kind") || location.hash.slice(1);
-    if (k === "games" || k === "endless") { kind = k; link = params.get("pick") || ""; }
+    if (k === "games" || k === "endless" || k === "service") { kind = k; link = params.get("pick") || ""; }
   }
 }
 /* The window of a test's board, and the period on screen: null is the
@@ -295,7 +295,15 @@ function writeAddress() {
   }
 }
 
-const linkKind = () => !!(kindById(kind) || {}).link;
+const linkKind = () => { const k = kindById(kind) || {}; return !!(k.link || k.href); };
+/* The rows a link kind leads to: a game or a group's page each, or
+   Service (release 311), one page. */
+const linkRows = (id) => {
+  const k = kindById(id) || {};
+  if (k.href) return [{ id: k.id, title: "Service board", href: k.href, whole: true }];
+  return links()[id] || [];
+};
+const linkName = (g) => (g.whole ? g.title : `${g.title} boards`);
 
 /* The three choices and the period's tabs show the board on screen; the
    More filters sheet shows what applies to it. */
@@ -346,12 +354,12 @@ function paintLink() {
   el.boardBox.hidden = true;
   el.stand.hidden = true;
   say("");
-  const list = (links()[kind] || []);
+  const list = linkRows(kind);
   const one = list.find((x) => x.id === link) || list[0];
   if (!one) { el.link.hidden = true; return; }
   link = one.id;
   el.linkA.href = one.href;
-  el.linkName.textContent = `${one.title} boards`;
+  el.linkName.textContent = linkName(one);
   el.heading.textContent = (kindById(kind) || {}).name || "Leaderboard";
   picker.paint({ kind, test, quote: false, lang, link, win: "", periods: "none" });
   paintList();
@@ -787,9 +795,9 @@ async function paintList() {
   const k = kindById(kind);
   const mineSeq = ++listSeq;
   if (!k || k.own) { el.list.hidden = true; return; }
-  if (k.link) {
+  if (k.link || k.href) {
     /* A game or a group of endless runs: a row each, to its page. */
-    const items = (links()[kind] || []).map((g) => listItem({ name: `${g.title} boards`, href: g.href }));
+    const items = linkRows(kind).map((g) => listItem({ name: linkName(g), href: g.href }));
     el.list.replaceChildren(...items);
     el.list.hidden = !items.length;
     return;
@@ -1143,13 +1151,11 @@ const pickerHandlers = ({
   onKind(id) {
     if (id === kind && !quote) return;
     const k = kindById(id);
-    /* Service (release 311) has its own page. */
-    if (k.href) { location.assign(k.href); return; }
     if (k.own) { location.assign(`/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, null, lang))}`); return; }
     kind = id;
     quote = null;
     period = null;
-    if (k.link) { link = null; writeAddress(); paintControls(); return; }
+    if (k.link || k.href) { link = null; writeAddress(); paintControls(); return; }
     link = null;
     test = k.first;
     go();

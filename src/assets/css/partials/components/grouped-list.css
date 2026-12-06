@@ -117,10 +117,12 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist--plain .glist__row::before{display:none}
 .glist--plain .glist__title{padding-inline:var(--space-3)}
 
-/* What the other person sees, as a short list (release 295): small, plain
-   chips under a note, wrapping onto more lines rather than cutting. */
-.sees-chips{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);margin:var(--space-2) 0 0;padding:0 var(--space-4);list-style:none}
-.sees-chips li{margin:0;padding:2px var(--space-3);border:1px solid var(--rule);border-radius:999px;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1);overflow-wrap:anywhere}
+/* What the other person sees, as a short list (release 295): small and
+   plain under a note, run together with a middle dot between, wrapping
+   onto more lines rather than cutting. */
+.sees-list{margin:var(--space-2) 0 0;padding:0 var(--space-4);list-style:none;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
+.sees-list li{display:inline;margin:0;padding:0}
+.sees-list li+li::before{content:"\00b7";margin-inline:var(--space-2);color:var(--fg-2)}
 
 /* A few figures in a row, each a number over its label (release 296): the
    Trading Post's limits. The label comes first in the markup so that a

@@ -272,9 +272,9 @@
 /* ── Release 275 (the owner's design of December 1, 2026, "Boards,
    Redesigned") ──────────────────────────────────────────────────────
    Where you stand first, then your boards, then every board in three
-   choices, then the board as a real table in larger type. A row of
-   chips never wraps: it scrolls sideways inside itself, and a chip is as
-   wide as its words, so none is cut (CLAUDE.md). Your row is marked
+   choices, then the board as a real table in larger type. What,
+   Which and Language are pop-up buttons; a label wraps, never cut
+   (CLAUDE.md). Your row is marked
    "(you)" as well as by its color, and stays in view. */
 .lb-section__title{margin:0 0 var(--space-2);max-width:none;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.01em}
 
@@ -307,15 +307,9 @@
 @media (hover:hover){.lb-search__hit:hover{background:var(--bg-1)}}
 .lb-search__hit:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 .lb__controls{gap:var(--space-3)}
-.chips-field{display:flex;flex-direction:column;gap:4px;min-width:0}
-.chips-field[hidden]{display:none}
-.chips-field__label{font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2)}
-.chips{display:flex;flex-wrap:nowrap;gap:6px;min-width:0;padding:2px 0;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin}
-.chip{flex:none;display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0;padding:0 16px;border:1px solid var(--rule);border-radius:999px;background:var(--bg-0);color:var(--fg-0);font:inherit;font-size:var(--fs-300);line-height:1.2;white-space:nowrap;cursor:pointer}
-@media (hover:hover){.chip:hover{background:var(--bg-1)}}
-.chip[aria-pressed="true"]{border-color:var(--fg-0);background:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
-.chip:focus-visible{outline:2px solid var(--focus);outline-offset:-4px}
-.chip[aria-pressed="true"]:focus-visible{outline-color:var(--bg-0)}
+.lb__field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.lb__field[hidden]{display:none}
+.lb__field-label{font-size:var(--fs-150);font-weight:var(--fw-medium);color:var(--fg-2)}
 /* The list of the What chosen: typists first, then the open boards. */
 .lb-list{display:flex;flex-direction:column;margin:var(--space-3) 0 0;padding:0;border-top:1px solid var(--rule-soft);list-style:none}
 .lb-list[hidden]{display:none}
@@ -408,7 +402,7 @@
 /* Change board's sheet: the search, What and Which, Language and the
    list, one under another. */
 .lb-find .lb__controls{margin:0}
-.lb-find .lb__lang-pop{align-self:flex-start}
+.lb-find .lb__pop{align-self:flex-start;max-width:100%}
 
 /* Ranked runs (release 275): the runs grouped by when their boards
    start again, each group's title with how long is left; a run is one

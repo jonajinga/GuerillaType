@@ -39,12 +39,30 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
         // the page is doing with its own URL: a sign-in comes back as
         // /settings/?auth=ok or ?auth_error=..., the page reads that
         // once and strips it, and a reload in the middle loses it.
+        //
+        // And only when this page is out of date, never in the middle of
+        // a test (the owner, December 6, 2026: a test begun on the home
+        // page was replaced by a new one). The first visit after a deploy
+        // has already loaded this build, since pages and scripts come
+        // from the network first, so the new worker taking over changes
+        // nothing it needs; a reload there only threw away a test begun
+        // in the second it took. A page of an older build still reloads,
+        // so it never asks for a new build's script under an old name,
+        // but while a test is going it waits until the page is hidden.
         const hadController = !!navigator.serviceWorker.controller;
+        const ownVersion = String(window.__cssVersion || "");
+        const typing = () => !!document.querySelector('[data-state="running"]');
         let didReload = false;
-        navigator.serviceWorker.addEventListener("controllerchange", () => {
+        const reloadOnce = () => { if (!didReload) { didReload = true; location.reload(); } };
+        navigator.serviceWorker.addEventListener("controllerchange", async () => {
           if (!hadController || didReload) return;
-          didReload = true;
-          location.reload();
+          let shells = [];
+          try { shells = (await caches.keys()).filter((k) => k.startsWith("gt-shell-")); } catch { /* no caches */ }
+          if (ownVersion && shells.length && shells.every((k) => k === "gt-shell-" + ownVersion)) return;
+          if (!typing() || document.visibilityState === "hidden") { reloadOnce(); return; }
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "hidden") reloadOnce();
+          });
         });
       })
       .catch((err) => {

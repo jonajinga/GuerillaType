@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 163 new posts, one feature each, oldest first.
+-- 166 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1015,3 +1015,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-316' AND title = 'A rank you keep' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Parts for your keyboard', 'The workbench has a Parts section: keycaps, a case, a profile, an artisan key, a cable, a wrist rest, a desk mat and a voice. Choose the site''s own or a part you own. One you do not own shows its price and a link to the Supply Depot. Every keycap set, case, artisan key, cable and wrist rest you own from the Supply Depot is a part now, so any build can wear it. Nothing is sold twice, and a whole keyboard, such as the 60 percent, stays a whole keyboard. The Supply Depot sells two keycap profiles, Sculpted and Round; three voices, Deep, Quiet and Typewriter; and desk mats in olive, navy, sand and charcoal. They sell back for half. Parts can be listed on the Trading Post, like everything else in the Supply Depot. The keycaps, case and artisan key of a build show on the keyboard under your typing text, and the profile shapes its caps. A build''s parts come before the keyboard on your desk, and the keyboard on your desk before the plain one. The workbench draws your cable, wrist rest and desk mat round the keyboard, and your quarters draw them on the desk. The case of a build colors the sound of Your keyboard. A voice takes the place of the feel''s own sound: Deep is lower and heavier, Quiet is soft with little high end, and Typewriter is a sharp strike with a heavier thunk on the space bar. A part you sell or trade away goes back to the site''s own in your builds, and is worn again if you get it back.', 'live', '["typing-test","look-and-sound"]', NULL, NULL, 'release-318', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-318' AND title = 'Parts for your keyboard');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-318' AND title = 'Parts for your keyboard' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Change board, plainer', 'In Change board, What, Which and Language are now three pop-up lists, one under another, in place of rows of buttons that scrolled sideways. Every name is shown whole. When you add a rival or join a class, the list of what the other side sees is plain words with a dot between, in place of small outlined buttons.', 'live', '["compete"]', NULL, NULL, 'release-319', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-319' AND title = 'Change board, plainer');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-319' AND title = 'Change board, plainer' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your service, where you look', 'After a run, its results card says how many service points it earned and your total for the week, such as "+120 service points, 1,840 this week". A run that earned none says why, in plain words. A game''s last screen, a race against a shared run and a call in the dispatcher say the same line. Your You page shows this week''s service points and the total for all time, and each opens the Service section on Stats. Your picture''s menu shows this week''s service points under your level. Your public page shows your service points for this week and all time. Show my service points, under You, Your public page, turns it off.', 'live', '["stats","typing-test","profiles"]', NULL, NULL, 'release-999', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-999' AND title = 'Your service, where you look');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-999' AND title = 'Your service, where you look' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

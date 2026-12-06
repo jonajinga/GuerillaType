@@ -46,6 +46,14 @@
         4.5 to 1 against its cap; a light is a ring and never a fill.
      L. Settings, Keyboard has Build your keyboard, which opens the
         workbench.
+     M. Parts (release K5): eight rows after the free ones, each a choice
+        among the site's own and the parts owned; a part not owned is a
+        link to the Supply Depot with its grade and price and is not a
+        choice; wearing one writes its id to the build and takes the other
+        of its kind out; the caps, case, artisan key and profile show on the
+        keyboard and the cable, rest and mat round it; a part no longer
+        owned reads as the site's own with its id kept; every legend still
+        holds 4.5 to 1 on every colorway in both themes.
 
    Usage: node scripts/check-workbench.mjs                      (node half)
           BASE_URL=http://127.0.0.1:8765 npm run workbench      (both) */
@@ -130,7 +138,7 @@ const nav = read("src/_data/navigation.js");
 chk(/href: "\/keyboard\/"/.test(nav), "You's menu lists the workbench");
 chk(/Build your keyboard/.test(read("src/_includes/partials/guide/settings.md")), "the guide tells of the workbench");
 const lk = read("src/assets/js/viz/live-keyboard.js"), pb = read("src/assets/js/pages/practice-boot.js");
-chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\)\)/.test(pb), "the typing page draws the keyboard from the active build");
+chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\), undefined, wornFor\(freshProfile\)\)/.test(pb), "the typing page draws the keyboard from the active build");
 const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
 chk(!/keyboardEffects/.test(prof) && /"quarters", "keyboard"\]/.test(prof), "a reset leaves the builds alone, and no effects setting is kept yet");
@@ -155,7 +163,7 @@ const newPage = async (opts = {}) => {
   p.on("pageerror", (e) => errors.push(String(e)));
   return p;
 };
-const prefsOf = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences);
+const prefsOf = (p) => p.evaluate(() => { const r = JSON.parse(localStorage.getItem("tt:profiles") || "null"); return (r && r[0] && r[0].preferences) || {}; });
 const kbOf = async (p) => (await prefsOf(p)).keyboard;
 const setPrefs = (p, prefs) => p.evaluate(async (prefs) => {
   const m = await import("/assets/js/profiles.js");
@@ -187,7 +195,7 @@ const e1 = await p.evaluate(() => ({
 }));
 chk(e1.h1 === "Workbench" && e1.title, "E. the large title, in the shared part", JSON.stringify(e1.h1));
 chk(e1.caps > 40 && e1.role === "img" && e1.labelled === "wb-describe" && /staggered form/i.test(e1.desc) && /linear switches/.test(e1.desc), "E. the keyboard is drawn, and a picture to a screen reader with a sentence that says which build it is", e1.desc);
-chk(e1.open.every((o) => !o) && e1.open.length === 5 && e1.values.every((v) => v.length > 1), "E. five parts, closed, each with its value at the right", JSON.stringify(e1.values));
+chk(e1.open.every((o) => !o) && e1.open.length === 12 && e1.values.every((v) => v.length > 1), "E. four free rows and eight parts, closed, each with its value at the right", JSON.stringify(e1.values));
 chk(e1.name === "Everyday", "E. one build to start, named from the list", e1.name);
 for (const w of [390, 1440]) {
   await p.setViewportSize({ width: w, height: 900 });
@@ -294,7 +302,7 @@ await p.locator('#wb-part-lights [data-v="next"]').click();
 chk((await p.locator("#wb-part-lights .wb-swatch").count()) === 0, "F. Next key has no color to choose");
 
 /* Every control has a name, and is 44 px tall. */
-for (const id of ["form", "keycaps", "legends", "switches", "lights"]) await open(p, id);
+for (const id of ["form", "keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice", "legends", "switches", "lights"]) await open(p, id);
 const targets = await p.evaluate(() => [...document.querySelectorAll(".workbench button, .workbench a, .workbench summary, .workbench input")].filter((e) => e.getClientRects().length && !e.closest("dialog") && !e.closest("[hidden]")).map((e) => {
   const r = (e.closest("label") || e).getBoundingClientRect();
   const name = e.getAttribute("aria-label") || (e.labels && e.labels[0] && e.labels[0].textContent.trim()) || e.textContent.trim() || (e.getAttribute("aria-labelledby") && document.getElementById(e.getAttribute("aria-labelledby")).textContent.trim());
@@ -432,7 +440,7 @@ const wants = await p.evaluate(async () => {
   };
 });
 chk(wants.none === false && wants.plain === true && wants.ink === true && wants.free === false, "J. the desk keyboard's colors give way where the build chose ink and paper, and stay where it did not", JSON.stringify(wants));
-await p.evaluate(() => localStorage.setItem("tt:kb-skin", JSON.stringify({ v: 1, id: "kb-x", vars: { "--kbs-a": "#fff" } })));
+await p.evaluate(() => localStorage.setItem("tt:kb-skin", JSON.stringify({ v: 2, id: "kb-x", vars: { "--kbs-a": "#fff" } })));
 await setPrefs(p, { keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { keycaps: "ink" } }] } });
 await p.goto(BASE + "/practice/");
 await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
@@ -471,6 +479,143 @@ for (const theme of ["light", "dark"]) {
   }
 }
 chk(weak.length === 0 && count > 1000, `K. ${count} legends and Shift marks, in both themes, every size and place, with every light at its brightest, hold 4.5 to 1 (the lowest ${worst.toFixed(2)})`, weak.slice(0, 5).join("; "));
+
+/* ---- M ---- */
+console.log("\nM. Parts");
+const own = (pg, ids) => pg.evaluate(async (ids) => {
+  const m = await import("/assets/js/profiles.js");
+  m.updateActive((pr) => { pr.depot = { ...(pr.depot || {}), bought: Object.fromEntries(ids.map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 50 }])) }; return pr; });
+}, ids);
+const KINDS = ["keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice"];
+const ALL_PARTS = {
+  keycaps: "keyboard-caps-olive", case: "keyboard-case-walnut", profile: "keyboard-profile-sculpted", artisan: "keyboard-artisan-gorilla",
+  cable: "keyboard-cable-red", rest: "keyboard-rest-walnut", mat: "keyboard-mat-navy", voice: "keyboard-voice-deep",
+};
+await p.evaluate(() => localStorage.clear());
+await p.goto(BASE + "/keyboard/");
+await settled(p);
+for (const id of KINDS) await open(p, id);
+const rowsOf = (id) => p.evaluate((id) => ({
+  own: [...document.querySelectorAll(`#wb-part-${id} .wb-choice`)].map((b) => b.textContent.trim()),
+  links: [...document.querySelectorAll(`#wb-part-${id} a.wb-unowned`)].map((a) => ({ href: a.getAttribute("href"), text: a.textContent.trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })),
+}), id);
+const none = {};
+for (const id of KINDS) none[id] = await rowsOf(id);
+chk(none.case.links.length === 6 && none.keycaps.links.length === 8 && none.profile.links.length === 2 && none.voice.links.length === 3 && none.mat.links.length === 4 && none.artisan.links.length === 4 && none.cable.links.length === 4 && none.rest.links.length === 2, "M. with nothing owned, every part is listed as a link", JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, none[k].links.length]))));
+const walnut = none.case.links.find((l) => /walnut/i.test(l.text));
+chk(walnut && walnut.href === "/you/depot/#item-keyboard-case-walnut" && /Unique/.test(walnut.text) && /400 GuerillaCoin/.test(walnut.text) && /Not yours yet/.test(walnut.label), "M. a part not owned shows its grade and price and links to its place in the Supply Depot", JSON.stringify(walnut));
+chk(KINDS.every((k) => none[k].links.every((l) => l.h >= 44)), "M. every part not owned is a 44 px row");
+chk(none.keycaps.own.join("|") === "Ink and paper" && none.case.own.join("|") === "No case" && none.voice.own.join("|") === "The feel's own", "M. the site's own is the first choice, free", JSON.stringify([none.keycaps.own, none.case.own, none.voice.own]));
+await p.locator("#wb-part-case a.wb-unowned").first().evaluate((a) => a.addEventListener("click", (e) => e.preventDefault(), { once: true }));
+await p.locator("#wb-part-case a.wb-unowned").first().click();
+chk(!(await kbOf(p)) || (await kbOf(p)).builds[0].parts.length === 0, "M. a part not owned cannot be chosen");
+
+await own(p, Object.values(ALL_PARTS));
+await p.goto(BASE + "/keyboard/");
+await settled(p);
+for (const id of KINDS) await open(p, id);
+for (const id of KINDS) {
+  await p.locator(`#wb-part-${id} [data-v="${ALL_PARTS[id]}"]`).click();
+  await p.waitForTimeout(40);
+}
+const k1 = await kbOf(p);
+chk(k1 && JSON.stringify(k1.builds[0].parts.slice().sort()) === JSON.stringify(Object.values(ALL_PARTS).slice().sort()), "M. choosing an owned part writes its id into the build, one of each kind", JSON.stringify(k1 && k1.builds[0].parts));
+await p.waitForTimeout(300);
+const wornNow = await p.evaluate(() => {
+  const h = document.getElementById("tt-live-keyboard"), svg = document.getElementById("tt-live-keyboard-svg"), bq = svg.querySelector('[data-code="Backquote"]');
+  return {
+    values: [...document.querySelectorAll("details[data-part] [data-value]")].map((v) => v.textContent.trim()),
+    skin: h.getAttribute("data-skin"), caseVar: h.style.getPropertyValue("--kbs-case"), profile: h.dataset.profile,
+    walls: svg.querySelectorAll(".live-kb__wall").length, caps: svg.querySelectorAll(".live-kb__cap").length,
+    artisan: !!(bq && bq.querySelector(".live-kb__artisan svg, .live-kb__artisan path, .live-kb__artisan circle")), artisanKey: bq && bq.getAttribute("data-artisan"),
+    cable: !!h.querySelector(".wb-cable path"), rest: !!h.querySelector(".wb-rest"), mat: h.dataset.mat, matColor: h.style.getPropertyValue("--wb-mat"),
+    desc: document.getElementById("wb-describe").textContent,
+  };
+});
+chk(wornNow.values.slice(4).join("|") === "Olive and sand|Walnut with dovetails|Sculpted|The gorilla|Red|Walnut|Navy|Deep", "M. each row shows the part worn at its right", JSON.stringify(wornNow.values));
+chk(!!wornNow.skin && /light-dark/.test(wornNow.caseVar), "M. the keycaps and case show on the keyboard as colors", JSON.stringify([wornNow.skin, wornNow.caseVar]));
+chk(wornNow.profile === "sculpted" && wornNow.walls > 40 && wornNow.walls <= wornNow.caps, "M. the profile shapes the caps: each stands on a wall", JSON.stringify([wornNow.profile, wornNow.walls, wornNow.caps]));
+chk(wornNow.artisan && wornNow.artisanKey === "gorilla", "M. the artisan key is drawn on the key in Escape's place", JSON.stringify([wornNow.artisan, wornNow.artisanKey]));
+chk(wornNow.cable && wornNow.rest && wornNow.mat === "navy" && /#2F4A78/i.test(wornNow.matColor), "M. the cable, the wrist rest and the desk mat are drawn round the keyboard", JSON.stringify([wornNow.cable, wornNow.rest, wornNow.mat, wornNow.matColor]));
+chk(/parts: /.test(wornNow.desc) && /desk mat navy/.test(wornNow.desc), "M. the text equivalent names the parts", wornNow.desc);
+const bumps = await p.evaluate(async () => {
+  const m = await import("/assets/js/keyboards/voice.js");
+  return m.voiceOf();
+});
+chk(bumps.material === "wood" && bumps.tone === "deep", "M. the case of the build and its voice reach the sound", JSON.stringify(bumps));
+/* the typing page draws them under the text, from the active build */
+await p.goto(BASE + "/practice/");
+await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
+await p.waitForTimeout(400);
+await setPrefs(p, { showVirtualKeyboard: true });
+await p.goto(BASE + "/practice/");
+await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
+await p.waitForTimeout(500);
+const under3 = await p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return { hidden: h.hidden, profile: h.dataset.profile, skin: h.getAttribute("data-skin"), artisan: !!h.querySelector(".live-kb__artisan"), artisanKey: h.querySelector('[data-code="Backquote"]') && h.querySelector('[data-code="Backquote"]').getAttribute("data-artisan"), kept: JSON.parse(localStorage.getItem("tt:kb-skin") || "null") }; });
+chk(!under3.hidden && under3.profile === "sculpted" && /walnut/.test(under3.skin || "") && under3.artisanKey === "gorilla" && under3.kept && under3.kept.v === 2 && under3.kept.artisan === "gorilla", "M. the typing page wears the build's keycaps, case, artisan key and profile, and keeps the skin for the first paint", JSON.stringify(under3));
+/* Settings, Use the plain keyboard, turns the colors off */
+await setPrefs(p, { plainKeyboard: true });
+await p.goto(BASE + "/practice/");
+await p.waitForFunction(() => window.__tt && window.__tt.targetArr && window.__tt.targetArr.length > 0, null, { timeout: 15000 });
+await p.waitForTimeout(400);
+const plainOn = await p.evaluate(() => ({ skin: document.getElementById("tt-live-keyboard").getAttribute("data-skin"), artisan: !!document.querySelector(".live-kb__artisan") }));
+chk(plainOn.skin === null && plainOn.artisan === false, "M. Use the plain keyboard in Settings turns the parts' colors and artisan key off", JSON.stringify(plainOn));
+await setPrefs(p, { plainKeyboard: false });
+
+/* a part sold away reads as the site's own, and its id stays */
+const withoutCaps = Object.values(ALL_PARTS).filter((id) => id !== ALL_PARTS.keycaps && id !== ALL_PARTS.voice);
+await own(p, withoutCaps);
+await p.goto(BASE + "/keyboard/");
+await settled(p);
+const sold = await p.evaluate(async () => ({
+  caps: document.querySelector("#wb-part-keycaps [data-value]").textContent.trim(),
+  voice: document.querySelector("#wb-part-voice [data-value]").textContent.trim(),
+  case: document.querySelector("#wb-part-case [data-value]").textContent.trim(),
+  parts: JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.keyboard.builds[0].parts,
+  tone: (await (await import("/assets/js/keyboards/voice.js")).voiceOf()).tone,
+}));
+chk(sold.caps === "Ink and paper" && sold.voice === "The feel's own" && sold.case === "Walnut with dovetails" && sold.parts.includes(ALL_PARTS.keycaps) && sold.parts.includes(ALL_PARTS.voice) && sold.tone === "", "M. a part sold or traded away reads as the site's own, and its id stays in the build", JSON.stringify(sold));
+await own(p, Object.values(ALL_PARTS));
+await p.goto(BASE + "/keyboard/");
+await settled(p);
+chk((await p.locator("#wb-part-keycaps [data-value]").textContent()).trim() === "Olive and sand", "M. buying it again wears it again");
+await open(p, "keycaps");
+await p.locator('#wb-part-keycaps [data-v="ink"]').click();
+const k3 = await kbOf(p);
+chk(k3.builds[0].parts.includes(ALL_PARTS.keycaps) === false && k3.builds[0].settings.keycaps === "ink", "M. the site's own ink and paper takes the set of keycaps out", JSON.stringify(k3.builds[0]));
+await p.locator('#wb-part-keycaps [data-v="keyboard-caps-olive"]').click();
+chk((await kbOf(p)).builds[0].settings.keycaps === undefined, "M. a set of keycaps takes the build's ink and paper out");
+await open(p, "case");
+await p.locator("#wb-part-case [data-v=\"own\"]").click();
+chk(!(await kbOf(p)).builds[0].parts.includes(ALL_PARTS.case), "M. the site's own takes a part out");
+
+/* contrast, on every colorway the person can own, in both themes */
+const CAPS = ["olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon"].map((c) => "keyboard-caps-" + c);
+await own(p, CAPS);
+const weakParts = [];
+let countParts = 0, worstParts = 21;
+for (const theme of ["light", "dark"]) for (const id of CAPS) {
+  await setPrefs(p, { showVirtualKeyboard: true, plainKeyboard: false, keyboardFingerColors: true, keyboardLabels: "lower", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [id, ALL_PARTS.case, ALL_PARTS.profile], settings: {} }] } });
+  await p.evaluate(() => localStorage.removeItem("tt:kb-skin"));
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+  await p.waitForTimeout(250);
+  const m = await p.evaluate(() => {
+    const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
+    const cx = cvs.getContext("2d", { willReadFrequently: true });
+    const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+    for (const c of document.querySelectorAll("#tt-live-keyboard-svg .live-kb__cap")) c.style.transition = "none";
+    const out = [];
+    for (const g of document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key--char")) {
+      const cap = getComputedStyle(g.querySelector(".live-kb__cap")).fill;
+      for (const t of g.querySelectorAll(".live-kb__lbl")) out.push([rgb(cap), rgb(getComputedStyle(t).fill), t.textContent]);
+    }
+    return out;
+  });
+  for (const [cap, ink, t] of m) { const r = ratio(cap, ink); countParts++; worstParts = Math.min(worstParts, r); if (r < 4.5) weakParts.push(`${theme} ${id} "${t}" ${r.toFixed(2)}`); }
+}
+chk(weakParts.length === 0 && countParts > 700, `M. ${countParts} legends on every colorway of keycaps, with a case and a profile, in both themes, hold 4.5 to 1 (the lowest ${worstParts.toFixed(2)})`, weakParts.slice(0, 5).join("; "));
 
 /* ---- L ---- */
 console.log("\nL. Settings");

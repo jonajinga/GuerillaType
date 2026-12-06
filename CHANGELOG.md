@@ -21,10 +21,34 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 The number is provisional. The owner, December 6, 2026: "We need a way to show people their service score in their profile and on results cards and in other prominent common sense areas where they would expect it."
 
-- The results card has one more quiet line, `+120 service points, 1,840 this week` (`id="tt-service-points"`, `util/service-line.js`, the one wording for every place), drawn with the card so nothing moves. A run that earned none says why in Stats' words. A milestone keeps its own line, `Service milestone: +20 coins`. A game's end card, a race (`share/ghost.js`) and a dispatcher call (`#dispatcher-service`) say the same, from `reportService`'s new `text`.
+- The results card has a Service row in More about this run, `+120 service points, 1,840 this week` (`id="tt-service-points"`, `util/service-line.js`, the one wording for every place), drawn with the card so nothing moves. A run that earned none says why in Stats' words. A milestone keeps its own line, `Service milestone: +20 coins`. A game's end card, a race (`share/ghost.js`) and a dispatcher call (`#dispatcher-service`) say the same, from `reportService`'s new `text`.
 - You's head has a link under the two numbers, `1,840 service points this week, 52,300 all time`, to Stats' Service section; its room is held with the numbers. Your picture's menu (accounts) has this week's points under the level.
 - Your public page has a Service group, this week and all time, from the account service's own count (`publicService` in `profile/routes.ts`, never the browser's), behind a new Show my service points switch (`service`, the tenth show part, on from the start); the privacy page says so.
 - Every page has `<meta name="generator" content="Eleventy">`.
+## Release 320: A test is never cut short by an update (2026-12-06)
+
+The owner, December 6, 2026: a test begun on the home page as it first loaded was replaced by a new one, usually once, on the first visit. pwa.js reloaded the page whenever a new service worker took over from an old one, and after every deploy that is the first page view, which already has this build (pages and scripts come from the network first). The number is given when it ships.
+
+- pwa.js reloads on `controllerchange` only when the page is of an older build than the worker's shell cache (`window.__cssVersion` against `gt-shell-<version>`), and while a test is going (`[data-state="running"]`) it waits until the page is hidden.
+- Gate: `upgrade` B, a test begun on the first page view after the deploy is still going after the handover.
+## Release 319: Change board, plainer (2026-12-06)
+
+The no-chips rule of `check-apple` (rule C), met in the accounts build. Provisional number.
+
+- Change board (`leaderboards.njk`, `lb/picker-ui.js`): What and Which are pop-up lists like Language (`#lb-kind`, `#lb-test`, each a `.pop` label with a native select), one under another; a change does what a chip press did (Games and Endless lead to their link panel, Service opens its page). The rows of chips, their sideways scroll and the roving Tab stop are gone, with their CSS.
+- Who sees what, on Join a class and Rival: `sees-list`, a plain list with a middle dot between the items, in place of outlined pills (`grouped-list.css`).
+- Guide: the sentence about a row of choices scrolling sideways is gone. Gates `leaderboards-hub`, `leaderboards` and `time-skill-boards` drive the selects.
+## Release 318: Parts for your keyboard (2026-12-06)
+
+Release K5 of the keyboards plan (`plans/keyboards.md`). The number is provisional.
+
+- Parts (`keyboards/parts.js`): the keycap sets, cases, artisan keys, cables and wrist rests that were whole keyboards on a 60 percent board are the parts; a form is not. A build's `parts` list holds Supply Depot item ids; `wornOf(build, owned)` returns the first owned id of each kind and the value the drawing reads (the colorway, the case material, the shape). A part not owned reads as the site's own and its id stays in the list, so it is worn again when bought back; `owned` may be a function, called only when the build lists a part.
+- New items (`art/keyboards/items.mjs` `PART_ITEMS`, written into `engine/keyboard-catalog.js` by `scripts/keyboards-art.mjs`; nine, so 40 keyboards): `keyboard-profile-sculpted` and `keyboard-profile-round` (Rare, 150), `keyboard-voice-deep`, `keyboard-voice-quiet` and `keyboard-voice-typewriter` (Rare, 150), `keyboard-mat-olive`, `-navy`, `-sand` and `-charcoal` (Standard, 50). Three new groups (Profiles, Voices, Desk mats). The Worker reads the catalog through `engine/depot.js`, so prices, sell back and the Trading Post need no migration.
+- Drawing (`art/keyboards/kit.mjs`, `views.mjs`): `def.profile` shapes the cap (sculpted: a front wall of each row's own height; round: tall, pill tops) from a 6 px key up so a card shows it; `decor()` puts a mat under a card's board and a voice's sound mark (arcs for Deep and Quiet, strike lines for Typewriter) beside it; the desk draws the mat under the board. `schema.json` and `build.mjs` know `profile`, `voice` and `mat`.
+- The keyboard under the typing text (`keyboards/skin.js`, `viz/live-keyboard.js`): the build's keycaps, case and artisan key come first, then the keyboard on the desk, then the plain keyboard (`wearPlan`). The kept skin is version 2 and carries `artisan`; a profile is drawn with the keys (a wall rect under a narrower cap, `look.profile`), so no per-key filter is used. A skin of no colors sets no `data-skin`.
+- Sound (`keyboards/voice.js`, `engine/sounds.js`): `voiceOf(p, build)` returns the case of the build's case part (else the desk's) and the build's voice. Deep, Quiet and Typewriter are made from the shared noise buffer with two to five scheduled nodes a key; the case still colors them.
+- Workbench: eight Parts rows after the free ones (the old Keycaps row is the first); owned parts are choices, others are links to `/you/depot/#item-<id>` with grade and price. The cable, wrist rest and mat are drawn round the workbench keyboard and, through `deskMarkup`, on the desk in Your quarters.
+- Gates: `check-keyboards` (40 keyboards, nine groups, section F), `check-depot`, `check-trading-post`, `check-workbench`, and the Worker's trading-post test.
 
 ## Release 317: Service reaches every race and call (2026-12-06)
 

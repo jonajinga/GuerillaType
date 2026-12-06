@@ -121,7 +121,7 @@ const picker = mountPicker({
     const k = kindById(id);
     let chosen = "en";
     try { const l = localStorage.getItem(LANG_KEY); if (isLanguage(l)) chosen = l; } catch {}
-    location.assign(k.link ? `/leaderboards/?kind=${id}` : `/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, k.first, chosen))}`);
+    location.assign(k.link || k.href ? `/leaderboards/?kind=${id}` : `/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, k.first, chosen))}`);
   },
   onTest() {},
   onLang(v) {

@@ -1,16 +1,11 @@
 /* The leaderboards page's three choices (release 275; the owner's design
    of December 1, 2026, "Boards, Redesigned"), in the Change board sheet:
-   What and Which, each a row of chips, and Language, a pop-up button
-   (a real select under a label, so the list is the browser's own); and
+   What, Which and Language, each a pop-up button (a real select under
+   a label, so the list is the browser's own); and
    the period as tabs over the board. lb/picker.js says what
    each choice offers; the markup is in src/leaderboards.njk.
 
-   A row of chips never wraps to a second line (the owner, December 1,
-   2026): a row that does not fit scrolls sideways inside itself, and a
-   chip's words are never cut (it is as wide as its words). Each row is
-   a toolbar with one stop for the Tab key, its chosen chip; the arrow
-   keys, Home and End move along it, and Enter or Space chooses. The
-   period's tabs are a tablist: the arrow keys move and choose.
+   The period's tabs are a tablist: the arrow keys move and choose.
 
    Drawn by pages/leaderboards-boot.js and leaderboards-time-skill.js,
    which hand it the state and take back what was chosen. */
@@ -25,44 +20,28 @@ export function links() {
   try { return JSON.parse($("lb-link-data").textContent); } catch { return { games: [], endless: [] }; }
 }
 
-/* A row's chips, drawn again only when its options change, so a press
-   keeps its focus. */
-function fillRow(row, options, value, attr) {
+/* A pop-up list's options, drawn again only when they change, so a
+   choice keeps its focus; the button's words follow the chosen one. */
+function fillSelect(select, options, value) {
   const sig = options.map((o) => `${o.value}\u0001${o.name}`).join("\u0002");
-  if (row.dataset.sig !== sig) {
-    row.dataset.sig = sig;
-    row.replaceChildren(...options.map((o) => {
-      const b = document.createElement("button");
-      b.type = "button";
-      b.className = "chip";
-      b.dataset[attr] = o.value;
-      b.textContent = o.name;
-      return b;
-    }));
+  if (select.dataset.sig !== sig) {
+    select.dataset.sig = sig;
+    select.replaceChildren(...options.map((o) => new Option(o.name, o.value)));
   }
-  let chosen = null;
-  for (const b of row.children) {
-    const on = b.dataset[attr] === value;
-    b.setAttribute("aria-pressed", String(on));
-    b.tabIndex = on ? 0 : -1;
-    if (on) chosen = b;
-  }
-  if (!chosen && row.firstElementChild) row.firstElementChild.tabIndex = 0;
-  if (chosen) inView(row, chosen);
+  select.value = value;
+  if (select.selectedIndex < 0 && select.options.length) select.selectedIndex = 0;
+  words(select);
 }
 
-/* The chosen chip in sight, by the row's own scroll alone: the page
-   itself never moves. */
-function inView(row, chip) {
-  const pad = 16;
-  const left = chip.offsetLeft - row.offsetLeft;
-  if (left < row.scrollLeft + pad) row.scrollLeft = Math.max(0, left - pad);
-  else if (left + chip.offsetWidth > row.scrollLeft + row.clientWidth - pad) row.scrollLeft = left + chip.offsetWidth - row.clientWidth + pad;
+function words(select) {
+  const t = select.closest(".pop")?.querySelector(".pop__text");
+  const o = select.options[select.selectedIndex];
+  if (t) t.textContent = o ? o.textContent : "";
 }
 
-/* Arrow keys, Home and End along a row; `choose` for a tablist, where
-   moving is choosing. */
-function rove(row, choose) {
+/* The period's tabs: the arrow keys, Home and End move along them and
+   choose. */
+function rove(row) {
   row.addEventListener("keydown", (ev) => {
     const items = [...row.querySelectorAll("button:not([hidden])")];
     const at = items.indexOf(document.activeElement);
@@ -77,8 +56,7 @@ function rove(row, choose) {
     for (const b of items) b.tabIndex = -1;
     items[to].tabIndex = 0;
     items[to].focus({ preventScroll: true });
-    inView(row, items[to]);
-    if (choose) items[to].click();
+    items[to].click();
   });
 }
 
@@ -89,23 +67,17 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
   const data = links();
   let shownKind = KINDS[0].id;
 
-  for (const row of [kind, test]) rove(row, false);
-  const langPop = lang.closest(".pop");
   lang.replaceChildren(...LANGUAGES.map((l) => new Option(l.name, l.code)));
-  if (tabs) rove(tabs, true);
-  kind.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-kind]");
-    if (!b) return;
-    /* Service (release 311) is a page of its own: choosing it opens it. */
-    const k = KINDS.find((x) => x.id === b.dataset.kind);
-    if (k && k.href) location.assign(k.href);
-    else onKind(b.dataset.kind);
+  if (tabs) rove(tabs);
+  kind.addEventListener("change", () => {
+    /* Service (release 311) is a page of its own, reached by its row
+       under the choices, as Games and Endless are: a list that changed
+       its page on arrowing would be a trap. */
+    onKind(kind.value);
   });
-  test.addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-test]");
-    if (!b) return;
-    if (shownKind === "games" || shownKind === "endless") onLink(shownKind, b.dataset.test);
-    else onTest(b.dataset.test);
+  test.addEventListener("change", () => {
+    if (shownKind === "games" || shownKind === "endless") onLink(shownKind, test.value);
+    else onTest(test.value);
   });
   lang.addEventListener("change", () => onLang(lang.value));
   if (tabs) tabs.addEventListener("click", (ev) => {
@@ -119,7 +91,7 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
     paint(s) {
       const k = KINDS.find((x) => x.id === s.kind) || KINDS[0];
       shownKind = k.id;
-      fillRow(kind, KINDS.map((x) => ({ value: x.id, name: x.name })), k.id, "kind");
+      fillSelect(kind, KINDS.map((x) => ({ value: x.id, name: x.name })), k.id);
 
       let opts;
       if (k.id === "games") opts = data.games.map((g) => ({ value: g.id, name: g.title }));
@@ -128,7 +100,7 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
       if (k.id === "quotes" && s.quote) opts = [{ value: "quote", name: "This quote" }, ...opts];
       testBox.hidden = !opts.length;
       if (!testBox.hidden) {
-        fillRow(test, opts, s.quote && k.id === "quotes" ? "quote" : s.link || s.test, "test");
+        fillSelect(test, opts, s.quote && k.id === "quotes" ? "quote" : s.link || s.test);
         const label = k.link ? (k.id === "games" ? "Game" : "Group of runs") : testLabel(k.id);
         test.setAttribute("aria-label", `Which: ${label.toLowerCase()}`);
       }
@@ -136,9 +108,7 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
       langBox.hidden = !hasWordList(k.id, s.test);
       if (!langBox.hidden) {
         lang.value = s.lang;
-        const o = lang.options[lang.selectedIndex];
-        const t = langPop && langPop.querySelector(".pop__text");
-        if (t) t.textContent = o ? o.textContent : "";
+        words(lang);
       }
 
       if (tabs) {
