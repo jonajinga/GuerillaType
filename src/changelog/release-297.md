@@ -9,3 +9,4 @@ labels: [typing-test, profiles, accessibility]
 - Fixed: On a very small phone, the on-screen keyboard no longer jumps down while a test loads.
 - Fixed: After a mental math run on a phone, the speed and its words fit the results card.
 - Fixed: In your quarters, pressing Enter on a spot while the door is still opening now opens that spot's choices.
+- Better: The License page says the same things in fewer words.
