@@ -453,7 +453,7 @@ try {
       again: (tr.querySelector(".lb__act a") || {}).textContent, againHref: (tr.querySelector(".lb__act a") || { getAttribute: () => "" }).getAttribute("href"),
     };
   }, handleA);
-  chk(rowA.rank === "1" && rowA.wpm === fmt1(best50.wpm), "my entry is at rank 1 with the server's wpm", JSON.stringify(rowA));
+  chk(rowA.rank === "1" && rowA.wpm === Number(best50.wpm).toFixed(2), "my entry is at rank 1 with the server's wpm, to the hundredth (release 257)", JSON.stringify(rowA));
   chk(rowA.acc === `${fmt1(best50.acc)}%`, "and its accuracy", rowA.acc);
   chk(rowA.mine && rowA.buttons === 2 && rowA.again === "Try again" && rowA.againHref === "/practice/?ranked=words-50", "marked as mine, with two controls: the name, which opens its sheet, and Try again, which starts the run (release 275)", JSON.stringify(rowA));
   chk(rowA.medal && !rowA.podium, "the first place is a plain row with its number on a medal's color, and there is no podium");
@@ -542,7 +542,7 @@ try {
   const frag = new URLSearchParams(rUrl.hash.replace(/^#/, ""));
   const log = await codec.unpackLog({ r: frag.get("r"), ru: frag.get("ru") });
   const stored = codec.decodeLog(codec.fromBase64Url(proof.log)).entries;
-  chk(rUrl.searchParams.get("wpm") === String(Math.round(best50.wpm)) && rUrl.searchParams.get("mode") === "words", "the /r/ link carries the server's numbers", rUrl.search);
+  chk(rUrl.searchParams.get("wpm") === String(Math.round(Number(best50.wpm) * 100) / 100) && rUrl.searchParams.get("mode") === "words", "the /r/ link carries the server's numbers", rUrl.search);
   chk(frag.get("t") === expected, "its fragment carries the text the run was typed against");
   chk(!!log && JSON.stringify(log.entries) === JSON.stringify(stored), "and the stored keystrokes, unchanged", log ? `${log.entries.length} vs ${stored.length}` : "no log");
   chk(!rUrl.searchParams.has("handle") && !rUrl.search.includes(handleA), "the query names no one");
@@ -551,7 +551,7 @@ try {
     text: document.getElementById("tt-shared-text").textContent,
     play: !document.getElementById("tt-replay-play").hidden,
   }));
-  chk(rPage.wpm === String(Math.round(best50.wpm)) && rPage.text === expected && rPage.play, "the /r/ page shows the numbers and the text, and offers Play", JSON.stringify({ wpm: rPage.wpm, play: rPage.play }));
+  chk(rPage.wpm === Number(best50.wpm).toFixed(2) && rPage.text === expected && rPage.play, "the /r/ page shows the numbers and the text, and offers Play", JSON.stringify({ wpm: rPage.wpm, play: rPage.play }));
 
   /* Release 37 (plans/boards.md, Q4 and Q5): Race, beside Watch, opens
      the same /r/ page with the race begun: the same text, the entry's
@@ -612,7 +612,7 @@ try {
   await pa.goto(`${B}/ranked/`, { waitUntil: "load" });
   await pa.waitForFunction(() => !document.getElementById("ranked-standing").hidden && document.querySelector('[data-stand="best"]') && !document.querySelector('[data-stand="best"]').hidden, null, { timeout: 15000 }).catch(() => {});
   const stand = await pa.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-stand]")].map((d) => [d.dataset.stand, d.hidden ? null : d.querySelector("dd").textContent])));
-  chk(stand.place === "Not entered" && /^\d+ wpm$/.test(stand.best || "") && !stand.rating, "signed in, the standing line has my place on the chosen board (60 seconds, not entered), my best this week, and no rating tier I do not have", JSON.stringify(stand));
+  chk(stand.place === "Not entered" && /^\d+(\.\d{2})? wpm$/.test(stand.best || "") && !stand.rating, "signed in, the standing line has my place on the chosen board (60 seconds, not entered), my best this week, and no rating tier I do not have", JSON.stringify(stand));
   chk(await pa.evaluate(() => document.getElementById("ranked-signed-out").hidden && document.getElementById("ranked-start").textContent.trim() === "Start a ranked 60 seconds"), "no line about needing an account, and the button names the choice");
   /* Every ranked run there is is a choice or a card (release 202). */
   const reach = await pa.evaluate(async () => {

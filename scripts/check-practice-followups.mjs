@@ -115,7 +115,7 @@ const B = `http://127.0.0.1:${PORT}`;
    evidence: a verifier once read a perfectly good Practice page off
    another session's server on a port it had failed to bind. */
 const home = await fetch(B + "/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(home)
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(home)
   /* The built HTML is minified and loses its attribute quotes. */
   && /id=["']?tt-mode-bar["'\s>]/.test(home);
 chk(isThisProject, `server on ${PORT} is this project's home page`);

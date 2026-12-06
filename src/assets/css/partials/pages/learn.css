@@ -62,9 +62,9 @@
 /* Learn's pages, the Apple way (the owner, 23 November 2026, the
    board's family D): the title large and bold, as Stats' and the
    Library's are, on the lessons, the drills (and each language's), the
-   challenges, More modes, your texts, dictation, endurance and a long
-   run. */
-body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="dictation"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
+   challenges, More modes, your texts, dictation, the 911 dispatcher,
+   endurance and a long run. */
+body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"],[data-page="modes"],[data-page="custom"],[data-page="dictation"],[data-page="dispatcher"],[data-page="endurance"],[data-page="long-run"]) .page-title__heading{font-weight:var(--fw-bold);letter-spacing:-.025em}
 @media (min-width:1024px){
   body:is([data-page="lessons"],[data-page="drills"],[data-page="challenges"]) .page-title__heading{font-size:var(--fs-display)}
 }
@@ -118,6 +118,34 @@ a.endurance__plan:focus-visible{outline:2px solid var(--focus);outline-offset:3p
    choices do not fit on one line, the choices drop under the name and
    share the row's width; a choice's words wrap rather than scroll, so
    none is cut at 320 px. */
-.dictation .glist__row:has(> .seg){flex-wrap:wrap;row-gap:var(--space-2)}
-.dictation .glist__row > .seg{display:flex;overflow:visible}
-.dictation .glist__row > .seg > .seg__opt{flex:1 1 auto;min-width:var(--tap-target);white-space:normal;text-align:center}
+:is(.dictation,.dispatcher) .glist__row:has(> .seg){flex-wrap:wrap;row-gap:var(--space-2)}
+:is(.dictation,.dispatcher) .glist__row > .seg{display:flex;overflow:visible}
+:is(.dictation,.dispatcher) .glist__row > .seg > .seg__opt{flex:1 1 auto;min-width:var(--tap-target);white-space:normal;text-align:center}
+
+/* The 911 dispatcher (release 265): the call's clock and the number on
+   the screen over the fields, then the result's tiles and the record.
+   Every word wraps; nothing is cut. */
+.dispatcher [hidden]{display:none!important}
+.dispatcher__bar{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-2) var(--space-4);margin:0 0 var(--space-2)}
+.dispatcher__status{margin:0;flex:1 1 14rem;color:var(--fg-1)}
+.dispatcher__clock{margin:0;font-size:var(--fs-500);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.dispatcher__screen{margin:0 0 var(--space-4);color:var(--fg-2);overflow-wrap:anywhere}
+.dispatcher__screen-number{color:var(--fg-0);font-variant-numeric:tabular-nums}
+.dispatcher__words{margin:0 0 var(--space-4);padding:var(--space-3) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.dispatcher__words p{margin:0 0 var(--space-1)}
+.dispatcher__form input{min-height:var(--tap-target)}
+.dispatcher__form .ap-pair{margin-top:var(--space-4)}
+.dispatcher__why{margin:0 0 var(--space-4);color:var(--fg-1)}
+.dispatcher__verdict{margin:0 0 var(--space-2)}
+.dispatcher__tiles{margin-bottom:var(--space-5)}
+.dispatcher__record-title{margin:0 0 var(--space-2)}
+.dispatcher__record{margin:0 0 var(--space-5);display:grid;gap:var(--space-3)}
+.dispatcher__item dt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 var(--space-3);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.dispatcher__item dd{margin:0;color:var(--fg-2);overflow-wrap:anywhere}
+.dispatcher__points{font-variant-numeric:tabular-nums;font-weight:var(--fw-medium)}
+.dispatcher__item--missed .dispatcher__points{color:var(--bad)}
+/* Release 279: tiles whose figures never break inside a word (a unit may
+   wrap whole to its own line), sized to fit two across at 320 px. */
+.dispatcher__tiles .ap-tile{padding:var(--space-3) var(--space-4)}
+.dispatcher__tiles .ap-tile__value{font-size:clamp(1.25rem, .9rem + 1.6vw, 1.75rem);overflow-wrap:normal;word-break:normal}
+.dispatcher__tiles .ap-tile dd.ap-tile__sub{overflow-wrap:normal;word-break:normal}

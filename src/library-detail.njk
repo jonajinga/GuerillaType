@@ -18,6 +18,8 @@ eleventyComputed:
   # belongs to base.njk alone; the computed value must stay raw.
   title: "{{ book.title | safe }} by {{ book.author | safe }}"
   description: "Type {{ book.title | safe }} by {{ book.author | safe }}, a paragraph at a time. The text is in the public domain, and your place in it is kept."
+  metaTitle: "{{ book | metaTitle('book') | safe }}"
+  metaDescription: "{{ book | metaDescription('book') | safe }}"
   # One card for every book (release 218): the books card.
   ogImage: "/og/books.png"
   ogImageAlt: "Books to type on GuerillaType"

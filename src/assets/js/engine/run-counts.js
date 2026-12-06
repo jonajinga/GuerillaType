@@ -10,7 +10,7 @@
    burst counts for nothing. A whole text is a run of one of WHOLE_TEXT_MODES typed to its
    end, which the run records as `end` (engine/session-recorder.js): a
    quote, an idiom, a proverb, a riddle, a dictionary entry, a poem, a
-   parable, a passage, a puzzle set of /modes/. A timed or word test, a text of your own and the
+   parable, a passage, a puzzle set of /modes/, a letter or a myth. A timed or word test, a text of your own and the
    generated modes are not whole texts: they count by their time or
    their words. A run from before release 206 has no `end`, and counts
    by its time or its words.
@@ -22,7 +22,7 @@ export const MIN_SECONDS = 15;
 export const MIN_WORDS = 10;
 export const MIN_MS = MIN_SECONDS * 1000;
 export const MIN_CHARS = MIN_WORDS * 5;
-export const WHOLE_TEXT_MODES = new Set(["quote", "dialogue", "dictionary", "lesson", "book", "idiom", "poem", "parable", "wikipedia", "speech", "song", "fact", "rhyme", "twister", "proverb", "riddle", "numbers", "morse", "blank", "math"]);
+export const WHOLE_TEXT_MODES = new Set(["quote", "dialogue", "dictionary", "lesson", "book", "idiom", "poem", "parable", "wikipedia", "speech", "song", "encyclopedia", "fact", "rhyme", "twister", "proverb", "riddle", "numbers", "morse", "blank", "math", "correspondence", "myth", "recipe"]);
 
 export function countsAsRun(run) {
   if (!run || typeof run !== "object") return false;

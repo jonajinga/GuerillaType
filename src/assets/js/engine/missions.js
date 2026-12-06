@@ -79,6 +79,7 @@
    Pure: no DOM, no storage. scripts/check-missions.mjs tests it in node. */
 
 import { localDayIso } from "../util/format.js";
+import { localSeasonOf, seasonDays, seasonTitle, shiftSeason, isSeasonKey } from "./seasons.js";
 
 export const KINDS = ["daily", "weekly", "monthly", "annual"];
 /* The runs a usual speed is read from, and the fewest it needs. */
@@ -215,6 +216,18 @@ export const POOLS = {
     [T("lastacc", 3), T("runs", 5)],
     [T("pb", 1), T("minutes", 10)],
     [T("game", 1, { game: "skyline" }), T("mode", 2, { mode: "twister" })],
+    /* From December 14, 2026 (ERAS; release 270, M2): the days the
+       operations need, for a week of one kind (OPERATIONS). */
+    [T("mode", 2, { mode: "fact" }), T("minutes", 10)],
+    [T("mode", 2, { mode: "twister" }), T("acc", 2, { acc: 96 })],
+    [T("game", 1, { game: "boss" }), T("runs", 4)],
+    [T("game", 1, { game: "storm" }), T("minutes", 10)],
+    [T("game", 1, { game: "race" }), T("mode", 1, { mode: "quote" })],
+    [T("mode", 2, { mode: "poem" }), T("minutes", 10)],
+    [T("mode", 2, { mode: "book" }), T("minutes", 15)],
+    [T("mode", 3, { mode: "idiom" }), T("acc", 2, { acc: 97 })],
+    [T("weak", 2), T("mode", 1, { mode: "lesson" })],
+    [T("pb", 1), T("mode", 2, { mode: "words" })],
   ],
   weekly: [
     [T("days", 4), T("minutes", 60)],
@@ -329,7 +342,7 @@ const weekIndex = (key) => { const [y, m, d] = key.split("-").map(Number); retur
    era began. */
 export const ERAS = Object.freeze({
   /* The days from a Monday, so no week mixes two pools. */
-  daily: Object.freeze([{ from: "2026-12-07", n: 12 }]),
+  daily: Object.freeze([{ from: "2026-12-07", n: 12 }, { from: "2026-12-14", n: 30 }]),
   weekly: Object.freeze([{ from: "2026-11-30", n: 8 }, { from: "2026-12-07", n: 10 }]),
   monthly: Object.freeze([{ from: "2026-12", n: 6 }, { from: "2027-01", n: 8 }]),
   annual: Object.freeze([{ from: "2027", n: 3 }]),
@@ -349,6 +362,65 @@ function pickIn(kind, index, eras, total) {
   const n = e + 1 < eras.length ? eras[e + 1].n : total;
   const before = pickIn(kind, start - 1, eras, total);
   return inTurn(`${kind}@${eras[e].from}`, index - start, n, before);
+}
+
+/* ---------------------------------------------------------------- *
+ * Operations (release 270; plans/missions.md, M2, item 6)            *
+ * ---------------------------------------------------------------- */
+
+/* From the week of Monday, December 14, 2026, each week's campaign is an
+   operation: a name and a shape, such as a different part of the
+   library each day, and a short dispatch when its seven days are done.
+   It is still seven dailies for the campaign's coins (engine/depot.js,
+   REWARDS), under the same id (campaign:<Monday>); the operation only
+   chooses which seven. `days` are the week's dailies, Monday first, as
+   places in POOLS.daily, so each is a mission of the pool with its
+   swap and its reward. The week chooses its operation in turn, as a
+   week chooses its weekly mission (inTurn), so no two weeks in a row
+   share one and everyone has the same operation in the same week. A
+   week before OPS_FROM keeps the dailies it always had. An operation
+   added later goes at the end of the list, with an era of its own, as
+   the pools grow. */
+export const OPS_FROM = "2026-12-14";
+const OP = (id, name, shape, days, dispatch) => Object.freeze({ id, name, shape, days: Object.freeze(days), dispatch });
+export const OPERATIONS = Object.freeze([
+  OP("bookshelf", "Operation Bookshelf", "A different part of the library each day.", [5, 6, 10, 11, 13, 14, 15],
+    "Seven days, seven shelves. You typed your way across the library."),
+  OP("arcade", "Operation Arcade", "A different game each day.", [22, 23, 24, 25, 29, 32, 33],
+    "Seven games in seven days, and every one of them played."),
+  OP("field-notes", "Operation Field Notes", "Facts, numbers, the dictionary, and dictation.", [30, 12, 15, 17, 16, 21, 4],
+    "The notes are in. Facts, figures, and words, all typed and filed."),
+  OP("steady-hands", "Operation Steady Hands", "Accuracy first, every day.", [4, 10, 13, 25, 31, 37, 27],
+    "Seven days of careful typing. Speed follows accuracy."),
+  OP("old-ground", "Operation Old Ground", "A week against your own record.", [26, 27, 28, 2, 8, 38, 39],
+    "You met the one opponent who always shows up: yourself. Every day done."),
+  OP("night-watch", "Operation Night Watch", "Time on the keys, every day.", [0, 7, 11, 18, 21, 33, 35],
+    "The watch is over. Your hands were on the keys all week."),
+  OP("signal-corps", "Operation Signal Corps", "Numbers, code, and dictation.", [16, 17, 18, 21, 12, 39, 1],
+    "Every signal sent and received: numbers, code, and dictation."),
+  OP("quartermaster", "Operation Quartermaster", "A little of everything.", [7, 3, 9, 20, 34, 36, 19],
+    "Supplies checked, every kind. The week is stocked."),
+  OP("storyteller", "Operation Storyteller", "Fables, rhymes, poems, and books.", [19, 20, 35, 36, 10, 11, 6],
+    "Seven days of stories. The tales are told."),
+  OP("drill", "Operation Drill", "Lessons, word tests, and your weak keys.", [1, 8, 9, 26, 38, 6, 2],
+    "Drill complete. The basics are sharper than they were on Monday."),
+  OP("open-road", "Operation Open Road", "Quotes, riddles, and runs, mile after mile.", [0, 3, 22, 34, 14, 17, 5],
+    "The road is behind you. Every mile of it typed."),
+  OP("wordsmith", "Operation Wordsmith", "Proverbs, idioms, twisters, and the dictionary.", [12, 13, 37, 31, 29, 20, 24],
+    "Every word put to work. The forge is cool until next time."),
+  OP("record-book", "Operation Record Book", "Personal bests and your usual speed.", [28, 39, 27, 2, 4, 34, 32],
+    "The record book is up to date. Stats has every line of it."),
+  OP("crossroads", "Operation Crossroads", "A new road each day.", [30, 23, 35, 38, 3, 15, 25],
+    "Seven roads in seven days, and you took every one."),
+]);
+
+/* The operation of the week that starts on `monday` (YYYY-MM-DD), or
+   null for a week before OPS_FROM. */
+export function operationOf(monday) {
+  const key = String(monday || "");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(key) || key < OPS_FROM) return null;
+  const at = weekIndex(key) - weekIndex(OPS_FROM);
+  return OPERATIONS[inTurn("operation", at, OPERATIONS.length)];
 }
 
 /* How many of its pool a period picks from: the first `n` before an
@@ -372,6 +444,8 @@ export function poolSize(kind, key) {
 export function pickOf(kind, key) {
   if (kind === "daily") {
     const w = localDayIso(weekStart(dayOf(key)));
+    const op = operationOf(w);
+    if (op) return op.days[(dayOf(key).getDay() + 6) % 7];
     const order = shuffled("daily-week", w, poolSize("daily", key));
     return order[(dayOf(key).getDay() + 6) % 7];
   }
@@ -389,6 +463,10 @@ export function altOf(kind, key) {
     const w = localDayIso(weekStart(dayOf(key)));
     const order = shuffled("daily-week", w, n);
     const d = (dayOf(key).getDay() + 6) % 7;
+    /* In an operation's week: the same shuffle, less the operation's
+       seven (release 270). */
+    const op = operationOf(w);
+    if (op) { const rest = order.filter((i) => !op.days.includes(i)); return rest[d % rest.length]; }
     return order[7 + (d % (n - 7))];
   }
   const main = pickOf(kind, key);
@@ -642,7 +720,7 @@ export function campaignOf(idx, monday, now = new Date()) {
   const days = daysFrom(monday, localDayIso(addDays(dayOf(monday), 6)));
   const marks = days.map((day) => ({ day, today: day === today, future: day > today, done: day <= today && dailyDone(idx, day) }));
   const count = marks.filter((m) => m.done).length;
-  return { id: `campaign:${monday}`, key: monday, from: days[0], to: days[6], marks, count, done: count === 7 };
+  return { id: `campaign:${monday}`, key: monday, from: days[0], to: days[6], marks, count, done: count === 7, operation: operationOf(monday) };
 }
 
 /* How many campaigns ended (on a Sunday) from `from` to `to` complete. */
@@ -831,6 +909,77 @@ export function missionsNow(profile, now = new Date(), { accounts = false } = {}
   }
   out.campaign = campaignOf(idx, per.weekly.key, now);
   out.campaignsWon = campaignsWonOf(idx, now);
+  /* The season's mission and the badges earned (release 270). */
+  const sm = seasonMissionOf(seasonPeriodOf(now));
+  out.season = sm ? progressOf(sm, idx, now) : null;
+  out.badges = seasonBadgesOf(idx, now);
+  return out;
+}
+
+/* ---------------------------------------------------------------- *
+ * The season mission (release 270; plans/missions.md, M2, item 7)    *
+ * ---------------------------------------------------------------- */
+
+/* One mission for each season, a calendar quarter by the device's own
+   calendar (engine/seasons.js), from the season of release 270 on. It is
+   long, and it earns the season's badge, never coins: its id,
+   season:<YYYY-Qn>, is no kind the ledger pays (engine/depot.js,
+   idKind), so the yearly ceiling of coins stays where it is. It gives
+   someone who never places on a board something for the season, and it
+   works in both builds, counted here like every mission. Its tasks come
+   from each day's totals only, which a profile keeps for every day, so
+   a badge once earned is never lost to the cap on runs. The season
+   chooses its mission in turn, as a year does; a mission added later
+   goes at the end of the pool, with an era, as the others grow. */
+export const SEASON_FROM = "2026-Q4";
+export const SEASON_POOL = Object.freeze([
+  [T("days", 40), T("minutes", 900)],
+  [T("days", 45), T("words", 40000)],
+  [T("runs", 400), T("days", 35)],
+  [T("pb", 10), T("days", 40)],
+  [T("gameKinds", 6), T("minutes", 720), T("days", 30)],
+  [T("minutes", 1200), T("days", 30)],
+  [T("words", 60000), T("pb", 8)],
+]);
+const seasonIndex = (key) => { const [y, q] = key.split("-Q").map(Number); return y * 4 + q - 1; };
+
+/* The season that holds `now`, as a period: { kind: "season", key, id,
+   from, to }. */
+export function seasonPeriodOf(now = new Date()) {
+  return seasonPeriod(localSeasonOf(now));
+}
+function seasonPeriod(key) {
+  const d = seasonDays(key);
+  return { kind: "season", key, id: `season:${key}`, from: d.from, to: d.to };
+}
+
+/* Which of SEASON_POOL a season's mission is; -1 before SEASON_FROM. */
+export function seasonPick(key) {
+  if (!isSeasonKey(key) || key < SEASON_FROM) return -1;
+  return inTurn("season", seasonIndex(key) - seasonIndex(SEASON_FROM), SEASON_POOL.length);
+}
+
+/* The season's mission, as missionOf answers for the others: every task
+   needed, nothing to swap, and its badge's name. Null before
+   SEASON_FROM. */
+export function seasonMissionOf(period) {
+  const pick = seasonPick(period.key);
+  if (pick < 0) return null;
+  return { ...period, pick, tasks: SEASON_POOL[pick].map(plain), also: [], swapped: false, all: true, badge: `${seasonTitle(period.key)} season` };
+}
+
+/* The season badges a profile has earned, oldest first: [{ key, name }],
+   one for each season from SEASON_FROM to the one that holds `now` whose
+   mission is done. */
+export function seasonBadgesOf(idx, now = new Date()) {
+  const out = [];
+  const last = localSeasonOf(now);
+  for (let key = SEASON_FROM; key <= last; key = shiftSeason(key, 1)) {
+    const m = seasonMissionOf(seasonPeriod(key));
+    if (!m) continue;
+    const p = progressOf(m, idx, key === last ? now : null);
+    if (p.done) out.push({ key, name: m.badge });
+  }
   return out;
 }
 
@@ -851,6 +1000,9 @@ export function doneIds(profile, now = new Date()) {
   for (const k of KINDS) if (progressOf(missionOf(per[k], false, idx), idx, now).done) ids.add(per[k].id);
   const c = campaignOf(idx, per.weekly.key, now);
   if (c.done) ids.add(c.id);
+  /* The season's mission (release 270), which pays a badge, not coins. */
+  const sm = seasonMissionOf(seasonPeriodOf(now));
+  if (sm && progressOf(sm, idx, now).done) ids.add(sm.id);
   return { ids, campaign: c };
 }
 
@@ -862,7 +1014,7 @@ export function freshIds(before, after) {
 
 /* The one line on the results card for what a run completed, or "".
    Short enough for one line on a phone:
-     "Daily mission done: 4 of 7 days this week."
+     "Daily mission done: 4 of 7 days."
      "Daily mission done. Campaign complete."
      "Daily and weekly missions done."
    `before` and `after` are doneIds' answers. */
@@ -870,13 +1022,13 @@ export function missionLine(before, after) {
   if (!before || !after) return "";
   const fresh = [...after.ids].filter((id) => !before.ids.has(id));
   if (!fresh.length) return "";
-  const kinds = KINDS.filter((k) => fresh.some((id) => id.startsWith(`${k}:`)));
+  const kinds = [...KINDS, "season"].filter((k) => fresh.some((id) => id.startsWith(`${k}:`)));
   const campaign = fresh.some((id) => id.startsWith("campaign:"));
   const names = kinds.map((k, i) => (i ? k : cap(k)));
   const list = names.length > 2 ? `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}` : names.join(" and ");
   const head = names.length ? `${list} ${names.length === 1 ? "mission" : "missions"} done` : "";
   if (campaign) return head ? `${head}. Campaign complete.` : "Campaign complete.";
-  if (kinds.length === 1 && kinds[0] === "daily") return `${head}: ${after.campaign.count} of 7 days this week.`;
+  if (kinds.length === 1 && kinds[0] === "daily") return `${head}: ${after.campaign.count} of 7 days.`;
   return `${head}.`;
 }
 

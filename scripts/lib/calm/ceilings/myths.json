@@ -1,0 +1,12 @@
+{
+  "page": "/myths/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 49, "first": 16, "screens": 23.7, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 19, "screens": 16.8 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 52, "first": 17, "screens": 23.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 87, "first": 20, "screens": 16.8 }
+  }
+}

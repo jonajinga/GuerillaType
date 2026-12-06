@@ -6,7 +6,7 @@
     Each part writes classes that already exist (components/page-title.css,
     grouped-list.css, segmented.css, buttons.css, dialog.css, sheet.css)
     and, where phases 1 to 5 had a part of one page only, the shared
-    classes of pages/apple.css (ap-tiles, ap-shelf, ap-pair, ap-links,
+    classes of pages/apple.css (ap-tiles, ap-shelf, ap-pair,
     ap-empty). Every part carries an ap- class, which is what
     check-apple reads in the built page. A shelf of covers is its own
     file, partials/shelf.njk, since the Library's scripts and gates read
@@ -124,26 +124,6 @@
 <button type="button" class="btn{% if primary %} btn--primary{% endif %}"{% if b.id %} id="{{ b.id }}"{% endif %}{% if b.attrs %} {{ b.attrs | safe }}{% endif %}>{% if b.icon %}{% inlineSvg b.icon %}{% endif %}<span>{{ b.label }}</span></button>
 {%- endif -%}
 {%- endmacro %}
-
-{#- Plain links in titled groups (the Library's other parts): each group's
-    small title over its links, large and plain, with no box and no
-    chevron. `groups` is a list of { id, label, items: [{ label, href }] };
-    o = { id, title (for screen readers), cls }. -#}
-{% macro links(groups, o = {}) %}
-<nav class="ap-links{% if o.cls %} {{ o.cls }}{% endif %}"{% if o.title %} aria-labelledby="{{ o.id }}-title"{% endif %}>
-  {%- if o.title %}<h2 class="visually-hidden" id="{{ o.id }}-title">{{ o.title }}</h2>{% endif %}
-  {%- for g in groups %}{% if g.items.length %}
-  <section class="ap-links__group" aria-labelledby="{{ o.id }}-{{ g.id }}">
-    <h3 class="ap-links__title" id="{{ o.id }}-{{ g.id }}">{{ g.label }}</h3>
-    <ul class="ap-links__list">
-      {%- for it in g.items %}
-      <li><a class="ap-links__link" href="{{ it.href }}">{{ it.label }}</a></li>
-      {%- endfor %}
-    </ul>
-  </section>
-  {%- endif %}{% endfor %}
-</nav>
-{% endmacro %}
 
 {#- The sheet: a native <dialog>, a box in the middle on a computer and a
     sheet from the bottom under 640 px (dialog.css, sheet.css). Any

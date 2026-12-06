@@ -17,7 +17,7 @@ import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../e
 import { createEndurance } from "./endurance-run.js";
 import { createDictation } from "./dictation-run.js";
 import { createPuzzle } from "./puzzle-run.js";
-import { isQuizMode, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
+import { isQuizMode, hasLength, quizChoicesFromParams, quizAddress } from "../puzzles/quiz-modes.js";
 import { isPuzzleMode } from "../puzzles/kinds.js";
 import { normalChoices } from "../puzzles/math.js";
 import { hasMathChoices, mathFromParams, keptMath, toggleOp, mathAddress, mathPill, mathOptionsWord, morseFromParams, morseAddress, morseOptionsWord, padFromParams, padAddress, padPill, padOptionsWord } from "../puzzles/puzzle-bar.js";
@@ -39,7 +39,7 @@ import { createEmulator, createMismatchDetector } from "../engine/layout-emulati
 import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
-import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug } from "../engine/book-structure.js";
+import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
@@ -261,6 +261,23 @@ function loadSongs() {
 }
 const isSong = () => isSongBookSlug(state.bookSlug);
 const songReadUrl = (slug) => `/read/?song=${encodeURIComponent(String(slug || state.bookSlug).slice(5))}${state.bookCh ? `&ch=${state.bookCh}` : ""}`;
+
+/* An article of the 1911 encyclopedia typed as a book (?book=eb:<id>;
+   release 264, eb1911/data.js), as a song is: its sections the
+   chapters, its way back to it in the reader, its runs their own mode
+   ("encyclopedia"). Its opening paragraph alone is ?book=eb:<id>&ch=0&p=p0,
+   and Encyclopedia on the mode bar (?mode=encyclopedia) types the
+   opening paragraph of an article drawn at random. */
+let ebLoading = null;
+function loadEb() {
+  if (!ebLoading) {
+    ebLoading = import("../eb1911/data.js");
+    ebLoading.catch(() => { ebLoading = null; });
+  }
+  return ebLoading;
+}
+const isEb = () => isEbBookSlug(state.bookSlug);
+const ebReadUrl = (slug) => `/read/?eb=${encodeURIComponent(String(slug || state.bookSlug).slice(3))}${state.bookCh ? `&ch=${state.bookCh}` : ""}`;
 
 /* A self-talk line or a fact typed as a book (?book=selftalk:<id>,
    ?book=fact:<id>; shorts/data.js), as a song is: its words from its
@@ -489,13 +506,18 @@ function paintBestEffect(r) {
     await lazy.loadDepotItems([id]);
     const art = lazy.depotItemArt(id);
     const head = resultsEl.querySelector(".results__head");
-    if (!art || art.kind !== "effect" || !head || head.querySelector(".results__fx")) return;
+    const card = resultsEl._card;
+    if (!art || art.kind !== "effect" || !head || !card || card.fx || head.querySelector(".results__fx")) return;
     const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     r._fxPlayed = true;
     const el = document.createElement("span");
     el.className = "results__fx";
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
+    /* Kept on the card's data, so a card laid out again (util/results-
+       layout.js) puts this same node back and resumes it. */
+    el._fxAt = document.timeline.currentTime;
+    card.fx = el;
     head.appendChild(el);
   }).catch(() => {});
 }
@@ -521,6 +543,7 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
+import { leadFor, freshHref } from "../util/back-trail.js";
 /* Shared test links (release 45): Share this test on the card, and the
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
@@ -652,7 +675,7 @@ function chapterPageStarts(c) {
 const bookSig = (book) => bookStructureSig(book.chapters.map((c) => ({ title: c.title, paragraphs: { length: chapterSize(c) } })));
 /* The page a library text lives on: /library/<slug>/ for a book, and
    the page its outline names for a short story (/stories/<slug>/). */
-const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : isSongBookSlug(slug) ? songReadUrl(slug) : rhymeKindOf(slug) ? rhymeReadUrl(slug) : isShortBookSlug(slug) ? shortReadUrl(slug) : (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`);
+const bookHome = (slug) => (isWikiBookSlug(slug) ? wikiReadUrl(slug) : isSongBookSlug(slug) ? songReadUrl(slug) : isEbBookSlug(slug) ? ebReadUrl(slug) : rhymeKindOf(slug) ? rhymeReadUrl(slug) : isShortBookSlug(slug) ? shortReadUrl(slug) : (state._book && typeof state._book.home === "string" && state._book.home) || `/library/${encodeURIComponent(slug)}/`);
 /* A short story is typed as a book (src/_data/stories.js); what the
    page calls it is the one difference. */
 const isStory = () => !!(state._book && state._book.kind === "story");
@@ -663,7 +686,7 @@ const isSpeech = () => !!(state._book && state._book.kind === "speech");
    short play, typed as a story is, its runs a book's. */
 const isPlay = () => !!(state._book && state._book.kind === "play");
 /* What a text typed as a book is called on this page. */
-const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isPlay() ? "play" : isSong() ? "song" : isRhyme() ? rhymeNames().noun : shortKind() ? SHORT_NOUN[shortKind()] : "book");
+const bookNoun = () => (isStory() ? "story" : isSpeech() ? "speech" : isPlay() ? "play" : isSong() ? "song" : isEb() ? "article" : isRhyme() ? rhymeNames().noun : shortKind() ? SHORT_NOUN[shortKind()] : "book");
 
 const stage = $("#tt-stage");
 const inputEl = $("#tt-input");
@@ -955,6 +978,23 @@ function onEngineTick({ wpm, accuracy, ms }) {
     if (engine.duration - ms <= warnAt * 1000) { warned = true; playTimeWarning(); }
   }
 }
+/* Encyclopedia on the mode bar (?mode=encyclopedia; release 264): the
+   opening paragraph of an article of the 1911 encyclopedia drawn at
+   random, as a dictionary test draws an entry. The address becomes the
+   article's own opening paragraph (?book=eb:<id>&ch=0&p=p0), so Restart,
+   a reload and a shared link type the same one. */
+if (params.get("mode") === "encyclopedia" && !params.get("book")) {
+  try {
+    const id = await (await loadEb()).randomArticleId();
+    if (id) {
+      params.delete("mode");
+      params.set("book", `eb:${id}`);
+      params.set("ch", "0");
+      params.set("p", "p0");
+      try { history.replaceState(history.state, "", `${location.pathname}?${params}${location.hash}`); } catch {}
+    }
+  } catch {}
+}
 const bookSlug = params.get("book") || null;
 const bookCh = params.get("ch") != null ? parseInt(params.get("ch"), 10) : null;
 const bookParaId = params.get("p") || null;
@@ -1190,7 +1230,7 @@ state._wikiIntro = isWikiBookSlug(state.bookSlug) && params.get("intro") === "1"
    page (Type on the Wikipedia page, Continue typing in the reader):
    typed from where typing stopped in it, to
    the character, found once its text is here (continueBook). */
-state._continue = (isWikiBookSlug(state.bookSlug) || isSongBookSlug(state.bookSlug) || rhymeKindOf(state.bookSlug) || isShortBookSlug(state.bookSlug) || isCustomBook(state.bookSlug)) && state.bookCh == null && state.bookPage == null && !state.bookParaId;
+state._continue = (isWikiBookSlug(state.bookSlug) || isSongBookSlug(state.bookSlug) || isEbBookSlug(state.bookSlug) || rhymeKindOf(state.bookSlug) || isShortBookSlug(state.bookSlug) || isCustomBook(state.bookSlug)) && state.bookCh == null && state.bookPage == null && !state.bookParaId;
 if (state._continue) { state.bookCh = 0; state.bookPage = 0; }
 
 // "Corpus" modes have an attribution card above the typing surface
@@ -1412,7 +1452,7 @@ function mixedPairs(r) {
     const tx = r && r.errorKinds && Array.isArray(r.errorKinds.tx) ? r.errorKinds.tx : null;
     if (!tx || !tx.length) return [];
     const p = getActive() || profile;
-    return runPairs(tx, p.typedInstead, { layout: state.layout || "qwerty", max: 3 });
+    return runPairs(tx, p.typedInstead, { layout: state.layout || "qwerty", last: p.typedInsteadDay, max: 3 });
   } catch { return []; }
 }
 
@@ -1537,12 +1577,17 @@ let runPrefs = prefs;
    of their own. Read the way autoAdvanceKey() reads the page: a text of
    yours opened by chapter, or pinned as a lesson, is one of your texts. */
 const TEXT_MODES = new Set(["custom", "book", "idiom", "poem", "parable", "fable"]);
+/* A myth, a recipe or a letter is a long text as a poem is (release 281,
+   the owner's request of December 5, 2026): the bar has no Mode button
+   for it, but Options, Pin, the paragraph actions, Read and Restart. They
+   run as puzzle modes (pages/puzzle-run.js) for their texts and bests. */
+const LONG_PD_MODES = new Set(["myth", "recipe", "correspondence"]);
 function ruleScope() {
   if (ranked || rankedParam || activeChallenge || challengeId) return null;
   if (state._wordPractice) return "mistakes";
   if (state.lessonId != null) return "lessons";
   if (state.drillId) return "drills";
-  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode)) return "texts";
+  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode)) return "texts";
   const m = barMode();
   if (m === "zen" || m === "adaptive" || m === "letters") return "zen";
   return TEST_MODES.has(m) ? "test" : null;
@@ -1558,7 +1603,7 @@ function longTextRun() {
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   if (state._wordPractice || state.lessonId != null || state.drillId) return false;
   if (state.mode === "custom" && params.get("cm") === "1") return false;
-  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode));
+  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode));
 }
 
 /* Everything the engine needs to know about test behaviour for the
@@ -1645,7 +1690,7 @@ function withLineJoins(target, joins) {
 let startAt = (() => {
   const at = parseInt(params.get("at"), 10);
   if (!(at > 0)) return null;
-  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") });
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") || params.get("pz") });
   return key ? { key, at } : null;
 })();
 function dropAtParam() {
@@ -2165,18 +2210,27 @@ async function buildText() {
        does; one picked at random has no place to come back to. */
     return q && q.id && params.get("qid") === q.id ? resumeAt(spotKey({ kind: "quote", id: q.id }), qt) : qt;
   }
-  /* Dialogue (release 82): one passage of spoken lines from a book or a
-     short story on the site, of the length chosen (engine/dialogue.js),
-     read from one of its files. One by its id (?did=) when the address
-     names it; otherwise one at random, never the one just typed. The
-     early script (typing-shell.njk) may have drawn one already, from
-     the file early-data.njk asked for: the test types that one. */
+  /* Dialogue (release 82; every exchange since release 266): one
+     passage of spoken lines from a book or a short story on the site, of
+     the length chosen (engine/dialogue.js), its words read from the
+     work's own text. One by its id (?did=) when the address names it;
+     otherwise one by the fair pick (a work first, then a passage in it),
+     never the one just typed. The early script (typing-shell.njk) may
+     have drawn one already, the one early-data.njk picked: the test
+     types that one. */
   if (state.mode === "dialogue") {
     const lastId = (state._lastCorpusId && state._lastCorpusId.dialogue) || null;
+    /* The early script's passage is still on its way (its work's text is
+       fetched in three steps): wait for it, a moment at most, and type that
+       one. Picking another here would let the early script draw its own a
+       moment later, and the text would change under the reader's eyes. */
+    if (!(window.__ttFirst && window.__ttFirst.variant === "dialogue") && window.__ttDialogue && window.__ttWait && !window.__ttBooted) {
+      await Promise.race([window.__ttWait, new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+    }
     const early = window.__ttFirst && window.__ttFirst.variant === "dialogue" ? window.__ttFirst : null;
     const did = params.get("did");
     let d = null;
-    if (early && (did ? early.did === did : early.sel === state.dialogue)) d = await dialogueById(early.did);
+    if (early && (did ? early.sel === "id" : early.sel === state.dialogue)) d = await dialogueById(early.did);
     if (!d && did) {
       d = await dialogueById(did);
       if (!d) toast("The passage that link opened is no longer on the site, so here is another one.");
@@ -2202,6 +2256,11 @@ async function buildText() {
       ch: d.ch,
       chapter: d.chapter || "",
       page: d.page,
+      /* A long exchange is typed in parts (release 266): which part this
+         is, and the next one's id. */
+      part: d.part || 1,
+      parts: d.parts || 1,
+      nextId: d.nextId || "",
     };
     state._dialogueLen = dialogueBucket(d.text);
     /* Each speech its own paragraph, crossed with one typed space, as a
@@ -2348,7 +2407,20 @@ async function buildText() {
   /* The modes on /modes/ (release 114 on): one round of the mode. */
   if (puzzle && puzzle.owns(state.mode)) {
     state._missingText = "";
-    return await puzzle.text();
+    const text = await puzzle.text();
+    /* A letter or a myth (release 262) names itself over the text and
+       its writer and edition under it, as a poem does, and a run typed
+       to its end marks it typed on its list (corpusProgress, below). */
+    const round = puzzle.round;
+    if (round && round.meta && puzzle.kind && puzzle.kind.pd) state._customMeta = { ...round.meta };
+    /* A long text typed from a spot, or back to where it was left (the
+       reader's Type this, a list's address with ?pz=): as a poem is. */
+    if (round && LONG_PD_MODES.has(state.mode) && params.get("pz") === round.id) {
+      const cut = resumeAt(spotKey({ kind: state.mode, id: round.id }), text);
+      /* A recipe's ingredients sit close together (the text's own marks). */
+      return text && text.joins && cut !== text ? withLineJoins(cut, Array.from(text.joins)) : cut;
+    }
+    return text;
   }
   if (state.mode === "idiom") {
     try {
@@ -2593,6 +2665,25 @@ async function buildText() {
         }
         state._song = song;
         state._book = { title: song.title, author: m.songByline(song), chapters: song.chapters.map((c) => ({ title: c.title, paragraphs: c.paragraphs })) };
+      } else if (isEb()) {
+        /* An article of the 1911 encyclopedia: its sections as the
+           chapters (eb1911/data.js). A sign no key types, a Greek word
+           say, is passed over while typing, as in a Wikipedia article. */
+        const id = state.bookSlug.slice(3);
+        const m = await loadEb();
+        let art;
+        try { art = await m.loadArticle(id); } catch {
+          state._bookMissing = true;
+          return "This article did not load. Check your connection and reload the page.";
+        }
+        if (!art) {
+          state._bookMissing = true;
+          return "There is no article at this address. Choose one from the 1911 encyclopedia.";
+        }
+        state._eb = art;
+        state._book = { title: art.title, author: m.ebByline(art), chapters: art.chapters };
+        const { typeableChar } = await import("../wikipedia/clean.js");
+        state._keyless = (ch) => !typeableChar(ch);
       } else if (shortKind()) {
         /* A self-talk line or a fact: one paragraph, as a book of one
            chapter. */
@@ -4120,7 +4211,7 @@ function handleFinish(result) {
          file on one person's device, which tells the analytics nothing
          and is not ours to send. Report the kind instead. */
       emit("bookCompletion", {
-        book: isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug),
+        book: isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isEb() ? "encyclopedia" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug),
         event: completed ? "finished" : "started",
       });
     }
@@ -4389,6 +4480,8 @@ function handleFinish(result) {
   /* A song's run is its own mode too ("song"; notes/songs.md), counted
      like a Wikipedia article's. */
   if (isSong()) result.mode = "song";
+  /* An encyclopedia article's ("encyclopedia"; release 264). */
+  if (isEb()) result.mode = "encyclopedia";
   /* A self-talk line's or a fact's too ("selftalk", "fact"). */
   if (shortKind()) result.mode = shortKind();
   /* A rhyme's and a tongue twister's likewise ("rhyme", "twister"). */
@@ -4633,7 +4726,7 @@ function autoAdvanceKey() {
      opened by chapter is book mode internally, but "Auto-advance for
      this book" is the library's switch and turning it on for an
      imported PDF would turn it on for Moby-Dick too. */
-  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isRhyme() ? rhymeKind() : shortKind() || "book";
+  if (state.bookSlug) return isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isEb() ? "encyclopedia" : isRhyme() ? rhymeKind() : shortKind() || "book";
   if (state.lessonId != null) return "lesson";
   if (state.drillId) return "drill";
   if (state.mode === "custom") {
@@ -4689,7 +4782,7 @@ function setAutoAdvance(on) {
 const AUTO_ADVANCE_LABELS = {
   time: "time tests", words: "word tests", quote: "quotes", dialogue: "dialogue passages", dictionary: "dictionary entries", adaptive: "adaptive runs", letters: "letter practice",
   custom: "this text", book: "this book", lesson: "lessons", drill: "drills",
-  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs", rhyme: "rhymes", twister: "tongue twisters", selftalk: "self-talk lines", fact: "facts",
+  challenge: "challenges", idiom: "idioms", poem: "poems", parable: "parables", wikipedia: "Wikipedia articles", song: "songs", encyclopedia: "encyclopedia articles", rhyme: "rhymes", twister: "tongue twisters", selftalk: "self-talk lines", fact: "facts",
 };
 function syncAutoAdvanceButton() {
   const btn = document.getElementById("tt-autoadvance");
@@ -5051,20 +5144,33 @@ function renderBackLink() {
   if (!el) return;
   let place = "";
   let href = "";
+  /* A way back to a list (quotes, idioms, poetry, parables) is where the
+     person came from when that page leads here, else the list as it is
+     (release 284; util/back-trail.js). */
+  let listBack = false;
   // ?from= tells us the corpus page the user came from when they
   // clicked "Type this" — overrides the generic /custom/ fallback.
   const from = params.get("from");
-  if (from === "idiom") { place = "idioms"; href = "/idioms/"; }
-  else if (from === "parable") { place = "parables"; href = "/parables/"; }
-  else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
-  else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  if (from === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
+  else if (from === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
+  else if (from === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
+  else if (from === "quote") { place = "quotes"; href = "/quotes/"; listBack = true; }
   /* The dictionary, A to Z (release 214): back to the entry typed. */
   /* The proverbs' and the riddles' lists (release 215). */
   else if (from === "proverb") { place = "proverbs"; href = "/proverbs/"; }
   else if (from === "riddle") { place = "riddles"; href = "/riddles/"; }
+  /* The letters' and the myths' lists (release 262). */
+  else if (from === "correspondence") { place = "correspondence"; href = "/correspondence/"; }
+  else if (from === "myth") { place = "myths"; href = "/myths/"; }
+  /* The recipes, by chapter (release 263). */
+  else if (from === "recipe") { place = "recipes"; href = "/recipes/"; }
   else if (from === "dictionary") { place = "the dictionary"; href = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(params.get("wid") || "") ? "#" + params.get("wid") : ""); }
+  /* The dialogue page (release 267): back to the exchange typed, in its
+     work. */
+  else if (from === "dialogue") { const dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(params.get("did") || ""); place = "dialogue"; href = "/dialogue/" + (dm ? `#w=${dm[1]}&x=${dm[2]}.${dm[3]}` : ""); }
   else if (state.bookSlug && state._bookMissing && isWiki()) { place = "Wikipedia"; href = "/wikipedia/"; }
   else if (state.bookSlug && state._bookMissing && isSong()) { place = "songs"; href = "/songs/"; }
+  else if (state.bookSlug && state._bookMissing && isEb()) { place = "the 1911 encyclopedia"; href = "/library/encyclopedia/"; }
   else if (state.bookSlug && state._bookMissing && shortKind()) { [place, href] = SHORT_LIST[shortKind()]; }
   else if (state.bookSlug && state._bookMissing && isRhyme()) { place = rhymeNames().nouns; href = rhymeNames().list; }
   else if (state.bookSlug && state._bookMissing) { place = "the library"; href = "/library/"; }
@@ -5072,6 +5178,7 @@ function renderBackLink() {
     if (isCustomBook(state.bookSlug)) { place = "your texts"; href = customChapterListUrl(); }
     else if (isWiki()) { place = "the article"; href = wikiReadUrl(); }
     else if (isSong()) { place = "the song"; href = songReadUrl(); }
+    else if (isEb()) { place = "the article"; href = ebReadUrl(); }
     else if (shortKind()) { place = `the ${SHORT_NOUN[shortKind()]}`; href = shortReadUrl(); }
     else if (isRhyme()) { place = `the ${rhymeNames().noun}`; href = rhymeReadUrl(); }
     /* The book by name once it is known, so the page says which book
@@ -5081,12 +5188,22 @@ function renderBackLink() {
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
-  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
-  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
-  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
+  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
+  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
+  /* Myths, recipes and letters are long texts, as a poem is (release
+     281): a way back to their list, whether or not the address says
+     where the test came from. */
+  else if (state.mode === "myth") { place = "myths"; href = "/myths/"; }
+  else if (state.mode === "recipe") { place = "recipes"; href = "/recipes/"; }
+  else if (state.mode === "correspondence") { place = "correspondence"; href = "/correspondence/"; }
   /* The mode's own button in the test bar names it now (release 184,
      decision 19), so there is no way back to the list from here. */
   else if (puzzle && puzzle.owns(state.mode) && !puzzleBarTest()) { place = "more modes"; href = "/modes/"; }
+  if (listBack) {
+    const lead = leadFor(href, place);
+    if (lead) { href = lead.href; place = lead.place; } else href = freshHref(href);
+  }
   const label = el.querySelector(".tt-back-link__label") || el;
   if (!href) {
     el.hidden = true;
@@ -5785,7 +5902,9 @@ function sourceCreditLines() {
     const ch = meta.chapter && meta.chapter.length <= 70 && meta.chapter !== meta.source ? `, ${htmlEscape(meta.chapter)}` : "";
     const where = meta.workKind === "story" ? "Read it in the story" : "Read it in the book";
     const href = dialogueHref({ kind: meta.workKind, slug: meta.slug, ch: meta.ch, page: meta.page });
-    out.push(line(`From ${work}${by}${ch}. <a href="${htmlEscape(href)}" data-credit-more data-dialogue-link>${where}</a>`));
+    /* A long exchange, typed in parts (release 266). */
+    const part = meta.parts > 1 ? ` Part ${meta.part} of ${meta.parts}.` : "";
+    out.push(line(`From ${work}${by}${ch}.${part} <a href="${htmlEscape(href)}" data-credit-more data-dialogue-link>${where}</a>`));
   }
   /* A dictionary entry (release 90): the edition, and where the words
      came from; then, for a word missed, when it comes back. */
@@ -5808,6 +5927,14 @@ function sourceCreditLines() {
   if (isSong() && state._song) {
     const sg = state._song;
     out.push(line(`From ${workLinkHtml(linksNow(), `<cite class="work">${htmlEscape(sg.source)}</cite>`, sg.source, sg.writer || "", `song:${sg.id}`)} (${htmlEscape(sg.printed || "")}), <a href="${htmlEscape(sg.sourceUrl)}" rel="noopener">Project Gutenberg</a>. ${htmlEscape(sg.rights || "")}`));
+  }
+  /* An encyclopedia article's printing and transcription (release 264;
+     notes/eb1911.md): the 1911 encyclopedia, its volume and page, the
+     contributor Wikisource credits, and that it is a reference of 1911. */
+  if (isEb() && state._eb) {
+    const a = state._eb;
+    const src = `https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/${encodeURIComponent(String(a.title).replace(/ /g, "_"))}`;
+    out.push(line(`From <cite class="work">Encyclopedia Britannica</cite>, eleventh edition (1911)${a.volume ? `, volume ${a.volume}${a.page ? `, page ${a.page}` : ""}` : ""}${a.by ? `, by ${htmlEscape(a.by)}` : ""}, as printed, from the transcription on <a href="${htmlEscape(src)}" rel="noopener">Wikisource</a>. In the public domain. A reference work of 1911: later knowledge has overtaken it in places.`));
   }
   /* A self-talk line's book and printing, and a fact's source (notes/
      self-talk.md, notes/facts.md), out of the way of the words. */
@@ -5927,14 +6054,16 @@ function renderResults(r) {
   /* The words alone (the owner, November 30, 2026: no picture beside
      them), in capitals by CSS (results-card.css), so a screen reader
      reads words, not letters. */
-  /* With it (release 256), what it beat: "up 2.4 on 68", the gain to the
-     place the leaderboards show and the old best as the card rounds a
-     speed. A test that could set a best and did not says the best and
+  /* With it (release 256), what it beat: "2.47 wpm faster than your old
+     best, 68.00 wpm", the gain to the place the leaderboards show and the
+     old best as the card rounds a speed. Its own phrase in the line, with
+     no comma before it (release 275): the line is a flex row with a gap,
+     so a leading comma stood alone after the gap. A test that could set a best and did not says the best and
      your usual instead, in the same place: "Your best here: 72. Usual:
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">, ${htmlEscape(gain)}</span>` : ""}`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -6063,6 +6192,9 @@ function renderResults(r) {
     /* Dialogue (release 82): another passage of the length chosen; after
        one opened by its id, any passage of that length. */
     if (state.mode === "dialogue") {
+      /* The next part of a long exchange, when there is one (release 266). */
+      const cm = state._customMeta;
+      if (cm && cm.kind === "dialogue" && cm.nextId) return link("Next part", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}&did=${encodeURIComponent(cm.nextId)}`, `Type part ${cm.part + 1} of ${cm.parts} of this conversation.`);
       const tip = state.dialogue === "any" ? "Type another passage of dialogue, of any length." : `Type another ${state.dialogue} passage of dialogue.`;
       return params.get("did") ? link("Next passage", `/practice/?mode=dialogue&dialogue=${encodeURIComponent(state.dialogue)}`, tip) : fresh("Next passage", tip);
     }
@@ -6169,12 +6301,13 @@ function renderResults(r) {
       row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : inPage ? "Go on to the next part of this page." : "Go on to the next page of this article.", true));
       row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, parts ? "Type this part again from the start." : "Type this page again from the start."));
     } else {
-    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
+    row.push(wrap(ICONS.next, "Continue", { tag: "a", attrs: `id="tt-next-page" href="${stoppedShort ? hereBookUrl() : nextBookUrl()}"` }, stoppedShort ? "Go on from where you stopped." : paraMode ? `Go on to the next ${isSong() || isRhyme() ? "verse" : "paragraph"} in this ${isWiki() ? "page" : isEb() ? (state._book && state._book.chapters.length > 1 ? "section" : whole) : isStory() || isSpeech() || isPlay() || isSong() || isRhyme() ? whole : "chapter"}.` : `Go on to the next page in this ${whole}.`, true));
     row.push(wrap(ICONS.repeat, "Repeat", { attrs: `id="tt-repeat" ${restartAttrs}` }, paraMode ? "Type this paragraph again from the start." : "Type this page again from the start."));
     }
     if (isStory() || isSpeech() || isPlay()) more.push(moreBtn(`Back to the ${whole}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${whole}'s page.`));
     else if (isWiki()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else if (isSong()) more.push(moreBtn("Back to the song", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the song in the reader."));
+    else if (isEb()) more.push(moreBtn("Back to the article", { attrs: `href="${bookHome(state.bookSlug)}"` }, "Return to the article in the reader."));
     else if (shortKind()) more.push(moreBtn(`Back to the ${SHORT_NOUN[shortKind()]}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${SHORT_NOUN[shortKind()]} in the reader.`));
     else if (isRhyme()) more.push(moreBtn(`Back to the ${rhymeNames().noun}`, { attrs: `href="${bookHome(state.bookSlug)}"` }, `Return to the ${rhymeNames().noun} in the reader.`));
     else more.push(moreBtn("Back to chapter list", { attrs: `href="${isCustomBook(state.bookSlug) ? customChapterListUrl() : bookHome(state.bookSlug)}"` }, isCustomBook(state.bookSlug) ? "Return to this text's chapter list." : "Return to the book's chapter index."));
@@ -6393,7 +6526,7 @@ function renderResults(r) {
       speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
       cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
+      raw: { value: cardSpeed(r.raw, r._rawExact), label: `${unitNow} raw` },
       /* A run with fewer than two finished words has no consistency: a
          dash, with its reason as the tip and for a screen reader. */
       consistency: shownConsistency(r.consistency) === null
@@ -6920,7 +7053,7 @@ function setupLinePlain(r) {
   else if (state._hourText) what = HOUR_LABEL;
   else if (state.lessonId != null) what = `Lesson ${lessonNumber()}`;
   else if (state.drillId) what = "Drill";
-  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
+  else if (state.bookSlug) what = isCustomBook(state.bookSlug) ? "Your text" : isWiki() ? "Wikipedia" : isSpeech() ? "Speech" : isPlay() ? "Play" : isSong() ? "Song" : isEb() ? "Encyclopedia" : isRhyme() ? rhymeNames().Noun : shortKind() === "selftalk" ? "Self-talk" : shortKind() === "fact" ? "Fact" : "Book";
   else if (state.mode === "zen") what = `Zen · ${listName(state.language)}`;
   else if (state.mode === "adaptive") what = `Adaptive practice · ${listName(state.language)}`;
   else if (state.mode === "letters") what = `Letter practice · ${listName(lettersListId())}`;
@@ -6989,7 +7122,7 @@ function practiceTextFrom(list) {
 }
 
 /* The line in a personal best's place (release 256): what a new best beat,
-   "up 2.47 on 68.00", in the person's unit. The gain is the run's exact
+   "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
    speed less the old best, the tenth the record keeps, rounded once as
    every speed is (release 257). Empty for a first best. */
 function bestGainText(r, meta) {
@@ -6997,7 +7130,7 @@ function bestGainText(r, meta) {
   if (!(prev > 0)) return "";
   const up = exactWpm(r) - prev;
   if (!(up > 0)) return "";
-  return `up ${spv(up)} on ${spv(prev)}`;
+  return `${sp(up)} faster than your old best, ${sp(prev)}`;
 }
 /* A test that could set a best and did not: "Your best here: 72.
    Usual: 64." The best is the setup's; usual is the median speed of
@@ -7227,7 +7360,7 @@ function layoutInputOptions() {
    its arrow. Mirrored keys: a key of the letter rows or the number row
    types what the key across from it types, on the layout in use. */
 function runAutoSkip(ids) {
-  const keyless = isWiki() && state._keyless ? state._keyless : null;
+  const keyless = (isWiki() || isEb()) && state._keyless ? state._keyless : null;
   if (!(ids || []).includes("noSpace")) return keyless;
   return keyless ? (ch) => ch === " " || keyless(ch) : (ch) => ch === " ";
 }
@@ -7919,7 +8052,8 @@ document.getElementById("tt-mode-page-list")?.addEventListener("click", (e) => {
 });
 /* ── A quiz in the bar (release 183; art/more-modes/plan.md, board C) ──
    The mode button, then what the quiz asks and its length, each
-   rewriting the address in place; Word chain has the button alone. */
+   rewriting the address in place; Word chain has the button alone, and
+   Word ladder (release 263) its choice of ladder and no length. */
 const QUIZ_LENGTH_WORDS = { q10: "10", q20: "20", t60: "1 min", t120: "2 min" };
 function quizPill() {
   const name = seqModeName();
@@ -7941,7 +8075,7 @@ function syncQuizBar() {
   };
   for (const c of modeBar.querySelectorAll('.mode-bar__cluster[data-quiz]')) c.hidden = c.dataset.quiz !== state.mode;
   const lens = document.getElementById("tt-quiz-lengths");
-  if (lens) lens.hidden = state.mode === "chain";
+  if (lens) lens.hidden = !hasLength(state.mode);
   mark(`[data-quiz="${state.mode}"] [data-quiz-pick]`, "data-quiz-pick", quizChoice.pick);
   mark("#tt-quiz-lengths [data-quiz-length]", "data-quiz-length", quizChoice.length);
 }
@@ -7952,7 +8086,7 @@ async function chooseQuiz(change, { viaKeyboard = false } = {}) {
   if (!isQuizMode(mode)) return;
   const same = !change.mode && quizChoice && quizChoice.mode === mode;
   const pick = change.pick || (same ? quizChoice.pick : "");
-  const length = change.length || (same || (quizChoice && mode !== "chain") ? (quizChoice && quizChoice.length) || "" : "");
+  const length = change.length || (same || (quizChoice && hasLength(mode)) ? (quizChoice && quizChoice.length) || "" : "");
   activeChallenge = null;
   challengeId = null;
   state.lessonId = null;
@@ -8022,7 +8156,7 @@ document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
 var mathNone = false;
 const MATH_NONE = "Choose at least one operation, then start again.";
 function puzzleBarTest() {
-  if (!isPuzzleMode(state.mode)) return false;
+  if (!isPuzzleMode(state.mode) || LONG_PD_MODES.has(state.mode)) return false;
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
 }
@@ -8949,7 +9083,7 @@ async function boot() {
          run (see handleFinish). */
       /* A Wikipedia article is reported as "wikipedia" and never by its
          id or name: analytics never say what a person reads. */
-      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug)) : null,
+      bookSlug: state.bookSlug ? (isCustomBook(state.bookSlug) ? "custom" : isWiki() ? "wikipedia" : isSong() ? "song" : isEb() ? "encyclopedia" : isRhyme() ? rhymeKind() : shortKind() || publicParam(state.bookSlug)) : null,
     });
     syncReadButton();
   } catch (err) {
@@ -9242,8 +9376,15 @@ let readOpening = false;
    Read is pressed again is not drawn after all. */
 let readToken = 0;
 const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
+/* The id of the library text on the page: a piece's own, or the myth's,
+   the recipe's or the letter's, which the puzzle run holds. */
+function readItemId() {
+  if (LONG_PD_MODES.has(state.mode)) return puzzle && puzzle.round && puzzle.round.id ? puzzle.round.id : null;
+  return state._customMeta && state._customMeta.sourceId ? state._customMeta.sourceId : null;
+}
 function readKind() {
   if (ranked || activeChallenge) return null;
+  if (LONG_PD_MODES.has(state.mode)) return readItemId() ? state.mode : null;
   if (READ_MODES.has(state.mode)) return state._customMeta && state._customMeta.sourceId ? state.mode : null;
   if (state.mode === "book" && state.bookSlug && !isCustomBook(state.bookSlug) && state._book) return "book";
   return null;
@@ -9287,6 +9428,18 @@ async function typeFromSpot(spec) {
     const key = spotKey({ book: state.bookSlug, ch: state.bookCh, page: state.bookPage, para: state.bookParaId });
     startAt = at > 0 ? { key, at } : null;
     /* From the top of the page: the same page, not the saved spot. */
+    if (!(at > 0)) lastSpotKey = key;
+  } else if (LONG_PD_MODES.has(kind)) {
+    /* A myth, a recipe or a letter: pinned by its id (?pz=), as a poem is
+       by its own, so the next run types the same one from the spot. */
+    const sid = readItemId();
+    if (params.get("pz") !== sid) {
+      params.set("pz", sid);
+      const from = params.get("from");
+      try { history.replaceState(null, "", `/practice/?mode=${kind}&pz=${encodeURIComponent(sid)}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+    }
+    const key = spotKey({ kind, id: sid });
+    startAt = at > 0 ? { key, at } : null;
     if (!(at > 0)) lastSpotKey = key;
   } else if (kind === "poem" || kind === "parable" || ((kind === "quote" || kind === "idiom") && at > 0 && state._customMeta && state._customMeta.sourceId)) {
     /* A piece picked at random is pinned by its id first, as Next does
@@ -9403,7 +9556,7 @@ async function openRead() {
     const ctx = {
       host: readHost,
       kind,
-      id: kind === "book" ? state.bookSlug : state._customMeta.sourceId,
+      id: kind === "book" ? state.bookSlug : readItemId(),
       full: spot.full,
       at: spot.at,
       meta: state._customMeta ? { ...state._customMeta, title: state._customTitle || state._customMeta.title } : null,
@@ -9422,6 +9575,7 @@ async function openRead() {
       if (isWiki()) ctx.readAs = { kind: "wiki", id: state.bookSlug.slice(5) };
       /* A song's place is the song's ("song:<id>"), as in the reader. */
       if (isSong()) ctx.readAs = { kind: "song", id: state.bookSlug.slice(5) };
+      if (isEb()) ctx.readAs = { kind: "eb", id: state.bookSlug.slice(3) };
       if (shortKind()) ctx.readAs = { kind: shortKind(), id: state.bookSlug.slice(shortKind().length + 1) };
       /* A rhyme's and a tongue twister's, theirs ("rhyme:<id>", "twister:<id>"). */
       if (isRhyme()) ctx.readAs = { kind: rhymeKind(), id: state.bookSlug.slice(rhymeKind().length + 1) };

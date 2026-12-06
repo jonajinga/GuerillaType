@@ -46,7 +46,8 @@ const PLAIN = new Map([
 /* A lesson is one too (release 247): the course's prose, poems and
    reading passages keep their authors' letters (Ántonia, Château d'If),
    and no lesson is about typing an accent. */
-export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank", "lesson"]);
+/* Correspondence and Myths (release 262) and a recipe (release 263) too: Keats's "hertè" is typed with a plain e, and an old cookbook's words (purée, entrée) the same. */
+export const LIBRARY_MODES = new Set(["book", "quote", "dialogue", "dictionary", "poem", "parable", "idiom", "proverb", "blank", "lesson", "correspondence", "myth", "recipe"]);
 
 export const isDash = (ch) => typeof ch === "string" && ch.length === 1 && DASHES.includes(ch);
 

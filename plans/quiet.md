@@ -201,6 +201,14 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **The owner's decision on the ceilings (14 November).** The redesign exceeds some ceilings by design, and the owner chose to raise them to what the pages measure: the phone header's Search and Menu buttons add one control to nearly every phone page's first screen (decision 5); the section pages and the setup pages (Dictation, Endurance, Games, Your texts) open on their controls; Settings is ten groups, reached through You on a computer, so it is two levels down there; the results card's Details sits in its More; and the guide is taller, because the help from Settings, Compete, Stats and the setup pages moved into it. With accounts off, 65 ceilings were raised and 90 lowered in the same run; with accounts on, 48 raised and 112 lowered. Each one raised is listed in `notes/calm-raised-2026-11-14.md`.
 
+**The owner's decision on the ceilings (December 5, 2026).** Releases 262 to 265 add Correspondence, Myths, Recipes, the 1911 encyclopedia, Word ladder and the 911 dispatcher. Their links lengthen the Practice and Library menus and the Library page, their help lengthens the guide, and the encyclopedia's credit lengthens the license page. The owner chose to raise those five pages' ceilings to what they measure, in both builds; the Library menu may now scroll at 390 as Practice does.
+
+**And for Dialogue (December 5, 2026).** Release 267 puts Dialogue in the Library's page and menu: the owner raised those two pages' ceilings by the words it adds, in both builds, and the dialogue page took its first ceilings.
+
+**And for Missions (December 5, 2026).** Release 270 adds the seasons to Missions: the owner raised that page's word ceilings by the 31 words they add, in both builds. Batch 11's new quote credit on the license page was written shorter instead, so that page needed no raise.
+
+**And for walls and floors (December 5, 2026).** Release 288 adds two shelves to the Supply Depot's Quarters section, Wallpaper and Flooring. Under the owner's standing word of December 5, 2026, to accept the recommendations made as the quarters wave goes live, /you/depot/ was raised by what they add, in both builds: words 179 to 187 and 204 to 212 with accounts off, 185 to 193 and 215 to 223 with accounts on, and screens tall at 390 from 4.3 to 4.6, and at 1440 with accounts on from 3.3 to 3.5. /you/quarters/ needed no raise, since the two places have list rows and no spots in the picture.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

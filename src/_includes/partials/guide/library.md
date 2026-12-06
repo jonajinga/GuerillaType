@@ -29,7 +29,7 @@ Where a quote, a poem or a self-talk line names the work it is from, and that wo
 
 ### How long a text takes
 
-A book's details say how long it takes to read and to type. The lists of books, stories, speeches, poems and parables give each row's typing time, and so do your texts and the Wikipedia articles you opened. A book also gives the time for its page and chapter.
+A book's details say how long it takes to read and to type, in a small table with a row for the book, its chapter and its page. The lists of books, stories, speeches, poems and parables give each row's typing time, and so do your texts and the Wikipedia articles you opened.
 
 The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so.
 
@@ -48,7 +48,7 @@ On the [library](/library/)'s shelves, **Recommended for you** starts with a few
 
 ### Covers, larger
 
-Click a cover in a list, or a fable's picture, to see it larger, with its title, the artist, and why it may be shown here; on a fable's page `Enter` opens it too. Close it with the X, `Esc`, a click outside, or a swipe down on a touch screen.
+Click a cover in a list, or a fable's picture, to see it larger, with one line of credit under it: the work, the artist and the year. The i beside it says where the picture comes from and why it may be shown here. On a fable's page `Enter` opens it too. Close it with the X, `Esc`, a click outside, or a swipe down on a touch screen.
 
 ### Restart and skip in a long text
 

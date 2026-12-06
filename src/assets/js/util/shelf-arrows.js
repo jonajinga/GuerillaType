@@ -24,7 +24,9 @@ export function arrowsFor(section) {
       if (!b || b.disabled) return;
       const card = row.querySelector(".shelf__item");
       const step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || "0") : 160;
-      const n = Math.max(1, Math.floor((row.clientWidth + 1) / step));
+      const cs = getComputedStyle(row);
+      const room = row.clientWidth - parseFloat(cs.paddingLeft || "0") - parseFloat(cs.paddingRight || "0");
+      const n = Math.max(1, Math.round((room + parseFloat(cs.columnGap || "0")) / step));
       row.scrollBy({ left: Number(b.dataset.shelfStep) * n * step });
     });
     row.addEventListener("scroll", () => requestAnimationFrame(set), { passive: true });

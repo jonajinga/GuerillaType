@@ -45,6 +45,9 @@ export const PAGES = [
      its words change with the machine. calm reads it as one fixed
      sentence of a usual length (release 105). */
   { slug: "dictation", url: "/dictation/", builds: BOTH, steady: { "#dictation-voice": "The English voice on this device is Samantha." } },
+  /* The 911 dispatcher (release 265): its voice line, read as one fixed
+     sentence as Dictation's is. */
+  { slug: "dispatcher", url: "/dispatcher/", builds: BOTH, steady: { "#dispatcher-voice": "The English voice on this device is Samantha." } },
   { slug: "modes", url: "/modes/", builds: BOTH },
   /* The quiz modes (release quizzes), in the typing test since release
      183: Capitals. /modes/<quiz>/ only forwards, so it is not measured. */
@@ -111,10 +114,22 @@ export const PAGES = [
   /* The proverbs and the riddles, each a list (release 215). */
   { slug: "proverbs", url: "/proverbs/", builds: BOTH },
   { slug: "riddles", url: "/riddles/", builds: BOTH },
+  /* The letters and the myths, each a list (release 262). */
+  { slug: "correspondence", url: "/correspondence/", builds: BOTH },
+  { slug: "myths", url: "/myths/", builds: BOTH },
+  /* The recipes, a list as the proverbs are (release 263): its first
+     ceilings are written with CALM_WRITE=1 in the batch's builds. */
+  { slug: "recipes", url: "/recipes/", builds: BOTH },
+  /* The dialogue page (release 267, plans/dialogue.md, DL2): the list
+     of works, as a visitor first meets it. */
+  { slug: "dialogue", url: "/dialogue/", builds: BOTH },
   /* The dictionary, A to Z (release 214, plans/dictionary.md): its first
      fifty entries, as the page opens (it loads more only as a reader
      scrolls by hand). */
   { slug: "dictionary", url: "/library/dictionary/", builds: BOTH },
+  /* The 1911 encyclopedia, A to Z (release 264), on the dictionary's
+     pattern: its first screen of articles, as the page opens. */
+  { slug: "encyclopedia", url: "/library/encyclopedia/", builds: BOTH },
   { slug: "authors", url: "/authors/", builds: BOTH },
   /* An author's page (plans/apple-sitewide.md, phase 1): the name, the
      life, the note, the books as covers and each kind under a heading. */

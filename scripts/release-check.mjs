@@ -223,6 +223,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    lengths, no headings or footnote marks, no duplicates), and runs the
    mode in each build: it runs, credits and links its work, Next brings
    another, nothing shifts, and the menu's row is there (release 82);
+   dialogue-finder (node) holds the finder of every exchange to its
+   hand-marked sample (a precision of 99% for each rule), every stored
+   location to real paragraphs, the fair pick, and the ids of release
+   82 (release 266);
+   dialogue-page holds the dialogue page's list to the finder's works and
+   their counts, the opening sentence whole, the menus' Dialogue and Back
+   to dialogue, and in each build opens a work, its exchanges in order,
+   Show more, Type and the way back, Chapters and All works (release 267);
    add-friend holds that a build without accounts has no page with Add
    friend and no word of a friend request, and with accounts drives the
    button against a stand-in service on a profile, a leaderboard row's
@@ -258,9 +266,9 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    preview and rematch routes and migration 0058, the /d/ link preview,
    and, with accounts against a stand-in service, the maker's run as a
    second cursor; and that a build without accounts says none of it. */
-const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
+const BOTH_BUILDS = ["page-meta", "ranks", "missions", "depot", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
   /* The Library's front (phase 5 of the Apple way): its parts are the
@@ -283,6 +291,9 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   /* The quiz modes and Word chain (release quizzes): every page is in
      both builds, and Word chain's board only in the one with accounts. */
   "quizzes",
+  /* Word ladder and Recipes (release 263): the mode in both builds, the
+     ladder's board only with accounts. */
+  "ladders", "recipes",
   /* Endless runs (plans/boards.md, "Endless runs"): the page in both
      builds, its boards only with accounts. */
   "sequences",
@@ -327,7 +338,17 @@ const BOTH_BUILDS = ["ranks", "missions", "depot", "menu-subtext", "menu-coverag
   "stats-additions",
   /* Drills from your own mistakes (release 260): Stats' two offers and
      the results card's, in both builds. */
-  "confusions"];
+  "confusions",
+  /* The 1911 encyclopedia (release 264): its page, the reader and the
+     typing of it are built in both, and the menu that leads to it
+     differs by build. */
+  "encyclopedia",
+  /* Where the test bar's controls sit (release 281): two clusters on every
+     page and mode, a long text with no Mode button, in both builds. */
+  "bar-layout",
+  /* Nothing moves while a main page loads (release 285): the page of
+     You is checked only in the build with accounts. */
+  "cls"];
 const ALONE = ["typing-perf"];     // keystroke timings: nothing else running
 const LAST = "upgrade";
 const NOT_RUN = {
@@ -379,6 +400,8 @@ function gatesFor(files) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
+    /* Every script and stylesheet must minify (release-check gate "minify"). */
+    if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);
     /* Otherwise: every gate whose source names this file, or the page it
        builds. A module's name ("practice-boot", "settings.js") or a page's
        path ("/stats/") in a gate is how a gate says what it covers. */

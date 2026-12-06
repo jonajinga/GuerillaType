@@ -37,12 +37,20 @@
              of more than a minute, since a minute with no key ends the
              run. The score is the replay's count of words, and the
              right keys are the letters of the words that counted.
+     ladder  Word ladder (puzzles/ladder.js replayLadder): the day's
+             ladder is drawn again from the ticket's day, and the keys
+             typed again into steps, each judged against the same words.
+             Only a ladder climbed to its end word is posted; the score is
+             LADDER_TOP less the steps over the shortest.
 
    Pure. The caller hands in the pools (games/pools.js) and, for Word
-   chain, the chain's words as a Set (pools.chainWords). */
+   chain and Word ladder, the chain's words as a Set (pools.chainWords),
+   and for Word ladder its ladders (pools.ladders, puzzles/ladder.js
+   laddersOf). */
 
 import { gameBoard, GAME_MIN_KEYS } from "./game-boards.js";
 import { replayChain } from "../puzzles/chain.js";
+import { replayLadder, ladderOfDay, ladderScore, LADDER_TOP } from "../puzzles/ladder.js";
 import { replayCiphers, seeded } from "./ciphers-rules.js";
 import { replayGolf, course, HOLES } from "./golf-rules.js";
 import { golfOk, GOLF_LONG } from "./pools.js";
@@ -92,7 +100,7 @@ const num = (x) => typeof x === "number" && Number.isFinite(x);
 /* checkRound({ board, seed, day, log, claimed, pools, texts, wallMs })
      claimed  { score, ms, won?, count?, quit? }: the card's
      pools    { ciphers, golfShort }: games/pools.js, and { chainWords }
-              for Word chain
+              for Word chain, with { ladders } for Word ladder
      texts    Typing Golf's long course: the round's nine holes
      wallMs   how long the ticket has existed
    -> { ok, score, ms, acc, rights, wrongs, flags, reason } */
@@ -151,6 +159,16 @@ export function checkRound({ board, seed = 0, day = "", log, claimed, pools = {}
     rights = rep.rights; wrongs = rep.wrongs;
     if (c.score !== rep.count) flags.push("mismatch");
     score = rep.count;
+  } else if (spec.check === "ladder") {
+    const ladder = ladderOfDay(pools.ladders || [], day);
+    const rep = replayLadder({ ladder, events: events.map(([t, k]) => [t, k]), words: pools.chainWords || new Set() });
+    flags.push(...rep.flags);
+    rights = rep.rights; wrongs = rep.wrongs;
+    if (!rep.solved && !rep.flags.length) flags.push("not_solved");
+    score = rep.solved ? ladderScore(rep.steps, ladder.shortest) : 0;
+    if (rep.solved && score <= 0) flags.push("bad_log");
+    if (c.score !== score) flags.push("mismatch");
+    if (score > LADDER_TOP) flags.push("score_bound");
   } else {
     for (const e of events) { if (e[2] === "r") rights++; else if (e[2] === "x") wrongs++; }
     if (spec.check === "race") {

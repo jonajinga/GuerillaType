@@ -1,0 +1,19 @@
+---
+pagination:
+  data: pdLists
+  size: 1
+  alias: pd
+permalink: "/data/{{ pd }}-list.json"
+eleventyExcludeFromCollections: true
+pdLists: ["correspondence", "myths"]
+---
+{#- The letters and the myths for the site search (release 262;
+    assets/js/search-core.js): each one's id and what it is found by.
+    Their words are in /data/correspondence/ and /data/myths/. -#}
+{%- set rows = [] -%}
+{%- if pd == "correspondence" -%}
+{%- for l in correspondence.items -%}{%- set rows = (rows.push({ id: l.id, title: l.title, dateText: l.dateText }), rows) -%}{%- endfor -%}
+{%- else -%}
+{%- for m in myths.items -%}{%- set rows = (rows.push({ id: m.id, title: m.title, tradition: m.traditionName }), rows) -%}{%- endfor -%}
+{%- endif -%}
+{{ rows | dump | safe }}

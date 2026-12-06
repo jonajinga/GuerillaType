@@ -175,6 +175,9 @@ console.log("\n## C. The site");
   const acct = read("src/you-account.njk");
   chk(acct.indexOf('id="signin-age"') > 0 && acct.indexOf('id="signin-age"') < acct.indexOf('id="signin-google"') && acct.includes("Before you make an account: are you 13 or older?")
     && acct.includes("Yes, I am 13 or older") && acct.includes("I keep only your answer, never your birth date."), "the age question comes before the ways to sign in (S.1 A)");
+  /* Release 295: Account's notes are one clause each, and what they dropped is in the i box. */
+  chk(acct.includes('id="post-runs-note">Off: runs are not sent and do not count.</p>') && acct.includes("Without an account, your progress stays in this browser, and a class code still works.") && acct.includes("There is no password, and your name here is a generated codename.")
+    && /entries already on a board stay until you remove them/.test(acct.slice(acct.indexOf('you.help("account-help"'))), "Account's notes are one clause each, and the i box keeps that entries on a board stay");
   const css = read("src/assets/css/partials/pages/profile.css");
   chk(/\.glist__group\.signin-under,\.glist__group\.signin-ways\{display:none\}/.test(css) && /html\[data-age13="yes"\] \.signin-ways\{display:flex\}/.test(css), "and the ways show only after Yes");
   const priv = squash(read("src/privacy.md"));
@@ -310,7 +313,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         await p.waitForTimeout(250);
       }
       const under = await p.evaluate(() => { const e = document.getElementById("signin-under"); return e && e.offsetParent !== null ? e.textContent.replace(/\s+/g, " ").trim() : ""; });
-      chk(under.startsWith("Accounts are for people 13 or older.") && under.includes("your teacher can still add you to a class with its code") && !(await p.isVisible("#signin-google")) && !(await p.isVisible("#signin-email")),
+      chk(under.startsWith("Accounts are for people 13 or older.") && under.includes("a class code still works") && !(await p.isVisible("#signin-google")) && !(await p.isVisible("#signin-email")),
         "No: accounts are for people 13 or older, and no way to sign in shows", under);
       chk((await p.getAttribute("#signin-under a", "href")) === "/classes/join/", "with Join a class, which needs no account");
       await ctx.close();
@@ -398,7 +401,12 @@ const keptIn = (p, kind) => p.evaluate((k) => {
         if (q.method === "PUT" && q.path === "/pupils/me") { puts.push(q.body); return { body: { name: "Quiet Otters", me: "Amber Otter", work: WORK } }; }
         return null;
       }, { signedIn: false, url: "/classes/join/" });
-      chk((await p.textContent("#join-sees")).trim() === "Your teacher will see your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys. Nothing you type, and nobody else in the class.", "the pupil is told what the teacher will see, before joining");
+      /* Release 295: what the teacher sees is a short list of chips under
+         "Your teacher sees:", a real list a screen reader reads as one, and the
+         rest (nothing they type, nobody else) is in the i box. */
+      const sees = await p.evaluate(() => { const l = document.querySelector("#join-sees ul"); return { head: document.getElementById("join-sees-h").textContent.trim(), labelled: l.getAttribute("aria-labelledby") === "join-sees-h", items: [...l.children].map((x) => x.textContent.trim()) }; });
+      chk(sees.head === "Your teacher sees:" && sees.labelled && J(sees.items) === J(["Lessons passed", "Speed and accuracy", "Minutes this week", "Five weakest keys"]), "the pupil is told what the teacher will see, before joining, as a short labelled list", J(sees));
+      chk(await p.evaluate(() => { const d = document.getElementById("join-help"); return /Nothing you type, and nobody else in the class/.test(d.textContent); }), "the i box holds the rest: nothing they type, and nobody else in the class");
       await p.fill("#join-code", "zzz 9999");
       await p.click("#join-find");
       await p.waitForFunction(() => !document.getElementById("join-status").hidden, null, { timeout: 5000 }).catch(() => {});

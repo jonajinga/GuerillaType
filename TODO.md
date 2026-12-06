@@ -52,7 +52,14 @@ The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.m
 
 ## Next: more quotes from the library (29 November 2026)
 
-4,887 quotes from 1,487 works; 831 of the 1,579 books have none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
+Batch 1 is release 269 (December 1, 2026): 533 quotes kept of 1,974 candidates from the first 250 of the 491 books in the rule (notes/quotes-batch-1.md), and the random quote picks a work first. Next: batch 2, `node scripts/find-quotes.mjs --batch=2`, then the stories, the translations once their years are in the data, and the collections whose authors died after 1930 once each piece's year is. Before batch 1: 4,887 quotes from 1,487 works; 831 of the 1,579 books had none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
+
+## Next: quotes found with Wikiquote, what is left (1 December 2026)
+
+Release 273 (notes/quotes-wikiquote.md) left three things, accepted by the owner on December 1, 2026:
+- The rest of B: 633 English-writing authors the library does not hold, 1,380 ebooks, at about 350 ebooks a release (`node scripts/find-wikiquote-quotes.mjs --gutenberg --max=<n>` picks up from the cache).
+- A table of each translation's translator and year, from the library's editions, so the translated books (730 matches set aside) and the authors who wrote in another language can be read.
+- Tell the two Samuel Butlers apart by birth year, "Samuel Butler (1612)" (*Hudibras*) and "Samuel Butler (1835)" (*Erewhon*, *The Way of All Flesh*), in the library, the quotes, the author pages and Curator (engine/quote-authors.js). It touches the library's author names and the author pages' links, so it is more than a quotes change.
 
 ## Held: the owner's plan of November 29, 2026 (do not build)
 

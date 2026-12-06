@@ -34,6 +34,7 @@ import { MODES } from "../../lib/og/labels.js";
 export const KIND_CARDS = [
   { out: "og/quotes.png", src: "q:q-thousand-miles", data: "src/data/quotes.json" },
   { out: "og/songs.png", src: "sg:auld-lang-syne:0:0", data: "src/data/songs" },
+  { out: "og/encyclopedia.png", src: "eb:alphabet:0:0", data: "src/data/eb1911" },
   { out: "og/self-talk.png", src: "st:marcus-37", data: "src/data/self-talk" },
   { out: "og/facts.png", src: "ft:space-21", data: "src/data/facts" },
   { out: "og/rhymes.png", src: "rh:the-owl-and-the-pussy-cat:0:0", data: "src/data/rhymes" },
@@ -45,6 +46,11 @@ export const KIND_CARDS = [
   { out: "og/poems.png", src: "po:p-dickinson-hope-is-thing-with-feathers", data: "src/data/poetry.json" },
   { out: "og/lessons.png", src: "ls:1", data: "src/_data/lessons.js" },
   { out: "og/challenges.png", src: "ch:sp-15", data: "src/_data/challenges.js" },
+  /* Correspondence and Myths (release 262). */
+  { out: "og/correspondence.png", src: "lt:lincoln-to-bixby-1864-11-21", data: "src/data/correspondence" },
+  { out: "og/myths.png", src: "my:cupid-and-psyche-1", data: "src/data/myths" },
+  /* The recipes (release 263): a cake everyone knows the shape of. */
+  { out: "og/recipes.png", src: "rc:31-quick-cake", data: "src/data/recipes" },
 ];
 
 /* The kinds whose items once had a card each, at og/<dir>/<id>.png, and

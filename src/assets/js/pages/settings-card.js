@@ -64,7 +64,7 @@ function sampleCard() {
       speed: { value: speedValue(72, unit), label: unit, tip: unitTip(unit) },
       cpm: { value: speedValue(72, "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(96.4, dec)}%`, label: "accuracy" },
-      raw: { value: speedValue(76, unit), label: "raw speed" },
+      raw: { value: speedValue(76, unit), label: `${unit} raw` },
       consistency: { value: `${shownNumber(81.2, dec)}%`, label: "consistency" },
       errors: { value: "4", label: "mistakes" },
       time: { value: "30s", label: "time" },

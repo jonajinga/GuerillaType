@@ -107,7 +107,7 @@ if (B) {
   const c = await card(p);
   chk(c.kind === "riddle" && c.notes[0] === item.text && c.notes.includes(`The answer: ${item.answer}`), "the card shows the riddle in full and the answer as printed", c.notes.join(" | "));
   chk(/public domain in the United States/.test(c.credit) && /gutenberg\.org\/ebooks\//.test(c.creditLink), "and names the book and its rights", c.credit);
-  chk(c.notes.some((t) => /^Your first best for riddles: \d+ wpm\.$/.test(t)), "the first answer sets a best", c.notes.join(" | "));
+  chk(c.notes.some((t) => /^Your first best for riddles: \d+\.\d{2} wpm\.$/.test(t)), "the first answer sets a best", c.notes.join(" | "));
   const s1 = await session(p);
   chk(s1.mode === "riddle" && s1.rule === "assisted" && s1.bests["riddle:assisted"], "the run is kept as a riddle, assisted, with its best under those rules", JSON.stringify(s1));
   chk((await p.evaluate(() => document.getElementById("tt-text").getAttribute("aria-hidden"))) === null, "the answer is shown and read once the run ends");

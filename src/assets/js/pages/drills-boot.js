@@ -71,7 +71,12 @@ if (root) {
           const chars = positionalChars(r.id, lay.id === "numpad" ? "qwerty" : lay.id).join("");
           /* A one-handed layout puts nothing under the other hand. */
           r.facets.layout = chars ? ["mine"] : [];
-          if (keys && chars && keys.textContent !== chars) keys.textContent = chars;
+          if (keys && chars && keys.textContent !== chars) {
+            /* Groups of six, so a long string wraps between them. */
+            const parts = [];
+            for (let i = 0; i < chars.length; i += 6) parts.push(chars.slice(i, i + 6), document.createElement("wbr"));
+            keys.replaceChildren(...parts);
+          }
           continue;
         }
         const d = { id: r.id, keys: r.el.dataset.keys || "", words: [r.el.dataset.chars || ""] };

@@ -386,5 +386,11 @@ if (B && built) {
   await browser.close();
 } else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");
 
+/* Release 296: how the endless boards count is in the page's i box, with one short line under the table. */
+{
+  const page = readFileSync(join(ROOT, "src/leaderboards-endless.njk"), "utf8");
+  chk(/data-opens="lbs-about"/.test(page) && /infoSheet "lbs-about"[^%]*endless-runs/.test(page) && /plays each run's keys again/.test(page.slice(page.indexOf('infoSheet "lbs-about"'))) && /id="lbs-how">The most reached ranks first, and the faster on a tie\.<\/p>/.test(page), "the Endless boards' i box says how a run is counted, with one line under the table");
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
