@@ -67,6 +67,8 @@ The owner, with screenshots of /you/quarters/ (the room drawing, then lists of t
 4. **QW4. Front and center.** The You page opens on your quarters; "Your quarters" near the top of the picture menu; when a run brings a step, an item or a trophy, one quiet line on the results card with a link to see it in place.
 5. **QW5. The art.** The Field quarters first at full detail (depth, the lantern's and the fire's light, all five steps inside and out), then each of the other eleven kinds, one release each.
 
+The next wave of quarters work (wallpaper and flooring, the isometric view, free placement, the apes, visits) is planned in plans/wave-quarters.md.
+
 ## The Art place (release 253)
 
 The owner, November 30, 2026: an art section inside quarters, the site's background pictures in a frame bought in the Supply Depot, changing on its own. A tenth place of the room from the Hut, under your picture (art/quarters/frames.mjs ART_SPOT, found by rendering every thing at every step and kind); the site's 231 museum pictures from their thumbnails; six frames, the plain wood one free; Change the art: Never, Each visit, Every hour, Every day (the default); the piece up chosen from the time and the list, faded in over 600 ms, at once with reduced motion. Kept as preferences.quarters.places.art, settled whole; on a public page with accounts, inside.

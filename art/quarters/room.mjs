@@ -33,6 +33,17 @@ export const FLOORINGS = [
   { id: "floor-tile", name: "Terracotta tile", grade: "rare" }, { id: "floor-check", name: "Checkerboard", grade: "rare" },
   { id: "floor-flag", name: "Flagstones", grade: "standard" }, { id: "floor-herring", name: "Herringbone", grade: "unique" },
 ].map((w) => ({ ...w, fam: "finishes", place: "flooring" }));
+const WALLBYID = Object.fromEntries(WALLPAPERS.map((w) => [w.id, w]));
+const FLOORBYID = Object.fromEntries(FLOORINGS.map((w) => [w.id, w]));
+
+/* A wallpaper's or flooring's picture for a card: its pattern on a
+   square 48 across (the Depot's and the place sheet's size), or "" for
+   an id that is neither. */
+export function finishThumb(id) {
+  if (WALLBYID[id]) return wallFill(id, 0, 0, 48, 48);
+  if (FLOORBYID[id]) return floorFill(id, 0, 0, 48, 48);
+  return "";
+}
 
 /* A wall's pattern in its own tones (the lo and hi of its material), so
    it reads in both themes without a gray. x, y, w, h: the box. */
@@ -257,7 +268,7 @@ export const LIBRARY = Object.freeze({
 /* The places a step does not draw yet: the Tent has no window, no wall
    of its own, no shelves, and a crate for a desk. What stands there is
    kept, and shows from the step named here. */
-export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
+export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, wallpaper: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
 function library(step, id) {
   if (step < 2) return "";
   const L = LIBRARY[step], it = id && BYID[id];
@@ -293,13 +304,17 @@ function library(step, id) {
 
 export function roomBody(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
+  /* the wallpaper and flooring a person placed (release 288) take the
+     place of the kind's own; with none placed the room is as it was */
+  const wallId = pl.wallpaper && WALLBYID[pl.wallpaper] ? pl.wallpaper : o.wall;
+  const floorId = pl.flooring && FLOORBYID[pl.flooring] ? pl.flooring : o.floor;
   const step = o.step || 5, ST = STEP[step];
   const n = o.trophies ?? ST.trophies;
   const px = (o.w || 800) / W;
   const shelfKind = { "shelf-bamboo": "bamboo", "shelf-crate": "crate", "shelf-brass": "brass", "shelf-glass": "glass" }[pl.shelf] || "plain";
   let s;
   if (step === 1 && !o.empty) {
-    s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : o.floor || "floor-planks", 0, FY, W, H - FY);
+    s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : floorId || "floor-planks", 0, FY, W, H - FY);
     s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>`;
     s += bedroll(40, 232) + `<g data-q-fixed="desk">${crateDesk(196, 186)}</g><g data-q-fixed="books">${bookStack(204, 156, ST.books)}</g><g data-q-fixed="cup">${cup(246, 156, 1.2)}</g>`;
     s += place(get("light") || BYID["light-lantern"], "light", { ...o }, [200, o.shelter === "tent" ? 14 : 0]);
@@ -307,7 +322,7 @@ export function roomBody(o = {}) {
     if (pl.desk) s += place(get("desk"), "desk", o, [262, 156]);
     return s;
   }
-  s = wallFill(o.wall || "wall-logs", 0, 0, W, FY) + floorFill(o.floor || "floor-planks", 0, FY, W, H - FY);
+  s = wallFill(wallId || "wall-logs", 0, 0, W, FY) + floorFill(floorId || "floor-planks", 0, FY, W, H - FY);
   s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>` + sh(rect(0, FY - 6, W, 6), "woodDark", { lo: [0, 2], hi: [0, 1.2] });
   s += beam() + windowAt(o);
   if (!o.empty) s += place(get("window"), "window", o);

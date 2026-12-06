@@ -55,7 +55,7 @@ Cloud sessions run in a fresh container, so each of these comes up again.
 The owner, November 28, 2026: every redesign meets the Apple rules (plans/apple-sitewide.md, plans/quiet.md), and "I'm not a fan of things wrapping to two lines or the chips taking up so much space."
 
 - No chips. One of up to three short choices is a segmented control; more choices are a pop-up button (a name and a chevron) that opens a list.
-- Every label, name, button and row fits at 360 px and up; when it does not, it wraps onto another line, never cut with an ellipsis (owner, November 29, 2026: "text should never get cut off"). Only text typed into a field scrolls inside it.
+- Every label, name, button and row is one line at 360 px and up where it can be, and when it cannot, it wraps onto another line. Text is never cut off, with no ellipsis and no clipping (the owner, November 29, 2026: "text should never get cut off"); the only exception is text a person typed into a field, which scrolls inside it.
 - A list page has one line of controls on top. On a phone, a whole row may be the button.
 - Before showing a design or shipping a page, measure it: each run of text in a control at 390 and 1280 px must sit on one line.
 

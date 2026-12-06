@@ -52,7 +52,7 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
   };
   if (art && art.piece && art.href) o.art = { frame: art.frame, pieces: [{ id: art.piece, href: art.href }] };
   const name = stepName(kind, step);
-  const things = PLACES.map((pl) => thingById(places[pl.id])).filter(Boolean).map((t) => t.name.replace(/^./, (c) => c.toLowerCase()));
+  const things = PLACES.map((pl) => ({ pl, t: thingById(places[pl.id]) })).filter((x) => x.t).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const hung = o.art && step >= 2 && art.label ? ` On the wall: ${art.label}.` : "";
   const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
