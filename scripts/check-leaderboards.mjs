@@ -613,10 +613,11 @@ try {
   await pa.waitForFunction(() => !document.getElementById("ranked-standing").hidden && document.querySelector('[data-stand="best"]') && !document.querySelector('[data-stand="best"]').hidden, null, { timeout: 15000 }).catch(() => {});
   const stand = await pa.evaluate(() => Object.fromEntries([...document.querySelectorAll("[data-stand]")].map((d) => [d.dataset.stand, d.hidden ? null : d.querySelector("dd").textContent])));
   chk(stand.place === "Not entered" && /^\d+(\.\d{2})? wpm$/.test(stand.best || "") && !stand.rating, "signed in, the standing line has my place on the chosen board (60 seconds, not entered), my best this week, and no rating tier I do not have", JSON.stringify(stand));
-  chk(await pa.evaluate(() => document.getElementById("ranked-signed-out").hidden && document.getElementById("ranked-start").textContent.trim() === "Start a ranked 60 seconds"), "no line about needing an account, and the button names the choice");
-  /* Every ranked run there is is a choice or a card (release 202). */
+  chk(await pa.evaluate(() => document.getElementById("ranked-signed-out").hidden && document.getElementById("ranked-start").textContent.trim() === "Get ranked"), "no line about needing an account, and Another run's button is named for the goal: Get ranked, on a board I am not on (release 275)");
+  /* Every ranked run there is is a choice or a card (release 202; a card
+     per run since release 275). */
   const reach = await pa.evaluate(async () => {
-    const seen = new Set([...document.querySelectorAll(".rk-shared")].map((a) => new URL(a.href).searchParams.get("ranked")));
+    const seen = new Set([...document.querySelectorAll(".rk-card:not(.rk-card--choice) [data-ranked-go]")].map((a) => new URL(a.href).searchParams.get("ranked")));
     const t = document.getElementById("ranked-test"), l = document.getElementById("ranked-length"), pn = document.getElementById("ranked-pn");
     const set = (el, v) => { el.value = v; el.dispatchEvent(new Event("change", { bubbles: true })); };
     for (const test of [...t.options].map((o) => o.value)) {
