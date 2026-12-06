@@ -214,13 +214,18 @@ try {
           hints: document.querySelectorAll("#settings-main .field__hint").length,
           /* Release 222: one i button, beside the large title, and none on
              a group of rows; its window holds the notes that left the rows. */
-          info: [...document.querySelectorAll("#settings-main .info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet")), !!a.closest(".settings-group-head")]),
+          /* Release 296 (the tidying wave the owner accepted on December 5,
+             2026): a credit line may keep its source and license behind
+             an i of its own, as the picture viewer does. Those are held
+             apart: each must open a sheet, and nothing else may add an i. */
+          creditInfo: [...document.querySelectorAll("#settings-main .sound-credit .info-btn")].map((a) => !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet"))),
+          info: [...document.querySelectorAll("#settings-main .info-btn")].filter((a) => !a.closest(".sound-credit")).map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet")), !!a.closest(".settings-group-head")]),
           about: (document.getElementById("settings-about") || {}).textContent || "",
           pageNotes: [...document.querySelectorAll("#settings-main .settings-group__note")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
           notes: [...document.querySelectorAll("#settings-main .settings-group")].filter((x) => x.querySelectorAll(":scope > .glist__footnote").length > 1).map((x) => x.id),
         };
       });
-      all.rows += s.rows; all.orphans += s.orphans; all.info.push(...s.info.map((x) => [...x, g])); all.notes.push(...s.notes);
+      all.rows += s.rows; all.orphans += s.orphans; all.info.push(...s.info.map((x) => [...x, g])); all.creditInfo = (all.creditInfo || []).concat(s.creditInfo.map((ok) => [g, ok])); all.notes.push(...s.notes);
       all.abouts = all.abouts || {}; all.abouts[g] = s.about;
       all.pageNotes = all.pageNotes || {}; all.pageNotes[g] = s.pageNotes;
       if (!["typing-test", "while-you-type"].includes(g)) all.hints += s.hints;
@@ -238,6 +243,7 @@ try {
     const infoOk = ([h, l, sheet, head]) => /^\/guide\/#[\w-]+$/.test(h) && /^About [^,]+$/.test(l) && sheet && head;
     const perPage = GROUPS.map((g) => all.info.filter((x) => x[4] === g).length);
     chk(perPage.every((n) => n === 1) && all.info.every(infoOk), `each group's page has one information button, beside its large title, a link to a heading of the guide named for the group, that opens its sheet on the page (${all.info.length} on ${GROUPS.length} pages)`, JSON.stringify(all.info.filter((x) => !infoOk(x)).slice(0, 3)) + " " + perPage.join(","));
+    chk((all.creditInfo || []).length === 1 && all.creditInfo.every(([g, ok]) => g === "sound" && ok), "the one credit line with an i of its own is Sound's, and its i opens the sound's source and license", JSON.stringify(all.creditInfo));
     /* Every note that left its rows is in its page's window, and every
        note that stays (a warning, or on a sub-page) is still beside its
        rows: notes[] above counts those. */
