@@ -1,4 +1,5 @@
 import { env } from "cloudflare:test";
+import { activeMsOfLog } from "../../../src/assets/js/engine/active-time.js";
 import { beforeEach, describe, expect, it } from "vitest";
 import { recordSkill, recordTime, sweepTimeSkill } from "../src/lb/time-skill.js";
 import { periodOf, rankedText, shiftPeriod } from "../../../src/assets/js/engine/ranked.js";
@@ -83,12 +84,16 @@ describe("the rules", () => {
 });
 
 describe("counting time typed", () => {
-  it("an accepted ranked run adds its replayed length to today, this week, this month and this year", async () => {
+  it("an accepted ranked run adds its replayed active time to today, this week, this month and this year", async () => {
     const a = await signIn();
     const s = await honestSubmission(a.u.id, "time-60");
     const r = await call("POST", "/lb/submit", a.h, s.body);
     expect((await r.json<any>()).accepted).toBe(true);
-    const ms = Math.round(verifyRun({ target: rankedText("time-60", s.t.seed), log: s.log, board: "time-60" }).ms);
+    /* Release 311, one measure of time typing: the replay's gaps between
+       keys, each one second at most, never more than its length. */
+    const span = Math.round(verifyRun({ target: rankedText("time-60", s.t.seed), log: s.log, board: "time-60" }).ms);
+    const ms = Math.min(span, activeMsOfLog(s.log));
+    expect(ms).toBeGreaterThan(0);
     const now = Date.now();
     const want = ["day", "week", "month", "year"].map((w) => ({ period: periodOf(w, now), ms, runs: 1 }))
       .sort((x, y) => (x.period! < y.period! ? -1 : 1));

@@ -85,7 +85,9 @@ function paint(t) {
   for (const row of ["done", "early", "restarts", "chars", "keys", "secs"]) {
     const cell = root.querySelector(`[data-cell="${row}"]`);
     if (!cell) continue;
-    const v = f[row];
+    /* Time typed is the one measure (release 311; engine/active-time.js):
+       active time, from an older service its seconds. */
+    const v = row === "secs" && f.typed != null ? f.typed : f[row];
     cell.textContent = v == null ? "Too few" : row === "secs" ? timeText(v) : fmt(v);
     cell.classList.toggle("is-few", v == null);
   }

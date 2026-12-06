@@ -95,7 +95,11 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
   if (tabs) rove(tabs, true);
   kind.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-kind]");
-    if (b) onKind(b.dataset.kind);
+    if (!b) return;
+    /* Service (release 311) is a page of its own: choosing it opens it. */
+    const k = KINDS.find((x) => x.id === b.dataset.kind);
+    if (k && k.href) location.assign(k.href);
+    else onKind(b.dataset.kind);
   });
   test.addEventListener("click", (ev) => {
     const b = ev.target.closest("[data-test]");

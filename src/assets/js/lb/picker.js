@@ -14,19 +14,22 @@
 
    Games and Endless are not boards of this page: each game and each
    group of endless runs has a page of its own, and the choice leads
-   to it. */
+   to it. Service (release 311) is a page of its own too, and choosing
+   it opens that page. */
 
 import { CODE_LISTS, RANKED_LANGS, boardFor, boardTest, isQuoteBoard, testHasLanguages } from "../engine/ranked.js";
 import { RANKED_LANG_NAMES } from "../engine/ranked-words/langs.js";
 import { boardName, hubName, hubBoardFor, boardLanguage } from "./boards.js";
 
 /* In the owner's order (December 1, 2026, "Boards, Redesigned"):
-   Timed, Words, Daily, Weekly, Year, Quotes, Code, Games. Service joins
-   after Words when its board exists (a line here). Endless, Skill and
+   Timed, Words, Service (release 311), Daily, Weekly, Year, Quotes, Code,
+   Games. Endless, Skill and
    Time typed follow, so that every board stays three choices away. */
 export const KINDS = Object.freeze([
   { id: "timed", name: "Timed", tests: ["time-15", "time-30", "time-60", "time-120", "time-300", "time-600", "time-60-pn"], first: "time-60" },
   { id: "words", name: "Words", tests: ["words-10", "words-25", "words-50", "words-100", "words-200", "words-500"], first: "words-50" },
+  /* Service, the effort board (release 311): a page of its own. */
+  { id: "service", name: "Service", href: "/leaderboards/service/" },
   { id: "daily", name: "Daily", tests: ["daily"], first: "daily" },
   { id: "weekly", name: "Weekly", tests: ["weekly"], first: "weekly" },
   { id: "year", name: "Year", tests: ["year"], first: "year" },
@@ -155,6 +158,11 @@ export function findBoards(query, { lang = "en", links = { games: [], endless: [
       for (const g of (links[kind.id] || [])) {
         if (matches(q, norm(`${kind.name} ${kind.id === "games" ? "game" : "endless runs"} ${g.title}`).split(" "))) out.push({ kind: kind.id, link: g.id, href: g.href, name: `${g.title} boards` });
       }
+      continue;
+    }
+    /* Service (release 311): one board, on a page of its own. */
+    if (kind.href) {
+      if (matches(q, ["service", "effort", "points"])) out.push({ kind: kind.id, href: kind.href, name: "Service board" });
       continue;
     }
     for (const test of kind.tests) {

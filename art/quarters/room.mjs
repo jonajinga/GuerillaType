@@ -411,11 +411,11 @@ export function missionName(m) {
 }
 /* A best's words, "Your best is 72 wpm in the 60-second test." The room's
    state gives the line, in the person's own unit; a drawing given only
-   the kind says it in wpm without a figure to name. */
+   the kind names only the kind. */
 export function bestLine(b) {
   if (b && b.line) return b.line;
   const name = b && b.mode === "words" ? `${b.length}-word test` : `${b && b.length}-second test`;
-  return b && Number.isFinite(Number(b.wpm)) ? `Your best is ${Math.round(Number(b.wpm))} wpm in the ${name}.` : `You have a best in the ${name}.`;
+  return `You have a best in the ${name}.`;
 }
 export const readingLine = (r) => (r && r.line) || "A ribbon marks your place in the book you are reading.";
 function missionAt(m, step) {

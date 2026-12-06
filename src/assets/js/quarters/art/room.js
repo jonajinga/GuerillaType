@@ -284,7 +284,7 @@ export function missionName(m) {
 export function bestLine(b) {
   if (b && b.line) return b.line;
   const name = b && b.mode === "words" ? `${b.length}-word test` : `${b && b.length}-second test`;
-  return b && Number.isFinite(Number(b.wpm)) ? `Your best is ${Math.round(Number(b.wpm))} wpm in the ${name}.` : `You have a best in the ${name}.`;
+  return `You have a best in the ${name}.`;
 }
 export const readingLine = (r) => (r && r.line) || "A ribbon marks your place in the book you are reading.";
 function missionAt(m, step) {

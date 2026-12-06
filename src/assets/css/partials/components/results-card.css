@@ -301,6 +301,23 @@
 .results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .results__weakkey-miss{color:var(--bad)}
 .results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+/* The keys where you slowed or slipped, on a small keyboard (release 312;
+   viz/results-keyboard.js): warmer the more a key cost, dashed when it
+   was missed. Heat only, no lights. */
+.results__slowkb{display:block;width:100%;max-width:560px;height:auto;margin:.6rem 0 0}
+.results__slowkb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
+.results__slowkb-lbl{font-family:var(--font-mono);font-size:30px;fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.results__slowkb [data-heat] .results__slowkb-lbl{fill:var(--fg-0);font-weight:700}
+.results__slowkb [data-heat="1"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 16%, var(--bg-2))}
+.results__slowkb [data-heat="2"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 28%, var(--bg-2))}
+.results__slowkb [data-heat="3"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 40%, var(--bg-2))}
+.results__slowkb [data-heat] .results__slowkb-cap{stroke:color-mix(in oklab, var(--warn) 72%, var(--fg-0));stroke-width:2.5}
+.results__slowkb [data-slip] .results__slowkb-cap{stroke:var(--fg-0);stroke-width:3;stroke-dasharray:7 3}
+@media (forced-colors:active){
+  .results__slowkb-cap{fill:Canvas;stroke:CanvasText}
+  .results__slowkb [data-heat] .results__slowkb-cap{fill:Highlight}
+  .results__slowkb [data-heat] .results__slowkb-lbl{fill:HighlightText}
+}
 .results__metrics{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
 .results__details .results__value{font-size:var(--fs-500)}
 .results__details .run-detail__chars{margin:0}

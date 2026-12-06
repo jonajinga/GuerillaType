@@ -13,6 +13,8 @@ import { recordBossDamage } from "../social/shared-boss.js";
 import { deleteRuns, recordRun } from "./improved.js";
 import { assertCounts, deleteHourRuns, hourClock, recordHourRun, startHour } from "./hour.js";
 import { deleteTimeSkill, recordSkill, recordTime } from "./time-skill.js";
+import { deleteService } from "./service.js";
+import { activeMsOfLog } from "../../../../src/assets/js/engine/active-time.js";
 import { markReportsGone, writeReport } from "./reports.js";
 import { closesAt, isHourBoard } from "../../../../src/assets/js/engine/hour.js";
 import {
@@ -242,7 +244,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
     await recordHourRun(env, user.id, period, computed, now);
     /* Time typed (release 88; lb/time-skill.ts): the hour's run is a
        replayed run too. */
-    await recordTime(env, user.id, { board, ms: computed.ms, acc: computed.acc }, now);
+    await recordTime(env, user.id, { board, ms: computed.ms, acc: computed.acc, active: activeMsOfLog(entries) }, now);
     return json({
       accepted: true, board, period, computed, hour: { closesAt: new Date(closesAt(period)!).toISOString() },
     }, request, env);
@@ -251,6 +253,7 @@ export async function submit(request: Request, env: Env, ctx: ExecutionContext):
   const layout = isRankedLayout(body.layout) ? (body.layout as string) : "";
   const run: AcceptedRun = {
     board, layout, seed: t.s, startMs: t.i, nonce: t.n, computed, chars: v.chars, correct: v.correctChars,
+    active: activeMsOfLog(entries),
   };
 
   /* A run faster than REVIEW_WPM waits for the owner (lb/fairness.ts):
@@ -270,6 +273,9 @@ export interface AcceptedRun {
   board: string; layout: string; seed: number; startMs: number; nonce: string;
   computed: { wpm: number; raw: number; acc: number; consistency: number; ms: number };
   chars: number; correct: number;
+  /* The replay's active time (release 311, engine/active-time.js), for
+     Time typed; a run held for review keeps none, and counts its length. */
+  active?: number;
 }
 
 /* Keep a run for the owner's review: its log under the account's prefix
@@ -378,7 +384,7 @@ export async function applyRun(env: Env, userId: string, r: AcceptedRun, proof: 
   await recordBossDamage(env, userId, r.correct, now);
   /* Time typed and Skill (release 88; lb/time-skill.ts), from this
      replay's own numbers. Skill keeps the run on its layout's track. */
-  await recordTime(env, userId, { board, ms: computed.ms, acc: computed.acc }, now);
+  await recordTime(env, userId, { board, ms: computed.ms, acc: computed.acc, active: r.active }, now);
   await recordSkill(env, userId, board, layout, { raw: computed.raw, acc: computed.acc, consistency: computed.consistency, ms: computed.ms, keys: r.chars }, now);
   return {
     improved: primary.improved, rank: primary.rank, best: primary.best,
@@ -693,6 +699,8 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deleteHourRuns(env, user.id);
   /* Time typed and Skill (release 88), kept for people on the boards. */
   await deleteTimeSkill(env, user.id);
+  /* Service (release 311), the effort board's rows. */
+  await deleteService(env, user.id);
   /* Release 246 (lb/fairness.ts): runs waiting for review, and the gaps
      kept with each accepted log; the fingerprints, which name nobody,
      stay, so the same log is still refused. */

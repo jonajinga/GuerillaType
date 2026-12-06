@@ -208,22 +208,24 @@ console.log("\nkeyboard on — the keypress stays fast with the on-screen keyboa
    handler between is in it. The browser's own event timing reports only
    events over 16 ms, which is too coarse to guard 4. */
 const pctOf = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0; };
-async function runKeyboard(c, prefs, { mistakes = true, desk = "" } = {}) {
+async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = false } = {}) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   try {
     await page.goto(BASE + "/practice/", { waitUntil: "networkidle" });
-    await page.evaluate(async ({ prefs, desk }) => {
+    await page.evaluate(async ({ prefs, desk, learned }) => {
       const m = await import("/assets/js/profiles.js");
       const d = desk ? await import("/assets/js/engine/depot.js") : null;
       m.updateActive((pr) => {
         pr.preferences = { ...(pr.preferences || {}), ...prefs };
         /* A keyboard bought and put on the desk (release 306): the skin is worn. */
         if (desk) { const dep = d.depotOf(pr); d.withPurchase(dep, desk, new Date().toISOString(), 50); pr.depot = dep; pr.preferences.quarters = { ...(pr.preferences.quarters || {}), places: { keyboard: desk } }; }
+        /* Every letter learned, as Stats counts it (release 312): the fading keyboard draws them blank. */
+        if (learned) { pr.perCharDetail = {}; for (const ch of "abcdefghijklmnopqrstuvwxyz") pr.perCharDetail[ch] = { n: 200, errors: 0, sumMs: 40000, t: 200, tMs: 40000, lastSeen: Date.now(), lastError: null }; }
         return pr;
       });
-    }, { prefs, desk });
+    }, { prefs, desk, learned });
     await page.goto(BASE + c.url, { waitUntil: "networkidle" });
     await page.waitForSelector(".tt-char", { timeout: 10000 });
     await page.click(".tt-stage").catch(() => {});
@@ -279,10 +281,11 @@ const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long
 /* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
-  for (const lights of ["next", "react", "skin"]) {
+  /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
+  for (const lights of ["next", "react", "skin", "fading"]) {
     try {
-      const skin = lights === "skin";
-      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin ? "react" : lights, keyboardFingerColors: true, keyboardStill: false }, { desk: skin ? "keyboard-caps-navy" : "" });
+      const skin = lights === "skin", fading = lights === "fading";
+      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin ? "react" : fading ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}) }, { desk: skin ? "keyboard-caps-navy" : "", learned: fading });
       const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
       const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
       /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
