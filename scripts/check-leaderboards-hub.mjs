@@ -467,8 +467,11 @@ if (B && built && API) {
     chk(await p.evaluate(() => !document.getElementById("lb-link").hidden && document.getElementById("lb-board").hidden && /leaderboards\/games\//.test(document.getElementById("lb-link-a").getAttribute("href"))), "Games leads to its page");
     await p.selectOption("#lb-kind", "endless");
     chk(await p.evaluate(() => /leaderboards\/endless\//.test(document.getElementById("lb-link-a").getAttribute("href")) && /kind=endless/.test(location.search)), "Endless too");
-    await Promise.all([p.waitForURL(/\/leaderboards\/service\//, { timeout: 15000 }).catch(() => {}), p.selectOption("#lb-kind", "service")]);
-    chk(/\/leaderboards\/service\/$/.test(await p.evaluate(() => location.pathname)), "Service (release 311) opens its own page", await p.evaluate(() => location.pathname));
+    await p.selectOption("#lb-kind", "service");
+    const sv = await p.evaluate(() => ({ path: location.pathname, link: !document.getElementById("lb-link").hidden, board: document.getElementById("lb-board").hidden, name: document.getElementById("lb-link-name").textContent, href: document.getElementById("lb-link-a").getAttribute("href"), which: document.getElementById("lb-which").hidden }));
+    chk(sv.path === "/leaderboards/" && sv.link && sv.board && sv.name === "Service board" && sv.href === "/leaderboards/service/" && sv.which, "Service (release 311) shows one row, Service board, to its own page, and the board is hidden; nothing navigates until the row is pressed", JSON.stringify(sv));
+    await Promise.all([p.waitForURL(/\/leaderboards\/service\//, { timeout: 15000 }).catch(() => {}), p.click("#lb-list a")]);
+    chk(/\/leaderboards\/service\/$/.test(await p.evaluate(() => location.pathname)), "pressing its row in the sheet opens the Service page", await p.evaluate(() => location.pathname));
     await ctx.close();
   }
   {

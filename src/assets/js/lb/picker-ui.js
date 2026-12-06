@@ -70,10 +70,10 @@ export function mountPicker({ onKind, onTest, onLang, onWin, onLink }) {
   lang.replaceChildren(...LANGUAGES.map((l) => new Option(l.name, l.code)));
   if (tabs) rove(tabs);
   kind.addEventListener("change", () => {
-    /* Service (release 311) is a page of its own: choosing it opens it. */
-    const k = KINDS.find((x) => x.id === kind.value);
-    if (k && k.href) location.assign(k.href);
-    else onKind(kind.value);
+    /* Service (release 311) is a page of its own, reached by its row
+       under the choices, as Games and Endless are: a list that changed
+       its page on arrowing would be a trap. */
+    onKind(kind.value);
   });
   test.addEventListener("change", () => {
     if (shownKind === "games" || shownKind === "endless") onLink(shownKind, test.value);
