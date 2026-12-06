@@ -6,18 +6,19 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 310 are live (78f44ba5b, December 6, morning). 288 and 299 to 304 and 306 to 308 are the Quarters session's; 289 to 298, 305, 309 and 310 are this session's. 309 is whole quotes on author pages and a book page that holds still while it loads; 310 is the boards redesign (your place first, Change board in a sheet, Ranked runs as a compact list).
+Releases through 313 are live (74d8aeb81, December 6, afternoon). 311 is this session's Service (migration 0080 applied 11:23 UTC); 312 (K2) and 313 (K3, the workbench) are the Quarters session's. Gate-only fixes on main today: profile-null's census (309's writers), share-copy's Privacy pin (310's "each request"), `.gitignore` ignores `_site` as a link (a gate run's link failed one Cloudflare build of 311).
 
-## Ready to ship
+## Ready or nearly (numbered at ship time, next is 314)
 
-1. **311, Service** (`task/service-2`, /home/user/gt-service): the effort board, coin milestones, one count of time typed. Migration `0080_service.sql`; the Worker deploys and applies it on push. Merged with 310; the picker opens Service's own page when chosen (294f61ecf), since 310's picker had no place for a kind with no boards of its own. Gates in both builds; leaderboards-hub rerun after the fix.
+1. `task/pb-fixes` (/home/user/gt-pb-fixes): one cursor choice. A Depot cursor is a cursor style in Settings (no new key; `preferences.outfit` holds the worn cursor, `settings.caret` the shape; a shape takes the worn cursor off), and the Settings preview draws it. Merged with main; gating (scratchpad/tpb). Two of the owner's three personal-best fixes were already live in 291.
+2. `task/kept-rank` (/home/user/gt-kept-rank): ranks phase 2. Earned over ten qualifying runs, never lost; the pace line; backfill from the highest level ever (device) and the best track level (server, which stores no peak); `PUT /me/rank` folds device and server; migration 0081; the Aurora follows kept Legend. Decided: a device's reported rank is believed, as a published level is.
+3. `task/service-ends` (/home/user/gt-svc-ends): shared races begun again or left count once; dispatcher time in Stats; the race card's milestone line; a Service board row on Stats and the layout's way back on the board page (menu-coverage).
+4. `task/no-chips` (/home/user/gt-nochips): apple rule C. Change board's What and Which are pop-up lists like Language; Service shows a link row instead of navigating on change; the who-sees lists lose their pills.
+5. `task/replay-match` (/home/user/gt-replay): one count for card, replay, chart and character line; the card rounds accuracy down; the replay's clock reads the test's length (the owner's "31 seconds left"); old board links say they rounded up. Waiting on a one-sided speed allowance for words runs (below).
 
-## In progress (numbered at ship time)
+## For the owner
 
-- `task/pb-fixes` (/home/user/gt-pb-fixes, an agent): TODO.md "three fixes from a personal best": the label on its own line, the Depot cursor and the Settings cursor style as one choice, the Depot celebration no longer cut off by fireworks.
-- `task/kept-rank` (/home/user/gt-kept-rank, an agent): plans/ranks-and-honors.md phase 2, the kept rank, migration `0081_kept_rank.sql` (the number agreed with the Quarters session).
-- `task/replay-match` (/home/user/gt-replay, an agent): the owner's report, relayed by the Quarters session: a board replay showed 99% against the card's 100%, still read "Matches the shared numbers" (a point's tolerance), its chart marked two errors its character line did not count, and 83.76 against 83.77 wpm. One computation for all four, and "Matches" only when exact.
-- The Quarters session ships K2 as 312 unless one of these lands first; K2 touches the results card and Settings, Keyboard, as pb-fixes does, so the second to ship merges the first.
+- **Words and quote runs end a moment after their last key.** The engine stops the clock after the last key is handled, so on a busy device the card's time is a few to tens of milliseconds longer than the keystrokes show. Recommended: end such a run at its last key (typing-engine.js `finish()`, `endTs = this._lastKeyAt` when the text was typed to the end). The session's safety check blocked the edit as a change to core counting, so it waits for your word; the replay accepts a card up to 250 ms slower meanwhile.
 
 ## Decided while the owner was away
 
