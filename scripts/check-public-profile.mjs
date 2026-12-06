@@ -731,7 +731,7 @@ try {
     trophiesShown: !document.getElementById("u-trophies").hidden,
     shelfShown: !document.getElementById("u-shelf").hidden,
   }));
-  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"service":false,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
+  chk(JSON.stringify(seen.parts) === '{"quarters":true,"keyboard":false,"records":true,"service":true,"curve":false,"ranks":false,"activity":false,"achievements":true,"favorites":true,"library":false}', "a visitor sees exactly the parts chosen", JSON.stringify(seen.parts));
   /* Service points (release 999): this week's and all time's, as the
      account service counted them, shown only with Show my service
      points on and a figure from the service. */
