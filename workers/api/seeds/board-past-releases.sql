@@ -1442,7 +1442,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-299' AND title = 'Your quarters keep your days' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Your bests on the shelf', 'Your best speed for each kind of test stands on the trophy shelf. A ribbon marks your place in the book you are typing; press the shelf to open it there.', 'live', '["profiles","library"]', NULL, NULL, 'release-300', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  SELECT 'ideas', 'Your bests on the shelf', 'From the Hut up, your best speed for each kind of test stands on the trophy shelf, in the places your trophies leave free. A ribbon marks your place in the book you are reading, and the library shelf has a link that opens it there.', 'live', '["profiles","library"]', NULL, NULL, 'release-300', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-300' AND title = 'Your bests on the shelf');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts

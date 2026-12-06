@@ -16,15 +16,16 @@
     197 by the Depot redesign board, the owner's answers B1 to B24 of
     November 24, 2026, notes/decisions-2026-11-24.md), in both builds:
     your character large, wearing what you wear, with your GuerillaCoin
-    and one line; Missions and Your cache; then one section a slot, each
-    a shelf that starts closed and opens to a row of cards, and See all
-    to every item of the slot, and the same for Quarters under it. A card tries its item on, in the item
-    sheet (partials/you/item-sheet.njk), and its Buy opens the sheet with
-    Buy ready. Everything is worked out in this browser from the open
+    and one line; Missions and Your cache; then a switch of two parts,
+    You and Quarters (release 301), each its groups of shelves that start
+    closed and open to a row of cards, and See all to every item of the
+    shelf. A card opens the one sheet for every thing
+    (partials/you/item-sheet.njk), and its Buy opens it with Buy ready. Everything is worked out in this browser from the open
     profile (engine/depot.js); pages/depot-page.js draws it, loading each
     section's drawings only as it opens. Coins are earned, never bought;
     the site takes no payments of any kind. -#}
 {% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
 <div class="you-page depot-page" data-depot>
   {{ you.title("Supply Depot", "You", "/menu/you/", "depot-help", "How GuerillaCoin works", "guerillacoin") }}
 
@@ -48,6 +49,31 @@
         <span class="glist__value">Earn coins</span>
         <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
       </a>
+    </div>
+  </div>
+
+  <p class="you-notice" id="depot-status" role="status" hidden></p>
+  </div>
+  <div class="depot-main">
+  {#- The switch (release 301, WQ4): You or Quarters, the one shown kept
+      for the visit and named by a link's address. A part with nothing
+      for sale to show is not here: no Keyboards part until keyboards are
+      sold. -#}
+  {{ apple.seg("Part of the Supply Depot", [["you", "You"], ["quarters", "Quarters"]], "you", "part", { id: "depot-part", cls: "depot-part" }) }}
+  <div class="depot-panel" data-depot-panel="you">
+    <div class="depot-catalog" data-depot-catalog></div>
+  </div>
+  {#- Quarters beside the gear (plans/quarters.md; the owner, November
+      29, 2026): the kinds, the styles and the things of each place, in
+      shelves of the gear's own look (pages/depot-quarters.js). Build
+      stays in Your quarters, since a step needs practice too. -#}
+  <div class="depot-panel" id="quarters" data-depot-panel="quarters" hidden>
+    <div class="depot-catalog" data-depot-quarters></div>
+  </div>
+  {#- Rows to other pages, after the shelves (a row that goes to another
+      page has a chevron right), so the first screen stays quiet. -#}
+  <div class="glist depot-rows depot-foot">
+    <div class="glist__rows">
       <a class="glist__row" href="/you/cache/">
         <span class="glist__label">Your cache</span>
         <span class="glist__value" data-depot-owned>Nothing yet</span>
@@ -60,22 +86,6 @@
       </a>
     </div>
   </div>
-
-  <p class="you-notice" id="depot-status" role="status" hidden></p>
-  </div>
-  <div class="depot-main">
-  <section class="depot-gear" aria-labelledby="depot-gear-h">
-    <h2 class="depot-gear__title" id="depot-gear-h">Gear</h2>
-    <div class="depot-catalog" data-depot-catalog></div>
-  </section>
-  {#- Quarters beside the Gear (plans/quarters.md; the owner, November
-      29, 2026): the kinds, the styles and the things of each place, in
-      sections of the Gear's own look (pages/depot-quarters.js). Build
-      stays in Your quarters, since a step needs practice too. -#}
-  <section class="depot-gear depot-gear--quarters" id="quarters" aria-labelledby="depot-quarters-h">
-    <h2 class="depot-gear__title" id="depot-quarters-h">Quarters</h2>
-    <div class="depot-catalog" data-depot-quarters></div>
-  </section>
   </div>
   </div>
   <noscript><p class="lib-empty">The Supply Depot needs JavaScript: your coins are counted in your browser.</p></noscript>
@@ -104,24 +114,6 @@
       <input type="search" id="depot-flags-search" class="depot-flags__search" placeholder="Find a flag" aria-label="Find a flag by the name of its country or territory" aria-describedby="depot-flags-note" autocomplete="off" data-depot-flags-search>
       <p class="depot-flags__status" id="depot-flags-status" role="status" data-depot-flags-status></p>
       <div class="depot-flags__list" data-depot-flags-list></div>
-    </div>
-  </dialog>
-
-  {#- A quarters purchase, asked once more, or where an owned one goes. -#}
-  <dialog class="dialog quarters-confirm" id="depot-q-confirm" aria-labelledby="depot-q-confirm-title">
-    <div class="dialog__head">
-      <h2 class="dialog__title" id="depot-q-confirm-title" tabindex="-1">Buy this?</h2>
-      <button type="button" class="dialog__close" aria-label="Close" data-depot-q-cancel>{% inlineSvg "x" %}</button>
-    </div>
-    <div class="dialog__body">
-      <div class="quarters-confirm__art qart" data-depot-q-confirm-art aria-hidden="true"></div>
-      <p class="quarters-confirm__meta" id="depot-q-confirm-meta"></p>
-      <p class="quarters-confirm__text" id="depot-q-confirm-text"></p>
-      <div class="quarters-confirm__actions">
-        <button type="button" class="btn btn--primary" id="depot-q-confirm-buy">Buy</button>
-        <a class="btn btn--primary" id="depot-q-confirm-place" href="/you/quarters/" hidden>Your quarters</a>
-        <button type="button" class="btn" data-depot-q-cancel>Cancel</button>
-      </div>
     </div>
   </dialog>
 

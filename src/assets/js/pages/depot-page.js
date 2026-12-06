@@ -3,6 +3,16 @@
    redesign board, the owner's answers B1 to B24 of November 24, 2026,
    notes/decisions-2026-11-24.md). Both builds.
 
+   Release 301 (WQ4; plans/wave-quarters.md, "The four places as one
+   system"): a switch of two parts on top, You and Quarters, the one
+   shown remembered for the visit (and named by a link's address: an
+   address that names a quarters card opens Quarters). Each part is its
+   groups in the one order everywhere (You: Head, Face, Neck, Back, Flag,
+   Looks; Your picture: Frame, Bandana, Background, Nameplate; Typing:
+   Cursor, Effects; Quarters: Furniture, Walls and floors, Outside, Kinds
+   and styles, Art frames), a shelf with nothing for sale not shown, and a
+   thing pressed opens the one sheet for every thing (social/item-sheet.js).
+
    Your character large, wearing what you wear, with your GuerillaCoin
    (engine/depot.js, through social/my-outfit.js, which keeps the
    missions seen done) and one line. Then one section a slot, in a fixed
@@ -30,7 +40,7 @@ import { byName, flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { mountQuarters } from "./depot-quarters.js";
+import { mountQuarters, shelfOf } from "./depot-quarters.js";
 
 wireOpens();
 
@@ -70,9 +80,15 @@ const mark = (name) => {
   return el.innerHTML.replace(/\b(coin-[gc])-[a-z0-9]+\b/g, `$1-${id}`);
 };
 const n = (v) => Number(v).toLocaleString("en-US");
-/* The sections, in the board's order (B4). */
-const ORDER = ["frame", "bandana", "head", "face", "neck", "back", "flag", "look", "background", "cursor", "nameplate", "effect"];
-const HEADS = { frame: "Frames", bandana: "Bandanas", head: "Hats", face: "Face", neck: "Neck", back: "Back", flag: "Flags", look: "Looks", background: "Backgrounds", cursor: "Cursors", nameplate: "Nameplates", effect: "Effects" };
+/* The groups, in the order every place shows them (release 301): each a
+   title and its shelves. Torso and Keyboards have nothing for sale yet,
+   so they are not here; a shelf with nothing in it is not shown. */
+const GROUPS = [
+  { title: "You", slots: ["head", "face", "neck", "back", "flag", "look"] },
+  { title: "Your picture", slots: ["frame", "bandana", "background", "nameplate"] },
+  { title: "Typing", slots: ["cursor", "effect"] },
+];
+const HEADS = { head: "Head", face: "Face", neck: "Neck", back: "Back", flag: "Flag", look: "Looks", frame: "Frame", bandana: "Bandana", background: "Background", nameplate: "Nameplate", cursor: "Cursor", effect: "Effects" };
 const NOTES = {
   head: "Hats and other gear show on pictures of 96 pixels and up. Four pieces of gear at most, worn at once.",
   face: "Face paint shows on every picture, even small ones.",
@@ -157,26 +173,35 @@ function paintSections(p, worn) {
   const had = document.activeElement && root.contains(document.activeElement) && document.activeElement.closest("[data-depot-catalog], [data-depot-quarters]") ? document.activeElement : null;
   const ds = had ? had.dataset : {};
   const hadKey = had ? (ds.try ? `[data-try="${ds.try}"]` : ds.buy ? `[data-buy="${ds.buy}"]` : ds.seeQ ? `[data-see-q="${ds.seeQ}"]` : ds.buyQ ? `[data-buy-q="${ds.buyQ}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
-  cat.innerHTML = ORDER.map((slot) => {
+  cat.innerHTML = GROUPS.map((g) => groupHtml(g.title, g.slots.map((slot) => {
     const all = ITEMS.filter((it) => it.slot === slot && !it.country);
+    /* A shelf with nothing in it is not shown (release 301). */
+    if (!all.length) return "";
     const sale = all.filter((it) => forSale(it, now));
     const mine = ITEMS.filter((it) => it.slot === slot && owns(p, it.id));
     const fresh = sale.filter((it) => !owns(p, it.id));
     const shown = [...fresh, ...mine.filter((it) => !fresh.includes(it))];
     const later = all.filter((it) => !forSale(it, now) && !owns(p, it.id));
-    const state = !all.length ? "Coming later" : !sale.length ? "Nothing on sale today" : !fresh.length ? "All owned" : `${n(fresh.length)} on sale`;
+    const state = !sale.length ? "Nothing on sale today" : !fresh.length ? "All owned" : `${n(fresh.length)} on sale`;
     const flag = slot === "flag";
     const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${mark("find-flag")}</li>` : "") + shown.map((it) => cardHtml(it, p, worn)).join("");
-    return sectionHtml({ slot, head: HEADS[slot], state, sig: sigOf(sale), cards, flag, later: later.map(laterHtml).join(""), none: !all.length, note: NOTES[slot] });
-  }).join("");
-  /* Quarters, beside the Gear (pages/depot-quarters.js). */
+    return sectionHtml({ slot, head: HEADS[slot], state, sig: sigOf(sale), cards, flag, later: later.map(laterHtml).join(""), none: false, note: NOTES[slot] });
+  }).join(""))).join("");
+  /* Quarters, the other part of the switch (pages/depot-quarters.js). */
   const qcat = q("[data-depot-quarters]");
-  if (qcat && quarters) qcat.innerHTML = quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join("");
-  for (const d of root.querySelectorAll(".depot-sec[open]")) fillSection(d);
+  if (qcat && quarters) qcat.innerHTML = groupHtml("Quarters", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join(""));
+  for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
   if (hadKey) { const again = root.querySelector(hadKey); if (again) again.focus(); }
 }
-/* One section, closed or open: its heading and count, its row of cards,
-   See all, and what is not on sale today under it. */
+/* A group: its title, then its shelves. */
+function groupHtml(title, shelves) {
+  if (!shelves) return "";
+  const id = `depot-group-${title.toLowerCase().replace(/[^a-z]+/g, "-")}`;
+  return `<section class="depot-group" aria-labelledby="${id}"><h2 class="depot-group__title" id="${id}">${htmlEscape(title)}</h2><div class="depot-group__shelves">${shelves}</div></section>`;
+}
+/* One shelf, closed or open: its title and count, its row of cards,
+   See all, and what is not on sale today under it. A shelf opens in
+   place, so its row shows a chevron down, and up while it is open. */
 function sectionHtml({ slot, head, state, sig, cards, flag = false, later = "", none = false, note = "" }) {
   const open = isOpen(slot, sig) || openNow === slot;
   const wide = allOpen.has(slot);
@@ -365,12 +390,12 @@ const sheet = mountItemSheet({
   onClose: () => { openNow = ""; paint(); },
 });
 root.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-try], [data-buy]");
+  const b = e.target.closest("[data-try], [data-buy], [data-see-q], [data-buy-q]");
   if (!b || !sheet) return;
-  const id = b.dataset.try || b.dataset.buy;
   const d = b.closest("details");
   if (d) openNow = d.dataset.slot;
-  sheet.tryIt(id, !!b.dataset.buy);
+  if (b.dataset.seeQ || b.dataset.buyQ) return;
+  sheet.tryIt(b.dataset.try || b.dataset.buy, !!b.dataset.buy);
 });
 
 /* ---- Quarters (plans/quarters.md; the owner, November 29, 2026) ----
@@ -380,10 +405,35 @@ root.addEventListener("click", (e) => {
 quarters = mountQuarters({
   balanceNow, purse: () => purse, loadSync, say, mark,
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
+  onClose: () => { openNow = ""; paint(); },
 });
+/* ---- The switch (release 301) ----
+   Two parts, You and Quarters. The one shown is kept for the visit
+   (sessionStorage, shared with Your cache) and an address that names
+   something in a part opens it: #item-q-kind-tree, #depot-sec-q-kind and
+   #quarters are Quarters; #you and the gear's own are You. */
+const PART_KEY = "tt:thing-part";
+const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? "quarters" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
+let part = "you";
+try { part = sessionStorage.getItem(PART_KEY) === "quarters" ? "quarters" : "you"; } catch { /* storage off */ }
+part = partOfHash(location.hash) || part;
+function setPart(next) {
+  part = next === "quarters" ? "quarters" : "you";
+  try { sessionStorage.setItem(PART_KEY, part); } catch { /* storage off */ }
+  if (!root) return;
+  for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === part));
+  for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== part;
+  for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
+}
+if (root) {
+  root.addEventListener("click", (e) => { const b = e.target.closest("[data-part]"); if (b) { setPart(b.dataset.part); } });
+  setPart(part);
+}
 function openFromHash() {
+  const want = partOfHash(location.hash);
+  if (want && want !== part) setPart(want);
   /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters
-     card not yet yours (release 230): its section opens, and the card
+     card not yet yours (release 230): its shelf opens, and the card
      comes into view with the focus on it. */
   const card = /^#item-q-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if (card) {
@@ -407,7 +457,9 @@ function openFromHash() {
     }
     return;
   }
-  const d = /^#depot-sec-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  /* A shelf, by its old or its new name: #depot-sec-q-kind opens the shelf of kinds and styles. */
+  const m = /^#depot-sec-(q-[a-z0-9-]+|[a-z0-9]+)$/.exec(location.hash);
+  const d = m ? document.getElementById(`depot-sec-${m[1].startsWith("q-") ? shelfOf(m[1]) : m[1]}`) : null;
   if (!d || !(d instanceof HTMLDetailsElement)) return;
   d.open = true;
   d.scrollIntoView({ block: "start" });

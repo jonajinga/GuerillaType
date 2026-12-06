@@ -2,11 +2,11 @@
   "page": "/you/cache/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 64, "first": 11, "screens": 1.9, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 11, "screens": 1.6 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 68, "first": 11, "screens": 1.9, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 93, "first": 12, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 72, "first": 13, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 102, "first": 13, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 12, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 14, "screens": 1.7 }
   }
 }

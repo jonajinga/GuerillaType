@@ -27,6 +27,11 @@
     gear and coins to the service, once (social/trade-sync.js). -#}
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
+{%- set tradingGroups = [
+  ["You", [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["look", "Looks"]]],
+  ["Your picture", [["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]]],
+  ["Typing", [["cursor", "Cursor"], ["effect", "Effects"]]]
+] %}
 <div class="you-page trading-page" data-account-root data-you-page="trading-post" data-trading>
   {{ you.title("Trading Post", "You", "/menu/you/", "trading-help", "How the Trading Post works", "trading-post") }}
 
@@ -63,7 +68,8 @@
         <div class="glist__rows trading-filters" data-trading-filters>
           <label class="glist__row"><span class="glist__label">Slot</span><select id="trading-slot" name="trading-slot" data-trading-slot>
             <option value="all">All</option>
-            {%- for s in tradingRules.slots %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}
+            {#- The Supply Depot's groups, in its order (release 301, WQ4). -#}
+            {%- for g in tradingGroups %}<optgroup label="{{ g[0] }}">{% for s in g[1] %}<option value="{{ s[0] }}">{{ s[1] }}</option>{% endfor %}</optgroup>{% endfor %}
           </select></label>
           <label class="glist__row"><span class="glist__label">Grade</span><select id="trading-grade" name="trading-grade" data-trading-grade>
             <option value="all">All</option>
@@ -103,15 +109,12 @@
     {%- endfor %}
   </template>
 
-  {#- A listing: what it is, what is wanted, who lists it; Take it, or
-      offer something else. For your own: Withdraw. -#}
-  {% call apple.sheet("trading-sheet", "Listing", { cls: "trading-sheet" }) %}
-    <div class="trading-sheet__art" data-sheet-art aria-hidden="true"></div>
-    <dl class="trading-facts" data-sheet-facts></dl>
-    <div class="ap-pair" data-sheet-actions>
-      <button type="button" class="btn btn--primary" id="trading-take">Take it</button>
-      <button type="button" class="btn" id="trading-other">Offer something else</button>
-    </div>
+  {#- A listing, and an offer, open the one sheet for every thing
+      (partials/you/item-sheet.njk): Take it and Offer, Take it and
+      Decline, Offer alone, or Withdraw alone. These two forms stand in
+      it when an offer or a counter is made (pages/trading-post-page.js
+      moves them in and puts them back). -#}
+  <div hidden data-trading-forms>
     <form class="trading-form" id="trading-offer-form" hidden>
       <fieldset class="glist glist--inset">
         <legend class="glist__title">Your offer</legend>
@@ -124,22 +127,6 @@
       </fieldset>
       <button type="submit" class="btn btn--primary btn--block">Send the offer</button>
     </form>
-    <div class="ap-pair" data-sheet-own hidden>
-      <button type="button" class="btn" id="trading-withdraw">Withdraw the listing</button>
-      <button type="button" class="btn" data-closes>Close</button>
-    </div>
-  {% endcall %}
-
-  {#- An offer: for one of yours, or your own on another's listing. -#}
-  {% call apple.sheet("trading-offer", "Offer", { cls: "trading-sheet" }) %}
-    <div class="trading-sheet__art" data-offer-art aria-hidden="true"></div>
-    <p class="trading-sheet__line" data-offer-line></p>
-    <dl class="trading-facts" data-offer-facts></dl>
-    <div class="trading-actions" data-offer-actions>
-      <button type="button" class="btn btn--primary" id="trading-accept">Take it</button>
-      <button type="button" class="btn" id="trading-counter-open">Counter</button>
-      <button type="button" class="btn" id="trading-decline">Decline</button>
-    </div>
     <form class="trading-form" id="trading-counter-form" hidden>
       <fieldset class="glist glist--inset">
         <legend class="glist__title">Your counter, once</legend>
@@ -152,7 +139,8 @@
       </fieldset>
       <button type="submit" class="btn btn--primary btn--block">Send the counter</button>
     </form>
-  {% endcall %}
+  </div>
+  {% include "partials/you/item-sheet.njk" %}
 
   {#- A new listing: one of your items, what you want for it, and who
       sees it (everyone, unless you choose friends only). -#}

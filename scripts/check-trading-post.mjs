@@ -164,8 +164,8 @@ console.log("\n## C. The site's source");
   chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
   const page = read("src/you-trading-post.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/you\/trading-post\/" : false\)/.test(page), "the page is built only with accounts");
-  chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /apple\.sheet\("trading-sheet"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
-    "the shared parts: the large title, tiles, the sheet, the confirmation, the empty state, and Sign in");
+  chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /\{% include "partials\/you\/item-sheet\.njk" %\}/.test(page) && /apple\.sheet\("trading-new"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
+    "the shared parts: the large title, tiles, the one sheet for every thing, the new-listing sheet, the confirmation, the empty state, and Sign in");
   /* Release 246: the page says the rule in a sentence, and lists the coins on the way. */
   chk(/Coins you receive in a trade arrive \{\{ tradingRules\.holdDays \}\} days later, and until then they cannot be spent or traded\./.test(page) && /data-trading-way-rows/.test(page) && /arrivesText\(/.test(read("src/assets/js/pages/trading-post-page.js")),
     "the page explains that a trade's coins arrive 3 days later, and shows each with Arrives in N days");
@@ -373,20 +373,21 @@ if (B && built && API) {
     await shot(p, `trading-list-${width}-${theme}`);
     /* A listing's sheet. */
     await p.click('[data-listing="L1aaaaaaaaaaaaaa"]');
-    await p.waitForSelector("#trading-sheet[open]");
+    await p.waitForSelector("#item-sheet[open]");
     /* Measured once the sheet has finished opening: mid-animation its
        buttons are drawn a little smaller than they are. */
-    await p.waitForFunction(() => { const d = document.querySelector("#trading-sheet"); return !!d && d.getAnimations({ subtree: true }).every((a) => a.playState !== "running" && a.playState !== "pending"); }, null, { timeout: 5000 }).catch(() => {});
+    await p.waitForFunction(() => { const d = document.querySelector("#item-sheet"); return !!d && d.getAnimations({ subtree: true }).every((a) => a.playState !== "running" && a.playState !== "pending"); }, null, { timeout: 5000 }).catch(() => {});
+    const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector("[data-item-price] svg.coin"), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()) }; });
     if (width === 390 && theme === "light") {
-      const facts = await p.$eval("#trading-sheet [data-sheet-facts]", (d) => [...d.children].map((r) => r.innerText.replace(/\s+/g, " ").trim()).join(" / "));
-      chk((await txt(p, "#trading-sheet-title")) === "Field cap" && /Grade Standard/.test(facts) && /Wants 40\b/.test(facts) && /Trader .+ BrassKestrel482/.test(facts), "a listing's sheet: the item, its grade, what is wanted, the trader", facts);
-      chk(await vis(p, "#trading-take") && await vis(p, "#trading-other"), "Take it and Offer something else");
+      const sh = await sheetNow();
+      chk(sh.name === "Field cap" && sh.meta === "Standard" && sh.price === "40" && sh.coin && /^Goes on your head\./.test(sh.where) && sh.state === "Not yours yet" && /^.+ BrassKestrel482 lists this, for 40 GuerillaCoin\.$/.test(sh.line), "a listing opens the one sheet: the item, its grade, what is wanted as the price with the coin, where it goes, its state, the trader", JSON.stringify(sh));
+      chk(JSON.stringify(sh.buttons) === '["Take it","Offer"]' && !sh.links.length, "Take it and Offer, two equal buttons", JSON.stringify(sh));
     }
     const sheetSmall = (await layout(p)).small;
     chk(!sheetSmall.length, `${tag}: the sheet's buttons are 44 px or more`, JSON.stringify(sheetSmall));
     await shot(p, `trading-listing-${width}-${theme}`);
     if (width === 390 && theme === "light") {
-      await p.click("#trading-take");
+      await p.click("#item-sheet [data-act='take']");
       await p.waitForSelector("#trading-confirm[open]");
       chk(/^You give 40 GuerillaCoin and get the Field cap, from .+ BrassKestrel482\.$/.test(await txt(p, "#trading-confirm-line")), "Take it asks once more: both sides confirm", await txt(p, "#trading-confirm-line"));
       await p.click("#trading-confirm-yes");
@@ -400,14 +401,15 @@ if (B && built && API) {
     }
     /* An offer to you. */
     await p.click('[data-offer="O1wwwwwwwwwwwwww"]');
-    await p.waitForSelector("#trading-offer[open]");
+    await p.waitForSelector("#item-sheet[open]");
     if (width === 390 && theme === "light") {
-      chk(/^.+ MossyHeron107 offers Olive drab bandana for your Dog tags\.$/.test(await txt(p, "[data-offer-line]")), "an offer to you says who offers what for which item", await txt(p, "[data-offer-line]"));
-      chk(await vis(p, "#trading-accept") && await vis(p, "#trading-counter-open") && await vis(p, "#trading-decline"), "Take it, Counter and Decline");
+      const of = await sheetNow();
+      chk(/^.+ MossyHeron107 offers Olive drab bandana for your Dog tags\.$/.test(of.line), "an offer to you says who offers what for which item, in the same sheet", of.line);
+      chk(JSON.stringify(of.buttons) === '["Take it","Decline"]' && JSON.stringify(of.links) === '["Counter"]' && of.state === "An offer to you", "Take it and Decline as the two buttons, and Counter as a plain link under them", JSON.stringify(of));
     }
     await shot(p, `trading-offer-${width}-${theme}`);
     if (width === 390 && theme === "light") {
-      await p.click("#trading-counter-open");
+      await p.click("#item-sheet [data-act='counter']");
       await p.fill("#trading-counter-coins", "75");
       await p.click('#trading-counter-form button[type="submit"]');
       await p.waitForTimeout(400);

@@ -27,6 +27,7 @@ import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
+import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { localDayIso } from "../util/format.js";
@@ -616,8 +617,8 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(artSheet, false); closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
-  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
+  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
+  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
   const lk = e.target.closest("[data-look]");
@@ -696,7 +697,7 @@ function paintLook(what) {
 }
 document.addEventListener("click", (e) => {
   const lk = e.target.closest("[data-look]");
-  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; closeDetail(look, false); }
+  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; }
 });
 
 /* ---- the Art place's sheet (release 253) ----
@@ -797,7 +798,7 @@ artSheet.addEventListener("close", () => { const b = opener(`[data-place="${ART_
    to the Frame button. */
 const framesBox = artSheet.querySelector("[data-q-frames]");
 function openFrames() {
-  closeDetail(artSheet, false);
+  
   artSheet.querySelector("[data-q-main]").hidden = true;
   framesBox.hidden = false;
   artSheet.scrollTop = 0;
@@ -816,62 +817,31 @@ artSheet.addEventListener("click", (e) => {
   if (e.target.closest("[data-quarters-art-frame-open]")) openFrames();
   else if (e.target.closest("[data-q-frames-back]")) closeFrames();
 });
-artSheet.addEventListener("cancel", (ev) => { if (artSheet.querySelector("[data-q-detail]").hidden && closeFrames()) ev.preventDefault(); });
-artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && artSheet.querySelector("[data-q-detail]").hidden && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
-artSheet.addEventListener("close", () => { closeDetail(artSheet, false); artSheet.dataset.panel = ""; closeFrames(false); });
+artSheet.addEventListener("cancel", (ev) => { if (closeFrames()) ev.preventDefault(); });
+artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
+artSheet.addEventListener("close", () => { artSheet.dataset.panel = ""; closeFrames(false); });
 
 /* ---- the card of something not yet yours ----
-   Inside the sheet, in place of the grid: the thing larger, its name,
-   its grade and price (or the achievement that earns it), and one way
-   to it. Back, or Escape, returns to the grid and to the card pressed. */
+   The one sheet for every thing (social/item-sheet.js), over the choice
+   sheet: the thing large, its name, its grade and price (or the
+   achievement that earns it), where it goes, and one way to it. Close,
+   or Escape, returns to the grid and to the card pressed. */
 function openDetail(d, key) {
   const e = (shown.get(d.id) || new Map()).get(key);
-  if (!e) return;
-  const box = d.querySelector("[data-q-detail]");
-  const meta = e.earn
-    ? `<p class="qdetail__meta">${icon("award")}<span>Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></p>`
-    : `<p class="qdetail__meta"><span>${GRADE[e.grade]}</span><span class="qdetail__price">${coin("GuerillaCoin")}<span>${n(e.price)}</span></span></p>`;
-  const go = e.earn
-    ? `<a class="btn btn--primary qdetail__go" href="/stats/#achievements">See achievements</a>`
-    : `<a class="btn btn--primary qdetail__go" href="/you/depot/#item-q-${htmlEscape(e.key)}">Get it in the Supply Depot</a>`;
-  box.innerHTML = `<button type="button" class="btn btn--small qdetail__back" data-q-back>${icon("chevron-left")}<span>Back</span></button>`
-    + `<div class="qdetail__pic qart${e.scene ? " qdetail__pic--scene" : ""}" aria-hidden="true">${e.pic}</div>`
-    + `<h3 class="qdetail__name" tabindex="-1">${htmlEscape(e.name)}</h3>${meta}${e.line ? `<p class="qdetail__line">${htmlEscape(e.line)}</p>` : ""}${go}`;
-  d.dataset.from = key;
-  /* from the Art sheet's frames' panel, Back returns there */
-  const fr = d.querySelector("[data-q-frames]");
-  d.dataset.panel = fr && !fr.hidden ? "frames" : "";
-  if (fr) fr.hidden = true;
-  d.querySelector("[data-q-main]").hidden = true;
-  box.hidden = false;
-  d.scrollTop = 0;
-  box.querySelector(".qdetail__name").focus();
-  if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
-}
-function closeDetail(d, focus = true) {
-  const box = d.querySelector("[data-q-detail]");
-  if (!box || box.hidden) return false;
-  box.hidden = true;
-  box.innerHTML = "";
-  if (d.dataset.panel === "frames") d.querySelector("[data-q-frames]").hidden = false;
-  else d.querySelector("[data-q-main]").hidden = false;
-  if (focus) {
-    const c = [...d.querySelectorAll("[data-q-see]")].find((b) => b.dataset.qSee === d.dataset.from);
-    if (c) c.focus();
-    if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
-  }
-  return true;
+  const core = sheetCore();
+  if (!e || !core) return;
+  core.show({
+    name: e.name, grade: e.earn ? "" : GRADE[e.grade], price: e.earn ? null : e.price,
+    priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
+    where: e.line || "", state: "Not yours yet", pic: e.pic, wide: !!e.scene,
+    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` }],
+  });
 }
 for (const d of [sheet, look, artSheet]) {
   d.addEventListener("click", (ev) => {
     const see = ev.target.closest("[data-q-see]");
-    if (see) { openDetail(d, see.dataset.qSee); return; }
-    if (ev.target.closest("[data-q-back]")) closeDetail(d);
+    if (see) openDetail(d, see.dataset.qSee);
   });
-  /* Escape goes back one step: from the card to the grid, then shut. */
-  d.addEventListener("cancel", (ev) => { if (closeDetail(d)) ev.preventDefault(); });
-  d.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !d.querySelector("[data-q-detail]").hidden) { ev.preventDefault(); ev.stopPropagation(); closeDetail(d); } });
-  d.addEventListener("close", () => closeDetail(d, false));
 }
 look.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");

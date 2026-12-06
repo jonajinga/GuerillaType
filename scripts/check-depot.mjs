@@ -435,7 +435,8 @@ if (B && built) {
   }
 
   /* G. The Depot (release 196: the redesign board, B1 to B20). */
-  const ORDER = ["Frames", "Bandanas", "Hats", "Face", "Neck", "Back", "Flags", "Looks", "Backgrounds", "Cursors", "Nameplates", "Effects"];
+  const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Looks", "Frame", "Bandana", "Background", "Nameplate", "Cursor", "Effects"];
+  const GROUP_ORDER = ["You", "Your picture", "Typing"];
   for (const theme of ["light", "dark"]) {
     for (const width of [390, 1440]) {
       const where = `${theme}, ${width} px`;
@@ -450,8 +451,32 @@ if (B && built) {
         me: !!document.querySelector("[data-depot-me] svg[data-outfit]"),
         line: document.querySelector("[data-depot-line]").textContent,
       }));
-      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a section a slot, in the board's order, each closed to start, and Quarters under the Gear`, JSON.stringify(first));
+      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start, and Quarters behind the switch`, JSON.stringify(first));
       chk(first.me && first.line === "Gear 0 of 4 worn. Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
+      /* The switch (release 301, WQ4): two parts, You and Quarters, and nothing that promises what is not there. */
+      const sw = await p.evaluate(async () => {
+        const Q = await import("/assets/js/pages/depot-quarters.js");
+        return {
+          opts: [...document.querySelectorAll("#depot-part .seg__opt")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`),
+          youGroups: [...document.querySelectorAll('[data-depot-panel="you"] .depot-group__title')].map((h) => h.textContent),
+          youShown: !document.querySelector('[data-depot-panel="you"]').hidden, qShown: !document.querySelector('[data-depot-panel="quarters"]').hidden,
+          qGroups: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-group__title')].map((h) => h.textContent),
+          qHeads: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-sec__title')].map((h) => h.textContent), want: Q.SECTIONS.map((x) => x.head),
+        };
+      });
+      chk(JSON.stringify(sw.opts) === '["You:true","Quarters:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You and Quarters only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
+      chk(JSON.stringify(sw.qGroups) === '["Quarters"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Kinds and styles|Art frames", "Quarters holds the shelves Furniture, Walls and floors, Outside, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
+      if (theme === "light" && width === 390) {
+        await p.click('#depot-part [data-part="quarters"]');
+        await p.waitForTimeout(200);
+        const q1 = await p.evaluate(() => ({ you: document.querySelector('[data-depot-panel="you"]').hidden, q: document.querySelector('[data-depot-panel="quarters"]').hidden, pressed: document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed") }));
+        await p.reload({ waitUntil: "load" });
+        await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+        const q2 = await p.evaluate(() => document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed"));
+        chk(q1.you && !q1.q && q1.pressed === "true" && q2 === "true", "choosing Quarters shows its part and the visit remembers it", JSON.stringify([q1, q2]));
+        await p.click('#depot-part [data-part="you"]');
+        await p.waitForTimeout(100);
+      }
       /* By locator, so a summary drawn again (the service's count arriving
          with accounts) is found again rather than clicked detached. */
       const sums = p.locator("[data-depot-catalog] .depot-sec > summary");
@@ -518,15 +543,23 @@ if (B && built) {
       chk(all.grid && all.pressed === "true" && all.later.some((t) => /Signal flare frame.*Earned with a 100-day streak/.test(t)), "See all opens the grid in place, with the earned and out-of-season items under it, each saying when or how", JSON.stringify(all));
       await shot(p, `depot-${width}-${theme}`);
       if (theme === "light" && width === 390) {
-        /* Try an item on from the keyboard and leave: nothing changes (B14). */
+        /* The one sheet for every thing: a card opens it with the thing large, its grade, its price with the coin, where it goes, its state and Try on and Buy; Try on puts it on you inside the dashed ring (B14). */
         const before = await p.evaluate(async () => (await import("/assets/js/social/my-outfit.js")).myWorn());
         const tryId = await p.$eval("#depot-sec-frame [data-try]:not([data-try='frame-rope'])", (b) => b.dataset.try);
         await p.focus(`[data-try="${tryId}"]`);
         await p.keyboard.press("Enter");
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
         await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
-        const t1 = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, ring: document.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), line: document.querySelector("[data-item-line]").textContent, yes: document.querySelector("[data-item-yes]").textContent, no: document.querySelector("[data-item-no]").textContent }));
-        chk(t1.title === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && /You have [\d,]+, and would have [\d,]+ left\./.test(t1.line) && t1.yes === "Buy" && t1.no === "Not now", "a card opens Trying on: the dashed ring, what it replaces, the balance after, Buy and Not now", JSON.stringify(t1));
+        const sheetOf = () => p.evaluate(() => {
+          const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; };
+          return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector('[data-item-price] svg.coin[role="img"][aria-label="GuerillaCoin"]'), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), ring: d.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), layers: document.querySelectorAll("dialog[open]").length, pic: !!d.querySelector("[data-item-pic] svg") };
+        });
+        const t0 = await sheetOf();
+        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && /^\d/.test(t0.price) && t0.coin && /^Frames your picture\./.test(t0.where) && t0.state === "Not yours yet" && !t0.ring && t0.pic && JSON.stringify(t0.buttons) === '["Try on","Buy"]' && !t0.links.length && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, its price with the coin, where it goes, its state, Try on and Buy", JSON.stringify(t0));
+        await p.click("#item-sheet [data-act='try']");
+        await p.waitForTimeout(300);
+        const t1 = await sheetOf();
+        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && !/left|would have|You will have/.test(t1.line + t1.note) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === '["Buy"]', "Try on puts it on you inside the dashed ring, says what it replaces, shows no balance after, and leaves Buy", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));
@@ -537,7 +570,7 @@ if (B && built) {
         await p.focus(`#depot-sec-neck [data-buy="${buyId}"]`);
         await p.keyboard.press("Enter");
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-        const focusBuy = await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-item-yes") && document.activeElement.textContent);
+        const focusBuy = await p.evaluate(() => document.activeElement && document.activeElement.dataset.act === "buy" && document.activeElement.textContent.trim());
         chk(focusBuy === "Buy", "a card's Buy opens the sheet with its Buy in focus", String(focusBuy));
         await shot(p, "depot-try-390-light");
         await p.keyboard.press("Enter");
@@ -546,80 +579,91 @@ if (B && built) {
           const d = await import("/assets/js/engine/depot.js");
           const { getActive } = await import("/assets/js/profiles.js");
           const st = document.getElementById("depot-status");
-          return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance, title: document.getElementById("item-sheet-title").textContent, line: document.querySelector("[data-item-line]").textContent, yes: document.querySelector("[data-item-yes]").textContent };
+          return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance };
         }, buyId);
-        chk(res.owns && res.balance === want.balance - cost && res.title === "Bought" && res.line === `Bought. You have ${(want.balance - cost).toLocaleString("en-US")} GuerillaCoin left.` && res.yes === "Wear it" && /^Bought .+\. [\d,]+ GuerillaCoin left\. It is in your cache\.$/.test(res.status) && res.role === "status", "bought: owned, its price spent once, the line, Wear it and Done", JSON.stringify(res));
-        await p.click("#item-sheet [data-item-yes]");
+        const t2 = await sheetOf();
+        chk(res.owns && res.balance === want.balance - cost && t2.state === "You own this" && t2.line === "Bought." && JSON.stringify(t2.buttons) === '["Wear"]' && !/left/.test(t2.line + t2.note) && /^Bought .+\. It is in your cache\.$/.test(res.status) && res.role === "status", "bought: owned, its price spent once, no balance in the sheet, and Wear (the balance is on the page)", JSON.stringify({ res, t2 }));
+        await p.click("#item-sheet [data-act='wear']");
         await p.waitForTimeout(200);
         const worn2 = await p.evaluate(async () => (await import("/assets/js/social/my-outfit.js")).myWorn());
-        chk(worn2.includes(buyId), "Wear it puts it on", JSON.stringify(worn2));
-        /* In your Cache: Sell back, confirmed in the same sheet (B16 to B20). */
+        chk(worn2.includes(buyId), "Wear puts it on", JSON.stringify(worn2));
+        /* A thing you own: when and for what, Take off, and Sell back for half (B16 to B20). */
         await p.click('[data-try="frame-rope"]');
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-        const own = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, line: document.querySelector("[data-item-line]").textContent, more: document.querySelector("[data-item-more]").textContent, yes: document.querySelector("[data-item-yes]").textContent }));
-        chk(own.title === "In your Cache" && /^Bought on .+ for 50 GuerillaCoin\.$/.test(own.line) && own.more === "Sell back for 25 GuerillaCoin" && own.yes === "Take off", "an item you own opens In your Cache: when and for what, Take off, and Sell back for half", JSON.stringify(own));
+        const own = await sheetOf();
+        chk(own.state === "Worn" && /^Bought on .+ for 50 GuerillaCoin\.$/.test(own.line) && own.links[0] === "Sell back for 25 GuerillaCoin" && JSON.stringify(own.buttons) === '["Take off"]', "a thing you own opens the same sheet: its state, when and for what, Take off, and Sell back for half under it", JSON.stringify(own));
+        chk(API ? own.links.some((l) => l === "List on the Trading Post") : !own.links.some((l) => /Trading Post/.test(l)), "List on the Trading Post is under the buttons with accounts, and nowhere without them", JSON.stringify(own.links));
         const bal0 = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
         await p.click("#item-sheet [data-act='sell']");
-        const ask = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, line: document.querySelector("[data-item-line]").textContent, yes: document.querySelector("[data-item-yes]").textContent, no: document.querySelector("[data-item-no]").textContent, layers: document.querySelectorAll("dialog[open]").length }));
-        chk(ask.title === "Sell it back?" && ask.line === `Sell back the Rope frame for 25 GuerillaCoin? It leaves your Cache and your picture. You will have ${(bal0 + 25).toLocaleString("en-US")}. Buying it again costs 50.` && ask.yes === "Sell back" && ask.no === "Keep it" && ask.layers === 1, "the confirmation takes the sheet's place: the line, the balance after, Sell back and Keep it", JSON.stringify(ask));
-        await p.click("#item-sheet [data-item-yes]");
+        const ask = await sheetOf();
+        chk(ask.state === "Sell it back?" && ask.line === "Sell back the Rope frame for 25 GuerillaCoin? It leaves your Cache and your picture. Buying it again costs 50." && JSON.stringify(ask.buttons) === '["Sell back","Keep it"]' && ask.layers === 1, "the confirmation takes the sheet's place: the line, Sell back and Keep it", JSON.stringify(ask));
+        await p.click("#item-sheet [data-act='sold']");
         await p.waitForTimeout(300);
         const sold = await p.evaluate(async () => {
           const d = await import("/assets/js/engine/depot.js");
           const { getActive } = await import("/assets/js/profiles.js");
           return { owns: d.owns(getActive(), "frame-rope"), worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), balance: d.ledgerOf(getActive()).balance, line: document.querySelector("[data-item-line]").textContent };
         });
-        chk(!sold.owns && !sold.worn.includes("frame-rope") && sold.balance === bal0 + 25 && sold.line === `Sold back the Rope frame. 25 GuerillaCoin added: you have ${(bal0 + 25).toLocaleString("en-US")}.`, "sold back: it leaves your Cache and your picture, and the coins are added", JSON.stringify(sold));
+        chk(!sold.owns && !sold.worn.includes("frame-rope") && sold.balance === bal0 + 25 && sold.line === "Sold back the Rope frame for 25 GuerillaCoin.", "sold back: it leaves your Cache and your picture, and the coins are added", JSON.stringify(sold));
         await p.keyboard.press("Escape");
       }
       await ctx.close();
     }
   }
 
-  /* H. Your cache. */
+  /* H. Your cache (release 301: the switch, and rows that open the one sheet). */
   for (const [theme, width, who] of [["light", 390, "gorilla"], ["dark", 390, "orangutan"], ["light", 1440, "chimpanzee"], ["dark", 1440, "female"]]) {
     const where = `${theme}, ${width} px, ${who}`;
     const own = ["head-cap", "neck-tags", "back-strap-olive", "face-paint-olive", "face-grass", "frame-rope", "band-woodland", "look-beard-short", "neck-flannel", "frame-leaves"];
     const { ctx, p } = await open("/you/cache/", { width, theme, seedWith: { own, worn: ["frame-leaves", "band-woodland", "head-cap", "neck-flannel"], who } });
-    await p.waitForSelector(".cache-tile__btn", { timeout: 10000 }).catch(() => {});
+    await p.waitForSelector(".cache-row", { timeout: 10000 }).catch(() => {});
     await p.waitForSelector('[data-cache-preview][data-pic="outfit"]', { timeout: 5000 }).catch(() => {});
     const g1 = await p.evaluate(() => ({
-      tiles: document.querySelectorAll(".cache-tile__btn").length,
-      pressed: [...document.querySelectorAll('.cache-tile__btn[aria-pressed="true"]')].map((b) => b.dataset.wear).sort(),
+      rows: document.querySelectorAll("[data-cache-items] .cache-row").length,
+      worn: [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more).sort(),
+      groups: [...document.querySelectorAll("[data-cache-items] .glist__title")].map((h) => h.textContent),
+      opts: [...document.querySelectorAll("#cache-part .seg__opt")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`),
+      slotFilter: !!document.querySelector("[data-cache-slot], [data-cache-filter]"),
+      chevrons: document.querySelectorAll("[data-cache-items] .glist__chevron").length,
       count: document.querySelector("[data-cache-count]").textContent,
       pic: document.querySelector("[data-cache-preview]").dataset.pic,
+      foot: [...document.querySelectorAll(".cache-foot a")].map((a) => `${a.textContent.trim()} ${a.getAttribute("href")} ${!!a.querySelector(".glist__chevron svg")}`),
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     }));
-    chk(g1.tiles === own.length && JSON.stringify(g1.pressed) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
-      `Your cache (${where}): every item, what is worn pressed, the gear counted, the picture wearing it`, JSON.stringify(g1));
+    chk(g1.rows === own.length && JSON.stringify(g1.worn) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && JSON.stringify(g1.groups) === JSON.stringify(["You", "Your picture"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
+      `Your cache (${where}): every item as a quiet row in the groups' order, where it is at the right, the gear counted, the picture wearing it`, JSON.stringify(g1));
+    chk(JSON.stringify(g1.opts) === '["You:true","Quarters:false"]' && !g1.slotFilter && g1.chevrons === 0, "the switch of You and Quarters stands in place of the slot filter, and a row that opens the sheet has no chevron", JSON.stringify(g1));
+    chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Supply Depot /you/depot/ true", "Trading Post /you/trading-post/ true"] : ["Supply Depot /you/depot/ true"]), "the foot leads to the Supply Depot, and with accounts to the Trading Post, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
-      /* More on a tile: In your Cache, with Sell back (B16). */
+      /* A row opens the one sheet: its state, Wear, and Sell back (B16). */
       await p.click('[data-more="neck-tags"]');
       await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-      const more = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, sell: document.querySelector("[data-item-more]").textContent, yes: document.querySelector("[data-item-yes]").textContent }));
-      chk(more.title === "In your Cache" && more.sell === "Sell back for 25 GuerillaCoin" && more.yes === "Wear", "More on a tile opens In your Cache, with Wear and Sell back", JSON.stringify(more));
+      const more = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { name: d.querySelector("#item-sheet-title").textContent, state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()) }; });
+      chk(more.name === "Dog tags" && more.state === "You own this" && JSON.stringify(more.buttons) === '["Wear"]' && more.links[0] === "Sell back for 25 GuerillaCoin", "a row opens the one sheet: You own this, Wear, and Sell back", JSON.stringify(more));
+      await shot(p, "cache-sheet-390-light");
       await p.keyboard.press("Escape");
       await p.waitForTimeout(100);
-      /* Wear two more, from the keyboard, then a fifth is refused. */
-      for (const id of ["back-strap-olive", "face-paint-olive"]) { await p.focus(`[data-wear="${id}"]`); await p.keyboard.press("Enter"); await p.waitForTimeout(100); }
-      await p.focus('[data-wear="face-grass"]'); await p.keyboard.press("Space"); await p.waitForTimeout(100);
-      const g2 = await p.evaluate(() => ({ count: document.querySelector("[data-cache-count]").textContent, grass: document.querySelector('[data-wear="face-grass"]').getAttribute("aria-pressed"), status: document.getElementById("cache-status").textContent, focus: document.activeElement && document.activeElement.dataset.wear }));
-      chk(g2.count === "Gear 4 of 4" && g2.grass === "false" && /^Four pieces of gear are worn already\. Take one off/.test(g2.status) && g2.focus === "face-grass", "a fifth piece is refused with a line that says what to do, and focus stays", JSON.stringify(g2));
-      /* Filter by slot. */
-      await p.selectOption("[data-cache-slot]", "neck");
-      await p.waitForTimeout(100);
-      const shown = await p.$$eval(".cache-tile__btn", (bs) => bs.map((b) => b.dataset.wear));
-      chk(shown.length === 2 && shown.every((id) => id.startsWith("neck-")), "filtered by slot", JSON.stringify(shown));
+      /* Wear two more through the sheet, from the keyboard, then a fifth takes the place of the last (B13). */
+      const wearVia = async (id) => { await p.focus(`[data-more="${id}"]`); await p.keyboard.press("Enter"); await p.waitForSelector("#item-sheet[open]"); await p.click("#item-sheet [data-item-buttons] .btn"); await p.waitForTimeout(150); };
+      for (const id of ["back-strap-olive", "face-paint-olive"]) await wearVia(id);
+      await wearVia("face-grass");
+      const g2 = await p.evaluate(() => ({ count: document.querySelector("[data-cache-count]").textContent, status: document.getElementById("cache-status").textContent, state: document.querySelector('[data-more="face-grass"] .cache-row__state').textContent }));
+      chk(g2.count === "Gear 4 of 4" && /^Wearing .+, in place of /.test(g2.status) && g2.state === "Worn", "a fifth piece takes the place of the last, and the line says so", JSON.stringify(g2));
       /* A kit, saved and worn again. */
-      await p.selectOption("[data-cache-slot]", "all");
       await p.fill("#cache-kit-name", "Field day");
       await p.click(".cache-kits__save button");
-      await p.focus('[data-wear="head-cap"]'); await p.keyboard.press("Enter"); await p.waitForTimeout(100);
+      await wearVia("head-cap");
       await p.click('[data-kit="Field day"]');
       await p.waitForTimeout(100);
-      const g3 = await p.evaluate(() => ({ cap: document.querySelector('[data-wear="head-cap"]').getAttribute("aria-pressed"), kit: document.querySelector('[data-kit="Field day"]').getAttribute("aria-pressed") }));
-      chk(g3.cap === "true" && g3.kit === "true", "a kit saved, then worn again with one press", JSON.stringify(g3));
+      const g3 = await p.evaluate(() => ({ cap: document.querySelector('[data-more="head-cap"] .cache-row__state').textContent, kit: document.querySelector('[data-kit="Field day"]').getAttribute("aria-pressed") }));
+      chk(g3.cap === "Worn" && g3.kit === "true", "a kit saved, then worn again with one press", JSON.stringify(g3));
+      /* The Quarters part: the same rows for what you own for your quarters, and the visit remembers the choice. */
+      await p.click('#cache-part [data-part="quarters"]');
+      await p.waitForTimeout(150);
+      const q1 = await p.evaluate(() => ({ you: document.querySelector('[data-cache-panel="you"]').hidden, q: document.querySelector('[data-cache-panel="quarters"]').hidden, empty: !document.querySelector("[data-cache-quarters-empty]").hidden }));
+      chk(q1.you && !q1.q && q1.empty, "Quarters says plainly that you own nothing for your quarters yet", JSON.stringify(q1));
+      await p.click('#cache-part [data-part="you"]');
       /* You, and the header's button, wear it too. */
       await p.goto(B + "/menu/you/", { waitUntil: "load" });
       await p.waitForTimeout(600);

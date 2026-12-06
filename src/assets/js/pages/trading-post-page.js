@@ -27,6 +27,7 @@ import { codenameNode, codenameText } from "../social/rank-tag.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg } from "../og/outfit.js";
 import { fold, openTradingPost } from "../social/trade-sync.js";
+import { sheetCore, whereOfGear } from "../social/item-sheet.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/trade-api.js"));
@@ -201,6 +202,10 @@ export function mountTrading() {
     $("#trading-out").hidden = !(box.myOffers || []).length;
     paintList();
     /* A dispatch's Open lands on its offer (/you/trading-post/#offer-<id>). */
+    /* "List on the Trading Post" in the one sheet (#list-<item id>) opens
+       the new listing with that item chosen. */
+    const want = /^#list-([a-z0-9-]+)$/.exec(location.hash);
+    if (want && !paint.landed) { paint.landed = true; showNew(want[1]); return; }
     if (location.hash && !paint.landed) {
       const target = document.getElementById(location.hash.slice(1)) || document.getElementById(`out-${location.hash.replace(/^#(offer|out)-/, "")}`);
       if (target) { paint.landed = true; target.focus(); }
@@ -234,8 +239,15 @@ export function mountTrading() {
     say(msg);
   }
 
-  /* ---- the sheets ---- */
-  const sheet = $("#trading-sheet"), offerSheet = $("#trading-offer"), newSheet = $("#trading-new"), confirm = $("#trading-confirm");
+  /* ---- the sheets ----
+     A listing or an offer opens the one sheet for every thing
+     (social/item-sheet.js): the thing large, its name, its grade, what is
+     asked or given as the price, a line on where it goes, its state, and
+     then Take it and Offer, Take it and Decline, Offer alone or Withdraw
+     alone. The forms (an offer of yours, a counter) stand inside it. The
+     new listing and the second confirmation are their own dialogs. */
+  const core = sheetCore();
+  const newSheet = $("#trading-new"), confirm = $("#trading-confirm");
   let opener = null;
   const open = (dlg, from) => { opener = from || document.activeElement; dlg.showModal(); };
   /* Back to what opened the sheet: the same row, drawn again, or when it
@@ -244,10 +256,8 @@ export function mountTrading() {
     const el = opener && (document.contains(opener) ? opener : (opener.id && document.getElementById(opener.id)));
     (el || document.getElementById("you-title"))?.focus();
   };
-  for (const dlg of [sheet, offerSheet, newSheet]) {
-    dlg.addEventListener("close", () => { if (!confirm.open) back(); });
-  }
-  const facts = (rows) => rows.filter((r) => r[1]).map(([k, v]) => `<div><dt>${htmlEscape(k)}</dt><dd>${v}</dd></div>`).join("");
+  const remember = () => { opener = document.activeElement; };
+  newSheet.addEventListener("close", () => { if (!confirm.open) back(); });
   const kindSwitch = (form, name) => {
     const pick = () => {
       const k = form.querySelector(`input[name="${name}"]:checked`).value;
@@ -300,134 +310,124 @@ export function mountTrading() {
     }
   }
 
+  /* What the sheet shows of an item and what is asked or given for it:
+     coins are the price with the coin drawing, an item is words. */
+  const priceOf = (t) => (t && t.coins ? { price: t.coins } : { price: null, priceText: t && t.item ? `The ${nameOf(t.item)}` : "" });
+  const gradeText = (id, serial, of) => {
+    const it = itemById(id);
+    if (!it) return "";
+    const num = numberText(serial, of);
+    return `${GRADE_NAMES[it.grade]}${num ? `, ${num}` : ""}`;
+  };
+  const whereOf = (id) => { const it = itemById(id); return it ? whereOfGear(it) : ""; };
+
   /* A listing of someone else's, or of yours. */
   let current = null;
   const offerForm = $("#trading-offer-form");
   const pickOffer = kindSwitch(offerForm, "offer-kind");
-  function showListing(l, own) {
+  function showListing(l, own, formOpen = false) {
     current = { l, own };
-    $("#trading-sheet-title").textContent = nameOf(l.item);
-    sheet.querySelector("[data-sheet-art]").innerHTML = art(l.item, 120, "ts");
-    sheet.querySelector("[data-sheet-facts]").innerHTML = facts([
-      ["Grade", gradeHtml(l.item, l.serial)],
-      ["Wants", termsHtml(l.want)],
-      ["Trader", own ? "You" : byLine(l.handle, l.rankNo)],
-      ["Seen by", own ? htmlEscape(audienceText(l.audience)) : ""],
-      ["Your offer", l.offered ? "Waiting for an answer. Your offers, below, shows it." : ""],
-    ]);
-    fillCodenames(sheet);
-    sheet.querySelector("[data-sheet-actions]").hidden = own || !!l.offered;
-    sheet.querySelector("[data-sheet-own]").hidden = !own;
-    offerForm.hidden = true;
+    if (!formOpen) remember();
     const have = new Set(((box && box.items) || []).map((h) => h.id));
-    const take = $("#trading-take");
-    take.disabled = have.has(l.item) || (l.want.item ? !readyItems().some((h) => h.id === l.want.item) : (box.coins < l.want.coins));
-    take.title = "";
-    $("#trading-take-why")?.remove();
-    if (!own && take.disabled) {
-      const why = document.createElement("p");
-      why.id = "trading-take-why";
-      why.className = "trading-sheet__line";
-      why.textContent = have.has(l.item) ? "You have this item already."
-        : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your cache. You can offer something else.`
-        : `Taking it needs ${n(l.want.coins)} GuerillaCoin, and you have ${n(box.coins)}. You can offer something else.`;
-      sheet.querySelector("[data-sheet-actions]").before(why);
+    const cannot = have.has(l.item) || (l.want.item ? !readyItems().some((h) => h.id === l.want.item) : (box.coins < l.want.coins));
+    const why = have.has(l.item) ? "You have this item already."
+      : l.want.item ? `Taking it needs the ${nameOf(l.want.item)}, ready to trade, in your cache. You can offer something else.`
+      : `Taking it needs ${n(l.want.coins)} GuerillaCoin, and you have ${n(box.coins)}. You can offer something else.`;
+    const who = own ? "You" : codenameText(l.handle, l.rankNo);
+    const buttons = own ? [{ label: "Withdraw", act: "withdraw" }]
+      : l.offered ? []
+      : formOpen ? []
+      : cannot ? [{ label: "Offer", act: "offer" }]
+      : [{ label: "Take it", act: "take" }, { label: "Offer", act: "offer" }];
+    const line = [own ? `${who} listed this, for ${termsText(l.want)}. Seen by ${audienceText(l.audience)}.` : `${who} lists this, for ${termsText(l.want)}.`,
+      !own && l.offered ? "Your offer is waiting for an answer. Your offers, below, shows it." : "",
+      !own && !l.offered && cannot && !formOpen ? why : ""].filter(Boolean).join(" ");
+    if (formOpen) {
+      options($("#trading-offer-item"), readyItems(l.item).map((h) => h.id), "");
+      if (!readyItems(l.item).length) offerForm.querySelector('input[value="coins"]').checked = true;
+      pickOffer();
     }
-    open(sheet);
-  }
-  $("#trading-take").addEventListener("click", () => {
-    const { l } = current;
-    ask(`You give ${termsText(l.want)} and get the ${nameOf(l.item)}, from ${codenameText(l.handle, l.rankNo)}.`, () => {
-      sheet.close();
-      return act((m) => m.makeOffer(l.id, l.want), `Traded. The ${nameOf(l.item)} is in your cache.`);
+    core.show({
+      name: nameOf(l.item), grade: gradeText(l.item, l.serial), ...priceOf(l.want), where: whereOf(l.item),
+      state: own ? "Your listing" : l.offered ? "Your offer waits" : "Not yours yet", line,
+      pic: () => art(l.item, 160, "ts"), buttons, extra: formOpen ? offerForm : null,
+      focus: formOpen ? "#trading-offer-form input:checked" : "",
+      onAct: (what) => {
+        if (what === "take") {
+          ask(`You give ${termsText(l.want)} and get the ${nameOf(l.item)}, from ${codenameText(l.handle, l.rankNo)}.`, () => {
+            core.close();
+            return act((m) => m.makeOffer(l.id, l.want), `Traded. The ${nameOf(l.item)} is in your cache.`);
+          });
+        } else if (what === "offer") showListing(l, own, true);
+        else if (what === "withdraw") {
+          core.close();
+          act((m) => m.withdrawListing(l.id), `Withdrawn. The ${nameOf(l.item)} is no longer listed.`);
+        }
+      },
     });
-  });
-  $("#trading-other").addEventListener("click", () => {
-    const { l } = current;
-    options($("#trading-offer-item"), readyItems(l.item).map((h) => h.id), "");
-    if (!readyItems(l.item).length) {
-      offerForm.querySelector('input[value="coins"]').checked = true;
-    }
-    pickOffer();
-    offerForm.hidden = false;
-    offerForm.querySelector("input:checked").focus();
-  });
+  }
   offerForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const { l } = current;
     const give = termsFrom(offerForm, "offer-kind", $("#trading-offer-item"), $("#trading-offer-coins"));
     if (!give) { say("Choose an item of yours, or an amount of GuerillaCoin."); return; }
-    sheet.close();
+    core.close();
     act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your cache.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your Field Post when it is answered.`));
-  });
-  $("#trading-withdraw").addEventListener("click", () => {
-    const { l } = current;
-    sheet.close();
-    act((m) => m.withdrawListing(l.id), `Withdrawn. The ${nameOf(l.item)} is no longer listed.`);
   });
 
   /* An offer: to you, or your own. */
   let currentOffer = null;
   const counterForm = $("#trading-counter-form");
   const pickCounter = kindSwitch(counterForm, "counter-kind");
-  function showOffer(o, mineOut) {
+  function showOffer(o, mineOut, formOpen = false) {
     currentOffer = { o, mineOut };
-    $("#trading-offer-title").textContent = mineOut ? "Your offer" : "An offer to you";
-    offerSheet.querySelector("[data-offer-art]").innerHTML = art(o.item, 120, "to");
+    if (!formOpen) remember();
     const who = codenameText(o.handle, o.rankNo);
     const line = mineOut
       ? (o.state === "countered" ? `${who} countered: for the ${nameOf(o.item)}, they ask ${termsText(o.counter)} in place of ${termsText(o.give)}.` : `You offered ${termsText(o.give)} for the ${nameOf(o.item)}. ${STATE[o.state] || ""}.`)
       : (o.state === "countered" ? `You asked ${who} for ${termsText(o.counter)} in place of ${termsText(o.give)}. Waiting for an answer.` : `${who} offers ${termsText(o.give)} for your ${nameOf(o.item)}.`);
-    offerSheet.querySelector("[data-offer-line]").textContent = line;
-    offerSheet.querySelector("[data-offer-facts]").innerHTML = facts([
-      ["Item", htmlEscape(nameOf(o.item))],
-      ["Grade", gradeHtml(o.item)],
-      ["You asked", mineOut ? "" : htmlEscape(termsText(o.want))],
-    ]);
     const answerable = (!mineOut && o.state === "open") || (mineOut && o.state === "countered");
     const withdrawable = mineOut && o.state === "open";
-    offerSheet.querySelector("[data-offer-actions]").hidden = !answerable && !withdrawable;
-    $("#trading-accept").hidden = !answerable;
-    $("#trading-counter-open").hidden = mineOut || o.state !== "open";
-    $("#trading-decline").textContent = withdrawable ? "Withdraw the offer" : "Decline";
-    counterForm.hidden = true;
-    open(offerSheet);
-  }
-  $("#trading-accept").addEventListener("click", () => {
-    const { o, mineOut } = currentOffer;
-    const gives = mineOut ? termsText(o.counter) : `your ${nameOf(o.item)}`;
-    const gets = mineOut ? `the ${nameOf(o.item)}` : termsText(o.give);
-    ask(`You give ${gives} and get ${gets}, with ${codenameText(o.handle, o.rankNo)}.`, () => {
-      offerSheet.close();
-      return act((m) => m.acceptOffer(o.id), mineOut ? `Traded. The ${nameOf(o.item)} is in your cache.` : `Traded. You received ${termsText(o.give)}.`);
+    const buttons = formOpen ? [] : answerable ? [{ label: "Take it", act: "accept" }, { label: "Decline", act: "decline" }] : withdrawable ? [{ label: "Withdraw", act: "decline" }] : [];
+    const links = !formOpen && !mineOut && o.state === "open" ? [{ label: "Counter", act: "counter" }] : [];
+    if (formOpen) {
+      const ids = CATALOG.filter((id) => id !== o.item && id !== (o.give && o.give.item));
+      options($("#trading-counter-item"), ids, "");
+      pickCounter();
+    }
+    core.show({
+      name: nameOf(o.item), grade: gradeText(o.item), ...priceOf(mineOut && o.state === "countered" ? o.counter : o.give), where: whereOf(o.item),
+      state: mineOut ? "Your offer" : "An offer to you", line, pic: () => art(o.item, 160, "to"), buttons, links, extra: formOpen ? counterForm : null,
+      focus: formOpen ? "#trading-counter-form input:checked" : "",
+      onAct: (what) => {
+        if (what === "accept") {
+          const gives = mineOut ? termsText(o.counter) : `your ${nameOf(o.item)}`;
+          const gets = mineOut ? `the ${nameOf(o.item)}` : termsText(o.give);
+          ask(`You give ${gives} and get ${gets}, with ${codenameText(o.handle, o.rankNo)}.`, () => {
+            core.close();
+            return act((m) => m.acceptOffer(o.id), mineOut ? `Traded. The ${nameOf(o.item)} is in your cache.` : `Traded. You received ${termsText(o.give)}.`);
+          });
+        } else if (what === "counter") showOffer(o, mineOut, true);
+        else if (what === "decline") {
+          core.close();
+          act((m) => m.declineOffer(o.id), mineOut && o.state === "open" ? "Offer withdrawn." : "Declined.");
+        }
+      },
     });
-  });
-  $("#trading-counter-open").addEventListener("click", () => {
-    const { o } = currentOffer;
-    const ids = CATALOG.filter((id) => id !== o.item && id !== (o.give && o.give.item));
-    options($("#trading-counter-item"), ids, "");
-    pickCounter();
-    counterForm.hidden = false;
-    counterForm.querySelector("input:checked").focus();
-  });
+  }
   counterForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const { o } = currentOffer;
     const ask2 = termsFrom(counterForm, "counter-kind", $("#trading-counter-item"), $("#trading-counter-coins"));
     if (!ask2) { say("Choose an amount of GuerillaCoin, or an item of theirs."); return; }
-    offerSheet.close();
+    core.close();
     act((m) => m.counterOffer(o.id, ask2), `Counter sent: you ask ${termsText(ask2)}. They can take it or decline.`);
-  });
-  $("#trading-decline").addEventListener("click", () => {
-    const { o, mineOut } = currentOffer;
-    offerSheet.close();
-    act((m) => m.declineOffer(o.id), mineOut && o.state === "open" ? "Offer withdrawn." : "Declined.");
   });
 
   /* A new listing. */
   const newForm = $("#trading-new-form");
   const pickWant = kindSwitch(newForm, "want-kind");
-  function showNew() {
+  function showNew(preselect) {
     if (!box) return;
     if ((box.mine || []).length >= LISTING_CAP) { say(`You have ${LISTING_CAP} listings open, the most at once. Withdraw one to list another.`); return; }
     const sel = $("#trading-new-item");
@@ -439,7 +439,7 @@ export function mountTrading() {
       sel.append(o);
     }
     const first = items.find((h) => ready(h.gotAt));
-    if (first) sel.value = first.id;
+    if (first) sel.value = (typeof preselect === "string" && items.some((h) => h.id === preselect && ready(h.gotAt))) ? preselect : first.id;
     const wantSel = $("#trading-new-want");
     options(wantSel, CATALOG, "");
     pickWant();
@@ -450,8 +450,8 @@ export function mountTrading() {
     open(newSheet);
     (first ? sel : newSheet.querySelector(".dialog__close")).focus();
   }
-  $("#trading-new-open").addEventListener("click", showNew);
-  $("#trading-empty-list").addEventListener("click", showNew);
+  $("#trading-new-open").addEventListener("click", () => showNew());
+  $("#trading-empty-list").addEventListener("click", () => showNew());
   newForm.addEventListener("submit", (e) => {
     e.preventDefault();
     const item = $("#trading-new-item").value;

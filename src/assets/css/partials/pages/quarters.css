@@ -106,22 +106,6 @@
 .qsheet__foot .btn+.btn{margin-top:var(--space-2)}
 .qsheet__note{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
 /* The card of something not yet yours, in the sheet. */
-.qdetail{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);text-align:center;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
-.qdetail[hidden],.qsheet__main[hidden]{display:none}
-.qdetail__back{align-self:flex-start;min-height:44px}
-.qdetail__back .icon{width:18px;height:18px}
-.qdetail__pic{width:min(100%, 12rem);aspect-ratio:1;line-height:0;border-radius:var(--radius);background:var(--bg-1);margin-top:var(--space-2)}
-.qdetail__pic svg{display:block;width:80%;height:80%;margin:10%}
-.qdetail__pic--scene{width:min(100%, 22rem);aspect-ratio:8/5;overflow:hidden}
-.qdetail__pic--scene svg{width:100%;height:100%;margin:0}
-.qdetail__name{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
-.qdetail__name:focus{outline:none}
-.qdetail__meta{display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px var(--space-3);margin:0;color:var(--fg-1);font-family:var(--font-sans)}
-.qdetail__meta .icon{width:18px;height:18px}
-.qdetail__price{display:inline-flex;align-items:center;gap:4px;color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
-.qdetail__price .coin{width:18px;height:18px}
-.qdetail__line{margin:0;color:var(--fg-1);font-size:var(--fs-200)}
-.qdetail__go{display:flex;width:100%;min-height:44px;margin-top:var(--space-3);justify-content:center;white-space:normal;overflow-wrap:anywhere}
 /* A choice sheet is wide enough for its grid: beside its spot on a
    computer, and as a centered sheet from List view. */
 @media (min-width:640px){
@@ -243,3 +227,5 @@
 .qart-bar .qart-every__select{min-height:44px;border:0;background:transparent;padding:0 var(--space-1);font-weight:var(--fw-medium)}
 .qart-bar .qart-every:focus-within{outline:3px solid var(--focus);outline-offset:2px}
 .qart-bar .qart-every__select:focus-visible{outline:none}
+.qsheet__back{align-self:flex-start;min-height:44px}
+.qsheet__back .icon{width:18px;height:18px}
