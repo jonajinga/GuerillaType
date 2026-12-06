@@ -19,6 +19,12 @@
         the desk and on its stand, every key inside its case by a pixel at
         three sizes, its legends 3 to 1 on their caps, and a drawing's
         ids are its own (nothing shares one).
+     E. The keyboard on the desk as a skin (release 305, WQ7;
+        keyboards/skin.js): for every keyboard, in both themes, every legend
+        reads 4.5 to 1 on its cap, on the case, and on its cap with each of
+        the nine finger tints mixed in (or the cap falls back to the plain
+        one, whose legends onscreen-keyboard holds), and everything the
+        skin keeps is a plain color word the first paint may put on a box.
      D. The art's own checks (art/keyboards/check.mjs, art/STANDARD.md
         section 8): corners, legends, fingers, budgets, the edge of a
         figure with a board slung on its back, the partners' examples, the
@@ -107,6 +113,36 @@ const I = await import("../art/keyboards/items.mjs");
   chk(!fails.legend.length, "every legend reads 3 to 1 on its cap, in both themes", fails.legend.slice(0, 6).join("; "));
   chk(!fails.ids.length, "a drawing's clip and cap ids are its own, none repeated inside it", fails.ids.slice(0, 6).join("; "));
   chk(Object.keys(COLORWAYS).length >= 8, "the colorways the keycap sets use are in the site's tokens");
+}
+
+/* ---- E. the skin ---- */
+{
+  const SK = await import("../src/assets/js/keyboards/skin.js");
+  const TOK = await import("../src/assets/js/quarters/art/art-tokens.js");
+  const low = [], odd = [], fell = [];
+  let n = 0;
+  for (const k of KEYBOARDS) {
+    const def = { ...k.def, id: k.id };
+    for (const th of ["light", "dark"]) {
+      const S = SK.skinFor(def, th, KIT, TOK);
+      if (contrast(S.caseInk, S.case) < 4.5) low.push(`${k.id} ${th} case`);
+      for (const kind of ["a", "m", "x", "s"]) {
+        const c = S.caps[kind];
+        if (contrast(c.ink, c.cap) < 4.5) low.push(`${k.id} ${th} ${kind}`);
+        if (c.fingerBase) for (const f of SK.FINGER_TINTS) { if (contrast(c.fingerInk, SK.mixOklab(f, c.fingerBase, 22)) < 4.5) low.push(`${k.id} ${th} ${kind} ${f}`); }
+        else fell.push(`${k.id} ${th} ${kind}`);
+        n++;
+      }
+    }
+    const vars = SK.skinVars(def, KIT, TOK);
+    for (const [name, v] of Object.entries(vars)) if (!/^--kbs-[a-z-]+$/.test(name) || !/^[#a-zA-Z0-9(),. -]+$/.test(v)) odd.push(`${k.id} ${name}`);
+  }
+  chk(n === KEYBOARDS.length * 8, `every kind of key of every keyboard has a skin in both themes (${n})`);
+  chk(!low.length, "every legend reads 4.5 to 1 on its cap, on the case, and on the cap with each finger tint in it, in both themes", low.slice(0, 6).join("; "));
+  chk(!odd.length, "a skin is custom properties of plain color words, which the first paint may put on the keyboard's box", odd.slice(0, 6).join("; "));
+  console.log(`     ${fell.length} of ${n} caps keep the plain cap for the finger colors, where no legend reads on the cap and every tint`);
+  const none = SK.skinNow({ preferences: {} });
+  chk(none === null && SK.wantsPlain({ preferences: { plainKeyboard: true } }) && !SK.wantsPlain({ preferences: {} }), "with no keyboard on the desk there is no skin, and Use the plain keyboard asks for none");
 }
 
 /* ---- D. the art's own checks ---- */
