@@ -36,19 +36,51 @@ import { getActive } from "../profiles.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 import { placesOf } from "../engine/quarters.js";
 import { keyboardInfo, isKeyboardId } from "./draw.js";
-import { keepsPlain } from "./build.js";
+import { keepsPlain, resolveBuild } from "./build.js";
+import { wornFor } from "./parts.js";
 
 export const SKIN_KEY = "tt:kb-skin";
-const VERSION = 1;
+const VERSION = 2;
 const MIN = 4.6;
 const INKS = ["#161616", "#FAFAF7"];
 /* The ten finger tints of live-aids.css, mixed 22% into the cap. */
 export const FINGER_TINTS = ["#c1413c", "#e58060", "#e3b873", "#b58900", "#859900", "#6ba9b3", "#6c71c4", "#d33682", "#b88930"];
 
+/* WHAT THE KEYBOARD UNDER THE TYPING TEXT WEARS (release K5). Three
+   things lay colors on it, and the nearer one wins: the parts the active
+   build wears (keycaps, a case, an artisan key; keyboards/parts.js, only
+   while they are owned), then the keyboard on the desk of the quarters,
+   then the plain keyboard. "Use the plain keyboard" in Settings turns
+   all of it off. A build that chose ink and paper keeps the desk's colors
+   off, but still wears its parts. The profile is a part too, but it is
+   drawn with the keys (viz/live-keyboard.js), not worn as colors. */
+
 /* Does this person use the plain keyboard: Settings, Keyboard says so, or
-   the active build chose ink and paper (keyboards/build.js, keepsPlain)?
-   Where a build sets the keycaps, the build wins. */
-export const wantsPlain = (p) => !!(p && p.preferences && keepsPlain(p.preferences));
+   the active build chose ink and paper and wears no part that shows
+   (keyboards/build.js, keepsPlain)? Where a build sets the keycaps, the
+   build wins. */
+export function wantsPlain(p) {
+  const prefs = p && p.preferences;
+  if (!prefs) return false;
+  if (prefs.plainKeyboard === true) return true;
+  return keepsPlain(prefs) && !wearsLook(p);
+}
+const wearsLook = (p, build) => { const v = wornFor(p, build).values; return !!(v.keycaps || v.case || v.artisan || (v.profile && v.profile !== "low")); };
+
+/* What is worn now, or null for the plain keyboard: the desk's keyboard
+   (or "" for none), the parts that show as colors or a drawing, and an id
+   for the pair that is short enough for the first paint's check. */
+export function wearPlan(p = getActive(), build) {
+  const prefs = (p && p.preferences) || {};
+  if (prefs.plainKeyboard === true) return null;
+  const v = wornFor(p, build).values;
+  const ink = resolveBuild(prefs, build).keycaps === "ink" && !v.keycaps;
+  const deskId = ink ? "" : deskKeyboardId(p);
+  const look = { keycaps: v.keycaps || "", case: v.case || "", artisan: v.artisan || "" };
+  if (!deskId && !look.keycaps && !look.case && !look.artisan) return null;
+  const id = [deskId || "plain", look.keycaps, look.case, look.artisan].filter(Boolean).join("-");
+  return { id, deskId, look };
+}
 
 /* The keyboard on the desk of this profile: the id, or "". The raw place
    is looked at first, so a person with none pays for nothing more. */
@@ -142,6 +174,7 @@ function readKept() {
   try {
     const r = JSON.parse(localStorage.getItem(SKIN_KEY) || "null");
     if (!r || r.v !== VERSION || typeof r.id !== "string" || !r.vars || typeof r.vars !== "object") return null;
+    if (r.artisan !== undefined && !/^[a-z]{3,12}$/.test(r.artisan)) return null;
     for (const [k, val] of Object.entries(r.vars)) if (!SAFE_NAME.test(k) || typeof val !== "string" || !SAFE_VALUE.test(val)) return null;
     return r;
   } catch { return null; }
@@ -153,28 +186,43 @@ function keep(rec) {
   } catch { /* no storage */ }
 }
 
-/* The skin to wear now, at once: { id, vars } from what was kept, or
-   null when the person wants the plain keyboard or has none on the desk,
-   or when it has not been worked out yet (then skinLater). */
+/* The skin to wear now, at once: { id, vars, artisan? } from what was kept,
+   or null when the person wants the plain keyboard or wears nothing, or
+   when it has not been worked out yet (then skinLater). */
 export function skinNow(p = getActive()) {
-  if (wantsPlain(p)) { keep(null); return null; }
-  const id = deskKeyboardId(p);
-  if (!id) { keep(null); return null; }
+  const plan = wearPlan(p);
+  if (!plan) { keep(null); return null; }
   const rec = readKept();
-  return rec && rec.id === id ? rec : null;
+  return rec && rec.id === plan.id ? rec : null;
 }
-/* The same, worked out when it has to be (loads the art code once). */
+/* The same, worked out when it has to be (loads the art code once). The
+   colors are the desk keyboard's (or the plain board's) with the build's
+   keycaps and case laid over them; a build that wears an artisan key or a
+   profile alone sets no colors at all. */
 export async function skinLater(p = getActive()) {
   const have = skinNow(p);
   if (have) return have;
-  if (wantsPlain(p)) return null;
-  const id = deskKeyboardId(p);
-  const info = id && keyboardInfo(id);
-  if (!info) return null;
+  const rec = await skinOf(p);
+  if (rec) keep(rec);
+  return rec;
+}
+/* What a build (the active one by default) wears, worked out and not kept:
+   the workbench asks it of the build being made. */
+export async function skinOf(p = getActive(), build) {
+  const plan = wearPlan(p, build);
+  if (!plan) return null;
+  const info = plan.deskId && keyboardInfo(plan.deskId);
+  if (plan.deskId && !info) return null;
   try {
-    const [kit, tok] = await Promise.all([import("./art/kit.js"), import("../quarters/art/art-tokens.js")]);
-    const rec = { v: VERSION, id, vars: skinVars({ ...info.def, id }, kit, tok) };
-    keep(rec);
+    const rec = { v: VERSION, id: plan.id, vars: {} };
+    if (plan.deskId || plan.look.keycaps || plan.look.case) {
+      const [kit, tok] = await Promise.all([import("./art/kit.js"), import("../quarters/art/art-tokens.js")]);
+      const def = info ? { ...info.def, id: plan.deskId } : { form: "60", keycaps: { colorway: null }, id: "plain" };
+      if (plan.look.keycaps) def.keycaps = { colorway: plan.look.keycaps };
+      if (plan.look.case) def.case = { material: plan.look.case };
+      rec.vars = skinVars(def, kit, tok);
+    }
+    if (plan.look.artisan) rec.artisan = plan.look.artisan;
     return rec;
   } catch { return null; }
 }

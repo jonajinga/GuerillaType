@@ -17,13 +17,25 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 999: Change board, plainer (2026-12-06)
+## Release 319: Change board, plainer (2026-12-06)
 
 The no-chips rule of `check-apple` (rule C), met in the accounts build. Provisional number.
 
 - Change board (`leaderboards.njk`, `lb/picker-ui.js`): What and Which are pop-up lists like Language (`#lb-kind`, `#lb-test`, each a `.pop` label with a native select), one under another; a change does what a chip press did (Games and Endless lead to their link panel, Service opens its page). The rows of chips, their sideways scroll and the roving Tab stop are gone, with their CSS.
 - Who sees what, on Join a class and Rival: `sees-list`, a plain list with a middle dot between the items, in place of outlined pills (`grouped-list.css`).
 - Guide: the sentence about a row of choices scrolling sideways is gone. Gates `leaderboards-hub`, `leaderboards` and `time-skill-boards` drive the selects.
+## Release 318: Parts for your keyboard (2026-12-06)
+
+Release K5 of the keyboards plan (`plans/keyboards.md`). The number is provisional.
+
+- Parts (`keyboards/parts.js`): the keycap sets, cases, artisan keys, cables and wrist rests that were whole keyboards on a 60 percent board are the parts; a form is not. A build's `parts` list holds Supply Depot item ids; `wornOf(build, owned)` returns the first owned id of each kind and the value the drawing reads (the colorway, the case material, the shape). A part not owned reads as the site's own and its id stays in the list, so it is worn again when bought back; `owned` may be a function, called only when the build lists a part.
+- New items (`art/keyboards/items.mjs` `PART_ITEMS`, written into `engine/keyboard-catalog.js` by `scripts/keyboards-art.mjs`; nine, so 40 keyboards): `keyboard-profile-sculpted` and `keyboard-profile-round` (Rare, 150), `keyboard-voice-deep`, `keyboard-voice-quiet` and `keyboard-voice-typewriter` (Rare, 150), `keyboard-mat-olive`, `-navy`, `-sand` and `-charcoal` (Standard, 50). Three new groups (Profiles, Voices, Desk mats). The Worker reads the catalog through `engine/depot.js`, so prices, sell back and the Trading Post need no migration.
+- Drawing (`art/keyboards/kit.mjs`, `views.mjs`): `def.profile` shapes the cap (sculpted: a front wall of each row's own height; round: tall, pill tops) from a 6 px key up so a card shows it; `decor()` puts a mat under a card's board and a voice's sound mark (arcs for Deep and Quiet, strike lines for Typewriter) beside it; the desk draws the mat under the board. `schema.json` and `build.mjs` know `profile`, `voice` and `mat`.
+- The keyboard under the typing text (`keyboards/skin.js`, `viz/live-keyboard.js`): the build's keycaps, case and artisan key come first, then the keyboard on the desk, then the plain keyboard (`wearPlan`). The kept skin is version 2 and carries `artisan`; a profile is drawn with the keys (a wall rect under a narrower cap, `look.profile`), so no per-key filter is used. A skin of no colors sets no `data-skin`.
+- Sound (`keyboards/voice.js`, `engine/sounds.js`): `voiceOf(p, build)` returns the case of the build's case part (else the desk's) and the build's voice. Deep, Quiet and Typewriter are made from the shared noise buffer with two to five scheduled nodes a key; the case still colors them.
+- Workbench: eight Parts rows after the free ones (the old Keycaps row is the first); owned parts are choices, others are links to `/you/depot/#item-<id>` with grade and price. The cable, wrist rest and mat are drawn round the workbench keyboard and, through `deskMarkup`, on the desk in Your quarters.
+- Gates: `check-keyboards` (40 keyboards, nine groups, section F), `check-depot`, `check-trading-post`, `check-workbench`, and the Worker's trading-post test.
+
 ## Release 317: Service reaches every race and call (2026-12-06)
 
 Three loose ends of release 311. The number is provisional.

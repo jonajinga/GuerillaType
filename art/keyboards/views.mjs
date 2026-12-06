@@ -20,7 +20,7 @@
                       the run's word lit in order
      depotCard(def)   the Supply Depot card */
 
-import { flat, capsFor, colorsOf, caseBox, caseD, capRects, r2, LAYOUT_NAME, FORMS, textPath } from "./kit.mjs";
+import { flat, capsFor, colorsOf, caseBox, caseD, capRects, r2, LAYOUT_NAME, FORMS, textPath, MATS } from "./kit.mjs";
 import { keyboardCaps } from "../../src/assets/js/viz/keyboard-geometry.js";
 import { theme, fixedTones, mix, CABLES, RESTS } from "../tokens.mjs";
 import { DESK as ROOM_DESK } from "../quarters/room.mjs";
@@ -61,6 +61,9 @@ export function desk(def, { th = "light", roomPx = 800, layout, box = DESK_BOX }
   const C = k.C, id = `dkc${def.id || ""}${roomPx}${th[0]}${Math.round(x0)}`;
   const fy = y0 + hR;
   let out = `<path d="M${r2(x0 - 2)},${r2(box.front + 0.4)}H${r2(x0 + wR + 2)}L${r2(x0 + wR - 1)},${r2(box.front + 1.6)}H${r2(x0 + 1)}Z" fill="var(--vb-shadow)"/>`;
+  // the desk mat (release K5): under the board, a little wider than it, over the desk's top
+  const mat = def.mat && MATS[def.mat];
+  if (mat) out += `<rect x="${r2(x0 - 0.9)}" y="${r2(y0 - 0.8)}" width="${r2(wR + DESK.lean * hR + 1.8)}" height="${r2(box.front - dR - y0 + 0.2)}" rx="1" fill="${mat.color}" stroke="${t.ink}" stroke-opacity=".4" stroke-width=".25"/>`;
   // the cable, from the board's back edge off the desk's back, behind it
   const cable = def.cable && CABLES[def.cable] ? CABLES[def.cable] : (C.two ? t.ink : "#2A2A2A");
   const cx0 = x0 + DESK.lean * hR + wR * 0.12;
@@ -191,7 +194,33 @@ export function depotCard(def, { th = "light", width = 300, layout } = {}) {
   const { W } = capsFor(def.form || "60", layout || def.layout || "qwerty");
   const u = (width - 8) / (W + 0.84);
   const k = flat(def, { u, th, layout, idp: `dp${def.id || ""}${th[0]}` });
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 ${r2(k.w + 8)} ${r2(k.h + 8)}" width="${Math.round(k.w + 8)}" height="${Math.round(k.h + 8)}">${k.svg}</svg>`;
+  const D = decor(def, k, th);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r2(-4 - D.l)} ${r2(-4 - D.t)} ${r2(k.w + 8 + D.l + D.r)} ${r2(k.h + 8 + D.t + D.b)}" width="${Math.round(k.w + 8 + D.l + D.r)}" height="${Math.round(k.h + 8 + D.t + D.b)}">${D.under}${k.svg}${D.over}</svg>`;
+}
+
+/* ---- what a card adds round the board (release K5): a desk mat under it,
+   and a voice's sound mark beside it. The mark is part of the picture: arcs
+   for a sound that carries (wide and heavy for Deep, one small thin one for
+   Quiet) and short strike lines for the Typewriter. ---- */
+export function decor(def, k, th = "light") {
+  const t = theme(th), out = { under: "", over: "", l: 0, t: 0, r: 0, b: 0 };
+  const mat = def.mat && MATS[def.mat];
+  if (mat) {
+    const mx = k.w * 0.07, my = k.h * 0.16;
+    out.l = out.r = mx; out.t = my * 0.6; out.b = my * 0.9;
+    out.under = `<rect x="${r2(-mx)}" y="${r2(-my * 0.6)}" width="${r2(k.w + 2 * mx)}" height="${r2(k.h + my * 1.5)}" rx="${r2(k.h * 0.08)}" fill="${mat.color}" stroke="${t.ink}" stroke-opacity=".45" stroke-width="${r2(Math.max(0.6, k.w * 0.004))}"/>`;
+  }
+  if (def.voice) {
+    const s = k.h * 0.34, sw = Math.max(1, k.w * 0.012), cx = k.w + s * 0.35 + out.r, cy = k.h * 0.32;
+    out.r += s * 1.45;
+    const arc = (r, w) => { const a = 0.9; return `<path d="M${r2(cx + r * Math.cos(-a))},${r2(cy + r * Math.sin(-a))}A${r2(r)},${r2(r)} 0 0 1 ${r2(cx + r * Math.cos(a))},${r2(cy + r * Math.sin(a))}" fill="none" stroke="${t.ink}" stroke-width="${r2(w)}" stroke-linecap="round"/>`; };
+    let m = "";
+    if (def.voice === "deep") m = arc(s * 0.38, sw * 1.9) + arc(s * 0.72, sw * 1.9) + arc(s * 1.06, sw * 1.9);
+    else if (def.voice === "quiet") m = arc(s * 0.4, sw * 0.8);
+    else for (const a of [-0.7, 0, 0.7]) m += `<path d="M${r2(cx + s * 0.3 * Math.cos(a))},${r2(cy + s * 0.3 * Math.sin(a))}L${r2(cx + s * 0.95 * Math.cos(a))},${r2(cy + s * 0.95 * Math.sin(a))}" fill="none" stroke="${t.ink}" stroke-width="${r2(sw * 1.6)}" stroke-linecap="square"/>`;
+    out.over = `<g class="kb-voice-mark">${m}</g>`;
+  }
+  return out;
 }
 export { LAYOUT_NAME, FORMS };
 

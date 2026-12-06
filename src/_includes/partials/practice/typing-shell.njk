@@ -830,13 +830,14 @@
              room is the room it keeps. */
           if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
           /* The keyboard on the desk, as colors (keyboards/skin.js keeps
-             them in tt:kb-skin), so the box has its case from the first
+             them in tt:kb-skin; version 2 from release K5), so the box has its case from the first
              frame. Only the skin's own names and plain color words pass. */
           try {
             var skin = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
-            if (skin && skin.v === 1 && skin.vars && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) {
-              for (var sn in skin.vars) if (/^--kbs-[a-z-]+$/.test(sn) && /^[#a-zA-Z0-9(),. -]+$/.test(String(skin.vars[sn]))) kb.style.setProperty(sn, skin.vars[sn]);
-              kb.setAttribute("data-skin", skin.id);
+            if (skin && skin.v === 2 && skin.vars && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) {
+              var colored = 0;
+              for (var sn in skin.vars) if (/^--kbs-[a-z-]+$/.test(sn) && /^[#a-zA-Z0-9(),. -]+$/.test(String(skin.vars[sn]))) { kb.style.setProperty(sn, skin.vars[sn]); colored++; }
+              if (colored) kb.setAttribute("data-skin", skin.id);
             }
           } catch (e2) {}
           /* Finger colors (f) bring a legend strip above the keys. */
