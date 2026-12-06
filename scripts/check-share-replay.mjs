@@ -1397,6 +1397,15 @@ console.log("\nM. one count: the card, the replay, the chart and the character l
     const pg = await ctx.newPage();
     await pg.goto(url, { waitUntil: "networkidle" });
     await pg.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
+    /* Before it plays, the clock reads the test's own length: a
+       60-second test whose last key fell just past the bell is not a
+       61-second one (the owner's report of December 6, 2026: a 30-second
+       run's replay read "31 seconds left"). */
+    const before = await pg.evaluate(() => {
+      const t = document.querySelector("[data-replay-live] [data-live=\"time\"]");
+      const l = document.querySelector("[data-replay-live] [data-live-label=\"time\"]");
+      return { time: t ? t.textContent.trim() : "", label: l ? l.textContent.trim() : "", deadline: (window.__ttReplay.player && window.__ttReplay.player.engine) ? window.__ttReplay.player.engine.duration : null };
+    });
     await pg.evaluate(() => { window.__ttReplay.seek(0); window.__ttReplay.play(16); });
     await pg.waitForFunction(() => window.__ttReplay.state().finished, null, { timeout: 30000 });
     const out = await pg.evaluate(() => ({
@@ -1408,10 +1417,12 @@ console.log("\nM. one count: the card, the replay, the chart and the character l
       stats: [...document.querySelectorAll("#tt-run-detail [data-chars]:not([data-chars=\"fixed\"])")].map((e) => Number(e.textContent)),
     }));
     await ctx.close();
-    return out;
+    return { ...out, before };
   };
 
   const same = await replayOf(link(String(wpm2), String(acc)));
+  chk(same.before.deadline === BELL && (/left/.test(same.before.label) ? same.before.time === String(BELL / 1000) : same.before.time === "0"),
+    "M. before it plays, the replay's clock is the test's own 60 seconds, not 61", JSON.stringify(same.before));
   chk(same.s.wpmShown === wpm2 && same.s.accuracyShown === acc,
     "M. the replay reads the run's speed to two places and its accuracy as the card does",
     `replay ${same.s.wpmShown} wpm ${same.s.accuracyShown}% vs ${wpm2} wpm ${acc}%`);
