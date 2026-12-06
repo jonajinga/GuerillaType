@@ -54,6 +54,7 @@ export function mountFnLayer(env) {
     const on = held || switched;
     if (on === shown) return;
     shown = on;
+    if (env.onShow) env.onShow(on);
     if (on) host.setAttribute("data-fn", "on"); else host.removeAttribute("data-fn");
     const fn = svg.querySelector(".live-kb__fn");
     if (fn) fn.setAttribute("data-held", on ? "true" : "false");

@@ -690,6 +690,24 @@ console.log("\nN. Lights, all of them (release K6)");
   /* The switch shows them too, and then the keys act. */
   await p.locator('label[for="wb-fn"]').click();
   chk((await attr(p, "#tt-live-keyboard", "data-fn")) === "on", "N. the workbench's switch shows the layer");
+  const fnText = () => p.evaluate(() => {
+    const out = [];
+    const strip = document.getElementById("wb-fn-strip");
+    const sh = strip && !strip.hidden && getComputedStyle(strip).display !== "none";
+    if (sh) out.push({ what: "strip", px: parseFloat(getComputedStyle(strip).fontSize), text: strip.textContent });
+    for (const t of document.querySelectorAll("#tt-live-keyboard-svg .live-kb__fnlbl")) {
+      if (parseFloat(getComputedStyle(t).opacity) < 0.5) continue;
+      const m = t.getScreenCTM(); out.push({ what: "legend " + t.textContent, px: parseFloat(getComputedStyle(t).fontSize) * (m ? Math.hypot(m.b, m.d) : 1) });
+    }
+    return { strip: !!sh, out };
+  });
+  for (const w of [390, 1280]) {
+    await p.setViewportSize({ width: w, height: 900 });
+    await p.waitForTimeout(250);
+    const t = await fnText();
+    chk(t.strip && /1 Dim, 2 Lit, 3 Prev, 4 Next, 5 Soft, 6 Loud, 7 Off, 8 On/.test(t.out[0].text) && t.out.every((x) => x.px >= 11.95), `N. at ${w} px the shown Fn text is all at least 12 px, and a strip names the eight keys`, JSON.stringify(t.out.filter((x) => x.px < 11.95)));
+  }
+  await p.setViewportSize({ width: 1440, height: 900 });
   await p.locator('#wb-part-lights .seg[aria-label="Brightness"] [data-v="medium"]').click();
   await p.locator('#tt-live-keyboard-svg [data-code="Digit2"]').click();
   chk((await kbOf(p)).builds[0].settings.light.brightness === "bright", "N. clicking the key with 2's second legend turns the light up, at once");
@@ -714,6 +732,7 @@ console.log("\nN. Lights, all of them (release K6)");
   chk((await prefsOf(p)).soundMuted !== true, "N. 8 turns it on");
   await p.locator('label[for="wb-fn"]').click();
   await p.keyboard.press("Digit1");
+  chk((await p.locator("#wb-fn-strip").isHidden()), "N. the strip is hidden with the layer");
   chk((await attr(p, "#tt-live-keyboard", "data-fn")) === null && (await kbOf(p)).builds[0].settings.light.brightness === "dim", "N. with the layer hidden, a number key does nothing to the settings");
   /* The knob belongs to a 75 percent keyboard on the desk. */
   chk((await p.locator(".live-kb__knob").count()) === 0, "N. with no 75 percent keyboard on the desk, there is no knob");

@@ -225,6 +225,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for the parts (December 6, 2026).** K5 adds a Parts list of eight closed rows to /keyboard/ (Keycaps, Case, Profile, Artisan key, Cable, Wrist rest, Desk mat and Voice, each with its value). Under the owner's standing word, /keyboard/ was raised by those rows alone, in both builds: words 121 to 148 at 390 and 146 to 173 at 1440 off, 127 to 154 and 157 to 184 on; screens tall 2.2 to 2.6 at 390 and 1.8 to 2.2 at 1440 off, 2.2 to 2.7 and 1.9 to 2.3 on. The list's footnote was taken out to keep the raise smaller.
 
+**And for the lights (December 6, 2026).** K6 adds the "Lights while you type" row to Settings, Keyboard, and a drawn Fn key to /keyboard/. Under the owner's standing word, the two pages were raised by those alone, in both builds. /settings/keyboard/: words 128 to 133 at 390 and 188 to 193 at 1440 off, 131 to 136 at 390 and 202 to 207 at 1440 on; screens tall 2.4 to 2.6 at 390 off and on. /keyboard/: words 148 to 149 at 390 and 173 to 174 at 1440 off, 154 to 155 at 390 and 184 to 185 at 1440 on. The Fn key adds the one word "Fn", and the strip that names the settings keys shows only while the layer is shown.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

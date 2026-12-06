@@ -17,9 +17,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 319: Lights, all of them (2026-12-06)
+## Release 321: Lights, all of them (2026-12-06)
 
-Release K6 of the keyboards plan (`plans/keyboards.md`). The number is provisional.
+Release K6 of the keyboards plan (`plans/keyboards.md`).
 
 - Lights (`keyboards/build.js`, `keyboards/lights.js`, `viz/live-keyboard.js`): `LIGHT_MODES` gains Ripple, Wave, Breathing, Color cycle (`cycle`), Finger zones (`zones`) and Heat (`heat`). Each is a glow in one layer of rounded rectangles under every cap (`.live-kb__glow`, a cap and a little more, at most 0.45 opaque), so a legend always sits on its own cap. A build also keeps `light.speed` (slow, medium, fast), `light.color2` (Wave) and `underglow` (a light color, off when unset). The code loads only when a build uses one, and is handed the caps made when the board was drawn (no layout read).
 - The loop runs only while something moves: Wave, Breathing and Color cycle on a page that shows, and a Ripple until it has faded; 30 frames a second; not when the page is hidden; not when motion is reduced (`keyboardStill` or the system), when each of the four draws one still frame and a Ripple press is a steady glow for 200 ms. The shortest period is 3 seconds. A Ripple key may light only when the flash guard allows it (`guard.light`), so the busiest key lights about two and a half times a second at any typing speed; at most eight rings are alive.

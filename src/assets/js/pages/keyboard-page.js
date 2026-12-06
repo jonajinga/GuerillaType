@@ -354,7 +354,7 @@ function doFn(i) {
 function drawFn() {
   const host = $("tt-live-keyboard"), svg = $("tt-live-keyboard-svg");
   if (!fn) {
-    fn = mountFnLayer({ host, svg, onAction: doFn, onHold: () => {} });
+    fn = mountFnLayer({ host, svg, onAction: doFn, onHold: () => {}, onShow: (on) => { const s = $("wb-fn-strip"); if (s) s.hidden = !on; } });
     fn.setSwitch(fnSwitch);
     /* With the layer shown, the real keys 1 to 8 do what their second
        legends say. Captured before the line to type on sees them. */
