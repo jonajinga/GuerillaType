@@ -1598,7 +1598,14 @@ export class TypingEngine {
        action): the pause is taken off first, as every stop path does,
        so the time away is not counted and the run reads as paused. */
     if (this._pauseAt && this.running) this.resumeTimer();
-    const endTs = this.now();
+    /* A run typed to its end ends on its last key (the owner, December
+       6, 2026). Read after that key was handled, the clock would add the
+       browser's own delay, a few milliseconds on a busy device, which the
+       keystroke log, the replay and the server cannot see. A timed run,
+       a stopped one and one ended any other way keep the moment it ends. */
+    const typedOut = this.running && !this._timedMode() && !this._stopped
+      && this.cursor >= this.targetArr.length && this._lastKeyAt > this.startTs;
+    const endTs = typedOut ? this._lastKeyAt : this.now();
     /* A timed test ends on time: whenever the end is noticed (a frame
        late, or after a hidden tab), its time is its duration. */
     const ms = this.running && this._timedMode() && this.duration > 0 ? Math.min(endTs - this.startTs, this.duration) : endTs - this.startTs;

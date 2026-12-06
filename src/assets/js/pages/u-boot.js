@@ -325,7 +325,7 @@ function setQuartersView(fig, v) {
 
 /* The season's rating and tier (release 37): present only when the owner
    turned on Show my rating. The account service counts it. */
-/* Service points (release 999; engine/service.js): this week's and all
+/* Service points (release 322; engine/service.js): this week's and all
    time's, as the account service counted them, with Show my service
    points on. A service from before sends none, and the part stays
    hidden. */

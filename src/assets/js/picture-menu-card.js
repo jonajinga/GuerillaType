@@ -66,7 +66,7 @@ export function paintCard(root = document) {
   } else name.textContent = "Signed out";
   sub.textContent = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString("en-US")}` : "";
   sub.hidden = !sub.textContent;
-  /* This week's service points, once there are any (release 999). */
+  /* This week's service points, once there are any (release 322). */
   const svc = card.querySelector("[data-pm-service]");
   if (svc) {
     let t = null;

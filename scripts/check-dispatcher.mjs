@@ -35,7 +35,7 @@
         in order with the first focused, Tab and Enter move on, Enter in
         the last sends, and the card says help can be sent, 100%, the
         urgent detail caught, and the time against its target.
-     F2. (release 999) Time typed in a call counts once in Stats' totals
+     F2. (release 317) Time typed in a call counts once in Stats' totals
         (lifetime, the day, the hour), the same figure Service counts, with
         no run made; a call left with the page counts, and sending or
         leaving after counts nothing more.
@@ -311,12 +311,12 @@ if (B) {
     }));
     chk(r.verdict === "Ready to send help" && r.score === "100%" && r.urgent === "Caught" && r.focus === "dispatcher-verdict", "Tab and Enter move on, Enter in the last field sends, and the card says help can be sent, 100%, the urgent detail caught", JSON.stringify(r));
     chk(/^Within the (60|90) seconds asked for$/.test(r.target) && /\d/.test(r.speed) && r.items === ITEMS.length, "the time against its target, the speed, and every item of the record", JSON.stringify(r));
-    /* Service (release 999): the result says the call's service points and the week's, or why none, and is hidden when nothing was counted. */
+    /* Service (release 322): the result says the call's service points and the week's, or why none, and is hidden when nothing was counted. */
     chk(r.svc.hidden ? r.svc.text === "" : /^(\+[\d,]+ service points?, [\d,]+ this week\.|No service points.*\.)$/.test(r.svc.text), "the result says the call's service points and the week's, or why it earned none", JSON.stringify(r.svc));
     await ctx.close();
   }
 
-  console.log("\n## F2. Time typed in a call reaches Stats' totals, once (release 999)");
+  console.log("\n## F2. Time typed in a call reaches Stats' totals, once (release 317)");
   {
     const { ctx, p } = await open({ width: 1280, height: 900 });
     const mine = () => p.evaluate(() => {

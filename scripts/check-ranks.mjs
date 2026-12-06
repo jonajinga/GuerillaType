@@ -9,7 +9,7 @@
      B. The level's grace, which now moves the pace and not the rank: a
         level holds while the speed is within 2 wpm or 3% of its floor,
         and follows it past that (engine/skill.js, levelFor).
-     B2. The kept rank (release 999, plans/ranks-and-honors.md, phase 2):
+     B2. The kept rank (release 316, plans/ranks-and-honors.md, phase 2):
         ten qualifying runs at a rank's first level or above earn it, a
         slower week never lowers it, the pace line is right, two copies
         fold by the larger of each number, and the backfill gives every
@@ -451,7 +451,7 @@ if (B && built) {
         await p.waitForSelector("#level [data-rank-own]:not([hidden])", { timeout: 15000 }).catch(() => {});
         const own = await p.evaluate(() => { const el = document.querySelector("#level [data-rank-own]"); return el ? { shown: !el.hidden, name: el.querySelector("[data-rank-own-name]").textContent, next: el.querySelector("[data-rank-own-next]").textContent, w: el.querySelector("svg") ? Math.round(el.querySelector("svg").getBoundingClientRect().width) : 0 } : null; });
         chk(own && own.shown && own.name === "Courier" && own.next === "Fighter at 50 wpm" && own.w === 48, `Stats (${at}): your rank at 48 px, and the next rank's threshold`, JSON.stringify(own));
-        /* A kept rank above the pace (release 999): Field Commander, level 15. */
+        /* A kept rank above the pace (release 316): Field Commander, level 15. */
         {
           const k = await open("/stats/", { width, theme, level: 15, kept: { n: 10, held: { 11: 4 } } });
           await k.p.waitForSelector("#level [data-rank-own]:not([hidden])", { timeout: 15000 }).catch(() => {});

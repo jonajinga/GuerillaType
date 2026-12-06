@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 322
 date: 2026-12-06
-order: 999
+order: 350
 title: "Your service, where you look"
 labels: [stats, typing-test, profiles]
 ---

@@ -23,6 +23,7 @@ import { loadD3 } from "./d3-loader.js";
 import { htmlEscape } from "../util/dom.js";
 import { speedUnit, speedUnitOf, speedText, speedValue, toUnit, unitValueText, tickText, runWpm } from "../util/speed-unit.js";
 import { axisFloor } from "../util/number-look.js";
+import { leftIn } from "./accuracy-view.js";
 
 /* The chart is drawn at the width its box actually has, measured at
    draw time, rather than stretched from a fixed viewBox: stretching
@@ -50,7 +51,17 @@ export function mountRunDetail(host, input) {
   /* The raw line's average, in seconds: three unless the caller asks
      for another (the results card's layout, util/results-layout.js). */
   const smooth = [1, 3, 7].includes(input.smooth) ? input.smooth : 3;
-  const run = analyseRun(keylog, target, { ms: input.ms, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth });
+  /* A timed test ends on its bell, and the card, the account service and
+     the replay count it so (release 241): a key logged past it is not
+     counted, and the run's time is the bell. The caller says the bell
+     when it knows it; otherwise a timed run's own length is the bell, so
+     the log's rounded gaps, which can put its last key a few
+     milliseconds late, never stretch the run and nudge its speed off the
+     card's. A run that was stopped early is only as long as it was, and
+     reads the same. */
+  const timedRun = input.mode === "time" || input.mode === "tape";
+  const deadline = Number(input.deadline) > 0 ? Number(input.deadline) : (timedRun && Number(input.ms) > 0 ? Number(input.ms) : 0);
+  const run = analyseRun(keylog, target, { ms: input.ms, deadline, prefs: input.prefs, locale: input.locale, mode: input.mode, smooth });
   /* Which of its three marks the chart draws: all of them unless the
      caller says otherwise. */
   const lines = { speed: true, raw: true, errors: true, ...(input.lines || {}) };
@@ -70,6 +81,13 @@ export function mountRunDetail(host, input) {
      The sentence that sums the run up is its description. The visible
      readout is the same sentence for sighted readers, hidden from
      assistive technology so nothing is said twice. */
+  /* The other four count the text as it stood at the end, so a wrong key
+     that was backspaced and retyped is gone from them; accuracy and the
+     chart's error marks still count it. Fixed is those, the wrong keys
+     that no longer stand, so the line accounts for every one (leftIn is
+     how Mistakes on the card and in Stats count them). A run that fixed
+     none says nothing more, as before. */
+  const fixedKeys = run.wrongKeys - leftIn(run.wrongKeys, [run.chars.correct, run.chars.incorrect, run.chars.extra, run.chars.missed]);
   const charsHtml = `
     <p class="run-detail__chars" data-run-chars data-tip="Characters">
       ${slots ? "" : `<span class="run-detail__chars-label">characters</span>`}
@@ -77,6 +95,7 @@ export function mountRunDetail(host, input) {
       <span class="run-detail__stat run-detail__stat--incorrect"><strong data-chars="incorrect">${run.chars.incorrect}</strong> incorrect</span>
       <span class="run-detail__stat run-detail__stat--extra"><strong data-chars="extra">${run.chars.extra}</strong> extra</span>
       <span class="run-detail__stat run-detail__stat--missed"><strong data-chars="missed">${run.chars.missed}</strong> missed</span>
+      ${fixedKeys > 0 ? `<span class="run-detail__stat run-detail__stat--fixed"><strong data-chars="fixed">${fixedKeys}</strong> fixed</span>` : ""}
     </p>`;
   const chartHtml = `
     <figure class="run-detail__figure" data-run-chart>

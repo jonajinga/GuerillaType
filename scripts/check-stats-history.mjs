@@ -470,7 +470,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     const errWord = host.querySelector(".run-words__word--err");
     return {
       chars: ((host.querySelector("[data-run-chars]") || {}).textContent || "").split(/\s+/).join(" ").trim(),
-      vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)),
+      vals: [...host.querySelectorAll("[data-chars]:not([data-chars=\"fixed\"])")].map((e) => Number(e.textContent)),
       errs: document.querySelectorAll("#results-speed .run-chart__err").length,
       words: host.querySelectorAll(".run-words__word").length,
       errWords: host.querySelectorAll(".run-words__word--err").length,
@@ -522,7 +522,7 @@ console.log("\n## The results card and the /r/ page carry the run detail");
     chk(rDrawn, "/r/ draws the same chart from the link");
     const r = await p.evaluate(() => {
       const host = document.getElementById("tt-run-detail");
-      return { vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)), words: host.querySelectorAll(".run-words__word").length };
+      return { vals: [...host.querySelectorAll("[data-chars]:not([data-chars=\"fixed\"])")].map((e) => Number(e.textContent)), words: host.querySelectorAll(".run-words__word").length };
     });
     chk(r.vals.join() === d.vals.join() && r.words === d.words, "/r/ reads the same counts and words off the log", JSON.stringify(r));
   }
@@ -627,7 +627,7 @@ for (const kind of ["poem", "parable"]) {
     const host = document.getElementById("tt-run-detail");
     const label = host.querySelector(".run-detail__summary, [id$='-sum']");
     return {
-      vals: [...host.querySelectorAll("[data-chars]")].map((e) => Number(e.textContent)),
+      vals: [...host.querySelectorAll("[data-chars]:not([data-chars=\"fixed\"])")].map((e) => Number(e.textContent)),
       words: host.querySelectorAll(".run-words__word").length,
       partial: host.querySelectorAll(".run-words__word--partial").length,
       sum: label ? label.textContent : "",

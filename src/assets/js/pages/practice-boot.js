@@ -4154,9 +4154,14 @@ function roundRun(result) {
      which is converted before it is rounded (cardSpeed). */
   if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
   if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
-  for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
+  for (const k of ["wpm", "raw", "consistency"]) {
     if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
   }
+  /* Accuracy is rounded down, never to the nearest (release 241,
+     number-look.js shownAccuracy): 96.97% is 96.9, not 97.0, so the card
+     and the link never say more than the keys were, and the replay of the
+     same keys reads the same. */
+  if (Number.isFinite(result.accuracy)) result.accuracy = Number(shownAccuracy(result.accuracy, true));
 }
 
 /* The end of a run: the voice stops and the hands rest. */
@@ -7054,7 +7059,7 @@ function paintPercentile(r) {
    figures when the run lands a milestone, "Service milestone: +20
    coins". Nothing on any other run. The run's own points and the
    week's total ("+120 service points, 1,840 this week", or why it
-   earned none; release 999, util/service-line.js) are the Service row
+   earned none; release 322, util/service-line.js) are the Service row
    of More about this run, drawn with the card: the first screen holds
    no more lines (plans/quiet.md, S8; check-results-card, A, B, J, K). */
 function paintServiceLine(r) {

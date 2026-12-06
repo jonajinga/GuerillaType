@@ -164,6 +164,23 @@ console.log("\n## 2. A timed test ends on time");
   chk(v.ms === dur && v.chars === arr.length, "verify: a key after the bell is not counted and the time is the duration", `${v.ms} ms, ${v.chars} keys`);
 }
 
+console.log("\n## 2b. A run typed to its end ends on its last key");
+{
+  /* The clock reads 40 ms later from the moment the last character has
+     moved the cursor to the end, as a busy browser's would by the time
+     finish() runs. The run's time is still the last key minus the start. */
+  let clock = 10000, drift = 0, result = null, eng;
+  eng = new TypingEngine({ host: fakeEl(), inputEl: null, textEl: fakeEl(), capture: false, mode: "words", now: () => clock + (eng && eng.cursor >= 7 ? drift : 0), freedom: true, onFinish: (r) => { result = r; } });
+  eng.renderer = { setText() {}, appendText() {}, moveCaretTo() {}, setCorrect() {}, setIncorrect() {}, setUntyped() {}, setSkipped() {} };
+  eng.start("cat sat");
+  drift = 40;
+  for (const [i, ch] of Array.from("cat sat").entries()) { if (i) clock += 200; eng.onChar(ch); }
+  chk(result && result.ms === 1200, "engine: a words run's time is its last key minus its first, though the clock has moved on", String(result && result.ms));
+  chk(result && near(result.wpm, netWpm(7, 1200)), "engine: and its speed is over that time", result && result.wpm.toFixed(3));
+  const a = analyseRun(result.keylog, "cat sat", { prefs: {}, ms: result.ms, mode: "words" });
+  chk(a && near(a.wpm, result.wpm, 1e-9), "analyseRun reads the same speed back from the log", `${a && a.wpm} vs ${result.wpm}`);
+}
+
 console.log("\n## 3. A word fixed after a backspace counts once");
 {
   /* "aa bb cc dd ee", every word 300 ms; "bb" is closed, reopened and
