@@ -194,6 +194,10 @@
   "description": "Join a weekly board of typists near your speed, in leagues from Bronze to Diamond, where the top move up and the bottom move down.",
   "accounts": true
  },
+ "/keyboard/": {
+  "title": "Workbench",
+  "description": "Build the on-screen keyboard under your typing text: its form, legends, switches and lights. Free, kept as builds, and ready to type on."
+ },
  "/lessons/": {
   "title": "Typing lessons",
   "description": "Work through lessons in stages, from the home row to numbers, symbols, and poetry, or train on your own letters, with nothing locked."

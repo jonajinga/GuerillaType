@@ -24,6 +24,9 @@
 
   {{ row.group("on-screen-keyboard") }}
     {{ row.toggle("pref-showVirtualKeyboard") }}
+    {# The workbench (release K3; src/keyboard.njk): its form, legends,
+       feel and lights, kept as builds. #}
+    {{ row.opens("kb-workbench-open", { label: "Build your keyboard", href: "/keyboard/" }) }}
     {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
        group 4). viz/live-keyboard.js. #}
     {{ row.select("pref-keyboardMode", { selected: "next" }) }}

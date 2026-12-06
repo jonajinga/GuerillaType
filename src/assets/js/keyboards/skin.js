@@ -36,6 +36,7 @@ import { getActive } from "../profiles.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 import { placesOf } from "../engine/quarters.js";
 import { keyboardInfo, isKeyboardId } from "./draw.js";
+import { keepsPlain } from "./build.js";
 
 export const SKIN_KEY = "tt:kb-skin";
 const VERSION = 1;
@@ -44,8 +45,10 @@ const INKS = ["#161616", "#FAFAF7"];
 /* The ten finger tints of live-aids.css, mixed 22% into the cap. */
 export const FINGER_TINTS = ["#c1413c", "#e58060", "#e3b873", "#b58900", "#859900", "#6ba9b3", "#6c71c4", "#d33682", "#b88930"];
 
-/* Does this person use the plain keyboard (Settings, Keyboard)? */
-export const wantsPlain = (p) => !!(p && p.preferences && p.preferences.plainKeyboard === true);
+/* Does this person use the plain keyboard: Settings, Keyboard says so, or
+   the active build chose ink and paper (keyboards/build.js, keepsPlain)?
+   Where a build sets the keycaps, the build wins. */
+export const wantsPlain = (p) => !!(p && p.preferences && keepsPlain(p.preferences));
 
 /* The keyboard on the desk of this profile: the id, or "". The raw place
    is looked at first, so a person with none pays for nothing more. */

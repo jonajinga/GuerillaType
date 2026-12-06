@@ -300,7 +300,7 @@
 .results__weakkey-key{font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.2}
 .results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .results__weakkey-miss{color:var(--bad)}
-.results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.results__weakavg,.results__slowkb-note{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 /* The keys where you slowed or slipped, on a small keyboard (release 312;
    viz/results-keyboard.js): warmer the more a key cost, dashed when it
    was missed. Heat only, no lights. */

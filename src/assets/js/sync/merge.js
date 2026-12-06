@@ -64,6 +64,7 @@ import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
+import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
@@ -1211,6 +1212,15 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.settingsAt = settings.ts;
   P.preferences = prefs.values;
   P.preferencesAt = prefs.ts;
+  /* The keyboard's builds (keyboards/build.js, release K3): `active` and
+     `builds` were each settled to the device that changed them last, so
+     they may disagree (a build deleted on one device, picked on another).
+     The fold ends with at most six builds, none twice, and an active
+     build that exists. */
+  if (P.preferences.keyboard !== undefined && P.preferences.keyboard !== null) {
+    const kept = cleanKeyboard(P.preferences.keyboard);
+    if (kept) P.preferences = { ...P.preferences, keyboard: kept };
+  }
   P.name = name;
   P.nameAt = nameAt || null;
   /* In the schema 9 shape whoever sent it: a device on an older build

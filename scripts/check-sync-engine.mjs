@@ -840,6 +840,54 @@ try {
     use(phone);
     chk(!PK.foldProgress([deskCopy], [X]) && !PK.readStore().links[X], "and the desktop's older copy cannot bring it back");
   }
+
+  /* ============================================================ M */
+  console.log("\nM. The keyboard's builds on two devices (release K3)");
+  {
+    const KB = await import("../src/assets/js/keyboards/build.js");
+    const pause = () => new Promise((r) => realSetTimeout(r, 8));
+    const desk = browser("desk-m"), phone = browser("phone-m");
+    typeRun(desk);
+    await signIn(desk, "mo");
+    await signIn(phone, "mo");
+    const X = all(desk)[0].id;
+    const put = async (b, mut) => { use(b); engine.startSync({ id: "mo", handle: "Hmo" }); profiles.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.keyboard = mut(p.preferences.keyboard); return p; }); await pause(); };
+    const kb = (b) => (all(b).find((p) => p.id === X).preferences || {}).keyboard;
+    const two = { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: {} }, { id: "b2", name: "Morning", parts: [], settings: { feel: "clicky" } }] };
+    await put(desk, () => two);
+    await sync(desk); await sync(phone);
+    chk(JSON.stringify(kb(phone)) === JSON.stringify(two), "builds made on the desktop are the phone's too", JSON.stringify(kb(phone)));
+    const st = all(phone).find((p) => p.id === X).preferencesAt;
+    chk(!!st.keyboard && !!st["keyboard.builds"] && !!st["keyboard.active"], "the change is stamped, as a whole and by its parts", JSON.stringify(Object.keys(st).filter((k) => k.startsWith("keyboard"))));
+
+    // Apart: the desktop edits a build, the phone picks the other to type on. Both stay.
+    await put(desk, (k) => KB.withSetting(k, "b1", { form: "alice" }));
+    await put(phone, (k) => KB.withActive(k, "b2"));
+    await sync(desk); await sync(phone); await sync(desk);
+    const d1 = kb(desk), p1 = kb(phone);
+    chk(JSON.stringify(d1) === JSON.stringify(p1) && d1.active === "b2" && d1.builds[0].settings.form === "alice", "a build edited on one device and another picked on the other, while apart, both stay", JSON.stringify(d1));
+
+    // Apart: both edit the list. The later change wins, whole, and both devices end the same.
+    await put(phone, (k) => KB.withSetting(k, "b2", { depth: "deep" }));
+    await put(desk, (k) => KB.withSetting(k, "b2", { depth: "shallow" }));
+    await sync(phone); await sync(desk); await sync(phone);
+    chk(JSON.stringify(kb(desk)) === JSON.stringify(kb(phone)) && kb(phone).builds[1].settings.depth === "shallow", "two edits of the builds while apart: the later wins, and the devices agree", JSON.stringify(kb(phone).builds[1]));
+
+    // A build deleted on one device while the other picks it: the fold keeps an active build that exists.
+    await put(phone, (k) => KB.withoutBuild(k, "b2"));
+    await pause();
+    await put(desk, (k) => KB.withActive({ ...k, builds: k.builds }, "b2"));
+    await sync(phone); await sync(desk); await sync(phone);
+    const e1 = kb(desk), e2 = kb(phone);
+    chk(JSON.stringify(e1) === JSON.stringify(e2) && e1.builds.some((b) => b.id === e1.active) && e1.builds.length <= 6, "an active build that was deleted elsewhere falls to one that exists, on both devices", JSON.stringify(e1));
+
+    // A copy that holds more than six, or the same build twice, is cleaned by the fold.
+    const messy = { active: "b1", builds: Array.from({ length: 9 }, (_, i) => ({ id: i < 2 ? "b1" : "q" + i, name: "Evening", parts: [], settings: { form: "split" } })) };
+    await put(desk, () => messy);
+    await sync(desk); await sync(phone);
+    const c1 = kb(phone);
+    chk(c1.builds.length === 6 && new Set(c1.builds.map((b) => b.id)).size === 6 && new Set(c1.builds.map((b) => b.name)).size === 6, "a list of more than six, or with a build twice, comes out as six different builds", JSON.stringify(c1.builds.map((b) => b.id + b.name)));
+  }
 } catch (e) {
   chk(false, "the run completed", (e && e.stack) || String(e));
 }
