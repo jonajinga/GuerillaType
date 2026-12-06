@@ -37,7 +37,7 @@ import { validate } from "../og/validate.js";
 import { MODES, LANGS, LAYOUTS, KIND_EYEBROW, durationLabel } from "../og/labels.js";
 import { resolveSrc } from "../og/resolve.js";
 import { rMeta, canonicalQuery, resultCardPath } from "../og/r-meta.js";
-import { unpackLog, prefsFromMask } from "../share/codec.js";
+import { unpackLog, prefsFromMask, MARK_END } from "../share/codec.js";
 import { openShareSheet, setLocalCard } from "../share/share.js";
 import { mountReplay, reachedText } from "../share/replay.js";
 import { mountRunDetail } from "../stats/run-detail.js";
@@ -471,6 +471,9 @@ async function boot() {
         keylog: log.entries,
         target: typedText,
         ms: runMsFor(model, log.entries),
+        /* A timed test the clock ended is as long as its bell, to the
+           millisecond, as the card and the replay count it. */
+        deadline: (model.mode === "time" || model.mode === "tape") && !log.entries.some((e) => Array.isArray(e) && e[0] === MARK_END) ? (Number(model.dur) || 0) * 1000 : 0,
         prefs,
         locale: localeForList(model.lang),
         mode: model.mode,

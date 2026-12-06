@@ -312,6 +312,25 @@ function recount(entries, target, k) {
     "A. and replaying the log on paper gives the screen the typist saw",
     `paper ${whole.correct}/${whole.incorrect} vs screen ${live.correct}/${live.incorrect}`);
 }
+/* The card rounds accuracy down (release 241), never to the nearest: a
+   64 of 66 run is 96.97%, which reads 96.9 on the card and 96 in its link,
+   and the log read back by the engine's own walk says the same. */
+{
+  const { analyseRun } = await import("../src/assets/js/engine/metrics.js");
+  const { shownAccuracy } = await import("../src/assets/js/util/number-look.js");
+  const truth = analyseRun(LOG.entries, TARGET, { prefs: {}, mode: "words" });
+  const cardAcc = await page.evaluate(() => (Array.from(document.querySelectorAll(".results__metric"))
+    .find((m) => /accuracy/.test(m.textContent)).querySelector(".results__value").textContent || "").trim());
+  chk(Number(QUERY.get("acc")) === Number(shownAccuracy(truth.accuracy, false)),
+    "A. the link's accuracy is the log's, rounded down", `${QUERY.get("acc")} vs ${truth.accuracy.toFixed(3)}`);
+  chk(parseFloat(cardAcc) === Number(shownAccuracy(truth.accuracy, true)),
+    "A. and the card's is the log's, rounded down to the tenth, never up", `${cardAcc} vs ${truth.accuracy.toFixed(3)}`);
+}
+{
+  const { shownAccuracy } = await import("../src/assets/js/util/number-look.js");
+  chk(shownAccuracy((64 / 66) * 100, true) === "96.9" && shownAccuracy((64 / 66) * 100, false) === "96",
+    "A. a 64 of 66 run is 96.9 on the card and 96 in its link", `${shownAccuracy((64 / 66) * 100, true)} and ${shownAccuracy((64 / 66) * 100, false)}`);
+}
 chk(!FRAG.get("o"), "A. the run used the default preferences (no o in the fragment)", FRAG.get("o") || "(absent)");
 
 // =============================================================== B
@@ -1035,7 +1054,7 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   pageK.on("request", (req) => {
     let body = "";
     try { body = req.postData() || ""; } catch { body = ""; }
-    seenK.push({ url: req.url(), body, type: req.resourceType() });
+    seenK.push({ url: req.url(), body, type: req.resourceType(), method: req.method() });
   });
   await pageK.goto(FULL_URL, { waitUntil: "networkidle" });
   await waitOr((t) => pageK.waitForFunction(() => window.__ttGhost && window.__ttReplay && window.__ttReplay.ready, null, { timeout: t }),
@@ -1184,8 +1203,15 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
 
   const during = seenK.slice(typingMark);
   const origin = new URL(B).origin;
-  const off = during.filter((r) => !r.url.startsWith(origin) && !/^(data|blob|about):/.test(r.url));
-  chk(off.length === 0, "K. typing on /r/ talks to no other host, and loads no third-party script",
+  /* Since release 311 every typing page reports a finished run to the
+     site totals (the owner asked that every typing page report; Privacy,
+     "site totals"): one POST to the account service's /totals/run,
+     without credentials. That record is allowed, and the check below
+     still holds that no request carries the text. Nothing else leaves. */
+  const api = await pageK.evaluate(() => (document.querySelector('meta[name="gt-api"]') || {}).content || "").catch(() => "");
+  const totals = (r) => !!api && r.url === `${api.replace(/\/$/, "")}/totals/run` && r.method === "POST";
+  const off = during.filter((r) => !r.url.startsWith(origin) && !/^(data|blob|about):/.test(r.url) && !totals(r));
+  chk(off.length === 0, "K. typing on /r/ talks to no other host but the site totals' record, and loads no third-party script",
     off.map((r) => r.url.slice(0, 70)).join(" | ") || `${during.length} requests, all this site's`);
   const carriers = during.filter((r) => {
     const hay = `${r.url} ${r.body}`;
@@ -1332,6 +1358,136 @@ console.log("\nL. a timed run replays only the words it reached");
   chk(st.verdict === "match",
     "L. and the replay still matches the shared numbers", `${st.wpm} vs shared ${st.shared.wpm}`);
   await ctxL.close();
+}
+
+// =============================================================== M
+console.log("\nM. one count: the card, the replay, the chart and the character line agree");
+/* The owner's report of December 6, 2026: a 60-second board run said 100%
+   on its card and 99% in its replay, the replay still read "Matches the
+   shared numbers", the chart marked two errors beside a character line of
+   nothing wrong, and the replay's speed was 83.76 beside the chart's 83.77.
+   A 60-second run with two wrong keys, each fixed, and its last key logged
+   three milliseconds past the bell (the log's gaps are each rounded, so
+   that is what a real log can read). The numbers it is judged by are the
+   account service's own function, analyseRun with the bell as its deadline
+   (engine/verify.js), not anything the replay computes. */
+{
+  const { analyseRun } = await import("../src/assets/js/engine/metrics.js");
+  const { speedFigure } = await import("../src/assets/js/util/speed-figure.js");
+  const WORDS = ("the of and to in is it you that he was for on are with as his they be at one have this from or had by hot "
+    + "but some what there we can out other were all your when up use word how said an each she which do their time if "
+    + "will way about many then them would write like so these her long make thing see him two has look more day could "
+    + "go come did my sound no most number who over know water than call first people may down side been now find").split(" ");
+  let text = "";
+  for (let i = 0; text.length < 640; i++) text += (text ? " " : "") + WORDS[(i * 7) % WORDS.length];
+  const FIXES = new Set([100, 300]);
+  const keys = [];
+  for (let i = 0; i < 433; i++) {
+    if (FIXES.has(i)) { keys.push(text[i] === "q" ? "z" : "q"); keys.push(String.fromCharCode(1)); }
+    keys.push(text[i]);
+  }
+  const gaps = keys.length - 1;
+  const BELL = 60000, LAST = BELL + 3;
+  const base = Math.floor(LAST / gaps), extra = LAST - base * gaps;
+  const entries = keys.map((k, i) => [k, i === 0 ? 0 : base + (i <= extra ? 1 : 0)]);
+  const sum = entries.reduce((a, e) => a + e[1], 0);
+  chk(sum === LAST, "M. the recorded run's last key falls three milliseconds past the bell", `${sum} ms`);
+
+  /* What the link carries, read back: the codec may keep the gaps to a
+     coarser step to fit, and the replay plays what the link holds. */
+  const frag = await codec.buildFragment({ keylog: entries, text, prefs: 0 });
+  const fp = new URLSearchParams(frag.fragment);
+  const held = await codec.unpackLog({ r: fp.get("r"), ru: fp.get("ru") });
+  if (!held) await bail("M. the link's log has to decode");
+  const logEnd = held.entries.reduce((a, e) => a + e[1], 0);
+  chk(logEnd >= BELL && logEnd <= BELL + 250,
+    "M. the log the link holds ends on or just past the bell", `${logEnd} ms`);
+
+  const truth = analyseRun(held.entries, text, { prefs: {}, ms: BELL, deadline: BELL, mode: "time" });
+  const wpm2 = Number(speedFigure(truth.wpm, 2));
+  const acc = Math.floor(truth.accuracy + 1e-6);
+  chk(truth.wrongKeys === 2 && acc === 99 && Math.round(truth.accuracy) === 100,
+    "M. with two wrong keys, an accuracy that rounds up to 100 and reads 99 rounded down",
+    `${truth.accuracy.toFixed(2)}%, ${truth.wrongKeys} wrong keys`);
+
+  const link = (w, a) => `${B}/r/?v=1&wpm=${w}&acc=${a}&dur=60&mode=time#${frag.fragment}`;
+  const replayOf = async (url) => {
+    const ctx = await mkContext();
+    const pg = await ctx.newPage();
+    await pg.goto(url, { waitUntil: "networkidle" });
+    await pg.waitForFunction(() => window.__ttReplay && window.__ttReplay.ready, null, { timeout: 15000 });
+    /* Before it plays, the clock reads the test's own length: a
+       60-second test whose last key fell just past the bell is not a
+       61-second one (the owner's report of December 6, 2026: a 30-second
+       run's replay read "31 seconds left"). */
+    const before = await pg.evaluate(() => {
+      const t = document.querySelector("[data-replay-live] [data-live=\"time\"]");
+      const l = document.querySelector("[data-replay-live] [data-live-label=\"time\"]");
+      return { time: t ? t.textContent.trim() : "", label: l ? l.textContent.trim() : "", deadline: (window.__ttReplay.player && window.__ttReplay.player.engine) ? window.__ttReplay.player.engine.duration : null };
+    });
+    await pg.evaluate(() => { window.__ttReplay.seek(0); window.__ttReplay.play(16); });
+    await pg.waitForFunction(() => window.__ttReplay.state().finished, null, { timeout: 30000 });
+    const out = await pg.evaluate(() => ({
+      s: window.__ttReplay.state(),
+      verdict: ((document.querySelector("[data-replay-verdict]") || {}).textContent || "").trim(),
+      live: Object.fromEntries([...document.querySelectorAll("[data-replay-live] [data-live]")].map((e) => [e.dataset.live, e.textContent])),
+      chart: ((document.querySelector("#tt-run-detail .visually-hidden") || {}).textContent || ""),
+      fixed: Number(((document.querySelector('#tt-run-detail [data-chars="fixed"]') || {}).textContent) || NaN),
+      stats: [...document.querySelectorAll("#tt-run-detail [data-chars]:not([data-chars=\"fixed\"])")].map((e) => Number(e.textContent)),
+    }));
+    await ctx.close();
+    return { ...out, before };
+  };
+
+  const same = await replayOf(link(String(wpm2), String(acc)));
+  chk(same.before.deadline === BELL && (/left/.test(same.before.label) ? same.before.time === String(BELL / 1000) : same.before.time === "0"),
+    "M. before it plays, the replay's clock is the test's own 60 seconds, not 61", JSON.stringify(same.before));
+  chk(same.s.wpmShown === wpm2 && same.s.accuracyShown === acc,
+    "M. the replay reads the run's speed to two places and its accuracy as the card does",
+    `replay ${same.s.wpmShown} wpm ${same.s.accuracyShown}% vs ${wpm2} wpm ${acc}%`);
+  chk(same.live.wpm === speedFigure(truth.wpm, 2) && same.live.acc === String(acc),
+    "M. and so does its own readout", JSON.stringify(same.live));
+  chk(same.s.verdict === "match" && /Matches the shared numbers/.test(same.verdict),
+    "M. so it says it matches", same.verdict);
+  const chartWpm = (/finished at ([\d.,]+) wpm/.exec(same.chart) || [])[1];
+  chk(Number(chartWpm) === wpm2, "M. the chart ends on the same speed, to the hundredth", `${chartWpm} vs ${wpm2}`);
+  chk(same.fixed === 2 && same.stats.join() === [truth.chars.correct, truth.chars.incorrect, truth.chars.extra, truth.chars.missed].join(),
+    "M. the character line counts the two wrong keys that were fixed, beside the four it always had",
+    `fixed ${same.fixed}, counts ${same.stats.join("/")}`);
+  chk(same.fixed + same.stats[1] + same.stats[2] + same.stats[3] === truth.wrongKeys,
+    "M. so the line accounts for every wrong key the accuracy counts",
+    `${same.fixed} fixed + ${same.stats.slice(1).join(" + ")} vs ${truth.wrongKeys} wrong keys`);
+
+  /* A board link made before the fix rounded its accuracy to the nearest
+     percent: 100 for a replay of 99.54. It says so, with no tick and no
+     "differs". A new link's 99 matches; 98 differs. */
+  {
+    const r = await replayOf(link(String(wpm2), "100"));
+    chk(r.s.verdict === "old" && /rounded its accuracy to the nearest percent/.test(r.verdict) && !/✓|Matches|differs/.test(r.verdict),
+      "M. an old board link with 100 against a replay of 99.54 says it rounded its accuracy up", `${r.s.verdict}: ${r.verdict}`);
+    const r98 = await replayOf(link(String(wpm2), String(acc - 1)));
+    chk(r98.s.verdict === "differ", "M. 98 against 99.54 differs", `${r98.s.verdict}: ${r98.verdict}`);
+  }
+
+  /* Not within a point: a card that reads 100% over a replay that reads
+     99%, or a speed a hundredth off, is not the same run. */
+  for (const [name, w, a] of [
+    ["two points of accuracy", String(wpm2), String(acc - 2)],
+    ["a hundredth of speed", String(Math.round((wpm2 + 0.01) * 100) / 100), String(acc)],
+    ["a whole wpm", String(wpm2 + 1), String(acc)],
+  ]) {
+    const r = await replayOf(link(w, a));
+    chk(r.s.verdict === "differ" && /Replay differs/.test(r.verdict),
+      `M. a link ${name} away is no match`, `${r.s.verdict}: ${r.verdict}`);
+  }
+
+  /* A link made before the speed carried decimals holds a whole number,
+     and is read in those terms; it says so, and does not claim a match. */
+  if (wpm2 !== Math.round(wpm2)) {
+    const r = await replayOf(link(String(Math.round(wpm2)), String(Math.round(truth.accuracy))));
+    chk(r.s.verdict === "old" && /counted the old way/.test(r.verdict) && !/✓|Matches/.test(r.verdict),
+      "M. a whole-number link of the old kind says its numbers were counted the old way", `${r.s.verdict}: ${r.verdict}`);
+  }
 }
 
 // ---------------------------------------------------------------- done

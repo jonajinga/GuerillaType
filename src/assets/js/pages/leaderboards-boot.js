@@ -71,6 +71,7 @@ import { pinsOf } from "../engine/pins.js";
 import { speedUnit, speedValue, speedText, fillUnitLabels } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { icon } from "../util/icons.js";
+import { shownAccuracy } from "../util/number-look.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -261,7 +262,6 @@ function say(text) {
   el.status.hidden = !text;
 }
 
-const fmt1 = (n) => (Math.round(Number(n) * 10) / 10).toFixed(1);
 const whole = (n) => Number(n).toLocaleString("en-US");
 /* Each reader sees the boards in their own speed unit
    (util/speed-unit.js), to two places as every speed is (release 257),
@@ -764,7 +764,7 @@ function row(e, me, mine) {
   tr.appendChild(who);
 
   tr.appendChild(cell(speedValue(e.wpm, UNIT), "lb__num lb__wpm"));
-  tr.appendChild(cell(`${fmt1(e.acc)}%`, "lb__num lb__acc"));
+  tr.appendChild(cell(`${shownAccuracy(e.acc, true)}%`, "lb__num lb__acc"));
   tr.appendChild(cell(shortDate(e.at), "lb__when"));
   tr.appendChild(actionCell(e, mine));
   return tr;
@@ -969,7 +969,7 @@ function openEntry(e, total) {
   /* The run's speed as the service keeps it, to the hundredth (release
      250); the row keeps one decimal. */
   sheet.speed.textContent = speedValue(e.wpm, UNIT);
-  sheet.acc.textContent = `${fmt1(e.acc)}%`;
+  sheet.acc.textContent = `${shownAccuracy(e.acc, true)}%`;
   sheet.con.textContent = `${Math.round(Number(e.consistency) || 0)}%`;
   /* The layout the run was typed on, as its typist's setting said
      (L5). The server cannot check it, and older runs have none. */

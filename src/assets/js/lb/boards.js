@@ -25,6 +25,7 @@ import {
   MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END,
 } from "../share/codec.js";
 import { FLAG_WPM } from "../engine/limits.js";
+import { shownAccuracy } from "../util/number-look.js";
 
 /* The runs, in the groups the Ranked runs page and the Filters sheet
    list them in (the owner's "More ranked runs" of 14 November 2026). */
@@ -418,7 +419,10 @@ export async function watchUrl(proof, origin = "") {
      the /r/ card says what the row said. */
   q.set("wpm", String(clamp2(p.wpm, 0, 400)));
   q.set("raw", String(clamp2(p.raw, 0, 600)));
-  q.set("acc", String(clampInt(p.acc, 0, 100)));
+  /* Rounded down, as the card shows it (util/number-look.js
+     shownAccuracy). Rounded to the nearest, 99.5% went into the link as
+     100 and the /r/ card said 100% over a replay that read 99%. */
+  q.set("acc", String(clampInt(shownAccuracy(p.acc, false), 0, 100)));
   if (p.consistency != null && Number.isFinite(Number(p.consistency))) q.set("con", String(clampInt(p.consistency, 0, 100)));
   q.set("dur", String(clampInt((Number(p.ms) || 0) / 1000, 0, 3600)));
   q.set("mode", spec.mode);

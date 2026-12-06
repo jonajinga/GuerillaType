@@ -42,6 +42,9 @@ import { getActive } from "../profiles.js";
 import { speedUnit } from "../util/speed-unit.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
 import { localeForList } from "../engine/case-fold.js";
+import { DEADLINE_SLACK } from "../engine/metrics.js";
+import { speedFigure } from "../util/speed-figure.js";
+import { shownAccuracy } from "../util/number-look.js";
 import { dirForList } from "../engine/text-direction.js";
 import { MARK_BACKSPACE, MARK_WORD_BACKSPACE, MARK_PAUSE, MARK_END, MARK_SKIP } from "./codec.js";
 
@@ -56,15 +59,27 @@ export const SPEEDS = [0.5, 1, 2, 4];
    happening and people leave. */
 export const PAUSE_CAP_MS = 1500;
 
-/* What "matches the shared numbers" means, and it is deliberately
-   tight: the replay runs the same keys through the same engine, so the
-   only honest reasons to differ by more than this are a target text
-   the link could not carry exactly, or a session whose length was
-   rounded to whole seconds on the way into the query. */
-export const WPM_TOLERANCE = 1;
-export const ACC_TOLERANCE = 1;
+/* What "matches the shared numbers" means: exactly what the shared card
+   shows. The replay runs the same keys through the same engine, with a
+   timed test ending on its bell, so its speed rounds to the same two
+   places and its accuracy to the same whole percent. There is no
+   "within a point": a run that reads 99% beside a card that reads 100%
+   is not the same run, and saying it matched is how that went unseen.
 
+   The one allowance is for a link made before the engine counted as it
+   does now: before release 241 speed counted every correct keystroke
+   and accuracy rounded to the nearest percent, and before release 257
+   a link carried a whole-number speed. Such a link is recognised by its
+   whole-number speed, is compared in those old terms (the same rounding
+   it was made with, not a point either way), and is not called a match:
+   the page says plainly that its numbers were counted the old way. */
 const MATCH_TEXT = "Matches the shared numbers";
+const OLD_TEXT = "Made before release 257; its numbers were counted the old way";
+/* A board link made before December 6, 2026 rounded its accuracy to the
+   nearest percent where every card rounds down, so 99.54 went in as 100.
+   New links round down, so an accuracy that agrees only when the replay's
+   is rounded to the nearest can come only from such a link. */
+const ROUNDED_TEXT = "Made before December 6, 2026; this link rounded its accuracy to the nearest percent";
 const DIFFER_TEXT = "Replay differs from the shared numbers";
 
 const isMark = (ch) => ch === MARK_BACKSPACE || ch === MARK_WORD_BACKSPACE
@@ -136,9 +151,34 @@ function injectStyle(doc) {
    only looks like the same one; so the options and the delivery live
    here, once, and all three call them. */
 
+/* The bell of a timed test the clock ended, in ms, or 0 when the run has
+   none to be held to. A timed test ends on its bell, as the live engine
+   and the account service end it (analyseRun's `deadline`), so a run the
+   clock ended is replayed to exactly its length and its speed is the
+   card's to the last decimal. The log's own end can read a few
+   milliseconds past the bell, because every delta in it is rounded; such
+   a run is held to the bell (timesFor, below). A run that was
+   stopped (an end marker), or a log far longer than its bell, keeps the
+   log's own end. */
+function bellFor(model, duration, stopped) {
+  const mode = (model && model.mode) || "custom";
+  const bell = ((model && model.dur) || 0) * 1000;
+  const timed = mode === "time" || mode === "tape";
+  return timed && !stopped && bell > 0 && duration <= bell + DEADLINE_SLACK ? bell : 0;
+}
+
+/* The times of a run's events, with a key the log's rounding put past
+   the bell brought back to just inside it. */
+function timesFor(events, model) {
+  const times = eventTimes(events);
+  const last = times.length ? times[times.length - 1] : 0;
+  const bell = bellFor(model, last, events.some((e) => e[0] === MARK_END));
+  return bell ? times.map((t) => Math.min(t, bell - 1)) : times;
+}
+
 /* The engine options for replaying a run. `events` decides the
    deadline (see the note inside); `now` is the caller's virtual clock. */
-export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fullText = text, prefs = {}, model = {}, duration = 0, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
+export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fullText = text, prefs = {}, model = {}, duration = 0, stopped = false, now, onFinish, onError, onCorrect, speedUnit: unit = "wpm" }) {
   const mode = model.mode || "custom";
   /* Counted in the whole text, not the part a replay shows
      (reachedText below): "words left" in a words test that was stopped
@@ -158,7 +198,8 @@ export function replayEngineOptions({ host, textEl, liveEl = null, text = "", fu
      duration if it is further. The countdown still reads the shared
      duration in every ordinary case, because a timed run's last
      keystroke lands before its buzzer. */
-  const deadlineMs = Math.max((model.dur || 0) * 1000, duration + 1);
+  const bellMs = (model.dur || 0) * 1000;
+  const deadlineMs = bellFor(model, duration, stopped) || Math.max(bellMs, duration + 1);
   /* An Arabic, Hebrew, Persian or Urdu list replays right to left, as it
      was typed (practice-boot.js sets the same on the typist's text). Set
      before the engine draws, so it measures the text that way. */
@@ -235,6 +276,25 @@ export function deliverEvent(run, k) {
   run.idx = k + 1;
   const ch = run.events[k][0];
   if (ch === MARK_PAUSE) return "pause";
+  /* A timed test ends on its bell (release 241): a key the engine would
+     have refused is not part of the run, and the log's rounded deltas
+     can put a key that was typed in time a few milliseconds past it.
+     Within DEADLINE_SLACK of the bell it is delivered just inside it, as
+     analyseRun reads it; beyond that it was never typed. */
+  const e = run.engine;
+  if (e && e.running && !e.finished && e.duration > 0 && e._timedMode()) {
+    const past = run.clock - e.startTs - e.duration;
+    if (past > DEADLINE_SLACK) return "late";
+    if (past >= 0) {
+      const at = run.clock;
+      run.clock = e.startTs + e.duration - 1;
+      try { return deliverInside(run, k, ch); } finally { run.clock = at; }
+    }
+  }
+  return deliverInside(run, k, ch);
+}
+
+function deliverInside(run, k, ch) {
   if (ch === MARK_END) { run.stoppedEarly = true; return "end"; }
   if (ch === MARK_BACKSPACE) { run.engine.onBackspace(false); return "backspace"; }
   if (ch === MARK_WORD_BACKSPACE) { run.engine.onBackspace(true); return "backspace"; }
@@ -262,7 +322,7 @@ export class HeadlessRun {
   constructor({ entries, text, prefs, model } = {}) {
     this.events = (entries || []).filter((e) => Array.isArray(e) && typeof e[0] === "string");
     this.text = typeof text === "string" ? text : "";
-    this.times = eventTimes(this.events);
+    this.times = timesFor(this.events, model || {});
     this.duration = this.times.length ? this.times[this.times.length - 1] : 0;
     this.clock = 0;
     this.idx = 0;
@@ -278,6 +338,7 @@ export class HeadlessRun {
     this.engine = new TypingEngine(replayEngineOptions({
       host, textEl, text: this.text, prefs: prefs || {}, model: model || {},
       duration: this.duration,
+      stopped: this.events.some((e) => e[0] === MARK_END),
       now: () => this.clock,
       onFinish: (res) => { this.result = res; },
       onError: () => { this.lastWrong = true; },
@@ -437,7 +498,7 @@ export class ReplayPlayer {
     /* Absolute recorded time of each event: the running sum of the
        deltas. times[0] is 0, which is also the engine's startTs, so
        the engine's elapsed time is the typist's elapsed time. */
-    this.times = eventTimes(this.events);
+    this.times = timesFor(this.events, this.model);
     this.duration = this.times.length ? this.times[this.times.length - 1] : 0;
 
     this.clock = 0;
@@ -642,6 +703,7 @@ export class ReplayPlayer {
       prefs: this.prefs,
       model: this.model,
       duration: this.duration,
+      stopped: this.events.some((e) => e[0] === MARK_END),
       now: () => this.clock,
       onFinish: (res) => this._onFinish(res),
       speedUnit: this.unit,
@@ -761,30 +823,55 @@ export class ReplayPlayer {
 
     const sharedWpm = this.model.wpm;
     const sharedAcc = this.model.acc;
-    /* A link made before release 241 carries the speed as it was then
-       counted, every correct keystroke; since then speed counts only what
-       stands at the end. Either reading of the same keys is the same run. */
+    /* As the card shows them: speed to two places, accuracy rounded down
+       to a whole percent. Equal, not close. */
+    const figure = (v) => Number(speedFigure(v, 2).replace(/,/g, ""));
+    const wpmNow = figure(res.wpm);
+    const accNow = Number(shownAccuracy(res.accuracy, false));
+    /* The log keeps each gap to the nearest millisecond, so a run that
+       was not ended by its bell is known only to within what those
+       roundings add up to: n gaps, each off by up to half a millisecond,
+       sum to about sqrt(n/12) ms either way (three times that is
+       allowed, and a millisecond for the clock's own grain). A run that
+       short can read a hundredth off the card in its second decimal and
+       no more. It is the log's resolution, not a tolerance: it is never
+       allowed to a run the bell ended, whose time is exact. */
+    const eng = this.engine;
+    const byBell = !!eng && eng._timedMode() && Math.abs(Number(res.ms) - eng.duration) < 1e-6;
+    const slackMs = byBell ? 0 : 3 * Math.sqrt(this.events.length / 12) + 1;
+    const speedAt = (ms) => (ms > 0 ? ((Number(res.correctChars) || 0) / 5) / (ms / 60000) : 0);
+    const wpmOk = sharedWpm == null || wpmNow === Number(sharedWpm)
+      || (slackMs > 0 && figure(speedAt(Number(res.ms) + slackMs)) <= Number(sharedWpm)
+        && Number(sharedWpm) <= figure(speedAt(Number(res.ms) - slackMs)));
+    const exact = wpmOk && (sharedAcc == null || accNow === Number(sharedAcc));
+    /* A link made before release 257 carries a whole-number speed, made
+       with the rounding of its day; before release 241 the speed counted
+       every correct keystroke and accuracy was rounded to the nearest
+       percent. Read the same keys in those terms. This is never offered
+       to a link whose speed has decimals: that one was made by today's
+       count and has to match it. */
     const before241 = Number(res.ms) > 0 ? ((Number(res.correctKeys) || 0) / 5) / (Number(res.ms) / 60000) : 0;
-    const wpmOk = sharedWpm == null
-      || Math.abs(Math.round(res.wpm) - Math.round(sharedWpm)) <= WPM_TOLERANCE
-      || Math.abs(Math.round(before241) - Math.round(sharedWpm)) <= WPM_TOLERANCE;
-    const accOk = sharedAcc == null
-      || Math.abs(Math.round(res.accuracy) - Math.round(sharedAcc)) <= ACC_TOLERANCE;
-    /* Numbers close to the shared ones are not enough. A run that
-       stopped early has close numbers almost by construction -- it is
-       the same typing, just less of it -- so a replay that did not play
-       every recorded event has no business claiming it is the same run.
-       this.idx counts events delivered, and _deliver counts one before
-       it hands it over. */
+    const oldWhole = (v) => Math.round(Math.round(v * 10) / 10);
+    const oldWay = sharedWpm != null && Number.isInteger(Number(sharedWpm)) && !wpmOk
+      && (oldWhole(res.wpm) === Number(sharedWpm) || oldWhole(before241) === Number(sharedWpm))
+      && (sharedAcc == null || Math.round(res.accuracy) === Number(sharedAcc) || accNow === Number(sharedAcc));
+    /* The same typing is not enough on its own. A run that stopped early
+       has close numbers almost by construction, so a replay that did not
+       play every recorded event has no business claiming it is the same
+       run. this.idx counts events delivered, and _deliver counts one
+       before it hands it over. */
     this.playedAll = this.idx >= this.events.length;
-    const ok = wpmOk && accOk && this.playedAll;
+    const ok = exact && this.playedAll;
+    const roundedUp = !ok && wpmOk && sharedAcc != null && accNow !== Number(sharedAcc)
+      && Math.round(res.accuracy) === Number(sharedAcc) && this.playedAll;
+    const old = !ok && (oldWay || roundedUp) && this.playedAll;
 
-    this.verdict = ok ? "match" : "differ";
-    this.verdictText = ok ? MATCH_TEXT : DIFFER_TEXT;
+    this.verdict = ok ? "match" : old ? "old" : "differ";
+    this.verdictText = ok ? MATCH_TEXT : old ? (oldWay ? OLD_TEXT : ROUNDED_TEXT) : DIFFER_TEXT;
     if (this.verdictEl && !this.own) {
-      this.verdictEl.textContent = ok ? `✓ ${MATCH_TEXT}` : DIFFER_TEXT;
+      this.verdictEl.textContent = ok ? `✓ ${MATCH_TEXT}` : this.verdictText;
       this.verdictEl.classList.toggle("replay__verdict--match", ok);
-      this.verdictEl.classList.toggle("replay__verdict--differ", !ok);
+      this.verdictEl.classList.toggle("replay__verdict--differ", !ok && !old);
       this.verdictEl.hidden = false;
     }
     this._paint();
@@ -943,6 +1030,9 @@ export class ReplayPlayer {
       errors: this.engine ? this.engine.errors : 0,
       wpm: this.result ? Math.round(this.result.wpm) : null,
       accuracy: this.result ? Math.round(this.result.accuracy) : null,
+      /* As the card writes them: two places, and rounded down. */
+      wpmShown: this.result ? Number(speedFigure(this.result.wpm, 2).replace(/,/g, "")) : null,
+      accuracyShown: this.result ? Number(shownAccuracy(this.result.accuracy, false)) : null,
       shared: { wpm: this.model.wpm ?? null, acc: this.model.acc ?? null },
     };
   }
