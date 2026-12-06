@@ -6,11 +6,11 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases 278 to 297 are live (ad41e0a5f, December 6, early morning). 288 is the Quarters session's; 289 to 297 are this session's.
+Releases through 305 are live (c68912e00, December 6, morning). 288 and 299 to 304 are the Quarters session's; 289 to 298 and 305 are this session's.
 
 ## Ready to ship
 
-Live through 305 (c68912e00): 299 to 304 are the Quarters session's, 305 is the two Samuel Butlers. The Quarters session ships 306 to 308 next; these follow, numbered at ship time:
+The Quarters session ships 306 to 308 next; these follow, numbered at ship time:
 
 1. `task/faults-book` (/home/user/gt-faults): whole quotes on author pages (the five shortest, never cut), and a book page that holds still while it loads (tape class and caption from the first paint, the way back named from `tt:book-first`, which is written only after the first save, by the test and by the book's own page). Gated in both builds.
 2. `task/boards-redesign-2` (/home/user/gt-boards): your place first on the leaderboards, one board at a time, Change board opens the finder in a sheet, Language as one list; Ranked runs as a compact list by reset. Under every calm ceiling (none raised; Ranked runs sits exactly at its word ceilings). Gated in both builds with a local Worker. For the owner: Ranked runs no longer says what it takes to climb (no room under the ceiling); the gap to the next place is on the Leaderboards place card.
@@ -18,9 +18,6 @@ Live through 305 (c68912e00): 299 to 304 are the Quarters session's, 305 is the 
 ## In progress
 
 - `task/service-2` (an agent): Service, the effort board, coin milestones, one count of time typed. Needs a D1 migration and a Worker deploy when it ships.
-
-## Unshipped work saved to branches
-
 
 ## Decided while the owner was away
 
