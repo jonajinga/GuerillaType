@@ -14,11 +14,9 @@
    backfill only touches a profile that already has readings; storage.js
    runs it once, quietly, on load. */
 
-import { keptFromReadings, shownRank, cleanKept, rankById } from "./rank.js";
+import { keptFromReadings, shownRank, cleanKept } from "./rank.js";
 import { mainTrack, runTrack } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
-
-const LEGEND = rankById("legend");
 
 /* [[level, runs]] from the readings a profile keeps, one a day for each
    track (`skill.days`, at most 120 days). A day's runs are those the
@@ -58,20 +56,18 @@ export function levelNow(p) {
 
 /* The kept rank for a profile with readings and none kept, or null when
    there is nothing to work out (no reading) or it already has one. The
-   rank of the level shown now counts too, so the rank the person saw
-   before is never lower after. */
+   rank of the highest level ever shown counts too, so the rank the person
+   held under the old rule is never lower after. */
 export function backfillKept(p) {
   const sk = p && p.skill && typeof p.skill === "object" ? p.skill : null;
   if (!sk || (sk.kept && typeof sk.kept === "object")) return null;
-  const top = levelNow(p);
+  /* The highest level ever shown (skill.peak) where the profile has one:
+     under the old rule a person who reached a rank's level held that rank
+     then, so nobody loses it in the change. */
+  const top = Math.max(levelNow(p), Math.floor(Number(sk.peak)) || 0);
   const readings = keptReadings(p);
   if (!top && !readings.length) return null;
-  const k = keptFromReadings(readings, top);
-  /* A profile that once showed Legend (its peak level) held the Aurora
-     under the old rule, which an owned item never loses: it keeps the
-     rank that item now follows. */
-  if (Number(sk.peak) >= LEGEND.from && k.n < LEGEND.n) return cleanKept({ n: LEGEND.n, held: k.held });
-  return k;
+  return keptFromReadings(readings, top);
 }
 
 /* What to show for a profile: { rank, pace, kept, level }, or null with

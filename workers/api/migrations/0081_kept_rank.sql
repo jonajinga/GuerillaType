@@ -23,7 +23,11 @@
 -- account with a level today (the level the service measured from its
 -- ranked runs, else the level its public page published, the same two
 -- sources and the same order that ranks beside codenames have used
--- since migration 0061) is given the rank of that level, once. The
+-- since migration 0061) is given the rank of that level, once. The service
+-- keeps no highest level ever (lb_skill holds each track's level now, and
+-- the public page the level now), so the best of an account's tracks stands
+-- in for it; a person's device, which keeps its peak, reports the rest
+-- (PUT /me/rank). The
 -- bands below are engine/rank.js's RANKS, and workers/api/test/ranks.test.ts
 -- holds this statement to them for every level. INSERT OR IGNORE, so
 -- running it again, or an account that already has a row, changes

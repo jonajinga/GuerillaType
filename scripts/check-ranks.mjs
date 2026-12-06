@@ -172,13 +172,22 @@ console.log("\n## B2. The kept rank");
   chk(name(fell) === "Fighter" && fell.held[8] === 2, "a level that fell since keeps at least the rank of its own level, and counts the days it was higher toward the ranks above", `${name(fell)} ${JSON.stringify(fell.held)}`);
   const fellMany = backfillKept(profile([[1, 20], [2, 20], [3, 20]], 12, [...sess(1, 4), ...sess(2, 4), ...sess(3, 4)]));
   chk(name(fellMany) === "Column Leader", "and twelve listed runs at level 20 earn Column Leader (from level 19), though the level has since fallen", name(fellMany));
+  /* The highest level ever (skill.peak) counts, as the old rule held that rank then. */
+  const fallen = profile([], 13); fallen.skill.peak = 27;
+  chk(name(backfillKept(fallen)) === "Commander", "a level that fell from Commander's keeps Commander (the peak), not only the rank of the level now", name(backfillKept(fallen)));
+  const nopeak = profile([], 13); delete nopeak.skill.peak;
+  chk(name(backfillKept(nopeak)) === "Marksman", "with no peak stored, the level now");
   const old = profile([], 5);
   old.skill.kept = { n: 3, held: {} };
   chk(backfillKept(old) === null && backfillKept({}) === null && backfillKept({ skill: { tracks: {}, days: {} } }) === null && backfillKept(null) === null, "a profile that has a kept rank, or no reading at all, is not touched (a plain visit stores nothing)");
   /* Every level, as everyone had it, is at least as high after. */
   const lows = [];
-  for (let l = 1; l <= 45; l++) if (backfillKept(profile([], l)).n < rankOfLevel(l).n) lows.push(l);
-  chk(!lows.length, "after the backfill every level has at least the rank it showed before", lows.join());
+  for (let l = 1; l <= 45; l++) {
+    const cur = backfillKept(profile([], l)).n, high = profile([], l);
+    high.skill.peak = l + 7;
+    if (cur < rankOfLevel(l).n || backfillKept(high).n < rankOfLevel(l + 7).n) lows.push(l);
+  }
+  chk(!lows.length, "after the backfill every level has at least the rank it showed before, and the rank of a higher peak", lows.join());
   chk(ownShown(profile([], 13)).rank.name === "Marksman" && ownShown({}) === null, "ownShown reads the main track's level and the kept rank");
   const pr = profile([], 13); pr.skill.kept = { n: 10, held: {} };
   chk(ownShown(pr).rank.name === "Field Commander" && ownShown(pr).pace.name === "Marksman", "the rank is the kept one, and the pace is the level's");

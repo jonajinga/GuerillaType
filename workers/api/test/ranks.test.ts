@@ -194,6 +194,15 @@ describe("migration 0081 keeps everyone's rank", () => {
     }
   });
 
+  it("keeps no peak on the server, so the best of a person's tracks stands in", async () => {
+    const a = await signIn();
+    const ins = (layout: string, level: number) => env.DB.prepare("INSERT INTO lb_skill (lang, layout, user_id, xp, wpm, runs, at, level) VALUES ('en',?,?,1,1,1,?,?)")
+      .bind(layout, a.u.id, new Date().toISOString(), level);
+    await env.DB.batch([ins("qwerty", 5), ins("dvorak", 27)]);
+    await env.DB.prepare(backfill).run();
+    expect((await keptOf(a))!.rank_no).toBe(11);                     // Commander, from the higher track
+  });
+
   it("gives a person the rank of their measured level, else their published one, and is safe to run twice", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     for (let i = 0; i < 3; i++) await skillRun(a, 42);               // measured: level 9, a run gives no row for Courier yet

@@ -280,8 +280,8 @@ export function cleanTrade(id, t) {
    streak (the achievements' rule: the daily record or the lifetime count,
    whichever is longer, and the badge if it was earned), and the kept rank
    (skill.kept, engine/rank.js: Legend is earned with ten runs and never
-   lost, so a feat once done stays done). A profile that had reached
-   Legend's level before ranks were kept is given the rank when it loads
+   lost, so a feat once done stays done). A profile whose highest level
+   had reached Legend's before ranks were kept is given the rank when it loads
    (engine/kept-rank.js), so nobody loses the Aurora. */
 const LEGEND = rankById("legend");
 function longestStreak(p) {
