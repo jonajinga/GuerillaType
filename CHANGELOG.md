@@ -40,6 +40,11 @@ Release WQ7 of the quarters wave (`plans/wave-quarters.md`; `plans/keyboards.md`
 - The Stats key map (`stats/viz-keyboard.js`) takes the case and a rim in the keycap color round each key, and nothing else: no lights, and no key's fill, which stays the data.
 - Settings, Keyboard has a switch, Use the plain keyboard (`plainKeyboard`, anchor `pref-plainKeyboard`), off by default: both places keep the plain style. With no keyboard on the desk nothing changes.
 - The guide's Keyboard text, the pinned Settings ids, and `onscreen-keyboard`, `keyboards` and `settings-effects` checks for it.
+## Release 305: Two Samuel Butlers (2026-12-06)
+
+- Two writers had one entry: the poet of Hudibras (1612 to 1680) and the novelist of Erewhon (1835 to 1902). The data now names them "Samuel Butler (1612)" and "Samuel Butler (1835)" (library.json and the four books' files, quotes.json by source, the Erewhon lesson passage, the Way of All Flesh ranked passage; quote-authors.js rebuilt), and lib/authors.js `authorKey` keeps a bracketed birth year as part of the name (any other bracket is still a gloss), so each has an entry, a slug (`samuel-butler-1612`, `samuel-butler-1835`), a note (src/_data/authorNotes.json) and a life line of his own.
+- The old address `/authors/?a=samuel-butler` becomes a choice between the two (`SPLIT_NAMES` in lib/authors.js, written into the authors' files by src/_data/authorIndex.js, drawn by `renderSplit` in pages/authors-boot.js).
+- Gate: check-source-links gains node checks (two entries, no bare name, each book and quote with its writer, counts), a build check (the choice in /data/authors, links.json) and a browser check (the choice, each page's books and life, the bylines of Hudibras and Erewhon).
 
 ## Release 304: The keyboard teaches (2026-12-06)
 

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 241 new posts, one feature each, oldest first.
+-- 242 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1483,3 +1483,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-304' AND title = 'The keyboard teaches' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Two Samuel Butlers', 'Two English writers named Samuel Butler, the poet of *Hudibras* and the novelist of *Erewhon*, no longer share one page. Each has his own page on the authors list, with his own life and his own books and quotes. *Hudibras* and its quotes are credited to Samuel Butler (1612). *Erewhon*, *Erewhon Revisited*, *The Way of All Flesh* and his other quotes are credited to Samuel Butler (1835). An old link to the shared Samuel Butler page now asks which of the two you mean.', 'live', '["library"]', NULL, NULL, 'release-305', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-305' AND title = 'Two Samuel Butlers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-305' AND title = 'Two Samuel Butlers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

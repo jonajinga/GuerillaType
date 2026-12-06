@@ -6,7 +6,7 @@
 
    A DEFAULT EXPORT ONLY (see quotes.js). */
 
-import { buildAuthorIndex, KINDS } from "../../lib/authors.js";
+import { buildAuthorIndex, KINDS, SPLIT_NAMES } from "../../lib/authors.js";
 import { AUTHOR_SHARDS, authorShardOf } from "../assets/js/util/author-names.js";
 import { sourceHref } from "../assets/js/util/work-links.js";
 import fs from "node:fs";
@@ -45,6 +45,16 @@ function load() {
     if (note) { item.o = note; const w = lifeLine(note); if (w) item.w = w; }
     if (a.quoteSample && a.quoteSample.length) item.q = a.quoteSample;
     shards[authorShardOf(a.slug)].items[a.slug] = item;
+  }
+  /* An address that named two people at once, before they were told
+     apart (lib/authors.js, SPLIT_NAMES): its entry is a choice between
+     them, [name, slug, life line] for each that has a page. */
+  for (const [old, names] of Object.entries(SPLIT_NAMES)) {
+    if (x.authors.some((a) => a.slug === old)) continue;
+    const to = names.map((nm) => x.authors.find((a) => a.names.includes(nm))).filter(Boolean);
+    if (to.length < 2) continue;
+    const base = String(names[0]).replace(/\s*\(\d{4}\)$/, "");
+    shards[authorShardOf(old)].items[old] = { n: base, x: to.map((a) => [a.name, a.slug, shards[authorShardOf(a.slug)].items[a.slug].w || ""]) };
   }
   /* The work each quote in the list is from, for the rows the quotes
      list draws from /data/quotes-list.json (src/quotes-list-data.njk):

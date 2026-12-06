@@ -117,6 +117,21 @@ function render(slug, a) {
   });
 }
 
+/* An address that once named two people of one name at once
+   (lib/authors.js, SPLIT_NAMES): a choice between them, each by the
+   name and year it now has, with their life in one line. */
+function renderSplit(a) {
+  title.textContent = a.n;
+  document.title = `${a.n} | ${SITE}`;
+  const life = document.getElementById("author-life");
+  const note = document.getElementById("author-note");
+  life.hidden = true;
+  note.textContent = `${a.x.length === 2 ? "Two" : num(a.x.length)} writers share this name. Choose one.`;
+  note.hidden = false;
+  const rows = a.x.map(([n, s, w]) => `<li><a href="/authors/?a=${esc(s)}">${esc(n)}</a>${w ? `<span class="author-works__year">${esc(w)}</span>` : ""}</li>`).join("");
+  document.getElementById("author-works").innerHTML = `<section class="author-works" aria-labelledby="author-split">${head("author-split", "Writers")}<ul class="author-works__list">${rows}</ul></section>`;
+}
+
 /* Back from a book by the browser's back button, the page is shown from
    its back and forward cache, where nothing runs again: the share typed
    under each cover is read again. */
@@ -150,6 +165,7 @@ async function open(slug) {
   }
   const a = all && Object.prototype.hasOwnProperty.call(all, slug) ? all[slug] : null;
   if (!a) { missing("There is no author at this address. Choose one from the list below."); return; }
+  if (Array.isArray(a.x)) { renderSplit(a); return; }
   render(slug, a);
 }
 
