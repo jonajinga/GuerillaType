@@ -292,7 +292,73 @@ mounted.add(card);
       off: "",
     };
     syncStatus.textContent = lines[st.status] || st.message || "";
+    paintOffers(st);
     paintProfiles();
+  }
+  /* Release 298: a Default with work in it, on a device where the account
+     already has profiles. One plain question per profile, with real
+     buttons; the answer is the engine's (joinOffer, keepBoth). Rebuilt
+     only when the questions change, so a sync underneath never takes a
+     button from a keyboard user. */
+  const syncOffers = $("#sync-offers");
+  const syncOffersGroup = $("#sync-offers-group");
+  let offersDrawn = null;
+  const runsWord = (n) => `${n} ${n === 1 ? "run" : "runs"}`;
+  function paintOffers(st) {
+    if (!syncOffers) return;
+    const offers = engine && st && Array.isArray(st.offers) ? st.offers : [];
+    const drawn = JSON.stringify(offers);
+    if (drawn === offersDrawn) return;
+    offersDrawn = drawn;
+    if (syncOffersGroup) syncOffersGroup.hidden = !offers.length;
+    const active = document.activeElement;
+    const hadFocus = syncOffers.contains(active);
+    syncOffers.textContent = "";
+    for (const o of offers) {
+      const li = document.createElement("li");
+      const row = document.createElement("div");
+      row.className = "glist__row glist__row--offer";
+      const lab = document.createElement("span");
+      lab.className = "glist__label";
+      lab.textContent = `This device has a profile named Default with ${runsWord(o.runs)}. Join them into ${o.intoName === "Default" ? "your account's profile named Default" : o.intoName}?`;
+      const sub = document.createElement("span");
+      sub.className = "glist__sub";
+      sub.setAttribute("role", "status");
+      lab.append(sub);
+      const btns = document.createElement("span");
+      btns.className = "glist__actions";
+      const join = document.createElement("button");
+      join.type = "button";
+      join.className = "btn btn--small btn--primary";
+      join.textContent = "Join";
+      const keep = document.createElement("button");
+      keep.type = "button";
+      keep.className = "btn btn--small";
+      keep.textContent = "Keep both";
+      btns.append(join, keep);
+      row.append(lab, btns);
+      li.append(row);
+      syncOffers.append(li);
+      const busy = (on) => { join.disabled = on; keep.disabled = on; };
+      join.addEventListener("click", () => {
+        if (!engine) return;
+        busy(true);
+        engine.joinOffer(o.id, o.into).then((r) => {
+          if (r && r.ok) { sub.textContent = ""; paintProfiles(); }
+          else { busy(false); sub.textContent = (r && r.message) || "That did not work. Try again."; }
+        });
+      });
+      keep.addEventListener("click", () => {
+        if (!engine) return;
+        busy(true);
+        engine.keepBoth(o.id).then((r) => {
+          if (r && r.ok) { sub.textContent = ""; paintProfiles(); }
+          else { busy(false); sub.textContent = (r && r.message) || "That did not work. Try again."; }
+        });
+      });
+    }
+    /* When the question goes away, focus must not fall to the page. */
+    if (hadFocus && !syncOffers.contains(document.activeElement) && syncStatus) syncStatus.focus();
   }
   /* One row per profile on this device, but not one that is in another
      person's account on this browser: it can never be switched into this
