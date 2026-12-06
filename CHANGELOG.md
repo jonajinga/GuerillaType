@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 292: Pictures for the myths (2026-12-05)
+
+The owner's request (December 5, 2026: "myths should have artwork if we can find some that go well with them"; plans/quality-wave.md, item 13c, and the owner's answer under it).
+
+- Each myth story has one public-domain picture, 136 of the 137 stories. Sir Gawain's Marriage goes without: the page its only candidate came from names no artist, date or origin, so its rights cannot be confirmed. The pictures and their thumbnails are in `src/assets/img/myths/`; `src/data/myth-pictures.json` holds each one's work, artist, year, source, kind, alt text and rights, and the part of every telling that shows it. `scripts/make-myth-pictures.mjs` writes both from the folder the pictures were found in; `scripts/lib/myth-rights.mjs` writes the rights words from each picture's basis, as `cover-rights.mjs` does for the covers. The notes on how well a picture fits its story were for the owner's review and are not in the data. `src/_data/myths.js` joins each part to its picture.
+- On /myths/ a row shows the thumbnail, 40 pixels square with its size set, loaded lazily, with the picture's alt text. A print or a drawing sits on a light mat (`--mat`, in both themes). The pictures are never on the typing page.
+- In the reading view (`/read/?myth=`) the picture sits at the top, fetched before the text is drawn so nothing moves, with one line of credit (work in italics, artist, year) and an i button (`reader/myth-picture.js`). The picture viewer opens it, with the same line and the same rights, from the picture in the reader or a thumbnail on the list (`data-picture`, `data-picture-mat`, and `data-cover="myth:<id>"`, read from `/data/myth-pictures.json`). `pages/library-extras.css` joined the reader's stylesheets.
+- The Myths page's About sheet links /myths/credits/ (menu-coverage needs the page within two clicks); /myths/credits/ lists every work with its artist, year, source and rights; /license/ names the pictures and links it; THIRD-PARTY-NOTICES.md lists each in a new "Myth pictures" section.
+- New gate `check-myth-pictures` (`npm run myth-pictures`).
+
 ## Release 291: Plainer book pages (2026-12-05)
 
 The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tidied"; accepted December 5, 2026): the book pages and the picture viewer, set out as plainly as the book details dialog was asked to be.

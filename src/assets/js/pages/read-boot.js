@@ -852,6 +852,9 @@ async function openPd(kind, id) {
   const doc = itemDoc(kind, got.item, got.target);
   document.title = `${got.item.title} (reader) | ${SITE}`;
   const para = whole(q.get("p"));
+  /* A myth's picture is fetched before the text is drawn, so that it
+     takes its place with the text and nothing moves (release 292). */
+  const pic = kind === "myth" ? await import("../reader/myth-picture.js").then((m) => m.mythPicture(id)).catch(() => null) : null;
   mount(host, {
     kind,
     id,
@@ -866,6 +869,8 @@ async function openPd(kind, id) {
     onPlace: follow,
     findHighlight: HL,
   });
+  /* Inside the text's own article, above its heading, under the reader's row of tools. */
+  if (pic) (host.querySelector(".reader__text") || host).prepend(pic);
   soundButton();
 }
 
