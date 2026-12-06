@@ -2,7 +2,8 @@
 release: 289
 date: 2026-12-05
 order: 317
-title: "Silver Blaze's race card"
-labels: [library]
+title: "Names that fit their plates"
+labels: [profiles]
+accounts: true
 ---
-- Fixed: In "Silver Blaze," the race card lists its horses with their numbers again, 1 to 6, as the story prints them.
+- Fixed: A long rank and handle fit inside a nameplate, on two lines if they need them.

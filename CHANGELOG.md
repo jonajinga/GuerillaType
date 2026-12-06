@@ -25,7 +25,7 @@ The second of the tidying wave (TODO.md, "plainer pages", item 2).
 - The 1911 encyclopedia's and the dictionary's About sheets are a `dl` of three labeled lines, Source, Left out and How to use (`.dict-about` in `pages/dictionary.css`). The sentences that say the encyclopedia is a reference work of 1911, unchecked, are kept whole.
 - Gates: `word-lists` (the table, its columns and one note), `encyclopedia` and `dictionary-page` (the three labels).
 
-## Release 291: Plainer book pages (2026-12-05)
+## Release 292: Plainer book pages (2026-12-05)
 
 The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tidied"; accepted December 5, 2026): the book pages and the picture viewer, set out as plainly as the book details dialog was asked to be.
 
@@ -35,16 +35,16 @@ The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tid
 - The picture viewer shows one line, the work in italics, the artist and the year, with an i button for the rights. `scripts/lib/cover-rights.mjs` writes those words; `scripts/fetch-covers.mjs` and every `license` in `scripts/lib/covers.json` now use them, with no mention of a repository's files. `THIRD-PARTY-NOTICES.md` is written again from the record. Two artists the colophon parser had misread were set right (Thomas Lawrence; Giovanni Bellini and Titian).
 - Gates changed with the sentences they pinned: `author-notes`, `book-page` (new section G), `library-extras`, `popular-passages`, `covers`.
 
-## Release 290: A personal best, plainly (2026-12-05)
+## Release 291: A personal best, plainly (2026-12-05)
 
 - The card's New personal best label has a line of its own, with the gain under it (`.results--run .results__lead--best` is a column; both wrap, never cut), at 320 to 1440 px in both themes.
 - The Depot effect a person wears is kept on the card's data (`card.fx`, like `who` and `coins`), so a card laid out again (a rank line, the crowd line, a board's reply: `head.innerHTML` is rebuilt each time) puts the same node back and sets its animations to the time it had run, rather than losing it or starting it over. The fireworks layer was not the cause. `check-results-card` section P covers both.
 
-## Release 289: Silver Blaze's race card (2026-12-05)
+## Release 290: Silver Blaze's race card (2026-12-05)
 
 - The saved text of "Silver Blaze" had dropped the numbers before the six horses on the race card, so it no longer matched what the import gives from its source. Regenerated from the source; the stories list, the search list and /stories/ agree again (665).
 
-## Release 288: Names that fit their plates (2026-12-05)
+## Release 289: Names that fit their plates (2026-12-05)
 
 The owner's screenshot showed "Squad Leader CrimsonCypress" running past the right edge of the brass nameplate on the You page. Text is never cut off, so a long rank and handle now stay on the plate.
 
@@ -52,6 +52,9 @@ The owner's screenshot showed "Squad Leader CrimsonCypress" running past the rig
 - `fitPlateText(svg)` measures the lines in the browser and nudges the size down until every line fits, from the estimate each time; no `textLength` stretching. `you-head.js` calls it when the plate is set and again when the fonts are ready.
 - New gate `nameplate-fit`: all seven plates with the longest rank and handle and with short pairs, in light and dark, as drawn and after fitting, each line inside the plate's face.
 
+## Release 288: Walls and floors for your quarters (2026-12-05)
+
+- New: Eight wallpapers and six floors are in the Supply Depot, for your quarters. Two new places in the room, Wallpaper and Flooring, hold them; a wallpaper or floor you place takes the place of the kind's own, and with none placed the room is as it was. They show in the list view of Your quarters and in a visitor's view of your room.
 ## Release 287: A quieter Library, with whole covers (2026-12-05)
 
 - The Library page loses the grid of large links under its shelves ("More in the Library"). The owner, December 5, 2026: that menu "definitely shouldn't be there like that"; it repeated the header's Library menu. `apple.links` and the `ap-links` styles were used nowhere else and went with it.
