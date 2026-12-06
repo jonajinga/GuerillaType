@@ -15,7 +15,8 @@
    scaled to the width of the screen. */
 
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
-import { keyboardCaps, keyboardLook, viewBoxFor, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
+import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
+import { createFlashGuard } from "./flash-guard.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -28,7 +29,33 @@ let reactBound = false;
 let shiftBound = false;
 let shiftView = false;
 const MODES = ["next", "react", "static"];
+/* A mistake's marks last this long (release 304), and ask the flash
+   guard before they start (viz/flash-guard.js). */
+const MISS_MS = 400;
+const guard = createFlashGuard();
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
+
+/* WHAT IS LIT (release 304). A cap is lit while it carries a mark: the
+   next key, the key just pressed, a mistake's glow or its outline. Each
+   mark has a reason, and the flash guard (viz/flash-guard.js) hears of a
+   cap only when it goes from dark to lit and back, so two marks on one
+   cap are one flash, and a cap that would flash a fourth time in a
+   second is not lit: the key is held as it is. */
+const reasons = new WeakMap();   // cap -> the reasons it is lit
+const capId = (cap) => `${cap.dataset.key}|${cap.dataset.code || ""}|${cap.dataset.hand || ""}`;
+function litOn(cap, reason, cls) {
+  let set = reasons.get(cap);
+  if (!set) reasons.set(cap, (set = new Set()));
+  if (set.size === 0 && guard.start(capId(cap), performance.now()) === "refuse") return false;
+  set.add(reason);
+  cap.classList.add(cls);
+  return true;
+}
+function litOff(cap, reason, cls) {
+  cap.classList.remove(cls);
+  const set = reasons.get(cap);
+  if (set && set.delete(reason) && set.size === 0) guard.stop(capId(cap), performance.now());
+}
 
 /* What the keyboard lights. Anything but "next" clears the next-key
    mark and the finger line, which only make sense with it. */
@@ -37,7 +64,7 @@ export function setKeyboardMode(m) {
   const host = document.getElementById("tt-live-keyboard");
   if (host) host.dataset.mode = mode;
   if (mode !== "next") {
-    if (svg) svg.querySelectorAll(".live-kb__key.is-next").forEach((k) => k.classList.remove("is-next"));
+    if (svg) svg.querySelectorAll(".live-kb__key.is-next").forEach((k) => litOff(k, "next", "is-next"));
     if (fingerEl) fingerEl.textContent = "";
   }
   if (mode === "react" && !reactBound) {
@@ -55,6 +82,15 @@ export function setKeyboardSize(v) {
   if (!host) return;
   if (s === 1) host.style.removeProperty("--kb-scale");
   else host.style.setProperty("--kb-scale", String(s));
+}
+
+/* Reduced motion on the keyboard (Settings > Keyboard > Reduce motion on
+   the keyboard; release 304). The page's own switch; a device that asks
+   for reduced motion gets the same through the stylesheet. With it a
+   mistake is a still mark and the next key does not pulse. */
+export function setKeyboardStill(on) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.toggleAttribute("data-still", !!on);
 }
 
 /* A test that types from somewhere other than a field the page owns. */
@@ -79,9 +115,9 @@ function lightPressed(e) {
   if (!keys.length && e.code) keys = Array.from(svg.querySelectorAll(`[data-code="${cssEscape(e.code)}"]`));
   if (!keys.length && e.key && e.key.length === 1) keys = Array.from(svg.querySelectorAll(`[data-key="${cssEscape(e.key.toLowerCase())}"]`));
   for (const key of keys) {
-    key.classList.add("is-pressed");
+    if (!key.classList.contains("is-pressed") && !litOn(key, "pressed", "is-pressed")) continue;
     clearTimeout(key._pressTimer);
-    key._pressTimer = setTimeout(() => key.classList.remove("is-pressed"), 180);
+    key._pressTimer = setTimeout(() => litOff(key, "pressed", "is-pressed"), 180);
   }
 }
 
@@ -133,38 +169,50 @@ export function showLiveKeyboard(visible) {
   if (host) host.hidden = !visible;
 }
 
-/* highlightChar(ch) — show the next expected key. Pass null to clear. */
-export function highlightChar(ch) {
-  if (!svg || mode !== "next") return;
-  // Clear previous.
-  svg.querySelectorAll(".live-kb__key.is-next").forEach((k) => k.classList.remove("is-next"));
-  if (!ch) {
-    if (fingerEl) fingerEl.textContent = "";
-    return;
-  }
-  // Space and Enter have no printable glyph, so their caps carry token
-  // ids instead of the raw character.
+/* The caps that type a character. Space and Enter have no printable
+   glyph, so their caps carry token ids instead of the raw character.
+   Found by physical key first. That lights the right cap for a shifted
+   character ("!" is the 1 key), for a capital whose lower case is not a
+   simple toLowerCase() (Turkish dotted capital I), and for an accented
+   letter the layout only reaches through its base letter. The data-key
+   lookup stays as the fallback and for the token caps (a split board
+   has a space bar for each thumb). */
+function capsFor(ch) {
   const target = ch === " " ? "_space" : ch === "\n" ? "_enter" : ch.toLowerCase();
-  /* Find the cap by physical key first. That lights the right cap for
-     a shifted character ("!" is the 1 key), for a capital whose lower
-     case is not a simple toLowerCase() (Turkish dotted capital I), and
-     for an accented letter the layout only reaches through its base
-     letter. The data-key lookup stays as the fallback and for the
-     token caps (a split board has a space bar for each thumb). */
   const cell = (ch === " " || ch === "\n") ? null : keyCellFor(ch, currentLayout);
   let keys = cell && cell.code ? Array.from(svg.querySelectorAll(`[data-code="${cell.code}"]`)) : [];
   if (!keys.length) keys = Array.from(svg.querySelectorAll(`[data-key="${cssEscape(target)}"]`));
-  for (const k of keys) k.classList.add("is-next");
-  /* A character on the Shift layer lights the Shift key of the other
-     hand too, where Shift is drawn. */
-  if (cell && cell.code && keys.length) {
-    const lay = getLayout(currentLayout);
-    const k = lay && (lay.codes[cell.code] || lay.extra[cell.code]);
-    const shifted = k && ch !== k.base && (ch === k.shift || (isLetter(ch) && ch !== ch.toLowerCase()));
-    if (shifted) {
-      const shiftKey = svg.querySelector(keys[0].dataset.hand === "right" ? '[data-key="_shift-l"]' : '[data-key="_shift-r"]');
-      if (shiftKey) shiftKey.classList.add("is-next");
+  return { keys, cell };
+}
+
+/* highlightChar(ch) — show the next expected key. Pass null to clear. */
+export function highlightChar(ch) {
+  if (!svg || mode !== "next") return;
+  /* The caps that should be lit, so that a cap that stays lit is left
+     as it is (a repeated letter does not flash), and the rest change. */
+  const want = new Set();
+  let cell = null;
+  if (ch) {
+    const found = capsFor(ch);
+    cell = found.cell;
+    for (const k of found.keys) want.add(k);
+    /* A character on the Shift layer lights the Shift key of the other
+       hand too, where Shift is drawn. */
+    if (cell && cell.code && found.keys.length) {
+      const lay = getLayout(currentLayout);
+      const k = lay && (lay.codes[cell.code] || lay.extra[cell.code]);
+      const shifted = k && ch !== k.base && (ch === k.shift || (isLetter(ch) && ch !== ch.toLowerCase()));
+      if (shifted) {
+        const shiftKey = svg.querySelector(found.keys[0].dataset.hand === "right" ? '[data-key="_shift-l"]' : '[data-key="_shift-r"]');
+        if (shiftKey) want.add(shiftKey);
+      }
     }
+  }
+  svg.querySelectorAll(".live-kb__key.is-next").forEach((k) => { if (!want.has(k)) litOff(k, "next", "is-next"); });
+  for (const k of want) if (!k.classList.contains("is-next")) litOn(k, "next", "is-next");
+  if (!ch) {
+    if (fingerEl) fingerEl.textContent = "";
+    return;
   }
   if (fingerEl) {
     const f = fingerForKey(ch, currentLayout);
@@ -172,6 +220,37 @@ export function highlightChar(ch) {
       ? `Use ${bucketLabel(f)} for ${ch === " " ? "space" : `“${ch}”`}`
       : "";
   }
+}
+
+/* MISTAKES ON THE KEYS (release 304). A wrong key shows where it went:
+   the key that should have been pressed glows warm (is-missed), the key
+   that was pressed is outlined (is-wrong) and shakes a little (is-shaking),
+   for 400 ms. By character, through the same lookup as the next key, so
+   the caps are the right ones on every layout. The typing engine calls
+   this from inside the key handler, so it does nothing there but ask for
+   a frame; the marks are put on in that frame. Each cap asks the flash
+   guard first (viz/flash-guard.js): a cap that would flash a fourth time
+   in a second is held as it is. Nothing is drawn in the "static" mode,
+   which lights nothing. With reduced motion (the device's, or the switch
+   in Settings) the same marks show and nothing moves (live-aids.css). */
+export function markMistake(pressed, expected) {
+  if (!svg || mode === "static") return;
+  requestAnimationFrame(() => showMistake(pressed, expected));
+}
+function showMistake(pressed, expected) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!svg || !host || host.hidden) return;
+  const want = typeof expected === "string" && expected ? capsFor(expected).keys : [];
+  const hit = typeof pressed === "string" && pressed && pressed !== expected ? capsFor(pressed).keys : [];
+  const mark = (cap, reason, cls, shake) => {
+    const fresh = !cap.classList.contains(cls);
+    if (fresh && !litOn(cap, reason, cls)) return;
+    if (fresh && shake) cap.classList.add("is-shaking");
+    clearTimeout(cap[`_${reason}Timer`]);
+    cap[`_${reason}Timer`] = setTimeout(() => { litOff(cap, reason, cls); cap.classList.remove("is-shaking"); }, MISS_MS);
+  };
+  for (const cap of want) mark(cap, "missed", "is-missed", !hit.length);
+  for (const cap of hit) mark(cap, "wrong", "is-wrong", true);
 }
 
 /* The label a cap prints, for the label style. */
@@ -186,6 +265,7 @@ function capLabel(cap) {
 function buildSvg(layoutName) {
   if (!svg) return;
   svg.innerHTML = "";
+  guard.reset();
   shiftView = false;
   svg.classList.toggle("live-kb__svg--numpad", layoutName === "numpad");
   if (layoutName === "numpad") {
@@ -194,6 +274,9 @@ function buildSvg(layoutName) {
   const id = getLayout(layoutName) ? layoutName : "qwerty";
   const { caps } = keyboardCaps(id, currentLook);
   svg.setAttribute("viewBox", viewBoxFor(id, currentLook));
+  /* The keys where the index fingers rest carry a small ridge, as on a
+     hardware keyboard (keyboard-geometry.js, homeBumps). */
+  const bumps = new Set(homeBumps(id));
 
   for (const cap of caps) {
     const x = cap.x * PITCH_X;
@@ -218,6 +301,10 @@ function buildSvg(layoutName) {
     } else {
       g.appendChild(el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
     }
+    if (cap.code && bumps.has(cap.code)) {
+      g.setAttribute("data-home", "true");
+      g.appendChild(bump(x + w / 2, y));
+    }
     const label = capLabel(cap);
     if (label || cap.kind === "char") {
       const t = el("text", { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5), "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
@@ -234,6 +321,7 @@ function buildSvg(layoutName) {
    finger the same way the main-board keyboard does. There is no
    spacebar on a numpad, so none is drawn. */
 function buildNumpad() {
+  const bumps = new Set(homeBumps("numpad"));
   const cellW = 60, cellH = 52, gap = 6, pad = 12;
   svg.setAttribute("viewBox", viewBoxFor("numpad"));
 
@@ -249,8 +337,18 @@ function buildNumpad() {
     const t = el("text", { x: x + w / 2, y: y + h / 2 + 7, "text-anchor": "middle", class: "live-kb__lbl live-kb__lbl--big" });
     t.textContent = k.label || k.ch;
     g.appendChild(t);
+    if (bumps.has(k.ch)) {
+      g.setAttribute("data-home", "true");
+      g.appendChild(bump(x + w / 2, y));
+    }
     svg.appendChild(g);
   }
+}
+
+/* The home row ridge: a short bar near the top edge of the cap, above
+   the letter, where no letter's top or tail reaches it at any size. */
+function bump(cx, top) {
+  return el("rect", { x: cx - 8, y: top + 6, width: 16, height: 4, rx: 2, ry: 2, class: "live-kb__bump" });
 }
 
 function el(tag, attrs = {}) {

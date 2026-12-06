@@ -13,8 +13,9 @@
 ---
 {#- Your cache (plans/guerrilla-theme.md, "Outfitting, kits and holidays";
     plans/boards.md, "GuerillaCoin and the Supply Depot"), in both builds:
-    your picture large with what it wears, then every item you own, by
-    slot, each a button that puts it on or takes it off, then your kits.
+    your picture large with what it wears, a switch of You, Keyboards and Quarters,
+    then every item you own, by group, each a row that opens the one sheet
+    for every thing, then your kits.
     Worked out in this browser from the open profile; pages/cache-page.js
     draws it. -#}
 {% import "partials/you/macros.njk" as you %}
@@ -54,39 +55,56 @@
   </div>
   {%- endif %}
 
-  {#- Which slot to show (the Apple way, family F, 23 November 2026): a
-      quiet row holding one list, in place of a row of chips, since
-      there can be nine choices (All and eight slots). -#}
-  <div class="glist cache-filter" data-cache-filter hidden>
-    <div class="glist__rows">
-      <label class="glist__row"><span class="glist__label">Show</span><select id="cache-slot" name="cache-slot" data-cache-slot></select></label>
+  {#- The switch (release 301, WQ4): You or Quarters, in place of the slot
+      filter (a quiet row holding a list). The one shown is kept for the
+      visit and shared with the Supply Depot. A thing's row opens the one
+      sheet for every thing, so a row has no chevron. -#}
+  {{ apple.seg("Part of your cache", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Quarters"]], "you", "part", { id: "cache-part", cls: "cache-part" }) }}
+  <div data-cache-panel="you">
+    <div class="cache-items" data-cache-items></div>
+    {{ apple.empty("Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.", "Supply Depot", { href: "/you/depot/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
+    <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
+      <div class="glist__group">
+        <h2 class="glist__title" id="cache-kits-h">Kits</h2>
+        <ul class="glist__rows" data-cache-kit-rows></ul>
+        <form class="cache-kits__save" data-cache-kit-form>
+          <label for="cache-kit-name" class="visually-hidden">Name for this outfit</label>
+          <input type="text" id="cache-kit-name" maxlength="24" autocomplete="off" placeholder="Name this outfit">
+          <button type="submit" class="btn">Save as a kit</button>
+        </form>
+        <p class="glist__footnote" data-cache-kit-note>Save what you wear now, then wear it again with one press. Up to six kits.</p>
+      </div>
+    </section>
+  </div>
+  {#- Keyboards (release 303, WQ6): the keyboards you own, by their groups,
+      each row its drawing, its name and whether it is on your desk. -#}
+  <div data-cache-panel="keyboards" hidden>
+    <div class="cache-items" data-cache-keyboards></div>
+    <p class="cache-note" data-cache-keyboards-empty hidden>You own no keyboard yet. The Supply Depot sells them.</p>
+  </div>
+  <div data-cache-panel="quarters" hidden>
+    <div class="cache-items" data-cache-quarters></div>
+    <p class="cache-note" data-cache-quarters-empty hidden>You own nothing for your quarters yet. The Supply Depot sells things for them.</p>
+  </div>
+
+  {#- Where to go from here: the Supply Depot, and with accounts the
+      Trading Post. A row that goes to another page has a chevron right. -#}
+  <div class="glist ap-rows cache-foot">
+    <div class="glist__group">
+      <ul class="glist__rows">
+        <li><a class="glist__row" href="/you/depot/"><span class="glist__label">Supply Depot</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- if site.accounts.enabled %}
+        <li><a class="glist__row" href="/you/trading-post/"><span class="glist__label">Trading Post</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+        {%- endif %}
+      </ul>
     </div>
   </div>
-  <div class="cache-items" data-cache-items></div>
-  {{ apple.empty("Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.", "Supply Depot", { href: "/you/depot/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
-
-  <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
-    <div class="glist__group">
-      <h2 class="glist__title" id="cache-kits-h">Kits</h2>
-      <ul class="glist__rows" data-cache-kit-rows></ul>
-      <form class="cache-kits__save" data-cache-kit-form>
-        <label for="cache-kit-name" class="visually-hidden">Name for this outfit</label>
-        <input type="text" id="cache-kit-name" maxlength="24" autocomplete="off" placeholder="Name this outfit">
-        <button type="submit" class="btn">Save as a kit</button>
-      </form>
-      <p class="glist__footnote" data-cache-kit-note>Save what you wear now, then wear it again with one press. Up to six kits.</p>
-    </div>
-  </section>
   <noscript><p class="lib-empty">Your cache needs JavaScript: what you own is kept in your browser.</p></noscript>
 
-  <template id="cache-marks">
-    {%- for g in ["standard", "rare", "unique", "revolutionary"] %}
-    <span data-mark="{{ g }}">{{ depotArt.grade(g, 14) | safe }}</span>
-    {%- endfor %}
-  </template>
-
   {%- set cacheHelp = [
-    ["Your cache", "Every item you bought in the Supply Depot. Press one to wear it on your picture, and again to take it off."],
+    ["Your cache", "Every item you bought in the Supply Depot. The switch at the top shows You, Keyboards or Quarters. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
+    ["Keyboards", "The keyboards you own, each with whether it is on your desk. Press one to put it on the desk of your quarters or take it off, or to sell it back. One keyboard sits on the desk at a time, and your gorilla keeps its own."],
+    ["Quarters", "The things, kinds, styles and frames you own for your quarters, each with where it is. Press one to place it in your quarters or put it away, or to sell back a thing or frame you bought."],
     ["Gear", "Hats, glasses, things at the neck and on the back, and flags: a camp flag or a country flag. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
     ["Country flags", "A country flag flies in place of a camp flag, one flag at a time. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
     ["Small pictures", "Gear that breaks the circle shows on pictures of 96 pixels and up, such as Your picture and the head of You. A frame, a bandana, face paint and the face-and-body details show everywhere, even on the You button."],

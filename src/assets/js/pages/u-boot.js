@@ -180,11 +180,33 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
+  paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
   paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
   paintRating(data.rating);
   paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
+}
+
+/* Your keyboard (release 303, WQ6; plans/keyboards.md): the one on the
+   desk of their quarters, shown on its stand under a spotlight, with
+   Show my keyboard on. The summary names only an id of the site's own
+   list; the drawing is the site's own (keyboards/draw.js). Nothing here
+   when the part is off or the id is not one this site sells. */
+async function paintKeyboard(s, sh) {
+  const sec = $("u-keyboard-h").closest("section");
+  sec.hidden = true;
+  const id = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
+  if (!id) return;
+  const K = await import("../keyboards/draw.js");
+  const info = K.keyboardInfo(id);
+  if (!info) return;
+  const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "";
+  await K.loadKeyboardArt();
+  $("u-keyboard-art").innerHTML = K.keyboardMarkup(id, "showcase", { layout: fav && K.layoutOf({ preferences: { layout: fav } }) === fav ? fav : "qwerty" });
+  $("u-keyboard-art").closest("figure").setAttribute("aria-label", `Keyboard: ${info.name}`);
+  $("u-keyboard-name").textContent = info.name;
+  sec.hidden = false;
 }
 
 /* Your quarters (plans/quarters.md, Q2b; quarters board 1, decisions
@@ -216,7 +238,19 @@ async function paintQuarters(s, data, sh) {
       if (piece) art = { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the ${frameById(clean.frame).name.replace(/^./, (c) => c.toLowerCase())}` };
     } catch { art = null; }
   }
-  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art });
+  /* The keyboard on the desk, while Show my keyboard is on (the summary
+     carries it only then): its drawing loads here, with the room. */
+  let keyboard = null;
+  const kid = sh.keyboard && q.places && typeof q.places.keyboard === "string" ? q.places.keyboard : "";
+  if (kid) {
+    try {
+      const K = await import("../keyboards/draw.js");
+      await K.loadKeyboardArt();
+      const info = K.keyboardInfo(kid);
+      if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty" }), name: info.name };
+    } catch { keyboard = null; }
+  }
+  const room = publicRoom(q, { keyboard, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and

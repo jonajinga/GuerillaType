@@ -307,7 +307,7 @@ export async function mountSettings({ signal } = {}) {
     /* The input extras (plans/parity.md, section 6), off by default. */
     "oppositeShift", "britishSpelling",
     "layoutEmulate",   // M7b: type through the selected layout's key map
-    "showVirtualKeyboard", "keyboardFingerColors",
+    "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill",
     "mobileKeyboard",
     "showTicker", "hideUI", "hideToolbar", "autoScroll",
     /* Auto-advance group. Not part of the per-mode autoAdvance map

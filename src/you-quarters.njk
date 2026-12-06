@@ -105,8 +105,8 @@
   {#- Choose what stands in a place, or the kind, or the step's style
       (release 230): a grid of picture cards, what you own to choose with
       one press, what you do not with its price or its achievement, which
-      opens a card of its own (data-q-detail) with the way to the Supply
-      Depot. pages/quarters-page.js fills both. -#}
+      opens the one sheet for every thing (partials/you/item-sheet.njk) with
+      the way to the Supply Depot. pages/quarters-page.js fills both. -#}
   <dialog class="sheet dialog quarters-sheet qsheet" id="quarters-sheet" aria-labelledby="quarters-sheet-title">
     <div class="sheet__grip" aria-hidden="true"></div>
     <div class="sheet__head dialog__head">
@@ -123,7 +123,6 @@
         <div class="qsheet__foot" data-quarters-sheet-foot></div>
         <p class="qsheet__note" data-quarters-sheet-note role="status"></p>
       </div>
-      <div class="qdetail" data-q-detail hidden></div>
     </div>
   </dialog>
 
@@ -141,7 +140,6 @@
         </fieldset>
         <p class="qsheet__note" data-quarters-look-note role="status"></p>
       </div>
-      <div class="qdetail" data-q-detail hidden></div>
     </div>
   </dialog>
   {#- The Art place (release 253): the pictures first, under one row of
@@ -173,7 +171,7 @@
       {#- The frames, from the Frame button: release 230's cards, the
           Depot's frames a link away. -#}
       <div class="qframes" data-q-frames hidden>
-        <button type="button" class="btn btn--small qdetail__back" data-q-frames-back>{% inlineSvg "chevron-left" %}<span>Back</span></button>
+        <button type="button" class="btn btn--small qsheet__back" data-q-frames-back>{% inlineSvg "chevron-left" %}<span>Back</span></button>
         <h3 class="qframes__title" tabindex="-1">Frame</h3>
         <fieldset class="quarters-sheet__set">
           <legend class="visually-hidden">Frame</legend>
@@ -181,7 +179,6 @@
         </fieldset>
         <div class="qsheet__foot" data-quarters-art-shop></div>
       </div>
-      <div class="qdetail" data-q-detail hidden></div>
     </div>
   </dialog>
   <template id="quarters-marks"><span data-mark="coin">{{ depotArt.coin(16) | safe }}</span></template>
@@ -202,4 +199,5 @@
   {%- if site.accounts.enabled %}{% set quartersHelp = quartersHelp.concat([["Your devices", "Signed in, your quarters reach your other devices with your profile."]]) %}{% else %}{% set quartersHelp = quartersHelp.concat([["Kept here", "Your quarters stay in this browser, with your profile."]]) %}{% endif %}
   {{ you.help("quarters-help", "How quarters work", quartersHelp, "quarters-about", "guerillacoin") }}
 </div>
+{% include "partials/you/item-sheet.njk" %}
 <script type="module" src="/assets/js/pages/quarters-page.js?v={{ cssVersion }}"></script>

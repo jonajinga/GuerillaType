@@ -123,6 +123,7 @@ export const DEFAULTS = {
   "pref-keyboardKeys": "numbers",
   "pref-mobileKeyboard": false,
   "pref-keyboardFingerColors": true,
+  "pref-keyboardStill": false,
   "pref-handGuide": "lessons",
   "pref-showTicker": false,
   "pref-testBar": "shown",   // one list for the two below, which stay as its aliases (pages/settings-typing.js)
@@ -414,6 +415,7 @@ export const KEYWORDS = {
   "reset-settings": "reset defaults factory restore",
   "pref-showVirtualKeyboard": "keymap virtual keyboard",
   "pref-keyboardFingerColors": "finger colors colours",
+  "pref-keyboardStill": "reduce motion reduced still shake animation mistakes keymap virtual keyboard",
   "pref-mobileKeyboard": "phone mobile tablet touch soft keyboard typing keyboard tap dvorak colemak layout custom keyboard",
   "pref-physicalKeyboard": "tablet ipad bluetooth keyboard",
   "pref-soundMuted": "mute unmute silence silent quiet sound off on audio",

@@ -204,7 +204,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false });
+    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
@@ -336,5 +336,21 @@ describe("public profile: the curve and the places (release 36)", () => {
     await call("PUT", "/me/public", me.h, { profileId: PROFILE, summary: { show: { records: true, ranks: true } } });
     const on = await (await call("GET", `/u/${me.u.handle}`, anonHeaders())).json<any>();
     expect(on.ranks.map((e: any) => [e.board, e.period, e.rank, e.total])).toEqual([["time-30", wk, 2, 2]]);
+  });
+});
+
+describe("public profile: your keyboard (release 303)", () => {
+  it("keeps a keyboard id only while Show my keyboard is on, and only a keyboard's id", () => {
+    const kb = (show: Record<string, boolean>, keyboard: unknown) => cleanSummary({ show, keyboard }).keyboard;
+    expect(kb({ keyboard: true }, "keyboard-form-60")).toBe("keyboard-form-60");
+    // Off, an item that is no keyboard, or a made-up id, leaves it out.
+    expect(kb({ keyboard: false }, "keyboard-form-60")).toBeUndefined();
+    expect(kb({ keyboard: true }, "frame-rope")).toBeUndefined();
+    expect(kb({ keyboard: true }, "keyboard-nothing")).toBeUndefined();
+    expect(kb({ keyboard: true }, 7)).toBeUndefined();
+    // The desk place goes with it: turned off, the quarters part no longer names the keyboard.
+    const q = (on: boolean) => cleanSummary({ show: { quarters: true, keyboard: on }, quarters: { step: 3, kind: "field", places: { keyboard: "keyboard-form-60" } } }).quarters!.places;
+    expect(q(true)).toEqual({ keyboard: "keyboard-form-60" });
+    expect(q(false)).toEqual({});
   });
 });

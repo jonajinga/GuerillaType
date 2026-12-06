@@ -87,11 +87,15 @@ export interface Summary {
   /* Release 196 on (plans/quarters.md, Q2b; engine/quarters-public.js):
      your quarters, as ids from the quarters' own lists and two dates. */
   quarters?: { step: number; kind: string; style?: string; places: Record<string, string | QuartersArt>; since?: string; day?: string };
+  /* Release 303 (WQ6; plans/keyboards.md): the keyboard on the desk of
+     their quarters, a keyboard of the Supply Depot by id. Kept only
+     while Show my keyboard is on, and then in the room's desk too. */
+  keyboard?: string;
 }
 /* The Art place (release 253): the site's background pictures by id, a
    frame of the list, and how often the art changes. */
 export interface QuartersArt { pieces: string[]; frame: string; every: string }
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters"] as const;
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard"] as const;
 export const CURVE_MINUTES = ["1", "5", "10", "20", "30", "60"] as const;
 /* The most boards a profile lists its places on. */
 export const MAX_PLACES = 24;
@@ -200,8 +204,14 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
   }
   if (out.show?.quarters) {
     const q = cleanQuarters(s.quarters);
-    if (q) out.quarters = q;
+    if (q) {
+      /* the desk's keyboard follows its own switch */
+      if (!out.show.keyboard) delete q.places[KEYBOARD_PLACE];
+      out.quarters = q;
+    }
   }
+  /* A keyboard of the Depot, by id, while Show my keyboard is on. */
+  if (out.show?.keyboard && typeof s.keyboard === "string" && (itemById(s.keyboard) as { slot?: string } | null)?.slot === "keyboard") out.keyboard = s.keyboard;
   const pic = cleanPicture(s.pic);
   if (pic) out.pic = pic;
   return out;
