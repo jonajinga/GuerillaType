@@ -1035,7 +1035,7 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
   pageK.on("request", (req) => {
     let body = "";
     try { body = req.postData() || ""; } catch { body = ""; }
-    seenK.push({ url: req.url(), body, type: req.resourceType() });
+    seenK.push({ url: req.url(), body, type: req.resourceType(), method: req.method() });
   });
   await pageK.goto(FULL_URL, { waitUntil: "networkidle" });
   await waitOr((t) => pageK.waitForFunction(() => window.__ttGhost && window.__ttReplay && window.__ttReplay.ready, null, { timeout: t }),
@@ -1184,8 +1184,15 @@ console.log("\nK. Type this test: the same test, their run as a ghost, a run of 
 
   const during = seenK.slice(typingMark);
   const origin = new URL(B).origin;
-  const off = during.filter((r) => !r.url.startsWith(origin) && !/^(data|blob|about):/.test(r.url));
-  chk(off.length === 0, "K. typing on /r/ talks to no other host, and loads no third-party script",
+  /* Since release 311 every typing page reports a finished run to the
+     site totals (the owner asked that every typing page report; Privacy,
+     "site totals"): one POST to the account service's /totals/run,
+     without credentials. That record is allowed, and the check below
+     still holds that no request carries the text. Nothing else leaves. */
+  const api = await pageK.evaluate(() => (document.querySelector('meta[name="gt-api"]') || {}).content || "").catch(() => "");
+  const totals = (r) => !!api && r.url === `${api.replace(/\/$/, "")}/totals/run` && r.method === "POST";
+  const off = during.filter((r) => !r.url.startsWith(origin) && !/^(data|blob|about):/.test(r.url) && !totals(r));
+  chk(off.length === 0, "K. typing on /r/ talks to no other host but the site totals' record, and loads no third-party script",
     off.map((r) => r.url.slice(0, 70)).join(" | ") || `${during.length} requests, all this site's`);
   const carriers = during.filter((r) => {
     const hay = `${r.url} ${r.body}`;
