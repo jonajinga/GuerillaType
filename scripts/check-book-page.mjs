@@ -324,6 +324,30 @@ for (const [url, kind] of DETAILS) {
   }
 }
 
+console.log("\nE2. the way back names a book opened from its page");
+{
+  /* Once something is saved, a book's page keeps its name (tt:book-first),
+     so the typing test's way back says it from the first paint: on the
+     first visit too, not only the second. Nothing is kept before that. */
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent: PHONE_UA });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`way back: ${e.message}`));
+  await page.goto(B + "/library/39-steps/", { waitUntil: "load" });
+  const before = await page.evaluate(() => localStorage.getItem("tt:book-first"));
+  chk(before === null, "a book's page keeps nothing before the first save", String(before).slice(0, 80));
+  /* The first save, made the way the site makes it (profiles.js). */
+  await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.saveProfiles(m.getProfiles()); });
+  await page.reload({ waitUntil: "load" });
+  const kept = await page.evaluate(() => { try { return (JSON.parse(localStorage.getItem("tt:book-first") || "[]") || []).find((x) => x && x.s === "39-steps") || null; } catch { return null; } });
+  chk(!!kept && !!kept.n && !!kept.t, "after a save, the book's page keeps its name for the way back", JSON.stringify(kept));
+  /* The label the early script draws, read before any module runs. */
+  await page.addInitScript(() => { document.addEventListener("DOMContentLoaded", () => { const l = document.querySelector("#tt-back-link .tt-back-link__label"); window.__firstBack = l ? l.textContent : null; }, { once: true }); });
+  await page.goto(B + "/practice/?book=39-steps&ch=0&page=0", { waitUntil: "load" });
+  const first = await page.evaluate(() => window.__firstBack);
+  chk(!!kept && first === "Back to " + kept.n, "the typing test's way back names the book at first paint", JSON.stringify(first));
+  await ctx.close();
+}
+
 console.log("\nF. no errors");
 chk(errors.length === 0, "no page threw an error", errors.slice(0, 3).join(" | "));
 

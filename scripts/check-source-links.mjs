@@ -21,7 +21,8 @@
         links them); /authors/ lists every author once; the library page,
         the site map and the search's list reach it.
      C. In a browser (with BASE_URL): an author's entry, its links and the
-        quotes list it opens; a quote's author and work under the text on
+        quotes list it opens; its quotes shown whole, with no ellipsis the
+        quote's own text lacks; a quote's author and work under the text on
         the practice page, with names a screen reader can say, reached by
         Tab; following one in the middle of a run pauses the run; a quote
         whose work is not here has no link; the reader's byline; the site
@@ -273,6 +274,29 @@ if (B) {
     const count = await page.evaluate(() => Number((document.getElementById("quotes-count").textContent.match(/[\d,]+/) || ["0"])[0].replace(/,/g, "")));
     chk(count === Number(ql[1].match(/\d+/)[0]), "the quotes list it opens holds that many, all theirs", `${count}, "${ql[1]}"`);
   }
+  /* Its quotes, whole (CLAUDE.md, "Text is never cut off"): each quote an
+     author's page shows is the quote's own text, with no ellipsis that
+     the text does not have. On the entry above, and on the three whose
+     shown quotes are the longest. */
+  const quoteText = new Map(quotes.map((x) => [String(x.id), String(x.text)]));
+  const flat = (t) => t.replace(/[ \t]*\n+[ \t]*/g, " / ");
+  const longest = X.authors.filter((a) => a.quoteSample && a.quoteSample.length && a.slug !== twain.slug)
+    .map((a) => [a.slug, Math.max(...a.quoteSample.map(([, t]) => String(t).length))]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s]) => s);
+  const cut = [];
+  let shown = 0;
+  for (const slug of [twain.slug, ...longest]) {
+    await page.goto(`${B}/authors/?a=${slug}`, { waitUntil: "load" });
+    await page.waitForSelector("#author-works .author-works", { timeout: 15000 }).catch(() => {});
+    const rows = await page.evaluate(() => [...document.querySelectorAll(".author-works__list--quotes a")].map((a) => [new URL(a.href).searchParams.get("qid"), a.textContent]));
+    for (const [qid, text] of rows) {
+      shown++;
+      const src = quoteText.get(String(qid));
+      if (src == null) { cut.push(`${slug}: quote ${qid} is not in the quotes`); continue; }
+      if (/(…|\.\.\.)\s*$/.test(text) && !/(…|\.\.\.)\s*$/.test(src)) cut.push(`${slug}: quote ${qid} ends in an ellipsis its text does not have: "${text.slice(-40)}"`);
+      else if (text !== flat(src)) cut.push(`${slug}: quote ${qid} is not shown whole: "${text.slice(0, 40)}"`);
+    }
+  }
+  chk(shown > 4 && !cut.length, `an author's page shows each of its quotes whole, with no ellipsis its text lacks (${shown} quotes on ${1 + longest.length} pages)`, cut.slice(0, 4).join(" | "));
   await page.goto(`${B}/authors/?a=no-such-author`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   const none = await page.evaluate(() => [document.getElementById("author-missing").textContent, getComputedStyle(document.getElementById("author-index")).display]);
