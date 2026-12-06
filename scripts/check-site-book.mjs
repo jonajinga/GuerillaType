@@ -346,7 +346,7 @@ if (B) {
       const { ctx, p, sent } = await page(ANSWER);
       await typeSome(p, `/practice/?book=${book.slug}&ch=0&page=0`);
       const rec = records(sent)[0] || {};
-      chk(rec.m === "book" && rec.b === `${book.slug}:0` && Object.keys(rec).every((k) => ["o", "m", "l", "k", "c", "x", "s", "w", "a", "b"].includes(k)), "a run of the book sends its chapter, and nothing more", JSON.stringify(rec));
+      chk(rec.m === "book" && rec.b === `${book.slug}:0` && Object.keys(rec).every((k) => ["o", "m", "l", "k", "c", "x", "s", "w", "a", "b", "ta"].includes(k)), "a run of the book sends its chapter and its active seconds (release 311), and nothing more", JSON.stringify(rec));
       const line = await p.evaluate(() => { const e = document.getElementById("tt-site-book"); return e ? { text: e.textContent, href: (e.querySelector("a") || {}).getAttribute ? e.querySelector("a").getAttribute("href") : null } : null; });
       chk(!!line && line.text === "Your run added 640 characters to the site’s book. It is 3% typed." && line.href === SITE_BOOK_PATH, "the card says what the service added, with a link to the book", JSON.stringify(line));
       await ctx.close();

@@ -327,7 +327,7 @@ const MUST = [
   /* The boards load on open, for everyone (plans/quiet.md, section 7,
      answer 2): what that request is, and that nothing of it is kept. */
   ["/privacy/", "Opening the leaderboards page asks the account service for the board on screen: its entries.", "on"],
-  ["/privacy/", "Signed out, the request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
+  ["/privacy/", "Signed out, each request carries no cookie and nothing about you, and the service keeps no record of it", "on"],
   ["/privacy/", "Report on someone's entry sends one of three fixed reasons, never words of your own.", "on"],
   ["/privacy/", "Block hides a person's entries from you and ends any follow between you", "on"],
   /* The inbox (release 35): what a notice is, what it keeps, who can

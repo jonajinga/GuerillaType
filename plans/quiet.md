@@ -219,6 +219,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for pets (December 6, 2026).** Release 308 adds a Pets entry to "How quarters work" on Your quarters, written short. Under the owner's standing word, its word ceilings were raised by the 19 words it adds: 296 to 315 with accounts off and 298 to 317 with accounts on.
 
+**And for the keyboard that lets go (December 6, 2026).** K2 adds a Fading choice to Key labels and a switch, Hide the keyboard while I type, to Settings, Keyboard. Under the owner's standing word, /settings/keyboard/ was raised by the six words they add, in both builds (119 to 125 and 179 to 185 with accounts off, 122 to 128 and 193 to 199 with accounts on), and in screens tall at 1440 with accounts off from 1.8 to 2.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

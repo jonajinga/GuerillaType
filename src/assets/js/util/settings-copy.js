@@ -1539,10 +1539,11 @@ const KEYBOARD = {
         "pref-keyboardLabels": {
           label: "Key labels",
           shortLabel: "Labels",
-          hint: "Follow the Shift key shows each key's Shift character while you hold Shift. Blank keys help you learn the keys without reading them.",
+          hint: "Fading leaves a key blank once Stats shows you have learned it, and brings its label back when you start to miss it. Follow the Shift key shows each key's Shift character while you hold Shift.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
+            { value: "fading", label: "Fading" },
             { value: "lower", label: "Lowercase" },
             { value: "upper", label: "Capitals" },
             { value: "shift", label: "Follow the Shift key", short: "Shift" },
@@ -1578,6 +1579,13 @@ const KEYBOARD = {
           label: "Use the plain keyboard",
           shortLabel: "Plain keyboard",
           hint: "The keyboard on your desk, if you have one, gives its keycap and case colors to the on-screen keyboard and to the key map in Stats. Turn this on to keep both plain.",
+          guide: "keyboard-settings",
+          oldNames: [],
+        },
+        "pref-keyboardHidden": {
+          label: "Hide the keyboard while I type",
+          shortLabel: "Hide it while typing",
+          hint: "The keyboard goes out of sight with your first key, and comes back at a mistake until you type two seconds without one.",
           guide: "keyboard-settings",
           oldNames: [],
         },

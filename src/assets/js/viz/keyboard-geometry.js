@@ -41,16 +41,18 @@
    LABELS. "lower" prints each key's unshifted character, "upper" a
    letter's capital (the layout's own Shift character, so Turkish ı
    shows I and i shows İ), "blank" prints nothing, for practice without
-   looking, and "shift" prints the unshifted layer and switches to the
-   Shift layer while Shift is held (viz/live-keyboard.js). */
+   looking, "shift" prints the unshifted layer and switches to the
+   Shift layer while Shift is held (viz/live-keyboard.js), and "fading"
+   prints each letter's lowercase until the person has learned the key,
+   then nothing (release 312; viz/key-fade.js says which). */
 
 import { layoutRows, getLayout, ROW_CODES } from "../engine/layouts.js";
 import { REGISTRY } from "../engine/layout-registry.js";
 
 export const KB_SHAPES = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
-export const KB_LABELS = ["lower", "upper", "blank", "shift"];
+export const KB_LABELS = ["lower", "upper", "blank", "shift", "fading"];
 export const KB_KEYS = ["letters", "numbers", "full"];
-export const KB_LOOK_DEFAULTS = { shape: "staggered", labels: "lower", keys: "numbers" };
+export const KB_LOOK_DEFAULTS = { shape: "staggered", labels: "fading", keys: "numbers" };
 
 /* The three choices from a profile's preferences, each one of its
    allowed values, so a stored value from a future or broken profile
