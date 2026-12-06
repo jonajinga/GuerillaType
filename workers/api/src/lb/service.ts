@@ -51,7 +51,7 @@ import type { Env } from "../env.js";
    season's Service board, from the season rows here (seasonPlaces).
 
    Remove my entries deletes every row here; the account's deletion
-   cascades. Tables are made on first use as well as by migration 0078. */
+   cascades. Tables are made on first use as well as by migration 0080. */
 
 const CREATE = [
   `CREATE TABLE IF NOT EXISTS service_points (
