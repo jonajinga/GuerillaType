@@ -2,8 +2,9 @@
    "Outfitting, kits and holidays"). Both builds.
 
    Your picture large, wearing what you chose, with the gear counted
-   ("Gear 2 of 4"); then a switch of two parts, You and Quarters
-   (release 301, WQ4; plans/wave-quarters.md), the one shown kept for the
+   ("Gear 2 of 4"); then a switch of three parts, You, Keyboards and
+   Quarters (release 301, WQ4, and Keyboards in 303, WQ6;
+   plans/wave-quarters.md), the one shown kept for the
    visit and shared with the Supply Depot; then what you own as quiet
    rows by group (the groups in the one order every place uses), each
    row its picture, its name and where it is at the right ("Worn", "On
@@ -19,6 +20,8 @@ import { itemById, ownedIds, MAX_GEAR, gearCount } from "../engine/depot.js";
 import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, codenameFlagOn, setCodenameFlag, myLedger } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { allEntries, stateOf, drawEntry, openQuarters, SECTIONS } from "./depot-quarters.js";
+import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, stateOf as keyboardState, openKeyboard } from "./depot-keyboards.js";
+import { fillKeyboards } from "../keyboards/draw.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg, outfitSvg } from "../og/outfit.js";
@@ -43,9 +46,10 @@ const GROUPS = [
 ];
 /* The switch: shared with the Supply Depot, and named by an address. */
 const PART_KEY = "tt:thing-part";
-const partOfHash = (h) => (/^#q-/.test(h) ? "quarters" : /^#[a-z]/.test(h) ? "you" : "");
+const PARTS = ["you", "keyboards", "quarters"];
+const partOfHash = (h) => (/^#q-/.test(h) ? "quarters" : /^#keyboard-/.test(h) ? "keyboards" : /^#[a-z]/.test(h) ? "you" : "");
 let part = "you";
-try { part = sessionStorage.getItem(PART_KEY) === "quarters" ? "quarters" : "you"; } catch {}
+try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch {}
 part = partOfHash(location.hash) || part;
 
 function wearer() {
@@ -57,6 +61,8 @@ function paint() {
   const p = getActive();
   if (!p) return;
   const owned = ownedIds(p);
+  /* Gear is what the picture can wear; a keyboard sits on the desk. */
+  const gearOwned = owned.filter((id) => itemById(id).slot !== "keyboard");
   const worn = myWorn(p);
   const s = readSessionCache();
   const handle = (s && s.user && s.user.handle) || "";
@@ -65,7 +71,7 @@ function paint() {
   const g = gearCount(worn);
   q("[data-cache-count]").textContent = `Gear ${g} of ${MAX_GEAR}`;
   q("[data-cache-worn]").textContent = worn.length ? `Wearing ${list(worn.map((id) => itemById(id).name.replace(/^./, (c) => c.toLowerCase())))}.` : "Nothing worn.";
-  q("[data-cache-nopic]").hidden = !!wearer() || !owned.length;
+  q("[data-cache-nopic]").hidden = !!wearer() || !gearOwned.length;
   /* Show my flag beside my codename (accounts only): once a country
      flag is yours. */
   const flagRow = q("[data-cache-flag]");
@@ -98,7 +104,27 @@ function paint() {
     return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(grp.title)}</h2><ul class="glist__rows">${rows}</ul></div></section>`;
   }).join("");
   if (focusId) { const b = itemsEl.querySelector(`[data-more="${CSS.escape(focusId)}"]`); if (b) b.focus(); }
-  q("[data-cache-empty]").hidden = owned.length > 0 || part !== "you";
+  q("[data-cache-empty]").hidden = gearOwned.length > 0 || part !== "you";
+
+  /* What you own as keyboards (the Keyboards part): by their groups, each
+     with its drawing and whether it is on your desk. */
+  const mineK = keyboardEntries(p).filter((e) => e.mine);
+  const kEl = q("[data-cache-keyboards]");
+  const kFocus = document.activeElement && kEl.contains(document.activeElement) ? document.activeElement.dataset.keyboard : "";
+  kEl.innerHTML = KEYBOARD_SECTIONS.map((sec) => {
+    const mine = mineK.filter((e) => e.slot === sec.slot);
+    if (!mine.length) return "";
+    const gid = `cache-${sec.slot}-h`;
+    return `<section class="glist ap-rows cache-group" aria-labelledby="${gid}"><div class="glist__group"><h2 class="glist__title" id="${gid}">${htmlEscape(sec.head)}</h2><ul class="glist__rows">`
+      + mine.map((e) => { const st = keyboardState(e, p); return `<li id="${htmlEscape(e.key)}"><button type="button" class="glist__row cache-row" data-keyboard="${htmlEscape(e.key)}" aria-haspopup="dialog">`
+        + `<span class="cache-row__art cache-row__art--kb kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="96" aria-hidden="true"></span>`
+        + `<span class="glist__label cache-row__name">${htmlEscape(e.name)}</span>`
+        + `<span class="glist__value cache-row__state">${st.placed ? "On your desk" : `<span class="visually-hidden">Not on your desk</span>`}</span></button></li>`; }).join("")
+      + `</ul></div></section>`;
+  }).join("");
+  q("[data-cache-keyboards-empty]").hidden = mineK.length > 0 || part !== "keyboards";
+  if (kFocus) { const b = kEl.querySelector(`[data-keyboard="${CSS.escape(kFocus)}"]`); if (b) b.focus(); }
+  fillKeyboards(kEl);
 
   /* What you own for your quarters (the Quarters part): the things, the
      kinds, the styles and the frames, each with where it is. */
@@ -128,7 +154,7 @@ function paint() {
 
   /* Kits. */
   const kitsEl = q("[data-cache-kits]");
-  kitsEl.hidden = !owned.length;
+  kitsEl.hidden = !gearOwned.length;
   const kits = myKits(p);
   const rows = q("[data-cache-kit-rows]");
   const kitFocus = document.activeElement && rows.contains(document.activeElement) ? document.activeElement.dataset.kit : "";
@@ -179,11 +205,18 @@ const sellQuarters = async (key) => {
   if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
   return r;
 };
+/* A keyboard is a Depot item, sold back by gear's road (an item, not a key). */
+const sellKeyboard = async (it) => {
+  const r = await sellBackWhereKept(it);
+  if (ACCOUNTS) { const m = await import("../social/trade-sync.js"); const v = m.keptPurse(); purseCoins = v ? v.coins : null; }
+  return r;
+};
+const keyboardCtx = { balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance), say, changed: () => paint(), onClose: () => {}, sell: sellKeyboard };
 const quartersCtx = { balanceNow: () => (purseCoins != null ? purseCoins : (myLedger() || { balance: 0 }).balance), say, changed: () => paint(), onClose: () => {}, sell: sellQuarters };
 root.addEventListener("click", (e) => {
   const sw = e.target.closest("[data-part]");
   if (sw) {
-    part = sw.dataset.part === "quarters" ? "quarters" : "you";
+    part = PARTS.includes(sw.dataset.part) ? sw.dataset.part : "you";
     try { sessionStorage.setItem(PART_KEY, part); } catch {}
     paint();
     return;
@@ -192,6 +225,8 @@ root.addEventListener("click", (e) => {
      sell it back. */
   const more = e.target.closest("[data-more]");
   if (more && sheet) { sheet.ownIt(more.dataset.more); return; }
+  const kb = e.target.closest("[data-keyboard]");
+  if (kb) { const en = keyboardEntries(getActive()).find((x) => x.key === kb.dataset.keyboard); if (en) openKeyboard(en, keyboardCtx); return; }
   const thing = e.target.closest("[data-thing]");
   if (thing) { const en = allEntries(getActive()).find((x) => x.key === thing.dataset.thing); if (en) openQuarters(en, quartersCtx); return; }
   const k = e.target.closest("[data-kit]");

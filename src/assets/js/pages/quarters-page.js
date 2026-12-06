@@ -25,6 +25,7 @@ import { roomState } from "../engine/quarters-state.js";
 import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { deskMarkup, fillKeyboards } from "../keyboards/draw.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
 import { sheetCore } from "../social/item-sheet.js";
@@ -160,6 +161,9 @@ function drawRoom(p, kind, step, places, values, art) {
   const rs = roomState(p, new Date(), { accounts: !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in") });
   const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: rs.trophies, lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null,
     calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission, bests: rs.bests, reading: rs.reading };
+  /* The keyboard on the desk (release 303, WQ6): drawn by keyboards/draw.js,
+     which loads with the first one and draws the room again once here. */
+  if (places.keyboard) { const kb = deskMarkup(places.keyboard, () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))); if (kb) o.keyboard = kb; }
   /* the Art place: the piece the frame shows now; a change fades in
      over it (fadeArt below) */
   if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
@@ -582,9 +586,10 @@ function paintSheet(place) {
   sheet.querySelector("[data-quarters-sheet-legend]").textContent = `What stands in the ${pl.name.toLowerCase()} place`;
   const entries = [];
   if (mine.length) entries.push({ id: "", key: "", name: "Nothing", mine: true, here: !here, none: true });
-  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? icon("keyboard") : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
+  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? `<span class="kb-art" data-kb="${htmlEscape(id)}" data-kb-view="card" data-kb-width="120"></span>` : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
   for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, price: priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band) });
   fillGrid(sheet, sheet.querySelector("[data-quarters-choices]"), entries, "quarters-choice");
+  if (isKey) fillKeyboards(sheet);
   /* The lead line says what the sheet needs said first: a place this
      step does not draw yet (the Tent has no window), and for the Country
      flag, whose it is or how to have one. Outside, every kind has every

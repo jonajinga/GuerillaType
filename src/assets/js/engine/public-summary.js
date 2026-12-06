@@ -45,8 +45,8 @@ import { defaultPicture } from "../util/default-picture.js";
    which the account service works out itself, so the switch is all
    this browser sends. Unset means on: showOf reads a part the profile
    does not hold as SHOW_DEFAULT says. */
-export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters"];
-export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true });
+export const SHOW_PARTS = ["records", "activity", "library", "achievements", "favorites", "curve", "ranks", "quarters", "keyboard"];
+export const SHOW_DEFAULT = Object.freeze({ records: true, activity: true, library: true, achievements: true, favorites: true, curve: true, ranks: true, quarters: true, keyboard: true });
 export const MAX_LIBRARY = 24;
 export const MAX_PINNED = 3;
 export const MAX_FAV_MODS = 3;

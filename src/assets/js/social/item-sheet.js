@@ -61,6 +61,7 @@ const WHERE = {
   cursor: "Your cursor in the typing test.",
   nameplate: "What your name sits on, under your picture on the You page.",
   effect: "Plays once on the results card when you set a new personal best.",
+  keyboard: "A whole keyboard, for the desk of your quarters.",
 };
 
 /* Where a kind of gear goes, for the pages that show gear outside the

@@ -69,14 +69,21 @@
 
    Pure: no DOM, no storage. scripts/check-depot.mjs tests it in node. */
 
-import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
+import { ITEMS as GEAR, SEASON_NAMES } from "./depot-catalog.js";
+import { KEYBOARDS } from "./keyboard-catalog.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
 import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
 
-export { ITEMS, SEASON_NAMES };
+/* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
+   the Keyboard slot: bought, sold back at half and traded as gear is, by
+   id and by grade. Each carries the definition that draws it. None is
+   worn: the body always holds the G board (the owner, November 28, 2026),
+   and a keyboard a person owns sits on the desk in their quarters. */
+export const ITEMS = Object.freeze([...GEAR, ...KEYBOARDS.map((k) => Object.freeze({ id: k.id, name: k.name, slot: "keyboard", group: k.group, grade: k.grade, season: null, ...(k.note ? { note: k.note } : {}) }))]);
+export { SEASON_NAMES };
 
 /* ---------------------------------------------------------------- *
  * Prices and rewards                                                 *
@@ -109,7 +116,12 @@ export const SLOTS = Object.freeze([
   { id: "cursor", name: "Cursor" },
   { id: "nameplate", name: "Nameplate" },
   { id: "effect", name: "Personal best effect" },
+  { id: "keyboard", name: "Keyboard" },
 ]);
+/* Owned but never worn in the picture: a keyboard sits on the desk of
+   your quarters (engine/quarters.js, the Keyboard place). */
+export const NOT_WORN = Object.freeze(["keyboard"]);
+const wearable = (it) => !!it && !NOT_WORN.includes(it.slot);
 /* One of each is worn, and none counts as gear: the frame, the bandana,
    and the four that are not drawn in the picture (release 195). */
 export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "cursor", "nameplate", "effect"]);
@@ -585,7 +597,7 @@ export function cleanWorn(worn, owned) {
   const byGroup = new Map();
   for (const id of Array.isArray(worn) ? worn : []) {
     const it = itemById(id);
-    if (!it || !have.has(id)) continue;
+    if (!wearable(it) || !have.has(id)) continue;
     const g = ONE_SLOTS.includes(it.slot) ? it.slot : `${it.slot}:${it.group || it.slot}`;
     byGroup.delete(g);
     byGroup.set(g, id);
@@ -616,7 +628,7 @@ export function toggleWorn(worn, id, owned) {
   const now = cleanWorn(worn, owned);
   if (now.includes(id)) return { worn: now.filter((x) => x !== id), removed: [] };
   const it = itemById(id);
-  if (!it || !(owned || []).includes(id)) return { worn: now, removed: [] };
+  if (!wearable(it) || !(owned || []).includes(id)) return { worn: now, removed: [] };
   const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   const rest = now.filter((x) => !same.includes(x));
   if (GEAR_SLOTS.includes(it.slot) && gearCount(rest) >= MAX_GEAR) return { worn: now, removed: [], full: true };
@@ -631,7 +643,7 @@ export function toggleWorn(worn, id, owned) {
 export function tryOn(worn, id, owned) {
   const it = itemById(id);
   const now = cleanWorn(worn, owned);
-  if (!it || now.includes(id)) return { worn: now, replaced: [] };
+  if (!wearable(it) || now.includes(id)) return { worn: now, replaced: [] };
   const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   let rest = now.filter((x) => !same.includes(x));
   const replaced = [...same];

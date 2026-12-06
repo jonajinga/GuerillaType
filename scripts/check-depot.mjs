@@ -108,8 +108,9 @@ chk(readFileSync(ART_JS, "utf8") === artSource(), "lib/og/depot-art.js is what s
 chk(readFileSync(CATALOG_JS, "utf8") === catalogSource(), "engine/depot-catalog.js is what scripts/depot-art.mjs writes");
 /* A country flag's drawing is its own file (lib/og/flags.js); check-flags
    holds those to the ISO list. */
-chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
-  `every item (${D.ITEMS.length}) has a drawing, a slot, a grade and a name`);
+const KEYBOARD_IDS = new Set((await import("../src/assets/js/engine/keyboard-catalog.js")).KEYBOARDS.map((k) => k.id));
+chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : it.slot === "keyboard" ? KEYBOARD_IDS.has(it.id) : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
+  `every item (${D.ITEMS.length}) has a drawing (a keyboard, its own art/keyboards drawing), a slot, a grade and a name`);
 chk(new Set(D.ITEMS.map((it) => it.id)).size === D.ITEMS.length, "no two items share an id");
 chk(!/var\(--ink\)|class="/.test(readFileSync(ART_JS, "utf8")), "the drawings' ink and paper are inline var(--ink-c) and var(--paper-c), with no class left");
 
@@ -510,7 +511,7 @@ if (B && built) {
       }));
       chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start, and Quarters behind the switch`, JSON.stringify(first));
       chk(first.me && first.line === "Gear 0 of 4 worn. Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
-      /* The switch (release 301, WQ4): two parts, You and Quarters, and nothing that promises what is not there. */
+      /* The switch (release 301, WQ4): three parts, You, Keyboards and Quarters, and nothing that promises what is not there. */
       const sw = await p.evaluate(async () => {
         const Q = await import("/assets/js/pages/depot-quarters.js");
         return {
@@ -521,7 +522,7 @@ if (B && built) {
           qHeads: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-sec__title')].map((h) => h.textContent), want: Q.SECTIONS.map((x) => x.head),
         };
       });
-      chk(JSON.stringify(sw.opts) === '["You:true","Quarters:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You and Quarters only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
+      chk(JSON.stringify(sw.opts) === '["You:true","Keyboards:false","Quarters:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You, Keyboards and Quarters only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
       chk(JSON.stringify(sw.qGroups) === '["Quarters"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Kinds and styles|Art frames", "Quarters holds the shelves Furniture, Walls and floors, Outside, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
       if (theme === "light" && width === 390) {
         await p.click('#depot-part [data-part="quarters"]');
@@ -531,6 +532,22 @@ if (B && built) {
         await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
         const q2 = await p.evaluate(() => document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed"));
         chk(q1.you && !q1.q && q1.pressed === "true" && q2 === "true", "choosing Quarters shows its part and the visit remembers it", JSON.stringify([q1, q2]));
+        /* Keyboards (release 303, WQ6): the third part, six shelves, each keyboard a card with its own drawing and a Buy named for its price. */
+        await p.click('#depot-part [data-part="keyboards"]');
+        await p.waitForTimeout(200);
+        const ksums = p.locator("[data-depot-keyboards] .depot-sec > summary");
+        for (let i = 0, n = await ksums.count(); i < n; i++) {
+          if (!(await p.locator("[data-depot-keyboards] .depot-sec").nth(i).evaluate((x) => x.open))) await ksums.nth(i).click();
+        }
+        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 31, null, { timeout: 15000 }).catch(() => {});
+        const kb = await p.evaluate(() => ({
+          shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
+          heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent),
+          cards: document.querySelectorAll("[data-depot-keyboards] .depot-item").length,
+          art: document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length,
+          buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
+        }));
+        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests" && kb.cards === 31 && kb.art === 31 && kb.buys, "Keyboards holds six shelves and 31 keyboards, each drawn, each Buy named for its price", JSON.stringify(kb));
         await p.click('#depot-part [data-part="you"]');
         await p.waitForTimeout(100);
       }
@@ -546,8 +563,8 @@ if (B && built) {
         const { getActive } = await import("/assets/js/profiles.js");
         const P = getActive();
         /* Country flags are in their own sheet (check-flags), not cards. */
-        const sale = d.catalogNow(new Date()).filter((it) => !it.country).map((it) => it.id);
-        return { balance: d.ledgerOf(P).balance, shown: [...new Set([...sale, ...d.ownedIds(P).filter((id) => !d.itemById(id).country)])], earned: Object.keys(d.FEATS) };
+        const sale = d.catalogNow(new Date()).filter((it) => !it.country && it.slot !== "keyboard").map((it) => it.id);
+        return { balance: d.ledgerOf(P).balance, shown: [...new Set([...sale, ...d.ownedIds(P).filter((id) => !d.itemById(id).country && d.itemById(id).slot !== "keyboard")])], earned: Object.keys(d.FEATS) };
       });
       const got = await p.evaluate((price) => {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button, .depot-page summary")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });
@@ -689,7 +706,7 @@ if (B && built) {
     }));
     chk(g1.rows === own.length && JSON.stringify(g1.worn) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && JSON.stringify(g1.groups) === JSON.stringify(["You", "Your picture"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
       `Your cache (${where}): every item as a quiet row in the groups' order, where it is at the right, the gear counted, the picture wearing it`, JSON.stringify(g1));
-    chk(JSON.stringify(g1.opts) === '["You:true","Quarters:false"]' && !g1.slotFilter && g1.chevrons === 0, "the switch of You and Quarters stands in place of the slot filter, and a row that opens the sheet has no chevron", JSON.stringify(g1));
+    chk(JSON.stringify(g1.opts) === '["You:true","Keyboards:false","Quarters:false"]' && !g1.slotFilter && g1.chevrons === 0, "the switch of You, Keyboards and Quarters stands in place of the slot filter, and a row that opens the sheet has no chevron", JSON.stringify(g1));
     chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Supply Depot /you/depot/ true", "Trading Post /you/trading-post/ true"] : ["Supply Depot /you/depot/ true"]), "the foot leads to the Supply Depot, and with accounts to the Trading Post, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {

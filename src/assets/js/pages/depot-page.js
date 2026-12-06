@@ -3,6 +3,10 @@
    redesign board, the owner's answers B1 to B24 of November 24, 2026,
    notes/decisions-2026-11-24.md). Both builds.
 
+   Release 303 (WQ6): the switch has a third part, Keyboards, between You
+   and Quarters (pages/depot-keyboards.js): whole keyboards, bought and
+   sold back as gear is and put on the desk of your quarters.
+
    Release 301 (WQ4; plans/wave-quarters.md, "The four places as one
    system"): a switch of two parts on top, You and Quarters, the one
    shown remembered for the visit (and named by a link's address: an
@@ -41,6 +45,7 @@ import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
 import { mountQuarters, shelfOf } from "./depot-quarters.js";
+import { mountKeyboards } from "./depot-keyboards.js";
 
 wireOpens();
 
@@ -81,8 +86,9 @@ const mark = (name) => {
 };
 const n = (v) => Number(v).toLocaleString("en-US");
 /* The groups, in the order every place shows them (release 301): each a
-   title and its shelves. Torso and Keyboards have nothing for sale yet,
-   so they are not here; a shelf with nothing in it is not shown. */
+   title and its shelves. Torso has nothing for sale yet, so it is not
+   here; the keyboards have a part of their own; a shelf with nothing in
+   it is not shown. */
 const GROUPS = [
   { title: "You", slots: ["head", "face", "neck", "back", "flag", "look"] },
   { title: "Your picture", slots: ["frame", "bandana", "background", "nameplate"] },
@@ -170,9 +176,9 @@ function laterHtml(it) {
 function paintSections(p, worn) {
   const now = new Date();
   const cat = q("[data-depot-catalog]");
-  const had = document.activeElement && root.contains(document.activeElement) && document.activeElement.closest("[data-depot-catalog], [data-depot-quarters]") ? document.activeElement : null;
+  const had = document.activeElement && root.contains(document.activeElement) && document.activeElement.closest("[data-depot-catalog], [data-depot-keyboards], [data-depot-quarters]") ? document.activeElement : null;
   const ds = had ? had.dataset : {};
-  const hadKey = had ? (ds.try ? `[data-try="${ds.try}"]` : ds.buy ? `[data-buy="${ds.buy}"]` : ds.seeQ ? `[data-see-q="${ds.seeQ}"]` : ds.buyQ ? `[data-buy-q="${ds.buyQ}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
+  const hadKey = had ? (ds.try ? `[data-try="${ds.try}"]` : ds.buy ? `[data-buy="${ds.buy}"]` : ds.seeQ ? `[data-see-q="${ds.seeQ}"]` : ds.buyQ ? `[data-buy-q="${ds.buyQ}"]` : ds.seeK ? `[data-see-k="${ds.seeK}"]` : ds.buyK ? `[data-buy-k="${ds.buyK}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
   cat.innerHTML = GROUPS.map((g) => groupHtml(g.title, g.slots.map((slot) => {
     const all = ITEMS.filter((it) => it.slot === slot && !it.country);
     /* A shelf with nothing in it is not shown (release 301). */
@@ -187,6 +193,9 @@ function paintSections(p, worn) {
     const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${mark("find-flag")}</li>` : "") + shown.map((it) => cardHtml(it, p, worn)).join("");
     return sectionHtml({ slot, head: HEADS[slot], state, sig: sigOf(sale), cards, flag, later: later.map(laterHtml).join(""), none: false, note: NOTES[slot] });
   }).join(""))).join("");
+  /* Keyboards, the middle part of the switch (pages/depot-keyboards.js). */
+  const kcat = q("[data-depot-keyboards]");
+  if (kcat && keyboards) kcat.innerHTML = groupHtml("Keyboards", keyboards.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(keyboards.cardHtml).join(""), later: "" })).join(""));
   /* Quarters, the other part of the switch (pages/depot-quarters.js). */
   const qcat = q("[data-depot-quarters]");
   if (qcat && quarters) qcat.innerHTML = groupHtml("Quarters", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join(""));
@@ -221,12 +230,14 @@ function sectionHtml({ slot, head, state, sig, cards, flag = false, later = "", 
 }
 let openNow = "";
 let quarters = null;
+let keyboards = null;
 
 /* A section's drawings, loaded as it opens (only its items' own files),
    and kept once drawn. */
 const drawn = new Map();
 async function fillSection(d) {
   if (d.dataset.slot.startsWith("q-")) { if (quarters) await quarters.fill(d); arrowsFor(d); return; }
+  if (d.dataset.slot.startsWith("k-")) { if (keyboards) await keyboards.fill(d); arrowsFor(d); return; }
   const spans = [...d.querySelectorAll("[data-art]")].filter((s) => !s.closest("[hidden]"));
   const w = JSON.stringify(wearer());
   const ids = [...new Set(spans.map((s) => s.dataset.art))];
@@ -255,7 +266,7 @@ function arrowsFor(d) {
   set();
 }
 
-if (root) for (const cat of root.querySelectorAll("[data-depot-catalog], [data-depot-quarters]")) {
+if (root) for (const cat of root.querySelectorAll("[data-depot-catalog], [data-depot-keyboards], [data-depot-quarters]")) {
   cat.addEventListener("toggle", (e) => {
     const d = e.target;
     if (!(d instanceof HTMLDetailsElement)) return;
@@ -390,11 +401,11 @@ const sheet = mountItemSheet({
   onClose: () => { openNow = ""; paint(); },
 });
 root.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-try], [data-buy], [data-see-q], [data-buy-q]");
+  const b = e.target.closest("[data-try], [data-buy], [data-see-q], [data-buy-q], [data-see-k], [data-buy-k]");
   if (!b || !sheet) return;
   const d = b.closest("details");
   if (d) openNow = d.dataset.slot;
-  if (b.dataset.seeQ || b.dataset.buyQ) return;
+  if (b.dataset.seeQ || b.dataset.buyQ || b.dataset.seeK || b.dataset.buyK) return;
   sheet.tryIt(b.dataset.try || b.dataset.buy, !!b.dataset.buy);
 });
 
@@ -408,18 +419,30 @@ quarters = mountQuarters({
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: () => { openNow = ""; paint(); },
 });
-/* ---- The switch (release 301) ----
-   Two parts, You and Quarters. The one shown is kept for the visit
+/* ---- Keyboards (release 303, WQ6; plans/keyboards.md) ----
+   Whole keyboards in the Keyboards part (pages/depot-keyboards.js), bought
+   and sold back by the gear's own roads. */
+keyboards = mountKeyboards({
+  balanceNow, say, mark,
+  buy: (it) => buyVia(it),
+  sell: (it) => sellVia(it),
+  onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
+  onClose: () => { openNow = ""; paint(); },
+});
+/* ---- The switch (release 301, a third part in release 303) ----
+   You, Keyboards and Quarters. The one shown is kept for the visit
    (sessionStorage, shared with Your cache) and an address that names
    something in a part opens it: #item-q-kind-tree, #depot-sec-q-kind and
-   #quarters are Quarters; #you and the gear's own are You. */
+   #quarters are Quarters; #item-keyboard-form-60 and #depot-sec-k-boards
+   are Keyboards; #you and the gear's own are You. */
 const PART_KEY = "tt:thing-part";
-const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? "quarters" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
+const PARTS = ["you", "keyboards", "quarters"];
+const partOfHash = (h) => (/^#(item-q-|depot-sec-q-|quarters$)/.test(h) ? "quarters" : /^#(item-keyboard-|depot-sec-k-|keyboards$)/.test(h) ? "keyboards" : /^#(item-|depot-sec-|you$)/.test(h) ? "you" : "");
 let part = "you";
-try { part = sessionStorage.getItem(PART_KEY) === "quarters" ? "quarters" : "you"; } catch { /* storage off */ }
+try { const was = sessionStorage.getItem(PART_KEY); part = PARTS.includes(was) ? was : "you"; } catch { /* storage off */ }
 part = partOfHash(location.hash) || part;
 function setPart(next) {
-  part = next === "quarters" ? "quarters" : "you";
+  part = PARTS.includes(next) ? next : "you";
   try { sessionStorage.setItem(PART_KEY, part); } catch { /* storage off */ }
   if (!root) return;
   for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === part));
@@ -436,7 +459,7 @@ function openFromHash() {
   /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters
      card not yet yours (release 230): its shelf opens, and the card
      comes into view with the focus on it. */
-  const card = /^#item-q-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+  const card = /^#item-(?:q-|keyboard-)[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if (card) {
     const sec = card.closest("details");
     if (sec) { sec.open = true; openNow = sec.dataset.slot; }
@@ -459,7 +482,7 @@ function openFromHash() {
     return;
   }
   /* A shelf, by its old or its new name: #depot-sec-q-kind opens the shelf of kinds and styles. */
-  const m = /^#depot-sec-(q-[a-z0-9-]+|[a-z0-9]+)$/.exec(location.hash);
+  const m = /^#depot-sec-(q-[a-z0-9-]+|k-[a-z0-9-]+|[a-z0-9]+)$/.exec(location.hash);
   const d = m ? document.getElementById(`depot-sec-${m[1].startsWith("q-") ? shelfOf(m[1]) : m[1]}`) : null;
   if (!d || !(d instanceof HTMLDetailsElement)) return;
   d.open = true;

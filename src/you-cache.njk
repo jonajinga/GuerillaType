@@ -13,7 +13,7 @@
 ---
 {#- Your cache (plans/guerrilla-theme.md, "Outfitting, kits and holidays";
     plans/boards.md, "GuerillaCoin and the Supply Depot"), in both builds:
-    your picture large with what it wears, a switch of You and Quarters,
+    your picture large with what it wears, a switch of You, Keyboards and Quarters,
     then every item you own, by group, each a row that opens the one sheet
     for every thing, then your kits.
     Worked out in this browser from the open profile; pages/cache-page.js
@@ -59,7 +59,7 @@
       filter (a quiet row holding a list). The one shown is kept for the
       visit and shared with the Supply Depot. A thing's row opens the one
       sheet for every thing, so a row has no chevron. -#}
-  {{ apple.seg("Part of your cache", [["you", "You"], ["quarters", "Quarters"]], "you", "part", { id: "cache-part", cls: "cache-part" }) }}
+  {{ apple.seg("Part of your cache", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Quarters"]], "you", "part", { id: "cache-part", cls: "cache-part" }) }}
   <div data-cache-panel="you">
     <div class="cache-items" data-cache-items></div>
     {{ apple.empty("Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.", "Supply Depot", { href: "/you/depot/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
@@ -75,6 +75,12 @@
         <p class="glist__footnote" data-cache-kit-note>Save what you wear now, then wear it again with one press. Up to six kits.</p>
       </div>
     </section>
+  </div>
+  {#- Keyboards (release 303, WQ6): the keyboards you own, by their groups,
+      each row its drawing, its name and whether it is on your desk. -#}
+  <div data-cache-panel="keyboards" hidden>
+    <div class="cache-items" data-cache-keyboards></div>
+    <p class="cache-note" data-cache-keyboards-empty hidden>You own no keyboard yet. The Supply Depot sells them.</p>
   </div>
   <div data-cache-panel="quarters" hidden>
     <div class="cache-items" data-cache-quarters></div>
@@ -96,7 +102,8 @@
   <noscript><p class="lib-empty">Your cache needs JavaScript: what you own is kept in your browser.</p></noscript>
 
   {%- set cacheHelp = [
-    ["Your cache", "Every item you bought in the Supply Depot. The switch at the top shows You or Quarters. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
+    ["Your cache", "Every item you bought in the Supply Depot. The switch at the top shows You, Keyboards or Quarters. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
+    ["Keyboards", "The keyboards you own, each with whether it is on your desk. Press one to put it on the desk of your quarters or take it off, or to sell it back. One keyboard sits on the desk at a time, and your gorilla keeps its own."],
     ["Quarters", "The things, kinds, styles and frames you own for your quarters, each with where it is. Press one to place it in your quarters or put it away, or to sell back a thing or frame you bought."],
     ["Gear", "Hats, glasses, things at the neck and on the back, and flags: a camp flag or a country flag. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
     ["Country flags", "A country flag flies in place of a camp flag, one flag at a time. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],

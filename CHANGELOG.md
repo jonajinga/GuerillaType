@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 303: Keyboards, I: owned and on the desk (2026-12-06)
+
+- New: The Supply Depot and Your cache gain a third part, Keyboards (You, Keyboards, Quarters): 31 keyboards in six groups (Boards, Keycaps, Cases, Artisan keys, Cables, Wrist rests), priced by grade (50, 150, 400). A keyboard is a Depot item of a Keyboard slot, bought, sold back at half and traded as gear is, and never worn: the body always holds the G board.
+- New: One keyboard is on the desk of your quarters at a time (Put on your desk, Take off your desk), drawn on the room's desk from the Bungalow up, in the layout you type on.
+- New: The public profile shows the keyboard as a showcase, with a Show my keyboard setting that starts on; the privacy page says so. With accounts, keyboards can be listed on the Trading Post.
+- Gates: a keyboards gate draws every keyboard in every layout and both themes inside its case.
+
 ## Release 302: Quarters things in Your cache (2026-12-06)
 
 - New: The Quarters part of Your cache lists every thing, kind, style and frame you own for your quarters, in the groups' one order (Furniture, Walls and floors, Outside, Kinds and styles, Art frames), each row its picture, its name and where it is (On your desk, In your window, Not placed). A row opens the one sheet, with Place in your quarters when it is not placed, or Move in your quarters and Put away when it is.

@@ -575,3 +575,49 @@ describe("achievements earn coins (release 206)", () => {
     expect(plan.credits.map((c: any) => c.ref).sort()).toEqual([ach(0), ach(1)].sort());
   });
 });
+
+/* Keyboards join gear (release 303, WQ6): a keyboard is a Depot item of the
+   Keyboard slot, so it is held in trade_holdings under its own id, sells
+   back for half and is listed and traded as gear is (no new route). */
+describe("keyboards (release 303)", () => {
+  const buy = (w: Who, item: unknown) => call("POST", "/trade/buy", w.h, { item });
+  const sell = (w: Who, item: unknown) => call("POST", "/trade/sell", w.h, { item });
+
+  it("sells a keyboard by its grade, holds it, and sells it back for half, once", async () => {
+    const a = await signIn();
+    await start(a, { earned: dailies(80) });
+    const std = await (await buy(a, "keyboard-form-60")).json<any>();
+    expect(typeof std.coins).toBe("number");
+    const before = await coins(a);
+    expect(await holdings(a)).toEqual(["keyboard-form-60"]);
+    // Asking twice buys once.
+    await buy(a, "keyboard-form-60");
+    expect(await coins(a)).toBe(before);
+    const r = await (await sell(a, "keyboard-form-60")).json<any>();
+    expect(r.sold).toEqual({ item: "keyboard-form-60", coins: 25 });
+    expect(await coins(a)).toBe(before + 25);
+    expect((await (await sell(a, "keyboard-form-60")).json<any>()).error).toBe("not_held");
+    // Rare and Unique: 150 and 400, half back, and buying again always loses coins.
+    await buy(a, "keyboard-form-75");
+    await buy(a, "keyboard-form-split");
+    const at = await coins(a);
+    expect((await (await sell(a, "keyboard-form-75")).json<any>()).sold.coins).toBe(75);
+    expect((await (await sell(a, "keyboard-form-split")).json<any>()).sold.coins).toBe(200);
+    expect(await coins(a)).toBe(at + 275);
+    expect(await holdings(a)).toEqual([]);
+    // A made-up keyboard is no item.
+    expect((await buy(a, "keyboard-nothing")).status).toBe(409);
+  });
+
+  it("lists a keyboard and trades it for coins, as gear is; one you do not hold is not listed", async () => {
+    const a = await signIn(), b = await signIn();
+    await start(a, { bought: { "keyboard-form-60": { at: longAgo(5) } }, earned: dailies(20) });
+    await start(b, { earned: dailies(20) });
+    expect(await holdings(a)).toEqual(["keyboard-form-60"]);
+    const lid = (await (await listIt(a, "keyboard-form-60", { coins: 30 })).json<any>()).mine[0].id;
+    expect((await listIt(b, "keyboard-form-60", { coins: 30 })).status).toBe(409);
+    expect((await offer(b, lid, { coins: 30 })).status).toBe(200);
+    expect(await holdings(a)).toEqual([]);
+    expect(await holdings(b)).toEqual(["keyboard-form-60"]);
+  });
+});

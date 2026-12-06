@@ -30,6 +30,7 @@ import { fold, openTradingPost } from "../social/trade-sync.js";
 import { sheetCore, whereOfGear } from "../social/item-sheet.js";
 import { infoOfKey, drawEntry } from "./depot-quarters.js";
 import { THINGS, FRAMES, PREFIX } from "../engine/quarters.js";
+import { isKeyboardId, keyboardSvg, fillKeyboards } from "../keyboards/draw.js";
 
 let api = null;
 const loadApi = () => (api ||= import("../net/trade-api.js"));
@@ -59,9 +60,14 @@ export function mountTrading() {
   /* A thing of your quarters is "q:<id>" (release 302, WQ5); its
      picture is drawn after the row is, as the Depot draws its shelves. */
   const isQ = (id) => typeof id === "string" && id.startsWith(PREFIX);
-  const art = (id, size, seed) => (isQ(id) ? `<span class="qart" data-qkey="${htmlEscape(id)}" data-qsize="${size}"></span>` : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
-  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : () => art(id, size, seed));
+  /* A keyboard (release 303, WQ6) is a Depot item drawn whole, by
+     keyboards/draw.js, after the row is. */
+  const art = (id, size, seed) => (isQ(id) ? `<span class="qart" data-qkey="${htmlEscape(id)}" data-qsize="${size}"></span>`
+    : isKeyboardId(id) ? `<span class="kb-art trading-row__kb" data-kb="${htmlEscape(id)}" data-kb-view="card" data-kb-width="${Math.min(size, 120)}"></span>`
+    : itemArtSvg(id, { ...wearer(), cut: "head", size, seed, tight: true }));
+  const picOf = (id, size, seed) => (isQ(id) ? async () => { const e = infoOfKey(id); return e ? drawEntry(e, size) : ""; } : isKeyboardId(id) ? () => keyboardSvg(id, "card", { width: 300 }) : () => art(id, size, seed));
   const fillQ = (host) => {
+    fillKeyboards(host);
     for (const span of host.querySelectorAll("[data-qkey]")) {
       const e = infoOfKey(span.dataset.qkey);
       if (e) drawEntry(e, Number(span.dataset.qsize) || 96).then((svg) => { if (span.isConnected) { span.innerHTML = svg; span.removeAttribute("data-qkey"); } });
@@ -370,7 +376,7 @@ export function mountTrading() {
     core.show({
       name: nameOf(l.item), grade: gradeText(l.item, l.serial), ...priceOf(l.want), where: whereOf(l.item),
       state: own ? "Your listing" : l.offered ? "Your offer waits" : "Not yours yet", line,
-      pic: picOf(l.item, 160, "ts"), buttons, extra: formOpen ? offerForm : null,
+      pic: picOf(l.item, 160, "ts"), wide: isKeyboardId(l.item), buttons, extra: formOpen ? offerForm : null,
       focus: formOpen ? "#trading-offer-form input:checked" : "",
       onAct: (what) => {
         if (what === "take") {
@@ -417,7 +423,7 @@ export function mountTrading() {
     }
     core.show({
       name: nameOf(o.item), grade: gradeText(o.item), ...priceOf(mineOut && o.state === "countered" ? o.counter : o.give), where: whereOf(o.item),
-      state: mineOut ? "Your offer" : "An offer to you", line, pic: picOf(o.item, 160, "to"), buttons, links, extra: formOpen ? counterForm : null,
+      state: mineOut ? "Your offer" : "An offer to you", line, pic: picOf(o.item, 160, "to"), wide: isKeyboardId(o.item), buttons, links, extra: formOpen ? counterForm : null,
       focus: formOpen ? "#trading-counter-form input:checked" : "",
       onAct: (what) => {
         if (what === "accept") {
