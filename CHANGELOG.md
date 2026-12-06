@@ -26,6 +26,14 @@ The owner's decision of December 5, 2026 (plans/ranks-and-honors.md, phase 2, "T
 - Account service (src/social/ranks.ts, migration 0081_kept_rank.sql): kept_ranks (rank_no, held). A ranked run kept for Skill counts at the track's level (an accepted timed or word run of 30 seconds or more); PUT /me/rank folds a device's rank into the account's (higher rank, larger counts) and answers with the fold; the device (social/kept-rank-sync.js) takes it into the profile after each sync. rankNo beside a codename is the kept rank, else, with no row, the level's own as before. Backfill in the migration, in SQL: every account with a level (measured, else published) gets that level's rank, INSERT OR IGNORE; an account with none gets a row lazily at its first ranked run (from the best level it had) or its first report. The device's report is believed, as a published level is.
 - The guide, Ranks page, privacy page and weekly briefing (now "Your pace rose from Lookout to Scout", "Your pace held at Lookout", "Your pace is Scout now, down from Courier. Your rank is kept.", "Your first measured pace was Scout.") say so. Gates: check-ranks, check-missions, check-progress-math follow; check-ranks, section B2, holds the rule.
 - Left for later phases: grades, steps above Legend, new insignia, ribbons, the promotion on the results card.
+## Release 315: One cursor choice (2026-12-06)
+
+The owner's request of December 5, 2026 ("three fixes from a personal best"). The label on its own line and the Depot effect through a new layout were built in release 291; this release adds the cursor rule.
+
+- New: Cursor style in Settings lists the cursors you own from the Supply Depot, in a group of their own. (Settings lists them with `depotCursorGroup` in pages/settings-boot.js.)
+- Better: A cursor is one choice, in either place. The one you wear from the Depot shows as chosen in Cursor style, and one chosen there shows as worn in Your cache. (util/pref-write.js `cursorChoice`, `isDepotCursor`: the worn cursor is the id beginning `cursor-` in `preferences.outfit`; the shape stays in `settings.caret`. No new key, so sync is unchanged.)
+- Fixed: Choosing a cursor style in Settings no longer leaves a Depot cursor drawn over it. `writeSetting("caret", ...)` takes the worn cursor off, and the command line's undo puts it back. The practice page draws the change at once (`gt:outfit`).
+- The effect's node has its own layer (`will-change: transform`). check-depot section J and check-results-card section P (360 px added) pin all of it.
 ## Release 314: Your keyboard's sound (2026-12-06)
 
 Release K4 of the keyboards plan (`plans/keyboards.md`). The number is provisional.
