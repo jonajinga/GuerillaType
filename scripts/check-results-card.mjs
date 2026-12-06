@@ -61,6 +61,9 @@
         Standard keeps the time in Details, with the line under it; a
         layout with the time on the card has it there, and the card
         still fits at 360x640.
+     N. (release 323) A Service row in More about this run says what the
+        run earned in service points and the week's total, "+120 service
+        points, 1,840 this week", drawn with the card, not added after.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -230,6 +233,23 @@ for (const size of [
   });
   chk(!!setupLine && setupLine.text === "10 words · English 1k", `A. ${size.name}: the line over the speed says the setup in words`, JSON.stringify(setupLine));
   chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2 && !!s.parts.speed && setupLine.bottom <= s.parts.speed.top + 1, `A. ${size.name}: on one line, over the speed, on the first screen`, JSON.stringify([setupLine, s.parts.speed]));
+  /* Service (release 323): More about this run has a Service row that
+     says what the run earned and the week's total, drawn with the card
+     (it is in the page at once and stays where it was). The first
+     screen holds no more lines than it did. */
+  {
+    const at = () => p.evaluate(() => { const el = document.getElementById("tt-service-points"); if (!el) return null; const r = el.getBoundingClientRect(); return { text: el.textContent.trim(), top: Math.round(r.top - document.querySelector("#tt-results-details > summary").getBoundingClientRect().top), inRow: !!el.closest("#results-service-row"), inDetails: !!el.closest("#tt-results-details"), title: (el.closest(".results__row") || document).querySelector(".results__row-title")?.textContent.trim() }; });
+    const one = await at();
+    await p.waitForTimeout(400);
+    const two = await at();
+    /* What the run earned, from the profile: a run the gate types may earn
+       none (how fast a machine types it decides), and the row must say
+       which, exactly. */
+    const earned = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js?v=" + (window.__cssVersion || "")); const last = (m.getActive() || {}).serviceLast; return last ? (last.why ? -1 : Number(last.points) || 0) : null; }).catch(() => null);
+    const shape = earned < 0 ? /^No service points: / : earned > 0 ? /^\+\d[\d,]* service points?, \d[\d,]* this week$/ : /^No service points this run, \d[\d,]* this week$/;
+    chk(!!one && earned !== null && shape.test(one.text) && (!(earned > 0) || one.text.startsWith(`+${earned.toLocaleString("en-US")} `)) && one.inRow && one.inDetails && one.title === "Service", `N. ${size.name}: More about this run has a Service row: the run's service points, as the profile counted them, and the week's`, JSON.stringify({ ...one, earned }));
+    chk(!!one && !!two && one.text === two.text, `N. ${size.name}: and it is the same a moment later (it is in the card as drawn, not added after: check-service, I)`, JSON.stringify([one, two]));
+  }
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
   chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
   chk(/^\d+\.\d\d$/.test(s.speedText || "") && /^\d+\.\d%$/.test(s.accText || "") && /^\d+\.\d\d$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),

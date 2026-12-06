@@ -303,7 +303,7 @@ function backfillWorks() {
   if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
 }
 
-/* The kept rank (engine/rank.js; release 999, phase 2 of plans/ranks-and-
+/* The kept rank (engine/rank.js; release 316, phase 2 of plans/ranks-and-
    honors.md) is worked out once for a profile that has readings and no
    kept rank, from the days' readings and the runs it still lists, so
    nobody loses a rank in the change: everyone keeps at least the rank

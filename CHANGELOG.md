@@ -28,6 +28,14 @@ Release K7 of the keyboards plan (`plans/keyboards.md`).
 - The desk draws the active build (`keyboards/parts.js wearDef`, `keyboards/draw.js`): the desk keyboard wearing the build's keycaps, case, profile, artisan key, cable, rest and mat; with none chosen and a build made, the site's own board (`PLAIN_ID`) in the build's parts. The room draws no moving light, so its light is Steady.
 - Gates: `public-profile`, `quarters`, `workbench`, `share-replay`, `flash`, `privacy`, `calm`, `voice`, `no-cut`, `public-clean`, `changelog`, `anchors`; Worker tests in `test/profile.test.ts`.
 
+## Release 323: Your service, where you look (2026-12-06)
+
+The number is provisional. The owner, December 6, 2026: "We need a way to show people their service score in their profile and on results cards and in other prominent common sense areas where they would expect it."
+
+- The results card has a Service row in More about this run, `+120 service points, 1,840 this week` (`id="tt-service-points"`, `util/service-line.js`, the one wording for every place), drawn with the card so nothing moves. A run that earned none says why in Stats' words. A milestone keeps its own line, `Service milestone: +20 coins`. A game's end card, a race (`share/ghost.js`) and a dispatcher call (`#dispatcher-service`) say the same, from `reportService`'s new `text`.
+- You's head has a link under the two numbers, `1,840 service points this week, 52,300 all time`, to Stats' Service section; its room is held with the numbers. Your picture's menu (accounts) has this week's points under the level.
+- Your public page has a Service group, this week and all time, from the account service's own count (`publicService` in `profile/routes.ts`, never the browser's), behind a new Show my service points switch (`service`, the tenth show part, on from the start); the privacy page says so.
+- Every page has `<meta name="generator" content="Eleventy">`.
 ## Release 322: Lights, all of them (2026-12-06)
 
 Release K6 of the keyboards plan (`plans/keyboards.md`).

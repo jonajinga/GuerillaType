@@ -1875,6 +1875,7 @@ function reportRunTime(result, { failed = false } = {}) {
   const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined });
   result._service = got.b;
   result._serviceLine = failed ? null : got.line;
+  result._serviceText = failed ? null : got.text;
 }
 
 function sameTarget(a, b) {
@@ -6639,6 +6640,7 @@ function renderResults(r) {
             <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
           </div>`, `id="results-time-row" data-time-row`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
+        ${r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : ""}
         ${detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
           <div id="results-words"></div>`, `id="results-words-row"`)}
@@ -7060,7 +7062,11 @@ function paintPercentile(r) {
    answer the card stays as it is. */
 /* Service (release 311; engine/service.js): one quiet line under the
    figures when the run lands a milestone, "Service milestone: +20
-   coins". Nothing on any other run. */
+   coins". Nothing on any other run. The run's own points and the
+   week's total ("+120 service points, 1,840 this week", or why it
+   earned none; release 323, util/service-line.js) are the Service row
+   of More about this run, drawn with the card: the first screen holds
+   no more lines (plans/quiet.md, S8; check-results-card, A, B, J, K). */
 function paintServiceLine(r) {
   if (!r || r.failed || !r._serviceLine) return;
   const card = resultsEl._card;

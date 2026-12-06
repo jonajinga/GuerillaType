@@ -25,6 +25,7 @@ import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 import { activeClock } from "../engine/active-time.js";
 import { reportService, reportTime, preloadTotals } from "../service-report.js";
+import { sentences } from "../util/service-line.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "gt:dispatcher";
@@ -220,7 +221,7 @@ function finish() {
   const typed = Object.fromEntries(FIELDS.map(([id], i) => [id, inputs[i].value]));
   const chars = Object.values(typed).reduce((n, v) => n + Array.from(v).length, 0);
   const s = scoreCall(call, typed, secs);
-  reportTyping();
+  const svc = reportTyping();
   const right = answers(call);
   const unit = speedUnit(profile);
 
@@ -231,6 +232,11 @@ function finish() {
       ? `The callback number matches, and the address is enough to send help, for half its points: ${[s.streetClose && "a street's name has one letter wrong", s.crossOff && "the cross street is missing or does not match"].filter(Boolean).join(", and ")}.`
       : "The address and the callback number match what the caller said.")
     : `${list(s.why.map((w) => why[w])).replace(/^./, (c) => c.toUpperCase())} ${s.why.length > 1 ? "do" : "does"} not match what the caller said.`;
+  /* The call's service points (util/service-line.js), drawn with the result. */
+  const svcLine = $("dispatcher-service");
+  const svcText = svc && svc.text ? sentences(svc.text, svc.line) : "";
+  svcLine.textContent = svcText;
+  svcLine.hidden = !svcText;
   $("dispatcher-score").textContent = `${s.percent}%`;
   $("dispatcher-points").textContent = `${s.points} of ${s.possible} points`;
   $("dispatcher-time").textContent = mmss(s.seconds);

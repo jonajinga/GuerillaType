@@ -37,7 +37,7 @@
         out one request with no cookie, the table, the windows and the
         address, an older service's one line, your week from the
         profile. No sideways scroll at 390 px, nothing cut off.
-   Loose ends (release 999):
+   Loose ends (release 317):
      H. Node: the dispatcher's typing time reaches Stats' totals (lifetime,
         the day, the hour) once, makes no run and no streak day, and sync
         still adds a day across devices. Browser, in both builds: a shared
@@ -45,6 +45,11 @@
         Esc or left with the page counts its typing to Service once, a
         finished race once, never again when left or the page closes after,
         and its card has the milestone line when it lands one.
+     I. Where people look (release 323): the one line, "+120 service points,
+        1,840 this week", or why a run earned none; on the results card, a
+        game's last screen, a race and a dispatcher call; the You page's
+        link, your picture's menu and the public page's switch; the
+        generator tag in every page's head.
    SHOTS=<dir> saves the board and Stats' section at 390 and 1440 px.
 
    Usage: node scripts/check-service.mjs
@@ -58,6 +63,7 @@ import {
   pointsOf, pointsText, breakdownText, weekOf, weekStart, shiftWeek, seasonOfWeek, milestonesOf, weekCoins, nextMilestone,
   milestoneLine, isServiceId, serviceIdsEarned, totalsOf, addTo, cleanPost, postPoints, serviceIdEnd,
 } from "../src/assets/js/engine/service.js";
+import { serviceText, headLine, weekLine, sentences } from "../src/assets/js/util/service-line.js";
 import { GAP_CAP_MS, PIECE_MS, EVEN_KEYS, activeClock, readLog, activeMsOfLog } from "../src/assets/js/engine/active-time.js";
 import { periodOf } from "../src/assets/js/engine/ranked.js";
 import { FLAG_WPM } from "../src/assets/js/engine/limits.js";
@@ -237,6 +243,32 @@ console.log("\n## H. Loose ends of release 311: a race left, the dispatcher's ti
   chk(/e\._svcDone/.test(ghost) && /this\.engine\._svcDone = true/.test(ghost) && /res\._serviceLine = got\.line/.test(ghost) && /id="tt-service"/.test(ghost), "once for an engine, and the card has the line from the one report");
 }
 
+
+/* ================================================================ I */
+{
+  console.log("\n## I. Service where people look (release 323)");
+  const read = (f) => readFileSync(join(ROOT, f), "utf8");
+  const run = (o) => ({ ...pointsOf(o) });
+  chk(serviceText(run({ activeMs: 121_000, acc: 99.6 }), 1840) === "+120 service points, 1,840 this week", "a run's line: its points and the week's", serviceText(run({ activeMs: 121_000, acc: 99.6 }), 1840));
+  chk(serviceText(run({ activeMs: 1000, acc: 100 }), 1) === "+1 service point, 1 this week", "one point is singular");
+  chk(serviceText(run({ activeMs: 60_000, acc: 80 }), 1840) === breakdownText(run({ activeMs: 60_000, acc: 80 })) && serviceText(run({ activeMs: 60_000, acc: 80 }), 1840) === "No service points: accuracy 80% is under 85%.", "a run that earned none says why, in Stats' words");
+  chk(serviceText(run({ activeMs: 400, acc: 100 }), 5) === "No service points: under a second of typing." && serviceText(run({ activeMs: 60_000, acc: 100, even: true }), 5).startsWith("No service points: the timing"), "too short and timing no person could produce say why");
+  chk(serviceText(run({ activeMs: 5000, acc: 90 }), 4000) === "No service points this run, 4,000 this week", "points taken off to nothing say so");
+  chk(serviceText(null, 5) === null, "no run, no line");
+  chk(weekLine(1840) === "1,840 service points this week" && headLine(1840, 52300) === "1,840 service points this week, 52,300 all time", "the You page's line");
+  chk(sentences("+120 service points, 1,840 this week", "Service milestone: +20 coins") === "+120 service points, 1,840 this week. Service milestone: +20 coins." && sentences("No service points: under a second of typing.", null) === "No service points: under a second of typing.", "one paragraph runs the lines as sentences, each with one period");
+  /* The report hands each page the same text. */
+  chk(/text: counted \? serviceText\(b, after\) : null/.test(read("src/assets/js/service-report.js")), "reportService answers the line from the profile it just changed, and none when nothing was counted");
+  chk(/_serviceText = failed \? null : got\.text/.test(read("src/assets/js/pages/practice-boot.js")) && /id="tt-service-points"/.test(read("src/assets/js/pages/practice-boot.js")) && /id="results-service-row"/.test(read("src/assets/js/pages/practice-boot.js")), "the results card has the points line, in More about this run, drawn with the card");
+  chk(/sentences\(service\.text, service\.line\)/.test(read("src/assets/js/games/shell.js")), "a game's last screen says it");
+  chk(/res\._serviceText = got\.text/.test(read("src/assets/js/share/ghost.js")) && /id="tt-service-points"/.test(read("src/assets/js/share/ghost.js")), "a race says it");
+  chk(/sentences\(svc\.text, svc\.line\)/.test(read("src/assets/js/pages/dispatcher.js")) && /id="dispatcher-service"/.test(read("src/dispatcher.njk")), "a dispatcher call says it");
+  chk(/headLine\(t\.week\.pts, t\.all\.pts\)/.test(read("src/assets/js/pages/you-head.js")) && /href="\/stats\/#service" data-you-service/.test(read("src/_includes/partials/you/header.njk")), "the You page's head links this week's and all time's to Stats' Service section");
+  chk(/weekLine\(t\.week\.pts\)/.test(read("src/assets/js/picture-menu-card.js")) && /data-pm-service/.test(read("src/_includes/partials/nav/picture-menu.njk")), "your picture's menu has this week's points");
+  chk(/paintService\(data\.service, sh\)/.test(read("src/assets/js/pages/u-boot.js")) && /data-pub-part="service"/.test(read("src/you-page.njk")) && /Show my service points/.test(read("src/privacy.md")), "the public page paints them, with a switch the privacy page names");
+  chk(/<meta name="generator" content="Eleventy">/.test(read("src/_includes/layouts/base.njk")), "every page's head says Eleventy generated it");
+}
+
 /* ================================================================ E */
 const built = existsSync(join(SITE, "index.html"));
 const apiOf = (html) => {
@@ -259,6 +291,10 @@ if (!built) {
   chk(/<h3[^>]*id="?service"?/.test(guide) && text(guide).includes("One point for each second you type."), "the guide has its Service section");
   chk(text(guide).includes(`Every ${MILESTONE_POINTS.toLocaleString("en-US")} service points in a week`) && text(guide).includes(`up to ${WEEK_COIN_CAP} coins a week`), "the guide's numbers are the engine's");
   chk(text(changes).includes("Service, the effort board"), "What's new has the release");
+  /* The minifier may write the tag's attributes in any order, unquoted. */
+  const gens = (h) => (h.match(/<meta\b[^>]*\bname=["']?generator["']?[^>]*>/gi) || []).filter((t) => /content=["']?Eleventy["']?[\s>]/i.test(t)).length;
+  chk(gens(site("index.html")) === 1 && gens(stats) === 1 && gens(privacy) === 1, "each page's head has the generator tag exactly once");
+  chk(text(guide).includes("+120 service points, 1,840 this week") && text(guide).replace(/[\u2019]/g, "'").includes("Your You page shows this week's points and all time's"), "the guide says where the line shows");
   if (!API) {
     chk(!existsSync(join(SITE, "leaderboards", "service", "index.html")), "no Service board page");
     chk(!/leaderboards\/service/.test(guide + stats + changes), "nothing links to a board this build does not have");
@@ -340,6 +376,38 @@ if (B && built) {
       await sleep(300);
       await p.locator("#service").screenshot({ path: join(SHOTS, `stats-service-${API ? "on" : "off"}-${width}.png`) }).catch((e) => console.log("  (shot failed)", String(e).slice(0, 120)));
     }
+    await ctx.close();
+  }
+
+  /* The You page and your picture's menu (release 323): this week's
+     points, and all time's, from the profile, in both builds. */
+  console.log(`\n## I2. The You page's head and your picture's menu, accounts ${API ? "on" : "off"}`);
+  {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
+    const p = await withProfile(ctx, "/menu/you/");
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.lifetime = { ...(pr.lifetime || {}), sessions: 5 }; return pr; }); });
+    await p.waitForFunction(() => /5,400 service points this week/.test((document.querySelector("[data-you-service]") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
+    const h = await p.evaluate(() => {
+      /* A profile this bare has no head (no level, streak or picture); open it to measure the line. */
+      const head = document.querySelector("[data-you-head]");
+      head.hidden = false;
+      const a = document.querySelector("[data-you-service]"), r = a.getBoundingClientRect();
+      return { text: a.textContent, href: a.getAttribute("href"), shown: r.width > 0 && r.height >= 24, hasRuns: head.hasAttribute("data-runs"), wide: document.documentElement.scrollWidth - innerWidth };
+    });
+    chk(h.text === "5,400 service points this week, 9,050 all time" && h.href === "/stats/#service", "the You page's head says this week's points and all time's, and links to Stats' Service section", JSON.stringify(h));
+    chk(h.hasRuns ? h.shown : true, "and it is drawn with the head's numbers", JSON.stringify(h));
+    chk(h.wide <= 0, "with no sideways scroll", String(h.wide));
+    if (API) {
+      const m = await p.evaluate(async () => {
+        const mod = await import("/assets/js/picture-menu-card.js");
+        mod.paintCard();
+        const el = document.querySelector("[data-pm-service]");
+        return { text: el.textContent, hidden: el.closest("[data-pm-service-row]").hidden, href: el.getAttribute("href") };
+      });
+      chk(m.text === "5,400 service points this week" && !m.hidden && m.href === "/stats/#service", "your picture's menu says this week's points", JSON.stringify(m));
+      await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.service = {}; pr.serviceLast = null; return pr; }); const mod = await import("/assets/js/picture-menu-card.js"); mod.paintCard(); });
+      chk(await p.evaluate(() => document.querySelector("[data-pm-service-row]").hidden), "and says nothing before there are any");
+    } else chk(!(await p.$("[data-pm-service]")), "a build without accounts has no picture menu card");
     await ctx.close();
   }
 
@@ -493,6 +561,8 @@ if (B && built) {
     const line = await p.evaluate(() => (document.getElementById("tt-service") || {}).textContent || "");
     chk(f.runs === 5 && f.ms > e1.ms && f.pts >= 3600, "a finished race counts once", JSON.stringify(f));
     chk(line === milestoneLine(3597, 3610) && line === "Service milestone: +20 coins", "and the card shows the milestone line the solo card shows", line);
+    const pts = await p.evaluate(() => (document.getElementById("tt-service-points") || {}).textContent || "");
+    chk(/^\+\d[\d,]* service points?, 3,6\d\d this week$/.test(pts) || /^\+\d[\d,]* service points?, [\d,]+ this week$/.test(pts), "and the points line, with the week's total", pts);
     await p.click("[data-ghost-leave]");
     await p.evaluate(() => dispatchEvent(new Event("pagehide")));
     const g = await mine();
@@ -501,7 +571,8 @@ if (B && built) {
     await begin();
     await type(TEXT.length);
     await p.waitForSelector("[data-ghost-vs]", { timeout: 15000 });
-    chk(!(await p.$("#tt-service")), "a race that lands no milestone has no line");
+    chk(!(await p.$("#tt-service")), "a race that lands no milestone has no milestone line");
+    chk(/^(\+[\d,]+ service points?, [\d,]+ this week|No service points.*)$/.test(await p.evaluate(() => (document.getElementById("tt-service-points") || {}).textContent || "")), "but it has its points line");
     await ctx.close();
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
