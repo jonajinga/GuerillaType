@@ -155,8 +155,8 @@ console.log("\n## S. Where you stand, in words, and finding a board (release 275
     && find("storm", { lang: "en", links }) === "/leaderboards/games/?board=g1" && find("zzzz", { lang: "en" }) === "" && find("", { lang: "en" }) === "",
     "a board found by words: 60 polish, python, daily (in your language), text of the year, 500 words german, a game by its name, nothing for nonsense",
     JSON.stringify([find("60 polish", { lang: "en" }), find("python", { lang: "en" }), find("daily", { lang: "pl" })]));
-  chk(find("service", { lang: "en" }) === "/leaderboards/service/" && find("effort", { lang: "en" }) === "/leaderboards/service/" && KINDS.find((k) => k.id === "service").href === "/leaderboards/service/",
-    "Service (release 311) is found by its name and leads to its own page", find("service", { lang: "en" }));
+  chk(find("service", { lang: "en" }) === "/leaderboards/service/" && find("effort", { lang: "en" }).split(",")[0] === "/leaderboards/service/" && KINDS.find((k) => k.id === "service").href === "/leaderboards/service/",
+    "Service (release 311) is found by its name, first for effort (Time typed after it), and leads to its own page", find("service", { lang: "en" }));
   chk(JSON.stringify(periodTabs(boardSpec("time-60")).map((t) => t.name)) === JSON.stringify(["This week", "This season", "All time"]) && periodTabs(boardSpec("daily-pl"))[0].name === "Today"
     && periodTabs(boardSpec("weekly"))[0].name === "This week" && periodTabs(boardSpec("year"), "2026")[0].name === "2026", "the period's tabs: This week, This season and All time; Today; This week; the year");
 }
