@@ -57,7 +57,7 @@ import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
 import * as push from "./push/routes.js";
-import { withRanks } from "./social/ranks.js";
+import { withRanks, putMyRank } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -143,6 +143,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/me/picture") return pictures.putPicture(request, env, ctx);
   // A country flag beside the codename (release flags). See src/social/codename-flag.ts.
   if (m === "PUT" && pathname === "/me/flag") return codenameFlag.putFlag(request, env, ctx);
+  // The rank this browser has kept, folded into the account's (phase 2 of plans/ranks-and-honors.md). See src/social/ranks.ts.
+  if (m === "PUT" && pathname === "/me/rank") return putMyRank(request, env, ctx);
   const u = match(pathname, "/u/:handle");
   if (u && m === "GET") return profile.getPublicProfile(request, env, u.handle!);
 

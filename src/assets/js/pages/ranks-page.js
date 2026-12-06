@@ -11,11 +11,13 @@
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
-import { rankOfLevel, nextRank, rankFloorWpm } from "../engine/rank.js";
+import { nextRank, rankFloorWpm, paceLine, keptProgress, KEPT_RUNS } from "../engine/rank.js";
+import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { speedText, speedUnit, floorText, thresholdText, gapText, ruleText } from "../util/speed-unit.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
+const numberWord = (n) => (n === KEPT_RUNS ? "ten" : fmt(n));
 
 export function paintRanks(root = document, profile = getActive()) {
   const card = root.querySelector("[data-ranks-you]");
@@ -26,7 +28,8 @@ export function paintRanks(root = document, profile = getActive()) {
 
   const tid = profile && mainTrack(profile);
   const cur = tid && profile.skill && profile.skill.tracks && profile.skill.tracks[tid] && profile.skill.tracks[tid].cur;
-  const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+  const shown = cur && cur.l >= 1 ? ownShown(profile) : null;
+  const rank = shown ? shown.rank : null;
   for (const row of root.querySelectorAll(".ranks-row")) {
     const mine = !!rank && row.dataset.rank === rank.id;
     if (mine) row.setAttribute("aria-current", "true"); else row.removeAttribute("aria-current");
@@ -43,6 +46,14 @@ export function paintRanks(root = document, profile = getActive()) {
   card.querySelector("[data-ranks-you-name]").textContent = rank.name;
   card.querySelector("[data-ranks-you-level]").textContent = `Level ${fmt(cur.l)}, at ${floorText(wpm, unit)}.`;
   const next = nextRank(rank);
+  const pace = paceLine(shown);
+  const paceEl = card.querySelector("[data-ranks-you-pace]");
+  paceEl.textContent = pace ? `${pace}.` : "";
+  paceEl.hidden = !pace;
+  const prog = keptProgress(shown);
+  const heldEl = card.querySelector("[data-ranks-you-held]");
+  heldEl.textContent = prog ? `${prog.rank.name} takes ${numberWord(prog.of)} runs at level ${fmt(prog.rank.from)} or above: ${fmt(prog.runs)} so far.` : "";
+  heldEl.hidden = !prog;
   let line = "The highest rank.";
   if (next) {
     const floor = rankFloorWpm(next);

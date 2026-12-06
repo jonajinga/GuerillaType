@@ -18,6 +18,7 @@ import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
+import { keptStep } from "./rank.js";
 import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
@@ -189,6 +190,9 @@ function skillStep(p, entry, result, now) {
         reason: change ? reasonLine(report, change > 0) : "",
       });
       p.skill.peak = Math.max(Number(p.skill.peak) || 0, t.cur.l);
+      /* The kept rank (engine/rank.js): this run is a qualifying run,
+         at the level its reading shows. */
+      p.skill.kept = keptStep(p.skill.kept, t.cur.l);
       const day = todayIso();
       p.skill.days[day] = { ...(p.skill.days[day] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, regions(t, ref, cellFor)] };
     }

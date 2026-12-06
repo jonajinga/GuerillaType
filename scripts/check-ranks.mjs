@@ -6,9 +6,14 @@
    Node:
      A. The rank of every level, at every boundary, and the next rank's
         threshold ("Courier at 40 wpm").
-     B. Up and down with the level's grace: a rank holds while the speed
-        is within 2 wpm or 3% of its level's floor, and follows it past
-        that (engine/skill.js, levelFor).
+     B. The level's grace, which now moves the pace and not the rank: a
+        level holds while the speed is within 2 wpm or 3% of its floor,
+        and follows it past that (engine/skill.js, levelFor).
+     B2. The kept rank (release 999, plans/ranks-and-honors.md, phase 2):
+        ten qualifying runs at a rank's first level or above earn it, a
+        slower week never lowers it, the pace line is right, two copies
+        fold by the larger of each number, and the backfill gives every
+        profile with readings at least the rank it showed.
      C. The drawings: lib/og/rank-art.js and src/assets/img/ranks/ are the
         approved art (art/ranks/draw.mjs), brass #A27A0C the one fixed
         color, names as engine/rank.js has them; a picture of 32 px or
@@ -33,7 +38,9 @@
 import { existsSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RANKS, rankOfLevel, rankByNo, nextRankText, rankFloorWpm, withRank } from "../src/assets/js/engine/rank.js";
+import { RANKS, rankOfLevel, rankByNo, nextRankText, rankFloorWpm, withRank, KEPT_RUNS, cleanKept, keptStep, mergeKept, keptFromReadings, shownRank, paceLine, keptProgress } from "../src/assets/js/engine/rank.js";
+import { backfillKept, keptReadings, ownShown } from "../src/assets/js/engine/kept-rank.js";
+import { mergeSkill, cleanSkill } from "../src/assets/js/engine/skill.js";
 import { levelFor } from "../src/assets/js/engine/skill.js";
 import { RANK_ART, BRASS, insigniaSvg, patchSvg, PATCH_MIN_PX } from "../lib/og/rank-art.js";
 import { markSvg, ownerSvg } from "../lib/og/picture.js";
@@ -81,7 +88,7 @@ console.log("## A. The rank of every level");
 }
 
 /* ---------------------------------------------------------------- B */
-console.log("\n## B. Up and down, with the level's grace");
+console.log("\n## B. The level's grace (the pace)");
 {
   /* Walk a speed through a list, as runs would move it. */
   const walk = (speeds) => { let l = 0; return speeds.map((w) => (l = levelFor(w, l))).map((x) => rankOfLevel(x).name); };
@@ -100,6 +107,85 @@ console.log("\n## B. Up and down, with the level's grace");
   }
   /* Inside a rank, the level moves and the rank stays. */
   chk(walk([62, 66, 71, 69.5]).join() === "Marksman,Marksman,Squad Leader,Squad Leader", "a level up inside Marksman keeps Marksman; Squad Leader at 71 holds at 69.5");
+}
+
+
+/* --------------------------------------------------------------- B2 */
+console.log("\n## B2. The kept rank");
+{
+  const run = (k, level, times = 1) => { for (let i = 0; i < times; i++) k = keptStep(k, level); return k; };
+  const name = (k) => (k.n ? RANKS[k.n - 1].name : "none");
+  let k = cleanKept(null);
+  chk(KEPT_RUNS === 10 && k.n === 0 && JSON.stringify(k.held) === "{}", "ten runs earn a rank, and a person starts with none");
+  k = run(k, 1);
+  chk(name(k) === "Recruit", "the first reading earns Recruit, the rank everyone starts in", name(k));
+  /* Level 9 is Courier's first level: Lookout (5), Scout (7) and Courier (9) each count the run. */
+  k = run(k, 9, 9);
+  chk(name(k) === "Recruit" && k.held[2] === 9 && k.held[3] === 9 && k.held[4] === 9, "nine runs at level 9 earn nothing yet", JSON.stringify(k));
+  k = run(k, 9, 1);
+  chk(name(k) === "Courier" && !Object.keys(k.held).length, "the tenth earns Courier, and the lower ranks with it", JSON.stringify(k));
+  const slow = run(k, 1, 200);
+  chk(name(slow) === "Courier", "a slow stretch of two hundred runs never lowers it", name(slow));
+  const just = run(run(cleanKept(null), 8, 10), 9, 0);
+  chk(name(just) === "Scout", "ten runs at level 8 earn Scout (its first level is 7) and not Courier", name(just));
+  const below = run(cleanKept(null), 8, 30);
+  chk(below.held[4] === undefined, "a run under a rank's first level counts toward nothing above it");
+  /* The runs are counted, not consecutive: a slower run in between costs nothing. */
+  let mix = cleanKept(null);
+  for (let i = 0; i < 10; i++) { mix = keptStep(mix, 11); mix = keptStep(mix, 3); }
+  chk(name(mix) === "Fighter", "runs at Fighter pace count even with slower runs between them", name(mix));
+  chk(name(run(cleanKept(null), 40, 10)) === "Legend", "ten runs at level 40 earn Legend, every rank on the way");
+  chk(keptStep(k, 0).n === k.n && keptStep(k, NaN).n === k.n && keptStep(k, null).n === k.n, "a run with no level changes nothing");
+  /* The pace line. */
+  const sh = shownRank({ n: 10 }, 15);
+  chk(sh.rank.name === "Field Commander" && sh.pace && sh.pace.name === "Squad Leader" && paceLine(sh) === "Typing at Squad Leader pace this week",
+    "the pace line: Field Commander, typing at Squad Leader pace this week", paceLine(sh));
+  chk(paceLine(shownRank({ n: 6 }, 13)) === "" && paceLine(shownRank({ n: 6 }, 0)) === "", "no line when the pace is the rank itself, or there is no level");
+  chk(shownRank(null, 13).rank.name === "Marksman" && shownRank(null, 0).rank === null, "a profile with no kept rank yet shows its level's rank, as it did before");
+  chk(paceLine(shownRank({ n: 2 }, 20)) === "Typing at Column Leader pace this week", "a pace above the rank has the line too");
+  const prog = keptProgress(shownRank({ n: 6, held: { 7: 4 } }, 15));
+  chk(prog && prog.rank.name === "Squad Leader" && prog.runs === 4 && prog.of === 10 && keptProgress(shownRank({ n: 12 }, 40)) === null, "the Ranks page's count toward the next rank, and none past Legend", JSON.stringify(prog));
+  /* Folding. */
+  const A = { n: 4, held: { 5: 6, 6: 2 } }, Bk = { n: 3, held: { 4: 9, 5: 8 } };
+  const m = mergeKept(A, Bk);
+  chk(m.n === 4 && m.held[5] === 8 && m.held[6] === 2 && m.held[4] === undefined, "two copies fold by the higher rank and the larger counts", JSON.stringify(m));
+  chk(JSON.stringify(mergeKept(A, Bk)) === JSON.stringify(mergeKept(Bk, A)) && JSON.stringify(mergeKept(m, m)) === JSON.stringify(m) && JSON.stringify(mergeKept(m, A)) === JSON.stringify(m), "the fold is commutative and idempotent, and a copy never goes down");
+  chk(mergeKept({ n: 3, held: { 4: 10 } }, null).n === 4, "a count of ten is a rank earned, whoever's copy said it");
+  const sk = mergeSkill({ kept: { n: 5, held: {} } }, { kept: { n: 7, held: { 8: 3 } } });
+  chk(sk.kept && sk.kept.n === 7 && sk.kept.held[8] === 3 && cleanSkill({ kept: "x" }).kept === undefined && cleanSkill({}).kept === undefined, "sync folds a profile's kept rank, and a profile with none has none");
+  chk(JSON.stringify(cleanKept({ n: 99, held: { 2: -1, x: 3, 13: 4, 9: 2.9 } })) === JSON.stringify({ n: 12, held: {} }) && JSON.stringify(cleanKept({ n: 3, held: { 9: 2.9, 1: 5 } })) === JSON.stringify({ n: 3, held: { 9: 2 } }), "nonsense is cleaned, never trusted");
+  /* The backfill. */
+  const today = new Date(2026, 11, 5, 12);
+  const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const day = (n) => { const d = new Date(today); d.setDate(d.getDate() - n); return d; };
+  const profile = (readings, level, sessions = []) => ({
+    sessions,
+    skill: { tracks: { "qwerty|keyboard": { cur: { x: 1, w: (level - 1) * 5, l: level, p: [0, 0, 0, 0], at: 0 } } }, days: Object.fromEntries(readings.map(([n, lv]) => [ymd(day(n)), { "qwerty|keyboard": [1, 1, lv, 1, {}] }])), peak: level },
+  });
+  const sess = (n, count) => Array.from({ length: count }, (_, i) => ({ at: new Date(day(n).getTime() + i * 60000).toISOString(), layout: "qwerty", wpm: 50 }));
+  let p1 = profile([], 13);
+  chk(name(backfillKept(p1)) === "Marksman", "a profile with a level and no history keeps the rank of its level", name(backfillKept(p1)));
+  p1 = profile([[1, 13], [2, 13], [3, 15]], 13, [...sess(1, 4), ...sess(2, 4), ...sess(3, 4), { at: day(3).toISOString(), layout: "qwerty", suspect: true }]);
+  const kb = backfillKept(p1);
+  chk(keptReadings(p1).map((x) => x.join("x")).join() === "13x4,13x4,15x4" && name(kb) === "Marksman" && kb.held[7] === 4, "the days' readings count the runs they still list (not flagged ones): twelve at level 13 or above earn Marksman, four at level 15 count toward Squad Leader", `${keptReadings(p1).map((x) => x.join("x")).join()} ${name(kb)} ${JSON.stringify(kb.held)}`);
+  const fell = backfillKept(profile([[1, 20], [2, 20]], 12));
+  chk(name(fell) === "Fighter" && fell.held[8] === 2, "a level that fell since keeps at least the rank of its own level, and counts the days it was higher toward the ranks above", `${name(fell)} ${JSON.stringify(fell.held)}`);
+  const fellMany = backfillKept(profile([[1, 20], [2, 20], [3, 20]], 12, [...sess(1, 4), ...sess(2, 4), ...sess(3, 4)]));
+  chk(name(fellMany) === "Column Leader", "and twelve listed runs at level 20 earn Column Leader (from level 19), though the level has since fallen", name(fellMany));
+  const old = profile([], 5);
+  old.skill.kept = { n: 3, held: {} };
+  chk(backfillKept(old) === null && backfillKept({}) === null && backfillKept({ skill: { tracks: {}, days: {} } }) === null && backfillKept(null) === null, "a profile that has a kept rank, or no reading at all, is not touched (a plain visit stores nothing)");
+  /* Every level, as everyone had it, is at least as high after. */
+  const lows = [];
+  for (let l = 1; l <= 45; l++) if (backfillKept(profile([], l)).n < rankOfLevel(l).n) lows.push(l);
+  chk(!lows.length, "after the backfill every level has at least the rank it showed before", lows.join());
+  chk(ownShown(profile([], 13)).rank.name === "Marksman" && ownShown({}) === null, "ownShown reads the main track's level and the kept rank");
+  const pr = profile([], 13); pr.skill.kept = { n: 10, held: {} };
+  chk(ownShown(pr).rank.name === "Field Commander" && ownShown(pr).pace.name === "Marksman", "the rank is the kept one, and the pace is the level's");
+  const st = read("src/assets/js/storage.js");
+  chk(/function backfillKeptRanks\(\)/.test(st) && /backfillKeptRanks\(\);\s*const meta = getMeta\(\)/.test(st) && /raw\.includes\('"cur":\{'\)/.test(st), "storage.js runs the backfill on load, and only reads a profile that has a reading");
+  const rec = read("src/assets/js/engine/session-recorder.js");
+  chk(/p\.skill\.kept = keptStep\(p\.skill\.kept, t\.cur\.l\)/.test(rec), "a run that feeds the model, and so has a reading, counts toward the kept rank");
 }
 
 /* ---------------------------------------------------------------- C */
@@ -141,6 +227,11 @@ console.log("\n## D. The account service");
     "a Skill track keeps its level with the grace (migration 0061)");
   chk(existsSync(join(ROOT, "workers/api/test/ranks.test.ts")) && ["where a rank comes from", "a Skill track's level keeps the level's grace", "answers carry rankNo beside each codename"].every((d) => read("workers/api/test/ranks.test.ts").includes(`describe("${d}"`)),
     "the Worker's tests are there (workers/api/test/ranks.test.ts)");
+  chk(/ensureKeptRanks/.test(ranks) && /putMyRank/.test(ranks) && /\/me\/rank/.test(index) && /keepRankStep\(env, userId, level\)/.test(ts) && /LEFT JOIN kept_ranks k/.test(ranks),
+    "the kept rank is kept by the account service (kept_ranks), raised by ranked runs and by a device's report, and goes beside the codename");
+  const mig = existsSync(join(ROOT, "workers/api/migrations/0081_kept_rank.sql")) ? read("workers/api/migrations/0081_kept_rank.sql") : "";
+  chk(/CREATE TABLE IF NOT EXISTS kept_ranks/.test(mig) && /INSERT OR IGNORE INTO kept_ranks/.test(mig) && !/\b(DROP|DELETE FROM|UPDATE|ALTER)\b/.test(mig.replace(/--.*$/gm, "")),
+    "migration 0081 creates the table if absent and backfills with INSERT OR IGNORE, and changes nothing else");
   /* The service deploys and migrates on every push since December 1, 2026; the old steps by hand are kept in the archive. */
   chk(/0061_rank_level/.test(read("notes/todo-archive-2026-12-01.md")) && !/0061_rank_level/.test(read("TODO.md")), "the old steps by hand for migration 0061 are archived, out of TODO.md");
 }
@@ -161,12 +252,12 @@ console.log("\n## E. The words");
   chk(!missing.length, "a visitor reads codename, never handle, on Account, People, the profile and the Field Post", missing.join(" | "));
   chk(/codename handle/.test(read("src/_data/navigation.js")) && /codename handle/.test(read("src/assets/js/util/settings-meta.js")), "search still finds them by handle");
   const guide = squash(read("src/_includes/partials/guide/xp-and-levels.md"));
-  chk(/\*\*Ranks\.\*\* Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("Your rank follows your level up and down, with the same grace.") && guide.includes("the speed where the next rank begins"),
-    "the guide lists the ranks from the data and says they follow the level");
+  chk(/\*\*Ranks\.\*\* Each level has a rank: \{% for r in ranks %\}/.test(guide) && guide.includes("You earn a rank with ten runs at its first level or above, and you keep it for good, even in a slow week.") && guide.includes("a quiet line under your rank says so") && guide.includes("Typing at Squad Leader pace this week") && guide.includes("the speed where the next rank begins") && !guide.includes("follows your level up and down"),
+    "the guide lists the ranks from the data and says a rank is earned with ten runs and kept");
   const priv = squash(read("src/privacy.md"));
   const P = ["Wherever the site shows your codename, to you or to anyone else, it shows your rank with it: its name, before the codename or, on the leaderboards, after it, and its insignia once, before the name or as a patch on your picture.",
-    "The rank comes from the skill level your runs produce:", "Only the rank is sent with your codename, never the level or the speed under it."];
-  chk(P.every((s) => priv.includes(s)), "the privacy page says the rank shows wherever the codename does, and comes from the skill level the runs produce", P.filter((s) => !priv.includes(s)).join(" | "));
+    "you earn one with ten runs at its first level or above, and you keep it.", "The rank comes from the account: the server keeps the highest rank that your ranked runs on the boards and your devices have earned,", "Only the rank is sent with your codename, never the level or the speed under it."];
+  chk(P.every((s) => priv.includes(s)), "the privacy page says the rank is earned and kept, shows wherever the codename does, and comes from the account", P.filter((s) => !priv.includes(s)).join(" | "));
   const where = priv.indexOf("**Your rank.**"), on = priv.indexOf('<h2 id="site-totals">'), end = priv.indexOf("{% endif %}## Cookies");
   chk(where > on && where < end, "and only in the build with accounts");
   const entry = existsSync(join(ROOT, "src/changelog/release-141.md")) ? read("src/changelog/release-141.md") : "";
@@ -209,7 +300,7 @@ if (B && built) {
   const nowMin = Math.round(now / 60000);
   const track = (l, w) => ({ pace: [0, 0, 0, 0, 0, 0], keys: {}, bg: {}, runs: [0, 0, 0], at: nowMin, cur: { x: Math.round(w * 140), w, l, p: [w * 100, w * 20, w * 20, 400], at: nowMin } });
 
-  async function open(path, { width = 390, theme = "light", level = 7 } = {}) {
+  async function open(path, { width = 390, theme = "light", level = 7, kept = null } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 2, serviceWorkers: "block" });
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const p = await ctx.newPage();
@@ -237,17 +328,17 @@ if (B && built) {
       });
     }
     await p.goto(`${B}/privacy/`, { waitUntil: "load" });
-    await p.evaluate(async ({ me, signedIn, t }) => {
+    await p.evaluate(async ({ me, signedIn, t, kept }) => {
       if (signedIn) localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() }));
       const m = await import("/assets/js/profiles.js");
       m.updateActive((x) => {
-        x.skill = { tracks: t ? { "qwerty|keyboard": t } : {}, days: {}, peak: 0 };
+        x.skill = { tracks: t ? { "qwerty|keyboard": t } : {}, days: {}, peak: 0, ...(kept ? { kept } : {}) };
         /* One run, so Stats draws its sections. */
         if (t) x.sessions = [{ id: "s_rank1", at: new Date().toISOString(), mode: "time", wpm: t.cur.w, raw: t.cur.w + 2, acc: 98, cons: 82, chars: 250, correctChars: 245, errors: 5, ms: 60000, layout: "qwerty" }];
         if (t) x.lifetime = { ...(x.lifetime || {}), sessions: 1, chars: 250, ms: 60000 };
         return x;
       });
-    }, { me: ME, signedIn: !!API, t: level ? track(level, level * 5 - 2) : null });
+    }, { me: ME, signedIn: !!API, t: level ? track(level, level * 5 - 2) : null, kept });
     await p.goto(B + path, { waitUntil: "load" });
     return { ctx, p };
   }
@@ -351,6 +442,29 @@ if (B && built) {
         await p.waitForSelector("#level [data-rank-own]:not([hidden])", { timeout: 15000 }).catch(() => {});
         const own = await p.evaluate(() => { const el = document.querySelector("#level [data-rank-own]"); return el ? { shown: !el.hidden, name: el.querySelector("[data-rank-own-name]").textContent, next: el.querySelector("[data-rank-own-next]").textContent, w: el.querySelector("svg") ? Math.round(el.querySelector("svg").getBoundingClientRect().width) : 0 } : null; });
         chk(own && own.shown && own.name === "Courier" && own.next === "Fighter at 50 wpm" && own.w === 48, `Stats (${at}): your rank at 48 px, and the next rank's threshold`, JSON.stringify(own));
+        /* A kept rank above the pace (release 999): Field Commander, level 15. */
+        {
+          const k = await open("/stats/", { width, theme, level: 15, kept: { n: 10, held: { 11: 4 } } });
+          await k.p.waitForSelector("#level [data-rank-own]:not([hidden])", { timeout: 15000 }).catch(() => {});
+          const o = await k.p.evaluate(() => { const el = document.querySelector("#level [data-rank-own]"); return el ? { name: el.querySelector("[data-rank-own-name]").textContent, next: el.querySelector("[data-rank-own-next]").textContent, pace: el.querySelector("[data-rank-own-pace]").textContent, paceShown: !el.querySelector("[data-rank-own-pace]").hidden } : null; });
+          chk(o && o.name === "Field Commander" && o.next.startsWith("Commander at 125 wpm") && o.pace === "Typing at Squad Leader pace this week" && o.paceShown, `Stats (${at}): the kept rank, Field Commander, with the pace beside it`, JSON.stringify(o));
+          await k.p.goto(B + "/ranks/", { waitUntil: "load" });
+          await k.p.waitForSelector("[data-ranks-you]:not([hidden])", { timeout: 10000 }).catch(() => {});
+          const r = await k.p.evaluate(() => ({ name: document.querySelector("[data-ranks-you-name]").textContent, pace: document.querySelector("[data-ranks-you-pace]").textContent, held: document.querySelector("[data-ranks-you-held]").textContent, mine: (document.querySelector(".ranks-row[aria-current]") || {}).dataset && document.querySelector(".ranks-row[aria-current]").dataset.rank }));
+          chk(r.name === "Field Commander" && r.pace === "Typing at Squad Leader pace this week." && r.held === "Commander takes ten runs at level 26 or above: 4 so far." && r.mine === "field-commander", `Ranks (${at}): your kept rank, the pace line, and the runs toward the next rank`, JSON.stringify(r));
+          const back = await k.p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => x.skill && x.skill.kept));
+          chk(JSON.stringify(back[0]) === JSON.stringify({ n: 10, held: { 11: 4 } }), `the profile keeps the rank it had (${at})`, JSON.stringify(back));
+          await k.ctx.close();
+        }
+        {
+          /* No kept rank, a level and a reading: the backfill gives the rank of the level, once, on load. */
+          const k = await open("/ranks/", { width, theme, level: 13 });
+          await k.p.waitForSelector("[data-ranks-you]:not([hidden])", { timeout: 10000 }).catch(() => {});
+          const back = await k.p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => x.skill && x.skill.kept));
+          const nm = await k.p.evaluate(() => document.querySelector("[data-ranks-you-name]").textContent);
+          chk(back[0] && back[0].n >= 6 && nm === "Marksman", `the backfill on load: a profile with a level and no kept rank keeps its level's rank (${at})`, JSON.stringify([back, nm]));
+          await k.ctx.close();
+        }
         await ctx.close();
       }
     }

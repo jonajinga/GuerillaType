@@ -44,6 +44,7 @@ function set(session, opts) {
   followWithPublisher();
   followWithPicture();
   followWithFacts();
+  followWithKeptRank();
   for (const fn of listeners) { try { fn(current); } catch { /* one bad listener must not stop the rest */ } }
   /* For what follows sign-in without loading this module: the You
      button (social/you-button.js) and the You page's head. */
@@ -76,6 +77,20 @@ function followWithFacts() {
     factsSync.then((m) => { if (m && current === session) m.startProfileFacts(session.user); });
   } else if (factsSync) {
     factsSync.then((m) => { if (m && !current) m.stopProfileFacts(); });
+  }
+}
+
+/* The kept rank (engine/rank.js): this browser's rank and the account's
+   folded after each sync, so the higher stands on both
+   (social/kept-rank-sync.js). Fetched only while somebody is signed in. */
+let keptRankSync = null;
+function followWithKeptRank() {
+  const session = current;
+  if (session) {
+    if (!keptRankSync) keptRankSync = import("./social/kept-rank-sync.js").catch(() => { keptRankSync = null; return null; });
+    keptRankSync.then((m) => { if (m && current === session) m.startKeptRank(session.user); });
+  } else if (keptRankSync) {
+    keptRankSync.then((m) => { if (m && !current) m.stopKeptRank(); });
   }
 }
 

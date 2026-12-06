@@ -147,10 +147,12 @@ export function fieldReport(profile, monday, { speed = (w) => wpmText(w), unit =
     if (r1) {
       const next = nextRank(r1);
       const where = next ? ` ${next.name} begins at ${thresholdText(rankFloorWpm(next), unit)}. Your measured speed is ${floorText(end.wpm, unit)}.` : " It is the highest rank.";
-      const line = !r0 ? `You earned your first rank, ${r1.name}.`
-        : r1.n > r0.n ? `You rose from ${r0.name} to ${r1.name}.`
-          : r1.n < r0.n ? `Your rank is ${r1.name} now, down from ${r0.name}. It comes back with your speed.`
-            : `You held the rank of ${r1.name}.`;
+      /* A rank is kept (engine/rank.js), so the report says where the
+         pace was, not that a rank rose or fell. */
+      const line = !r0 ? `Your first measured pace was ${r1.name}.`
+        : r1.n > r0.n ? `Your pace rose from ${r0.name} to ${r1.name}.`
+          : r1.n < r0.n ? `Your pace is ${r1.name} now, down from ${r0.name}. Your rank is kept.`
+            : `Your pace held at ${r1.name}.`;
       body.push(line + where);
     }
   }

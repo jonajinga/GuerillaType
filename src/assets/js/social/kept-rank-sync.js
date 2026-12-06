@@ -1,0 +1,77 @@
+/* The kept rank, between this browser and the account service
+   (engine/rank.js; workers/api/src/social/ranks.ts).
+
+   A rank is earned and kept. Without an account it lives in the open
+   profile (`skill.kept`) and nowhere else. Signed in, the profile still
+   holds it, and after each sync cycle (gt:synced) this browser sends its
+   rank and counts (PUT /me/rank) and takes back the folded one: the
+   higher rank, the larger counts. So a rank a ranked run earned on the
+   server reaches every device, and a rank typed on this device reaches
+   the codename other people see. Nothing is ever lowered: the fold only
+   takes the larger of each number.
+
+   account.js loads this module only while somebody is signed in. A send
+   is made only when the rank or its counts changed since the last one,
+   or every ten minutes at most, so a quiet page costs nothing. */
+
+import { getActive, updateActive } from "../profiles.js";
+import { cleanKept, mergeKept, keptHasData } from "../engine/rank.js";
+import { readSessionCache } from "../util/session-cache.js";
+
+const EVERY = 10 * 60 * 1000;
+let user = null;
+let timer = 0;
+let busy = false;
+let last = { id: "", json: "", at: 0 };
+
+export async function exchangeNow() {
+  if (!user || busy) return null;
+  const s = readSessionCache();
+  if (!s || !s.user || s.user.id !== user.id) return null;
+  busy = true;
+  try {
+    const p = getActive();
+    if (!p || !p.id) return null;
+    const mine = cleanKept(p.skill && p.skill.kept);
+    const json = JSON.stringify(mine);
+    if (last.id === p.id && last.json === json && Date.now() - last.at < EVERY) return null;
+    const api = await import("../net/api.js");
+    const res = await api.putMyRank(mine);
+    last = { id: p.id, json, at: Date.now() };
+    if (!res || typeof res !== "object") return null;
+    const merged = mergeKept(mine, { n: res.rankNo, held: res.held });
+    if (JSON.stringify(merged) === json || !keptHasData(merged)) return merged;
+    /* The service's rank is higher: keep it in the profile, which syncs
+       it to the other devices as well. */
+    updateActive((q) => {
+      q.skill = q.skill && typeof q.skill === "object" ? q.skill : { tracks: {}, days: {}, peak: 0 };
+      q.skill.kept = mergeKept(q.skill.kept, merged);
+      return q;
+    }, { id: p.id });
+    last.json = JSON.stringify(merged);
+    return merged;
+  } catch {
+    return null; /* offline, or a service from before this: the next cycle tries again */
+  } finally {
+    busy = false;
+  }
+}
+
+function soon() {
+  if (timer) clearTimeout(timer);
+  timer = setTimeout(() => { timer = 0; exchangeNow(); }, 2500);
+}
+
+export function startKeptRank(u) {
+  const first = !user;
+  user = u && u.id ? u : null;
+  if (!user) return;
+  if (first) window.addEventListener("gt:synced", soon);
+  soon();
+}
+
+export function stopKeptRank() {
+  user = null;
+  if (timer) { clearTimeout(timer); timer = 0; }
+  window.removeEventListener("gt:synced", soon);
+}
