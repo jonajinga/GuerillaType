@@ -61,6 +61,21 @@ export const FORMS = {
 export const FORM_IDS = Object.keys(FORMS);
 export const PRICE = { standard: 50, rare: 150, unique: 400 };
 
+/* ---- parts sold beside the boards (release K5; plans/keyboards.md, Coins) ----
+   Profiles: Low is the free default; Sculpted and Round are sold. A voice
+   is how the keys sound (the site synthesizes it fresh; the picture only
+   carries a sound mark). A desk mat lies under the board, in a color that
+   reads on light and dark paper (a thin rim of the theme's ink keeps its
+   edge). */
+export const PROFILES = { low: { name: "Low" }, sculpted: { name: "Sculpted", note: "Each row tilted and set at its own height." }, round: { name: "Round", note: "Tall caps with round tops." } };
+export const VOICES = { deep: { name: "Deep", note: "A lower, heavier knock with a longer body." }, quiet: { name: "Quiet", note: "Soft and damped, with little high end." }, typewriter: { name: "Typewriter", note: "A sharp strike, and a heavier thunk on the space bar." } };
+export const MATS = {
+  olive: { name: "Olive", color: "#6B7A3A" },
+  navy: { name: "Navy", color: "#2F4A78" },
+  sand: { name: "Sand", color: "#CDB98A" },
+  charcoal: { name: "Charcoal", color: "#3A3D40" },
+};
+
 const SHAPE = { split: "split", ortho: "matrix" };
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
 /* What a character key wears: a letter's capital (the layout's own Shift
@@ -275,9 +290,13 @@ export function flat(def, o = {}) {
   // the desk's close detail (the owner, November 28, 2026: "make sure it is really detailed"):
   // sculpted caps from 6 px a key, legends from 3 px tall
   C.sculptAt = o.detail === "desk" ? 6 : 14; C.legendMin = o.detail === "desk" ? 3 : LEGEND_MIN;
+  PROF = def.profile === "sculpted" || def.profile === "round" ? def.profile : "low";
+  // a profile shows from a smaller key on, so a card at 140 px has it
+  if (PROF !== "low") C.sculptAt = Math.min(C.sculptAt, 6);
   const CAPS = def._caps || capsFor(form, layout), { W, H } = CAPS;
   const B = caseBox(form, W, H, u, (def.case && def.case.shape) || "rounded");
   const rects = capRects(form, layout, u, B, CAPS), st = o.state || {};
+  PROW = { min: Math.min(...rects.map((r) => r.py)), max: Math.max(...rects.map((r) => r.py)) };
   const d = caseD(B);
   let s = "", defs = "";
   // a cap of one size and color, and a legend of one size, drawn once and placed
@@ -340,7 +359,19 @@ export function flat(def, o = {}) {
   return { svg: defs + s, w: B.w, h: B.h, B, rects, C };
 }
 /* A cap's top face, inset from its skirt (more at the front). */
-const face = (r, u) => { const side = Math.min(r.pw, r.ph) * 0.12, front = r.ph * 0.2; return { x: side, y: side * 0.6, w: r.pw - side * 2, h: r.ph - front - side * 0.6 }; };
+/* The profile of the board being drawn (flat() sets it; drawing is
+   synchronous): low as always, sculpted (the front wall taller at the top
+   rows, shorter at the bottom, a cap leaning to its row), round (tall,
+   the top a rounded pill). */
+let PROF = "low", PROW = { min: 0, max: 1 };
+const face = (r, u) => {
+  const m = Math.min(r.pw, r.ph);
+  let side = m * 0.12, front = r.ph * 0.2;
+  if (PROF === "sculpted") { const t = PROW.max > PROW.min ? (r.py - PROW.min) / (PROW.max - PROW.min) : 0.5; front = r.ph * (0.3 - 0.14 * t); side = m * 0.14; }
+  else if (PROF === "round") { side = m * 0.2; front = r.ph * 0.3; }
+  return { x: side, y: side * 0.6, w: r.pw - side * 2, h: r.ph - front - side * 0.6 };
+};
+const fr = (r, f) => (PROF === "round" ? Math.min(f.w, f.h) * 0.4 : r.rad * 0.8);
 function capDraw(r, T, u, C, dy, idp) {
   if (r.round) {
     // a typewriter key: a chrome ring, the cap inside it
@@ -351,15 +382,15 @@ function capDraw(r, T, u, C, dy, idp) {
   const shapeD = (x, y, w, h, rad) => r.notch ? isoEnter(x, y, w, h, rad, r.notch * u) : `M${r2(x + rad)},${r2(y)}H${r2(x + w - rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + w)},${r2(y + rad)}V${r2(y + h - rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + w - rad)},${r2(y + h)}H${r2(x + rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x)},${r2(y + h - rad)}V${r2(y + rad)}A${r2(rad)},${r2(rad)} 0 0 1 ${r2(x + rad)},${r2(y)}Z`;
   let s = `<path d="${shapeD(r.px, r.py + dy, r.pw, r.ph - dy, r.rad)}" fill="${C.two ? T[1] : T[2]}"/>`;
   if (C.two) {
-    if (u >= C.sculptAt) { const f = face(r, u); s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="none" stroke="${C.t.paper}" stroke-width="${r2(Math.max(0.6, u * 0.03))}"/>`; }
+    if (u >= C.sculptAt) { const f = face(r, u); s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, fr(r, f))}" fill="none" stroke="${C.t.paper}" stroke-width="${r2(Math.max(0.6, u * 0.03))}"/>`; }
     return s;
   }
   if (u < C.sculptAt) return s + `<path d="${shapeD(r.px, r.py + dy, r.pw, (r.ph - dy) * 0.8, r.rad)}" fill="${T[1]}"/>`;
   const f = face(r, u);
-  s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, r.rad * 0.8)}" fill="${T[1]}"/>`;
+  s += `<path d="${shapeD(r.px + f.x, r.py + f.y + dy, f.w, f.h, fr(r, f))}" fill="${T[1]}"/>`;
   // the top's dish: a shallow scoop, a touch darker toward its middle
   if (f.w > 4 && f.h > 4) { const ix = f.w * 0.16, iy = f.h * 0.18; s += `<path d="${shapeD(r.px + f.x + ix, r.py + f.y + iy + dy, f.w - 2 * ix, f.h - 2 * iy, r.rad * 0.6)}" fill="${mix(T[1], T[2], 0.22)}" fill-opacity=".55"/>`; }
-  s += `<path d="M${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + f.h - r.rad)}V${r2(r.py + f.y + r.rad + dy)}Q${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + u * 0.04 + dy)} ${r2(r.px + f.x + r.rad)},${r2(r.py + f.y + u * 0.04 + dy)}H${r2(r.px + f.x + f.w - r.rad)}" fill="none" stroke="${T[0]}" stroke-width="${r2(u * 0.05)}" stroke-linecap="round"/>`;
+  s += `<path d="M${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + f.h - fr(r, f) / 0.8)}V${r2(r.py + f.y + fr(r, f) / 0.8 + dy)}Q${r2(r.px + f.x + u * 0.04)},${r2(r.py + f.y + u * 0.04 + dy)} ${r2(r.px + f.x + fr(r, f) / 0.8)},${r2(r.py + f.y + u * 0.04 + dy)}H${r2(r.px + f.x + f.w - fr(r, f) / 0.8)}" fill="none" stroke="${T[0]}" stroke-width="${r2(u * 0.05)}" stroke-linecap="round"/>`;
   return s;
 }
 /* The ISO Enter: two rows tall, narrower in the lower row. */

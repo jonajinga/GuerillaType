@@ -43,6 +43,8 @@ import { getActive } from "../profiles.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
+import { showDepotCursor } from "../util/depot-cursor.js";
+import { isDepotCursor } from "../util/pref-write.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf, MOVING_EFFECTS } from "../engine/word-effects.js";
 import { scrollerOf, addressHash } from "../util/scroller.js";
 import { speedUnit, inputValue } from "../util/speed-unit.js";
@@ -671,6 +673,9 @@ function mountPreview({ signal, later = setTimeout } = {}) {
     const l = cursorNow();
     caret.className = "tt-caret tt-caret--" + l.shape;
     applyCursorLook(box, l);
+    /* A Depot cursor chosen in Cursor style is drawn as it is on the
+       practice page (util/depot-cursor.js), in place of the shape. */
+    showDepotCursor(box, isDepotCursor(val("set-caret")) ? val("set-caret") : "");
     /* How the text looks: the same tokens the practice page puts on its
        stage (util/text-look.js), and the accent colorful words use. */
     const look = [];
@@ -739,5 +744,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
     if (signal) signal.addEventListener("abort", () => ro.disconnect());
   }
   if (document.fonts) document.fonts.addEventListener("loadingdone", () => place(), { signal });
+  /* A Depot cursor worn or taken off in the Depot changes the choice. */
+  for (const ev of ["gt:outfit", "gt:synced"]) window.addEventListener(ev, () => requestAnimationFrame(paint), { signal });
   return { paint };
 }

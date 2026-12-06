@@ -9,6 +9,8 @@
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
+import { ownedIds, itemById } from "../engine/depot.js";
+import { toggleItem, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
@@ -30,7 +32,7 @@ import { mountReadingSettings } from "./settings-reading.js";
 import { mountGoalSettings } from "./settings-goal.js";
 import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
-import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
+import { writePreference, writeLiveSpeed, applyPreference, writeSetting, cursorChoice, isDepotCursor, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { mountSpeechSettings } from "./settings-speech.js";
 import { mountLettersSettings } from "./settings-letters.js";
@@ -245,6 +247,30 @@ export async function mountSettings({ signal } = {}) {
     for (const l of lists) { const o = document.createElement("option"); o.value = l.id; o.textContent = l.name; g.appendChild(o); }
     setLang.appendChild(g);
   }
+  /* One cursor choice (the owner, December 5, 2026): the cursors you own
+     from the Supply Depot are options of Cursor style, in a group at the
+     end. The worn one shows as chosen here and in the Depot; choosing a
+     shape takes it off (util/pref-write.js writeSetting). */
+  function depotCursorGroup(p) {
+    if (!setCaret) return;
+    let g = setCaret.querySelector("optgroup[data-depot]");
+    if (g) g.remove();
+    let ids = [];
+    try { ids = ownedIds(p).filter(isDepotCursor); } catch { ids = []; }
+    if (!ids.length) return;
+    g = document.createElement("optgroup");
+    g.label = "From the Supply Depot";
+    g.dataset.depot = "";
+    for (const id of ids) {
+      const it = itemById(id);
+      if (!it) continue;
+      const o = document.createElement("option");
+      o.value = id;
+      o.textContent = it.name;
+      g.appendChild(o);
+    }
+    if (g.children.length) setCaret.appendChild(g);
+  }
   function syncSettings() {
     const p = getActive();
     ownListGroup();
@@ -257,7 +283,7 @@ export async function mountSettings({ signal } = {}) {
       if (setLang.value !== p.settings.language) setLang.value = "en-1k";
     }
     if (setLayout) setLayout.value = p.settings.layout;
-    if (setCaret) setCaret.value = p.settings.caret || "line";
+    if (setCaret) { depotCursorGroup(p); setCaret.value = cursorChoice(p); }
     /* The same choice as Stop on error, Letter (profiles.js testConfig). */
     if (setFreedom) setFreedom.checked = testConfig(p).stopOnError !== "letter";
     if (setLiveWpm) setLiveWpm.checked = liveSpeedOn(p);
@@ -272,7 +298,15 @@ export async function mountSettings({ signal } = {}) {
   }
   bindSetting(setLang, "language");
   bindSetting(setLayout, "layout");
-  bindSetting(setCaret, "caret");
+  if (setCaret) {
+    setCaret.addEventListener("change", () => {
+      if (isDepotCursor(setCaret.value)) {
+        if (cursorChoice(getActive()) !== setCaret.value) toggleItem(setCaret.value);
+      } else writeSetting("caret", setCaret.value);
+    });
+    /* The Depot, another tab or a synced device may change the worn cursor. */
+    for (const ev of [OUTFIT_EVENT, "gt:synced"]) window.addEventListener(ev, () => { if (setCaret.isConnected) syncSettings(); });
+  }
   /* Allow forward typing past errors: off is Stop on error, Letter. It
      writes that one preference, so the three controls that show it (this
      switch, "Stop cursor on error" and the Stop on error list), and Test
@@ -340,6 +374,8 @@ export async function mountSettings({ signal } = {}) {
     /* Fireworks on a new personal best, on. */
     "bestFireworks",
     "errorSoundAlone", "teasing",
+    /* The quieter sound as a key comes up, with Your keyboard (release K4), on. */
+    "soundRelease",
     /* Mute all sounds (util/sound-switch.js), off. */
     "soundMuted",
   ];
@@ -443,7 +479,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur", "soundRelease"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -829,6 +865,14 @@ export async function mountSettings({ signal } = {}) {
     /* Sound preview box: every key typed in it plays the theme as it
        is currently chosen; Backspace plays the error sound. Keystrokes
        are user gestures, so the AudioContext may start here. */
+    /* The release sound's row shows only with Your keyboard (release K4). */
+    const relRow = document.getElementById("pref-soundRelease-row");
+    const keySound = document.getElementById("pref-soundTheme");
+    if (relRow && keySound) {
+      const showRelease = () => { relRow.hidden = keySound.value !== "keyboard"; };
+      keySound.addEventListener("change", showRelease);
+      showRelease();
+    }
     const box = document.getElementById("sound-preview");
     if (box) {
       import("../engine/sounds.js").then((S) => {
@@ -838,9 +882,10 @@ export async function mountSettings({ signal } = {}) {
           volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
           haptics: !!(document.getElementById("pref-haptics") || {}).checked,
           errorAlone: !!(document.getElementById("pref-errorSoundAlone") || {}).checked,
+          release: (document.getElementById("pref-soundRelease") || { checked: true }).checked,
         });
         apply();
-        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone"].forEach((id) => {
+        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone", "pref-soundRelease"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
         });
@@ -896,7 +941,13 @@ export async function mountSettings({ signal } = {}) {
         }
         box.addEventListener("keydown", (e) => {
           if (e.key === "Backspace") S.playMistake();
-          else if (e.key.length === 1) S.playKey();
+          else if (e.key === "Shift" && S.keyboardSoundOn()) S.playKey(e.key);
+          else if (e.key.length === 1 || (e.key === "Enter" && S.keyboardSoundOn())) S.playKey(e.key);
+        });
+        /* With Your keyboard, keys come up with their quieter sound too. */
+        box.addEventListener("keyup", (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !["Enter", "Shift"].includes(e.key))) return;
+          S.playRelease(e.key);
         });
       }).catch(() => {});
     }
@@ -1394,6 +1445,9 @@ export async function mountSettings({ signal } = {}) {
     if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
     const tagRow = document.getElementById("pref-paceCaretTag-row");
     if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
+    const relRow = document.getElementById("pref-soundRelease-row");
+    const keySound = document.getElementById("pref-soundTheme");
+    if (relRow && keySound) relRow.hidden = keySound.value !== "keyboard";
     if (window.applyTypingSizing) window.applyTypingSizing(prefs);
     if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
     if (window.applyTextLayout) window.applyTextLayout(prefs);

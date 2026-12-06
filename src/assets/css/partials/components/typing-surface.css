@@ -898,3 +898,7 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
   .letter-strip__key--locked{color:GrayText}
   .letter-strip__key--focus .letter-strip__ch{color:Highlight}
 }
+/* A Supply Depot cursor, on the practice stage and in Settings' preview (util/depot-cursor.js); the rule and its notes began in pages/practice.css. */
+:is(.tt-stage,.settings-preview__text)[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s,1.2em) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y,0em) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+:is(.tt-stage,.settings-preview__text)[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
+@media (max-width:639.98px){.tt-stage,.settings-preview__text{--dc-s:1.05em}}

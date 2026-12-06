@@ -223,6 +223,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for the workbench (December 6, 2026).** K3 adds the workbench at /keyboard/, which took its first ceilings, a "Build your keyboard" link on Settings, Keyboard, and a Workbench item in the You menu. Under the owner's standing word, /settings/keyboard/ was raised by the three words of the link, in both builds (125 to 128 and 185 to 188 off, 128 to 131 and 199 to 202 on, and screens tall at 1440 on from 1.9 to 2.1), and /menu/you/ by the item: one word in each build and width, one control in the first screen at 390 off (17 to 18), and screens tall on from 2.3 to 2.5 at 390 and from 2.1 to 2.3 at 1440.
 
+**And for the parts (December 6, 2026).** K5 adds a Parts list of eight closed rows to /keyboard/ (Keycaps, Case, Profile, Artisan key, Cable, Wrist rest, Desk mat and Voice, each with its value). Under the owner's standing word, /keyboard/ was raised by those rows alone, in both builds: words 121 to 148 at 390 and 146 to 173 at 1440 off, 127 to 154 and 157 to 184 on; screens tall 2.2 to 2.6 at 390 and 1.8 to 2.2 at 1440 off, 2.2 to 2.7 and 1.9 to 2.3 on. The list's footnote was taken out to keep the raise smaller.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

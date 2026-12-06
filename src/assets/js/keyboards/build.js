@@ -6,7 +6,10 @@
      { active: "<id>", builds: [{ id, name, parts: [], settings: {...} }] }
 
    and one of them is the keyboard under the typing text. `parts` is the
-   list of owned item ids a build wears (empty until parts are sold);
+   list of Supply Depot item ids a build wears (release K5, keyboards/
+   parts.js: keycaps, a case, a profile, an artisan key, a cable, a wrist
+   rest, a desk mat, a voice); an id is worn only while the person owns it,
+   checked each time the build is read and never by deleting the id;
    `settings` holds the free choices, and every one is optional:
 
      form       one of the seven shapes of today (viz/keyboard-geometry.js)
@@ -15,8 +18,9 @@
      feel       linear | tactile | clicky;  depth  shallow | normal | deep
      light      { mode, color, brightness }
 
-   WHAT A BUILD AND THE REST COMBINE TO (the one rule): a thing a build
-   sets, the build wins; a thing it leaves unset follows what it always
+   WHAT A BUILD AND THE REST COMBINE TO (the one rule): a part a build
+   wears wins over the keyboard on the desk, and the desk's keyboard over
+   the plain one; a thing a build sets, the build wins; a thing it leaves unset follows what it always
    followed. So the form follows Settings, Keyboard shape, the lights
    follow Settings, What the keyboard lights, and the keycaps follow the
    keyboard on the desk of the person's quarters (keyboards/skin.js)
@@ -181,10 +185,17 @@ export function resolveBuild(prefs, build) {
 
 /* The look the drawing is made in (keyboardLook()'s three choices), with
    the build's form in place of Settings' shape where the build chose one. */
-export function buildLook(prefs, baseLook, build) {
+export function buildLook(prefs, baseLook, build, worn) {
   const r = resolveBuild(prefs, build);
-  return { ...baseLook, shape: r.form, shifted: r.legend.shifted, position: r.legend.position };
+  /* `worn` is keyboards/parts.js wornOf(): the profile is a part, so it is
+     drawn with the keys (a Sculpted or Round cap is shaped when it is made). */
+  const profile = worn && worn.values && worn.values.profile;
+  return { ...baseLook, shape: r.form, shifted: r.legend.shifted, position: r.legend.position, profile: profile === "sculpted" || profile === "round" ? profile : "low" };
 }
+
+/* Does the active build list any part? (Not whether it is owned: that
+   needs the Depot, keyboards/parts.js.) */
+export const listsParts = (prefs) => activeBuild(obj(prefs)).parts.length > 0;
 
 /* Does this profile draw the plain keyboard: Settings says so, or the
    active build chose ink and paper? Then the keyboard on the desk lends
@@ -200,6 +211,7 @@ export function describeBuild(r, o = {}) {
     `lights: ${LIGHT_NAMES[r.light.mode].toLowerCase()}${r.light.mode === "steady" || r.light.mode === "press" || r.light.mode === "trail" ? `, ${COLOR_NAMES[r.light.color].toLowerCase()}, ${BRIGHT_NAMES[r.light.brightness].toLowerCase()}` : ""}`,
   ];
   if (r.keycaps === "ink") parts.splice(1, 0, "ink and paper caps");
+  if (o.parts && o.parts.length) parts.splice(1, 0, `parts: ${o.parts.join(", ")}`);
   return `${r.name}: ${parts.join("; ")}.${o.keys ? " " + o.keys : ""}`;
 }
 

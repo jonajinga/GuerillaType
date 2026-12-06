@@ -12,13 +12,17 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
+import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin } from "../viz/live-keyboard.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
+import { itemById, priceOf, GRADE_NAMES } from "../engine/depot.js";
+import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
+import { skinOf, deskKeyboardId } from "../keyboards/skin.js";
 import {
   FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX,
   FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, LIGHT_CSS,
-  buildsOf, resolveBuild, buildLook, keepsPlain, describeBuild, withSetting, withActive, withNewBuild, withoutBuild,
+  buildsOf, resolveBuild, buildLook, describeBuild, withSetting, withActive, withNewBuild, withoutBuild,
 } from "../keyboards/build.js";
 
 const $ = (id) => document.getElementById(id);
@@ -30,7 +34,8 @@ let editId = null;           // the build being made
 let undo = [];               // earlier values of preferences.keyboard
 let deskId = "";             // the keyboard on the desk of the quarters, if any
 let pos = 0;                 // how far along the line to type on
-let skin = null;
+let owned = new Set();       // the ids the person owns, read again at each redraw
+let skinRun = 0;
 
 const prefs = () => ((getActive() || {}).preferences) || {};
 const layoutNow = () => ((getActive() || {}).settings || {}).layout || "qwerty";
@@ -39,6 +44,11 @@ const current = () => {
   return k.builds.find((b) => b.id === editId) || k.builds.find((b) => b.id === k.active) || k.builds[0];
 };
 const resolved = () => resolveBuild(prefs(), current());
+const worn = () => wornOf(current(), owned);
+const n = (v) => Number(v).toLocaleString("en-US");
+/* A part's name as its row shows it: "Keycaps, olive and sand" is "Olive
+   and sand" under Keycaps. */
+const short = (p) => { const t = p.name.replace(/^[^,]+,\s*/, ""); return t.charAt(0).toUpperCase() + t.slice(1); };
 
 function h(tag, attrs, ...kids) {
   const e = document.createElement(tag);
@@ -121,19 +131,6 @@ const PARTS = {
     value: (r) => FORM_NAMES[r.form],
     body: (r) => [choiceRows(FORMS, r.form, FORM_NAMES, (v) => set({ form: v }, `Form: ${FORM_NAMES[v]}.`), "Form")],
   },
-  keycaps: {
-    value: (r) => (deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true ? "Desk keyboard" : "Ink and paper"),
-    body: (r) => {
-      const onDesk = !!deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true;
-      const names = { ink: "Ink and paper", desk: "Desk keyboard" };
-      const list = deskId ? ["ink", "desk"] : ["ink"];
-      const pick = (v) => set({ keycaps: v === "ink" ? "ink" : null }, `Keycaps: ${names[v]}.`, v === "desk" && prefs().plainKeyboard === true ? () => writePreference("plainKeyboard", false, { quiet: true }) : null);
-      return [
-        choiceRows(list, onDesk ? "desk" : "ink", names, pick, "Keycaps"),
-        deskId ? null : h("p", { class: "wb-note", text: "The colors of a keyboard on your desk show here when you have one." }),
-      ];
-    },
-  },
   legends: {
     value: (r) => `${SIZE_NAMES[r.legend.size]}, ${POSITION_NAMES[r.legend.position].toLowerCase()}`,
     body: (r) => [
@@ -163,6 +160,67 @@ const PARTS = {
   },
 };
 
+/* ---- parts (release K5; keyboards/parts.js) ----
+   Each part is a choice among the site's own, which is free, and the parts
+   the person owns. A part they do not own is listed with its grade, its
+   price and a link to its place in the Supply Depot, and cannot be chosen
+   here. Wearing one writes its id into the build's list and takes out the
+   other of its kind; the id is never taken out when a part is sold, since
+   a part not owned simply reads as the site's own. */
+function wear(kind, id, text) {
+  const b = current();
+  let next = withPart(prefs().keyboard, b.id, kind, id);
+  if (kind === "keycaps") next = withSetting(next, b.id, { keycaps: id === "ink" ? "ink" : null });
+  if (!next) return;
+  /* A part that changes how the keys look shows at once, so it also puts
+     the plain keyboard of Settings aside, as choosing the desk's does. */
+  const unplain = (id && id !== "ink" && LOOK_KINDS.includes(kind)) || (kind === "keycaps" && id === "desk");
+  if (unplain && prefs().plainKeyboard === true) writePreference("plainKeyboard", false, { quiet: true });
+  if (!keep(next)) return;
+  say(text);
+  refresh();
+}
+function partRows(kind, r) {
+  const w = worn().ids[kind] || "";
+  const ul = h("ul", { class: "wb-choices" });
+  const row = (label, value, on, onPick) => {
+    const b = h("button", { type: "button", class: "glist__row wb-choice", "aria-pressed": on ? "true" : "false", "data-v": value },
+      h("span", { class: "glist__label", text: label }), icon("check"));
+    b.addEventListener("click", onPick);
+    ul.append(h("li", {}, b));
+  };
+  if (kind === "keycaps") {
+    const onDesk = !!deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true;
+    row("Ink and paper", "ink", !w && !onDesk, () => wear("keycaps", "ink", "Keycaps: ink and paper."));
+    if (deskId) row("Desk keyboard", "desk", !w && onDesk, () => wear("keycaps", "desk", "Keycaps: the keyboard on your desk."));
+  } else row(OWN_NAMES[kind], "own", !w, () => wear(kind, null, `${PART_NAMES[kind]}: ${OWN_NAMES[kind].toLowerCase()}.`));
+  const items = partsOfKind(kind);
+  for (const p of items.filter((x) => owned.has(x.id))) row(short(p), p.id, w === p.id, () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`));
+  for (const p of items.filter((x) => !owned.has(x.id))) {
+    const it = itemById(p.id), price = it ? priceOf(it) : null;
+    const price$ = price ? `${GRADE_NAMES[p.grade] || p.grade}, ${n(price)} GuerillaCoin` : GRADE_NAMES[p.grade] || p.grade;
+    ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: `/you/depot/#item-${p.id}`, "aria-label": `${short(p)}. Not yours yet. ${price$}. Opens the Supply Depot.` },
+      h("span", { class: "glist__label", text: short(p) }), h("span", { class: "glist__value", text: price$ }))));
+  }
+  return ul;
+}
+for (const kind of PART_KINDS) {
+  PARTS[kind] = {
+    value: (r) => {
+      const w = worn().ids[kind];
+      if (w) return short(partsOfKind(kind).find((p) => p.id === w));
+      if (kind === "keycaps") return deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true ? "Desk keyboard" : "Ink and paper";
+      return OWN_NAMES[kind];
+    },
+    body: (r) => [
+      h("div", { class: "wb-field", role: "group", "aria-label": PART_NAMES[kind] }, h("p", { class: "wb-field__name", text: PART_NAMES[kind], "aria-hidden": "true" }), partRows(kind, r)),
+      kind === "keycaps" && !deskId ? h("p", { class: "wb-note", text: "The colors of a keyboard on your desk show here when you have one." }) : null,
+      kind === "case" && deskId ? h("p", { class: "wb-note", text: "With none chosen, the case of the keyboard on your desk shows." }) : null,
+      kind === "voice" ? h("p", { class: "wb-note", text: "A voice replaces the sound of the feel when Your keyboard is the key sound in Settings, Sound." }) : null,
+    ],
+  };
+}
+
 /* Rows keep their open state while a choice redraws them. */
 function drawParts() {
   const r = resolved();
@@ -190,15 +248,20 @@ function drawKeyboard() {
   const p = prefs(), r = resolved(), b = current();
   const base = keyboardLook(p);
   /* Every legend shows here: the fading keyboard needs a run's learning. */
-  const look = { ...buildLook(p, base, b), labels: base.labels === "fading" ? "lower" : base.labels };
+  const look = { ...buildLook(p, base, b, worn()), labels: base.labels === "fading" ? "lower" : base.labels };
   mountLiveKeyboard(drawnLayout(p, layoutNow()), look);
   setKeyboardBuild(r);
   setKeyboardSize(1);
   setKeyboardStill(p.keyboardStill === true);
-  setKeyboardSkin(p.plainKeyboard === true || r.keycaps === "ink" ? null : skin);
+  /* What the build wears as colors and as an artisan key: the build's parts
+     over the desk keyboard over the plain one (keyboards/skin.js). */
+  const run = ++skinRun;
+  skinOf(getActive(), b).then((rec) => { if (run === skinRun) setKeyboardSkin(rec); }).catch(() => {});
+  drawExtras();
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
-  const text = describeBuild(r, { keys: "Press keys on the line below to see it at work." });
+  const wornNames = PART_KINDS.filter((k) => worn().ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partsOfKind(k).find((x) => x.id === worn().ids[k])).toLowerCase()}`);
+  const text = describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: wornNames });
   $("wb-describe").textContent = text;
   const svg = $("tt-live-keyboard-svg");
   svg.setAttribute("role", "img");
@@ -209,19 +272,45 @@ function drawLine() {
   const line = $("wb-line");
   line.replaceChildren(h("span", { class: "is-done", text: LINE.slice(0, pos) }), h("span", { class: "is-cur", text: LINE[pos] || "" }), h("span", { text: LINE.slice(pos + 1) }));
 }
+/* The sound of the build being made (release K4), when Sound is on: the
+   feel is the build's and the case is the desk keyboard's. The code that
+   reads the desk loads here, once, and the case is read again as the page
+   redraws. */
+let caseKind = "plastic", feelNow = "linear", toneNow = "", voiceMod = null;
+const heard = () => ({ feel: feelNow, material: caseKind, tone: toneNow });
+/* The case is the build's own where it wears one, else the desk keyboard's;
+   the voice is the one the build wears (release K5). */
+function readCase() {
+  if (voiceMod) { try { const v = voiceMod.voiceOf(getActive(), current()); caseKind = v.material; toneNow = v.tone; } catch { caseKind = "plastic"; toneNow = ""; } }
+}
+/* The page's sound settings, read again when something changed. */
+const syncSound = () => setSoundPrefs(soundPrefsOf(prefs()));
+function wireSound() {
+  syncSound();
+  import("../keyboards/voice.js").then((m) => { voiceMod = m; readCase(); }).catch(() => {});
+}
 function wireTry() {
   const input = $("wb-try-input");
+  wireSound();
+  input.addEventListener("keyup", (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !["Enter", "Shift", "Backspace"].includes(e.key))) return;
+    previewKeyboardKey(e.key, heard(), true);
+  });
   input.addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.key.length !== 1) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Shift" || e.key === "Backspace" || e.key === "Enter") { if (!e.repeat) { previewKeyboardKey(e.key, heard()); } return; }
+    if (e.key.length !== 1) return;
     e.preventDefault();
     const want = LINE[pos];
     if (e.key === want) {
+      previewKeyboardKey(e.key, heard());
       pos++;
       if (pos >= LINE.length) { pos = 0; }
       drawLine();
       highlightChar(LINE[pos]);
     } else {
       markMistake(e.key, want);
+      playMistake();
     }
   });
   $("wb-try").addEventListener("click", () => input.focus());
@@ -270,6 +359,8 @@ function askDelete(b) {
 function refresh() {
   if (!current()) return;
   editId = current().id;
+  owned = ownedSet(getActive());
+  readCase(); syncSound(); feelNow = resolved().feel;
   drawKeyboard(); drawParts(); drawName(); drawBuilds();
   const on = $("wb-show-kb");
   if (on) on.checked = prefs().showVirtualKeyboard === true;
@@ -317,19 +408,40 @@ function wire() {
   wireTry();
 }
 
-/* The keyboard on the desk lends its colors unless the build or Settings
-   says plain; its code loads after the first paint. */
-async function loadDesk() {
-  try {
-    const m = await import("../keyboards/skin.js");
-    deskId = m.deskKeyboardId(getActive());
-    /* Worked out as if the person wore it, so the preview can show it
-       whenever the build being made asks for it; what is kept for the
-       first paint of the typing page then follows the real choice. */
-    const s = await m.skinLater({ ...(getActive() || {}), preferences: { ...prefs(), plainKeyboard: false, keyboard: undefined } });
-    skin = s || null;
-    if (keepsPlain(prefs())) { try { localStorage.removeItem("tt:kb-skin"); } catch { /* none */ } }
-  } catch { /* no desk keyboard */ }
+/* What the build wears round the keyboard (release K5): a desk mat under
+   it, a wrist rest in front and a cable at the back, from the build's
+   parts. Pictures only. The colors come from the art's tokens, loaded the
+   first time a build wears one. */
+let extrasArt = null, extrasRun = 0;
+async function drawExtras() {
+  const run = ++extrasRun, board = $("tt-live-keyboard"), w = worn().values;
+  if (!board) return;
+  const clear = () => { board.querySelectorAll(".wb-cable, .wb-rest").forEach((e) => e.remove()); board.removeAttribute("data-mat"); for (const v of ["--wb-mat", "--wb-cable", "--wb-rest"]) board.style.removeProperty(v); };
+  if (!w.cable && !w.rest && !w.mat) { clear(); return; }
+  if (!extrasArt) {
+    try { extrasArt = { tok: await import("../quarters/art/art-tokens.js"), kit: await import("../keyboards/art/kit.js") }; } catch { return; }
+  }
+  if (run !== extrasRun) return;
+  clear();
+  const { tok, kit } = extrasArt, svg = $("tt-live-keyboard-svg");
+  if (w.mat && kit.MATS[w.mat]) { board.dataset.mat = w.mat; board.style.setProperty("--wb-mat", kit.MATS[w.mat].color); }
+  if (w.cable && tok.CABLES[w.cable]) {
+    board.style.setProperty("--wb-cable", tok.CABLES[w.cable]);
+    const NS = "http://www.w3.org/2000/svg", c = document.createElementNS(NS, "svg");
+    c.setAttribute("class", "wb-cable"); c.setAttribute("viewBox", "0 0 100 28"); c.setAttribute("preserveAspectRatio", "none"); c.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS(NS, "path"); path.setAttribute("d", "M50 28C50 8 70 2 100 5"); path.setAttribute("vector-effect", "non-scaling-stroke");
+    c.append(path); board.insertBefore(c, board.firstChild);
+  }
+  if (w.rest && tok.RESTS[w.rest]) {
+    board.style.setProperty("--wb-rest", tok.RESTS[w.rest].color);
+    svg.after(h("span", { class: "wb-rest", "aria-hidden": "true" }));
+  }
+}
+
+/* The desk keyboard, if any, is read once; what it lends the build shows
+   in the keyboard and in the Keycaps row. */
+function loadDesk() {
+  try { deskId = deskKeyboardId(getActive()); } catch { deskId = ""; }
   drawKeyboard(); drawParts();
 }
 

@@ -43,7 +43,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
-import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
@@ -67,6 +67,7 @@ import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetir
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
+import { wornFor } from "../keyboards/parts.js";
 import { blankLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater } from "../keyboards/skin.js";
@@ -434,6 +435,7 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
+import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
@@ -453,55 +455,12 @@ function paintDepotCursor(stage, prefs) {
   if (!stage) return;
   const id = wornOf(prefs, "cursor");
   if (!id) {
-    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); stage.style.removeProperty("--dc-k"); stage.style.removeProperty("--dc-t"); delete stage.dataset.depotCursorKey; }
+    showDepotCursor(stage, "");
     if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
     return;
   }
-  const dark = /dark/.test(getComputedStyle(stage).colorScheme || "");
-  const key = `${id}${dark ? ":dark" : ""}`;
   if (!depotCursorWatch) depotCursorWatch = watchCursorInks(stage, () => { paintDepotCursor(stage, (getActive() || {}).preferences); return cursorLook((getActive() || {}).preferences || {}, settings); });
-  if (stage.dataset.depotCursorKey === key) return;
-  stage.dataset.depotCursorKey = key;
-  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
-    await lazy.loadDepotItems([id]);
-    const art = lazy.depotItemArt(id);
-    if (!art || art.kind !== "cursor" || stage.dataset.depotCursorKey !== key) return;
-    const img = views.cursorDataUrl(art, { seed: "tc", dark });
-    stage.style.setProperty("--tt-cursor-img", img);
-    fitDepotCursor(stage, img, key);
-    stage.setAttribute("data-depot-cursor", id);
-    if (art.behind) stage.setAttribute("data-depot-cursor-behind", ""); else stage.removeAttribute("data-depot-cursor-behind");
-  }).catch(() => {});
-}
-/* A drawing fills its 24 by 48 cell to its own height (the brass cursor
-   rows 9 to 39, a quill 2 to 40), so the image itself is measured once a
-   wear and a theme: drawn on a canvas four times over, the first and last
-   rows with ink in them, strokes and all. The cell is then sized and
-   moved (typing-surface.css) so the drawing spans the plain line
-   cursor's height from its top, 1.2em, or 1.05em on a phone (the owner,
-   November 29, 2026). A canvas needs no layout, so it measures while the
-   page is still hidden; without a measure the CSS keeps its old size. */
-function fitDepotCursor(stage, url, key) {
-  const m = /^url\("(.*)"\)$/.exec(url);
-  if (!m) return;
-  const im = new Image();
-  im.onload = () => {
-    try {
-      const W = 96, H = 192, c = document.createElement("canvas");
-      c.width = W; c.height = H;
-      const g = c.getContext("2d");
-      g.drawImage(im, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data;
-      const inked = (y) => { for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 64) return true; return false; };
-      let top = 0, bottom = H - 1;
-      while (top < H && !inked(top)) top++;
-      while (bottom > top && !inked(bottom)) bottom--;
-      if (bottom - top < 16 || stage.dataset.depotCursorKey !== key) return;
-      stage.style.setProperty("--dc-k", (H / (bottom + 1 - top)).toFixed(4));
-      stage.style.setProperty("--dc-t", (top / H).toFixed(4));
-    } catch { /* the CSS keeps its old size */ }
-  };
-  im.src = m[1];
+  showDepotCursor(stage, id);
 }
 /* A new personal best plays the effect you wear once over the card, then
    holds its still frame; a card drawn again for the same run, or a device
@@ -836,6 +795,22 @@ if (capsEl) {
   document.addEventListener("keydown", fromKey, true);
   document.addEventListener("keyup", fromKey, true);
 }
+/* Your keyboard (release K4; engine/sounds.js): the keys that make no
+   letter, Shift and Backspace, sound as keys too, and every key makes its
+   quieter sound as it comes up, while a run is going. Each handler asks
+   one question and leaves at once when the sound is another, so a
+   keypress costs nothing more; the sound itself is scheduled on the audio
+   clock. */
+const typingRun = () => !!(engine && engine.running && engine.host && engine.host.dataset.state === "running");
+const RELEASED = new Set(["Enter", "Backspace", "Shift", " "]);
+document.addEventListener("keydown", (e) => {
+  if (e.repeat || (e.key !== "Shift" && e.key !== "Backspace") || !keyboardSoundOn() || !typingRun()) return;
+  if (e.key === "Backspace" || !(e.ctrlKey || e.metaKey || e.altKey)) playKey(e.key);
+}, true);
+document.addEventListener("keyup", (e) => {
+  if (!releaseSoundOn() || e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !RELEASED.has(e.key)) || !typingRun()) return;
+  playRelease(e.key);
+}, true);
 /* Out-of-focus warning (Settings > While you type > Around the text,
    off by default): while a run is going and the text has lost the
    keyboard, a line says so where the readouts are, until it has the
@@ -3307,6 +3282,8 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
+window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
 /* What the run added to the purse, under the numbers: the coin line,
    and a supply drop's crate with its own coins (release 229), the coin
    line then holding only the rest. */
@@ -3582,7 +3559,7 @@ function startEngine(target) {
     // Per-keystroke audio feedback. setSoundPrefs is called once
     // at boot from the user's settings so playKey/playMistake know
     // which theme + volume to use.
-    if (ok) playKey(); else playMistake();
+    if (ok) playKey(ch); else playMistake();
     // After advancement (engine.cursor moved), the next expected char
     // is at engine.targetArr[engine.cursor]. Defer to next tick so the
     // engine has finished updating the cursor.
@@ -4021,7 +3998,7 @@ function startEngine(target) {
   if (prefs.showVirtualKeyboard && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard), with the
        active build's form and legends over them (keyboards/build.js). */
-    const look = buildLook(prefs, keyboardLook(prefs));
+    const look = buildLook(prefs, keyboardLook(prefs), undefined, wornFor(freshProfile));
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
     /* What it lights and how a key feels (the build, where it chose, and
        Settings > Keyboard where it did not), and how wide it is. */
@@ -4038,7 +4015,7 @@ function startEngine(target) {
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
     const wear = skinNow(freshProfile);
     setKeyboardSkin(wear);
-    if (!wear && !keepsPlain(prefs)) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
+    if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
@@ -7635,7 +7612,7 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
-    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr)));
+    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornFor(getActive() || profile)));
     setKeyboardBuild(resolveBuild(pr));
     setKeyboardSize(pr.keyboardSize);
     setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);

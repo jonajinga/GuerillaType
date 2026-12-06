@@ -72,8 +72,11 @@ const fluid = (svg) => svg.replace(/^(<svg [^>]*?) width="[^"]*" height="[^"]*"/
    card (the Depot's card), showcase (on its stand, under a spotlight),
    desk (markup in the room's units, for roomBody's keyboard). */
 export function keyboardMarkup(id, view = "card", o = {}) {
-  const def = defOfId(id);
-  if (!def || !views) return "";
+  const base = defOfId(id);
+  if (!base || !views) return "";
+  /* A cable, a wrist rest and a desk mat of the person's build (release K5;
+     keyboards/parts.js) are laid over the keyboard's own. */
+  const def = o.extras ? { ...base, ...Object.fromEntries(["cable", "rest", "mat"].filter((k) => o.extras[k]).map((k) => [k, o.extras[k]])) } : base;
   const th = o.mode || modeNow(), layout = o.layout || layoutOf(o.profile);
   try {
     if (view === "desk") return views.desk(def, { th, roomPx: 800, layout }).svg;
@@ -89,10 +92,10 @@ export async function keyboardSvg(id, view = "card", o = {}) {
 }
 /* The desk keyboard for a room, once the code is here; "" until then, and
    `again` is called when it has loaded. */
-export function deskMarkup(id, again) {
+export function deskMarkup(id, again, extras) {
   if (!id || !isKeyboardId(id)) return "";
   if (!views) { loadKeyboardArt().then(() => again && again()).catch(() => {}); return ""; }
-  return keyboardMarkup(id, "desk");
+  return keyboardMarkup(id, "desk", { extras });
 }
 
 /* Fill every mark under `root`. */

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 247 new posts, one feature each, oldest first.
+-- 250 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1519,3 +1519,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-313' AND title = 'The workbench' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your keyboard''s sound', 'Your keyboard is a key sound now, in Settings, Sound. It sounds the way your build feels: a smooth press for linear, a soft bump for tactile, a bright click for clicky. The space bar, Enter, Shift and Backspace sound deeper, with a faint rattle, and every key is pitched a little differently, so a line never sounds like one recording. The case of the keyboard on your desk colors the tone. Walnut is warm and low, metal is brighter with a short ring, and acrylic is bright and hollow. Each key makes a quieter sound as it comes up. Sound as a key comes up, in Settings, Sound, turns it off. On a phone that buzzes, each feel has its own short buzz for every key, when Buzz on a mistake is on. The workbench plays the sound of the build you are making as you type on its line, when Sound is on.', 'live', '["typing-test","settings"]', NULL, NULL, 'release-314', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-314' AND title = 'Your keyboard''s sound');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-314' AND title = 'Your keyboard''s sound' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'One cursor choice', 'Cursor style in Settings lists the cursors you own from the Supply Depot, in a group of their own. A cursor is one choice, whichever place you make it. The one you wear from the Supply Depot shows as chosen in Cursor style, and one chosen there shows as worn in the Depot. Choosing a cursor style in Settings no longer leaves a Supply Depot cursor drawn over it.', 'live', '["settings","look-and-sound"]', NULL, NULL, 'release-315', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-315' AND title = 'One cursor choice');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-315' AND title = 'One cursor choice' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Service reaches every race and call', 'A race against a shared run that you start over, leave, or close the page on now counts the typing you did toward Service, as any other run does. It is counted once. A race against a shared run now shows the Service milestone line on its results card when it earns one. Time spent typing calls in the 911 dispatcher now counts in the time typed that Stats shows, so Stats, Service and your daily goal agree.', 'live', '["stats","compete","typing-test"]', NULL, NULL, 'release-317', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-317' AND title = 'Service reaches every race and call');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-317' AND title = 'Service reaches every race and call' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -37,6 +37,7 @@
    The prototype this was ported from, with its tables and checks, is
    scripts/xp-model/. */
 
+import { cleanKept, mergeKept, keptHasData } from "./rank.js";
 import { INPUTS, SCRIPTS, LANG_SCRIPT, langScript, trackLang, trackId, parseTrackId, runTrack, mainTrack, daysSince, levelBand, masteryTarget, LEVEL_STEP } from "./skill-summary.js";
 export { INPUTS, SCRIPTS, LANG_SCRIPT, langScript, trackLang, trackId, parseTrackId, runTrack, mainTrack, daysSince, levelBand, masteryTarget };
 
@@ -643,11 +644,15 @@ export function reasonLine(report, up) {
 }
 
 /* ------------------------------------------------------------------ */
-/* The profile's skill object: { tracks, days, peak }.
+/* The profile's skill object: { tracks, days, peak, kept? }.
      days  { "YYYY-MM-DD": { trackId: [xp, wpm, level, at, regions] } }:
            the last reading of each day per track, for the stats page
      peak  the highest level ever shown, on any track: the level
-           achievements read it, so a level that falls costs no badge */
+           achievements read it, so a level that falls costs no badge
+     kept  the kept rank, { n, held } (engine/rank.js): earned by ten
+           qualifying runs at a rank's first level or above, and never
+           lost. Absent until a first reading; the larger of two copies
+           wins when devices fold. */
 
 export function emptySkill() {
   return { tracks: {}, days: {}, peak: 0 };
@@ -689,6 +694,8 @@ export function cleanSkill(s) {
     if (Object.keys(d).length) out.days[day] = d;
   }
   out.peak = Math.max(0, Math.round(num(src.peak)));
+  const kept = cleanKept(src.kept);
+  if (keptHasData(kept)) out.kept = kept;
   return capSkill(out);
 }
 export function capSkill(s) {
@@ -754,6 +761,8 @@ export function mergeSkill(a, b) {
     out.days[day] = d;
   }
   out.peak = Math.max(A.peak, B.peak);
+  const kept = mergeKept(A.kept, B.kept);
+  if (keptHasData(kept)) out.kept = kept;
   return capSkill(out);
 }
 

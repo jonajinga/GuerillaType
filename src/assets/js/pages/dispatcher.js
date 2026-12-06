@@ -124,8 +124,9 @@ let call = null, t0 = 0, tick = 0, choice = { play: "normal", alphabet: "nato" }
    so listening to the caller counts nothing. A key that types is a key;
    one that deletes takes a key back, so 103 keys with 3 deleted is 97%
    accuracy. Pasted text is not typing and counts nothing. The call's
-   points go to Service, and its time to site totals, when it is sent or
-   left with the page. */
+   points go to Service, and its time to site totals and to Stats' totals
+   of time typed (service-report.js, addTypedTime), when it is sent or
+   left with the page. A call is no run, so none is counted. */
 let typing = null, strokes = { keys: 0, gone: 0 };
 function startTyping() { typing = activeClock(); strokes = { keys: 0, gone: 0 }; preloadTotals(); }
 form.addEventListener("beforeinput", (e) => {
@@ -144,7 +145,7 @@ function reportTyping() {
   if (!clock.ms) return null;
   const acc = strokes.keys ? Math.max(0, strokes.keys - strokes.gone) / strokes.keys * 100 : 0;
   reportTime(clock.ms, { even: clock.even });
-  return reportService({ activeMs: clock.ms, acc, keys: strokes.keys + strokes.gone, even: clock.even, run: true });
+  return reportService({ activeMs: clock.ms, acc, keys: strokes.keys + strokes.gone, even: clock.even, run: true, stats: true });
 }
 addEventListener("pagehide", () => { if (call && !views.call.hidden) reportTyping(); });
 const status = $("dispatcher-status"), clock = $("dispatcher-clock"), again = $("dispatcher-again"), words = $("dispatcher-words");
@@ -175,6 +176,7 @@ async function takeCall() {
   words.replaceChildren();
   show("call");
   inputs[0].focus();
+  reportTyping();
   startTyping();
   t0 = performance.now();
   clock.textContent = "0:00";

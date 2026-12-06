@@ -17,14 +17,41 @@
 
 import { pointsOf, addTo, totalsOf, milestoneLine } from "./engine/service.js";
 import { updateActive } from "./profiles.js";
+import { todayIso, localHourKey } from "./util/format.js";
 
 const hasApi = () => typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
 
+/* Add typing time to the profile's totals the way a run's save does
+   (engine/session-recorder.js): lifetime.totalMs, today's bucket of
+   profile.daily and this hour's of profile.hourly, each by the active
+   time. No run is counted and no streak day is made, since a day's
+   streak reads its runs. For a page that records no run of its own (the
+   dispatcher), so Stats' time typed, the daily goal and Service agree.
+   sync/merge.js adds these fields up across devices as it adds a run's.
+   Changes `p` and returns it. */
+export function addTypedTime(p, activeMs, at = new Date()) {
+  const ms = Math.max(0, Math.round(Number(activeMs) || 0));
+  if (!p || typeof p !== "object" || !(ms > 0)) return p;
+  const lt = p.lifetime && typeof p.lifetime === "object" ? p.lifetime : { sessions: 0, chars: 0, correctChars: 0, totalMs: 0, bestTestWpm: 0, bestTestAcc: 0, streakDays: 0, lastDay: null };
+  lt.totalMs = (Number(lt.totalMs) || 0) + ms;
+  p.lifetime = lt;
+  for (const [field, key] of [["daily", todayIso()], ["hourly", localHourKey(at)]]) {
+    const map = p[field] && typeof p[field] === "object" ? p[field] : {};
+    const b = map[key] || { sessions: 0, timeMs: 0, chars: 0 };
+    b.timeMs = (Number(b.timeMs) || 0) + ms;
+    map[key] = b;
+    p[field] = map;
+  }
+  return p;
+}
+
 /* Add a run's (or a piece's) points to the profile, and post them with
-   an account. `run` says it ends a run (a piece does not).
+   an account. `run` says it ends a run (a piece does not). `stats` says
+   the page records no run of its own, so the time goes to Stats' totals
+   too (addTypedTime), except timing no person could produce.
    -> { b, line }: pointsOf's breakdown, and the card's milestone line
    ("Service milestone: +20 coins") when this landed one, else null. */
-export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, profileId } = {}) {
+export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId } = {}) {
   const ms = Math.max(0, Math.round(Number(activeMs) || 0));
   const b = pointsOf({ activeMs: ms, acc, suspect, even });
   if (!(ms > 0)) return { b, line: null };
@@ -33,6 +60,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     updateActive((p) => {
       before = totalsOf(p).week.pts;
       addTo(p, b, { activeMs: ms, run });
+      if (stats && b.why !== "timing") addTypedTime(p, ms);
       after = totalsOf(p).week.pts;
       return p;
     }, profileId ? { id: profileId } : {});

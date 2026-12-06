@@ -2,17 +2,12 @@
 release: 314
 date: 2026-12-06
 order: 342
-title: "One count for a run, its replay and its chart"
-labels: [typing-test, stats, compete]
+title: "Your keyboard's sound"
+labels: [typing-test, settings]
 ---
-- Fixed: A replay of a run shows the same speed and accuracy as the run's own card, to the last digit shown.
-- Fixed: Accuracy on the results card is rounded down, as everywhere else, so 96.97% reads 96.9% and never 97.0%.
-- Better: A run typed to its end stops its clock on the last key, so its speed is exactly what you typed, on any device.
-- Fixed: A replay's clock starts at the test's own length, so a 30-second test reads 30 seconds left, not 31.
-{% if site.accounts.enabled -%}
-- Fixed: A board run that said 100% on its card and 99% in its replay now says the same in both.
-- Fixed: A board's accuracy is rounded down, as everywhere else, so 99.96% reads 99.9% and never 100%.
-- Better: A board run's link made before today says that it rounded its accuracy up, instead of saying the replay differs.
-{% endif -%}
-- Better: A link made before speeds showed two decimals says so, instead of claiming a match: "Made before release 257; its numbers were counted the old way."
-- Better: The character line adds how many wrong keys you fixed, when there were any, so it accounts for every error the chart marks.
+- New: Your keyboard is a key sound now, in Settings, Sound. It sounds the way your build feels: a smooth press for linear, a soft bump for tactile, a bright click for clicky.
+- New: The space bar, Enter, Shift and Backspace sound deeper, with a faint rattle, and every key is pitched a little differently, so a line never sounds like one recording.
+- New: The case of the keyboard on your desk colors the tone. Walnut is warm and low, metal is brighter with a short ring, and acrylic is bright and hollow.
+- New: Each key makes a quieter sound as it comes up. Sound as a key comes up, in Settings, Sound, turns it off.
+- New: On a phone that buzzes, each feel has its own short buzz for every key, when Buzz on a mistake is on.
+- Better: The workbench plays the sound of the build you are making as you type on its line, when Sound is on.

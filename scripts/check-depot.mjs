@@ -273,8 +273,15 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
   const forged = { ...x, depot: { ...D.depotOf(x), sold: { "frame-rope@nope": { item: "frame-rope", at: t(5).toISOString() }, "frame-rope": { item: "frame-rope", at: "2020-01-01T00:00:00.000Z" }, "neck-tags": { item: "neck-tags", at: t(5).toISOString() } } } };
   chk(D.owns(forged, "frame-rope") && D.ledgerOf(forged, t(5)).balance === D.ledgerOf(x, t(5)).balance, "a sale of no purchase, of another item, or before its purchase counts nothing");
   /* earned gear is never sold back (B18) */
-  const legend = { ...P, skill: { peak: 40 } };
+  const legend = { ...P, skill: { peak: 40, kept: { n: 12, held: {} } } };
   chk(D.owns(legend, "effect-aurora") && D.sellable(legend, "effect-aurora", NOW).reason === "earned", "gear earned by a feat is never sold back");
+  /* The Aurora follows the kept rank (release 999): a level that was once high earns nothing alone, and the one-time backfill gives a profile that had reached Legend the rank, so it keeps the item. */
+  const lvl = { ...P, skill: { peak: 40, tracks: {}, days: {} } };
+  chk(!D.owns({ ...P, skill: { peak: 40, kept: { n: 11, held: {} } } }, "effect-aurora") && !D.owns(lvl, "effect-aurora"), "the Aurora needs the Legend rank kept, not a high level alone");
+  const KR = await import("../src/assets/js/engine/kept-rank.js");
+  const grand = { ...P, skill: { peak: 33, tracks: { "qwerty|keyboard": { cur: { x: 1, w: 90, l: 19, p: [0, 0, 0, 0], at: 1 } } }, days: {} } };
+  const kk = KR.backfillKept(grand);
+  chk(kk && kk.n === 12 && D.owns({ ...grand, skill: { ...grand.skill, kept: kk } }, "effect-aurora"), "a profile that once reached level 32 keeps the Aurora through the backfill");
   /* a traded item waits a day (B18), then is sold once per copy (B23e) */
   const traded = { ...P, depot: { bought: {}, banked: {}, drops: {}, trades: { tr0001: { at: t(0).toISOString(), in: ["neck-tags"], out: [], coins: -30 } } } };
   chk(D.sellable(traded, "neck-tags", t(60)).reason === "cooldown" && D.sellable(traded, "neck-tags", t(24 * 60 + 1)).ok && D.sellable(traded, "neck-tags", t(24 * 60 + 1)).coins === 25, "an item from a trade waits 24 hours, then sells back for half its grade's price");
@@ -534,14 +541,14 @@ if (B && built) {
         await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
         const q2 = await p.evaluate(() => document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed"));
         chk(q1.you && !q1.q && q1.pressed === "true" && q2 === "true", "choosing Quarters shows its part and the visit remembers it", JSON.stringify([q1, q2]));
-        /* Keyboards (release 303, WQ6): the third part, six shelves, each keyboard a card with its own drawing and a Buy named for its price. */
+        /* Keyboards (release 303, WQ6): the third part, nine shelves (six at first; the profiles, voices and desk mats came with release K5), each keyboard a card with its own drawing and a Buy named for its price. */
         await p.click('#depot-part [data-part="keyboards"]');
         await p.waitForTimeout(200);
         const ksums = p.locator("[data-depot-keyboards] .depot-sec > summary");
         for (let i = 0, n = await ksums.count(); i < n; i++) {
           if (!(await p.locator("[data-depot-keyboards] .depot-sec").nth(i).evaluate((x) => x.open))) await ksums.nth(i).click();
         }
-        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 31, null, { timeout: 15000 }).catch(() => {});
+        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 40, null, { timeout: 15000 }).catch(() => {});
         const kb = await p.evaluate(() => ({
           shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
           heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent),
@@ -549,7 +556,7 @@ if (B && built) {
           art: document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length,
           buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
         }));
-        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests" && kb.cards === 31 && kb.art === 31 && kb.buys, "Keyboards holds six shelves and 31 keyboards, each drawn, each Buy named for its price", JSON.stringify(kb));
+        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Desk mats" && kb.cards === 40 && kb.art === 40 && kb.buys, "Keyboards holds nine shelves and 40 keyboards, each drawn, each Buy named for its price", JSON.stringify(kb));
         /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
         {
           const fx = JSON.parse(readFileSync(join(ROOT, "art/keyboards/partners/example-keyworks-basecamp.json"), "utf8"));
@@ -564,7 +571,7 @@ if (B && built) {
             return { heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent), cards: sec ? sec.querySelectorAll(".depot-item").length : 0, text: document.querySelector("[data-depot-keyboards]").textContent };
           });
           if (API) {
-            chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
+            chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Desk mats|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
             chk(!/Example Keyworks/.test(shelf.text), "the maker's name is not on the shelf or the card", shelf.text.slice(0, 200));
             await pk.p.evaluate(() => { const sec = document.getElementById("depot-sec-k-partners"); sec.open = true; });
             await pk.p.waitForSelector('#depot-sec-k-partners .kb-art svg', { timeout: 10000 }).catch(() => {});
@@ -573,7 +580,7 @@ if (B && built) {
             const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
             chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
           } else {
-            chk(asked.length === 0 && shelf.heads.length === 6 && !/Example Keyworks/.test(shelf.text) && !(await pk.p.content()).includes("Example Keyworks"), "with accounts off, nothing is fetched, nothing is shown, and nothing changes", JSON.stringify([asked.length, shelf.heads]));
+            chk(asked.length === 0 && shelf.heads.length === 9 && !/Example Keyworks/.test(shelf.text) && !(await pk.p.content()).includes("Example Keyworks"), "with accounts off, nothing is fetched, nothing is shown, and nothing changes", JSON.stringify([asked.length, shelf.heads]));
           }
           if (API) {
             /* A retired keyboard that you own is on the shelf as owned and drawn; one you do not own is not there. */
@@ -593,7 +600,7 @@ if (B && built) {
           await none.p.click('#depot-part [data-part="keyboards"]');
           await none.p.waitForTimeout(500);
           const failed = await none.p.evaluate(() => [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent).join("|"));
-          chk(failed === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests", "a list that cannot be read shows no partner shelf and leaves the other six as they were", failed);
+          chk(failed === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Desk mats", "a list that cannot be read shows no partner shelf and leaves the other nine as they were", failed);
           await pk.ctx.close(); await none.ctx.close();
         }
         await p.click('#depot-part [data-part="you"]');
@@ -881,6 +888,85 @@ if (B && built) {
       }
       await ctx.close();
     }
+  }
+
+  /* J. One cursor choice (the owner, December 5, 2026): a cursor worn from
+     the Depot is a cursor style like any other, chosen in either place and
+     shown as chosen in both. Settings > Cursor style lists the cursors you
+     own; choosing a shape takes the worn one off; wearing one in the Depot
+     shows in Settings; and a plain visit stores nothing (release 191). */
+  {
+    const { ctx, p } = await open("/settings/", { width: 1280, seedWith: { own: ["cursor-brass", "cursor-pencil", "frame-rope"], worn: ["cursor-brass", "frame-rope"] } });
+    await p.waitForSelector("#set-caret", { timeout: 10000 });
+    /* The page binds its controls once it has loaded: the Depot's group is the sign. */
+    await p.waitForSelector("#set-caret optgroup[data-depot]", { state: "attached", timeout: 10000 });
+    const view = () => p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      const a = m.getActive();
+      const sel = document.getElementById("set-caret");
+      const cacheWorn = (a.preferences.outfit || []).filter((id) => id.startsWith("cursor-"));
+      return { select: sel.value, shape: a.settings.caret || "line", worn: cacheWorn, outfit: a.preferences.outfit || [], group: [...sel.querySelectorAll("optgroup[data-depot] option")].map((o) => o.value) };
+    });
+    const j1 = await view();
+    chk(j1.select === "cursor-brass" && JSON.stringify(j1.group) === JSON.stringify(["cursor-brass", "cursor-pencil"].filter((x) => j1.group.includes(x))) && j1.group.length === 2, "J. Settings lists the cursors you own from the Depot, and the one worn shows as chosen", JSON.stringify(j1));
+    /* The preview draws what is chosen: the Depot cursor, or the shape. */
+    const prev = () => p.evaluate(() => {
+      const box = document.getElementById("settings-preview-text"), c = box.querySelector(".tt-caret");
+      const cs = getComputedStyle(c);
+      return { depot: box.getAttribute("data-depot-cursor"), cls: c.className, img: cs.backgroundImage !== "none" && /url\(/.test(cs.backgroundImage), w: cs.borderTopWidth };
+    });
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").hasAttribute("data-depot-cursor"), null, { timeout: 8000 }).catch(() => {});
+    const pv1 = await prev();
+    chk(pv1.depot === "cursor-brass" && pv1.img, "J. the preview draws the Depot cursor that is chosen, not the line", JSON.stringify(pv1));
+    await p.selectOption("#set-caret", "underline");
+    await p.waitForTimeout(200);
+    const pv2 = await prev();
+    chk(!pv2.depot && !pv2.img && /tt-caret--underline/.test(pv2.cls), "J. and the shape once a shape is chosen", JSON.stringify(pv2));
+    const j2 = await view();
+    chk(j2.select === "underline" && j2.shape === "underline" && j2.worn.length === 0 && j2.outfit.includes("frame-rope"), "J. a shape chosen in Settings takes the worn Depot cursor off, and keeps the rest of the outfit", JSON.stringify(j2));
+    await p.selectOption("#set-caret", "cursor-pencil");
+    await p.waitForTimeout(200);
+    const j3 = await view();
+    chk(j3.select === "cursor-pencil" && JSON.stringify(j3.worn) === '["cursor-pencil"]' && j3.shape === "underline", "J. a Depot cursor chosen in Settings is worn, and replaces any other", JSON.stringify(j3));
+    /* The Depot's own way: wear another, then take it off; Settings follows without a reload. */
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").getAttribute("data-depot-cursor") === "cursor-pencil", null, { timeout: 8000 }).catch(() => {});
+    chk((await prev()).depot === "cursor-pencil", "J. the preview follows a Depot cursor chosen in the list", JSON.stringify(await prev()));
+    await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.toggleItem("cursor-brass"); });
+    await p.waitForTimeout(200);
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").getAttribute("data-depot-cursor") === "cursor-brass", null, { timeout: 8000 }).catch(() => {});
+    chk((await prev()).depot === "cursor-brass", "J. and one worn in the Depot", JSON.stringify(await prev()));
+    const j4 = await view();
+    chk(j4.select === "cursor-brass" && JSON.stringify(j4.worn) === '["cursor-brass"]', "J. wearing one in the Depot shows as chosen in Settings", JSON.stringify(j4));
+    await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.toggleItem("cursor-brass"); });
+    await p.waitForTimeout(200);
+    const j5 = await view();
+    chk(j5.select === "underline" && j5.worn.length === 0, "J. taking it off in the Depot returns Settings to the shape chosen there", JSON.stringify(j5));
+    /* And back the other way: Settings first, then Your cache shows it worn. */
+    await p.selectOption("#set-caret", "cursor-brass");
+    await p.waitForTimeout(200);
+    await p.goto(B + "/you/cache/", { waitUntil: "load" });
+    await p.waitForSelector(".cache-row", { timeout: 10000 });
+    const cache = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more).sort());
+    chk(cache.includes("cursor-brass") && !cache.includes("cursor-pencil"), "J. a cursor chosen in Settings shows as worn in Your cache", JSON.stringify(cache));
+    await p.goto(B + "/settings/", { waitUntil: "load" });
+    await p.waitForSelector("#set-caret optgroup[data-depot]", { state: "attached", timeout: 10000 });
+    chk((await view()).select === "cursor-brass", "J. and it is still the choice in Settings after a reload");
+    await p.selectOption("#set-caret", "block");
+    await p.waitForTimeout(200);
+    await p.goto(B + "/you/cache/", { waitUntil: "load" });
+    await p.waitForSelector(".cache-row", { timeout: 10000 });
+    const cache2 = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more));
+    chk(!cache2.some((id) => id.startsWith("cursor-")), "J. a shape chosen in Settings shows no Depot cursor worn in Your cache", JSON.stringify(cache2));
+    await ctx.close();
+    /* A plain visit stores nothing until the first save. */
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    const q = await ctx2.newPage();
+    await q.goto(B + "/settings/", { waitUntil: "load" });
+    await q.waitForSelector("#set-caret", { timeout: 10000 });
+    await q.waitForTimeout(500);
+    const keys = await q.evaluate(() => Object.keys(localStorage));
+    chk(keys.length === 0, "J. a plain visit to Settings stores nothing in localStorage", JSON.stringify(keys));
+    await ctx2.close();
   }
 
   chk(!errors.length, "no page errors", errors.slice(0, 4).join(" | "));

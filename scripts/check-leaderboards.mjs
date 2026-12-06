@@ -344,9 +344,9 @@ try {
   await ap.click("#lb-change");
   await ap.waitForSelector("#lb-find[open]", { timeout: 5000 });
   await ap.selectOption("#lb-lang", "pl");
-  await ap.click('#lb-test [data-test="time-60-pn"]');
+  await ap.selectOption("#lb-test", "time-60-pn");
   await ap.waitForFunction(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish", null, { timeout: 10000 }).catch(() => {});
-  chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "in Change board, a language and a chip chosen show their board at once, and the address carries it", await ap.evaluate(() => location.search));
+  chk(await ap.evaluate(() => document.getElementById("lb-heading").textContent === "60 seconds with punctuation and numbers, Polish" && /board=time-60-pn-pl/.test(location.search)), "in Change board, a language and a Which chosen show their board at once, and the address carries it", await ap.evaluate(() => location.search));
   chk(anonApi.some((x) => x.p.startsWith("/lb/time-60-pn-pl?period=")), "and asks for that board", anonApi.map((x) => x.p).join(", "));
   /* Q, signed out: Play is there for the board shown, and opens sign-in. */
   await ap.waitForSelector("#lb-play:not([hidden])", { timeout: 10000 }).catch(() => {});

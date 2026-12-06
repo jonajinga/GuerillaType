@@ -27,11 +27,12 @@ import { trackLabel, bandWords, toNext, levelMeterHtml, effSpeed, languageName }
 import { speedText, speedValue, speedUnit, ruleText } from "../util/speed-unit.js";
 import { partFailed } from "./part-error.js";
 import { measuredReadings, trendOf, rankCardWeeks } from "./measured-view.js";
+import { ownShown } from "../engine/kept-rank.js";
 
 /* Your rank, large (social/rank-tag.js). Loaded with the page, not with
    this file, which the simulator also reads in Node. */
-const paintOwnRank = (el, level, speed) =>
-  import("../social/rank-tag.js").then((m) => m.paintOwnRank(el, level, speed)).catch(() => {});
+const paintOwnRank = (el, level, speed, profile) =>
+  import("../social/rank-tag.js").then((m) => m.paintOwnRank(el, level, speed, profile)).catch(() => {});
 
 export { languageName };
 
@@ -204,8 +205,9 @@ export async function paintSkill(root, profile, now = Date.now()) {
   const unit = speedUnit(profile);
   /* How long the next rank may take (release 256; stats/measured-view.js),
      after "to go", only when the last weeks are clearly rising. */
-  const weeks = rankCardWeeks(trendOf(measuredReadings(profile, now).points, now), first.wpm, first.level);
-  paintOwnRank(ownRank, first.level, (w) => ruleText(w, unit)).then(() => {
+  const shown = ownShown(profile);
+  const weeks = rankCardWeeks(trendOf(measuredReadings(profile, now).points, now), first.wpm, shown ? shown.rank.from : first.level);
+  paintOwnRank(ownRank, first.level, (w) => ruleText(w, unit), profile).then(() => {
     const next = weeks && ownRank && ownRank.querySelector("[data-rank-own-next]");
     if (next && next.textContent && !next.textContent.endsWith(weeks) && next.textContent !== "The highest rank") next.textContent += weeks;
   });

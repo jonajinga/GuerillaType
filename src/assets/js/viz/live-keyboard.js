@@ -54,6 +54,12 @@ let currentLook = { ...KB_LOOK_DEFAULTS };
    shows the Shift character (a build's choices; keyboards/build.js). */
 let legendAt = "center";
 let showShifted = false;
+/* The profile of the caps (release K5; keyboards/parts.js): "low" as they
+   have always been, "sculpted" (each row with a front wall of its own
+   height) or "round" (tall, with round tops). Only the drawing of a cap
+   changes: a wall under it, and the cap a little narrower. */
+let profile = "low";
+const WALL = { sculpted: [5, 4.4, 3.8, 3.2, 2.6, 2.6], round: [6, 6, 6, 6, 6, 6] };
 let mode = "next";
 let reactBound = false;
 let shiftBound = false;
@@ -214,7 +220,11 @@ export function setKeyboardSkin(skin) {
   const host = document.getElementById("tt-live-keyboard");
   if (!host) return;
   for (const name of [...host.style]) if (name.startsWith("--kbs-")) host.style.removeProperty(name);
-  if (!skin || !skin.vars) { host.removeAttribute("data-skin"); return; }
+  /* An artisan key rides with the skin (release K5), drawn on the cap and
+     not as colors. A skin of no colors (a profile or an artisan key on the
+     plain keyboard) sets no data-skin, so the plain colors stay. */
+  setKeyboardArtisan(skin && skin.artisan);
+  if (!skin || !skin.vars || !Object.keys(skin.vars).length) { host.removeAttribute("data-skin"); return; }
   for (const [name, value] of Object.entries(skin.vars)) host.style.setProperty(name, value);
   host.setAttribute("data-skin", skin.id);
 }
@@ -329,8 +339,10 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   currentLook = keyboardLook({ keyboardShape: look && look.shape, keyboardLabels: look && look.labels, keyboardKeys: look && look.keys });
   legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
   showShifted = !!(look && look.shifted);
+  profile = look && (look.profile === "sculpted" || look.profile === "round") ? look.profile : "low";
   const host = document.getElementById("tt-live-keyboard");
   if (host) {
+    host.dataset.profile = profile;
     host.dataset.shape = currentLook.shape;
     host.dataset.labels = currentLook.labels;
     host.dataset.keys = currentLook.keys;
@@ -486,12 +498,20 @@ function buildSvg(layoutName) {
     /* Alice turns each half inward (keyboard-geometry.js). */
     if (cap.rot) attrs.transform = `rotate(${cap.rot} ${cap.px} ${cap.py})`;
     const g = el("g", attrs);
+    /* A sculpted or round cap stands on a wall: the cap is drawn a little
+       narrower and shorter, the wall under it, and its legend moves up to
+       stay in the middle of the top. The tall Enter keeps its shape. */
+    const wall = profile !== "low" && !cap.notch ? WALL[profile][Math.min(5, Math.max(0, Math.round(cap.y)))] : 0;
+    const side = wall ? (profile === "round" ? 5 : 2) : 0;
+    if (wall) g.appendChild(el("rect", { x, y, width: w, height: h, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__wall" }));
     if (cap.notch) {
       /* The tall ISO Enter: full width in the top row, narrower below. */
       const nx = x + cap.notch * PITCH_X;
       g.appendChild(el("path", { d: `M${x} ${y}H${x + w}V${y + h}H${nx}V${y + CELL_H}H${x}Z`, class: "live-kb__cap" }));
     } else {
-      g.appendChild(el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
+      g.appendChild(wall
+        ? el("rect", { x: x + side, y, width: w - 2 * side, height: h - wall, rx: profile === "round" ? 12 : 4, ry: profile === "round" ? 12 : 4, class: "live-kb__cap" })
+        : el("rect", { x, y, width: w, height: h, rx: 3, ry: 3, class: "live-kb__cap" }));
     }
     if (cap.code && bumps.has(cap.code)) {
       g.setAttribute("data-home", "true");
@@ -503,11 +523,12 @@ function buildSvg(layoutName) {
          front edge (a build's choice). A modifier's name keeps the
          middle: it is a word. */
       const here = cap.kind === "char" ? legendAt : "center";
+      const up = wall / 2;
       const t = el("text", here === "top-left"
-        ? { x: x + 9, y: y + 20, "text-anchor": "start", class: "live-kb__lbl" }
+        ? { x: x + 9 + side, y: y + 20 - up, "text-anchor": "start", class: "live-kb__lbl" }
         : here === "front"
-          ? { x: x + w / 2, y: y + h - 14, "text-anchor": "middle", class: "live-kb__lbl" }
-          : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5), "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
+          ? { x: x + w / 2, y: y + h - 14 - wall, "text-anchor": "middle", class: "live-kb__lbl" }
+          : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5) - up, "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
       g.appendChild(t);
     }
@@ -525,6 +546,32 @@ function buildSvg(layoutName) {
     }
     svg.appendChild(g);
   }
+  paintArtisan();
+}
+
+/* THE ARTISAN KEY (release K5; keyboards/parts.js). One key drawn from the
+   site's set takes the place of the legend on the Backquote key, the key in
+   Escape's place on this board. The art loads once, when a build wears one;
+   a board drawn again (another layout) gets it again. */
+let artisanShape = "", artisanMod = null;
+export function setKeyboardArtisan(shape) {
+  artisanShape = typeof shape === "string" ? shape : "";
+  if (!artisanShape || artisanMod) { paintArtisan(); return; }
+  import("../keyboards/art/qwerty.js").then((m) => { artisanMod = m; paintArtisan(); }).catch(() => {});
+}
+function paintArtisan() {
+  if (!svg) return;
+  svg.querySelectorAll(".live-kb__artisan").forEach((n) => n.remove());
+  svg.querySelectorAll(".live-kb__key[data-artisan]").forEach((n) => n.removeAttribute("data-artisan"));
+  if (!artisanShape || !artisanMod) return;
+  const key = svg.querySelector('[data-code="Backquote"]');
+  const cap = key && key.querySelector(".live-kb__cap");
+  if (!cap || cap.tagName.toLowerCase() !== "rect") return;
+  const x = +cap.getAttribute("x"), y = +cap.getAttribute("y"), w = +cap.getAttribute("width"), h = +cap.getAttribute("height");
+  const g = el("g", { class: "live-kb__artisan", "aria-hidden": "true" });
+  g.innerHTML = artisanMod.artisan(artisanShape, { x: x + w * 0.16, y: y + h * 0.1, w: w * 0.68, h: h * 0.7 }, { ink: "currentColor", paper: "var(--bg-2)" });
+  key.setAttribute("data-artisan", artisanShape);
+  key.appendChild(g);
 }
 
 /* The 10-key pad, drawn from the NUMPAD_KEYS geometry table so the

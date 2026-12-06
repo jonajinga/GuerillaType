@@ -50,6 +50,7 @@
  */
 
 import { liveContext, existingContext, keyOutput, setKeySoundsOn } from "./audio-context.js";
+import { resolveBuild } from "../keyboards/build.js";
 
 /* `kind` is "synth" (made in the browser) or "recorded". A recorded
    row also names its file, the cuts in it ([start, length] in seconds,
@@ -58,6 +59,11 @@ import { liveContext, existingContext, keyOutput, setKeySoundsOn } from "./audio
    that plays while it loads, and its credit, shown under the picker. */
 export const SOUND_THEMES = [
   { id: "off", name: "Off", note: "silent", kind: "off" },
+  /* Release K4 (plans/keyboards.md, "Switches and sound"): the sound of
+     the keyboard a person built in the workbench, made in the browser
+     (keyboardKey below). Its kind is its own, so the counts of themes
+     made and recorded stay what they were. */
+  { id: "keyboard", name: "Your keyboard", note: "the feel and case of your build", kind: "keyboard" },
   { id: "click", name: "Click", note: "soft mechanical", kind: "synth" },
   { id: "typewriter", name: "Typewriter", note: "vintage", kind: "synth" },
   { id: "pop", name: "Pop", note: "quick percussive", kind: "synth" },
@@ -172,6 +178,17 @@ let haptics = false;
 let errorAlone = false;
 let volume = 0.5;
 let hummer = 0; // running index for the "hum" theme's melody
+/* Your keyboard (release K4). `release` is the quieter sound as a key
+   comes up (Settings, Sound; on). `voice` is the feel and the case that
+   voice has now: the feel is read with the settings, and the case, which
+   comes from the keyboard on the desk, when keyboards/voice.js has loaded
+   (refreshKeyboardVoice), plain plastic until then. */
+let release = true;
+const voice = { feel: "linear", material: "plastic", tone: "" };
+/* The voices sold in the Supply Depot (release K5; keyboards/parts.js). A
+   build that wears one has it in place of the feel's own voice. */
+const TONE_IDS = ["deep", "quiet", "typewriter"];
+const FEEL_IDS = ["linear", "tactile", "clicky"];
 
 /* The page's one context and its key-sound stage (engine/audio-context.js,
    shared with the background sound). Made on the first play after a
@@ -187,7 +204,10 @@ export function setSoundPrefs(prefs) {
   if (typeof prefs.volume === "number") volume = Math.max(0, Math.min(1, prefs.volume));
   if (typeof prefs.haptics === "boolean") haptics = prefs.haptics;
   if (typeof prefs.errorAlone === "boolean") errorAlone = prefs.errorAlone;
+  if (typeof prefs.release === "boolean") release = prefs.release;
+  if (FEEL_IDS.includes(prefs.feel)) voice.feel = prefs.feel;
   setKeySoundsOn(theme !== "off");
+  if (theme === "keyboard") refreshKeyboardVoice();
   /* A recorded set starts loading the moment it is the chosen one, so
      it is usually ready by the first keystroke. Nothing is fetched for
      any other theme. */
@@ -213,11 +233,28 @@ export function soundPrefsOf(prefs) {
     volume: typeof p.soundVolume === "number" && Number.isFinite(p.soundVolume) ? p.soundVolume : 0.5,
     haptics: p.haptics === true,
     errorAlone: !muted && p.errorSoundAlone === true,
+    release: p.soundRelease !== false,
+    feel: !muted && p.soundTheme === "keyboard" ? resolveBuild(p).feel : "linear",
   };
 }
 
 export function getSoundPrefs() {
-  return { theme, errorSound, volume, haptics, errorAlone };
+  return { theme, errorSound, volume, haptics, errorAlone, release, feel: voice.feel, material: voice.material, tone: voice.tone };
+}
+
+/* Read the feel and the case again from the active profile: after the
+   workbench changes a build, or the desk changes its keyboard. The code
+   that knows the desk (keyboards/voice.js) loads only when Your keyboard
+   is the chosen sound, and a key before it has arrived sounds plain. */
+let voiceRun = 0;
+export function refreshKeyboardVoice() {
+  if (theme !== "keyboard") return Promise.resolve();
+  const n = ++voiceRun;
+  return import("../keyboards/voice.js").then((m) => {
+    if (n !== voiceRun) return;
+    const v = m.voiceOf();
+    voice.feel = v.feel; voice.material = v.material; voice.tone = TONE_IDS.includes(v.tone) ? v.tone : "";
+  }).catch(() => {});
 }
 
 /* Schedule one tone: oscillator -> gain envelope -> destination.
@@ -596,9 +633,221 @@ function playRecorded(row) {
   src.start();
 }
 
-/* Per-theme keystroke. */
-export function playKey() {
-  if (theme === "off" || volume <= 0) return;
+/* ---------- Your keyboard ----------
+
+   The sound of a keyboard a person built (release K4). It is made fresh
+   in the browser with Web Audio, as the other sounds are, and it must cost
+   a key nothing: every key is a few nodes scheduled on the audio clock
+   from one shared buffer of noise (made once for the page), and the
+   keydown handler does no more than call playKey().
+
+   A key is two things: the sound of reaching the bottom, and a quieter one
+   as it comes up.
+
+     linear   a short, smooth burst of filtered noise on a low knock;
+     tactile  a soft bump partway down, and the bottom a moment after;
+     clicky   a bright click as it passes the click point, then the bottom.
+
+   The space bar, Enter, Shift and Backspace are bigger keys: lower, with a
+   faint rattle of the stabilizer. Every key is pitched a little differently
+   (the same key always the same, a hair of chance on top), so a line of text
+   never sounds like one recording. The case colors all of it: wood warm and
+   low, metal brighter with a short ring, acrylic bright and hollow, and
+   plastic as it is. */
+const CASE_VOICE = {
+  plastic: { f: 1, body: 1, air: 1, ring: null, hollow: null },
+  wood: { f: 0.8, body: 1.3, air: 0.55, ring: null, hollow: null },
+  metal: { f: 1.2, body: 0.85, air: 1.15, ring: { freq: 2300, dur: 0.075, peak: 0.028 }, hollow: null },
+  acrylic: { f: 1.12, body: 0.75, air: 1.3, ring: null, hollow: { freq: 620, dur: 0.055, peak: 0.05 } },
+};
+const BIG_KEYS = { " ": 3, Enter: 2, "\n": 2, Shift: 2, Backspace: 2 };
+/* A short pattern for each feel on a phone that vibrates, in milliseconds. */
+export const FEEL_HAPTICS = { linear: [8], tactile: [10, 16, 6], clicky: [5, 14, 5] };
+
+let noiseBuf = null, noiseFor = null;
+function sharedNoise(c) {
+  if (noiseBuf && noiseFor === c) return noiseBuf;
+  const len = Math.floor(c.sampleRate * 0.4);
+  const buf = c.createBuffer(1, len, c.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  noiseBuf = buf; noiseFor = c;
+  return buf;
+}
+/* A burst of the shared noise through one filter. */
+function burst(c, t, { type = "bandpass", freq, q = 1, dur, peak }) {
+  const src = c.createBufferSource();
+  src.buffer = sharedNoise(c);
+  const f = c.createBiquadFilter();
+  f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak * volume, t + 0.0015);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  src.connect(f); f.connect(g); g.connect(keyOutput(c));
+  src.start(t, Math.random() * 0.3, dur + 0.01);
+}
+/* One short tone, falling to `slide` when it is given. */
+function note(c, t, { type = "sine", freq, slide = 0, dur, peak }) {
+  const o = c.createOscillator();
+  o.type = type;
+  o.frequency.setValueAtTime(freq, t);
+  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(20, slide), t + dur);
+  const g = c.createGain();
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(peak * volume, t + 0.001);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(keyOutput(c));
+  o.start(t); o.stop(t + dur + 0.01);
+}
+
+/* How much higher or lower this key sounds: 0.95 to 1.05 by the key, and a
+   hair of chance on top. */
+function pitchOf(key) {
+  let h = 0;
+  const s = typeof key === "string" ? key : "";
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 97;
+  return (s ? 0.95 + (h % 11) * 0.01 : 0.94 + Math.random() * 0.12) * (0.992 + Math.random() * 0.016);
+}
+
+/* THE SOLD VOICES (release K5). Each is made from the same shared noise and
+   a few notes, as the feels are, and takes the place of the feel's voice;
+   the case still colors it.
+
+     deep        lower and heavier, with a longer body: a soft low knock that
+                 rings down for a tenth of a second;
+     quiet       soft and damped, little high end: a short, dull tap;
+     typewriter  a sharp strike of a bar, a dry clack under it, and the space
+                 bar as a heavier thunk. No bell and no carriage: Enter is
+                 only a bigger clack.
+
+   A key is four nodes at most, scheduled on the audio clock; the keydown
+   handler does no more than ask for it. */
+function toneDown(c, t, key, cs, big) {
+  const k = cs.f * pitchOf(key);
+  if (voice.tone === "deep") {
+    const d = k * 0.74 * (big ? 0.78 : 1), body = cs.body * (big ? 1.3 : 1.15), air = cs.air * 0.6;
+    burst(c, t, { type: "lowpass", freq: 1000 * d, dur: 0.07, peak: 0.15 * air });
+    note(c, t, { freq: 150 * d, slide: 74 * d, dur: 0.11, peak: 0.15 * body });
+    note(c, t + 0.003, { type: "triangle", freq: 92 * d, slide: 58 * d, dur: 0.14, peak: 0.07 * body });
+    if (cs.ring) note(c, t + 0.005, { freq: cs.ring.freq * 0.8 * pitchOf(key), dur: cs.ring.dur, peak: cs.ring.peak * 0.7 });
+    if (cs.hollow) note(c, t + 0.005, { freq: cs.hollow.freq * 0.8 * d, slide: cs.hollow.freq * 0.64 * d, dur: cs.hollow.dur, peak: cs.hollow.peak * 0.8 });
+    return;
+  }
+  if (voice.tone === "quiet") {
+    const q = k * (big ? 0.8 : 1);
+    burst(c, t, { type: "lowpass", freq: 1250 * q, dur: 0.026, peak: 0.07 * cs.air });
+    note(c, t, { freq: 175 * q, slide: 120 * q, dur: 0.032, peak: 0.05 * cs.body });
+    return;
+  }
+  /* typewriter */
+  if (key === " ") {
+    const d = k * 0.7;
+    burst(c, t, { type: "lowpass", freq: 650 * d, dur: 0.09, peak: 0.2 * cs.air });
+    note(c, t, { freq: 88 * d, slide: 54 * d, dur: 0.12, peak: 0.2 * cs.body });
+    burst(c, t + 0.002, { freq: 2400 * d, q: 1.2, dur: 0.012, peak: 0.08 * cs.air });
+    return;
+  }
+  const s = big ? 0.8 : 1;
+  burst(c, t, { freq: 3300 * k * s, q: 1.6, dur: 0.012, peak: 0.22 * cs.air });
+  burst(c, t + 0.001, { freq: 1700 * k * s, q: 2, dur: 0.02, peak: 0.13 * cs.air });
+  note(c, t, { type: "triangle", freq: 1350 * k * s, slide: 680 * k * s, dur: 0.022, peak: 0.06 * cs.air });
+  burst(c, t + 0.014, { type: "lowpass", freq: 900 * k * s, dur: 0.036, peak: 0.12 * cs.air });
+  note(c, t + 0.014, { freq: 125 * k * s, slide: 82 * k * s, dur: 0.05, peak: 0.1 * cs.body });
+  if (cs.ring) note(c, t + 0.014, { freq: cs.ring.freq * pitchOf(key), dur: cs.ring.dur, peak: cs.ring.peak });
+}
+function toneUp(c, t, key, cs) {
+  const k = cs.f * pitchOf(key);
+  if (voice.tone === "deep") {
+    note(c, t, { freq: 190 * k * 0.75, slide: 120 * k * 0.75, dur: 0.045, peak: 0.032 * cs.body });
+  } else if (voice.tone === "quiet") {
+    burst(c, t, { type: "lowpass", freq: 1800 * k, dur: 0.012, peak: 0.02 * cs.air });
+  } else {
+    burst(c, t, { freq: 2200 * k, q: 1.2, dur: 0.008, peak: 0.04 * cs.air });
+  }
+}
+
+/* The sound of a key going down, `when` seconds on the audio clock. */
+function keyDown(c, t, key) {
+  const cs = CASE_VOICE[voice.material] || CASE_VOICE.plastic;
+  const big = BIG_KEYS[key] || 0;
+  if (voice.tone) { toneDown(c, t, key, cs, big); return; }
+  const k = cs.f * pitchOf(key) * (big ? 0.62 : 1);
+  const body = cs.body * (big ? 1.35 : 1), air = cs.air * (big ? 0.8 : 1);
+  let bottom = t;
+  if (voice.feel === "clicky") {
+    burst(c, t, { freq: 3600 * k, q: 1.4, dur: 0.014, peak: 0.2 * air });
+    note(c, t, { type: "triangle", freq: 2900 * k, dur: 0.012, peak: 0.08 * air });
+    bottom = t + 0.02;
+    burst(c, bottom, { type: "lowpass", freq: 2200 * k, dur: 0.032, peak: 0.1 * air });
+    note(c, bottom, { freq: 210 * k, slide: 130 * k, dur: 0.045, peak: 0.1 * body });
+  } else if (voice.feel === "tactile") {
+    note(c, t, { freq: 300 * k, slide: 200 * k, dur: 0.026, peak: 0.07 * body });
+    bottom = t + 0.024;
+    burst(c, bottom, { type: "lowpass", freq: 1500 * k, dur: 0.05, peak: 0.16 * air });
+    note(c, bottom, { freq: 165 * k, slide: 100 * k, dur: 0.06, peak: 0.14 * body });
+  } else {
+    burst(c, t, { freq: 1900 * k, q: 0.8, dur: 0.04, peak: 0.17 * air });
+    note(c, t, { freq: 200 * k, slide: 120 * k, dur: 0.05, peak: 0.11 * body });
+  }
+  if (cs.ring) note(c, bottom, { freq: cs.ring.freq * pitchOf(key), dur: cs.ring.dur, peak: cs.ring.peak });
+  if (cs.hollow) note(c, bottom, { freq: cs.hollow.freq * k, slide: cs.hollow.freq * k * 0.8, dur: cs.hollow.dur, peak: cs.hollow.peak });
+  /* the stabilizer's faint rattle on the big keys */
+  for (let i = 0; i < big; i++) burst(c, bottom + 0.012 + i * 0.014, { freq: 5200 * cs.f, q: 2, dur: 0.008, peak: 0.028 * cs.air });
+}
+
+/* The quieter sound as it comes up. */
+function keyUp(c, t, key) {
+  const cs = CASE_VOICE[voice.material] || CASE_VOICE.plastic;
+  if (voice.tone) { toneUp(c, t, key, cs); return; }
+  const big = BIG_KEYS[key] ? 0.62 : 1;
+  const k = cs.f * pitchOf(key) * big;
+  burst(c, t, { freq: (voice.feel === "clicky" ? 3200 : 2600) * k, q: 1, dur: voice.feel === "clicky" ? 0.012 : 0.02, peak: (voice.feel === "clicky" ? 0.07 : 0.05) * cs.air });
+  note(c, t, { freq: 250 * k, slide: 170 * k, dur: 0.03, peak: 0.03 * cs.body });
+}
+
+/* A key, as Your keyboard hears it. `key` is the letter, " ", "Enter",
+   "Shift" or "Backspace" where the caller knows it. */
+function keyboardKey(key) {
+  if (haptics) { try { if (navigator.vibrate) navigator.vibrate(FEEL_HAPTICS[voice.feel] || FEEL_HAPTICS.linear); } catch {} }
+  if (volume <= 0) return;
+  const c = live();
+  if (c) keyDown(c, c.currentTime + 0.001, key);
+}
+
+/* Whether keys come up with a sound now: Your keyboard is the sound, the
+   switch is on and the volume is up. A page that listens for keys coming
+   up asks first, so it listens for nothing otherwise. */
+export const releaseSoundOn = () => theme === "keyboard" && release && volume > 0;
+export const keyboardSoundOn = () => theme === "keyboard";
+/* The workbench's line to type on (pages/keyboard-page.js): the build being
+   made, heard when Sound is on at all (a sound is chosen and not muted),
+   whichever key sound is chosen, since the person is making that
+   keyboard. `v` is { feel, material, tone }; `up` is a key coming up. */
+export function previewKeyboardKey(key, v, up) {
+  if (theme === "off" || volume <= 0 || (up && !release)) return;
+  const c = live();
+  if (!c) return;
+  const had = { feel: voice.feel, material: voice.material, tone: voice.tone };
+  voice.feel = FEEL_IDS.includes(v.feel) ? v.feel : "linear";
+  voice.material = CASE_VOICE[v.material] ? v.material : "plastic";
+  voice.tone = TONE_IDS.includes(v.tone) ? v.tone : "";
+  try {
+    if (up) keyUp(c, c.currentTime + 0.001, key);
+    else { keyDown(c, c.currentTime + 0.001, key); if (haptics) { try { if (navigator.vibrate) navigator.vibrate(FEEL_HAPTICS[voice.feel]); } catch {} } }
+  } finally { voice.feel = had.feel; voice.material = had.material; voice.tone = had.tone; }
+}
+export function playRelease(key) {
+  if (!releaseSoundOn()) return;
+  const c = live();
+  if (c) keyUp(c, c.currentTime + 0.001, key);
+}
+
+/* Per-theme keystroke. `key` is the key, for the voice that plays by key. */
+export function playKey(key) {
+  if (theme === "off") return;
+  if (theme === "keyboard") { keyboardKey(key); return; }
+  if (volume <= 0) return;
   const row = themeRow(theme);
   if (row && row.kind === "recorded") { playRecorded(row); return; }
   synthKey(theme);
