@@ -105,7 +105,7 @@ labels: [profiles]
 title: "Your quarters keep your days"
 labels: [profiles]
 - New: A calendar on the wall of your quarters marks the days you practiced this month.
-- New: From the Bungalow up, today's mission sits on the desk and is ticked as you go.
+- New: From the Bungalow up, today's mission is pinned above your desk and ticked as you go.
 ```
 
 ### WQ3. The room shows your practice, II

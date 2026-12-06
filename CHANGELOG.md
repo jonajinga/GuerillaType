@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 299: Your quarters keep your days (2026-12-06)
+
+- New: A calendar on the wall of your quarters marks the days you practiced this month. At the Tent, which has no wall, it hangs on the canvas behind the crate (on the rope at the open quarters, on the rock and the shell at the cave and the bell). A day you did not practice is a quiet dot, never crossed out. A visitor sees it only with Show my activity on.
+- New: From the Bungalow up, today's mission is a card pinned over the desk, ticked as you go. A visitor never sees it. The room's description gains a sentence for each.
+
 ## Release 288: Walls and floors for your quarters (2026-12-05)
 
 - New: Eight wallpapers and six floors are in the Supply Depot, for your quarters. Two new places in the room, Wallpaper and Flooring, hold them; a wallpaper or floor you place takes the place of the kind's own, and with none placed the room is as it was. They show in the list view of Your quarters and in a visitor's view of your room.

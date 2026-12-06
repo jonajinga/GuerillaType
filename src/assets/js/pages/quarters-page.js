@@ -21,6 +21,7 @@
 
 import { getActive } from "../profiles.js";
 import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn } from "../engine/quarters.js";
+import { roomState } from "../engine/quarters-state.js";
 import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
@@ -32,7 +33,7 @@ import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody, PLACE_FROM, finishThumb } from "../quarters/art/room.js";
+import { roomBody, PLACE_FROM, FIXED_FROM, finishThumb, calendarName } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
@@ -106,13 +107,17 @@ function pictureSvg(p, px) {
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 
-function roomLabel(kind, step, places, art = null) {
+function roomLabel(kind, step, places, art = null, state = null) {
   const n = Math.max(1, step);
   const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const what = kind.id === "field" ? ` ${FIELD_LINES[n]}` : ` ${kind.name}, step ${n} of 5.`;
   /* the Art place (release 253): the piece up now, in its frame */
   const hung = art && art.piece && n >= (PLACE_FROM[ART_PLACE] || 2) ? ` On the wall: ${pieceLabel(art.piece)}, in the ${lower(frameById(art.frame).name)}.` : "";
-  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
+  /* what the room shows of your practice (release 299): the calendar
+     from the Tent, today's mission from the Bungalow */
+  const days = state ? ` ${calendarName({ days: state.daysThisMonth })}` : "";
+  const mission = state && state.mission && n >= FIXED_FROM.mission ? ` ${state.mission.line}` : "";
+  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}${days}${mission}`;
 }
 
 /* ---- the scene ----
@@ -145,16 +150,17 @@ function redraw(box, html) {
 function drawRoom(p, kind, step, places, values, art) {
   const box = q("[data-quarters-art]");
   const w = Math.round(scene.getBoundingClientRect().width) || 360;
-  const ach = Array.isArray(p.achievements) ? p.achievements.filter((x) => typeof x === "string").length : 0;
-  const st = STEPS[Math.max(1, step) - 1];
-  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
+  /* the calendar and the mission card (release 299), from the profile */
+  const rs = roomState(p, new Date(), { accounts: !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in") });
+  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: rs.trophies, lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null,
+    calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission };
   /* the Art place: the piece the frame shows now; a change fades in
      over it (fadeArt below) */
   if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs))}">${body}</svg>`;
   const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
   inView.setAttribute("aria-label", name);
   redraw(q("[data-quarters-spots]"), roomSpots(step, places).map((sp) => {

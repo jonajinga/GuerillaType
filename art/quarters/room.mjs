@@ -15,7 +15,7 @@
    art ({ frame, pieces: [{ id, href }] }: the Art place, frames.mjs). */
 
 import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.mjs";
-import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe } from "./items.mjs";
+import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe, calendarArt, missionArt } from "./items.mjs";
 import { artPlace } from "./frames.mjs";
 
 export const W = 400, H = 250, FY = 186;
@@ -302,6 +302,37 @@ function library(step, id) {
   return s;
 }
 
+/* What the room shows of your practice (release 299, WQ2): fixed parts,
+   not things to buy, drawn only when the page gives the state
+   (engine/quarters-state.js). From the step named here: the calendar
+   from the Tent, where the tent has no wall and it hangs on the back of
+   the canvas (the open kinds, from the rope; the cave and the bell, on
+   their wall), and the mission card from the Bungalow, pinned to the
+   wall over the desk, since the desk top is full. */
+export const FIXED_FROM = Object.freeze({ calendar: 1, mission: 3 });
+const escT = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/* The calendar's words, "A calendar marks 12 days practiced this month." */
+export function calendarName(c) {
+  const n = Array.isArray(c && c.days) ? c.days.length : 0;
+  return n ? `A calendar marks ${n} ${n === 1 ? "day" : "days"} practiced this month.` : "A calendar for this month, with no days marked yet.";
+}
+function calendarAt(c, step, shelter) {
+  if (!c) return "";
+  let cx = 48, y = 140, k = 0.9;
+  if (step === 1) { cx = { cave: 80, bell: 108, open: 150 }[shelter] || 165; y = shelter === "open" ? 153 : shelter === "cave" ? 104 : shelter === "bell" ? 104 : 100; k = shelter === "open" ? 0.7 : 0.9; }
+  const hang = step === 1 && shelter === "open" ? at(1, ln(`M${cx - 6},${r2(y - 4.4 * k)}L${cx},${r2(y - 3.2 * k)}L${cx + 6},${r2(y - 4.4 * k)}`, C("rope"), 0.8)) : "";
+  return `<g data-q-fixed="calendar"><title>${escT(calendarName(c))}</title>${hang}<g transform="translate(${r2(cx - 24 * k)} ${r2(y - 4 * k)}) scale(${k})">${calendarArt(c)}</g></g>`;
+}
+export function missionName(m) {
+  const t = Array.isArray(m && m.tasks) ? m.tasks : [];
+  const done = m && m.complete ? t.length : t.filter((x) => (x && typeof x === "object" ? x.met : x)).length;
+  return m && m.complete ? "Today's mission: done." : `Today's mission: ${done} of ${t.length} done.`;
+}
+function missionAt(m, step) {
+  if (!m || step < FIXED_FROM.mission) return "";
+  return `<g data-q-fixed="mission"><title>${escT(missionName(m))}</title><g transform="translate(244.4 96.2) scale(0.8)">${missionArt(m)}</g></g>`;
+}
+
 export function roomBody(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
   /* the wallpaper and flooring a person placed (release 288) take the
@@ -320,6 +351,7 @@ export function roomBody(o = {}) {
     s += place(get("light") || BYID["light-lantern"], "light", { ...o }, [200, o.shelter === "tent" ? 14 : 0]);
     for (const p of ["floor", "pet"]) s += place(get(p), p, o);
     if (pl.desk) s += place(get("desk"), "desk", o, [262, 156]);
+    if (!o.empty) s += calendarAt(o.calendar, 1, o.shelter || "tent");
     return s;
   }
   s = wallFill(wallId || "wall-logs", 0, 0, W, FY) + floorFill(floorId || "floor-planks", 0, FY, W, H - FY);
@@ -352,6 +384,7 @@ export function roomBody(o = {}) {
       else if (!pl[slot] || slot === "window") s += place(it, slot === "window" ? "window" : slot, o);
     }
   }
+  if (!o.empty) s += calendarAt(o.calendar, step, "") + missionAt(o.mission, step);
   if (o.empty) s += slotsOverlay(o);
   return s;
 }

@@ -346,7 +346,7 @@ if (!B || !built) {
   {
     const { ctx, p } = await open({ theme: "light" });
     await view(p, "inside");
-    const PROTECT_IN = ["trophy", "book", "lamp", "books", "cup", "picture"];
+    const PROTECT_IN = ["trophy", "book", "lamp", "books", "cup", "picture", "calendar", "mission"];
     /* B. inside */
     let states = 0;
     const stepsIn = [1, 2, 3, 4, 5].map((n) => ({ kind: "field", step: n })).concat(shelterKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 1 }))).concat(windowKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 5 })));
@@ -362,6 +362,20 @@ if (!B || !built) {
       }
     }
     report(`inside: every thing of ${INSIDE_THINGS.length} places and the Art place's frames drawn, in its place and uncovered, at ${stepsIn.length} steps and kinds (${states} rooms)`);
+    /* The calendar and the mission card (release 299): fixed parts, drawn
+       from the Tent and from the Bungalow, painted, whole and inside the
+       room, whatever kind and step; the rounds above judge that no thing
+       covers them. */
+    const fixedOwn = [];
+    for (const st of stepsIn) {
+      await state(p, { ...st, own: [], places: {} });
+      const m = await measure(p, "inside", ["calendar", "mission"]);
+      const cal = m.fixed.filter((f) => f.key === "fixed:calendar"), mis = m.fixed.filter((f) => f.key === "fixed:mission");
+      const whole = (f) => f.painted > 20 && !f.hidden && f.box[0] >= 0 && f.box[1] >= 0 && f.box[0] + f.box[2] <= m.vb[0] && f.box[1] + f.box[3] <= m.vb[1];
+      if (cal.length !== 1 || !whole(cal[0])) fixedOwn.push(`${st.kind} step ${st.step}: calendar ${JSON.stringify(cal)}`);
+      if (st.step < 3 ? mis.length !== 0 : (mis.length !== 1 || !whole(mis[0]))) fixedOwn.push(`${st.kind} step ${st.step}: mission ${JSON.stringify(mis)}`);
+    }
+    chk(!fixedOwn.length, `the calendar hangs at every step and kind, drawn whole and in the room, the mission card only from step 3 (${stepsIn.length} kinds and steps)`, fixedOwn.slice(0, 3).join("; "));
     /* A place the Tent does not draw yet says so in its sheet. */
     const notYet = [];
     for (const [pl, from] of Object.entries(FROM)) {

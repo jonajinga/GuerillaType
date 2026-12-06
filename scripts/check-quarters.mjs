@@ -240,6 +240,65 @@ if (existsSync(join(SITE, "index.html"))) {
   }
 }
 
+/* ---------------------------------------------------------------- L */
+console.log("\n## L. What the room shows of your practice (release 299), in node");
+const RS = await import("../src/assets/js/engine/quarters-state.js");
+{
+  const at = new Date(2026, 11, 15, 14);        // December 15, 2026, a Tuesday
+  const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const mk = (daily, extra = {}) => ({ id: "rs", preferences: {}, daily, sessions: [], achievements: [], lifetime: { sessions: 0 }, ...extra });
+  const none = RS.roomState(mk({}), at);
+  chk(none.daysThisMonth.length === 0 && none.practicedToday === false && none.month.length === 31 && none.month.first === 1 && none.month.month === 11, "no runs: no days marked, not practiced today, December 2026 has 31 days and begins on a Tuesday (1, Monday 0)", JSON.stringify(none.month));
+  const three = RS.roomState(mk({ [iso(2026, 12, 3)]: { sessions: 2 }, [iso(2026, 12, 9)]: { games: 1 }, [iso(2026, 12, 12)]: { sessions: 1 }, [iso(2026, 11, 30)]: { sessions: 4 } }), at);
+  chk(JSON.stringify(three.daysThisMonth) === "[3,9,12]" && three.practicedToday === false, "runs on three days this month and one last month: those three days, in order, and last month's day is not counted", JSON.stringify(three.daysThisMonth));
+  const today = RS.roomState(mk({ [iso(2026, 12, 15)]: { sessions: 1 }, [iso(2026, 12, 2)]: { sessions: 0, games: 0 }, [iso(2026, 12, 20)]: { sessions: 3 } }), at);
+  chk(JSON.stringify(today.daysThisMonth) === "[15]" && today.practicedToday === true, "practiced today: today is marked and practicedToday is true; a day with no runs and a day after today are not marked", JSON.stringify(today.daysThisMonth));
+  /* The same reading as the desk lamp's (engine/quarters.js typedOn), day by day. */
+  const mixed = mk({ [iso(2026, 12, 1)]: { sessions: 1 }, [iso(2026, 12, 4)]: { games: 2 }, [iso(2026, 12, 5)]: { timeMs: 60000 } });
+  chk(RS.roomState(mixed, at).daysThisMonth.every((d) => Q.typedOn(mixed, iso(2026, 12, d))) && JSON.stringify(RS.roomState(mixed, at).daysThisMonth) === "[1,4]", "a day counts as the desk lamp counts it: a test or a game, not time alone");
+  /* February in a leap year and a Sunday start, for the grid. */
+  const feb = RS.roomState(mk({}), new Date(2028, 1, 10));
+  chk(feb.month.length === 29 && feb.month.first === 1, "February 2028 has 29 days and begins on a Tuesday", JSON.stringify(feb.month));
+  const sun = RS.roomState(mk({}), new Date(2026, 10, 10));
+  chk(sun.month.length === 30 && sun.month.first === 6, "November 2026 has 30 days and begins on a Sunday (6)", JSON.stringify(sun.month));
+  /* A mission partly done: today's daily mission, with each task's state. */
+  const M = await import("../src/assets/js/engine/missions.js");
+  const base = mk({});
+  const m0 = RS.roomState(base, at).mission;
+  chk(m0 && m0.tasksTotal >= 1 && m0.tasksDone === 0 && m0.complete === false && m0.tasks.length === m0.tasksTotal && m0.line === `Today's mission: 0 of ${m0.tasksTotal} done.` && m0.id === M.periodsOf(at).daily.id, "today's mission with nothing done: 0 tasks done, its id is today's daily, and the line says so", JSON.stringify(m0));
+  /* Today's daily (December 15, 2026) is two dictionary runs and ten minutes. Ten minutes typed meets the second task only. */
+  const day15 = iso(2026, 12, 15);
+  const part = mk({ [day15]: { timeMs: 10 * 60000 } });
+  const m1 = RS.roomState(part, at).mission;
+  chk(m1 && m1.tasksTotal === 2 && m1.tasksDone === 1 && m1.tasks[0].met === false && m1.tasks[1].met === true && m1.complete === false && m1.line === "Today's mission: 1 of 2 done.", "a mission partly done: ten minutes meets one of its two tasks, the line says \"1 of 2 done\", and it is not complete", JSON.stringify(m1));
+  const dict = [0, 1].map((k) => ({ id: `d${k}`, at: new Date(2026, 11, 15, 9, k * 6).toISOString(), mode: "dictionary", wpm: 60, raw: 62, acc: 97, cons: 80, chars: 900, correctChars: 880, errors: 2, ms: 300000, layout: "qwerty" }));
+  const full = mk({ [day15]: { sessions: 2, timeMs: 12 * 60000, chars: 1800 } }, { sessions: dict, lifetime: { sessions: 2 } });
+  const m2 = RS.roomState(full, at).mission;
+  chk(m2 && m2.complete === true && m2.tasksDone === 2 && m2.line === "Today's mission: done.", "a mission with every task met is complete, and its line says done", JSON.stringify(m2));
+  /* Trophies and books: what the step holds, never more than earned. */
+  const six = mk({}, { achievements: ["a1", "a2", "a3", "a4", "a5", "a6", 7, null], lifetime: { sessions: 1 } });
+  const hut = { ...six, depot: { bought: { "q:step-2": { at: "2026-12-01T00:00:00Z", price: 250 } } } };
+  const rsHut = RS.roomState(hut, at);
+  chk(RS.roomState(six, at).step === 1 && RS.roomState(six, at).trophies === 1 && RS.roomState(six, at).books === 3 && rsHut.step === 2 && rsHut.trophies === 3 && rsHut.books === 8, "trophies are the achievements earned up to the step's shelf (1 at the Tent, 3 at the Hut), and books are the step's (3, 8)", JSON.stringify([RS.roomState(six, at).trophies, rsHut.trophies, rsHut.books]));
+  chk(RS.roomState(null, at).daysThisMonth.length === 0 && RS.roomState(undefined, at).step === 1, "a missing profile is read as an empty one");
+  /* The room's names. */
+  const ART = await import("../art/quarters/room.mjs");
+  await (await import("../art/quarters/kit.mjs")).loadMark();
+  chk(ART.calendarName({ days: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }) === "A calendar marks 12 days practiced this month." && ART.calendarName({ days: [4] }) === "A calendar marks 1 day practiced this month." && !/miss|lost|skip/i.test(ART.calendarName({ days: [] })), "the calendar's name is a plain sentence with the count, and never speaks of a miss");
+  chk(ART.missionName({ tasks: [true, true, false] }) === "Today's mission: 2 of 3 done." && ART.missionName({ tasks: [false], complete: true }) === "Today's mission: done.", "the card's name counts the tasks done");
+  /* The drawings: a calendar marks exactly the practiced days and crosses nothing out; the card ticks the tasks done. */
+  const cal = (days) => ART.roomBody({ step: 3, w: 800, calendar: { first: 1, length: 31, days }, mission: { tasks: [true, false, true] } });
+  const body = cal([1, 2, 5]), body0 = cal([]);
+  const marks = (b) => { const g = (b.match(/<g data-q-fixed="calendar">[\s\S]*?<\/g><\/g>/) || [""])[0]; return ((g.match(/<path d="([^"]*)" fill="var\(--vb-leaf\)"/) || [0, ""])[1].match(/M/g) || []).length; };
+  chk(marks(body) === 3 && marks(body0) === 0 && body !== body0, "the calendar marks each practiced day with a leaf-green square (3 days, 3 squares), and an empty month has none", `${marks(body)} ${marks(body0)}`);
+  chk(!/<g data-q-fixed="calendar">[\s\S]*?<\/g><\/g>/.test(body) || !/stroke="var\(--vb-red/.test((body.match(/<g data-q-fixed="calendar">[\s\S]*?<\/g><\/g>/) || [""])[0]), "no day is struck through in red");
+  const has = (step, shelter) => { const b = ART.roomBody({ step, shelter, w: 800, calendar: { first: 0, length: 30, days: [1] }, mission: { tasks: [false, false] } }); return { cal: /data-q-fixed="calendar"/.test(b), mis: /data-q-fixed="mission"/.test(b) }; };
+  const grid = { 1: has(1), 2: has(2), 3: has(3), 4: has(4), 5: has(5), cave: has(1, "cave"), open: has(1, "open"), bell: has(1, "bell") };
+  chk([1, 2, 3, 4, 5, "cave", "open", "bell"].every((k) => grid[k].cal) && !grid[1].mis && !grid[2].mis && !grid.open.mis && grid[3].mis && grid[4].mis && grid[5].mis, "the calendar is drawn from the Tent (at every kind's tent, cave, open sides and bell), the mission card from the Bungalow (step 3) and not below", JSON.stringify(grid));
+  chk(!ART.roomBody({ step: 5, w: 800 }).includes("data-q-fixed=\"calendar\"") && !ART.roomBody({ step: 5, w: 800 }).includes("data-q-fixed=\"mission\""), "a room drawn with no state shows neither (a page that has not read the profile)");
+  chk(ART.FIXED_FROM.calendar === 1 && ART.FIXED_FROM.mission === Q.STEPS.findIndex((x) => x.name === "Bungalow") + 1, "the card comes from the Bungalow, step 3 of engine/quarters.js", JSON.stringify(ART.FIXED_FROM));
+}
+
 /* ---------------------------------------------------------------- I */
 console.log("\n## I. The living sky, in node");
 const SKY = await import("../src/assets/js/quarters/sky.js");
@@ -839,6 +898,28 @@ if (B && built) {
     await t2.p.waitForTimeout(250);
     chk((await t2.p.locator("#quarters-art [data-quarters-art-lead]").textContent()) === "The Tent has no wall for art yet: what you choose shows from the Hut.", "at the Tent the Art sheet says the art shows from the Hut");
     await t2.ctx.close();
+  }
+  /* M. The room shows your practice (release 299): the calendar from
+     the Tent, today's mission card from the Bungalow, each named, and
+     the room's own name says so. */
+  for (const [own, calendar, mission] of [[[], true, false], [["q:step-2"], true, false], [["q:step-2", "q:step-3"], true, true], [["q:step-2", "q:step-3", "q:step-4", "q:step-5"], true, true]]) {
+    const step = own.length + 1, where = `step ${step}`;
+    const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own } });
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+    const r = await p.evaluate(() => {
+      const svg = document.querySelector("[data-quarters-room] .quarters-room__svg");
+      const cal = svg.querySelector('[data-q-fixed="calendar"]'), mis = svg.querySelector('[data-q-fixed="mission"]');
+      const leaf = cal ? (cal.querySelector('path[fill="var(--vb-leaf)"]') || { getAttribute: () => "" }).getAttribute("d") : "";
+      const box = (g) => { if (!g) return null; const b = g.getBoundingClientRect(), s = svg.getBoundingClientRect(); return b.width > 4 && b.height > 4 && b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom; };
+      return { cal: !!cal, mis: !!mis, calName: cal && cal.querySelector("title") ? cal.querySelector("title").textContent : "", misName: mis && mis.querySelector("title") ? mis.querySelector("title").textContent : "", marks: (leaf.match(/M/g) || []).length, today: new Date().getDate(), label: svg.getAttribute("aria-label"), calIn: box(cal), misIn: box(mis), ticks: mis ? mis.querySelectorAll('path[fill="var(--vb-leaf)"]').length : 0 };
+    });
+    const want = Math.min(r.today, 22);
+    chk(r.cal === calendar && r.mis === mission, `${where}: the calendar ${calendar ? "hangs" : "is not drawn"} and the mission card ${mission ? "is pinned" : "is not drawn"}`, JSON.stringify(r));
+    chk(r.cal && r.marks === want && r.calName === `A calendar marks ${want} ${want === 1 ? "day" : "days"} practiced this month.`, `${where}: the calendar marks each of the ${want} days practiced this month, and is named so`, JSON.stringify(r));
+    chk(r.cal && r.calIn === true && (!mission || r.misIn === true), `${where}: the drawings are in the room, whole`, JSON.stringify(r));
+    chk((r.label || "").includes(`A calendar marks ${want} ${want === 1 ? "day" : "days"} practiced this month.`) && (mission ? /Today's mission: (\d of \d done|done)\./.test(r.label) && /^Today's mission: (\d of \d done|done)\.$/.test(r.misName) && r.label.includes(r.misName) : !/Today's mission/.test(r.label)), `${where}: the room's name carries the calendar's sentence${mission ? " and the mission's" : ", and no mission"}`, r.label);
+    chk(!/\bmissed\b|\bmiss\b|\blost\b|skipped/i.test(r.label), `${where}: the room's name never speaks of a loss`);
+    await ctx.close();
   }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();
