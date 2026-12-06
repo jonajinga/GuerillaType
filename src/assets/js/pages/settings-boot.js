@@ -19,7 +19,8 @@ import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb, renderCoverGroups, ensureBackgroundOption } from "../background-picker.js";
-import { isCoverBackground, coverCredit as coverCreditParts, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
+import { isCoverBackground, coverLine, coverRights, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
+import { icon } from "../util/icons.js";
 import { SPACE_BACKGROUNDS, spacePage, spaceSource } from "../engine/space-backgrounds.js";
 import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
@@ -849,24 +850,36 @@ export async function mountSettings({ signal } = {}) {
            license (CC BY asks for the credit where the sound is used),
            or, when its file could not be loaded, what plays instead. */
         const credit = document.getElementById("pref-soundTheme-credit");
+        const creditText = document.getElementById("pref-soundTheme-credit-text");
+        const creditInfo = document.getElementById("pref-soundTheme-info");
+        const rightsText = document.getElementById("sound-rights-text");
         const paintCredit = async () => {
-          if (!credit || !themeSel) return;
+          if (!credit || !themeSel || !creditText) return;
           const id = themeSel.value;
           const row = S.SOUND_THEMES.find((t) => t.id === id);
-          if (!row || row.kind !== "recorded") { credit.hidden = true; credit.textContent = ""; return; }
+          if (!row || row.kind !== "recorded") { credit.hidden = true; creditText.textContent = ""; if (creditInfo) creditInfo.hidden = true; return; }
           const state = await S.loadSoundSet(id);
           if (themeSel.value !== id) return;
-          credit.textContent = "";
+          creditText.textContent = "";
           if (state === "failed") {
+            /* One short line, and what to do is to choose the set again. */
             const fb = S.SOUND_THEMES.find((t) => t.id === row.fallback);
-            credit.textContent = `This set did not load, so the ${fb ? fb.name : "Click"} sound plays instead. Check your connection, then choose the set again.`;
+            creditText.textContent = `Did not load. Playing ${fb ? fb.name : "Click"}.`;
+            if (creditInfo) creditInfo.hidden = true;
           } else {
+            /* One line: who made it. Where it is from and its license wait
+               behind the i beside it (release 296). */
             const c = row.credit;
             const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; a.textContent = text; return a; };
-            credit.append(
-              `Recorded by ${c.by} (`, link(c.url, c.title), ` on ${c.site || "OpenGameArt"}), `,
-              link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
-              ". Cut into single keys for this site.");
+            creditText.textContent = `Sound by ${c.by}`;
+            if (rightsText) {
+              rightsText.textContent = "";
+              rightsText.append(
+                link(c.url, c.title), ` on ${c.site || "OpenGameArt"}, `,
+                link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
+                ". Cut into single keys for this site.");
+            }
+            if (creditInfo) creditInfo.hidden = false;
           }
           credit.hidden = false;
         };
@@ -1050,26 +1063,59 @@ export async function mountSettings({ signal } = {}) {
        written for every picture in the page before (owner, 16 November
        2026: Settings loaded slowly; the ~400 hidden credits were more
        than a quarter of the page). */
+    /* The same rule as the picture viewer (release 296, the owner's
+       "plainer pages"): one line, the work in italics, the artist and the
+       year, and an i button beside it for where the picture is from and
+       why it is free. The sheet is part of the credit's box, so it goes
+       when the picture changes. */
+    function creditBox(kind, id, work, rest, rights) {
+      const box = document.createElement("div");
+      box.className = "settings-note background-credit";
+      box.dataset[kind] = id;
+      const line = document.createElement("p");
+      line.className = "background-credit__line";
+      const it = document.createElement("i");
+      it.textContent = work;
+      line.append(it);
+      if (rest) line.append(`, ${rest}`);
+      const btn = document.createElement("a");
+      btn.className = "info-btn info-btn--hang";
+      btn.href = "/guide/#settings";
+      btn.setAttribute("data-opens", "bg-rights");
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-label", "About this picture's source and license");
+      btn.innerHTML = icon("info");
+      line.append(" ", btn);
+      const sheet = document.createElement("dialog");
+      sheet.className = "dialog info-sheet";
+      sheet.id = "bg-rights";
+      sheet.setAttribute("aria-labelledby", "bg-rights-title");
+      sheet.innerHTML = `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>
+        <div class="dialog__head info-sheet__head">
+          <h2 class="dialog__title info-sheet__title" id="bg-rights-title">About this picture</h2>
+          <button type="button" class="dialog__close info-sheet__close" data-closes>${icon("x")}<span class="visually-hidden">Close</span></button>
+        </div>
+        <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="bg-rights__text"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#settings">More in the Field Manual</a></p></div>`;
+      sheet.querySelector(".bg-rights__text").append(...rights);
+      box.append(line, sheet);
+      const own = document.getElementById("own-picture");
+      if (own) own.after(box);
+    }
     function pictureCredit() {
       const old = document.querySelector("[data-background-credit]");
       if (old && old.dataset.backgroundCredit === pick.value) return;
       if (old) old.remove();
       const link = (href, text, rel = "noopener") => { const a = document.createElement("a"); a.href = href; a.rel = rel; a.textContent = text; return a; };
-      const p = document.createElement("p");
-      p.className = "settings-note background-credit";
-      p.dataset.backgroundCredit = pick.value;
       const m = BACKGROUNDS.find((b) => b.id === pick.value);
       const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === pick.value);
       if (m) {
         const src = sourceOf(m);
-        p.append(`${m.title}, ${m.artist}, ${m.year}. `, link(museumPage(m), src.name), `, ${src.license}.`);
+        creditBox("backgroundCredit", pick.value, m.title, [m.artist, m.year].filter(Boolean).join(", "), [link(museumPage(m), src.name), `, ${src.license}.`]);
       } else if (sp) {
         const src = spaceSource(sp);
         const line = /[.]$/.test(sp.credit) ? sp.credit : sp.credit + ".";
-        p.append(`${sp.title}. Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, ".");
-      } else return;
-      const own = document.getElementById("own-picture");
-      if (own) own.after(p);
+        creditBox("backgroundCredit", pick.value, sp.title, "", [`Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, "."]);
+      }
     }
     /* A cover's credit, in the same place and form as a museum
        picture's: one line, drawn from the list of covers. */
@@ -1081,17 +1127,13 @@ export async function mountSettings({ signal } = {}) {
       if (old && old.dataset.coverCredit === pick.value) return;
       if (old) old.remove();
       if (!c) return;
-      const [before, label, href, after] = coverCreditParts(c);
-      const p = document.createElement("p");
-      p.className = "settings-note background-credit";
-      p.dataset.coverCredit = pick.value;
+      const [work, rest] = coverLine(c);
+      const [before, label, href, after] = coverRights(c);
       const a = document.createElement("a");
       a.href = href;
       a.rel = "noopener";
       a.textContent = label;
-      p.append(before, a, after);
-      const own = document.getElementById("own-picture");
-      if (own) own.after(p);
+      creditBox("coverCredit", pick.value, work, rest, [before, a, after]);
     }
     ids.forEach((id) => {
       const el = document.getElementById(id);

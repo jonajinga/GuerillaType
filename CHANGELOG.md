@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 296: Plainer games, the Depot and Settings (2026-12-06)
+
+Item 4 of the tidying wave (TODO.md, "plainer pages").
+
+- Teams, Camps and the Endless boards: one line under each table says what a score counts ("Characters typed correctly, per member who typed.", "Characters typed correctly in ranked runs, per member. No member is named.", "The most reached ranks first, and the faster on a tie."); the rule, with its number (a team's score shows once 3 have typed; a camp of 5 or more is placed unless its maker turned it off; the server replays each run), is in each page's i box. The Endless boards had no sheet, so its i button now opens one (`lbs-about`, section Endless runs).
+- Ranks: What it takes is a `.fact-table` of four rows (Level, Measured speed, Key presses, Your rank) with a caption and row headers.
+- Trading Post: the limits are `dl.figs`, three figures (listings at once, hours before received gear can be listed, days before a trade's coins arrive), read from `tradingRules`.
+- The handicap duel: the note under the switch is "Each of you is scored against your own average." with an i button; the rule about the last 30 counted runs is in its sheet (`duel-score-about`, in `partials/friends/sheets.njk`).
+- Flags: "A flag says nothing about where you live" is said once on the Depot and once on Your cache, in each page's i box, not under the picker or the switch.
+- Settings: the sound credit is "Sound by <maker>" with the source and license in an i box (`sound-rights`), and a set that does not load says "Did not load. Playing Click." The background's credit is the picture viewer's rule from release 292: the work in italics, the artist and the year, and an i button (`bg-rights`) for where it is from and why it is free (`creditBox` in `pages/settings-boot.js`; `coverLine` and `coverRights` in `engine/backgrounds.js`, `coverCredit` kept as the two joined).
+- Gates changed with the sentences they pinned: `teams`, `group-vs-group`, `flags`, `progress-math`, `sounds-backgrounds`; new checks in `ranks`, `trading-post`, `sequences` and `suggest-handicap`.
+
 ## Release 295: Who sees what, plainly (2026-12-06)
 
 Item 3 of the tidying wave. What another person sees about you stays on the page, as a short list; only the explanation moved into the i box.
