@@ -6,6 +6,7 @@ title: "One count for a run, its replay and its chart"
 labels: [typing-test, stats, compete]
 ---
 - Fixed: A replay of a run shows the same speed and accuracy as the run's own card, to the last digit shown.
+- Fixed: A replay's clock starts at the test's own length, so a 30-second test reads 30 seconds left, not 31.
 {% if site.accounts.enabled -%}
 - Fixed: A board run that said 100% on its card and 99% in its replay now says the same in both.
 - Fixed: A board's accuracy is rounded down, as everywhere else, so 99.96% reads 99.9% and never 100%.
