@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 311
 date: 2026-12-06
-order: 999
+order: 339
 title: "Service, the effort board"
 labels: [compete, stats, games]
 ---

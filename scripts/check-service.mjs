@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-service: Service, the effort board (release 999; the owner,
+/* check-service: Service, the effort board (release 311; the owner,
    December 1, 2026: "Boards, ranked runs and Service" and "One measure
    of time typing, sitewide"; engine/service.js, engine/active-time.js,
    workers/api/src/lb/service.ts, pages/service-board.js,

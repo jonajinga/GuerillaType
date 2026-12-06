@@ -26,7 +26,7 @@ import type { Env } from "../env.js";
    same runs again and is left out, as are a quote's own boards, the
    weekly hour, the games and the endless runs, which are not ranked
    runs' boards.
-   Service, the effort board (release 999, lb/service.ts), is the one
+   Service, the effort board (release 311, lb/service.ts), is the one
    board apart from the ranked runs that gives honors: its season's most
    service points, the earlier first on a tie, as the owner asked on
    December 1, 2026.
@@ -139,7 +139,7 @@ export async function recordSeason(env: Env, season: string, nowMs = Date.now())
   await ensureHonors(env);
   const done = await env.DB.prepare(`SELECT 1 FROM season_closes WHERE season = ?`).bind(season).first();
   if (done) return null;
-  /* The ranked boards' places, and Service's (release 999, lb/service.ts:
+  /* The ranked boards' places, and Service's (release 311, lb/service.ts:
      the season's most service points, its points kept where a board
      keeps its speed). */
   const places = [...await topThree(env, season), ...await seasonPlaces(env, season)];

@@ -178,7 +178,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Time typed and Skill (release 88). See src/lb/time-skill.ts.
   if (m === "GET" && pathname === "/lb/time-typed") return timeSkill.timeBoard(request, env, ctx);
   if (m === "GET" && pathname === "/lb/skill") return timeSkill.skillBoard(request, env, ctx);
-  // Service, the effort board (release 999). See src/lb/service.ts.
+  // Service, the effort board (release 311). See src/lb/service.ts.
   if (m === "POST" && pathname === "/service/run") return service.postRun(request, env, ctx);
   if (m === "GET" && pathname === "/service") return service.board(request, env, ctx);
   // The weekly typing hour (release 63). See src/lb/hour.ts.

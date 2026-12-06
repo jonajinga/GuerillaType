@@ -690,7 +690,7 @@ test("a blob carries no bookkeeping from the device that made it", () => {
      sums like the days. */
   /* typedInstead: the keys typed in each key's place (release 256), sums;
      typedInsteadDay: the day each was last typed (release 272), maxes. */
-  /* service: each week's service points, time and runs (release 999),
+  /* service: each week's service points, time and runs (release 311),
      sums like the days. */
   eq(Object.keys(blob.own).sort(), ["daily", "hourly", "lifetime", "perCharDetail", "perFinger", "service", "typedInstead", "typedInsteadDay", "workCh", "works"]);
 });

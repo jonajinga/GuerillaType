@@ -294,7 +294,7 @@ export async function runSweep(env: Env): Promise<void> {
   } catch (e) {
     console.error("[guerillatype-api] the sweep of time typed failed; retrying next hour", e);
   }
-  /* Service (release 999): the weeks before last week, the seasons
+  /* Service (release 311): the weeks before last week, the seasons
      before the last, and a clock a few days old. */
   try {
     await sweepService(env, runsAt);

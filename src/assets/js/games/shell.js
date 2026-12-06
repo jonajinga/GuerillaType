@@ -323,7 +323,7 @@ export function runGame(game) {
     for (const c of chars) { if (state !== "play") break; key(plainKey(c)); }
   }
   function key(ch) {
-    /* Every key pressed is typing (release 999), by the game's own clock,
+    /* Every key pressed is typing (release 311), by the game's own clock,
        which stands still while the game is paused. */
     if (clock) clock.key(gameMs);
     const res = round.key(ch, buffer);
@@ -441,7 +441,7 @@ export function runGame(game) {
     el.hudBest.textContent = readBest(mode).score ? (game.formatScore ? game.formatScore(readBest(mode).score, UNIT) : readBest(mode).score.toLocaleString()) : "None yet";
     buffer = ""; bad = false;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {} };
-    /* The round's active time (release 999; engine/active-time.js). */
+    /* The round's active time (release 311; engine/active-time.js). */
     clock = activeClock();
     gameMs = 0;
     el.stage.innerHTML = "";
@@ -539,7 +539,7 @@ export function runGame(game) {
     countdown(pausedFromCount ? pendingStart : null);
   }
   /* A round begun again, or left with the page, reports the typing it
-     had (release 999): its points to Service, as a round's are. */
+     had (release 311): its points to Service, as a round's are. */
   function leaveRound() {
     if (!clock || !clock.ms) { clock = null; return; }
     const keys = tally.right + tally.wrong;
@@ -572,7 +572,7 @@ export function runGame(game) {
     el.count.hidden = true;
     playFinish();
 
-    /* The round's active time and its Service points (release 999). */
+    /* The round's active time and its Service points (release 311). */
     const activeMs = clock ? clock.ms : 0;
     const even = clock ? clock.even : false;
     clock = null;
@@ -585,7 +585,7 @@ export function runGame(game) {
     const kept = tally.right >= MIN_KEYS;
     const counts = sum.counts !== false;           // a lost race sets no best
     const isBest = kept && counts && score > 0 && score > before.score;
-    /* Service (release 999): every round's typing counts, kept or not;
+    /* Service (release 311): every round's typing counts, kept or not;
        a speed over the site's flag limit counts nothing. */
     const service = reportService({ activeMs, acc, keys, suspect: wpm > FLAG_WPM, even, run: true });
     reportTime(activeMs, { suspect: wpm > FLAG_WPM, even });
@@ -625,7 +625,7 @@ export function runGame(game) {
           p.daily = p.daily && typeof p.daily === "object" ? p.daily : {};
           const b = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 };
           b.games = (Number(b.games) || 0) + 1;
-          /* Time typed is the one measure (release 999): active time. */
+          /* Time typed is the one measure (release 311): active time. */
           b.gameMs = (Number(b.gameMs) || 0) + Math.max(0, Math.round(activeMs));
           b.gameChars = (Number(b.gameChars) || 0) + Math.max(0, Math.round(tally.typedChars || 0));
           /* And this game's own rounds, for a mission of one game

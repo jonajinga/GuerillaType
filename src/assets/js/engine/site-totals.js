@@ -34,7 +34,7 @@ import { isMissWord } from "./missed-words.js";
 import { isBookKey } from "./site-book.js";
 
 export const OUTCOMES = ["done", "early", "restart", "piece", "time"];
-/* Release 999 (engine/active-time.js, one measure of time typing):
+/* Release 311 (engine/active-time.js, one measure of time typing):
    every record may carry `ta`, the run's ACTIVE seconds (a gap between
    keys counted as one second at most, a pause as nothing), and the
    service adds it to the day's "typed" counter, beside the old "secs",
@@ -112,7 +112,7 @@ export function makeRecord(run) {
 export function recordRows(rec) {
   const r = rec && typeof rec === "object" ? rec : null;
   if (!r || !OUTCOMES.includes(r.o)) return null;
-  /* Active seconds (release 999): a whole number, no more than a piece
+  /* Active seconds (release 311): a whole number, no more than a piece
      of a run can hold on its own, and never more than its seconds. */
   const okTa = (v, cap) => Number.isInteger(v) && v >= 1 && v <= cap;
   if (r.o === "restart") {
@@ -144,7 +144,7 @@ export function recordRows(rec) {
        early, may name a book and chapter; it adds no counter here, and
        engine/site-book.js (bookCount) decides whether it counts. */
     if (f === "b" && r.m === "book" && isBookKey(r.b)) continue;
-    /* Active seconds (release 999), on a finished or early run. */
+    /* Active seconds (release 311), on a finished or early run. */
     if (f === "ta" && okTa(r.ta, Number(r.s) + 1)) continue;
     if (r.o !== "done") return null;
     if (f === "t" && isTextKey(r.t)) continue;
@@ -171,7 +171,7 @@ export function recordRows(rec) {
     [`wpm:${r.w}`, 1],
     [`acc:${r.a}`, 1],
     ...(r.p === 1 ? [["pb", 1]] : []),
-    /* Time typed, by the one measure (release 999): the run's active
+    /* Time typed, by the one measure (release 311): the run's active
        seconds, or its seconds from a page that sends none. */
     ["typed", r.ta !== undefined ? r.ta : r.s],
   ];
@@ -184,7 +184,7 @@ const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
      { today, week, year, all }  each { done, early, restarts, chars,
                                  keys, secs, typed }, the true counts, 0
                                  for none; typed is time typed by the
-                                 one measure (release 999)
+                                 one measure (release 311)
      perDay                      [{ day, runs }] for the last 30 days
                                  before today
      modes, langs, layouts       [{ id, share }] from every day before
@@ -197,7 +197,7 @@ function figuresOf(t, typed) {
   const n = (k) => Number(t[k]) || 0;
   return { done: n("run:done"), early: n("run:early"), restarts: n("run:restart"), chars: n("chars"), keys: n("keys"), secs: n("secs"), typed: typed === undefined ? n("typed") : typed };
 }
-/* Time typed in seconds over some rows (release 999): each day's
+/* Time typed in seconds over some rows (release 311): each day's
    "typed" counter, the one measure, and for a day from before it was
    counted, that day's "secs". */
 function typedOf(rows) {
@@ -539,7 +539,7 @@ export function sendRecord(run, opts = {}) {
   } catch { return false; }
 }
 
-/* Time typed outside the typing page's runs (release 999): a game's
+/* Time typed outside the typing page's runs (release 311): a game's
    round, a race against a shared run, a call in the dispatcher. Each
    sends only its active seconds, as "time" records of half an hour at
    most, so a long one is never refused for its length. */

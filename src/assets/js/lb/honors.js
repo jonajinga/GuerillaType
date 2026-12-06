@@ -16,7 +16,7 @@ import { isSeasonKey, seasonName } from "../engine/seasons.js";
 import { SERVICE_BOARD } from "../engine/service.js";
 
 /* An honor as the service sends it, checked: { season, board, place,
-   wpm } with a season, a ranked board or Service (release 999, whose
+   wpm } with a season, a ranked board or Service (release 311, whose
    `wpm` is the season's service points) and a place of 1 to 3; else
    null. */
 export function cleanHonor(h) {

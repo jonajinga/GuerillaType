@@ -71,7 +71,7 @@ console.log("\n## A. The record names one word, and only on a timed or word test
   chk(!("v" in makeRecord({ ...RUN, miss: "two words" })) && !("v" in makeRecord({ ...RUN, miss: "a" })) && !("v" in makeRecord({ ...RUN, miss: "x".repeat(33) })) && !("v" in makeRecord({ ...RUN, miss: { w: "because" } })),
     "only one word of 2 to 32 letters");
   const rows = recordRows(rec);
-  chk(Array.isArray(rows) && rows.length === 10 && JSON.stringify(rows) === JSON.stringify(recordRows(makeRecord(RUN))), "the record with a word is taken, and the day's counters are the same nine and time typed (release 999)", JSON.stringify(rows));
+  chk(Array.isArray(rows) && rows.length === 10 && JSON.stringify(rows) === JSON.stringify(recordRows(makeRecord(RUN))), "the record with a word is taken, and the day's counters are the same nine and time typed (release 311)", JSON.stringify(rows));
   chk(recordRows({ ...rec, m: "quote" }) === null && recordRows({ ...rec, o: "early" }) === null && recordRows({ ...rec, v: "two words" }) === null && recordRows({ ...rec, v: 7 }) === null, "the service refuses a word on any other run, or one that is not a word");
 }
 

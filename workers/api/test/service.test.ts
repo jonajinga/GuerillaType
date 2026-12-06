@@ -12,7 +12,7 @@ import { periodOf } from "../../../src/assets/js/engine/ranked.js";
 import { typedMs } from "../../../src/assets/js/engine/time-skill.js";
 import { anonHeaders, call, clearAll, putEntry, signIn } from "./social-helpers.js";
 
-/* Service, the effort board (release 999; engine/service.js): a point a
+/* Service, the effort board (release 311; engine/service.js): a point a
    second of active typing, a point off a percent of accuracy under 100,
    nothing under 85% or for timing no person could produce; weeks from
    Monday 00:00 UTC; milestones of 3,600 points paying 20 coins, up to

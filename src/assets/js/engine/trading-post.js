@@ -116,7 +116,7 @@ export function periodEnd(id) {
   if (kind === "weekly" || kind === "campaign") { const [y, m, d] = key.split("-").map(Number); return utc(y, m - 1, d + 6); }
   if (kind === "monthly") { const [y, m] = key.split("-").map(Number); return utc(y, m, 0); }
   if (kind === "annual") return `${key}-12-31`;
-  /* A Service milestone, service:<week>:<n> (release 999): its week's
+  /* A Service milestone, service:<week>:<n> (release 311): its week's
      Sunday. */
   if (kind === "service") return serviceIdEnd(id);
   return "";

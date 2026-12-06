@@ -15,7 +15,7 @@
                earned, once (ach:<achievement id> 10, release 206; the
                owner's decision of November 29, 2026, plans/coins.md),
                of every Service milestone, once (service:<week>:<n> 20,
-               up to 100 a week, release 999; engine/service.js),
+               up to 100 a week, release 311; engine/service.js),
                plus each supply drop
      spent   = the price of every item bought, and of every step and
                thing of your quarters (engine/quarters.js)
@@ -328,7 +328,7 @@ const ACH_IDS = new Set(ACHIEVEMENT_IDS);
 export const isAchievementId = (id) => typeof id === "string" && id.startsWith("ach:") && ACH_IDS.has(id.slice(4));
 export function idKind(id, today) {
   if (isAchievementId(id)) return "achievement";
-  /* A Service milestone (release 999): a week begun by today, and one
+  /* A Service milestone (release 311): a week begun by today, and one
      of its five (engine/service.js). */
   if (isServiceId(id, today)) return "service";
   const m = /^(daily|weekly|monthly|annual|campaign):(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/.exec(String(id || ""));
@@ -406,7 +406,7 @@ export function ledgerOf(profile, now = new Date()) {
   const today = localDayIso(now);
   const counted = missionIdsDone(profile, now);
   for (const id of achievementIdsEarned(profile)) counted.add(id);
-  /* Service milestones (release 999), from the profile's weeks. */
+  /* Service milestones (release 311), from the profile's weeks. */
   for (const id of serviceIdsEarned(profile)) counted.add(id);
   const all = new Set([...counted, ...Object.keys(dep.banked)]);
   const earned = [];

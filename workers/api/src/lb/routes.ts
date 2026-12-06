@@ -273,7 +273,7 @@ export interface AcceptedRun {
   board: string; layout: string; seed: number; startMs: number; nonce: string;
   computed: { wpm: number; raw: number; acc: number; consistency: number; ms: number };
   chars: number; correct: number;
-  /* The replay's active time (release 999, engine/active-time.js), for
+  /* The replay's active time (release 311, engine/active-time.js), for
      Time typed; a run held for review keeps none, and counts its length. */
   active?: number;
 }
@@ -699,7 +699,7 @@ export async function deleteMine(request: Request, env: Env, ctx: ExecutionConte
   await deleteHourRuns(env, user.id);
   /* Time typed and Skill (release 88), kept for people on the boards. */
   await deleteTimeSkill(env, user.id);
-  /* Service (release 999), the effort board's rows. */
+  /* Service (release 311), the effort board's rows. */
   await deleteService(env, user.id);
   /* Release 246 (lb/fairness.ts): runs waiting for review, and the gaps
      kept with each accepted log; the fingerprints, which name nobody,

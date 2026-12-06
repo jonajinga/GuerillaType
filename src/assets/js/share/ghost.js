@@ -509,7 +509,7 @@ export class GhostTest {
     res.ime = !!res.ime && !res.touch;
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
     try { res.errorKinds = errorKinds(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang), layout: res.layout || undefined }); } catch {}
-    /* One measure of time typing (release 999; engine/active-time.js):
+    /* One measure of time typing (release 311; engine/active-time.js):
        the run's active time for the totals, and its Service points. */
     try {
       const act = readLog(res.keylog);

@@ -89,7 +89,7 @@ describe("counting time typed", () => {
     const s = await honestSubmission(a.u.id, "time-60");
     const r = await call("POST", "/lb/submit", a.h, s.body);
     expect((await r.json<any>()).accepted).toBe(true);
-    /* Release 999, one measure of time typing: the replay's gaps between
+    /* Release 311, one measure of time typing: the replay's gaps between
        keys, each one second at most, never more than its length. */
     const span = Math.round(verifyRun({ target: rankedText("time-60", s.t.seed), log: s.log, board: "time-60" }).ms);
     const ms = Math.min(span, activeMsOfLog(s.log));

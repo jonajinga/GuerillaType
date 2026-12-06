@@ -1,4 +1,4 @@
--- Service, the effort board (release 999; src/lb/service.ts;
+-- Service, the effort board (release 311; src/lb/service.ts;
 -- src/assets/js/engine/service.js).
 --
 -- Additive: two new tables, nothing else touched. The Worker also makes

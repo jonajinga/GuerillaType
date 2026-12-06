@@ -98,7 +98,7 @@ const iso = (ms: number) => new Date(ms).toISOString();
 /* Add one replayed run to its typist's time typed. -> the ms counted. */
 export async function recordTime(env: Env, userId: string, run: { board: string; ms: number; acc: number; active?: number }, nowMs = Date.now()): Promise<number> {
   /* The run's length rules the clock below; what it adds is its active
-     time (release 999, engine/time-skill.js typedMs), the site's one
+     time (release 311, engine/time-skill.js typedMs), the site's one
      measure of time typing. */
   const span = countedMs(run);
   if (!span) return 0;

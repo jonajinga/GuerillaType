@@ -119,7 +119,7 @@ function play(lines, rate, onEnd) {
 let call = null, t0 = 0, tick = 0, choice = { play: "normal", alphabet: "nato" }, spoken = false;
 
 /* ---------------------------------------------------------------- time typed
-   One measure of time typing (release 999; engine/active-time.js): a
+   One measure of time typing (release 311; engine/active-time.js): a
    call's typing time is its keystrokes' gaps, each one second at most,
    so listening to the caller counts nothing. A key that types is a key;
    one that deletes takes a key back, so 103 keys with 3 deleted is 97%

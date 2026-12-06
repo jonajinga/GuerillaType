@@ -104,11 +104,11 @@ console.log("\n## B. The account service");
   chk(/await recordTime\(env, userId, \{ board, ms: computed\.ms, acc: computed\.acc, active: r\.active \}, now\);/.test(routes) && /active: activeMsOfLog\(entries\),/.test(routes)
     && /await recordSkill\(env, userId, board, layout, \{ raw: computed\.raw, acc: computed\.acc, consistency: computed\.consistency, ms: computed\.ms, keys: r\.chars \}, now\);/.test(routes)
     && /if \(await postingOff\(env, userId\)\) return 0;/.test(ts),
-    "an accepted ranked run counts by the replay's own numbers, its active time included (release 999; release 246: a quote's own board takes a ticket and counts once, so it adds time too), and nothing while posting is off");
+    "an accepted ranked run counts by the replay's own numbers, its active time included (release 311; release 246: a quote's own board takes a ticket and counts once, so it adds time too), and nothing while posting is off");
   chk(/spec\.hour\) \{\s*await recordHourRun[\s\S]{0,200}await recordTime\(/.test(routes), "the weekly hour's run counts its time");
   chk(/await deleteTimeSkill\(env, user\.id\);/.test(routes), "Remove my entries takes both");
   chk(/await recordTime\(env, user\.id, \{ board: d\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/duels.ts")) && /await recordTime\(env, user\.id, \{ board: r\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/group-races.ts")),
-    "a duel's run and a group race's run count by their replay, by its active time (release 999)");
+    "a duel's run and a group race's run count by their replay, by its active time (release 311)");
   chk(/await sweepTimeSkill\(env, runsAt\);/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes ended windows");
   const mig = existsSync(join(ROOT, "workers/api/migrations/0052_time_skill.sql")) ? read("workers/api/migrations/0052_time_skill.sql") : "";
   chk(["lb_time", "lb_time_clock", "lb_skill_runs", "lb_skill"].every((t) => new RegExp(`CREATE TABLE IF NOT EXISTS ${t} \\(`).test(mig) && ts.includes(`CREATE TABLE IF NOT EXISTS ${t} (`)) && !/DROP|ALTER/.test(mig),

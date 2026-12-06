@@ -1810,7 +1810,7 @@ function saveSpotOfRun() {
 addEventListener("pagehide", saveSpotOfRun);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
 
-/* One measure of time typing (release 999; engine/active-time.js): each
+/* One measure of time typing (release 311; engine/active-time.js): each
    run's active time, a gap between keys counted as one second at most
    and a pause as nothing, read from the engine's keystroke log. It goes
    to the profile's totals (Stats), to Service (service-report.js) and to
@@ -4138,7 +4138,7 @@ function failedScopeText() {
 function handleFailed(result) {
   roundRun(result);
   quietAids();
-  /* A failed run is not a run, but its typing was typing (release 999):
+  /* A failed run is not a run, but its typing was typing (release 311):
      its active time goes to site totals and to Service. */
   meterFinish(result);
   reportRunTime(result, { failed: true });
@@ -4180,7 +4180,7 @@ function handleFinish(result) {
   flushStarted();
   testLinkRunEnded();
   roundRun(result);
-  /* Its active time (release 999), before anything records it. */
+  /* Its active time (release 311), before anything records it. */
   meterFinish(result);
   quietAids();
   stopFlash();
@@ -4608,7 +4608,7 @@ function handleFinish(result) {
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
-  /* Service (release 999; service-report.js): the run's points, and the
+  /* Service (release 311; service-report.js): the run's points, and the
      card's quiet line when they land a milestone. */
   reportRunTime(result);
   const { meta, id: sessionId } = rec;
@@ -4662,7 +4662,7 @@ function handleFinish(result) {
   if (!result.suspect) {
     const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
     const pb = !stopped && !!result._meta.newBest;
-    /* What the run's pieces sent already is taken off (release 999), and
+    /* What the run's pieces sent already is taken off (release 311), and
        its active time goes with it. */
     const sentBefore = (result._meter && result._meter.sent) || { chars: 0, keys: 0, secs: 0 };
     const restMs = result._meter ? result._meter.rest.ms : 0;
@@ -7036,7 +7036,7 @@ function paintPercentile(r) {
    the service answers with ten others or more; this run's own flag is
    taken out when it was sent. Nothing else is asked, and without an
    answer the card stays as it is. */
-/* Service (release 999; engine/service.js): one quiet line under the
+/* Service (release 311; engine/service.js): one quiet line under the
    figures when the run lands a milestone, "Service milestone: +20
    coins". Nothing on any other run. */
 function paintServiceLine(r) {

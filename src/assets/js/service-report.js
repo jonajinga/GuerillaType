@@ -1,4 +1,4 @@
-/* Reporting a run's typing time (release 999): its Service points to the
+/* Reporting a run's typing time (release 311): its Service points to the
    profile and, with an account, to the account service; and, for a run
    of the typing page, its active time to site totals. The rules are
    engine/service.js's and engine/active-time.js's; this file only keeps
@@ -46,7 +46,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
   return { b, line: milestoneLine(before, after) };
 }
 
-/* Time typed to site totals (release 999) for a page with no run record
+/* Time typed to site totals (release 311) for a page with no run record
    of its own: a game's round, a race against a shared run, a call in the
    dispatcher. Only its active seconds go (engine/site-totals.js,
    sendTypedTime), and only in a build with accounts, as every record

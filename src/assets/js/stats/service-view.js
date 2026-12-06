@@ -1,4 +1,4 @@
-/* Service in Stats (release 999; engine/service.js): your service points
+/* Service in Stats (release 311; engine/service.js): your service points
    this week, last week and all time, your last run's breakdown in plain
    words, and the next milestone with a bar. From the profile alone
    (profile.service, added up across devices by sync), so it is the same
