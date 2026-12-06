@@ -75,6 +75,23 @@
         themes. The switch for reduced motion is in Settings, off by
         default, saved, found by search, and sets the keyboard still.
 
+     H. Fading, blank and hidden (release 310). With Key labels on Fading,
+        a letter's legend is drawn until Stats counts the key as mastered
+        (the same keyMastery), and then the cap is blank; a key that is
+        mastered over its life but missed over its last presses keeps its
+        legend; a miss in a run gives the meant key's legend back; and
+        every legend that shows holds 4.5 to 1 in both themes, with the
+        finger colors and with a keyboard on the desk, with none drawn
+        half way (opacity is 1 or 0). Hide the keyboard while I type: off
+        by default; the keyboard shows until the run's first key, is out
+        of sight (and keeps its room: the text does not move) after it,
+        returns at a mistake, goes at the first right key after two
+        seconds without one, never changes more than three times in a
+        second, and fades only when motion is not reduced. After a run,
+        the card's row of slow keys has a small keyboard with the same
+        keys marked, warmer the more a key cost and dashed for a miss,
+        legible in both themes, with the same keys in words.
+
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-onscreen-keyboard.mjs
           (npm run onscreen-keyboard; needs _site served, an OG_SKIP=1
           build is fine; without BASE_URL only the node half runs) */
@@ -201,6 +218,41 @@ console.log("F. The keyboard teaches");
   chk(bad.length === 0, `F. on all ${LAYOUT_IDS.length} layouts and the numpad, the home row bumps are on the index fingers' resting keys (the hand guide's), and those keys are drawn in every shape and key count`, bad.slice(0, 4).join("; "));
   chk(JSON.stringify(G.homeBumps("qwerty")) === '["KeyF","KeyJ"]' && JSON.stringify(G.homeBumps("dvorak-l")) === '["KeyJ"]' && JSON.stringify(G.homeBumps("dvorak-r")) === '["KeyG"]' && JSON.stringify(G.homeBumps("numpad")) === '["5"]',
     "F. QWERTY's are F and J, the left-handed Dvorak's J, the right-handed Dvorak's G, and the numpad's 5");
+}
+
+/* ---- H, node: which letters fade, and the small keyboard on the results ---- */
+console.log("H. Fading, blank and hidden");
+{
+  const F = await import("../src/assets/js/viz/key-fade.js");
+  const R = await import("../src/assets/js/viz/results-keyboard.js");
+  const K = await import("../src/assets/js/stats/key-numbers.js");
+  const LET = "abcdefghijklmnopqrstuvwxyz".split("");
+  const detail = (n, errors = 0, ms = 200) => ({ n, errors, sumMs: n * ms, t: n, tMs: n * ms, lastSeen: 1, lastError: null });
+  const prof = (map, recent = {}) => ({ perCharDetail: map, perKey: recent });
+  const all = (n, errors) => Object.fromEntries(LET.map((c) => [c, detail(n, errors)]));
+  chk(F.blankLetters(prof({}), "qwerty").length === 0 && F.blankLetters(null, "qwerty").length === 0, "H. a person with no typing on record sees every legend");
+  chk(F.blankLetters(prof(all(100, 1)), "qwerty").length === 26 && F.blankLetters(prof(all(59, 0)), "qwerty").length === 0 && F.blankLetters(prof(all(100, 8)), "qwerty").length === 0,
+    "H. a letter goes blank at 60 presses under 5% errors, as Stats counts it mastered, and not before, nor with 8 errors in 100");
+  const m = { ...all(100, 0), e: detail(100, 0, 900) };
+  chk(!F.blankLetters(prof(m), "qwerty").includes("e") && F.blankLetters(prof(m), "qwerty").length === 25, "H. a letter slower than the middle speed keeps its legend, as Stats keeps it learning");
+  const rec = F.blankLetters(prof(all(100, 0), { a: { n: 100, errors: 12 }, b: { n: 100, errors: 2 }, c: { n: 8, errors: 4 } }), "qwerty");
+  chk(!rec.includes("a") && rec.includes("b") && rec.includes("c") && rec.length === 25, "H. a learned letter missed over its last presses (12 in 100) gets its legend back, 2 in 100 does not, and 4 in 8 is too few to say");
+  chk(F.blankLetters(prof(all(100, 0)), "numpad").length === 0 && F.blankLetters(prof(all(100, 0)), "dvorak").length >= 26 && F.blankLetters(prof({ ...all(100, 0), ";": detail(100, 0) }), "qwerty").every((c) => /^[a-z]$/.test(c)),
+    "H. the numpad has no letters to fade; Dvorak's letters fade by their own key; digits and marks never fade");
+  /* The same keys Stats calls mastered. */
+  const board = K.letterKeys(K.keyNumbers(all(100, 1), {}));
+  const stats = Object.entries(K.keyMastery(board, LET)).filter(([, v]) => v === "mastered").map(([c]) => c).sort().join("");
+  chk(stats === F.blankLetters(prof(all(100, 1)), "qwerty").sort().join(""), "H. the blank letters are the mastered ones of the key map in Stats");
+  const keys = [{ ch: "e", ms: 310, n: 14, missed: 2, score: 0.5 }, { ch: "R", ms: 280, n: 9, missed: 0, score: 0.2 }, { ch: "?", ms: 400, n: 6, missed: 1, score: 0.1 }];
+  const svg = R.slowKeyboardHtml(keys, "qwerty");
+  chk(/role="img"/.test(svg) && /aria-label="Keyboard with the keys that slowed you down marked/.test(svg) && /e, 310 ms, missed 2 of 14/.test(svg) && /R, 280 ms/.test(svg), "H. the small keyboard on the results says its keys in words for a screen reader");
+  chk((svg.match(/data-heat="3"/g) || []).length === 1 && (svg.match(/data-slip/g) || []).length === 2 && (svg.match(/data-heat/g) || []).length === 3, "H. three keys are marked on it (a capital marks its own key and a mark its Shift key), the worst at the top heat, the missed ones dashed", String((svg.match(/data-heat="\d"/g) || []).join(" ")));
+  chk(R.slowKeyboardHtml(keys, "numpad") === "" && R.slowKeyboardHtml([], "qwerty") === "" && R.slowKeyboardHtml([{ ch: "é", ms: 1, n: 5, missed: 1, score: 1 }], "dvorak") === "", "H. there is none for the numpad, no keys, or a key the board does not draw");
+  const P = await import("../src/assets/js/profiles.js");
+  const never = P.withNewDefaults({ preferences: { keyboardLabels: "lower" }, preferencesAt: {} }), chose = P.withNewDefaults({ preferences: { keyboardLabels: "lower" }, preferencesAt: { keyboardLabels: "2026-12-01T00:00:00Z" } });
+  chk(never.preferences.keyboardLabels === "fading" && chose.preferences.keyboardLabels === "lower" && P.defaultPreferences().keyboardLabels === "fading" && G.KB_LOOK_DEFAULTS.labels === "fading",
+    "H. Fading is how labels start: a profile that never chose a style gets it, one that chose Lowercase keeps it");
+  chk(G.KB_LABELS.includes("fading") && G.keyboardLook({ keyboardLabels: "fading" }).labels === "fading", "H. Fading is one of the key labels");
 }
 
 if (!BASE) {
@@ -422,7 +474,7 @@ console.log("D. Settings, the profile, sync and the first paint");
     const label = el && document.querySelector(`label[for="pref-${k}"]`);
     return { k, value: el && el.value, opts: el ? [...el.options].map((o) => o.value) : [], hint: hint ? hint.textContent.trim() : "", label: label ? label.textContent.trim() : "", changed: el ? !!el.closest(".settings__row").querySelector(".settings-reset:not([hidden])") : true };
   }));
-  const want = { keyboardShape: ["staggered", G.KB_SHAPES], keyboardLabels: ["lower", G.KB_LABELS], keyboardKeys: ["numbers", G.KB_KEYS] };
+  const want = { keyboardShape: ["staggered", G.KB_SHAPES], keyboardLabels: ["fading", G.KB_LABELS], keyboardKeys: ["numbers", G.KB_KEYS] };
   chk(rows.every((r) => r.value === want[r.k][0] && JSON.stringify([...r.opts].sort()) === JSON.stringify([...want[r.k][1]].sort()) && r.label && !r.changed),
     "D. Settings has Keyboard shape, Key labels and Keys to draw, each with its name, every choice, and its default (not marked changed; since plans/quiet.md, decision 3, the guide explains them, not a hint)", JSON.stringify(rows.map((r) => [r.k, r.value, r.label, r.changed])));
   /* Find a setting is on /settings/ since release 128: it lists a setting whose words hold every word searched. */
@@ -469,7 +521,7 @@ console.log("D. Settings, the profile, sync and the first paint");
     const fresh = m.newProfile("x").preferences;
     return { fresh: [fresh.keyboardShape, fresh.keyboardLabels, fresh.keyboardKeys, fresh.mobileKeyboard], odd: g.keyboardLook({ keyboardShape: "round", keyboardLabels: 3, keyboardKeys: null }) };
   });
-  chk(prof.fresh.slice(0, 3).join(",") === "staggered,lower,numbers" && JSON.stringify(prof.odd) === JSON.stringify(G.KB_LOOK_DEFAULTS), "D. a new profile has the defaults, and an odd stored value draws the default", JSON.stringify(prof));
+  chk(prof.fresh.slice(0, 3).join(",") === "staggered,fading,numbers" && JSON.stringify(prof.odd) === JSON.stringify(G.KB_LOOK_DEFAULTS), "D. a new profile has the defaults, and an odd stored value draws the default", JSON.stringify(prof));
   /* Sync: the look travels, the typing keyboard stays on the device. */
   const merge = await import("../src/assets/js/sync/merge.js");
   const local = { keyboardShape: "staggered", keyboardLabels: "lower", mobileKeyboard: false };
@@ -963,6 +1015,203 @@ console.log("G. The keyboard on the desk, under the text");
   chk(saved === true && after.skin === null, "G. turning it on is saved and the keyboard under the text is plain again, the desk keyboard still on the desk", JSON.stringify({ saved, skin: after.skin }));
   const fresh = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return m.newProfile("y").preferences.plainKeyboard; });
   chk(fresh === false, "G. a new profile has it off", String(fresh));
+  await ctx.close();
+}
+
+/* ---- H, in a browser: fading, the hidden board, the results ---- */
+console.log("H. Fading, blank and hidden, in a browser");
+{
+  const FL = await import("../src/assets/js/viz/flash-guard.js");
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await newPage(ctx);
+  const LEARNED = "abcdefghijklm".split("");
+  const seed = async (learned, recent = {}) => {
+    await p.evaluate(async ({ learned, recent }) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => {
+        pr.perCharDetail = {};
+        for (const ch of learned) pr.perCharDetail[ch] = { n: 200, errors: 0, sumMs: 40000, t: 200, tMs: 40000, lastSeen: Date.now(), lastError: null };
+        pr.perKey = recent;
+        return pr;
+      });
+    }, { learned, recent });
+  };
+  const open = async (prefs, learned = LEARNED, recent = {}) => {
+    if (!/\/practice\//.test(p.url())) await p.goto(BASE + "/practice/");
+    await setPrefs(p, { showVirtualKeyboard: true, keyboardMode: "next", keyboardLabels: "fading", keyboardHidden: false, keyboardStill: false, keyboardFingerColors: true, ...prefs }, { layout: "qwerty" });
+    await seed(learned, recent);
+    await p.goto(BASE + "/practice/?mode=words&words=30");
+    await ready(p);
+    await p.waitForTimeout(300);
+  };
+  const legends = () => p.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key--char")].map((g) => ({ ch: g.dataset.base, fade: g.getAttribute("data-fade"), op: Number(getComputedStyle(g.querySelector(".live-kb__lbl")).opacity), text: g.querySelector(".live-kb__lbl").textContent })));
+
+  /* The fade. */
+  await open({});
+  let lg = await legends();
+  const blank = lg.filter((l) => /^[a-z]$/.test(l.ch) && LEARNED.includes(l.ch)), shown = lg.filter((l) => !(LEARNED.includes(l.ch)));
+  chk(blank.length === 13 && blank.every((l) => l.fade === "blank" && l.op === 0) && shown.every((l) => l.fade === null && l.op === 1 && l.text === l.ch), "H. with Fading, the 13 learned letters are blank caps and every other legend, digits and marks too, is drawn in full", JSON.stringify({ blank: blank.length, shown: shown.filter((l) => l.op !== 1).slice(0, 3) }));
+  chk(lg.every((l) => l.op === 0 || l.op === 1), "H. no legend is drawn half way: every one is at 1 or 0");
+  const caps = await p.evaluate(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key--char .live-kb__cap").length);
+  chk(caps === lg.length && caps >= 40, "H. a blank cap is still a cap, with its place and its finger color", String(caps));
+  /* A learned key that has been missed lately keeps its legend. */
+  await open({}, LEARNED, { a: { n: 100, errors: 12, sumMs: 1, t: 100, tMs: 20000 } });
+  lg = await legends();
+  chk(lg.find((l) => l.ch === "a").op === 1 && lg.find((l) => l.ch === "b").op === 0, "H. a learned key that was missed over its last presses has its legend back");
+  /* A miss in the run gives the key's legend back for the rest of it. */
+  await open({});
+  await p.evaluate(() => { window.__tt.start("ab cd"); window.__tt.capture && window.__tt.capture.focus(); });
+  await p.keyboard.type("x");
+  await p.waitForTimeout(150);
+  lg = await legends();
+  chk(lg.find((l) => l.ch === "a").op === 1 && lg.find((l) => l.ch === "b").op === 0, "H. a key missed in a run (a, meant; x pressed) gets its legend back, and no other does");
+  /* Contrast of every legend that shows, in both themes, with and without finger colors and with a desk keyboard. */
+  const measure = (theme) => p.evaluate((t) => {
+    document.documentElement.setAttribute("data-theme", t);
+    const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
+    const cx = cvs.getContext("2d", { willReadFrequently: true });
+    const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+    for (const c of document.querySelectorAll("#tt-live-keyboard-svg .live-kb__cap")) c.style.transition = "none";
+    return [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key--char:not([data-fade])")].filter((g) => !g.classList.contains("is-next")).map((g) => ({ ch: g.dataset.base, fill: rgb(getComputedStyle(g.querySelector(".live-kb__cap")).fill), label: rgb(getComputedStyle(g.querySelector(".live-kb__lbl")).fill) }));
+  }, theme);
+  const ratio = (a, b) => { const la = FL.relativeLuminance(...a), lb = FL.relativeLuminance(...b); return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05); };
+  const weak = []; let lowest = 99, count = 0;
+  for (const [name, prefs, desk] of [["finger colors", { keyboardFingerColors: true }, ""], ["plain caps", { keyboardFingerColors: false }, ""], ["a desk keyboard", { keyboardFingerColors: true }, "keyboard-caps-navy"]]) {
+    await open(prefs);
+    if (desk) {
+      await p.evaluate(async (desk) => {
+        const m = await import("/assets/js/profiles.js"), d = await import("/assets/js/engine/depot.js");
+        m.updateActive((pr) => { const dep = d.depotOf(pr); d.withPurchase(dep, desk, new Date().toISOString(), 50); pr.depot = dep; pr.preferences.quarters = { ...(pr.preferences.quarters || {}), places: { keyboard: desk } }; return pr; });
+      }, desk);
+      await p.goto(BASE + "/practice/?mode=words&words=30");
+      await ready(p);
+      await p.waitForTimeout(500);
+    }
+    for (const theme of ["light", "dark"]) {
+      const rows = await measure(theme);
+      for (const r of rows) { const v = ratio(r.fill, r.label); count++; lowest = Math.min(lowest, v); if (v < 4.5) weak.push(`${name} ${theme} ${r.ch} ${v.toFixed(2)}`); }
+    }
+  }
+  chk(weak.length === 0 && count > 100, `H. every legend that shows holds 4.5 to 1 on its cap in both themes, with finger colors, plain caps and a desk keyboard (${count} read, the lowest ${lowest.toFixed(2)})`, weak.slice(0, 4).join("; "));
+
+  /* The hidden board. */
+  await open({ keyboardLabels: "lower", keyboardHidden: true });
+  const state = () => p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"), cs = getComputedStyle(h); const t = document.querySelector("#tt-text .tt-char").getBoundingClientRect(); return { veil: h.getAttribute("data-veil"), op: Number(cs.opacity), vis: cs.visibility, h: Math.round(h.getBoundingClientRect().height), top: Math.round(t.top), tr: cs.transitionDuration }; });
+  const nextCh = () => p.evaluate(() => { const c = window.__tt.targetArr[window.__tt.cursor]; return c; });
+  const typeRight = async () => { const c = await nextCh(); await p.keyboard.type(c === "\n" ? "\n" : c); };
+  await p.click("#tt-stage").catch(() => {});
+  await p.evaluate(() => { window.__tt.start("the quick brown fox jumps over the lazy dog and more words follow"); window.__tt.capture && window.__tt.capture.focus(); });
+  const s0 = await state();
+  chk(s0.veil === null && s0.op === 1 && s0.vis === "visible", "H. with the switch on, the keyboard shows before the first key", JSON.stringify(s0));
+  await p.evaluate(() => { window.__veil = []; new MutationObserver(() => window.__veil.push([performance.now(), document.getElementById("tt-live-keyboard").getAttribute("data-veil")])).observe(document.getElementById("tt-live-keyboard"), { attributes: true, attributeFilter: ["data-veil"] }); });
+  await typeRight();
+  await p.waitForTimeout(500);
+  const s1 = await state();
+  chk(s1.veil === "hidden" && s1.op === 0 && s1.vis === "hidden" && s1.h === s0.h && s1.top === s0.top, "H. at the first key it is out of sight, and keeps its room: the text does not move", JSON.stringify({ s0, s1 }));
+  await typeRight(); await typeRight();
+  await p.keyboard.type("#");
+  await p.waitForTimeout(500);
+  const s2 = await state();
+  chk(s2.veil === null && s2.op === 1 && s2.vis === "visible" && s2.top === s0.top, "H. a mistake brings it back, fully, with the text where it was", JSON.stringify(s2));
+  await typeRight(); await p.waitForTimeout(600); await typeRight();
+  const s3 = await state();
+  chk(s3.veil === null, "H. right keys within two seconds of the mistake leave it showing", JSON.stringify(s3));
+  await p.waitForTimeout(1600);
+  await typeRight();
+  await p.waitForTimeout(500);
+  const s4 = await state();
+  chk(s4.veil === "hidden" && s4.op === 0, "H. the first right key after two seconds without a mistake puts it away again", JSON.stringify(s4));
+  /* Fast mistakes: at most three changes in any second. */
+  for (let i = 0; i < 24; i++) { await p.keyboard.type("#", { delay: 0 }); await p.waitForTimeout(40); }
+  await p.waitForTimeout(300);
+  const flips = await p.evaluate(() => window.__veil);
+  let worst = 0;
+  for (let i = 0; i < flips.length; i++) { let n = 0; for (let j = i; j < flips.length && flips[j][0] - flips[i][0] < 1000; j++) n++; worst = Math.max(worst, n); }
+  chk(worst <= 3, `H. at 25 mistakes a second the keyboard changes at most three times in any second (${worst} at the most; ${flips.length} changes in all)`, JSON.stringify(flips.map((f) => Math.round(f[0]) + ":" + f[1])).slice(0, 200));
+  /* Fade, or not. */
+  chk(s1.tr !== "0s" && /^[0-9.]+s/.test(s1.tr), "H. it fades when motion is not reduced", s1.tr);
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  const dur = await p.evaluate(() => { const c = getComputedStyle(document.getElementById("tt-live-keyboard")); return [c.transitionDuration, c.transitionProperty]; });
+  chk(parseFloat(dur[0]) < 0.001, "H. with the device set to reduce motion it is instant", JSON.stringify(dur));
+  await p.emulateMedia({ reducedMotion: "no-preference" });
+  await open({ keyboardLabels: "lower", keyboardHidden: true, keyboardStill: true });
+  const dur2 = await p.evaluate(() => getComputedStyle(document.getElementById("tt-live-keyboard")).transitionDuration);
+  chk(dur2 === "0s", "H. with Keep the keyboard still it is instant too", dur2);
+  /* Off: never hides. */
+  await open({ keyboardLabels: "lower", keyboardHidden: false });
+  await p.evaluate(() => { window.__tt.start("the quick brown fox"); window.__tt.capture && window.__tt.capture.focus(); });
+  await p.keyboard.type("the");
+  await p.waitForTimeout(300);
+  chk((await state()).veil === null, "H. with the switch off the keyboard never goes");
+
+  /* The results: the small keyboard. */
+  const resultsFor = async (theme) => {
+    await open({ keyboardLabels: "lower", keyboardHidden: false }, []);
+    await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await p.goto(BASE + "/practice/?mode=words&words=100");
+    await ready(p);
+    await p.click("#tt-stage").catch(() => {});
+    const target = await p.evaluate(() => window.__tt.targetArr.join(""));
+    let i = 0;
+    for (const ch of target) { await p.keyboard.type(i++ % 6 === 5 ? (ch === "q" ? "w" : "q") : ch, { delay: 3 }); }
+    await p.waitForSelector("#tt-results:not([hidden])", { timeout: 15000 });
+    await p.evaluate(() => { for (const d of document.querySelectorAll("#tt-results details")) d.open = true; });
+    await p.waitForTimeout(300);
+  };
+  await resultsFor("light");
+  const res = await p.evaluate(() => {
+    const svg = document.querySelector("#tt-results .results__slowkb");
+    if (!svg) return null;
+    const chips = [...document.querySelectorAll("#tt-results .results__weakkey-key")].map((e) => e.textContent.trim());
+    const marked = [...svg.querySelectorAll("[data-heat]")].map((g) => g.querySelector("text").textContent);
+    const r = svg.getBoundingClientRect();
+    return { label: svg.getAttribute("aria-label"), role: svg.getAttribute("role"), chips, marked, w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, note: (document.getElementById("results-slowkb-note") || {}).textContent, slip: svg.querySelectorAll("[data-slip]").length, caps: svg.querySelectorAll("rect").length };
+  });
+  chk(!!res && res.role === "img" && res.marked.length >= 1 && res.caps >= 40 && res.w > 200 && res.w <= res.vw, "H. after a run, the card's keys that slowed you down are shown on a small keyboard", JSON.stringify(res));
+  chk(!!res && res.chips.every((c) => res.marked.includes(c.toLowerCase()) || !/^[a-z]$/i.test(c) && true) && res.label.includes("Keyboard with the keys that slowed you down") && res.chips.every((c) => res.label.includes(c)), "H. every key in the list is marked on it and named in its label, which is its text for a screen reader", JSON.stringify({ chips: res && res.chips, marked: res && res.marked }));
+  const heatRead = (theme) => p.evaluate((t) => {
+    document.documentElement.setAttribute("data-theme", t);
+    const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
+    const cx = cvs.getContext("2d", { willReadFrequently: true });
+    const rgb = (c) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2]]; };
+    const svg = document.querySelector("#tt-results .results__slowkb");
+    /* The worst case of each heat: probe the three steps on one cap. */
+    const g = svg.querySelector("g:not([data-heat])"), out = [];
+    for (const heat of ["1", "2", "3", null]) {
+      if (heat) g.setAttribute("data-heat", heat); else g.removeAttribute("data-heat");
+      const cap = getComputedStyle(g.querySelector("rect")), lbl = getComputedStyle(g.querySelector("text"));
+      out.push({ heat, fill: rgb(cap.fill), label: rgb(lbl.fill), stroke: rgb(cap.stroke) });
+    }
+    g.removeAttribute("data-heat");
+    return { out, bg: rgb(getComputedStyle(svg.closest(".results__row-body") || document.body).backgroundColor === "rgba(0, 0, 0, 0)" ? getComputedStyle(document.body).backgroundColor : getComputedStyle(svg.closest(".results__row-body")).backgroundColor) };
+  }, theme);
+  const lowHeat = [];
+  for (const theme of ["light", "dark"]) {
+    const h = await heatRead(theme);
+    for (const r of h.out) { const v = ratio(r.fill, r.label); if (v < 4.5) lowHeat.push(`${theme} heat ${r.heat} legend ${v.toFixed(2)}`); }
+  }
+  chk(lowHeat.length === 0, "H. on the small keyboard every legend, plain or at each of the three heats, holds 4.5 to 1 in both themes", lowHeat.join("; "));
+  await ctx.close();
+}
+
+/* ---- H, in a browser: Settings ---- */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await newPage(ctx);
+  await p.goto(BASE + "/settings/keyboard/");
+  await settingsReady(p);
+  const sw = await p.evaluate(() => { const el = document.getElementById("pref-keyboardHidden"); const lab = el && document.getElementById("pref-keyboardHidden-name"); const sel = document.getElementById("pref-keyboardLabels"); return { checked: el ? el.checked : null, name: lab ? lab.textContent.trim() : "", changed: el ? !!el.closest(".settings__row").querySelector(".settings-reset:not([hidden])") : null, opts: sel ? [...sel.options].map((o) => o.value) : [], label: sel ? sel.options[sel.selectedIndex].textContent.trim() : "" }; });
+  chk(sw.checked === false && !sw.changed && sw.name === "Hide the keyboard while I type", "H. Settings, Keyboard has the switch, named, off by default and not marked changed", JSON.stringify(sw));
+  chk(sw.opts.includes("fading") && sw.label === "Fading", "H. Key labels offers Fading, and it is the default", JSON.stringify(sw.opts));
+  chk((await findsSetting(p, "fading", "pref-keyboardLabels")) === true && (await findsSetting(p, "hidden board", "pref-keyboardHidden")) === true, "H. search finds them for \"fading\" and \"hidden board\"");
+  await p.locator("#pref-keyboardHidden").evaluate((el) => el.closest("label").scrollIntoView({ block: "center" }));
+  await p.locator("#pref-keyboardHidden").locator("xpath=..").click();
+  await p.selectOption("#pref-keyboardLabels", "fading");
+  await p.waitForTimeout(250);
+  const saved = await p.evaluate(() => { const pr = JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; return [pr.keyboardHidden, pr.keyboardLabels]; });
+  chk(saved[0] === true && saved[1] === "fading", "H. each is saved to the profile", JSON.stringify(saved));
+  const fresh = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const f = m.newProfile("z").preferences; return [f.keyboardHidden, f.keyboardLabels]; });
+  chk(fresh[0] === false && fresh[1] === "fading", "H. a new profile has Fading labels and the keyboard shown while it types", JSON.stringify(fresh));
   await ctx.close();
 }
 

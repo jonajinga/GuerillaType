@@ -1,5 +1,5 @@
 {
- "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace. Release 221 added pref-focusBlur to While you type; release 222 took the notes that left their rows for the page's i box (their ids, such as pace-cursor-note and privacy-kept, are gone; privacy-kept has an alias in scripts/lib/anchors/settings-ids.json). Release 227 took Your picture on a new best (pref-cardMascot) from After a run: the card says the words alone. Release 270 added Show my season honors (privacy-honors) to Privacy, with accounts. Release 296 gave the recorded sound sets' credit an i box with its rights (pref-soundTheme-credit-text, pref-soundTheme-info, sound-rights, sound-rights-title and sound-rights-text) under Sound. Release 304 added Keep the keyboard still (pref-keyboardStill) to Keyboard. Release 306 added Use the plain keyboard (pref-plainKeyboard) to Keyboard.",
+ "what": "The ids each group of Settings held inside its pane on the one-page Settings of 21 November 2026, before each group became a page of its own (release 128). check-settings-pages holds each group page to its list. shell: the ids outside the groups, which the hub and the group pages replace. Release 221 added pref-focusBlur to While you type; release 222 took the notes that left their rows for the page's i box (their ids, such as pace-cursor-note and privacy-kept, are gone; privacy-kept has an alias in scripts/lib/anchors/settings-ids.json). Release 227 took Your picture on a new best (pref-cardMascot) from After a run: the card says the words alone. Release 270 added Show my season honors (privacy-honors) to Privacy, with accounts. Release 296 gave the recorded sound sets' credit an i box with its rights (pref-soundTheme-credit-text, pref-soundTheme-info, sound-rights, sound-rights-title and sound-rights-text) under Sound. Release 304 added Keep the keyboard still (pref-keyboardStill) to Keyboard. Release 310 added Hide the keyboard while I type (pref-keyboardHidden) to Keyboard. Release 306 added Use the plain keyboard (pref-plainKeyboard) to Keyboard.",
  "off": {
   "profile-and-data": [
    "profile-and-data",
@@ -713,6 +713,8 @@
    "pref-keyboardFingerColors",
    "pref-keyboardStill-name",
    "pref-keyboardStill",
+   "pref-keyboardHidden-name",
+   "pref-keyboardHidden",
    "pref-plainKeyboard-name",
    "pref-plainKeyboard",
    "pref-handGuide",
@@ -1512,6 +1514,8 @@
    "pref-keyboardFingerColors",
    "pref-keyboardStill-name",
    "pref-keyboardStill",
+   "pref-keyboardHidden-name",
+   "pref-keyboardHidden",
    "pref-plainKeyboard-name",
    "pref-plainKeyboard",
    "pref-handGuide",
