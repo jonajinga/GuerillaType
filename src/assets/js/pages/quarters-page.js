@@ -32,7 +32,7 @@ import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody, PLACE_FROM } from "../quarters/art/room.js";
+import { roomBody, PLACE_FROM, finishThumb } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
@@ -108,7 +108,7 @@ const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.prefere
 
 function roomLabel(kind, step, places, art = null) {
   const n = Math.max(1, step);
-  const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()));
+  const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const what = kind.id === "field" ? ` ${FIELD_LINES[n]}` : ` ${kind.name}, step ${n} of 5.`;
   /* the Art place (release 253): the piece up now, in its frame */
   const hung = art && art.piece && n >= (PLACE_FROM[ART_PLACE] || 2) ? ` On the wall: ${pieceLabel(art.piece)}, in the ${lower(frameById(art.frame).name)}.` : "";
@@ -513,11 +513,11 @@ const artSheet = document.getElementById("quarters-art");
 const nextSheet = document.getElementById("quarters-next-sheet");
 const GRADE = { standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" };
 /* What the Depot's section of each place sells, for its button. */
-const SHOP = { shelf: "trophy shelves", library: "library shelves", desk: "desk things", wall: "wall things", window: "windows", floor: "floor things", light: "lights", pet: "pet beds", door: "doors", roof: "roof things", yard: "yard things" };
+const SHOP = { shelf: "trophy shelves", library: "library shelves", desk: "desk things", wall: "wall things", window: "windows", floor: "floor things", wallpaper: "wallpapers", flooring: "floorings", light: "lights", pet: "pet beds", door: "doors", roof: "roof things", yard: "yard things" };
 const THING_ART = new Map(ITEMS.map((it) => [it.id, it]));
 /* The Country flag's card: the flag on its pole, small, as it flies. */
 const flagCardSvg = (cc) => `<svg viewBox="4 6 40 40" width="96" height="96" aria-hidden="true" focusable="false">${countryFlag(18, 44, cc)}</svg>`;
-const thingSvg = (id, band) => { const it = THING_ART.get(id); return it ? `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => it.draw({ ctx: true, band }))}</svg>` : ""; };
+const thingSvg = (id, band) => { const it = THING_ART.get(id); if (!it && finishThumb(id)) return `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => finishThumb(id))}</svg>`; return it ? `<svg viewBox="0 0 48 48" width="96" height="96" aria-hidden="true" focusable="false">${keyed(() => it.draw({ ctx: true, band }))}</svg>` : ""; };
 function sceneSvg(x, step, band) {
   const art = x.id ? (STYLE_ART.find((s) => s.id === x.id) || KIND_ART.find((k) => k.id === x.id)) : artKind("field");
   return `<svg viewBox="0 0 240 150" width="240" height="150" aria-hidden="true" focusable="false">${atTier(1, () => sceneBody(art, x.step || step, { band }))}</svg>`;

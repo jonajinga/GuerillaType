@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 234 new posts, one feature each, oldest first.
+-- 235 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1430,14 +1430,20 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-287' AND title = 'A quieter Library, with whole covers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'problems', 'Silver Blaze''s race card', 'In "Silver Blaze," the race card lists its horses with their numbers again, 1 to 6, as the story prints them.', 'live', '["library"]', NULL, NULL, 'release-289', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-289' AND title = 'Silver Blaze''s race card');
+  SELECT 'ideas', 'Walls and floors for your quarters', 'Eight wallpapers and six floors are in the Supply Depot, for your quarters.', 'live', '["profiles"]', NULL, NULL, 'release-288', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-288' AND title = 'Walls and floors for your quarters');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-289' AND title = 'Silver Blaze''s race card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-288' AND title = 'Walls and floors for your quarters' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'A personal best, plainly', 'On the results card, New personal best has a line to itself, with how much you beat your old best under it, at every screen width. The effect you wear from the Supply Depot now plays through to its end on a new personal best. Before, a line that arrived a moment later on the card, such as your place or how many others set a best today, could cut it short.', 'live', '["typing-test"]', NULL, NULL, 'release-290', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-290' AND title = 'A personal best, plainly');
+  SELECT 'problems', 'Silver Blaze''s race card', 'In "Silver Blaze," the race card lists its horses with their numbers again, 1 to 6, as the story prints them.', 'live', '["library"]', NULL, NULL, 'release-290', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-290' AND title = 'Silver Blaze''s race card');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-290' AND title = 'A personal best, plainly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-290' AND title = 'Silver Blaze''s race card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A personal best, plainly', 'On the results card, New personal best has a line to itself, with how much you beat your old best under it, at every screen width. The effect you wear from the Supply Depot now plays through to its end on a new personal best. Before, a line that arrived a moment later on the card, such as your place or how many others set a best today, could cut it short.', 'live', '["typing-test"]', NULL, NULL, 'release-291', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-291' AND title = 'A personal best, plainly');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-291' AND title = 'A personal best, plainly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

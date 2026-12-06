@@ -91,7 +91,7 @@ export function mountQuarters(ctx) {
 
   /* The drawings, loaded with the first section opened. */
   let art = null;
-  const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/art/kinds.js"), import("../quarters/art/frames.js")]).then(([I, K, S, F]) => {
+  const loadArt = () => (art ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/art/kinds.js"), import("../quarters/art/frames.js"), import("../quarters/art/room.js")]).then(([I, K, S, F, R]) => {
     const things = new Map(I.ITEMS.map((it) => [it.id, it]));
     const scenes = new Map([...S.KINDS, ...S.STYLES].map((k) => [k.id, k]));
     return (e, px = 112) => {
@@ -99,6 +99,8 @@ export function mountQuarters(ctx) {
       if (e.what === "frame") return `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${K.keyed(() => F.framePreview(e.id))}</svg>`;
       if (e.what === "thing") {
         const it = things.get(e.id);
+        const fin = it ? "" : R.finishThumb(e.id);
+        if (fin) return `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${K.keyed(() => R.finishThumb(e.id))}</svg>`;
         return it ? `<svg viewBox="0 0 48 48" width="${px}" height="${px}" aria-hidden="true" focusable="false">${K.keyed(() => it.draw({ ctx: true, band }))}</svg>` : "";
       }
       const sc = scenes.get(e.id);

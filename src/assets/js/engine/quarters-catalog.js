@@ -79,6 +79,20 @@ export const THINGS = Object.freeze([
   {"id":"pet-cat","name":"Cat basket","place":"pet","grade":"standard","motion":"breathe"},
   {"id":"pet-parrot","name":"Parrot perch","place":"pet","grade":"rare","motion":"breathe"},
   {"id":"pet-bowl","name":"Fish bowl","place":"pet","grade":"standard","motion":"swim"},
+  {"id":"wall-whitewash","name":"Whitewash","place":"wallpaper","grade":"standard"},
+  {"id":"wall-bamboo","name":"Bamboo slats","place":"wallpaper","grade":"standard"},
+  {"id":"wall-palms","name":"Palm leaf paper","place":"wallpaper","grade":"standard"},
+  {"id":"wall-maps","name":"Map paper","place":"wallpaper","grade":"rare"},
+  {"id":"wall-ticking","name":"Ticking stripes","place":"wallpaper","grade":"standard"},
+  {"id":"wall-camo","name":"Camouflage","place":"wallpaper","grade":"rare"},
+  {"id":"wall-planks","name":"Painted planks","place":"wallpaper","grade":"standard"},
+  {"id":"wall-stone","name":"Stone blocks","place":"wallpaper","grade":"rare"},
+  {"id":"floor-planks","name":"Wide planks","place":"flooring","grade":"standard"},
+  {"id":"floor-reed","name":"Reed matting","place":"flooring","grade":"standard"},
+  {"id":"floor-tile","name":"Terracotta tile","place":"flooring","grade":"rare"},
+  {"id":"floor-check","name":"Checkerboard","place":"flooring","grade":"rare"},
+  {"id":"floor-flag","name":"Flagstones","place":"flooring","grade":"standard"},
+  {"id":"floor-herring","name":"Herringbone","place":"flooring","grade":"unique"},
 ].map((t) => Object.freeze(t)));
 /* The kinds of quarters (decisions 49 to 55): the field quarters are
    everyone's; a kind is had once and covers all five steps. */

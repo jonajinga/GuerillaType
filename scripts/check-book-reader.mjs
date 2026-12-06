@@ -104,7 +104,7 @@ const shellOf = (html) => {
        poetry-bierce with its 929 chapters, past 200 KB to 211 KB
        (measured 23 November 2026, plans/boards.md). It was 200 KB,
        measured 31 October 2026, with about 125 KB carried by every page.
-       Release 291 (the details in groups, with the source's i box) added
+       Release 292 (the details in groups, with the source's i box) added
        about 2 KB to every book page, and the budget went to 224 KB. */
     chk(biggest.size < 224 * 1024, "no book page is over 224 KB (War and Peace was 3.4 MB)", `${Math.round(biggest.size / 1024)} KB, ${biggest.slug}`);
     chk(noFirst.length === 0, "every page has its first paragraph in the HTML, outside any script", noFirst.slice(0, 5).join(", "));
