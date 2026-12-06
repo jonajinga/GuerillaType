@@ -1,4 +1,4 @@
-# Handoff, December 5, 2026: the shipping session
+# Handoff, December 5 and 6, 2026: the shipping session
 
 Where the work stands on the evening of December 5, 2026. It sits beside the Quarters session's `notes/handoff-2026-12-05.md`; read both. Kept out of the build. How sessions work: `notes/working-method.md`.
 
@@ -6,19 +6,21 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 313 are live (74d8aeb81, December 6, afternoon). 311 is this session's Service (migration 0080 applied 11:23 UTC); 312 (K2) and 313 (K3, the workbench) are the Quarters session's. Gate-only fixes on main today: profile-null's census (309's writers), share-copy's Privacy pin (310's "each request"), `.gitignore` ignores `_site` as a link (a gate run's link failed one Cloudflare build of 311).
+Releases through 318 are live (c13d57780, December 6, evening). This session's: 311 Service, 315 one cursor choice, 316 a rank you keep (migration 0081 applied 16:22 UTC; six accounts backfilled), 317 Service reaches every race and call (it also pins Workbench in menu-coverage's You rows, from 313). The Quarters session's: 312, 313, 314 (your keyboard's sound) and 318 (keyboard parts); its K6 (lights) takes the next free number after this session's, and each session tells the other before and after a push.
 
-## Ready or nearly (numbered at ship time, next is 314)
+Cloudflare builds now and then stall right after cloning and are stopped at the time limit (about 34 minutes; a good build takes 5 to 9). It happened to 314, 315 and 316. Retrying the deployment through the Pages API (`deployments/<id>/retry`) has worked every time.
 
-1. `task/pb-fixes` (/home/user/gt-pb-fixes): one cursor choice. A Depot cursor is a cursor style in Settings (no new key; `preferences.outfit` holds the worn cursor, `settings.caret` the shape; a shape takes the worn cursor off), and the Settings preview draws it. Merged with main; gating (scratchpad/tpb). Two of the owner's three personal-best fixes were already live in 291.
-2. `task/kept-rank` (/home/user/gt-kept-rank): ranks phase 2. Earned over ten qualifying runs, never lost; the pace line; backfill from the highest level ever (device) and the best track level (server, which stores no peak); `PUT /me/rank` folds device and server; migration 0081; the Aurora follows kept Legend. Decided: a device's reported rank is believed, as a published level is.
-3. `task/service-ends` (/home/user/gt-svc-ends): shared races begun again or left count once; dispatcher time in Stats; the race card's milestone line; a Service board row on Stats and the layout's way back on the board page (menu-coverage).
-4. `task/no-chips` (/home/user/gt-nochips): apple rule C. Change board's What and Which are pop-up lists like Language; Service shows a link row instead of navigating on change; the who-sees lists lose their pills.
-5. `task/replay-match` (/home/user/gt-replay): one count for card, replay, chart and character line; the card rounds accuracy down; the replay's clock reads the test's length (the owner's "31 seconds left"); old board links say they rounded up. Waiting on a one-sided speed allowance for words runs (below).
+## Ready or nearly (numbered at ship time, next is 319)
+
+1. `task/no-chips` (/home/user/gt-nochips): apple rule C. Change board's What, Which and Language are pop-up lists; Service shows a "Service board" row instead of navigating on change; the who-sees lists lose their pills. Merged with main through 317; gating (scratchpad/tnc).
+2. `task/replay-match` (/home/user/gt-replay, 515efdd8a): one count for card, replay, chart and character line; the card rounds accuracy down; the replay's clock reads the test's length; a words or quote run typed to its end ends on its last key (typing-engine.js `finish()`, approved by the owner December 6; check-engine-math 2b). Its What's new file is still `release-314.md` and must be renumbered and merged with main.
+3. `task/no-reload` (/home/user/gt-noreload, a2aad72c5): the owner's report of December 6, a test on the home page replaced by a new one on the first visit. pwa.js reloaded every page the new service worker took over, though after a deploy that page is already the new build. Now only a page of an older build reloads, and never during a test (it waits for the tab to be hidden). Gate: upgrade B, run with the live build 317 served locally as the old site, since the live site is out of reach from the container.
+4. `task/service-shown` (/home/user/gt-svc-shown, agent building): the owner's request of December 6, service points where a person expects them: a line on the results card and at the end of games, races and calls; the You page and, with accounts, the public profile (with a setting to hide it); this week's points by the coins in the picture menu; and `<meta name="generator" content="Eleventy">` in every page's head (also the owner's request).
 
 ## For the owner
 
-- **Words and quote runs end a moment after their last key.** The engine stops the clock after the last key is handled, so on a busy device the card's time is a few to tens of milliseconds longer than the keystrokes show. Recommended: end such a run at its last key (typing-engine.js `finish()`, `endTs = this._lastKeyAt` when the text was typed to the end). The session's safety check blocked the edit as a change to core counting, so it waits for your word; the replay accepts a card up to 250 ms slower meanwhile.
+- Nothing waiting. The engine change to end a run at its last key was approved on December 6 and is in `task/replay-match`.
+- The owner reported on December 6 that the home page did not load the keyboard and could not be typed in, just after 314 went live; it came right by itself within minutes and neither session could reproduce it on a fresh or a primed profile. If it returns, the browser console's first error is what is needed.
 
 ## Decided while the owner was away
 
@@ -31,7 +33,6 @@ Releases through 313 are live (74d8aeb81, December 6, afternoon). 311 is this se
 ## Next, after the ships
 
 - The four saved branches.
-- Service's follow-ups: a shared race begun again or left reports nothing; the dispatcher's time is not in Stats' daily totals; the shared-race result card lacks the milestone line.
 - Sweeps 2, 6 and 7; the page-weight plan; the Bierce chapter table.
 - The Quarters session raised the Depot's calm ceiling for walls and floors (0fa6b4bfa), against the rule that ceilings only go down. Raise it with the owner.
 - The compound's design board (plans/quarters.md). The shelves stay with the Quarters session (QW3).
