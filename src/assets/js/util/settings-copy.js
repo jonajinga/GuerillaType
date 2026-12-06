@@ -2108,7 +2108,8 @@ const PRIVACY = {
       },
     },
     /* What shows you to other people (release 203; the owner's answers of
-       28 November 2026): Show me in Discover and List my open duels, each
+       28 November 2026): Show me in Discover and List my open duels, and
+       since release 270 Show my season honors, each
        on from the start and kept by the account service, not on this
        device (social/discover.ts, social/open-duels.ts). With accounts
        only; pages/privacy-switches.js reads and saves them. */
@@ -2130,6 +2131,16 @@ const PRIVACY = {
         "privacy-open-listed": {
           label: "List my open duels",
           hint: "On, an open duel you made is listed on the open duels page for anyone to take, with your codename, picture and speed. Off, none of yours is listed, and each link still works.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
+        /* Release 270 (plans/coins.md, C2): the same switch as on Your
+           public page (pages/honors-switch.js), kept by the account
+           service (GET /honors/me, PUT /honors/public). */
+        "privacy-honors": {
+          label: "Show my season honors",
+          hint: "On, your public page shows each time you were in the top three of a ranked board when a season closed. Off, nobody else sees them; you still do, on You.",
           guide: "privacy-settings",
           oldNames: [],
           accountsOnly: true,

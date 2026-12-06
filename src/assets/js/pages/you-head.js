@@ -66,6 +66,11 @@ function paintDepotHead(head, worn, rankName, name) {
     if (b) head.setAttribute("data-bg", ""); else head.removeAttribute("data-bg");
     plateEl.innerHTML = pl && name ? views.nameplateSvg(pl, { width: 264, rank: rankName, handle: name, seed: "yp" }) : "";
     plateEl.hidden = !(pl && name);
+    /* The estimate in the drawing keeps the words on the plate; this makes
+       it exact, now and when the fonts have loaded (release 289). */
+    const fit = () => { if (!plateEl.hidden) views.fitPlateText(plateEl.querySelector("svg")); };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (key === depotDrawn) fit(); }).catch(() => {});
     nameEl.classList.toggle("visually-hidden", !plateEl.hidden);
     /* The plate writes the rank's name without its insignia, and hides
        the line that has it: the picture's patch shows the rank then

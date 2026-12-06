@@ -32,7 +32,7 @@
 /* Each page (about 32 KB of entries) is laid out only when it is near the screen, so a
    long scroll of S stays smooth. A page is laid out in full once when it
    comes, and only then (data-cv, pages/dictionary-page.js) is it left
-   out while far away, so the height kept for it is its own and nothing
+   out while far away, never while any of it shows (release 286), so the height kept for it is its own and nothing
    on the screen moves. */
 .dict-page{contain-intrinsic-size:auto 16000px}
 .dict-page[data-cv]{content-visibility:auto}
@@ -63,8 +63,12 @@
 #dict-after,.dict-empty{overflow-anchor:none}
 .dict-empty{max-width:none;margin:var(--space-6) 0;text-align:center;font-size:var(--fs-300);color:var(--fg-2)}
 .dict-empty[hidden]{display:none}
-.dict-about p{max-width:none;font-size:var(--fs-200);line-height:1.6}
-.dict-about p:last-child{margin-bottom:0}
+/* About the dictionary and the encyclopedia: three labeled lines (release 294). */
+.dict-about{margin:0;font-size:var(--fs-200);line-height:1.6}
+.dict-about>div{margin:0 0 var(--space-3)}
+.dict-about>div:last-child{margin-bottom:0}
+.dict-about dt{font-weight:var(--fw-medium);color:var(--fg-2)}
+.dict-about dd{margin:0;max-width:none}
 
 /* The index. */
 .dict-index__list{list-style:none;margin:0;padding:0}
@@ -107,3 +111,27 @@ a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px
 .dict-senses > .dict-row{padding-top:var(--space-2);padding-bottom:var(--space-2)}
 .dict-senses .dict-row__d{margin-top:0}
 .dict-row__n{font-weight:var(--fw-medium);color:var(--fg-1);font-variant-numeric:tabular-nums}
+
+/* The 1911 encyclopedia, A to Z (release 264; src/library-encyclopedia.njk),
+   on this page's pattern: an article's title links to it in the reader,
+   under it how long it takes to type, and at the right how much of it is
+   typed and Type, its opening paragraph. */
+.eb-row__t{color:var(--fg-0);text-decoration:none}
+@media (hover:hover){.eb-row__t:hover{text-decoration:underline}}
+.eb-row__t:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.eb-row__meta{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.eb-row__pct{font-size:var(--fs-100);color:var(--fg-2);font-variant-numeric:tabular-nums}
+.eb-basis{max-width:none;margin:0 0 var(--space-4);text-align:center;font-size:var(--fs-100);color:var(--fg-2)}
+
+/* The 1911 encyclopedia's first page (release 275): the letters are
+   the page, a grid of links to a page each, in the flow and not at the
+   edge of the screen. */
+.eb--hub .dict-body{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.eb--hub .dict-index{position:static;width:auto;max-height:none;overflow:visible;display:block}
+.eb--hub .dict-index__list{display:grid;grid-template-columns:repeat(auto-fill,minmax(7rem,1fr));gap:var(--space-2);width:auto;height:auto;max-height:none}
+.eb--hub .dict-index__list > li{display:block}
+.eb--hub .dict-index__a{min-height:48px;padding:var(--space-2) var(--space-3);border:1px solid var(--line, var(--bg-2));border-radius:var(--radius);font-size:var(--fs-300);line-height:1.3;align-items:center}
+.eb--hub .dict-index__a .dict-index__n{position:static;width:auto;height:auto;margin:0;overflow:visible;clip:auto}
+.eb--hub .dict-main,.eb--hub .dict-bar,.eb--hub .dict-status{padding-right:0}
+.eb--hub:not([data-found]) .eb-basis{display:none}
+a.dict-index__a[aria-current="page"]{background:var(--bg-1);color:var(--fg-0);font-weight:var(--fw-semibold)}

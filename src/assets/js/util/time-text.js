@@ -77,6 +77,15 @@ export function scopedLine({ label, chars, words, wpm }) {
   return `${label}: ${durationText(readMinutes(words))} to read, ${durationText(typeMinutes(chars, wpm))} to type.`;
 }
 
+/* The cells of a text's time table (the book details): "About 3 hours"
+   to read, "About 12 hours" to type at `wpm`, or "About 9 hours left"
+   when `left` characters remain. */
+export const readCell = (words) => cap(durationText(readMinutes(words)));
+export function typeCell(chars, wpm, left) {
+  if (left != null && left >= 0) return cap(durationText(typeMinutes(left, wpm))) + " left";
+  return cap(durationText(typeMinutes(chars, wpm)));
+}
+
 /* A list row's piece: "about 49 hours to type", or "about 30 hours left". */
 export function typeTime(chars, wpm, left) {
   if (left != null && left >= 0) return `${durationText(typeMinutes(left, wpm))} left`;

@@ -110,7 +110,7 @@ const B = `http://127.0.0.1:${PORT}`;
 /* Prove what is answering before believing anything it says. A 200 is
    not evidence the right thing responded. */
 const probe = await fetch(B + "/practice/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe)
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe)
   && /id=["']?tt-stage["'\s>]/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /practice/`);
 if (!isThisProject) {
@@ -356,7 +356,8 @@ const shareData = await page.evaluate(() => {
   const wpm = parseInt(document.querySelector(".results__title-num").textContent, 10);
   const acc = parseInt(Array.from(document.querySelectorAll(".results__metric"))
     .find((m) => /accuracy/.test(m.textContent)).querySelector(".results__value").textContent, 10);
-  return { d: Object.assign({}, b.dataset), wpm, acc };
+  const wpmText = document.querySelector(".results__title-num").textContent.trim();
+  return { d: Object.assign({}, b.dataset), wpm, wpmText, acc };
 });
 const wantImg = `${B}/og/run/words.png`;
 chk(shareData.d.shareImage === wantImg,
@@ -376,7 +377,11 @@ chk(new URL(shareData.d.shareShortUrl).pathname === "/r/"
   && !new URLSearchParams(new URL(shareData.d.shareShortUrl).search).has("src"),
   "G. a words run links to /r/ and names no public source", shareData.d.shareShortUrl);
 chk(shareData.d.shareKind === "result", "G. kind=result");
-chk(/^\d+ wpm · \d+% accuracy/.test(shareData.d.shareText), "G. the text is numbers first", shareData.d.shareText);
+/* Exact speeds (release 257): two decimal places, the very figure the
+   results card shows, not a whole number. */
+chk(/^\d+\.\d{2}$/.test(shareData.wpmText)
+  && shareData.d.shareText.startsWith(`${shareData.wpmText} wpm · ${shareData.acc}% accuracy`),
+  "G. the text is numbers first, the speed to two places as the card shows it", `${shareData.wpmText} | ${shareData.d.shareText}`);
 
 /* The words in the target are random; the full string appearing in a
    url would be the leak. Check it, plus the first three words joined —

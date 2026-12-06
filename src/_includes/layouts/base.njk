@@ -8,8 +8,15 @@
    presence is what makes main.js load the account code at all. #}
 {% if site.accounts.enabled %}<meta name="gt-api" content="{{ site.accounts.api }}">{% endif %}
 <meta name="color-scheme" content="dark light">
-<title>{{ title }}{% if title %} | {% endif %}{{ site.shortTitle }}</title>
-<meta name="description" content="{{ description or site.description }}">
+{#- The head's title and description: a page's own line in pageMeta.json
+    first, then a template's metaTitle and metaDescription (lib/page-meta.js),
+    then the page's title and description. Only the head reads these; the
+    page's heading still reads `title`. -#}
+{%- set pm = pageMeta[page.url] -%}
+{%- set headTitle = (pm.title if pm and pm.title) or metaTitle or title -%}
+{%- set headDescription = (pm.description if pm and pm.description) or metaDescription or description or site.description -%}
+<title>{% if pm and pm.fullTitle %}{{ pm.fullTitle }}{% else %}{{ headTitle }}{% if headTitle %} | {% endif %}{{ site.shortTitle }}{% endif %}</title>
+<meta name="description" content="{{ headDescription }}">
 {%- if noindex %}
 {# `noindex: true` in a page's front matter already keeps it out of
    sitemap.xml. This makes it mean the whole thing: crawlers are told
@@ -39,8 +46,8 @@
 {%- set ogAlt = ogImageAlt or site.ogImageAlt or (title or site.title) -%}
 <meta property="og:type" content="{{ ogType or "website" }}">
 <meta property="og:site_name" content="{{ site.title }}">
-<meta property="og:title" content="{{ title or site.title }}">
-<meta property="og:description" content="{{ description or site.description }}">
+<meta property="og:title" content="{{ headTitle or site.title }}">
+<meta property="og:description" content="{{ headDescription }}">
 <meta property="og:url" content="{{ site.url }}{{ page.url }}">
 <meta property="og:locale" content="{{ site.locale }}">
 <meta property="og:image" content="{{ site.url }}{{ ogImg }}">
@@ -49,8 +56,8 @@
 <meta property="og:image:height" content="{{ ogImageHeight or site.ogImageHeight }}">
 <meta property="og:image:alt" content="{{ ogAlt }}">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="{{ title or site.title }}">
-<meta name="twitter:description" content="{{ description or site.description }}">
+<meta name="twitter:title" content="{{ headTitle or site.title }}">
+<meta name="twitter:description" content="{{ headDescription }}">
 <meta name="twitter:image" content="{{ site.url }}{{ ogImg }}">
 <meta name="twitter:image:alt" content="{{ ogAlt }}">
 

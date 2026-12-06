@@ -13,7 +13,7 @@
  * this asks the service nothing. A link preview (anything that is not a
  * browser's navigation, as the short links decide it) gets the shell
  * with its preview tags filled from the duel's public facts, "BrassKestrel482
- * challenges you: 87 wpm" with the card for that speed, cached for five
+ * challenges you: 87.40 wpm" with the card for that speed, cached for five
  * minutes; an unknown or closed code gets the site's default preview.
  * lib/og/link-meta.js does all of it, and says why.
  *

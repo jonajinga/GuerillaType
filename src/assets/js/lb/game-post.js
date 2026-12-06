@@ -17,6 +17,7 @@
 
 import { OFF_TEXT, offHtml, postingNow, rememberPosting } from "./posting.js";
 import { gameBoard } from "../games/game-boards.js";
+import { overText, stepsOver } from "../puzzles/ladder.js";
 import { htmlEscape } from "../util/dom.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
 
@@ -27,11 +28,12 @@ export function ordinal(n) {
   return `${v.toLocaleString("en-US")}${s}`;
 }
 
-/* A score as the board shows it: points, a race's speed, or Word
-   chain's words. */
+/* A score as the board shows it: points, a race's speed, Word chain's
+   words, or Word ladder's steps over the shortest. */
 export function scoreText(board, n) {
   const spec = gameBoard(board) || {};
   if (spec.speed) return speedText(n, speedUnit());
+  if (spec.over) return overText(stepsOver(n));
   const v = Math.round(Number(n) || 0);
   const unit = spec.unit || "point";
   return `${v.toLocaleString("en-US")} ${v === 1 ? unit : `${unit}s`}`;
@@ -51,6 +53,7 @@ const REASONS = {
   bad_mark: "the round's record could not be read.",
   bad_holes: "the round's holes are not the course's.",
   no_round: "the round could not be drawn again.",
+  not_solved: "only a ladder climbed to its end goes on the board.",
 };
 export const reasonLine = (code) => `Not posted: ${REASONS[code] || "the server would not take it."} Your next round can post.`;
 

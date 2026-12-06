@@ -52,8 +52,8 @@ export const NEED_NAMES = Object.freeze({
 /* The places of the room (decisions 6 and 60), in the page's order. */
 export const PLACES = Object.freeze([
   { id: "shelf", name: "Trophy shelf" }, { id: "library", name: "Library shelf" }, { id: "desk", name: "Desk" }, { id: "keyboard", name: "Keyboard" },
-  { id: "wall", name: "Wall" }, { id: "art", name: "Art" }, { id: "window", name: "Window" }, { id: "floor", name: "Floor" },
-  { id: "light", name: "Lighting" }, { id: "pet", name: "Pet's bed" },
+  { id: "wall", name: "Wall" }, { id: "wallpaper", name: "Wallpaper" }, { id: "art", name: "Art" }, { id: "window", name: "Window" }, { id: "floor", name: "Floor" },
+  { id: "flooring", name: "Flooring" }, { id: "light", name: "Lighting" }, { id: "pet", name: "Pet's bed" },
 ].map((p) => Object.freeze(p)));
 /* The places outside (decision 60): visitors see them with your quarters. */
 /* The Country flag (release 240; the owner, November 30, 2026: "add a

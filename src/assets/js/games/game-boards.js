@@ -5,7 +5,8 @@
    the game board page, so they never disagree on which boards exist.
 
    A game's board's id is its mode's key in src/_data/games.js (its
-   place in a profile's gameStats.byMode); Word chain's is "chain".
+   place in a profile's gameStats.byMode); Word chain's is "chain", and
+   Word ladder's "ladder".
    Typing Race's Your best has no board: each person's ghost there is
    their own.
 
@@ -23,12 +24,21 @@
              the ticket's seed and its keys are played again into words,
              each judged against the same dictionary. The board shows
              the service's count of words.
+     ladder  Word ladder's daily ladder (release 263; puzzles/ladder.js),
+             a mode of the typing test like Word chain: the day's ladder
+             is drawn again from the ticket's day and the keys played
+             again into steps, each judged against the same words. The
+             board's score is LADDER_TOP less the steps over the shortest
+             (`over`), shown as "the shortest" or "2 steps over"; of two
+             as short, the quicker is higher.
 
    `windows` are the board's periods: this week and all time, and for
    Ciphers' Daily today and all time. `timed` is a mode's length in ms.
    `perKey` is the most a right key can earn, `bonus` what a round can
    add on top (Boss Battle's win), `max` the most a round can score.
    `unit` is what a score counts when it is not points ("word").
+   `over` marks a board whose score is LADDER_TOP less the steps over
+   the shortest, shown as steps over (lb/game-post.js scoreText).
 
    Pure: no imports, nothing that touches a page. */
 
@@ -62,6 +72,10 @@ export const GAME_BOARDS = Object.freeze({
   "storm-code": { game: "storm", mode: "code", check: "bounds", windows: WEEK, storm: true },
   /* Word chain (release quizzes): the longest chain, in words. */
   "chain": { game: "chain", mode: "chain", check: "chain", windows: WEEK, unit: "word" },
+  /* Word ladder (release 263): today's ladder, once a day an account, as
+     Ciphers' Daily is; the fewest steps over the shortest, then the
+     quicker. */
+  "ladder": { game: "ladder", mode: "daily", check: "ladder", windows: DAY, daily: true, over: true },
 });
 
 export const GAME_BOARD_IDS = Object.freeze(Object.keys(GAME_BOARDS));

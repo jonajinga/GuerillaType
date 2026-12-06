@@ -382,13 +382,13 @@ if (!B) {
   console.log("\nK. lesson trends use the course numbers");
   await setProfile("p.lessonResults = [{ lessonId: 10, at: '2026-10-15T10:00:00.000Z', wpm: 30, acc: 95, errors: 1, durMs: 60000, passed: true, sessionId: 's10' }];");
   await page.goto(B + "/stats/", { waitUntil: "load" });
-  await page.waitForFunction(() => document.querySelectorAll("#lesson-trends-svg text").length > 0, null, { timeout: 10000 }).catch(() => {});
-  const titles = await page.$$eval("#lesson-trends-svg text", (ts) => ts.map((t) => t.textContent.trim()));
-  chk(titles.includes(`Lesson ${N10}`) && !titles.includes("Lesson 10"), `lesson id 10's panel is titled Lesson ${N10}`, titles.filter((t) => /^Lesson/.test(t)).join(","));
+  await page.waitForFunction(() => document.querySelectorAll("#lesson-trends-list .lesson-row .glist__label").length > 0, null, { timeout: 10000 }).catch(() => {});
+  const titles = await page.$$eval("#lesson-trends-list .lesson-row .glist__label", (ts) => ts.map((t) => t.firstChild.textContent.trim()));
+  chk(titles.includes(`Lesson ${N10}`) && !titles.includes("Lesson 10"), `lesson id 10's row is titled Lesson ${N10}`, titles.filter((t) => /^Lesson/.test(t)).join(","));
   await setProfile("p.lessonResults = [{ lessonId: 45, at: '2026-10-15T10:00:00.000Z', wpm: 30, acc: 95, errors: 1, durMs: 60000, passed: true, sessionId: 's45' }];");
   await page.goto(B + "/stats/", { waitUntil: "load" });
-  await page.waitForFunction(() => document.querySelectorAll("#lesson-trends-svg text").length > 0, null, { timeout: 10000 }).catch(() => {});
-  const gone = await page.$$eval("#lesson-trends-svg text", (ts) => ts.map((t) => t.textContent.trim()));
+  await page.waitForFunction(() => document.querySelectorAll("#lesson-trends-list .lesson-row .glist__label").length > 0, null, { timeout: 10000 }).catch(() => {});
+  const gone = await page.$$eval("#lesson-trends-list .lesson-row .glist__label", (ts) => ts.map((t) => t.firstChild.textContent.trim()));
   chk(gone.some((t) => t.startsWith("JavaScript: declarations (retired)")), "a retired lesson's results keep the title it had", gone.slice(0, 4).join(","));
 
   console.log("\nL. the Course on a layout in another script (browser)");

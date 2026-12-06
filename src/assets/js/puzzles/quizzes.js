@@ -17,7 +17,8 @@
    answers right, then the quicker (or, in a timed run, the more
    accurate). A quiz is not a typing test: its runs are not saved to
    stats. Word chain keeps a best too, the longest chain, and with
-   accounts has a board (games/game-boards.js, "chain").
+   accounts has a board (games/game-boards.js, "chain"); so does Word
+   ladder (release 263), the fewest steps, and today's ladder a board.
 
    Pure: no page, so the gate runs it. */
 
@@ -51,6 +52,15 @@ export const QUIZZES = Object.freeze({
   chain: {
     id: "chain", name: "Word chain", noun: "word", data: "/data/quiz/chain-words.json", board: "chain",
     picks: [{ id: "chain", label: "Word chain" }],
+  },
+  /* Word ladder (release 263; puzzles/ladder.js): the chain's words, and
+     the ladders made from them. Today's ladder has a board. */
+  ladder: {
+    id: "ladder", name: "Word ladder", noun: "word", data: "/data/quiz/chain-words.json", ladders: "/data/quiz/ladders.json", board: "ladder",
+    picks: [
+      { id: "daily", label: "Today’s ladder" },
+      { id: "any", label: "Any ladder" },
+    ],
   },
 });
 export const QUIZ_IDS = Object.freeze(Object.keys(QUIZZES));
@@ -189,7 +199,7 @@ export function quizScore({ right, ms, acc }, timed) {
 }
 
 /* The key a quiz's best is kept under: "capitals:capital-q10:standard". */
-export const quizBestKey = (quiz, pick, length) => (quiz === "chain" ? bestKey("chain") : bestKey(quiz, `${pick}-${length}`));
+export const quizBestKey = (quiz, pick, length) => (quiz === "chain" ? bestKey("chain") : quiz === "ladder" ? bestKey("ladder", pick || "daily") : bestKey(quiz, `${pick}-${length}`));
 
 /* "1:05", "0:09". */
 export function clockText(ms) {

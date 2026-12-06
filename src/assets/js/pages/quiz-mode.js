@@ -23,11 +23,19 @@
              accounts, signed in, the run takes a ticket as it starts
              (its seed draws the letter) and posts itself when it ends
              (lb/game-post.js), as on the old page.
+   THE LADDER Word ladder (release 263; puzzles/ladder.js): the word the
+             ladder is on, large, with where it goes and the ladder so
+             far; Space or Enter takes a step, judged as Word chain's
+             words are, and the end word ends the run solved. Today's
+             ladder takes a ticket and posts itself as a chain does, to
+             the Word ladder board; any other ladder has no board.
    THE CARD  The test's results card: answers right (of how many) or
              the words in the chain as the headline; the time, the
              speed and the corrections under it; then the missed
-             questions, each with its answer, or the chain. The best is
-             kept under the key it had (quizBestKey), so none is lost.
+             questions, each with its answer, or the chain. A ladder's
+             card gives its steps against the shortest, the ladder
+             climbed and a shortest one. The best is kept under the key
+             it had (quizBestKey), so none is lost.
 
    A quiz is not a typing test: its runs are not saved to stats. */
 
@@ -36,6 +44,7 @@ import {
   spellingPool, drawQuestions, quizFigures, quizScore, quizBestKey, clockText, timeWords,
 } from "../puzzles/quizzes.js";
 import { CHAIN_IDLE_MS, wordSet, cleanWord, firstLetter, lastLetter, judgeWord, refusedText, anyStartsWith, chainScore } from "../puzzles/chain.js";
+import { laddersOf, ladderInfo, ladderOfDay, ladderDay, cleanStep, judgeStep, stepRefusedText, ladderScore, ladderBest, overText, LADDER_MAX_WORD } from "../puzzles/ladder.js";
 import { GAME_MIN_KEYS } from "../games/game-boards.js";
 import { getActive, updateActive } from "../profiles.js";
 import { synth, loadVoices, pickVoice, speechPrefs, createSpeaker } from "../a11y/speech.js";
@@ -47,7 +56,7 @@ const $ = (id) => document.getElementById(id);
 const num = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
 const API = () => !!document.querySelector('meta[name="gt-api"]');
 const prefs = () => ((getActive() || {}).preferences) || {};
-const NOUNS = { capitals: "countries", elements: "elements", spelling: "words", chain: "words" };
+const NOUNS = { capitals: "countries", elements: "elements", spelling: "words", chain: "words", ladder: "words" };
 /* A typed answer, at most this long. */
 const MAX = 60;
 
@@ -91,13 +100,20 @@ export function createQuizRun({ resultsEl, stage }) {
   /* ── the area ── */
   function paintArea() {
     if (!run) return;
-    const given = run.kind === "chain" ? run.given : run.answers.map((a) => ({ text: a.passed ? "passed" : a.typed, right: a.right }));
+    const given = run.kind !== "quiz" ? run.given : run.answers.map((a) => ({ text: a.passed ? "passed" : a.typed, right: a.right }));
     const recent = given.slice(-12);
     const words = recent.map((g) => `<span class="tt-quiz__word${g.right ? "" : " is-wrong"}">${esc(g.text)}</span>`).join(" ");
     el.answers.innerHTML = `${words}${words ? " " : ""}<span class="tt-quiz__now">${esc(run.cur)}</span><span class="tt-endless__cur is-empty" id="tt-quiz-cursor"></span>`;
   }
   function paintLive() {
     if (!run) return;
+    if (run.kind === "ladder") {
+      const n = run.path.length - 1;
+      el.n1.textContent = num(n); el.u1.textContent = n === 1 ? "step" : "steps";
+      el.n2.textContent = num(run.ladder.shortest); el.u2.textContent = "at the fewest";
+      el.n2.hidden = el.u2.hidden = false;
+      return;
+    }
     if (run.kind === "chain") {
       el.n1.textContent = num(run.chain.length); el.u1.textContent = run.chain.length === 1 ? "word" : "words";
       el.n2.hidden = el.u2.hidden = true;
@@ -181,8 +197,8 @@ export function createQuizRun({ resultsEl, stage }) {
      owner, November 29, 2026): a link after the line that says so, to
      the Dead Drop with an idea filled in. It opens in a new tab, so the
      chain goes on. The next line said replaces it. */
-  function suggestLink(w) {
-    const idea = `Add "${w}" to Word chain's words.`;
+  function suggestLink(w, mode = "Word chain") {
+    const idea = `Add "${w}" to ${mode}'s words.`;
     const a = document.createElement("a");
     a.id = "tt-quiz-suggest";
     a.href = `/contact/?about=idea&idea=${encodeURIComponent(idea)}`;
@@ -192,6 +208,7 @@ export function createQuizRun({ resultsEl, stage }) {
     el.status.append(" ", a);
   }
   function sendWord() {
+    if (run && run.kind === "ladder") { sendStep(); return; }
     if (!run || run.ended || run.kind !== "chain") return;
     const w = run.cur;
     if (!w) { say("Type a word first."); return; }
@@ -224,10 +241,54 @@ export function createQuizRun({ resultsEl, stage }) {
     askLetter();
   }
 
+  /* ── Word ladder ── */
+  const UP = (w) => String(w || "").toUpperCase();
+  /* The ladder's day as the site writes a date: "December 1, 2026". */
+  const dayWords = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  function askStep() {
+    const at = run.path[run.path.length - 1];
+    const n = run.path.length - 1;
+    el.label.textContent = `To ${UP(run.ladder.to)} · ${run.ladder.shortest} steps at the fewest`;
+    el.prompt.textContent = UP(at);
+    el.prompt.classList.remove("is-long", "is-ear");
+    el.last.textContent = n ? run.path.map(UP).join(" · ") : "Change one letter. Each step must be a word.";
+    el.last.classList.remove("is-wrong");
+    el.last.dataset.last4 = n ? run.path.slice(-4).map(UP).join(" · ") : "";
+    sayPrompt(n ? `${n} ${n === 1 ? "step" : "steps"} so far. You are on ${at}. The ladder ends at ${run.ladder.to}.` : `From ${at} to ${run.ladder.to}, one letter at a time. The fewest steps is ${run.ladder.shortest}.`);
+  }
+  function sendStep() {
+    if (!run || run.ended || run.kind !== "ladder") return;
+    const w = run.cur;
+    if (!w) { say("Type a word first."); return; }
+    logKey("\n");
+    const from = run.path[run.path.length - 1];
+    const v = judgeStep(w, { from, words: run.words });
+    for (const i of run.pend) run.log[i].r = v.ok ? "r" : "x";
+    run.pend = [];
+    run.cur = "";
+    if (!v.ok) {
+      run.refused.push({ word: w, reason: v.reason });
+      run.given.push({ text: w, right: false });
+      say(`Not counted: ${stepRefusedText(v.reason, w, from)}`);
+      if (v.reason === "not_word") suggestLink(w, "Word ladder");
+      paintArea();
+      return;
+    }
+    run.path.push(w);
+    run.given.push({ text: w, right: true });
+    run.chars += w.length + 1;
+    paintLive();
+    paintArea();
+    if (w === run.ladder.to) { say(`${w}. The ladder is climbed.`); finish("solved"); return; }
+    say(`${w} counts.`);
+    askStep();
+  }
+
   /* ── a run ── */
   function tick() {
     if (!run || run.ended) return;
     const t = now() - run.t0;
+    if (run.kind === "ladder") { el.time.textContent = clockText(t); return; }
     if (run.kind === "chain") {
       const left = CHAIN_IDLE_MS - (t - run.lastKey);
       const secs = Math.max(0, Math.ceil(left / 1000));
@@ -253,18 +314,18 @@ export function createQuizRun({ resultsEl, stage }) {
     el.label.textContent = ""; el.prompt.textContent = ""; el.last.textContent = ""; say(""); sayPrompt("");
     el.time.textContent = "0:00";
     el.time.classList.remove("is-low");
-    const chainOn = quiz.id === "chain";
-    el.pass.hidden = chainOn;
+    const chainOn = quiz.id === "chain", ladderOn = quiz.id === "ladder";
+    el.pass.hidden = chainOn || ladderOn;
     el.again.hidden = !quiz.voice;
-    el.inputLabel.textContent = chainOn ? "Your next word" : "Your answer";
-    el.keys.innerHTML = chainOn ? "<kbd>Space</kbd> sends a word. <kbd>Esc</kbd> ends the chain." : `<kbd>Space</kbd> answers. <kbd>Ctrl</kbd> <kbd>Enter</kbd> passes. <kbd>Esc</kbd> ends the run.`;
+    el.inputLabel.textContent = chainOn || ladderOn ? "Your next word" : "Your answer";
+    el.keys.innerHTML = ladderOn ? "<kbd>Space</kbd> takes a step. <kbd>Esc</kbd> gives up the ladder." : chainOn ? "<kbd>Space</kbd> sends a word. <kbd>Esc</kbd> ends the chain." : `<kbd>Space</kbd> answers. <kbd>Ctrl</kbd> <kbd>Enter</kbd> passes. <kbd>Esc</kbd> ends the run.`;
     if (quiz.voice) {
       const no = await voiceReady();
       if (mine !== token) return;
       if (no) { say(no); el.prompt.textContent = ""; el.label.textContent = ""; return; }
     }
     try {
-      if (chainOn) await armChain(mine); else await armQuiz(mine);
+      if (ladderOn) await armLadder(mine); else if (chainOn) await armChain(mine); else await armQuiz(mine);
     } catch {
       if (mine !== token) return;
       say(`The ${NOUNS[quiz.id]} did not load. Check your connection and reload the page.`);
@@ -314,15 +375,42 @@ export function createQuizRun({ resultsEl, stage }) {
     run = { kind: "chain", words, seed, letter, first: letter, chain: [], given: [], used: new Set(), refused: [], log: [], pend: [], cur: "", chars: 0, back: 0, t0: now(), lastKey: 0, warned: false, ended: false };
     askLetter();
   }
+  async function armLadder(mine) {
+    /* Today's ladder, with accounts and signed in: a ticket, as a
+       chain's (three seconds at most). Its day names the ladder, so the
+       page and the service climb the same one. */
+    const daily = choice.pick !== "any";
+    let start = null, day = ladderDay();
+    if (daily && API()) {
+      try {
+        const gp = await import("../lb/game-post.js");
+        const asked = gp.startRound("ladder");
+        const late = new Promise((r) => setTimeout(() => r("late"), 3000));
+        const got = await Promise.race([asked, late]);
+        if (got === "late") start = Promise.resolve({ error: "no_ticket", me: null });
+        else { start = Promise.resolve(got); if (got && got.ticket && /^\d{4}-\d{2}-\d{2}$/.test(got.day || "")) day = got.day; }
+      } catch { start = null; }
+    }
+    const [wordsFile, laddersFile] = await Promise.all([load(quiz.data), load(quiz.ladders)]);
+    if (mine !== token) return;
+    const words = wordSet(wordsFile);
+    const all = laddersOf(laddersFile);
+    if (!words.size || !all.length) throw new Error("none");
+    const ladder = daily ? ladderOfDay(all, day) : ladderInfo(all[Math.floor(Math.random() * all.length)]);
+    if (!ladder) throw new Error("none");
+    posting = start;
+    run = { kind: "ladder", daily, day, words, ladder, path: [ladder.from], given: [], refused: [], log: [], pend: [], cur: "", chars: 0, back: 0, t0: now(), lastKey: 0, warned: false, ended: false };
+    askStep();
+  }
   function focus() { if (active && !el.area.hidden) el.input.focus({ preventScroll: true }); }
 
   function key(k) {
     if (!run || run.ended) return;
-    if (run.kind === "chain") {
+    if (run.kind === "chain" || run.kind === "ladder") {
       if (k === "\b") { if (run.cur) { logKey("\b"); run.cur = run.cur.slice(0, -1); run.back++; } paintArea(); return; }
       if (k === " " || k === "\n") { sendWord(); return; }
-      const c = cleanWord(k);
-      if (!c || run.cur.length >= MAX) return;
+      const c = run.kind === "ladder" ? cleanStep(k) : cleanWord(k);
+      if (!c || run.cur.length >= (run.kind === "ladder" ? LADDER_MAX_WORD : MAX)) return;
       logKey(c);
       run.cur += c;
       paintArea();
@@ -348,7 +436,7 @@ export function createQuizRun({ resultsEl, stage }) {
     clearInterval(ticker);
     if (speaker) speaker.stop();
     el.time.classList.remove("is-low");
-    if (run.kind === "chain") chainCard(how); else quizCard(how);
+    if (run.kind === "ladder") ladderCard(how); else if (run.kind === "chain") chainCard(how); else quizCard(how);
   }
 
   /* ── the card ── */
@@ -434,6 +522,61 @@ export function createQuizRun({ resultsEl, stage }) {
       ${chainCredit()}
       ${nextBtn}`);
     postChain(n, letters, last);
+  }
+  function ladderCard(how) {
+    const L = run.ladder;
+    const solved = how === "solved";
+    const steps = run.path.length - 1;
+    const over = Math.max(0, steps - L.shortest);
+    const last = run.log.length ? run.log[run.log.length - 1].t : 0;
+    const rec = { steps, shortest: L.shortest, over, ms: last, at: new Date().toISOString(), score: ladderBest(over, last) };
+    const key = quizBestKey("ladder", run.daily ? "daily" : "any");
+    const { best, prev } = keepBest(key, rec, solved);
+    const bt = (b) => `${overText(b.over)}, in ${timeWords(b.ms)}`;
+    const bestLine = solved ? (best ? (prev ? `A new best: ${bt(best)}, past ${bt(prev)}.` : `Your first best: ${bt(best)}.`) : prev ? `Your best: ${bt(prev)}.` : "") : "";
+    const head = solved ? (over ? `Climbed in ${steps} steps, ${overText(over)}` : `Climbed in ${steps} steps, the fewest`) : "Not climbed";
+    const why = solved ? (over ? `The fewest is ${L.shortest}.` : `${L.shortest} is the fewest it can be done in.`) : `You gave up on ${UP(run.path[run.path.length - 1])}, ${steps} ${steps === 1 ? "step" : "steps"} in.`;
+    const sp = speedOf(last);
+    const UPs = (p) => p.map((w) => esc(UP(w))).join(" · ");
+    show(`
+      <header class="results__intro"><h2 class="results__heading sr-only" id="tt-quiz-title" tabindex="-1">${esc(head)}</h2>
+        <p class="results__sub" id="tt-quiz-ended">${esc(why)}</p></header>
+      <div class="results__head results__head--quiz" id="tt-quiz-card" data-quiz="ladder">
+        <div class="results__lead"><p class="results__meta" id="tt-setup-line">${esc(`Word ladder · ${run.daily ? dayWords(run.day) : "any ladder"} · ${UP(L.from)} to ${UP(L.to)}`)}</p></div>
+        <p class="results__title" data-measure="steps"><span class="results__title-num" id="tt-quiz-right">${num(steps)}</span> <small class="results__title-unit">${esc(`${steps === 1 ? "step" : "steps"} of ${L.shortest} at the fewest`)}</small></p>
+        <div class="results__side">${metric("time", clockText(last), "time")}${metric("speed", sp.value, sp.unit)}${metric("refused", num(run.refused.length), "not counted")}</div>
+      </div>
+      <p class="results__note tt-quiz__chain" id="tt-quiz-chain">${UPs(run.path)}</p>
+      ${run.path.join() === L.path.join() ? "" : `<p class="results__note" id="tt-quiz-shortest">${esc(solved && !over ? "Another of the fewest steps: " : "One of the fewest steps: ")}${UPs(L.path)}</p>`}
+      ${bestLine ? `<p class="results__note" id="tt-quiz-best">${esc(bestLine)}</p>` : ""}
+      ${API() && run.daily ? `<p class="results__note" id="tt-quiz-board" role="status" hidden></p>` : ""}
+      ${chainCredit()}
+      ${nextBtn}`);
+    postLadder(solved, steps, last);
+  }
+  /* Today's ladder on its board (accounts only), as a chain posts itself.
+     An account service older than the board refuses the ticket with
+     bad_board: the line says the board is not open yet. */
+  async function postLadder(solved, steps, ms) {
+    const line = resultsEl.querySelector("#tt-quiz-board");
+    if (!API() || !line || !posting) return;
+    const start = posting;
+    posting = null;
+    const s = await start;
+    if (s && s.error === "bad_board") { line.textContent = "Not posted: the Word ladder board is not open yet."; line.hidden = false; return; }
+    if (s && s.error === "played_today") { line.textContent = "Not posted: this account has had today’s ladder, and it counts once a day."; line.hidden = false; return; }
+    let prev = 0;
+    const log = { t: [], k: "", r: "" };
+    for (const e of run.log) { log.t.push(e.t - prev); prev = e.t; log.k += e.k; log.r += e.r; }
+    const letters = run.path.slice(1).reduce((n, w) => n + w.length, 0);
+    const counts = solved && letters >= GAME_MIN_KEYS;
+    try {
+      const gp = await import("../lb/game-post.js");
+      await gp.postRound(line, Promise.resolve(s), {
+        board: "ladder", name: "Word ladder", log, claimed: { score: ladderScore(steps, run.ladder.shortest), ms },
+        counts, notCounted: solved ? `Not posted: a ladder needs ${GAME_MIN_KEYS} letters or more to go on the board.` : "Not posted: only a ladder climbed to its end goes on the board.",
+      });
+    } catch {}
   }
   /* The words' credit (release 210): the list holds words from wordfreq
      (CC BY-SA 4.0) and Tatoeba (CC BY 2.0 FR), so the card credits them

@@ -13,6 +13,8 @@ The owner agreed on November 29, 2026 ("I agree with your missions revamp"). One
 
 ## M2. With the season honors (plans/coins.md, C2)
 
+Done in release 270 (December 1, 2026): 14 operations from the week of December 14, 2026 (engine/missions.js, OPERATIONS and OPS_FROM; the daily pool grew to 40 at its end, and every day before keeps its mission), and a season mission each quarter from fall 2026 (SEASON_POOL), from each day's totals, for a badge and no coins, in both builds.
+
 6. **Campaigns as operations**: still seven dailies for 100 coins, but each week has a name and a shape in the site's voice (Operation Bookshelf: a different part of the library each day), closed by a short dispatch.
 7. **A season mission each quarter**, long, rewarding a season badge, not coins, so a person who never ranks has something for the season.
 

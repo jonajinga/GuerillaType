@@ -73,6 +73,7 @@ function load() {
         print: s.print || "",
         pd: s.pd || "",
         found: s.found || null,
+        batch: s.batch || 0,
         y,
         era: eraOf(y),
         sortAuthor: `${surname(q.author)} ${q.author || ""}`,

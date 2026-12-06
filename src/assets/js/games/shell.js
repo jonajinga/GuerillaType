@@ -654,7 +654,7 @@ export function runGame(game) {
       ? `<span class="gx-end__big">${esc(game.formatScore(score, UNIT))}</span>`
       : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> points</span></span>`;
     const rows = [
-      ["Accuracy", keys ? acc + "%" : "None"],
+      ["Accuracy", keys ? acc + "%" : "Nothing typed"],
       ["Speed", speedText(wpm, UNIT)],
       ...(sum.rows || []),
     ];
@@ -694,7 +694,7 @@ export function runGame(game) {
       el.endQuiet.hidden = !(quiet && lib && lib.quietHtml);
       el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
     }
-    say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
+    say(`${title}. ${el.endScore.textContent.trim()}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
     /* The numbers count up from zero (the owner, 22 November 2026), after
        the live region has said the final ones. */
     countUp([el.endScore.querySelector(".gx-end__big"), ...el.endStats.querySelectorAll("dd")]);

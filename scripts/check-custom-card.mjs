@@ -151,7 +151,7 @@ await new Promise((ok, no) => {
 const B = `http://127.0.0.1:${PORT}`;
 
 const probe = await fetch(B + "/custom/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe)
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe)
   && /id=["']?uploader-file["'\s>]/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /custom/`,
   isThisProject ? "" : `got ${probe.length} bytes`);

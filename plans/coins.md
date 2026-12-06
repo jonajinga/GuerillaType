@@ -26,6 +26,8 @@ Coins come from missions and the daily supply drop (`src/assets/js/engine/depot.
 
 ## C2. Season honors on the boards (a release after the dictionary page; it needs accounts launched)
 
+Done in release 270 (December 1, 2026): workers/api/src/lb/honors.ts and migration 0077 record the top three of each ranked board a week after a UTC season closes, once, in the board's order (the Daily by each person's fastest day of the season, the Weekly challenge by the weeks that began in it; never the text of the year). The public profile and You show them; Show my season honors, on Your public page, is read by the server. Titles name the season as winter (January to March), spring, summer or fall: the owner's example, "winter 2026", fixed the names.
+
 - At a season's close the account service records the top three on each ranked board (a migration, additive). A profile shows them, with a switch to hide them, as the privacy page says.
 - No coins. Accounts only; its What's new entry says `accounts: true`.
 - Gates: `ranks`, `public-profile`, `settings-pages`, `calm`, `changelog`, `voice` in both builds; Worker tests.

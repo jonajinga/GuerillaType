@@ -8,6 +8,7 @@ pagination:
 permalink: "{% if pagination.pageNumber == 0 %}/library/{% else %}/library/page/{{ pagination.pageNumber + 1 }}/{% endif %}"
 eleventyComputed:
   title: "{% if pagination.pageNumber == 0 %}Library{% else %}Library, page {{ pagination.pageNumber + 1 }}{% endif %}"
+  metaDescription: "{% if pagination.pageNumber > 0 %}Page {{ pagination.pageNumber + 1 }} of the library: public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time.{% endif %}"
 description: "Public-domain books, most in the proofread editions of Standard Ebooks, ready to type a page at a time. Your place in each book is kept."
 ---
 {% import "partials/list-controls.njk" as lc %}
@@ -37,7 +38,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {% set FROM = pagination.pageNumber * 100 %}
 {% set countText = (books.length | num) + " books" %}
 {% if pagination.pages.length > 1 %}{% set countText = countText + ", " + (FROM + 1) + " to " + (FROM + shelf.length) + " on this page" %}{% endif %}
-{% set cfg = { key: "library", one: "book", many: "books", search: "Search the library", placeholder: "Search titles and authors", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
+{% set cfg = { key: "library", one: "book", many: "books", search: "Search titles and authors", placeholder: "Search books", searchId: "library-search", countId: "library-count", total: books.length, countText: countText,
   filters: [
     { key: "genre", label: "Genre", all: "All genres", options: bookGenres.list },
     { key: "era", label: "Era", all: "All eras", options: [["ancient", "Before 1500"], ["early", "1500 to 1799"], ["1800s", "19th century"], ["1900s", "20th century"]] },
@@ -66,7 +67,6 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
 {% call lc.bar(cfg) %}{{ time.basis() }} <a class="lib-summary__link" href="/authors/">Browse by author</a>{% endcall %}
 {% if pagination.pageNumber == 0 %}
 {% import "partials/shelf.njk" as shelfUi %}
-{%- set libNavs = [] %}{% for sec in navigation.sections %}{% if sec.id == "library" %}{% set libNavs = (libNavs.push(sec), libNavs) %}{% endif %}{% endfor %}{% set libNav = libNavs[0] %}
 <div class="lib-front" id="library-front">
 {#- Continue reading: the books this browser has started and not typed
     to the end, the latest first; See all is the list chosen by Started,
@@ -95,11 +95,6 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
   {%- endfor %}
 {% endcall %}
 {%- endfor %}
-{#- The other parts of the Library, as the menu groups them, each a
-    large plain link; Books is this page. -#}
-{%- set partGroups = [] %}
-{%- for g in libNav.groups %}{% set links = [] %}{% for it in g.items %}{% if it.href != "/library/" %}{% set links = (links.push(it), links) %}{% endif %}{% endfor %}{% set partGroups = (partGroups.push({ id: g.id, label: g.label, items: links }), partGroups) %}{% endfor %}
-{{ apple.links(partGroups, { id: "library-parts", title: "More in the Library", cls: "lib-parts" }) }}
 <h2 class="lib-front__all" id="library-all">All books</h2>
 </div>
 {% endif %}

@@ -92,7 +92,7 @@ if (B) {
   const c = await card(p);
   chk(c.kind === "proverb" && c.notes[0] === `Preston files it under ${item.subject.toLowerCase()}.`, "the card says where Preston files it", c.notes.join(" | "));
   chk(/^From A Dictionary of English Proverbs and Proverbial Phrases, by Thomas Preston, Whittaker and Co\., London, 1880, Project Gutenberg\. Printed in 1880, so in the public domain in the United States\.$/.test(c.credit) && c.creditLink === "https://www.gutenberg.org/ebooks/39281", "and names the book, its printing and its rights", c.credit);
-  chk(c.notes.some((t) => /^Your first best for proverbs: \d+ wpm\.$/.test(t)), "the first run sets a best", c.notes.join(" | "));
+  chk(c.notes.some((t) => /^Your first best for proverbs: \d+\.\d{2} wpm\.$/.test(t)), "the first run sets a best", c.notes.join(" | "));
   chk(/Next proverb/.test(c.next), "Next brings another proverb", c.next);
   const s1 = await session(p);
   chk(s1.mode === "proverb" && s1.errors === 0 && s1.bests["proverb:standard"] && s1.bests["proverb:standard"].wpm === Math.round(s1.wpm * 10) / 10, "the run is kept as a proverb, and its speed is the best for proverbs under standard rules", JSON.stringify(s1));
@@ -105,7 +105,7 @@ if (B) {
   const c2 = await card(p);
   const s2 = await session(p);
   chk(s2.count === 2 && s2.errors >= 1, "the wrong key is counted", JSON.stringify(s2));
-  chk(s2.bests["proverb:standard"].wpm === s1.bests["proverb:standard"].wpm && c2.notes.some((t) => t === `Your best for proverbs: ${Math.round(s1.bests["proverb:standard"].wpm)} wpm.`), "a slower run keeps the best, and the card says it", c2.notes.join(" | "));
+  chk(s2.bests["proverb:standard"].wpm === s1.bests["proverb:standard"].wpm && c2.notes.some((t) => t === `Your best for proverbs: ${s1.bests["proverb:standard"].wpm.toFixed(2)} wpm.`), "a slower run keeps the best, and the card says it", c2.notes.join(" | "));
   await ctx.close();
 
   console.log("\n## E. A proverb by its id");

@@ -182,6 +182,7 @@ function paint(data) {
   if (sh.curve) paintCurve(s.curve);
   paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
   paintRating(data.rating);
+  paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
 }
@@ -282,6 +283,28 @@ function paintRating(r) {
   if (sec.hidden) return;
   $("u-rating-tier").textContent = tier;
   $("u-rating-points").textContent = `${String(pts).replace(/\.0$/, "")} points`;
+}
+
+/* Season honors (release 270): present only while the owner has Show
+   my season honors on, which the account service reads itself. The
+   newest HONORS_SHOWN; the note says how many there are in all. An
+   account service from before release 270 sends none, and the part
+   stays hidden. */
+const HONORS_SHOWN = 5;
+async function paintHonors(list, total) {
+  const sec = $("u-honors-part");
+  sec.hidden = true;
+  if (!Array.isArray(list) || !list.length) return;
+  const { honorsList, honorRows } = await import("../lb/honors.js");
+  const all = honorsList(list);
+  if (!all.length) return;
+  const shown = all.slice(0, HONORS_SHOWN);
+  $("u-honors").innerHTML = honorRows(shown, icon("award"), esc);
+  const n = Math.max(all.length, Number.isInteger(total) ? total : 0);
+  $("u-honors-note").textContent = n > shown.length
+    ? `The newest ${shown.length} of ${n.toLocaleString("en-US")}, each a top three place on a ranked board when a season closed.`
+    : "Top three on a ranked board when a season closed, recorded by the account service.";
+  sec.hidden = false;
 }
 
 /* The speed-duration curve (release 36): each of the six lengths with a

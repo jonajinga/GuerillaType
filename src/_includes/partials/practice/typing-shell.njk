@@ -197,6 +197,9 @@
         var mode = fromUrl ? q.get("mode") : (saved.m || "time");
         var deep = ["lesson", "drill", "book", "custom", "challenge", "ranked", "duel", "grouprace"];
         for (var i = 0; i < deep.length; i++) if (q.has(deep[i])) mode = "other";
+        /* Encyclopedia (release 264) becomes an article's opening paragraph,
+           a book page, once practice-boot.js has drawn one. */
+        if (mode === "encyclopedia") mode = "other";
         var shown = { time: "time", words: "words", quote: "quote", dialogue: "dialogue", dictionary: "dictionary", zen: "zen", adaptive: "adaptive", letters: "letters", tape: "time", "tape-zen": "zen" }[mode];
         var dur = parseInt(fromUrl ? q.get("duration") : saved.d, 10) || 30;
         var wds = parseInt(fromUrl ? q.get("words") : saved.w, 10) || 25;
@@ -246,9 +249,10 @@
           setLabel(two ? name + " · " + two[on ? 1 : 0] : name, name);
           return;
         }
-        /* A quiz or Word chain (release 183; puzzles/quiz-modes.js): its
-           name, its own choices and its length, as syncQuizBar draws them. */
-        if (fromUrl && /^(capitals|elements|spelling|chain)$/.test(mode)) {
+        /* A quiz, Word chain or Word ladder (release 183, 263; puzzles/
+           quiz-modes.js): its name, its own choices and its length, as
+           syncQuizBar draws them. */
+        if (fromUrl && /^(capitals|elements|spelling|chain|ladder)$/.test(mode)) {
           bar.setAttribute("data-plain", "true");
           mb.setAttribute("data-mode", "quiz");
           var qrow = d.querySelector('#tt-mode-panel [data-mode-row="' + mode + '"]'), qnm = d.getElementById("tt-mode-pick-name");
@@ -257,17 +261,18 @@
           var cl = mb.querySelectorAll(".mode-bar__cluster[data-quiz]");
           for (var c = 0; c < cl.length; c++) cl[c].hidden = cl[c].getAttribute("data-quiz") !== mode;
           var ql = d.getElementById("tt-quiz-lengths"), len = q.get("length") || "q10";
-          if (ql) ql.hidden = mode === "chain";
+          var nolen = mode === "chain" || mode === "ladder";
+          if (ql) ql.hidden = nolen;
           var mark = function (sel, attr, val) {
             var os = mb.querySelectorAll(sel), hit = false;
             for (var k = 0; k < os.length; k++) if (os[k].getAttribute(attr) === val) hit = true;
             for (var k2 = 0; k2 < os.length; k2++) { var on = hit ? os[k2].getAttribute(attr) === val : k2 === 0; os[k2].setAttribute("aria-checked", on ? "true" : "false"); os[k2].tabIndex = on ? 0 : -1; }
             return hit;
           };
-          mark('[data-quiz="' + mode + '"] [data-quiz-pick]', "data-quiz-pick", q.get(mode === "spelling" ? "words" : "ask") || "");
+          mark('[data-quiz="' + mode + '"] [data-quiz-pick]', "data-quiz-pick", q.get(mode === "spelling" ? "words" : mode === "ladder" ? "ladder" : "ask") || "");
           if (!mark("[data-quiz-length]", "data-quiz-length", len)) len = "q10";
           var ls = { q10: "10", q20: "20", t60: "1 min", t120: "2 min" }[len];
-          setLabel(mode === "chain" ? qname : qname + " · " + ls, qname);
+          setLabel(nolen ? qname : qname + " · " + ls, qname);
           return;
         }
         /* Mental math, Morse code and the other puzzle modes (release
@@ -406,25 +411,47 @@
       try{
         var d = document, q = new URLSearchParams(location.search), bar = d.getElementById("tt-bar");
         var from = q.get("from"), book = q.get("book"), mode = q.get("mode"), mine = book && /^custom:/.test(book);
-        var L = "", H = "";
-        if (from === "idiom") { L = "idioms"; H = "/idioms/"; }
-        else if (from === "parable") { L = "parables"; H = "/parables/"; }
-        else if (from === "poem") { L = "poetry"; H = "/poetry/"; }
-        else if (from === "quote") { L = "quotes"; H = "/quotes/"; }
+        var L = "", H = "", LB = 0;
+        if (from === "idiom") { L = "idioms"; H = "/idioms/"; LB = 1; }
+        else if (from === "parable") { L = "parables"; H = "/parables/"; LB = 1; }
+        else if (from === "poem") { L = "poetry"; H = "/poetry/"; LB = 1; }
+        else if (from === "quote") { L = "quotes"; H = "/quotes/"; LB = 1; }
         else if (from === "proverb") { L = "proverbs"; H = "/proverbs/"; }
         else if (from === "riddle") { L = "riddles"; H = "/riddles/"; }
+        else if (from === "correspondence") { L = "correspondence"; H = "/correspondence/"; }
+        else if (from === "myth") { L = "myths"; H = "/myths/"; }
+        else if (from === "recipe") { L = "recipes"; H = "/recipes/"; }
         else if (from === "dictionary") { L = "the dictionary"; H = "/library/dictionary/" + (/^[a-z0-9-]{1,80}$/.test(q.get("wid") || "") ? "#" + q.get("wid") : ""); }
+        else if (from === "dialogue") { var dm = /^([a-z0-9-]{1,120})\.(\d+)\.(\d+(?::\d+)?)$/.exec(q.get("did") || ""); L = "dialogue"; H = "/dialogue/" + (dm ? "#w=" + dm[1] + "&x=" + dm[2] + "." + dm[3] : ""); }
         else if (book && /^wiki:[a-z]{2,3}:\d+$/.test(book)) { L = "the article"; H = "/read/?wiki=" + encodeURIComponent(book.slice(5)) + (q.get("ch") ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
+        else if (book && /^eb:[a-z0-9-]+$/.test(book)) { L = "the article"; H = "/read/?eb=" + encodeURIComponent(book.slice(3)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^(rhyme|twister):[a-z0-9-]+$/.test(book)) { var rk = book.split(":")[0]; L = rk === "rhyme" ? "the rhyme" : "the tongue twister"; H = "/read/?" + rk + "=" + encodeURIComponent(book.slice(rk.length + 1)); }
         else if (book) { if (mine) { L = "your texts"; H = "/custom/#chapters-" + encodeURIComponent(book.slice(7)); } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
         else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
         else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
         else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
         else if (q.has("challenge")) { L = "challenges"; H = "/challenges/"; }
-        else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; }
-        else if (mode === "poem") { L = "poetry"; H = "/poetry/"; }
-        else if (mode === "parable") { L = "parables"; H = "/parables/"; }
+        else if (mode === "idiom") { L = "idioms"; H = "/idioms/"; LB = 1; }
+        else if (mode === "poem") { L = "poetry"; H = "/poetry/"; LB = 1; }
+        else if (mode === "parable") { L = "parables"; H = "/parables/"; LB = 1; }
+        else if (mode === "myth") { L = "myths"; H = "/myths/"; }
+        else if (mode === "recipe") { L = "recipes"; H = "/recipes/"; }
+        else if (mode === "correspondence") { L = "correspondence"; H = "/correspondence/"; }
+        /* A list's way back is the page the person came from, when it
+           leads here, else the list as it is: util/back-trail.js says the
+           same. */
+        if (LB) {
+          var tr = null, T = [[/^\/search\/$/, "search"], [/^\/$/, "Home"], [/^\/today\/$/, "Today"], [/^\/shelves\/(?:[a-z0-9-]+\/)?$/, "shelves"], [/^\/authors\/(?:[a-z0-9-]+\/)?$/, "authors"], [/^\/collections\/(?:[a-z0-9-]+\/)?$/, "collections"], [/^\/(first|last)-lines\/$/, "lines"]];
+          try {
+            var ru = new URL(d.referrer);
+            if (d.referrer && ru.origin === location.origin && ru.pathname + ru.search !== location.pathname + location.search) {
+              if (ru.pathname === H) tr = [ru.pathname + ru.search, L];
+              else for (var ti = 0; ti < T.length; ti++) if (T[ti][0].test(ru.pathname)) { tr = [ru.pathname + ru.search, T[ti][1]]; break; }
+            }
+          } catch (e) {}
+          if (tr) { H = tr[0]; L = tr[1]; } else H = H + "?fresh=1";
+        }
         var back = d.getElementById("tt-back-link");
         if (L && back) { back.querySelector(".tt-back-link__label").textContent = "Back to " + L; back.href = H; back.hidden = false; }
         /* One header, one line: <header id class="tt-head"><h2>. A reader
@@ -458,7 +485,7 @@
           else if (q.get("cm") === "1") { if (item.meta && item.title) put("tt-attribution", "tt-attribution__title", false, item.title); }
           else put("tt-custom-header", "tt-custom-title", false, item.title || "Untitled");
         }
-        else if (mode === "poem" || mode === "parable") put("tt-attribution", "tt-attribution__title", true, "");
+        else if (mode === "poem" || mode === "parable" || mode === "correspondence" || mode === "myth") put("tt-attribution", "tt-attribution__title", true, "");
       }catch(e){}
     })();
   {% endminscript %}</script>
@@ -1109,7 +1136,16 @@
                 if (want ? bk === want : bk !== "very-long") pool.push(all[i]);
               }
               if (sel === "daily") it = pool.length ? pool[Math.floor(dh / QS) % pool.length] : null;
-              else it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+              else if (pool.length) {
+                /* A work first (engine/quotes.js, pickQuote in a file):
+                   each quote weighed by 1 over its work's count of the
+                   length, wn, or of any length, wa. */
+                var tw = 0, ws = [], wj, wr;
+                for (wj = 0; wj < pool.length; wj++) { ws.push(1 / ((want ? pool[wj].wn : pool[wj].wa) || 1)); tw += ws[wj]; }
+                wr = Math.random() * tw;
+                it = pool[pool.length - 1];
+                for (wj = 0; wj < pool.length; wj++) { if (wr < ws[wj]) { it = pool[wj]; break; } wr -= ws[wj]; }
+              }
               norm = true;
             }
             if (!it || !it.text) return;
@@ -1126,32 +1162,43 @@
           }).catch(function () {});
           return;
         }
-        /* ── Dialogue: a passage by its id, or one of a length (release
-           82) ── */
+        /* ── Dialogue: a passage by its id, or one of a length by the
+           fair pick (release 266), which early-data.njk has chosen and
+           fetched with its work's text (window.__ttDialogue) ── */
         if (mode === "dialogue") {
-          if (q.has("challenge")) return;
-          /* One of the dialogue files (engine/dialogue.js, dialogueShardOf
-             and dialogueBucket, of which these are hand copies): the
-             passage's own, or the one early-data.njk asked for. */
-          var did = q.get("did"), dsel = set.dialogue, DS = 64, dn;
-          if (did) { var dh2 = 2166136261; for (var di = 0; di < did.length; di++) { dh2 ^= did.charCodeAt(di); dh2 = Math.imul(dh2, 16777619); } dn = (dh2 >>> 0) % DS; }
-          else dn = window.__ttDialogueShard >= 0 ? window.__ttDialogueShard : Math.floor(Math.random() * DS);
-          window.__ttWait = get("/data/dialogue/" + dn + ".json").then(function (all) {
-            var it = null;
-            var dband = function (x) { var n = 0; for (var k = 0; k < x.text.length; k++) n += String(x.text[k]).length + (k ? 1 : 0); return n < 250 ? "short" : n < 500 ? "medium" : "long"; };
-            if (did) it = byId(all, did);
-            else {
-              var pool = [];
-              for (var i = 0; i < all.length; i++) if (all[i] && all[i].text && (dsel === "any" || dband(all[i]) === dsel)) pool.push(all[i]);
-              it = pool.length ? pool[Math.floor(Math.random() * pool.length)] : null;
+          if (q.has("challenge") || !window.__ttDialogue) return;
+          window.__ttWait = window.__ttDialogue.then(function (r) {
+            if (!r || window.__ttBooted) return;
+            var did = q.get("did");
+            if (!did && r.sel !== set.dialogue) return;
+            var raw = (r.part && r.part.chapters && r.part.chapters[r.t.c - r.part.first]) || [], text = [];
+            for (var i = r.t.p; i < r.t.p + r.t.n && i < raw.length; i++) text.push(String(typeof raw[i] === "string" ? raw[i] : (raw[i] && raw[i].text) || ""));
+            if (text.length !== r.t.n) return;
+            /* A piece of a paragraph too long for one test (engine/
+               dialogue.js, dialoguePieces, of which this is a hand copy):
+               cut at the ends of its sentences. */
+            if (r.t.k != null) {
+              var s0 = text[0], ends = [], re = /[.!?…][”’"')\]]*(?= [“‘"(]?[A-Z\u00C0-\u00DE])/g, ab = /(?:^|[\s“‘(])(?:Mr|Mrs|Ms|Dr|St|Mme|Mlle|Messrs|Capt|Col|Gen|Lt|Sgt|Rev|Prof|Hon|Jr|Sr|Gov|Pres|Sen|Rep|No|Vol|vs|etc|[A-Z])\.$/, mt, pcs = [], st = 0;
+              while ((mt = re.exec(s0))) { if (mt[0].charAt(0) === "." && ab.test(s0.slice(Math.max(0, mt.index - 12), mt.index + 1))) continue; ends.push(mt.index + mt[0].length); }
+              var tg = s0.length / Math.ceil(s0.length / 900);
+              if (s0.length > 900) while (s0.length - st > 900) {
+                var bs = -1, e2;
+                for (e2 = 0; e2 < ends.length; e2++) { if (ends[e2] <= st) continue; if (ends[e2] - st > 900) break; if (bs < 0 || Math.abs(ends[e2] - st - tg) < Math.abs(bs - st - tg)) bs = ends[e2]; }
+                if (bs < 0) for (e2 = 0; e2 < ends.length && bs < 0; e2++) if (ends[e2] > st) bs = ends[e2];
+                if (bs < 0) break;
+                pcs.push(s0.slice(st, bs)); st = bs + 1;
+              }
+              pcs.push(s0.slice(st));
+              if (!pcs[r.t.k]) return;
+              text = [pcs[r.t.k]];
             }
-            if (!it || !it.text || !it.text.length) return;
-            var text = it.text.length > 1 ? it.text.slice() : String(it.text[0]);
-            draw(text, LONG, "dialogue", "dialogue");
+            var target = text.length > 1 ? text : text[0];
+            draw(target, LONG, "dialogue", "dialogue");
             /* The caption as practice-boot.js draws it (captionParts): the
                author, and the work. */
-            caption([["tt-attribution__cite", esc(it.author || "")], ["tt-attribution__source", it.title ? 'from <cite class="work">' + esc(it.title) + "</cite>" : ""]]);
-            window.__ttFirst = { variant: "dialogue", sel: did ? "id" : dsel, did: it.id, target: text };
+            var by = r.w.a || r.o.author || "", wt = r.w.t || r.o.title || "";
+            caption([["tt-attribution__cite", esc(by)], ["tt-attribution__source", wt ? 'from <cite class="work">' + esc(wt) + "</cite>" : ""]]);
+            window.__ttFirst = { variant: "dialogue", sel: did ? "id" : set.dialogue, did: r.w.s + "." + r.t.c + "." + r.t.p + (r.t.k ? ":" + r.t.k : ""), target: target };
             listen();
           }).catch(function () {});
           return;
@@ -1249,7 +1296,7 @@
            book and the page under the text. The book's outline first,
            then the part of the book that holds the chapter. ── */
         var slug = q.get("book");
-        if (slug && !/^(custom|wiki|song|rhyme|twister):/.test(slug)) {
+        if (slug && !/^(custom|wiki|song|rhyme|twister|eb):/.test(slug)) {
           var ch = q.get("ch") != null ? parseInt(q.get("ch"), 10) : null, page = q.get("page") != null ? parseInt(q.get("page"), 10) : null, pid = q.get("p");
           var base = "/data/books/" + encodeURIComponent(slug) + "/";
           window.__ttWait = get(base + "index.json").then(function (b) {
@@ -1358,7 +1405,7 @@
   <div class="practice-page__bottom">
     <p class="tt-keys">
       <span class="tt-keys__group"><kbd>Tab</kbd> <kbd>Enter</kbd> restart</span>
-      <span class="tt-keys__group"><kbd>Esc</kbd> end the test</span>
+      <span class="tt-keys__group"><kbd>Esc</kbd> end test</span>
     </p>
   </div>
 </div>

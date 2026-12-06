@@ -206,8 +206,8 @@ for (let [name, path, wantText] of [
   ["a lesson that sets its text", "/practice/?lesson=150", true],
   ["a challenge", "/practice/?challenge=sprint&mode=time&duration=60", false],
   ["today's quote", "/practice/?mode=quote&quote=daily", true],
-  /* A passage of dialogue by its id (release 82), the first in its first
-     file, so both visits type the same one. */
+  /* A passage of dialogue by its id (release 82), the first of the
+     first work in its first file, so both visits type the same one. */
   ["a passage of dialogue", "DIALOGUE", true],
   /* Today's word from the dictionary (release 90): the same on both
      visits, as today's quote is. */
@@ -215,8 +215,11 @@ for (let [name, path, wantText] of [
   ["a book page", "/practice/?book=pride-and-prejudice&ch=0&page=0", true],
 ]) {
   if (path === "DIALOGUE") {
-    const first = await fetch(B + "/data/dialogue/0.json").then((r) => r.json()).then((a) => a[0]).catch(() => null);
-    path = first ? `/practice/?mode=dialogue&did=${encodeURIComponent(first.id)}` : "/practice/?mode=dialogue";
+    /* Its first work's first passage (engine/dialogue.js: "c.p.nB", its
+       id "<slug>.<c>.<p>"; release 266). */
+    const w = await fetch(B + "/data/dialogue/0.json").then((r) => r.json()).then((f) => f.works[0]).catch(() => null);
+    const m = w && /^(\d+)\.(\d+)\./.exec(String(w.x));
+    path = m ? `/practice/?mode=dialogue&did=${encodeURIComponent(`${w.s}.${m[1]}.${m[2]}`)}` : "/practice/?mode=dialogue";
   }
   for (const [vpName, vp] of [["phone", PHONE], ["computer", DESK]]) {
     const ctx = await browser.newContext(vp);

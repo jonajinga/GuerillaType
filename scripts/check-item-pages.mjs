@@ -188,7 +188,7 @@ chk(unmoved.length === 0, `src/_redirects sends each of the ${retired.length} ol
   const perPage = pages.map((h) => (h.match(/<li class="?[^">]*\blc-row\b[^>]*data-id="?[qp]-/g) || []).length);
   const html = pages.join("\n");
   const rows = perPage.reduce((a, b) => a + b, 0);
-  chk(rows === quotes.length && perPage.slice(0, -1).every((n) => n === 200), "the quotes' pages have one row per quote, two hundred to a page", `${rows} rows on ${pages.length} pages, ${quotes.length} quotes`);
+  chk(rows === quotes.length && perPage.slice(0, -1).every((n) => n === 150), "the quotes' pages have one row per quote, a hundred and fifty to a page", `${rows} rows on ${pages.length} pages, ${quotes.length} quotes`);
   chk(Buffer.byteLength(pages[0]) < 300000, "/quotes/ is under 300 KB of HTML", `${Math.round(Buffer.byteLength(pages[0]) / 1024)} KB`);
   let listed = null;
   try { listed = readJson(join(ROOT, "data", "quotes-list.json")); } catch {}
@@ -548,7 +548,7 @@ console.log("\nN. a parable's picture is its one file");
 
 console.log("\nE. the server answering is this build");
 const probe = await fetch(B + "/practice/").then((r) => r.text()).catch(() => "");
-const isThisProject = /<title>[^<]*GuerillaType<\/title>/.test(probe) && /id=["']?tt-stage["'\s>]/.test(probe);
+const isThisProject = /<title>[^<]*GuerillaType[^<]*<\/title>/.test(probe) && /id=["']?tt-stage["'\s>]/.test(probe);
 chk(isThisProject, `server on ${PORT} is this project's /practice/`,
   isThisProject ? "" : `${probe.length} bytes back`);
 if (!isThisProject) { server.close(); abort("refusing to test something that is not this build."); }

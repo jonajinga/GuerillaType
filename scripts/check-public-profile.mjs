@@ -59,7 +59,8 @@
      F. The same page from a plain static host (no Function): one
         anonymous request to the API, and the same page.
      G. Republishing: after a sync cycle, only when something changed,
-        and from any page.
+        and from any page. G4 (release 270): season honors on the page,
+        and Show my season honors, which the service reads itself.
      H. Off: DELETE, the page 404s, the publisher is no longer loaded.
      I. A new handle moves the page; the old address 404s.
 
@@ -828,6 +829,61 @@ try {
   const ph = await vp3.evaluate(() => { const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"); return { fw: Math.round(fig.getBoundingClientRect().width), sw: Math.round(sec.getBoundingClientRect().width), view: fig.dataset.view, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
   chk(ph.fw >= ph.sw - 2 && ph.view === "outside" && ph.over <= 0, "at 390 px the quarters take the full width, outside first, with nothing off the page", JSON.stringify(ph));
   await v3.close();
+
+  /* ---- G4 ---- */
+  console.log("\n## G4. Season honors (release 270), with a switch the server reads");
+  /* Two places, written straight into the local D1 as the hourly sweep
+     would at a season's close (lb/honors.ts; its Worker tests hold the
+     close itself). */
+  const insH = wr(["d1", "execute", "guerillatype", "--local", "--persist-to", stateDir, "--command",
+    `INSERT INTO season_honors (season, board, place, user_id, wpm, at) VALUES ('2026-Q4', 'time-60', 1, '${userId}', 88.5, '2026-10-01T00:00:00.000Z'), ('2026-Q4', 'daily', 3, '${userId}', 70, '2026-11-02T00:00:00.000Z')`]);
+  chk(insH.status === 0, "two season honors are in the local database", (insH.stderr || "").slice(-200));
+  await sleep(300);
+  const withH = await (await fetch(`${API}/u/${handle}`)).json();
+  chk(Array.isArray(withH.honors) && withH.honors.length === 2 && withH.honorsTotal === 2 && withH.honors.every((h) => Object.keys(h).sort().join() === "board,place,season,wpm"),
+    "the API adds the honors, Show my season honors being on from the start", JSON.stringify(withH.honors));
+  const honorsSeen = async () => {
+    const c4 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+    const p4 = await c4.newPage();
+    const fn4 = await runFunction(`/u/${handle}`);
+    await p4.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn4.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn4.html }));
+    await p4.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+    await p4.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+    await p4.waitForTimeout(800);
+    const out = await p4.evaluate(() => ({
+      shown: !document.getElementById("u-honors-part").hidden,
+      titles: [...document.querySelectorAll("#u-honors .u-honor__title")].map((t) => t.textContent),
+      marks: document.querySelectorAll("#u-honors .u-honor__mark svg").length,
+      cut: [...document.querySelectorAll("#u-honors .u-honor__title")].some((t) => t.scrollWidth > t.clientWidth + 1 || getComputedStyle(t).textOverflow === "ellipsis"),
+      over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    }));
+    await c4.close();
+    return out;
+  };
+  let h4 = await honorsSeen();
+  chk(h4.shown && h4.titles.join(" | ") === "60-second test, fall 2026, 1st | Daily 50 words, fall 2026, 3rd" && h4.marks === 2,
+    "a visitor sees each honor as its badge and its title, the first place first", JSON.stringify(h4));
+  chk(!h4.cut && h4.over <= 0, "at 390 px no title is cut, and nothing is off the page", JSON.stringify(h4));
+  await openSettings();
+  await page.waitForFunction(() => { const i = document.getElementById("account-honors-toggle"); return i && !i.disabled; }, null, { timeout: 15000 });
+  chk(await page.evaluate(() => document.getElementById("account-honors-toggle").checked && !document.getElementById("account-honors").hidden), "Your public page has Show my season honors, on");
+  const [offH] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/honors/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.click("label:has(#account-honors-toggle)"),
+  ]);
+  chk(offH.status() === 200 && (await offH.json()).on === false, "turned off: one PUT /honors/public", offH.status());
+  const noH = await (await fetch(`${API}/u/${handle}`)).json();
+  chk(!("honors" in noH) && !("honorsTotal" in noH), "the service sends no honors while it is off", JSON.stringify(Object.keys(noH)));
+  h4 = await honorsSeen();
+  chk(!h4.shown && !h4.titles.length, "and the profile shows none", JSON.stringify(h4));
+  await openSettings();
+  await page.waitForFunction(() => { const i = document.getElementById("account-honors-toggle"); return i && !i.disabled; }, null, { timeout: 15000 });
+  chk(await page.evaluate(() => !document.getElementById("account-honors-toggle").checked), "a fresh visit shows it off");
+  const [onH] = await Promise.all([
+    page.waitForResponse((r) => r.url() === `${API}/honors/public` && r.request().method() === "PUT", { timeout: 15000 }),
+    page.click("label:has(#account-honors-toggle)"),
+  ]);
+  chk(onH.status() === 200 && (await onH.json()).on === true && (await (await fetch(`${API}/u/${handle}`)).json()).honors.length === 2, "turned on again, the honors are back");
 
   /* ---- H ---- */
   console.log("\n## H. Turning it off");

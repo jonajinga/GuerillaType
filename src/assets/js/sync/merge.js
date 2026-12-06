@@ -68,7 +68,7 @@ import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
 import { localDayIso, localHourKey } from "../util/format.js";
-import { isOneChar, trimTyped } from "../engine/typed-instead.js";
+import { isOneChar, trimTyped, cleanDays, keepDays, dayNumber } from "../engine/typed-instead.js";
 import { slowScore } from "../engine/slow-words.js";
 import { SLOW_WORDS_CAP } from "../engine/limits.js";
 import { isWeekKey } from "../engine/service.js";
@@ -131,6 +131,15 @@ export const ADDITIVE = {
      the base, so what a device uploads as its own is never more than it
      typed. */
   typedInstead:  { sum: [], max: [], any: true, key: isOneChar, trim: trimTyped },
+  /* The day each of those keys was last typed in the other's place
+     (release 272; engine/typed-instead.js): the same keys, and every
+     field a max (`anyMax`), a day number, so the latest any device saw
+     wins and nothing is added. A max needs no base: a device uploads
+     what it holds. The days are kept to the pairs typedInstead holds
+     (keepDays, in the fold). An older build does not know the family:
+     it neither sends nor folds it, and since a day only ever goes up
+     here, a blob without it takes nothing away. */
+  typedInsteadDay: { sum: [], max: [], any: true, anyMax: true, key: isOneChar, trim: cleanDays },
   /* Typing totals per work and per chapter of one (engine/work-stats.js):
      runs, time, characters, mistakes and the sums of speed and accuracy
      add; the best speed and the last day take the larger, and the first
@@ -145,7 +154,7 @@ export const ADDITIVE = {
 };
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
-export const EPOCH_BOUND = ["perFinger", "perCharDetail", "typedInstead"];
+export const EPOCH_BOUND = ["perFinger", "perCharDetail", "typedInstead", "typedInsteadDay"];
 /* The old XP was a lifetime sum here until schema 8 removed it; XP now
    comes from skill (engine/skill.js), which is folded by rule 2. */
 /* runsStarted, runsFinished and restarts are the per-person totals of
@@ -187,19 +196,25 @@ export const DEVICE_PREFERENCES = ["physicalKeyboard", "mobileKeyboard", "layout
 /* A sparse field (see ADDITIVE) that came out zero is not written; in a
    family of `any` fields, no zero is. */
 function dropSparseZeros(out, spec) {
-  for (const f of spec.any ? Object.keys(out) : spec.sparse || []) if (out[f] === 0) delete out[f];
+  for (const f of spec.any ? Object.keys(out) : spec.sparse || []) if (out[f] === 0 || (spec.anyMax && out[f] == null)) delete out[f];
   return out;
 }
 /* The fields a bucket sums: the family's own, or for `any`, every field
    either side holds that the family's `key` takes. */
 function sumFields(spec, a, b) {
-  if (!spec.any) return spec.sum;
+  if (!spec.any || spec.anyMax) return spec.sum;
+  return [...keysOf(a, b)].filter((f) => !spec.key || spec.key(f));
+}
+/* The fields a bucket takes the larger of: the family's own, or for
+   `anyMax`, every field either side holds that the family's `key` takes. */
+function maxFields(spec, a, b) {
+  if (!spec.anyMax) return spec.max;
   return [...keysOf(a, b)].filter((f) => !spec.key || spec.key(f));
 }
 function addBucket(a, b, spec) {
   const out = {};
   for (const f of sumFields(spec, a, b)) out[f] = num(a && a[f]) + num(b && b[f]);
-  for (const f of spec.max) {
+  for (const f of maxFields(spec, a, b)) {
     const v = Math.max(num(a && a[f]), num(b && b[f]));
     // 0 means "never"; these fields are null until the first time.
     out[f] = v > 0 ? v : null;
@@ -218,19 +233,21 @@ function subBucket(a, b, spec) {
   // zero if the totals were edited by hand, and a negative count uploaded
   // as "mine" would subtract from everybody else.
   for (const f of sumFields(spec, a)) out[f] = Math.max(0, num(a && a[f]) - num(b && b[f]));
-  for (const f of [...spec.max, ...(spec.min || [])]) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
+  for (const f of [...maxFields(spec, a), ...(spec.min || [])]) { const v = num(a && a[f]); out[f] = v > 0 ? v : null; }
   return dropSparseZeros(out, spec);
 }
 function maxBucket(a, b, spec) {
   const out = {};
-  for (const f of [...sumFields(spec, a, b), ...spec.max]) {
+  const maxes = maxFields(spec, a, b);
+  for (const f of [...sumFields(spec, a, b), ...maxes]) {
     const v = Math.max(num(a && a[f]), num(b && b[f]));
-    out[f] = spec.max.includes(f) && v <= 0 ? null : v;
+    out[f] = maxes.includes(f) && v <= 0 ? null : v;
   }
   for (const f of spec.min || []) out[f] = minOf(a && a[f], b && b[f]);
   return dropSparseZeros(out, spec);
 }
-const emptyBucket = (e, spec) => sumFields(spec, e).every((f) => num(e[f]) === 0);
+const emptyBucket = (e, spec) => sumFields(spec, e).every((f) => num(e[f]) === 0)
+  && (!spec.anyMax || maxFields(spec, e).every((f) => num(e[f]) <= 0));
 /* The buckets of a map a family takes (its `key`, where it has one). */
 const bucketKeys = (spec, ...maps) => [...keysOf(...maps)].filter((k) => !spec.key || spec.key(k));
 
@@ -770,6 +787,8 @@ export function mergeRemote(local, blobs, opts = {}) {
     const bound = EPOCH_BOUND.includes(f);
     P[f] = shownMap(addMaps(bound && localStale ? {} : own[f], base[f], ADDITIVE[f]), ADDITIVE[f]);
   }
+  /* The days only of the pairs the counts still hold (release 272). */
+  P.typedInsteadDay = keepDays(P.typedInsteadDay, P.typedInstead);
   const lifetime = { ...obj(L.lifetime) };
   for (const k of LIFETIME_SUMS) lifetime[k] = num(own.lifetime[k]) + num(base.lifetime[k]);
   P.lifetime = sparseLifetime(lifetime);
@@ -808,6 +827,17 @@ export function clampStamps(side, limitMs) {
   if (Array.isArray(out.sessions) && out.sessions.some((r) => r && late(r.tagsAt))) {
     out.sessions = out.sessions.map((r) => (r && late(r.tagsAt) ? { ...r, tagsAt: lim } : r));
   }
+  /* The days of what you type instead (release 272): a day after the
+     limit's day is that day. */
+  const dayLim = dayNumber(limitMs);
+  const dayMap = (m) => {
+    if (!m || typeof m !== "object" || Array.isArray(m)) return m;
+    if (!Object.values(m).some((r) => r && typeof r === "object" && Object.values(r).some((v) => num(v) > dayLim))) return m;
+    return Object.fromEntries(Object.entries(m).map(([k, r]) => [k, r && typeof r === "object"
+      ? Object.fromEntries(Object.entries(r).map(([b, v]) => [b, num(v) > dayLim ? dayLim : v])) : r]));
+  };
+  if ("typedInsteadDay" in out) out.typedInsteadDay = dayMap(out.typedInsteadDay);
+  if (out.own && typeof out.own === "object" && !Array.isArray(out.own) && out.own.typedInsteadDay) out.own = { ...out.own, typedInsteadDay: dayMap(out.own.typedInsteadDay) };
   for (const f of ["missedWords", "slowWords"]) {
     if (out[f] && typeof out[f] === "object" && Object.values(out[f]).some((e) => e && (num(e.last) > limitMs || num(e.since) > limitMs))) {
       out[f] = Object.fromEntries(Object.entries(out[f]).map(([w, e]) => [w, e && (num(e.last) > limitMs || num(e.since) > limitMs)
@@ -887,6 +917,7 @@ export function mergeSnapshot(local, imported, opts = {}) {
       const theirs = EPOCH_BOUND.includes(f) && str(I.modelEpoch) !== epoch ? {} : obj(I[f]);
       P[f] = shownMap(maxMaps(mine, theirs, ADDITIVE[f]), ADDITIVE[f]);
     }
+    P.typedInsteadDay = keepDays(P.typedInsteadDay, P.typedInstead);
   } else if (localStale) {
     /* A syncing profile keeps its totals, but the model counts are not
        totals: when this copy is on an older model, a newer reset in the
@@ -1448,7 +1479,7 @@ const cleanReading = (r) => {
   if (str(r.done) && !Number.isNaN(Date.parse(r.done)) && r.done <= r.at) out.done = r.done;
   return out;
 };
-const READ_KEY = /^(?:(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11}|(?:song|rhyme|twister|selftalk|fact):[a-z0-9-]{1,80})$/;
+const READ_KEY = /^(?:(quote|idiom|parable|poem|myth|recipe|correspondence|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11}|(?:song|rhyme|twister|selftalk|fact):[a-z0-9-]{1,80}|eb:[a-z0-9-]{1,120})$/;
 function mergeReading(a, b) {
   const out = {};
   for (const k of keysOf(a, b)) {

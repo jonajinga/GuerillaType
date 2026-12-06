@@ -74,6 +74,9 @@ const DATA = {
   /* A language's drills, a page each (src/drills-language.njk). */
   drillsEn: ((await imp("src/_data/drillsByLanguage.js")).find((l) => l.code === "en") || { drills: [] }).drills.length,
   speeches: (await imp("src/_data/speeches.js")).length,
+  /* Correspondence and Myths (release 262). */
+  correspondence: (await imp("src/_data/correspondence.js")).items.length,
+  myths: (await imp("src/_data/myths.js")).items.length,
 };
 /* The library's books, in the list's order, as the build wrote them
    (reading src/_data/books.js here would read every book). */
@@ -111,13 +114,15 @@ const PAGES = [
      shown: the list holds it, one press away. */
   { key: "lessons", path: "/lessons/", many: "lessons", shows: Infinity },
   { key: "wordlists", path: "/wordlists/", many: "word lists" },
-  { key: "quotes", path: "/quotes/", many: "quotes", paged: 200, pager: "quotes" },
+  { key: "quotes", path: "/quotes/", many: "quotes", paged: 150, pager: "quotes" },
   { key: "poem", path: "/poetry/", many: "poems", data: "poetry" },
   { key: "idiom", path: "/idioms/", many: "idioms", data: "idioms" },
   { key: "parable", path: "/parables/", many: "parables", data: "parables" },
   { key: "stories", path: "/stories/", many: "stories" },
   { key: "library", path: "/library/", many: "books", paged: 100, pager: "library" },
   { key: "speeches", path: "/speeches/", many: "speeches" },
+  { key: "correspondence", path: "/correspondence/", many: "letters", data: "correspondence" },
+  { key: "myth", path: "/myths/", many: "myths", data: "myths" },
 ];
 const ONLY = process.env.ONLY ? new Set(process.env.ONLY.split(",")) : null;
 const PHONE_UA = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1";
@@ -517,9 +522,9 @@ if (!ONLY || ONLY.has("quotes")) {
     pager: !!(document.getElementById("quotes-pager") || {}).offsetParent,
   }));
   const ids = LIST_IDS.quotes;
-  const want = ids.slice(200, 400);
+  const want = ids.slice(150, 300);
   let r = await look();
-  chk(same(r.shown, want) && r.pager && r.count === `${fmt(ids.length)} quotes, 201 to 400 on this page`, "Q1 /quotes/page/2/ with nothing chosen: its own two hundred, its count and its pager", `${r.shown.length} shown; ${r.count}`);
+  chk(same(r.shown, want) && r.pager && r.count === `${fmt(ids.length)} quotes, 151 to 300 on this page`, "Q1 /quotes/page/2/ with nothing chosen: its own hundred and fifty, its count and its pager", `${r.shown.length} shown; ${r.count}`);
   await p.fill("[data-lc-q]", "liberty");
   await waitDrawn(p);
   r = await look();
@@ -527,7 +532,7 @@ if (!ONLY || ONLY.has("quotes")) {
   await p.fill("[data-lc-q]", "");
   await waitDrawn(p);
   r = await look();
-  chk(same(r.shown, want) && r.pager, "Q3 cleared, the page is its own two hundred again");
+  chk(same(r.shown, want) && r.pager, "Q3 cleared, the page is its own hundred and fifty again");
   chk(errors.length === 0, "Q4 no script error", errors.slice(0, 2).join(" | "));
   await ctx.close();
 }

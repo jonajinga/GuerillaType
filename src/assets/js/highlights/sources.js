@@ -37,6 +37,8 @@ registerSource("wiki", {
 });
 /* Songs (notes/songs.md): in the reader by their id. */
 registerSource("song", { group: "Songs", order: 3, href: (id, ch) => `/read/?${q("song", id)}${ch ? `&ch=${ch}` : ""}` });
+/* The 1911 encyclopedia's articles (release 264): in the reader by their id. */
+registerSource("eb", { group: "The 1911 encyclopedia", order: 3, href: (id, ch) => `/read/?${q("eb", id)}${ch ? `&ch=${ch}` : ""}` });
 /* Self-talk lines and facts (shorts/data.js): in the reader by their id. */
 registerSource("selftalk", { group: "Self-talk", order: 3, href: (id) => `/read/?${q("selftalk", id)}` });
 registerSource("fact", { group: "Facts", order: 3, href: (id) => `/read/?${q("fact", id)}` });

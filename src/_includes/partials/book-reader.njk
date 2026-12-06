@@ -61,7 +61,7 @@
       {%- for para in about.paras %}{% if loop.first or not aboutLong %}
       <p>{{ para | safe }}</p>
       {%- endif %}{% endfor %}
-      <p class="book-header__credit">{% if aboutLong %}<button type="button" class="book-header__more" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">More<span class="visually-hidden"> about this {{ noun }}</span></button> {% endif %}From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>.</p>
+      <p class="book-header__credit">{% if aboutLong %}<button type="button" class="book-header__more" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">More<span class="visually-hidden"> about this {{ noun }}</span></button> {% endif %}<a href="{{ book.source.url }}">Description: Standard Ebooks</a></p>
     </div>
     {%- endif %}
     {#- How far it is typed, and where typing stopped (the script below
@@ -103,77 +103,114 @@
 
 {# The details: one sheet on a phone, a dialog on a computer
    (components/dialog.css), opened by the button above (util/opens.js).
+   Set in clear groups (the owner, December 5, 2026): the head, how far
+   it is typed with its counts, the times as a small table, the popular
+   passages, the source at the foot, then Share and Reset progress.
    Share and Reset progress close it before they open their own, since a
    sheet never opens another. #}
+{%- set partWord = "scenes" if book.kind == "play" else "parts" %}
+{%- set nParts = book.chapterCount or book.chapters.length %}
+{%- set partNoun = "scene" if book.kind == "play" else ("chapter" if not oneOrParts else "part") %}
+{#- Where the text comes from, as one line, and why it may be here, which
+    waits behind the i button beside it. A speech names the edition and
+    why it may be published; a play is dated by its first release, and
+    its translator with the year of the translation (notes/plays.md); a
+    story names its edition; a book imported from Standard Ebooks
+    carries a source block (scripts/import-standard-ebooks.mjs): its
+    translators, the edition, and for a work taken out of one of their
+    collections, that collection's title. The rest are Project Gutenberg
+    texts, which need no more than their name. -#}
+{#- A link in the source line would be a second control beside the i
+    button, and the details hold to the calm ceiling of four in the first
+    screen: where the i box carries the rights, the edition's link is in
+    the box and the line is plain words. -#}
+{%- macro src(url, text, plain) %}{% if plain %}{{ text | safe }}{% else %}<a href="{{ url }}">{{ text | safe }}</a>{% endif %}{% endmacro %}
+{%- set sourceRights %}
+{%- if book.kind == "speech" -%}{{ book.rightsReason }}
+{%- elif book.kind == "play" -%}The edition was first released on {{ book.released | readableDate }}. Its makers dedicate it to the public domain.
+{%- elif book.kind == "story" -%}The story is in the public domain.
+{%- elif book.source and book.source.name == "Standard Ebooks" -%}Its makers dedicate the edition to the public domain.
+{%- endif %}
+{%- endset %}
+{%- set sourceUrl = book.sourceUrl if book.kind else (book.source.url if book.source and book.source.name == "Standard Ebooks" else "") %}
+{%- set hasRights = (sourceRights | trim) != "" %}
+{%- set sourceLine %}
+{%- if book.kind == "speech" -%}
+Text from {{ src(book.sourceUrl, book.source, hasRights) }}{% if book.extract %}, which gives part of the speech{% endif %}.{% if book.reported %} As reported by {{ book.reported }}.{% endif %}{% if book.translator %} Translated by {{ book.translator | authorLinks | safe }}.{% endif %}
+{%- elif book.kind == "play" -%}
+Text from the {{ src(book.sourceUrl, "Standard Ebooks edition", hasRights) }}{% if book.sourceTitle != book.play %} of {{ book.sourceTitle | workTitle | safe }}{% endif %}.{% if book.translator %} Translated by {{ book.translator | authorLinks | safe }} in {{ book.translated }}.{% endif %}
+{%- elif book.kind == "story" -%}
+Text from {{ src(book.sourceUrl, book.source, hasRights) }}{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}.
+{%- elif book.source and book.source.name == "Standard Ebooks" -%}
+Text from the {{ src(book.source.url, "Standard Ebooks edition", hasRights) }}{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}.{% if book.source.translators and book.source.translators.length %} Translated by {% for t in book.source.translators %}{{ t | authorLinks | safe }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}.{% endif %}
+{%- else -%}
+Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
+{%- endif %}
+{%- endset %}
+
 <dialog class="dialog book-details" id="book-details" aria-labelledby="book-details-title">
   <div class="dialog__head">
     <h2 class="dialog__title" id="book-details-title">{{ book.title }}</h2>
     <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
   </div>
   <div class="dialog__body book-details__body">
+    {#- The head: the cover with its credit, the title above, the author and the year. -#}
     <div class="book-details__about{% if cv %} book-details__about--cover{% endif %}">
     {{ covers.sheet(cv, ("on the cover of " + cv.work) if cv and (cv.work | lower) != (book.title | lower) else "") }}
     <div class="book-details__facts">
   {% if book.kind == "speech" %}
-  {# Who gave it and when, the place and the occasion, its length, and
-     the edition it is typed from with why it may be published
+  {# Who gave it and when, the place and the occasion, and its kind
      (scripts/lib/speeches.json). #}
   <p class="book-details__byline">{{ book.author | authorLinks | safe }} · {{ book.dateText }}</p>
   {% if book.occasion %}<p class="book-details__meta">{{ book.occasion }}.</p>{% endif %}
-  <p class="book-details__meta">{% if book.place %}{{ book.place }} · {% endif %}{{ speechKinds[book.speechKind].one }} · {{ book.wordCount | num }} words{% if book.chapterCount > 1 %} in {{ book.chapterCount }} parts{% endif %}</p>
+  <p class="book-details__meta">{% if book.place %}{{ book.place }} · {% endif %}{{ speechKinds[book.speechKind].one }}</p>
   {% elif book.kind == "play" %}
-  {# Who wrote it and when, its kind and length, and the whole play in
-     the library when the library has it (scripts/lib/plays.json). #}
+  {# Who wrote it and when, its kind, and the whole play in the library
+     when the library has it (scripts/lib/plays.json). #}
   <p class="book-details__byline">{{ book.author | authorLinks | safe }} · {{ book.year }}</p>
-  <p class="book-details__meta">{{ playKinds[book.playKind].one }} · {{ book.wordCount | num }} words{% if book.chapterCount > 1 %} in {{ book.chapterCount }} scenes{% endif %}</p>
+  <p class="book-details__meta">{{ playKinds[book.playKind].one }}</p>
   {% if book.library and book.scene %}<p class="book-details__meta">From {{ book.libraryTitle | workTitle | safe }}, which is in the <a href="/library/{{ book.library }}/">library</a> whole.</p>{% elif book.library %}<p class="book-details__meta">Also in {{ book.libraryTitle | workTitle | safe }}, in the <a href="/library/{{ book.library }}/">library</a>.</p>{% endif %}
   {% else %}
   {% set shownYear = book | bookYear(bookMeta[book.slug]) %}
   <p class="book-details__byline">{{ book.author | authorLinks | safe }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {% endif %}
-  {% if book.kind == "story" %}
-  {# A story's length in words, counted from its text by the import
-     script, and where it first appeared. #}
-  <p class="book-details__meta">{{ book.wordCount | num }} words</p>
-  {% if book.firstPublished %}<p class="book-details__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
-  {% elif book.kind != "speech" and book.kind != "play" %}
-  {# The book's length in characters is on the list of books. #}
-  <p class="book-details__meta">{{ book.chapterCount }} chapter{% if book.chapterCount != 1 %}s{% endif %} · {{ book.paragraphCount | num }} paragraphs</p>
-  {% endif %}
-  {# How far it is typed, and the read mark (engine/reading.js), [hidden]
-     until the script below reads the profile, in the same moment it
-     writes the share typed. #}
-  <p class="book-details__meta"><strong id="book-progress">0%</strong> typed<span class="book-details__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-details__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ noun }} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
-  {# How long it takes to read and to type (partials/time.njk): at
-     40 wpm in the HTML, then at the person's recent speed, and the time
-     left from their place once they have started (the script below);
-     then the page's and the chapter's, kept in step with the page. #}
-  {{ time.line(book.charCount, book.wordCount, "book-details__meta book-details__time", "book-time") }}
-  {%- set firstPages = book | bookFirstPageCount %}
-  {%- set fp = book | bookFirstPage | textSize %}
-  {%- set partNoun = "chapter" if not oneOrParts else "part" %}
-  {%- set ch0 = book.chapters[0] %}
-  <p class="book-reader__time" id="book-page-time"{% if book.chapters.length == 1 and firstPages == 1 %} hidden{% endif %}><span id="book-page-time-page" data-time-scoped data-time-label="This page" data-time-chars="{{ fp.chars }}" data-time-words="{{ fp.words }}"{% if firstPages == 1 %} hidden{% endif %}>{{ "This page" | scopedTime(fp.chars, fp.words) }}</span>{% if book.chapters.length > 1 %} <span id="book-page-time-chapter" data-time-scoped data-time-label="This {{ partNoun }}" data-time-chars="{{ ch0.c }}" data-time-words="{{ ch0.w }}">{{ ("This " + partNoun) | scopedTime(ch0.c, ch0.w) }}</span>{% endif %}</p>
-  {# Where the text comes from. A speech names the edition and why it may
-     be published; a story, its edition, linked. A book imported from
-     Standard Ebooks carries a source block
-     (scripts/import-standard-ebooks.mjs): its translators, the edition,
-     and for a work taken out of one of their collections, that
-     collection's title. The rest are Project Gutenberg texts. #}
-  {% if book.kind == "speech" %}
-  <p class="book-details__credit">{% if book.reported %}As reported by {{ book.reported }}. {% endif %}{% if book.translator %}Translated by {{ book.translator | authorLinks | safe }}. {% endif %}Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.extract %}, which gives part of the speech{% endif %}. {{ book.rightsReason }}</p>
-  {% elif book.kind == "play" %}
-  {# The edition, dated by its first release, and its translator with
-     the year of the translation (notes/plays.md). #}
-  <p class="book-details__credit">{% if book.translator %}Translated by {{ book.translator | authorLinks | safe }} in {{ book.translated }}. {% endif %}Text from the <a href="{{ book.sourceUrl }}">Standard Ebooks edition</a>{% if book.sourceTitle != book.play %} of {{ book.sourceTitle | workTitle | safe }}{% endif %}, first released on {{ book.released | readableDate }}, which its makers dedicate to the public domain.</p>
-  {% elif book.kind == "story" %}
-  <p class="book-details__credit">Text from <a href="{{ book.sourceUrl }}">{{ book.source }}</a>{% if book.editionTitle %}, where it is titled &ldquo;{{ book.editionTitle }}&rdquo;{% endif %}. It is in the public domain.</p>
-  {% elif book.source and book.source.name == "Standard Ebooks" %}
-  <p class="book-details__credit">{% if book.source.translators and book.source.translators.length %}Translated by {% for t in book.source.translators %}{{ t | authorLinks | safe }}{% if loop.revindex == 2 %}{% if loop.length > 2 %}, and {% else %} and {% endif %}{% elif not loop.last %}, {% endif %}{% endfor %}. {% endif %}Text from the <a href="{{ book.source.url }}">Standard Ebooks edition</a>{% if book.source.only %} of {{ book.source.title | workTitle | safe }}{% endif %}, which its makers dedicate to the public domain.</p>
-  {% else %}
-  <p class="book-details__credit">Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.</p>
-  {% endif %}
+  {% if book.kind == "story" and book.firstPublished %}<p class="book-details__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
     </div>
+    </div>
+    {#- How far it is typed: a thin bar with the share typed (and the read
+        mark, engine/reading.js, [hidden] until the script below reads the
+        profile), and the counts as small figures beside it. -#}
+    <div class="book-details__progress">
+      <div class="book-details__bar" id="book-details-bar" role="progressbar" aria-label="Typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="book-details-bar-fill"></span></div>
+      <div class="book-details__progress-line">
+        <p class="book-details__meta book-details__typed"><strong id="book-progress">0%</strong> typed<span class="book-details__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-details__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ noun }} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
+        <p class="book-details__figures">
+          {%- if oneOrParts %}<span class="book-details__figure"><strong>{{ book.wordCount | num }}</strong> words</span>{% if nParts > 1 %}<span class="book-details__figure"><strong>{{ nParts | num }}</strong> {{ partWord }}</span>{% endif %}
+          {%- else %}<span class="book-details__figure"><strong>{{ book.chapterCount | num }}</strong> chapter{% if book.chapterCount != 1 %}s{% endif %}</span><span class="book-details__figure"><strong>{{ book.paragraphCount | num }}</strong> paragraphs</span>{% endif -%}
+        </p>
+      </div>
+    </div>
+    {#- How long it takes (partials/time.njk, util/time-fill.js): a row each
+        for the whole text, this chapter and this page, the Read and Type
+        columns at 40 wpm in the HTML, then at the person's recent speed,
+        and the time left from their place once they have started. The
+        chapter's and the page's follow the page (the script below). -#}
+    {%- set firstPages = book | bookFirstPageCount %}
+    {%- set fp = book | bookFirstPage | textSize %}
+    {%- set ch0 = book.chapters[0] %}
+    <div class="book-times">
+      <table class="book-times__table" id="book-times">
+        <caption class="visually-hidden">How long this {{ noun }} takes</caption>
+        <thead><tr><th scope="col"><span class="visually-hidden">Part of the {{ noun }}</span></th><th scope="col">Read</th><th scope="col">Type</th></tr></thead>
+        <tbody>
+          <tr id="book-time" data-time-row data-time-chars="{{ book.charCount }}" data-time-words="{{ book.wordCount }}"><th scope="row">{{ noun | capitalize }}</th><td data-time-cell="read">{{ book.wordCount | readCell }}</td><td data-time-cell="type">{{ book.charCount | typeCell }}</td></tr>
+          {%- if book.chapters.length > 1 %}
+          <tr id="book-time-chapter" data-time-row data-time-chars="{{ ch0.c }}" data-time-words="{{ ch0.w }}"><th scope="row">{{ partNoun | capitalize }}</th><td data-time-cell="read"></td><td data-time-cell="type"></td></tr>
+          {%- endif %}
+          <tr id="book-time-page" data-time-row data-time-chars="{{ fp.chars }}" data-time-words="{{ fp.words }}"{% if firstPages == 1 %} hidden{% endif %}><th scope="row">Page</th><td data-time-cell="read"></td><td data-time-cell="type"></td></tr>
+        </tbody>
+      </table>
+      <p class="book-times__note" data-time-note>Times at <span data-speed-wpm="{{ timeDefaultWpm }}">{{ timeDefaultWpm }} wpm</span>.</p>
     </div>
     {%- if site.accounts.enabled %}
     {#- Popular passages (release 74; plans/boards.md, "Release 74"): the
@@ -181,13 +218,17 @@
         to the end, each a test of that passage. Hidden until the account
         service answers with one counted at least once
         (pages/popular-passages.js); the build without accounts has none
-        of it (74.5 A). -#}
+        of it (74.5 A). How they are counted is in the section's i box. -#}
     <section class="glist__group book-details__popular" id="book-popular" aria-labelledby="book-popular-title" hidden>
-      <h3 class="glist__title" id="book-popular-title">Popular passages</h3>
+      <div class="book-details__sechead">
+        <h3 class="glist__title" id="book-popular-title">Popular passages</h3>
+        <a class="info-btn info-btn--hang" href="/guide/#privacy-settings" data-opens="book-popular-about" aria-haspopup="dialog" aria-label="About popular passages">{% inlineSvg "info" %}</a>
+      </div>
       <ul class="glist__rows" id="book-popular-list"></ul>
-      <p class="glist__footnote">Each counts the devices that highlighted it or typed it to the end, never who. A passage shows from its first count.</p>
     </section>
     {%- endif %}
+    {#- The source, at the foot, in quiet type: one line and the i button. -#}
+    <p class="book-details__credit">{{ sourceLine | trim | safe }}{% if sourceRights | trim %} <a class="info-btn info-btn--hang" href="/guide/#authors-and-sources" data-opens="book-source-about" aria-haspopup="dialog" aria-label="About where this text comes from">{% inlineSvg "info" %}</a>{% endif %}</p>
     <ul class="glist__rows book-details__actions">
       {# Wired by src/assets/js/share/share.js, which binds every
          button[data-share] on every page. Data only here. #}
@@ -208,6 +249,21 @@
     </ul>
   </div>
 </dialog>
+{#- The i boxes of the details, beside it so that they open over it
+    (components/info-button.css; the owner, December 5, 2026). -#}
+{%- if sourceRights | trim %}
+{% infoSheet "book-source-about", "About the source", "authors-and-sources" %}
+<p>{{ sourceRights | trim | safe }}</p>
+{%- if sourceUrl %}
+<p><a href="{{ sourceUrl }}">Open the edition</a></p>
+{%- endif %}
+{% endinfoSheet %}
+{%- endif %}
+{%- if site.accounts.enabled %}
+{% infoSheet "book-popular-about", "About popular passages", "privacy-settings" %}
+<p>Each passage counts the devices that highlighted it or typed it to the end, never who. A passage shows from its first count.</p>
+{% endinfoSheet %}
+{%- endif %}
 
 {#- The chapters, a quiet list under the head (plans/apple-sitewide.md,
     phase 1): a press opens one on the page below. The first eight are
@@ -428,6 +484,8 @@
   const resumeBtn = document.getElementById("book-resume");
   const resetBtn = document.getElementById("book-reset");
   const progressEl = document.getElementById("book-progress");
+  const detailsBar = document.getElementById("book-details-bar");
+  const detailsBarFill = document.getElementById("book-details-bar-fill");
 
   let chapterIx = 0;
   let pageIx = 0;
@@ -467,15 +525,14 @@
     return total > 0 ? Math.round((done / total) * 100) : 0;
   }
 
-  {#- The times (partials/time.njk, util/time-fill.js): the whole text's
-     in the header, with the time left from the typed marks once some
-     are typed and some are not; under the page, the page's and its
-     chapter's. A chapter's untyped share of its characters is the time
-     left in it. #}
+  {#- The times (partials/time.njk, util/time-fill.js): the details' table
+     has a row for the whole text, with the time left from the typed marks
+     once some are typed and some are not, and one for the chapter and
+     one for the page, kept in step with the page. A chapter's untyped
+     share of its characters is the time left in it. #}
   const timeHead = document.getElementById("book-time");
-  const timeFoot = document.getElementById("book-page-time");
-  const timePage = document.getElementById("book-page-time-page");
-  const timeChap = document.getElementById("book-page-time-chapter");
+  const timePage = document.getElementById("book-time-page");
+  const timeChap = document.getElementById("book-time-chapter");
   function paintTimes(paras) {
     if (timeHead) {
       let left = 0, done = 0, total = 0;
@@ -498,9 +555,7 @@
       timeChap.setAttribute("data-time-chars", String(c.c || 0));
       timeChap.setAttribute("data-time-words", String(c.w || 0));
     }
-    if (timeFoot) timeFoot.hidden = !!(timePage && timePage.hidden) && !timeChap;
     fillTimes(document.getElementById("book-details"));
-    if (timeFoot) fillTimes(timeFoot);
   }
 
   function escape(s){return String(s).replace(/[<>&"]/g,(c)=>({"<":"&lt;",">":"&gt;","&":"&amp;","\"":"&quot;"}[c]));}
@@ -515,6 +570,7 @@
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;
+    if (detailsBar) { detailsBar.setAttribute("aria-valuenow", String(totalProgress())); detailsBarFill.style.width = `${totalProgress()}%`; }
     paintHead();
     paintTimes();
     {#- A page painted while a dialog is open (its text arriving late)

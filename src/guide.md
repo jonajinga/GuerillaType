@@ -53,6 +53,7 @@ cta:
 {% include "partials/guide/new-to-touch-typing.md" %}
 {% include "partials/guide/practice-modes.md" %}
 {% include "partials/guide/dictation.md" %}
+{% include "partials/guide/dispatcher.md" %}
 {% include "partials/guide/more-modes.md" %}
 {% include "partials/guide/endless-runs.md" %}
 {% include "partials/guide/endurance.md" %}
@@ -73,6 +74,7 @@ cta:
 {% include "partials/guide/facts.md" %}
 {% include "partials/guide/rhymes-and-tongue-twisters.md" %}
 {% include "partials/guide/wikipedia.md" %}
+{% include "partials/guide/encyclopedia.md" %}
 {% include "partials/guide/quotes-idioms-parables-and-poems.md" %}
 {% include "partials/guide/reading.md" %}
 {% include "partials/guide/tags-presets-and-favorites.md" %}

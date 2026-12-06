@@ -58,6 +58,13 @@ if (document.querySelector("[data-time-est], [data-time-type], [data-time-basis]
    control marked data-opens its dialog (util/opens.js). */
 wireOpens();
 
+/* An item page's way back goes where the person came from (release 284;
+   util/back-trail.js). The reader's own link is set in read-boot.js. */
+{
+  const crumb = document.querySelector("nav.breadcrumbs .breadcrumbs__link");
+  if (crumb && crumb.lastElementChild) import("./util/back-trail.js").then((m) => m.applyBackTrail(crumb, crumb.lastElementChild, crumb.textContent.trim())).catch(() => {});
+}
+
 /* A picture of a work, larger (util/picture-viewer.js): a cover on an
    item's page, or a list's thumbnail. Loaded on the first click. */
 document.addEventListener("click", (e) => {
@@ -510,6 +517,11 @@ const map = {
   /* The proverbs and the riddles, on the same list (release 215). */
   proverbs: () => import("./pages/corpus-boot.js" + _v),
   riddles: () => import("./pages/corpus-boot.js" + _v),
+  /* The letters and the myths, on the same list (release 262). */
+  correspondence: () => import("./pages/corpus-boot.js" + _v),
+  myths: () => import("./pages/corpus-boot.js" + _v),
+  /* The recipes, on the same list (release 263). */
+  recipes: () => import("./pages/corpus-boot.js" + _v),
   wikipedia: () => import("./pages/wikipedia-boot.js" + _v),
   "share-result": () => import("./pages/share-boot.js" + _v),
   "public-profile": () => import("./pages/u-boot.js" + _v),

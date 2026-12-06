@@ -40,10 +40,11 @@
      device out would subtract its work from the totals. */
 
 import { getDeviceId, KEY_SYNC_DIRTY, KEY_SYNC_DELETES, KEY_SYNC_AT, KEY_SYNC_MANIFEST, KEY_SYNC_SENDING, KEY_SYNC_PUSHED_248 } from "../storage.js";
-import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId } from "../profiles.js";
+import { getProfiles, saveProfiles, getActiveId, setActiveId, newProfile, upgradeProfile, runningProfileId, deleteProfile } from "../profiles.js";
 import { apiFetch, apiRaw, ApiError } from "../net/api.js";
 import { mergeRemote, toBlob } from "./merge.js";
 import { planSync, describeSync, lastActivity } from "./reconcile.js";
+import { joinProfiles, runsOf } from "./join.js";
 import { readSession } from "../auth/session.js";
 import { pack, unpack } from "./bytes.js";
 import { nowMs as clockNowMs } from "../util/clock.js";
@@ -84,7 +85,9 @@ let timer = null;
 let selfSaving = false;   // true while THIS module writes the profiles
 let wired = false;
 
-let state = { status: "off", at: null, message: "", failed: [] };
+/* `offers`: Defaults with work in them that the person is asked about
+   (reconcile.js, "offer-join"), as { id, into, intoName, runs }. */
+let state = { status: "off", at: null, message: "", failed: [], offers: [] };
 /* How long a cycle's news (a profile brought here, removed or now on
    this device only) stays on the card through the quiet cycles after it. */
 const NEWS_MS = 10 * 60 * 1000;
@@ -448,6 +451,7 @@ async function cycle() {
 
   // 4. Fold in and save: one step, no awaits. See the note at the top.
   const applied = apply(manifest, fetched, failedIds, deviceId, result);
+  result.offers = applied.offers || [];
   if (applied.noRoom) {
     setState({
       status: "error",
@@ -540,6 +544,7 @@ async function cycle() {
     at: new Date(now).toISOString(),
     message: quiet && news ? news : said,
     failed: result.failed,
+    offers: result.offers,
   });
   try { window.dispatchEvent(new CustomEvent("gt:synced", { detail: { changed: applied.changed, result } })); } catch {}
   return result;
@@ -556,6 +561,7 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
   const byId = new Map(before.map((p) => [p.id, p]));
   const order = before.map((p) => p.id);
   const uploads = [];
+  const offers = [];
   let changed = false;
   // A step that needs a download this cycle did not make: next time.
   const later = (id) => { if (!failedIds.has(id)) runAgain = true; };
@@ -564,6 +570,16 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
     const got = fetched.get(step.id);
 
     if (step.action === "keep-local") continue;
+
+    /* A Default with work in it, and the account has a profile: ask.
+       Nothing here is changed, uploaded or removed until the person
+       answers (joinOffer, keepBoth). The profile it would join is
+       adopted by its own step, so it is here to join into. */
+    if (step.action === "offer-join") {
+      const p = byId.get(step.id);
+      if (p) offers.push({ id: step.id, into: step.into, runs: runsOf(p) });
+      continue;
+    }
 
     /* Taken out of the account on another device with Keep on this
        device only (41c.1): the copy here stays, on this device only. */
@@ -685,7 +701,13 @@ function apply(manifest, fetched, failedIds, deviceId, result) {
     }
     refreshTheme(activeBefore, list.find((p) => p.id === getActiveId()));
   }
-  return { uploads, changed };
+  const named = new Map((manifest.profiles || []).filter((r) => r && r.id).map((r) => [r.id, r.name]));
+  const now = getProfiles();
+  for (const o of offers) {
+    const t = now.find((x) => x.id === o.into);
+    o.intoName = (t && t.name) || named.get(o.into) || "your profile";
+  }
+  return { uploads, changed, offers };
 }
 
 /* Errors after which there is no point trying the next profile: the
@@ -816,6 +838,54 @@ export function decide(profileId, choice) {
   writeJson(KEY_SYNC_DELETES, rest, !rest.length);
   try { window.dispatchEvent(new CustomEvent("gt:sync-profile-switched", { detail: { id: profileId, choice } })); } catch {}
   return syncNow();
+}
+
+/* The answers to an offer (reconcile.js, "offer-join"), from the
+   Account page.
+
+   JOIN: the Default's work is folded into the profile used last (join.js)
+   and the Default is removed from this device in the same write, by the
+   path a deletion takes (deleteProfile). It was never in the account, so
+   nothing is queued to delete there. The profile joined becomes the open
+   one, is marked for upload, and a sync follows. Resolves to { ok } or
+   { ok: false, message }. A run that is typing now, or a profile that has
+   not come down yet, waits: nothing is changed. */
+export function joinOffer(id, into) {
+  if (!user) return Promise.resolve({ ok: false, message: "Sign in first." });
+  const list = getProfiles();
+  const from = list.find((p) => p.id === id);
+  const to = list.find((p) => p.id === into);
+  if (!from) return Promise.resolve({ ok: true });
+  if (!to || !isMine(to)) return Promise.resolve({ ok: false, message: "That profile has not come to this device yet. Try again in a moment." });
+  if (id === runningProfileId()) return Promise.resolve({ ok: false, message: "A test is running in that profile. Finish it, then try again." });
+  const merged = joinProfiles(to, from, { deviceId: getDeviceId(), now: clockNowMs() });
+  const before = list.find((p) => p.id === getActiveId()) || null;
+  selfSaving = true;
+  let saved = false;
+  try { saved = saveProfiles(list.filter((p) => p.id !== id).map((p) => (p.id === into ? merged : p))); } finally { selfSaving = false; }
+  if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that, so nothing changed. Free some space and try again." });
+  clearDirty(id, ANY);
+  deleteProfile(id);
+  setActiveId(into);
+  refreshTheme(before, merged);
+  markDirty([into]);
+  return syncNow().then(() => ({ ok: true }), () => ({ ok: true }));
+}
+
+/* KEEP BOTH: the Default is not asked about again, and joins the account
+   as a profile of its own, as it did before the offer. */
+export function keepBoth(id) {
+  if (!user) return Promise.resolve({ ok: false, message: "Sign in first." });
+  const list = getProfiles();
+  const i = list.findIndex((p) => p.id === id);
+  if (i < 0) return Promise.resolve({ ok: true });
+  list[i] = { ...list[i], sync: { ...(list[i].sync || {}), joinDeclined: true } };
+  selfSaving = true;
+  let saved = false;
+  try { saved = saveProfiles(list); } finally { selfSaving = false; }
+  if (!saved) return Promise.resolve({ ok: false, message: "This browser has no room left to save that choice, so nothing changed. Free some space and try again." });
+  setState({ offers: (state.offers || []).filter((o) => o.id !== id) });
+  return syncNow().then(() => ({ ok: true }), () => ({ ok: true }));
 }
 
 function onProfilesSaved(ev) {
@@ -973,7 +1043,7 @@ export function stopSync() {
   ready.clear();
   runAgain = false;
   mustRun = false;
-  setState({ status: "off", at: null, message: "", failed: [] });
+  setState({ status: "off", at: null, message: "", failed: [], offers: [] });
 }
 
 /* The account was deleted. Nothing on this device is in an account any

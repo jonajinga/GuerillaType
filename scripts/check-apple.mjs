@@ -35,7 +35,7 @@
 
      W. The page does not scroll sideways.
      P. Every link, button and switch option inside a part (ap-title,
-        ap-rows, ap-tiles, ap-seg, ap-shelf, ap-pair, ap-links, ap-empty)
+        ap-rows, ap-tiles, ap-seg, ap-shelf, ap-pair, ap-empty)
         is at least 44 px tall, or 24 px for a link inside a sentence.
 
    STILL lists the pages not yet moved, each with the family that moves
@@ -211,7 +211,7 @@ if (B) {
         const r = await page.evaluate(() => {
           const wide = document.documentElement.scrollWidth - document.documentElement.clientWidth;
           const small = [];
-          const parts = document.querySelectorAll(".ap-title, .ap-rows, .ap-tiles, .ap-seg, .ap-shelf, .ap-pair, .ap-links, .ap-empty");
+          const parts = document.querySelectorAll(".ap-title, .ap-rows, .ap-tiles, .ap-seg, .ap-shelf, .ap-pair, .ap-empty");
           for (const part of parts) for (const el of part.querySelectorAll("a[href], button, label.glist__row")) {
             const b = el.getBoundingClientRect();
             if (!b.width || !b.height || getComputedStyle(el).visibility === "hidden") continue;

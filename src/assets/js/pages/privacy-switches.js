@@ -1,5 +1,6 @@
 /* Settings, Privacy, What shows you to other people (release 203):
-   Show me in Discover and List my open duels. Each is on from the start
+   Show me in Discover and List my open duels, and Show my season honors
+   (release 270). Each is on from the start
    and kept by the account service (GET and PUT /friends/discover/pref,
    GET and PUT /duels/listing), so a switch here and the same switch on
    Discover are one. With accounts only, signed in only; each is put back
@@ -10,6 +11,8 @@ import { bootAccount, getAccount, onAccountChange } from "../account.js";
 const SWITCHES = [
   { id: "privacy-discover", read: (m) => m.getDiscoverOn, write: (m) => m.setDiscoverOn, api: "../net/social-api.js" },
   { id: "privacy-open-listed", read: (m) => m.getOpenListing, write: (m) => m.setOpenListing, api: "../net/inbox-api.js" },
+  /* Release 270: Show my season honors, the switch on Your public page. */
+  { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: "../net/lb-api.js" },
 ];
 
 export function mountPrivacySwitches({ signal } = {}) {

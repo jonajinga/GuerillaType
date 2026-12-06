@@ -79,7 +79,7 @@ const READ_AFTER_MS = 1000;
 /* The kinds whose typed mark the reader page shows, as their own pages
    do (partials/corpus/detail-actions.njk). */
 const MARK_KINDS = new Set(["quote", "idiom", "poem", "parable"]);
-const NOUN = { book: "book", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
+const NOUN = { book: "book", myth: "myth", recipe: "recipe", correspondence: "letter", poem: "poem", parable: "parable", quote: "quote", idiom: "idiom", wiki: "article", eb: "article", song: "song", rhyme: "rhyme", twister: "tongue twister", selftalk: "line", fact: "fact" };
 
 /* A row of the reader's More: an icon and its words, as the test's More
    draws one (components/test-bar.css, .more-menu). read-boot.js builds
@@ -368,7 +368,7 @@ export function mountReader(host, opts) {
   }
   /* A quote's and an idiom's own line comes after the text (doc.byline,
      doc.note, below); a poem's, a parable's and a book's under the title. */
-  const lineFirst = kind === "poem" || kind === "parable" || isBook;
+  const lineFirst = kind === "poem" || kind === "parable" || kind === "myth" || kind === "recipe" || kind === "correspondence" || isBook;
   /* On the practice page a book's author is under the typing text, and
      its title is in the way back; the reader starts at the chapter. */
   if (byline && lineFirst && !(isBook && o.heading === 0)) headHtml += `<p class="reader__byline">${esc(byline)}</p>`;
@@ -556,6 +556,10 @@ export function mountReader(host, opts) {
     chapterHead.classList.toggle("visually-hidden", o.quietChapter === c);
     paintPager();
     stopEnd();
+    /* A long chapter keeps the window's height while its text comes, so
+       the chapter buttons and the end controls under it are not in view
+       to be pushed down when it arrives (release 285). */
+    body.toggleAttribute("data-reserve", (o.book.chapters[c].n || 0) >= 12);
     body.innerHTML = `<p class="reader__status">Loading this ${chap}.</p>`;
     paras = [];
     let texts;
@@ -576,6 +580,7 @@ export function mountReader(host, opts) {
     tpHere = typingIn(c, list);
     if (!cursor && tpHere) cursor = { ch: c, para: tpHere.para, part: 0, char: tpHere.char, atStart: false };
     paint(list, cursor);
+    body.removeAttribute("data-reserve");
     if (o.onChapter) o.onChapter(c);
     if (at != null) goTo(at, false);
     return true;

@@ -427,8 +427,8 @@ console.log("\nE. every kind of result, each opening its own page");
       const hit = rows.find((r) => r.href === m.href);
       if (!hit || hit.title !== m.label || hit.sub !== "Practice") lost.push(`${m.label}: ${hit ? JSON.stringify(hit) : "not found"}`);
     }
-    /* 15: Number pad joined in release 217, and Proverbs and Riddles left for the Library's lists in release 215. */
-    chk(modes.length === 15 && lost.length === 0, `E. each of the ${modes.length} modes the Practice menu names comes up by its name, says Practice, and opens the mode (release 185)`, lost.join(" | "));
+    /* 16: Number pad joined in release 217, Word ladder in release 263, and Proverbs and Riddles left for the Library's lists in release 215. */
+    chk(modes.length === 16 && lost.length === 0, `E. each of the ${modes.length} modes the Practice menu names comes up by its name, says Practice, and opens the mode (release 185)`, lost.join(" | "));
   }
   await ctx.close();
 }
@@ -501,7 +501,7 @@ console.log("\nI. the search page");
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
     /* A group draws its first 50, and Show all says how many it holds
        (owner, 16 November 2026: search was slow). */
-    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
+    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Encyclopedia articles", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Letters", "Myths", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
     chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words, then its author and work`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));
