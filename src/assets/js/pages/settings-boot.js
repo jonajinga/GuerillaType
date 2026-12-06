@@ -374,6 +374,8 @@ export async function mountSettings({ signal } = {}) {
     /* Fireworks on a new personal best, on. */
     "bestFireworks",
     "errorSoundAlone", "teasing",
+    /* The quieter sound as a key comes up, with Your keyboard (release K4), on. */
+    "soundRelease",
     /* Mute all sounds (util/sound-switch.js), off. */
     "soundMuted",
   ];
@@ -477,7 +479,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur", "soundRelease"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -863,6 +865,14 @@ export async function mountSettings({ signal } = {}) {
     /* Sound preview box: every key typed in it plays the theme as it
        is currently chosen; Backspace plays the error sound. Keystrokes
        are user gestures, so the AudioContext may start here. */
+    /* The release sound's row shows only with Your keyboard (release K4). */
+    const relRow = document.getElementById("pref-soundRelease-row");
+    const keySound = document.getElementById("pref-soundTheme");
+    if (relRow && keySound) {
+      const showRelease = () => { relRow.hidden = keySound.value !== "keyboard"; };
+      keySound.addEventListener("change", showRelease);
+      showRelease();
+    }
     const box = document.getElementById("sound-preview");
     if (box) {
       import("../engine/sounds.js").then((S) => {
@@ -872,9 +882,10 @@ export async function mountSettings({ signal } = {}) {
           volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
           haptics: !!(document.getElementById("pref-haptics") || {}).checked,
           errorAlone: !!(document.getElementById("pref-errorSoundAlone") || {}).checked,
+          release: (document.getElementById("pref-soundRelease") || { checked: true }).checked,
         });
         apply();
-        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone"].forEach((id) => {
+        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone", "pref-soundRelease"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
         });
@@ -930,7 +941,13 @@ export async function mountSettings({ signal } = {}) {
         }
         box.addEventListener("keydown", (e) => {
           if (e.key === "Backspace") S.playMistake();
-          else if (e.key.length === 1) S.playKey();
+          else if (e.key === "Shift" && S.keyboardSoundOn()) S.playKey(e.key);
+          else if (e.key.length === 1 || (e.key === "Enter" && S.keyboardSoundOn())) S.playKey(e.key);
+        });
+        /* With Your keyboard, keys come up with their quieter sound too. */
+        box.addEventListener("keyup", (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !["Enter", "Shift"].includes(e.key))) return;
+          S.playRelease(e.key);
         });
       }).catch(() => {});
     }
@@ -1428,6 +1445,9 @@ export async function mountSettings({ signal } = {}) {
     if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
     const tagRow = document.getElementById("pref-paceCaretTag-row");
     if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
+    const relRow = document.getElementById("pref-soundRelease-row");
+    const keySound = document.getElementById("pref-soundTheme");
+    if (relRow && keySound) relRow.hidden = keySound.value !== "keyboard";
     if (window.applyTypingSizing) window.applyTypingSizing(prefs);
     if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
     if (window.applyTextLayout) window.applyTextLayout(prefs);

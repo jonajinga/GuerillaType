@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 315
 date: 2026-12-06
-order: 999
+order: 343
 title: "One cursor choice"
 labels: [settings, look-and-sound]
 ---

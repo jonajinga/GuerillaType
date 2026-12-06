@@ -129,7 +129,7 @@ export function writeLiveSpeed(on) {
    background picture (look.js and backdrop.js), the key sound
    (engine/sounds.js) and the background sound (bg-sound-ui.js). Everything else is read by the typing test
    itself, when it starts. */
-const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics", "errorSoundAlone"]);
+const SOUND_KEYS = new Set(["soundTheme", "errorSound", "soundVolume", "haptics", "errorSoundAlone", "soundRelease"]);
 /* The background sound (bg-sound-ui.js), which plays on the typing
    pages and in the reader. */
 const BG_KEYS = new Set(["bgSound", "bgVolume", "bgFirstKey"]);

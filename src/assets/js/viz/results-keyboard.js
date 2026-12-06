@@ -54,5 +54,5 @@ export function slowKeyboardHtml(keys, layoutId) {
     parts.push(`<g${attrs}><rect class="results__slowkb-cap" x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ry="3"/>${label ? `<text class="results__slowkb-lbl" x="${x + w / 2}" y="${y + CELL_H / 2 + 2}">${esc(label)}</text>` : ""}</g>`);
   }
   return `<svg class="results__slowkb" viewBox="${viewBoxFor(layoutId, LOOK)}" role="img" aria-label="${esc(slowKeysSentence(keys))}" focusable="false">${parts.join("")}</svg>`
-    + `<p class="results__weakavg" id="results-slowkb-note">The warmer the key, the more it slowed you down. A dashed edge means you missed it.</p>`;
+    + `<p class="results__slowkb-note" id="results-slowkb-note">The warmer the key, the more it slowed you down. A dashed edge means you missed it.</p>`;
 }

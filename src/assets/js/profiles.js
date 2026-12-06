@@ -35,6 +35,7 @@ const DEFAULT_PREFERENCES = {
   // A profile made before this keeps the value it has stored.
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
+  soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
   showTicker: false,
   reportFrequency: "word",
   hideUI: false, hideToolbar: false, autoScroll: true, ignoreCapitalization: false,
@@ -208,6 +209,11 @@ const DEFAULT_PREFERENCES = {
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
      see the keys would otherwise watch it go. */
   keyboardHidden: false,
+  /* The keyboard's lights while a test runs (release K3): "calm" lets the
+     calm lights show and keeps every light quiet; "effects" is for the
+     livelier lights, which the keyboard does not have yet, so for now it
+     changes nothing. A choice of the person's, not part of a build
+     (keyboards/build.js). */
   /* Use the plain keyboard (release 306): the keyboard on your desk skins
      the on-screen keyboard and the key map in Stats unless this is on
      (keyboards/skin.js). Off. With no keyboard on the desk nothing changes. */
@@ -1100,7 +1106,7 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters"],
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters", "keyboard"],
 };
 function resetGroup(cur, defaults, keep) {
   const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
@@ -1133,7 +1139,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture", "outfit", "kits"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture", "outfit", "kits", "keyboard"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
    or a small list or map of those (auto-advance). Anything larger is

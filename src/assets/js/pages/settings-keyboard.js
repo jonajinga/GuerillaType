@@ -19,6 +19,7 @@
 import { getActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { keyboardLook, viewBoxFor, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
+import { buildLook, keepsPlain } from "../keyboards/build.js";
 
 const LISTS = [["keyboardShape", "shape"], ["keyboardLabels", "labels"], ["keyboardKeys", "keys"]];
 const $ = (id) => document.getElementById(id);
@@ -33,7 +34,7 @@ export function patchKeyboardBox() {
     const layout = drawnLayout(pr, ($("set-layout") && $("set-layout").value) || (p.settings || {}).layout || "qwerty");
     /* The desk keyboard's colors, kept for the first paint (keyboards/
        skin.js), are dropped when the plain keyboard is chosen. */
-    if (pr.plainKeyboard === true) localStorage.removeItem("tt:kb-skin");
+    if (keepsPlain(pr)) localStorage.removeItem("tt:kb-skin");
     const had = localStorage.getItem("tt:first-test");
     const rec = (had ? JSON.parse(had) : null) || {};
     const k = pr.showVirtualKeyboard === true && pr.mobileKeyboard !== true;
@@ -41,7 +42,8 @@ export function patchKeyboardBox() {
     rec.k = k ? 1 : 0;
     if (pr.mobileKeyboard === true) rec.tk = 1; else delete rec.tk;
     if (k) {
-      const look = keyboardLook(pr);
+      /* The form of the active build, where it chose one (keyboards/build.js). */
+      const look = buildLook(pr, keyboardLook(pr));
       rec.kv = viewBoxFor(layout, look);
       rec.kl = boxKey(layout, look);
     } else {

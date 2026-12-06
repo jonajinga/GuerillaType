@@ -266,7 +266,7 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    preview and rematch routes and migration 0058, the /d/ link preview,
    and, with accounts against a stand-in service, the maker's run as a
    second cursor; and that a build without accounts says none of it. */
-const BOTH_BUILDS = ["page-meta", "ranks", "missions", "depot", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+const BOTH_BUILDS = ["workbench", "page-meta", "ranks", "missions", "depot", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */

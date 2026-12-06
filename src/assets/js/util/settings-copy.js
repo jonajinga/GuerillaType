@@ -1372,10 +1372,16 @@ const SOUND = {
           label: "Sound theme",
           shortLabel: "Key sound",
           startLabel: "Key sound",
-          hint: "A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.",
+          hint: "A sound for each key you press. Your keyboard sounds the way the keyboard you built in the workbench feels, and its case colors the tone. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.",
           guide: "sound-settings",
           oldNames: [],
           choicesFrom: "src/_data/soundThemes.js",
+        },
+        "pref-soundRelease": {
+          label: "Sound as a key comes up",
+          hint: "With the key sound Your keyboard, each key makes a quieter sound as it comes up. Turn this off to hear only the keys going down. Shown only when Your keyboard is the key sound.",
+          guide: "sound-settings",
+          oldNames: [],
         },
         "pref-errorSound": {
           label: "Error sound",
@@ -1411,7 +1417,7 @@ const SOUND = {
         },
         "pref-haptics": {
           label: "Buzz on a mistake",
-          hint: "A short buzz when you press a wrong key, on a phone that can buzz. It works with the sound off.",
+          hint: "A short buzz when you press a wrong key, on a phone that can buzz. It works with the sound off. With the key sound Your keyboard, each key buzzes in a pattern for its feel.",
           guide: "sound-settings",
           oldNames: [],
         },

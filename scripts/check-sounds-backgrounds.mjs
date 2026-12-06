@@ -114,8 +114,9 @@ const synth = S.SOUND_THEMES.filter((t) => t.kind === "synth");
 const recorded = S.SOUND_THEMES.filter((t) => t.kind === "recorded");
 chk(synth.length >= 28, `at least 28 themes made in the browser (${synth.length})`);
 chk(recorded.length >= 11, `at least 11 recorded sets (${recorded.length})`);
+chk(S.SOUND_THEMES.filter((t) => t.kind === "keyboard").map((t) => t.id).join() === "keyboard" && S.SOUND_THEMES[1].id === "keyboard", "Your keyboard is one sound, right after Off, and is neither made nor recorded")
 chk(new Set(S.SOUND_THEMES.map((t) => t.id)).size === S.SOUND_THEMES.length, "sound theme ids are unique");
-chk(S.SOUND_THEMES.every((t) => ["off", "synth", "recorded"].includes(t.kind)), "every theme says what kind it is");
+chk(S.SOUND_THEMES.every((t) => ["off", "keyboard", "synth", "recorded"].includes(t.kind)), "every theme says what kind it is");
 const soundDir = path.join(ROOT, "src/assets/sounds");
 const soundFiles = fs.readdirSync(soundDir);
 let soundBytes = 0;
@@ -532,6 +533,56 @@ if (!BASE) {
     }
     chk(silent.length === 0, `Play a sample plays every sound in the list (${S.SOUND_THEMES.length - 1})`, silent.join(" "));
     chk(standIn.length === 0, `for each recorded set (${recorded.length}) it plays one of the set's own cuts, not the stand-in`, standIn.join(" "));
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
+  /* ---- Your keyboard (release K4): a voice for each feel, colored by the case ---- */
+  {
+    const { context, page, errors } = await fresh();
+    await page.goto(BASE + "/privacy/");
+    await page.mouse.click(5, 300);
+    const r = await page.evaluate(async () => {
+      const S = await import("/assets/js/engine/sounds.js");
+      const nodes = (f) => { const b = window.__audio.osc + window.__audio.buf; f(); return window.__audio.osc + window.__audio.buf - b; };
+      const real = Math.random; Math.random = () => 0.37;
+      const out = { feel: {}, key: {}, material: {}, up: {}, pitch: [], threw: null };
+      try {
+        S.setSoundPrefs({ theme: "keyboard", volume: 0.5, release: true, haptics: false });
+        for (const feel of ["linear", "tactile", "clicky"]) out.feel[feel] = nodes(() => S.previewKeyboardKey("a", { feel, material: "plastic" }));
+        for (const k of ["a", " ", "Enter", "Shift", "Backspace"]) out.key[k] = nodes(() => S.previewKeyboardKey(k, { feel: "linear", material: "plastic" }));
+        for (const m of ["plastic", "wood", "metal", "acrylic"]) out.material[m] = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: m }));
+        out.up.on = nodes(() => S.playRelease("a"));
+        S.setSoundPrefs({ release: false });
+        out.up.off = nodes(() => S.playRelease("a"));
+        out.up.offPreview = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic" }, true));
+        S.setSoundPrefs({ release: true, volume: 0 });
+        out.up.mute = nodes(() => S.playKey("a")) + nodes(() => S.playRelease("a"));
+        S.setSoundPrefs({ theme: "click", volume: 0.5 });
+        out.up.other = nodes(() => S.playRelease("a"));
+        out.up.otherOn = S.releaseSoundOn();
+        /* a vibration pattern for each feel, only with haptics on */
+        S.setSoundPrefs({ theme: "keyboard", volume: 0.5, haptics: true });
+        const buzzes = [];
+        Object.defineProperty(navigator, "vibrate", { value: (p) => { buzzes.push(JSON.stringify(p)); return true; }, configurable: true });
+        for (const feel of ["linear", "tactile", "clicky"]) { S.setSoundPrefs({ feel }); S.playKey("a"); }
+        out.buzz = buzzes.slice();
+        S.setSoundPrefs({ haptics: false }); buzzes.length = 0; S.playKey("a");
+        out.buzzOff = buzzes.length;
+        out.prefs = S.soundPrefsOf({ soundTheme: "keyboard", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } });
+        out.prefsDefault = S.soundPrefsOf({ soundTheme: "keyboard" });
+      } catch (e) { out.threw = String(e); }
+      Math.random = real;
+      return out;
+    });
+    chk(!r.threw, "Your keyboard plays without an error", r.threw);
+    chk(Object.values(r.feel).every((n) => n >= 2 && n <= 8), `each feel is a few nodes a key (${JSON.stringify(r.feel)})`);
+    chk(r.key[" "] > r.key.a && r.key.Enter > r.key.a && r.key.Shift > r.key.a && r.key.Backspace > r.key.a, `the space bar, Enter, Shift and Backspace add a rattle (${JSON.stringify(r.key)})`);
+    chk(r.material.metal > r.material.plastic && r.material.acrylic > r.material.plastic && r.material.wood >= 2, `metal rings and acrylic sounds hollow, with a note more than plastic (${JSON.stringify(r.material)})`);
+    chk(r.up.on >= 2 && r.up.off === 0 && r.up.offPreview === 0, `the release sound plays, and does not with its switch off (${JSON.stringify(r.up)})`);
+    chk(r.up.mute === 0 && r.up.other === 0 && r.up.otherOn === false, "at volume 0 or with another key sound, Your keyboard makes no sound");
+    chk(JSON.stringify(r.buzz) === JSON.stringify(["[8]", "[10,16,6]", "[5,14,5]"]) && r.buzzOff === 0, `each feel has its own buzz with haptics on, and none with them off (${r.buzz})`);
+    chk(r.prefs.feel === "clicky" && r.prefs.release === true && r.prefsDefault.feel === "linear", `the build's feel reaches the sound's settings (${r.prefs.feel}, then ${r.prefsDefault.feel} with no build)`);
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));
     await context.close();
   }
