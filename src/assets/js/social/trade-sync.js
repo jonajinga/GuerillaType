@@ -23,7 +23,7 @@
 
 import { getActive, updateActive } from "../profiles.js";
 import { depotOf, ledgerOf, cleanTrade, itemById, priceOf, ownedIds, owns, purchasesOf, withPurchase } from "../engine/depot.js";
-import { priceOfKey } from "../engine/quarters.js";
+import { priceOfKey, isSellableKey, sellPriceOfKey, heldKeys, withKey, purchasesQ, salesQ } from "../engine/quarters.js";
 import { periodEnd, sinceImport } from "../engine/trading-post.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { OUTFIT_EVENT } from "./my-outfit.js";
@@ -62,7 +62,14 @@ export function countHere(now = new Date()) {
   const held = new Set(ownedIds(p));
   const bought = {};
   for (const b of purchasesOf(dep)) if (held.has(b.id) && (!bought[b.id] || b.at > bought[b.id].at)) bought[b.id] = { at: b.at };
-  const sold = l.sold.map((x) => ({ item: x.id, at: x.at }));
+  /* Your quarters (release 302): every step, kind, style, thing and
+     frame bought, the things and frames still held at their latest
+     purchase, and each thing or frame sold back, so the import counts
+     what each sale lost as it does for gear. */
+  const heldQ = heldKeys(p);
+  for (const k of Object.keys(dep.bought)) if (priceOfKey(k) && !isSellableKey(k)) bought[k] = { at: typeof dep.bought[k].at === "string" ? dep.bought[k].at : "" };
+  for (const b of purchasesQ(p)) if (heldQ.has(b.id) && (!bought[b.id] || b.at > bought[b.id].at)) bought[b.id] = { at: b.at };
+  const sold = [...l.sold.map((x) => ({ item: x.id, at: x.at })), ...salesQ(p).map((x) => ({ item: x.id, at: x.at }))];
   const drops = {};
   for (const d of l.drops) drops[d.day] = { n: d.coins };
   return { bought, sold, earned: l.earned.map((e) => e.id), drops };
@@ -89,16 +96,23 @@ export function fold(view) {
   const quarters = (view && Array.isArray(view.quarters)) ? view.quarters : [];
   if (view && Number.isInteger(view.coins)) keepPurse(view.coins);
   const p = getActive();
-  if (!p || (!list.length && !items.length && !quarters.length)) return false;
+  if (!p || (!list.length && !items.length && !quarters.length && !(view && Array.isArray(view.things) && view.things.length))) return false;
   const dep0 = depotOf(p);
   const fresh = list.map((t) => [t.id, cleanTrade(t.id, t)]).filter(([id, c]) => c && !dep0.trades[id]);
   const bought = items.filter((i) => i && i.how === "buy" && typeof i.id === "string" && itemById(i.id) && !owns(p, i.id));
-  const builtHere = quarters.filter((k) => k && typeof k.key === "string" && priceOfKey(k.key) && !dep0.bought[k.key]);
-  if (!fresh.length && !bought.length && !builtHere.length) return false;
+  const builtHere = quarters.filter((k) => k && typeof k.key === "string" && priceOfKey(k.key) && !isSellableKey(k.key) && !dep0.bought[k.key]);
+  /* A thing or frame bought through the service, here or on another
+     device, that this browser does not hold: its purchase, as a gear
+     purchase is (a later one after a sale back is its own record). */
+  const things = (view && Array.isArray(view.things)) ? view.things : [];
+  const heldQ = heldKeys(p);
+  const boughtQ = things.filter((t) => t && t.how === "buy" && typeof t.key === "string" && isSellableKey(t.key) && !heldQ.has(t.key));
+  if (!fresh.length && !bought.length && !builtHere.length && !boughtQ.length) return false;
   const saved = updateActive((q) => {
     const dep = depotOf(q);
     for (const [id, c] of fresh) dep.trades[id] = c;
     for (const i of bought) if (!owns({ ...q, depot: dep }, i.id)) withPurchase(dep, i.id, typeof i.gotAt === "string" ? i.gotAt : new Date().toISOString(), priceOf(itemById(i.id)));
+    for (const t of boughtQ) if (!heldKeys({ ...q, depot: dep }).has(t.key)) withKey(dep, t.key, typeof t.gotAt === "string" ? t.gotAt : new Date().toISOString(), sellPriceOfKey(t.key));
     for (const k of builtHere) if (!dep.bought[k.key]) dep.bought[k.key] = { at: typeof k.at === "string" ? k.at : new Date().toISOString(), price: priceOfKey(k.key) };
     q.depot = dep;
     return q;
