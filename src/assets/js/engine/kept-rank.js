@@ -14,9 +14,11 @@
    backfill only touches a profile that already has readings; storage.js
    runs it once, quietly, on load. */
 
-import { keptFromReadings, shownRank, cleanKept } from "./rank.js";
+import { keptFromReadings, shownRank, cleanKept, rankById } from "./rank.js";
 import { mainTrack, runTrack } from "./skill-summary.js";
 import { localDayIso } from "../util/format.js";
+
+const LEGEND = rankById("legend");
 
 /* [[level, runs]] from the readings a profile keeps, one a day for each
    track (`skill.days`, at most 120 days). A day's runs are those the
@@ -64,7 +66,12 @@ export function backfillKept(p) {
   const top = levelNow(p);
   const readings = keptReadings(p);
   if (!top && !readings.length) return null;
-  return keptFromReadings(readings, top);
+  const k = keptFromReadings(readings, top);
+  /* A profile that once showed Legend (its peak level) held the Aurora
+     under the old rule, which an owned item never loses: it keeps the
+     rank that item now follows. */
+  if (Number(sk.peak) >= LEGEND.from && k.n < LEGEND.n) return cleanKept({ n: LEGEND.n, held: k.held });
+  return k;
 }
 
 /* What to show for a profile: { rank, pace, kept, level }, or null with
