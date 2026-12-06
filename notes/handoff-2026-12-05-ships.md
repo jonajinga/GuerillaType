@@ -1,18 +1,19 @@
-# Handoff, December 5, 2026
+# Handoff, December 5, 2026: the shipping session
 
-Where the work stands on the evening of December 5, 2026. It replaces `notes/handoff-2026-11-28.md` as the newest handoff. Kept out of the build. How sessions work: `notes/working-method.md`.
+Where the work stands on the evening of December 5, 2026. It sits beside the Quarters session's `notes/handoff-2026-12-05.md`; read both. Kept out of the build. How sessions work: `notes/working-method.md`.
 
 The owner is away until the morning of December 6 and accepted all recommendations in advance ("I will accept all of your recommendations going forward"). Choices made in their place are listed under "Decided while the owner was away".
 
 ## Live
 
-Release 277, "A name for every page", is live on main (0b4a42493).
+Releases 278 to 287 are live (88f549331). The Quarters session shipped release 288, walls and floors, at the same time; this session's queue takes 289 to 298 (orders 317 to 326), and the Quarters session was asked to number from 299 (order 327).
 
 ## Ready to ship, in this order
 
-1. **Releases 278 to 287** on `task/train-278`. In ship order: the recipe gap; the dispatcher, fair on small things; the Standard Ebooks header; one mode bar; whole words at every width; a unit after every number; Back returns where you came from; the reader holds its place; the dictionary stays put; a quieter Library. Every gate the train touches has passed in both builds. The failures it still shows were already failing on main and are listed below.
-2. **Releases 288 to 291** on `task/train-288`, built on the first train: names that fit their plates (288), Silver Blaze's race card (289), a personal best, plainly (290), plainer book pages (291).
-3. **Release 292**, pictures for the myths, being built on `task/myth-pictures` from `task/train-288`. It has 136 pictures; "Sir Gawain's Marriage" goes without one.
+1. **Releases 289 to 292** on `task/train-288`: names that fit their plates (289), Silver Blaze's race card (290), a personal best, plainly (291), plainer book pages (292). All their gates passed in both builds; the gates the merge of 288 touches are being run again.
+2. **Release 293**, pictures for the myths, on `task/myth-pictures`. It has 136 pictures; "Sir Gawain's Marriage" goes without one.
+3. **Releases 294 to 296**, the rest of the tidying wave, on `task/tidy-rest`.
+4. **Release 297**, the gates that already failed on main, on `task/faults-296`.
 
 ## Unshipped work saved to branches
 
@@ -38,14 +39,13 @@ These were found uncommitted in old worktrees on December 5 and pushed so they a
 - **The phone header during a run** (train, commit 88f549331): the way back gives its name's room up again, so Pause never covers it; the mode label goes unseen at the first key where there is a way back.
 - **Release 282's title** is "Whole words at every width", because "Nothing cut off" was already release 209's.
 - **A loading shift at 1024 px** seen three times in the full train run did not occur in 120 runs alone, together or in its group. It is treated as a timing hiccup under load.
-- **Book pages (291):** the edition's link sits in the source's i box, to stay within the details dialog's calm ceiling; popular passages read "Counted N times", since the service counts highlights and finished typing together; the book reader's size budget rose from 220 KB to 224 KB for the details table; the i boxes open over the details dialog and the picture viewer, as the owner asked.
+- **Book pages (292):** the edition's link sits in the source's i box, to stay within the details dialog's calm ceiling; popular passages read "Counted N times", since the service counts highlights and finished typing together; the book reader's size budget rose from 220 KB to 224 KB for the details table; the i boxes open over the details dialog and the picture viewer, as the owner asked.
 - **Myth pictures:** the Gawain picture is held back because its source names no artist, date or origin. Classical nudes stay, by the owner's answer of December 5.
 
 ## Next, after the ships
 
-- Tidying releases 2 to 4 (TODO.md, "Plainer pages").
-- The faults release above.
 - The four saved branches.
+- The Quarters session raised the Depot's calm ceiling for walls and floors (0fa6b4bfa), against the rule that ceilings only go down. Raise it with the owner.
 - The Depot cursor and the cursor style setting (TODO.md, "Three fixes from a personal best").
 - Shelves phase 1, ranks phase 2, the compound's design board (plans/quarters.md).
 
