@@ -24,10 +24,27 @@
 import { KEYBOARDS } from "../engine/keyboard-catalog.js";
 import { modeNow } from "../util/theme-pair.js";
 import { getActive } from "../profiles.js";
+import { partnerDef, partnerItem, isPartnerKeyboard } from "../engine/partner-keyboards.js";
 
 const BY = new Map(KEYBOARDS.map((k) => [k.id, k]));
-export const isKeyboardId = (id) => BY.has(id);
-export const keyboardInfo = (id) => BY.get(id) || null;
+/* A keyboard made with a partner (engine/partner-keyboards.js) is known
+   only once the account service has told the page of it. */
+export const isKeyboardId = (id) => BY.has(id) || isPartnerKeyboard(id);
+export const keyboardInfo = (id) => BY.get(id) || partnerItem(id);
+const defOfId = (id) => { const k = BY.get(id); if (k) return { ...k.def, id: k.id }; const d = partnerDef(id); return d ? { ...d } : null; };
+/* Asks the account service for the partner keyboards, once a page, in a
+   build with accounts; resolves to how many are known, and to 0 with no
+   accounts or when the service does not answer. Nothing is fetched in the
+   build without accounts. */
+export async function knowPartnerKeyboards() {
+  if (typeof document === "undefined" || !document.querySelector('meta[name="gt-api"]')) return 0;
+  try { return await (await import("../net/partner-keyboards.js")).loadPartnerKeyboards(); } catch { return 0; }
+}
+/* A mark for a keyboard not known here (a partner's, on a page that has
+   not read the list) asks once. */
+async function knowPartners(ids) {
+  if (ids.some((id) => !BY.has(id) && !isPartnerKeyboard(id))) await knowPartnerKeyboards();
+}
 
 let views = null, loading = null;
 export const loadKeyboardArt = () => (loading ||= import("./art/views.js").then((m) => (views = m)));
@@ -55,10 +72,9 @@ const fluid = (svg) => svg.replace(/^(<svg [^>]*?) width="[^"]*" height="[^"]*"/
    card (the Depot's card), showcase (on its stand, under a spotlight),
    desk (markup in the room's units, for roomBody's keyboard). */
 export function keyboardMarkup(id, view = "card", o = {}) {
-  const k = BY.get(id);
-  if (!k || !views) return "";
+  const def = defOfId(id);
+  if (!def || !views) return "";
   const th = o.mode || modeNow(), layout = o.layout || layoutOf(o.profile);
-  const def = { ...k.def, id: k.id };
   try {
     if (view === "desk") return views.desk(def, { th, roomPx: 800, layout }).svg;
     if (view === "showcase") return fluid(views.showcase(def, { th, layout }).svg);
@@ -67,13 +83,14 @@ export function keyboardMarkup(id, view = "card", o = {}) {
 }
 export async function keyboardSvg(id, view = "card", o = {}) {
   try { await loadKeyboardArt(); } catch { return ""; }
+  await knowPartners([id]);
   const m = keyboardMarkup(id, view, o);
   return view === "desk" ? m : unique(m);
 }
 /* The desk keyboard for a room, once the code is here; "" until then, and
    `again` is called when it has loaded. */
 export function deskMarkup(id, again) {
-  if (!id || !BY.has(id)) return "";
+  if (!id || !isKeyboardId(id)) return "";
   if (!views) { loadKeyboardArt().then(() => again && again()).catch(() => {}); return ""; }
   return keyboardMarkup(id, "desk");
 }
@@ -83,6 +100,7 @@ export async function fillKeyboards(root = document) {
   const marks = [...root.querySelectorAll("[data-kb]")];
   if (!marks.length) return;
   try { await loadKeyboardArt(); } catch { return; }
+  await knowPartners(marks.map((el) => el.dataset.kb));
   watchMode();
   const mode = modeNow();
   for (const el of marks) {

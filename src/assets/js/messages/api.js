@@ -124,6 +124,12 @@ export const deskReviewProof = (id) => call("GET", `/desk/review/${encodeURIComp
 export const deskReviewDecide = (id, clear) => call("POST", `/desk/review/${encodeURIComponent(id)}`, { clear });
 /* The desk's Insights (release 109): counts, and the newest handles. */
 export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${encodeURIComponent(days)}`);
+/* The desk's partner keyboards (release 307, WQ8): the owner adds, edits
+   and retires them; each is one definition by art/keyboards/schema.json. */
+export const deskKeyboards = () => call("GET", "/desk/partner-keyboards");
+export const deskKeyboardAdd = (definition) => call("POST", "/desk/partner-keyboards", { definition });
+export const deskKeyboardEdit = (id, definition) => call("PUT", `/desk/partner-keyboards/${encodeURIComponent(id)}`, { definition });
+export const deskKeyboardActive = (id, on) => call("POST", `/desk/partner-keyboards/${encodeURIComponent(id)}/${on ? "restore" : "retire"}`, {});
 /* The desk's Planner (release 126): a draft post a day, with the owner's
    edits and the days marked posted. */
 export const deskPlanner = (from, days = 7) => call("GET", `/desk/planner?from=${encodeURIComponent(from)}&days=${encodeURIComponent(days)}`);

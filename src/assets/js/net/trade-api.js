@@ -10,11 +10,13 @@
    these (notReady), and one whose database is not ready answers 503. */
 
 import { apiFetch } from "./api.js";
+import { loadPartnerKeyboards, noteRetiredKeyboards } from "./partner-keyboards.js";
 
-const post = (path, body) => apiFetch(path, { method: "POST", body: JSON.stringify(body || {}) });
+const post = (path, body) => apiFetch(path, { method: "POST", body: JSON.stringify(body || {}) }).then(noteRetiredKeyboards);
 
 /* GET /trade -> { started, coins, items, listings, mine, offersToMe, myOffers, trades, cap, offerCap, cooldownHours } */
-export const getTrade = () => apiFetch("/trade", { quiet: true });
+/* The keyboards made with partners are read first (release 307), so what the view lists is known when it is folded in. */
+export const getTrade = () => loadPartnerKeyboards().then(() => apiFetch("/trade", { quiet: true })).then(noteRetiredKeyboards);
 /* POST /trade/start { bought, earned, drops }: the one import, the first time. */
 export const startTrade = (body) => post("/trade/start", body);
 /* POST /trade/earn { earned, drops } -> { coins, credited } */

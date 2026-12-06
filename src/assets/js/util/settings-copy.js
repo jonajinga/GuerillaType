@@ -1574,6 +1574,13 @@ const KEYBOARD = {
           guide: "keyboard-settings",
           oldNames: [],
         },
+        "pref-plainKeyboard": {
+          label: "Use the plain keyboard",
+          shortLabel: "Plain keyboard",
+          hint: "The keyboard on your desk, if you have one, gives its keycap and case colors to the on-screen keyboard and to the key map in Stats. Turn this on to keep both plain.",
+          guide: "keyboard-settings",
+          oldNames: [],
+        },
         "pref-handGuide": {
           label: "Hand guide",
           hint: "Two hands under the text show which finger types the next key, and that finger moves from where it rests toward the key. If your device asks for reduced motion, the finger is lit where it rests instead. It shows with or without the on-screen keyboard, and steps aside for the typing keyboard.",

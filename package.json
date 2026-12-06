@@ -114,6 +114,8 @@
     "progress-math": "node scripts/check-progress-math.mjs",
     "depot": "node scripts/check-depot.mjs",
     "quarters": "node scripts/check-quarters.mjs",
+    "pets": "node scripts/check-pets.mjs",
+    "pets-art": "node scripts/pets-art.mjs",
     "quarters-items": "node scripts/check-quarters-items.mjs",
     "keyboards": "node scripts/check-keyboards.mjs",
     "keyboards-art": "node scripts/keyboards-art.mjs",

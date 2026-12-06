@@ -790,6 +790,16 @@
           /* Its size (Settings > Visual aids > Keyboard size), so its
              room is the room it keeps. */
           if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
+          /* The keyboard on the desk, as colors (keyboards/skin.js keeps
+             them in tt:kb-skin), so the box has its case from the first
+             frame. Only the skin's own names and plain color words pass. */
+          try {
+            var skin = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
+            if (skin && skin.v === 1 && skin.vars && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) {
+              for (var sn in skin.vars) if (/^--kbs-[a-z-]+$/.test(sn) && /^[#a-zA-Z0-9(),. -]+$/.test(String(skin.vars[sn]))) kb.style.setProperty(sn, skin.vars[sn]);
+              kb.setAttribute("data-skin", skin.id);
+            }
+          } catch (e2) {}
           /* Finger colors (f) bring a legend strip above the keys. */
           if (saved.f) d.documentElement.setAttribute("data-finger-colors", "true");
           /* The box it was last drawn in, for its layout (kv, kl). */

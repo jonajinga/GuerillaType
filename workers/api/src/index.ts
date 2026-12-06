@@ -41,6 +41,7 @@ import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
+import * as partnerKeyboards from "./social/partner-keyboards.js";
 import * as groupLeague from "./social/group-league.js";
 import * as bracket from "./social/bracket.js";
 import * as relay from "./social/relay.js";
@@ -399,6 +400,19 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
+
+  // Keyboards made with partners (release 307, migration 0079). The list
+  // on sale is public; the desk's routes are the owner's. See
+  // src/social/partner-keyboards.ts.
+  if (m === "GET" && pathname === "/keyboards/partners") return partnerKeyboards.publicList(request, env);
+  if (m === "GET" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskList(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskAdd(request, env, ctx);
+  const deskKb = match(pathname, "/desk/partner-keyboards/:id");
+  if (deskKb && m === "PUT") return partnerKeyboards.deskEdit(request, env, ctx, deskKb.id!);
+  const deskKbRetire = match(pathname, "/desk/partner-keyboards/:id/retire");
+  if (deskKbRetire && m === "POST") return partnerKeyboards.deskActive(request, env, ctx, deskKbRetire.id!, false);
+  const deskKbRestore = match(pathname, "/desk/partner-keyboards/:id/restore");
+  if (deskKbRestore && m === "POST") return partnerKeyboards.deskActive(request, env, ctx, deskKbRestore.id!, true);
 
   // The Trading Post (migration 0065). See src/social/trading-post.ts.
   // The fixed paths sit above /trade/listings/:id on purpose.

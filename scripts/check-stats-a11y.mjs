@@ -356,6 +356,51 @@ await p.goto(B + "/stats/?" + Date.now() + "#char-table-host", { waitUntil: "dom
 await p.waitForTimeout(800);
 chk(await p.evaluate(() => document.getElementById("character-report").open), "#char-table-host opens the keyboard's table");
 
+/* ---------------------------------------------------------------- E3 */
+console.log("\nE3. The keyboard on your desk, on the key map");
+{
+  const own = (id, plain = false) => p.evaluate(async ({ id, plain }) => {
+    const prof = await import("/assets/js/profiles.js"), dep = await import("/assets/js/engine/depot.js");
+    localStorage.removeItem("tt:kb-skin");
+    prof.updateActive((x) => {
+      const d = dep.depotOf(x);
+      if (id) dep.withPurchase(d, id, new Date().toISOString(), 50);
+      x.depot = d;
+      const q = { ...((x.preferences || {}).quarters || {}) };
+      q.places = id ? { keyboard: id } : {};
+      x.preferences = { ...(x.preferences || {}), quarters: q, plainKeyboard: plain };
+      x.settings = Object.assign(x.settings || {}, { layout: "dvorak" });
+      return x;
+    });
+  }, { id, plain });
+  const board = async (metric) => {
+    await p.goto(B + "/stats/?" + Date.now() + "#heatmap", { waitUntil: "domcontentloaded" });
+    await p.waitForFunction(() => document.querySelector("#kb-svg .kb__keygroup"), null, { timeout: 15000 }).catch(() => {});
+    if (metric) await p.click(`.kb-toggle__btn[data-metric="${metric}"]`);
+    await p.waitForTimeout(700);
+    return p.evaluate(() => {
+      const svg = document.getElementById("kb-svg");
+      return { skin: svg.dataset.skin || "", cases: svg.querySelectorAll(".kb__case").length, rims: svg.querySelectorAll(".kb__rim").length, keys: svg.querySelectorAll(".kb__keygroup").length, vb: svg.getAttribute("viewBox"),
+        fills: [...svg.querySelectorAll(".kb__key")].map((r) => getComputedStyle(r).fill + "|" + (r.getAttribute("data-status") || "")).join(","), labels: [...svg.querySelectorAll(".kb__keylabel")].map((t) => getComputedStyle(t).fill + t.textContent).join(","),
+        caseFill: svg.querySelector(".kb__case") ? getComputedStyle(svg.querySelector(".kb__case")).fill : "", rimFill: svg.querySelector(".kb__rim") ? getComputedStyle(svg.querySelector(".kb__rim")).fill : "" };
+    });
+  };
+  await own(null);
+  const bare = {};
+  for (const m of ["errorRate", "avgMs", "mastery"]) bare[m] = await board(m);
+  chk(Object.values(bare).every((b) => !b.skin && !b.cases && !b.rims && b.keys > 30), "with no keyboard on the desk the key map is plain: no case, no rims");
+  await own("keyboard-caps-navy");
+  const worn = {};
+  for (const m of ["errorRate", "avgMs", "mastery"]) worn[m] = await board(m);
+  chk(Object.values(worn).every((b) => b.skin === "keyboard-caps-navy" && b.cases === 1 && b.rims === b.keys && /^(rgb|color)/.test(b.caseFill) && /^(rgb|color)/.test(b.rimFill)), "with one on the desk the key map has its case and a rim round each key, in Dvorak, in all three colorings", JSON.stringify(Object.values(worn).map((b) => [b.skin, b.cases, b.rims, b.keys])));
+  chk(["errorRate", "avgMs", "mastery"].every((m) => worn[m].fills === bare[m].fills && worn[m].labels === bare[m].labels && worn[m].vb === bare[m].vb && worn[m].keys === bare[m].keys), "and no key's fill or legend, which are the data, and no size changes", ["errorRate", "avgMs", "mastery"].filter((m) => worn[m].fills !== bare[m].fills || worn[m].labels !== bare[m].labels).join());
+  await own("keyboard-caps-navy", true);
+  const plain = await board("errorRate");
+  chk(!plain.skin && !plain.cases && !plain.rims, "Use the plain keyboard keeps the key map plain, with the keyboard still on the desk");
+  await own(null);
+  await p.evaluate(async () => { const prof = await import("/assets/js/profiles.js"); prof.updateActive((x) => { x.settings = Object.assign(x.settings || {}, { layout: "qwerty" }); return x; }); });
+}
+
 /* ---------------------------------------------------------------- K */
 console.log("\nK. No page errors");
 chk(!errors.length, "no page errors", errors.join(" | "));

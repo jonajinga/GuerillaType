@@ -32,6 +32,29 @@ The owner's decisions of December 1, 2026 (plans/next-2026-12-07.md, "Boards, ra
 - Gates: check-service (new, `npm run service`; node: the points, the gap cap and the pause, the accuracy floor, implausible timing, the weeks against ranked.js, the milestones and the cap, the ledger, the merge, the totals records; the build in both modes; browser: Stats' section in both builds and the board page against a stand-in service), check-time-skill-boards (the new wording). Worker tests: workers/api/test/service.test.ts, the season's honors included.
 - Deploy: apply migration 0078_service.sql (additive; the Worker also makes the tables on first use), then deploy the Worker, then the site.
 
+## Release 308: Pets, I (2026-12-06)
+
+- New: When you build the Hut, or at once if it is built, you choose a first pet, free: a dog, a cat, a tortoise, a gecko or a fish. Its name comes from a list of fifty.
+- New: The Supply Depot's Quarters part has a Pets shelf: the monkey and bat (150 coins), the parrot (400), the dog, cat, tortoise, gecko and fish (50), and beds and homes for them. The owl, panther and pup are earned with Curriculum master, Triple digits and Hundred-day streak, and never sold.
+- New: A pet has a coat, a bed or home, a cloth (twelve colors and eight prints) and a collar, each chosen from a list. It lives in the Pet's bed place, sleeps from 9 in the evening to 7 in the morning (the owl and bat the other way round), and shows on your public page with Show my quarters.
+- Gates: a pets gate draws every pet in every home and coat, in both themes, and checks the first-pet choice and naming.
+
+## Release 307: Keyboards made with partners (2026-12-06)
+
+- New: With accounts, the Supply Depot's Keyboards part can carry keyboards made with partner makers, on a shelf of their own (Made with partners). Each is one definition by art/keyboards/schema.json kept in the account service (migration 0079, table partner_keyboards), read when the page loads (GET /keyboards/partners, cached an hour), and drawn by the same art code. The maker's name is on that keyboard's own sheet and plate only. With accounts off nothing is fetched or shown.
+- New: A partner keyboard is bought by grade (50, 150, 400 GuerillaCoin only), sold back at half and traded as any keyboard is. A retired one stays owned, sold back and traded by those who have it.
+- New: The owner's desk has a Keyboards place to add, edit, retire and put on sale again; the service checks every definition against the schema (/desk/partner-keyboards, owner only).
+- Gates: the keyboards gate checks the partner registry with the made-up maker, the depot gate checks the shelf with accounts on and off, and the Worker has tests for the routes, the checker, auth, buying, selling back, trading and retiring.
+
+## Release 306: Your keyboard under your hands (2026-12-06)
+
+Release WQ7 of the quarters wave (`plans/wave-quarters.md`; `plans/keyboards.md`, "Where the keyboard shows").
+
+- The keyboard on the desk of your quarters now skins the on-screen keyboard under the typing text. It is a skin of colors, not a second drawing (`keyboards/skin.js`): the live keyboard keeps its own caps, in the layout, shape and key count you chose, so the next key, mistake marks, home bumps, the flash guard and Keep the keyboard still work as in release 304, and a keypress costs nothing more. The skin is a set of custom properties on the keyboard's box (`--kbs-*`, `live-aids.css`) written as `light-dark()`: the case is the box, each kind of key (letters, modifiers, Enter, space) has its cap and legend. It is worked out once from the same definition the desk draws and kept in `tt:kb-skin`, which the first paint (`typing-shell.njk`) puts on the box before any module loads; the art code loads only when the skin has to be worked out, and the plain board draws at once on a first visit.
+- Legends are held to 4.6:1 on every cap in both themes (the page's rule is 4.5:1), by `skinFor`. The finger colors mix their tint into the skin's cap as they mixed it into the plain one (`--kbs-base`); a cap on which no legend reads on the cap and all nine tints falls back to the plain cap for the finger colors.
+- The Stats key map (`stats/viz-keyboard.js`) takes the case and a rim in the keycap color round each key, and nothing else: no lights, and no key's fill, which stays the data.
+- Settings, Keyboard has a switch, Use the plain keyboard (`plainKeyboard`, anchor `pref-plainKeyboard`), off by default: both places keep the plain style. With no keyboard on the desk nothing changes.
+- The guide's Keyboard text, the pinned Settings ids, and `onscreen-keyboard`, `keyboards` and `settings-effects` checks for it.
 ## Release 305: Two Samuel Butlers (2026-12-06)
 
 - Two writers had one entry: the poet of Hudibras (1612 to 1680) and the novelist of Erewhon (1835 to 1902). The data now names them "Samuel Butler (1612)" and "Samuel Butler (1835)" (library.json and the four books' files, quotes.json by source, the Erewhon lesson passage, the Way of All Flesh ranked passage; quote-authors.js rebuilt), and lib/authors.js `authorKey` keeps a bracketed birth year as part of the name (any other bracket is still a gloss), so each has an entry, a slug (`samuel-butler-1612`, `samuel-butler-1835`), a note (src/_data/authorNotes.json) and a life line of his own.

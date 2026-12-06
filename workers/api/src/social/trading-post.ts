@@ -10,6 +10,7 @@ import {
 } from "../../../../src/assets/js/engine/trading-post.js";
 import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
 import { milestoneCounted, weekPointsOf } from "../lb/service.js";
+import { loadPartnerKeyboards, retiredHeldBy } from "./partner-keyboards.js";
 import type { Env } from "../env.js";
 
 /* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
@@ -405,6 +406,8 @@ async function view(env: Env, userId: string, nowMs = Date.now()) {
     carried: way.carried,
     quarters: [...(await quartersOf(env, userId)), ...(items!.results ?? []).filter((r: any) => isSellableKey(r.item)).map((r: any) => ({ key: r.item, at: r.got_at }))].sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0)),
     importedAt: purse.imported_at,
+    /* A retired partner keyboard this account holds or sees listed, whole, so the site can draw it and sell it back (release 307). */
+    retiredKeyboards: await retiredHeldBy(env, userId),
     items: (items!.results ?? []).filter((r: any) => itemById(r.item)).map((r: any) => ({
       id: r.item, serial: r.serial ?? null, gotAt: r.got_at, readyAt: readyAt(r.got_at), how: r.how, listed: r.listed ?? null,
     })),
@@ -454,6 +457,9 @@ async function signedIn(request: Request, env: Env, ctx: ExecutionContext, write
   if (write) assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
+  /* The keyboards made with partners (release 307), retired ones too, are
+     known to every lookup below. */
+  await loadPartnerKeyboards(env);
   /* Coins that are due arrive before anything is read or spent. */
   await settle(env, user.id);
   await promoteQuarters(env, user.id);
