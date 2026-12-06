@@ -32,8 +32,7 @@
 
 import { KEY_ACTIVE, KEY_PROFILES, KEY_SHARE_UNNAMED } from "../storage.js";
 import { readSessionCache } from "../util/session-cache.js";
-import { mainTrack } from "../engine/skill-summary.js";
-import { rankOfLevel } from "../engine/rank.js";
+import { ownShown } from "../engine/kept-rank.js";
 import { defaultPicture } from "../util/default-picture.js";
 
 /* The shape every generated handle has (lib/og/u-meta.js HANDLE_RE). */
@@ -99,10 +98,8 @@ export function shareRank() {
     const list = JSON.parse(localStorage.getItem(KEY_PROFILES) || "[]");
     const id = JSON.parse(localStorage.getItem(KEY_ACTIVE) || "null");
     const p = Array.isArray(list) ? (list.find((x) => x && x.id === id) || list[0]) : null;
-    const tid = p && mainTrack(p);
-    const cur = tid && p.skill.tracks[tid].cur;
-    const r = cur ? rankOfLevel(cur.l) : null;
-    return r ? r.n : null;
+    const s = p ? ownShown(p) : null;
+    return s ? s.rank.n : null;
   } catch {
     return null;
   }

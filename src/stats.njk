@@ -341,6 +341,11 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       {{ fig("Last week", "svc", "last", "0 service points") }}
       {{ fig("All time", "svc", "all", "0 service points", "allSub", "") }}
       {{ fig("Your last run", "svc", "run", "None yet", "runSub", "") }}
+      {#- The board itself, with accounts: its page is reached from here
+          and from Change board on the leaderboards. -#}
+      {%- if site.accounts.enabled %}
+      <a class="glist__row" id="service-board-link" href="/leaderboards/service/"><span class="glist__label">Service board</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
     </div></div>
     <p class="tt-goal stats-goal" id="service-next"><span class="tt-goal__text" data-svc-next></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
   </section>

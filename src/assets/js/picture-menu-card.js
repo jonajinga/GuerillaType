@@ -21,7 +21,7 @@ import { fillDisc } from "./social/person.js";
 import { shownPicture } from "./social/my-picture.js";
 import { readSessionCache } from "./util/session-cache.js";
 import { myWorn } from "./social/my-outfit.js";
-import { rankOfLevel } from "./engine/rank.js";
+import { ownShown } from "./engine/kept-rank.js";
 import { setCodename } from "./social/rank-tag.js";
 import { ledgerOf } from "./engine/depot.js";
 import { keptPurse } from "./social/trade-sync.js";
@@ -38,7 +38,8 @@ export function paintCard(root = document) {
   const handle = (document.documentElement.hasAttribute("data-signed-in") && s && s.user && s.user.handle) || "";
   const tid = p && mainTrack(p);
   const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
-  const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+  const shown = cur && cur.l >= 1 ? ownShown(p) : null;
+  const rank = shown ? shown.rank : null;
   /* Signed in, the rank and its insignia come before the codename, so
      the picture has no patch (release 252: one insignia per person);
      signed out the rank is not written, and the patch shows it. */
