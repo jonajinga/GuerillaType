@@ -15,7 +15,7 @@
    art ({ frame, pieces: [{ id, href }] }: the Art place, frames.mjs). */
 
 import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.mjs";
-import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe, calendarArt, missionArt } from "./items.mjs";
+import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe, calendarArt, missionArt, bestArt, ribbonArt } from "./items.mjs";
 import { artPlace } from "./frames.mjs";
 
 export const W = 400, H = 250, FY = 186;
@@ -205,7 +205,7 @@ function placed(item, slot, o, at2) {
 
 /* The trophies on the shelf: as many as the step holds (decision 4). */
 const TROPHY_ROW = [(x, y) => cup(x, y, 1.05, true), (x, y) => medal(x, y, "#C8372D"), (x, y) => plaque(x, y), (x, y) => cup(x, y, 0.82), (x, y) => medal(x, y, "#1F8585", 1, true), (x, y) => plaque(x, y, 0.85, true), (x, y) => cup(x, y, 0.9), (x, y) => medal(x, y, "#8350C8")];
-function trophies(kind, n, step = 5, id = "") {
+function trophies(kind, n, step = 5, id = "", bests = []) {
   const y = kind === "crate" ? 90 : kind === "glass" ? 92 : 86, w = step >= 4 ? 122 : step === 3 ? 84 : 66, x0 = 184 + (122 - w) / 2;
   let s = id ? tagged(id, "shelf", trophyShelf(kind, x0, y, w)) : `<g data-q-fixed="shelf">${trophyShelf(kind, x0, y, w)}</g>`;
   /* evenly along the shelf, the first and last a cup's half width in from
@@ -214,6 +214,16 @@ function trophies(kind, n, step = 5, id = "") {
   /* eight in a row stand a little smaller, so each keeps its own room */
   const k = STEP[step].trophies >= 8 ? 0.8 : 1;
   for (let i = 0; i < n; i++) { const tx = r2(x0 + 14 + i * gap); s += `<g data-q-trophy="${i}"${i === 0 ? ` class="shine-host"` : ""}>` + (k === 1 ? TROPHY_ROW[i](tx, y) : `<g transform="translate(${tx} ${y}) scale(${k}) translate(${-tx} ${-y})">${TROPHY_ROW[i](tx, y)}</g>`) + `</g>`; }
+  /* The person's bests (release 300, WQ3) stand in the places the
+     trophies leave free, after them and in the same row: as many as the
+     shelf has room for at the step (1 at the Hut's three places with
+     two trophies, none when the shelf is full of trophies). A plaque is
+     a little smaller than a trophy, so it keeps its own room. */
+  const free = Math.max(0, STEP[step].trophies - n), kb = step >= 5 ? 0.5 : 0.6;
+  (bests || []).slice(0, free).forEach((b, j) => {
+    const tx = r2(x0 + 14 + (n + j) * gap), k = kb;
+    s += `<g data-q-fixed="best" data-q-best="${escT(b.key || "")}"><title>${escT(bestLine(b))}</title><g transform="translate(${r2(tx - 24 * k)} ${r2(y - 45 * k)}) scale(${k})">${bestArt(b)}</g></g>`;
+  });
   return s;
 }
 
@@ -302,6 +312,39 @@ function library(step, id) {
   return s;
 }
 
+/* The book a ribbon hangs from (release 300, WQ3): the fourth book of the
+   top row of the library, in the room's units, worked out as bookRow
+   lays the row, so the ribbon follows the book whatever the step and
+   whichever bookcase stands there. */
+function bookIn(x, x1, by, hMax, seed, idx) {
+  let n = seed, i = 0;
+  while (x < x1 - 3) {
+    const w = Math.min(x1 - x, 2.6 + ((n * 7) % 4) * 0.6), h = hMax * (0.74 + ((n * 11) % 9) / 34);
+    if (i === idx) return [x, by - h, w, h];
+    x += w + 0.3; n++; i++;
+  }
+  return null;
+}
+function ribbonBook(step, id) {
+  if (step < FIXED_FROM.ribbon) return null;
+  const L = LIBRARY[step];
+  if (id === "lib-crate") {
+    /* the first crate's row, mapped through the crate case's own scale */
+    const sx = L.w / 28, sy = step >= 4 ? 4.7 : step === 3 ? 2.4 : 2.6, top = FY - 34 * sy;
+    const b = bookIn(12.4, 35.6, 25.2, 11, 3, 3);
+    return b && [L.x + (b[0] - 10) * sx, top + (b[1] - 10) * sy, b[2] * sx, b[3] * sy];
+  }
+  if (step === 2) return bookIn(L.x + 2, L.x + 2 + STEP[2].books * 3.6, L.top, 22, 2, 3);
+  const rows = step === 3 ? 2 : 3, rh = (FY - L.top - 4.8) / rows;
+  return bookIn(L.x + 3.4, L.x + L.w - 3.4, L.top + 2.4 + rh - 2, rh - 4, 0, 3);
+}
+function ribbonAt(r, step, id) {
+  const b = r && ribbonBook(step, id);
+  if (!b) return "";
+  const k = Math.min(0.55, (b[3] * 0.8 + 1.6) / 34), cx = b[0] + b[2] / 2;
+  return `<g data-q-fixed="ribbon"><title>${escT(readingLine(r))}</title><g transform="translate(${r2(cx - 24 * k)} ${r2(b[1] - 1.6 - 3.4 * k)}) scale(${r2(k)})">${ribbonArt(r)}</g></g>`;
+}
+
 /* What the room shows of your practice (release 299, WQ2): fixed parts,
    not things to buy, drawn only when the page gives the state
    (engine/quarters-state.js). From the step named here: the calendar
@@ -309,7 +352,7 @@ function library(step, id) {
    the canvas (the open kinds, from the rope; the cave and the bell, on
    their wall), and the mission card from the Bungalow, pinned to the
    wall over the desk, since the desk top is full. */
-export const FIXED_FROM = Object.freeze({ calendar: 1, mission: 3 });
+export const FIXED_FROM = Object.freeze({ calendar: 1, mission: 3, best: 2, ribbon: 2 });
 const escT = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
 /* The calendar's words, "A calendar marks 12 days practiced this month." */
 export function calendarName(c) {
@@ -328,6 +371,15 @@ export function missionName(m) {
   const done = m && m.complete ? t.length : t.filter((x) => (x && typeof x === "object" ? x.met : x)).length;
   return m && m.complete ? "Today's mission: done." : `Today's mission: ${done} of ${t.length} done.`;
 }
+/* A best's words, "Your best is 72 wpm in the 60-second test." The room's
+   state gives the line, in the person's own unit; a drawing given only
+   the kind says it in wpm without a figure to name. */
+export function bestLine(b) {
+  if (b && b.line) return b.line;
+  const name = b && b.mode === "words" ? `${b.length}-word test` : `${b && b.length}-second test`;
+  return b && Number.isFinite(Number(b.wpm)) ? `Your best is ${Math.round(Number(b.wpm))} wpm in the ${name}.` : `You have a best in the ${name}.`;
+}
+export const readingLine = (r) => (r && r.line) || "A ribbon marks your place in the book you are reading.";
 function missionAt(m, step) {
   if (!m || step < FIXED_FROM.mission) return "";
   return `<g data-q-fixed="mission"><title>${escT(missionName(m))}</title><g transform="translate(244.4 96.2) scale(0.8)">${missionArt(m)}</g></g>`;
@@ -363,8 +415,8 @@ export function roomBody(o = {}) {
   s += `<g data-q-fixed="picture">${pictureFrame(px, o.picture)}</g>`;
   /* the Art place (release 253): a painting under your picture, from the Hut */
   if (!o.empty && o.art) s += artPlace(step, o.art);
-  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "");
-  s += library(step, o.empty ? "" : pl.library);
+  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "", o.empty ? [] : o.bests);
+  s += library(step, o.empty ? "" : pl.library) + (o.empty ? "" : ribbonAt(o.reading, step, pl.library));
   if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");
   s += `<path d="${poly([[104, 202], [186, 200], [236, 250], [118, 250]])}" fill="var(--vb-shaft)" fill-opacity=".5"/>`;
   if (step === 2) s += `<g data-q-fixed="desk">${crateDesk(196, 186)}</g><g data-q-fixed="books">${bookStack(204, 156, 2)}</g>` + place(get("desk"), "desk", o, [250, 156]);

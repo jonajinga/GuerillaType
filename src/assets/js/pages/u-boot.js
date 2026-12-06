@@ -216,7 +216,7 @@ async function paintQuarters(s, data, sh) {
       if (piece) art = { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the ${frameById(clean.frame).name.replace(/^./, (c) => c.toLowerCase())}` };
     } catch { art = null; }
   }
-  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null });
+  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and

@@ -704,3 +704,35 @@ export function missionArt(m = {}) {
   });
   return s + metal(ell(24, 6.6, 1.4), "red");
 }
+
+/* ---- what the room shows of your bests and your reading (release 300, WQ3) --
+   Two more small drawings on the 48 square, fixed parts of the room: a
+   plaque for a best, which stands on the trophy shelf, and a ribbon that
+   hangs from the book you are in the middle of. They read the room's
+   state (engine/quarters-state.js bests and reading). */
+
+/* A best's plaque: a small oak board on a foot with a brass plate, the
+   plate marked with a clock for a timed test and with lines of words for
+   a test of words, and two engraved lines under it. It is the
+   achievement plaque's smaller cousin: lighter wood, a foot of its own,
+   and no star. m: { mode: "time" | "words" }. Stands on y 45. */
+export function bestArt(m = {}) {
+  const words = m.mode === "words";
+  let s = contact(24, 45, 12.5, 1.5) + sh(rect(14, 11, 20, 31, 2), "wood", { lo: [1.4, 1.4], hi: [0.9, 0.9] })
+    + at(2, fl(rect(15.2, 12.6, 1.3, 27, 0.6), "wood-hi"))
+    + sh(rect(11, 41, 26, 4, 1.2), "woodDark", { lo: [0, 0.9], hi: [0, 0.5] })
+    + metal(rect(17, 15, 14, 13, 1), "brass");
+  if (words) s += fl(rect(19.4, 18.4, 9.2, 1.5, 0.7), "woodDark") + fl(rect(19.4, 21.6, 6.6, 1.5, 0.7), "woodDark") + fl(rect(19.4, 24.8, 8.2, 1.5, 0.7), "woodDark");
+  else s += ln(ell(24, 22.2, 4.2), "woodDark", 1.1) + ln("M24,22.2V19.2M24,22.2L26.2,23.6", "woodDark", 1) + fl(rect(22.8, 16.4, 2.4, 1.1, 0.4), "woodDark");
+  return s + fl(rect(18.2, 31.2, 11.6, 1.3, 0.6), C("brass", 2)) + fl(rect(19.8, 34, 8.4, 1.1, 0.5), C("brass", 2));
+}
+
+/* The reading ribbon: a bookmark of gold cloth (no spine on the shelf is
+   gold so bright, and a red one is lost among the red books), 6 wide and 33 tall, hung
+   from a band at the top and cut in a V at its end, with a slight bend
+   so it hangs rather than stands. The room scales it to the book. */
+export function ribbonArt() {
+  const body = "M21,5L27,5L27.6,37L24,33.4L20.4,37Z";
+  return contact(24, 40, 6, 1) + sh(body, "#E8B91F", { lo: [1.4, 0.4], hi: [0.9, 0.2] })
+    + at(1, fl("M21,5L22.6,5L22.4,35L20.4,37Z", C("#E8B91F", 0))) + sh(rect(20, 3.4, 8, 3, 1), "leather", { lo: [0, 0.8], hi: [0, 0.4] });
+}

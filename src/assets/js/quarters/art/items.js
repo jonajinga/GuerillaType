@@ -603,3 +603,18 @@ export function missionArt(m = {}) {
   });
   return s + metal(ell(24, 6.6, 1.4), "red");
 }
+export function bestArt(m = {}) {
+  const words = m.mode === "words";
+  let s = contact(24, 45, 12.5, 1.5) + sh(rect(14, 11, 20, 31, 2), "wood", { lo: [1.4, 1.4], hi: [0.9, 0.9] })
+    + at(2, fl(rect(15.2, 12.6, 1.3, 27, 0.6), "wood-hi"))
+    + sh(rect(11, 41, 26, 4, 1.2), "woodDark", { lo: [0, 0.9], hi: [0, 0.5] })
+    + metal(rect(17, 15, 14, 13, 1), "brass");
+  if (words) s += fl(rect(19.4, 18.4, 9.2, 1.5, 0.7), "woodDark") + fl(rect(19.4, 21.6, 6.6, 1.5, 0.7), "woodDark") + fl(rect(19.4, 24.8, 8.2, 1.5, 0.7), "woodDark");
+  else s += ln(ell(24, 22.2, 4.2), "woodDark", 1.1) + ln("M24,22.2V19.2M24,22.2L26.2,23.6", "woodDark", 1) + fl(rect(22.8, 16.4, 2.4, 1.1, 0.4), "woodDark");
+  return s + fl(rect(18.2, 31.2, 11.6, 1.3, 0.6), C("brass", 2)) + fl(rect(19.8, 34, 8.4, 1.1, 0.5), C("brass", 2));
+}
+export function ribbonArt() {
+  const body = "M21,5L27,5L27.6,37L24,33.4L20.4,37Z";
+  return contact(24, 40, 6, 1) + sh(body, "#E8B91F", { lo: [1.4, 0.4], hi: [0.9, 0.2] })
+    + at(1, fl("M21,5L22.6,5L22.4,35L20.4,37Z", C("#E8B91F", 0))) + sh(rect(20, 3.4, 8, 3, 1), "leather", { lo: [0, 0.8], hi: [0, 0.4] });
+}

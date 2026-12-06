@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 300: Your bests on the shelf (2026-12-06)
+
+- New: Your best speed for each kind of test stands on the trophy shelf of your quarters, a small plaque for each, marked with a clock for a timed test and with lines for a test of words. A plaque takes a place the trophies leave free, so as many show as the shelf has room for at your step. A visitor sees them only with Show my records on.
+- New: A ribbon hangs from a book of the library shelf when you are in the middle of a book in the reader. Pressing the library shelf still opens its sheet, which now has one link that opens the book at your place; the trophy shelf's sheet has one that opens your achievements. A visitor never sees the ribbon. The room's description gains a sentence for each.
+
 ## Release 299: Your quarters keep your days (2026-12-06)
 
 - New: A calendar on the wall of your quarters marks the days you practiced this month. At the Tent, which has no wall, it hangs on the canvas behind the crate (on the rope at the open quarters, on the rock and the shell at the cave and the bell). A day you did not practice is a quiet dot, never crossed out. A visitor sees it only with Show my activity on.

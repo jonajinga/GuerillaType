@@ -299,6 +299,65 @@ const RS = await import("../src/assets/js/engine/quarters-state.js");
   chk(ART.FIXED_FROM.calendar === 1 && ART.FIXED_FROM.mission === Q.STEPS.findIndex((x) => x.name === "Bungalow") + 1, "the card comes from the Bungalow, step 3 of engine/quarters.js", JSON.stringify(ART.FIXED_FROM));
 }
 
+/* ---------------------------------------------------------------- N */
+console.log("\n## N. Your bests and your reading on the shelves (release 300), in node");
+{
+  const at = new Date(2026, 11, 15, 14);
+  const mk = (extra) => ({ id: "rb", preferences: {}, daily: {}, sessions: [], achievements: [], lifetime: { sessions: 0 }, ...extra });
+  const tb = {
+    "time:60|en-1k|-|standard|qwerty": { wpm: 72.4, acc: 97, at: "2026-12-01T10:00:00Z" },
+    "time:60|en-5k|-|standard|qwerty": { wpm: 68, acc: 98, at: "2026-12-02T10:00:00Z" },
+    "time:15|en-1k|-|standard|qwerty": { wpm: 80, acc: 95, at: "2026-12-01T10:00:00Z" },
+    "words:25|en-1k|-|assisted|qwerty": { wpm: 99, acc: 90, at: "2026-12-01T10:00:00Z" },
+    "words:25|en-1k|-|standard|qwerty": { wpm: 55, acc: 96, at: "2026-12-01T10:00:00Z" },
+    "words:10|en-1k|-|standard|dvorak": { wpm: 61, acc: 99, at: "2026-12-01T10:00:00Z" },
+    "quote:short|-|-|standard|qwerty": { wpm: 90, acc: 99, at: "2026-12-01T10:00:00Z" },
+  };
+  const none = RS.roomState(mk({}), at);
+  chk(Array.isArray(none.bests) && none.bests.length === 0 && none.reading === null, "no test and no book: no bests and no reading");
+  const rs = RS.roomState(mk({ testBests: tb }), at);
+  chk(JSON.stringify(rs.bests.map((b) => b.key)) === '["time:15","time:60","words:10","words:25"]', "bests are one for each kind of test, the standard lengths first (15 and 60 seconds, then 10 and 25 words); a quote's best is left out", JSON.stringify(rs.bests.map((b) => b.key)));
+  chk(rs.bests[1].wpm === 72.4 && rs.bests[3].wpm === 55, "a kind's best is the fastest of its setups (72.4 over 68 at 60 seconds), and an assisted run's 99 is left out of the 25-word test", JSON.stringify(rs.bests.map((b) => b.wpm)));
+  chk(rs.bests[1].line === "Your best is 72.4 wpm in the 60-second test." && rs.bests[2].line === "Your best is 61 wpm in the 10-word test." && rs.bests[1].name === "60-second test", "each best has its sentence, in wpm by default", JSON.stringify(rs.bests.map((b) => b.line)));
+  chk(/ wps in the 60-second test\.$/.test(RS.roomState(mk({ testBests: tb, preferences: { speedUnit: "wps" } }), at).bests[1].line), "the sentence is in the person's own unit", RS.roomState(mk({ testBests: tb, preferences: { speedUnit: "wps" } }), at).bests[1].line);
+  /* the public profile counts the same bests */
+  const PS = await import("../src/assets/js/engine/public-summary.js");
+  const pub = PS.buildSummary(mk({ testBests: tb }), at).bests;
+  chk(JSON.stringify(Object.keys(pub)) === JSON.stringify(rs.bests.map((b) => b.key)) && rs.bests.every((b) => pub[b.key].wpm === b.wpm), "the room's bests are the public profile's: the same kinds, the same order, the same speeds", JSON.stringify(pub));
+  chk(RS.roomState(mk({ testBests: { "time:60|-|-|standard|qwerty": { wpm: "x" }, junk: 5, "time:30|-|-|standard|qwerty": null } }), at).bests.length === 0 && RS.roomState(mk({ testBests: [] }), at).bests.length === 0, "a damaged record is not a best");
+  /* reading */
+  const reading = {
+    "book:alpha-one": { at: "2026-12-01T10:00:00Z", ch: 2, para: 5 },
+    "book:gamma-three": { at: "2026-12-02T10:00:00Z", ch: 1, para: 3, sig: "s1" },
+    "book:beta-two": { at: "2026-12-03T10:00:00Z", ch: 0, para: 1, done: "2026-12-03T10:00:00Z" },
+    "book:no-place": { at: "2026-12-04T10:00:00Z" },
+    "poem:ozymandias": { at: "2026-12-05T10:00:00Z", para: 2 },
+  };
+  const rd = RS.roomState(mk({ reading }), at).reading;
+  chk(rd && rd.id === "gamma-three" && rd.ch === 1 && rd.para === 3 && rd.href === "/read/?book=gamma-three&zen=1" && rd.line === "A ribbon marks your place in the book you are reading.", "the book in progress is the latest saved place in a book not read to its end (not a finished book, a record with no place, or a poem), with the reader's address", JSON.stringify(rd));
+  chk(RS.roomState(mk({ reading: { "book:beta-two": { at: "2026-12-03T10:00:00Z", para: 1, done: "2026-12-03T10:00:00Z" }, "song:x": { at: "2026-12-03T10:00:00Z", para: 0 } } }), at).reading === null && RS.roomState(mk({ reading: "no" }), at).reading === null, "with every book read to its end, or a damaged record, there is no ribbon");
+  chk(RS.roomState(mk({ reading: { "book:custom:my-text": { at: "2026-12-03T10:00:00Z", para: 1 }, "book:song:wild-rover": { at: "2026-12-03T10:00:00Z", para: 1 }, "book:wiki:en:123": { at: "2026-12-03T10:00:00Z", para: 1 } } }), at).reading === null, "your texts, songs and articles are not a book on the library's shelf, so they leave no ribbon");
+  /* the drawings */
+  const ART = await import("../art/quarters/room.mjs");
+  await (await import("../art/quarters/kit.mjs")).loadMark();
+  const count = (b, k) => (b.match(new RegExp(`data-q-fixed="${k}"`, "g")) || []).length;
+  const B4 = rs.bests;
+  const grid = [1, 2, 3, 4, 5].map((step) => ({ step, plaques: count(ART.roomBody({ step, w: 800, trophies: 1, bests: B4 }), "best"), full: count(ART.roomBody({ step, w: 800, trophies: ART.STEP[step].trophies, bests: B4 }), "best"), none: count(ART.roomBody({ step, w: 800, trophies: 1 }), "best") }));
+  chk(JSON.stringify(grid.map((g) => g.plaques)) === "[0,2,3,4,4]" && grid.every((g) => g.full === 0 && g.none === 0), "a plaque stands in each place the trophies leave free (none at the Tent, which has no shelf; 2, 3, 4 and 4 of the four with one trophy), none on a shelf full of trophies, none without the state", JSON.stringify(grid));
+  const eight = ART.roomBody({ step: 5, w: 800, trophies: 0, bests: Array.from({ length: 12 }, (_, i) => ({ key: `time:${i + 1}`, mode: "time", length: i + 1, wpm: 50 })) });
+  chk(count(eight, "best") === 8, "never more plaques than the shelf has room for (8 at the Estate)", count(eight, "best"));
+  const titled = (b) => [...b.matchAll(/<g data-q-fixed="best" data-q-best="([^"]*)"><title>([^<]*)<\/title>/g)].map((m) => [m[1], m[2]]);
+  chk(JSON.stringify(titled(ART.roomBody({ step: 4, w: 800, trophies: 1, bests: B4 }))) === JSON.stringify(B4.map((b) => [b.key, b.line])), "each plaque is named by its sentence", JSON.stringify(titled(ART.roomBody({ step: 4, w: 800, trophies: 1, bests: B4 }))));
+  const timeP = ART.roomBody({ step: 3, w: 800, trophies: 0, bests: [B4[1]] }), wordsP = ART.roomBody({ step: 3, w: 800, trophies: 0, bests: [B4[3]] });
+  chk(timeP !== wordsP && count(timeP, "best") === 1 && count(wordsP, "best") === 1, "a timed test's plaque and a words test's plaque are drawn differently");
+  const ribs = {};
+  for (const step of [1, 2, 3, 4, 5]) for (const lib of ["", "lib-crate", "lib-case"]) ribs[`${step}${lib ? " " + lib : ""}`] = count(ART.roomBody({ step, w: 800, places: lib ? { library: lib } : {}, reading: rd }), "ribbon");
+  chk(Object.entries(ribs).every(([k, n]) => n === (k[0] === "1" ? 0 : 1)), "the ribbon hangs from a book of the library at every step from the Hut up, with the wall shelf, the bookcase and the crate bookcase, and not at the Tent", JSON.stringify(ribs));
+  chk(count(ART.roomBody({ step: 4, w: 800 }), "ribbon") === 0 && ART.FIXED_FROM.best === 2 && ART.FIXED_FROM.ribbon === 2, "no ribbon without a book in progress, and both come from the Hut");
+  const ribT = (ART.roomBody({ step: 4, w: 800, reading: rd }).match(/<g data-q-fixed="ribbon"><title>([^<]*)<\/title>/) || [])[1];
+  chk(ribT === rd.line, "the ribbon is named by its sentence", ribT);
+}
+
 /* ---------------------------------------------------------------- I */
 console.log("\n## I. The living sky, in node");
 const SKY = await import("../src/assets/js/quarters/sky.js");
@@ -349,8 +408,8 @@ if (B && built) {
   /* Four supply drops of 25 coins (the run's own earning, engine/depot.js)
      leave the profile enough after the Hut for the Treehouse village (150),
      which the missions alone no longer do. */
-  async function seed(p, { own = [], achievements = ["days-10"] } = {}) {
-    await p.evaluate(async ({ own, achievements }) => {
+  async function seed(p, { own = [], achievements = ["days-10"], testBests = null, reading = null } = {}) {
+    await p.evaluate(async ({ own, achievements, testBests, reading }) => {
       const m = await import("/assets/js/profiles.js");
       const f = await import("/assets/js/util/format.js");
       const now = new Date();
@@ -364,11 +423,13 @@ if (B && built) {
         x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
         x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
         x.achievements = achievements;
+        if (testBests) x.testBests = testBests;
+        if (reading) x.reading = reading;
         x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
         x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: {} } };
         return x;
       });
-    }, { own, achievements });
+    }, { own, achievements, testBests, reading });
   }
   async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true, tz = undefined } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", ...(tz ? { timezoneId: tz } : {}) });
@@ -920,6 +981,95 @@ if (B && built) {
     chk((r.label || "").includes(`A calendar marks ${want} ${want === 1 ? "day" : "days"} practiced this month.`) && (mission ? /Today's mission: (\d of \d done|done)\./.test(r.label) && /^Today's mission: (\d of \d done|done)\.$/.test(r.misName) && r.label.includes(r.misName) : !/Today's mission/.test(r.label)), `${where}: the room's name carries the calendar's sentence${mission ? " and the mission's" : ", and no mission"}`, r.label);
     chk(!/\bmissed\b|\bmiss\b|\blost\b|skipped/i.test(r.label), `${where}: the room's name never speaks of a loss`);
     await ctx.close();
+  }
+  /* O. Your bests and your reading (release 300): plaques on the trophy
+     shelf and a ribbon in the book in progress, each named by its
+     sentence; the room's name carries them; pressing the shelf and the
+     library still opens their sheets, each with one link that leads on
+     (the achievements; the reader at the saved place); a visitor sees
+     bests only when the profile shows them, and never the ribbon. */
+  {
+    const TB = { "time:60|en-1k|-|standard|qwerty": { wpm: 72, acc: 97, at: "2026-12-01T10:00:00Z" }, "time:15|en-1k|-|standard|qwerty": { wpm: 81, acc: 96, at: "2026-12-01T10:00:00Z" }, "words:25|en-1k|-|standard|qwerty": { wpm: 64, acc: 98, at: "2026-12-01T10:00:00Z" } };
+    const RD = { "book:pride-and-prejudice": { at: "2026-12-02T10:00:00Z", ch: 3, para: 4 } };
+    const LINES = ["Your best is 81 wpm in the 15-second test.", "Your best is 72 wpm in the 60-second test.", "Your best is 64 wpm in the 25-word test."];
+    const RIBBON = "A ribbon marks your place in the book you are reading.";
+    const read = (p) => p.evaluate(() => {
+      const svg = document.querySelector("[data-quarters-room] .quarters-room__svg"), s = svg.getBoundingClientRect();
+      const whole = (g) => { const b = g.getBoundingClientRect(); return b.width > 2 && b.height > 4 && b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom; };
+      const best = [...svg.querySelectorAll('[data-q-fixed="best"]')], rib = svg.querySelector('[data-q-fixed="ribbon"]');
+      return { n: best.length, names: best.map((g) => g.querySelector("title").textContent), whole: best.every(whole), rib: !!rib, ribName: rib ? rib.querySelector("title").textContent : "", ribWhole: rib ? whole(rib) : null, label: svg.getAttribute("aria-label") };
+    });
+    const hut = ["q:step-2", "q:step-3", "q:step-4"];
+    {
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB, reading: RD } });
+      await p.waitForSelector('.quarters-room__svg [data-q-fixed="best"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      const r = await read(p);
+      chk(r.n === 3 && JSON.stringify(r.names) === JSON.stringify(LINES) && r.whole, "step 4: three bests stand on the trophy shelf, in the standard order, each named by its sentence, whole in the room", JSON.stringify(r));
+      chk(r.rib && r.ribName === RIBBON && r.ribWhole === true, "step 4: a ribbon hangs from a book of the library, named, whole in the room", JSON.stringify(r));
+      chk(LINES.every((l) => r.label.includes(l)) && r.label.includes(RIBBON), "the room's name carries each best's sentence and the ribbon's", r.label);
+      chk(!/\bmissed\b|\blost\b|never set/i.test(r.label), "the room's name never speaks of a loss");
+      /* the trophy shelf: its sheet, with one link to the achievements */
+      await p.locator('.qspot[data-place="shelf"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const sh = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = [...d.querySelectorAll("[data-quarters-sheet-foot] a.qsheet__go")]; return { open: d.open, title: document.getElementById("quarters-sheet-title").textContent, links: a.map((x) => [x.textContent, x.getAttribute("href")]), choices: d.querySelectorAll("[data-quarters-choices] .qcard").length }; });
+      chk(sh.open && sh.title === "Trophy shelf" && sh.choices > 0 && sh.links.length === 1 && sh.links[0][1] === "/stats/#achievements" && sh.links[0][0] === "See your achievements", "pressing the trophy shelf still opens its sheet, with one link to your achievements", JSON.stringify(sh));
+      await p.locator("#quarters-sheet a.qsheet__go").click();
+      await p.waitForURL(/\/stats\/#achievements$/, { timeout: 8000 }).catch(() => {});
+      chk(/\/stats\/#achievements$/.test(p.url()), "the link opens Stats at the achievements", p.url());
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB, reading: RD } });
+      await p.waitForSelector('.qspot[data-place="library"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      await p.locator('.qspot[data-place="library"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const lb = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = [...d.querySelectorAll("[data-quarters-sheet-foot] a.qsheet__go")]; return { open: d.open, title: document.getElementById("quarters-sheet-title").textContent, links: a.map((x) => [x.textContent, x.getAttribute("href")]), choices: d.querySelectorAll("[data-quarters-choices] .qcard").length }; });
+      chk(lb.open && lb.title === "Library shelf" && lb.choices > 0 && lb.links.length === 1 && lb.links[0][0] === "Open your book at your place" && lb.links[0][1] === "/read/?book=pride-and-prejudice&zen=1", "pressing the library shelf with a book in progress still opens its sheet, with one link that opens the reader at your place", JSON.stringify(lb));
+      await p.locator("#quarters-sheet a.qsheet__go").click();
+      await p.waitForURL(/\/read\/\?book=pride-and-prejudice/, { timeout: 8000 }).catch(() => {});
+      chk(/\/read\/\?book=pride-and-prejudice/.test(p.url()), "the link opens the reader on that book", p.url());
+      await ctx.close();
+    }
+    {
+      /* no book in progress: no ribbon, no link; the shelf's link stays */
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB } });
+      await p.waitForSelector('.qspot[data-place="library"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      const r = await read(p);
+      await p.locator('.qspot[data-place="library"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const n = await p.locator("#quarters-sheet a.qsheet__go").count();
+      chk(!r.rib && !r.label.includes("ribbon") && n === 0, "with no book in progress there is no ribbon and the library's sheet has no link", JSON.stringify([r.rib, n]));
+      await ctx.close();
+    }
+    {
+      /* the Tent has no shelf and no library; a full shelf has no room */
+      const t = await open("/you/quarters/#inside", { width: 1280, seedWith: { testBests: TB, reading: RD } });
+      await t.p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+      const rt = await read(t.p);
+      chk(rt.n === 0 && !rt.rib && !/Your best is|ribbon/.test(rt.label), "at the Tent no best and no ribbon is drawn or said", JSON.stringify(rt));
+      await t.ctx.close();
+      const f = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: ["q:step-2"], achievements: ["days-10", "days-30", "days-100"], testBests: TB, reading: RD } });
+      await f.p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+      const rf = await read(f.p);
+      chk(rf.n === 0 && rf.rib && !/Your best is/.test(rf.label), "a Hut shelf full of its three trophies has no room for a plaque and says none, and the ribbon still hangs", JSON.stringify(rf));
+      await f.ctx.close();
+    }
+    {
+      /* a visitor's room, drawn by the page's own code */
+      const { ctx, p } = await open("/you/quarters/", { width: 1280 });
+      const v = await p.evaluate(async () => {
+        const PR = await import("/assets/js/quarters/public-room.js");
+        const q = { kind: "field", step: 4, places: {} }, bests = { "time:60": { wpm: 72.4, acc: 97 }, "time:15": { wpm: 80, acc: 95 } };
+        const on = PR.publicRoom(q, { achievements: 1, handle: "QuietOtter", bests }), off = PR.publicRoom(q, { achievements: 1, handle: "QuietOtter", bests: null });
+        const n = (r, k) => (r.svg.match(new RegExp(`data-q-fixed="${k}"`, "g")) || []).length;
+        const lab = (r) => (r.svg.match(/aria-label="([^"]*)"/) || [0, ""])[1];
+        return { onN: n(on, "best"), offN: n(off, "best"), ribbon: n(on, "ribbon") + n(off, "ribbon"), label: lab(on), offLabel: lab(off), link: /\/read\//.test(on.svg + on.label) };
+      });
+      chk(v.onN === 2 && v.label.includes("QuietOtter's best is 80 wpm in the 15-second test.") && v.label.includes("QuietOtter's best is 72.4 wpm in the 60-second test."), "a visitor sees the bests a profile shows, in the standard order, named in the room's name", JSON.stringify(v));
+      chk(v.offN === 0 && !/best is/.test(v.offLabel), "with Show my records off, a visitor's room has no plaque and no sentence", JSON.stringify(v));
+      chk(v.ribbon === 0 && !v.link, "a visitor never sees the reading ribbon or a link to the reader", JSON.stringify(v));
+      await ctx.close();
+    }
   }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();

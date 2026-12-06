@@ -346,6 +346,37 @@ export function parseTestKey(key) {
   };
 }
 
+/* The fastest best of each kind of test, from profile.testBests: one for
+   each "time:60" or "words:25", the faster of that kind's setups (word
+   list, extras, layout), leaving out assisted runs, whose assists make a
+   test easier, and quotes, whose best is about a text. A tie stays with
+   the earlier run. Sorted as a reader looks for them: the standard
+   lengths first (15, 30, 60 and 120 seconds, then 10, 25, 50 and 100
+   words), then any other in key order. The public summary
+   (public-summary.js) and the room's shelf (quarters-state.js) both
+   read it, so what a person's profile and their quarters say of their
+   bests is the same. Returns [{ key, mode, length, wpm, acc, at }]. */
+const KIND_ORDER = ["time:15", "time:30", "time:60", "time:120", "words:10", "words:25", "words:50", "words:100"];
+const KIND_KEY = /^(time|words):\d{1,4}$/;
+export function kindOrder(a, b) {
+  const ia = KIND_ORDER.indexOf(a), ib = KIND_ORDER.indexOf(b);
+  if (ia !== ib) return (ia < 0 ? 1e9 : ia) - (ib < 0 ? 1e9 : ib);
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+export function kindBests(testBests) {
+  const tb = testBests && typeof testBests === "object" ? testBests : {};
+  const best = {};
+  for (const [key, rec] of Object.entries(tb)) {
+    const setup = parseTestKey(key);
+    if (!setup || (setup.mode !== "time" && setup.mode !== "words") || setup.rule === "assisted") continue;
+    if (!rec || typeof rec !== "object" || !Number.isFinite(Number(rec.wpm))) continue;
+    const k = `${setup.mode}:${setup.length}`;
+    const cur = best[k];
+    if (!cur || Number(rec.wpm) > Number(cur.rec.wpm) || (Number(rec.wpm) === Number(cur.rec.wpm) && String(rec.at || "") < String(cur.rec.at || ""))) best[k] = { rec, setup };
+  }
+  return Object.keys(best).filter((k) => KIND_KEY.test(k)).sort(kindOrder).map((key) => ({ key, mode: best[key].setup.mode, length: best[key].setup.length, wpm: Number(best[key].rec.wpm), acc: best[key].rec.acc, at: String(best[key].rec.at || "") }));
+}
+
 /* The setup of a stored run, as the key above needs it, or null when
    the run is not a test or its length is not known. A run recorded
    before setups were kept has no `rule`; it is read as standard here,

@@ -33,7 +33,7 @@ import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody, PLACE_FROM, FIXED_FROM, finishThumb, calendarName } from "../quarters/art/room.js";
+import { roomBody, PLACE_FROM, FIXED_FROM, finishThumb, calendarName, readingLine } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
@@ -117,7 +117,12 @@ function roomLabel(kind, step, places, art = null, state = null) {
      from the Tent, today's mission from the Bungalow */
   const days = state ? ` ${calendarName({ days: state.daysThisMonth })}` : "";
   const mission = state && state.mission && n >= FIXED_FROM.mission ? ` ${state.mission.line}` : "";
-  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}${days}${mission}`;
+  /* release 300: the bests the shelf has room for after its trophies,
+     and the ribbon in the book in progress, both from the Hut up */
+  const free = state && n >= FIXED_FROM.best ? Math.max(0, STEPS[n - 1].trophies - state.trophies) : 0;
+  const bests = state ? state.bests.slice(0, free).map((b) => ` ${b.line}`).join("") : "";
+  const ribbon = state && state.reading && n >= FIXED_FROM.ribbon ? ` ${readingLine(state.reading)}` : "";
+  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}${days}${mission}${bests}${ribbon}`;
 }
 
 /* ---- the scene ----
@@ -153,7 +158,7 @@ function drawRoom(p, kind, step, places, values, art) {
   /* the calendar and the mission card (release 299), from the profile */
   const rs = roomState(p, new Date(), { accounts: !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in") });
   const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: rs.trophies, lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null,
-    calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission };
+    calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission, bests: rs.bests, reading: rs.reading };
   /* the Art place: the piece the frame shows now; a change fades in
      over it (fadeArt below) */
   if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
@@ -592,9 +597,16 @@ function paintSheet(place) {
       : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
   }
   sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
-  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = sale.length
+  /* Pressing the trophy shelf or the library still opens the sheet that
+     chooses its shelf (release 300); a link in it goes on to the
+     achievements, or to the book in progress, opened by the reader at
+     the saved place. */
+  const rd = place === "library" ? roomState(p).reading : null;
+  const go = place === "shelf" ? `<a class="btn qsheet__go" href="/stats/#achievements">See your achievements</a>`
+    : rd ? `<a class="btn qsheet__go" href="${htmlEscape(rd.href)}">Open your book at your place</a>` : "";
+  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = (sale.length
     ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
-    : "";
+    : "") + go;
 }
 /* The spots and rows are drawn again as you choose, so on closing, the
    place's own spot or row takes the focus back. */
