@@ -124,6 +124,21 @@ export function decor(def, k, th = "light") {
     out.l = out.r = mx; out.t = my * 0.6; out.b = my * 0.9;
     out.under = `<rect x="${r2(-mx)}" y="${r2(-my * 0.6)}" width="${r2(k.w + 2 * mx)}" height="${r2(k.h + my * 1.5)}" rx="${r2(k.h * 0.08)}" fill="${mat.color}" stroke="${t.ink}" stroke-opacity=".45" stroke-width="${r2(Math.max(0.6, k.w * 0.004))}"/>`;
   }
+  if (def.lights) {
+    const mx = k.w * 0.06, my = k.h * 0.22, id = `kl-${def.lights.mode}`;
+    out.l = out.r = Math.max(out.l, mx); out.t = Math.max(out.t, my); out.b = Math.max(out.b, my);
+    const stops = { wave: [[0, "#3f8fa0"], [1, "#7d82d6"]], cycle: [[0, "#d9a21b"], [0.34, "#6f9a1f"], [0.67, "#3f8fa0"], [1, "#7d82d6"]] }[def.lights.mode];
+    let g = "";
+    if (stops) {
+      g = `<defs><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient></defs>` +
+        `<rect x="${r2(-mx)}" y="${r2(-my)}" width="${r2(k.w + 2 * mx)}" height="${r2(k.h + 2 * my)}" rx="${r2(k.h * 0.14)}" fill="url(#${id})" fill-opacity=".42"/>`;
+    } else {
+      const cx = k.w * 0.5, cy = k.h * 0.5;
+      g = `<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r2(k.w * 0.1)}" ry="${r2(k.w * 0.04)}" fill="#d9a21b" fill-opacity=".4"/>` +
+        [[0.2, 0.6], [0.34, 0.4], [0.48, 0.25]].map(([f, o]) => `<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r2(k.w * f)}" ry="${r2(k.w * f * 0.38)}" fill="none" stroke="#d9a21b" stroke-opacity="${o}" stroke-width="${r2(Math.max(1, k.w * 0.012))}"/>`).join("");
+    }
+    out.under += `<g class="kb-lights-glow">${g}</g>`;
+  }
   if (def.voice) {
     const s = k.h * 0.34, sw = Math.max(1, k.w * 0.012), cx = k.w + s * 0.35 + out.r, cy = k.h * 0.32;
     out.r += s * 1.45;

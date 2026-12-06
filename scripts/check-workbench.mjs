@@ -107,6 +107,11 @@ chk(fol.form === "alice" && fol.light.mode === "press" && B.resolveBuild({ keybo
 const won = B.resolveBuild({ keyboardShape: "alice", keyboardMode: "react", keyboard: { active: "k", builds: [{ id: "k", name: "Sprint", settings: { form: "steno", light: { mode: "steady" } } }] } });
 chk(won.form === "steno" && won.light.mode === "steady" && won.formSet, "what a build sets, the build wins");
 chk(B.keepsPlain({}) === false && B.keepsPlain({ plainKeyboard: true }) === true && B.keepsPlain({ keyboard: { active: "k", builds: [{ id: "k", name: "Sprint", settings: { keycaps: "ink" } }] } }) === true && B.keepsPlain({ keyboard: { active: "k", builds: [{ id: "k", name: "Sprint", settings: {} }] } }) === false, "ink and paper in the build, or Use the plain keyboard, keeps the desk's colors off; nothing set leaves the desk in charge");
+const soldB = { keyboard: { active: "k", builds: [{ id: "k", name: "Sprint", parts: ["keyboard-lights-ripple"], settings: { light: { mode: "ripple", speed: "fast", color2: "amber" }, underglow: "blue" } }] } };
+chk(B.resolveBuild(soldB).light.mode === "ripple" && B.resolveBuild(soldB, undefined, { values: {} }).light.mode === "steady" && B.resolveBuild(soldB, undefined, { values: { lights: "ripple" } }).light.mode === "ripple" && B.resolveBuild(soldB, undefined, { values: { lights: "wave" } }).light.mode === "steady", "a sold light shows only while the build wears it and it is owned; otherwise it is the site's own Steady");
+chk(B.resolveBuild(soldB).light.speed === "fast" && B.resolveBuild(soldB).light.color2 === "amber" && B.resolveBuild(soldB).underglow === "blue" && B.resolveBuild({}).underglow === "" && B.resolveBuild({}).light.speed === "medium", "speed, a second color and the underglow are a build's, and the underglow is off to begin with");
+chk(["ripple", "wave", "cycle"].every((m) => B.SOLD_LIGHTS.includes(m)) && B.SOLD_LIGHTS.length === 3 && ["breathing", "zones", "heat", "steady", "press", "trail", "next"].every((m) => B.LIGHT_MODES.includes(m) && !B.SOLD_LIGHTS.includes(m)), "Ripple, Wave and Color cycle are sold; Breathing, Finger zones, Heat and the calm lights are free");
+chk(B.CALM_LIGHTS.join() === "off,steady,press,trail,next,zones,heat" && B.LIGHT_MODES.every((m) => B.CALM_LIGHTS.includes(m) || ["ripple", "wave", "breathing", "cycle"].includes(m)), "Calm allows Steady, Glow on press, Trail, Next key, Finger zones and Heat, and rests Ripple, Wave, Breathing and Color cycle on Steady");
 const look = B.buildLook({ keyboardShape: "alice" }, { shape: "alice", labels: "fading", keys: "numbers" });
 chk(look.shape === "alice" && look.labels === "fading" && look.shifted === false && look.position === "center", "the look the keyboard is drawn in keeps Settings' labels and keys");
 
@@ -133,15 +138,15 @@ const page = read("src/keyboard.njk");
 chk(/partials\/apple\.njk/.test(page) && /apple\.title\(/.test(page) && /apple\.rows\(/.test(page) && /apple\.sheet\(/.test(page) && /apple\.confirm\(/.test(page), "the page is built from the Apple way's shared title, rows, sheet and confirmation");
 chk(!/class="[^"]*\bchip/.test(page) && !/[—–]/.test(page.replace(/\{#[\s\S]*?#\}/g, "")), "no chips and no em or en dash in the page's words");
 const setk = read("src/_includes/partials/settings/keyboard.njk");
-chk(/href: "\/keyboard\/"/.test(setk) && !/keyboardEffects/.test(setk), "Settings, Keyboard has the way to the workbench, and no Calm or Effects yet");
+chk(/href: "\/keyboard\/"/.test(setk) && /pref-keyboardEffects/.test(setk), "Settings, Keyboard has the way to the workbench, and Lights while you type (Calm or Effects)");
 const nav = read("src/_data/navigation.js");
 chk(/href: "\/keyboard\/"/.test(nav), "You's menu lists the workbench");
 chk(/Build your keyboard/.test(read("src/_includes/partials/guide/settings.md")), "the guide tells of the workbench");
 const lk = read("src/assets/js/viz/live-keyboard.js"), pb = read("src/assets/js/pages/practice-boot.js");
-chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\), undefined, wornFor\(freshProfile\)\)/.test(pb), "the typing page draws the keyboard from the active build");
+chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBuild\(prefs, undefined, worn\)\)/.test(pb) && /buildLook\(prefs, keyboardLook\(prefs\), undefined, worn\)/.test(pb) && /setKeyboardEffects\(prefs\.keyboardEffects === "effects"\)/.test(pb), "the typing page draws the keyboard from the active build");
 const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
-chk(!/keyboardEffects/.test(prof) && /"quarters", "keyboard"\]/.test(prof), "a reset leaves the builds alone, and no effects setting is kept yet");
+chk(/keyboardEffects: "calm"/.test(prof) && /"quarters", "keyboard"\]/.test(prof), "a reset leaves the builds alone, and Calm is the default for lights while you type");
 chk(existsSync(join(ROOT, "src/changelog/release-313.md")), "What's new has the release's entry");
 chk(existsSync(join(ROOT, "scripts/lib/calm/ceilings/keyboard.json")), "the page has a ceiling in calm");
 chk(/guard\.start\(capId\(cap\)/.test(lk) && /litOn\(key, "pressed", "is-pressed"\)/.test(lk), "the lights still ask the flash guard before a key lights");
@@ -274,14 +279,15 @@ chk((await kbStyle(p, "--kb-travel")) === "2px", "F. depth: shallow");
 await p.locator('#wb-part-switches [data-v="normal"]').click();
 
 await open(p, "lights");
-const lightModes = ["off", "steady", "press", "trail", "next"];
+/* The free lights are choices; Ripple, Wave and Color cycle are sold, and not owned here, so they are links to the Supply Depot (section N). */
+const lightModes = ["off", "steady", "press", "trail", "breathing", "zones", "heat", "next"];
 const seen = [];
 for (const m of lightModes) {
   await p.locator(`#wb-part-lights [data-v="${m}"]`).click();
   await p.waitForTimeout(50);
   seen.push(await attr(p, "#tt-live-keyboard", "data-light"));
 }
-chk(JSON.stringify(seen) === JSON.stringify(lightModes), "F. each of the five lights is set on the keyboard", seen.join());
+chk(JSON.stringify(seen) === JSON.stringify(lightModes), "F. each of the free lights is set on the keyboard", seen.join());
 await p.locator('#wb-part-lights [data-v="steady"]').click();
 const ring = await p.evaluate(() => { const c = getComputedStyle(document.querySelector('#tt-live-keyboard-svg [data-code="KeyF"] .live-kb__cap')); return { w: parseFloat(c.strokeWidth), o: parseFloat(c.strokeOpacity), fill: c.fill }; });
 const plainFill = await p.evaluate(() => { const h = document.querySelector("#tt-live-keyboard"); h.dataset.light = "off"; const f = getComputedStyle(document.querySelector('#tt-live-keyboard-svg [data-code="KeyF"] .live-kb__cap')).fill; h.dataset.light = "steady"; return f; });
@@ -617,6 +623,127 @@ for (const theme of ["light", "dark"]) for (const id of CAPS) {
 }
 chk(weakParts.length === 0 && countParts > 700, `M. ${countParts} legends on every colorway of keycaps, with a case and a profile, in both themes, hold 4.5 to 1 (the lowest ${worstParts.toFixed(2)})`, weakParts.slice(0, 5).join("; "));
 
+/* ---- N ---- */
+console.log("\nN. Lights, all of them (release K6)");
+{
+  const LIGHTS_FREE = ["off", "steady", "press", "trail", "breathing", "zones", "heat", "next"];
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  await open(p, "lights");
+  /* A sold light not owned is a link to the Depot with its price, and not a choice. */
+  const rows = await p.evaluate(() => [...document.querySelectorAll("#wb-part-lights .wb-choices a.wb-unowned")].map((a) => ({ v: a.dataset.v, href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })));
+  chk(rows.length === 3 && rows.map((r) => r.v).join() === "ripple,wave,cycle" && rows.every((r) => /^\/you\/depot\/#item-keyboard-lights-(ripple|wave|cycle)$/.test(r.href) && /Rare, 150 GuerillaCoin/.test(r.text) && /Opens the Supply Depot/.test(r.label) && r.h >= 44), "N. Ripple, Wave and Color cycle, not owned, are links to the Depot with their price", JSON.stringify(rows));
+  chk((await p.locator('#wb-part-lights button.wb-choice').evaluateAll((els) => els.map((e) => e.dataset.v))).join() === LIGHTS_FREE.join(), "N. and the free lights are choices: off, steady, press, trail, breathing, zones, heat, next");
+  /* Owned, one is a choice that wears its part. */
+  await own(p, ["keyboard-lights-ripple", "keyboard-lights-wave", "keyboard-lights-cycle"]);
+  await p.reload(); await settled(p); await open(p, "lights");
+  await p.locator('#wb-part-lights button[data-v="ripple"]').click();
+  let k = await kbOf(p);
+  chk(k.builds[0].settings.light.mode === "ripple" && k.builds[0].parts.includes("keyboard-lights-ripple") && (await attr(p, "#tt-live-keyboard", "data-light")) === "ripple" && (await p.locator("#wb-part-lights [data-value]").count()) >= 0, "N. choosing an owned Ripple sets the mode and wears the part, in one change", JSON.stringify(k.builds[0]));
+  chk((await p.locator("#wb-part-lights .live-kb__x, #wb-part-lights .wb-swatch").count()) >= 6 && (await p.locator('#wb-part-lights .seg[aria-label="Speed"] .seg__opt').count()) === 3, "N. Ripple has a color and a speed (slow, medium, fast)");
+  await p.locator('#wb-part-lights .seg[aria-label="Speed"] [data-v="slow"]').click();
+  chk((await kbOf(p)).builds[0].settings.light.speed === "slow", "N. the speed is kept");
+  await p.locator('#wb-part-lights [data-v="wave"]').first().click();
+  chk((await p.locator('#wb-part-lights .wb-field[aria-label="First color"]').count()) === 1 && (await p.locator('#wb-part-lights .wb-field[aria-label="Second color"] .wb-swatch').count()) === 6, "N. Wave has two colors to choose");
+  await p.locator('#wb-part-lights .wb-field[aria-label="Second color"] [data-v="amber"]').click();
+  chk((await kbOf(p)).builds[0].settings.light.color2 === "amber", "N. the second color is kept");
+  chk((await p.locator("#tt-live-keyboard-svg .live-kb__lights .live-kb__glow").count()) > 40, "N. the glow is a layer of soft shapes under the caps");
+  /* Each glow sits under its cap and is never over 45 percent. */
+  await p.waitForTimeout(300);
+  const glow = await p.evaluate(() => {
+    const svg = document.getElementById("tt-live-keyboard-svg"), layer = svg.querySelector(".live-kb__lights");
+    const ops = [...layer.querySelectorAll(".live-kb__glow")].map((g) => parseFloat(g.style.fillOpacity) || 0);
+    return { first: svg.firstElementChild === layer, max: Math.max(...ops), caps: svg.querySelectorAll(".live-kb__cap").length };
+  });
+  chk(glow.first && glow.max > 0 && glow.max <= 0.451, "N. the layer lies under every cap and no glow is over 45 percent", JSON.stringify(glow));
+  /* Sold away, the build reads as Steady and keeps its id. */
+  await own(p, []);
+  await p.reload(); await settled(p);
+  k = await kbOf(p);
+  chk(k.builds[0].settings.light.mode === "wave" && (await attr(p, "#tt-live-keyboard", "data-light")) === "steady", "N. a light sold away reads as Steady, and the build keeps its choice", JSON.stringify(k.builds[0].settings.light));
+  await own(p, ["keyboard-lights-wave"]);
+  await p.reload(); await settled(p);
+  chk((await attr(p, "#tt-live-keyboard", "data-light")) === "wave", "N. and is worn again when bought back");
+  /* The underglow. */
+  await open(p, "lights");
+  chk((await p.locator("#tt-live-keyboard .live-kb__under").count()) === 0 && (await p.locator("#wb-under").isChecked()) === false, "N. the underglow is off to begin with");
+  await p.locator('label[for="wb-under"]').click();
+  await p.waitForTimeout(200);
+  const ug = await p.evaluate(() => { const u = document.querySelector("#tt-live-keyboard .live-kb__under"); const cs = u && getComputedStyle(u); return u ? { d: cs.display, o: parseFloat(cs.opacity) } : null; });
+  chk(ug && ug.d !== "none" && ug.o > 0 && ug.o <= 0.451 && (await kbOf(p)).builds[0].settings.underglow === "accent", "N. turning it on draws an edge light behind the board, at most 45 percent", JSON.stringify(ug));
+  await p.locator('#wb-part-lights .wb-field[aria-label="Underglow color"] [data-v="blue"]').click();
+  chk((await kbOf(p)).builds[0].settings.underglow === "blue", "N. its color is a free choice of the light colors");
+  /* The Fn layer. */
+  const fnKey = await p.evaluate(() => { const g = document.querySelector("#tt-live-keyboard-svg .live-kb__fn"); const sp = document.querySelector('#tt-live-keyboard-svg [data-key="_space"] .live-kb__cap'); return g ? { text: g.textContent.trim(), left: +g.querySelector("rect").getAttribute("x") < +sp.getAttribute("x"), sameRow: g.querySelector("rect").getAttribute("y") === sp.getAttribute("y") } : null; });
+  chk(fnKey && fnKey.text === "Fn" && fnKey.left && fnKey.sameRow, "N. the keyboard draws a key called Fn on the bottom row, left of the space bar", JSON.stringify(fnKey));
+  chk((await attr(p, "#tt-live-keyboard", "data-fn")) === null, "N. the number row shows its own legends to begin with");
+  await p.locator("#tt-live-keyboard-svg .live-kb__fn").scrollIntoViewIfNeeded();
+  const box = await p.locator("#tt-live-keyboard-svg .live-kb__fn").boundingBox();
+  await p.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await p.mouse.down();
+  await p.waitForTimeout(80);
+  const held = await p.evaluate(() => ({ on: document.getElementById("tt-live-keyboard").dataset.fn, legends: [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__fnlbl")].map((t) => t.textContent) }));
+  await p.mouse.up();
+  await p.waitForTimeout(80);
+  chk(held.on === "on" && held.legends.join() === "Dim,Lit,Prev,Next,Soft,Loud,Off,On" && (await attr(p, "#tt-live-keyboard", "data-fn")) === null, "N. holding Fn shows second legends on the number row, and letting go takes them away", JSON.stringify(held));
+  /* The switch shows them too, and then the keys act. */
+  await p.locator('label[for="wb-fn"]').click();
+  chk((await attr(p, "#tt-live-keyboard", "data-fn")) === "on", "N. the workbench's switch shows the layer");
+  await p.locator('#wb-part-lights .seg[aria-label="Brightness"] [data-v="medium"]').click();
+  await p.locator('#tt-live-keyboard-svg [data-code="Digit2"]').click();
+  chk((await kbOf(p)).builds[0].settings.light.brightness === "bright", "N. clicking the key with 2's second legend turns the light up, at once");
+  await p.keyboard.press("Digit1");
+  await p.keyboard.press("Digit1");
+  chk((await kbOf(p)).builds[0].settings.light.brightness === "dim" && (await p.locator("#wb-try-input").inputValue()) === "", "N. pressing 1 turns it down (to Dim and no lower), and types nothing");
+  const before = (await kbOf(p)).builds[0].settings.light.mode;
+  await p.keyboard.press("Digit4");
+  const after1 = (await kbOf(p)).builds[0].settings.light.mode;
+  await p.keyboard.press("Digit3");
+  chk(before === "wave" && after1 !== before && (await kbOf(p)).builds[0].settings.light.mode === before, "N. 4 steps to the next light and 3 back", `${before} ${after1}`);
+  await p.keyboard.press("Digit6");
+  await p.keyboard.press("Digit6");
+  const v1 = (await prefsOf(p)).soundVolume;
+  await p.keyboard.press("Digit5");
+  const v2 = (await prefsOf(p)).soundVolume;
+  chk(Math.abs(v1 - 0.7) < 0.011 && Math.abs(v2 - 0.6) < 0.011, "N. 6 turns the volume up and 5 down, by a tenth", `${v1} ${v2}`);
+  await p.keyboard.press("Digit7");
+  chk((await prefsOf(p)).soundMuted === true, "N. 7 turns the sound off");
+  await p.keyboard.press("Digit8");
+  await p.waitForTimeout(200);
+  chk((await prefsOf(p)).soundMuted !== true, "N. 8 turns it on");
+  await p.locator('label[for="wb-fn"]').click();
+  await p.keyboard.press("Digit1");
+  chk((await attr(p, "#tt-live-keyboard", "data-fn")) === null && (await kbOf(p)).builds[0].settings.light.brightness === "dim", "N. with the layer hidden, a number key does nothing to the settings");
+  /* The knob belongs to a 75 percent keyboard on the desk. */
+  chk((await p.locator(".live-kb__knob").count()) === 0, "N. with no 75 percent keyboard on the desk, there is no knob");
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => { pr.depot = { ...(pr.depot || {}), bought: { ...((pr.depot || {}).bought || {}), "keyboard-form-75": { at: "2026-11-01T00:00:00Z", price: 150 } } }; pr.preferences = { ...(pr.preferences || {}), soundVolume: 0.5, quarters: { ...((pr.preferences || {}).quarters || {}), places: { keyboard: "keyboard-form-75" } } }; return pr; });
+  });
+  await p.reload(); await settled(p);
+  await p.waitForSelector(".live-kb__knob", { timeout: 8000 }).catch(() => {});
+  const kn = await p.evaluate(() => { const n = document.querySelector(".live-kb__knob"); if (!n) return null; const r = n.getBoundingClientRect(); return { role: n.getAttribute("role"), label: n.getAttribute("aria-label"), now: n.getAttribute("aria-valuenow"), text: n.getAttribute("aria-valuetext"), tab: n.getAttribute("tabindex"), w: Math.round(r.width), h: Math.round(r.height) }; });
+  chk(kn && kn.role === "slider" && kn.label === "Volume" && kn.now === "50" && kn.text === "50 percent" && kn.tab === "0" && kn.w >= 44 && kn.h >= 44, "N. with a 75 percent keyboard on the desk the knob is a slider to a screen reader, 44 px, and says its value", JSON.stringify(kn));
+  await p.locator(".live-kb__knob").focus();
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("ArrowRight");
+  chk(Math.abs((await prefsOf(p)).soundVolume - 0.6) < 0.011 && (await attr(p, ".live-kb__knob", "aria-valuenow")) === "60", "N. the arrow keys turn the volume, five percent a press");
+  await p.keyboard.press("Home");
+  chk((await prefsOf(p)).soundVolume === 0 && (await attr(p, ".live-kb__knob", "aria-valuetext")) === "0 percent", "N. Home is the lowest");
+  await p.locator(".live-kb__knob").scrollIntoViewIfNeeded();
+  const kb = await p.locator(".live-kb__knob").boundingBox();
+  await p.mouse.move(kb.x + kb.width / 2, kb.y + kb.height / 2);
+  await p.mouse.down();
+  await p.mouse.move(kb.x + kb.width / 2 + 30, kb.y + kb.height / 2, { steps: 4 });
+  await p.mouse.up();
+  const dragged = (await prefsOf(p)).soundVolume;
+  chk(dragged > 0.6 && dragged < 0.85, "N. dragging the knob around turns the volume", String(dragged));
+  /* The typing page has none of it. */
+  const fnFiles = ["src/assets/js/pages/practice-boot.js", "src/assets/js/viz/live-keyboard.js"].filter((f) => /fn-layer/.test(read(f)));
+  chk(fnFiles.length === 0 && /fn-layer/.test(read("src/assets/js/pages/keyboard-page.js")), "N. the Fn layer is loaded by the workbench alone: no shortcut can act during a run", fnFiles.join());
+}
+
 /* ---- L ---- */
 console.log("\nL. Settings");
 await p.evaluate(() => localStorage.clear());
@@ -624,7 +751,8 @@ await p.goto(BASE + "/settings/keyboard/");
 await p.waitForFunction(() => !!document.querySelector("#settings-shell[data-mounted]"), null, { timeout: 20000 }).catch(() => {});
 const link = await p.evaluate(() => { const a = document.getElementById("kb-workbench-open"); return a ? { href: a.getAttribute("href"), text: a.textContent.trim() } : null; });
 chk(link && link.href === "/keyboard/" && link.text === "Build your keyboard", "L. Settings, Keyboard has Build your keyboard, which goes to the workbench", JSON.stringify(link));
-chk((await p.locator("#pref-keyboardEffects").count()) === 0, "L. Settings has no Calm or Effects yet");
+const eff = await p.evaluate(() => { const e = document.getElementById("pref-keyboardEffects"); return e ? { v: e.value, opts: [...e.options].map((o) => o.value) } : null; });
+chk(eff && eff.v === "calm" && eff.opts.join() === "calm,effects", "L. Settings has Lights while you type, Calm to begin with, and Effects", JSON.stringify(eff));
 await p.goto(BASE + "/keyboard/");
 await settled(p);
 chk((await p.locator('a[href="/settings/keyboard/"]').count()) >= 2, "L. the workbench links back to Settings, Keyboard");

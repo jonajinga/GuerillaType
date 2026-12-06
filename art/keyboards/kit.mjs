@@ -69,6 +69,15 @@ export const PRICE = { standard: 50, rare: 150, unique: 400 };
    edge). */
 export const PROFILES = { low: { name: "Low" }, sculpted: { name: "Sculpted", note: "Each row tilted and set at its own height." }, round: { name: "Round", note: "Tall caps with round tops." } };
 export const VOICES = { deep: { name: "Deep", note: "A lower, heavier knock with a longer body." }, quiet: { name: "Quiet", note: "Soft and damped, with little high end." }, typewriter: { name: "Typewriter", note: "A sharp strike, and a heavier thunk on the space bar." } };
+/* Lights sold beside the boards (release K6; plans/keyboards.md, Lights):
+   Ripple, Wave and Color cycle, Rare. The picture is a soft glow behind the
+   board in the mode's own colors (keyboards/views.mjs decor); the lights
+   themselves are drawn in the browser (keyboards/lights.js). */
+export const LIGHTS = {
+  ripple: { name: "Ripple", note: "A soft ring spreads from each key you press." },
+  wave: { name: "Wave", note: "Two colors of your choice drift across the board." },
+  cycle: { name: "Color cycle", note: "The whole board turns slowly through colors." },
+};
 export const MATS = {
   olive: { name: "Olive", color: "#6B7A3A" },
   navy: { name: "Navy", color: "#2F4A78" },

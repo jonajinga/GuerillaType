@@ -209,11 +209,12 @@ const DEFAULT_PREFERENCES = {
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
      see the keys would otherwise watch it go. */
   keyboardHidden: false,
-  /* The keyboard's lights while a test runs (release K3): "calm" lets the
-     calm lights show and keeps every light quiet; "effects" is for the
-     livelier lights, which the keyboard does not have yet, so for now it
-     changes nothing. A choice of the person's, not part of a build
-     (keyboards/build.js). */
+  /* The keyboard's lights while a test runs (release K6): "calm" keeps to
+     the lights that are quiet (Steady, Glow on press, Trail, Next key,
+     Finger zones and Heat) and rests any other on Steady until the run
+     ends; "effects" lets every light play. A choice of the person's, not
+     part of a build (keyboards/build.js; viz/live-keyboard.js). */
+  keyboardEffects: "calm",     // calm | effects
   /* Use the plain keyboard (release 306): the keyboard on your desk skins
      the on-screen keyboard and the key map in Stats unless this is on
      (keyboards/skin.js). Off. With no keyboard on the desk nothing changes. */

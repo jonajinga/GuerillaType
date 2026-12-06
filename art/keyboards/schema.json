@@ -51,6 +51,7 @@
     },
     "profile": { "enum": ["low", "sculpted", "round"], "default": "low", "description": "The shape of the keycaps (release K5): Low is the site's own; Sculpted sets each row at its own height; Round is tall with round tops." },
     "voice": { "enum": ["deep", "quiet", "typewriter"], "description": "How the keys sound, from the site's own voices (the sound is synthesized in the browser; the definition only names it)." },
+    "lights": { "type": "object", "additionalProperties": false, "required": ["mode"], "properties": { "mode": { "enum": ["ripple", "wave", "cycle"], "description": "A light of the site's own that is sold (release K6): a ring from each key, a wave of two colors, a slow cycle of color. The lights are drawn in the browser; the definition only names the mode." } } },
     "mat": { "enum": ["olive", "navy", "sand", "charcoal"], "description": "A desk mat under the board, one of the site's four." },
     "feel": { "enum": ["clicky", "tactile", "linear"], "description": "How a key's press moves on the live keyboard and how it sounds on the desk." },
     "light": { "$ref": "#/$defs/color", "description": "The soft light under a pressed key; the accent keys' color when left out." },

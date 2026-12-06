@@ -63,3 +63,30 @@ export function blankLetters(profile, layout) {
     return !(r.n >= MASTERY_LEARNING && r.errors / r.n >= MASTERY_ERRORS);
   });
 }
+
+/* HEAT (release K6; plans/keyboards.md, Lights). The keys a person misses
+   most, as a warmth from 0 to 1 for each letter, read once at the start of
+   a run from the same lifetime numbers as mastery. A key counts only after
+   MASTERY_LEARNING presses and 2% errors, so a few early slips never heat
+   a key; the key with the highest rate is the warmest, and a rate of 10%
+   or more is full. Letters only; a layout with no letters has none.
+   Returns { char: warmth } for the keys that are warm, lowercase. */
+export function heatLetters(profile, layout) {
+  const p = profile || {};
+  const letters = lettersOf(layout);
+  if (!letters.length) return {};
+  const board = letterKeys(keyNumbers(p.perCharDetail, p.perKey));
+  const rates = {};
+  let top = 0;
+  for (const ch of letters) {
+    const e = board[ch];
+    if (!e || e.n < MASTERY_LEARNING) continue;
+    const r = e.errorRate;
+    if (r < 0.02) continue;
+    rates[ch] = r;
+    if (r > top) top = r;
+  }
+  const out = {};
+  for (const [ch, r] of Object.entries(rates)) out[ch] = Math.round(Math.min(1, r / Math.max(0.1, top)) * 100) / 100;
+  return out;
+}
