@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 316
 date: 2026-12-06
-order: 999
+order: 344
 title: "A rank you keep"
 labels: [profiles, stats, compete]
 ---

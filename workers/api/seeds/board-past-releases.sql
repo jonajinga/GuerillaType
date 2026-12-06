@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 245 new posts, one feature each, oldest first.
+-- 248 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1507,3 +1507,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-309' AND title = 'Whole quotes, and a book page that holds still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The keyboard lets go', 'The on-screen keyboard''s labels now fade as you learn. A key goes blank once Stats shows you have learned it, and its label comes back if you start to miss it. Settings, Keyboard, Key labels can turn this off. Settings, Keyboard has a switch, Hide the keyboard while I type. The keyboard goes out of sight with your first key, comes back when you make a mistake, and goes again after two seconds without one. The text never moves. After a test, Details shows the keys where you slowed or slipped on a small keyboard. The warmer the key, the more it cost you, and a dashed edge means you missed it. The same keys are listed in words with it. Every label that shows is as easy to read as ever. A label is on a key or it is gone; none is half faded. A best on the trophy shelf of someone''s quarters shows its speed the same way as everywhere else on the site.', 'live', '["typing-test","settings","accessibility"]', NULL, NULL, 'release-312', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-312' AND title = 'The keyboard lets go');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-312' AND title = 'The keyboard lets go' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The workbench', 'The workbench, at Build your keyboard in Settings, Keyboard. Your keyboard is shown large with a line under it to type on, and every change is kept at once, with Undo. Choose the keyboard''s form, where each legend sits and how big it is, Shift marks, how a key feels (linear, tactile or clicky) and how far it goes down, and a quiet light: steady, glow on press, a trail, or the next key, in a color you pick. Keep up to six builds, each with a name from a list, and type on the one you choose. The keyboard under your typing text is drawn from it. Where a build chooses something, the build wins. Where it does not, Settings still decides, as before.', 'live', '["typing-test","settings"]', NULL, NULL, 'release-313', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-313' AND title = 'The workbench');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-313' AND title = 'The workbench' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your keyboard''s sound', 'Your keyboard is a key sound now, in Settings, Sound. It sounds the way your build feels: a smooth press for linear, a soft bump for tactile, a bright click for clicky. The space bar, Enter, Shift and Backspace sound deeper, with a faint rattle, and every key is pitched a little differently, so a line never sounds like one recording. The case of the keyboard on your desk colors the tone. Walnut is warm and low, metal is brighter with a short ring, and acrylic is bright and hollow. Each key makes a quieter sound as it comes up. Sound as a key comes up, in Settings, Sound, turns it off. On a phone that buzzes, each feel has its own short buzz for every key, when Buzz on a mistake is on. The workbench plays the sound of the build you are making as you type on its line, when Sound is on.', 'live', '["typing-test","settings"]', NULL, NULL, 'release-314', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-314' AND title = 'Your keyboard''s sound');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-314' AND title = 'Your keyboard''s sound' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
