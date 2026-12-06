@@ -21,18 +21,21 @@
 
 import { getActive } from "../profiles.js";
 import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIST, NEED_NAMES, PREFIX, priceOfKey, stepOf, nextOf, placesOf, ownedThings, thingById, typedOn, kindOf, styleOf, ownsKind, ownsStyle, FRAMES, ART_PLACE, ART_EVERY, ART_MAX, frameById, ownsFrame, artIndex, artChangesIn } from "../engine/quarters.js";
+import { roomState } from "../engine/quarters-state.js";
 import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { deskMarkup, fillKeyboards } from "../keyboards/draw.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
 import { flagOfText } from "../engine/countries.js";
+import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody, PLACE_FROM, finishThumb } from "../quarters/art/room.js";
+import { roomBody, PLACE_FROM, FIXED_FROM, finishThumb, calendarName, readingLine } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
@@ -106,13 +109,22 @@ function pictureSvg(p, px) {
 }
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 
-function roomLabel(kind, step, places, art = null) {
+function roomLabel(kind, step, places, art = null, state = null) {
   const n = Math.max(1, step);
   const things = PLACES.filter((pl) => places[pl.id]).map((pl) => nameOf(pl.id, places[pl.id]).replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const what = kind.id === "field" ? ` ${FIELD_LINES[n]}` : ` ${kind.name}, step ${n} of 5.`;
   /* the Art place (release 253): the piece up now, in its frame */
   const hung = art && art.piece && n >= (PLACE_FROM[ART_PLACE] || 2) ? ` On the wall: ${pieceLabel(art.piece)}, in the ${lower(frameById(art.frame).name)}.` : "";
-  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}`;
+  /* what the room shows of your practice (release 299): the calendar
+     from the Tent, today's mission from the Bungalow */
+  const days = state ? ` ${calendarName({ days: state.daysThisMonth })}` : "";
+  const mission = state && state.mission && n >= FIXED_FROM.mission ? ` ${state.mission.line}` : "";
+  /* release 300: the bests the shelf has room for after its trophies,
+     and the ribbon in the book in progress, both from the Hut up */
+  const free = state && n >= FIXED_FROM.best ? Math.max(0, STEPS[n - 1].trophies - state.trophies) : 0;
+  const bests = state ? state.bests.slice(0, free).map((b) => ` ${b.line}`).join("") : "";
+  const ribbon = state && state.reading && n >= FIXED_FROM.ribbon ? ` ${readingLine(state.reading)}` : "";
+  return `Your quarters, the ${stepName(kind, n)}.${what}${things.length ? ` In it: ${things.join(", ")}.` : ""}${hung}${days}${mission}${bests}${ribbon}`;
 }
 
 /* ---- the scene ----
@@ -145,16 +157,20 @@ function redraw(box, html) {
 function drawRoom(p, kind, step, places, values, art) {
   const box = q("[data-quarters-art]");
   const w = Math.round(scene.getBoundingClientRect().width) || 360;
-  const ach = Array.isArray(p.achievements) ? p.achievements.filter((x) => typeof x === "string").length : 0;
-  const st = STEPS[Math.max(1, step) - 1];
-  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: Math.min(st.trophies, ach), lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null };
+  /* the calendar and the mission card (release 299), from the profile */
+  const rs = roomState(p, new Date(), { accounts: !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in") });
+  const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: rs.trophies, lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null,
+    calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission, bests: rs.bests, reading: rs.reading };
+  /* The keyboard on the desk (release 303, WQ6): drawn by keyboards/draw.js,
+     which loads with the first one and draws the room again once here. */
+  if (places.keyboard) { const kb = deskMarkup(places.keyboard, () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))); if (kb) o.keyboard = kb; }
   /* the Art place: the piece the frame shows now; a change fades in
      over it (fadeArt below) */
   if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
   /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
      the highlights drop, as on a profile. */
   const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }))}">${body}</svg>`;
+  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs))}">${body}</svg>`;
   const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
   inView.setAttribute("aria-label", name);
   redraw(q("[data-quarters-spots]"), roomSpots(step, places).map((sp) => {
@@ -575,9 +591,10 @@ function paintSheet(place) {
   sheet.querySelector("[data-quarters-sheet-legend]").textContent = `What stands in the ${pl.name.toLowerCase()} place`;
   const entries = [];
   if (mine.length) entries.push({ id: "", key: "", name: "Nothing", mine: true, here: !here, none: true });
-  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? icon("keyboard") : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
+  for (const id of mine) entries.push({ id, key: id, name: isFlag ? "Your flag" : nameOf(place, id), mine: true, here: id === here, pic: isKey ? `<span class="kb-art" data-kb="${htmlEscape(id)}" data-kb-view="card" data-kb-width="120"></span>` : isFlag ? flagCardSvg(cc) : thingSvg(id, band) });
   for (const t of sale) entries.push({ id: t.id, key: t.id, name: t.name, grade: t.grade, price: priceOfKey(PREFIX + t.id), pic: thingSvg(t.id, band) });
   fillGrid(sheet, sheet.querySelector("[data-quarters-choices]"), entries, "quarters-choice");
+  if (isKey) fillKeyboards(sheet);
   /* The lead line says what the sheet needs said first: a place this
      step does not draw yet (the Tent has no window), and for the Country
      flag, whose it is or how to have one. Outside, every kind has every
@@ -591,9 +608,16 @@ function paintSheet(place) {
       : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
   }
   sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
-  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = sale.length
+  /* Pressing the trophy shelf or the library still opens the sheet that
+     chooses its shelf (release 300); a link in it goes on to the
+     achievements, or to the book in progress, opened by the reader at
+     the saved place. */
+  const rd = place === "library" ? roomState(p).reading : null;
+  const go = place === "shelf" ? `<a class="btn qsheet__go" href="/stats/#achievements">See your achievements</a>`
+    : rd ? `<a class="btn qsheet__go" href="${htmlEscape(rd.href)}">Open your book at your place</a>` : "";
+  sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = (sale.length
     ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
-    : "";
+    : "") + go;
 }
 /* The spots and rows are drawn again as you choose, so on closing, the
    place's own spot or row takes the focus back. */
@@ -603,8 +627,8 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(artSheet, false); closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
-  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeDetail(sheet, false); paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
+  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
+  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
   const lk = e.target.closest("[data-look]");
@@ -683,7 +707,7 @@ function paintLook(what) {
 }
 document.addEventListener("click", (e) => {
   const lk = e.target.closest("[data-look]");
-  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; closeDetail(look, false); }
+  if (lk) { paintLook(lk.dataset.look); look.querySelector("[data-quarters-look-note]").textContent = ""; }
 });
 
 /* ---- the Art place's sheet (release 253) ----
@@ -784,7 +808,7 @@ artSheet.addEventListener("close", () => { const b = opener(`[data-place="${ART_
    to the Frame button. */
 const framesBox = artSheet.querySelector("[data-q-frames]");
 function openFrames() {
-  closeDetail(artSheet, false);
+  
   artSheet.querySelector("[data-q-main]").hidden = true;
   framesBox.hidden = false;
   artSheet.scrollTop = 0;
@@ -803,62 +827,31 @@ artSheet.addEventListener("click", (e) => {
   if (e.target.closest("[data-quarters-art-frame-open]")) openFrames();
   else if (e.target.closest("[data-q-frames-back]")) closeFrames();
 });
-artSheet.addEventListener("cancel", (ev) => { if (artSheet.querySelector("[data-q-detail]").hidden && closeFrames()) ev.preventDefault(); });
-artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && artSheet.querySelector("[data-q-detail]").hidden && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
-artSheet.addEventListener("close", () => { closeDetail(artSheet, false); artSheet.dataset.panel = ""; closeFrames(false); });
+artSheet.addEventListener("cancel", (ev) => { if (closeFrames()) ev.preventDefault(); });
+artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
+artSheet.addEventListener("close", () => { artSheet.dataset.panel = ""; closeFrames(false); });
 
 /* ---- the card of something not yet yours ----
-   Inside the sheet, in place of the grid: the thing larger, its name,
-   its grade and price (or the achievement that earns it), and one way
-   to it. Back, or Escape, returns to the grid and to the card pressed. */
+   The one sheet for every thing (social/item-sheet.js), over the choice
+   sheet: the thing large, its name, its grade and price (or the
+   achievement that earns it), where it goes, and one way to it. Close,
+   or Escape, returns to the grid and to the card pressed. */
 function openDetail(d, key) {
   const e = (shown.get(d.id) || new Map()).get(key);
-  if (!e) return;
-  const box = d.querySelector("[data-q-detail]");
-  const meta = e.earn
-    ? `<p class="qdetail__meta">${icon("award")}<span>Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></p>`
-    : `<p class="qdetail__meta"><span>${GRADE[e.grade]}</span><span class="qdetail__price">${coin("GuerillaCoin")}<span>${n(e.price)}</span></span></p>`;
-  const go = e.earn
-    ? `<a class="btn btn--primary qdetail__go" href="/stats/#achievements">See achievements</a>`
-    : `<a class="btn btn--primary qdetail__go" href="/you/depot/#item-q-${htmlEscape(e.key)}">Get it in the Supply Depot</a>`;
-  box.innerHTML = `<button type="button" class="btn btn--small qdetail__back" data-q-back>${icon("chevron-left")}<span>Back</span></button>`
-    + `<div class="qdetail__pic qart${e.scene ? " qdetail__pic--scene" : ""}" aria-hidden="true">${e.pic}</div>`
-    + `<h3 class="qdetail__name" tabindex="-1">${htmlEscape(e.name)}</h3>${meta}${e.line ? `<p class="qdetail__line">${htmlEscape(e.line)}</p>` : ""}${go}`;
-  d.dataset.from = key;
-  /* from the Art sheet's frames' panel, Back returns there */
-  const fr = d.querySelector("[data-q-frames]");
-  d.dataset.panel = fr && !fr.hidden ? "frames" : "";
-  if (fr) fr.hidden = true;
-  d.querySelector("[data-q-main]").hidden = true;
-  box.hidden = false;
-  d.scrollTop = 0;
-  box.querySelector(".qdetail__name").focus();
-  if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
-}
-function closeDetail(d, focus = true) {
-  const box = d.querySelector("[data-q-detail]");
-  if (!box || box.hidden) return false;
-  box.hidden = true;
-  box.innerHTML = "";
-  if (d.dataset.panel === "frames") d.querySelector("[data-q-frames]").hidden = false;
-  else d.querySelector("[data-q-main]").hidden = false;
-  if (focus) {
-    const c = [...d.querySelectorAll("[data-q-see]")].find((b) => b.dataset.qSee === d.dataset.from);
-    if (c) c.focus();
-    if (d.classList.contains("is-pop")) beside(d, popFrom.get(d));
-  }
-  return true;
+  const core = sheetCore();
+  if (!e || !core) return;
+  core.show({
+    name: e.name, grade: e.earn ? "" : GRADE[e.grade], price: e.earn ? null : e.price,
+    priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
+    where: e.line || "", state: "Not yours yet", pic: e.pic, wide: !!e.scene,
+    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` }],
+  });
 }
 for (const d of [sheet, look, artSheet]) {
   d.addEventListener("click", (ev) => {
     const see = ev.target.closest("[data-q-see]");
-    if (see) { openDetail(d, see.dataset.qSee); return; }
-    if (ev.target.closest("[data-q-back]")) closeDetail(d);
+    if (see) openDetail(d, see.dataset.qSee);
   });
-  /* Escape goes back one step: from the card to the grid, then shut. */
-  d.addEventListener("cancel", (ev) => { if (closeDetail(d)) ev.preventDefault(); });
-  d.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !d.querySelector("[data-q-detail]").hidden) { ev.preventDefault(); ev.stopPropagation(); closeDetail(d); } });
-  d.addEventListener("close", () => closeDetail(d, false));
 }
 look.addEventListener("change", (e) => {
   const r = e.target.closest("input[type=radio]");

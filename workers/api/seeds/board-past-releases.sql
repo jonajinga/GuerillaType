@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 239 new posts, one feature each, oldest first.
+-- 242 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1466,8 +1466,26 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-297' AND title = 'Pages that hold still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Two Samuel Butlers', 'Two English writers named Samuel Butler, the poet of *Hudibras* and the novelist of *Erewhon*, no longer share one page. Each has his own page on the authors list, with his own life and his own books and quotes. *Hudibras* and its quotes are credited to Samuel Butler (1612). *Erewhon*, *Erewhon Revisited*, *The Way of All Flesh* and his other quotes are credited to Samuel Butler (1835). An old link to the shared Samuel Butler page now asks which of the two you mean.', 'live', '["library"]', NULL, NULL, 'release-299', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-299' AND title = 'Two Samuel Butlers');
+  SELECT 'ideas', 'Your quarters keep your days', 'A calendar on the wall of your quarters marks the days you practiced this month. From the Bungalow up, today''s mission is pinned above your desk and ticked as you go.', 'live', '["profiles"]', NULL, NULL, 'release-299', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-299' AND title = 'Your quarters keep your days');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-299' AND title = 'Two Samuel Butlers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-299' AND title = 'Your quarters keep your days' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your bests on the shelf', 'From the Hut up, your best speed for each kind of test stands on the trophy shelf, in the places your trophies leave free. A ribbon marks your place in the book you are reading, and the library shelf has a link that opens it there.', 'live', '["profiles","library"]', NULL, NULL, 'release-300', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-300' AND title = 'Your bests on the shelf');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-300' AND title = 'Your bests on the shelf' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The keyboard teaches', 'The on-screen keyboard shows a mistake on the keys. The key you meant glows, and the key you pressed is outlined and gives a small shake. The keys where your index fingers rest carry a small bar, as on a real keyboard. On QWERTY they are F and J. On Dvorak, Colemak and the other layouts, the bars are on the keys that sit in the same places. Settings, Keyboard has a switch, Keep the keyboard still. A mistake then shows as a steady mark with no shake, and the next key does not pulse. A device set to reduce motion gets this without the switch. No light on the keyboard flashes more than three times a second, however fast you type.', 'live', '["typing-test","settings","accessibility"]', NULL, NULL, 'release-304', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-304' AND title = 'The keyboard teaches');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-304' AND title = 'The keyboard teaches' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Two Samuel Butlers', 'Two English writers named Samuel Butler, the poet of *Hudibras* and the novelist of *Erewhon*, no longer share one page. Each has his own page on the authors list, with his own life and his own books and quotes. *Hudibras* and its quotes are credited to Samuel Butler (1612). *Erewhon*, *Erewhon Revisited*, *The Way of All Flesh* and his other quotes are credited to Samuel Butler (1835). An old link to the shared Samuel Butler page now asks which of the two you mean.', 'live', '["library"]', NULL, NULL, 'release-305', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-305' AND title = 'Two Samuel Butlers');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-305' AND title = 'Two Samuel Butlers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

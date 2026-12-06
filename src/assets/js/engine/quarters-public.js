@@ -48,9 +48,28 @@ export function quartersPart(profile) {
   return out;
 }
 
-/* A summary with its quarters part, while the switch is on. */
+/* The keyboard on the desk (release 303, WQ6; plans/keyboards.md): the
+   id of a keyboard of the Depot that the profile owns and has put on the
+   desk of its quarters, or "". */
+export function deskKeyboard(profile) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  return placesOf(p, ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard"), countryWorn(p)).keyboard || "";
+}
+
+/* A summary with its quarters part, while the switch is on, and its
+   keyboard, while Show my keyboard is on (every part starts on): the
+   keyboard shows as a showcase of its own and on the desk of the room, and
+   with the switch off it is in neither. */
 export function withQuarters(summary, profile) {
-  if (!summary || !summary.show || !summary.show.quarters) return summary;
-  const q = quartersPart(profile);
-  return q ? { ...summary, quarters: q } : summary;
+  if (!summary || !summary.show) return summary;
+  let out = summary;
+  const kb = summary.show.keyboard ? deskKeyboard(profile) : "";
+  if (summary.show.quarters) {
+    const q = quartersPart(profile);
+    if (q) {
+      if (!summary.show.keyboard) delete q.places.keyboard;
+      out = { ...out, quarters: q };
+    }
+  }
+  return kb ? { ...out, keyboard: kb } : out;
 }

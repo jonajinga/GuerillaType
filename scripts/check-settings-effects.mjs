@@ -912,6 +912,10 @@ await category("Keyboard", async () => {
     await openPractice();
     return [await attr("html", "data-finger-colors") === null && !(await seen(".live-kb__legend")), "no finger tints and no legend"];
   } });
+  await setting("Keep the keyboard still, on", "pref-keyboardStill", { click: true }, { path: "p.keyboardStill", value: true, before: withKeyboard, effect: async () => {
+    await openPractice();
+    return [await page.evaluate(() => document.getElementById("tt-live-keyboard").hasAttribute("data-still")), "the keyboard is marked still, so a mistake shows without a shake"];
+  } });
 
   /* The two settings of this device, on a phone. */
   await setting("This device has a physical keyboard", "pref-physicalKeyboard", { click: true }, { path: "p.physicalKeyboard", value: true, effect: async () => {

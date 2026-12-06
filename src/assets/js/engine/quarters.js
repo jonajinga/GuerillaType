@@ -32,6 +32,12 @@ import { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME } from "./quarters-catalog.js
 export { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME };
 export const PREFIX = "q:";
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400 });
+/* Selling back (release 302, WQ5; the owner's answer 5 of December 5,
+   2026): a bought thing or frame sells back for half its price, rounded
+   down, exactly as gear does (engine/depot.js, which uses these two
+   numbers too). A thing just received in a trade waits a day. */
+export const SELL_SHARE = 0.5;
+export const COOLDOWN_MS = 24 * 3600 * 1000;
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique" });
 
 export const STEPS = Object.freeze([
@@ -85,12 +91,100 @@ export function priceOfKey(key) {
   if (/^frame-/.test(id)) { const f = frameById(id); return f && PRICES[f.grade] != null ? PRICES[f.grade] : null; }
   return priceOfThing(thingById(id));
 }
-/* What every quarters purchase cost (engine/depot.js ledgerOf). */
+/* ---- what can be sold back, and what is held ------------------------
+   A thing or a frame sells back for half its price (release 302, WQ5).
+   Steps, kinds and styles never do (a kind or a style shapes the whole
+   of your quarters), nor does anything earned, nor a room. A sale and a
+   later purchase are records of their own, as the Depot keeps them for
+   gear: the first purchase of a key stays depot.bought["q:<id>"], a
+   later one is depot.buys["q:<id>@<time>"] = { item, at, price }, a sale
+   is depot.sold[<purchase's key>] = { item, at } (or t:<trade>:<key> for
+   a copy a trade brought), and the latest event of a key decides whether
+   it is held, so an older record from another device cannot bring a sold
+   thing back. */
+export function sellPriceOfKey(key) {
+  if (typeof key !== "string" || !key.startsWith(PREFIX)) return null;
+  const id = key.slice(PREFIX.length);
+  if (/^(step|kind|style)-/.test(id)) return null;
+  return /^frame-/.test(id) ? priceOfKey(key) : priceOfThing(thingById(id));
+}
+export const isSellableKey = (key) => sellPriceOfKey(key) != null;
+export const refundOfKey = (key) => { const p = sellPriceOfKey(key); return p == null ? 0 : Math.floor(p * SELL_SHARE); };
+const depOf = (profile) => obj(profile && profile.depot);
+const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
+const TRADE_ID = /^[A-Za-z0-9_-]{4,64}$/;
+/* Each purchase of a sellable key: { key (its record), id, at, price }. */
+export function purchasesQ(profile) {
+  const d = depOf(profile), out = [];
+  for (const [k, r] of Object.entries(obj(d.bought))) if (isSellableKey(k)) out.push({ key: k, id: k, at: atOf(r), price: sellPriceOfKey(k) });
+  for (const [k, r] of Object.entries(obj(d.buys))) {
+    const id = obj(r).item;
+    if (typeof id === "string" && isSellableKey(id) && k === `${id}@${atOf(r)}`) out.push({ key: k, id, at: atOf(r), price: sellPriceOfKey(id) });
+  }
+  return out;
+}
+/* Each trade, with the sellable keys that came in and went out. */
+export function tradesQ(profile) {
+  const out = [];
+  for (const [tid, t] of Object.entries(obj(depOf(profile).trades))) {
+    const r = obj(t);
+    if (!TRADE_ID.test(tid) || typeof r.at !== "string" || !r.at) continue;
+    const ids = (v) => (Array.isArray(v) ? v.filter(isSellableKey) : []);
+    const inn = ids(r.in), outt = ids(r.out);
+    if (inn.length || outt.length) out.push({ tid, at: r.at, in: inn, out: outt });
+  }
+  return out;
+}
+/* The sales back that stand: each names a purchase, or a trade's copy, of
+   its own key, and is no earlier than it. */
+export function salesQ(profile) {
+  const d = depOf(profile);
+  const buys = new Map(purchasesQ(profile).map((b) => [b.key, b]));
+  const trades = new Map(tradesQ(profile).map((t) => [t.tid, t]));
+  const out = [];
+  for (const [key, r] of Object.entries(obj(d.sold))) {
+    const at = atOf(r), item = obj(r).item;
+    if (!at || typeof item !== "string" || !isSellableKey(item)) continue;
+    const b = buys.get(key);
+    if (b) { if (b.id === item && at >= b.at) out.push({ key, id: item, at, coins: Math.floor(b.price * SELL_SHARE) }); continue; }
+    const m = /^t:([A-Za-z0-9_-]{4,64}):(q:[a-z0-9-]+)$/.exec(key);
+    const t = m && trades.get(m[1]);
+    if (t && m[2] === item && t.in.includes(item) && at >= t.at) out.push({ key, id: item, at, coins: refundOfKey(item) });
+  }
+  return out;
+}
+/* The sellable keys held now (things and frames): the latest event of
+   each decides, as engine/depot.js heldOf decides for gear. */
+export function heldKeys(profile) {
+  const last = new Map();
+  const see = (id, at, inn) => {
+    const cur = last.get(id);
+    if (!cur || at > cur.at || (at === cur.at && !inn)) last.set(id, { at, inn });
+  };
+  for (const b of purchasesQ(profile)) see(b.id, b.at, true);
+  for (const t of tradesQ(profile)) { for (const id of t.in) see(id, t.at, true); for (const id of t.out) see(id, t.at, false); }
+  for (const x of salesQ(profile)) see(x.id, x.at, false);
+  return new Set([...last].filter(([, e]) => e.inn).map(([id]) => id));
+}
+/* A purchase into the record: a key's first stays in depot.bought, any
+   later one (after a sale back) goes in depot.buys. `dep` is a depot
+   record; returns it. */
+export function withKey(dep, key, at, price) {
+  const bought = obj(dep.bought);
+  if (!bought[key]) dep.bought = { ...bought, [key]: { at, price } };
+  else dep.buys = { ...obj(dep.buys), [`${key}@${at}`]: { item: key, at, price } };
+  return dep;
+}
+/* What every quarters purchase cost (engine/depot.js ledgerOf), a later
+   purchase of a thing sold back included. */
 export function spentOf(profile) {
   let n = 0;
   for (const key of Object.keys(bought(profile))) { const p = priceOfKey(key); if (p) n += p; }
+  for (const b of purchasesQ(profile)) if (b.key !== b.id) n += b.price;
   return n;
 }
+/* What every sale back of a thing or a frame gave. */
+export const refundedOf = (profile) => salesQ(profile).reduce((a, x) => a + x.coins, 0);
 
 /* ---- kinds and styles (decisions 49 to 58) ---------------------------- */
 export const kindById = (id) => KINDS.find((k) => k.id === id) || null;
@@ -196,8 +290,8 @@ export function build(profile, balance, now = new Date()) {
 }
 
 /* Things owned: the ids bought. */
-export const ownsThing = (profile, id) => !!bought(profile)[PREFIX + id] && !!thingById(id);
-export const ownedThings = (profile) => THINGS.filter((t) => !!bought(profile)[PREFIX + t.id]).map((t) => t.id);
+export const ownsThing = (profile, id) => !!thingById(id) && heldKeys(profile).has(PREFIX + id);
+export const ownedThings = (profile) => { const h = heldKeys(profile); return THINGS.filter((t) => h.has(PREFIX + t.id)).map((t) => t.id); };
 /* Things are sold all at once, Standard, Rare and Unique (the owner's
    answer D1); Revolutionary things are earned and never sold. */
 export const forSaleThing = (t) => !!t && PRICES[t.grade] != null;
@@ -211,8 +305,7 @@ export function buyThing(profile, id, balance, now = new Date()) {
   if (!forSaleThing(t)) return { ok: false, reason: "not-sold", profile };
   const price = priceOfThing(t);
   if (balance < price) return { ok: false, reason: "short", profile, price };
-  const dep = { ...obj(profile.depot) };
-  dep.bought = { ...obj(dep.bought), [PREFIX + id]: { at: new Date(now).toISOString(), price } };
+  const dep = withKey({ ...obj(profile.depot) }, PREFIX + id, new Date(now).toISOString(), price);
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, price, balance: balance - price };
 }
 
@@ -250,7 +343,7 @@ export function ownsFrame(profile, id) {
   const f = frameById(id);
   if (!f) return false;
   if (f.grade === "free") return true;
-  return !!bought(profile)[PREFIX + id];
+  return heldKeys(profile).has(PREFIX + id);
 }
 export const ownedFrames = (profile) => FRAMES.filter((f) => ownsFrame(profile, f.id)).map((f) => f.id);
 /* Buy a frame: { ok, profile, reason } as buyThing. */
@@ -261,8 +354,7 @@ export function buyFrame(profile, id, balance, now = new Date()) {
   const price = priceOfKey(PREFIX + id);
   if (price == null) return { ok: false, reason: "not-sold", profile };
   if (balance < price) return { ok: false, reason: "short", profile, price };
-  const dep = { ...obj(profile.depot) };
-  dep.bought = { ...obj(dep.bought), [PREFIX + id]: { at: new Date(now).toISOString(), price } };
+  const dep = withKey({ ...obj(profile.depot) }, PREFIX + id, new Date(now).toISOString(), price);
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, price, balance: balance - price };
 }
 /* An Art value made whole: the pieces as ids (each once, at most
