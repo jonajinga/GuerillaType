@@ -102,10 +102,6 @@
   "description": "Type the same text as the duel's maker and see who was faster, then share the link or make a duel of your own.",
   "accounts": true
  },
- "/desk/": {
-  "title": "Owner's desk",
-  "description": "The owner's desk."
- },
  "/dialogue/": {
   "title": "Dialogue from books and stories",
   "description": "Find the conversations in the library's novels and short stories, work by work and in order, and type any one of them."

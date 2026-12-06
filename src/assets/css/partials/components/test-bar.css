@@ -628,6 +628,14 @@ html[data-bg-sound] .test-bar__bg{display:inline-flex}
   .tt-live-row .live-stats{column-gap:var(--space-4)}
   .tt-live-row .live-stats__value{font-size:var(--fs-400)}
 }
+/* At 320 px with every readout on, the readouts fill their rows to within
+   a pixel or two, so the face that replaces the fallback while fonts load
+   (a pixel wider on a label or two) tipped the last readout onto another
+   row and pushed everything under it down (check-combinations). A little
+   less between them leaves the slack that decides it. */
+@media (max-width:359.98px){
+  .tt-live-row .live-stats{column-gap:var(--space-3)}
+}
 /* Only while a run is going (paused included); its room is kept. */
 .tt-stage:not([data-state="running"]) .tt-live-row .live-stats{visibility:hidden}
 /* "Click or press a key to start", on a computer, when the text does

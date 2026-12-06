@@ -236,7 +236,7 @@ async function browserHalf(B) {
     const text = await targetOf(p);
     chk(g.mode === "dialogue" && g.checked === "dialogue" && g.len === "medium" && g.kind === "dialogue", `G. ${vpName}: ?mode=dialogue runs a dialogue test, medium checked`, JSON.stringify(g));
     chk(g.modes.indexOf("dialogue") === g.modes.indexOf("quote") + 1 && JSON.stringify(g.lens) === JSON.stringify(["short", "medium", "long", "any"]), `G. ${vpName}: Dialogue sits beside Quote, with short, medium, long and any`, `${g.modes.join(" ")} / ${g.lens.join(" ")}`);
-    chk(/[“”]/.test(text) && dialogueChars([text]) >= DIALOGUE_MIN && dialogueBucket([text]) === "medium", `G. ${vpName}: one passage of medium length, with its quotation marks`, text.slice(0, 80));
+    chk(/[“”‘]|(?:^|\s)[―—–]/.test(text) && dialogueChars([text]) >= DIALOGUE_MIN && dialogueBucket([text]) === "medium", `G. ${vpName}: one passage of medium length, with its quotation marks (double or single curly, or the dash an edition prints speech with)`, text.slice(0, 80));
     chk(/^[^/]+ \/ from \S/.test(g.caption), `G. ${vpName}: the caption names the author and the work`, g.caption);
     chk(g.summary === "Dialogue · medium", `G. ${vpName}: the phone button names it`, g.summary);
     const ls = await shift(p);

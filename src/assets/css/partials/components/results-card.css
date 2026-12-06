@@ -400,7 +400,7 @@
    (--len, util/results-layout.js), so a speed to two places in any
    unit, "9,335.78 wph" included, fits a 320 px phone (release 257). */
 .results--run .results__title{
-  display:flex;align-items:baseline;justify-content:center;gap:.5rem;
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 .5rem;
   margin:0;font-size:clamp(min(4rem, 144vw / var(--len, 6)), min(24vw, 12svh, 144vw / var(--len, 6)), 6.75rem);font-weight:var(--fw-bold);
   line-height:1;letter-spacing:-.035em;
 }

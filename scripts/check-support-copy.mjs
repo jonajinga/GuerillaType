@@ -118,7 +118,11 @@ for (const f of all) {
   const route = f.slice(SITE.length).replace(/index\.html$/, "");
   const html = readFileSync(f, "utf8");
   for (const m of html.matchAll(/\shref=["']?([^"'\s>]+)/gi)) {
-    if (MONEY.test(m[1])) linkOffenders.push(`${route}: ${m[1]}`);
+    /* A text's id is made from its words (q-heyer-be-sure-of-your-supporters-...),
+       so the id in an address is the text's, not a link to a way to pay: the
+       quote, qid and book values are left out, the rest of the address is read. */
+    const href = m[1].replace(/([?&](?:quote|qid|book)=)[^&#]*/g, "$1");
+    if (MONEY.test(href)) linkOffenders.push(`${route}: ${m[1]}`);
   }
   if (CORPUS.test(route)) continue;
   const t = text(html);
