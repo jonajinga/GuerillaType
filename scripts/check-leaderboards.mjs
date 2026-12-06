@@ -491,7 +491,7 @@ try {
   chk(plSub.accepted === true && plSub.board === "daily-pl", "the service replays it against the same Polish words and takes it", JSON.stringify(plSub).slice(0, 160));
   await pa.goto(`${B}/leaderboards/?board=daily-pl`, { waitUntil: "load" });
   await pa.waitForSelector(`#lb-rows tr[data-handle="${handleA}"]`, { timeout: 15000 });
-  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, test: (document.querySelector('#lb-kind [aria-pressed="true"]') || {}).dataset?.kind }));
+  const pl = await pa.evaluate(() => ({ h: document.getElementById("lb-heading").textContent, day: document.getElementById("lb-period").textContent, reset: document.getElementById("lb-reset").textContent, lang: document.getElementById("lb-lang").value, test: document.getElementById("lb-kind").value }));
   chk(pl.h === "Daily 50 words, Polish" && /^[A-Z][a-z]+ \d{1,2}, \d{4}$/.test(pl.day) && pl.lang === "pl" && pl.test === "daily", "the Polish daily board, its day in words between the arrows, with Daily and Polish chosen above the board", JSON.stringify(pl));
   chk(/^Resets in (\d+ d \d+ h|\d+ h \d+ min|\d+ min)$/.test(pl.reset), "it says how long is left until it resets (release 202)", pl.reset);
   /* The day before, and back: the daily board keeps its days. */
