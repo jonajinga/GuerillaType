@@ -15,4 +15,3 @@ labels: [typing-test, look-and-sound]
 - Better: The workbench draws your cable, wrist rest and desk mat round the keyboard, and your quarters draw them on the desk.
 - Better: The case of a build colors the sound of Your keyboard. A voice takes the place of the feel's own sound: Deep is lower and heavier, Quiet is soft with little high end, and Typewriter is a sharp strike with a heavier thunk on the space bar.
 - Better: A part you sell or trade away goes back to the site's own in your builds, and is worn again if you get it back.
-- Better: Everything that helps you type stays free: the next key, the lights, finger colors, legends and every sound setting.

@@ -68,7 +68,7 @@ hidePageHeader: true
       grade, its price and the way to the Supply Depot, and cannot be
       chosen here. What you own comes from the Supply Depot in both
       builds, so these words are true with accounts on and off. -#}
-  {% call apple.rows({ id: "wb-parts-owned", cls: "wb-parts wb-parts--owned", title: "Parts", footnote: "Parts you do not own show their price. Buy them in the Supply Depot." }) %}
+  {% call apple.rows({ id: "wb-parts-owned", cls: "wb-parts wb-parts--owned", title: "Parts" }) %}
     {%- for p in [["keycaps", "Keycaps"], ["case", "Case"], ["profile", "Profile"], ["artisan", "Artisan key"], ["cable", "Cable"], ["rest", "Wrist rest"], ["mat", "Desk mat"], ["voice", "Voice"]] %}
     <li><details class="wb-part" id="wb-part-{{ p[0] }}" data-part="{{ p[0] }}">
       <summary class="glist__row"><span class="glist__label">{{ p[1] }}</span><span class="glist__value" data-value></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></summary>

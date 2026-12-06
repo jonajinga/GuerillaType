@@ -435,6 +435,7 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
+import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
@@ -454,55 +455,12 @@ function paintDepotCursor(stage, prefs) {
   if (!stage) return;
   const id = wornOf(prefs, "cursor");
   if (!id) {
-    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); stage.style.removeProperty("--dc-k"); stage.style.removeProperty("--dc-t"); delete stage.dataset.depotCursorKey; }
+    showDepotCursor(stage, "");
     if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
     return;
   }
-  const dark = /dark/.test(getComputedStyle(stage).colorScheme || "");
-  const key = `${id}${dark ? ":dark" : ""}`;
   if (!depotCursorWatch) depotCursorWatch = watchCursorInks(stage, () => { paintDepotCursor(stage, (getActive() || {}).preferences); return cursorLook((getActive() || {}).preferences || {}, settings); });
-  if (stage.dataset.depotCursorKey === key) return;
-  stage.dataset.depotCursorKey = key;
-  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
-    await lazy.loadDepotItems([id]);
-    const art = lazy.depotItemArt(id);
-    if (!art || art.kind !== "cursor" || stage.dataset.depotCursorKey !== key) return;
-    const img = views.cursorDataUrl(art, { seed: "tc", dark });
-    stage.style.setProperty("--tt-cursor-img", img);
-    fitDepotCursor(stage, img, key);
-    stage.setAttribute("data-depot-cursor", id);
-    if (art.behind) stage.setAttribute("data-depot-cursor-behind", ""); else stage.removeAttribute("data-depot-cursor-behind");
-  }).catch(() => {});
-}
-/* A drawing fills its 24 by 48 cell to its own height (the brass cursor
-   rows 9 to 39, a quill 2 to 40), so the image itself is measured once a
-   wear and a theme: drawn on a canvas four times over, the first and last
-   rows with ink in them, strokes and all. The cell is then sized and
-   moved (typing-surface.css) so the drawing spans the plain line
-   cursor's height from its top, 1.2em, or 1.05em on a phone (the owner,
-   November 29, 2026). A canvas needs no layout, so it measures while the
-   page is still hidden; without a measure the CSS keeps its old size. */
-function fitDepotCursor(stage, url, key) {
-  const m = /^url\("(.*)"\)$/.exec(url);
-  if (!m) return;
-  const im = new Image();
-  im.onload = () => {
-    try {
-      const W = 96, H = 192, c = document.createElement("canvas");
-      c.width = W; c.height = H;
-      const g = c.getContext("2d");
-      g.drawImage(im, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data;
-      const inked = (y) => { for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 64) return true; return false; };
-      let top = 0, bottom = H - 1;
-      while (top < H && !inked(top)) top++;
-      while (bottom > top && !inked(bottom)) bottom--;
-      if (bottom - top < 16 || stage.dataset.depotCursorKey !== key) return;
-      stage.style.setProperty("--dc-k", (H / (bottom + 1 - top)).toFixed(4));
-      stage.style.setProperty("--dc-t", (top / H).toFixed(4));
-    } catch { /* the CSS keeps its old size */ }
-  };
-  im.src = m[1];
+  showDepotCursor(stage, id);
 }
 /* A new personal best plays the effect you wear once over the card, then
    holds its still frame; a card drawn again for the same run, or a device
@@ -3324,6 +3282,8 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
+window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
 /* What the run added to the purse, under the numbers: the coin line,
    and a supply drop's crate with its own coins (release 229), the coin
    line then holding only the rest. */

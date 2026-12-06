@@ -29,7 +29,15 @@ Release K5 of the keyboards plan (`plans/keyboards.md`). The number is provision
 - Workbench: eight Parts rows after the free ones (the old Keycaps row is the first); owned parts are choices, others are links to `/you/depot/#item-<id>` with grade and price. The cable, wrist rest and mat are drawn round the workbench keyboard and, through `deskMarkup`, on the desk in Your quarters.
 - Gates: `check-keyboards` (40 keyboards, nine groups, section F), `check-depot`, `check-trading-post`, `check-workbench`, and the Worker's trading-post test.
 
-## Release 315: Your keyboard's sound (2026-12-06)
+## Release 315: One cursor choice (2026-12-06)
+
+The owner's request of December 5, 2026 ("three fixes from a personal best"). The label on its own line and the Depot effect through a new layout were built in release 291; this release adds the cursor rule.
+
+- New: Cursor style in Settings lists the cursors you own from the Supply Depot, in a group of their own. (Settings lists them with `depotCursorGroup` in pages/settings-boot.js.)
+- Better: A cursor is one choice, in either place. The one you wear from the Depot shows as chosen in Cursor style, and one chosen there shows as worn in Your cache. (util/pref-write.js `cursorChoice`, `isDepotCursor`: the worn cursor is the id beginning `cursor-` in `preferences.outfit`; the shape stays in `settings.caret`. No new key, so sync is unchanged.)
+- Fixed: Choosing a cursor style in Settings no longer leaves a Depot cursor drawn over it. `writeSetting("caret", ...)` takes the worn cursor off, and the command line's undo puts it back. The practice page draws the change at once (`gt:outfit`).
+- The effect's node has its own layer (`will-change: transform`). check-depot section J and check-results-card section P (360 px added) pin all of it.
+## Release 314: Your keyboard's sound (2026-12-06)
 
 Release K4 of the keyboards plan (`plans/keyboards.md`). The number is provisional.
 
