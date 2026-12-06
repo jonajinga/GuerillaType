@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* check-myth-pictures: the pictures of the myths (release 292;
+/* check-myth-pictures: the pictures of the myths (release 293;
    plans/quality-wave.md, item 13c; src/data/myth-pictures.json,
    scripts/make-myth-pictures.mjs, src/_data/myths.js,
    src/_includes/partials/corpus/list.njk, reader/myth-picture.js,

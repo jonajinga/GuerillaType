@@ -25,7 +25,7 @@ A drawing passes when all of these hold:
 
 ## 3. Light and shading
 
-The mark (the logo), every face and every character are black and white only: ink and paper, two values, no grays, no mid tones, no tinted eye, no shading, no gradient, no texture (the owner, November 28, 2026: "no grey, just black and white logos/faces/models etc."). The only colors on a character are the ones the owner has named (a bandana, the orangutan's hair, the beret, the coin's brass, the rank brass). The mark stays exactly as today's mark (src/assets/img/mark/mark.svg; the owner, November 28, 2026: "we aren't doing pixel art at all vector", and "close to the original logo"). Everything is vector; nothing imitates pixels. The rules below apply to objects only: items, badges, bosses' gear and quarters pieces; never to a face or a character.
+The mark (the logo), the mascot, and every face and character the site draws for itself are black and white only: ink and paper, two values, no grays, no mid tones, no tinted eye, no shading, no gradient, no texture (the owner, November 28, 2026: "no grey, just black and white logos/faces/models etc."). An avatar, a character a person wears or lives with, may take any color the person chooses (the owner, December 1, 2026); every color offered reads in both themes, and the theme's ink and paper are its default. The only colors on the mascot are the ones the owner has named (a bandana, the orangutan's hair, the beret, the coin's brass, the rank brass). The mark stays exactly as today's mark (src/assets/img/mark/mark.svg; the owner, November 28, 2026: "we aren't doing pixel art at all vector", and "close to the original logo"). Everything is vector; nothing imitates pixels. The rules below apply to objects only: items, badges, bosses' gear and quarters pieces; never to a face or a character.
 
 
 - **One light, top left, 45 degrees, slightly in front.** Every highlight and every shadow agrees with it.
@@ -56,7 +56,7 @@ A drawing has its own versions for 16, 32 and 96 where the ladder says it change
 ## 6. Color and the two themes
 
 - **Tokens.** Every color comes from a named token in art/tokens (ink, paper, and the material colors: canvas, olive, leather, brass, steel, wood, fur tones). No color is typed into a drawing.
-- **Ink and paper follow the viewer's theme** (CLAUDE.md). The colors that keep their color are only the ones the owner has named: the bandana, the orangutan's hair (#B0521F), the beret's red and gold, the GuerillaCoin's brass, and the rank insignia's brass (#A27A0C).
+- **Ink and paper follow the viewer's theme** (CLAUDE.md) for the mascot, and are the default for an avatar. An avatar's or a quarters item's colors may be any a person chooses (the owner, December 1, 2026), and every color offered must read in both themes. The mascot's colors that keep their color are only the ones the owner has named: the bandana, the orangutan's hair (#B0521F), the beret's red and gold, the GuerillaCoin's brass, and the rank insignia's brass (#A27A0C).
 - **Dark theme.** A face or character swaps ink and paper, as today, and nothing else; its shapes are drawn so every feature still reads when swapped (the eye built for dark, E1, is a shape that stays an eye, not a colored iris). Objects keep their material colors and are checked on both grounds.
 - **Contrast.** Each drawing's outer edge at least 3:1 against both grounds; features that carry meaning (an eye, a rank's chevrons) at least 3:1 against their own surroundings.
 

@@ -67,7 +67,7 @@ function paintDepotHead(head, worn, rankName, name) {
     plateEl.innerHTML = pl && name ? views.nameplateSvg(pl, { width: 264, rank: rankName, handle: name, seed: "yp" }) : "";
     plateEl.hidden = !(pl && name);
     /* The estimate in the drawing keeps the words on the plate; this makes
-       it exact, now and when the fonts have loaded (release 288). */
+       it exact, now and when the fonts have loaded (release 289). */
     const fit = () => { if (!plateEl.hidden) views.fitPlateText(plateEl.querySelector("svg")); };
     fit();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (key === depotDrawn) fit(); }).catch(() => {});

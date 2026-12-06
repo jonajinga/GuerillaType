@@ -2,10 +2,14 @@
 release: 292
 date: 2026-12-05
 order: 320
-title: "Pictures for the myths"
+title: "Plainer book pages"
 labels: [library]
 ---
-- New: Nearly every myth has a picture, an old painting, print, or drawing from the public domain. It shows at the top of the myth when you read it, and small beside its name on the list of myths. A story cut into parts shows the same picture on every part.
-- New: Press a picture to see it larger. One line under it gives the work, the artist and the year, and the i beside it says why the picture is free to use.
-- New: A page of credits lists every picture with its artist, its year and where it comes from.
-- Better: A print or a drawing sits on a light mat, so it keeps its paper in the dark theme.
+- Better: Under a book, a story, a speech or a play, the source is one line. Why the text may be here, and when its edition was released, is behind the i beside it.
+- Better: A book's description now credits its source in a small line beside More.
+- Better: A book's details are set in groups: how far you have typed, with the number of chapters and paragraphs beside it; the time to read and to type the book, the chapter and the page in a small table; then the source.
+- Better: A story, a speech or a play shows its words and parts the same way.
+- Better: When you click a cover, one line under the picture gives the work, the artist and the year. The i beside it says where the picture comes from and why it is free to use.
+{% if site.accounts.enabled -%}
+- Better: Popular passages show their first words whole, with how many times each was counted. How they are counted is behind the i.
+{% endif -%}

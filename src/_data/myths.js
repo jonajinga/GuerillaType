@@ -10,7 +10,7 @@ import path from "node:path";
 
 const DIR = path.resolve("src/data/myths");
 
-/* The pictures of the myths (release 292, scripts/make-myth-pictures.mjs):
+/* The pictures of the myths (release 293, scripts/make-myth-pictures.mjs):
    one for each story, shown on every part of it. A part with none (a
    story whose picture could not be confirmed free) has `picture: null`. */
 function pictures() {

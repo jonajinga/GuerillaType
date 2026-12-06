@@ -16,7 +16,7 @@
    button is a link-less button opened by util/opens.js, which main.js
    wires on every page; the sheet is written once, with the viewer.
 
-   A myth's picture (release 292) opens the same way: the one at the top
+   A myth's picture (release 293) opens the same way: the one at the top
    of its reading view carries its own words (data-picture, and
    data-picture-mat for a print or a drawing, which sits on a light mat),
    and a thumbnail on /myths/ is named "myth:<id>", its picture and

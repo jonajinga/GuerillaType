@@ -1,4 +1,4 @@
-/* A myth's picture at the top of its reading view (release 292; the
+/* A myth's picture at the top of its reading view (release 293; the
    owner's answer of December 5, 2026): one picture for a whole story,
    the same on every part of it, large, with one line of credit under it
    (the work in italics, the artist and the year) and an i button for the

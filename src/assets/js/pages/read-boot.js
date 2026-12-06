@@ -853,7 +853,7 @@ async function openPd(kind, id) {
   document.title = `${got.item.title} (reader) | ${SITE}`;
   const para = whole(q.get("p"));
   /* A myth's picture is fetched before the text is drawn, so that it
-     takes its place with the text and nothing moves (release 292). */
+     takes its place with the text and nothing moves (release 293). */
   const pic = kind === "myth" ? await import("../reader/myth-picture.js").then((m) => m.mythPicture(id)).catch(() => null) : null;
   mount(host, {
     kind,

@@ -1,5 +1,5 @@
 /* The words that say why a myth's picture is free to use, as the picture
-   viewer's i box and the credits page show them (release 292). Built from
+   viewer's i box and the credits page show them (release 293). Built from
    the rights basis kept with each picture, as scripts/lib/cover-rights.mjs
    does for the covers: plain words, no file or repository named, and
    nothing said that the basis does not say. */

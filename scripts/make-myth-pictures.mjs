@@ -1,5 +1,5 @@
 /* Writes src/data/myth-pictures.json and copies the pictures into
-   src/assets/img/myths/ (release 292; plans/quality-wave.md, item 13c).
+   src/assets/img/myths/ (release 293; plans/quality-wave.md, item 13c).
    Input: a folder holding the picture records (myth-pictures*.json) and
    a myths/ folder with each picture (<slug>.webp, 800 px wide) and its
    thumbnail (<slug>-160.webp).
