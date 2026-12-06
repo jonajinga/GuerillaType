@@ -242,7 +242,12 @@ for (const size of [
     const one = await at();
     await p.waitForTimeout(400);
     const two = await at();
-    chk(!!one && /^\+\d[\d,]* service points?, \d[\d,]* this week$/.test(one.text) && one.inRow && one.inDetails && one.title === "Service", `N. ${size.name}: More about this run has a Service row: the run's service points and the week's`, JSON.stringify(one));
+    /* What the run earned, from the profile: a run the gate types may earn
+       none (how fast a machine types it decides), and the row must say
+       which, exactly. */
+    const earned = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js?v=" + (window.__cssVersion || "")); const last = (m.getActive() || {}).serviceLast; return last ? (last.why ? -1 : Number(last.points) || 0) : null; }).catch(() => null);
+    const shape = earned < 0 ? /^No service points: / : earned > 0 ? /^\+\d[\d,]* service points?, \d[\d,]* this week$/ : /^No service points this run, \d[\d,]* this week$/;
+    chk(!!one && earned !== null && shape.test(one.text) && (!(earned > 0) || one.text.startsWith(`+${earned.toLocaleString("en-US")} `)) && one.inRow && one.inDetails && one.title === "Service", `N. ${size.name}: More about this run has a Service row: the run's service points, as the profile counted them, and the week's`, JSON.stringify({ ...one, earned }));
     chk(!!one && !!two && one.text === two.text, `N. ${size.name}: and it is the same a moment later (it is in the card as drawn, not added after: check-service, I)`, JSON.stringify([one, two]));
   }
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
