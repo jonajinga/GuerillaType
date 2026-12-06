@@ -13,18 +13,21 @@
 import { boardName, ordinal } from "./boards.js";
 import { boardSpec } from "../engine/ranked.js";
 import { isSeasonKey, seasonName } from "../engine/seasons.js";
+import { SERVICE_BOARD } from "../engine/service.js";
 
 /* An honor as the service sends it, checked: { season, board, place,
-   wpm } with a season, a ranked board and a place of 1 to 3; else null. */
+   wpm } with a season, a ranked board or Service (release 999, whose
+   `wpm` is the season's service points) and a place of 1 to 3; else
+   null. */
 export function cleanHonor(h) {
   if (!h || typeof h !== "object") return null;
   const place = Number(h.place);
-  if (!isSeasonKey(h.season) || typeof h.board !== "string" || !boardSpec(h.board) || !(place >= 1 && place <= 3 && Number.isInteger(place))) return null;
+  if (!isSeasonKey(h.season) || typeof h.board !== "string" || !(h.board === SERVICE_BOARD || boardSpec(h.board)) || !(place >= 1 && place <= 3 && Number.isInteger(place))) return null;
   return { season: h.season, board: h.board, place, wpm: Number.isFinite(Number(h.wpm)) ? Number(h.wpm) : null };
 }
 
-/* "Daily 50 words, fall 2026, 1st". */
-export const honorTitle = (h) => `${boardName(h.board)}, ${seasonName(h.season)}, ${ordinal(h.place)}`;
+/* "Daily 50 words, fall 2026, 1st"; "Service, fall 2026, 1st". */
+export const honorTitle = (h) => `${h.board === SERVICE_BOARD ? "Service" : boardName(h.board)}, ${seasonName(h.season)}, ${ordinal(h.place)}`;
 
 /* The honors of a list, checked, newest season first, then by place. */
 export function honorsList(list) {

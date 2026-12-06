@@ -88,7 +88,7 @@ const PARTS = {
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
   "../stats/mission-log-view.js": ["paintMissionLog"],
-  /* Release 276: Service. */
+  /* Release 999: Service. */
   "../stats/service-view.js": ["paintService"],
   /* Release 256: measured speed, the slowest pairs, key hesitation and
      the keys typed instead. */

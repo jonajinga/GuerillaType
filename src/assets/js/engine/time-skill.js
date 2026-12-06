@@ -99,11 +99,11 @@ export function countedMs({ board, ms, acc } = {}) {
   return t;
 }
 
-/* The time a counted run adds to Time typed, in ms (release 276, one
+/* The time a counted run adds to Time typed, in ms (release 999, one
    measure of time typing sitewide; engine/active-time.js): its ACTIVE
    time, the replay's gaps between keys each counted as one second at
    most, never more than its length; 0 for a run countedMs refuses. A
-   run held for review before release 276 has no active time kept, and
+   run held for review before release 999 has no active time kept, and
    counts its length, as it did. */
 export function typedMs(run = {}) {
   const span = countedMs(run);

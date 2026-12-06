@@ -2,6 +2,7 @@ import { env } from "cloudflare:test";
 import { beforeEach, describe, expect, it } from "vitest";
 import { recordService, seasonPlaces, sweepService } from "../src/lb/service.js";
 import { recordTime } from "../src/lb/time-skill.js";
+import { recordSeason } from "../src/lb/honors.js";
 import {
   ACC_FLOOR, MILESTONE_COINS, MILESTONE_POINTS, MILESTONES_A_WEEK, WEEK_COIN_CAP,
   breakdownText, cleanPost, milestoneLine, milestonesOf, nextMilestone, pointsOf, seasonOfWeek, shiftWeek, weekOf, weekStart,
@@ -11,7 +12,7 @@ import { periodOf } from "../../../src/assets/js/engine/ranked.js";
 import { typedMs } from "../../../src/assets/js/engine/time-skill.js";
 import { anonHeaders, call, clearAll, putEntry, signIn } from "./social-helpers.js";
 
-/* Service, the effort board (release 276; engine/service.js): a point a
+/* Service, the effort board (release 999; engine/service.js): a point a
    second of active typing, a point off a percent of accuracy under 100,
    nothing under 85% or for timing no person could produce; weeks from
    Monday 00:00 UTC; milestones of 3,600 points paying 20 coins, up to
@@ -217,8 +218,16 @@ describe("POST /service/run and the board", () => {
     const season = seasonOfWeek(weekOf(Date.now()))!;
     for (const [i, w] of people.entries()) await send(w, post((i + 1) * 60_000, 100));
     const top = await seasonPlaces(env, season);
-    expect(top.map((p) => [p.place, p.userId, p.wpm])).toEqual([[1, people[3].u.id, 240], [2, people[2].u.id, 180], [3, people[1].u.id, 120]]);
+    expect(top.map((p) => [p.place, p.userId, p.wpm])).toEqual([[1, people[3]!.u.id, 240], [2, people[2]!.u.id, 180], [3, people[1]!.u.id, 120]]);
     expect(top.every((p) => p.board === "service")).toBe(true);
+    /* The season's close records them with the ranked boards' places. */
+    await env.DB.prepare("DELETE FROM season_closes WHERE season = ?").bind(season).run().catch(() => {});
+    expect(await recordSeason(env, season)).toBe(3);
+    const honors = (await env.DB.prepare("SELECT board, place, user_id FROM season_honors WHERE season = ? ORDER BY place").bind(season).all<any>()).results;
+    expect(honors.map((h: any) => [h.board, h.place, h.user_id])).toEqual([["service", 1, people[3]!.u.id], ["service", 2, people[2]!.u.id], ["service", 3, people[1]!.u.id]]);
+    /* Post my runs to the boards off keeps a person out of the places. */
+    await env.DB.prepare("INSERT INTO opt_outs (user_id, what, at) VALUES (?, 'boards', ?)").bind(people[3]!.u.id, iso(Date.now())).run();
+    expect((await seasonPlaces(env, season)).map((p) => p.userId)).toEqual([people[2]!.u.id, people[1]!.u.id, people[0]!.u.id]);
   });
 });
 

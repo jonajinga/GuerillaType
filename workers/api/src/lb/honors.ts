@@ -4,6 +4,7 @@ import { DAY_MS } from "../crypto.js";
 import { NO_STORE, limitUser, readJsonObject } from "../social/common.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { BOARD_IDS, boardSpec, periodOf, periodStart, periodEnd, shiftPeriod } from "../../../../src/assets/js/engine/ranked.js";
+import { seasonPlaces } from "./service.js";
 import type { Env } from "../env.js";
 
 /* Season honors (release 270; plans/coins.md, C2; the owner, November
@@ -25,6 +26,10 @@ import type { Env } from "../env.js";
    same runs again and is left out, as are a quote's own boards, the
    weekly hour, the games and the endless runs, which are not ranked
    runs' boards.
+   Service, the effort board (release 999, lb/service.ts), is the one
+   board apart from the ranked runs that gives honors: its season's most
+   service points, the earlier first on a tie, as the owner asked on
+   December 1, 2026.
 
    Ties: the board's own order, faster first and, as fast, the earlier
    run first (lb/routes.ts, rankOf). The places are recorded
@@ -134,7 +139,10 @@ export async function recordSeason(env: Env, season: string, nowMs = Date.now())
   await ensureHonors(env);
   const done = await env.DB.prepare(`SELECT 1 FROM season_closes WHERE season = ?`).bind(season).first();
   if (done) return null;
-  const places = await topThree(env, season);
+  /* The ranked boards' places, and Service's (release 999, lb/service.ts:
+     the season's most service points, its points kept where a board
+     keeps its speed). */
+  const places = [...await topThree(env, season), ...await seasonPlaces(env, season)];
   const at = new Date(nowMs).toISOString();
   const writes: D1PreparedStatement[] = [
     env.DB.prepare(`INSERT INTO season_closes (season, at, places) VALUES (?, ?, ?) ON CONFLICT (season) DO NOTHING`).bind(season, at, places.length),

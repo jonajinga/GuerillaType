@@ -55,7 +55,13 @@ chk(makeRecord({ outcome: "failed" }) === null, "a run that failed sends nothing
 chk(makeRecord({ ...RUN, lang: "My <script> list" }).l === "other", "a name that is not an id goes as \"other\"");
 
 console.log("\n## B. What the service takes");
-chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 9, "a record of the site's is taken: nine counters");
+chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 10 && JSON.stringify(recordRows(rec).at(-1)) === '["typed",61]', "a record of the site's is taken: nine counters, and time typed (release 999: its seconds, from a page that sends no active time)", JSON.stringify(recordRows(rec)));
+{
+  /* Release 999, one measure of time typing: a run's active seconds. */
+  const act = makeRecord({ ...RUN, active: 52.4 });
+  chk(act.ta === 52 && JSON.stringify(recordRows(act).at(-1)) === '["typed",52]', "a run's active seconds go to the typed counter (release 999)", JSON.stringify(act));
+  chk(recordRows({ ...act, ta: act.s + 5 }) === null, "active seconds over the run's own are refused (release 999)");
+}
 chk(recordRows({ ...rec, t: "typed" }) === null, "an extra field is refused");
 chk(recordRows({ ...rec, c: 5000, s: 60 }) === null, "a speed no person types is refused");
 chk(recordRows({ ...rec, s: 9000 }) === null, "a run over two hours is refused");

@@ -9,7 +9,7 @@ import {
 } from "../../../../src/assets/js/engine/service.js";
 import type { Env } from "../env.js";
 
-/* Service, the effort board (release 276; the rules are
+/* Service, the effort board (release 999; the rules are
    engine/service.js's, shared with the page; the owner, December 1,
    2026).
 

@@ -371,7 +371,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      board's card. Only a run typed to its end, the kind a board takes. */
   if (result.context === "ranked" && !result.stopped && !result.suspect && typeof result.rankedBoard === "string" && /^[a-z0-9-]{1,80}$/.test(result.rankedBoard)) entry.rb = result.rankedBoard;
 
-  /* The time a run adds to the totals (release 276): its active time,
+  /* The time a run adds to the totals (release 999): its active time,
      by the site's one measure (engine/active-time.js: a gap between keys
      counts one second at most, a pause nothing), which the page works
      out from the run's keystroke log. A caller that has none (an older

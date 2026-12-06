@@ -23,6 +23,8 @@ import { makeCall, scoreCall, callWpm, answers, plain, SCENARIOS, FIELDS, alphab
 import { loadVoices, pickVoice, speechPrefs, synth, createSpeaker } from "../a11y/speech.js";
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { activeClock } from "../engine/active-time.js";
+import { reportService, reportTime, preloadTotals } from "../service-report.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "gt:dispatcher";
@@ -115,6 +117,36 @@ function play(lines, rate, onEnd) {
 
 /* ---------------------------------------------------------------- a call */
 let call = null, t0 = 0, tick = 0, choice = { play: "normal", alphabet: "nato" }, spoken = false;
+
+/* ---------------------------------------------------------------- time typed
+   One measure of time typing (release 999; engine/active-time.js): a
+   call's typing time is its keystrokes' gaps, each one second at most,
+   so listening to the caller counts nothing. A key that types is a key;
+   one that deletes takes a key back, so 103 keys with 3 deleted is 97%
+   accuracy. Pasted text is not typing and counts nothing. The call's
+   points go to Service, and its time to site totals, when it is sent or
+   left with the page. */
+let typing = null, strokes = { keys: 0, gone: 0 };
+function startTyping() { typing = activeClock(); strokes = { keys: 0, gone: 0 }; preloadTotals(); }
+form.addEventListener("beforeinput", (e) => {
+  if (!typing || !call) return;
+  const kind = String(e.inputType || "");
+  if (kind.startsWith("insertFromPaste") || kind === "insertFromDrop") return;
+  if (kind.startsWith("insert")) strokes.keys++;
+  else if (kind.startsWith("delete")) strokes.gone++;
+  else return;
+  typing.key(performance.now());
+});
+function reportTyping() {
+  if (!typing) return null;
+  const clock = typing;
+  typing = null;
+  if (!clock.ms) return null;
+  const acc = strokes.keys ? Math.max(0, strokes.keys - strokes.gone) / strokes.keys * 100 : 0;
+  reportTime(clock.ms, { even: clock.even });
+  return reportService({ activeMs: clock.ms, acc, keys: strokes.keys + strokes.gone, even: clock.even, run: true });
+}
+addEventListener("pagehide", () => { if (call && !views.call.hidden) reportTyping(); });
 const status = $("dispatcher-status"), clock = $("dispatcher-clock"), again = $("dispatcher-again"), words = $("dispatcher-words");
 const mmss = (secs) => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
 const elapsed = () => (performance.now() - t0) / 1000;
@@ -143,6 +175,7 @@ async function takeCall() {
   words.replaceChildren();
   show("call");
   inputs[0].focus();
+  startTyping();
   t0 = performance.now();
   clock.textContent = "0:00";
   clearInterval(tick);
@@ -185,6 +218,7 @@ function finish() {
   const typed = Object.fromEntries(FIELDS.map(([id], i) => [id, inputs[i].value]));
   const chars = Object.values(typed).reduce((n, v) => n + Array.from(v).length, 0);
   const s = scoreCall(call, typed, secs);
+  reportTyping();
   const right = answers(call);
   const unit = speedUnit(profile);
 

@@ -222,6 +222,10 @@ export const PAGES = [
   { slug: "game-boards", url: "/leaderboards/games/", builds: ON },
   /* The endless runs' boards: an empty board, as the game boards'. */
   { slug: "endless-boards", url: "/leaderboards/endless/", builds: ON },
+  /* Service, the effort board (release 999): your week from the
+     profile, the board (empty here, as calm never meets the service),
+     and its rules. */
+  { slug: "service-board", url: "/leaderboards/service/", builds: ON },
   /* Most improved (release 54, 54.3 A): Play's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
   /* The weekly hour (release 63): Play's Weekly hour row. */

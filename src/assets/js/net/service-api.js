@@ -1,4 +1,4 @@
-/* Service's routes of the account API (release 276; workers/api/src/lb/
+/* Service's routes of the account API (release 999; workers/api/src/lb/
    service.ts; engine/service.js says what a point is).
 
    POST /service/run { ms, acc, keys, even, at } -> { ok, points, week }

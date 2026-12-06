@@ -1,4 +1,4 @@
-/* Service, the effort board (release 276; the owner, December 1, 2026;
+/* Service, the effort board (release 999; the owner, December 1, 2026;
    plans/next-2026-12-07.md, "Boards, ranked runs and Service").
 
    Service counts effort, apart from ranks and levels. Its unit is the

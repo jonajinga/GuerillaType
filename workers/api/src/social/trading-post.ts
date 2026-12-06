@@ -493,7 +493,7 @@ export async function earn(request: Request, env: Env, ctx: ExecutionContext): P
       const c = creditOf("mission", id, { from, nowMs });
       if (c) asked.set(c.ref, c);
     }
-    /* A Service milestone (release 276, service:<week>:<n>) is credited
+    /* A Service milestone (release 999, service:<week>:<n>) is credited
        only when this service's own count of its week reaches it
        (lb/service.ts), so a milestone the browser claims and the service
        never counted pays nothing here. */

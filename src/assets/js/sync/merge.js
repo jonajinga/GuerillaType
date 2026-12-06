@@ -146,7 +146,7 @@ export const ADDITIVE = {
      day the smaller (`min`). */
   works:         { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"] },
   workCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"] },
-  /* Service (release 276; engine/service.js): each UTC week's service
+  /* Service (release 999; engine/service.js): each UTC week's service
      points, active time and runs, keyed by the week ("2026-W49"), so
      a week typed on two devices is the sum of both, and its milestones
      are counted from that sum. */

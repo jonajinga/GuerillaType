@@ -1,4 +1,4 @@
-/* One measure of time typing, sitewide (release 276; the owner,
+/* One measure of time typing, sitewide (release 999; the owner,
    December 1, 2026; plans/next-2026-12-07.md, "One measure of time
    typing, sitewide").
 

@@ -1,5 +1,5 @@
 /* /leaderboards/service/: Service, the effort board (src/leaderboards-
-   service.njk; engine/service.js; release 276). Built only with accounts.
+   service.njk; engine/service.js; release 999). Built only with accounts.
 
    - Your week, from the profile (profile.service), so it shows signed
      out too: your service points this week, your last run's breakdown in

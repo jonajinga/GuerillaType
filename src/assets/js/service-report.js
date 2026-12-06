@@ -1,4 +1,4 @@
-/* Reporting a run's typing time (release 276): its Service points to the
+/* Reporting a run's typing time (release 999): its Service points to the
    profile and, with an account, to the account service; and, for a run
    of the typing page, its active time to site totals. The rules are
    engine/service.js's and engine/active-time.js's; this file only keeps
@@ -44,4 +44,22 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     import("./net/service-api.js").then((m) => m.postService(body)).catch(() => {});
   }
   return { b, line: milestoneLine(before, after) };
+}
+
+/* Time typed to site totals (release 999) for a page with no run record
+   of its own: a game's round, a race against a shared run, a call in the
+   dispatcher. Only its active seconds go (engine/site-totals.js,
+   sendTypedTime), and only in a build with accounts, as every record
+   does. Timing no person could produce is not sent. The module is
+   fetched ahead (preloadTotals) so a round left with the page can still
+   send. */
+let totals = null;
+export function preloadTotals() {
+  if (!totals && hasApi()) totals = import("./engine/site-totals.js").then((m) => (totals = m)).catch(() => (totals = null));
+}
+export function reportTime(activeMs, { suspect = false, even = false } = {}) {
+  if (suspect || even || !(Number(activeMs) >= 1000) || !hasApi()) return;
+  preloadTotals();
+  if (totals && typeof totals.sendTypedTime === "function") totals.sendTypedTime(activeMs);
+  else if (totals && typeof totals.then === "function") totals.then((m) => m && m.sendTypedTime(activeMs)).catch(() => {});
 }

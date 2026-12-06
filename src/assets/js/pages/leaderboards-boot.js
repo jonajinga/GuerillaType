@@ -868,7 +868,7 @@ const pickerHandlers = ({
   onKind(id) {
     if (id === kind) return;
     const k = kindById(id);
-    /* Service (release 276) has its own page. */
+    /* Service (release 999) has its own page. */
     if (k.href) { location.assign(k.href); return; }
     if (k.own) { location.assign(`/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, null, lang))}`); return; }
     kind = id;
