@@ -182,15 +182,15 @@
    Only a transform moves, so no key changes the box or the text under it. */
 .live-kb[data-feel] .live-kb__cap{transition:fill var(--t-fast), stroke var(--t-fast), transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
 .live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out, transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
-.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
+.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
 /* Reduced motion, from the device or from the switch in Settings: the key
    does not move, and a fading ring is simply shown and taken away. */
 @media (prefers-reduced-motion: reduce){
-  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transform:none}
+  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transform:none}
   .live-kb[data-feel] .live-kb__cap,.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
 }
-.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transform:none}
+.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump,.live-kb__artisan){transform:none}
 .live-kb[data-still][data-feel] .live-kb__cap,.live-kb[data-still][data-feel][data-light="trail"] .live-kb__cap{transition:none}
 
 /* Pulsing ring on the next-expected key when the finger-colors view
@@ -390,3 +390,14 @@
   .hand__key-cap{fill:Canvas;stroke:Highlight}
   .hand__key-lbl{fill:CanvasText}
 }
+
+/* PARTS OF A KEYBOARD (release K5; keyboards/parts.js). A Sculpted or Round
+   cap stands on a wall (live-keyboard.js draws it under the cap), in the
+   case's edge color on the desk keyboard's skin and a shade of ink on the
+   plain one. The wall stays as the cap goes down, so a press reads as a
+   press. The artisan key takes the Backquote cap's place for its legend,
+   drawn in ink. */
+.live-kb__wall{fill:color-mix(in oklab, var(--fg-0) 24%, var(--bg-2));stroke:var(--rule);stroke-width:1}
+.live-kb[data-skin] .live-kb__wall{fill:var(--kbs-edge);stroke:var(--kbs-edge)}
+.live-kb__artisan{color:var(--fg-0);pointer-events:none}
+.live-kb__key[data-artisan] .live-kb__lbl{opacity:0}

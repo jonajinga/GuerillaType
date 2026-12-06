@@ -7,9 +7,10 @@
      A. The site's copy is the art's own: src/assets/js/keyboards/art and
         engine/keyboard-catalog.js are what scripts/keyboards-art.mjs
         writes from art/keyboards (the same check quarters-art has).
-     B. The keyboards on sale: 31, from art/keyboards/items.mjs (the seven
-        boards and the twenty-four add-ons; the six pairs of hands have no
-        place on a desk and wait), each a Depot item of the Keyboard slot,
+     B. The keyboards on sale: 40, from art/keyboards/items.mjs (the seven
+        boards, the twenty-four add-ons and, from release K5, the nine parts
+        that are only parts; the six pairs of hands have no place on a desk
+        and wait), each a Depot item of the Keyboard slot,
         priced by its grade (Standard 50, Rare 150, Unique 400), none
         earned, none a partner's. A keyboard is never worn: cleanWorn and
         tryOn leave it out, so the body always holds the G board.
@@ -30,6 +31,16 @@
         figure with a board slung on its back, the partners' examples, the
         glyphs, the hands, and the desk: the keyboard in its own place on
         today's desk, clear of the book and the lamp.
+
+     F. The parts (release K5; keyboards/parts.js, plans/keyboards.md,
+        "Coins"): the keycap sets, cases, artisan keys, cables and wrist
+        rests are the parts, and the forms are not; the new profiles
+        (Sculpted and Round, Rare 150), voices (Deep, Quiet and Typewriter,
+        Rare 150) and desk mats (olive, navy, sand and charcoal, Standard
+        50) are Depot items that sell back at half; a build wears a part
+        only while it is owned, one of each kind, and one sold or traded
+        away reads as the site's own without its id being taken out; each
+        new part draws as its own picture in both themes.
 
    Run: node scripts/check-keyboards.mjs */
 
@@ -60,12 +71,12 @@ const chk = (ok, msg, detail = "") => { count++; if (ok) console.log(`ok   ${msg
 /* ---- B. the keyboards on sale ---- */
 const I = await import("../art/keyboards/items.mjs");
 {
-  const source = [...I.FORM_ITEMS, ...I.ADDON_ITEMS];
-  chk(KEYBOARDS.length === 31 && KEYBOARDS.length === source.length, `31 keyboards on sale, the boards and add-ons of art/keyboards/items.mjs (${KEYBOARDS.length})`);
+  const source = [...I.FORM_ITEMS, ...I.ADDON_ITEMS, ...I.PART_ITEMS];
+  chk(KEYBOARDS.length === 40 && KEYBOARDS.length === source.length, `40 keyboards on sale, the boards, add-ons and parts of art/keyboards/items.mjs (${KEYBOARDS.length})`);
   chk(new Set(KEYBOARDS.map((k) => k.id)).size === KEYBOARDS.length, "every keyboard has an id of its own");
   chk(KEYBOARDS.every((k) => !/^hands-/.test(k.id)) && I.HAND_DEPOT.length === 6, "the six pairs of hands are not sold: a desk has no place for them");
   const groups = new Set(KEYBOARD_GROUPS.map((g) => g.id));
-  chk(KEYBOARDS.every((k) => groups.has(k.group)), "every keyboard is in one of the six groups", KEYBOARDS.filter((k) => !groups.has(k.group)).map((k) => k.id).join(", "));
+  chk(KEYBOARDS.every((k) => groups.has(k.group)), "every keyboard is in one of the nine groups", KEYBOARDS.filter((k) => !groups.has(k.group)).map((k) => k.id).join(", "));
   chk(KEYBOARD_GROUPS.every((g) => KEYBOARDS.some((k) => k.group === g.id)), "no group is empty (an empty shelf is not shown)");
   const wrong = KEYBOARDS.filter((k) => { const it = D.itemById(k.id); return !it || it.slot !== "keyboard" || it.grade !== k.grade || D.priceOf(it) !== D.PRICES[k.grade] || !D.SOLD_GRADES.includes(it.grade) || !D.forSale(it, new Date("2026-12-06")); });
   chk(!wrong.length, "each is a Depot item of the Keyboard slot, on sale, priced by its grade", wrong.map((k) => k.id).join(", "));
@@ -187,6 +198,58 @@ const I = await import("../art/keyboards/items.mjs");
   chk(drawn === 4, "its definition draws on a card and on its stand, in both themes, from the same art code");
   P.setPartnerKeyboards([]);
   chk(D.itemById(basecamp.id) === null, "an empty or failed list leaves nothing behind");
+}
+
+/* ---- F. the parts (release K5) ---- */
+{
+  const P = await import("../src/assets/js/keyboards/parts.js");
+  const B = await import("../src/assets/js/keyboards/build.js");
+  const kinds = {};
+  for (const p of P.PARTS) (kinds[p.kind] ||= []).push(p.id);
+  chk(P.PART_KINDS.every((k) => kinds[k] && kinds[k].length) && Object.keys(kinds).length === 8, "there are eight kinds of part, each with something in it", JSON.stringify(Object.keys(kinds)));
+  chk(P.PARTS.length === 33 && KEYBOARDS.filter((k) => k.group === "boards").every((k) => !P.partOf(k.id)), "33 parts (the 24 add-ons that are parts and the nine new ones), and a form is a whole keyboard, never a part", String(P.PARTS.length));
+  const fresh = (kind) => KEYBOARDS.filter((k) => ({ profiles: "profile", voices: "voice", mats: "mat" })[k.group] === kind);
+  const price = (list) => list.every((k) => D.priceOf(D.itemById(k.id)) === (k.grade === "rare" ? 150 : 50));
+  chk(fresh("profile").length === 2 && fresh("profile").every((k) => k.grade === "rare") && price(fresh("profile")) && ["sculpted", "round"].every((p) => fresh("profile").some((k) => k.def.profile === p)), "profiles: Sculpted and Round, Rare, 150 (Low is the free default)");
+  chk(fresh("voice").length === 3 && fresh("voice").every((k) => k.grade === "rare") && price(fresh("voice")) && ["deep", "quiet", "typewriter"].every((v) => fresh("voice").some((k) => k.def.voice === v)), "voices: Deep, Quiet and Typewriter, Rare, 150");
+  chk(fresh("mat").length === 4 && fresh("mat").every((k) => k.grade === "standard") && price(fresh("mat")), "desk mats: four, Standard, 50");
+  chk(KEYBOARDS.filter((k) => ["profiles", "voices", "mats"].includes(k.group)).every((k) => D.refundOf(D.itemById(k.id)) === D.priceOf(D.itemById(k.id)) / 2), "each new part sells back at half");
+  const mats = fresh("mat").map((k) => KIT.MATS[k.def.mat]);
+  const lowOnBoth = mats.every((m) => ["#FFFFFF", "#111111"].every((g) => contrast(m.color, g) >= 1.2));
+  chk(mats.length === 4 && lowOnBoth, "a mat's color is its own, with a rim of ink to read on light and dark paper");
+  /* a build wears a part only while it is owned */
+  const olive = "keyboard-caps-olive", walnut = "keyboard-case-walnut", gone = "keyboard-caps-navy";
+  const build = { id: "b1", name: "Everyday", parts: [olive, walnut, gone, "keyboard-caps-retro", "nonsense"], settings: {} };
+  const w = P.wornOf(build, new Set([olive, walnut]));
+  chk(w.values.keycaps === "olive" && w.values.case === "walnut" && !w.ids.mat, "a build wears the parts it lists that the person owns", JSON.stringify(w));
+  chk(P.wornOf(build, new Set()).ids.keycaps === undefined && Object.keys(P.wornOf(build, new Set()).ids).length === 0, "a part not owned (sold, traded away) reads as the site's own");
+  chk(build.parts.includes(gone) && P.wornOf(build, new Set([gone])).values.keycaps === "navy", "its id stays in the build, so buying it again wears it again");
+  let asked = 0;
+  P.wornOf({ id: "b1", name: "Everyday", parts: [], settings: {} }, () => { asked++; return new Set(); });
+  chk(asked === 0, "a build that lists no part never asks what the person owns");
+  let kb = P.withPart(null, "b1", "keycaps", olive);
+  kb = P.withPart(kb, "b1", "keycaps", "keyboard-caps-retro");
+  chk(kb.builds[0].parts.join() === "keyboard-caps-retro", "wearing a set of keycaps takes the other out: one of each kind");
+  kb = P.withPart(P.withPart(kb, "b1", "case", walnut), "b1", "keycaps", null);
+  chk(kb.builds[0].parts.join() === walnut, "wearing the site's own takes that kind out and leaves the rest");
+  chk(P.withPart(kb, "b1", "voice", walnut).builds[0].parts.join() === walnut, "an id of another kind is not worn as this one");
+  const look = B.buildLook({}, { shape: "staggered", labels: "upper", keys: "full" }, undefined, { values: { profile: "round" } });
+  chk(look.profile === "round" && B.buildLook({}, { shape: "staggered" }).profile === "low", "the look carries the profile, Low by default");
+  /* each draws as its own picture */
+  const plainDef = { form: "60", keycaps: { colorway: null } };
+  const drawn = [];
+  for (const th of ["light", "dark"]) {
+    const base = V.depotCard({ ...plainDef }, { th, width: 140 });
+    for (const k of KEYBOARDS.filter((x) => ["profiles", "voices", "mats"].includes(x.group))) {
+      const svg = V.depotCard({ ...k.def, id: k.id }, { th, width: 140 });
+      drawn.push([k.id, th, svg !== base && !/NaN|undefined/.test(svg), k.group === "voices" ? /kb-voice-mark/.test(svg) : true]);
+    }
+  }
+  chk(drawn.length === 18 && drawn.every((d) => d[2] && d[3]), "each profile, voice and mat draws as its own picture on a card, a voice with its sound mark, in both themes", JSON.stringify(drawn.filter((d) => !d[2] || !d[3])));
+  const marks = ["deep", "quiet", "typewriter"].map((v) => V.depotCard({ ...plainDef, voice: v }, { th: "light", width: 140 }));
+  chk(new Set(marks).size === 3, "the three voices have three different marks");
+  const deskMat = V.desk({ ...plainDef, mat: "navy" }, { th: "light", roomPx: 800 }).svg;
+  chk(/#2F4A78/i.test(deskMat) && !/#2F4A78/i.test(V.desk({ ...plainDef }, { th: "light", roomPx: 800 }).svg), "a desk mat lies under the board on the desk");
 }
 
 console.log(`\ncheck-keyboards: ${count - bad} of ${count} checks passed`);

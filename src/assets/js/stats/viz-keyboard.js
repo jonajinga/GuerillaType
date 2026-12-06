@@ -117,7 +117,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
   svg.innerHTML = "";
   /* The desk keyboard's colors: custom properties on the board (--kbs-*)
      and the case, the first thing drawn. */
-  const skin = opts.skin && opts.skin.vars ? opts.skin : null;
+  const skin = opts.skin && opts.skin.vars && Object.keys(opts.skin.vars).length ? opts.skin : null;
   for (const name of [...svg.style]) if (name.startsWith("--kbs-")) svg.style.removeProperty(name);
   if (skin) {
     for (const [name, value] of Object.entries(skin.vars)) svg.style.setProperty(name, value);

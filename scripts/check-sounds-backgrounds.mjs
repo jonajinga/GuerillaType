@@ -546,12 +546,18 @@ if (!BASE) {
       const S = await import("/assets/js/engine/sounds.js");
       const nodes = (f) => { const b = window.__audio.osc + window.__audio.buf; f(); return window.__audio.osc + window.__audio.buf - b; };
       const real = Math.random; Math.random = () => 0.37;
-      const out = { feel: {}, key: {}, material: {}, up: {}, pitch: [], threw: null };
+      const out = { feel: {}, key: {}, material: {}, up: {}, pitch: [], tone: {}, toneUp: {}, threw: null };
       try {
         S.setSoundPrefs({ theme: "keyboard", volume: 0.5, release: true, haptics: false });
         for (const feel of ["linear", "tactile", "clicky"]) out.feel[feel] = nodes(() => S.previewKeyboardKey("a", { feel, material: "plastic" }));
         for (const k of ["a", " ", "Enter", "Shift", "Backspace"]) out.key[k] = nodes(() => S.previewKeyboardKey(k, { feel: "linear", material: "plastic" }));
         for (const m of ["plastic", "wood", "metal", "acrylic"]) out.material[m] = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: m }));
+        /* the voices sold in the Supply Depot (release K5), each a few nodes a key, in place of the feel's */
+        for (const tone of ["deep", "quiet", "typewriter"]) {
+          out.tone[tone] = { a: nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic", tone })), space: nodes(() => S.previewKeyboardKey(" ", { feel: "linear", material: "plastic", tone })), enter: nodes(() => S.previewKeyboardKey("Enter", { feel: "linear", material: "plastic", tone })), metal: nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "metal", tone })) };
+          out.toneUp[tone] = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic", tone }, true));
+        }
+        out.toneUnknown = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic", tone: "loud" })) === out.feel.linear;
         out.up.on = nodes(() => S.playRelease("a"));
         S.setSoundPrefs({ release: false });
         out.up.off = nodes(() => S.playRelease("a"));
@@ -579,6 +585,8 @@ if (!BASE) {
     chk(Object.values(r.feel).every((n) => n >= 2 && n <= 8), `each feel is a few nodes a key (${JSON.stringify(r.feel)})`);
     chk(r.key[" "] > r.key.a && r.key.Enter > r.key.a && r.key.Shift > r.key.a && r.key.Backspace > r.key.a, `the space bar, Enter, Shift and Backspace add a rattle (${JSON.stringify(r.key)})`);
     chk(r.material.metal > r.material.plastic && r.material.acrylic > r.material.plastic && r.material.wood >= 2, `metal rings and acrylic sounds hollow, with a note more than plastic (${JSON.stringify(r.material)})`);
+    chk(["deep", "quiet", "typewriter"].every((t) => Object.values(r.tone[t]).every((n) => n >= 2 && n <= 8) && r.toneUp[t] >= 1 && r.toneUp[t] <= 3) && r.toneUnknown, `each sold voice is a few nodes a key, down and up, and a voice that is not one is the feel's own (${JSON.stringify(r.tone)})`);
+    chk(r.tone.typewriter.space !== r.tone.typewriter.a && r.tone.deep.metal > r.tone.deep.a && r.tone.quiet.a === 2, `Typewriter's space bar is its own sound, the case still colors a voice, and Quiet is the lightest, two nodes (${JSON.stringify(r.tone)})`);
     chk(r.up.on >= 2 && r.up.off === 0 && r.up.offPreview === 0, `the release sound plays, and does not with its switch off (${JSON.stringify(r.up)})`);
     chk(r.up.mute === 0 && r.up.other === 0 && r.up.otherOn === false, "at volume 0 or with another key sound, Your keyboard makes no sound");
     chk(JSON.stringify(r.buzz) === JSON.stringify(["[8]", "[10,16,6]", "[5,14,5]"]) && r.buzzOff === 0, `each feel has its own buzz with haptics on, and none with them off (${r.buzz})`);

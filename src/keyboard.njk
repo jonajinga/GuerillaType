@@ -1,7 +1,7 @@
 ---
 layout: layouts/base.njk
 title: "Workbench"
-description: "Build the on-screen keyboard under your typing text: its form, legends, switches and lights. Free, kept as builds, and ready to type on."
+description: "Build the on-screen keyboard under your typing text: its form, legends, switches, lights and parts. Kept as builds, and ready to type on."
 pageSlug: "keyboard"
 permalink: /keyboard/
 hideBreadcrumbs: true
@@ -13,7 +13,7 @@ hidePageHeader: true
     line to type on to try it. Under that, the build's name (a pop-up
     button that opens the list of builds), Undo, and one button: Type on
     it. Then the parts, a grouped list whose rows open in place (a row,
-    then its choice, nothing deeper). Everything is free, every change is
+    then its choice, nothing deeper). The choices of the site's own are free, every change is
     kept at once, and the keyboard under the typing text is drawn from the
     build (keyboards/build.js; pages/keyboard-page.js draws this page).
     The sheet's words and the line under the title are in the
@@ -23,7 +23,7 @@ hidePageHeader: true
   {{ apple.title("Workbench", {
     back: "Settings", backHref: "/settings/keyboard/", id: "wb-title",
     info: { label: "About the workbench", guide: "keyboard-settings" },
-    lede: "Build the keyboard under your typing text: its form, legends, switches and lights. Everything here is free, every change is kept at once, and you can type on the keyboard to try it."
+    lede: "Build the keyboard under your typing text: its form, legends, switches, lights and parts. The choices of the site's own are free, every change is kept at once, and you can type on the keyboard to try it."
   }) }}
 
   <section class="wb-stage" aria-labelledby="wb-stage-title">
@@ -55,7 +55,21 @@ hidePageHeader: true
   </section>
 
   {% call apple.rows({ id: "wb-parts", cls: "wb-parts" }) %}
-    {%- for p in [["form", "Form"], ["keycaps", "Keycaps"], ["legends", "Legends"], ["switches", "Switches"], ["lights", "Lights"]] %}
+    {%- for p in [["form", "Form"], ["legends", "Legends"], ["switches", "Switches"], ["lights", "Lights"]] %}
+    <li><details class="wb-part" id="wb-part-{{ p[0] }}" data-part="{{ p[0] }}">
+      <summary class="glist__row"><span class="glist__label">{{ p[1] }}</span><span class="glist__value" data-value></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></summary>
+      <div class="wb-part__body" data-body></div>
+    </details></li>
+    {%- endfor %}
+  {% endcall %}
+
+  {#- Parts (release K5): each a choice among the site's own, which are
+      free, and the parts you own. A part you do not own is listed with its
+      grade, its price and the way to the Supply Depot, and cannot be
+      chosen here. What you own comes from the Supply Depot in both
+      builds, so these words are true with accounts on and off. -#}
+  {% call apple.rows({ id: "wb-parts-owned", cls: "wb-parts wb-parts--owned", title: "Parts", footnote: "Parts you do not own show their price. Buy them in the Supply Depot." }) %}
+    {%- for p in [["keycaps", "Keycaps"], ["case", "Case"], ["profile", "Profile"], ["artisan", "Artisan key"], ["cable", "Cable"], ["rest", "Wrist rest"], ["mat", "Desk mat"], ["voice", "Voice"]] %}
     <li><details class="wb-part" id="wb-part-{{ p[0] }}" data-part="{{ p[0] }}">
       <summary class="glist__row"><span class="glist__label">{{ p[1] }}</span><span class="glist__value" data-value></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></summary>
       <div class="wb-part__body" data-body></div>

@@ -9,7 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
-import { keepsPlain } from "../keyboards/build.js";
+import { keepsPlain, listsParts } from "../keyboards/build.js";
 import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
@@ -782,7 +782,7 @@ function paintKb() {
    the board is drawn again only if the answer differs. */
 try {
   const kept = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
-  if (kept && kept.v === 1 && kept.vars && typeof kept.id === "string" && !keepsPlain((getActive() || {}).preferences || {})) kbSkin = kept;
+  if (kept && kept.v === 2 && kept.vars && Object.keys(kept.vars).length && typeof kept.id === "string" && (!keepsPlain((getActive() || {}).preferences || {}) || listsParts((getActive() || {}).preferences || {}))) kbSkin = kept;
 } catch { /* none kept */ }
 import("../keyboards/skin.js").then(async (m) => {
   const p = getActive();

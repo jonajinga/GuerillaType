@@ -67,6 +67,7 @@ import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetir
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
 import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
+import { wornFor } from "../keyboards/parts.js";
 import { blankLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater } from "../keyboards/skin.js";
@@ -4037,7 +4038,7 @@ function startEngine(target) {
   if (prefs.showVirtualKeyboard && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard), with the
        active build's form and legends over them (keyboards/build.js). */
-    const look = buildLook(prefs, keyboardLook(prefs));
+    const look = buildLook(prefs, keyboardLook(prefs), undefined, wornFor(freshProfile));
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
     /* What it lights and how a key feels (the build, where it chose, and
        Settings > Keyboard where it did not), and how wide it is. */
@@ -4054,7 +4055,7 @@ function startEngine(target) {
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
     const wear = skinNow(freshProfile);
     setKeyboardSkin(wear);
-    if (!wear && !keepsPlain(prefs)) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
+    if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
@@ -7646,7 +7647,7 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
-    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr)));
+    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornFor(getActive() || profile)));
     setKeyboardBuild(resolveBuild(pr));
     setKeyboardSize(pr.keyboardSize);
     setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
