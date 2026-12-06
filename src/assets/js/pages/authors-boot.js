@@ -74,14 +74,13 @@ function section(kind, label, how, many, items) {
 /* A kind kept in a list of its own (the quotes, the songs, the fables):
    a link to that list chosen by this author, saying how many are there;
    one link for each way the data spells the name, named by it when
-   there is more than one. The quotes also show their first few here,
-   each a test of it. */
+   there is more than one. The quotes also show their shortest few here,
+   each whole (text is never cut off) and each a test of it. */
 function counted(kind, label, one, many, links, sample) {
   const id = `author-${kind}`;
   const rows = (sample || []).map(([qid, text]) => {
     const flat = String(text).replace(/[ \t]*\n+[ \t]*/g, " / ");
-    const cut = flat.length > 140 ? `${flat.slice(0, 140).replace(/\s+\S*$/, "")}…` : flat;
-    return `<li><a href="/practice/?mode=quote&amp;quote=id&amp;qid=${encodeURIComponent(qid)}&amp;from=quote">${esc(cut)}</a></li>`;
+    return `<li><a href="/practice/?mode=quote&amp;quote=id&amp;qid=${encodeURIComponent(qid)}&amp;from=quote">${esc(flat)}</a></li>`;
   }).join("");
   const all = links.map(([href, n, nm]) => `<li><a href="${esc(href)}">${links.length > 1 ? `${num(n)} ${n === 1 ? one : many} as ${esc(nm)}` : n === 1 ? `1 ${one}` : `All ${num(n)} ${many}`}</a></li>`).join("");
   return `<section class="author-works" aria-labelledby="${id}">${head(id, label)}${rows ? `<ul class="author-works__list author-works__list--quotes">${rows}</ul>` : ""}<ul class="author-works__list author-works__list--lists">${all}</ul></section>`;
