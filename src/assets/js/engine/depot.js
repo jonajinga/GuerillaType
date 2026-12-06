@@ -71,6 +71,7 @@
 
 import { ITEMS as GEAR, SEASON_NAMES } from "./depot-catalog.js";
 import { KEYBOARDS } from "./keyboard-catalog.js";
+import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
 import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
@@ -130,7 +131,8 @@ export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "curso
 export const GEAR_SLOTS = Object.freeze(["head", "face", "neck", "back", "flag"]);
 export const MAX_GEAR = 4;
 
-export const itemById = (id) => ITEMS.find((it) => it.id === id) || null;
+/* The catalog, then the keyboards made with partners (engine/partner-keyboards.js; none unless the account service has told this page of them). */
+export const itemById = (id) => ITEMS.find((it) => it.id === id) || partnerItem(id);
 export const priceOf = (it) => (it && PRICES[it.grade] != null ? PRICES[it.grade] : null);
 /* Nothing in the catalog is held back by name: the owner's red and gold
    beret joined the Depot as a Unique item, and the olive, navy and sand
@@ -196,6 +198,7 @@ export const SEASON_WHEN = Object.freeze({
 /* Is the item sold on `date`? A grade that is sold (not Revolutionary),
    and in season if it has one. */
 export function forSale(it, date = new Date()) {
+  if (it && it.partner && !partnerOnSale(it, date)) return false;
   if (!it || neverSold(it) || !SOLD_GRADES.includes(it.grade) || priceOf(it) == null) return false;
   return !it.season || inSeason(it.season, date);
 }

@@ -158,5 +158,36 @@ const I = await import("../art/keyboards/items.mjs");
   } finally { await browser.close(); }
 }
 
+/* ---- E. keyboards made with partners (release 306, WQ8) ---- */
+{
+  /* Only the made-up maker of art/keyboards/partners is used here. */
+  const P = await import("../src/assets/js/engine/partner-keyboards.js");
+  const dir = join(ROOT, "art/keyboards/partners");
+  const defs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+  const basecamp = defs.find((d) => d.id === "example-keyworks-basecamp");
+  chk(!!basecamp && D.itemById(basecamp.id) === null, "with no list from the service, a partner keyboard is no item: nothing is sold, shown or counted");
+  P.setPartnerKeyboards([{ ...basecamp }]);
+  const it = D.itemById(basecamp.id);
+  chk(!!it && it.slot === "keyboard" && it.partner && it.maker === "Example Keyworks", "a partner keyboard is a Depot item of the Keyboard slot, with its maker");
+  chk(D.priceOf(it) === 150 && D.refundOf(it) === 75, "it is priced by its grade (Rare 150) and sells back at half (75)");
+  chk(D.forSale(it, new Date("2027-01-05T12:00:00Z")) && !D.forSale(it, new Date("2026-12-01T12:00:00Z")), "it is sold only inside its sale's dates");
+  chk(!D.ITEMS.some((x) => x.id === basecamp.id) && D.catalogNow().every((x) => x.id !== basecamp.id), "the site's own catalog never holds it");
+  P.setPartnerKeyboards([{ ...basecamp, retired: true }]);
+  chk(D.itemById(basecamp.id) && !D.forSale(D.itemById(basecamp.id), new Date("2027-06-01T12:00:00Z")), "retired, it is no longer sold, and is still an item, so whoever has it keeps it");
+  const def = P.partnerDef(basecamp.id);
+  chk(def && def.retired === true, "a retired keyboard's definition is kept, marked retired, so it can still be drawn");
+  const desk = V.desk({ ...def }, { th: "light", roomPx: 800, layout: "qwerty" });
+  chk(desk && desk.svg.length > 400 && !/NaN|undefined/.test(desk.svg), "a retired keyboard still draws on the desk");
+  chk(def && def.plate && def.plate.text === "Example Keyworks", "its definition carries the maker's plate as the drawing takes it");
+  let drawn = 0;
+  for (const th of ["light", "dark"]) for (const view of [V.depotCard, V.showcase]) {
+    const svg = view === V.depotCard ? V.depotCard(def, { th, layout: "qwerty", width: 300 }) : V.showcase(def, { th, layout: "qwerty" }).svg;
+    if (svg.length > 400 && !/NaN|undefined/.test(svg)) drawn++;
+  }
+  chk(drawn === 4, "its definition draws on a card and on its stand, in both themes, from the same art code");
+  P.setPartnerKeyboards([]);
+  chk(D.itemById(basecamp.id) === null, "an empty or failed list leaves nothing behind");
+}
+
 console.log(`\ncheck-keyboards: ${count - bad} of ${count} checks passed`);
 process.exit(bad ? 1 : 0);

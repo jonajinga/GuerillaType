@@ -199,6 +199,7 @@ async function paintKeyboard(s, sh) {
   const id = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
   if (!id) return;
   const K = await import("../keyboards/draw.js");
+  await K.knowPartnerKeyboards();
   const info = K.keyboardInfo(id);
   if (!info) return;
   const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "";
@@ -246,6 +247,7 @@ async function paintQuarters(s, data, sh) {
     try {
       const K = await import("../keyboards/draw.js");
       await K.loadKeyboardArt();
+      await K.knowPartnerKeyboards();
       const info = K.keyboardInfo(kid);
       if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty" }), name: info.name };
     } catch { keyboard = null; }

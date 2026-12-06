@@ -64,7 +64,7 @@ function mount() {
   };
 
   const out = $("desk-out"), other = $("desk-other"), cols = $("desk-cols");
-  const todayView = $("desk-today-view"), listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view");
+  const todayView = $("desk-today-view"), listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view"), keyboardsView = $("desk-keyboards-view");
   const threadView = $("desk-thread"), postView = $("desk-post-view"), empty = $("desk-empty");
   const itemHead = $("desk-item-head"), itemTitle = $("desk-item-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
   const todayList = $("desk-today-list");
@@ -85,7 +85,7 @@ function mount() {
     out.hidden = which !== out;
     other.hidden = which !== other;
     cols.hidden = which !== cols;
-    if (which !== cols) todayView.hidden = listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = true;
+    if (which !== cols) todayView.hidden = listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = keyboardsView.hidden = true;
   };
   /* The place (Messages, Board, Write a post, Stats or Planner), and which
      screen a phone shows. */
@@ -98,9 +98,10 @@ function mount() {
     boardView.hidden = place !== "board";
     statsView.hidden = place !== "stats";
     plannerView.hidden = place !== "planner";
+    keyboardsView.hidden = place !== "keyboards";
     paintPlace(place);
   }
-  const PLACE_NAMES = { today: "Today", messages: "Messages", board: "Board", planner: "Planner", stats: "Stats", new: "Write a post" };
+  const PLACE_NAMES = { today: "Today", messages: "Messages", board: "Board", planner: "Planner", keyboards: "Keyboards", stats: "Stats", new: "Write a post" };
   /* The place that is current, in the rail and in the phone's one line. */
   function paintPlace(place) {
     for (const a of root.querySelectorAll(".desk-place")) {
@@ -1556,6 +1557,29 @@ function mount() {
     });
   }
 
+  /* ---- partner keyboards (release 306, WQ8) ---- */
+  async function showKeyboards() {
+    origin = null;
+    current = null;
+    editing = null;
+    say("");
+    try {
+      item(null);
+      const r = await msgs.deskKeyboards();
+      frame("keyboards", "list");
+      (await import("../desk/partner-keyboards.js")).drawKeyboards(msgs, r, say);
+    } catch (e) {
+      if (e.status === 404) {
+        try { await msgs.deskCount(); } catch { failed(e); return; }
+        frame("keyboards", "list");
+        keyboardsView.hidden = true;
+        say("The account service cannot send partner keyboards yet. It needs its version from release 306.");
+        return;
+      }
+      failed(e);
+    }
+  }
+
   /* ---- the address ---- */
 
   /* Leaving a post with changes not saved asks first. */
@@ -1578,6 +1602,7 @@ function mount() {
     else if ((m = /^today\/(?:post=([1-9]\d{0,8})|([A-Za-z0-9_-]{8,40}))$/.exec(h))) { if (m[1]) showPost(m[1], "today"); else openThread(m[2], "today"); }
     else if (h === "board") showBoard();
     else if (h === "stats") showStats();
+    else if (h === "keyboards") showKeyboards();
     else if ((m = /^planner(?:=(\d{4}-\d{2}-\d{2}))?$/.exec(h))) showPlanner(m[1]);
     else if (h === "new") showNew();
     else if ((m = /^publish=([A-Za-z0-9_-]{8,40})$/.exec(h))) showPublish(m[1]);
