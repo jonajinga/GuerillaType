@@ -93,7 +93,7 @@ export function setKeyboardStill(on) {
   if (host) host.toggleAttribute("data-still", !!on);
 }
 
-/* The keyboard on the person's desk, worn as colors (release 305, WQ7;
+/* The keyboard on the person's desk, worn as colors (release 306, WQ7;
    keyboards/skin.js): { id, vars } as the skin module keeps it, or null
    for the plain keyboard. Only custom properties and one attribute on the
    keyboard's box change, so no cap moves, nothing is drawn again, and the

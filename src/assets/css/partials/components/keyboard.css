@@ -4,7 +4,7 @@
    compact near-square block, not a wide board. */
 .kb__svg--numpad{max-width:220px;margin:0 auto}
 .kb__key{stroke:var(--rule);stroke-width:1;fill:var(--bg-2);transition:fill var(--t-fast) var(--ease)}
-/* The keyboard on your desk (release 305; stats/viz-keyboard.js): its case
+/* The keyboard on your desk (release 306; stats/viz-keyboard.js): its case
    behind the board and its keycap color as a rim round each key. The
    keys' own fills are the data and are not touched. */
 @media not (forced-colors:active){

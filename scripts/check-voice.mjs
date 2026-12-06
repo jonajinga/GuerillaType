@@ -342,7 +342,7 @@ console.log("\nI. the catalogs");
     pick("modes.js", (await load("src/_data/modes.js")).default, items);
     pick("achievements.js", (await load("src/assets/js/engine/achievements.js")).ALL_ACHIEVEMENTS, items);
     pick("navigation.js", (await load("src/_data/navigation.js")).default, items);
-    /* the pets (release 307): each pet's name, line and place, each home, and the names a pet is given */
+    /* the pets (release 308): each pet's name, line and place, each home, and the names a pet is given */
     const PC = await load("src/assets/js/engine/pet-catalog.js");
     for (const x of PC.PET_ANIMALS) for (const k of ["name", "line", "lives"]) items.push([`pet-catalog.js ${x.id} ${k}`, x[k]]);
     for (const x of PC.PET_HOMES) items.push([`pet-catalog.js ${x.id} name`, x.name]);

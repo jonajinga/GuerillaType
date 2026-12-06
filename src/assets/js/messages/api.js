@@ -124,7 +124,7 @@ export const deskReviewProof = (id) => call("GET", `/desk/review/${encodeURIComp
 export const deskReviewDecide = (id, clear) => call("POST", `/desk/review/${encodeURIComponent(id)}`, { clear });
 /* The desk's Insights (release 109): counts, and the newest handles. */
 export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${encodeURIComponent(days)}`);
-/* The desk's partner keyboards (release 306, WQ8): the owner adds, edits
+/* The desk's partner keyboards (release 307, WQ8): the owner adds, edits
    and retires them; each is one definition by art/keyboards/schema.json. */
 export const deskKeyboards = () => call("GET", "/desk/partner-keyboards");
 export const deskKeyboardAdd = (definition) => call("POST", "/desk/partner-keyboards", { definition });

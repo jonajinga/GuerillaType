@@ -477,7 +477,7 @@ export function setPlace(profile, place, id, keyboards = [], country = "") {
   return { ...obj(obj(obj(profile).preferences).quarters), places };
 }
 
-/* ---- Pets (release 307, WQ9; plans/wave-quarters.md; the owner's answers
+/* ---- Pets (release 308, WQ9; plans/wave-quarters.md; the owner's answers
    3 and 4 and 27 of December 5, 2026) -----------------------------------
    The first pet is chosen free, once, when the Hut is built (or at once by
    anyone at the Hut or above), from the five Standard pets: kept as

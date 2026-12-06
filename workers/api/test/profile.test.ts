@@ -355,7 +355,7 @@ describe("public profile: your keyboard (release 303)", () => {
   });
 });
 
-describe("public profile: the pet (release 307, WQ9)", () => {
+describe("public profile: the pet (release 308, WQ9)", () => {
   const pet = (places: Record<string, unknown>, look?: unknown, show = true) => cleanSummary({ show: { quarters: show }, quarters: { step: 3, kind: "field", places, pet: look } }).quarters;
   it("keeps the pet in the Pet's bed place with its looks, each from the site's lists", () => {
     const q = pet({ pet: "animal-cat" }, { name: "Pepper", coat: "plain", home: "cushion", cloth: "stars", collar: "blue" })!;

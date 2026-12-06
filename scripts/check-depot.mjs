@@ -550,7 +550,7 @@ if (B && built) {
           buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
         }));
         chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests" && kb.cards === 31 && kb.art === 31 && kb.buys, "Keyboards holds six shelves and 31 keyboards, each drawn, each Buy named for its price", JSON.stringify(kb));
-        /* Keyboards made with partners (release 306, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
+        /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
         {
           const fx = JSON.parse(readFileSync(join(ROOT, "art/keyboards/partners/example-keyworks-basecamp.json"), "utf8"));
           delete fx.sale;

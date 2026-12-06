@@ -229,7 +229,7 @@
 .qart-bar .qart-every__select:focus-visible{outline:none}
 .qsheet__back{align-self:flex-start;min-height:44px}
 .qsheet__back .icon{width:18px;height:18px}
-/* Your pet (release 307, WQ9): its picture, then a field for each thing
+/* Your pet (release 308, WQ9): its picture, then a field for each thing
    you choose, each a list. Nothing is typed. */
 .qpet__pic{display:flex;justify-content:center;margin:0 0 var(--space-3);line-height:0}
 .qpet__pic svg{display:block;width:144px;height:144px;max-width:100%}

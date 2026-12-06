@@ -75,7 +75,7 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
      keyboards/draw.js, for a profile that shows its keyboard; the room
      draws it from the Bungalow up. */
   if (keyboard && keyboard.markup) o.keyboard = keyboard.markup;
-  /* The pet (release 307, WQ9): its drawing, made by pets/draw.js, asleep
+  /* The pet (release 308, WQ9): its drawing, made by pets/draw.js, asleep
      or awake by the visitor's own clock. */
   if (pet && pet.part) o.pet = pet.part;
   const name = stepName(kind, step);

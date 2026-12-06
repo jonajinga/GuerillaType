@@ -32,7 +32,7 @@
    the space bar: named in small words, quieter than the characters. */
 .live-kb__lbl--mod{font-family:var(--font-sans);font-size:14px;fill:var(--fg-2);letter-spacing:.04em}
 .live-kb__key--mod .live-kb__cap{fill:var(--bg-1)}
-/* THE KEYBOARD ON YOUR DESK (release 305, WQ7; keyboards/skin.js). The
+/* THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js). The
    colors of the keyboard a person keeps on the desk of their quarters,
    as custom properties on the box (--kbs-*), drawn on the same caps: the
    case is the box, each kind of key has its cap and its legend, and the

@@ -252,7 +252,7 @@ async function paintQuarters(s, data, sh) {
       if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty" }), name: info.name };
     } catch { keyboard = null; }
   }
-  /* The pet in its bed or home (release 307, WQ9): its looks are ids of the
+  /* The pet in its bed or home (release 308, WQ9): its looks are ids of the
      site's own lists, each made whole here again, and its drawing loads
      here, with the room. */
   let pet = null;

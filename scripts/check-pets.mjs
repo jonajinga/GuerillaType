@@ -1,4 +1,4 @@
-/* Pets for your quarters (release 307, WQ9; plans/wave-quarters.md).
+/* Pets for your quarters (release 308, WQ9; plans/wave-quarters.md).
 
    Node:
      A. The drawing code, the catalog and the names in the site are the

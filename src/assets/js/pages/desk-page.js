@@ -1557,7 +1557,7 @@ function mount() {
     });
   }
 
-  /* ---- partner keyboards (release 306, WQ8) ---- */
+  /* ---- partner keyboards (release 307, WQ8) ---- */
   async function showKeyboards() {
     origin = null;
     current = null;
@@ -1573,7 +1573,7 @@ function mount() {
         try { await msgs.deskCount(); } catch { failed(e); return; }
         frame("keyboards", "list");
         keyboardsView.hidden = true;
-        say("The account service cannot send partner keyboards yet. It needs its version from release 306.");
+        say("The account service cannot send partner keyboards yet. It needs its version from release 307.");
         return;
       }
       failed(e);

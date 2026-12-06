@@ -19,7 +19,7 @@
         the desk and on its stand, every key inside its case by a pixel at
         three sizes, its legends 3 to 1 on their caps, and a drawing's
         ids are its own (nothing shares one).
-     E. The keyboard on the desk as a skin (release 305, WQ7;
+     E. The keyboard on the desk as a skin (release 306, WQ7;
         keyboards/skin.js): for every keyboard, in both themes, every legend
         reads 4.5 to 1 on its cap, on the case, and on its cap with each of
         the nine finger tints mixed in (or the cap falls back to the plain
@@ -158,7 +158,7 @@ const I = await import("../art/keyboards/items.mjs");
   } finally { await browser.close(); }
 }
 
-/* ---- E. keyboards made with partners (release 306, WQ8) ---- */
+/* ---- E. keyboards made with partners (release 307, WQ8) ---- */
 {
   /* Only the made-up maker of art/keyboards/partners is used here. */
   const P = await import("../src/assets/js/engine/partner-keyboards.js");

@@ -1,4 +1,4 @@
-/* The names a pet can have (release 307, WQ9; plans/wave-quarters-words.md,
+/* The names a pet can have (release 308, WQ9; plans/wave-quarters-words.md,
    Pet names). Chosen from this list and never typed (the owner's answer 4
    of December 5, 2026), as a handle is generated: short, friendly, plain,
    fit for any pet, no real person's name and nothing that could be a

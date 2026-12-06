@@ -17,21 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 307: Pets, I (2026-12-06)
+## Release 308: Pets, I (2026-12-06)
 
 - New: When you build the Hut, or at once if it is built, you choose a first pet, free: a dog, a cat, a tortoise, a gecko or a fish. Its name comes from a list of fifty.
 - New: The Supply Depot's Quarters part has a Pets shelf: the monkey and bat (150 coins), the parrot (400), the dog, cat, tortoise, gecko and fish (50), and beds and homes for them. The owl, panther and pup are earned with Curriculum master, Triple digits and Hundred-day streak, and never sold.
 - New: A pet has a coat, a bed or home, a cloth (twelve colors and eight prints) and a collar, each chosen from a list. It lives in the Pet's bed place, sleeps from 9 in the evening to 7 in the morning (the owl and bat the other way round), and shows on your public page with Show my quarters.
 - Gates: a pets gate draws every pet in every home and coat, in both themes, and checks the first-pet choice and naming.
 
-## Release 306: Keyboards made with partners (2026-12-06)
+## Release 307: Keyboards made with partners (2026-12-06)
 
 - New: With accounts, the Supply Depot's Keyboards part can carry keyboards made with partner makers, on a shelf of their own (Made with partners). Each is one definition by art/keyboards/schema.json kept in the account service (migration 0079, table partner_keyboards), read when the page loads (GET /keyboards/partners, cached an hour), and drawn by the same art code. The maker's name is on that keyboard's own sheet and plate only. With accounts off nothing is fetched or shown.
 - New: A partner keyboard is bought by grade (50, 150, 400 GuerillaCoin only), sold back at half and traded as any keyboard is. A retired one stays owned, sold back and traded by those who have it.
 - New: The owner's desk has a Keyboards place to add, edit, retire and put on sale again; the service checks every definition against the schema (/desk/partner-keyboards, owner only).
 - Gates: the keyboards gate checks the partner registry with the made-up maker, the depot gate checks the shelf with accounts on and off, and the Worker has tests for the routes, the checker, auth, buying, selling back, trading and retiring.
 
-## Release 305: Your keyboard under your hands (2026-12-06)
+## Release 306: Your keyboard under your hands (2026-12-06)
 
 Release WQ7 of the quarters wave (`plans/wave-quarters.md`; `plans/keyboards.md`, "Where the keyboard shows").
 

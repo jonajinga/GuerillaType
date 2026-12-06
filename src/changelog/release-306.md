@@ -2,9 +2,8 @@
 release: 306
 date: 2026-12-06
 order: 334
-title: "Keyboards made with partners"
-labels: [profiles]
-accounts: true
+title: "Your keyboard under your hands"
+labels: [typing-test, stats, settings]
 ---
-- New: The Supply Depot can carry keyboards made with keyboard makers, sold for coins like any other, with the maker's name on the keyboard's own sheet.
-- Better: A keyboard you own stays yours, to sell back or trade, even after it is no longer sold.
+- New: The keyboard on your desk is drawn under the typing text and in the key map in Stats, in the layout you type on.
+- New: Settings, Keyboard has a switch, Use the plain keyboard.

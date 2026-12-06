@@ -219,7 +219,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "" } = {}) {
       const d = desk ? await import("/assets/js/engine/depot.js") : null;
       m.updateActive((pr) => {
         pr.preferences = { ...(pr.preferences || {}), ...prefs };
-        /* A keyboard bought and put on the desk (release 305): the skin is worn. */
+        /* A keyboard bought and put on the desk (release 306): the skin is worn. */
         if (desk) { const dep = d.depotOf(pr); d.withPurchase(dep, desk, new Date().toISOString(), 50); pr.depot = dep; pr.preferences.quarters = { ...(pr.preferences.quarters || {}), places: { keyboard: desk } }; }
         return pr;
       });
@@ -276,7 +276,7 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "" } = {}) {
    first key of a run is left out of the timings: it starts the run (the
    timer, the run's record), which it does with the keyboard off as well. */
 const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], type: 110 }];
-/* "skin" runs the same with a keyboard on the desk (release 305): the colors are custom properties on the box, so the keypress costs what it did. */
+/* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
   for (const lights of ["next", "react", "skin"]) {

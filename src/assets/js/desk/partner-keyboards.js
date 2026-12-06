@@ -1,4 +1,4 @@
-/* The desk's Keyboards (release 306, WQ8): the keyboards made with
+/* The desk's Keyboards (release 307, WQ8): the keyboards made with
    partners, kept by the account service (workers/api/src/social/
    partner-keyboards.ts) and shown to the owner alone. Each is one
    definition by art/keyboards/schema.json. This page holds none: it asks

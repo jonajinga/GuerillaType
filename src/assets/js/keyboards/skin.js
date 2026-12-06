@@ -1,4 +1,4 @@
-/* The keyboard on your desk, under your hands (release 305, WQ7;
+/* The keyboard on your desk, under your hands (release 306, WQ7;
    plans/keyboards.md, "Where the keyboard shows").
 
    The keyboard a person has put on the desk of their quarters skins the

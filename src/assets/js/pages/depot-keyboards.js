@@ -41,7 +41,7 @@ const DESK_FROM = 3;
 /* The shelves, in the groups' order; a shelf with nothing in it is not shown. */
 export const SECTIONS = [
   ...KEYBOARD_GROUPS.map((g) => ({ slot: `k-${g.id}`, group: g.id, head: g.head, note: g.note })),
-  /* Made with partners (release 306, WQ8): present only when the account service has told the page of some, in a build with accounts. */
+  /* Made with partners (release 307, WQ8): present only when the account service has told the page of some, in a build with accounts. */
   { slot: "k-partners", group: "partners", head: "Made with partners", note: "Keyboards made with keyboard makers, sold for GuerillaCoin like any other." },
 ];
 const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.maker}.` : "") || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";

@@ -251,7 +251,7 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
       if (ok) out.places[pl.id] = id;
     }
   }
-  /* the pet in the Pet's bed place (release 307): its looks, each from the
+  /* the pet in the Pet's bed place (release 308): its looks, each from the
      site's own lists (a name from the names list, never typed) */
   const petId = out.places[PET_PLACE];
   const animal = typeof petId === "string" ? petOfThing(petId) : null;

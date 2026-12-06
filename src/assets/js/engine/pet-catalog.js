@@ -1,4 +1,4 @@
-/* The pets of your quarters (release 307, WQ9; plans/wave-quarters.md; the
+/* The pets of your quarters (release 308, WQ9; plans/wave-quarters.md; the
    Pets board, art/pets, approved by the owner on December 6, 2026). The
    first pet is chosen free from the five Standard pets; the others are
    bought, Standard 50, Rare 150 and Unique 400, as every quarters thing

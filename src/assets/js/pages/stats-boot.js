@@ -771,7 +771,7 @@ function paintKb() {
   if (shown) for (const g of kbGroups()) g.setAttribute("tabindex", g === shown ? "0" : "-1");
 }
 /* The keyboard on your desk gives the key map its case and its keycap
-   rims (release 305; keyboards/skin.js, stats/viz-keyboard.js). The skin
+   rims (release 306; keyboards/skin.js, stats/viz-keyboard.js). The skin
    kept at the last visit paints with the board at once; the module then
    checks it against the desk and the "Use the plain keyboard" switch, and
    the board is drawn again only if the answer differs. */

@@ -1,4 +1,4 @@
-/* Drawing a pet (release 307, WQ9; plans/wave-quarters.md).
+/* Drawing a pet (release 308, WQ9; plans/wave-quarters.md).
 
    A pet is a quarters thing (engine/quarters.js, "animal-<id>"), and the
    approved drawing code (pets/art, written by scripts/pets-art.mjs) draws

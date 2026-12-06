@@ -106,7 +106,7 @@ export function buyQuartersFrame(id, now = new Date()) {
   if (out.ok) announce();
   return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
 }
-/* The first pet, free, and its name (release 307, WQ9): kept in the
+/* The first pet, free, and its name (release 308, WQ9): kept in the
    preferences, never as a purchase. true when kept. */
 export const chooseFirstPetNow = (animal, name) => { const p = getActive(); return !!p && savePrefsQ(chooseFirstPet(p, animal, name, myKeyboards(p), countryWorn(p))); };
 /* Change a pet's name, coat, home, cloth or collar, each from the site's

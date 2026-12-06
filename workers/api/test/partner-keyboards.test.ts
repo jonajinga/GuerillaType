@@ -1,4 +1,4 @@
-/* Keyboards made with partners (release 306, WQ8; migration 0079;
+/* Keyboards made with partners (release 307, WQ8; migration 0079;
    src/social/partner-keyboards.ts). Every maker here is the made-up
    Example Keyworks of art/keyboards/partners/; no real partner is in the
    repository.

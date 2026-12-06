@@ -176,7 +176,7 @@ function drawRoom(p, kind, step, places, values, art) {
     calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission, bests: rs.bests, reading: rs.reading };
   /* The keyboard on the desk (release 303, WQ6): drawn by keyboards/draw.js,
      which loads with the first one and draws the room again once here. */
-  /* The pet in its bed or home (release 307, WQ9), drawn by pets/draw.js,
+  /* The pet in its bed or home (release 308, WQ9), drawn by pets/draw.js,
      which loads with the first one and draws the room again once here;
      asleep or awake by the clock. */
   const pa = places[PET_PLACE] ? petOfThing(places[PET_PLACE]) : null;
@@ -718,7 +718,7 @@ async function doBuild(from) {
   else msg = "This browser could not save that, so nothing was spent. Try again.";
   say(msg);
   paint();
-  /* The Hut built: the first pet is yours to choose (release 307). */
+  /* The Hut built: the first pet is yours to choose (release 308). */
   if (r.ok && r.step && r.step.n === 2 && firstPetDue(getActive())) { if (nextSheet.open) nextSheet.close(); openFirst(); return; }
   if (inPop && nextSheet.open) {
     const f = nextSheet.querySelector("[data-quarters-build]") || nextSheet.querySelector("[data-closes]");
@@ -890,7 +890,7 @@ artSheet.addEventListener("cancel", (ev) => { if (closeFrames()) ev.preventDefau
 artSheet.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && !framesBox.hidden) { ev.preventDefault(); ev.stopPropagation(); closeFrames(); } });
 artSheet.addEventListener("close", () => { artSheet.dataset.panel = ""; closeFrames(false); });
 
-/* ---- Your pet, and the first pet (release 307, WQ9) ----
+/* ---- Your pet, and the first pet (release 308, WQ9) ----
    The first pet is chosen free, once, when the Hut is built (or at once
    by anyone at the Hut or above): one of the five Standard pets, then its
    name from the site's list. After that, Your pet changes its name, coat,
@@ -1030,7 +1030,7 @@ if (root) {
   const again = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(); }); };
   sky = livingSky({ scene, outView, inView, tokens: VARS.light, clock: clockFrom(location.search), onChange: again });
   paint();
-  /* A keyboard made with a partner (release 306) is known once the service has told the page. */
+  /* A keyboard made with a partner (release 307) is known once the service has told the page. */
   knowPartnerKeyboards().then((count) => { if (count) again(); });
   setView(wantView(), { animate: false, focus: false });
   for (const ev of ["gt:synced", "storage", "gt:picture", QUARTERS_EVENT]) window.addEventListener(ev, again);

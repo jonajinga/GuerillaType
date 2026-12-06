@@ -3930,7 +3930,7 @@ function startEngine(target) {
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     setKeyboardStill(prefs.keyboardStill === true);
-    /* The keyboard on the desk, as colors (release 305; keyboards/skin.js):
+    /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
        the kept skin at once, or worked out and put on when its code has
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
     const wear = skinNow(freshProfile);

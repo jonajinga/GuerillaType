@@ -51,7 +51,7 @@
         one tap, focusing the input for the phone's keyboard; Quick
         settings turns it on and off.
 
-     G. The keyboard on the desk (release 305, WQ7). With a keyboard owned
+     G. The keyboard on the desk (release 306, WQ7). With a keyboard owned
         and placed on the desk, the on-screen keyboard wears its colors on
         the same caps (the same count, the same box, so nothing moves) in
         QWERTY, Dvorak, Colemak and AZERTY, in both themes, with the finger

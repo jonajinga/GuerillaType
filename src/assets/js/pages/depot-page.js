@@ -430,7 +430,7 @@ keyboards = mountKeyboards({
   onBought: async () => { if (purse) purse = (await loadSync()).keptPurse(); paint(); },
   onClose: () => { openNow = ""; paint(); },
 });
-/* Keyboards made with partners (release 306, WQ8): in a build with
+/* Keyboards made with partners (release 307, WQ8): in a build with
    accounts, the list is read now and the shelf appears when it is here;
    with accounts off, nothing is asked and nothing shows. */
 knowPartnerKeyboards().then((count) => { if (count) paint(); });

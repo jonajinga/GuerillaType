@@ -15,7 +15,7 @@ import { loadPartnerKeyboards, noteRetiredKeyboards } from "./partner-keyboards.
 const post = (path, body) => apiFetch(path, { method: "POST", body: JSON.stringify(body || {}) }).then(noteRetiredKeyboards);
 
 /* GET /trade -> { started, coins, items, listings, mine, offersToMe, myOffers, trades, cap, offerCap, cooldownHours } */
-/* The keyboards made with partners are read first (release 306), so what the view lists is known when it is folded in. */
+/* The keyboards made with partners are read first (release 307), so what the view lists is known when it is folded in. */
 export const getTrade = () => loadPartnerKeyboards().then(() => apiFetch("/trade", { quiet: true })).then(noteRetiredKeyboards);
 /* POST /trade/start { bought, earned, drops }: the one import, the first time. */
 export const startTrade = (body) => post("/trade/start", body);

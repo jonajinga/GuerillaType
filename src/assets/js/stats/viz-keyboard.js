@@ -17,7 +17,7 @@
    pressed for z and, with Shift, for Z. A letter typed in both cases
    gives each case in its tooltip.
 
-   THE KEYBOARD ON YOUR DESK (release 305, WQ7; keyboards/skin.js): with
+   THE KEYBOARD ON YOUR DESK (release 306, WQ7; keyboards/skin.js): with
    `opts.skin` ({ id, vars }, the colors of the keyboard on the desk) the
    board takes that keyboard's case, behind the keys, and a rim of its
    keycap color around each key. Nothing else: no lights, and no key's

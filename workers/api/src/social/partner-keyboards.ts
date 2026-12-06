@@ -6,7 +6,7 @@ import { setPartnerKeyboards } from "../../../../src/assets/js/engine/partner-ke
 import schema from "../../../../art/keyboards/schema.json";
 import type { Env } from "../env.js";
 
-/* Keyboards made with partners (release 306, WQ8; migration 0079;
+/* Keyboards made with partners (release 307, WQ8; migration 0079;
    plans/wave-quarters.md).
 
    Each is one definition by art/keyboards/schema.json, kept in

@@ -1,4 +1,4 @@
-/* Keyboards made with partners, read at run time (release 306, WQ8).
+/* Keyboards made with partners, read at run time (release 307, WQ8).
 
    Builds with accounts only (net/api.js has an address only then; without
    one, nothing here asks for anything and nothing shows). The list comes

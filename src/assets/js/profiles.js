@@ -203,7 +203,7 @@ const DEFAULT_PREFERENCES = {
      mark and the next key does not pulse. Off; a device that asks for
      less motion gets it anyway (live-aids.css). */
   keyboardStill: false,
-  /* Use the plain keyboard (release 305): the keyboard on your desk skins
+  /* Use the plain keyboard (release 306): the keyboard on your desk skins
      the on-screen keyboard and the key map in Stats unless this is on
      (keyboards/skin.js). Off. With no keyboard on the desk nothing changes. */
   plainKeyboard: false,

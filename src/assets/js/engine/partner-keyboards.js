@@ -1,4 +1,4 @@
-/* Keyboards made with partners (release 306, WQ8; plans/wave-quarters.md,
+/* Keyboards made with partners (release 307, WQ8; plans/wave-quarters.md,
    plans/keyboards.md): the ones the account service holds, each one
    definition by art/keyboards/schema.json, added by the owner from the
    desk. None is in this repository or the built site; a page that draws

@@ -253,7 +253,7 @@ q("[data-cache-kit-form]").addEventListener("submit", (e) => {
 });
 
 onMyOutfit(paint);
-/* Keyboards made with partners (release 306): known once the service has told this page of them. */
+/* Keyboards made with partners (release 307): known once the service has told this page of them. */
 knowPartnerKeyboards().then((count) => { if (count) paint(); });
 window.addEventListener("gt:account", paint);
 /* With accounts, the items the service holds for you, so a purchase or

@@ -41,7 +41,7 @@ export function quartersPart(profile) {
      keeps only the pieces and frames it knows */
   const art = artOf(p);
   if (art.pieces.length) out.places[ART_PLACE] = art;
-  /* the pet in its place (release 307, WQ9): its name, coat, home, cloth
+  /* the pet in its place (release 308, WQ9): its name, coat, home, cloth
      and collar, each an id of the site's own lists */
   const pet = out.places.pet ? petOfThing(out.places.pet) : null;
   if (pet) out.pet = petLookOf(p, pet.id);

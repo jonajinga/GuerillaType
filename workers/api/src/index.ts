@@ -397,7 +397,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
 
-  // Keyboards made with partners (release 306, migration 0079). The list
+  // Keyboards made with partners (release 307, migration 0079). The list
   // on sale is public; the desk's routes are the owner's. See
   // src/social/partner-keyboards.ts.
   if (m === "GET" && pathname === "/keyboards/partners") return partnerKeyboards.publicList(request, env);
