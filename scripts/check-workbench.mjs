@@ -134,7 +134,7 @@ chk(/export function setKeyboardBuild/.test(lk) && /setKeyboardBuild\(resolveBui
 const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
 chk(!/keyboardEffects/.test(prof) && /"quarters", "keyboard"\]/.test(prof), "a reset leaves the builds alone, and no effects setting is kept yet");
-chk(existsSync(join(ROOT, "src/changelog/release-314.md")), "What's new has the release's entry");
+chk(existsSync(join(ROOT, "src/changelog/release-313.md")), "What's new has the release's entry");
 chk(existsSync(join(ROOT, "scripts/lib/calm/ceilings/keyboard.json")), "the page has a ceiling in calm");
 chk(/guard\.start\(capId\(cap\)/.test(lk) && /litOn\(key, "pressed", "is-pressed"\)/.test(lk), "the lights still ask the flash guard before a key lights");
 
