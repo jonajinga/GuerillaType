@@ -210,7 +210,17 @@ export async function skinLater(p = getActive()) {
    the workbench asks it of the build being made. */
 export async function skinOf(p = getActive(), build) {
   const plan = wearPlan(p, build);
-  if (!plan) return null;
+  return plan ? skinOfPlan(plan) : null;
+}
+/* The same from the parts alone, for a page that draws somebody else's build
+   (release K7, the public page): `v` is parts.js wornOf().values. No desk
+   keyboard lends its colors; the parts alone are worn. */
+export function skinOfValues(v) {
+  const look = { keycaps: (v && v.keycaps) || "", case: (v && v.case) || "", artisan: (v && v.artisan) || "" };
+  if (!look.keycaps && !look.case && !look.artisan) return Promise.resolve(null);
+  return skinOfPlan({ id: ["plain", look.keycaps, look.case, look.artisan].filter(Boolean).join("-"), deskId: "", look });
+}
+async function skinOfPlan(plan) {
   const info = plan.deskId && keyboardInfo(plan.deskId);
   if (plan.deskId && !info) return null;
   try {

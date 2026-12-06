@@ -438,3 +438,7 @@
 .live-kb[data-skin] .live-kb__wall{fill:var(--kbs-edge);stroke:var(--kbs-edge)}
 .live-kb__artisan{color:var(--fg-0);pointer-events:none}
 .live-kb__key[data-artisan] .live-kb__lbl{opacity:0}
+
+/* A picture of the keyboard is made from its colors at rest (release K7,
+   keyboards/picture.js), so no transition is part-way when they are read. */
+.live-kb[data-snap] *{transition:none !important}

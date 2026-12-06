@@ -381,6 +381,32 @@ function lightPressed(e) {
   }
 }
 
+/* THE SHOWCASE (release K7, the showcase). A key typed by a
+   recording on a public page, or in the workbench, goes down or comes up
+   as if a hand had pressed it: the same press, the same light, the same
+   guard. `ch` is the character, or "Backspace", "Enter" or " ". Nothing
+   here runs unless a page asks, and the typing page never does. */
+export function showKey(ch, isDown) {
+  if (!svg || typeof ch !== "string" || !ch) return;
+  const named = { Backspace: "Backspace", Enter: "Enter", "\n": "Enter", " ": "Space" };
+  const lay = getLayout(currentLayout);
+  let code = named[ch] || "", shifted = false;
+  if (!code) {
+    const cell = keyCellFor(ch, currentLayout);
+    code = (cell && cell.code) || "";
+    const k = code && lay && (lay.codes[code] || lay.extra[code]);
+    shifted = !!k && ch !== k.base && (ch === k.shift || (isLetter(ch) && ch !== ch.toLowerCase()));
+  }
+  if (!code) return;
+  const key = ch === "\n" ? "Enter" : ch;
+  const send = (e) => { if (isDown) { pressDown(e); lightPressed(e); } else pressUp(e); };
+  if (shifted) {
+    const first = svg.querySelector(`[data-code="${cssEscape(code)}"]`);
+    send({ key: "Shift", code: first && first.dataset.hand === "right" ? "ShiftLeft" : "ShiftRight", repeat: false, target: null });
+  }
+  send({ key, code, repeat: false, target: null });
+}
+
 /* "shift" labels: the caps show the Shift layer while Shift is held,
    and a letter's capital while Caps Lock is on. */
 function watchShift(e) {

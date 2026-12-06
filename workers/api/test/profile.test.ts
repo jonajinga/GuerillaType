@@ -355,6 +355,46 @@ describe("public profile: your keyboard (release 303)", () => {
   });
 });
 
+describe("public profile: the active build (release K7)", () => {
+  const build = (show: boolean, b: unknown) => cleanSummary({ show: { keyboard: show }, build: b }).build;
+  const good = { name: "Evening", settings: { form: "split", feel: "tactile", depth: "deep", legend: { size: "large", position: "front", shifted: true }, light: { mode: "wave", color: "blue", color2: "violet", brightness: "bright", speed: "fast" }, underglow: "amber" }, parts: ["keyboard-caps-olive", "keyboard-case-walnut", "keyboard-profile-round", "keyboard-artisan-gorilla", "keyboard-cable-red", "keyboard-rest-walnut", "keyboard-mat-sand", "keyboard-voice-deep", "keyboard-lights-wave"] };
+  it("keeps the build only while Show my keyboard is on", () => {
+    expect(build(true, good)).toEqual(good);
+    expect(build(false, good)).toBeUndefined();
+    expect(cleanSummary({ build: good }).build).toBeUndefined();
+  });
+  it("is well under 1 KB at its largest", () => {
+    expect(JSON.stringify(build(true, good)).length).toBeLessThan(1024);
+  });
+  it("takes the name only from the site's list, never words", () => {
+    expect(build(true, { ...good, name: "<b>Mine</b>" })).toBeUndefined();
+    expect(build(true, { ...good, name: 7 })).toBeUndefined();
+    expect(build(true, "Everyday")).toBeUndefined();
+    expect(build(true, [good])).toBeUndefined();
+  });
+  it("drops what the schema does not allow and keeps the rest", () => {
+    const b = build(true, { name: "Everyday", settings: { form: "triangle", feel: "clicky", extra: "x", legend: { size: "huge", position: "front", shifted: "yes" }, light: { mode: "disco", color: "pink", brightness: "bright" }, underglow: 5 }, parts: [] })!;
+    expect(b.settings).toEqual({ feel: "clicky", legend: { position: "front" }, light: { brightness: "bright" } });
+  });
+  it("keeps only parts the site sells, one of each kind, and no ids that are not parts", () => {
+    const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
+    expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-case-silver"]);
+  });
+  it("reads a sold light the build does not wear as Steady", () => {
+    const b = build(true, { name: "Everyday", settings: { light: { mode: "ripple", color: "blue" } }, parts: [] })!;
+    expect(b.settings).toEqual({ light: { color: "blue" } });
+    const worn = build(true, { name: "Everyday", settings: { light: { mode: "ripple" } }, parts: ["keyboard-lights-ripple"] })!;
+    expect(worn.settings).toEqual({ light: { mode: "ripple" } });
+  });
+  it("reaches the public page through publish and GET /u/:handle", async () => {
+    const { u, h } = await signIn();
+    const summary = { streakDays: 1, bests: {}, achievements: 0, activity: {}, show: { keyboard: true }, build: good };
+    expect((await call("PUT", "/me/public", h, { profileId: PROFILE, summary })).status).toBe(200);
+    const p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(p.summary.build).toEqual(good);
+  });
+});
+
 describe("public profile: the pet (release 308, WQ9)", () => {
   const pet = (places: Record<string, unknown>, look?: unknown, show = true) => cleanSummary({ show: { quarters: show }, quarters: { step: 3, kind: "field", places, pet: look } }).quarters;
   it("keeps the pet in the Pet's bed place with its looks, each from the site's lists", () => {

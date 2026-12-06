@@ -25,6 +25,8 @@
 
 import { stepOf, kindOf, styleOf, placesOf, artOf, petOfThing, petLookOf, PREFIX, ART_PLACE } from "./quarters.js";
 import { itemById, ownedIds, countryWorn } from "./depot.js";
+import { partOf } from "../keyboards/parts.js";
+import { publicBuildOf } from "../keyboards/public-build.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -61,10 +63,20 @@ export function deskKeyboard(profile) {
   return placesOf(p, ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard"), countryWorn(p)).keyboard || "";
 }
 
+/* The active build, while Show my keyboard is on (release K7, "The
+   showcase"): its name, its free choices and the ids of the parts it wears
+   and the person owns, well under 1 KB (keyboards/public-build.js). None
+   for a person who has made no build. */
+export function buildPart(profile) {
+  const p = profile && typeof profile === "object" ? profile : {};
+  try { return publicBuildOf(p.preferences, new Set(ownedIds(p)), partOf); } catch { return null; }
+}
+
 /* A summary with its quarters part, while the switch is on, and its
    keyboard, while Show my keyboard is on (every part starts on): the
    keyboard shows as a showcase of its own and on the desk of the room, and
-   with the switch off it is in neither. */
+   with the switch off it is in neither. The active build goes with the
+   keyboard, under the same switch. */
 export function withQuarters(summary, profile) {
   if (!summary || !summary.show) return summary;
   let out = summary;
@@ -76,5 +88,7 @@ export function withQuarters(summary, profile) {
       out = { ...out, quarters: q };
     }
   }
-  return kb ? { ...out, keyboard: kb } : out;
+  if (kb) out = { ...out, keyboard: kb };
+  if (summary.show.keyboard) { const build = buildPart(profile); if (build) out = { ...out, build }; }
+  return out;
 }

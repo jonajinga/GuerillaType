@@ -763,6 +763,54 @@ console.log("\nN. Lights, all of them (release K6)");
   chk(fnFiles.length === 0 && /fn-layer/.test(read("src/assets/js/pages/keyboard-page.js")), "N. the Fn layer is loaded by the workbench alone: no shortcut can act during a run", fnFiles.join());
 }
 
+/* ---- O ---- */
+console.log("\nO. The showcase (release K7)");
+{
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  chk(await p.locator("#wb-play-row").isHidden(), "O. with no run whose keystrokes are kept, there is no Play my best run");
+  /* A finished run and its keystrokes, as the typing page leaves them. */
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => { pr.sessions = [{ id: "s_k7a", at: new Date().toISOString(), mode: "time", duration: 15, wpm: 70, raw: 71, acc: 98 }, { id: "s_k7b", at: new Date().toISOString(), mode: "time", duration: 15, wpm: 90, raw: 91, acc: 97 }]; return pr; });
+    const rs = await import("/assets/js/engine/replay-store.js");
+    await rs.save({ id: "s_k7a", keylog: [["n", 0], ["o", 80]], textHash: "a", prefs: 0 });
+  });
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  await p.waitForSelector("#wb-play-row:not([hidden])", { timeout: 8000 });
+  chk((await p.locator("#wb-play-value").textContent()).includes("70"), "O. Play my best run offers the fastest run whose keystrokes are kept (70, not the 90 whose are gone)", await p.locator("#wb-play-value").textContent());
+  await p.evaluate(async () => { const rs = await import("/assets/js/engine/replay-store.js"); await rs.save({ id: "s_k7b", keylog: [["h", 0], ["i", 90], [" ", 80], ["Y", 70], ["o", 60], ["u", 60]], textHash: "b", prefs: 0 }); });
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  await p.waitForSelector("#wb-play-row:not([hidden])", { timeout: 8000 });
+  chk((await p.locator("#wb-play-value").textContent()).includes("90"), "O. and the 90 once its keystrokes are kept", await p.locator("#wb-play-value").textContent());
+  await p.evaluate(() => {
+    window.__marks = new Set();
+    new MutationObserver((ms) => { for (const m of ms) { const c = m.target.classList; if (c && (c.contains("is-pressed") || c.contains("is-down"))) window.__marks.add(m.target.dataset.key); } })
+      .observe(document.getElementById("tt-live-keyboard-svg"), { attributes: true, attributeFilter: ["class"], subtree: true });
+  });
+  await p.click("#wb-play");
+  await p.waitForFunction(() => document.getElementById("wb-status").textContent === "Done.", null, { timeout: 15000 });
+  const showed = await p.evaluate(() => ({ typed: document.getElementById("wb-typed").textContent, marks: [...window.__marks].join(","), name: document.getElementById("wb-play-name").textContent, pressed: document.getElementById("wb-play").getAttribute("aria-pressed") }));
+  chk(showed.typed === "hi You", "O. Play my best run types the run out", showed.typed);
+  chk(["h", "i", "y", "o", "u"].every((k) => showed.marks.split(",").includes(k)) && showed.marks.split(",").includes("_space"), "O. and presses its keys on the drawing, the capital on its own key and the space bar", showed.marks);
+  chk(showed.name === "Play my best run" && showed.pressed === "false", "O. then it is Play my best run again", JSON.stringify(showed));
+
+  /* Save a picture: a PNG of the keyboard as drawn, named for the build. */
+  const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 15000 }), p.click("#wb-save")]);
+  const bytes = readFileSync(await dl.path());
+  chk(dl.suggestedFilename() === "guerillatype-keyboard-everyday.png", "O. Save a picture saves a file named for the build", dl.suggestedFilename());
+  chk(bytes.length > 4000 && bytes.slice(0, 8).toString("hex") === "89504e470d0a1a0a", "O. a PNG, with something drawn in it", String(bytes.length));
+  const w = bytes.readUInt32BE(16), hgt = bytes.readUInt32BE(20);
+  chk(w >= 1400 && hgt > 300 && w / hgt > 2.5, "O. at twice the drawing's size", `${w}x${hgt}`);
+  const svgText = await p.evaluate(async () => (await import("/assets/js/keyboards/picture.js")).pictureSvg(document.getElementById("tt-live-keyboard"), document.getElementById("tt-live-keyboard-svg")));
+  chk(/viewBox="-24 -24 /.test(svgText) && !/class="live-kb__/.test(svgText) && /fill:\s*rgb/.test(svgText), "O. it is the same SVG with the colors the page resolved written into it, and no stylesheet needed", svgText.slice(0, 160));
+  chk(await p.evaluate(() => !document.getElementById("tt-live-keyboard").hasAttribute("data-snap") && !!document.querySelector("#tt-live-keyboard-svg .live-kb__key.is-next")), "O. and the page is as it was after: the next key still marked, nothing left set");
+  chk(!/keyboards\/(showcase|picture|local-best)/.test(read("src/assets/js/pages/practice-boot.js") + read("src/assets/js/viz/live-keyboard.js")), "O. the typing page loads none of it");
+}
+
 /* ---- L ---- */
 console.log("\nL. Settings");
 await p.evaluate(() => localStorage.clear());

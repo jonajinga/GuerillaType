@@ -19,6 +19,7 @@ import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
 import { setSoundOn } from "../util/sound-switch.js";
 import { keyboardInfo } from "../keyboards/draw.js";
+import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
@@ -514,8 +515,51 @@ function wire() {
     if (k.active !== current().id) keep(withActive(prefs().keyboard, current().id), { canUndo: false });
     if (prefs().showVirtualKeyboard !== true) { writePreference("showVirtualKeyboard", true); patchKeyboardBox(); }
   });
+  /* Save a picture (release K7): the keyboard as it is drawn, as a PNG file. */
+  $("wb-save").addEventListener("click", async () => {
+    const b = current();
+    say("Making the picture…");
+    try {
+      await (await import("../keyboards/picture.js")).savePicture($("tt-live-keyboard"), $("tt-live-keyboard-svg"), b.name);
+      say(`Saved a picture of ${b.name}.`);
+    } catch { say("This browser could not make the picture."); }
+  });
+  wirePlay();
   $("wb-show-kb").addEventListener("change", (e) => { writePreference("showVirtualKeyboard", e.target.checked); patchKeyboardBox(); say(e.target.checked ? "The keyboard shows under your typing text." : "The keyboard is off under your typing text."); });
   wireTry();
+}
+
+/* Play my best run (release K7, "The showcase"): the fastest finished test
+   whose keystrokes this browser still keeps, typed out on the keyboard being
+   made, with its lights and, when Sound is on, its sound. The row shows only
+   when there is such a run, and in both builds, since the record is this
+   browser's own. */
+let playing = null;
+async function wirePlay() {
+  const row = $("wb-play-row"), btn = $("wb-play"), name = $("wb-play-name");
+  const mark = (on) => {
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    name.textContent = on ? "Stop" : "Play my best run";
+    const src = $("wb-icons").content.querySelector(`[data-icon="${on ? "square" : "play"}"]`);
+    if (src) $("wb-play-icon").innerHTML = src.innerHTML;
+  };
+  let run = null;
+  try { run = await (await import("../keyboards/local-best.js")).bestLocalRun(); } catch { run = null; }
+  if (!run) return;
+  $("wb-play-value").textContent = `${speedValue(run.wpm, speedUnit())} ${speedUnit()}`;
+  row.hidden = false;
+  btn.addEventListener("click", async () => {
+    if (playing && playing.playing()) { playing.stop(); return; }
+    const m = await import("../keyboards/showcase.js");
+    const typed = $("wb-typed");
+    typed.textContent = ""; typed.hidden = false;
+    mark(true); say("Playing your best run.");
+    playing = m.play(run.entries, {
+      sound: { s: { previewKeyboardKey }, heard: heard() },
+      onText: (t) => { typed.textContent = t; },
+      onEnd: (done) => { mark(false); say(done ? "Done." : "Stopped."); highlightChar(LINE[pos] || null); },
+    });
+  });
 }
 
 /* What the build wears round the keyboard (release K5): a desk mat under

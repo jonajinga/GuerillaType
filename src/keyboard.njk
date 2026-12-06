@@ -51,7 +51,9 @@ hidePageHeader: true
     </div>
     <div class="ap-pair wb-type">
       <a class="btn btn--primary" id="wb-type" href="/practice/">{% inlineSvg "keyboard" %}<span>Type on it</span></a>
+      <button type="button" class="btn btn--primary" id="wb-save">{% inlineSvg "image" %}<span>Save a picture</span></button>
     </div>
+    <p class="wb-typed" id="wb-typed" aria-hidden="true" hidden></p>
     <p class="wb-status" id="wb-status" role="status"></p>
   </section>
 
@@ -82,6 +84,9 @@ hidePageHeader: true
     <section class="glist__group" aria-label="Under your typing text">
       <ul class="glist__rows">
         <li><label class="glist__row" for="wb-show-kb"><span class="glist__label" id="wb-show-name">Show it under my typing text</span><span class="switch"><input type="checkbox" id="wb-show-kb" aria-labelledby="wb-show-name"><span class="switch__track"></span></span></label></li>
+        {#- Release K7: the person's own best run, typed out on this keyboard
+            from the record this browser keeps. Absent while there is none. -#}
+        <li id="wb-play-row" hidden><button type="button" class="glist__row" id="wb-play" aria-pressed="false"><span class="glist__label" id="wb-play-name">Play my best run</span><span class="glist__value" id="wb-play-value"></span><span class="glist__chevron" aria-hidden="true" id="wb-play-icon">{% inlineSvg "play" %}</span></button></li>
       </ul>
       <p class="glist__footnote">The rest of how it behaves is in <a href="/settings/keyboard/">Settings, Keyboard</a>.</p>
     </section>
@@ -95,7 +100,7 @@ hidePageHeader: true
 
   {{ apple.confirm("wb-delete", "Delete this build?", "It is gone for good. Your other builds stay as they are.", { label: "Delete", id: "wb-delete-yes" }) }}
 
-  <template id="wb-icons"><span data-icon="check">{% inlineSvg "check" %}</span><span data-icon="trash-2">{% inlineSvg "trash-2" %}</span></template>
+  <template id="wb-icons"><span data-icon="check">{% inlineSvg "check" %}</span><span data-icon="trash-2">{% inlineSvg "trash-2" %}</span><span data-icon="play">{% inlineSvg "play" %}</span><span data-icon="square">{% inlineSvg "square" %}</span></template>
 
   <noscript><p class="lib-empty">The workbench needs JavaScript: your builds are kept in your browser.</p></noscript>
 </div>
