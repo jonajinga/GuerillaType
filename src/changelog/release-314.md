@@ -14,6 +14,5 @@ labels: [typing-test, stats, compete]
 - Fixed: A board's accuracy is rounded down, as everywhere else, so 99.96% reads 99.9% and never 100%.
 - Better: A board run's link made before today says that it rounded its accuracy up, instead of saying the replay differs.
 {% endif -%}
-- Better: "Matches the shared numbers" now means the same numbers, to the last digit shown, and not close to them.
 - Better: A link made before speeds showed two decimals says so, instead of claiming a match: "Made before release 257; its numbers were counted the old way."
 - Better: The character line adds how many wrong keys you fixed, when there were any, so it accounts for every error the chart marks.
