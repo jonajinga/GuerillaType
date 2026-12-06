@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 309
 date: 2026-12-06
-order: 999
+order: 337
 title: "Whole quotes, and a book page that holds still"
 labels: [typing-test, library]
 ---
