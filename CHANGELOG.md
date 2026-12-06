@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 304: The keyboard teaches (2026-12-06)
+
+Release K1 of the keyboards plan (`plans/keyboards.md`), the owner's answers of December 5, 2026: all four teaching aids, Calm by default, and the on-screen keyboard still off on a first visit.
+
+- Mistakes on the keys (`viz/live-keyboard.js`, `markMistake`; `practice-boot.js` passes the engine's `onError` to it): the key that should have been pressed glows warm (`is-missed`), the key pressed is outlined with a dashed line (`is-wrong`) and shakes 2 units (`is-shaking`), for 400 ms, on the right caps of every layout. The key handler only passes the two characters on; the marks are drawn in the next frame. Nothing in the "static" mode. With reduced motion, from the device or the new switch, the same marks show and nothing moves (`live-aids.css`).
+- Home row bumps (`keyboard-geometry.js`, `homeBumps`): a short bar near the top of each index finger's resting key, by physical key, so Dvorak's carry U and H and Colemak's T and N; J on the left-handed one-handed Dvorak, G on the right-handed one, 5 on the numpad. They match the hand guide's resting keys, and `onscreen-keyboard` holds the two together for every layout and shape.
+- Finger zones: the tints already there (Settings, Keyboard, Color-code keyboard by finger, on by default) are now held to 4.5 to 1 for every legend in both themes by `onscreen-keyboard`, section F. No change to their colors.
+- The switch: `keyboardStill` (Settings, Keyboard, "Keep the keyboard still", anchor `pref-keyboardStill`), off by default, sets `data-still` on the keyboard.
+- The flash guard (`viz/flash-guard.js`): a cap goes from dark to lit only if fewer than three flashes began or ended on it in the last second, and a saturated red (WCAG's definition) is refused outright. The next key, the key pressed and the mistake marks all ask it, and a repeated letter no longer clears and lights its cap again. New gate `flash` (`npm run flash`): the guard in node, the stylesheet's animations, and the keyboard in a browser at 20 keys a second in both themes and each lighting mode, read frame by frame.
+- `typing-perf` now runs with the keyboard on (both lighting modes, every fifth key wrong): the keydown handler's 99th percentile, the frame callbacks', and the layout reads per key.
+
 ## Release 293: Pictures for the myths (2026-12-05)
 
 The owner's request (December 5, 2026: "myths should have artwork if we can find some that go well with them"; plans/quality-wave.md, item 13c, and the owner's answer under it).
