@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 305: Your keyboard under your hands (2026-12-06)
+
+Release WQ7 of the quarters wave (`plans/wave-quarters.md`; `plans/keyboards.md`, "Where the keyboard shows").
+
+- The keyboard on the desk of your quarters now skins the on-screen keyboard under the typing text. It is a skin of colors, not a second drawing (`keyboards/skin.js`): the live keyboard keeps its own caps, in the layout, shape and key count you chose, so the next key, mistake marks, home bumps, the flash guard and Keep the keyboard still work as in release 304, and a keypress costs nothing more. The skin is a set of custom properties on the keyboard's box (`--kbs-*`, `live-aids.css`) written as `light-dark()`: the case is the box, each kind of key (letters, modifiers, Enter, space) has its cap and legend. It is worked out once from the same definition the desk draws and kept in `tt:kb-skin`, which the first paint (`typing-shell.njk`) puts on the box before any module loads; the art code loads only when the skin has to be worked out, and the plain board draws at once on a first visit.
+- Legends are held to 4.6:1 on every cap in both themes (the page's rule is 4.5:1), by `skinFor`. The finger colors mix their tint into the skin's cap as they mixed it into the plain one (`--kbs-base`); a cap on which no legend reads on the cap and all nine tints falls back to the plain cap for the finger colors.
+- The Stats key map (`stats/viz-keyboard.js`) takes the case and a rim in the keycap color round each key, and nothing else: no lights, and no key's fill, which stays the data.
+- Settings, Keyboard has a switch, Use the plain keyboard (`plainKeyboard`, anchor `pref-plainKeyboard`), off by default: both places keep the plain style. With no keyboard on the desk nothing changes.
+- The guide's Keyboard text, the pinned Settings ids, and `onscreen-keyboard`, `keyboards` and `settings-effects` checks for it.
+
 ## Release 304: The keyboard teaches (2026-12-06)
 
 Release K1 of the keyboards plan (`plans/keyboards.md`), the owner's answers of December 5, 2026: all four teaching aids, Calm by default, and the on-screen keyboard still off on a first visit.

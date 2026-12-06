@@ -15,7 +15,15 @@
    errors and press time, not the adaptive model's capped store, with a
    letter's two cases added together (letterKeys), since the z key is
    pressed for z and, with Shift, for Z. A letter typed in both cases
-   gives each case in its tooltip. */
+   gives each case in its tooltip.
+
+   THE KEYBOARD ON YOUR DESK (release 305, WQ7; keyboards/skin.js): with
+   `opts.skin` ({ id, vars }, the colors of the keyboard on the desk) the
+   board takes that keyboard's case, behind the keys, and a rim of its
+   keycap color around each key. Nothing else: no lights, and no key's
+   fill, which is the data (or the empty key's own tone) and stays as it
+   is, so what a color means and how a label reads do not depend on the
+   skin. The key map in Stats is the same board for every skin. */
 
 import { LAYOUTS, NUMPAD_KEYS, layoutRows } from "../engine/layouts.js";
 import { inkMix } from "./ink-ramp.js";
@@ -107,6 +115,17 @@ export function renderKeyboard(svg, keys, opts = {}) {
   svg.setAttribute("aria-label", `Keyboard, colored by ${metric === "errorRate" ? "errors" : metric === "mastery" ? "mastery" : "speed"}. The arrow keys move from key to key.`);
   svg.dataset.metric = metric;
   svg.innerHTML = "";
+  /* The desk keyboard's colors: custom properties on the board (--kbs-*)
+     and the case, the first thing drawn. */
+  const skin = opts.skin && opts.skin.vars ? opts.skin : null;
+  for (const name of [...svg.style]) if (name.startsWith("--kbs-")) svg.style.removeProperty(name);
+  if (skin) {
+    for (const [name, value] of Object.entries(skin.vars)) svg.style.setProperty(name, value);
+    svg.dataset.skin = skin.id;
+    svg.appendChild(el("rect", { x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 8, class: "kb__case" }));
+  } else delete svg.dataset.skin;
+  /* A key's rim, in its keycap color, under the key. */
+  const rim = (g, x, y, w, h, kind) => { if (skin) g.appendChild(el("rect", { x: x - 1.5, y: y - 1.5, width: w + 3, height: h + 3, rx: 5, class: `kb__rim kb__rim--${kind}` })); };
   /* One key the page can reach with Tab: the one asked for, or the first
      drawn (keyGroup, below). */
   let tabbed = null;
@@ -137,6 +156,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
       tone(rect, k.ch);
       const lbl = el("text", { x: x + w / 2, y: y + h / 2, class: "kb__keylabel" });
       lbl.textContent = k.label || k.ch;
+      rim(g, x, y, w, h, "a");
       g.appendChild(rect);
       g.appendChild(lbl);
       g.setAttribute("data-tip", tipFor(k.label || k.ch, perKey[k.ch]));
@@ -172,6 +192,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
       tone(rect, ch);
       const lbl = el("text", { x: x + KEY_W / 2, y: y + KEY_H / 2, class: "kb__keylabel" });
       lbl.textContent = ch;
+      rim(g, x, y, KEY_W, KEY_H, "a");
       g.appendChild(rect);
       g.appendChild(lbl);
       // Tooltip via data-tip so the site's tippy.js layer renders
@@ -195,6 +216,7 @@ export function renderKeyboard(svg, keys, opts = {}) {
   const sp = el("rect", { x: spaceX, y: spaceY, width: spaceW, height: KEY_H, class: "kb__key", "data-ch": " " });
   if (spaceFill) sp.style.fill = spaceFill;
   sg.setAttribute("data-tip", tipFor("space", perKey[" "]));
+  rim(sg, spaceX, spaceY, spaceW, KEY_H, "s");
   sg.appendChild(sp);
   const splbl = el("text", { x: spaceX + spaceW / 2, y: spaceY + KEY_H / 2, class: "kb__keylabel" });
   splbl.textContent = "space";

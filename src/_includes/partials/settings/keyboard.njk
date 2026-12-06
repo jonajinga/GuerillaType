@@ -50,6 +50,9 @@
     {# Reduced motion for the keyboard (release 304; viz/live-keyboard.js,
        setKeyboardStill). #}
     {{ row.toggle("pref-keyboardStill") }}
+    {# The desk keyboard's colors on the on-screen keyboard and the key
+       map in Stats (release 305; keyboards/skin.js). #}
+    {{ row.toggle("pref-plainKeyboard") }}
 {% if held.handGuide %}
     {# The hand guide (viz/hand-guide.js; the owner's request of 9
        November 2026). Saved by settings-boot.js with the other lists. #}
