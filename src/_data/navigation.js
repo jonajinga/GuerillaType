@@ -714,6 +714,9 @@ const sections = [
           /* Your picture (release 38, A5), in both builds. On the You
              page its row shows the picture (pages/you-picture-row.js). */
           { label: "Your picture", href: "/you/picture/", keywords: "picture avatar character gorilla orangutan chimpanzee ape face bandana background picture book cover" },
+          /* The workbench (release K3): the keyboard under your typing text,
+             built and kept as builds. */
+          { label: "Workbench", href: "/keyboard/", keywords: "workbench keyboard build builds form legends keycaps switches feel lights on-screen keyboard" },
           /* Without accounts Settings ends Yours, not a group of one (the
              owner's answer to the menu review, 22 November 2026). */
           ...(ACCOUNTS ? [] : [

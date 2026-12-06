@@ -142,6 +142,57 @@
 }
 .live-kb[data-still],.live-kb[data-still][data-veil="hidden"]{transition:none}
 
+/* A BUILD (release K3, "The workbench, free"; keyboards/build.js,
+   viz/live-keyboard.js setKeyboardBuild). The keyboard is drawn from the
+   active build, and this is what a build changes without drawing it
+   again: how big a legend is, which calm light shows and in what color,
+   and how a key goes down. Where a build sets nothing, none of these
+   rules has anything to match, so the keyboard is the one it was.
+
+   LEGENDS. Three sizes, in the drawing's units as the base is (18, and
+   38 on a phone, where the board is a third of its size). A Shift mark is
+   the small second character in the cap's top right corner. Both are
+   the legend's own ink, so they read where the legend does. */
+.live-kb__shifted{font-family:var(--font-mono);font-size:12px;fill:var(--fg-1);dominant-baseline:central;pointer-events:none;font-weight:500}
+.live-kb[data-legend-size="small"] .live-kb__lbl:not(.live-kb__lbl--mod){font-size:15px}
+.live-kb[data-legend-size="large"] .live-kb__lbl:not(.live-kb__lbl--mod){font-size:22px}
+.live-kb[data-skin] .live-kb__shifted{fill:var(--kbs-ink)}
+@media (max-width:639.98px){
+  .live-kb__shifted{font-size:24px}
+  .live-kb[data-legend-size="small"] .live-kb__lbl:not(.live-kb__lbl--mod){font-size:30px}
+  .live-kb[data-legend-size="large"] .live-kb__lbl:not(.live-kb__lbl--mod){font-size:46px}
+}
+/* LIGHTS. The calm ones are drawn as a ring around the cap and never as
+   a fill, so no legend ever sits on a lit color. Steady keeps every cap
+   ringed; Glow on press rings the key that is down; Trail rings it and
+   lets the ring fade over most of a second. How much of the ring shows
+   is --kb-glow (dim, medium, bright). Next key is the keyboard's own
+   mark and Off draws nothing. None of it flashes: a ring that fades is
+   not a flash, and the flash guard still hears of every key that
+   lights (viz/flash-guard.js). */
+.live-kb[data-light="steady"] .live-kb__cap{stroke:var(--kb-light);stroke-opacity:var(--kb-glow, .7);stroke-width:2}
+.live-kb[data-light="press"] .live-kb__key.is-pressed .live-kb__cap,
+.live-kb[data-light="trail"] .live-kb__key.is-pressed .live-kb__cap{stroke:var(--kb-light);stroke-width:3}
+.live-kb[data-light="trail"] .live-kb__key.is-pressed .live-kb__cap{stroke-opacity:var(--kb-glow, .7)}
+.live-kb[data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out}
+.live-kb[data-light="trail"] .live-kb__key.is-pressed .live-kb__cap{transition-duration:.06s}
+/* THE PRESS. A key goes down by the build's travel while it is held and
+   comes up in the feel's own time: linear 60 ms down and 110 up, tactile
+   70 with a small bump, clicky 45 and 150 (keyboards/build.js, PRESS).
+   Only a transform moves, so no key changes the box or the text under it. */
+.live-kb[data-feel] .live-kb__cap{transition:fill var(--t-fast), stroke var(--t-fast), transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out, transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel] :is(.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transition:transform var(--kb-up, 110ms) var(--kb-ease-up, ease-out)}
+.live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transform:translateY(var(--kb-travel, 3.5px));transition-duration:var(--kb-down, 60ms);transition-timing-function:var(--kb-ease-down, linear)}
+/* Reduced motion, from the device or from the switch in Settings: the key
+   does not move, and a fading ring is simply shown and taken away. */
+@media (prefers-reduced-motion: reduce){
+  .live-kb[data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transform:none}
+  .live-kb[data-feel] .live-kb__cap,.live-kb[data-feel][data-light="trail"] .live-kb__cap{transition:none}
+}
+.live-kb[data-still][data-feel] .live-kb__key.is-down :is(.live-kb__cap,.live-kb__lbl,.live-kb__shifted,.live-kb__bump){transform:none}
+.live-kb[data-still][data-feel] .live-kb__cap,.live-kb[data-still][data-feel][data-light="trail"] .live-kb__cap{transition:none}
+
 /* Pulsing ring on the next-expected key when the finger-colors view
    is on — gives a clear "this is the next key" cue. */
 [data-finger-colors] .live-kb__key.is-next::after,

@@ -177,6 +177,7 @@ const CSS_ORDER = [
      practice page draws them. Out of global.css for its budget (releases
      151 to 157 took it past 42 KB). */
   "pages/live-aids.css",
+  "pages/keyboard.css",
   /* The typing keyboard on a phone (engine/virtual-keyboard.js): the
      practice page and the games draw it. Out of global.css for its
      budget too. */
@@ -306,6 +307,8 @@ const PAGE_BUNDLES = {
   practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
+  /* The workbench (release K3): the live keyboard's own styles, and its own. */
+  keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
@@ -377,6 +380,7 @@ const PAGE_CSS_RULES = [
   [/^\/stats\/$/, "stats"],
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
+  [/^\/keyboard\/$/, "keyboard"],
   [/^\/custom\/$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],

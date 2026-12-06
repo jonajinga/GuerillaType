@@ -92,6 +92,7 @@
     "tour": "node scripts/check-tour.mjs",
     "library-shelves": "node scripts/check-library-shelves.mjs",
     "apple": "node scripts/check-apple.mjs",
+    "workbench": "node scripts/check-workbench.mjs",
     "wide-alignment": "node scripts/check-wide-alignment.mjs",
     "board-past-releases": "node scripts/board-past-releases.mjs",
     "book-lines": "node scripts/check-book-lines.mjs",

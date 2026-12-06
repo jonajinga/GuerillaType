@@ -26,11 +26,23 @@
    away again at the first right key after two seconds with no mistake.
    It fades, or is instant when motion is reduced or the keyboard is kept
    still (live-aids.css), keeps its room so the text never moves, and
-   asks the flash guard before it shows. */
+   asks the flash guard before it shows.
+
+   A BUILD (release K3, "The workbench, free"; keyboards/build.js). The
+   keyboard is drawn from the active build: its form (the shape), where
+   a legend sits and whether Shift marks show (set when it is drawn),
+   how big a legend is, how a key feels as it goes down (a small press,
+   not a light), and which calm light it shows. setKeyboardBuild() puts
+   all of that on the keyboard's box at once; nothing but attributes and
+   custom properties change, so a keypress costs what it did. The press
+   is the only new per-key work: the keydown handler names the cap from a
+   table made when the keyboard was drawn and asks for one frame, and the
+   frame does the rest. */
 
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
 import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
+import { LIGHT_CSS, GLOW, TRAVEL, PRESS } from "../keyboards/build.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -38,6 +50,10 @@ let svg = null;
 let fingerEl = null;
 let currentLayout = "qwerty";
 let currentLook = { ...KB_LOOK_DEFAULTS };
+/* Where a legend sits on its cap, and whether a second, smaller mark
+   shows the Shift character (a build's choices; keyboards/build.js). */
+let legendAt = "center";
+let showShifted = false;
 let mode = "next";
 let reactBound = false;
 let shiftBound = false;
@@ -80,6 +96,10 @@ function litOff(cap, reason, cls) {
   if (set && set.delete(reason) && set.size === 0) guard.stop(capId(cap), performance.now());
 }
 
+/* How long a pressed key stays lit: 180 ms, and 120 for the Trail, which
+   then fades by a transition (live-aids.css). */
+let pressMs = 180;
+
 /* What the keyboard lights. Anything but "next" clears the next-key
    mark and the finger line, which only make sense with it. */
 export function setKeyboardMode(m) {
@@ -114,6 +134,75 @@ export function setKeyboardSize(v) {
 export function setKeyboardStill(on) {
   const host = document.getElementById("tt-live-keyboard");
   if (host) host.toggleAttribute("data-still", !!on);
+}
+
+/* THE BUILD (release K3). `r` is keyboards/build.js resolveBuild(): the
+   light (a mode, a color and how much of it shows), the feel and the
+   depth of a press, and the size of a legend. The form, the legend's
+   place and the Shift marks are part of the drawing, so they come with
+   mountLiveKeyboard's look; the rest is put on the box here. */
+const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", next: "next" };
+export function setKeyboardBuild(r) {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || !r) return;
+  const light = r.light;
+  host.dataset.light = light.mode;
+  host.style.setProperty("--kb-light", LIGHT_CSS[light.color] || LIGHT_CSS.accent);
+  host.style.setProperty("--kb-glow", String(GLOW[light.brightness] || GLOW.medium));
+  host.dataset.legendSize = r.legend.size;
+  host.dataset.feel = r.feel;
+  const press = PRESS[r.feel] || PRESS.linear;
+  host.style.setProperty("--kb-travel", `${TRAVEL[r.depth] || TRAVEL.normal}px`);
+  host.style.setProperty("--kb-down", `${press.down}ms`);
+  host.style.setProperty("--kb-up", `${press.up}ms`);
+  host.style.setProperty("--kb-ease-down", press.easeDown);
+  host.style.setProperty("--kb-ease-up", press.easeUp);
+  pressMs = light.mode === "trail" ? 120 : 180;
+  setKeyboardMode(MODE_OF_LIGHT[light.mode] || "next");
+  if (!pressBound) {
+    /* Capture phase, like the lights, so a handler that stops the key
+       cannot hide it. */
+    document.addEventListener("keydown", pressDown, true);
+    document.addEventListener("keyup", pressUp, true);
+    window.addEventListener("blur", releaseAll);
+    pressBound = true;
+  }
+}
+
+/* THE PRESS. A key goes down while it is held and comes up when it is let
+   go (is-down; live-aids.css moves the cap, the legend and the bump by the
+   build's travel in the build's time, and not at all with reduced motion).
+   The handler finds the caps in a table made when the board was drawn and
+   asks for one frame; the class is put on in that frame. */
+let pressBound = false;
+let caps = new Map();          // event.code -> the caps that key presses
+let down = new Set();          // the caps held down now
+let toDown = [], toUp = [], pressFrame = 0;
+function pressDown(e) {
+  if (e.repeat || !svg || caps.size === 0) return;
+  const list = caps.get(e.code);
+  if (!list) return;
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || host.hidden || notTheTests(e.target)) return;
+  toDown.push(list);
+  if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
+}
+function pressUp(e) {
+  const list = caps.get(e.code);
+  if (!list || !down.size) return;
+  toUp.push(list);
+  if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
+}
+function flushPress() {
+  pressFrame = 0;
+  const ups = toUp, downs = toDown;
+  toUp = []; toDown = [];
+  for (const list of ups) for (const cap of list) { cap.classList.remove("is-down"); down.delete(cap); }
+  for (const list of downs) for (const cap of list) { cap.classList.add("is-down"); down.add(cap); }
+}
+function releaseAll() {
+  for (const cap of down) cap.classList.remove("is-down");
+  down.clear(); toDown = []; toUp = [];
 }
 
 /* The keyboard on the person's desk, worn as colors (release 306, WQ7;
@@ -183,7 +272,7 @@ function showBoard() {
 }
 
 /* A test that types from somewhere other than a field the page owns. */
-const notTheTests = (t) => t && t.id !== "tt-input" && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""));
+const notTheTests = (t) => t && t.id !== "tt-input" && !(t.dataset && t.dataset.kbTry !== undefined) && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ""));
 
 /* React: the key just pressed, lit for a moment. By physical key
    (event.code, which every cap carries as data-code), so it is the
@@ -206,7 +295,7 @@ function lightPressed(e) {
   for (const key of keys) {
     if (!key.classList.contains("is-pressed") && !litOn(key, "pressed", "is-pressed")) continue;
     clearTimeout(key._pressTimer);
-    key._pressTimer = setTimeout(() => litOff(key, "pressed", "is-pressed"), 180);
+    key._pressTimer = setTimeout(() => litOff(key, "pressed", "is-pressed"), pressMs);
   }
 }
 
@@ -238,6 +327,8 @@ export function mountLiveKeyboard(layoutName = "qwerty", look) {
   if (!svg) return;
   currentLayout = layoutName;
   currentLook = keyboardLook({ keyboardShape: look && look.shape, keyboardLabels: look && look.labels, keyboardKeys: look && look.keys });
+  legendAt = look && ["top-left", "front"].includes(look.position) ? look.position : "center";
+  showShifted = !!(look && look.shifted);
   const host = document.getElementById("tt-live-keyboard");
   if (host) {
     host.dataset.shape = currentLook.shape;
@@ -367,18 +458,19 @@ function buildSvg(layoutName) {
   svg.innerHTML = "";
   guard.reset();
   shiftView = false;
+  caps = new Map(); down = new Set(); toDown = []; toUp = [];
   svg.classList.toggle("live-kb__svg--numpad", layoutName === "numpad");
   if (layoutName === "numpad") {
     return buildNumpad();
   }
   const id = getLayout(layoutName) ? layoutName : "qwerty";
-  const { caps } = keyboardCaps(id, currentLook);
+  const { caps: drawn } = keyboardCaps(id, currentLook);
   svg.setAttribute("viewBox", viewBoxFor(id, currentLook));
   /* The keys where the index fingers rest carry a small ridge, as on a
      hardware keyboard (keyboard-geometry.js, homeBumps). */
   const bumps = new Set(homeBumps(id));
 
-  for (const cap of caps) {
+  for (const cap of drawn) {
     const x = cap.x * PITCH_X;
     const space = cap.kind === "space";
     /* The space bar sits a little lower and shorter, as it always has. */
@@ -407,9 +499,29 @@ function buildSvg(layoutName) {
     }
     const label = capLabel(cap);
     if (label || cap.kind === "char") {
-      const t = el("text", { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5), "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
+      /* Where the legend sits: the middle, the top left corner, or the
+         front edge (a build's choice). A modifier's name keeps the
+         middle: it is a word. */
+      const here = cap.kind === "char" ? legendAt : "center";
+      const t = el("text", here === "top-left"
+        ? { x: x + 9, y: y + 20, "text-anchor": "start", class: "live-kb__lbl" }
+        : here === "front"
+          ? { x: x + w / 2, y: y + h - 14, "text-anchor": "middle", class: "live-kb__lbl" }
+          : { x: x + w / 2, y: y + (space ? CELL_H / 2 : CELL_H / 2 + 5), "text-anchor": "middle", class: cap.kind === "char" ? "live-kb__lbl" : "live-kb__lbl live-kb__lbl--mod" });
       t.textContent = label;
       g.appendChild(t);
+    }
+    /* The Shift mark, small, in the other corner: only where it is a
+       different character that is not a capital. */
+    if (showShifted && cap.kind === "char" && cap.shift && cap.shift !== cap.base && !isLetter(cap.base) && currentLook.labels !== "blank") {
+      const m = el("text", { x: x + w - 8, y: y + 15, "text-anchor": "end", class: "live-kb__shifted" });
+      m.textContent = cap.shift;
+      g.appendChild(m);
+    }
+    const codes = cap.code && cap.kind === "char" ? [cap.code] : cap.kind === "space" ? ["Space"] : cap.id === "_enter" ? ["Enter", "NumpadEnter"] : cap.id === "_backspace" ? ["Backspace"] : cap.id === "_shift-l" ? ["ShiftLeft"] : cap.id === "_shift-r" ? ["ShiftRight"] : [];
+    for (const c of codes) {
+      if (!caps.has(c)) caps.set(c, []);
+      caps.get(c).push(g);
     }
     svg.appendChild(g);
   }
