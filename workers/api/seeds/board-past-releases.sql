@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 242 new posts, one feature each, oldest first.
+-- 245 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1489,3 +1489,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-305' AND title = 'Two Samuel Butlers' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your keyboard under your hands', 'The keyboard on your desk is drawn under the typing text and in the key map in Stats, in the layout you type on. Settings, Keyboard has a switch, Use the plain keyboard.', 'live', '["typing-test","stats","settings"]', NULL, NULL, 'release-306', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-306' AND title = 'Your keyboard under your hands');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-306' AND title = 'Your keyboard under your hands' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A pet for your quarters', 'When you build the Hut, you choose a first pet, free: a dog, a cat, a tortoise, a gecko or a fish. More pets are in the Supply Depot, and three are earned. Your pet sleeps at night and wakes in the day, in a bed you choose.', 'live', '["profiles"]', NULL, NULL, 'release-308', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-308' AND title = 'A pet for your quarters');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-308' AND title = 'A pet for your quarters' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Whole quotes, and a book page that holds still', 'On a phone, a book page no longer shifts while it loads: the way back, the caption under the text, and the controls under them stay where they are. An author''s page shows each of their quotes whole, never cut short. It shows their shortest few, and the link under them opens all of them.', 'live', '["typing-test","library"]', NULL, NULL, 'release-309', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-309' AND title = 'Whole quotes, and a book page that holds still');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-309' AND title = 'Whole quotes, and a book page that holds still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

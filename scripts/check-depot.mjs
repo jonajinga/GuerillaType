@@ -469,11 +469,12 @@ if (B && built) {
       });
     }, { own, worn, who, runsToday });
   }
-  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {} } = {}) {
+  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, partners = null, asked = null } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
+    if (asked) p.on("request", (r) => { if (/keyboards\/partners/.test(r.url())) asked.push(r.url()); });
     if (API) {
       await p.route(`${API}/**`, async (r) => {
         const req = r.request();
@@ -481,6 +482,7 @@ if (B && built) {
         const u = new URL(req.url());
         if (u.pathname === "/auth/me") return json(r, { user: { id: "u-1", handle: ME }, expiresAt: new Date(now + 864e5).toISOString() });
         if (u.pathname === "/inbox/count") return json(r, { unseen: 0, groups: 0 });
+        if (u.pathname === "/keyboards/partners" && partners) return json(r, { keyboards: partners });
         if (req.method() !== "GET") return json(r, { ok: true });
         return json(r, { error: "not_found" }, 404);
       });
@@ -523,7 +525,7 @@ if (B && built) {
         };
       });
       chk(JSON.stringify(sw.opts) === '["You:true","Keyboards:false","Quarters:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You, Keyboards and Quarters only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
-      chk(JSON.stringify(sw.qGroups) === '["Quarters"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Kinds and styles|Art frames", "Quarters holds the shelves Furniture, Walls and floors, Outside, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
+      chk(JSON.stringify(sw.qGroups) === '["Quarters"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Pets|Kinds and styles|Art frames", "Quarters holds the shelves Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
       if (theme === "light" && width === 390) {
         await p.click('#depot-part [data-part="quarters"]');
         await p.waitForTimeout(200);
@@ -548,6 +550,52 @@ if (B && built) {
           buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
         }));
         chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests" && kb.cards === 31 && kb.art === 31 && kb.buys, "Keyboards holds six shelves and 31 keyboards, each drawn, each Buy named for its price", JSON.stringify(kb));
+        /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
+        {
+          const fx = JSON.parse(readFileSync(join(ROOT, "art/keyboards/partners/example-keyworks-basecamp.json"), "utf8"));
+          delete fx.sale;
+          const asked = [];
+          const pk = await open("/you/depot/", { width: 390, theme, partners: [fx], asked, seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
+          await pk.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+          await pk.p.click('#depot-part [data-part="keyboards"]');
+          await pk.p.waitForTimeout(API ? 1200 : 400);
+          const shelf = await pk.p.evaluate(() => {
+            const sec = document.getElementById("depot-sec-k-partners");
+            return { heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent), cards: sec ? sec.querySelectorAll(".depot-item").length : 0, text: document.querySelector("[data-depot-keyboards]").textContent };
+          });
+          if (API) {
+            chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
+            chk(!/Example Keyworks/.test(shelf.text), "the maker's name is not on the shelf or the card", shelf.text.slice(0, 200));
+            await pk.p.evaluate(() => { const sec = document.getElementById("depot-sec-k-partners"); sec.open = true; });
+            await pk.p.waitForSelector('#depot-sec-k-partners .kb-art svg', { timeout: 10000 }).catch(() => {});
+            await pk.p.click('#depot-sec-k-partners [data-see-k]');
+            await pk.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
+            const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
+            chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
+          } else {
+            chk(asked.length === 0 && shelf.heads.length === 6 && !/Example Keyworks/.test(shelf.text) && !(await pk.p.content()).includes("Example Keyworks"), "with accounts off, nothing is fetched, nothing is shown, and nothing changes", JSON.stringify([asked.length, shelf.heads]));
+          }
+          if (API) {
+            /* A retired keyboard that you own is on the shelf as owned and drawn; one you do not own is not there. */
+            const gone = { ...fx, id: "example-keyworks-gone", name: "Gone tenkeyless", retired: true };
+            const other = { ...fx, id: "example-keyworks-other", name: "Other tenkeyless", retired: true };
+            const rk = await open("/you/depot/", { width: 390, theme, partners: [fx, gone, other], seedWith: { own: ["example-keyworks-gone"] } });
+            await rk.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+            await rk.p.click('#depot-part [data-part="keyboards"]');
+            await rk.p.waitForTimeout(1200);
+            const r = await rk.p.evaluate(() => [...document.querySelectorAll("#depot-sec-k-partners .depot-item")].map((c) => c.id + (c.hasAttribute("data-owned") ? ":owned" : "") + (c.querySelector("[data-buy-k]") ? ":buy" : "")));
+            chk(r.join("|") === "item-example-keyworks-basecamp:buy|item-example-keyworks-gone:owned", "a retired partner keyboard you own stays on the shelf as owned, with no Buy; one you do not own is not offered", JSON.stringify(r));
+            await rk.ctx.close();
+          }
+          /* A list that cannot be read shows nothing and breaks nothing. */
+          const none = await open("/you/depot/", { width: 390, theme, seedWith: { own: ["frame-rope"] } });
+          await none.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+          await none.p.click('#depot-part [data-part="keyboards"]');
+          await none.p.waitForTimeout(500);
+          const failed = await none.p.evaluate(() => [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent).join("|"));
+          chk(failed === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests", "a list that cannot be read shows no partner shelf and leaves the other six as they were", failed);
+          await pk.ctx.close(); await none.ctx.close();
+        }
         await p.click('#depot-part [data-part="you"]');
         await p.waitForTimeout(100);
       }

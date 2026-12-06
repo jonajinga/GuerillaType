@@ -208,21 +208,29 @@ console.log("\nkeyboard on — the keypress stays fast with the on-screen keyboa
    handler between is in it. The browser's own event timing reports only
    events over 16 ms, which is too coarse to guard 4. */
 const pctOf = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0; };
-async function runKeyboard(c, prefs, { mistakes = true } = {}) {
+async function runKeyboard(c, prefs, { mistakes = true, desk = "" } = {}) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   try {
     await page.goto(BASE + "/practice/", { waitUntil: "networkidle" });
-    await page.evaluate(async (prefs) => {
+    await page.evaluate(async ({ prefs, desk }) => {
       const m = await import("/assets/js/profiles.js");
-      m.updateActive((pr) => { pr.preferences = { ...(pr.preferences || {}), ...prefs }; return pr; });
-    }, prefs);
+      const d = desk ? await import("/assets/js/engine/depot.js") : null;
+      m.updateActive((pr) => {
+        pr.preferences = { ...(pr.preferences || {}), ...prefs };
+        /* A keyboard bought and put on the desk (release 306): the skin is worn. */
+        if (desk) { const dep = d.depotOf(pr); d.withPurchase(dep, desk, new Date().toISOString(), 50); pr.depot = dep; pr.preferences.quarters = { ...(pr.preferences.quarters || {}), places: { keyboard: desk } }; }
+        return pr;
+      });
+    }, { prefs, desk });
     await page.goto(BASE + c.url, { waitUntil: "networkidle" });
     await page.waitForSelector(".tt-char", { timeout: 10000 });
     await page.click(".tt-stage").catch(() => {});
     await page.waitForTimeout(300);
     const shown = await page.evaluate(() => { const k = document.getElementById("tt-live-keyboard"); return !!k && !k.hidden && k.querySelectorAll(".live-kb__key").length; });
+    /* With a keyboard on the desk the skin is on the box before the first key. */
+    const skinned = await page.evaluate(() => (document.getElementById("tt-live-keyboard") || document.body).getAttribute("data-skin") || "");
     await page.evaluate(() => {
       window.__hs = []; window.__raf = []; window.__gbcr = 0; window.__kbr = 0;
       let t0 = 0;
@@ -259,7 +267,7 @@ async function runKeyboard(c, prefs, { mistakes = true } = {}) {
       return { dx: Math.abs((ca.left - cr.left) - (ch.left - cr.left)), tape: cont.classList.contains("tt-text--tape"),
         marks: document.querySelectorAll(".live-kb__bump").length };
     });
-    return { ...r, ...typed, shown, errors, keys: sent.length };
+    return { ...r, ...typed, shown, skinned, errors, keys: sent.length };
   } finally {
     await page.close();
   }
@@ -268,17 +276,21 @@ async function runKeyboard(c, prefs, { mistakes = true } = {}) {
    first key of a run is left out of the timings: it starts the run (the
    timer, the run's record), which it does with the keyboard off as well. */
 const KB_CASES = [{ ...CASES[0], type: 300 }, { ...LONG_CASE, name: "words (long passage)" }, { ...CASES[2], type: 110 }];
+/* "skin" runs the same with a keyboard on the desk (release 306): the colors are custom properties on the box, so the keypress costs what it did. */
 for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
-  for (const lights of ["next", "react"]) {
+  for (const lights of ["next", "react", "skin"]) {
     try {
-      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: lights, keyboardFingerColors: true, keyboardStill: false });
+      const skin = lights === "skin";
+      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin ? "react" : lights, keyboardFingerColors: true, keyboardStill: false }, { desk: skin ? "keyboard-caps-navy" : "" });
       const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
       const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
       /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
       const readsOk = perKey <= perKeyOff + 0.1 && perKey < 0.5 && on.kbReads === 0;
       const why = [];
       if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
+      if (skin && on.skinned !== "keyboard-caps-navy") why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
+      if (!skin && on.skinned) why.push("a skin was on with no keyboard on the desk");
       /* 4 ms, or, where the text alone is slower (the quote's full branch, on a key that wraps a line), 1 ms more than the text alone. */
       const offP99 = off.hs ? pctOf(off.hs.slice(1), 0.99) : 0, offRaf99 = off.raf ? pctOf(off.raf, 0.99) : 0;
       const limit = Math.max(P99_BUDGET_MS, offP99 + 1), rafLimit = Math.max(P99_BUDGET_MS, offRaf99 + 1);
@@ -289,7 +301,7 @@ for (const c of KB_CASES) {
       if (on.errors.length) why.push(on.errors.join(" | "));
       if (!(hs.length >= on.keys * 0.9)) why.push(`only ${hs.length} key events`);
       const ok = why.length === 0;
-      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
+      console.log(`  ${ok ? "PASS" : "FAIL"}  ${c.name}, keyboard on (${skin ? "react, with a keyboard on the desk" : lights}), ${on.keys} keys: keydown p50=${pctOf(hs, 0.5).toFixed(2)} p99=${p99.toFixed(2)} ms (off: ${off.hs ? `p50=${pctOf(off.hs.slice(1), 0.5).toFixed(2)} p99=${pctOf(off.hs.slice(1), 0.99).toFixed(2)}` : "n/a"}; must be <= ${limit.toFixed(1)}), frame callbacks p99=${raf99.toFixed(2)} ms (off: ${off.raf ? pctOf(off.raf, 0.99).toFixed(2) : "n/a"}), layout reads ${perKey.toFixed(2)}/key (off: ${perKeyOff.toFixed(2)}), caret dx=${on.dx.toFixed(2)}px, ${on.shown} caps, ${on.marks} home bumps${why.length ? "  WHY: " + why.join("; ") : ""}`);
       ok ? pass++ : fail++;
     } catch (e) {
       console.log(`  FAIL  ${c.name}, keyboard on (${lights})  ${e.message.split("\n")[0]}`);

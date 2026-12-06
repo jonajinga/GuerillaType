@@ -89,13 +89,70 @@ const quotes = JSON.parse(readFileSync(new URL("../src/data/quotes.json", import
 const qList = Array.isArray(quotes) ? quotes : quotes.quotes;
 const byId = new Map(qList.map((q) => [q.id, q]));
 const pinned = JSON.parse(readFileSync(new URL("../src/_data/yearTexts.json", import.meta.url), "utf8"));
+/* A year is a quote's id, or from 2027 a passage of a book (release 275;
+   scripts/lib/year-texts.mjs). */
+const YT = await import("./lib/year-texts.mjs");
+const pinIdOf = (pin) => YT.pinId(pin);
 {
   const years = Object.keys(pinned);
   chk(years[0] === "2026" && years.length >= 15 && years.every((y, i) => Number(y) === 2026 + i), "every year from 2026 on has a text", years.join(" "));
-  const bad = Object.entries(pinned).filter(([, id]) => !byId.has(id) || byId.get(id).text.length < 400);
+  const bad = Object.entries(pinned).filter(([, pin]) => { const p = YT.yearPassage(pin); return !p || p.paragraphs.join(" ").length < 400; });
   chk(!bad.length, "each is a passage on the site, of 400 characters or more", JSON.stringify(bad));
-  chk(new Set(Object.values(pinned)).size === years.length, "no passage is the text of two years");
+  chk(new Set(Object.values(pinned).map(pinIdOf)).size === years.length, "no passage is the text of two years");
   chk(pinned["2026"] === "p-mille-there-are-many-other-crimes-all-of-w", "the text of 2026 stays what it was when the year began");
+}
+
+console.log("\n## C2. The longer texts of the year, from 2027 (release 275)");
+{
+  const { YEAR_TEXTS } = await import("../src/assets/js/engine/ranked-year-texts.js");
+  const { createHash } = await import("node:crypto");
+  /* 2026's board replays stored runs against its words: not one
+     character of it may change. */
+  const t26 = YEAR_TEXTS["2026"];
+  chk(!!t26 && Object.keys(t26).join() === "id,text" && t26.id === "p-mille-there-are-many-other-crimes-all-of-w" && t26.text.length === 676
+    && createHash("sha256").update(t26.text).digest("hex") === "e9e7727e9da27ab616c8c2863e9b6ed8bfc3bf30b97c298ecf5a0169f0e769a0", "2026's frozen text is unchanged, byte for byte");
+  /* The owner's eight, in the owner's order (December 1, 2026). */
+  const WANT = {
+    2027: ["alice-in-wonderland", 6, "p0", "p19"],
+    2028: ["sherlock-holmes", 3, "p15", "p27"],
+    2029: ["tom-sawyer", 1, "p47", "p53"],
+    2030: ["the-time-machine", 0, "p61", "p69"],
+    2031: ["a-christmas-carol", 0, "p0", "p6"],
+    2032: ["just-so-stories", 4, "p0", "p8"],
+    2033: ["three-men-in-boat", 2, "p4", "p11"],
+    2034: ["short-stories-poe", 39, "p0", "p5"],
+  };
+  const bad = [];
+  for (const [y, [book, chapter, from, to]] of Object.entries(WANT)) {
+    const pin = pinned[y];
+    if (!YT.isBookPin(pin) || pin.book !== book || pin.chapter !== chapter || pin.from !== from || pin.to !== to) { bad.push(`${y}: pinned to ${JSON.stringify(pin)}`); continue; }
+    const got = YT.bookParagraphs(pin);
+    const frozen = YEAR_TEXTS[y];
+    if (!got || !frozen || frozen.id !== pin.id) { bad.push(`${y}: not frozen`); continue; }
+    /* Every paragraph from the first to the last, nothing skipped, each
+       exactly the book's words with its spaces collapsed, one paragraph
+       a line. */
+    const want = got.paragraphs.map((p) => p.replace(/\s+/g, " ").trim()).join("\n");
+    if (frozen.text !== want) bad.push(`${y}: not the book's text`);
+    const n = Number(from.slice(1));
+    if (got.paragraphs.length !== Number(to.slice(1)) - n + 1) bad.push(`${y}: paragraphs skipped`);
+    const words = frozen.text.split(/\s+/).length;
+    if (words < 380 || words > 480) bad.push(`${y}: ${words} words`);
+    if (frozen.text.split("\n").length !== got.paragraphs.length) bad.push(`${y}: paragraph breaks lost`);
+    if (!frozen.author || !frozen.source) bad.push(`${y}: no author or source`);
+  }
+  chk(!bad.length, "2027 to 2034 are the owner's eight passages, each exactly its book's paragraphs, kept as paragraphs, 380 to 480 words", bad.join(" | "));
+  const later = Object.keys(pinned).filter((y) => y > "2034");
+  chk(later.every((y) => typeof pinned[y] === "string" && YEAR_TEXTS[y] && YEAR_TEXTS[y].id === pinned[y] && Object.keys(YEAR_TEXTS[y]).join() === "id,text"), "2035 on are still their quotes, as written before");
+  const R = await import("../src/assets/js/engine/ranked.js");
+  const typed = R.rankedText("year", 2027);
+  const paras = R.yearParagraphs(2027);
+  chk(!/\n/.test(typed) && paras.length === 20 && paras.join(" ") === typed && R.rankedText("year", 2026) === t26.text, "a year's run types each break as one space, and its paragraphs joined by a space are that text exactly; 2026's run types 2026's text");
+  chk(R.boardSpec("year").ttlMin >= 45, "a ticket for the year's board lasts as long as one for 500 words", R.boardSpec("year").ttlMin);
+  const q = readFileSync(new URL("../src/assets/js/engine/quotes.js", import.meta.url), "utf8");
+  chk(/if \(YEAR_BOOK_RE\.test\(id\)\) return yearPassageById\(id\);/.test(q) && /import\("\.\/ranked-year-texts\.js"\)/.test(q), "a book passage's id is typed by the quote address, from its frozen copy");
+  const rr = readFileSync(new URL("../src/assets/js/pages/ranked-run.js", import.meta.url), "utf8");
+  chk(/yearParagraphs\(t\.seed\)/.test(rr) && /paras\.join\(" "\) === text/.test(rr), "the ranked run draws the year's passage as its paragraphs, only when they are its text");
 }
 
 console.log("\n## D. Achievements and the merge");
@@ -132,7 +189,8 @@ console.log("\n## D2. The year's board (release 22)");
   const bad = [];
   for (const [y, id] of Object.entries(pinned)) {
     const t = rankedText("year", Number(y));
-    if (!yearText(y) || yearText(y).id !== id || t.replace(/\s+/g, " ") !== byId.get(id).text.replace(/\s+/g, " ").trim()) { bad.push(`${y}: not its pinned passage`); continue; }
+    const want = YT.yearPassage(id);
+    if (!yearText(y) || yearText(y).id !== pinIdOf(id) || !want || t !== want.paragraphs.join(" ")) { bad.push(`${y}: not its pinned passage`); continue; }
     /* Typed with plain keys: straight quotes and a hyphen for a dash, at
        an uneven human pace. */
     const plain = t.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"').replace(/[\u2014\u2013]/g, "-");

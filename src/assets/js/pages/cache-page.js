@@ -21,7 +21,7 @@ import { myWorn, myKits, toggleItem, saveKit, deleteKit, wearKit, onMyOutfit, co
 import { mountItemSheet, sellBackWhereKept } from "../social/item-sheet.js";
 import { allEntries, stateOf, drawEntry, openQuarters, SECTIONS } from "./depot-quarters.js";
 import { allEntries as keyboardEntries, SECTIONS as KEYBOARD_SECTIONS, stateOf as keyboardState, openKeyboard } from "./depot-keyboards.js";
-import { fillKeyboards } from "../keyboards/draw.js";
+import { fillKeyboards, knowPartnerKeyboards } from "../keyboards/draw.js";
 import { myPicture } from "../social/my-picture.js";
 import { parsePicture } from "../og/picture.js";
 import { itemArtSvg, outfitSvg } from "../og/outfit.js";
@@ -253,6 +253,8 @@ q("[data-cache-kit-form]").addEventListener("submit", (e) => {
 });
 
 onMyOutfit(paint);
+/* Keyboards made with partners (release 307): known once the service has told this page of them. */
+knowPartnerKeyboards().then((count) => { if (count) paint(); });
 window.addEventListener("gt:account", paint);
 /* With accounts, the items the service holds for you, so a purchase or
    a trade made on another device is here at once (social/trade-sync.js:

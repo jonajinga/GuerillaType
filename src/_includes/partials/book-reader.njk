@@ -405,6 +405,20 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   {#- bookStructureSig reads a chapter's title and paragraph count only. #}
   const BOOK_SIG = bookStructureSig(CHAPTERS.map((c) => ({ title: c.title, paragraphs: { length: c.n } })));
   const slug = BOOK.slug;
+  {#- The book by name for the typing test's way back (tt:book-first,
+     read by the early script in partials/practice/typing-shell.njk), so
+     a book opened from here is named from the test's first paint. Only
+     once something is saved: a visit stores nothing until then. #}
+  try {
+    if (localStorage.getItem("tt:profiles") && /^[a-z0-9-]+$/.test(slug)) {
+      const had = localStorage.getItem("tt:book-first");
+      const seen = JSON.parse(had || "[]") || [];
+      const prev = seen.find((x) => x && x.s === slug) || {};
+      const out = [{ ...prev, s: slug, n: BOOK.alone || BOOK.title, t: BOOK.title, a: BOOK.author }, ...seen.filter((x) => x && x.s !== slug)].slice(0, 30);
+      const json = JSON.stringify(out);
+      if (json !== had) localStorage.setItem("tt:book-first", json);
+    }
+  } catch {}
 
   {#- The rest of the book comes as the practice page reads it
      (scripts/lib/book-parts.mjs): the outline, /data/books/<slug>/index.json,

@@ -3,6 +3,7 @@
    the public summary (engine/public-summary.js) that draws the room.
 
      quarters: { step, kind, style?, places: { <place>: <id> },
+                 pet?: { name, coat, home, cloth, collar },
                  since?: "YYYY-MM-DD", day?: "YYYY-MM-DD" }
 
    The step, the kind you live in and the step's style, what stands in
@@ -22,7 +23,7 @@
    public-summary.js, which every page loads, because it reads the
    quarters' and the Depot's catalogs. */
 
-import { stepOf, kindOf, styleOf, placesOf, artOf, PREFIX, ART_PLACE } from "./quarters.js";
+import { stepOf, kindOf, styleOf, placesOf, artOf, petOfThing, petLookOf, PREFIX, ART_PLACE } from "./quarters.js";
 import { itemById, ownedIds, countryWorn } from "./depot.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
@@ -40,6 +41,10 @@ export function quartersPart(profile) {
      keeps only the pieces and frames it knows */
   const art = artOf(p);
   if (art.pieces.length) out.places[ART_PLACE] = art;
+  /* the pet in its place (release 308, WQ9): its name, coat, home, cloth
+     and collar, each an id of the site's own lists */
+  const pet = out.places.pet ? petOfThing(out.places.pet) : null;
+  if (pet) out.pet = petLookOf(p, pet.id);
   const built = step > 1 ? ((p.depot && p.depot.bought) || {})[`${PREFIX}step-${step}`] : null;
   const at = built && typeof built.at === "string" ? built.at.slice(0, 10) : "";
   if (DAY_RE.test(at)) out.since = at;

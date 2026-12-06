@@ -427,7 +427,17 @@
         else if (book && /^song:[a-z0-9-]+$/.test(book)) { L = "the song"; H = "/read/?song=" + encodeURIComponent(book.slice(5)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^eb:[a-z0-9-]+$/.test(book)) { L = "the article"; H = "/read/?eb=" + encodeURIComponent(book.slice(3)) + (q.get("ch") && q.get("ch") !== "0" ? "&ch=" + encodeURIComponent(q.get("ch")) : ""); }
         else if (book && /^(rhyme|twister):[a-z0-9-]+$/.test(book)) { var rk = book.split(":")[0]; L = rk === "rhyme" ? "the rhyme" : "the tongue twister"; H = "/read/?" + rk + "=" + encodeURIComponent(book.slice(rk.length + 1)); }
-        else if (book) { if (mine) { L = "your texts"; H = "/custom/#chapters-" + encodeURIComponent(book.slice(7)); } else { L = "book"; H = "/library/" + encodeURIComponent(book) + "/"; } }
+        else if (book) {
+          if (mine) { L = "your texts"; H = "/custom/#chapters-" + encodeURIComponent(book.slice(7)); }
+          else {
+            L = "book"; H = "/library/" + encodeURIComponent(book) + "/";
+            /* The book by name from the first paint when this browser has
+               opened it before (tt:book-first, written by the early script
+               under the stage and by practice-boot.js), so the name does
+               not arrive later and move the way back. */
+            try { var bf = JSON.parse(localStorage.getItem("tt:book-first") || "[]") || []; for (var bi = 0; bi < bf.length; bi++) if (bf[bi] && bf[bi].s === book && bf[bi].n) { L = String(bf[bi].n); break; } } catch (e3) {}
+          }
+        }
         else if (q.has("lesson")) { L = "lessons"; H = "/lessons/"; }
         else if (q.has("drill")) { L = "drills"; H = "/drills/"; }
         else if (q.has("custom")) { L = "your texts"; H = "/custom/"; }
@@ -453,7 +463,7 @@
           if (tr) { H = tr[0]; L = tr[1]; } else H = H + "?fresh=1";
         }
         var back = d.getElementById("tt-back-link");
-        if (L && back) { back.querySelector(".tt-back-link__label").textContent = "Back to " + L; back.href = H; back.hidden = false; }
+        if (L && back) { var bl0 = back.querySelector(".tt-back-link__label"); bl0.textContent = "Back to " + L; if (bl0.textContent.length > 36) bl0.setAttribute("data-long", ""); back.href = H; back.hidden = false; }
         /* One header, one line: <header id class="tt-head"><h2>. A reader
            header (a book, a poem) lines up with the reader's box. */
         var put = function (id, titleClass, reader, title) {
@@ -557,12 +567,41 @@
 {% include "partials/practice/shell/prompt.njk" %}
 {% include "partials/practice/shell/endless.njk" %}
     <div id="tt-text" class="tt-text" aria-live="off"></div>
+    {#- Tape (tt:first-test t) from the box's first paint: a long page can
+        paint the box before the parser reaches the early script under
+        the stage, and the box was then drawn several lines tall and
+        shrank to the tape's one line, moving all under it. The early
+        script adds the same class for the same reasons. -#}
+    <script>{% minscript %}
+    (function(){try{
+      var s=window.__ttSetup,q=new URLSearchParams(location.search),t=JSON.parse(localStorage.getItem("tt:first-test")||"{}")||{};
+      if(s&&(s.mode==="tape"||s.mode==="tape-zen"||(t.t&&!(q.has("ranked")||q.has("duel")||q.has("grouprace")))))document.getElementById("tt-text").classList.add("tt-text--tape");
+    }catch(e){}})();
+    {% endminscript %}</script>
     {# The caption: what passing takes (a lesson, a challenge), where the
        text is from (a book, a quote, a poem), or how far through it you
        are (a page, a segment). Under the text, so filling it or growing
        it never moves the text. practice-boot.js (renderCaption) fills it
        after each test, and the early script below fills it first. #}
     <p id="tt-caption" class="tt-caption" hidden></p>
+    {#- A library book's page, opened before in this browser, on tape: its
+        caption as the early script under the stage last drew it
+        (tt:book-first), now, so its room is right from the first paint.
+        The early script and practice-boot.js draw the same words again.
+        Not over a text shown whole, whose box has no height until its
+        words arrive: the caption comes with them. -#}
+    <script>{% minscript %}
+    (function(){try{
+      var q=new URLSearchParams(location.search),s=q.get("book"),pg=q.get("page");
+      if(!s||!/^[a-z0-9-]+$/.test(s)||pg==null||!document.getElementById("tt-text").classList.contains("tt-text--tape"))return;
+      var ch=q.get("ch")!=null?parseInt(q.get("ch"),10):0,k=ch+"|"+parseInt(pg,10),l=JSON.parse(localStorage.getItem("tt:book-first")||"[]")||[],e=null,i;
+      for(i=0;i<l.length;i++)if(l[i]&&l[i].s===s){e=l[i];break;}
+      if(!e||e.k!==k||!e.c||!e.t)return;
+      var h=function(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";";});},c=document.getElementById("tt-caption"),o='<span class="tt-book-title"><cite class="work">'+h(e.t)+'</cite></span>';
+      if(e.a)o+='<span class="tt-book-author">'+h(e.a)+'</span>';
+      c.innerHTML=o+'<span class="tt-book-page">'+h(e.c)+'</span>';c.hidden=false;
+    }catch(x){}})();
+    {% endminscript %}</script>
     {#- Since the caption wraps rather than cut a part short (the owner,
         November 29, 2026), a line that only just fits could break in the
         stand-in font and join again when the site's font arrives, which
@@ -790,6 +829,16 @@
           /* Its size (Settings > Visual aids > Keyboard size), so its
              room is the room it keeps. */
           if (saved.z >= 0.5 && saved.z < 1) kb.style.setProperty("--kb-scale", String(saved.z));
+          /* The keyboard on the desk, as colors (keyboards/skin.js keeps
+             them in tt:kb-skin), so the box has its case from the first
+             frame. Only the skin's own names and plain color words pass. */
+          try {
+            var skin = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
+            if (skin && skin.v === 1 && skin.vars && /^[a-z0-9-]{1,60}$/.test(skin.id || "")) {
+              for (var sn in skin.vars) if (/^--kbs-[a-z-]+$/.test(sn) && /^[#a-zA-Z0-9(),. -]+$/.test(String(skin.vars[sn]))) kb.style.setProperty(sn, skin.vars[sn]);
+              kb.setAttribute("data-skin", skin.id);
+            }
+          } catch (e2) {}
           /* Finger colors (f) bring a legend strip above the keys. */
           if (saved.f) d.documentElement.setAttribute("data-finger-colors", "true");
           /* The box it was last drawn in, for its layout (kv, kl). */
@@ -988,10 +1037,12 @@
         /* Data, unless the page's script has drawn its test in the
            meantime (practice-boot.js sets __ttBooted as it starts the
            engine): then this script leaves the surface alone. */
-        var get = function (u) {
+        var get = function (u, peek) {
           var pend = window.__ttPend && window.__ttPend[u];
-          return (pend || fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }))
-            .then(function (j) { if (window.__ttBooted) throw new Error("late"); return j; });
+          var got = pend || fetch(u).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); });
+          /* peek reads the data even when the page's script has won. */
+          if (peek) got = got.then(function (j) { try { peek(j); } catch (e) {} return j; });
+          return got.then(function (j) { if (window.__ttBooted) throw new Error("late"); return j; });
         };
         var byId = function (list, id) { for (var i = 0; i < list.length; i++) if (list[i] && list[i].id === id) return list[i]; return null; };
         var LONG = "tt-text--full tt-text--reader";
@@ -1299,7 +1350,30 @@
         if (slug && !/^(custom|wiki|song|rhyme|twister|eb):/.test(slug)) {
           var ch = q.get("ch") != null ? parseInt(q.get("ch"), 10) : null, page = q.get("page") != null ? parseInt(q.get("page"), 10) : null, pid = q.get("p");
           var base = "/data/books/" + encodeURIComponent(slug) + "/";
-          window.__ttWait = get(base + "index.json").then(function (b) {
+          /* What this browser saw of the book (tt:book-first), brought up
+             to date from its outline, the last thirty books: its name,
+             for the way back (the script in the test bar), and the
+             caption of a page by number (a paragraph's count needs the
+             text), which the script under the caption draws from the
+             first paint, so the row under it never moves. */
+          var BF = "tt:book-first", key = (ch != null ? ch : 0) + "|" + page, seen = [];
+          try { seen = JSON.parse(localStorage.getItem(BF) || "[]") || []; } catch (e4) {}
+          var keep = function (b) {
+            /* A visit stores nothing until the first save (storage.js):
+               a browser with no saved profile keeps no list either. */
+            if (!localStorage.getItem("tt:profiles")) return;
+            var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
+            if (!info || !b.title) return;
+            var e = { s: slug, n: b.alone || b.title, t: b.title, a: b.author || "" };
+            if (page != null) {
+              var st = info.pages && info.pages.length ? info.pages : null;
+              if (st ? st[page] != null : page >= 0) { e.k = key; e.c = "Page " + (page + 1) + " of " + (st ? st.length : Math.max(1, Math.ceil(info.n / 6))); }
+            }
+            var out = [e];
+            for (var oi = 0; oi < seen.length && out.length < 30; oi++) if (seen[oi] && seen[oi].s !== slug) out.push(seen[oi]);
+            localStorage.setItem(BF, JSON.stringify(out));
+          };
+          window.__ttWait = get(base + "index.json", keep).then(function (b) {
             var ci = ch != null && b.chapters[ch] ? ch : 0, info = b.chapters[ci];
             if (!info) return;
             title("tt-book-header", info.display || info.title);

@@ -27,9 +27,23 @@
 
    Pure: no DOM, no storage. scripts/check-quarters.mjs tests it in node. */
 
-import { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME } from "./quarters-catalog.js";
+import { THINGS as BASE_THINGS, KINDS, STYLES, FRAMES, FREE_FRAME } from "./quarters-catalog.js";
+import { PET_ANIMALS, PET_HOMES, PET_SOLIDS, PET_PRINTS, PET_COLLARS } from "./pet-catalog.js";
+import { PET_NAMES } from "./pet-names.js";
+
+/* The pets and the beds and homes for sale are quarters things too (release
+   307, WQ9): a pet is a thing of the Pet's bed place, "animal-<id>"; a bed
+   or home that is sold is a thing of no place of its own, "home-<id>". They
+   are bought, sold back and traded as any thing is, by their grade; the
+   owl, panther and pup are earned (earn: an achievement's id) and so are
+   never sold, and the first pet, chosen free at the Hut, is kept as a
+   preference, never as a purchase (see "Pets" below). */
+const PET_THINGS = PET_ANIMALS.map((a) => ({ id: `animal-${a.id}`, name: a.name, place: "pet", grade: a.grade, kind: "pet", animal: a.id, ...(a.earn ? { earn: a.earn } : {}) }));
+const HOME_THINGS = PET_HOMES.filter((h) => h.sold).map((h) => ({ id: `home-${h.id}`, name: h.name, place: "home", grade: h.grade, kind: "home", home: h.id }));
+const THINGS = Object.freeze([...BASE_THINGS, ...PET_THINGS, ...HOME_THINGS].map((t) => Object.freeze(t)));
 
 export { THINGS, KINDS, STYLES, FRAMES, FREE_FRAME };
+export { PET_ANIMALS, PET_HOMES, PET_SOLIDS, PET_PRINTS, PET_COLLARS, PET_NAMES };
 export const PREFIX = "q:";
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400 });
 /* Selling back (release 302, WQ5; the owner's answer 5 of December 5,
@@ -53,6 +67,7 @@ export const NEED_NAMES = Object.freeze({
   "days-10": "Ten days of practice", "days-30": "Thirty days of practice", "days-100": "A hundred days of practice", "days-250": "250 days of practice",
   "time-5h": "Five hours", "time-25h": "Twenty-five hours in all", "time-100h": "One hundred hours",
   "wpm-100": "Triple digits", "streak-365": "Year of practice",
+  "lesson-500": "Curriculum master", "streak-100": "Hundred-day streak",
 });
 
 /* The places of the room (decisions 6 and 60), in the page's order. */
@@ -289,9 +304,15 @@ export function build(profile, balance, now = new Date()) {
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, step: nx.step, balance: balance - nx.coins };
 }
 
-/* Things owned: the ids bought. */
-export const ownsThing = (profile, id) => !!thingById(id) && heldKeys(profile).has(PREFIX + id);
-export const ownedThings = (profile) => { const h = heldKeys(profile); return THINGS.filter((t) => h.has(PREFIX + t.id)).map((t) => t.id); };
+/* Things owned: the ids bought; a pet also the first one chosen free and
+   one earned; a home also the first home of a pet owned (Pets, below). */
+const ownedBy = (profile, t, held) => {
+  if (t.kind === "pet") return held.has(PREFIX + t.id) || (t.earn ? achieved(profile, t.earn) : firstPetOf(profile) === t.animal);
+  if (t.kind === "home") return held.has(PREFIX + t.id) || ownsHome(profile, t.home, held);
+  return held.has(PREFIX + t.id);
+};
+export const ownsThing = (profile, id) => { const t = thingById(id); return !!t && ownedBy(profile, t, heldKeys(profile)); };
+export const ownedThings = (profile) => { const h = heldKeys(profile); return THINGS.filter((t) => ownedBy(profile, t, h)).map((t) => t.id); };
 /* Things are sold all at once, Standard, Rare and Unique (the owner's
    answer D1); Revolutionary things are earned and never sold. */
 export const forSaleThing = (t) => !!t && PRICES[t.grade] != null;
@@ -454,4 +475,108 @@ export function setPlace(profile, place, id, keyboards = [], country = "") {
     places[place] = id;
   }
   return { ...obj(obj(obj(profile).preferences).quarters), places };
+}
+
+/* ---- Pets (release 308, WQ9; plans/wave-quarters.md; the owner's answers
+   3 and 4 and 27 of December 5, 2026) -----------------------------------
+   The first pet is chosen free, once, when the Hut is built (or at once by
+   anyone at the Hut or above), from the five Standard pets: kept as
+   preferences.quarters.firstPet, never as a purchase, so it is never sold
+   back. The others are bought at their grade's price ("q:animal-<id>") and
+   sell back at half and trade like any thing; the owl, panther and pup are
+   earned by a feat the profile already records and are worked out from it
+   each time, never stored. A pet's looks are chosen and kept per pet, each
+   whole, in preferences.quarters.pets[<id>]: { name, coat, home, cloth,
+   collar }, the name from the site's list (engine/pet-names.js), never
+   typed. The pet lives in the Pet's bed place, and sleeps by night and
+   wakes by day (the owl and the bat the other way round). */
+export const PET_PLACE = "pet";
+export const petById = (id) => PET_ANIMALS.find((a) => a.id === id) || null;
+export const petOfThing = (thingId) => { const t = typeof thingId === "string" ? thingById(thingId) : null; return t && t.kind === "pet" ? petById(t.animal) : null; };
+export const homeById = (id) => PET_HOMES.find((h) => h.id === id) || null;
+export const FIRST_PET_STEP = 2;
+const quartersOf = (profile) => obj(obj(obj(profile).preferences).quarters);
+/* The first pet chosen, or "" (before the Hut, or not chosen yet). */
+export function firstPetOf(profile) {
+  const a = petById(quartersOf(profile).firstPet);
+  return a && a.grade === "standard" && stepOf(profile) >= FIRST_PET_STEP ? a.id : "";
+}
+/* The Standard pets a person may choose from, while the choice is theirs:
+   the Hut is built and no first pet is chosen yet. */
+export const firstPetDue = (profile) => stepOf(profile) >= FIRST_PET_STEP && !firstPetOf(profile);
+export const FIRST_PETS = Object.freeze(PET_ANIMALS.filter((a) => a.grade === "standard").map((a) => a.id));
+/* A home is yours when bought, or when it is the first home of a pet you
+   own (the pet comes with it). */
+function ownsHome(profile, id, held = heldKeys(profile)) {
+  const h = homeById(id);
+  if (!h) return false;
+  if (held.has(`${PREFIX}home-${id}`)) return true;
+  return h.first.some((pid) => { const t = thingById(`animal-${pid}`); return !!t && (held.has(PREFIX + t.id) || (t.earn ? achieved(profile, t.earn) : firstPetOf(profile) === pid)); });
+}
+export const ownsHomeOf = (profile, id) => ownsHome(profile, id);
+/* The homes a pet can live in that you own: its first always. */
+export const homesOf = (profile, animal) => { const a = petById(animal); const held = heldKeys(profile); return a ? a.homes.filter((id, i) => i === 0 || ownsHome(profile, id, held)) : []; };
+/* The pets you have, in the catalog's order. */
+export const petsOwned = (profile) => { const o = new Set(ownedThings(profile)); return PET_ANIMALS.filter((a) => o.has(`animal-${a.id}`)).map((a) => a.id); };
+/* The name a pet has until one is chosen: from the list, the same each
+   time. */
+const defaultName = (animal) => PET_NAMES[[...animal].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % PET_NAMES.length];
+const CLOTHS = [...PET_SOLIDS, ...PET_PRINTS].map((c) => c.id);
+const COLLAR_IDS = PET_COLLARS.map((c) => c.id);
+export const DEFAULT_CLOTH = "teal";
+/* A pet's looks made whole: each part from its list, else the default.
+   `homes` (the ids you may use) is the pet's own homes when not given, as
+   the account service checks a visitor's view, which cannot know what you
+   own. */
+export function petLook(raw, animal, homes = null) {
+  const a = petById(animal), r = obj(raw);
+  if (!a) return null;
+  const ok = homes || a.homes;
+  return {
+    name: typeof r.name === "string" && PET_NAMES.includes(r.name) ? r.name : defaultName(a.id),
+    coat: typeof r.coat === "string" && a.coats.some((c) => c[0] === r.coat) ? r.coat : a.coats[0][0],
+    home: typeof r.home === "string" && a.homes.includes(r.home) && ok.includes(r.home) ? r.home : a.homes[0],
+    cloth: typeof r.cloth === "string" && CLOTHS.includes(r.cloth) ? r.cloth : DEFAULT_CLOTH,
+    collar: typeof r.collar === "string" && COLLAR_IDS.includes(r.collar) ? r.collar : (a.band ? "teal" : "red"),
+  };
+}
+/* The looks of a pet you own, from the profile. */
+export const petLookOf = (profile, animal) => petLook(obj(quartersOf(profile).pets)[animal], animal, homesOf(profile, animal));
+/* The pet in the Pet's bed place: { id (the thing's), animal, look } or
+   null. */
+export function petInPlace(profile, keyboards = [], country = "") {
+  const id = placesOf(profile, keyboards, country)[PET_PLACE];
+  const a = id ? petOfThing(id) : null;
+  return a ? { id, animal: a.id, look: petLookOf(profile, a.id) } : null;
+}
+/* Is the pet asleep at `now`? By night (9 in the evening to 7 in the
+   morning) all but the owl and the bat, which sleep by day. */
+export function petAsleep(animal, now = new Date()) {
+  const a = typeof animal === "string" ? petById(animal) : animal;
+  const h = new Date(now).getHours(), night = h >= 21 || h < 7;
+  return !!a && (a.night ? !night : night);
+}
+/* Choose the first pet and its name: the new preferences.quarters, or null
+   when it is not yours to choose (no Hut yet, already chosen, not a
+   Standard pet, a name not on the list). The pet goes to the Pet's bed
+   place when that is empty. */
+export function chooseFirstPet(profile, animal, name, keyboards = [], country = "") {
+  if (!firstPetDue(profile) || !FIRST_PETS.includes(animal) || !PET_NAMES.includes(name)) return null;
+  const q = quartersOf(profile);
+  const places = { ...obj(q.places) };
+  if (!placesOf(profile, keyboards, country)[PET_PLACE]) places[PET_PLACE] = `animal-${animal}`;
+  return { ...q, firstPet: animal, pets: { ...obj(q.pets), [animal]: petLook({ name }, animal) }, places };
+}
+/* Change a pet's looks (any of name, coat, home, cloth, collar): the new
+   preferences.quarters, or null for a pet you do not have or a home you
+   do not own. */
+export function setPetLook(profile, animal, patch) {
+  const t = thingById(`animal-${animal}`);
+  if (!t || !ownsThing(profile, t.id)) return null;
+  const p = obj(patch), cur = petLookOf(profile, animal);
+  if (p.home != null && !homesOf(profile, animal).includes(p.home)) return null;
+  const next = petLook({ ...cur, ...p }, animal, homesOf(profile, animal));
+  for (const k of ["name", "coat", "home", "cloth", "collar"]) if (p[k] != null && next[k] !== p[k]) return null;
+  const q = quartersOf(profile);
+  return { ...q, pets: { ...obj(q.pets), [animal]: next } };
 }

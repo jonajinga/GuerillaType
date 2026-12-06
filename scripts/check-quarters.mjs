@@ -63,8 +63,8 @@ const I = await import("../art/quarters/items.mjs").catch((e) => ({ err: e }));
 const RM = await import("../art/quarters/room.mjs").catch((e) => ({ err: e }));
 /* the wallpapers and floorings are drawn by the room itself (release 288) */
 const FINISHES = RM.err ? [] : [...RM.WALLPAPERS, ...RM.FLOORINGS];
-chk(!I.err && !RM.err && Q.THINGS.every((t) => [...I.ITEMS, ...FINISHES].some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err || RM.err);
-chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => ["standard", "rare", "unique"].includes(t.grade)), `Standard, Rare and Unique things, all sold (D1): ${Q.THINGS.length}`);
+chk(!I.err && !RM.err && Q.THINGS.filter((t) => t.kind !== "pet" && t.kind !== "home").every((t) => [...I.ITEMS, ...FINISHES].some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err || RM.err);
+chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => ["standard", "rare", "unique"].includes(t.grade) || (t.kind === "pet" && t.earn)), `Standard, Rare and Unique things, all sold but three earned pets (D1): ${Q.THINGS.length}`);
 chk(!Q.THINGS.some((t) => t.id === "desk-lamp"), "the desk lamp comes with the desk and is not sold (the owner, November 28, 2026)");
 chk(!Q.THINGS.some((t) => /beret/i.test(t.id + t.name)), "no beret among quarters things");
 const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/quarters-art.css"), "utf8");
@@ -559,8 +559,8 @@ if (B && built) {
     await p.click('#depot-part [data-part="quarters"]');
     await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 }).catch(() => {});
     const heads = await p.evaluate(() => ({ group: (document.querySelector("[data-depot-quarters] .depot-group__title") || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.textContent), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__state")].map((h) => h.textContent), confirm: !!document.getElementById("depot-q-confirm") }));
-    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Kinds and styles", "Art frames"]) && !heads.confirm, "the Supply Depot sells quarters in its Quarters part, in the groups' one order: Furniture, Walls and floors, Outside, Kinds and styles, and Art frames (release 253), and asks in the one sheet, with no confirmation of its own", JSON.stringify(heads));
-    const FURNITURE = ["shelf", "library", "desk", "wall", "window", "floor", "light", "pet"];
+    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Kinds and styles", "Art frames"]) && !heads.confirm, "the Supply Depot sells quarters in its Quarters part, in the groups' one order: Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames (release 253), and asks in the one sheet, with no confirmation of its own", JSON.stringify(heads));
+    const FURNITURE = ["shelf", "library", "desk", "wall", "window", "floor", "light"];
     const sold = Q.THINGS.filter((t) => FURNITURE.includes(t.place)).length;
     chk(heads.state[0] === `${sold} on sale`, "each shelf counts what is on sale in it, from the data", heads.state[0]);
     for (const sec of ["furniture", "outside"]) await p.click(`#depot-sec-q-${sec} > summary`);
@@ -653,8 +653,8 @@ if (B && built) {
       drawn: [...document.querySelectorAll("[data-cache-quarters] .cache-row")].filter((b) => b.querySelector(".qart svg")).length,
       empty: document.querySelector("[data-cache-quarters-empty]").hidden, youHidden: document.querySelector('[data-cache-panel="you"]').hidden,
     }));
-    chk(JSON.stringify(g.groups) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Kinds and styles", "Art frames"]) && g.empty && g.youHidden, `${width} px: Your cache's Quarters part lists the groups you own something in, in the one order`, JSON.stringify(g));
-    const want = [`shelf-bamboo:Bamboo shelf:Not placed`, `desk-mug:Tin mug:Not placed`, `${wp.id}:${wp.name}:Not placed`, `roof-gorilla:${Q.thingById("roof-gorilla").name}:Not placed`, `kind-tree:${Q.kindById("tree").name}:Not placed`, `style-treehut:${Q.styleById("style-treehut").name}:Not placed`, `kind-airship:${Q.kindById("airship").name}:Not placed`, `frame-oak:${Q.frameById("frame-oak").name}:Not placed`];
+    chk(JSON.stringify(g.groups) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Kinds and styles", "Art frames"]) && g.empty && g.youHidden, `${width} px: Your cache's Quarters part lists the groups you own something in, in the one order`, JSON.stringify(g));
+    const want = [`shelf-bamboo:Bamboo shelf:Not placed`, `desk-mug:Tin mug:Not placed`, `${wp.id}:${wp.name}:Not placed`, `roof-gorilla:${Q.thingById("roof-gorilla").name}:Not placed`, `animal-panther:${Q.thingById("animal-panther").name}:Not placed`, `home-cot:${Q.thingById("home-cot").name}:Your pet lives in it`, `kind-tree:${Q.kindById("tree").name}:Not placed`, `style-treehut:${Q.styleById("style-treehut").name}:Not placed`, `kind-airship:${Q.kindById("airship").name}:Not placed`, `frame-oak:${Q.frameById("frame-oak").name}:Not placed`];
     chk(g.rows.length === want.length && want.every((w) => g.rows.includes(w)) && g.drawn === g.rows.length, `${width} px: every thing you own is a row, with its drawing, its name and where it is`, JSON.stringify(g.rows));
     const sheet = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
     const rowState = (key) => p.locator(`[data-thing="${key}"] .cache-row__state`).textContent();
