@@ -1,0 +1,247 @@
+/* A keyboard of your own: a build (release K3, "The workbench, free";
+   plans/keyboards.md, "The workbench" and "Data").
+
+   A person keeps up to six builds in preferences.keyboard,
+
+     { active: "<id>", builds: [{ id, name, parts: [], settings: {...} }] }
+
+   and one of them is the keyboard under the typing text. `parts` is the
+   list of owned item ids a build wears (empty until parts are sold);
+   `settings` holds the free choices, and every one is optional:
+
+     form       one of the seven shapes of today (viz/keyboard-geometry.js)
+     keycaps    "ink" (ink and paper, whatever the desk holds) or unset
+     legend     { size, position, shifted }
+     feel       linear | tactile | clicky;  depth  shallow | normal | deep
+     light      { mode, color, brightness }
+
+   WHAT A BUILD AND THE REST COMBINE TO (the one rule): a thing a build
+   sets, the build wins; a thing it leaves unset follows what it always
+   followed. So the form follows Settings, Keyboard shape, the lights
+   follow Settings, What the keyboard lights, and the keycaps follow the
+   keyboard on the desk of the person's quarters (keyboards/skin.js)
+   unless the build chose ink and paper or Settings says Use the plain
+   keyboard. Key labels (Fading, Lowercase, Capitals, Blank, Shift),
+   the keys drawn, the layout, size, the finger colors, Keep the keyboard
+   still and Hide the keyboard while I type stay in Settings, Keyboard.
+
+   SYNC. preferences.keyboard is a map, so sync settles it part by part
+   (profiles.js stampChanges, sync/merge.js lwwFields): `active` goes to
+   the device that changed it last, and `builds` as one list to the
+   device that changed it last. After every fold the map is cleaned here
+   (cleanKeyboard): at most six builds, none twice, and an `active` that
+   names no build becomes the first.
+
+   Pure: no DOM, no storage, no imports, so profiles, the fold, the
+   workbench and the gates read one module. The seven shapes are copied
+   here from viz/keyboard-geometry.js (that module loads the layouts, too
+   much for the fold); scripts/check-workbench.mjs holds the two equal. */
+
+export const BUILDS_MAX = 6;
+export const FORMS = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
+export const FEELS = ["linear", "tactile", "clicky"];
+export const DEPTHS = ["shallow", "normal", "deep"];
+export const LEGEND_SIZES = ["small", "medium", "large"];
+export const LEGEND_POSITIONS = ["center", "top-left", "front"];
+/* The calm lights. "next" and "press" are what Settings calls the next
+   key and each key as you press it, "off" is nothing. */
+export const LIGHT_MODES = ["off", "steady", "press", "trail", "next"];
+export const LIGHT_COLORS = ["accent", "ink", "amber", "green", "blue", "violet"];
+export const BRIGHTNESS = ["dim", "medium", "bright"];
+
+/* The names a build can have: chosen from this list and never typed, as
+   a pet's name and a handle are, so nothing typed can show on a public
+   page. */
+export const BUILD_NAMES = [
+  "Everyday", "Morning", "Evening", "Weekend", "Warm-up", "Sprint", "Marathon", "Home row",
+  "Quiet hours", "Night shift", "Long haul", "Workhorse", "Practice", "Trail mix", "Corner desk", "Back porch",
+];
+
+/* What each light color is, as a CSS color. "accent" and "ink" follow the
+   site's theme; the others are mid tones that read on both. */
+export const LIGHT_CSS = { accent: "var(--accent)", ink: "var(--fg-0)", amber: "#d9a21b", green: "#6f9a1f", blue: "#3f8fa0", violet: "#7d82d6" };
+/* How much of the ring shows. */
+export const GLOW = { dim: 0.45, medium: 0.7, bright: 1 };
+/* How far a key goes down, in the drawing's units, and the press of each
+   feel (plans/keyboards.md, Switches and sound): linear goes down in 60
+   ms and up in 110, tactile in 70 with a small bump, clicky in 45 and up
+   in 150. */
+export const TRAVEL = { shallow: 2, normal: 3.5, deep: 5 };
+export const PRESS = {
+  linear: { down: 60, up: 110, easeDown: "linear", easeUp: "ease-out" },
+  tactile: { down: 70, up: 110, easeDown: "cubic-bezier(.3,1.6,.5,1)", easeUp: "ease-out" },
+  clicky: { down: 45, up: 150, easeDown: "linear", easeUp: "ease-out" },
+};
+
+/* Words for each choice, for the page and for its text equivalent. */
+export const FORM_NAMES = { staggered: "Staggered", split: "Split", matrix: "Straight columns", "split-matrix": "Split, straight columns", alice: "Alice", steno: "Steno", "steno-matrix": "Steno, straight columns" };
+export const FEEL_NAMES = { linear: "Linear", tactile: "Tactile", clicky: "Clicky" };
+export const DEPTH_NAMES = { shallow: "Shallow", normal: "Normal", deep: "Deep" };
+export const SIZE_NAMES = { small: "Small", medium: "Medium", large: "Large" };
+export const POSITION_NAMES = { center: "Center", "top-left": "Top left", front: "Front edge" };
+export const LIGHT_NAMES = { off: "Off", steady: "Steady", press: "Glow on press", trail: "Trail", next: "Next key" };
+export const COLOR_NAMES = { accent: "Site color", ink: "Ink", amber: "Amber", green: "Green", blue: "Blue", violet: "Violet" };
+export const BRIGHT_NAMES = { dim: "Dim", medium: "Medium", bright: "Bright" };
+
+const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const oneOf = (v, list) => (list.includes(v) ? v : undefined);
+const ID = /^[a-z0-9]{1,12}$/;
+
+/* The free choices, each one of its allowed values or left out. */
+export function cleanSettings(raw) {
+  const s = obj(raw), out = {};
+  const form = oneOf(s.form, FORMS); if (form) out.form = form;
+  if (s.keycaps === "ink") out.keycaps = "ink";
+  const lg = obj(s.legend), legend = {};
+  const size = oneOf(lg.size, LEGEND_SIZES); if (size) legend.size = size;
+  const position = oneOf(lg.position, LEGEND_POSITIONS); if (position) legend.position = position;
+  if (typeof lg.shifted === "boolean") legend.shifted = lg.shifted;
+  if (Object.keys(legend).length) out.legend = legend;
+  const feel = oneOf(s.feel, FEELS); if (feel) out.feel = feel;
+  const depth = oneOf(s.depth, DEPTHS); if (depth) out.depth = depth;
+  const li = obj(s.light), light = {};
+  const mode = oneOf(li.mode, LIGHT_MODES); if (mode) light.mode = mode;
+  const color = oneOf(li.color, LIGHT_COLORS); if (color) light.color = color;
+  const brightness = oneOf(li.brightness, BRIGHTNESS); if (brightness) light.brightness = brightness;
+  if (Object.keys(light).length) out.light = light;
+  return out;
+}
+
+/* The first name on the list that no build holds. */
+export function nextName(builds) {
+  const used = new Set((builds || []).map((b) => b.name));
+  return BUILD_NAMES.find((n) => !used.has(n)) || BUILD_NAMES[0];
+}
+const newId = (taken) => {
+  for (let i = 0; i < 50; i++) {
+    const id = "b" + Math.random().toString(36).slice(2, 7);
+    if (!taken.has(id)) return id;
+  }
+  return "b" + Date.now().toString(36);
+};
+
+/* One build, cleaned, or null when it is not one. */
+function cleanBuild(raw, taken, names) {
+  const b = obj(raw);
+  if (typeof b.id !== "string" || !ID.test(b.id) || taken.has(b.id)) return null;
+  const name = BUILD_NAMES.includes(b.name) && !names.has(b.name) ? b.name : nextNameFrom(names);
+  taken.add(b.id); names.add(name);
+  return { id: b.id, name, parts: Array.isArray(b.parts) ? b.parts.filter((x) => typeof x === "string" && x.length <= 60).slice(0, 40) : [], settings: cleanSettings(b.settings) };
+}
+const nextNameFrom = (names) => BUILD_NAMES.find((n) => !names.has(n)) || BUILD_NAMES[0];
+
+/* preferences.keyboard as it should be kept: at most six builds, none
+   twice, and an active build that exists. Anything that is not a map of
+   builds is no keyboard at all: null, which reads as the one default
+   build. */
+export function cleanKeyboard(raw) {
+  const k = obj(raw);
+  if (!Array.isArray(k.builds)) return null;
+  const taken = new Set(), names = new Set(), builds = [];
+  for (const r of k.builds) {
+    if (builds.length >= BUILDS_MAX) break;
+    const b = cleanBuild(r, taken, names);
+    if (b) builds.push(b);
+  }
+  if (!builds.length) return null;
+  return { active: taken.has(k.active) ? k.active : builds[0].id, builds };
+}
+
+/* The build every person starts with: one, with nothing chosen, so
+   everything follows what it followed before builds. */
+export const defaultBuild = () => ({ id: "b1", name: BUILD_NAMES[0], parts: [], settings: {} });
+
+/* The person's builds, as they stand (the default one when none is kept)
+   and the id of the active one. */
+export function buildsOf(prefs) {
+  const k = cleanKeyboard(obj(prefs).keyboard);
+  return k || { active: "b1", builds: [defaultBuild()] };
+}
+export function activeBuild(prefs) {
+  const k = buildsOf(prefs);
+  return k.builds.find((b) => b.id === k.active) || k.builds[0];
+}
+
+/* What a build comes to, with what it leaves unset taken from the
+   person's Settings: one object for the drawing, the page and the gates. */
+export function resolveBuild(prefs, build) {
+  const p = obj(prefs), b = build || activeBuild(p), s = b.settings;
+  const mode = s.light && s.light.mode ? s.light.mode : ({ next: "next", react: "press", static: "off" }[p.keyboardMode] || "next");
+  return {
+    id: b.id, name: b.name,
+    form: s.form || (FORMS.includes(p.keyboardShape) ? p.keyboardShape : "staggered"),
+    formSet: !!s.form,
+    keycaps: s.keycaps === "ink" ? "ink" : "",
+    legend: { size: (s.legend && s.legend.size) || "medium", position: (s.legend && s.legend.position) || "center", shifted: !!(s.legend && s.legend.shifted) },
+    feel: s.feel || "linear",
+    depth: s.depth || "normal",
+    light: { mode, modeSet: !!(s.light && s.light.mode), color: (s.light && s.light.color) || "accent", brightness: (s.light && s.light.brightness) || "medium" },
+  };
+}
+
+/* The look the drawing is made in (keyboardLook()'s three choices), with
+   the build's form in place of Settings' shape where the build chose one. */
+export function buildLook(prefs, baseLook, build) {
+  const r = resolveBuild(prefs, build);
+  return { ...baseLook, shape: r.form, shifted: r.legend.shifted, position: r.legend.position };
+}
+
+/* Does this profile draw the plain keyboard: Settings says so, or the
+   active build chose ink and paper? Then the keyboard on the desk lends
+   its colors to nothing (keyboards/skin.js, stats). */
+export const keepsPlain = (prefs) => obj(prefs).plainKeyboard === true || resolveBuild(prefs).keycaps === "ink";
+
+/* The sentence a screen reader gets for the drawing. */
+export function describeBuild(r, o = {}) {
+  const parts = [
+    `${FORM_NAMES[r.form]} form`,
+    `${FEEL_NAMES[r.feel].toLowerCase()} switches, ${DEPTH_NAMES[r.depth].toLowerCase()} travel`,
+    `${SIZE_NAMES[r.legend.size].toLowerCase()} legends, ${POSITION_NAMES[r.legend.position].toLowerCase()}${r.legend.shifted ? ", with shifted marks" : ""}`,
+    `lights: ${LIGHT_NAMES[r.light.mode].toLowerCase()}${r.light.mode === "steady" || r.light.mode === "press" || r.light.mode === "trail" ? `, ${COLOR_NAMES[r.light.color].toLowerCase()}, ${BRIGHT_NAMES[r.light.brightness].toLowerCase()}` : ""}`,
+  ];
+  if (r.keycaps === "ink") parts.splice(1, 0, "ink and paper caps");
+  return `${r.name}: ${parts.join("; ")}.${o.keys ? " " + o.keys : ""}`;
+}
+
+/* ---- changes, as new maps (the page keeps the old for Undo) ---------- */
+
+export function withSetting(kb, id, patch) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  return cleanKeyboard({
+    active: k.active,
+    builds: k.builds.map((b) => (b.id === id ? { ...b, settings: mergeSettings(b.settings, patch) } : b)),
+  });
+}
+/* A patch is the same shape as settings, a value of null taking one out. */
+function mergeSettings(cur, patch) {
+  const out = JSON.parse(JSON.stringify(cur || {}));
+  for (const [k, v] of Object.entries(patch)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      out[k] = { ...(out[k] || {}) };
+      for (const [k2, v2] of Object.entries(v)) { if (v2 === null) delete out[k][k2]; else out[k][k2] = v2; }
+    } else if (v === null) delete out[k];
+    else out[k] = v;
+  }
+  return out;
+}
+export function withActive(kb, id) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  return k.builds.some((b) => b.id === id) ? { ...k, active: id } : k;
+}
+/* A new build, copied from the one being made so it starts as it is,
+   with the next name on the list. Returns { kb, id }, or null at six. */
+export function withNewBuild(kb, fromId) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  if (k.builds.length >= BUILDS_MAX) return null;
+  const from = k.builds.find((b) => b.id === fromId) || k.builds[0];
+  const id = newId(new Set(k.builds.map((b) => b.id)));
+  const made = { id, name: nextName(k.builds), parts: from.parts.slice(), settings: JSON.parse(JSON.stringify(from.settings)) };
+  return { kb: { active: k.active, builds: [...k.builds, made] }, id };
+}
+/* A build taken out for good; the last one cannot be. */
+export function withoutBuild(kb, id) {
+  const k = cleanKeyboard(kb) || { active: "b1", builds: [defaultBuild()] };
+  if (k.builds.length < 2 || !k.builds.some((b) => b.id === id)) return null;
+  const builds = k.builds.filter((b) => b.id !== id);
+  return { active: k.active === id ? builds[0].id : k.active, builds };
+}
