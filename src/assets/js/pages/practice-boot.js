@@ -2786,6 +2786,7 @@ async function buildText() {
        bare title (lib/book-title.js), in the way back and the heading. */
     state._bookAlone = book.alone || book.title;
     state._bookAuthor = book.author;
+    rememberBookName(state.bookSlug, book);
     const starts = chapterPageStarts(ch);
     const pages = starts.length;
     state._totalPages = pages;
@@ -5232,6 +5233,29 @@ function renderBackLink() {
   /* A long name takes the smaller size in a phone's header, where it
      wraps to three lines (test-bar.css); the early script says so too. */
   label.toggleAttribute("data-long", label.textContent.length > 36);
+}
+
+/* The library books this browser has opened, the last thirty, by
+   name (tt:book-first): the early script in the test bar
+   (partials/practice/typing-shell.njk) names the way back from them
+   before the first paint, so the name never arrives late and moves it.
+   The early script under the stage writes the same list, and keeps the
+   caption of the page it drew there too, which this leaves as it is
+   for the same book. */
+function rememberBookName(slug, book) {
+  if (!slug || !/^[a-z0-9-]+$/.test(slug) || !book || !book.title) return;
+  try {
+    /* A visit stores nothing until the first save (storage.js). */
+    if (!localStorage.getItem("tt:profiles")) return;
+    const KEY = "tt:book-first";
+    const had = localStorage.getItem(KEY);
+    const seen = JSON.parse(had || "[]") || [];
+    const prev = seen.find((x) => x && x.s === slug) || {};
+    const e = { ...prev, s: slug, n: book.alone || book.title, t: book.title, a: book.author || "" };
+    const out = [e, ...seen.filter((x) => x && x.s !== slug)].slice(0, 30);
+    const json = JSON.stringify(out);
+    if (json !== had) localStorage.setItem(KEY, json);
+  } catch {}
 }
 
 /* Is the active session a user-imported custom text — one that was

@@ -33,7 +33,7 @@ const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
-import { genericTitles } from "./lib/book-title.js";
+import { genericTitles, titleAlone } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
 import { guideSection, fillPage as fillGuideSheets, fillOpenings, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
@@ -1409,9 +1409,14 @@ export default function (eleventyConfig) {
     return JSON.stringify((books || []).map((b) => (b.similar || []).map((o) => at.get(o.slug)).filter((i) => i != null)));
   });
   eleventyConfig.addFilter("bookFirstPageCount", (book) => (book.chapters[0] ? book.chapters[0].pages.length : 1));
+  let shellGeneric = null;
   eleventyConfig.addFilter("bookShellJson", (book) => JSON.stringify({
     slug: book.slug,
     title: book.title,
+    /* The author and the title where it stands alone, so the book's
+       page can name it for the typing test's way back (tt:book-first). */
+    author: book.author || "",
+    alone: titleAlone(book.title, book.author, shellGeneric || (shellGeneric = libraryGenericTitles())),
     chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages, c: c.c || 0, w: c.w || 0 })),
     first: book.first,
   }).replace(/</g, "\\u003c"));

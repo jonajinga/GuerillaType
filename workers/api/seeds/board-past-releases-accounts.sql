@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 159 new posts, one feature each, oldest first.
+-- 161 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -991,3 +991,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-303' AND title = 'Keyboards for your desk' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Keyboards made with partners', 'The Supply Depot can carry keyboards made with keyboard makers, sold for coins like any other, with the maker''s name on the keyboard''s own sheet. A keyboard you own stays yours, to sell back or trade, even after it is no longer sold.', 'live', '["profiles"]', NULL, NULL, 'release-307', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-307' AND title = 'Keyboards made with partners');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-307' AND title = 'Keyboards made with partners' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your place on the boards, and a longer text of the year', 'The leaderboards page opens on where you stand on the board shown, such as 12th of 1,204 this week, how far you are from the next place and the top ten, and one button for that run, such as Try for 11th. Beside your place are when the board resets and how you finished last time. Your boards: one line of up to four boards you play, from your own runs and pins. A press shows one. Change board, beside the board''s name, opens every board in one sheet: What, Which and Language, and a box that finds a board by its words, such as 60 polish or python. The boards of a kind are listed with the busiest first. An empty board says Open, with a button to take first place. A board is a real table in larger type, with Place, Typist, Speed, Accuracy and When, and Watch, Race or Try again on each row. Places far from yours fold into one row you can open, and your row is marked (you) and stays in view. Language is one list instead of a row of every language. A row of choices never wraps to a second line; when it does not fit, it scrolls sideways. Ranked runs is a short list, grouped by when each board resets. Each row has the run, your place or your best, and its goal, such as Try for 22nd. The run that needs you today is marked. From 2027 the text of the year is a whole scene from a book on the site, 5 to 10 minutes long, typed as its paragraphs. The first, for 2027, is the Mad Tea-Party from *Alice''s Adventures in Wonderland*.', 'live', '["compete","accessibility"]', NULL, NULL, 'release-310', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-310' AND title = 'Your place on the boards, and a longer text of the year');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-310' AND title = 'Your place on the boards, and a longer text of the year' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
