@@ -29,6 +29,19 @@ Release K6 of the keyboards plan (`plans/keyboards.md`).
 - The Fn layer and the knob (`keyboards/fn-layer.js`), in the workbench only: a drawn Fn key left of the space bar, second legends on keys 1 to 8 while it is held or Show the settings keys is on (brightness down and up, the light before and after, volume down and up, sound off and on), a click or the real keys 1 to 8 doing the same; the knob (a slider: arrow keys, Home, End, dragging) is drawn only when the keyboard on the desk is a 75 percent one, since the workbench's seven forms do not include one. The workbench always draws the number row.
 - Gates: `flash` runs every light, both themes, at 20 keys a second, reading the glow layer and the underglow frame by frame; `typing-perf` has the busiest lights with Effects on; `workbench`, `keyboards`, `depot`, `settings-pages`, `onscreen-keyboard` follow the new rows and the 43 keyboards.
 
+## Release 320: A test is never cut short by an update (2026-12-06)
+
+The owner, December 6, 2026: a test begun on the home page as it first loaded was replaced by a new one, usually once, on the first visit. pwa.js reloaded the page whenever a new service worker took over from an old one, and after every deploy that is the first page view, which already has this build (pages and scripts come from the network first). The number is given when it ships.
+
+- pwa.js reloads on `controllerchange` only when the page is of an older build than the worker's shell cache (`window.__cssVersion` against `gt-shell-<version>`), and while a test is going (`[data-state="running"]`) it waits until the page is hidden.
+- Gate: `upgrade` B, a test begun on the first page view after the deploy is still going after the handover.
+## Release 319: Change board, plainer (2026-12-06)
+
+The no-chips rule of `check-apple` (rule C), met in the accounts build. Provisional number.
+
+- Change board (`leaderboards.njk`, `lb/picker-ui.js`): What and Which are pop-up lists like Language (`#lb-kind`, `#lb-test`, each a `.pop` label with a native select), one under another; a change does what a chip press did (Games and Endless lead to their link panel, Service opens its page). The rows of chips, their sideways scroll and the roving Tab stop are gone, with their CSS.
+- Who sees what, on Join a class and Rival: `sees-list`, a plain list with a middle dot between the items, in place of outlined pills (`grouped-list.css`).
+- Guide: the sentence about a row of choices scrolling sideways is gone. Gates `leaderboards-hub`, `leaderboards` and `time-skill-boards` drive the selects.
 ## Release 318: Parts for your keyboard (2026-12-06)
 
 Release K5 of the keyboards plan (`plans/keyboards.md`). The number is provisional.
