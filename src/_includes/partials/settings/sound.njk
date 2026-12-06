@@ -12,7 +12,7 @@
     {{ row.toggle("pref-soundMuted") }}
     {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
     {% call row.select("pref-soundTheme", { describedby: "pref-soundTheme-credit-text" }) %}
-          {% for s in soundThemes %}{% if s.kind == "off" %}
+          {% for s in soundThemes %}{% if s.kind == "off" or s.kind == "keyboard" %}
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endif %}{% endfor %}
           <optgroup label="Made in your browser">
@@ -36,6 +36,9 @@
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endfor %}
     {% endcall %}
+    {#- The quieter sound as a key comes up, with Your keyboard only
+        (settings-boot.js shows the row when that is the key sound). -#}
+    {{ row.toggle("pref-soundRelease", { row: 'id="pref-soundRelease-row" hidden' }) }}
     {{ row.toggle("pref-errorSoundAlone") }}
     {{ row.range("pref-soundVolume", { min: 0, max: 100, step: 5, value: 50 }) }}
     {{ row.select("pref-timeWarning") }}

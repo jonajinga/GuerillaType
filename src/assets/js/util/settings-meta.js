@@ -166,6 +166,7 @@ export const DEFAULTS = {
   "pref-soundTheme": "off",
   "pref-errorSound": "thud",
   "pref-haptics": false,
+  "pref-soundRelease": true,
   "pref-timeWarning": "0",
   "pref-soundVolume": "50",
   /* The background sound (bg-sound-ui.js): off, 30%, and not with the
@@ -431,6 +432,7 @@ export const KEYWORDS = {
   "pref-bgFirstKey": "autoplay start background sound music noise",
   "pref-timeWarning": "sound timer",
   "pref-haptics": "vibration vibrate buzz haptic",
+  "pref-soundRelease": "key release sound key up keyboard switch",
   "pref-readAloud": "screen reader speech voiceover nvda jaws talkback",
   "pref-speech": "speak spoken words read aloud text to speech tts voice say dictate pronounce listen audio blind low vision",
   "pref-speechVoice": "voice speech speak text to speech tts language accent",

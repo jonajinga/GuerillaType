@@ -573,6 +573,8 @@
   "sound-preview",
   "sound-sample",
   "pref-errorSound",
+  "pref-soundRelease-name",
+  "pref-soundRelease",
   "pref-errorSoundAlone-name",
   "pref-errorSoundAlone-hint",
   "pref-errorSoundAlone",

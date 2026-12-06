@@ -4,6 +4,7 @@
 
 import { upgradeCollections } from "./engine/collection-items.js";
 import { ensureWorks } from "./engine/work-stats.js";
+import { backfillKept } from "./engine/kept-rank.js";
 
 const NS = "tt:";
 export const KEY_PROFILES = NS + "profiles";
@@ -302,9 +303,37 @@ function backfillWorks() {
   if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
 }
 
+/* The kept rank (engine/rank.js; release 999, phase 2 of plans/ranks-and-
+   honors.md) is worked out once for a profile that has readings and no
+   kept rank, from the days' readings and the runs it still lists, so
+   nobody loses a rank in the change: everyone keeps at least the rank
+   they showed. Only a browser that has a reading and some profile
+   without a kept rank pays for a parse, and it writes once, and only if
+   it changed something. A browser with no saved profile stores nothing
+   (the release-191 rule). No schema step: a profile that arrives later
+   without one (a backup, a device on an older build) takes it at the next
+   load, and a device that folds it in keeps the higher. */
+function backfillKeptRanks() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch { return; }
+  if (!raw || !raw.includes('"cur":{')) return;
+  const count = (needle) => raw.split(needle).length - 1;
+  if (count('"peak":') <= count('"kept":{"n":')) return;
+  let ps;
+  try { ps = JSON.parse(raw); } catch { return; }
+  if (!Array.isArray(ps)) return;
+  let changed = false;
+  for (const p of ps) {
+    const k = p && typeof p === "object" ? backfillKept(p) : null;
+    if (k) { p.skill.kept = k; changed = true; }
+  }
+  if (changed) writeText(KEY_PROFILES, JSON.stringify(ps));
+}
+
 export function migrate() {
   dropRetired();
   backfillWorks();
+  backfillKeptRanks();
   const meta = getMeta();
   const from = meta ? meta.version : versionWithoutMarker();
   if (meta && from === SCHEMA_VERSION) return;

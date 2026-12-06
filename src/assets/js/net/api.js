@@ -117,6 +117,11 @@ export const getMyPublic = () => apiFetch("/me/public", { quiet: true });
 export const putMyPublic = (profileId, summary, { auto = false } = {}) =>
   apiFetch("/me/public", { method: "PUT", quiet: true, body: JSON.stringify(auto ? { profileId, summary, auto: true } : { profileId, summary }) });
 export const deleteMyPublic = () => apiFetch("/me/public", { method: "DELETE", quiet: true });
+/* The kept rank (engine/rank.js; social/kept-rank-sync.js): this browser's
+   rank and its counts folded into the account's, and the folded rank
+   sent back. */
+export const putMyRank = (kept) =>
+  apiFetch("/me/rank", { method: "PUT", quiet: true, body: JSON.stringify({ rankNo: kept.n, held: kept.held }) });
 export const getMyBadges = () => apiFetch("/me/badges", { quiet: true });
 /* The account's picture (release 41b; workers/api/src/social/pictures.ts):
    one picture id, or "" for none. Sent by social/picture-account.js when
