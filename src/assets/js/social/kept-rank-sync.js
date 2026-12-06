@@ -24,6 +24,22 @@ let timer = 0;
 let busy = false;
 let last = { id: "", json: "", at: 0 };
 
+/* The last send outlives the page, for this visit (sessionStorage): each
+   page used to start with nothing sent and send an unchanged rank again,
+   once a page. It names the account, so another account signed in later
+   in the same tab sends its own. */
+const SENT_KEY = "tt:kept-rank-sent.v1";
+function readSent(uid) {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(SENT_KEY) || "null");
+    if (s && s.u === uid && typeof s.id === "string" && typeof s.json === "string" && Number.isFinite(s.at)) return { id: s.id, json: s.json, at: s.at };
+  } catch { /* storage closed: send as before */ }
+  return { id: "", json: "", at: 0 };
+}
+function writeSent() {
+  try { if (user) sessionStorage.setItem(SENT_KEY, JSON.stringify({ u: user.id, ...last })); } catch { /* storage closed */ }
+}
+
 export async function exchangeNow() {
   if (!user || busy) return null;
   const s = readSessionCache();
@@ -38,6 +54,7 @@ export async function exchangeNow() {
     const api = await import("../net/api.js");
     const res = await api.putMyRank(mine);
     last = { id: p.id, json, at: Date.now() };
+    writeSent();
     if (!res || typeof res !== "object") return null;
     const merged = mergeKept(mine, { n: res.rankNo, held: res.held });
     if (JSON.stringify(merged) === json || !keptHasData(merged)) return merged;
@@ -49,6 +66,7 @@ export async function exchangeNow() {
       return q;
     }, { id: p.id });
     last.json = JSON.stringify(merged);
+    writeSent();
     return merged;
   } catch {
     return null; /* offline, or a service from before this: the next cycle tries again */
@@ -66,6 +84,7 @@ export function startKeptRank(u) {
   const first = !user;
   user = u && u.id ? u : null;
   if (!user) return;
+  last = readSent(user.id);
   if (first) window.addEventListener("gt:synced", soon);
   soon();
 }

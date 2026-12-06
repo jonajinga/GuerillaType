@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 999: Your rank, sent once (2026-12-06)
+
+Release 316's kept-rank sync (social/kept-rank-sync.js) kept its last send in module memory, so each page load started with nothing sent and sent an unchanged rank again (PUT /me/rank), 2.5 seconds after sign-in was known. check-public-profile G ("a sync cycle that changed nothing sends nothing") failed whenever that send fell in its window, on main too. The number is given when it ships.
+
+- The last send (account, profile id, rank, time) is kept in sessionStorage under `tt:kept-rank-sent.v1`, read when the sync starts and written after each send; another account in the same tab sends its own. The privacy page lists it, with accounts.
+
 ## Release 323: Your service, where you look (2026-12-06)
 
 The number is provisional. The owner, December 6, 2026: "We need a way to show people their service score in their profile and on results cards and in other prominent common sense areas where they would expect it."
