@@ -112,3 +112,8 @@ a.glist__row:active,button.glist__row:active{background:var(--bg-3)}
 .glist--plain .glist__row{border-radius:var(--radius);padding-inline:var(--space-3)}
 .glist--plain .glist__row::before{display:none}
 .glist--plain .glist__title{padding-inline:var(--space-3)}
+
+/* What the other person sees, as a short list (release 295): small, plain
+   chips under a note, wrapping onto more lines rather than cutting. */
+.sees-chips{display:flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2);margin:var(--space-2) 0 0;padding:0 var(--space-4);list-style:none}
+.sees-chips li{margin:0;padding:2px var(--space-3);border:1px solid var(--rule);border-radius:999px;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1);overflow-wrap:anywhere}

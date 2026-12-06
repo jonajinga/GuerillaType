@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 295: Who sees what, plainly (2026-12-06)
+
+Item 3 of the tidying wave. What another person sees about you stays on the page, as a short list; only the explanation moved into the i box.
+
+- Rival: "You and your rival see these about each other:" and a list of five items (Rank, Codename, Speed this week, Change since last week, Practiced today), `ul.sees-chips` named by its note. The rest of the old paragraph, that being rivals gives neither of you a way to write to the other, is in the i box's "Nothing to send".
+- Class join: "Your teacher sees:" and a list of four (Lessons passed, Speed and accuracy, Minutes this week, Five weakest keys). The repeat after joining is gone; "Nothing you type, and nobody else in the class" and "from this browser's profile" are in the i box.
+- Account: the notes are one clause each ("Off: runs are not sent and do not count.", "Without an account, your progress stays in this browser, and a class code still works.", "There is no password, and your name here is a generated codename."); that entries on a board stay is in the Boards row of the i box.
+- Gates changed: `classes` (the list, the i box, the new notes) and `rival` (new checks).
+
 ## Release 294: Plainer library pages (2026-12-06)
 
 The second of the tidying wave (TODO.md, "plainer pages", item 2).
