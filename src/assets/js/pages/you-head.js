@@ -30,7 +30,8 @@ import { fillDisc, setDiscPatch } from "../social/person.js";
 import { shownPicture, pictureChosen, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
-import { rankOfLevel, nextRankText } from "../engine/rank.js";
+import { nextRankText, paceLine } from "../engine/rank.js";
+import { ownShown } from "../engine/kept-rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
 import { speedText, speedUnit, speedValue, speedUnitOf, ruleText } from "../util/speed-unit.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
@@ -103,21 +104,25 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
        the next one's threshold under the speed. The picture has no
        patch then (release 252: one insignia per person), except while
        a nameplate hides that line (paintDepotHead). */
-    const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+    const shown = cur && cur.l >= 1 ? ownShown(p) : null;
+    const rank = shown ? shown.rank : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
     fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || !plateShown(head) });
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
+    /* The quiet second line: the pace when it is another rank than the
+       kept one ("Typing at Squad Leader pace this week"). */
+    const pace = paceLine(shown);
     /* The rank before the codename is the way to the ranks page
        (release 229), its insignia as tall as the letters; without a
        codename the rank stands alone, the level under it. */
     if (handle) {
       setCodename(name, handle, rank && rank.n);
-      sub.textContent = [level, days].filter(Boolean).join(" · ");
+      sub.textContent = [level, days, pace].filter(Boolean).join(" · ");
     } else if (rank) {
       name.textContent = "";
       name.append(rankTag(rank.n));
-      sub.textContent = [level, days].filter(Boolean).join(" · ");
+      sub.textContent = [level, days, pace].filter(Boolean).join(" · ");
     } else {
       name.textContent = level || days;
       sub.textContent = level ? days : "";
@@ -147,7 +152,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       else { val.textContent = String(speedValue(sp, unit)); u.textContent = speedUnitOf(unit); }
       /* The next rank's threshold, after the tile's line ("Last 30
          days. Courier at 40 wpm."); nothing at the top rank. */
-      const next = rank ? nextRankText(cur.l, (w) => ruleText(w, unit)) : "";
+      const next = rank ? nextRankText(rank.from, (w) => ruleText(w, unit)) : "";
       head.querySelector("[data-you-speed-sub]").textContent = next ? `Last 30 days. ${next}.` : "Last 30 days";
       head.querySelector("[data-you-streak]").textContent = streak.toLocaleString();
       head.querySelector("[data-you-streak-unit]").textContent = streak === 1 ? "day" : "days";

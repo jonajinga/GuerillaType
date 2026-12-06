@@ -273,8 +273,15 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
   const forged = { ...x, depot: { ...D.depotOf(x), sold: { "frame-rope@nope": { item: "frame-rope", at: t(5).toISOString() }, "frame-rope": { item: "frame-rope", at: "2020-01-01T00:00:00.000Z" }, "neck-tags": { item: "neck-tags", at: t(5).toISOString() } } } };
   chk(D.owns(forged, "frame-rope") && D.ledgerOf(forged, t(5)).balance === D.ledgerOf(x, t(5)).balance, "a sale of no purchase, of another item, or before its purchase counts nothing");
   /* earned gear is never sold back (B18) */
-  const legend = { ...P, skill: { peak: 40 } };
+  const legend = { ...P, skill: { peak: 40, kept: { n: 12, held: {} } } };
   chk(D.owns(legend, "effect-aurora") && D.sellable(legend, "effect-aurora", NOW).reason === "earned", "gear earned by a feat is never sold back");
+  /* The Aurora follows the kept rank (release 999): a level that was once high earns nothing alone, and the one-time backfill gives a profile that had reached Legend the rank, so it keeps the item. */
+  const lvl = { ...P, skill: { peak: 40, tracks: {}, days: {} } };
+  chk(!D.owns({ ...P, skill: { peak: 40, kept: { n: 11, held: {} } } }, "effect-aurora") && !D.owns(lvl, "effect-aurora"), "the Aurora needs the Legend rank kept, not a high level alone");
+  const KR = await import("../src/assets/js/engine/kept-rank.js");
+  const grand = { ...P, skill: { peak: 33, tracks: { "qwerty|keyboard": { cur: { x: 1, w: 90, l: 19, p: [0, 0, 0, 0], at: 1 } } }, days: {} } };
+  const kk = KR.backfillKept(grand);
+  chk(kk && kk.n === 12 && D.owns({ ...grand, skill: { ...grand.skill, kept: kk } }, "effect-aurora"), "a profile that once reached level 32 keeps the Aurora through the backfill");
   /* a traded item waits a day (B18), then is sold once per copy (B23e) */
   const traded = { ...P, depot: { bought: {}, banked: {}, drops: {}, trades: { tr0001: { at: t(0).toISOString(), in: ["neck-tags"], out: [], coins: -30 } } } };
   chk(D.sellable(traded, "neck-tags", t(60)).reason === "cooldown" && D.sellable(traded, "neck-tags", t(24 * 60 + 1)).ok && D.sellable(traded, "neck-tags", t(24 * 60 + 1)).coins === 25, "an item from a trade waits 24 hours, then sells back for half its grade's price");

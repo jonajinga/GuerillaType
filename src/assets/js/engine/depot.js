@@ -278,8 +278,11 @@ export function cleanTrade(id, t) {
    Signal flare frame for a 100-day streak, the Aurora for reaching Legend
    rank. Each is read from what the profile already keeps: the longest
    streak (the achievements' rule: the daily record or the lifetime count,
-   whichever is longer, and the badge if it was earned), and the highest
-   level ever shown (skill.peak), so a feat once done stays done. */
+   whichever is longer, and the badge if it was earned), and the kept rank
+   (skill.kept, engine/rank.js: Legend is earned with ten runs and never
+   lost, so a feat once done stays done). A profile whose highest level
+   had reached Legend's before ranks were kept is given the rank when it loads
+   (engine/kept-rank.js), so nobody loses the Aurora. */
 const LEGEND = rankById("legend");
 function longestStreak(p) {
   const d = obj(p.daily);
@@ -294,7 +297,7 @@ function longestStreak(p) {
 const hasBadge = (p, id) => Array.isArray(p.achievements) && p.achievements.includes(id);
 export const FEATS = Object.freeze({
   "frame-flare": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
-  "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(p.skill).peak) || 0) >= (LEGEND ? LEGEND.from : 32) },
+  "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(obj(p.skill).kept).n) || 0) >= (LEGEND ? LEGEND.n : 12) },
 });
 /* The Revolutionary items this profile has earned. */
 export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));

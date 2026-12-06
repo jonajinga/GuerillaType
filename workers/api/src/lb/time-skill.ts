@@ -10,6 +10,7 @@ import {
 import { levelFor } from "../../../../src/assets/js/engine/skill.js";
 import { ensureDefaults, notOptedOut } from "../social/defaults.js";
 import { postingOff } from "./posting.js";
+import { keepRankStep } from "../social/ranks.js";
 import type { Env } from "../env.js";
 
 /* Time typed and Skill (release 88; plans/boards.md, "Release 88, Time
@@ -163,6 +164,9 @@ export async function recordSkill(
       .bind(userId, lang, layout).first<{ level: number | null; wpm: number }>();
     const before = prev ? (prev.level ?? 1 + Math.floor(Math.max(0, prev.wpm) / 5)) : 0;
     const level = levelFor(s.wpm, before);
+    /* The kept rank counts this run at this level (social/ranks.ts), before
+       the track's row moves. */
+    await keepRankStep(env, userId, level);
     await env.DB.prepare(
       `INSERT INTO lb_skill (lang, layout, user_id, xp, wpm, runs, at, level)
          SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?3)

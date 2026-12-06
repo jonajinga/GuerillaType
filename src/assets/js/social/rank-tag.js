@@ -15,22 +15,19 @@
    flags; social/name-flags.js): "Scout BrassKestrel482" and a 16 by 12
    flag on the same line, named for a screen reader. */
 
-import { rankByNo, rankOfLevel, nextRankText } from "../engine/rank.js";
+import { rankByNo, nextRankText, paceLine } from "../engine/rank.js";
+import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg, patchSvg } from "../og/rank-art.js";
 import { getActive } from "../profiles.js";
-import { mainTrack } from "../engine/skill-summary.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { ownFlag, flagOfHandle, flagNode } from "./name-flags.js";
 
-/* Your own rank, from this browser's level: the level of the track used
-   most lately, as You and Stats count it. */
+/* Your own rank, from this browser: the rank kept in the open profile
+   (engine/rank.js), earned by ten qualifying runs and never lost. */
 export function ownRankNo() {
   try {
-    const p = getActive();
-    const tid = p && mainTrack(p);
-    const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
-    const r = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
-    return r ? r.n : null;
+    const s = ownShown(getActive());
+    return s ? s.rank.n : null;
   } catch { return null; }
 }
 
@@ -121,21 +118,27 @@ export function patchNode(rankNo) {
 
 /* Your own rank, large (You and Stats): the 48 px insignia, the rank's
    name and where the next one begins ("Courier at 40 wpm"), from this
-   browser's own level (engine/skill.js), in both builds. `el` holds
-   [data-rank-own-mark], [data-rank-own-name] and [data-rank-own-next];
-   it is hidden while there is no level. `speed` writes a speed in the
-   person's unit (util/speed-unit.js speedText). */
-export function paintOwnRank(el, level, speed) {
+   browser's kept rank (engine/rank.js), in both builds, and under them
+   the pace when it is another rank ("Typing at Squad Leader pace this
+   week"). `el` holds [data-rank-own-mark], [data-rank-own-name],
+   [data-rank-own-next] and [data-rank-own-pace]; it is hidden while
+   there is no level (`level` 0). `profile` is the open one by default.
+   `speed` writes a
+   speed in the person's unit (util/speed-unit.js speedText). */
+export function paintOwnRank(el, level, speed, profile = getActive()) {
   if (!el) return null;
-  const r = rankOfLevel(level);
+  const s = level ? ownShown(profile) : null;
+  const r = s && s.level ? s.rank : null;
   el.hidden = !r;
   if (!r) return null;
   el.dataset.rank = r.id;
   const q = (k) => el.querySelector(`[data-rank-own-${k}]`);
   q("mark").innerHTML = insigniaSvg(r.n, { size: 48 });
   q("name").textContent = r.name;
-  const next = nextRankText(level, speed);
+  const next = nextRankText(r.from, speed);
   q("next").textContent = next || "The highest rank";
+  const pace = q("pace");
+  if (pace) { pace.textContent = paceLine(s); pace.hidden = !pace.textContent; }
   return r;
 }
 

@@ -88,7 +88,7 @@ console.log("## A. Rank speeds never round up");
   };
   const r = F.fieldReport(p, "2026-11-23", { now: new Date(2026, 11, 1), speed: (w) => U.speedText(w) });
   const line = r && r.body.find((x) => /begins at/.test(x));
-  chk(line === "You held the rank of Lookout. Scout begins at 30 wpm. Your measured speed is 29.60 wpm.", "the field report at 29.6 wpm says 29.60, not 30, beside Scout's 30", line);
+  chk(line === "Your pace held at Lookout. Scout begins at 30 wpm. Your measured speed is 29.60 wpm.", "the field report at 29.6 wpm says 29.60, not 30, beside Scout's 30", line);
   const src = read("src/assets/js/pages/ranks-page.js");
   chk(/floorText\(wpm, unit\)/.test(src) && /gapText\(wpm, floor, unit\)/.test(src) && !/Math\.ceil\(floor - wpm\)/.test(src), "the Ranks page writes your speed with floorText and the way to go with gapText");
 }
