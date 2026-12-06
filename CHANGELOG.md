@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 313: One count for a run, its replay and its chart (2026-12-06)
+## Release 314: One count for a run, its replay and its chart (2026-12-06)
 
 The owner's report of December 6, 2026: a 60-second board run showed 100% on its card and 99% in its replay, the replay still read "Matches the shared numbers", the chart marked two errors beside a character line of 0 incorrect, 0 extra and 0 missed, and the replay's speed was 83.76 beside the chart's 83.77.
 
@@ -26,6 +26,7 @@ The owner's report of December 6, 2026: a 60-second board run showed 100% on its
 - The verdict: "Matches the shared numbers" now means the replay's speed to two places and its accuracy rounded down are the card's, not within a point (WPM_TOLERANCE and ACC_TOLERANCE are gone). A run not ended by its bell is known to within the log's millisecond, and that is all it is allowed. A link made before release 257 (a whole-number speed) is read in its own terms, the speed rounded as it was then or counted by every correct keystroke as before release 241, and the page says "Made before release 257; its numbers were counted the old way" rather than a match. State carries wpmShown and accuracyShown.
 - The character line: it counts the text as it stood at the end, so a wrong key taken back vanished from it while accuracy and the chart still counted it. It now ends with, when a run fixed any, how many wrong keys were fixed, the word the card's Mistakes line and Stats use (leftIn), so the line accounts for every wrong key. The guide says so.
 - The clock: before it plays, a replay's countdown is the test's own length. The owner saw a 30-second run's replay read "31 seconds left", from the same stretched bell; holding a timed run to its bell fixes it, and gate M pins it.
+- The card's own accuracy: practice-boot.js roundRun rounded accuracy to the nearest tenth before the card, the link, lessons, goals and bests read it, so 96.97% (64 of 66) read 97.0 and shared as 97 over a replay of 96. It now rounds down (shownAccuracy, release 241); speed, raw and consistency keep the nearest tenth. Runs already stored are not rewritten. check-share-replay A pins it.
 - Gates: check-share-replay (a 60-second run with two fixed keys: speed, accuracy and the character line agree between card, chart and replay, a one-point difference is not a match, an old link says so), check-leaderboards and check-stats-history follow the rounding and the fifth count.
 
 ## Release 312: The keyboard lets go (2026-12-06)

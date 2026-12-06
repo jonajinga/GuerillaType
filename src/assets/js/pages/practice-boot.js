@@ -4173,9 +4173,14 @@ function roundRun(result) {
      which is converted before it is rounded (cardSpeed). */
   if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
   if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
-  for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
+  for (const k of ["wpm", "raw", "consistency"]) {
     if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
   }
+  /* Accuracy is rounded down, never to the nearest (release 241,
+     number-look.js shownAccuracy): 96.97% is 96.9, not 97.0, so the card
+     and the link never say more than the keys were, and the replay of the
+     same keys reads the same. */
+  if (Number.isFinite(result.accuracy)) result.accuracy = Number(shownAccuracy(result.accuracy, true));
 }
 
 /* The end of a run: the voice stops and the hands rest. */

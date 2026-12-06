@@ -312,6 +312,25 @@ function recount(entries, target, k) {
     "A. and replaying the log on paper gives the screen the typist saw",
     `paper ${whole.correct}/${whole.incorrect} vs screen ${live.correct}/${live.incorrect}`);
 }
+/* The card rounds accuracy down (release 241), never to the nearest: a
+   64 of 66 run is 96.97%, which reads 96.9 on the card and 96 in its link,
+   and the log read back by the engine's own walk says the same. */
+{
+  const { analyseRun } = await import("../src/assets/js/engine/metrics.js");
+  const { shownAccuracy } = await import("../src/assets/js/util/number-look.js");
+  const truth = analyseRun(LOG.entries, TARGET, { prefs: {}, mode: "words" });
+  const cardAcc = await page.evaluate(() => (Array.from(document.querySelectorAll(".results__metric"))
+    .find((m) => /accuracy/.test(m.textContent)).querySelector(".results__value").textContent || "").trim());
+  chk(Number(QUERY.get("acc")) === Number(shownAccuracy(truth.accuracy, false)),
+    "A. the link's accuracy is the log's, rounded down", `${QUERY.get("acc")} vs ${truth.accuracy.toFixed(3)}`);
+  chk(parseFloat(cardAcc) === Number(shownAccuracy(truth.accuracy, true)),
+    "A. and the card's is the log's, rounded down to the tenth, never up", `${cardAcc} vs ${truth.accuracy.toFixed(3)}`);
+}
+{
+  const { shownAccuracy } = await import("../src/assets/js/util/number-look.js");
+  chk(shownAccuracy((64 / 66) * 100, true) === "96.9" && shownAccuracy((64 / 66) * 100, false) === "96",
+    "A. a 64 of 66 run is 96.9 on the card and 96 in its link", `${shownAccuracy((64 / 66) * 100, true)} and ${shownAccuracy((64 / 66) * 100, false)}`);
+}
 chk(!FRAG.get("o"), "A. the run used the default preferences (no o in the fragment)", FRAG.get("o") || "(absent)");
 
 // =============================================================== B
