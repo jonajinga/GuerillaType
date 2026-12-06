@@ -287,7 +287,7 @@
 .rk-start__note[hidden]{display:none}
 .rk-start .glist__footnote{margin:0;text-align:center}
 
-/* Service, the effort board (release 999; src/leaderboards-service.njk):
+/* Service, the effort board (release 311; src/leaderboards-service.njk):
    room between your week, the board and the rules. */
 .svc .lb__board{margin-top:var(--space-6)}
 .svc .lb__heading{margin-bottom:var(--space-2)}
