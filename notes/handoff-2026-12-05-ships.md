@@ -6,18 +6,18 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 305 are live (c68912e00, December 6, morning). 288 and 299 to 304 are the Quarters session's; 289 to 298 and 305 are this session's.
+Releases through 310 are live (78f44ba5b, December 6, morning). 288 and 299 to 304 and 306 to 308 are the Quarters session's; 289 to 298, 305, 309 and 310 are this session's. 309 is whole quotes on author pages and a book page that holds still while it loads; 310 is the boards redesign (your place first, Change board in a sheet, Ranked runs as a compact list).
 
 ## Ready to ship
 
-The Quarters session ships 306 to 308 next; these follow, numbered at ship time:
+1. **311, Service** (`task/service-2`, /home/user/gt-service): the effort board, coin milestones, one count of time typed. Migration `0080_service.sql`; the Worker deploys and applies it on push. Merged with 310; the picker opens Service's own page when chosen (294f61ecf), since 310's picker had no place for a kind with no boards of its own. Gates in both builds; leaderboards-hub rerun after the fix.
 
-1. `task/faults-book` (/home/user/gt-faults): whole quotes on author pages (the five shortest, never cut), and a book page that holds still while it loads (tape class and caption from the first paint, the way back named from `tt:book-first`, which is written only after the first save, by the test and by the book's own page). Gated in both builds.
-2. `task/boards-redesign-2` (/home/user/gt-boards): your place first on the leaderboards, one board at a time, Change board opens the finder in a sheet, Language as one list; Ranked runs as a compact list by reset. Under every calm ceiling (none raised; Ranked runs sits exactly at its word ceilings). Gated in both builds with a local Worker. For the owner: Ranked runs no longer says what it takes to climb (no room under the ceiling); the gap to the next place is on the Leaderboards place card.
+## In progress (numbered at ship time)
 
-## In progress
-
-- `task/service-2` (an agent): Service, the effort board, coin milestones, one count of time typed. Needs a D1 migration and a Worker deploy when it ships.
+- `task/pb-fixes` (/home/user/gt-pb-fixes, an agent): TODO.md "three fixes from a personal best": the label on its own line, the Depot cursor and the Settings cursor style as one choice, the Depot celebration no longer cut off by fireworks.
+- `task/kept-rank` (/home/user/gt-kept-rank, an agent): plans/ranks-and-honors.md phase 2, the kept rank, migration `0081_kept_rank.sql` (the number agreed with the Quarters session).
+- `task/replay-match` (/home/user/gt-replay, an agent): the owner's report, relayed by the Quarters session: a board replay showed 99% against the card's 100%, still read "Matches the shared numbers" (a point's tolerance), its chart marked two errors its character line did not count, and 83.76 against 83.77 wpm. One computation for all four, and "Matches" only when exact.
+- The Quarters session ships K2 as 312 unless one of these lands first; K2 touches the results card and Settings, Keyboard, as pb-fixes does, so the second to ship merges the first.
 
 ## Decided while the owner was away
 
@@ -30,9 +30,10 @@ The Quarters session ships 306 to 308 next; these follow, numbered at ship time:
 ## Next, after the ships
 
 - The four saved branches.
+- Service's follow-ups: a shared race begun again or left reports nothing; the dispatcher's time is not in Stats' daily totals; the shared-race result card lacks the milestone line.
+- Sweeps 2, 6 and 7; the page-weight plan; the Bierce chapter table.
 - The Quarters session raised the Depot's calm ceiling for walls and floors (0fa6b4bfa), against the rule that ceilings only go down. Raise it with the owner.
-- The Depot cursor and the cursor style setting (TODO.md, "Three fixes from a personal best").
-- Shelves phase 1, ranks phase 2, the compound's design board (plans/quarters.md).
+- The compound's design board (plans/quarters.md). The shelves stay with the Quarters session (QW3).
 
 ## Boards for the owner
 
