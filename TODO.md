@@ -30,6 +30,10 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
+## Next: a board run's replay and its card agree (6 December 2026)
+
+The owner's screenshots of a 60-second board run, December 6, 2026: the card says 100% accuracy and the replay says 99% for the same run, yet the replay reads "Matches the shared numbers", because `share/replay.js` allows a point either way (`ACC_TOLERANCE`, `WPM_TOLERANCE`). The speed chart marks two errors while the character line under the replay says 0 incorrect, 0 extra and 0 missed, since it counts only what stood at the end. The replay says 83.76 wpm and the chart 83.77. The fix: one calculation for the card, the replay and the chart; accuracy counts every keystroke, so a run with corrected mistakes never shows 100%; the match check compares exact numbers; and the character line adds the mistakes corrected, so it agrees with the chart's marks.
+
 ## Next: GuerillaCoin from achievements, challenges and leaderboards (29 November 2026)
 
 The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 shipped as release 206 on November 29, 2026; C2 (season honors) follows the dictionary page and needs accounts.

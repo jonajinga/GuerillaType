@@ -1,6 +1,6 @@
 ## GuerillaCoin
 
-Missions, campaigns, achievements, and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your quarters in the [Supply Depot](/you/depot/), in You, and nothing they buy changes how the site works.
+Missions, campaigns, achievements, [Service](#service) milestones, and supply drops earn **GuerillaCoin**. Coins are earned, never bought: no coin is ever sold for money, and the site takes no payments of any kind. They buy gear for your picture and things for your quarters in the [Supply Depot](/you/depot/), in You, and nothing they buy changes how the site works.
 
 **Earning.** A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](#missions) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps.
 

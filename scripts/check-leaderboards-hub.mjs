@@ -92,13 +92,14 @@ console.log("\n## A. The kinds");
   /* The owner's order (December 1, 2026): Timed, Words, Daily, Weekly,
      Year, Quotes, Code, Games; Endless, Skill and Time typed after, so
      every board stays three choices away. Service joins after Words
-     when its board exists. */
-  chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["Timed", "Words", "Daily", "Weekly", "Year", "Quotes", "Code", "Games", "Endless", "Skill", "Time typed"]), "eleven kinds, in the owner's order", KINDS.map((k) => k.name).join(" | "));
+     (release 311). */
+  chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["Timed", "Words", "Service", "Daily", "Weekly", "Year", "Quotes", "Code", "Games", "Endless", "Skill", "Time typed"]), "twelve kinds, in the owner's order, Service after Words (release 311)", KINDS.map((k) => k.name).join(" | "));
   const all = KINDS.flatMap((k) => k.tests || []);
   const twice = all.filter((t, i) => all.indexOf(t) !== i);
   const missing = TEST_IDS.filter((t) => !all.includes(t));
   chk(!twice.length && !missing.length && all.filter((t) => !EXTRA.includes(t)).length === TEST_IDS.length, `every board's test is in exactly one kind (${TEST_IDS.length})`, JSON.stringify({ twice, missing }));
   chk(KINDS.filter((k) => k.link).map((k) => k.id).join() === "games,endless" && KINDS.filter((k) => k.own).map((k) => k.id).join() === "skill,time-typed", "Games and Endless lead to pages; Skill and Time typed are boards of their own");
+  chk(KINDS.filter((k) => k.href).map((k) => `${k.id} ${k.href}`).join() === "service /leaderboards/service/" && !KINDS.find((k) => k.id === "service").tests, "Service opens its own page (release 311), with no board of this page");
   let ok = true;
   for (const t of TEST_IDS) if (kindOfTest(t) !== KINDS.find((k) => k.tests && k.tests.includes(t)).id) ok = false;
   chk(ok && kindOfBoard("time-60-pl") === "timed" && kindOfBoard("daily-pl") === "daily" && kindOfBoard("skill-pl") === "skill" && kindOfBoard("time-typed") === "time-typed" && kindOfBoard("code-py") === "code", "a board, in any language, is of its kind");
@@ -154,6 +155,8 @@ console.log("\n## S. Where you stand, in words, and finding a board (release 275
     && find("storm", { lang: "en", links }) === "/leaderboards/games/?board=g1" && find("zzzz", { lang: "en" }) === "" && find("", { lang: "en" }) === "",
     "a board found by words: 60 polish, python, daily (in your language), text of the year, 500 words german, a game by its name, nothing for nonsense",
     JSON.stringify([find("60 polish", { lang: "en" }), find("python", { lang: "en" }), find("daily", { lang: "pl" })]));
+  chk(find("service", { lang: "en" }) === "/leaderboards/service/" && find("effort", { lang: "en" }).split(",")[0] === "/leaderboards/service/" && KINDS.find((k) => k.id === "service").href === "/leaderboards/service/",
+    "Service (release 311) is found by its name, first for effort (Time typed after it), and leads to its own page", find("service", { lang: "en" }));
   chk(JSON.stringify(periodTabs(boardSpec("time-60")).map((t) => t.name)) === JSON.stringify(["This week", "This season", "All time"]) && periodTabs(boardSpec("daily-pl"))[0].name === "Today"
     && periodTabs(boardSpec("weekly"))[0].name === "This week" && periodTabs(boardSpec("year"), "2026")[0].name === "2026", "the period's tabs: This week, This season and All time; Today; This week; the year");
 }
@@ -464,6 +467,8 @@ if (B && built && API) {
     chk(await p.evaluate(() => !document.getElementById("lb-link").hidden && document.getElementById("lb-board").hidden && /leaderboards\/games\//.test(document.getElementById("lb-link-a").getAttribute("href"))), "Games leads to its page");
     await p.click('#lb-kind [data-kind="endless"]');
     chk(await p.evaluate(() => /leaderboards\/endless\//.test(document.getElementById("lb-link-a").getAttribute("href")) && /kind=endless/.test(location.search)), "Endless too");
+    await Promise.all([p.waitForURL(/\/leaderboards\/service\//, { timeout: 15000 }).catch(() => {}), p.click('#lb-kind [data-kind="service"]')]);
+    chk(/\/leaderboards\/service\/$/.test(await p.evaluate(() => location.pathname)), "Service (release 311) opens its own page", await p.evaluate(() => location.pathname));
     await ctx.close();
   }
   {

@@ -11,6 +11,9 @@ import { countUp } from "../fx/count-up.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { readLog, PIECE_MS } from "../engine/active-time.js";
+import { FLAG_WPM } from "../engine/limits.js";
+import { reportService } from "../service-report.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
@@ -62,7 +65,9 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil } from "../viz/live-keyboard.js";
+import { blankLetters } from "../viz/key-fade.js";
+import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater } from "../keyboards/skin.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
@@ -1764,6 +1769,95 @@ function saveSpotOfRun() {
 }
 addEventListener("pagehide", saveSpotOfRun);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
+
+/* One measure of time typing (release 311; engine/active-time.js): each
+   run's active time, a gap between keys counted as one second at most
+   and a pause as nothing, read from the engine's keystroke log. It goes
+   to the profile's totals (Stats), to Service (service-report.js) and to
+   site totals, once: when the run ends (handleFinish), when it is begun
+   again (boot), or when the page is closed with it still going. A long
+   run reports a piece about every half hour of typing as it goes
+   (meterTick), and its end only the rest, so no run is dropped for being
+   long. A meter is kept for each engine: what its pieces have sent. */
+const meters = new WeakMap();
+function meterOf(e) {
+  if (!e) return null;
+  let m = meters.get(e);
+  if (!m) { m = { next: 0, ms: 0, chars: 0, keys: 0, ok: 0, secs: 0, closed: false }; meters.set(e, m); }
+  return m;
+}
+const meterInfo = () => ({ mode: state.mode, lang: state.mode === "letters" ? lettersListId() : state.language, layout: state.layout });
+/* The keys, right keys, characters and seconds of an engine since its
+   last piece, and the accuracy and whether the speed is a person's. */
+function meterSpan(e, m) {
+  const keys = Math.max(0, (Number(e.totalKeystrokes) || 0) - m.keys);
+  const okNow = (Number(e.correctKeys) || 0) - (Number(e.autoCorrect) || 0);
+  const ok = Math.max(0, okNow - m.ok);
+  const chars = Math.max(0, (Number(e.correctChars) || 0) - m.chars);
+  const secsNow = Math.max(0, Math.floor(((e._pauseAt || e.now()) - e.startTs) / 1000));
+  const secs = Math.max(0, secsNow - m.secs);
+  const acc = keys > 0 ? Math.max(0, Math.min(100, (ok / keys) * 100)) : 0;
+  const suspect = secs > 0 && (chars / 5) / (secs / 60) > FLAG_WPM;
+  return { keys, ok, okNow, chars, secs, secsNow, acc, suspect };
+}
+function meterTick() {
+  const e = engine;
+  if (!e || !e.running || e.finished || !e.startTs) return;
+  const m = meterOf(e);
+  if (m.closed) return;
+  const r = readLog(e.keylog, m.next);
+  if (r.ms < PIECE_MS) return;
+  const sp = meterSpan(e, m);
+  if (!sp.suspect) sendRecord({ outcome: "piece", ...meterInfo(), chars: sp.chars, keys: sp.keys, seconds: sp.secs, active: r.ms / 1000 });
+  reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: false, profileId: runProfileId || undefined });
+  Object.assign(m, { next: r.next, ms: m.ms + r.ms, chars: Number(e.correctChars) || 0, keys: Number(e.totalKeystrokes) || 0, ok: sp.okNow, secs: sp.secsNow });
+}
+setInterval(meterTick, 60000);
+/* A run that ends as no run: begun again ("restart"), or left with the
+   page ("time"). Its active time since the last piece is reported. */
+function meterLeave(outcome) {
+  const e = engine;
+  if (!e || !e.running || e.finished || !e.startTs) return;
+  const m = meterOf(e);
+  if (m.closed) return;
+  m.closed = true;
+  const r = readLog(e.keylog, m.next);
+  const sp = meterSpan(e, m);
+  if (!sp.suspect) sendRecord({ outcome, active: r.ms / 1000 });
+  else if (outcome === "restart") sendRecord({ outcome });
+  if (r.ms > 0) reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: true, profileId: runProfileId || undefined });
+}
+addEventListener("pagehide", () => { if (engine && engine.host && engine.host.dataset.state === "running") meterLeave("time"); });
+/* A finished run's active time, once: the pieces sent and the rest of
+   its log. Kept on the result for the recorder (`activeMs`) and for
+   what handleFinish sends (`_meter`). */
+function meterFinish(result) {
+  if (result._meter) return;
+  const m = meterOf(engine) || { next: 0, ms: 0, chars: 0, keys: 0, ok: 0, secs: 0 };
+  const rest = m.closed ? { ms: 0, even: false, keys: 0 } : readLog(result.keylog, m.next);
+  m.closed = true;
+  result._meter = { rest, sent: { ...m } };
+  result.activeMs = m.ms + rest.ms;
+}
+/* A finished (or failed) run's rest, to Service, and for a failed run
+   to site totals too (a finished run's record goes with its numbers,
+   below). Once a run. */
+function reportRunTime(result, { failed = false } = {}) {
+  if (!result._meter || result._serviceDone) return;
+  result._serviceDone = true;
+  const { rest, sent } = result._meter;
+  const keys = Math.max(0, (Number(result.chars) || 0) - (sent.keys || 0));
+  const okAll = Math.round(((Number(result.accuracy) || 0) / 100) * (Number(result.chars) || 0));
+  const ok = Math.max(0, okAll - (sent.ok || 0));
+  /* The rest's own accuracy when pieces went before it; the run's own
+     otherwise, as the card shows it. */
+  const acc = sent.keys > 0 ? (keys > 0 ? (ok / keys) * 100 : 0) : Number(result.accuracy) || 0;
+  if (failed && !result.suspect && rest.ms > 0) sendRecord({ outcome: "time", active: rest.ms / 1000 });
+  if (!(rest.ms > 0)) return;
+  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined });
+  result._service = got.b;
+  result._serviceLine = failed ? null : got.line;
+}
 
 function sameTarget(a, b) {
   if (Array.isArray(a) || Array.isArray(b)) {
@@ -3648,7 +3742,7 @@ function startEngine(target) {
     },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
+    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -3891,6 +3985,11 @@ function startEngine(target) {
     setKeyboardMode(prefs.keyboardMode);
     setKeyboardSize(prefs.keyboardSize);
     setKeyboardStill(prefs.keyboardStill === true);
+    /* Fading labels: which letters are learned, read once here, from the
+       same numbers the key map in Stats reads (viz/key-fade.js). The
+       hidden board waits for the run's first key. */
+    setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
+    setKeyboardHidden(prefs.keyboardHidden === true);
     /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
        the kept skin at once, or worked out and put on when its code has
        loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
@@ -4007,6 +4106,10 @@ function failedScopeText() {
 function handleFailed(result) {
   roundRun(result);
   quietAids();
+  /* A failed run is not a run, but its typing was typing (release 311):
+     its active time goes to site totals and to Service. */
+  meterFinish(result);
+  reportRunTime(result, { failed: true });
   if (dictation && dictation.active) dictation.finish(null);
   if (puzzle && puzzle.active) puzzle.finish(null);
   if (srReader) srReader.finish(result);
@@ -4038,6 +4141,7 @@ function roundRun(result) {
 /* The end of a run: the voice stops and the hands rest. */
 function quietAids() {
   if (speaker) speaker.stop();
+  endKeyboardVeil();
   handGuideNext(null);
 }
 
@@ -4045,6 +4149,8 @@ function handleFinish(result) {
   flushStarted();
   testLinkRunEnded();
   roundRun(result);
+  /* Its active time (release 311), before anything records it. */
+  meterFinish(result);
   quietAids();
   stopFlash();
   showFocusLost(false);
@@ -4471,6 +4577,9 @@ function handleFinish(result) {
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
+  /* Service (release 311; service-report.js): the run's points, and the
+     card's quiet line when they land a milestone. */
+  reportRunTime(result);
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* The line and, beside it, what the missions it completed earn
@@ -4522,8 +4631,13 @@ function handleFinish(result) {
   if (!result.suspect) {
     const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
     const pb = !stopped && !!result._meta.newBest;
+    /* What the run's pieces sent already is taken off (release 311), and
+       its active time goes with it. */
+    const sentBefore = (result._meter && result._meter.sent) || { chars: 0, keys: 0, secs: 0 };
+    const restMs = result._meter ? result._meter.rest.ms : 0;
     const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
+      chars: Math.max(0, result.correctChars - sentBefore.chars), keys: Math.max(0, result.chars - sentBefore.keys), seconds: Math.max(0, (Number(result.ms) || 0) / 1000 - sentBefore.secs), active: restMs / 1000,
+      wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
       text: whole ? siteText() : null, pb, book: siteBookRun() },
     { onBook: (answer) => { result._siteBook = answer; paintSiteBook(result); } });
     result._pbCounted = sent && pb;
@@ -6504,7 +6618,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div><p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
+        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
@@ -6579,6 +6693,7 @@ function renderResults(r) {
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);
   paintNotAlone(r);
+  paintServiceLine(r);
   cardOfRun.set(r, resultsEl._card);
   paintSiteBook(r);
   paintQuoteBoard(r);
@@ -6913,6 +7028,17 @@ function paintPercentile(r) {
    the service answers with ten others or more; this run's own flag is
    taken out when it was sent. Nothing else is asked, and without an
    answer the card stays as it is. */
+/* Service (release 311; engine/service.js): one quiet line under the
+   figures when the run lands a milestone, "Service milestone: +20
+   coins". Nothing on any other run. */
+function paintServiceLine(r) {
+  if (!r || r.failed || !r._serviceLine) return;
+  const card = resultsEl._card;
+  if (!card || (card.metaHtml || "").includes('id="tt-service"')) return;
+  card.metaHtml = (card.metaHtml || "") + `<p class="results__meta" id="tt-service">${htmlEscape(r._serviceLine)}</p>`;
+  layoutCard();
+}
+
 function paintNotAlone(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
   if (resultsEl.dataset.glarses === "true") return;
@@ -7464,6 +7590,7 @@ function cycleStep() {
     mountLiveKeyboard(drawnLayout(pr, next), keyboardLook(pr));
     setKeyboardMode(pr.keyboardMode);
     setKeyboardSize(pr.keyboardSize);
+    setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
     showLiveKeyboard(true);
   }
   if (handGuideShown()) {
@@ -8679,7 +8806,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);
@@ -9012,7 +9139,7 @@ async function boot() {
   params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); meterLeave("restart"); }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();

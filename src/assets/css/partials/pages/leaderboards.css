@@ -434,3 +434,9 @@
 .rk-row__goal{flex:0 1 auto;max-width:50%;font-size:var(--fs-300);font-weight:var(--fw-semibold);text-align:right;overflow-wrap:anywhere}
 .rk-row--choice .rk-choice{margin:0;padding:var(--space-2) var(--space-2) 0}
 .rk-row--choice .rk-choice .glist__rows{background:var(--bg-0)}
+
+/* Service, the effort board (release 311; src/leaderboards-service.njk):
+   room between your week, the board and the rules. */
+.svc .lb__board{margin-top:var(--space-6)}
+.svc .lb__heading{margin-bottom:var(--space-2)}
+.svc>section.glist{margin-top:var(--space-6)}

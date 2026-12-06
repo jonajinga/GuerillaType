@@ -371,6 +371,15 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      board's card. Only a run typed to its end, the kind a board takes. */
   if (result.context === "ranked" && !result.stopped && !result.suspect && typeof result.rankedBoard === "string" && /^[a-z0-9-]{1,80}$/.test(result.rankedBoard)) entry.rb = result.rankedBoard;
 
+  /* The time a run adds to the totals (release 311): its active time,
+     by the site's one measure (engine/active-time.js: a gap between keys
+     counts one second at most, a pause nothing), which the page works
+     out from the run's keystroke log. A caller that has none (an older
+     page) adds the run's whole length, as before. Its speed is still
+     worked out from its whole length (`ms`), as the card shows it. */
+  const typedMs = Number.isFinite(Number(result.activeMs)) && result.activeMs !== null ? Math.max(0, Math.round(Number(result.activeMs))) : (Number(result.ms) || 0);
+  if (typedMs !== (Number(result.ms) || 0)) entry.am = typedMs;
+
   const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
   const now = new Date();
 
@@ -400,7 +409,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       p.lifetime.sessions += 1;
       p.lifetime.chars += entry.chars;
       p.lifetime.correctChars += entry.correctChars;
-      p.lifetime.totalMs += result.ms || 0;
+      p.lifetime.totalMs += typedMs;
       /* The runs too short to count toward the achievements of runs
          (engine/run-counts.js), from release 206 on. */
       if (!countsForMissions(entry)) p.lifetime.shortRuns = (Number(p.lifetime.shortRuns) || 0) + 1;
@@ -506,7 +515,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       p.daily = p.daily || {};
       const day = p.daily[today] || { sessions: 0, timeMs: 0, chars: 0 };
       day.sessions++;
-      day.timeMs += result.ms || 0;
+      day.timeMs += typedMs;
       day.chars += entry.chars;
       /* The day's speed and accuracy as sums (release 242): the runs'
          speeds added up, their accuracies added up, both in tenths so
@@ -737,7 +746,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       const hourKey = localHourKey(new Date(entry.at));
       const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
       hr.sessions++;
-      hr.timeMs += result.ms || 0;
+      hr.timeMs += typedMs;
       hr.chars += entry.chars;
       if (!countsForMissions(entry)) hr.short = (Number(hr.short) || 0) + 1;
       p.hourly[hourKey] = hr;

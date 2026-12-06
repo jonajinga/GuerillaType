@@ -44,12 +44,14 @@
           </optgroup>
           {% endif %}{% endfor %}
     {% endcall %}
-    {{ row.select("pref-keyboardLabels", { selected: "lower" }) }}
+    {{ row.select("pref-keyboardLabels", { selected: "fading" }) }}
     {{ row.select("pref-keyboardKeys", { selected: "numbers" }) }}
     {{ row.toggle("pref-keyboardFingerColors") }}
     {# Reduced motion for the keyboard (release 304; viz/live-keyboard.js,
        setKeyboardStill). #}
     {{ row.toggle("pref-keyboardStill") }}
+    {# The hidden board (release 312; viz/live-keyboard.js). #}
+    {{ row.toggle("pref-keyboardHidden") }}
     {# The desk keyboard's colors on the on-screen keyboard and the key
        map in Stats (release 306; keyboards/skin.js). #}
     {{ row.toggle("pref-plainKeyboard") }}

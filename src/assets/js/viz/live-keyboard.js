@@ -12,7 +12,21 @@
    (the owner's request of 2 November 2026); viz/keyboard-geometry.js
    says where every cap goes, from the same table layout emulation
    types from. It shows on phones and tablets as well as computers,
-   scaled to the width of the screen. */
+   scaled to the width of the screen.
+
+   THE FADING KEYBOARD, BLANK CAPS AND THE HIDDEN BOARD (release 312;
+   plans/keyboards.md, Teaching). Key labels may be "fading": each
+   letter keeps its legend until the person has learned the key (viz/
+   key-fade.js says which, read once when a run starts), and then its cap
+   is blank. A legend is shown at its usual contrast or not drawn, never
+   in a half tone. A key missed during the run gets its legend back for
+   the rest of it. "blank" has always drawn every cap without a legend.
+   Hide the keyboard while I type puts the whole keyboard out of sight
+   from the first key of a run, brings it back at a mistake, and puts it
+   away again at the first right key after two seconds with no mistake.
+   It fades, or is instant when motion is reduced or the keyboard is kept
+   still (live-aids.css), keeps its room so the text never moves, and
+   asks the flash guard before it shows. */
 
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
 import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
@@ -33,6 +47,15 @@ const MODES = ["next", "react", "static"];
    guard before they start (viz/flash-guard.js). */
 const MISS_MS = 400;
 const guard = createFlashGuard();
+/* The hidden board: "off" (the switch is off), "armed" (on, and the run
+   has not begun, so the keyboard shows), "hidden", and "shown" (a mistake
+   brought it back). A right key hears of it once, to see whether two
+   seconds have passed without a mistake; nothing else is read per key. */
+let veil = "off";
+let veilMissAt = 0;
+const CLEAN_MS = 2000;
+const BOARD = "__board";
+let fadeOn = false;
 const isLetter = (c) => typeof c === "string" && /^\p{L}$/u.test(c);
 
 /* WHAT IS LIT (release 304). A cap is lit while it carries a mark: the
@@ -105,6 +128,58 @@ export function setKeyboardSkin(skin) {
   if (!skin || !skin.vars) { host.removeAttribute("data-skin"); return; }
   for (const [name, value] of Object.entries(skin.vars)) host.style.setProperty(name, value);
   host.setAttribute("data-skin", skin.id);
+}
+
+/* The fading keyboard (release 312): the letters whose caps are blank,
+   from viz/key-fade.js, or null when the labels are not "fading". Only
+   the data-fade mark on each cap changes. */
+export function setKeyboardFade(blank) {
+  fadeOn = Array.isArray(blank);
+  if (!svg) return;
+  const gone = new Set(fadeOn ? blank : []);
+  svg.querySelectorAll(".live-kb__key--char").forEach((g) => {
+    const base = (g.dataset.base || "").toLowerCase();
+    if (gone.has(base)) g.setAttribute("data-fade", "blank");
+    else g.removeAttribute("data-fade");
+  });
+}
+
+/* The hidden board (release 312). Set when a test starts: the keyboard
+   shows until the first key. */
+export function setKeyboardHidden(on) {
+  veil = on ? "armed" : "off";
+  veilMissAt = 0;
+  guard.stop(BOARD, performance.now());
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.removeAttribute("data-veil");
+}
+/* The first key of the run: out of sight. */
+export function beginKeyboardVeil() {
+  if (veil === "armed") hideBoard();
+}
+/* The run is over: the keyboard shows again, as it is between runs. */
+export function endKeyboardVeil() {
+  if (veil === "off") return;
+  veil = "armed";
+  const host = document.getElementById("tt-live-keyboard");
+  if (host) host.removeAttribute("data-veil");
+}
+function hideBoard() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  veil = "hidden";
+  guard.stop(BOARD, performance.now());
+  host.setAttribute("data-veil", "hidden");
+}
+function showBoard() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  /* A fade from nothing is a flash: ask the guard, which holds the
+     board as it is if one more would be a fourth in a second. At the
+     most it is asked once every two seconds. */
+  if (guard.start(BOARD, performance.now()) === "refuse") return;
+  veil = "shown";
+  host.removeAttribute("data-veil");
 }
 
 /* A test that types from somewhere other than a field the page owns. */
@@ -201,6 +276,9 @@ function capsFor(ch) {
 
 /* highlightChar(ch) — show the next expected key. Pass null to clear. */
 export function highlightChar(ch) {
+  /* A right key, two seconds after the last mistake: the board goes
+     back out of sight. */
+  if (veil === "shown" && performance.now() - veilMissAt >= CLEAN_MS) hideBoard();
   if (!svg || mode !== "next") return;
   /* The caps that should be lit, so that a cap that stays lit is left
      as it is (a repeated letter does not flash), and the rest change. */
@@ -248,8 +326,16 @@ export function highlightChar(ch) {
    which lights nothing. With reduced motion (the device's, or the switch
    in Settings) the same marks show and nothing moves (live-aids.css). */
 export function markMistake(pressed, expected) {
-  if (!svg || mode === "static") return;
-  requestAnimationFrame(() => showMistake(pressed, expected));
+  if (!svg || (mode === "static" && !fadeOn && veil === "off")) return;
+  requestAnimationFrame(() => {
+    /* The hidden board comes back, and a blank cap that was meant gets
+       its legend back for the rest of the run (release 312). */
+    if (veil !== "off") { veilMissAt = performance.now(); if (veil === "hidden") showBoard(); }
+    if (fadeOn && typeof expected === "string" && expected) {
+      for (const cap of capsFor(expected).keys) cap.removeAttribute("data-fade");
+    }
+    if (mode !== "static") showMistake(pressed, expected);
+  });
 }
 function showMistake(pressed, expected) {
   const host = document.getElementById("tt-live-keyboard");

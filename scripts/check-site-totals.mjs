@@ -55,7 +55,13 @@ chk(makeRecord({ outcome: "failed" }) === null, "a run that failed sends nothing
 chk(makeRecord({ ...RUN, lang: "My <script> list" }).l === "other", "a name that is not an id goes as \"other\"");
 
 console.log("\n## B. What the service takes");
-chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 9, "a record of the site's is taken: nine counters");
+chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 10 && JSON.stringify(recordRows(rec).at(-1)) === '["typed",61]', "a record of the site's is taken: nine counters, and time typed (release 311: its seconds, from a page that sends no active time)", JSON.stringify(recordRows(rec)));
+{
+  /* Release 311, one measure of time typing: a run's active seconds. */
+  const act = makeRecord({ ...RUN, active: 52.4 });
+  chk(act.ta === 52 && JSON.stringify(recordRows(act).at(-1)) === '["typed",52]', "a run's active seconds go to the typed counter (release 311)", JSON.stringify(act));
+  chk(recordRows({ ...act, ta: act.s + 5 }) === null, "active seconds over the run's own are refused (release 311)");
+}
 chk(recordRows({ ...rec, t: "typed" }) === null, "an extra field is refused");
 chk(recordRows({ ...rec, c: 5000, s: 60 }) === null, "a speed no person types is refused");
 chk(recordRows({ ...rec, s: 9000 }) === null, "a run over two hours is refused");
@@ -198,7 +204,7 @@ if (B) {
       const r = sent[0] ? JSON.parse(sent[0].body) : {};
       /* A first test of its setup is a personal best, so the record may
          carry release 52's flag, p: 1 (check-not-alone.mjs). */
-      chk(r.o === "done" && r.m === "words" && Object.keys(r).filter((k) => k !== "p").length === 9 && (r.p === undefined || r.p === 1) && !sent[0].body.includes(t.split(" ")[0] + " "), "it is the run's record, with none of its words", sent[0] && sent[0].body);
+      chk(r.o === "done" && r.m === "words" && Object.keys(r).filter((k) => k !== "p" && k !== "ta").length === 9 && (r.p === undefined || r.p === 1) && Number.isInteger(r.ta) && r.ta >= 1 && r.ta <= r.s + 1 && !sent[0].body.includes(t.split(" ")[0] + " "), "it is the run's record, with none of its words, and its active seconds (release 311)", sent[0] && sent[0].body);
       chk(sent[0] && !sent[0].cookie, "no cookie goes with it");
       /* A restart in the middle of a run. */
       await p.goto(`${B}/practice/?mode=time&duration=30`, { waitUntil: "load" });
@@ -210,7 +216,7 @@ if (B) {
       await p.keyboard.press("Tab");
       await p.keyboard.press("Enter");
       await p.waitForTimeout(800);
-      chk(sent.some((s) => s.body === '{"o":"restart"}'), "a restart sends {o: restart} and nothing more", sent.map((s) => s.body).join(" | "));
+      chk(sent.some((s) => /^\{"o":"restart"(,"ta":[1-9]\d*)?\}$/.test(s.body)), "a restart sends {o: restart} and its active seconds (release 311), nothing more", sent.map((s) => s.body).join(" | "));
     } else {
       chk(sent.length === 0, "accounts off: no record is sent", String(sent.length));
       const r = await p.request.get(`${B}/totals/`).catch(() => null);
