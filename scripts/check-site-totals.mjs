@@ -204,7 +204,7 @@ if (B) {
       const r = sent[0] ? JSON.parse(sent[0].body) : {};
       /* A first test of its setup is a personal best, so the record may
          carry release 52's flag, p: 1 (check-not-alone.mjs). */
-      chk(r.o === "done" && r.m === "words" && Object.keys(r).filter((k) => k !== "p").length === 9 && (r.p === undefined || r.p === 1) && !sent[0].body.includes(t.split(" ")[0] + " "), "it is the run's record, with none of its words", sent[0] && sent[0].body);
+      chk(r.o === "done" && r.m === "words" && Object.keys(r).filter((k) => k !== "p" && k !== "ta").length === 9 && (r.p === undefined || r.p === 1) && Number.isInteger(r.ta) && r.ta >= 1 && r.ta <= r.s + 1 && !sent[0].body.includes(t.split(" ")[0] + " "), "it is the run's record, with none of its words, and its active seconds (release 999)", sent[0] && sent[0].body);
       chk(sent[0] && !sent[0].cookie, "no cookie goes with it");
       /* A restart in the middle of a run. */
       await p.goto(`${B}/practice/?mode=time&duration=30`, { waitUntil: "load" });
@@ -216,7 +216,7 @@ if (B) {
       await p.keyboard.press("Tab");
       await p.keyboard.press("Enter");
       await p.waitForTimeout(800);
-      chk(sent.some((s) => s.body === '{"o":"restart"}'), "a restart sends {o: restart} and nothing more", sent.map((s) => s.body).join(" | "));
+      chk(sent.some((s) => /^\{"o":"restart"(,"ta":[1-9]\d*)?\}$/.test(s.body)), "a restart sends {o: restart} and its active seconds (release 999), nothing more", sent.map((s) => s.body).join(" | "));
     } else {
       chk(sent.length === 0, "accounts off: no record is sent", String(sent.length));
       const r = await p.request.get(`${B}/totals/`).catch(() => null);

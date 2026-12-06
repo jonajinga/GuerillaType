@@ -71,12 +71,13 @@ const ENGLISH = "Quotes, the weekly challenge, the text of the year, and code ar
 
 console.log("\n## A. The kinds");
 {
-  chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["Timed", "Words", "Quotes", "Daily", "Weekly", "Year", "Code", "Games", "Endless", "Skill", "Time typed"]), "eleven kinds, in order", KINDS.map((k) => k.name).join(" | "));
+  chk(JSON.stringify(KINDS.map((k) => k.name)) === JSON.stringify(["Timed", "Words", "Service", "Quotes", "Daily", "Weekly", "Year", "Code", "Games", "Endless", "Skill", "Time typed"]), "twelve kinds, in order (Service, release 999, after Words)", KINDS.map((k) => k.name).join(" | "));
   const all = KINDS.flatMap((k) => k.tests || []);
   const twice = all.filter((t, i) => all.indexOf(t) !== i);
   const missing = TEST_IDS.filter((t) => !all.includes(t));
   chk(!twice.length && !missing.length && all.filter((t) => !EXTRA.includes(t)).length === TEST_IDS.length, `every board's test is in exactly one kind (${TEST_IDS.length})`, JSON.stringify({ twice, missing }));
   chk(KINDS.filter((k) => k.link).map((k) => k.id).join() === "games,endless" && KINDS.filter((k) => k.own).map((k) => k.id).join() === "skill,time-typed", "Games and Endless lead to pages; Skill and Time typed are boards of their own");
+  chk(KINDS.filter((k) => k.href).map((k) => `${k.id} ${k.href}`).join() === "service /leaderboards/service/" && !KINDS.find((k) => k.id === "service").tests, "Service opens its own page (release 999), with no board of this page");
   let ok = true;
   for (const t of TEST_IDS) if (kindOfTest(t) !== KINDS.find((k) => k.tests && k.tests.includes(t)).id) ok = false;
   chk(ok && kindOfBoard("time-60-pl") === "timed" && kindOfBoard("daily-pl") === "daily" && kindOfBoard("skill-pl") === "skill" && kindOfBoard("time-typed") === "time-typed" && kindOfBoard("code-py") === "code", "a board, in any language, is of its kind");
