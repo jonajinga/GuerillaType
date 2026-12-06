@@ -56,6 +56,10 @@ Release K1 of the keyboards plan (`plans/keyboards.md`), the owner's answers of 
 
 - New: A calendar on the wall of your quarters marks the days you practiced this month. At the Tent, which has no wall, it hangs on the canvas behind the crate (on the rope at the open quarters, on the rock and the shell at the cave and the bell). A day you did not practice is a quiet dot, never crossed out. A visitor sees it only with Show my activity on.
 - New: From the Bungalow up, today's mission is a card pinned over the desk, ticked as you go. A visitor never sees it. The room's description gains a sentence for each.
+## Release 298: One profile, not two (2026-12-06)
+
+- Signing in on a new device after typing there first no longer leaves your work split in two. The Default made on first visit joined the account as a second profile once it held a run or a changed setting. It is now offered a join into the profile you used last (Account page, "Join your work"): Join folds its runs, bests, totals, keys, words, achievements and progress into that profile, keeps that profile's name and settings, and removes the Default from this device; Keep both lets it join the account as before and is not asked again. Nothing is uploaded or removed until you answer. A Default you renamed is yours and is not asked about. Accounts build only.
+
 ## Release 297: Pages that hold still (2026-12-06)
 
 Fixes for gates that already failed on main. Each was traced to the site or to the gate.

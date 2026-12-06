@@ -237,6 +237,7 @@
     "api:test": "npm --prefix workers/api test",
     "api:dev": "npm --prefix workers/api run dev",
     "api:typecheck": "npm --prefix workers/api run typecheck",
+    "sync-join": "node scripts/check-sync-join.mjs",
     "sync-merge": "node scripts/check-sync-merge.mjs",
     "themes": "node scripts/check-themes.mjs",
     "look": "node scripts/check-look.mjs",
