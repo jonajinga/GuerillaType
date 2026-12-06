@@ -229,7 +229,7 @@ chk(sA.focus === "more", "A. with focus on More ways to share", sA.focus);
    sizes; drawn in this browser, so it waits for nothing on the site. */
 await pageA.waitForFunction(() => { const i = document.querySelector("#share-sheet [data-share-card-img]"); return i && i.naturalWidth > 0 && /^blob:/.test(i.src); }, null, { timeout: 20000 }).catch(() => {});
 sA = await sheet(pageA);
-chk(sA.card && sA.cardImg && sA.cardImg.src === "blob:" && sA.cardImg.w === 1200 && sA.cardImg.h === 630 && /^The card: \d+ wpm, [\d.]+% accuracy\.$/.test(sA.cardImg.alt),
+chk(sA.card && sA.cardImg && sA.cardImg.src === "blob:" && sA.cardImg.w === 1200 && sA.cardImg.h === 630 && /^The card: \d+\.\d\d wpm, [\d.]+% accuracy\.$/.test(sA.cardImg.alt),
   "A. above it, the card as it will be sent, wide by default, with words for a screen reader", JSON.stringify(sA.cardImg));
 chk(sA.sizes.join() === "Wide:true,Square:false,Story:false", "A. and its sizes: Wide, Square and Story", sA.sizes.join());
 for (const [name, w, h] of [["Square", 1080, 1080], ["Story", 1080, 1920], ["Wide", 1200, 630]]) {
@@ -427,7 +427,7 @@ for (const [size, w, h] of [["square", 1080, 1080], ["story", 1080, 1920], ["wid
   chk(sh.length === 1 && !sh[0].url && (sh[0].text || "").endsWith(` ${runB.full}`) && !!f && f.type === "image/png" && f.head[0] === 0x89 && f.w === w && f.h === h,
     `B. Share opens the system menu once, with the card at ${w} by ${h} and the whole link in its words`, JSON.stringify({ n: sh.length, text: (sh[0] && sh[0].text || "").slice(0, 60), f }));
   if (size === "square") {
-    chk(/^\d+ wpm/.test(sh[0] && sh[0].title || "") && !((sh[0] && sh[0].text) || "").split(" http")[0].includes(runB.target.slice(0, 12)) && !/ · test · /.test((sh[0] && sh[0].text) || ""), "B. its title and words are numbers and the test's setup, not the words typed", `${sh[0] && sh[0].title}`);
+    chk(/^\d+\.\d\d wpm/.test(sh[0] && sh[0].title || "") && !((sh[0] && sh[0].text) || "").split(" http")[0].includes(runB.target.slice(0, 12)) && !/ · test · /.test((sh[0] && sh[0].text) || ""), "B. its title and words are numbers and the test's setup, not the words typed", `${sh[0] && sh[0].title}`);
   }
 }
 const clipB = await pageB.evaluate(() => navigator.clipboard.readText());

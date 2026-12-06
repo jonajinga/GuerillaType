@@ -218,6 +218,7 @@
     "item-pages": "node scripts/check-item-pages.mjs",
     "catalog": "node scripts/check-catalog.mjs",
     "covers": "node scripts/check-covers.mjs",
+    "myth-pictures": "node scripts/check-myth-pictures.mjs",
     "analytics-privacy": "node scripts/check-analytics-privacy.mjs",
     "share-page": "node scripts/check-share-page.mjs",
     "share-flow": "node scripts/check-share-flow.mjs",

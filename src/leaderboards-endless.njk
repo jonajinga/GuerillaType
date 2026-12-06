@@ -22,7 +22,7 @@ hideBreadcrumbs: true
   <header class="page-title ap-title lb__title">
     <h1 class="page-title__heading">Endless boards</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#endless-runs" aria-label="How the endless runs work">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#endless-runs" aria-label="How the endless runs work" data-opens="lbs-about" aria-haspopup="dialog">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -80,7 +80,8 @@ hideBreadcrumbs: true
       <ol class="glist__rows" id="lbs-entries" aria-labelledby="lbs-list-h"></ol>
       <p class="glist__footnote" id="lbs-empty" hidden></p>
     </div>
-    <p class="glist__footnote" id="lbs-how">The server plays each run's keys again on the same rules and counts it itself. The most reached ranks first, and the faster on a tie; a sprint's finish ranks by its time.</p>
+    <p class="glist__footnote" id="lbs-how">The most reached ranks first, and the faster on a tie.</p>
   </div>
 </div>
+{% infoSheet "lbs-about", "How the endless boards count", "endless-runs" %}<p>The server plays each run's keys again on the same rules and counts it itself. The most reached ranks first, and the faster on a tie; a sprint's finish ranks by its time.</p>{% endinfoSheet %}
 <script type="module" src="/assets/js/pages/endless-boards-page.js?v={{ cssVersion }}"></script>

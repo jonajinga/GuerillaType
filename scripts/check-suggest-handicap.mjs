@@ -183,6 +183,14 @@ function stopApi() {
   try { rmSync(stateDir, { recursive: true, force: true }); } catch {}
 }
 process.on("exit", stopApi);
+/* Release 296: how a handicap duel is scored is in an i box beside the note, not a sentence of its own. */
+{
+  const sheets = readFileSync(join(ROOT, "src/_includes/partials/friends/sheets.njk"), "utf8");
+  const note = (sheets.match(/id="duel-new-note"[^>]*>([\s\S]*?)<\/p>/) || [, ""])[1];
+  chk(/data-opens="duel-score-about"/.test(note) && /aria-label="About how a handicap duel is scored"/.test(note) && /Each of you is scored against your own average\. </.test(note) && !/last 30 counted runs/.test(note)
+    && /infoSheet "duel-score-about"[\s\S]*last 30 counted runs[\s\S]*larger share/.test(sheets), "the handicap note is one short line with an i button, and the rule is in its i box");
+}
+
 process.on("SIGINT", () => { stopApi(); process.exit(130); });
 let up = false;
 for (let i = 0; i < 120 && !up; i++) {

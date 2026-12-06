@@ -171,7 +171,7 @@ const guide = read("src/_includes/partials/guide/supply-depot.md");
 const depot = read("src/you-depot.njk");
 chk(guide.includes(NOWHERE) && /in the ISO 3166-1 list/.test(guide), "the guide: every place in the ISO 3166-1 list, and a flag says nothing about where you live");
 chk(/\{% if site\.accounts\.enabled %\} While you wear one, a small flag shows beside your codename[^{]*Turn off Show my flag beside my codename[^{]*\{% endif %\}/.test(guide), "the guide says how to turn the flag beside the codename off, with accounts only");
-chk(strip(depot).includes(NOWHERE) && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Depot's sheet and its help say it");
+chk(strip(depot).includes("A flag says nothing about where you live") && /\["Country flags", "[^"]*A flag says nothing about where you live/.test(depot), "the Depot's sheet and its help say it");
 chk(/\["Country flags", "[^"]*A flag says nothing about where you live/.test(cache), "Your cache's help says it");
 chk(/<span class="depot-item__price" data-flag-count>\{\{ depotArt\.flags \}\} flags<\/span>/.test(depot) && /flags: COUNTRIES\.length/.test(read("src/_data/depotArt.js")), "the Depot's count of flags is the list's own");
 const priv = read("src/privacy.md");
@@ -269,7 +269,7 @@ if (B && built) {
       });
       chk(got.rows === COUNTRIES.length && /^ABC/.test(got.letters), `every flag, by letter (${got.rows})`, got.letters);
       chk(got.owned && got.names, "a flag you own says so; every Buy names the flag and its price");
-      chk(got.note.includes(NOWHERE), "the sheet says a flag says nothing about where you live");
+      chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Depot's i box, not again here (release 296)");
       chk(flagLoads.length > 0 && flagLoads.length < 80, `only the flags in view are loaded (${flagLoads.length})`);
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await p.fill("#depot-flags-search", "cote");
@@ -370,6 +370,14 @@ if (B && built) {
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else if (built) console.log("\n(BASE_URL not set: the browser checks H are skipped)");
+
+/* Release 296: "A flag says nothing about where you live" is said once on each page, in its i box, not under the picker or the switch. */
+{
+  const depotPage = read("src/you-depot.njk"), cachePage = read("src/you-cache.njk");
+  const visible = (t) => t.replace(/\{#[\s\S]*?#\}/g, "").replace(/\{%-? set (?:depotHelp|cacheHelp) = \[[\s\S]*?\n\s*\] %\}/g, "");
+  chk(!/says nothing about where you live/.test(visible(depotPage)) && !/says nothing about where you live/.test(visible(cachePage)), "no sentence on the Depot or Your cache says it outside the i box");
+  chk((depotPage.match(/says nothing about where you live/g) || []).length === 1 && (cachePage.match(/says nothing about where you live/g) || []).length === 1, "each page says it once, in its i box");
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -17,6 +17,53 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 297: Pages that hold still (2026-12-06)
+
+Fixes for gates that already failed on main. Each was traced to the site or to the gate.
+
+- Site: the mental math results card at 390 px (the figure and its long unit, "problems a minute", were one nowrap line wider than the card; the unit now wraps under the figure, `.results--run .results__title` is a wrapping flex line). The dialogue passage could be drawn twice (the early script's, then another that the boot had picked while that was still loading): the boot now waits for the early passage, a moment at most, and types it. The live keyboard moved 21 px at 320 px while fonts loaded (the readouts' rows tipped onto another row with the real face): a little less space between readouts under 360 px. In the quarters, the door's move ended by taking focus from a spot the person had already focused: it now leaves focus alone when it is already in the room. pageMeta.json no longer names the desk (the page has its own title).
+- License page: release 293's myth pictures paragraph put the page 0.4 screens over its calm ceiling at 390 px (0.3 at 1440). The ceiling stays; the page says the same in fewer words: the myth pictures in one sentence, the background pictures' repeated note on cropping dropped (they are public domain; the CC BY space pictures keep theirs, as the license asks), shorter CC0 and Wikipedia clauses, and the Scrabble note joined to Umami's line. Every Aesop picture is still named, as check-covers asks.
+- Gates (stale): author-notes (notes for Italo Svevo and Henry Wade, a data fix); storage-migrations (Standard's card shows time, not mistakes, since release 201); menu-subtext (19 panel links, 24 on the page, 16 modes: the 911 dispatcher, release 265, and Word ladder, release 263); course and custom-lesson-progress (Stats lists lessons since release 255); share-local-png (the sample is an offer, kept with Keep, since release 191); dialogue (a passage opens with a double or single curly quote or a dash, as plans/dialogue.md says); speeds to two places in test-config, letters, periodic, custom-lesson-progress, dictionary-page, desk and share-flow; support-copy reads an address without the ids of texts, which are made from their words.
+
+## Release 296: Plainer games, the Depot and Settings (2026-12-06)
+
+Item 4 of the tidying wave (TODO.md, "plainer pages").
+
+- Teams, Camps and the Endless boards: one line under each table says what a score counts ("Characters typed correctly, per member who typed.", "Characters typed correctly in ranked runs, per member. No member is named.", "The most reached ranks first, and the faster on a tie."); the rule, with its number (a team's score shows once 3 have typed; a camp of 5 or more is placed unless its maker turned it off; the server replays each run), is in each page's i box. The Endless boards had no sheet, so its i button now opens one (`lbs-about`, section Endless runs).
+- Ranks: What it takes is a `.fact-table` of four rows (Level, Measured speed, Key presses, Your rank) with a caption and row headers.
+- Trading Post: the limits are `dl.figs`, three figures (listings at once, hours before received gear can be listed, days before a trade's coins arrive), read from `tradingRules`.
+- The handicap duel: the note under the switch is "Each of you is scored against your own average." with an i button; the rule about the last 30 counted runs is in its sheet (`duel-score-about`, in `partials/friends/sheets.njk`).
+- Flags: "A flag says nothing about where you live" is said once on the Depot and once on Your cache, in each page's i box, not under the picker or the switch.
+- Settings: the sound credit is "Sound by <maker>" with the source and license in an i box (`sound-rights`), and a set that does not load says "Did not load. Playing Click." The background's credit is the picture viewer's rule from release 292: the work in italics, the artist and the year, and an i button (`bg-rights`) for where it is from and why it is free (`creditBox` in `pages/settings-boot.js`; `coverLine` and `coverRights` in `engine/backgrounds.js`, `coverCredit` kept as the two joined).
+- Gates changed with the sentences they pinned: `teams`, `group-vs-group`, `flags`, `progress-math`, `sounds-backgrounds`; new checks in `ranks`, `trading-post`, `sequences` and `suggest-handicap`.
+
+## Release 295: Who sees what, plainly (2026-12-06)
+
+Item 3 of the tidying wave. What another person sees about you stays on the page, as a short list; only the explanation moved into the i box.
+
+- Rival: "You and your rival see these about each other:" and a list of five items (Rank, Codename, Speed this week, Change since last week, Practiced today), `ul.sees-chips` named by its note. The rest of the old paragraph, that being rivals gives neither of you a way to write to the other, is in the i box's "Nothing to send".
+- Class join: "Your teacher sees:" and a list of four (Lessons passed, Speed and accuracy, Minutes this week, Five weakest keys). The repeat after joining is gone; "Nothing you type, and nobody else in the class" and "from this browser's profile" are in the i box.
+- Account: the notes are one clause each ("Off: runs are not sent and do not count.", "Without an account, your progress stays in this browser, and a class code still works.", "There is no password, and your name here is a generated codename."); that entries on a board stay is in the Boards row of the i box.
+- Gates changed: `classes` (the list, the i box, the new notes) and `rival` (new checks).
+
+## Release 294: Plainer library pages (2026-12-06)
+
+The second of the tidying wave (TODO.md, "plainer pages", item 2).
+
+- The Word lists page's three paragraphs of credits are one table, `.fact-table` (a shared small table in `pages/apple.css`): a caption for screen readers, the columns List, Source and License, a row header in each row, the links kept, and one note under it ("A list under CC BY-SA 4.0 is shared under the same license. Each list page names its source."). The credits are still folded under "Sources and credits".
+- The 1911 encyclopedia's and the dictionary's About sheets are a `dl` of three labeled lines, Source, Left out and How to use (`.dict-about` in `pages/dictionary.css`). The sentences that say the encyclopedia is a reference work of 1911, unchecked, are kept whole.
+- Gates: `word-lists` (the table, its columns and one note), `encyclopedia` and `dictionary-page` (the three labels).
+
+## Release 293: Pictures for the myths (2026-12-05)
+
+The owner's request (December 5, 2026: "myths should have artwork if we can find some that go well with them"; plans/quality-wave.md, item 13c, and the owner's answer under it).
+
+- Each myth story has one public-domain picture, 136 of the 137 stories. Sir Gawain's Marriage goes without: the page its only candidate came from names no artist, date or origin, so its rights cannot be confirmed. The pictures and their thumbnails are in `src/assets/img/myths/`; `src/data/myth-pictures.json` holds each one's work, artist, year, source, kind, alt text and rights, and the part of every telling that shows it. `scripts/make-myth-pictures.mjs` writes both from the folder the pictures were found in; `scripts/lib/myth-rights.mjs` writes the rights words from each picture's basis, as `cover-rights.mjs` does for the covers. The notes on how well a picture fits its story were for the owner's review and are not in the data. `src/_data/myths.js` joins each part to its picture.
+- On /myths/ a row shows the thumbnail, 40 pixels square with its size set, loaded lazily, with the picture's alt text. A print or a drawing sits on a light mat (`--mat`, in both themes). The pictures are never on the typing page.
+- In the reading view (`/read/?myth=`) the picture sits at the top, fetched before the text is drawn so nothing moves, with one line of credit (work in italics, artist, year) and an i button (`reader/myth-picture.js`). The picture viewer opens it, with the same line and the same rights, from the picture in the reader or a thumbnail on the list (`data-picture`, `data-picture-mat`, and `data-cover="myth:<id>"`, read from `/data/myth-pictures.json`). `pages/library-extras.css` joined the reader's stylesheets.
+- The Myths page's About sheet and the site map link /myths/credits/ (menu-coverage needs the page within two clicks); /myths/credits/ lists every work with its artist, year, source and rights; /license/ names the pictures and links it; THIRD-PARTY-NOTICES.md lists each in a new "Myth pictures" section.
+- New gate `check-myth-pictures` (`npm run myth-pictures`).
+
 ## Release 292: Plainer book pages (2026-12-05)
 
 The first of the owner's tidying wave (TODO.md, "plainer pages, crowded text tidied"; accepted December 5, 2026): the book pages and the picture viewer, set out as plainly as the book details dialog was asked to be.

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 235 new posts, one feature each, oldest first.
+-- 238 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1447,3 +1447,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-291' AND title = 'A personal best, plainly' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Pictures for the myths', 'Nearly every myth has a picture, an old painting, print, or drawing from the public domain. It shows at the top of the myth when you read it, and small beside its name on the list of myths. A story cut into parts shows the same picture on every part. Press a picture to see it larger. One line under it gives the work, the artist and the year, and the i beside it says why the picture is free to use. A page of credits lists every picture with its artist, its year and where it comes from. A print or a drawing sits on a light mat, so it keeps its paper in the dark theme.', 'live', '["library"]', NULL, NULL, 'release-293', 0, NULL, NULL, '2026-12-05T12:00:00.000Z', '2026-12-05T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-293' AND title = 'Pictures for the myths');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-05T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-293' AND title = 'Pictures for the myths' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plainer library pages', 'The Word lists page shows where each list comes from in a small table: the list, its source and its license. The 1911 encyclopedia''s About box is three labeled lines: Source, Left out and How to use. The dictionary''s About box is set the same way.', 'live', '["library"]', NULL, NULL, 'release-294', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-294' AND title = 'Plainer library pages');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-294' AND title = 'Plainer library pages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Pages that hold still', 'In a Dialogue test, the passage no longer changes a moment after it appears. On a very small phone, the on-screen keyboard no longer jumps down while a test loads. After a mental math run on a phone, the speed and its words fit the results card. In your quarters, pressing Enter on a spot while the door is still opening now opens that spot''s choices.', 'live', '["typing-test","profiles","accessibility"]', NULL, NULL, 'release-297', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-297' AND title = 'Pages that hold still');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-297' AND title = 'Pages that hold still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -14,14 +14,21 @@
    A thumbnail's whole picture and words come from /data/covers.json
    (src/covers-data.njk), asked for on the first such click. The i
    button is a link-less button opened by util/opens.js, which main.js
-   wires on every page; the sheet is written once, with the viewer. */
+   wires on every page; the sheet is written once, with the viewer.
+
+   A myth's picture (release 293) opens the same way: the one at the top
+   of its reading view carries its own words (data-picture, and
+   data-picture-mat for a print or a drawing, which sits on a light mat),
+   and a thumbnail on /myths/ is named "myth:<id>", its picture and
+   words read from /data/myth-pictures.json on the first press. */
 
 import { icon } from "./icons.js";
 import { swipeToClose } from "./sheet-swipe.js";
 
-let dialog = null, img = null, creditEl = null, infoBtn = null, rightsEl = null, inner = null, statusEl = null;
+let dialog = null, frame = null, img = null, creditEl = null, infoBtn = null, rightsEl = null, inner = null, statusEl = null;
 let opener = null;
 let data = null;
+let mythData = null;
 
 function getData() {
   if (!data) {
@@ -30,6 +37,15 @@ function getData() {
       .catch((e) => { data = null; throw e; });
   }
   return data;
+}
+
+function getMyths() {
+  if (!mythData) {
+    mythData = fetch(`/data/myth-pictures.json?v=${encodeURIComponent(window.__cssVersion || "")}`)
+      .then((r) => { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .catch((e) => { mythData = null; throw e; });
+  }
+  return mythData;
 }
 
 function build() {
@@ -65,6 +81,7 @@ function build() {
   rightsEl = sheet.querySelector(".pv__rights");
   inner = dialog.querySelector(".pv__inner");
   img = dialog.querySelector(".pv__img");
+  frame = dialog.querySelector(".pv__frame");
   statusEl = dialog.querySelector(".pv__status");
   creditEl = dialog.querySelector(".pv__credit");
   infoBtn = dialog.querySelector(".pv__info");
@@ -123,6 +140,7 @@ function show(p, from) {
   inner.style.transition = "";
   statusEl.textContent = "";
   img.removeAttribute("src");
+  frame.classList.toggle("pv__frame--mat", !!p.mat);
   img.alt = p.alt || "";
   if (p.w && p.h) { img.width = p.w; img.height = p.h; } else { img.removeAttribute("width"); img.removeAttribute("height"); }
   img.src = p.src;
@@ -140,11 +158,21 @@ export async function openPicture(el) {
   if (!el) return;
   if (el.hasAttribute("data-picture")) {
     const d = el.dataset;
-    show({ src: d.pictureSrc, w: Number(d.pictureW) || 0, h: Number(d.pictureH) || 0, alt: d.pictureAlt, title: d.pictureTitle, artist: d.pictureArtist, year: d.pictureYear, license: d.pictureLicense }, el);
+    show({ src: d.pictureSrc, w: Number(d.pictureW) || 0, h: Number(d.pictureH) || 0, alt: d.pictureAlt, title: d.pictureTitle, artist: d.pictureArtist, year: d.pictureYear, license: d.pictureLicense, mat: "pictureMat" in d }, el);
     return;
   }
   const key = el.getAttribute("data-cover");
   if (!key) return;
+  if (key.startsWith("myth:")) {
+    let all;
+    try { all = await getMyths(); } catch {
+      import("./dom.js").then((m) => m.toast && m.toast("The picture did not load. Check your connection, then try again.")).catch(() => {});
+      return;
+    }
+    const m = all.pictures && all.parts ? all.pictures[all.parts[key.slice(5)]] : null;
+    if (m) show({ src: m.src, w: m.w, h: m.h, alt: m.alt, title: m.work, artist: m.artist, year: m.year || "", license: m.rights, mat: m.kind !== "painting" }, el);
+    return;
+  }
   let all;
   try { all = await getData(); } catch {
     import("./dom.js").then((m) => m.toast && m.toast("The picture did not load. Check your connection, then try again.")).catch(() => {});

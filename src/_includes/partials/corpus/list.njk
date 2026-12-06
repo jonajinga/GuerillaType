@@ -79,7 +79,7 @@
   {{ lc.wait(cfg) }}
   <div id="corpus-list">
     {% import "partials/cover.njk" as covers %}
-    <ul class="lib-list{% if lib.kind == "parable" %} lib-list--covers lib-list--art{% endif %}">
+    <ul class="lib-list{% if lib.kind == "parable" or lib.kind == "myth" %} lib-list--covers lib-list--art{% endif %}">
       {%- for it in items %}
       {%- if lib.kind == "idiom" %}{% set title = it.text %}{% set line = it.meaning %}{% set extra = (it.tags or []) | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
       {%- elif lib.kind == "proverb" %}{% set title = it.text %}{% set line = "Filed under " + (it.subject or "") | lower %}{% set extra = [it.subject or "", (it.gloss.word + " " + it.gloss.means) if it.gloss else ""] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
@@ -92,6 +92,8 @@
       {%- endif %}
       <li class="lib-item lc-row" data-id="{{ it.id }}"{% if it.changed %} data-changed="{{ it.changed }}"{% endif %}{% if extra | trim %} data-more="{{ extra | trim }}"{% endif %}{% if lenKey %} data-f-length="{{ lenKey }}"{% endif %}{% if lib.kind == "poem" %} data-f-by="{{ (it.author or "") | slugify }}"{% endif %}{% if lib.kind == "correspondence" %} data-f-by="{{ it.writer | slugify }}"{% endif %}{% if lib.kind == "myth" %} data-f-tradition="{{ it.tradition }}"{% endif %}{% if lib.kind == "proverb" %} data-f-subject="{{ (it.subject or "") | first | lower }}"{% endif %}{% if lib.kind == "riddle" %} data-f-book="{{ it.bookKey }}"{% endif %}{% if lib.kind == "recipe" %} data-f-chapter="{{ it.chapter }}"{% endif %} data-s-length="{{ len }}">
         {%- if lib.kind == "parable" %}{{ covers.thumb(coverSheets.at("parables", it.id), true, "parable:" + it.id) }}{% endif %}
+        {#- A myth's picture, small (release 293): the story's one picture on each of its parts, its thumbnail set to the size it is drawn so nothing moves; a part without one keeps the space. -#}
+        {%- if lib.kind == "myth" %}{% if it.picture %}<img class="lib-item__cover lib-item__cover--art lib-item__pic{% if it.picture.kind == "print" %} lib-item__pic--mat{% endif %}" src="{{ it.picture.thumb }}" width="40" height="40" alt="{{ it.picture.alt }}" loading="lazy" decoding="async" data-cover="myth:{{ it.id }}">{% else %}<span class="lib-item__cover lib-item__cover--none lib-item__cover--art" aria-hidden="true"></span>{% endif %}{% endif %}
         <div class="lib-item__main">
           {#- A proverb and a riddle open by their id as the modes do (?pz=). -#}
           <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else ('pz' if lib.kind in ['proverb', 'riddle', 'correspondence', 'myth', 'recipe'] else 'pid') }}={{ it.id }}&amp;from={{ lib.kind }}">{% if lib.kind == "riddle" %}{{ title | escape | replace("\n", "<br>") | safe }}{% else %}{{ title }}{% endif %}</a>
@@ -106,7 +108,9 @@
               answer of 14 November 2026). -#}
           {#- A letter's line is its date and its typing time; a myth's,
               its tradition and its typing time (release 262). -#}
-          {%- elif lib.kind == "correspondence" or lib.kind == "myth" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
+          {%- elif lib.kind == "correspondence" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
+          {#- A myth's row has a picture beside it, so on a phone its line is the typing time alone, as a parable's is; the tradition shows on wider screens (release 293). -#}
+          {%- elif lib.kind == "myth" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
           {%- elif lib.kind == "parable" %}<p class="lib-item__line lib-item__line--timed">{% if line %}<span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span>{% endif %}<span class="lib-item__when">{{ time.type(it.text | length) }}</span></p>
           {%- else %}<p class="lib-item__line lib-item__line--timed">{% if it.author %}<span class="lib-item__by">{{ it.author }}{% if it.year %}<span class="lib-item__wide"> · {{ it.year }}</span>{% endif %}</span>{% endif %}<span class="lib-item__when">{% if it.author %}&nbsp;·&nbsp;{% endif %}{{ time.type(it.text | length) }}</span></p>{% endif %}
         </div>

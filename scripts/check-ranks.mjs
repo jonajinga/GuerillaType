@@ -359,5 +359,14 @@ if (B && built) {
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks F are skipped)");
 
+/* Release 296: What it takes is a real table of four rows (the owner's "plainer pages", December 5, 2026). */
+{
+  const njk = read("src/ranks.njk");
+  const tbl = (njk.match(/<table class="fact-table ranks-how">[\s\S]*?<\/table>/) || [""])[0];
+  const rows = tbl.split("<tr>").slice(2);
+  chk(/<caption class="visually-hidden">What it takes/.test(tbl) && /<th scope="col">Part<\/th><th scope="col">How it works<\/th>/.test(tbl) && rows.length === 4 && rows.every((r) => /^<th scope="row">[^<]+<\/th><td>/.test(r)), "What it takes is a table with a caption, column headers and a row header in each of its four rows", `${rows.length} rows`);
+  chk(!/ranks-how">\s*<li>/.test(njk) && /Speed<\/th><td>How fast you type/.test(tbl), "and no longer four paragraphs in a list");
+}
+
 console.log(`\n${fails ? `${fails} FAILED` : "all passed"}`);
 process.exit(fails ? 1 : 0);

@@ -304,7 +304,7 @@ const PAGE_BUNDLES = {
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
   practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
-  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css"],
+  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css"],

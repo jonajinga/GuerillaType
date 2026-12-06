@@ -69,7 +69,10 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
 /* The sentences the page, the guide and the privacy page hold. */
-const PAGE_NOTE = "A camp's score is the characters its members typed correctly in ranked runs this week, divided by its size. Every camp of 5 or more is placed unless its maker turned this off. No member is named.";
+/* Release 296: one line under the table; the rule of the score and of who is placed is in the page's i box. */
+const PAGE_NOTE = "Characters typed correctly in ranked runs, per member. No member is named.";
+const HELP_RULE = /camp's score is the characters its members typed correctly in ranked runs, which the site replays, divided by the number of members/;
+const HELP_ENTER = /Every camp of 5 or more is placed in the camp league, unless the person who made it turned off Enter the camp league/;
 const GUIDE = [
   "Each camp on Camps has a Camp league row, which opens the Camp league.",
   "Every camp of 5 or more is in it unless the person who made the camp turns off Enter the camp league there.",
@@ -149,7 +152,7 @@ console.log("\n## C. The site's source");
   const page = read("src/group-league.njk");
   chk(/permalink: \(data\) => \(data\.site && data\.site\.accounts && data\.site\.accounts\.enabled \? "\/camp-league\/" : false\)/.test(page), "the page is built only with accounts");
   chk(/data-you-page="group-league"/.test(page) && /you\.signedOut\(/.test(page), "signed out, the page says it needs an account");
-  chk(squash(page).includes(PAGE_NOTE), "the page says how a score is made, as drawn");
+  chk(squash(page).includes(PAGE_NOTE) && HELP_RULE.test(squash(page)) && HELP_ENTER.test(squash(page)), "the page says in one line what a score is, and its i box says how it is made and who is placed");
   const body = page.replace(/\{#-?[\s\S]*?-?#\}/g, "");
   chk(!/handle|data-members|data-size/i.test(body), "the page has no place for a handle, a member list or a size");
   const script = read("src/assets/js/pages/group-league-page.js");
@@ -204,7 +207,7 @@ if (!built) {
   } else {
     chk(existsSync(page), "the page is built");
     const html = existsSync(page) ? site("camp-league/index.html") : "";
-    chk(text(html).includes(PAGE_NOTE), "with its note on the score");
+    chk(text(html).includes(PAGE_NOTE) && HELP_RULE.test(text(html)), "with its one line on the score, and the rule in its i box");
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
     chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/camp-league\/"?/.test(site("guide/index.html")), "the guide's paragraph is there, with its link");

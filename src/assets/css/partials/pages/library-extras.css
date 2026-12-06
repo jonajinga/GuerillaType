@@ -107,3 +107,23 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
 .kind-feature__by{font-size:var(--fs-400);color:var(--fg-2)}
 .kind-feature__line{max-width:40rem !important;white-space:pre-line;font-family:var(--font-reading);font-size:var(--fs-400);line-height:1.6;color:var(--fg-1)}
 .kind-feature__go{margin-top:var(--space-3)}
+
+/* ── A myth's picture (release 293) ─────────────────────────────────────────
+   Small in its row on /myths/, and large at the top of the reading view,
+   one picture for every part of a story. A print or a line drawing sits
+   on a light mat, so the paper the engraver printed on stays paper in the
+   dark theme (--mat is a paper's own color, in both themes). Never on the
+   typing page. */
+:root{--mat:#efe8d8}
+.lib-item__pic{object-fit:cover}
+.lib-item__pic--mat{box-sizing:border-box;padding:3px;object-fit:contain;background-color:var(--mat)}
+.myth-pic{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0 auto var(--space-5);max-width:100%}
+.myth-pic__open{display:block;max-width:100%;padding:0;border:0;background:none;cursor:zoom-in;border-radius:var(--radius-sm)}
+.myth-pic__open:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.myth-pic__img{display:block;max-width:100%;max-height:26rem;width:auto;height:auto;object-fit:contain;border-radius:var(--radius-sm);background:var(--bg-1)}
+.myth-pic--mat .myth-pic__img{box-sizing:border-box;padding:var(--space-2);background:var(--mat)}
+.myth-pic__line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 var(--space-1);max-width:min(40rem,100%)}
+.myth-pic__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-1);text-align:center;overflow-wrap:anywhere}
+.myth-pic__credit i{font-style:italic}
+.myth-pic__info{margin-block:-6px}
+.pv__frame--mat .pv__img{box-sizing:border-box;padding:var(--space-3);background:var(--mat)}
