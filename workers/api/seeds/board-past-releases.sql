@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 251 new posts, one feature each, oldest first.
+-- 252 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1543,3 +1543,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-320' AND title = 'A test is never cut short by an update' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Lights, all of them', 'Three more free lights. Breathing swells and fades. Finger zones gives each finger its own color. Heat warms the keys you miss most, from your own stats. Three lights in the Supply Depot. Ripple sends a ring out from each key you press, Wave drifts two colors across the board, and Color cycle turns slowly through colors. The workbench lists them with their price until they are yours. Lights while you type, in Settings, Keyboard. At first only the gentle lights play during a test, and any other rests on Steady until the test ends. Choose Effects and every light plays. An underglow, an edge light under the case, in a color you choose. It starts off, and during a test it stays steady unless you choose Effects. The workbench has a Fn key. Hold it, or turn on Show the settings keys, and keys 1 to 8 dim or brighten the light, step to the light before or after, change the volume, and turn the sound off or on. A 75 percent keyboard on your desk adds a knob for the volume. Neither the knob nor the Fn key works during a test. Nothing on the keyboard flashes more than three times a second, at any speed. With reduced motion, Ripple, Wave, Breathing and Color cycle show one still picture.', 'live', '["typing-test","look-and-sound","accessibility"]', NULL, NULL, 'release-322', 0, NULL, NULL, '2026-12-06T12:00:00.000Z', '2026-12-06T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-322' AND title = 'Lights, all of them');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-322' AND title = 'Lights, all of them' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

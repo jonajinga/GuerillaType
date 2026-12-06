@@ -65,10 +65,10 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
-import { blankLetters } from "../viz/key-fade.js";
+import { blankLetters, heatLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater } from "../keyboards/skin.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
@@ -3999,11 +3999,16 @@ function startEngine(target) {
   if (prefs.showVirtualKeyboard && !typingKb) {
     /* Its shape, labels and key count (Settings > Keyboard), with the
        active build's form and legends over them (keyboards/build.js). */
-    const look = buildLook(prefs, keyboardLook(prefs), undefined, wornFor(freshProfile));
+    const worn = wornFor(freshProfile);
+    const look = buildLook(prefs, keyboardLook(prefs), undefined, worn);
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
     /* What it lights and how a key feels (the build, where it chose, and
-       Settings > Keyboard where it did not), and how wide it is. */
-    setKeyboardBuild(resolveBuild(prefs));
+       Settings > Keyboard where it did not), and how wide it is. Calm or
+       Effects says which lights play during the run, and Heat reads the
+       keys you miss most, once, as the fading keyboard reads mastery. */
+    setKeyboardEffects(prefs.keyboardEffects === "effects");
+    setKeyboardHeat(resolveBuild(prefs, undefined, worn).light.mode === "heat" ? heatLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : {});
+    setKeyboardBuild(resolveBuild(prefs, undefined, worn));
     setKeyboardSize(prefs.keyboardSize);
     setKeyboardStill(prefs.keyboardStill === true);
     /* Fading labels: which letters are learned, read once here, from the
@@ -7618,8 +7623,10 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
-    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornFor(getActive() || profile)));
-    setKeyboardBuild(resolveBuild(pr));
+    const wornNow = wornFor(getActive() || profile);
+    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornNow));
+    if (resolveBuild(pr, undefined, wornNow).light.mode === "heat") setKeyboardHeat(heatLetters(getActive() || profile, drawnLayout(pr, next)));
+    setKeyboardBuild(resolveBuild(pr, undefined, wornNow));
     setKeyboardSize(pr.keyboardSize);
     setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
     showLiveKeyboard(true);

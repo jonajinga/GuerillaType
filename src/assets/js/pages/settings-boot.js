@@ -406,7 +406,7 @@ export async function mountSettings({ signal } = {}) {
        finished word, and how many words are highlighted. */
     "typedEffect", "wordEffect", "wordEffectOn", "highlightWord",
     /* What the on-screen keyboard lights (viz/live-keyboard.js). */
-    "keyboardMode",
+    "keyboardMode", "keyboardEffects",
     /* The cursor's color, blink, thickness and height, and the pace
        cursor's shape (util/cursor-look.js). */
     "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle",

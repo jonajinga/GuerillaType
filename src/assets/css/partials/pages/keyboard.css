@@ -52,6 +52,7 @@
 .wb-choice .glist__check{display:inline-flex;width:1.25rem;height:1.25rem;flex:none;visibility:hidden}
 .wb-choice .glist__check .icon{width:1.25rem;height:1.25rem}
 .wb-choice[aria-pressed="true"] .glist__check{visibility:visible}
+.wb-fn-strip{overflow-wrap:anywhere}
 .wb-note{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 
 /* Round swatches: 44 px targets, the name for a screen reader. */

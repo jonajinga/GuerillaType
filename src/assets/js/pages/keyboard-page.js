@@ -14,14 +14,18 @@ import { getActive, updateActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat } from "../viz/live-keyboard.js";
+import { heatLetters } from "../viz/key-fade.js";
+import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
+import { setSoundOn } from "../util/sound-switch.js";
+import { keyboardInfo } from "../keyboards/draw.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
 import { skinOf, deskKeyboardId } from "../keyboards/skin.js";
 import {
-  FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX,
-  FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, LIGHT_CSS,
+  FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX, SPEEDS, SOLD_LIGHTS, COLORED_LIGHTS, MOVING_LIGHTS,
+  FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, SPEED_NAMES, LIGHT_CSS,
   buildsOf, resolveBuild, buildLook, describeBuild, withSetting, withActive, withNewBuild, withoutBuild,
 } from "../keyboards/build.js";
 
@@ -36,6 +40,9 @@ let deskId = "";             // the keyboard on the desk of the quarters, if any
 let pos = 0;                 // how far along the line to type on
 let owned = new Set();       // the ids the person owns, read again at each redraw
 let skinRun = 0;
+let fnSwitch = false;        // the settings keys' layer, shown by the switch
+let fn = null;               // the Fn layer on the drawn keyboard (keyboards/fn-layer.js)
+let knob = null;             // the volume knob of a 75 percent keyboard on the desk
 
 const prefs = () => ((getActive() || {}).preferences) || {};
 const layoutNow = () => ((getActive() || {}).settings || {}).layout || "qwerty";
@@ -43,8 +50,8 @@ const current = () => {
   const k = buildsOf(prefs());
   return k.builds.find((b) => b.id === editId) || k.builds.find((b) => b.id === k.active) || k.builds[0];
 };
-const resolved = () => resolveBuild(prefs(), current());
 const worn = () => wornOf(current(), owned);
+const resolved = () => resolveBuild(prefs(), current(), worn());
 const n = (v) => Number(v).toLocaleString("en-US");
 /* A part's name as its row shows it: "Keycaps, olive and sand" is "Olive
    and sand" under Keycaps. */
@@ -107,9 +114,9 @@ function segField(list, value, names, onPick, label) {
   }
   return h("div", { class: "wb-field" }, h("p", { class: "wb-field__name", text: label, "aria-hidden": "true" }), seg);
 }
-function swatches(value, onPick, label) {
+function swatches(value, onPick, label, ids = LIGHT_COLORS) {
   const ul = h("ul", { class: "wb-swatches" });
-  for (const v of LIGHT_COLORS) {
+  for (const v of ids) {
     const b = h("button", { type: "button", class: "wb-swatch", "aria-pressed": v === value ? "true" : "false", "aria-label": COLOR_NAMES[v], "data-v": v });
     const dot = h("span", { class: "wb-swatch__dot", "aria-hidden": "true" });
     dot.style.setProperty("--wb-dot", LIGHT_CSS[v]);
@@ -150,15 +157,57 @@ const PARTS = {
   lights: {
     value: (r) => LIGHT_NAMES[r.light.mode],
     body: (r) => {
-      const lit = ["steady", "press", "trail"].includes(r.light.mode);
+      const m = r.light.mode;
+      const glow = m !== "off" && m !== "next";
       return [
-        choiceRows(LIGHT_MODES, r.light.mode, LIGHT_NAMES, (v) => set({ light: { mode: v } }, `Lights: ${LIGHT_NAMES[v]}.`), "Light"),
-        lit ? swatches(r.light.color, (v) => set({ light: { color: v } }, `Light color: ${COLOR_NAMES[v]}.`), "Color") : null,
-        lit ? segField(BRIGHTNESS, r.light.brightness, BRIGHT_NAMES, (v) => set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`), "Brightness") : null,
+        lightRows(m),
+        COLORED_LIGHTS.includes(m) ? swatches(r.light.color, (v) => set({ light: { color: v } }, `Light color: ${COLOR_NAMES[v]}.`), m === "wave" ? "First color" : "Color") : null,
+        m === "wave" ? swatches(r.light.color2, (v) => set({ light: { color2: v } }, `Second color: ${COLOR_NAMES[v]}.`), "Second color") : null,
+        glow ? segField(BRIGHTNESS, r.light.brightness, BRIGHT_NAMES, (v) => set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`), "Brightness") : null,
+        MOVING_LIGHTS.includes(m) ? segField(SPEEDS, r.light.speed, SPEED_NAMES, (v) => set({ light: { speed: v } }, `Speed: ${SPEED_NAMES[v]}.`), "Speed") : null,
+        m === "heat" ? h("p", { class: "wb-note", text: "Heat warms the keys you miss most. It shows once you have typed a few runs." }) : null,
+        m === "zones" ? h("p", { class: "wb-note", text: "Each finger has its own color, as in the hand guide." }) : null,
+        switchRow("wb-under", "Underglow", !!r.underglow, (on) => set({ underglow: on ? (r.underglow || "accent") : null }, `Underglow ${on ? "on" : "off"}.`)),
+        r.underglow ? swatches(r.underglow, (v) => set({ underglow: v }, `Underglow color: ${COLOR_NAMES[v]}.`), "Underglow color") : null,
+        switchRow("wb-fn", "Show the settings keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "Settings keys shown on the number row." : "Settings keys hidden."); }),
+        h("p", { class: "wb-note", text: "Hold the Fn key on the keyboard, or turn this on, and keys 1 to 8 change the light and the sound here, and nowhere else. A 75 percent keyboard on your desk adds a knob that turns the volume. Which lights play while you type a test is Lights while you type, in Settings, Keyboard." }),
       ];
     },
   },
 };
+
+/* The light modes: the free ones are choices; a sold one the person owns is
+   a choice that also wears its part; one they do not own is a link to the
+   Supply Depot with its price. A build keeps the id of a light it no longer
+   owns, so buying it back wears it again (keyboards/parts.js). */
+const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
+function chooseLight(mode, text) {
+  const b = current(), part = soldPart(mode);
+  let next = withSetting(prefs().keyboard, b.id, { light: { mode } });
+  if (next) next = withPart(next, b.id, "lights", part ? part.id : null);
+  if (!next) return;
+  if (!keep(next)) return;
+  say(text || `Lights: ${LIGHT_NAMES[mode]}.`);
+  refresh();
+}
+function lightRows(value) {
+  const ul = h("ul", { class: "wb-choices" });
+  for (const v of LIGHT_MODES) {
+    const part = soldPart(v);
+    if (part && !owned.has(part.id)) {
+      const it = itemById(part.id), price = it ? priceOf(it) : null;
+      const price$ = price ? `${GRADE_NAMES[part.grade] || part.grade}, ${n(price)} GuerillaCoin` : GRADE_NAMES[part.grade] || part.grade;
+      ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: `/you/depot/#item-${part.id}`, "data-v": v, "aria-label": `${LIGHT_NAMES[v]}. Not yours yet. ${price$}. Opens the Supply Depot.` },
+        h("span", { class: "glist__label", text: LIGHT_NAMES[v] }), h("span", { class: "glist__value", text: price$ }))));
+      continue;
+    }
+    const b = h("button", { type: "button", class: "glist__row wb-choice", "aria-pressed": v === value ? "true" : "false", "data-v": v },
+      h("span", { class: "glist__label", text: LIGHT_NAMES[v] }), icon("check"));
+    b.addEventListener("click", () => chooseLight(v));
+    ul.append(h("li", {}, b));
+  }
+  return h("div", { class: "wb-field", role: "group", "aria-label": "Light" }, h("p", { class: "wb-field__name", text: "Light", "aria-hidden": "true" }), ul);
+}
 
 /* ---- parts (release K5; keyboards/parts.js) ----
    Each part is a choice among the site's own, which is free, and the parts
@@ -247,9 +296,13 @@ for (const d of root.querySelectorAll("details[data-part]")) {
 function drawKeyboard() {
   const p = prefs(), r = resolved(), b = current();
   const base = keyboardLook(p);
-  /* Every legend shows here: the fading keyboard needs a run's learning. */
-  const look = { ...buildLook(p, base, b, worn()), labels: base.labels === "fading" ? "lower" : base.labels };
-  mountLiveKeyboard(drawnLayout(p, layoutNow()), look);
+  /* Every legend shows here: the fading keyboard needs a run's learning.
+     The number row always shows, since the settings keys live on it. */
+  const look = { ...buildLook(p, { ...base, keys: base.keys === "letters" ? "numbers" : base.keys }, b, worn()), labels: base.labels === "fading" ? "lower" : base.labels };
+  const layout = drawnLayout(p, layoutNow());
+  mountLiveKeyboard(layout, look);
+  /* Heat reads the profile's key numbers once, as a run does. */
+  try { setKeyboardHeat(heatLetters(getActive(), layout)); } catch { setKeyboardHeat({}); }
   setKeyboardBuild(r);
   setKeyboardSize(1);
   setKeyboardStill(p.keyboardStill === true);
@@ -260,12 +313,69 @@ function drawKeyboard() {
   drawExtras();
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);
+  drawFn();
   const wornNames = PART_KINDS.filter((k) => worn().ids[k]).map((k) => `${PART_NAMES[k].toLowerCase()} ${short(partsOfKind(k).find((x) => x.id === worn().ids[k])).toLowerCase()}`);
   const text = describeBuild(r, { keys: "Press keys on the line below to see it at work.", parts: wornNames });
   $("wb-describe").textContent = text;
   const svg = $("tt-live-keyboard-svg");
   svg.setAttribute("role", "img");
   svg.setAttribute("aria-labelledby", "wb-describe");
+}
+
+/* ---- the settings keys: the Fn layer and the knob (release K6) ----
+   Only here: no Fn shortcut exists on the typing page. */
+const clamp01 = (v) => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
+const volumeNow = () => (typeof prefs().soundVolume === "number" ? prefs().soundVolume : 0.5);
+const setVolume = (v) => { writePreference("soundVolume", clamp01(v), { quiet: true }); syncSound(); };
+/* The light a person may use, in the list's order: the free ones and the sold ones they own. */
+const usableLights = () => LIGHT_MODES.filter((m) => { const part = soldPart(m); return !part || owned.has(part.id); });
+function doFn(i) {
+  const r = resolved(), a = FN_ACTIONS[i];
+  if (!a) return;
+  if (i === 0 || i === 1) {
+    const at = BRIGHTNESS.indexOf(r.light.brightness) + (i === 0 ? -1 : 1);
+    const v = BRIGHTNESS[Math.max(0, Math.min(BRIGHTNESS.length - 1, at))];
+    set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`);
+  } else if (i === 2 || i === 3) {
+    const list = usableLights(), at = list.indexOf(r.light.mode);
+    const v = list[(Math.max(0, at) + (i === 2 ? list.length - 1 : 1)) % list.length];
+    chooseLight(v, `Lights: ${LIGHT_NAMES[v]}.`);
+  } else if (i === 4 || i === 5) {
+    const v = clamp01(volumeNow() + (i === 4 ? -0.1 : 0.1));
+    setVolume(v);
+    if (knob) knob.refresh();
+    say(`Volume: ${Math.round(v * 100)} percent.`);
+  } else if (i === 6) {
+    writePreference("soundMuted", true); syncSound(); say("Sound off.");
+  } else {
+    setSoundOn(true).then(() => { syncSound(); say("Sound on."); });
+  }
+}
+function drawFn() {
+  const host = $("tt-live-keyboard"), svg = $("tt-live-keyboard-svg");
+  if (!fn) {
+    fn = mountFnLayer({ host, svg, onAction: doFn, onHold: () => {}, onShow: (on) => { const s = $("wb-fn-strip"); if (s) s.hidden = !on; } });
+    fn.setSwitch(fnSwitch);
+    /* With the layer shown, the real keys 1 to 8 do what their second
+       legends say. Captured before the line to type on sees them. */
+    document.addEventListener("keydown", (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      const i = fn.actionOf(e.code);
+      if (i < 0) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      doFn(i);
+    }, true);
+  }
+  fn.paint();
+  /* The knob belongs to a 75 percent keyboard, which the workbench's own
+     forms do not include: it shows when the keyboard on the desk is one. */
+  let has75 = false;
+  try { const info = deskId && keyboardInfo(deskId); has75 = !!(info && info.def && String(info.def.form) === "75"); } catch {}
+  if (has75) {
+    if (!knob) knob = mountKnob({ host, label: "Volume", get: volumeNow, set: (v) => { setVolume(v); say(`Volume: ${Math.round(v * 100)} percent.`); } });
+    knob.draw();
+  } else if (knob) knob.remove();
+  host.toggleAttribute("data-knob", has75);
 }
 
 function drawLine() {

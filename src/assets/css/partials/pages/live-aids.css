@@ -176,6 +176,43 @@
 .live-kb[data-light="trail"] .live-kb__key.is-pressed .live-kb__cap{stroke-opacity:var(--kb-glow, .7)}
 .live-kb[data-light="trail"] .live-kb__cap{transition:fill var(--t-fast), stroke .8s ease-out, stroke-opacity .8s ease-out, stroke-width .8s ease-out}
 .live-kb[data-light="trail"] .live-kb__key.is-pressed .live-kb__cap{transition-duration:.06s}
+/* THE GLOW (release K6, "Lights, all of them"; keyboards/lights.js).
+   Ripple, Wave, Breathing, Color cycle, Finger zones and Heat are a soft
+   glow in a layer under every cap: a rounded rectangle a little larger
+   than each cap, never more than 45 percent opaque, so the cap and its
+   legend are drawn over it and keep their own contrast. The underglow is
+   an edge light behind the whole board, blurred. The code sets each one's
+   color and strength as the lights move; nothing here animates by itself,
+   and a forced-colors page gets neither. */
+.live-kb{position:relative;isolation:isolate}
+.live-kb__lights{pointer-events:none}
+.live-kb__glow{fill:transparent;fill-opacity:0;pointer-events:none}
+.live-kb__under{position:absolute;inset:4px;z-index:-1;border-radius:calc(var(--radius) + 6px);background:var(--accent);filter:blur(16px);opacity:0;pointer-events:none}
+@media (forced-colors:active){
+  .live-kb__lights,.live-kb__under{display:none}
+}
+/* THE SETTINGS KEYS (release K6; keyboards/fn-layer.js), in the workbench
+   only. Fn is a drawn key; with the layer shown the number row's first
+   eight keys swap their legends for the second ones, which say what the
+   key does. The knob is a slider on a 75 percent board. */
+.live-kb__fnlbl{font-family:var(--font-sans);font-size:16px;font-weight:600;fill:var(--fg-0);dominant-baseline:central;pointer-events:none;opacity:0}
+.live-kb[data-skin] .live-kb__fnlbl{fill:var(--kbs-ink)}
+.live-kb[data-fn="on"] .live-kb__fnlbl{opacity:1}
+.live-kb[data-fn="on"] [data-fn-action] .live-kb__lbl,
+.live-kb[data-fn="on"] [data-fn-action] .live-kb__shifted{opacity:0}
+.live-kb[data-fn="on"] [data-fn-action]{cursor:pointer}
+.live-kb__fn{cursor:pointer;touch-action:none}
+.live-kb__fn[data-held="true"] .live-kb__cap{fill:var(--bg-3);stroke:var(--fg-0);stroke-width:2}
+@media (max-width:639.98px){
+  .live-kb__fnlbl,.live-kb[data-fn="on"] .live-kb__fnlbl{opacity:0}
+  .live-kb[data-fn="on"] [data-fn-action] .live-kb__lbl,.live-kb[data-fn="on"] [data-fn-action] .live-kb__shifted{opacity:1}
+  .wb-stage .live-kb .live-kb__fn .live-kb__lbl--mod{font-size:36px}
+}
+.live-kb__knob{position:absolute;top:var(--space-2);right:var(--space-3);display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:999px;touch-action:none;cursor:grab}
+.live-kb__knob:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.live-kb__knob-dial{position:relative;width:34px;height:34px;border-radius:999px;background:var(--bg-3);border:1px solid var(--fg-2);transform:rotate(var(--knob-turn, -135deg))}
+.live-kb__knob-mark{position:absolute;top:3px;left:50%;width:3px;height:11px;margin-left:-1.5px;border-radius:2px;background:var(--fg-0)}
+.live-kb[data-knob]{padding-top:calc(var(--space-4) + 40px)}
 /* THE PRESS. A key goes down by the build's travel while it is held and
    comes up in the feel's own time: linear 60 ms down and 110 up, tactile
    70 with a small bump, clicky 45 and 150 (keyboards/build.js, PRESS).

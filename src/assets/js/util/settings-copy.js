@@ -1588,6 +1588,17 @@ const KEYBOARD = {
           guide: "keyboard-settings",
           oldNames: [],
         },
+        "pref-keyboardEffects": {
+          label: "Lights while you type",
+          shortLabel: "Lights while typing",
+          hint: "Calm keeps your keyboard to its quiet lights during a test: the next key, a glow where you press, a fading trail, finger zones and Heat. Any other light rests on Steady until the test ends. Effects lets every light play. The workbench always plays the light you chose, and none moves when motion is reduced.",
+          guide: "keyboard-settings",
+          oldNames: [],
+          choices: [
+            { value: "calm", label: "Calm", short: "Calm" },
+            { value: "effects", label: "Effects", short: "Effects" },
+          ],
+        },
         "pref-keyboardHidden": {
           label: "Hide the keyboard while I type",
           shortLabel: "Hide it while typing",

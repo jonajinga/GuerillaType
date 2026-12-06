@@ -7,8 +7,8 @@
      A. The site's copy is the art's own: src/assets/js/keyboards/art and
         engine/keyboard-catalog.js are what scripts/keyboards-art.mjs
         writes from art/keyboards (the same check quarters-art has).
-     B. The keyboards on sale: 40, from art/keyboards/items.mjs (the seven
-        boards, the twenty-four add-ons and, from release K5, the nine parts
+     B. The keyboards on sale: 43, from art/keyboards/items.mjs (the seven
+        boards, the twenty-four add-ons and, from release K5 and K6, the twelve parts
         that are only parts; the six pairs of hands have no place on a desk
         and wait), each a Depot item of the Keyboard slot,
         priced by its grade (Standard 50, Rare 150, Unique 400), none
@@ -72,11 +72,11 @@ const chk = (ok, msg, detail = "") => { count++; if (ok) console.log(`ok   ${msg
 const I = await import("../art/keyboards/items.mjs");
 {
   const source = [...I.FORM_ITEMS, ...I.ADDON_ITEMS, ...I.PART_ITEMS];
-  chk(KEYBOARDS.length === 40 && KEYBOARDS.length === source.length, `40 keyboards on sale, the boards, add-ons and parts of art/keyboards/items.mjs (${KEYBOARDS.length})`);
+  chk(KEYBOARDS.length === 43 && KEYBOARDS.length === source.length, `43 keyboards on sale, the boards, add-ons and parts of art/keyboards/items.mjs (${KEYBOARDS.length})`);
   chk(new Set(KEYBOARDS.map((k) => k.id)).size === KEYBOARDS.length, "every keyboard has an id of its own");
   chk(KEYBOARDS.every((k) => !/^hands-/.test(k.id)) && I.HAND_DEPOT.length === 6, "the six pairs of hands are not sold: a desk has no place for them");
   const groups = new Set(KEYBOARD_GROUPS.map((g) => g.id));
-  chk(KEYBOARDS.every((k) => groups.has(k.group)), "every keyboard is in one of the nine groups", KEYBOARDS.filter((k) => !groups.has(k.group)).map((k) => k.id).join(", "));
+  chk(KEYBOARDS.every((k) => groups.has(k.group)), "every keyboard is in one of the ten groups", KEYBOARDS.filter((k) => !groups.has(k.group)).map((k) => k.id).join(", "));
   chk(KEYBOARD_GROUPS.every((g) => KEYBOARDS.some((k) => k.group === g.id)), "no group is empty (an empty shelf is not shown)");
   const wrong = KEYBOARDS.filter((k) => { const it = D.itemById(k.id); return !it || it.slot !== "keyboard" || it.grade !== k.grade || D.priceOf(it) !== D.PRICES[k.grade] || !D.SOLD_GRADES.includes(it.grade) || !D.forSale(it, new Date("2026-12-06")); });
   chk(!wrong.length, "each is a Depot item of the Keyboard slot, on sale, priced by its grade", wrong.map((k) => k.id).join(", "));
@@ -206,14 +206,15 @@ const I = await import("../art/keyboards/items.mjs");
   const B = await import("../src/assets/js/keyboards/build.js");
   const kinds = {};
   for (const p of P.PARTS) (kinds[p.kind] ||= []).push(p.id);
-  chk(P.PART_KINDS.every((k) => kinds[k] && kinds[k].length) && Object.keys(kinds).length === 8, "there are eight kinds of part, each with something in it", JSON.stringify(Object.keys(kinds)));
-  chk(P.PARTS.length === 33 && KEYBOARDS.filter((k) => k.group === "boards").every((k) => !P.partOf(k.id)), "33 parts (the 24 add-ons that are parts and the nine new ones), and a form is a whole keyboard, never a part", String(P.PARTS.length));
-  const fresh = (kind) => KEYBOARDS.filter((k) => ({ profiles: "profile", voices: "voice", mats: "mat" })[k.group] === kind);
+  chk(P.PART_KINDS.every((k) => kinds[k] && kinds[k].length) && Object.keys(kinds).length === 9 && kinds.lights && kinds.lights.length === 3, "there are nine kinds of part (eight rows in the Parts list, and the lights, chosen as a mode), each with something in it", JSON.stringify(Object.keys(kinds)));
+  chk(P.PARTS.length === 36 && KEYBOARDS.filter((k) => k.group === "boards").every((k) => !P.partOf(k.id)), "36 parts (the 24 add-ons that are parts and the twelve new ones), and a form is a whole keyboard, never a part", String(P.PARTS.length));
+  const fresh = (kind) => KEYBOARDS.filter((k) => ({ profiles: "profile", voices: "voice", mats: "mat", lights: "lights" })[k.group] === kind);
   const price = (list) => list.every((k) => D.priceOf(D.itemById(k.id)) === (k.grade === "rare" ? 150 : 50));
   chk(fresh("profile").length === 2 && fresh("profile").every((k) => k.grade === "rare") && price(fresh("profile")) && ["sculpted", "round"].every((p) => fresh("profile").some((k) => k.def.profile === p)), "profiles: Sculpted and Round, Rare, 150 (Low is the free default)");
   chk(fresh("voice").length === 3 && fresh("voice").every((k) => k.grade === "rare") && price(fresh("voice")) && ["deep", "quiet", "typewriter"].every((v) => fresh("voice").some((k) => k.def.voice === v)), "voices: Deep, Quiet and Typewriter, Rare, 150");
+  chk(fresh("lights").length === 3 && fresh("lights").every((k) => k.grade === "rare") && price(fresh("lights")) && ["ripple", "wave", "cycle"].every((m) => fresh("lights").some((k) => k.def.lights.mode === m && k.id === `keyboard-lights-${m}`)) && JSON.stringify(B.SOLD_LIGHTS) === '["ripple","wave","cycle"]', "lights: Ripple, Wave and Color cycle, Rare, 150, and the three the build treats as sold");
   chk(fresh("mat").length === 4 && fresh("mat").every((k) => k.grade === "standard") && price(fresh("mat")), "desk mats: four, Standard, 50");
-  chk(KEYBOARDS.filter((k) => ["profiles", "voices", "mats"].includes(k.group)).every((k) => D.refundOf(D.itemById(k.id)) === D.priceOf(D.itemById(k.id)) / 2), "each new part sells back at half");
+  chk(KEYBOARDS.filter((k) => ["profiles", "voices", "mats", "lights"].includes(k.group)).every((k) => D.refundOf(D.itemById(k.id)) === D.priceOf(D.itemById(k.id)) / 2), "each new part sells back at half");
   const mats = fresh("mat").map((k) => KIT.MATS[k.def.mat]);
   const lowOnBoth = mats.every((m) => ["#FFFFFF", "#111111"].every((g) => contrast(m.color, g) >= 1.2));
   chk(mats.length === 4 && lowOnBoth, "a mat's color is its own, with a rim of ink to read on light and dark paper");
@@ -240,14 +241,16 @@ const I = await import("../art/keyboards/items.mjs");
   const drawn = [];
   for (const th of ["light", "dark"]) {
     const base = V.depotCard({ ...plainDef }, { th, width: 140 });
-    for (const k of KEYBOARDS.filter((x) => ["profiles", "voices", "mats"].includes(x.group))) {
+    for (const k of KEYBOARDS.filter((x) => ["profiles", "voices", "mats", "lights"].includes(x.group))) {
       const svg = V.depotCard({ ...k.def, id: k.id }, { th, width: 140 });
-      drawn.push([k.id, th, svg !== base && !/NaN|undefined/.test(svg), k.group === "voices" ? /kb-voice-mark/.test(svg) : true]);
+      drawn.push([k.id, th, svg !== base && !/NaN|undefined/.test(svg), k.group === "voices" ? /kb-voice-mark/.test(svg) : k.group === "lights" ? /kb-lights-glow/.test(svg) : true]);
     }
   }
-  chk(drawn.length === 18 && drawn.every((d) => d[2] && d[3]), "each profile, voice and mat draws as its own picture on a card, a voice with its sound mark, in both themes", JSON.stringify(drawn.filter((d) => !d[2] || !d[3])));
+  chk(drawn.length === 24 && drawn.every((d) => d[2] && d[3]), "each profile, voice, light and mat draws as its own picture on a card, a voice with its sound mark and a light with its glow, in both themes", JSON.stringify(drawn.filter((d) => !d[2] || !d[3])));
   const marks = ["deep", "quiet", "typewriter"].map((v) => V.depotCard({ ...plainDef, voice: v }, { th: "light", width: 140 }));
   chk(new Set(marks).size === 3, "the three voices have three different marks");
+  const glows = ["ripple", "wave", "cycle"].map((m) => V.depotCard({ ...plainDef, lights: { mode: m } }, { th: "light", width: 140 }));
+  chk(new Set(glows).size === 3, "the three lights have three different glows");
   const deskMat = V.desk({ ...plainDef, mat: "navy" }, { th: "light", roomPx: 800 }).svg;
   chk(/#2F4A78/i.test(deskMat) && !/#2F4A78/i.test(V.desk({ ...plainDef }, { th: "light", roomPx: 800 }).svg), "a desk mat lies under the board on the desk");
 }

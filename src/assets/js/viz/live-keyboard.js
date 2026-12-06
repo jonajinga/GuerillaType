@@ -37,12 +37,22 @@
    custom properties change, so a keypress costs what it did. The press
    is the only new per-key work: the keydown handler names the cap from a
    table made when the keyboard was drawn and asks for one frame, and the
-   frame does the rest. */
+   frame does the rest.
+
+   LIGHTS, ALL OF THEM (release K6; keyboards/lights.js). Ripple, Wave,
+   Breathing, Color cycle, Finger zones and Heat are a soft glow under and
+   around the caps, and the underglow an edge light behind the board. The
+   code that draws them loads only when a build uses one. CALM OR EFFECTS
+   (Settings, Keyboard): in Calm, while a run is going, a light that is not
+   calm rests on Steady, and comes back when the run ends; in Effects every
+   light plays. The workbench is never in a run, so it shows the light as
+   chosen. The keydown handler hands a key to the light and asks for a
+   frame, as it does for the press. */
 
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
 import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
-import { LIGHT_CSS, GLOW, TRAVEL, PRESS } from "../keyboards/build.js";
+import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS } from "../keyboards/build.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -140,6 +150,7 @@ export function setKeyboardSize(v) {
 export function setKeyboardStill(on) {
   const host = document.getElementById("tt-live-keyboard");
   if (host) host.toggleAttribute("data-still", !!on);
+  if (stillOn !== !!on) { stillOn = !!on; applyLights(); }
 }
 
 /* THE BUILD (release K3). `r` is keyboards/build.js resolveBuild(): the
@@ -147,12 +158,22 @@ export function setKeyboardStill(on) {
    depth of a press, and the size of a legend. The form, the legend's
    place and the Shift marks are part of the drawing, so they come with
    mountLiveKeyboard's look; the rest is put on the box here. */
-const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", next: "next" };
+const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", ripple: "static", wave: "static", breathing: "static", cycle: "static", zones: "static", heat: "static", next: "next" };
+/* The build as last given, whether a run is going, Calm or Effects, the
+   site's switch for stillness, and the keys that run warm (Heat). */
+let buildR = null, runOn = false, calm = true, stillOn = false, heatMap = {};
+const reduceMq = typeof matchMedia === "function" ? matchMedia("(prefers-reduced-motion: reduce)") : null;
+let reduceBound = false;
+const isStill = () => stillOn || !!(reduceMq && reduceMq.matches);
+/* The light that shows now: in Calm, during a run, any light that is not
+   calm rests on Steady (plans/keyboards.md, Lights). */
+export const effectiveLight = (mode, running, isCalm) => (isCalm && running && !CALM_LIGHTS.includes(mode) ? "steady" : mode);
+
 export function setKeyboardBuild(r) {
   const host = document.getElementById("tt-live-keyboard");
   if (!host || !r) return;
   const light = r.light;
-  host.dataset.light = light.mode;
+  buildR = r;
   host.style.setProperty("--kb-light", LIGHT_CSS[light.color] || LIGHT_CSS.accent);
   host.style.setProperty("--kb-glow", String(GLOW[light.brightness] || GLOW.medium));
   host.dataset.legendSize = r.legend.size;
@@ -163,8 +184,7 @@ export function setKeyboardBuild(r) {
   host.style.setProperty("--kb-up", `${press.up}ms`);
   host.style.setProperty("--kb-ease-down", press.easeDown);
   host.style.setProperty("--kb-ease-up", press.easeUp);
-  pressMs = light.mode === "trail" ? 120 : 180;
-  setKeyboardMode(MODE_OF_LIGHT[light.mode] || "next");
+  applyLights();
   if (!pressBound) {
     /* Capture phase, like the lights, so a handler that stops the key
        cannot hide it. */
@@ -172,6 +192,51 @@ export function setKeyboardBuild(r) {
     document.addEventListener("keyup", pressUp, true);
     window.addEventListener("blur", releaseAll);
     pressBound = true;
+  }
+}
+
+/* Calm or Effects while a test runs (Settings, Keyboard), and the keys
+   that run warm for Heat, read once when a test starts. */
+export function setKeyboardEffects(effects) {
+  const next = !effects;
+  if (next === calm) return;
+  calm = next;
+  applyLights();
+}
+export function setKeyboardHeat(map) {
+  heatMap = map && typeof map === "object" ? map : {};
+  if (lights) lights.setHeat(heatMap);
+}
+
+/* Put the light that shows now on the box and, for the glow modes, hand it
+   to the glow code (keyboards/lights.js), loaded the first time it is
+   wanted. */
+let lights = null, lightsLoad = null, lightCfg = null, placedKeys = [], placedW = 1000;
+function applyLights() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host || !buildR) return;
+  if (!reduceBound && reduceMq) { reduceMq.addEventListener("change", applyLights); reduceBound = true; }
+  const r = buildR, set = r.light.mode, eff = effectiveLight(set, runOn, calm);
+  host.dataset.light = eff;
+  host.dataset.lightSet = set;
+  pressMs = eff === "trail" ? 120 : 180;
+  setKeyboardMode(MODE_OF_LIGHT[eff] || "static");
+  const under = r.underglow || "";
+  const glow = GLOW_LIGHTS.includes(eff);
+  if (!glow && !under && !lights) { lightCfg = null; return; }
+  lightCfg = {
+    mode: glow ? eff : "off", color: r.light.color, color2: r.light.color2, brightness: r.light.brightness, speed: r.light.speed,
+    still: isStill(), under, underMode: !calm || !runOn ? (eff === "breathing" ? "breathing" : "steady") : "steady", heat: heatMap,
+  };
+  if (lights) lights.configure(lightCfg);
+  else if (!lightsLoad) {
+    lightsLoad = import("../keyboards/lights.js").then((m) => {
+      const h = document.getElementById("tt-live-keyboard");
+      if (!h || !svg) return;
+      lights = m.createLights({ host: h, svg });
+      lights.rebuild(placedKeys, placedW);
+      if (lightCfg) lights.configure(lightCfg);
+    }).catch(() => { lightsLoad = null; });
   }
 }
 
@@ -192,6 +257,7 @@ function pressDown(e) {
   if (!host || host.hidden || notTheTests(e.target)) return;
   toDown.push(list);
   if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
+  if (lights && lightCfg && lightCfg.mode === "ripple") lights.press(list);
 }
 function pressUp(e) {
   const list = caps.get(e.code);
@@ -246,6 +312,8 @@ export function setKeyboardFade(blank) {
 /* The hidden board (release 312). Set when a test starts: the keyboard
    shows until the first key. */
 export function setKeyboardHidden(on) {
+  runOn = false;
+  applyLights();
   veil = on ? "armed" : "off";
   veilMissAt = 0;
   guard.stop(BOARD, performance.now());
@@ -254,10 +322,14 @@ export function setKeyboardHidden(on) {
 }
 /* The first key of the run: out of sight. */
 export function beginKeyboardVeil() {
+  /* The run has begun: in Calm, a light that is not calm rests (in the
+     next frame, so the key itself pays nothing). */
+  if (!runOn) { runOn = true; if (buildR && effectiveLight(buildR.light.mode, true, calm) !== buildR.light.mode) requestAnimationFrame(applyLights); }
   if (veil === "armed") hideBoard();
 }
 /* The run is over: the keyboard shows again, as it is between runs. */
 export function endKeyboardVeil() {
+  if (runOn) { runOn = false; applyLights(); }
   if (veil === "off") return;
   veil = "armed";
   const host = document.getElementById("tt-live-keyboard");
@@ -471,13 +543,16 @@ function buildSvg(layoutName) {
   guard.reset();
   shiftView = false;
   caps = new Map(); down = new Set(); toDown = []; toUp = [];
+  placedKeys = []; placedW = 1000;
   svg.classList.toggle("live-kb__svg--numpad", layoutName === "numpad");
   if (layoutName === "numpad") {
+    if (lights) lights.rebuild([], 1);
     return buildNumpad();
   }
   const id = getLayout(layoutName) ? layoutName : "qwerty";
   const { caps: drawn } = keyboardCaps(id, currentLook);
   svg.setAttribute("viewBox", viewBoxFor(id, currentLook));
+  placedW = Number(String(viewBoxFor(id, currentLook)).split(/\s+/)[2]) || 1000;
   /* The keys where the index fingers rest carry a small ridge, as on a
      hardware keyboard (keyboard-geometry.js, homeBumps). */
   const bumps = new Set(homeBumps(id));
@@ -539,6 +614,7 @@ function buildSvg(layoutName) {
       m.textContent = cap.shift;
       g.appendChild(m);
     }
+    placedKeys.push({ g, x, y, w, h, transform: attrs.transform || "", finger: cap.finger || "", ch: cap.kind === "char" && cap.base ? String(cap.base).toLowerCase() : "", id: capId(g) });
     const codes = cap.code && cap.kind === "char" ? [cap.code] : cap.kind === "space" ? ["Space"] : cap.id === "_enter" ? ["Enter", "NumpadEnter"] : cap.id === "_backspace" ? ["Backspace"] : cap.id === "_shift-l" ? ["ShiftLeft"] : cap.id === "_shift-r" ? ["ShiftRight"] : [];
     for (const c of codes) {
       if (!caps.has(c)) caps.set(c, []);
@@ -547,6 +623,7 @@ function buildSvg(layoutName) {
     svg.appendChild(g);
   }
   paintArtisan();
+  if (lights) lights.rebuild(placedKeys, placedW);
 }
 
 /* THE ARTISAN KEY (release K5; keyboards/parts.js). One key drawn from the

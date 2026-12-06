@@ -16,7 +16,8 @@
      keycaps    "ink" (ink and paper, whatever the desk holds) or unset
      legend     { size, position, shifted }
      feel       linear | tactile | clicky;  depth  shallow | normal | deep
-     light      { mode, color, brightness }
+     light      { mode, color, color2, brightness, speed }
+     underglow  a light color: an edge light under the case; unset is off
 
    WHAT A BUILD AND THE REST COMBINE TO (the one rule): a part a build
    wears wins over the keyboard on the desk, and the desk's keyboard over
@@ -47,9 +48,24 @@ export const FEELS = ["linear", "tactile", "clicky"];
 export const DEPTHS = ["shallow", "normal", "deep"];
 export const LEGEND_SIZES = ["small", "medium", "large"];
 export const LEGEND_POSITIONS = ["center", "top-left", "front"];
-/* The calm lights. "next" and "press" are what Settings calls the next
-   key and each key as you press it, "off" is nothing. */
-export const LIGHT_MODES = ["off", "steady", "press", "trail", "next"];
+/* The lights (release K6, "Lights, all of them"). "next" and "press" are
+   what Settings calls the next key and each key as you press it, "off" is
+   nothing. Ripple, Wave and Color cycle are sold in the Supply Depot (one
+   part each, keyboards/parts.js, kind "lights"); the rest are free. */
+export const LIGHT_MODES = ["off", "steady", "press", "trail", "ripple", "wave", "breathing", "cycle", "zones", "heat", "next"];
+export const SOLD_LIGHTS = ["ripple", "wave", "cycle"];
+/* While a test runs and Settings says Calm, only these play; any other
+   mode rests on Steady until the run ends. Effects lets every mode play. */
+export const CALM_LIGHTS = ["off", "steady", "press", "trail", "next", "zones", "heat"];
+/* The lights that move on their own or with a press: they take a speed. */
+export const MOVING_LIGHTS = ["ripple", "wave", "breathing", "cycle"];
+/* The lights drawn as a glow under the caps (keyboards/lights.js). */
+export const GLOW_LIGHTS = ["ripple", "wave", "breathing", "cycle", "zones", "heat"];
+export const SPEEDS = ["slow", "medium", "fast"];
+export const SPEED_NAMES = { slow: "Slow", medium: "Medium", fast: "Fast" };
+/* The lights that take a color of the person's: not the cycle (its own
+   colors), the finger zones (the fingers' colors) or Heat (warm). */
+export const COLORED_LIGHTS = ["steady", "press", "trail", "ripple", "wave", "breathing"];
 export const LIGHT_COLORS = ["accent", "ink", "amber", "green", "blue", "violet"];
 export const BRIGHTNESS = ["dim", "medium", "bright"];
 
@@ -83,7 +99,7 @@ export const FEEL_NAMES = { linear: "Linear", tactile: "Tactile", clicky: "Click
 export const DEPTH_NAMES = { shallow: "Shallow", normal: "Normal", deep: "Deep" };
 export const SIZE_NAMES = { small: "Small", medium: "Medium", large: "Large" };
 export const POSITION_NAMES = { center: "Center", "top-left": "Top left", front: "Front edge" };
-export const LIGHT_NAMES = { off: "Off", steady: "Steady", press: "Glow on press", trail: "Trail", next: "Next key" };
+export const LIGHT_NAMES = { off: "Off", steady: "Steady", press: "Glow on press", trail: "Trail", ripple: "Ripple", wave: "Wave", breathing: "Breathing", cycle: "Color cycle", zones: "Finger zones", heat: "Heat", next: "Next key" };
 export const COLOR_NAMES = { accent: "Site color", ink: "Ink", amber: "Amber", green: "Green", blue: "Blue", violet: "Violet" };
 export const BRIGHT_NAMES = { dim: "Dim", medium: "Medium", bright: "Bright" };
 
@@ -106,8 +122,11 @@ export function cleanSettings(raw) {
   const li = obj(s.light), light = {};
   const mode = oneOf(li.mode, LIGHT_MODES); if (mode) light.mode = mode;
   const color = oneOf(li.color, LIGHT_COLORS); if (color) light.color = color;
+  const color2 = oneOf(li.color2, LIGHT_COLORS); if (color2) light.color2 = color2;
+  const speed = oneOf(li.speed, SPEEDS); if (speed) light.speed = speed;
   const brightness = oneOf(li.brightness, BRIGHTNESS); if (brightness) light.brightness = brightness;
   if (Object.keys(light).length) out.light = light;
+  const under = oneOf(s.underglow, LIGHT_COLORS); if (under) out.underglow = under;
   return out;
 }
 
@@ -168,9 +187,14 @@ export function activeBuild(prefs) {
 
 /* What a build comes to, with what it leaves unset taken from the
    person's Settings: one object for the drawing, the page and the gates. */
-export function resolveBuild(prefs, build) {
+export function resolveBuild(prefs, build, worn) {
   const p = obj(prefs), b = build || activeBuild(p), s = b.settings;
-  const mode = s.light && s.light.mode ? s.light.mode : ({ next: "next", react: "press", static: "off" }[p.keyboardMode] || "next");
+  let mode = s.light && s.light.mode ? s.light.mode : ({ next: "next", react: "press", static: "off" }[p.keyboardMode] || "next");
+  /* A light that is sold shows only while the build wears it, and the
+     person owns it: otherwise the site's own Steady (keyboards/parts.js,
+     as every part is checked). `worn` is parts.js wornOf(); without it
+     the caller asks for the choice as made. */
+  if (worn && SOLD_LIGHTS.includes(mode) && !(worn.values && worn.values.lights === mode)) mode = "steady";
   return {
     id: b.id, name: b.name,
     form: s.form || (FORMS.includes(p.keyboardShape) ? p.keyboardShape : "staggered"),
@@ -179,7 +203,8 @@ export function resolveBuild(prefs, build) {
     legend: { size: (s.legend && s.legend.size) || "medium", position: (s.legend && s.legend.position) || "center", shifted: !!(s.legend && s.legend.shifted) },
     feel: s.feel || "linear",
     depth: s.depth || "normal",
-    light: { mode, modeSet: !!(s.light && s.light.mode), color: (s.light && s.light.color) || "accent", brightness: (s.light && s.light.brightness) || "medium" },
+    light: { mode, modeSet: !!(s.light && s.light.mode), color: (s.light && s.light.color) || "accent", color2: (s.light && s.light.color2) || "violet", brightness: (s.light && s.light.brightness) || "medium", speed: (s.light && s.light.speed) || "medium" },
+    underglow: s.underglow || "",
   };
 }
 
@@ -208,8 +233,9 @@ export function describeBuild(r, o = {}) {
     `${FORM_NAMES[r.form]} form`,
     `${FEEL_NAMES[r.feel].toLowerCase()} switches, ${DEPTH_NAMES[r.depth].toLowerCase()} travel`,
     `${SIZE_NAMES[r.legend.size].toLowerCase()} legends, ${POSITION_NAMES[r.legend.position].toLowerCase()}${r.legend.shifted ? ", with shifted marks" : ""}`,
-    `lights: ${LIGHT_NAMES[r.light.mode].toLowerCase()}${r.light.mode === "steady" || r.light.mode === "press" || r.light.mode === "trail" ? `, ${COLOR_NAMES[r.light.color].toLowerCase()}, ${BRIGHT_NAMES[r.light.brightness].toLowerCase()}` : ""}`,
+    `lights: ${LIGHT_NAMES[r.light.mode].toLowerCase()}${COLORED_LIGHTS.includes(r.light.mode) ? `, ${COLOR_NAMES[r.light.color].toLowerCase()}${r.light.mode === "wave" ? ` and ${COLOR_NAMES[r.light.color2].toLowerCase()}` : ""}` : ""}${r.light.mode === "off" || r.light.mode === "next" ? "" : `, ${BRIGHT_NAMES[r.light.brightness].toLowerCase()}`}${MOVING_LIGHTS.includes(r.light.mode) ? `, ${SPEED_NAMES[r.light.speed].toLowerCase()}` : ""}`,
   ];
+  if (r.underglow) parts.push(`underglow: ${COLOR_NAMES[r.underglow].toLowerCase()}`);
   if (r.keycaps === "ink") parts.splice(1, 0, "ink and paper caps");
   if (o.parts && o.parts.length) parts.splice(1, 0, `parts: ${o.parts.join(", ")}`);
   return `${r.name}: ${parts.join("; ")}.${o.keys ? " " + o.keys : ""}`;

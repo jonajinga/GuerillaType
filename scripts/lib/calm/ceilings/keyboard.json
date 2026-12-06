@@ -2,11 +2,11 @@
   "page": "/keyboard/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 148, "first": 15, "screens": 2.6, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 173, "first": 13, "screens": 2.2 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 149, "first": 15, "screens": 2.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 174, "first": 13, "screens": 2.2 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 154, "first": 16, "screens": 2.7, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 184, "first": 14, "screens": 2.3 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 155, "first": 16, "screens": 2.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 185, "first": 14, "screens": 2.3 }
   }
 }

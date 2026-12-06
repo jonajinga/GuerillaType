@@ -20,7 +20,16 @@
    What each part is, in the keyboard definition's own words (the catalog,
    engine/keyboard-catalog.js): keycaps the colorway, case the material,
    artisan the shape, cable and rest their kind, profile low, sculpted or
-   round, mat a color, voice deep, quiet or typewriter. */
+   round, mat a color, voice deep, quiet or typewriter.
+
+   LIGHTS (release K6). Ripple, Wave and Color cycle are parts of kind
+   "lights", sold in the Depot like a voice. They are worn the same way (the
+   id in the build's list, checked against what is owned), but they are not
+   a row of the Parts list: the build's light mode is the one choice, and the
+   workbench's Lights row lists the sold modes with their price and a link to
+   the Depot where they are not owned, so a mode is never chosen in two
+   places. A sold mode a build names but does not wear reads as Steady
+   (keyboards/build.js, resolveBuild). */
 
 import { KEYBOARDS } from "../engine/keyboard-catalog.js";
 import { ownedIds } from "../engine/depot.js";
@@ -28,13 +37,13 @@ import { cleanKeyboard, defaultBuild, buildsOf } from "./build.js";
 
 /* The order the workbench lists them in, and their names. */
 export const PART_KINDS = ["keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice"];
-export const PART_NAMES = { keycaps: "Keycaps", case: "Case", profile: "Profile", artisan: "Artisan key", cable: "Cable", rest: "Wrist rest", mat: "Desk mat", voice: "Voice" };
+export const PART_NAMES = { lights: "Lights", keycaps: "Keycaps", case: "Case", profile: "Profile", artisan: "Artisan key", cable: "Cable", rest: "Wrist rest", mat: "Desk mat", voice: "Voice" };
 /* What the build wears when it wears none of that kind: the site's own. */
-export const OWN_NAMES = { keycaps: "Ink and paper", case: "No case", profile: "Low", artisan: "No artisan key", cable: "No cable", rest: "No wrist rest", mat: "No mat", voice: "The feel's own" };
+export const OWN_NAMES = { lights: "Steady", keycaps: "Ink and paper", case: "No case", profile: "Low", artisan: "No artisan key", cable: "No cable", rest: "No wrist rest", mat: "No mat", voice: "The feel's own" };
 /* The kinds that change how the keyboard under the typing text looks. */
 export const LOOK_KINDS = ["keycaps", "case", "profile", "artisan"];
 
-const KIND_OF_GROUP = { keycaps: "keycaps", cases: "case", artisan: "artisan", cables: "cable", rests: "rest", profiles: "profile", voices: "voice", mats: "mat" };
+const KIND_OF_GROUP = { lights: "lights", keycaps: "keycaps", cases: "case", artisan: "artisan", cables: "cable", rests: "rest", profiles: "profile", voices: "voice", mats: "mat" };
 const VALUE = {
   keycaps: (d) => d.keycaps && d.keycaps.colorway,
   case: (d) => d.case && d.case.material,
@@ -44,6 +53,7 @@ const VALUE = {
   rest: (d) => d.rest,
   mat: (d) => d.mat,
   voice: (d) => d.voice,
+  lights: (d) => d.lights && d.lights.mode,
 };
 
 /* Every part on sale: { id, kind, value, name, grade }, in the catalog's

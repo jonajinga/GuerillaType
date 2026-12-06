@@ -33,6 +33,20 @@
         nothing. With the keyboard still, or reduced motion asked for, a
         mistake shows the same marks and nothing shakes.
 
+     C2 (release K6, "Lights, all of them"). Ripple, Wave, Breathing, Color
+        cycle, Finger zones and Heat, at their fastest and brightest with
+        the underglow on, in both themes, at 20 keys a second right and
+        wrong: every glow under the caps and the underglow, read frame by
+        frame as the color it makes over the paper, never swings sharply
+        more than three times in a second, is never a saturated red, and
+        shows (and never above 45 percent). A Ripple draws nothing in the
+        second after two seconds with no press; Wave draws at 30 frames a
+        second or fewer; with motion reduced (the system, or the site's
+        switch) Wave, Breathing, Color cycle and Ripple show one still
+        frame, a Ripple press being a steady glow; and Calm rests the
+        lights that are not calm on Steady during a run and gives them back
+        after, where Effects lets them play.
+
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-flash.mjs
           (npm run flash; needs _site served, an OG_SKIP=1 build is fine;
           without BASE_URL only the node half runs) */
@@ -241,6 +255,190 @@ for (const theme of ["light", "dark"]) {
     }
     await ctx.close();
   }
+}
+
+/* ---- C2. The lights of release K6 ----
+   Ripple, Wave, Breathing, Color cycle, Finger zones and Heat, at the
+   fastest speed and the brightest, with the underglow on, in both themes:
+   the same run at 20 keys a second, right and wrong, with every glow (the
+   soft layer under each cap, and the underglow behind the board) read frame
+   by frame as the color it makes over the page's paper. */
+const NEW_MODES = ["ripple", "wave", "breathing", "cycle", "zones", "heat"];
+const SOLD = { ripple: "keyboard-lights-ripple", wave: "keyboard-lights-wave", cycle: "keyboard-lights-cycle" };
+const GLOW_SAMPLER = () => {
+  const glows = [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__glow")];
+  const under = document.querySelector("#tt-live-keyboard .live-kb__under");
+  const layer = document.querySelector("#tt-live-keyboard-svg .live-kb__lights");
+  const cvs = document.createElement("canvas"); cvs.width = cvs.height = 1;
+  const cx = cvs.getContext("2d", { willReadFrequently: true }), seen = new Map();
+  const rgb = (c) => {
+    if (!c || c === "none") return null;
+    if (seen.has(c)) return seen.get(c);
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1);
+    const d = cx.getImageData(0, 0, 1, 1).data, v = [d[0], d[1], d[2]];
+    seen.set(c, v);
+    return v;
+  };
+  const paper = rgb(getComputedStyle(document.body).backgroundColor) || [255, 255, 255];
+  const rec = { frames: 0, paper, glow: glows.map(() => []), under: [], maxA: 0, maxUnder: 0, colors: new Set(), t0: performance.now() };
+  window.__glowRec = rec;
+  const over = (c, a) => [0, 1, 2].map((i) => c[i] * a + paper[i] * (1 - a));
+  const frame = (now) => {
+    if (window.__flashStop) return;
+    rec.frames++;
+    const shown = layer && getComputedStyle(layer).display !== "none";
+    glows.forEach((g, i) => {
+      const cs = getComputedStyle(g);
+      const c = rgb(cs.fill), a = shown ? parseFloat(cs.fillOpacity) || 0 : 0;
+      rec.glow[i].push({ t: now, rgb: c ? over(c, a) : paper, a });
+      if (a > rec.maxA) rec.maxA = a;
+      if (c && a > 0.02) rec.colors.add(c.join());
+    });
+    if (under) {
+      const cs = getComputedStyle(under), c = rgb(cs.backgroundColor), a = cs.display === "none" ? 0 : parseFloat(cs.opacity) || 0;
+      rec.under.push({ t: now, rgb: c ? over(c, a) : paper, a });
+      if (a > rec.maxUnder) rec.maxUnder = a;
+      if (c && a > 0.02) rec.colors.add(c.join());
+    }
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+};
+async function analyzeGlow(p) {
+  const raw = await p.evaluate(() => { window.__flashStop = true; const r = window.__glowRec; return { frames: r.frames, maxA: r.maxA, maxUnder: r.maxUnder, glow: r.glow, under: r.under, colors: [...r.colors] }; });
+  let worst = 0, worstKey = "";
+  raw.glow.forEach((ser, i) => { const n = F.worstFlashesPerSecond(ser.map((x) => ({ t: x.t, L: lum(x.rgb) }))); if (n > worst) { worst = n; worstKey = `glow ${i}`; } });
+  const nu = F.worstFlashesPerSecond(raw.under.map((x) => ({ t: x.t, L: lum(x.rgb) })));
+  if (nu > worst) { worst = nu; worstKey = "underglow"; }
+  const red = raw.colors.filter((c) => F.isSaturatedRed(c.split(",").map(Number)));
+  return { ...raw, worst, worstKey, red };
+}
+const HEAT_STATS = { perCharDetail: Object.fromEntries("etaoinshrdlu".split("").map((c, i) => [c, { n: 120, errors: 4 + i, sumMs: 120 * 300 }])) };
+async function setBuild(p, mode, extra = {}) {
+  await p.evaluate(async ({ mode, sold, stats, extra }) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => {
+      pr.depot = { ...(pr.depot || {}), bought: sold ? { [sold]: { at: "2026-11-01T00:00:00Z", price: 150 } } : {} };
+      Object.assign(pr, stats);
+      pr.preferences = { ...(pr.preferences || {}), showVirtualKeyboard: true, keyboardMode: "next", keyboardFingerColors: true, keyboardStill: false, keyboardEffects: "effects", ...extra.prefs,
+        keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: sold ? [sold] : [], settings: { light: { mode, brightness: "bright", speed: "fast", color: "amber", color2: "blue" }, underglow: "green" } }] } };
+      return pr;
+    });
+  }, { mode, sold: SOLD[mode] || "", stats: HEAT_STATS, extra });
+}
+for (const theme of ["light", "dark"]) {
+  for (const mode of NEW_MODES) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(BASE + "/practice/");
+    await setBuild(p, mode);
+    for (const wrong of [false, true]) {
+      await p.goto(BASE + "/practice/?mode=words&words=60");
+      await ready(p);
+      await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+      await p.click("#tt-stage").catch(() => {});
+      await p.waitForTimeout(500);
+      await p.evaluate(GLOW_SAMPLER);
+      await typeRun(p, 40, 20, wrong);
+      await p.waitForTimeout(600);
+      const r = await analyzeGlow(p);
+      const shows = r.maxA > 0.05 && r.maxA <= 0.451 && r.maxUnder > 0.05 && r.maxUnder <= 0.451;
+      chk(r.worst <= F.MAX_FLASHES_PER_SECOND && r.red.length === 0 && r.frames > 30 && shows,
+        `C2. ${theme}, ${mode} (fast, brightest, underglow on), 20 keys a second, ${wrong ? "every key wrong" : "every key right"}: the busiest glow flashes ${r.worst} a second (${r.worstKey || "none"}), ${r.red.length} red, the strongest glow ${r.maxA.toFixed(2)}, the underglow ${r.maxUnder.toFixed(2)}, ${r.frames} frames`,
+        shows ? "" : "the glow never showed, or was over 45 percent");
+    }
+    await ctx.close();
+  }
+}
+
+/* The loop: a Ripple stops drawing once the rings fade (well within two seconds of the last press); Wave goes on, at 30 frames a second or fewer; a page with motion reduced draws one still frame and never again. */
+{
+  const writes = (p, ms) => p.evaluate((ms) => new Promise((done) => {
+    const layer = document.querySelector("#tt-live-keyboard-svg .live-kb__lights");
+    let n = 0; const stamps = new Set();
+    const mo = new MutationObserver((list) => { n += list.length; stamps.add(Math.round(performance.now() / 8)); });
+    mo.observe(layer, { subtree: true, attributes: true });
+    setTimeout(() => { mo.disconnect(); done({ n, batches: stamps.size }); }, ms);
+  }), ms);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "no-preference" });
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/practice/");
+  await setBuild(p, "ripple");
+  await p.goto(BASE + "/practice/?mode=words&words=60");
+  await ready(p);
+  await p.click("#tt-stage").catch(() => {});
+  await p.waitForTimeout(500);
+  await typeRun(p, 6, 8, false);
+  await p.waitForTimeout(2200);
+  const idle = await writes(p, 1000);
+  chk(idle.n === 0, `C2. Ripple draws nothing in the second after two seconds with no press (${idle.n} changes)`);
+  await typeRun(p, 4, 8, false);
+  const busy = await writes(p, 300);
+  chk(busy.n > 0, `C2. and draws again at the next press (${busy.n} changes)`);
+  await setBuild(p, "wave");
+  await p.goto(BASE + "/practice/?mode=words&words=60");
+  await ready(p);
+  await p.waitForTimeout(500);
+  const wave = await writes(p, 1000);
+  chk(wave.batches > 5 && wave.batches <= 32, `C2. Wave draws at 30 frames a second or fewer (${wave.batches} frames in a second)`);
+  await ctx.close();
+  for (const how of ["the system", "the site's switch"]) {
+    const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: how === "the system" ? "reduce" : "no-preference" });
+    const q = await c2.newPage();
+    await q.goto(BASE + "/practice/");
+    for (const mode of ["wave", "breathing", "cycle", "ripple"]) {
+      await setBuild(q, mode, { prefs: { keyboardStill: how !== "the system" } });
+      await q.goto(BASE + "/practice/?mode=words&words=60");
+      await ready(q);
+      await q.click("#tt-stage").catch(() => {});
+      await q.waitForTimeout(500);
+      const still = await writes(q, 1100);
+      let ok = still.n === 0;
+      let detail = `${still.n} changes in a second`;
+      if (mode === "ripple") {
+        /* A press is a steady glow for a moment, and nothing spreads. */
+        await q.keyboard.type("e");
+        await q.waitForTimeout(60);
+        const lit = await q.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__glow")].filter((g) => parseFloat(g.style.fillOpacity) > 0.05).length);
+        await q.waitForTimeout(500);
+        const after = await q.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__glow")].filter((g) => parseFloat(g.style.fillOpacity) > 0.05).length);
+        ok = ok && lit === 1 && after === 0;
+        detail += `, ${lit} key glowing at the press, ${after} after`;
+      } else {
+        const frame = await q.evaluate(() => [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__glow")].filter((g) => parseFloat(g.style.fillOpacity) > 0.05).length);
+        ok = ok && frame > 10;
+        detail += `, ${frame} keys in the one frame`;
+      }
+      chk(ok, `C2. with motion reduced (${how}), ${mode} shows one still frame and stays`, detail);
+    }
+    await c2.close();
+  }
+}
+
+/* Calm or Effects: in Calm, a light that is not calm rests on Steady while a run is going and comes back when it ends; Effects lets every light play; the calm lights play in both. */
+{
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const p = await ctx.newPage();
+  await p.goto(BASE + "/practice/");
+  const lightOf = (p) => p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return h ? h.dataset.light : null; });
+  for (const [effects, mode, during] of [["calm", "ripple", "steady"], ["calm", "wave", "steady"], ["calm", "breathing", "steady"], ["calm", "cycle", "steady"], ["calm", "heat", "heat"], ["calm", "zones", "zones"], ["calm", "trail", "trail"], ["effects", "wave", "wave"], ["effects", "breathing", "breathing"], ["effects", "ripple", "ripple"]]) {
+    await setBuild(p, mode, { prefs: { keyboardEffects: effects } });
+    await p.goto(BASE + "/practice/?mode=words&words=5");
+    await ready(p);
+    await p.click("#tt-stage").catch(() => {});
+    await p.waitForTimeout(300);
+    const before = await lightOf(p);
+    const text = await p.evaluate(() => window.__tt.targetArr.join(""));
+    await p.keyboard.type(text.slice(0, 2), { delay: 40 });
+    await p.waitForTimeout(150);
+    const mid = await lightOf(p);
+    await p.keyboard.type(text.slice(2), { delay: 40 });
+    await p.waitForTimeout(800);
+    const after = await lightOf(p);
+    chk(before === mode && mid === during && after === mode, `C2. ${effects === "calm" ? "Calm" : "Effects"}, ${mode}: ${before} before the run, ${mid} during it (should be ${during}), ${after} after it`);
+  }
+  await ctx.close();
 }
 
 /* Still: the marks show, nothing moves. */
