@@ -1,7 +1,7 @@
 ---
-release: 316
+release: 318
 date: 2026-12-06
-order: 344
+order: 346
 title: "Parts for your keyboard"
 labels: [typing-test, look-and-sound]
 ---
