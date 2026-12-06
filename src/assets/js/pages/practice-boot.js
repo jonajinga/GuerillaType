@@ -11,6 +11,9 @@ import { countUp } from "../fx/count-up.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { readLog, PIECE_MS } from "../engine/active-time.js";
+import { FLAG_WPM } from "../engine/limits.js";
+import { reportService } from "../service-report.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
@@ -1809,6 +1812,95 @@ function saveSpotOfRun() {
 addEventListener("pagehide", saveSpotOfRun);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
 
+/* One measure of time typing (release 311; engine/active-time.js): each
+   run's active time, a gap between keys counted as one second at most
+   and a pause as nothing, read from the engine's keystroke log. It goes
+   to the profile's totals (Stats), to Service (service-report.js) and to
+   site totals, once: when the run ends (handleFinish), when it is begun
+   again (boot), or when the page is closed with it still going. A long
+   run reports a piece about every half hour of typing as it goes
+   (meterTick), and its end only the rest, so no run is dropped for being
+   long. A meter is kept for each engine: what its pieces have sent. */
+const meters = new WeakMap();
+function meterOf(e) {
+  if (!e) return null;
+  let m = meters.get(e);
+  if (!m) { m = { next: 0, ms: 0, chars: 0, keys: 0, ok: 0, secs: 0, closed: false }; meters.set(e, m); }
+  return m;
+}
+const meterInfo = () => ({ mode: state.mode, lang: state.mode === "letters" ? lettersListId() : state.language, layout: state.layout });
+/* The keys, right keys, characters and seconds of an engine since its
+   last piece, and the accuracy and whether the speed is a person's. */
+function meterSpan(e, m) {
+  const keys = Math.max(0, (Number(e.totalKeystrokes) || 0) - m.keys);
+  const okNow = (Number(e.correctKeys) || 0) - (Number(e.autoCorrect) || 0);
+  const ok = Math.max(0, okNow - m.ok);
+  const chars = Math.max(0, (Number(e.correctChars) || 0) - m.chars);
+  const secsNow = Math.max(0, Math.floor(((e._pauseAt || e.now()) - e.startTs) / 1000));
+  const secs = Math.max(0, secsNow - m.secs);
+  const acc = keys > 0 ? Math.max(0, Math.min(100, (ok / keys) * 100)) : 0;
+  const suspect = secs > 0 && (chars / 5) / (secs / 60) > FLAG_WPM;
+  return { keys, ok, okNow, chars, secs, secsNow, acc, suspect };
+}
+function meterTick() {
+  const e = engine;
+  if (!e || !e.running || e.finished || !e.startTs) return;
+  const m = meterOf(e);
+  if (m.closed) return;
+  const r = readLog(e.keylog, m.next);
+  if (r.ms < PIECE_MS) return;
+  const sp = meterSpan(e, m);
+  if (!sp.suspect) sendRecord({ outcome: "piece", ...meterInfo(), chars: sp.chars, keys: sp.keys, seconds: sp.secs, active: r.ms / 1000 });
+  reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: false, profileId: runProfileId || undefined });
+  Object.assign(m, { next: r.next, ms: m.ms + r.ms, chars: Number(e.correctChars) || 0, keys: Number(e.totalKeystrokes) || 0, ok: sp.okNow, secs: sp.secsNow });
+}
+setInterval(meterTick, 60000);
+/* A run that ends as no run: begun again ("restart"), or left with the
+   page ("time"). Its active time since the last piece is reported. */
+function meterLeave(outcome) {
+  const e = engine;
+  if (!e || !e.running || e.finished || !e.startTs) return;
+  const m = meterOf(e);
+  if (m.closed) return;
+  m.closed = true;
+  const r = readLog(e.keylog, m.next);
+  const sp = meterSpan(e, m);
+  if (!sp.suspect) sendRecord({ outcome, active: r.ms / 1000 });
+  else if (outcome === "restart") sendRecord({ outcome });
+  if (r.ms > 0) reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: true, profileId: runProfileId || undefined });
+}
+addEventListener("pagehide", () => { if (engine && engine.host && engine.host.dataset.state === "running") meterLeave("time"); });
+/* A finished run's active time, once: the pieces sent and the rest of
+   its log. Kept on the result for the recorder (`activeMs`) and for
+   what handleFinish sends (`_meter`). */
+function meterFinish(result) {
+  if (result._meter) return;
+  const m = meterOf(engine) || { next: 0, ms: 0, chars: 0, keys: 0, ok: 0, secs: 0 };
+  const rest = m.closed ? { ms: 0, even: false, keys: 0 } : readLog(result.keylog, m.next);
+  m.closed = true;
+  result._meter = { rest, sent: { ...m } };
+  result.activeMs = m.ms + rest.ms;
+}
+/* A finished (or failed) run's rest, to Service, and for a failed run
+   to site totals too (a finished run's record goes with its numbers,
+   below). Once a run. */
+function reportRunTime(result, { failed = false } = {}) {
+  if (!result._meter || result._serviceDone) return;
+  result._serviceDone = true;
+  const { rest, sent } = result._meter;
+  const keys = Math.max(0, (Number(result.chars) || 0) - (sent.keys || 0));
+  const okAll = Math.round(((Number(result.accuracy) || 0) / 100) * (Number(result.chars) || 0));
+  const ok = Math.max(0, okAll - (sent.ok || 0));
+  /* The rest's own accuracy when pieces went before it; the run's own
+     otherwise, as the card shows it. */
+  const acc = sent.keys > 0 ? (keys > 0 ? (ok / keys) * 100 : 0) : Number(result.accuracy) || 0;
+  if (failed && !result.suspect && rest.ms > 0) sendRecord({ outcome: "time", active: rest.ms / 1000 });
+  if (!(rest.ms > 0)) return;
+  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined });
+  result._service = got.b;
+  result._serviceLine = failed ? null : got.line;
+}
+
 function sameTarget(a, b) {
   if (Array.isArray(a) || Array.isArray(b)) {
     return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((s, i) => s === b[i]);
@@ -2788,6 +2880,7 @@ async function buildText() {
        bare title (lib/book-title.js), in the way back and the heading. */
     state._bookAlone = book.alone || book.title;
     state._bookAuthor = book.author;
+    rememberBookName(state.bookSlug, book);
     const starts = chapterPageStarts(ch);
     const pages = starts.length;
     state._totalPages = pages;
@@ -4053,6 +4146,10 @@ function failedScopeText() {
 function handleFailed(result) {
   roundRun(result);
   quietAids();
+  /* A failed run is not a run, but its typing was typing (release 311):
+     its active time goes to site totals and to Service. */
+  meterFinish(result);
+  reportRunTime(result, { failed: true });
   if (dictation && dictation.active) dictation.finish(null);
   if (puzzle && puzzle.active) puzzle.finish(null);
   if (srReader) srReader.finish(result);
@@ -4092,6 +4189,8 @@ function handleFinish(result) {
   flushStarted();
   testLinkRunEnded();
   roundRun(result);
+  /* Its active time (release 311), before anything records it. */
+  meterFinish(result);
   quietAids();
   stopFlash();
   showFocusLost(false);
@@ -4518,6 +4617,9 @@ function handleFinish(result) {
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
+  /* Service (release 311; service-report.js): the run's points, and the
+     card's quiet line when they land a milestone. */
+  reportRunTime(result);
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* The line and, beside it, what the missions it completed earn
@@ -4569,8 +4671,13 @@ function handleFinish(result) {
   if (!result.suspect) {
     const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
     const pb = !stopped && !!result._meta.newBest;
+    /* What the run's pieces sent already is taken off (release 311), and
+       its active time goes with it. */
+    const sentBefore = (result._meter && result._meter.sent) || { chars: 0, keys: 0, secs: 0 };
+    const restMs = result._meter ? result._meter.rest.ms : 0;
     const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
+      chars: Math.max(0, result.correctChars - sentBefore.chars), keys: Math.max(0, result.chars - sentBefore.keys), seconds: Math.max(0, (Number(result.ms) || 0) / 1000 - sentBefore.secs), active: restMs / 1000,
+      wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
       text: whole ? siteText() : null, pb, book: siteBookRun() },
     { onBook: (answer) => { result._siteBook = answer; paintSiteBook(result); } });
     result._pbCounted = sent && pb;
@@ -5240,6 +5347,29 @@ function renderBackLink() {
   /* A long name takes the smaller size in a phone's header, where it
      wraps to three lines (test-bar.css); the early script says so too. */
   label.toggleAttribute("data-long", label.textContent.length > 36);
+}
+
+/* The library books this browser has opened, the last thirty, by
+   name (tt:book-first): the early script in the test bar
+   (partials/practice/typing-shell.njk) names the way back from them
+   before the first paint, so the name never arrives late and moves it.
+   The early script under the stage writes the same list, and keeps the
+   caption of the page it drew there too, which this leaves as it is
+   for the same book. */
+function rememberBookName(slug, book) {
+  if (!slug || !/^[a-z0-9-]+$/.test(slug) || !book || !book.title) return;
+  try {
+    /* A visit stores nothing until the first save (storage.js). */
+    if (!localStorage.getItem("tt:profiles")) return;
+    const KEY = "tt:book-first";
+    const had = localStorage.getItem(KEY);
+    const seen = JSON.parse(had || "[]") || [];
+    const prev = seen.find((x) => x && x.s === slug) || {};
+    const e = { ...prev, s: slug, n: book.alone || book.title, t: book.title, a: book.author || "" };
+    const out = [e, ...seen.filter((x) => x && x.s !== slug)].slice(0, 30);
+    const json = JSON.stringify(out);
+    if (json !== had) localStorage.setItem(KEY, json);
+  } catch {}
 }
 
 /* Is the active session a user-imported custom text — one that was
@@ -6603,6 +6733,7 @@ function renderResults(r) {
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);
   paintNotAlone(r);
+  paintServiceLine(r);
   cardOfRun.set(r, resultsEl._card);
   paintSiteBook(r);
   paintQuoteBoard(r);
@@ -6937,6 +7068,17 @@ function paintPercentile(r) {
    the service answers with ten others or more; this run's own flag is
    taken out when it was sent. Nothing else is asked, and without an
    answer the card stays as it is. */
+/* Service (release 311; engine/service.js): one quiet line under the
+   figures when the run lands a milestone, "Service milestone: +20
+   coins". Nothing on any other run. */
+function paintServiceLine(r) {
+  if (!r || r.failed || !r._serviceLine) return;
+  const card = resultsEl._card;
+  if (!card || (card.metaHtml || "").includes('id="tt-service"')) return;
+  card.metaHtml = (card.metaHtml || "") + `<p class="results__meta" id="tt-service">${htmlEscape(r._serviceLine)}</p>`;
+  layoutCard();
+}
+
 function paintNotAlone(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
   if (resultsEl.dataset.glarses === "true") return;
@@ -9037,7 +9179,7 @@ async function boot() {
   params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); meterLeave("restart"); }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();

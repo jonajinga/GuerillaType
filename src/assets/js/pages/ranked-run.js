@@ -50,7 +50,7 @@
      (account.js, promise 1), and the page says ranked runs need an
      account and offers Sign in and the ordinary test. */
 
-import { boardSpec, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, dailySeed } from "../engine/ranked.js";
+import { boardSpec, windowOf, periodOf, rankedText, useRankedWords, hasRankedWords, useRankedQuotes, hasRankedQuotes, useRankedPassages, hasRankedPassages, yearText, yearParagraphs, dailySeed } from "../engine/ranked.js";
 import { boardName, boardPhrase, dailyLanguage, preflight, reasonText, errorText, periodPhrase, ordinal, RANKED_ENGINE, todayUtc, PENDING_TEXT } from "../lb/boards.js";
 import { icon } from "../util/icons.js";
 import { speedUnit, speedText, inUnit } from "../util/speed-unit.js";
@@ -268,6 +268,11 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
         /* A quote's length is known only now. */
         if (stateRef && spec.mode === "words") stateRef.words = text.split(" ").length;
         hidePanel();
+        /* The text of the year from 2027 is drawn as its paragraphs
+           (release 275): the engine joins them with one space, which is
+           `text` exactly, so the run and the server's replay agree. */
+        const paras = spec.yearly ? yearParagraphs(t.seed) : null;
+        if (paras && paras.length > 1 && paras.join(" ") === text) return paras;
         return text;
       } catch (err) {
         if (err && err.code === "unauthenticated") { paintSignedOut(); return null; }
@@ -298,7 +303,7 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     stateRef = state;
     state.mode = spec.mode;
     state.duration = spec.duration || 30;
-    state.words = spec.yearly ? (((yearText(new Date().getUTCFullYear()) || {}).text || "").split(" ").length || 50) : spec.words || 50;
+    state.words = spec.yearly ? (((yearText(new Date().getUTCFullYear()) || {}).text || "").split(/[ \n]/).length || 50) : spec.words || 50;
     state.language = spec.list === "code" ? `code-${spec.code}` : spec.lang ? `${spec.lang}-1k` : "en-1k";
     state.spaceSkipsWords = false;
     state.forgiveErrors = false;

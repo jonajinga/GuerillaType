@@ -61,7 +61,7 @@ console.log("\n## B. What the service takes");
 {
   const rec = makeRecord({ ...RUN, pb: true });
   const rows = recordRows(rec);
-  chk(Array.isArray(rows) && rows.length === 10 && JSON.stringify(rows[9]) === '["pb",1]', "the flag adds one to the day's count of personal bests", JSON.stringify(rows));
+  chk(Array.isArray(rows) && rows.length === 11 && JSON.stringify(rows[9]) === '["pb",1]' && rows[10][0] === "typed", "the flag adds one to the day's count of personal bests (and time typed, release 311, follows it)", JSON.stringify(rows));
   chk(recordRows(makeRecord(RUN)).every(([k]) => k !== "pb"), "a run with no flag adds nothing to it");
   chk(recordRows({ ...rec, p: 2 }) === null && recordRows({ ...rec, p: true }) === null && recordRows({ ...rec, p: "1" }) === null, "a flag that is not 1 is refused");
   chk(recordRows({ ...rec, o: "early" }) === null, "a flag on a run ended early is refused");

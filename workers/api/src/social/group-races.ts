@@ -8,6 +8,7 @@ import { DUEL_BOARD } from "./duels.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { recordTeamRun } from "./teams.js";
 import { recordTime } from "../lb/time-skill.js";
+import { activeMsOfLog } from "../../../../src/assets/js/engine/active-time.js";
 import { claimLog, fingerprint } from "../lb/fairness.js";
 import { groupOf, notFound, notOwner } from "./groups.js";
 import { recordBossDamage } from "./shared-boss.js";
@@ -208,7 +209,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     /* A team (release 65): the run's characters count toward the week. */
     await recordTeamRun(env, user.id, correctChars);
     /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
-    await recordTime(env, user.id, { board: r.board, ms, acc });
+    await recordTime(env, user.id, { board: r.board, ms, acc, active: activeMsOfLog(entries) });
     /* A counted run: damage to the boss of each group this person is in
        (release 69, social/shared-boss.ts). */
     await recordBossDamage(env, user.id, correctChars);

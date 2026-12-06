@@ -68,7 +68,7 @@ console.log("\n## A. The record names a site text, and only that");
 console.log("\n## B. What the service takes");
 {
   const rec = makeRecord({ ...RUN, text: KEY });
-  chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 9, "the record with a text is taken, and the day's counters are the same nine");
+  chk(Array.isArray(recordRows(rec)) && recordRows(rec).length === 10 && JSON.stringify(recordRows(rec)) === JSON.stringify(recordRows(makeRecord(RUN))), "the record with a text is taken, and the day's counters are the same nine and time typed (release 311)", JSON.stringify(recordRows(rec)));
   chk(JSON.stringify(textSpeed(rec)) === JSON.stringify([KEY, 60]), "it adds its speed band to the text's counts", JSON.stringify(textSpeed(rec)));
   chk(textSpeed(makeRecord(RUN)) === null, "a record with no text adds to no text");
   chk(recordRows({ ...rec, o: "early" }) === null, "a text on a run ended early is refused");

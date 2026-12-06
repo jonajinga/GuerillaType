@@ -14,7 +14,7 @@
    types from. It shows on phones and tablets as well as computers,
    scaled to the width of the screen.
 
-   THE FADING KEYBOARD, BLANK CAPS AND THE HIDDEN BOARD (release 310;
+   THE FADING KEYBOARD, BLANK CAPS AND THE HIDDEN BOARD (release 312;
    plans/keyboards.md, Teaching). Key labels may be "fading": each
    letter keeps its legend until the person has learned the key (viz/
    key-fade.js says which, read once when a run starts), and then its cap
@@ -130,7 +130,7 @@ export function setKeyboardSkin(skin) {
   host.setAttribute("data-skin", skin.id);
 }
 
-/* The fading keyboard (release 310): the letters whose caps are blank,
+/* The fading keyboard (release 312): the letters whose caps are blank,
    from viz/key-fade.js, or null when the labels are not "fading". Only
    the data-fade mark on each cap changes. */
 export function setKeyboardFade(blank) {
@@ -144,7 +144,7 @@ export function setKeyboardFade(blank) {
   });
 }
 
-/* The hidden board (release 310). Set when a test starts: the keyboard
+/* The hidden board (release 312). Set when a test starts: the keyboard
    shows until the first key. */
 export function setKeyboardHidden(on) {
   veil = on ? "armed" : "off";
@@ -329,7 +329,7 @@ export function markMistake(pressed, expected) {
   if (!svg || (mode === "static" && !fadeOn && veil === "off")) return;
   requestAnimationFrame(() => {
     /* The hidden board comes back, and a blank cap that was meant gets
-       its legend back for the rest of the run (release 310). */
+       its legend back for the rest of the run (release 312). */
     if (veil !== "off") { veilMissAt = performance.now(); if (veil === "hidden") showBoard(); }
     if (fadeOn && typeof expected === "string" && expected) {
       for (const cap of capsFor(expected).keys) cap.removeAttribute("data-fade");

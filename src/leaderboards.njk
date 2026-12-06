@@ -5,27 +5,44 @@ description: "Every leaderboard on one page: the daily, weekly and yearly texts,
 pageSlug: leaderboards
 ---
 {#
-  The leaderboards (plans/quiet.md, P4 to P6; release 202, the owner's
-  approval of November 28, 2026). Built only with accounts
-  (leaderboards.11tydata.js explains why), and painted by
+  The leaderboards (release 275; the owner's design of December 1, 2026,
+  "Boards, Redesigned", which follows release 202). Built only with
+  accounts (leaderboards.11tydata.js explains why), and painted by
   assets/js/pages/leaderboards-boot.js.
 
-  One page, one board. It opens on a board, This week, 60 seconds, in the
-  word list chosen last (English before any choice), with you on it.
-  Under the large title, one line: when the board resets, and This week
-  or All time for a board that has both. The next line is three pop-up
-  buttons: the kind (Timed, Words, Quotes, Daily, Weekly, Year, Code,
-  Games, Endless, Skill, Time typed), the length or the board within the
-  kind (for Code, the language of the code), and the word list. Then the
-  board: the top five, a gap, and your own row when you are on the board
-  below them. Games and Endless lead to the page of the game or the
-  group, whose boards are there.
+  From the top:
+  - Where you stand on the board shown, signed in: your place and its
+    field ("12th of 1,204 this week · 60 seconds · English"), the gap to
+    the next place and to the top ten in plain words, with exact speeds
+    ("0.84 wpm from 11th, 3.10 wpm from the top ten."), and one button
+    that starts exactly that ranked run ("Try for 11th", "Get ranked").
+    Beside it, when the board resets and how you finished the period
+    before (lb/standing.js).
+  - Your boards, signed in: one line of up to four small buttons worked
+    out from your own runs and pins (the setup you type most in your
+    language, the Daily, your pins, a second language you type), each
+    named for its board and opening it at once.
+  - The board's name, with Change board beside it. Change board opens
+    every board in one sheet (#lb-find, a modal dialog; lb/finder.js):
+    a box that finds a board by words, What and Which, each a row of
+    chips that never wraps (it scrolls sideways inside itself), Language
+    as a pop-up list, and the list of the boards of the What chosen: the
+    boards with typists first, then the empty ones, marked Open, with
+    Take 1st place. Quote boards are reached from the quote itself, not
+    from here.
+  - The board: one board at a time, as a real table (a caption, a
+    header for each column and each row) in larger type: Place, Typist,
+    Speed, Accuracy, When, and an action (Watch, Race the place above
+    yours, Try again on your own row). The top ten, then the places far
+    from yours folded into one row ("31 places between") that opens, and
+    the places around yours. Your row is marked in words as well as by
+    its color, and stays in view. The period is a row of tabs over it;
+    the layout, who is shown and the closed periods are in More filters.
 
-  The choice is the address (?board=<id>, with &period= and &layout=;
-  ?kind=games&pick=<id> for a game or a group of endless runs), so a
-  board can be linked, and every old address of a board opens it. The
-  hub this page was before release 202 is gone; its address, with no
-  board, opens the first board.
+  Every choice is kept in this browser (try/catch) and in the address
+  (?board=<id>, with &period= and &layout=; ?kind=games&pick=<id> for a
+  game or a group of endless runs), so a board can be shared, and every
+  old address of a board opens it.
 
   What the board's markup promises before any script runs:
   - The board loads on open, for everyone (plans/quiet.md, section 7,
@@ -38,21 +55,9 @@ pageSlug: leaderboards
 
   A press on a row opens that one sheet: the run's details, then Watch,
   Race, Add friend (release 83), Report and Block. How ranking works is
-  in the guide, behind the information button.
-
-  Play (the owner, 14 November 2026, plans/boards.md): one filled button
-  under the board starts a ranked run of the board on screen, its test
-  and language, by the same address the Ranked runs page uses
-  (/practice/?ranked=<board>), always on the person's own keyboard
-  layout setting. When Filters shows another layout's board, it says
-  which layout the run uses ("Play on QWERTY (US)"). Signed out it reads
-  "Sign in to play" and opens sign-in. It shows only once the account
-  service has answered for the board on screen, so a board the deployed
-  service does not have never offers it.
-
-  Release 31 (plans/boards.md, L1 to L10): the window, the layout and who
-  is shown are chosen in the Filters sheet under the board, with the
-  arrows to the windows that have closed; the sheet also holds Pin.
+  in the guide, behind the information button. Play under the board
+  starts its run (/practice/?ranked=<board>), always on the person's own
+  keyboard layout setting; signed out it reads "Sign in to play".
 #}
 <div class="lb" id="lb">
   <header class="page-title ap-title lb__title">
@@ -65,22 +70,33 @@ pageSlug: leaderboards
 
   <p class="lb__status" id="lb-status" role="status" hidden></p>
 
-  {#- The two lines of choices. Their words are drawn by the script
-      (lb/picker-ui.js); the room is held from the first paint. -#}
-  <div class="lb__controls" id="lb-controls" hidden>
-    <div class="lb__bar lb__bar--when">
+  {#- Where you stand on the board shown (signed in). -#}
+  <section class="lb-stand" id="lb-stand" aria-labelledby="lb-stand-title" hidden>
+    <div class="lb-stand__main" id="lb-stand-main" hidden>
+      <h2 class="lb-stand__title" id="lb-stand-title">Your place</h2>
+      <p class="lb-stand__place" id="lb-stand-place"></p>
+      <p class="lb-stand__gap" id="lb-stand-gap"></p>
+      <a class="btn btn--primary lb-stand__go" id="lb-stand-go" href="/ranked/">Get ranked</a>
+    </div>
+    <div class="lb-stand__side">
       <p class="lb__reset" id="lb-reset" aria-hidden="true"></p>
       <span class="visually-hidden" id="lb-reset-said"></span>
-      <div class="seg ap-seg lb__seg" id="lb-win-seg" role="group" aria-label="Period" hidden>
-        <button type="button" class="seg__opt" data-win="week" aria-pressed="true">This week</button>
-        <button type="button" class="seg__opt" data-win="all" aria-pressed="false">All time</button>
-      </div>
+      <p class="lb-stand__last" id="lb-stand-last" hidden></p>
     </div>
-    <div class="lb__bar lb__bar--pops">
-      <label class="pop" id="lb-pop-kind"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-kind" aria-label="Kind of board"></select></label>
-      <label class="pop" id="lb-pop-test" hidden><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-test" aria-label="Length"></select></label>
-      <label class="pop" id="lb-pop-lang" hidden><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-lang" aria-label="Language"></select></label>
-    </div>
+  </section>
+
+  {#- Your boards (signed in): one line of up to four buttons, each
+      showing one of your boards here. -#}
+  <nav class="lb-yours" id="lb-yours" aria-labelledby="lb-yours-title" hidden>
+    <h2 class="lb-yours__title" id="lb-yours-title">Your boards</h2>
+    <ul class="lb-yours__list" id="lb-yours-list"></ul>
+  </nav>
+
+  {#- The board's name, and Change board, which opens every board in
+      one sheet (below). -#}
+  <div class="lb__boardhead" id="lb-boardhead" hidden>
+    <h2 class="lb__heading" id="lb-heading">Leaderboard</h2>
+    <button type="button" class="btn lb__change" id="lb-change" aria-haspopup="dialog" aria-controls="lb-find" aria-describedby="lb-heading">{% inlineSvg "arrow-left-right" %}<span>Change board</span></button>
   </div>
 
   {#- Games and Endless: their boards are on pages of their own. -#}
@@ -91,21 +107,26 @@ pageSlug: leaderboards
   </div>
 
   <section class="lb__board" id="lb-board" aria-labelledby="lb-heading" hidden>
-    {#- The board's name, for a screen reader and for Pin. -#}
-    <h2 class="lb__heading visually-hidden" id="lb-heading">Leaderboard</h2>
-    {#- Near me (L6): the five places above yours and the five below. -#}
-    <p class="lb__near" id="lb-near" hidden><button type="button" class="btn btn--quiet btn--small" id="lb-top">Back to the top</button></p>
+    <div class="lb__tabs-bar">
+      <div class="lb-tabs" id="lb-periods" role="tablist" aria-label="Period" hidden></div>
+      <button type="button" class="btn btn--quiet lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>More filters</span></button>
+    </div>
+    {#- Kept for Time typed and Skill's script, which hides it. -#}
+    <p class="lb__near" id="lb-near" hidden></p>
 
-    <table class="lb__table" id="lb-table" role="table" aria-labelledby="lb-heading">
-      <thead role="rowgroup" class="visually-hidden">
-        <tr role="row">
-          <th scope="col" role="columnheader" class="lb__rank">#</th>
-          <th scope="col" role="columnheader" class="lb__who">Typist</th>
-          <th scope="col" role="columnheader" class="lb__num lb__wpm" data-speed-unit>wpm</th>
-          <th scope="col" role="columnheader" class="lb__num lb__acc">Accuracy</th>
+    <table class="lb__table lb-grid" id="lb-table">
+      <caption class="visually-hidden" id="lb-caption">Leaderboard</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="lb__rank">Place</th>
+          <th scope="col" class="lb__who">Typist</th>
+          <th scope="col" class="lb__num lb__wpm">Speed, <span data-speed-unit>wpm</span></th>
+          <th scope="col" class="lb__num lb__acc">Accuracy</th>
+          <th scope="col" class="lb__when">When</th>
+          <th scope="col" class="lb__act"><span class="visually-hidden">Action</span></th>
         </tr>
       </thead>
-      <tbody id="lb-rows" role="rowgroup"></tbody>
+      <tbody id="lb-rows"></tbody>
     </table>
     {#- Time typed and Skill (release 88; pages/leaderboards-time-skill.js):
         a table of their own, since a row is a time or an XP, not a run.
@@ -122,23 +143,20 @@ pageSlug: leaderboards
       </thead>
       <tbody id="lb-ts-rows" role="rowgroup"></tbody>
     </table>
-    {#- The rest of the top 100: the board shows five, and this opens
-        the rest and closes it again. -#}
-    <p class="lb__more-rows" id="lb-all-p" hidden><button type="button" class="btn btn--quiet" id="lb-all" aria-expanded="false">Show the top 100</button></p>
-    {#- Your place when you are not on the board, or how to get on. -#}
+    {#- Kept for Time typed and Skill's script, which hides it. -#}
+    <p class="lb__more-rows" id="lb-all-p" hidden></p>
+    {#- How to get on the board, or a run of yours waiting for review. -#}
     <div class="lb__me" id="lb-me" hidden></div>
     {#- An empty board shows the mascot (release 38, A8), still. -#}
     <div class="lb__empty" id="lb-empty" hidden>{% mascot "calm", 96 %}<p class="lb__empty-text" id="lb-empty-text"></p></div>
     <p class="lb__sub" id="lb-sub"><span id="lb-summary"></span></p>
     <p class="lb-ts__note" id="lb-ts-note" hidden></p>
 
-    {#- Play, then the rest: Filters, Pin and, signed in, More, which
-        holds Post my runs to the boards and Remove my entries (the
-        owner's look-round of 15 November 2026, plans/boards.md). -#}
+    {#- Play, then Pin and, signed in, More, which holds Post my runs to
+        the boards and Remove my entries. -#}
     <div class="lb__foot">
       <a class="btn btn--primary lb__play" id="lb-play" href="/ranked/" aria-describedby="lb-heading" hidden>Play</a>
       <div class="lb__foot-more">
-        <button type="button" class="btn lb__filters-open" id="lb-filters-open" aria-haspopup="dialog" aria-controls="lb-filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button>
         {#- Pin (release 43): this board, as the filters show it, under
             You, then Pinned. Shown by pin-here.js. -#}
         <button type="button" class="btn btn--quiet btn--icon pin-btn" id="lb-pin" aria-pressed="false" aria-label="Pin this board" data-tip="Pin" data-pin-here data-pin-name="#lb-heading" data-pin-prefix="Leaderboard: " hidden>{% inlineSvg "pin" %}</button>
@@ -172,16 +190,59 @@ pageSlug: leaderboards
   </div>
 </dialog>
 
-{# The Filters sheet (plans/boards.md, L1, and the owner's layout of
-   14 November; release 202): the window with its arrows, the layout, and
-   Everyone or Friends when signed in. The test and the language are the
-   two pop-up buttons above the board. A change shows its board at once;
+{# Change board (release 275, the owner's design of December 1, 2026):
+   every board in one sheet. A box that finds a board by words; What and
+   Which as rows of chips that never wrap (each scrolls sideways inside
+   itself); Language as a pop-up button; and the boards of the What
+   chosen, in the language chosen, the ones with typists first, then the
+   empty ones, marked Open, with Take 1st place. Choosing a board closes
+   the sheet and shows it; What and Language keep it open. Quote boards
+   are reached from the quote itself. A native dialog: focus moves in,
+   Escape closes it, and focus goes back to Change board. #}
+<dialog class="sheet lc-sheet lb-find" id="lb-find" aria-labelledby="lb-find-title">
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head">
+    <h2 class="sheet__title" id="lb-find-title" tabindex="-1">Change board</h2>
+    <button type="button" class="sheet__close" aria-label="Close" data-lb-find-close>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="sheet__body lc-sheet__body">
+    <div class="lb-search" role="search">
+      <label class="visually-hidden" for="lb-search">Find a board</label>
+      <span class="lb-search__icon" aria-hidden="true">{% inlineSvg "search" %}</span>
+      <input class="lb-search__box" id="lb-search" type="search" placeholder="60 polish, python, daily" autocomplete="off" spellcheck="false" aria-controls="lb-search-results" aria-describedby="lb-search-said">
+      <span class="visually-hidden" id="lb-search-said" role="status"></span>
+      <ul class="lb-search__results" id="lb-search-results" hidden></ul>
+    </div>
+    {#- The chips are drawn by the script (lb/picker-ui.js). -#}
+    <div class="lb__controls" id="lb-controls" hidden>
+      <div class="chips-field" id="lb-what">
+        <span class="chips-field__label" id="lb-kind-label">What</span>
+        <div class="chips" id="lb-kind" role="toolbar" aria-labelledby="lb-kind-label"></div>
+      </div>
+      <div class="chips-field" id="lb-which" hidden>
+        <span class="chips-field__label" aria-hidden="true">Which</span>
+        <div class="chips" id="lb-test" role="toolbar" aria-label="Which"></div>
+      </div>
+      <div class="chips-field" id="lb-language" hidden>
+        <span class="chips-field__label" id="lb-lang-label">Language</span>
+        <label class="pop lb__lang-pop" id="lb-pop-lang"><span class="pop__text"></span>{% inlineSvg "chevron-down" %}<select id="lb-lang" aria-labelledby="lb-lang-label"></select></label>
+      </div>
+    </div>
+    {#- The boards of the What chosen, in the language chosen. -#}
+    <ul class="lb-list" id="lb-list" aria-label="Boards" hidden></ul>
+  </div>
+</dialog>
+
+{# More filters (plans/boards.md, L1; release 275): the window, with This
+   month and the arrows to the closed periods, the layout, and Everyone
+   or Friends when signed in. Change board and the period's tabs
+   are on the page. A change shows its board at once;
    the address carries it, so a board can be shared. The sheet opens
    nothing over itself. #}
 <dialog class="sheet lc-sheet lb-filters" id="lb-filters" aria-labelledby="lb-filters-title">
   <div class="sheet__grip" aria-hidden="true"></div>
   <div class="sheet__head">
-    <h2 class="sheet__title" id="lb-filters-title" tabindex="-1">Filters</h2>
+    <h2 class="sheet__title" id="lb-filters-title" tabindex="-1">More filters</h2>
     <button type="button" class="sheet__close" aria-label="Close" data-lb-close>{% inlineSvg "x" %}</button>
   </div>
   <div class="sheet__body lc-sheet__body">
