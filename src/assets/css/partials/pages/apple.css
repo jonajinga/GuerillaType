@@ -271,3 +271,15 @@
   .results--run .drop__stage{height:84px}
   .results--run .results__earned .coin,.results--run .results__coin .coin{width:16px;height:16px}
 }
+
+/* A small table of plain facts (release 294): a header row, a name in each
+   row's first cell, and words that wrap rather than cut. Used where a few
+   short paragraphs said the same things as a list and its details. */
+.fact-table{width:100%;border-collapse:collapse;font-size:var(--fs-200);line-height:1.45}
+.fact-table caption{text-align:left}
+.fact-table th,.fact-table td{padding:var(--space-1) var(--space-3) var(--space-1) 0;text-align:left;font-weight:var(--fw-regular);color:var(--fg-0);vertical-align:top;overflow-wrap:break-word;border-bottom:1px solid var(--rule-soft)}
+.fact-table thead th{font-weight:var(--fw-medium);color:var(--fg-2)}
+.fact-table tbody th{color:var(--fg-0)}
+.fact-table a{color:var(--fg-1)}
+.fact-table-note{margin:var(--space-2) 0 0;max-width:none;font-size:var(--fs-200);color:var(--fg-2)}
+.fact-table--3 th:last-child,.fact-table--3 td:last-child{width:5.5rem;padding-right:0}

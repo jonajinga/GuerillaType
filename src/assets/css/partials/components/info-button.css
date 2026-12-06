@@ -68,3 +68,5 @@
   .info-sheet .info-sheet__title{font-size:1.375rem}
   .info-sheet .info-sheet__body{padding-bottom:var(--space-5)}
 }
+/* An i button that is hidden stays hidden (release 296: the sound credit's). */
+.info-btn[hidden]{display:none}

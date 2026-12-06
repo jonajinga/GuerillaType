@@ -33,7 +33,10 @@
           <button type="submit" class="btn btn--small" id="join-find">Find the class</button>
         </div>
       </form>
-      <p class="glist__footnote" id="join-sees">Your teacher will see your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys. Nothing you type, and nobody else in the class.</p>
+      <div id="join-sees">
+        <p class="glist__footnote" id="join-sees-h">Your teacher sees:</p>
+        <ul class="sees-chips" aria-labelledby="join-sees-h"><li>Lessons passed</li><li>Speed and accuracy</li><li>Minutes this week</li><li>Five weakest keys</li></ul>
+      </div>
     </div>
     <div class="glist__group" id="join-found" hidden>
       <div class="glist__rows">
@@ -53,7 +56,7 @@
           <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
         </a>
       </div>
-      <p class="glist__footnote">Tell your teacher this name is you. Your teacher sees your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys, from this browser's profile.</p>
+      <p class="glist__footnote">Tell your teacher this name is you.</p>
     </section>
     <div class="glist__group">
       <div class="glist__rows">
@@ -67,7 +70,7 @@
   {{ you.help("join-help", "How joining a class works", [
     ["No account", "You need only the code. Your place in the class is kept with the profile you have open, and goes with it to your other devices when you are signed in."],
     ["Your name", "The site picks it. Only you and your teacher see it."],
-    ["What your teacher sees", "Your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys. Nothing you type."],
+    ["What your teacher sees", "Your lessons passed, your speed and accuracy, your minutes this week and your five weakest keys, from this browser's profile. Nothing you type, and nobody else in the class."],
     ["Work", "When your teacher sets work, it shows at the top of Practice until you have done it."],
     ["Leaving", "You can leave at any time, and your numbers are deleted at once. If you clear this browser's data, ask your teacher to take your old name out."]
   ]) }}

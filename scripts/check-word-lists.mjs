@@ -368,6 +368,16 @@ console.log("\nThe page of every list, folded");
     chk(!!src && !/^<details\b[^>]*\sopen\b/.test(src) && /<summary[\s\S]*Sources and credits[\s\S]*<\/summary>/.test(src)
       && /Tatoeba/.test(srcText) && /CC BY 2\.0 FR/.test(srcText) && src.includes("creativecommons.org/licenses/by/2.0/fr/") && /wordfreq/.test(srcText) && /Webster/.test(srcText),
       "the credits are folded, whole, under Sources and credits, the Tatoeba CC BY credit and its deed among them", srcText.slice(0, 80));
+    /* Release 294 (the owner, December 5, 2026): the credits are a small
+       table of list, source and license, not three paragraphs. */
+    /* The built page is minified (closing tags left out), so rows are cut at each <tr>. */
+    const trows = src.split(/<tr\b[^>]*>/).slice(2);
+    chk(/<table\b[^>]*fact-table/.test(src) && /<caption\b/.test(src)
+      && /<th scope=(?:"|)col(?:"|)>List(?=<)[\s\S]*?<th scope=(?:"|)col(?:"|)>Source(?=<)[\s\S]*?<th scope=(?:"|)col(?:"|)>License(?=<)/.test(src)
+      && trows.length >= 6 && trows.every((r) => /^<th scope=(?:"|)row(?:"|)>/.test(r) && (r.match(/<td\b/g) || []).length === 2),
+      "the credits are a table with a caption and the columns List, Source and License, a row header in each of its rows", `${trows.length} rows`);
+    chk(!/wordlist-group__note/.test(src.replace(/<p class="fact-table-note">/g, "")) && (src.match(/<p\b/g) || []).length === 1,
+      "the credits hold one short note under the table and no paragraphs of source");
     chk(/class=(?:"|)?lc-results lc-results--folds\b/.test(html), "the list of folds is marked to drop the screen-high minimum, so no screen of white follows the closed groups");
     chk(/class=(?:"|)?info-btn[^>]*data-opens=(?:"|)?wordlists-about/.test(html) || /data-opens=(?:"|)?wordlists-about[^>]*class=(?:"|)?info-btn/.test(html), "the title's i button opens it");
   } else {

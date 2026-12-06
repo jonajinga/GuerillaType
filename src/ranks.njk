@@ -54,12 +54,16 @@ pageSlug: ranks
 
   <section class="glist__group" aria-labelledby="ranks-how-title">
     <h2 class="glist__title" id="ranks-how-title">What it takes</h2>
-    <ul class="glist__rows ranks-how">
-      <li><p class="glist__row">Each level is {{ rankRules.step }} wpm of measured speed: level {{ rankRules.example.level }} is {{ rankRules.example.from }} up to {{ rankRules.example.to }} wpm.</p></li>
-      <li><p class="glist__row">Measured speed is how fast you type the common words of your language, with each mistake costing the time it takes to fix it.</p></li>
-      <li><p class="glist__row">It reads your last {{ rankRules.presses | num }} key presses, so it rises as you improve and falls if you slip. One bad run moves it only a little, and time away changes nothing.</p></li>
-      <li><p class="glist__row">Your rank follows your level up and down. You keep a level until your speed falls under it by more than {{ rankRules.hold }} wpm or {{ rankRules.holdPercent }} percent of your speed, whichever is larger.</p></li>
-    </ul>
+    <table class="fact-table ranks-how">
+      <caption class="visually-hidden">What it takes to rise in rank</caption>
+      <thead class="visually-hidden"><tr><th scope="col">Part</th><th scope="col">How it works</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Level</th><td>Each level is {{ rankRules.step }} wpm of measured speed: level {{ rankRules.example.level }} is {{ rankRules.example.from }} up to {{ rankRules.example.to }} wpm.</td></tr>
+        <tr><th scope="row">Speed</th><td>How fast you type the common words of your language, with each mistake costing the time it takes to fix it.</td></tr>
+        <tr><th scope="row">Reads</th><td>Your last {{ rankRules.presses | num }} key presses, so it rises as you improve and falls if you slip. One bad run moves it only a little, and time away changes nothing.</td></tr>
+        <tr><th scope="row">Rank</th><td>Your rank follows your level up and down. You keep a level until your speed falls under it by more than {{ rankRules.hold }} wpm or {{ rankRules.holdPercent }} percent of your speed, whichever is larger.</td></tr>
+      </tbody>
+    </table>
   </section>
 
   {%- set whereMore = "Signed in, your rank comes before your codename in your picture's menu, in the Field Post, in duels and on your public page, beside it in friends lists, and after it on the leaderboards. Its insignia shows once: before the rank's name, or as a patch at the lower left of your picture. Beside other people's codenames, a rank comes from their ranked runs on the boards, or else from the level their public page shows." if site.accounts.enabled else "" %}

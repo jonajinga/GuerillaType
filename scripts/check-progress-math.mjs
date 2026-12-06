@@ -243,7 +243,7 @@ console.log("\n## K. The words");
   const guide = read("src/_includes/partials/guide/xp-and-levels.md"), ranks = read("src/ranks.njk");
   chk(/Level 13 is 60 up to 65 wpm\./.test(guide) && /is \{\{ rankRules\.example\.from \}\} up to \{\{ rankRules\.example\.to \}\} wpm\./.test(ranks), "level 13 is 60 up to 65 wpm, in the guide and on the Ranks page");
   const said = [guide, ranks, read("src/assets/js/stats/skill-view.js").split("\n").filter((l) => /line:/.test(l)).join("\n"), ALL_ACHIEVEMENTS.map((a) => a.desc).join("\n")].join("\n");
-  chk(!/effective speed/i.test(said) && /measured speed/.test(guide) && /Measured speed is/.test(ranks), "one name for the number: measured speed", (said.match(/.{0,40}effective speed.{0,20}/i) || [""])[0]);
+  chk(!/effective speed/i.test(said) && /measured speed/.test(guide) && /<th scope="row">Speed<\/th><td>How fast you type/.test(ranks), "one name for the number: measured speed", (said.match(/.{0,40}effective speed.{0,20}/i) || [""])[0]);
 }
 
 /* ---------------------------------------------------------------- L */
