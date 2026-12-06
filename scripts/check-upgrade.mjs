@@ -314,6 +314,28 @@ const firstResp = await page.goto(B + "/", { waitUntil: "load" });
 const firstHtml = firstResp ? await firstResp.text().catch(() => "") : "";
 const firstVersion = (firstHtml.match(/main\.js\?v=(\d+)/) || [])[1] || "";
 chk(firstVersion === NEW_VERSION, "B. the first page view after the deploy is this build's page", `page build ${firstVersion}, this build ${NEW_VERSION}`);
+/* The owner, December 6, 2026: a test begun on the home page as it first
+   loaded was replaced by a new one. The new worker's handover reloaded a
+   page that was already this build's. Begin a test at once, let the
+   handover happen, and the page must be the same page, its test going. */
+const begun = await page.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 20000 }).then(() => true).catch(() => false);
+if (begun) {
+  await page.evaluate(() => { window.__upgradeMark = 1; }).catch(() => {});
+  await page.click(".tt-stage").catch(() => {});
+  const t = await page.evaluate(() => window.__tt.target).catch(() => "");
+  await page.keyboard.type(String(t).slice(0, 3), { delay: 30 });
+  for (let i = 0; i < 40; i++) {
+    const s = await page.evaluate(async (v) => {
+      const keys = await caches.keys();
+      return !!navigator.serviceWorker.controller && keys.length > 0 && keys.every((k) => k.endsWith(v));
+    }, NEW_VERSION).catch(() => false);
+    if (s) break;
+    await page.waitForTimeout(500);
+  }
+  await page.waitForTimeout(1500);
+}
+const kept = begun && await page.evaluate(() => window.__upgradeMark === 1 && !!document.querySelector('[data-state="running"]')).catch(() => false);
+chk(kept, "B. a test begun on that first page view is not replaced when the new service worker takes over");
 /* pwa.js reloads the page once when the new service worker takes over
    (controllerchange), which is how a returning tab gets onto the new
    build. Wait for that handover before testing, or a check lands in the

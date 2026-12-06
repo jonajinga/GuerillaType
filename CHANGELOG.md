@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 999: A test is never cut short by an update (2026-12-06)
+
+The owner, December 6, 2026: a test begun on the home page as it first loaded was replaced by a new one, usually once, on the first visit. pwa.js reloaded the page whenever a new service worker took over from an old one, and after every deploy that is the first page view, which already has this build (pages and scripts come from the network first). The number is given when it ships.
+
+- pwa.js reloads on `controllerchange` only when the page is of an older build than the worker's shell cache (`window.__cssVersion` against `gt-shell-<version>`), and while a test is going (`[data-state="running"]`) it waits until the page is hidden.
+- Gate: `upgrade` B, a test begun on the first page view after the deploy is still going after the handover.
+
 ## Release 317: Service reaches every race and call (2026-12-06)
 
 Three loose ends of release 311. The number is provisional.
