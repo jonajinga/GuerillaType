@@ -356,8 +356,8 @@ function wantChunk(name, want) {
       drawHouse(iso.args);
     });
 }
-/* the chunks start loading with the house's own code, so they often arrive before its first drawing */
-const wantChunks = (a) => { wantChunk("keyboards", !!a.kb && Math.max(1, a.step) >= (PLACE_FROM.keyboard || 3)); wantChunk("pets", !!a.pet); };
+/* the first drawing is made and painted without them, so the first paint never waits for their code; they are asked for once it is on screen */
+const wantChunks = (a) => { if (!iso.painted) return; wantChunk("keyboards", !!a.kb && Math.max(1, a.step) >= (PLACE_FROM.keyboard || 3)); wantChunk("pets", !!a.pet); };
 function drawHouse(a) {
   const { kind, step, places, values, art, rs, o, kb, pet } = a;
   iso.args = a;
@@ -391,7 +391,7 @@ function drawHouse(a) {
   if (had) iso.grid.focusPlace(had);
   if (iso.ui) iso.ui.text.textContent = G.describeHouse(house, { lead: roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs), labelOf });
   isoRooms();
-  requestAnimationFrame(() => setTimeout(() => performance.mark("q-house:painted"), 0));
+  requestAnimationFrame(() => setTimeout(() => { performance.mark("q-house:painted"); iso.painted = true; if (iso.args) wantChunks(iso.args); }, 0));
   /* the other three views are drawn while the page is idle, so a turn finds its house ready and only has to show it */
   const todo = [0, 1, 2, 3].filter((v) => !iso.cache.has(v)), idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300));
   if (todo.length && iso.prep !== base) {

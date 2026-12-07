@@ -1546,7 +1546,7 @@ if (B && built) {
         chk(count(got, /\/iso\/keyboards\.js$/) === 1 && count(got, /\/iso\/art\/desk-keyboards\.js$/) === 1, `${theme}: with a desk keyboard, the page loads exactly one keyboards chunk`, got.join(" "));
         chk(count(got, /\/iso\/pets\.js$/) === 1 && count(got, /\/iso\/art\/pets\/homes\.js$/) === 1 && count(got, /\/iso\/art\/pets\/index\.js$/) === 1, `${theme}: with a pet placed, exactly one pets chunk`, got.join(" "));
         const d = await p.evaluate(() => {
-          const svg = document.querySelector("svg[data-quarters-grid]"), st = svg.getAttribute("style") || "";
+          const svg = document.querySelector("svg[data-quarters-grid]"), st = (svg.getAttribute("style") || "").replace(/:\s+/g, ":"); // the browser spaces the list once the page sets a variable on it
           return { a: (/--kb-a:(#[0-9a-f]{6})/i.exec(st) || [])[1], ug: /--kb-ug0:rgba\(\d+,\d+,\d+,[\d.]+\)/.test(st) && !/--kb-ug0:rgba\(0,0,0,0\)/.test(st), cases: svg.querySelectorAll('[fill*="--kb-case"]').length, loose: /--hs-sp\d+\)"/.test(svg.innerHTML.replace(/--hs-sp\d+:[^;"]*/g, "")),
             figure: svg.querySelectorAll('g[style*="--pf:"]').length, cloth: /--bf:#2f6fd0/i.test(st), kb: !!svg.querySelector('.hgrid__hit[data-place="keyboard"]'), els: svg.querySelectorAll("*").length };
         });
@@ -1562,7 +1562,7 @@ if (B && built) {
         const { ctx, p } = await open("/you/quarters/?iso=1&qtime=23:30#inside", { width: 1280, theme: "light", reduced: true, seedWith: seedBoth });
         await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
         await p.waitForFunction(() => /--kb-a:/.test((document.querySelector("svg[data-quarters-grid]") || { getAttribute: () => "" }).getAttribute("style") || ""), null, { timeout: 15000 }).catch(() => {});
-        const lit = await p.evaluate(() => { const st = document.querySelector("svg[data-quarters-grid]").getAttribute("style") || ""; return /--kb-ug0:rgba\(\d+,\d+,\d+,[\d.]+\)/.test(st) && !/--kb-ug0:rgba\(0,0,0,0\)/.test(st); });
+        const lit = await p.evaluate(() => { const st = (document.querySelector("svg[data-quarters-grid]").getAttribute("style") || "").replace(/:\s+/g, ":"); return /--kb-ug0:rgba\(\d+,\d+,\d+,[\d.]+\)/.test(st) && !/--kb-ug0:rgba\(0,0,0,0\)/.test(st); });
         chk(lit, "at night, under a light theme, the keyboard's underglow is lit");
         await ctx.close();
       }
