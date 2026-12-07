@@ -48,6 +48,6 @@ The four weak-spot fixes from the art branch come with it: the panther (`pets/qu
 - No What's new and no CHANGELOG entry: nothing shows without `?iso=1`.
 - Comments say what and why in plain words.
 - No name of a person, business or other typing site.
-- The word "stripe" is flagged by public-clean; write "band" or "line".
+- For a painted line on a hull, write "band" or "line": public-clean flags the other word.
 - No color emoji.
 - Commit on `task/wq10-p6` with the session's trailer. Do not push.

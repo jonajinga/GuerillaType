@@ -1551,11 +1551,21 @@ if (B && built) {
             figure: svg.querySelectorAll('g[style*="--pf:"]').length, cloth: /--bf:#2f6fd0/i.test(st), kb: !!svg.querySelector('.hgrid__hit[data-place="keyboard"]'), els: svg.querySelectorAll("*").length };
         });
         modes[theme] = d.a;
-        chk(!!d.a && d.ug && d.cases > 0, `${theme}: the keyboard is on the desk with its colors set on the svg, the build's underglow lit`, JSON.stringify(d));
+        /* the underglow shines in the dark theme, and by day under a light one it is clear (the art: by day nothing glows) */
+        chk(!!d.a && d.ug === (theme === "dark") && d.cases > 0, `${theme}: the keyboard is on the desk with its colors set on the svg, the build's underglow ${theme === "dark" ? "lit" : "clear by day"}`, JSON.stringify(d));
         chk(d.figure === 1 && !d.loose && d.cloth, `${theme}: the pet stands in its place, in the cloth of its bed`, JSON.stringify(d));
         await ctx.close();
       }
       chk(modes.light && modes.dark && modes.light !== modes.dark, "the plain keycaps differ between the light and the dark theme", JSON.stringify(modes));
+      /* at night the lights are on under a light theme too, as the lamp's pool is */
+      {
+        const { ctx, p } = await open("/you/quarters/?iso=1&qtime=23:30#inside", { width: 1280, theme: "light", reduced: true, seedWith: seedBoth });
+        await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+        await p.waitForFunction(() => /--kb-a:/.test((document.querySelector("svg[data-quarters-grid]") || { getAttribute: () => "" }).getAttribute("style") || ""), null, { timeout: 15000 }).catch(() => {});
+        const lit = await p.evaluate(() => { const st = document.querySelector("svg[data-quarters-grid]").getAttribute("style") || ""; return /--kb-ug0:rgba\(\d+,\d+,\d+,[\d.]+\)/.test(st) && !/--kb-ug0:rgba\(0,0,0,0\)/.test(st); });
+        chk(lit, "at night, under a light theme, the keyboard's underglow is lit");
+        await ctx.close();
+      }
       /* a person with neither loads neither */
       {
         const { ctx, p } = await open("/you/quarters/?iso=1&qtime=12:00#inside", { width: 1280, reduced: true, seedWith: { own: OWN } });

@@ -34,7 +34,7 @@ function lookOf(a, raw) {
 /* The figure at the room's scale. The art's drawing lights each fur shape a second time, a step of under a pixel at this
    scale, and draws every shape in a group of its own, which on a panther is 94 elements. Here each shape is one path:
    the outline, the fills (the same variables the art sets), and a clip for the belly and the band, as the art has it,
-   only when the pose has one. A shape under a pixel across that is not part of the outline (a glint) is left out. */
+   only when the pose has one. A shape under a pixel and a third across that is not part of the outline (a glint, a nose) is left out. */
 const SIL = new Set(["fur", "ph", "ps", "belly", "wing", "gor"]);
 const FILL = { fur: "pf", ph: "ph", ps: "ps", mark: "pm", belly: "pb", wing: "pw", nose: "pn", eye: "pe", pupil: "pp", glint: "pg", band: "pa", accent: "pa", gor: "pp" };
 export function roomFigure(shapes, id, k) {
@@ -44,12 +44,12 @@ export function roomFigure(shapes, id, k) {
   const clip = clipped ? `<clipPath id="${id}c">${sil.filter((s) => s.r !== "wing").map((s) => `<path d="${s.d}"/>`).join("")}</clipPath>` : "";
   let body = "";
   for (const s of shapes) {
-    if (!SIL.has(s.r) && s.r !== "line" && Math.max(s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]) * k < 1) continue;
+    if (!SIL.has(s.r) && s.r !== "line" && Math.max(s.bb[2] - s.bb[0], s.bb[3] - s.bb[1]) * k < 1.3) continue;
     if (s.r === "line") { body += `<path d="${s.d}" fill="none" stroke="var(--${s.c || "pi"})" stroke-width="${s.sw}" stroke-linecap="round" stroke-linejoin="round"${s.op ? ` opacity="${s.op}"` : ""}/>`; continue; }
     const path = `<path d="${s.d}" fill="var(--${FILL[s.r]})"${s.ln ? ' stroke="var(--pl)" stroke-width="1.3" stroke-linejoin="round"' : ""}${s.op ? ` fill-opacity="${s.op}"` : ""}/>`;
     body += s.clip ? `<g clip-path="url(#${id}c)">${path}</g>` : path;
   }
-  return `<g>${clip}${ring}${body}</g>`;
+  return `${clip}${ring}${body}`;
 }
 
 /* One pet at home. a: { id ("animal-<id>"), at (the floor spot), room, view, S, mode, pet: { look, asleep } }. */

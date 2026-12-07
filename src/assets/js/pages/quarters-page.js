@@ -347,19 +347,27 @@ function wantChunk(name, want) {
   if (!want || iso.mods[name] || iso.failed[name] || iso.loading[name]) return;
   iso.loading[name] = true;
   (name === "keyboards" ? import("../quarters/iso/keyboards.js") : import("../quarters/iso/pets.js"))
-    .then((m) => { iso.mods[name] = m; iso.cache.clear(); iso.key = ""; if (iso.args) drawHouse(iso.args); }, () => { iso.failed[name] = true; });
+    .then((m) => { iso.mods[name] = m; iso.fresh = true; }, () => { iso.failed[name] = true; })
+    .then(() => {
+      iso.loading[name] = false;
+      /* one drawing for the chunks that arrive together, and none when every one failed */
+      if (Object.values(iso.loading).some(Boolean) || !iso.fresh || !iso.args) return;
+      iso.fresh = false; iso.cache.clear(); iso.key = "";
+      drawHouse(iso.args);
+    });
 }
+/* the chunks start loading with the house's own code, so they often arrive before its first drawing */
+const wantChunks = (a) => { wantChunk("keyboards", !!a.kb && Math.max(1, a.step) >= (PLACE_FROM.keyboard || 3)); wantChunk("pets", !!a.pet); };
 function drawHouse(a) {
   const { kind, step, places, values, art, rs, o, kb, pet } = a;
   iso.args = a;
   redraw(q("[data-quarters-spots]"), "");
+  wantChunks(a);
   if (!isoM) { loadIso().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); return; }
   const { H, G, C } = isoM, n = Math.max(1, step), clock = artClock(), sk = skyAt(clock), mode = isoMode();
   const name = stepName(kind, n);
   inView.setAttribute("aria-label", `Inside the ${name}`);
   /* what the house shows, without the view: the drawings of the four views are kept while this holds */
-  wantChunk("keyboards", !!kb && H.openAt("keyboard", n));
-  wantChunk("pets", !!pet);
   const base = JSON.stringify([kind.id, n, places, mode, sk.phase, sk.top, sk.low, o.lamp, o.trophies, o.band, o.picture, o.calendar, o.mission, o.bests, rs.reading, artShown, artTarget, art.frame, values, name, kb, pet, !!iso.mods.keyboards, !!iso.mods.pets]);
   const key = `${iso.view}${base}`;
   const labelOf = (h) => { const pl = PLACES.find((x) => x.id === h.place); return `${pl ? pl.name : h.place}: ${values[h.place]}`; };

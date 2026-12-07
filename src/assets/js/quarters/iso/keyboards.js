@@ -58,7 +58,9 @@ export function draw(a = {}) {
   /* at the room's scale a cable's coil is under a pixel and costs a box a turn (125 elements on a full board), so the cable is plain there */
   const lv = level(a.S ?? 32);
   if (def.cable && lv === 0) def.cable.coil = false;
-  const items = deskKit(def, { x: org[0] + KB_CX - w / 2, y: org[1] + KB_FRONT - d, level: lv, ...(def.form === "typewriter" ? { carriage: 0.1 } : {}) });
+  let items = deskKit(def, { x: org[0] + KB_CX - w / 2, y: org[1] + KB_FRONT - d, level: lv, ...(def.form === "typewriter" ? { carriage: 0.1 } : {}) });
+  /* and the plug and the two boxes where the cable goes over the desk's back edge, each under four hundredths of a square across or behind the edge, drop out */
+  if (def.cable && lv === 0) items = items.filter((i) => !/^cable-/.test(i.id) || (Math.max(i.bb[3] - i.bb[0], i.bb[4] - i.bb[1]) >= 0.05 && i.bb[4] > org[1] + 0.03));
   /* the board's lights are on at dusk and at night, as the lamp's pool is, under a light theme as well as a dark one; its
      caps and case keep the theme's own colors */
   const mode = a.mode === "dark" ? "dark" : "light", v = kbVars(def, mode);

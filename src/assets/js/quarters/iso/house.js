@@ -612,6 +612,8 @@ export function buildHouse(o = {}, mods = {}) {
     const [px, py] = pj(...sp.at), flat = sp.svg(px, py);
     lit = lit.slice(0, m.index) + (tag ? `${"</g>".repeat(tag.match(/<g /g).length)}${flat}${tag}` : flat) + lit.slice(m.index + m[0].length);
   }
+  /* a group the picture left with nothing in it goes */
+  if (sprites.length) lit = lit.replace(/(<g filter="url\(#qol[^"]*\)">)(<g filter="url\(#qrim\)">)?(<\/g>)+/g, (m0) => ((m0.match(/<g /g) || []).length === (m0.match(/<\/g>/g) || []).length ? "" : m0));
   const body = `${defs.join("")}${wrap}${lit}</g>`;
   const viewBox = houseFrame(step, view, S), frames = roomFrames(step, view, S, STAGE_ASPECT);
   const css = `${STATE_CSS}${FOCUS_CSS}`;
