@@ -394,8 +394,8 @@ console.log("\n## D. The trend draws the number its heading and the site map nam
   chk(few.note === "12 runs so far" && few.dots === 12, "with twelve runs, the line under the chart says so", JSON.stringify(few));
   const sitemap = await (await fetch(B + "/sitemap/")).text();
   const guide = await (await fetch(B + "/guide/")).text();
-  chk(/Speed trend<\/a>: your last 100 runs, plotted\./.test(sitemap), "the site map names the same number", (sitemap.match(/Speed trend<\/a>:[^<]*/) || [""])[0]);
-  chk(/your last 100 runs as a line/.test(guide) && !/your last 30 runs as a line/.test(guide), "and so does the guide", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
+  chk(/Speed trend<\/a>/.test(sitemap) && !/your last \d+ runs, plotted/.test(sitemap), "the site map links the speed trend and carries no count to go stale", (sitemap.match(/Speed trend<\/a>[^<]*/) || [""])[0]);
+  chk(/your last 100 runs as a line/.test(guide) && !/your last 30 runs as a line/.test(guide), "and the guide names the same number", (guide.match(/your last \d+ runs[^<]*/) || [""])[0]);
 }
 
 /* ── E. History's Time: a run's real length ───────────────────────── */

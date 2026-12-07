@@ -9,9 +9,9 @@
 export const LIVE_DAYS = 60;
 
 export const GROUPS = Object.freeze([
-  Object.freeze({ id: "planned", name: "Planned", empty: "Nothing is planned yet." }),
-  Object.freeze({ id: "building", name: "Building", empty: "Nothing is being built now." }),
-  Object.freeze({ id: "live", name: "Live lately", empty: "Nothing went live in the last 60 days." }),
+  Object.freeze({ id: "planned", name: "Planned" }),
+  Object.freeze({ id: "building", name: "Building" }),
+  Object.freeze({ id: "live", name: "Live lately" }),
 ]);
 
 const time = (iso) => {

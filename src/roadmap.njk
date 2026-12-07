@@ -32,13 +32,12 @@
 <div class="roadmap" data-roadmap data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ copy }}">
 <header class="page-title ap-title">
   <h1 class="page-title__heading">Battle Plans</h1>
-  <p class="page-title__lede">What I plan to build, what I am building, and what went live in the last 60 days.</p>
   <p class="page-title__lede" id="assembly-ask">Have an idea? Bring it to <a href="/board/">the Assembly</a>.</p>
 </header>
-<p class="board-line" id="roadmap-state" role="status">{% if not copy %}No posts to show.{% endif %}</p>
+<p class="board-line" id="roadmap-state" role="status">{% if not copy %}No posts to show.{% elif not groups.planned.length and not groups.building.length and not groups.live.length %}Nothing on the plan yet.{% endif %}</p>
 <div class="roadmap__groups">
 {%- for g in roadmapLists %}
-  <section class="roadmap__group" aria-labelledby="roadmap-h-{{ g.id }}">
+  <section class="roadmap__group" id="roadmap-g-{{ g.id }}" aria-labelledby="roadmap-h-{{ g.id }}"{% if not groups[g.id].length %} hidden{% endif %}>
     <h2 class="roadmap__heading" id="roadmap-h-{{ g.id }}">{{ g.name }}</h2>
     <div class="glist"{% if not groups[g.id].length %} hidden{% endif %}><div class="glist__group">
       <ul class="glist__rows" id="roadmap-{{ g.id }}" aria-labelledby="roadmap-h-{{ g.id }}">
@@ -46,19 +45,15 @@
         <li class="roadmap-row" data-id="{{ p.n }}">
           <a class="glist__row" href="/board/{{ p.n }}/"><span class="glist__label lib-item__main"><span class="board-row__title">{{ p.title }}</span>{% set sub = p | roadmapSub %}{% if sub %}<span class="glist__sub">{{ sub }}</span>{% endif %}{% set counts = p | boardCounts %}{% if counts %}<span class="glist__sub board-row__counts">{{ counts }}</span>{% endif %}</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
           {%- if p.changelog and entryTitles[p.changelog] %}
-          <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">The Wire: {{ entryTitles[p.changelog] }}</a>
+          <a class="roadmap-row__entry" href="/changelog/#{{ p.changelog }}">{{ entryTitles[p.changelog] }}</a>
           {%- endif %}
         </li>
         {%- endfor %}
       </ul>
     </div></div>
-    <p class="roadmap__empty" id="roadmap-empty-{{ g.id }}"{% if groups[g.id].length or not copy %} hidden{% endif %}>{{ g.empty }}</p>
   </section>
 {%- endfor %}
 </div>
-<div class="glist roadmap__board"><div class="glist__group"><ul class="glist__rows">
-  <li><a class="glist__row" href="/board/"><span class="glist__label">Every idea and problem</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
-</ul></div></div>
 </div>
 
 <script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>

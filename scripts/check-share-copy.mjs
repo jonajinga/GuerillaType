@@ -261,8 +261,7 @@ const MUST = [
   ["/privacy/", "Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "off"],
   /* A private progress link (release 73) sends a few stats when it is
      made, with or without an account. */
-  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the site totals, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text.", "on"],
-  ["/privacy/", "Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account.", "on"],
+  ["/privacy/", "Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.", "on"],
   ["/privacy/", "Signed out, pressing Share, making a progress link and being in a class or a family are the only ways anything about your typing leaves this device", "on"],
   ["/privacy/", "Wikipedia sees this site's request, not your address, your browser, your cookies or anything else about you: nothing from your request is passed on. This site keeps no record of who asked for what."],
   ["/privacy/", "Search words and the names of articles never reach the analytics."],
@@ -310,7 +309,7 @@ const MUST = [
   /* Post my runs to the boards (24 November 2026): the boards' own
      switch, which the service holds for every device. */
   ["/privacy/", "Turn it off and no run of yours reaches a board, from any device: the server keeps that you turned it off, and the time, and refuses every run you send until you turn it back on.", "on"],
-  ["/privacy/", "your runs on the leaderboards, your public page, your rating", "on"],
+  ["/privacy/", "Public page, each part under Show on my page, Show my rating, and Show my season honors are on You → Your public page", "on"],
   ["/privacy/", "Posting a run sends its numbers, its keystroke log and the keyboard layout chosen in Settings.", "on"],
   /* Release 31: "faster than N%" compares a run with a board's spread
      in the browser; the request carries nothing about the run. */
@@ -390,7 +389,6 @@ const MUST = [
   ["/privacy/", "Add friend sends someone a friend request: it follows them, and a dispatch in their Field Post says so", "on"],
   ["/privacy/", "Decline ends it, and they are not told.", "on"],
   ["/privacy/", "Only you see those lists. Nobody is told when you block them, or when you decline their request.", "on"],
-  ["/privacy/", "and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on.", "on"],
   ["/terms/", "A ranked run is typed by you, at your keyboard, in one go", "on"],
   ["/terms/", "Entries are removed, and accounts kept off the boards or removed, where a run looks typed by a program, is not humanly possible, or breaks these rules.", "on"],
   ["/terms/", "Remove my entries, under More on the leaderboards page, takes all of it down at any time.", "on"],
@@ -456,7 +454,6 @@ const MUST = [
   /* Release 72 added the quiet ticker's note of a book read to its end
      or a lesson stage passed. */
   ["/guide/", "Signed out, nothing leaves your device unless you press Share, make a progress link, join a class or a family, look up a Wikipedia article, or choose a background picture from another site, apart from an anonymous count of each run for the site totals, which may name one word of the site's own word lists, an anonymous note when you read a book of the library to its end or pass a lesson stage, and anonymous requests for what everyone shares, such as how a ranked board is spread across speeds, the typical typist's speed on a text, the day's count of personal bests, the words everyone misses or the runs on today's daily board, which carry nothing you typed.", "on"],
-  ["/why-contribute/", "The one other way is a run that goes to a leaderboard: signed in, a ranked run posts itself when it ends", "on"],
   ["/guide/", "The one way the words travel is a share link you build yourself"],
   ["/guide/", "The text stays on your device unless you share a run of it", "off"],
   ["/guide/", "The text stays on your device, and signed in in your own account, where nobody else can open it, unless you share a run of it.", "on"],
@@ -464,7 +461,6 @@ const MUST = [
      until you export it, or share a result" until release 41a, part 2,
      which took privacy sentences off the screens (plans/boards.md,
      41a.4); the privacy page and the guide keep the fact. */
-  ["/why-contribute/", "nothing you actually type ever leaves your browser unless you press Share or search Wikipedia here"],
   ["/guide/", "the words ride in the part of the link after the #"],
   /* Short links (1 November 2026): a run of a public text may be kept
      on this site so its link can be short. Every one of these is true

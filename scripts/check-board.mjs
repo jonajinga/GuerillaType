@@ -165,10 +165,12 @@ const lineHtml = para(boardHtml, "assembly-line");
 chk(/<h1[^>]*>The Assembly<\/h1>/.test(boardHtml) && /<title>The Assembly/.test(boardHtml) && plain(lineHtml) === site.assemblyLine
   && /href="?\/contact\/\?about=idea"?/.test(lineHtml) && /href="?\/contact\/\?about=problem"?/.test(lineHtml),
   `C. the page is the Assembly, in its title and heading, with one line under it: ${site.assemblyLine} (its suggest and report open the Dead Drop; ${ON ? "voting needs an account, which this build has" : "without accounts there is no voting, so it says see"})`, plain(lineHtml));
-for (const [page, name] of [["changelog/index.html", "The Wire"], ["roadmap/index.html", "the Battle Plans"]]) {
-  const h = read(page) || "";
+{
+  /* Once, on the Battle Plans (the owner, 7 December 2026); The Wire points to the Battle Plans instead. */
+  const h = read("roadmap/index.html") || "";
   const ask = para(h, "assembly-ask");
-  chk(plain(ask) === "Have an idea? Bring it to the Assembly." && /href="?\/board\/"?/.test(ask) && inTitle(h, "assembly-ask"), `C. ${name} has a line at its top: Have an idea? Bring it to the Assembly.`, plain(ask));
+  chk(plain(ask) === "Have an idea? Bring it to the Assembly." && /href="?\/board\/"?/.test(ask) && inTitle(h, "assembly-ask"), "C. the Battle Plans have a line at their top: Have an idea? Bring it to the Assembly.", plain(ask));
+  chk(!/id="?assembly-ask"?/.test(read("changelog/index.html") || ""), "C. The Wire does not say it again");
 }
 const contact = read("contact/index.html") || "";
 chk(/<a\b[^>]*href="?\/board\/"?[^>]*>The Assembly<\/a>/.test(contact), "C. the contact page links to the Assembly");

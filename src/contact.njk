@@ -116,7 +116,7 @@ pageSlug: contact
     <div class="field">
       <label for="c-browser">Browser and device <span class="field__opt">Optional</span></label>
       <input type="text" id="c-browser" name="browser" maxlength="300" data-fill="browser">
-      <span class="field__hint">Filled in from your browser to help me reproduce the problem. Clear it if you would rather not send it.</span>
+      <span class="field__hint">Filled in from your browser. Clear it if you would rather not send it.</span>
     </div>
     {#- The board (release 47, 47.4 A): a problem about security or
         privacy is never published, and the box below then goes. -#}
@@ -312,9 +312,8 @@ pageSlug: contact
     <div class="contact__challenge" id="contact-challenge"></div>
     <button type="submit" class="btn btn--primary contact__send">Send</button>
     <p class="contact__status" id="contact-status" role="status" tabindex="-1"></p>
-    <p class="contact__privacy">Your words are published only if you tick a box that says so.</p>
     {#- The board (release 47, owner, 15 November 2026): linked from here. -#}
-    <p class="contact__privacy"><a href="/board/">The Assembly</a> shows what others asked for, and what I plan to do.</p>
+    <p class="contact__privacy"><a href="/board/">The Assembly</a></p>
   </div>
 </form>
 

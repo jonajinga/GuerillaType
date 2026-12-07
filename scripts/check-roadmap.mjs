@@ -26,8 +26,8 @@
 
    In a browser (BASE_URL), in whichever build was made; the account
    service is always a stand-in here, never the real one:
-     U. The service cannot be reached: the build's rows stay, with "This
-        is the list as of <date>. The latest could not be loaded." (49.3
+     U. The service cannot be reached: the build's rows stay, with "Showing
+        the list from <date>. The latest did not load." (49.3
         A), or the roadmap says it could not be loaded.
      L. The latest from a stand-in, asked GET /board with no cookie: each
         group holds the right posts in order, nothing else; a Live post
@@ -163,7 +163,7 @@ const errors = [];
 const watch = (p, name) => p.on("pageerror", (e) => errors.push(`${name}: ${String(e).slice(0, 200)}`));
 const loaded = (p) => p.waitForFunction(() => !!(document.querySelector("[data-roadmap]") || {}).dataset?.roadmapLoaded, null, { timeout: 15000 }).catch(() => {});
 const shown = (p) => p.evaluate(() => Object.fromEntries(["planned", "building", "live"].map((id) => [id, [...document.querySelectorAll(`#roadmap-${id} > li`)].map((li) => ({
-  n: li.dataset.id, text: li.textContent.replace(/\s+/g, " ").trim(), hrefs: [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")),
+  n: li.dataset.id, text: li.textContent.replace(/\s+/g, " ").trim(), hrefs: [...li.querySelectorAll("a")].map((a) => a.getAttribute("href")), entry: (li.querySelector(".roadmap-row__entry") || {}).textContent || "",
 }))])));
 const ids = (rows) => rows.map((r) => r.n).join();
 const now = Date.now();
@@ -187,7 +187,7 @@ console.log("\n## U. The service cannot be reached");
   await p.goto(BASE + "/roadmap/", { waitUntil: "load" });
   await loaded(p);
   const s = await p.evaluate(() => ({ state: document.getElementById("roadmap-state").textContent, rows: document.querySelectorAll(".roadmap-row").length }));
-  chk(s.rows === all.length && (copy ? /^This is the list as of [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest could not be loaded\.$/.test(s.state) : s.state === "The Battle Plans could not be loaded. Try again later."),
+  chk(s.rows === all.length && (copy ? /^Showing the list from [A-Z][a-z]+ \d{1,2}, \d{4}\. The latest did not load\.$/.test(s.state) : s.state === "The Battle Plans could not be loaded. Try again later."),
     "the build's rows stay, with the day the copy was made, or the Battle Plans say they could not be loaded (49.3 A)", JSON.stringify(s));
   await ctx.close();
 }
@@ -213,11 +213,11 @@ console.log("\n## L. The latest, from a stand-in");
   chk([...g.planned, ...g.building, ...g.live].every((r) => r.hrefs[0] === `/board/${r.n}/`), "every row opens its post");
   chk(/25 votes, 27 following/.test(g.planned[0]?.text || "") && /1 vote, 1 following/.test(g.planned[1]?.text || "") && !/vote|following/.test(g.building[0]?.text || ""),
     "votes and follows show from 1, under the title; a post with none shows no count (release 92)", JSON.stringify(g.planned));
-  chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && /The Wire: /.test(g.live[0]?.text || ""), "a Live post links to its What's new entry", JSON.stringify(g.live));
+  chk((g.live[0]?.hrefs || []).includes("/changelog/#release-47") && (g.live[0]?.entry || "").length > 0 && !/^The Wire/.test(g.live[0].entry), "a Live post links to its What's new entry, by the entry's own title", JSON.stringify(g.live));
   chk(!/M-1111|Quiet-Otter-123|msgstandin01/.test(await p.textContent("main")), "nothing the stand-in adds about a sender is shown");
   chk(asked.length > 0 && asked.every((a) => a.path === "/board" && !a.cookie), "it asks GET /board, with no cookie", JSON.stringify(asked));
-  const empty = await p.evaluate(() => ({ state: document.getElementById("roadmap-state").textContent, hidden: ["planned", "building", "live"].map((id) => document.getElementById(`roadmap-empty-${id}`).hidden) }));
-  chk(empty.state === "" && empty.hidden.every(Boolean), "with the latest, no line about a copy, and no group says it is empty", JSON.stringify(empty));
+  const empty = await p.evaluate(() => ({ state: document.getElementById("roadmap-state").textContent, hidden: ["planned", "building", "live"].map((id) => document.getElementById(`roadmap-g-${id}`).hidden), lines: document.querySelectorAll(".roadmap__empty").length }));
+  chk(empty.state === "" && empty.hidden.every((h) => !h) && empty.lines === 0, "with the latest, no line about a copy, no group hidden, and no group says it is empty", JSON.stringify(empty));
   await ctx.close();
 }
 

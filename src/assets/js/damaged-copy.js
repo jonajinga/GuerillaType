@@ -8,7 +8,7 @@ import { KEY_DAMAGED, KEY_DAMAGED_AT } from "./storage.js";
 import { toast } from "./util/dom.js";
 import { localDayIso } from "./util/format.js";
 
-export const DAMAGED_MESSAGE = "Your saved profiles could not be read, so this browser kept a copy of them as they were.";
+export const DAMAGED_MESSAGE = "Your saved profiles could not be read. A copy is kept.";
 
 export function downloadDamaged() {
   let raw = null;
@@ -26,5 +26,5 @@ export function downloadDamaged() {
 }
 
 export function offerDamaged() {
-  toast(`${DAMAGED_MESSAGE} Download it to keep it.`, "bad", { action: { label: "Download", run: downloadDamaged } });
+  toast(`${DAMAGED_MESSAGE} Download it.`, "bad", { action: { label: "Download", run: downloadDamaged } });
 }

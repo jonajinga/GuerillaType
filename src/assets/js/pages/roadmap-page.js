@@ -52,7 +52,7 @@ function rowEl(p, names, entries) {
   a.append(ch);
   li.append(a);
   if (p.changelog && entries[p.changelog]) {
-    const e = el("a", "roadmap-row__entry", `The Wire: ${entries[p.changelog]}`);
+    const e = el("a", "roadmap-row__entry", entries[p.changelog]);
     e.href = `/changelog/#${encodeURIComponent(p.changelog)}`;
     li.append(e);
   }
@@ -78,11 +78,11 @@ async function start() {
       list.textContent = "";
       for (const p of groups[g.id]) list.append(rowEl(p, names, entries));
       list.closest(".glist").hidden = !groups[g.id].length;
-      document.getElementById(`roadmap-empty-${g.id}`).hidden = groups[g.id].length > 0;
+      document.getElementById(`roadmap-g-${g.id}`).hidden = !groups[g.id].length;
     }
-    state.textContent = "";
+    state.textContent = GROUPS.some((g) => groups[g.id].length) ? "" : "Nothing on the plan yet.";
   } else if (copyDay) {
-    state.textContent = `This is the list as of ${dayText(Date.parse(copyDay + "T12:00:00Z"))}. The latest could not be loaded.`;
+    state.textContent = `Showing the list from ${dayText(Date.parse(copyDay + "T12:00:00Z"))}. The latest did not load.`;
   } else {
     state.textContent = "The Battle Plans could not be loaded. Try again later.";
   }

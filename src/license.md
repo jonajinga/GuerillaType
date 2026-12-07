@@ -2,12 +2,6 @@
 layout: layouts/article.njk
 title: "License"
 description: "GuerillaType's own words are dedicated to the public domain under CC0 1.0. The texts, word lists, recordings and pictures it uses keep their own licenses, listed here."
-cta:
-  title: "Questions about the license?"
-  body: "Ask through the contact form. For the plain-English rules on using the site, read the terms."
-  actions:
-    - { label: "Contact", url: "/contact/", primary: true }
-    - { label: "Read terms", url: "/terms/" }
 ---
 
 ## Public domain
@@ -17,11 +11,6 @@ GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Uni
 You may copy, change, share and use them for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does.
 
 The dedication covers only what is the site's own. Everything the site uses from others keeps its own license or public-domain status: for example satori (MPL-2.0), pdf.js (Apache-2.0), the fonts (SIL Open Font License), the word lists from Tatoeba (CC BY 2.0 FR) and from wordfreq, FrequencyWords and Wikipedia (CC BY-SA 4.0), the recorded sounds (each under the license its maker chose, named beside it below), and Wikipedia's articles (CC BY-SA 4.0). The books, stories, encyclopedia articles, songs, rhymes, tongue twisters, self-talk lines, poems, quotes, idioms, parables, letters, myths and recipes, and the pictures and covers, are in the public domain. Every one is listed below, under Third-party assets, with its license.
-
-## Your data and the texts
-
-- **Your data is yours.** It lives in your browser, and Settings → Export JSON hands you your profiles (settings, runs, stats, and progress) as plain JSON whenever you like.
-- **The texts are public domain.** Every book, short story, poem, idiom, and parable is sourced from the public domain and credited on its own page, and every quote on its results card. The word lists are not: most are derived from Tatoeba under CC BY 2.0 FR, and some from wordfreq, FrequencyWords and Wikipedia under CC BY-SA 4.0 (see Third-party assets below). Nor are the [Wikipedia](/wikipedia/) articles, also under CC BY-SA 4.0.
 
 ## Third-party assets
 

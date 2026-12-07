@@ -28,7 +28,7 @@ export const STEPS = Object.freeze([
     path: "/",
     targets: ["#tt-text"],
     title: "The typing test",
-    text: "This is the test, ready to type. It starts with your first key. Tab and then Enter starts it again, and Esc ends it.",
+    text: "This is the test. It starts with your first key.",
     guide: "practice-modes",
   },
   {
@@ -36,7 +36,7 @@ export const STEPS = Object.freeze([
     path: "/",
     targets: ["#tt-mode-bar", "#tt-mode-summary"],
     title: "The mode bar",
-    text: "Choose the kind of test and its length here. Options holds punctuation, numbers, the word list, the rules and the modifiers. Your last choice is kept.",
+    text: "Choose the kind of test and its length here.",
     guide: "practice-modes",
   },
   {
@@ -44,9 +44,9 @@ export const STEPS = Object.freeze([
     path: "/practice/?mode=words&words=10",
     targets: ["#tt-text"],
     title: "Your results",
-    text: "Type these ten words, and your results show when you finish. Or press Next to go on.",
+    text: "Type these ten words to see your results, or press Next to go on.",
     then: ["#tt-results .results__head", "#tt-results"],
-    thenText: "Your speed, your accuracy and your time. Under them, Next test, Repeat and Practice my mistakes, and More holds Share and the details.",
+    thenText: "Your speed, your accuracy and your time, with what to do next under them.",
     guide: "test-behavior",
   },
   {
@@ -54,7 +54,7 @@ export const STEPS = Object.freeze([
     path: "/lessons/",
     targets: ["#next-lesson", ".lesson-row"],
     title: "Lessons",
-    text: "The course starts with a few keys of the home row and adds a few at a time. Nothing is locked: open any lesson whenever you like.",
+    text: "The course starts on the home row and adds a few keys at a time. Nothing is locked.",
     guide: "lessons",
   },
   {
@@ -64,7 +64,7 @@ export const STEPS = Object.freeze([
        no room beside or under it for the card at 1440 by 900. */
     targets: ["#library-rec-title", "#library-list"],
     title: "The library",
-    text: "Public-domain books to type, a page at a time, on shelves you scroll sideways. Every book is listed below them.",
+    text: "Public-domain books to type, a page at a time, on shelves you scroll sideways.",
     guide: "library",
   },
   {
@@ -75,7 +75,7 @@ export const STEPS = Object.freeze([
        card at every size. */
     targets: [".book-header__go", ".book-header"],
     title: "A book",
-    text: "A book's page shows how far you have typed. Press Continue to type on from your place, or Read to read it; your place is kept wherever you stop.",
+    text: "A book's page shows how far you have typed. Continue types on from your place.",
     guide: "library",
   },
   {
@@ -83,7 +83,7 @@ export const STEPS = Object.freeze([
     path: "/custom/",
     targets: [".uploader"],
     title: "Your texts",
-    text: "Paste a text or choose a file, such as an EPUB, a PDF or a Word file, and type it here. Your texts stay in this browser.",
+    text: "Paste a text or choose a file, and type it here.",
     guide: "your-texts",
   },
   {
@@ -91,7 +91,7 @@ export const STEPS = Object.freeze([
     path: "/games/",
     targets: [".game-item"],
     title: "Games",
-    text: "Each game is a list of its modes. Press a mode to play it; your personal best shows beside it.",
+    text: "Each game is a list of its modes. Press a mode to play it.",
     guide: "typing-games",
   },
   {
@@ -99,7 +99,7 @@ export const STEPS = Object.freeze([
     path: "/stats/",
     targets: [".stats-tiles", ".stats-first"],
     title: "Stats",
-    text: "Stats fills in as you type: your speed over time, your accuracy, your streak and the keys to work on next. The reports go further.",
+    text: "Stats fills in as you type: your speed, your accuracy, your streak and the keys to work on.",
     guide: "stats",
   },
   {
@@ -110,7 +110,7 @@ export const STEPS = Object.freeze([
        the card on a phone: its first row is the target there. */
     phoneTargets: [".settings-groups .glist__rows li:first-child", ".settings-groups"],
     title: "Settings",
-    text: "Each row is a group of settings, with a page of its own. Find a setting, at the top, finds any of them by name.",
+    text: "Each row is a group of settings. Find a setting, at the top, finds any by name.",
     guide: "settings",
   },
   {
@@ -118,7 +118,7 @@ export const STEPS = Object.freeze([
     path: "/settings/",
     targets: ["#section-button-you"],
     title: "Your menu",
-    text: "Your picture opens your menu: search, Settings, Sound and what is yours. Search finds any page, text or setting by name; press / or Ctrl K on any page.",
+    text: "Your picture opens your menu: search, Settings, Sound and what is yours.",
     guide: "search",
   },
   {
@@ -126,7 +126,7 @@ export const STEPS = Object.freeze([
     path: "/you/account/",
     targets: [".signin-lead", "#account-signed-out", "#you-title"],
     title: "An account, if you want one",
-    text: "Signing in is optional and locks nothing. It keeps your runs on every device you sign in on, and puts your runs on the leaderboards.",
+    text: "Signing in is optional and locks nothing. It keeps your runs on every device.",
     guide: "accounts-leaderboards-and-public-profiles",
     accounts: true,
   },
@@ -135,7 +135,7 @@ export const STEPS = Object.freeze([
     path: "/leaderboards/",
     targets: ["#lb-boardhead", "#lb-board"],
     title: "Leaderboards",
-    text: "Boards for each test and language, by day, week, month and year, each with when it resets. A run is checked by its replay before it counts.",
+    text: "Boards for each test and language, by day, week, month and year.",
     guide: "accounts-leaderboards-and-public-profiles",
     accounts: true,
   },
@@ -144,7 +144,7 @@ export const STEPS = Object.freeze([
     path: "/guide/",
     targets: ["#guide-search-input"],
     title: "The Field Manual",
-    text: "Everything on the site is told in full here. Search it, or press an information button on any page to open its part. That is the tour.",
+    text: "Everything on the site is told in full here. Press an information button on any page to open its part. That is the tour.",
     guide: "",
   },
 ]);

@@ -30,8 +30,8 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section" open>
     <summary><h2>Top of site</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/">Home</a>: the typing test.</li>
-      <li><a href="/practice/">Practice</a>: the same test, and every lesson, drill, book, and text you open to type.</li>
+      <li><a href="/">Home</a></li>
+      <li><a href="/practice/">Practice</a></li>
     </ul>
   </details>
 
@@ -41,7 +41,7 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>Sections</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       {% for s in navigation.sectionPages %}
-      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, under its groups.</li>
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a></li>
       {% endfor %}
     </ul>
   </details>
@@ -65,16 +65,16 @@ description: "Every page and section on GuerillaType, in one list."
     </ul>
     <h3>Other modes</h3>
     <ul>
-      <li><a href="/practice/?mode=quote">Quote mode</a>: four length buckets.</li>
-      <li><a href="/practice/?mode=quote&quote=daily">Daily quote</a>: one curated line per day.</li>
-      <li><a href="/practice/?mode=zen">Zen mode</a>: untimed, endless.</li>
-      <li><a href="/practice/?mode=adaptive">Adaptive mode</a>: words biased toward your weak keys.</li>
-      <li><a href="/practice/?mode=letters">Letters mode</a>: start with six letters and unlock the next as they get fast.</li>
-      <li><a href="/custom/">Your texts</a>: upload, paste or save a text to type.</li>
-      <li><a href="/modes/">More modes</a>: short runs with a twist, each with a best of its own.</li>
-      <li><a href="/practice/?mode=pi">Endless runs</a>: pi, counting, and sprints, typed for as long as you can keep them right.</li>
+      <li><a href="/practice/?mode=quote">Quote mode</a></li>
+      <li><a href="/practice/?mode=quote&quote=daily">Daily quote</a></li>
+      <li><a href="/practice/?mode=zen">Zen mode</a></li>
+      <li><a href="/practice/?mode=adaptive">Adaptive mode</a></li>
+      <li><a href="/practice/?mode=letters">Letters mode</a></li>
+      <li><a href="/custom/">Your texts</a></li>
+      <li><a href="/modes/">More modes</a></li>
+      <li><a href="/practice/?mode=pi">Endless runs</a></li>
       {%- for k in puzzleModes.list %}
-      <li><a href="/practice/?mode={{ k.id }}">{{ k.name }}</a>: {{ k.blurb }}</li>
+      <li><a href="/practice/?mode={{ k.id }}">{{ k.name }}</a></li>
       {%- endfor %}
     </ul>
   </details>
@@ -82,7 +82,7 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>Lessons (full curriculum)</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/lessons/">Lessons index</a>: the full progressive curriculum.</li>
+      <li><a href="/lessons/">Lessons index</a></li>
       {% for lesson in lessons %}
       <li><a href="/practice/?lesson={{ lesson.id }}">Lesson {{ lesson.id }}: {{ lesson.title }}</a></li>
       {% endfor %}
@@ -92,9 +92,9 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>Drills</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/drills/">All drills</a>: finger-row, key-cluster, and pattern drills.</li>
+      <li><a href="/drills/">All drills</a></li>
       {% for drill in drills %}
-      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name | replace(" → ", " to ") }}</a>{% if drill.desc %}: {{ drill.desc }}{% endif %}</li>
+      <li><a href="/practice/?drill={{ drill.id }}">{{ drill.name | replace(" → ", " to ") }}</a></li>
       {% endfor %}
     </ul>
   </details>
@@ -102,9 +102,9 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>Challenges</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/challenges/">All challenges</a>: bests tracked locally.</li>
+      <li><a href="/challenges/">All challenges</a></li>
       {% for c in challenges %}
-      <li><a href="/practice/?{% if c.mode == 'time' %}mode=time&duration={{ c.durationSec or 60 }}{% elif c.mode == 'words' %}mode=words&words={{ c.words or 25 }}{% else %}mode={{ c.mode or 'quote' }}{% endif %}&challenge={{ c.id }}">{{ c.name }}</a>{% if c.blurb %}: {{ c.blurb }}{% endif %}</li>
+      <li><a href="/practice/?{% if c.mode == 'time' %}mode=time&duration={{ c.durationSec or 60 }}{% elif c.mode == 'words' %}mode=words&words={{ c.words or 25 }}{% else %}mode={{ c.mode or 'quote' }}{% endif %}&challenge={{ c.id }}">{{ c.name }}</a></li>
       {% endfor %}
     </ul>
   </details>
@@ -112,9 +112,9 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>Games</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/games/">All games</a>: each keeps your best score.</li>
+      <li><a href="/games/">All games</a></li>
       {% for g in games %}
-      <li><a href="{{ g.url }}">{{ g.title }}</a>: {{ g.hook }}</li>
+      <li><a href="{{ g.url }}">{{ g.title }}</a></li>
       {% endfor %}
     </ul>
   </details>
@@ -125,12 +125,12 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>Leaderboards</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/leaderboards/">All leaderboards</a>: ranked runs, replayed and measured by the server.</li>
-      <li><a href="/ranked/">Ranked runs</a>: the five, each with your best and your place, and a tap starts one.</li>
-      <li><a href="/practice/?ranked=time-15">Ranked 15-second test</a>: needs an account.</li>
-      <li><a href="/practice/?ranked=time-60">Ranked 60-second test</a>: needs an account.</li>
-      <li><a href="/practice/?ranked=words-50">Ranked 50-word test</a>: needs an account.</li>
-      <li><a href="/practice/?ranked=daily">Daily ranked run</a>: the same 50 words for everyone today.</li>
+      <li><a href="/leaderboards/">All leaderboards</a></li>
+      <li><a href="/ranked/">Ranked runs</a></li>
+      <li><a href="/practice/?ranked=time-15">Ranked 15-second test</a></li>
+      <li><a href="/practice/?ranked=time-60">Ranked 60-second test</a></li>
+      <li><a href="/practice/?ranked=words-50">Ranked 50-word test</a></li>
+      <li><a href="/practice/?ranked=daily">Daily ranked run</a></li>
     </ul>
   </details>
   {% endif %}
@@ -139,29 +139,29 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>Library</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Collections</h3>
     <ul>
-      <li><a href="/library/">Books</a>: {{ books.length | num }} whole public-domain books from Standard Ebooks and Project Gutenberg, a page at a time.</li>
-      <li><a href="/first-lines/">First lines</a>: how {{ bookLines[0].rows.length | num }} of the books begin, one sentence each.</li>
-      <li><a href="/last-lines/">Last lines</a>: how {{ bookLines[1].rows.length | num }} of the books end, one sentence each.</li>
-      <li><a href="/authors/">Authors</a>: {{ authorIndex.authors.length | num }} authors with two texts or more here, each with everything of theirs in one place.</li>
-      <li><a href="/stories/">Short stories</a>: {{ stories.length | num }} public-domain stories, each whole.</li>
-      <li><a href="/dialogue/">Dialogue</a>: the conversations in {{ dialogueWorks.list.length | num }} novels and short stories, work by work, each ready to type.</li>
-      <li><a href="/speeches/">Speeches</a>: {{ speeches.length | num }} speeches from Pericles to the present, a page at a time: every one published before 1930, or given by an official of the United States government in office.</li>
-      <li><a href="/plays/">Plays</a>: {{ plays.length | num }} scenes and short plays, a page at a time.</li>
-      <li><a href="/songs/">Songs</a>: {{ songs.length | num }} songs published in 1930 or earlier, opened in the reader.</li>
-      <li><a href="/self-talk/">Self-talk</a>: {{ selfTalk.lines.length | num }} encouraging lines from writers published in 1930 or earlier, opened in the reader.</li>
-      <li><a href="/facts/">Facts</a>: {{ facts.list.length | num }} short facts, each checked against a named source, opened in the reader.</li>
-      <li><a href="/rhymes/">Rhymes</a>: {{ rhymes.length | num }} nursery rhymes, limericks, nonsense verse, counting-out rhymes and riddles printed in 1930 or earlier, opened in the reader.</li>
-      <li><a href="/tongue-twisters/">Tongue twisters</a>: {{ twisters.length | num }} tongue twisters printed in 1930 or earlier, opened in the reader.</li>
-      <li><a href="/quotes/">Quotes</a>: {{ quotes.length | num }} quotes from books, poems, plays and speeches, opened in the reader, with your own collections.</li>
-      <li><a href="/poetry/">Poetry</a>: {{ poems.length | num }} public-domain poems.</li>
-      <li><a href="/idioms/">Idioms</a>: {{ idioms.length | num }} English idioms with their meanings.</li>
-      <li><a href="/parables/">Fables and parables</a>: {{ parables.length | num }} fables and short moral stories, public domain.</li>
-      <li><a href="/correspondence/">Correspondence</a>: {{ correspondence.items.length | num }} famous letters, each whole, from editions printed before 1931.</li>
-      <li><a href="/myths/">Myths</a>: {{ myths.items.length | num }} Greek and Roman, Norse and Arthurian myths as Thomas Bulfinch told them.</li>
-      <li><a href="/myths/credits/">Pictures for the myths</a>: the artist, year and source of each picture shown with the myths.</li>
-      <li><a href="/wikipedia/">Wikipedia</a>: read and type articles from English Wikipedia.</li>
-      <li><a href="/library/encyclopedia/">The 1911 encyclopedia</a>: {{ eb1911.total | num }} articles of the encyclopedia of 1911, A to Z, as printed, each typed whole a section at a time or by its opening paragraph.</li>
-      <li><a href="/wordlists/">Word lists</a>: every list and every word in it.</li>
+      <li><a href="/library/">Books</a></li>
+      <li><a href="/first-lines/">First lines</a></li>
+      <li><a href="/last-lines/">Last lines</a></li>
+      <li><a href="/authors/">Authors</a></li>
+      <li><a href="/stories/">Short stories</a></li>
+      <li><a href="/dialogue/">Dialogue</a></li>
+      <li><a href="/speeches/">Speeches</a></li>
+      <li><a href="/plays/">Plays</a></li>
+      <li><a href="/songs/">Songs</a></li>
+      <li><a href="/self-talk/">Self-talk</a></li>
+      <li><a href="/facts/">Facts</a></li>
+      <li><a href="/rhymes/">Rhymes</a></li>
+      <li><a href="/tongue-twisters/">Tongue twisters</a></li>
+      <li><a href="/quotes/">Quotes</a></li>
+      <li><a href="/poetry/">Poetry</a></li>
+      <li><a href="/idioms/">Idioms</a></li>
+      <li><a href="/parables/">Fables and parables</a></li>
+      <li><a href="/correspondence/">Correspondence</a></li>
+      <li><a href="/myths/">Myths</a></li>
+      <li><a href="/myths/credits/">Pictures for the myths</a></li>
+      <li><a href="/wikipedia/">Wikipedia</a></li>
+      <li><a href="/library/encyclopedia/">The 1911 encyclopedia</a></li>
+      <li><a href="/wordlists/">Word lists</a></li>
     </ul>
     <h3>Speeches</h3>
     <ul>
@@ -202,7 +202,7 @@ description: "Every page and section on GuerillaType, in one list."
     <h3>Idioms</h3>
     <ul>
       {% for i in idioms %}
-      <li><a href="/idioms/{{ i.id }}/">{{ i.text }}</a>: {{ i.meaning }}</li>
+      <li><a href="/idioms/{{ i.id }}/">{{ i.text }}</a></li>
       {% endfor %}
     </ul>
     {# Every word list, from the registry (src/_data/wordlists.js), in
@@ -216,13 +216,13 @@ description: "Every page and section on GuerillaType, in one list."
        registry. #}
     <h3>Word lists</h3>
     <ul>
-      <li><a href="/wordlists/">All word lists</a>: browse every list and its size.</li>
+      <li><a href="/wordlists/">All word lists</a></li>
     </ul>
     {% for g in wordlistGroups %}
     <h3>Word lists: {{ g }}</h3>
     <ul>
       {% for list in wordlists %}{% if list.group == g %}
-      <li><a href="{{ list.permalink }}">{{ list.name }}</a>: {{ list.count }} words.</li>
+      <li><a href="{{ list.permalink }}">{{ list.name }}</a></li>
       {% endif %}{% endfor %}
     </ul>
     {% endfor %}
@@ -232,26 +232,26 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>You</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Stats</h3>
     <ul>
-      <li><a href="/stats/">Stats</a>: heatmap, trend, daily activity, lifetime totals.</li>
-      <li><a href="/stats/#level">Level and XP</a>: your level on each keyboard layout, and what moved it.</li>
+      <li><a href="/stats/">Stats</a></li>
+      <li><a href="/stats/#level">Level and XP</a></li>
       <li><a href="/stats/#progress">Progress</a></li>
       <li><a href="/stats/#keys-and-fingers">Keys and fingers</a></li>
       <li><a href="/stats/#letters-and-words">Letters and words</a></li>
       <li><a href="/stats/#runs-and-bests">Runs and bests</a></li>
-      <li><a href="/stats/#achievements-grid">Achievements</a>: every unlockable badge.</li>
-      <li><a href="/stats/#mode-bests">Personal bests</a>: one for each test setup, each with the runs that raised it, and one for each quote.</li>
-      <li><a href="/stats/#heatmap">Keyboard heatmap</a>: speed, accuracy and mastery by key, and every character as a table.</li>
-      <li><a href="/stats/#trend">Speed trend</a>: your last {{ site.trendRuns }} runs, plotted.</li>
-      <li><a href="/stats/#contribution">Daily activity</a>: contribution-style grid.</li>
+      <li><a href="/stats/#achievements-grid">Achievements</a></li>
+      <li><a href="/stats/#mode-bests">Personal bests</a></li>
+      <li><a href="/stats/#heatmap">Keyboard heatmap</a></li>
+      <li><a href="/stats/#trend">Speed trend</a></li>
+      <li><a href="/stats/#contribution">Daily activity</a></li>
     </ul>
     <h3>Your things</h3>
     <ul>
-      <li><a href="/highlights/">Highlights and notes</a>: every passage you highlighted, with its notes, to search and export.</li>
-      <li><a href="/custom/">Your texts</a>: manage the texts you have saved.</li>
+      <li><a href="/highlights/">Highlights and notes</a></li>
+      <li><a href="/custom/">Your texts</a></li>
     </ul>
     <h3>Settings</h3>
     <ul>
-      <li><a href="/settings/">Settings</a>: profiles, theme, layout, JSON export.</li>
+      <li><a href="/settings/">Settings</a></li>
             <li><a href="/settings/typing-test/">Typing test</a></li>
       <li><a href="/settings/typing-test/#modifiers">Modifiers</a></li>
       <li><a href="/settings/while-you-type/">While you type</a></li>
@@ -265,12 +265,12 @@ description: "Every page and section on GuerillaType, in one list."
       <li><a href="/settings/profile-and-data/#privacy">Privacy</a></li>
       <li><a href="/settings/profile-and-data/">Profile and data</a></li>
       {% if site.accounts.enabled %}<li><a href="/settings/account/">Account</a></li>{% endif %}
-      <li><a href="/settings/while-you-type/#pref-typingFont">Typing fonts</a>: {{ typingFonts.length - 1 }}, {% for g in typingFontGroups %}{{ g.label | lower }}{% if not loop.last %}, {% endif %}{% endfor %}.</li>
+      <li><a href="/settings/while-you-type/#pref-typingFont">Typing fonts</a></li>
       <li><a href="/settings/while-you-type/#own-font">Your font file</a></li>
-      <li><a href="/settings/while-you-type/#text-layout">Text layout</a>: justify, paragraph indent, line height, paragraph spacing and letter spacing.</li>
+      <li><a href="/settings/while-you-type/#text-layout">Text layout</a></li>
       {# Every keyboard layout, from src/_data/layouts.js, with the
          setting that selects it: the only page that names them all. #}
-      <li><a href="/settings/keyboard/#set-layout">Keyboard layouts</a>: {{ layouts | length }}, drawn and emulated.
+      <li><a href="/settings/keyboard/#set-layout">Keyboard layouts</a>
         <span data-layout-names>{% for l in layouts %}{{ l.name }}{% if not loop.last %}, {% endif %}{% endfor %}</span>.</li>
     </ul>
   </details>
@@ -280,8 +280,8 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>Field Manual</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/guide/">Field Manual</a>: how to use every part of the site, what it is, and answers to common questions.</li>
-      <li><a href="/changelog/">The Wire</a>: every change you would notice, newest first.</li>
+      <li><a href="/guide/">Field Manual</a></li>
+      <li><a href="/changelog/">The Wire</a></li>
       {% for h in faqIndex %}{% if h.level == 2 %}
       <li><a href="/guide/#{{ h.anchor }}">{{ h.q }}</a></li>
       {% endif %}{% endfor %}
@@ -292,8 +292,8 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>Dead Drop</h2>{% inlineSvg "chevron-down" %}</summary>
     <h3>Get in touch</h3>
     <ul>
-      <li><a href="/contact/">Dead Drop</a>: one form for everything below.</li>
-      <li><a href="/contact/?about=type">Suggest something to type</a>: a quote, poem, idiom, parable, book or drill.</li>
+      <li><a href="/contact/">Dead Drop</a></li>
+      <li><a href="/contact/?about=type">Suggest something to type</a></li>
       <li><a href="/contact/?about=problem">Report a problem</a></li>
       <li><a href="/contact/?about=idea">Suggest an idea</a></li>
       <li><a href="/contact/?about=game">Suggest a game</a></li>
@@ -302,10 +302,10 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       <li><a href="/contact/?about=review">Leave a review</a></li>
       <li><a href="/contact/?about=thanks">Send a thanks note</a></li>
-      <li><a href="/reviews/">All reviews</a>: published testimonials.</li>
-      <li><a href="/thanks-wall/">Thanks wall</a>: published thanks notes.</li>
-      <li><a href="/why-contribute/">Why contribute</a>: why the site is worth building together.</li>
-      <li><a href="/contact-thanks/">Message sent</a>: the page the Dead Drop ends on.</li>
+      <li><a href="/reviews/">All reviews</a></li>
+      <li><a href="/thanks-wall/">Thanks wall</a></li>
+      <li><a href="/why-contribute/">Why contribute</a></li>
+      <li><a href="/contact-thanks/">Message sent</a></li>
     </ul>
   </details>
 
@@ -314,15 +314,15 @@ description: "Every page and section on GuerillaType, in one list."
     <ul>
       <li><a href="/privacy/">Privacy</a></li>
       <li><a href="/terms/">Terms</a></li>
-      <li><a href="/license/">License</a>: the site's own words in the public domain (CC0 1.0), and the licenses of everything else.</li>
+      <li><a href="/license/">License</a></li>
     </ul>
   </details>
 
   <details class="sitemap-section">
     <summary><h2>Utility</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/search/">Search</a>: search every page on the site.</li>
-      <li><a href="/offline/">Offline page</a>: shown when the network is down.</li>
+      <li><a href="/search/">Search</a></li>
+      <li><a href="/offline/">Offline page</a></li>
       <li><a href="/sitemap/">Terrain (this page)</a></li>
     </ul>
   </details>
@@ -330,25 +330,22 @@ description: "Every page and section on GuerillaType, in one list."
   <details class="sitemap-section">
     <summary><h2>For machines</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
-      <li><a href="/sitemap.xml">/sitemap.xml</a>: XML sitemap for search-engine crawlers.</li>
-      <li><a href="/robots.txt">/robots.txt</a>: crawler instructions.</li>
-      <li><a href="/site.webmanifest">/site.webmanifest</a>: lets you install the site as an app.</li>
-      <li><a href="/sw.js">/sw.js</a>: lets the site work offline.</li>
-      <li><a href="/changelog/feed.xml">/changelog/feed.xml</a>: The Wire as an RSS feed.</li>
-    </ul>
-    <h3>Data files (JSON, public)</h3>
-    <ul>
-      <li><a href="/data/quotes.json">/data/quotes.json</a>: quotes catalog.</li>
-      <li><a href="/data/quotes-list.json">/data/quotes-list.json</a>: the quotes list's rows.</li>
-      <li><a href="/data/quotes-passages.json">/data/quotes-passages.json</a>: the whole words of each passage.</li>
-      <li><a href="/data/quote-sources.json">/data/quote-sources.json</a>: where each quote was found.</li>
-      <li><a href="/data/library.json">/data/library.json</a>: library book index.</li>
-      <li><a href="/data/lessons.json">/data/lessons.json</a>: lessons curriculum.</li>
-      <li><a href="/data/drills.json">/data/drills.json</a>: drill definitions.</li>
-      <li><a href="/data/challenges.json">/data/challenges.json</a>: challenge definitions.</li>
-      <li><a href="/data/idioms.json">/data/idioms.json</a>: idioms catalog.</li>
-      <li><a href="/data/parables.json">/data/parables.json</a>: parables catalog.</li>
-      <li><a href="/data/poetry.json">/data/poetry.json</a>: poetry catalog.</li>
+      <li><a href="/sitemap.xml">/sitemap.xml</a></li>
+      <li><a href="/robots.txt">/robots.txt</a></li>
+      <li><a href="/site.webmanifest">/site.webmanifest</a></li>
+      <li><a href="/sw.js">/sw.js</a></li>
+      <li><a href="/changelog/feed.xml">/changelog/feed.xml</a></li>
+      <li><a href="/data/quotes.json">/data/quotes.json</a></li>
+      <li><a href="/data/quotes-list.json">/data/quotes-list.json</a></li>
+      <li><a href="/data/quotes-passages.json">/data/quotes-passages.json</a></li>
+      <li><a href="/data/quote-sources.json">/data/quote-sources.json</a></li>
+      <li><a href="/data/library.json">/data/library.json</a></li>
+      <li><a href="/data/lessons.json">/data/lessons.json</a></li>
+      <li><a href="/data/drills.json">/data/drills.json</a></li>
+      <li><a href="/data/challenges.json">/data/challenges.json</a></li>
+      <li><a href="/data/idioms.json">/data/idioms.json</a></li>
+      <li><a href="/data/parables.json">/data/parables.json</a></li>
+      <li><a href="/data/poetry.json">/data/poetry.json</a></li>
       <li><a href="/data/words/en-1k.json">/data/words/en-1k.json</a></li>
       <li><a href="/data/words/en-5k.json">/data/words/en-5k.json</a></li>
       <li><a href="/data/words/en-10k.json">/data/words/en-10k.json</a></li>
