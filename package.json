@@ -318,6 +318,7 @@
     "texts-extras": "node scripts/check-texts-extras.mjs",
     "calm": "node scripts/check-calm.mjs",
     "no-cut": "node scripts/check-no-cut.mjs",
+    "targets": "node scripts/check-targets.mjs",
     "cls": "node scripts/check-cls.mjs",
     "anchors": "node scripts/check-anchors.mjs",
     "info-sheets": "node scripts/check-info-sheets.mjs",
