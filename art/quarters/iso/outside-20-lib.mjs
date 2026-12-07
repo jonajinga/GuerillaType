@@ -128,7 +128,8 @@ export function render(sc, cam, o) {
   const seen = new Set(), made = sc.marks.map((m) => m.make(ctx));
   svg = svg.replace(/<path d="[^"]*" fill="var\(--vb-mk(\d+)(?:-hi|-lo)?\)"[^>]*\/>/g, (m, n) => { n = +n; if (seen.has(n)) return ""; seen.add(n); grow(made[n].bbox); return `<g stroke="none">${made[n].svg}</g>`; });
   let extra = "";
-  for (const f of sc.overlay) { const q = f(ctx); grow(q.bbox); extra += q.svg; }
+  const bounds = [x0, y0, x1, y1];
+  for (const f of sc.overlay) { const q = f({ ...ctx, bounds }); grow(q.bbox); extra += q.svg; }
   const f1 = (v) => Math.round(v * 10) / 10;
   svg = svg.replace(/viewBox="[^"]*" width="\d+" height="\d+"/, `viewBox="${f1(x0)} ${f1(y0)} ${f1(x1 - x0)} ${f1(y1 - y0)}" width="${Math.round(x1 - x0)}" height="${Math.round(y1 - y0)}"`).replace(/<\/svg>$/, `${extra}</svg>`);
   const elements = (svg.match(/<(path|ellipse|circle|rect|polygon)\b/g) || []).length;
@@ -173,4 +174,100 @@ export function extrude(pts, z0, z1, mat, o = {}) {
 export function shadowPlate(pts, z, id) {
   const c = "var(--q-cast)", l = leafOf([{ pts: pts.map(([x, y]) => [x, y, z + 0.005]), n: [0, 0, 1], mat: [c, c, c], glow: true }], { id });
   l.layer = "ground"; return l;
+}
+
+/* ---- shared by batches D21 and D22 -------------------------------------------------------------- */
+import { revolve as kitRevolve } from "./kit.mjs";
+/* a ball (or a dome when half): a solid of revolution, r its radius, its foot at z */
+export function ball(cx, cy, z, r, mat, o = {}) {
+  const n = o.steps ?? 6, prof = [];
+  for (let i = 0; i <= n; i++) { const t = (i / n) * Math.PI * (o.half ? 0.5 : 1); prof.push([r * Math.sin(t), (o.half ? 0 : r) + r * Math.cos(t)]); }
+  if (o.half) prof[prof.length - 1] = [r, 0];
+  return kitRevolve(cx, cy, z, prof, mat, { n: o.n ?? 12, sx: o.sx, sy: o.sy, mats: o.mats, id: o.id });
+}
+/* a puff of cloud: one low ball in cream, flat-bottomed, standing on the cloud floor at z */
+export function puff(cx, cy, z, s, id) {
+  return ball(cx, cy, z, 0.36 * s, "cream", { half: true, steps: 2, n: 8, sx: 1.3, id });
+}
+/* a beam of light with a soft falloff (night only): nine wedges, each narrower and shorter than the last, each at
+   a faint opacity, so the edge and the tip fade out and no hard line shows. (x, y, z) the source and (tx, ty, tz) the
+   far end, both in the world; w0 and w1 the half widths at the two ends, in cells. */
+export function beam(sc, x, y, z, tx, ty, tz, w0 = 0.08, w1 = 1.0, op = 0.03) {
+  if (!sc.o.night) return;
+  sc.overlay.push(({ pj, S, bounds }) => {
+    const [ax, ay] = pj(x, y, z); let [bx, by] = pj(tx, ty, tz);
+    // the card keeps its size: the far end is pulled in along the line until the beam, with its width, lies inside the card
+    if (bounds) {
+      const m = w1 * S + 4; let k = 1;
+      for (const [a, b, lo, hi] of [[ax, bx, bounds[0] + m, bounds[2] - m], [ay, by, bounds[1] + m, bounds[3] - m]]) { if (b > hi) k = Math.min(k, (hi - a) / (b - a)); if (b < lo) k = Math.min(k, (lo - a) / (b - a)); }
+      k = Math.max(0.15, k); bx = ax + (bx - ax) * k; by = ay + (by - ay) * k;
+    }
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L;
+    let svg = "";
+    for (let k = 0; k < 9; k++) {
+      const f = 1 - k * 0.1, len = 1 - k * 0.06, ex = ax + dx * len, ey = ay + dy * len, a = w0 * S * f, b = w1 * S * f * (0.55 + 0.45 * len);
+      svg += `<path d="M${(ax + nx * a).toFixed(1)} ${(ay + ny * a).toFixed(1)}L${(ex + nx * b).toFixed(1)} ${(ey + ny * b).toFixed(1)}L${(ex - nx * b).toFixed(1)} ${(ey - ny * b).toFixed(1)}L${(ax - nx * a).toFixed(1)} ${(ay - ny * a).toFixed(1)}Z" fill="var(--vb-lit)" fill-opacity="${op}"/>`;
+    }
+    return { svg, bbox: null };
+  });
+}
+/* a row of battlement blocks along a wall's top: axis "x" or "y", from a to b at the other coordinate c */
+export function crenel(axis, a, b, c, z, mat, id, o = {}) {
+  const out = [], step = o.step ?? 0.5, w = o.w ?? 0.26, d = o.d ?? 0.26, h = o.h ?? 0.26;
+  for (let t = a; t + w <= b + 0.001; t += step) out.push(axis === "x" ? box(t, c, z, w, d, h, mat, { id: id + out.length, shadow: false }) : box(c, t, z, d, w, h, mat, { id: id + out.length, shadow: false }));
+  return group(out, { id });
+}
+/* a spindle: an ellipsoid of revolution about the x axis (an airship's envelope, a submarine's hull), centered at
+   (cx, cy, cz), half length L and radius r. o.mats gives a material for each band along its length, o.cut the
+   fraction of the length kept at the nose and at the tail (a pointed end when 1); o.steps the bands, o.n the facets, o.half only the upper half (a hull afloat). */
+export function spindle(cx, cy, cz, L, r, mat, o = {}) {
+  const n = o.n ?? 14, st = o.steps ?? 10, polys = [], ring = (t, k) => { const a = (k / n) * Math.PI * (o.half ? 1 : 2), rr = r * Math.sqrt(Math.max(0, 1 - t * t)); return [cx + t * L, cy + Math.cos(a) * rr, cz + Math.sin(a) * rr]; };
+  const tt = (i) => -1 + (2 * i) / st;
+  for (let i = 0; i < st; i++) {
+    const t0 = Math.max(-0.995, Math.min(0.995, tt(i))), t1 = Math.max(-0.995, Math.min(0.995, tt(i + 1))), m = o.mats ? o.mats[i % o.mats.length] : mat;
+    const r0 = r * Math.sqrt(1 - t0 * t0), r1 = r * Math.sqrt(1 - t1 * t1), dx = (t1 - t0) * L, sl = -(r1 - r0) / dx;
+    for (let k = 0; k < n; k++) {
+      const am = ((k + 0.5) / n) * Math.PI * (o.half ? 1 : 2), nn = [sl, Math.cos(am), Math.sin(am)], l = Math.hypot(...nn);
+      polys.push({ pts: [ring(t0, k), ring(t0, k + 1), ring(t1, k + 1), ring(t1, k)], n: nn.map((v) => v / l), mat: m, soft: true });
+    }
+  }
+  return leafOf(polys, { id: o.id });
+}
+
+/* a window with a warm halo at night (the glass is the kit's; the halo makes it read as lit at a glance). face S or E. */
+export function winL(sc, face, c, a0, a1, z0, z1, o = {}) {
+  if (sc.o.night) {
+    const am = (a0 + a1) / 2, zm = (z0 + z1) / 2, r = Math.max(a1 - a0, z1 - z0) * 0.62 + 0.1;
+    sc.overlay.push(({ pj, S }) => {
+      const [cx, cy] = face === "S" ? pj(am, c + 0.06, zm) : pj(c + 0.06, am, zm), k = r * S;
+      return { svg: `<ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(k * 0.9).toFixed(1)}" ry="${k.toFixed(1)}" fill="var(--vb-lit)" fill-opacity=".16"/><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${(k * 0.5).toFixed(1)}" ry="${(k * 0.6).toFixed(1)}" fill="var(--vb-lit)" fill-opacity=".34"/>`, bbox: [cx - k, cy - k, cx + k, cy + k] };
+    });
+  }
+  return windowAt(face, c, a0, a1, z0, z1, o);
+}
+/* a shutter slit in a dome: a dark strip along a meridian of the sphere (center cx, cy, zc, radius R) on the east side,
+   from angle th0 to th1 off the vertical, w wide */
+export function slit(cx, cy, zc, R, th0, th1, w, id, n = 8) {
+  const P = (th, dy, lift) => { const rr = R * (1 + lift); return [cx + rr * Math.sin(th), cy + dy, zc + rr * Math.cos(th)]; }, polys = [], hh = V("hole"), flat = [hh, hh, hh];
+  for (let i = 0; i < n; i++) {
+    const a = th0 + ((th1 - th0) * i) / n, b = th0 + ((th1 - th0) * (i + 1)) / n, m = (a + b) / 2;
+    polys.push({ pts: [P(a, -w / 2, 0.012), P(a, w / 2, 0.012), P(b, w / 2, 0.012), P(b, -w / 2, 0.012)], n: [Math.sin(m), 0, Math.cos(m)], mat: flat, glow: true });
+  }
+  return leafOf(polys, { id });
+}
+/* a hull seen through the water: the lower half of a spindle as a soft dark shape under the surface (flat, in the camera) */
+export function underwater(sc, cx, cy, cz, L, r, sea, id) {
+  flatDrawing(sc, ({ pj, S }) => {
+    const pts = [];
+    for (let i = 0; i <= 14; i++) { const t = -1 + (2 * i) / 14, rr = r * Math.sqrt(Math.max(0, 1 - t * t)); for (let k = 0; k <= 8; k++) { const a = Math.PI + (k / 8) * Math.PI; pts.push(pj(cx + t * L, cy + Math.cos(a) * rr, cz + Math.sin(a) * rr)); } }
+    for (let i = 0; i <= 14; i++) { const t = -1 + (2 * i) / 14, rr = r * Math.sqrt(Math.max(0, 1 - t * t)); pts.push(pj(cx + t * L, cy + rr, cz), pj(cx + t * L, cy - rr, cz)); }
+    const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+    pts.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const lo = [], up = []; for (const p of pts) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], p) <= 0) lo.pop(); lo.push(p); } for (const p of pts.slice().reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], p) <= 0) up.pop(); up.push(p); }
+    const h = lo.slice(0, -1).concat(up.slice(0, -1));
+    const cxs = h.reduce((a, p) => a + p[0], 0) / h.length, cys = h.reduce((a, p) => a + p[1], 0) / h.length;
+    const poly = (k, op) => `<path d="M${h.map((p) => `${(cxs + (p[0] - cxs) * k).toFixed(1)} ${(cys + (p[1] - cys) * k).toFixed(1)}`).join("L")}Z" fill="var(--vb-deep)" fill-opacity="${op}"/>`;
+    const xs = h.map((p) => p[0]), ys = h.map((p) => p[1]);
+    return { svg: poly(1.0, 0.22) + poly(0.82, 0.22) + poly(0.6, 0.2), bbox: [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)] };
+  }, cx, cy);
 }
