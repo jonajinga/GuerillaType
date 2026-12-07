@@ -323,3 +323,5 @@ a.settings-back:visited{color:var(--fg-1)}
 .settings-side__row[aria-current="page"],
 a.settings-side__row[aria-current="page"]:visited{background:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-medium)}
 .settings-side__row[aria-current="page"] .settings-side__value{color:color-mix(in srgb, var(--bg-0) 75%, var(--fg-0))}
+/* A picture's credit in Settings: one line with its i button (release 296). */
+.background-credit__line{margin:0;max-width:none}

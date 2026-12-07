@@ -1,0 +1,17 @@
+{
+  "id": "example-keyworks-canopy",
+  "name": "Canopy split",
+  "maker": { "name": "Example Keyworks", "plate": { "text": "Example Keyworks", "color": "#E4E7EA", "ink": "#1F2436" } },
+  "form": "split",
+  "case": { "shape": "rounded", "color": "#1F2436" },
+  "keycaps": { "alphas": "#2F4A7A", "mods": "#1C2A47", "accent": "#1F8585", "space": "#1F8585", "legend": "#F1EAD2", "accentLegend": "#FFFFFF", "keys": { "KeyF": "#4C6AA2", "KeyJ": "#4C6AA2" } },
+  "legend": { "font": "Inter 600" },
+  "artisan": { "shape": "coin" },
+  "feel": "linear",
+  "voice": "quiet",
+  "lights": { "mode": "wave", "color": "blue", "color2": "violet", "brightness": "dim", "speed": "slow" },
+  "light": "#7FD3D3",
+  "grade": "earned",
+  "price": null,
+  "earn": { "how": "Earned by typing every lesson of the course with a split keyboard drawn on screen" }
+}

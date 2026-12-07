@@ -185,7 +185,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
      draw the rest from /data/library-list.json, below them. */
   if (path === "/library/") chk(inHtml === 100 && got.rows > inHtml, `D1 ${path}: the first hundred rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
   else if (path === "/quotes/") {
-    /* The quotes' HTML holds 200 to a page, /quotes/ and then
+    /* The quotes' HTML holds 150 to a page, /quotes/ and then
        /quotes/page/2/ and on, for a reader without JavaScript; the list
        controls draw the rest from /data/quotes-list.json. Every quote is
        in the HTML of one of those pages, once. */
@@ -202,7 +202,7 @@ for (const [path, sel] of [["/quotes/", "#quotes-list"], ["/poetry/", "#corpus-l
         if (id) { ids.add(id); seen++; }
       }
     }
-    chk(inHtml === 200 && got.rows > inHtml, `D1 ${path}: the first 200 rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
+    chk(inHtml === (path === "/quotes/" ? 150 : 200) && got.rows > inHtml, `D1 ${path}: the first ${path === "/quotes/" ? 150 : 200} rows are in the page's HTML`, `${inHtml} of ${got.rows}`);
     chk(ids.size === got.rows && seen === got.rows, `D1 ${path}: every row is in the HTML of one of its ${pages.length} pages`, `${ids.size} of ${got.rows} (${seen} rows)`);
   }
   else chk(inHtml === got.rows, `D1 ${path}: every row is in the page's HTML`, `${inHtml} of ${got.rows}`);
@@ -665,16 +665,16 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   chk(!/Red keys are weak/.test(got.page), "J4 the guide no longer says Red keys are weak");
   chk(!/Green\/muted keys are strong/.test(got.page), "J4 the guide no longer says Green/muted keys are strong");
   if (got.para !== null) {
-    chk(got.para.includes("A pale key is clean."),
+    chk(got.para.includes("a pale key is clean"),
         "J4 the guide names the pale end of the ink ramp", got.para.slice(0, 70));
-    chk(got.para.includes("A darker key is slower or less accurate"),
+    chk(got.para.includes("a darker key is slower or less accurate"),
         "J4 the guide names the dark end of the ink ramp");
     chk(got.para.includes("A key with fewer than two samples is left unfilled"),
         "J4 the guide says what a key with no data looks like");
     chk(!got.para.includes("—") && !got.para.includes("–"),
         "J4 the guide's new sentence carries no em or en dash");
-    chk(got.para.includes("Each key\u2019s speed or error rate, as you choose at the top of Keys and fingers, drawn on your layout."),
-        "J4 the sentence that was already true is untouched", got.para.slice(0, 70));
+    chk(got.para.includes("Each key\u2019s speed, error rate or mastery, as you choose at the top of Keys and fingers, drawn on your layout."),
+        "J4 the sentence that was already true is untouched (mastery joined it with the key map's third measure)", got.para.slice(0, 70));
   }
   await ctx.close();
 }

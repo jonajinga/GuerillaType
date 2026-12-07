@@ -11,6 +11,9 @@ import { countUp } from "../fx/count-up.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
+import { readLog, PIECE_MS } from "../engine/active-time.js";
+import { FLAG_WPM } from "../engine/limits.js";
+import { reportService } from "../service-report.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
@@ -40,7 +43,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
-import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
@@ -62,7 +65,13 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
+import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
+import { wornFor } from "../keyboards/parts.js";
+import { blankLetters, heatLetters } from "../viz/key-fade.js";
+import { slowKeyboardHtml } from "../viz/results-keyboard.js";
+import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
+import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -427,6 +436,7 @@ import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
+import { showDepotCursor } from "../util/depot-cursor.js";
 import { speedUnit, speedValue, speedText, ruleText, inUnit, fillUnitLabels, tickText, toUnit, UNIT_NAMES, speedBelow, runWpm } from "../util/speed-unit.js";
 import { liveLook, applyLiveLook, showDecimals, shownNumber, shownAccuracy, wholeAccuracy, graphsFromZero, axisFloor, belowPair, shownConsistency, consistencyHtml, CONSISTENCY_NONE } from "../util/number-look.js";
 import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
@@ -446,55 +456,12 @@ function paintDepotCursor(stage, prefs) {
   if (!stage) return;
   const id = wornOf(prefs, "cursor");
   if (!id) {
-    if (stage.hasAttribute("data-depot-cursor")) { stage.removeAttribute("data-depot-cursor"); stage.removeAttribute("data-depot-cursor-behind"); stage.style.removeProperty("--tt-cursor-img"); stage.style.removeProperty("--dc-k"); stage.style.removeProperty("--dc-t"); delete stage.dataset.depotCursorKey; }
+    showDepotCursor(stage, "");
     if (depotCursorWatch) { depotCursorWatch(); depotCursorWatch = null; }
     return;
   }
-  const dark = /dark/.test(getComputedStyle(stage).colorScheme || "");
-  const key = `${id}${dark ? ":dark" : ""}`;
   if (!depotCursorWatch) depotCursorWatch = watchCursorInks(stage, () => { paintDepotCursor(stage, (getActive() || {}).preferences); return cursorLook((getActive() || {}).preferences || {}, settings); });
-  if (stage.dataset.depotCursorKey === key) return;
-  stage.dataset.depotCursorKey = key;
-  Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]).then(async ([lazy, views]) => {
-    await lazy.loadDepotItems([id]);
-    const art = lazy.depotItemArt(id);
-    if (!art || art.kind !== "cursor" || stage.dataset.depotCursorKey !== key) return;
-    const img = views.cursorDataUrl(art, { seed: "tc", dark });
-    stage.style.setProperty("--tt-cursor-img", img);
-    fitDepotCursor(stage, img, key);
-    stage.setAttribute("data-depot-cursor", id);
-    if (art.behind) stage.setAttribute("data-depot-cursor-behind", ""); else stage.removeAttribute("data-depot-cursor-behind");
-  }).catch(() => {});
-}
-/* A drawing fills its 24 by 48 cell to its own height (the brass cursor
-   rows 9 to 39, a quill 2 to 40), so the image itself is measured once a
-   wear and a theme: drawn on a canvas four times over, the first and last
-   rows with ink in them, strokes and all. The cell is then sized and
-   moved (typing-surface.css) so the drawing spans the plain line
-   cursor's height from its top, 1.2em, or 1.05em on a phone (the owner,
-   November 29, 2026). A canvas needs no layout, so it measures while the
-   page is still hidden; without a measure the CSS keeps its old size. */
-function fitDepotCursor(stage, url, key) {
-  const m = /^url\("(.*)"\)$/.exec(url);
-  if (!m) return;
-  const im = new Image();
-  im.onload = () => {
-    try {
-      const W = 96, H = 192, c = document.createElement("canvas");
-      c.width = W; c.height = H;
-      const g = c.getContext("2d");
-      g.drawImage(im, 0, 0, W, H);
-      const d = g.getImageData(0, 0, W, H).data;
-      const inked = (y) => { for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 64) return true; return false; };
-      let top = 0, bottom = H - 1;
-      while (top < H && !inked(top)) top++;
-      while (bottom > top && !inked(bottom)) bottom--;
-      if (bottom - top < 16 || stage.dataset.depotCursorKey !== key) return;
-      stage.style.setProperty("--dc-k", (H / (bottom + 1 - top)).toFixed(4));
-      stage.style.setProperty("--dc-t", (top / H).toFixed(4));
-    } catch { /* the CSS keeps its old size */ }
-  };
-  im.src = m[1];
+  showDepotCursor(stage, id);
 }
 /* A new personal best plays the effect you wear once over the card, then
    holds its still frame; a card drawn again for the same run, or a device
@@ -506,13 +473,18 @@ function paintBestEffect(r) {
     await lazy.loadDepotItems([id]);
     const art = lazy.depotItemArt(id);
     const head = resultsEl.querySelector(".results__head");
-    if (!art || art.kind !== "effect" || !head || head.querySelector(".results__fx")) return;
+    const card = resultsEl._card;
+    if (!art || art.kind !== "effect" || !head || !card || card.fx || head.querySelector(".results__fx")) return;
     const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
     r._fxPlayed = true;
     const el = document.createElement("span");
     el.className = "results__fx";
     el.setAttribute("aria-hidden", "true");
     el.innerHTML = views.effectSvg(art, { width: 240, seed: "fx", play, withCss: true });
+    /* Kept on the card's data, so a card laid out again (util/results-
+       layout.js) puts this same node back and resumes it. */
+    el._fxAt = document.timeline.currentTime;
+    card.fx = el;
     head.appendChild(el);
   }).catch(() => {});
 }
@@ -538,6 +510,7 @@ import { breakRowHtml, wireBreakScreen } from "./break-screen.js";
    of the phone's sheet, and Recent (pins-ui.js, pins.js). */
 import { mountPracticePins } from "../pins-ui.js";
 import { noteStarted } from "../pins.js";
+import { leadFor, freshHref } from "../util/back-trail.js";
 /* Shared test links (release 45): Share this test on the card, and the
    line above the text when a test link is opened (pages/test-link.js,
    engine/shared-test.js). */
@@ -823,6 +796,22 @@ if (capsEl) {
   document.addEventListener("keydown", fromKey, true);
   document.addEventListener("keyup", fromKey, true);
 }
+/* Your keyboard (release K4; engine/sounds.js): the keys that make no
+   letter, Shift and Backspace, sound as keys too, and every key makes its
+   quieter sound as it comes up, while a run is going. Each handler asks
+   one question and leaves at once when the sound is another, so a
+   keypress costs nothing more; the sound itself is scheduled on the audio
+   clock. */
+const typingRun = () => !!(engine && engine.running && engine.host && engine.host.dataset.state === "running");
+const RELEASED = new Set(["Enter", "Backspace", "Shift", " "]);
+document.addEventListener("keydown", (e) => {
+  if (e.repeat || (e.key !== "Shift" && e.key !== "Backspace") || !keyboardSoundOn() || !typingRun()) return;
+  if (e.key === "Backspace" || !(e.ctrlKey || e.metaKey || e.altKey)) playKey(e.key);
+}, true);
+document.addEventListener("keyup", (e) => {
+  if (!releaseSoundOn() || e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !RELEASED.has(e.key)) || !typingRun()) return;
+  playRelease(e.key);
+}, true);
 /* Out-of-focus warning (Settings > While you type > Around the text,
    off by default): while a run is going and the text has lost the
    keyboard, a line says so where the readouts are, until it has the
@@ -1571,12 +1560,17 @@ let runPrefs = prefs;
    of their own. Read the way autoAdvanceKey() reads the page: a text of
    yours opened by chapter, or pinned as a lesson, is one of your texts. */
 const TEXT_MODES = new Set(["custom", "book", "idiom", "poem", "parable", "fable"]);
+/* A myth, a recipe or a letter is a long text as a poem is (release 281,
+   the owner's request of December 5, 2026): the bar has no Mode button
+   for it, but Options, Pin, the paragraph actions, Read and Restart. They
+   run as puzzle modes (pages/puzzle-run.js) for their texts and bests. */
+const LONG_PD_MODES = new Set(["myth", "recipe", "correspondence"]);
 function ruleScope() {
   if (ranked || rankedParam || activeChallenge || challengeId) return null;
   if (state._wordPractice) return "mistakes";
   if (state.lessonId != null) return "lessons";
   if (state.drillId) return "drills";
-  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode)) return "texts";
+  if (state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode)) return "texts";
   const m = barMode();
   if (m === "zen" || m === "adaptive" || m === "letters") return "zen";
   return TEST_MODES.has(m) ? "test" : null;
@@ -1592,7 +1586,7 @@ function longTextRun() {
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   if (state._wordPractice || state.lessonId != null || state.drillId) return false;
   if (state.mode === "custom" && params.get("cm") === "1") return false;
-  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode));
+  return !!(state.bookSlug || state.customId || TEXT_MODES.has(state.mode) || LONG_PD_MODES.has(state.mode));
 }
 
 /* Everything the engine needs to know about test behaviour for the
@@ -1679,7 +1673,7 @@ function withLineJoins(target, joins) {
 let startAt = (() => {
   const at = parseInt(params.get("at"), 10);
   if (!(at > 0)) return null;
-  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") });
+  const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") || params.get("pz") });
   return key ? { key, at } : null;
 })();
 function dropAtParam() {
@@ -1794,6 +1788,96 @@ function saveSpotOfRun() {
 }
 addEventListener("pagehide", saveSpotOfRun);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveSpotOfRun(); });
+
+/* One measure of time typing (release 311; engine/active-time.js): each
+   run's active time, a gap between keys counted as one second at most
+   and a pause as nothing, read from the engine's keystroke log. It goes
+   to the profile's totals (Stats), to Service (service-report.js) and to
+   site totals, once: when the run ends (handleFinish), when it is begun
+   again (boot), or when the page is closed with it still going. A long
+   run reports a piece about every half hour of typing as it goes
+   (meterTick), and its end only the rest, so no run is dropped for being
+   long. A meter is kept for each engine: what its pieces have sent. */
+const meters = new WeakMap();
+function meterOf(e) {
+  if (!e) return null;
+  let m = meters.get(e);
+  if (!m) { m = { next: 0, ms: 0, chars: 0, keys: 0, ok: 0, secs: 0, closed: false }; meters.set(e, m); }
+  return m;
+}
+const meterInfo = () => ({ mode: state.mode, lang: state.mode === "letters" ? lettersListId() : state.language, layout: state.layout });
+/* The keys, right keys, characters and seconds of an engine since its
+   last piece, and the accuracy and whether the speed is a person's. */
+function meterSpan(e, m) {
+  const keys = Math.max(0, (Number(e.totalKeystrokes) || 0) - m.keys);
+  const okNow = (Number(e.correctKeys) || 0) - (Number(e.autoCorrect) || 0);
+  const ok = Math.max(0, okNow - m.ok);
+  const chars = Math.max(0, (Number(e.correctChars) || 0) - m.chars);
+  const secsNow = Math.max(0, Math.floor(((e._pauseAt || e.now()) - e.startTs) / 1000));
+  const secs = Math.max(0, secsNow - m.secs);
+  const acc = keys > 0 ? Math.max(0, Math.min(100, (ok / keys) * 100)) : 0;
+  const suspect = secs > 0 && (chars / 5) / (secs / 60) > FLAG_WPM;
+  return { keys, ok, okNow, chars, secs, secsNow, acc, suspect };
+}
+function meterTick() {
+  const e = engine;
+  if (!e || !e.running || e.finished || !e.startTs) return;
+  const m = meterOf(e);
+  if (m.closed) return;
+  const r = readLog(e.keylog, m.next);
+  if (r.ms < PIECE_MS) return;
+  const sp = meterSpan(e, m);
+  if (!sp.suspect) sendRecord({ outcome: "piece", ...meterInfo(), chars: sp.chars, keys: sp.keys, seconds: sp.secs, active: r.ms / 1000 });
+  reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: false, profileId: runProfileId || undefined });
+  Object.assign(m, { next: r.next, ms: m.ms + r.ms, chars: Number(e.correctChars) || 0, keys: Number(e.totalKeystrokes) || 0, ok: sp.okNow, secs: sp.secsNow });
+}
+setInterval(meterTick, 60000);
+/* A run that ends as no run: begun again ("restart"), or left with the
+   page ("time"). Its active time since the last piece is reported. */
+function meterLeave(outcome) {
+  const e = engine;
+  if (!e || !e.running || e.finished || !e.startTs) return;
+  const m = meterOf(e);
+  if (m.closed) return;
+  m.closed = true;
+  const r = readLog(e.keylog, m.next);
+  const sp = meterSpan(e, m);
+  if (!sp.suspect) sendRecord({ outcome, active: r.ms / 1000 });
+  else if (outcome === "restart") sendRecord({ outcome });
+  if (r.ms > 0) reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: true, profileId: runProfileId || undefined });
+}
+addEventListener("pagehide", () => { if (engine && engine.host && engine.host.dataset.state === "running") meterLeave("time"); });
+/* A finished run's active time, once: the pieces sent and the rest of
+   its log. Kept on the result for the recorder (`activeMs`) and for
+   what handleFinish sends (`_meter`). */
+function meterFinish(result) {
+  if (result._meter) return;
+  const m = meterOf(engine) || { next: 0, ms: 0, chars: 0, keys: 0, ok: 0, secs: 0 };
+  const rest = m.closed ? { ms: 0, even: false, keys: 0 } : readLog(result.keylog, m.next);
+  m.closed = true;
+  result._meter = { rest, sent: { ...m } };
+  result.activeMs = m.ms + rest.ms;
+}
+/* A finished (or failed) run's rest, to Service, and for a failed run
+   to site totals too (a finished run's record goes with its numbers,
+   below). Once a run. */
+function reportRunTime(result, { failed = false } = {}) {
+  if (!result._meter || result._serviceDone) return;
+  result._serviceDone = true;
+  const { rest, sent } = result._meter;
+  const keys = Math.max(0, (Number(result.chars) || 0) - (sent.keys || 0));
+  const okAll = Math.round(((Number(result.accuracy) || 0) / 100) * (Number(result.chars) || 0));
+  const ok = Math.max(0, okAll - (sent.ok || 0));
+  /* The rest's own accuracy when pieces went before it; the run's own
+     otherwise, as the card shows it. */
+  const acc = sent.keys > 0 ? (keys > 0 ? (ok / keys) * 100 : 0) : Number(result.accuracy) || 0;
+  if (failed && !result.suspect && rest.ms > 0) sendRecord({ outcome: "time", active: rest.ms / 1000 });
+  if (!(rest.ms > 0)) return;
+  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined });
+  result._service = got.b;
+  result._serviceLine = failed ? null : got.line;
+  result._serviceText = failed ? null : got.text;
+}
 
 function sameTarget(a, b) {
   if (Array.isArray(a) || Array.isArray(b)) {
@@ -2209,6 +2293,13 @@ async function buildText() {
      types that one. */
   if (state.mode === "dialogue") {
     const lastId = (state._lastCorpusId && state._lastCorpusId.dialogue) || null;
+    /* The early script's passage is still on its way (its work's text is
+       fetched in three steps): wait for it, a moment at most, and type that
+       one. Picking another here would let the early script draw its own a
+       moment later, and the text would change under the reader's eyes. */
+    if (!(window.__ttFirst && window.__ttFirst.variant === "dialogue") && window.__ttDialogue && window.__ttWait && !window.__ttBooted) {
+      await Promise.race([window.__ttWait, new Promise((r) => setTimeout(r, 2500))]).catch(() => {});
+    }
     const early = window.__ttFirst && window.__ttFirst.variant === "dialogue" ? window.__ttFirst : null;
     const did = params.get("did");
     let d = null;
@@ -2395,6 +2486,13 @@ async function buildText() {
        to its end marks it typed on its list (corpusProgress, below). */
     const round = puzzle.round;
     if (round && round.meta && puzzle.kind && puzzle.kind.pd) state._customMeta = { ...round.meta };
+    /* A long text typed from a spot, or back to where it was left (the
+       reader's Type this, a list's address with ?pz=): as a poem is. */
+    if (round && LONG_PD_MODES.has(state.mode) && params.get("pz") === round.id) {
+      const cut = resumeAt(spotKey({ kind: state.mode, id: round.id }), text);
+      /* A recipe's ingredients sit close together (the text's own marks). */
+      return text && text.joins && cut !== text ? withLineJoins(cut, Array.from(text.joins)) : cut;
+    }
     return text;
   }
   if (state.mode === "idiom") {
@@ -2760,6 +2858,7 @@ async function buildText() {
        bare title (lib/book-title.js), in the way back and the heading. */
     state._bookAlone = book.alone || book.title;
     state._bookAuthor = book.author;
+    rememberBookName(state.bookSlug, book);
     const starts = chapterPageStarts(ch);
     const pages = starts.length;
     state._totalPages = pages;
@@ -3185,6 +3284,8 @@ function warmWho() {
 window.addEventListener("gt:account", warmWho);
 window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
+/* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
+window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
 /* What the run added to the purse, under the numbers: the coin line,
    and a supply drop's crate with its own coins (release 229), the coin
    line then holding only the rest. */
@@ -3460,7 +3561,7 @@ function startEngine(target) {
     // Per-keystroke audio feedback. setSoundPrefs is called once
     // at boot from the user's settings so playKey/playMistake know
     // which theme + volume to use.
-    if (ok) playKey(); else playMistake();
+    if (ok) playKey(ch); else playMistake();
     // After advancement (engine.cursor moved), the next expected char
     // is at engine.targetArr[engine.cursor]. Defer to next tick so the
     // engine has finished updating the cursor.
@@ -3652,9 +3753,16 @@ function startEngine(target) {
     ...modKeys(layoutInputOptions(), modIds),
     adaptive: adaptiveStream,
     onTick: onEngineTick,
+    /* A wrong key shows on the on-screen keyboard (viz/live-keyboard.js,
+       markMistake): the key that was meant and the key that was pressed.
+       The key handler only passes the two characters on; the marks are
+       drawn in the next frame. */
+    onError: (ch, expected) => {
+      if (engine) markMistake(ch, hintKey(keyFor(expected, engine.plainLetters)));
+    },
     onFinish: handleFinish,
     onRunning: markRunning,
-    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; },
+    onBegin: () => { runProfileId = getActiveId(); noteRun("runsStarted"); if (endurance && endurance.active) endurance.begin(window.__tt || engine); startedPending = true; beginKeyboardVeil(); },
     onResume: () => paintPauseButton(engine),
     onRestart: () => { if (restartRefused()) return; keepQuoteOnRestart(); boot(); },
     onEscape: () => {
@@ -3890,12 +3998,42 @@ function startEngine(target) {
   /* The typing keyboard takes the drawing's place: it marks the next
      key itself, and two keyboards would only push the text up. */
   if (prefs.showVirtualKeyboard && !typingKb) {
-    /* Its shape, labels and key count (Settings > Keyboard). */
-    const look = keyboardLook(prefs);
+    /* Its shape, labels and key count (Settings > Keyboard), with the
+       active build's form and legends over them (keyboards/build.js). */
+    const worn = wornFor(freshProfile);
+    const look = buildLook(prefs, keyboardLook(prefs), undefined, worn);
     mountLiveKeyboard(drawnLayout(prefs, runLayout()), look);
-    /* What it lights and how wide it is (Settings > Visual aids). */
-    setKeyboardMode(prefs.keyboardMode);
+    /* What it lights and how a key feels (the build, where it chose, and
+       Settings > Keyboard where it did not), and how wide it is. Calm or
+       Effects says which lights play during the run, and Heat reads the
+       keys you miss most, once, as the fading keyboard reads mastery. */
+    setKeyboardEffects(prefs.keyboardEffects === "effects");
+    setKeyboardHeat(resolveBuild(prefs, undefined, worn).light.mode === "heat" ? heatLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : {});
+    setKeyboardBuild(resolveBuild(prefs, undefined, worn));
     setKeyboardSize(prefs.keyboardSize);
+    setKeyboardStill(prefs.keyboardStill === true);
+    /* Fading labels: which letters are learned, read once here, from the
+       same numbers the key map in Stats reads (viz/key-fade.js). The
+       hidden board waits for the run's first key. */
+    setKeyboardFade(look.labels === "fading" ? blankLetters(freshProfile || profile, drawnLayout(prefs, runLayout())) : null);
+    setKeyboardHidden(prefs.keyboardHidden === true);
+    /* The keyboard on the desk, as colors (release 306; keyboards/skin.js):
+       the kept skin at once, or worked out and put on when its code has
+       loaded. Nothing moves either way. "Use the plain keyboard" keeps it off. */
+    const wear = skinNow(freshProfile);
+    setKeyboardSkin(wear);
+    if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
+    /* What is alive in the keyboard on the desk, if it is a Unique one (release K8; keyboards/alive.js). */
+    setKeyboardAlive(aliveOf(freshProfile));
+    /* A partner keyboard on the desk (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when the desk holds a keyboard it does not know, and draws the lights, the colors and the sound again when it arrives. */
+    knowDeskPartner(freshProfile).then((known) => {
+      if (!known) return;
+      const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs;
+      setKeyboardBuild(resolveBuild(pr, undefined, wornFor(again)));
+      skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {});
+      setKeyboardAlive(aliveOf(again));
+      refreshKeyboardVoice();
+    }).catch(() => {});
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);
@@ -4006,6 +4144,10 @@ function failedScopeText() {
 function handleFailed(result) {
   roundRun(result);
   quietAids();
+  /* A failed run is not a run, but its typing was typing (release 311):
+     its active time goes to site totals and to Service. */
+  meterFinish(result);
+  reportRunTime(result, { failed: true });
   if (dictation && dictation.active) dictation.finish(null);
   if (puzzle && puzzle.active) puzzle.finish(null);
   if (srReader) srReader.finish(result);
@@ -4029,14 +4171,20 @@ function roundRun(result) {
      which is converted before it is rounded (cardSpeed). */
   if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
   if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
-  for (const k of ["wpm", "raw", "accuracy", "consistency"]) {
+  for (const k of ["wpm", "raw", "consistency"]) {
     if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
   }
+  /* Accuracy is rounded down, never to the nearest (release 241,
+     number-look.js shownAccuracy): 96.97% is 96.9, not 97.0, so the card
+     and the link never say more than the keys were, and the replay of the
+     same keys reads the same. */
+  if (Number.isFinite(result.accuracy)) result.accuracy = Number(shownAccuracy(result.accuracy, true));
 }
 
 /* The end of a run: the voice stops and the hands rest. */
 function quietAids() {
   if (speaker) speaker.stop();
+  endKeyboardVeil();
   handGuideNext(null);
 }
 
@@ -4044,6 +4192,8 @@ function handleFinish(result) {
   flushStarted();
   testLinkRunEnded();
   roundRun(result);
+  /* Its active time (release 311), before anything records it. */
+  meterFinish(result);
   quietAids();
   stopFlash();
   showFocusLost(false);
@@ -4470,6 +4620,9 @@ function handleFinish(result) {
   let purseBefore = null;
   try { purseBefore = ledgerOf(getActive()); } catch {}
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
+  /* Service (release 311; service-report.js): the run's points, and the
+     card's quiet line when they land a milestone. */
+  reportRunTime(result);
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
   /* The line and, beside it, what the missions it completed earn
@@ -4521,8 +4674,13 @@ function handleFinish(result) {
   if (!result.suspect) {
     const whole = !stopped && !result.mods && !((Number(state._resumeFrom) || 0) > 0);
     const pb = !stopped && !!result._meta.newBest;
+    /* What the run's pieces sent already is taken off (release 311), and
+       its active time goes with it. */
+    const sentBefore = (result._meter && result._meter.sent) || { chars: 0, keys: 0, secs: 0 };
+    const restMs = result._meter ? result._meter.rest.ms : 0;
     const sent = sendRecord({ outcome: stopped ? "early" : "done", mode: state.mode, lang: result.lang, layout: result.layout,
-      chars: result.correctChars, keys: result.chars, seconds: (Number(result.ms) || 0) / 1000, wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
+      chars: Math.max(0, result.correctChars - sentBefore.chars), keys: Math.max(0, result.chars - sentBefore.keys), seconds: Math.max(0, (Number(result.ms) || 0) / 1000 - sentBefore.secs), active: restMs / 1000,
+      wpm: result.wpm, acc: result.accuracy, miss: whole ? runMissed(result) : null,
       text: whole ? siteText() : null, pb, book: siteBookRun() },
     { onBook: (answer) => { result._siteBook = answer; paintSiteBook(result); } });
     result._pbCounted = sent && pb;
@@ -5119,19 +5277,23 @@ function renderBackLink() {
   if (!el) return;
   let place = "";
   let href = "";
+  /* A way back to a list (quotes, idioms, poetry, parables) is where the
+     person came from when that page leads here, else the list as it is
+     (release 284; util/back-trail.js). */
+  let listBack = false;
   // ?from= tells us the corpus page the user came from when they
   // clicked "Type this" — overrides the generic /custom/ fallback.
   const from = params.get("from");
-  if (from === "idiom") { place = "idioms"; href = "/idioms/"; }
-  else if (from === "parable") { place = "parables"; href = "/parables/"; }
-  else if (from === "poem") { place = "poetry"; href = "/poetry/"; }
-  else if (from === "quote") { place = "quotes"; href = "/quotes/"; }
+  if (from === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
+  else if (from === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
+  else if (from === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
+  else if (from === "quote") { place = "quotes"; href = "/quotes/"; listBack = true; }
   /* The dictionary, A to Z (release 214): back to the entry typed. */
   /* The proverbs' and the riddles' lists (release 215). */
   else if (from === "proverb") { place = "proverbs"; href = "/proverbs/"; }
   else if (from === "riddle") { place = "riddles"; href = "/riddles/"; }
   /* The letters' and the myths' lists (release 262). */
-  else if (from === "correspondence") { place = "Correspondence"; href = "/correspondence/"; }
+  else if (from === "correspondence") { place = "correspondence"; href = "/correspondence/"; }
   else if (from === "myth") { place = "myths"; href = "/myths/"; }
   /* The recipes, by chapter (release 263). */
   else if (from === "recipe") { place = "recipes"; href = "/recipes/"; }
@@ -5159,12 +5321,22 @@ function renderBackLink() {
   else if (state.drillId) { place = "drills"; href = "/drills/"; }
   else if (state.customId) { place = "your texts"; href = "/custom/"; }
   else if (activeChallenge) { place = "challenges"; href = "/challenges/"; }
-  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; }
-  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; }
-  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; }
+  else if (state.mode === "idiom") { place = "idioms"; href = "/idioms/"; listBack = true; }
+  else if (state.mode === "poem") { place = "poetry"; href = "/poetry/"; listBack = true; }
+  else if (state.mode === "parable") { place = "parables"; href = "/parables/"; listBack = true; }
+  /* Myths, recipes and letters are long texts, as a poem is (release
+     281): a way back to their list, whether or not the address says
+     where the test came from. */
+  else if (state.mode === "myth") { place = "myths"; href = "/myths/"; }
+  else if (state.mode === "recipe") { place = "recipes"; href = "/recipes/"; }
+  else if (state.mode === "correspondence") { place = "correspondence"; href = "/correspondence/"; }
   /* The mode's own button in the test bar names it now (release 184,
      decision 19), so there is no way back to the list from here. */
   else if (puzzle && puzzle.owns(state.mode) && !puzzleBarTest()) { place = "more modes"; href = "/modes/"; }
+  if (listBack) {
+    const lead = leadFor(href, place);
+    if (lead) { href = lead.href; place = lead.place; } else href = freshHref(href);
+  }
   const label = el.querySelector(".tt-back-link__label") || el;
   if (!href) {
     el.hidden = true;
@@ -5178,6 +5350,29 @@ function renderBackLink() {
   /* A long name takes the smaller size in a phone's header, where it
      wraps to three lines (test-bar.css); the early script says so too. */
   label.toggleAttribute("data-long", label.textContent.length > 36);
+}
+
+/* The library books this browser has opened, the last thirty, by
+   name (tt:book-first): the early script in the test bar
+   (partials/practice/typing-shell.njk) names the way back from them
+   before the first paint, so the name never arrives late and moves it.
+   The early script under the stage writes the same list, and keeps the
+   caption of the page it drew there too, which this leaves as it is
+   for the same book. */
+function rememberBookName(slug, book) {
+  if (!slug || !/^[a-z0-9-]+$/.test(slug) || !book || !book.title) return;
+  try {
+    /* A visit stores nothing until the first save (storage.js). */
+    if (!localStorage.getItem("tt:profiles")) return;
+    const KEY = "tt:book-first";
+    const had = localStorage.getItem(KEY);
+    const seen = JSON.parse(had || "[]") || [];
+    const prev = seen.find((x) => x && x.s === slug) || {};
+    const e = { ...prev, s: slug, n: book.alone || book.title, t: book.title, a: book.author || "" };
+    const out = [e, ...seen.filter((x) => x && x.s !== slug)].slice(0, 30);
+    const json = JSON.stringify(out);
+    if (json !== had) localStorage.setItem(KEY, json);
+  } catch {}
 }
 
 /* Is the active session a user-imported custom text — one that was
@@ -5895,7 +6090,7 @@ function sourceCreditLines() {
   if (isEb() && state._eb) {
     const a = state._eb;
     const src = `https://en.wikisource.org/wiki/1911_Encyclop%C3%A6dia_Britannica/${encodeURIComponent(String(a.title).replace(/ /g, "_"))}`;
-    out.push(line(`From <cite class="work">Encyclopædia Britannica</cite>, eleventh edition (1911)${a.volume ? `, volume ${a.volume}${a.page ? `, page ${a.page}` : ""}` : ""}${a.by ? `, by ${htmlEscape(a.by)}` : ""}, as printed, from the transcription on <a href="${htmlEscape(src)}" rel="noopener">Wikisource</a>. In the public domain. A reference work of 1911: later knowledge has overtaken it in places.`));
+    out.push(line(`From <cite class="work">Encyclopedia Britannica</cite>, eleventh edition (1911)${a.volume ? `, volume ${a.volume}${a.page ? `, page ${a.page}` : ""}` : ""}${a.by ? `, by ${htmlEscape(a.by)}` : ""}, as printed, from the transcription on <a href="${htmlEscape(src)}" rel="noopener">Wikisource</a>. In the public domain. A reference work of 1911: later knowledge has overtaken it in places.`));
   }
   /* A self-talk line's book and printing, and a fact's source (notes/
      self-talk.md, notes/facts.md), out of the way of the words. */
@@ -6015,14 +6210,16 @@ function renderResults(r) {
   /* The words alone (the owner, November 30, 2026: no picture beside
      them), in capitals by CSS (results-card.css), so a screen reader
      reads words, not letters. */
-  /* With it (release 256), what it beat: "up 2.4 on 68", the gain to the
-     place the leaderboards show and the old best as the card rounds a
-     speed. A test that could set a best and did not says the best and
+  /* With it (release 256), what it beat: "2.47 wpm faster than your old
+     best, 68.00 wpm", the gain to the place the leaderboards show and the
+     old best as the card rounds a speed. Its own phrase in the line, with
+     no comma before it (release 275): the line is a flex row with a gap,
+     so a leading comma stood alone after the gap. A test that could set a best and did not says the best and
      your usual instead, in the same place: "Your best here: 72. Usual:
      64." (bestUsualLine). */
   const gain = meta.newBest && !r.failed && !r._notSaved ? bestGainText(r, meta) : "";
   const prBadge = meta.newBest
-    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">, ${htmlEscape(gain)}</span>` : ""}`
+    ? `<span class="results__pr results__pr--lifetime">New personal best</span>${gain ? `<span class="results__gain" id="tt-best-gain">${htmlEscape(gain)}</span>` : ""}`
     : (() => { const u = r.failed || r._notSaved ? "" : bestUsualLine(r, meta); return u ? `<span class="results__usual" id="tt-best-usual">${htmlEscape(u)}</span>` : ""; })();
   /* A test that set no best says why, and what would set one
      (engine/test-rules.js). Practice keeps its own words. A run that
@@ -6455,6 +6652,7 @@ function renderResults(r) {
             <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
           </div>`, `id="results-time-row" data-time-row`)}
         ${xpHtml ? detailRow("XP", xpHtml) : ""}
+        ${r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : ""}
         ${detailRow("Each word", `
           ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
           <div id="results-words"></div>`, `id="results-words-row"`)}
@@ -6464,7 +6662,7 @@ function renderResults(r) {
              the line under the keys gives the average of them all. */
           const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div><p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
+        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
         ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
         ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
         ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
@@ -6485,7 +6683,7 @@ function renderResults(r) {
       speed: { value: cardSpeed(r.wpm, r._wpmExact), label: unitNow },
       cpm: { value: speedValue(exactWpm(r), "cpm"), label: "cpm" },
       accuracy: { value: `${shownAccuracy(r.accuracy, showDecimals(prefs))}%`, label: "accuracy" },
-      raw: { value: cardSpeed(r.raw, r._rawExact), label: "raw speed" },
+      raw: { value: cardSpeed(r.raw, r._rawExact), label: `${unitNow} raw` },
       /* A run with fewer than two finished words has no consistency: a
          dash, with its reason as the tip and for a screen reader. */
       consistency: shownConsistency(r.consistency) === null
@@ -6539,6 +6737,7 @@ function renderResults(r) {
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });
   paintPercentile(r);
   paintNotAlone(r);
+  paintServiceLine(r);
   cardOfRun.set(r, resultsEl._card);
   paintSiteBook(r);
   paintQuoteBoard(r);
@@ -6873,6 +7072,21 @@ function paintPercentile(r) {
    the service answers with ten others or more; this run's own flag is
    taken out when it was sent. Nothing else is asked, and without an
    answer the card stays as it is. */
+/* Service (release 311; engine/service.js): one quiet line under the
+   figures when the run lands a milestone, "Service milestone: +20
+   coins". Nothing on any other run. The run's own points and the
+   week's total ("+120 service points, 1,840 this week", or why it
+   earned none; release 323, util/service-line.js) are the Service row
+   of More about this run, drawn with the card: the first screen holds
+   no more lines (plans/quiet.md, S8; check-results-card, A, B, J, K). */
+function paintServiceLine(r) {
+  if (!r || r.failed || !r._serviceLine) return;
+  const card = resultsEl._card;
+  if (!card || (card.metaHtml || "").includes('id="tt-service"')) return;
+  card.metaHtml = (card.metaHtml || "") + `<p class="results__meta" id="tt-service">${htmlEscape(r._serviceLine)}</p>`;
+  layoutCard();
+}
+
 function paintNotAlone(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
   if (resultsEl.dataset.glarses === "true") return;
@@ -7081,7 +7295,7 @@ function practiceTextFrom(list) {
 }
 
 /* The line in a personal best's place (release 256): what a new best beat,
-   "up 2.47 on 68.00", in the person's unit. The gain is the run's exact
+   "2.47 wpm faster than your old best, 68.00 wpm", in the person's unit. The gain is the run's exact
    speed less the old best, the tenth the record keeps, rounded once as
    every speed is (release 257). Empty for a first best. */
 function bestGainText(r, meta) {
@@ -7089,7 +7303,7 @@ function bestGainText(r, meta) {
   if (!(prev > 0)) return "";
   const up = exactWpm(r) - prev;
   if (!(up > 0)) return "";
-  return `up ${spv(up)} on ${spv(prev)}`;
+  return `${sp(up)} faster than your old best, ${sp(prev)}`;
 }
 /* A test that could set a best and did not: "Your best here: 72.
    Usual: 64." The best is the setup's; usual is the median speed of
@@ -7421,9 +7635,12 @@ function cycleStep() {
     const ch = engine.targetArr ? keyFor(engine.targetArr[engine.cursor], engine.plainLetters) : null;
     if (ch) vkbdNext(ch);
   } else if (pr.showVirtualKeyboard) {
-    mountLiveKeyboard(drawnLayout(pr, next), keyboardLook(pr));
-    setKeyboardMode(pr.keyboardMode);
+    const wornNow = wornFor(getActive() || profile);
+    mountLiveKeyboard(drawnLayout(pr, next), buildLook(pr, keyboardLook(pr), undefined, wornNow));
+    if (resolveBuild(pr, undefined, wornNow).light.mode === "heat") setKeyboardHeat(heatLetters(getActive() || profile, drawnLayout(pr, next)));
+    setKeyboardBuild(resolveBuild(pr, undefined, wornNow));
     setKeyboardSize(pr.keyboardSize);
+    setKeyboardFade(keyboardLook(pr).labels === "fading" ? blankLetters(getActive() || profile, drawnLayout(pr, next)) : null);
     showLiveKeyboard(true);
   }
   if (handGuideShown()) {
@@ -7590,7 +7807,7 @@ function writeFirstTest() {
     /* kv, kl: the on-screen keyboard's drawing box, kept from when it
        was last drawn for this layout (rememberKeyboardBox). */
     const prev = had ? JSON.parse(had) : null;
-    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), keyboardLook(pr))) { out.kv = prev.kv; out.kl = prev.kl; }
+    if (out.k && prev && prev.kv && prev.kl === boxKey(drawnLayout(pr, set.layout || "qwerty"), buildLook(pr, keyboardLook(pr)))) { out.kv = prev.kv; out.kl = prev.kl; }
   } catch {}
   const json = JSON.stringify(out);
   try {
@@ -8115,7 +8332,7 @@ document.getElementById("tt-seq-ghost")?.addEventListener("click", () => {
 var mathNone = false;
 const MATH_NONE = "Choose at least one operation, then start again.";
 function puzzleBarTest() {
-  if (!isPuzzleMode(state.mode)) return false;
+  if (!isPuzzleMode(state.mode) || LONG_PD_MODES.has(state.mode)) return false;
   if (ranked || rankedParam || activeChallenge || challengeId) return false;
   return !(state.lessonId != null || state.drillId || state.bookSlug || state.customId);
 }
@@ -8639,7 +8856,7 @@ let quickReboot = false;
    switch as the test is drawn, so Highlight the current word needs the
    test drawn again too. */
 const QUICK_REDRAW = new Set(["typingFont", "fontSize", "showVirtualKeyboard", "keyboardMode", "paceCaret", "paceCaretWpm", "highlightWord",
-  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide",
+  "keyboardShape", "keyboardLabels", "keyboardKeys", "keyboardLayout", "mobileKeyboard", "handGuide", "plainKeyboard", "keyboardHidden", "keyboard",
   /* Justify puts gaps between the words as they are drawn (renderer.js). */
   "textJustify"]);
 const QUICK_LOOK = new Set(["speedUnit", "showLiveWPM", "showLiveAccuracy", "showAverage", "liveStyle", "liveColor", "liveFade", "highlightWord", "flipColors", "colorfulWords", "smoothLines", "wordEffect", "wordEffectOn"]);
@@ -8972,7 +9189,7 @@ async function boot() {
   params.delete("shared");
   /* A run that has begun and is not over, put back at the top: a
      restart, for Stats' totals (the Stats page says what counts). */
-  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); sendRecord({ outcome: "restart" }); }
+  if (engine && engine.running && engine.host && engine.host.dataset.state === "running") { noteRun("restarts"); meterLeave("restart"); }
   /* A new run puts the text back where Read had it (below). */
   closeRead({ focus: false });
   saveSpotOfRun();
@@ -9335,8 +9552,15 @@ let readOpening = false;
    Read is pressed again is not drawn after all. */
 let readToken = 0;
 const READ_MODES = new Set(["quote", "idiom", "poem", "parable"]);
+/* The id of the library text on the page: a piece's own, or the myth's,
+   the recipe's or the letter's, which the puzzle run holds. */
+function readItemId() {
+  if (LONG_PD_MODES.has(state.mode)) return puzzle && puzzle.round && puzzle.round.id ? puzzle.round.id : null;
+  return state._customMeta && state._customMeta.sourceId ? state._customMeta.sourceId : null;
+}
 function readKind() {
   if (ranked || activeChallenge) return null;
+  if (LONG_PD_MODES.has(state.mode)) return readItemId() ? state.mode : null;
   if (READ_MODES.has(state.mode)) return state._customMeta && state._customMeta.sourceId ? state.mode : null;
   if (state.mode === "book" && state.bookSlug && !isCustomBook(state.bookSlug) && state._book) return "book";
   return null;
@@ -9380,6 +9604,18 @@ async function typeFromSpot(spec) {
     const key = spotKey({ book: state.bookSlug, ch: state.bookCh, page: state.bookPage, para: state.bookParaId });
     startAt = at > 0 ? { key, at } : null;
     /* From the top of the page: the same page, not the saved spot. */
+    if (!(at > 0)) lastSpotKey = key;
+  } else if (LONG_PD_MODES.has(kind)) {
+    /* A myth, a recipe or a letter: pinned by its id (?pz=), as a poem is
+       by its own, so the next run types the same one from the spot. */
+    const sid = readItemId();
+    if (params.get("pz") !== sid) {
+      params.set("pz", sid);
+      const from = params.get("from");
+      try { history.replaceState(null, "", `/practice/?mode=${kind}&pz=${encodeURIComponent(sid)}${from ? `&from=${encodeURIComponent(from)}` : ""}`); } catch {}
+    }
+    const key = spotKey({ kind, id: sid });
+    startAt = at > 0 ? { key, at } : null;
     if (!(at > 0)) lastSpotKey = key;
   } else if (kind === "poem" || kind === "parable" || ((kind === "quote" || kind === "idiom") && at > 0 && state._customMeta && state._customMeta.sourceId)) {
     /* A piece picked at random is pinned by its id first, as Next does
@@ -9496,7 +9732,7 @@ async function openRead() {
     const ctx = {
       host: readHost,
       kind,
-      id: kind === "book" ? state.bookSlug : state._customMeta.sourceId,
+      id: kind === "book" ? state.bookSlug : readItemId(),
       full: spot.full,
       at: spot.at,
       meta: state._customMeta ? { ...state._customMeta, title: state._customTitle || state._customMeta.title } : null,

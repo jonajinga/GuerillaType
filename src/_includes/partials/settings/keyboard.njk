@@ -24,6 +24,9 @@
 
   {{ row.group("on-screen-keyboard") }}
     {{ row.toggle("pref-showVirtualKeyboard") }}
+    {# The workbench (release K3; src/keyboard.njk): its form, legends,
+       feel and lights, kept as builds. #}
+    {{ row.opens("kb-workbench-open", { label: "Build your keyboard", href: "/keyboard/" }) }}
     {# The on-screen keyboard's mode and size (plans/parity.md, section 1,
        group 4). viz/live-keyboard.js. #}
     {{ row.select("pref-keyboardMode", { selected: "next" }) }}
@@ -44,9 +47,19 @@
           </optgroup>
           {% endif %}{% endfor %}
     {% endcall %}
-    {{ row.select("pref-keyboardLabels", { selected: "lower" }) }}
+    {{ row.select("pref-keyboardLabels", { selected: "fading" }) }}
     {{ row.select("pref-keyboardKeys", { selected: "numbers" }) }}
     {{ row.toggle("pref-keyboardFingerColors") }}
+    {# Reduced motion for the keyboard (release 304; viz/live-keyboard.js,
+       setKeyboardStill). #}
+    {{ row.toggle("pref-keyboardStill") }}
+    {# Calm or Effects while a test runs (release K6; viz/live-keyboard.js). #}
+    {{ row.select("pref-keyboardEffects", { selected: "calm" }) }}
+    {# The hidden board (release 312; viz/live-keyboard.js). #}
+    {{ row.toggle("pref-keyboardHidden") }}
+    {# The desk keyboard's colors on the on-screen keyboard and the key
+       map in Stats (release 306; keyboards/skin.js). #}
+    {{ row.toggle("pref-plainKeyboard") }}
 {% if held.handGuide %}
     {# The hand guide (viz/hand-guide.js; the owner's request of 9
        November 2026). Saved by settings-boot.js with the other lists. #}

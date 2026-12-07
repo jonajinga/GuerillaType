@@ -310,42 +310,83 @@ export function caught(text, words) {
   return best;
 }
 
+/* An address as its words, each street type, direction and unit word in
+   the Postal Service's abbreviation: "1375 Timberly Parkway" and "1375
+   timberly pkwy." read the same, as do "North" and "N". */
+const ABBR = new Map([...STREET_TYPES, ...DIRECTIONS, ...Object.values(UNITS).flat()].map(([w, a]) => [w.toUpperCase(), a.toUpperCase()]));
+export const addressWords = (s) => plain(s).split(" ").filter(Boolean).map((w) => ABBR.get(w) || w);
+/* "exact", "close" or "wrong". The house number and every word must
+   match, with a street's name allowed one slip when it is five letters
+   or more. A person who spelled a type or a direction out is not marked
+   down for it. */
+export function addressGrade(typed, record) {
+  const t = addressWords(typed), r = addressWords(record);
+  if (!r.length || t.length !== r.length) return "wrong";
+  const off = r.map((w, i) => (w === t[i] ? -1 : i)).filter((i) => i >= 0);
+  if (!off.length) return "exact";
+  const i = off[0];
+  if (off.length === 1 && /^[A-Z]{5,}$/.test(r[i]) && /^[A-Z]+$/.test(t[i]) && distance(t[i], r[i]) <= 1) return "close";
+  return "wrong";
+}
+/* The caller's name: the last name, spelled aloud, must match; the first
+   name, only spoken, may be a letter off or two letters swapped. "full",
+   "half" (the last name right, the first not) or "none". */
+export function nameGrade(typed, record) {
+  const t = plain(typed).split(" ").filter(Boolean), r = plain(record).split(" ").filter(Boolean);
+  if (!t.length || !r.length || t.at(-1) !== r.at(-1)) return "none";
+  const a = t.slice(0, -1).join(" "), b = r.slice(0, -1).join(" ");
+  const swapped = a.length === b.length && distance(a, b) === 1 && [...a].sort().join("") === [...b].sort().join("");
+  return a === b || swapped || (b.length >= 4 && a.length >= 3 && distance(a, b) <= 1) ? "full" : "half";
+}
+
 /* The score of a call. typed = { address, cross, callback, what, hurt,
-   hazards, name }; seconds from the start of the call to Send; chars,
-   the characters typed. Returns each item with its points, the total,
-   the share, whether help could be sent, and why not. */
+   hazards, name }; seconds from the start of the call to Send. Returns
+   each item with its points, the total, the share, whether help could be
+   sent, and why not. An address or a name that is close earns half the
+   points. */
 export function scoreCall(call, typed = {}, seconds = 0) {
   const t = Object.fromEntries(FIELDS.map(([id]) => [id, String(typed[id] || "")]));
-  const crossRight = call.cross ? plain(t.cross) === plain(call.cross.record) : true;
-  const streetRight = plain(t.address) === plain(call.address.record);
-  const addressRight = streetRight && crossRight;
+  const crossGrade = call.cross ? addressGrade(t.cross, call.cross.record) : "exact";
+  const streetGrade = addressGrade(t.address, call.address.record);
+  /* The street address sends help. A cross street the caller named and
+     the record misses or gets wrong costs the address half its points,
+     as a slip in the street's name does, but help can still be sent. */
+  const crossRight = crossGrade !== "wrong";
+  const streetRight = streetGrade !== "wrong";
+  const addressRight = streetRight;
+  const addressClose = addressRight && (streetGrade === "close" || crossGrade !== "exact");
   const callbackRight = digitsOf(t.callback) === digitsOf(call.callback.record) && digitsOf(t.callback).length === 10;
   const what = caught(t.what, call.natureWords);
-  const urgent = caught(t.hazards, call.urgentWords);
+  /* The urgent detail counts wherever the person recorded it. */
+  const urgent = caught(`${t.what} ${t.hazards}`, call.urgentWords);
   const hurtRight = countOf(t.hurt) === call.hurt;
-  const nameRight = plain(t.name) === plain(call.name.record);
-  const filled = FIELDS.every(([id]) => id === "cross" ? true : t[id].trim() !== "");
+  const nameGrd = nameGrade(t.name, call.name.record);
+  const filled = FIELDS.every(([id]) => id === "cross" || id === "hazards" || t[id].trim() !== "");
   const keys = [what, urgent].filter(Boolean);
-  const ok = {
-    address: addressRight,
+  const full = {
+    address: addressRight && !addressClose,
     callback: callbackRight,
     what: !!what,
     hurt: hurtRight,
-    name: nameRight,
+    name: nameGrd === "full",
     complete: filled && !!urgent,
     accurate: keys.length > 0 && keys.every((k) => k === "clean"),
   };
-  const items = ITEMS.map((id) => ({ id, ok: ok[id], points: ok[id] ? POINTS[id] : 0, possible: POINTS[id] }));
+  const close = { address: addressClose, name: nameGrd === "half" };
+  const items = ITEMS.map((id) => ({
+    id, ok: full[id], close: !!close[id], possible: POINTS[id],
+    points: full[id] ? POINTS[id] : close[id] ? Math.round(POINTS[id] / 2) : 0,
+  }));
   const points = items.reduce((n, i) => n + i.points, 0);
   const possible = items.reduce((n, i) => n + i.possible, 0);
   const why = [];
   if (!streetRight) why.push("address");
-  if (!crossRight) why.push("cross");
   if (!callbackRight) why.push("callback");
   const secs = Math.max(0, Math.round(Number(seconds) || 0));
   return {
     items, points, possible, percent: possible ? Math.round((points / possible) * 100) : 0,
-    dispatchable: addressRight && callbackRight, why,
+    dispatchable: addressRight && callbackRight, why, addressClose,
+    streetClose: streetGrade === "close", crossOff: crossGrade !== "exact",
     urgentCaught: !!urgent, natureCaught: !!what, slips: keys.filter((k) => k === "slip").length,
     seconds: secs, target: call.target, inTime: secs <= call.target,
   };

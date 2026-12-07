@@ -83,11 +83,34 @@ const K = await import("../art/quarters/kit.mjs");
 const KD = await import("../art/quarters/kinds.mjs");
 await K.loadMark();
 const BYID = Object.fromEntries(I.ITEMS.map((i) => [i.id, i]));
-const INSIDE = Q.PLACES.map((p) => p.id), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
+/* the wallpapers and floorings are drawn by the room (release 288) */
+const FINISH = Object.fromEntries([...R.WALLPAPERS, ...R.FLOORINGS].map((i) => [i.id, i]));
+/* the Wallpaper and Flooring are the walls and floor as a whole, not things standing in the room: checked below, not placed and measured one by one */
+const INSIDE = Q.PLACES.map((p) => p.id).filter((id) => !["wallpaper", "flooring"].includes(id)), OUTSIDE = Q.OUTSIDE.map((p) => p.id);
 const FLAG = OUTSIDE.includes("flag");
-const THINGS = (place) => Q.THINGS.filter((t) => t.place === place).map((t) => t.id);
-const placesWithThings = [...INSIDE, ...OUTSIDE].filter((p) => THINGS(p).length);
-chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => BYID[t.id] && BYID[t.id].place === t.place), `${Q.THINGS.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
+/* pets and their homes are drawn by the pets' own code (pets/art; scripts/check-pets.mjs) */
+const DRAWN = Q.THINGS.filter((t) => t.kind !== "pet" && t.kind !== "home");
+const THINGS = (place) => DRAWN.filter((t) => t.place === place).map((t) => t.id);
+const placesWithThings = [...INSIDE, "wallpaper", "flooring", ...OUTSIDE].filter((p) => THINGS(p).length);
+chk(DRAWN.length >= 50 && DRAWN.every((t) => (BYID[t.id] || FINISH[t.id]) && (BYID[t.id] || FINISH[t.id]).place === t.place), `${DRAWN.length} things on sale in ${placesWithThings.length} places, each with its drawing in its own place`);
+/* Wallpaper and flooring (release 288): each of the 14 changes the room's
+   drawing when placed, in the Tent and above, and a room with none placed
+   is the room as it was. */
+{
+  /* the drawing numbers its clip paths as it goes; the numbers are not what is drawn */
+  const body = (o) => R.roomBody(o).replace(/\bq[a-z]*\d[\w-]*/g, "qx");
+  const base = body({ step: 3, w: 400 }), same = body({ step: 3, w: 400, places: {} });
+  const bad = [];
+  if (base !== same) bad.push("none placed differs");
+  for (const f of Object.values(FINISH)) {
+    for (const step of [1, 3]) {
+      const a = body({ step, w: 400 }), b = body({ step, w: 400, places: { [f.place]: f.id } });
+      if (a === b && f.id !== "floor-planks" && !(step === 1 && f.place === "wallpaper")) bad.push(`${f.id} at step ${step} draws nothing new`);
+    }
+    if (!f.place || !["wallpaper", "flooring"].includes(f.place) || !Q.THINGS.some((t) => t.id === f.id && t.grade === f.grade)) bad.push(`${f.id} is not on sale at its grade`);
+  }
+  chk(Object.keys(FINISH).length === 14 && !bad.length && Q.PLACES.some((p) => p.id === "wallpaper") && Q.PLACES.some((p) => p.id === "flooring"), `${Object.keys(FINISH).length} wallpapers and floorings, each changing the room when placed, none placed leaving it as it was`, bad.join("; "));
+}
 const EARNED_TROPHIES = I.ITEMS.filter((i) => i.fam === "trophies" && i.grade === "earned").map((i) => i.id);
 chk(EARNED_TROPHIES.length >= 6, `${EARNED_TROPHIES.length} trophies earned on the shelf, as many as the step holds (${Q.STEPS.map((s) => s.trophies).join(", ")})`);
 const FR = await import("../art/quarters/frames.mjs");
@@ -135,7 +158,7 @@ const NOT_MOTION = new Set(["glow", "qv", "lamp-light", "lamp-bulb", "page-turn"
 const classesOf = (svg) => new Set([...svg.matchAll(/class="([^"]+)"/g)].flatMap((m) => m[1].split(/\s+/)));
 const moves = {};
 const noRule = [], declaredStill = [];
-for (const t of Q.THINGS) {
+for (const t of Q.THINGS.filter((x) => BYID[x.id])) {
   const it = BYID[t.id], cls = classesOf(it.draw({ band: "teal" }));
   const loops = [...cls].filter((c) => LOOPS.has(c));
   const unknown = [...cls].filter((c) => !LOOPS.has(c) && !NOT_MOTION.has(c) && !K.MOTION_RULES.some((r) => r.includes(`.${c}{`) || r.includes(`.${c},`)) && !PAGE_CSS.includes(`.${c}{`));
@@ -206,6 +229,8 @@ if (!B || !built) {
         x.daily = { [new Date().toISOString().slice(0, 10)]: { sessions: 1, timeMs: 60000, chars: 300 } };
         x.lifetime = { ...(x.lifetime || {}), sessions: 1 };
         x.achievements = ["wpm-100", "streak-365", "days-10", "days-30", "days-100", "days-250", "time-5h", "time-25h", "time-100h"].slice(0, Math.max(2, s.trophies ?? 9));
+        x.testBests = s.testBests || {};
+        x.reading = s.reading || {};
         x.depot = { bought, banked: {}, drops: {} };
         const q = { places: s.places || {}, kind: s.kind || "field" };
         if (s.style) q.style = { [s.styleStep]: s.style };
@@ -325,7 +350,7 @@ if (!B || !built) {
   {
     const { ctx, p } = await open({ theme: "light" });
     await view(p, "inside");
-    const PROTECT_IN = ["trophy", "book", "lamp", "books", "cup", "picture"];
+    const PROTECT_IN = ["trophy", "book", "lamp", "books", "cup", "picture", "calendar", "mission", "best", "ribbon"];
     /* B. inside */
     let states = 0;
     const stepsIn = [1, 2, 3, 4, 5].map((n) => ({ kind: "field", step: n })).concat(shelterKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 1 }))).concat(windowKinds.filter((k) => k.id !== "field").map((k) => ({ kind: k.id, step: 5 })));
@@ -341,10 +366,49 @@ if (!B || !built) {
       }
     }
     report(`inside: every thing of ${INSIDE_THINGS.length} places and the Art place's frames drawn, in its place and uncovered, at ${stepsIn.length} steps and kinds (${states} rooms)`);
+    /* The calendar and the mission card (release 299): fixed parts, drawn
+       from the Tent and from the Bungalow, painted, whole and inside the
+       room, whatever kind and step; the rounds above judge that no thing
+       covers them. */
+    const fixedOwn = [];
+    for (const st of stepsIn) {
+      await state(p, { ...st, own: [], places: {} });
+      const m = await measure(p, "inside", ["calendar", "mission"]);
+      const cal = m.fixed.filter((f) => f.key === "fixed:calendar"), mis = m.fixed.filter((f) => f.key === "fixed:mission");
+      const whole = (f) => f.painted > 20 && !f.hidden && f.box[0] >= 0 && f.box[1] >= 0 && f.box[0] + f.box[2] <= m.vb[0] && f.box[1] + f.box[3] <= m.vb[1];
+      if (cal.length !== 1 || !whole(cal[0])) fixedOwn.push(`${st.kind} step ${st.step}: calendar ${JSON.stringify(cal)}`);
+      if (st.step < 3 ? mis.length !== 0 : (mis.length !== 1 || !whole(mis[0]))) fixedOwn.push(`${st.kind} step ${st.step}: mission ${JSON.stringify(mis)}`);
+    }
+    chk(!fixedOwn.length, `the calendar hangs at every step and kind, drawn whole and in the room, the mission card only from step 3 (${stepsIn.length} kinds and steps)`, fixedOwn.slice(0, 3).join("; "));
+    /* The bests' plaques and the reading ribbon (release 300): drawn
+       painted, whole and inside the room, each plaque in the row of the
+       trophy shelf and nothing covering them, at every step from the Hut
+       up and with each library; the Tent draws neither. */
+    {
+      const TB = { "time:15|en-1k|-|standard|qwerty": { wpm: 81, acc: 96, at: "2026-12-01T10:00:00Z" }, "time:60|en-1k|-|standard|qwerty": { wpm: 72, acc: 97, at: "2026-12-01T10:00:00Z" }, "words:10|en-1k|-|standard|qwerty": { wpm: 70, acc: 97, at: "2026-12-01T10:00:00Z" }, "words:25|en-1k|-|standard|qwerty": { wpm: 64, acc: 98, at: "2026-12-01T10:00:00Z" }, "words:50|en-1k|-|standard|qwerty": { wpm: 60, acc: 98, at: "2026-12-01T10:00:00Z" }, "time:120|en-1k|-|standard|qwerty": { wpm: 66, acc: 98, at: "2026-12-01T10:00:00Z" } };
+      const RD = { "book:pride-and-prejudice": { at: "2026-12-02T10:00:00Z", ch: 3, para: 4 } };
+      const sizes = [];
+      for (const step of [2, 3, 4, 5]) for (const lib of ["", "lib-crate"]) {
+        const st = { kind: "field", step, trophies: 2, own: lib ? [`q:${lib}`] : [], places: lib ? { library: lib } : {}, testBests: TB, reading: RD };
+        await state(p, st);
+        const m = await measure(p, "inside", PROTECT_IN);
+        const best = m.fixed.filter((f) => f.key === "fixed:best"), rib = m.fixed.filter((f) => f.key === "fixed:ribbon");
+        const whole = (f) => f.painted > 8 && !f.hidden && f.box[0] >= 0 && f.box[1] >= 0 && f.box[0] + f.box[2] <= m.vb[0] && f.box[1] + f.box[3] <= m.vb[1];
+        const want = Math.min(6, [3, 4, 6, 8][step - 2] - 2);
+        if (best.length !== want || !best.every(whole)) sizes.push(`step ${step} ${lib || "case"}: ${best.length} plaques of ${want}, ${JSON.stringify(best.filter((f) => !whole(f)).slice(0, 1))}`);
+        if (rib.length !== 1 || !whole(rib[0])) sizes.push(`step ${step} ${lib || "case"}: ribbon ${JSON.stringify(rib)}`);
+        judge(m, {}, `bests and ribbon, step ${step} ${lib || "case"}`);
+      }
+      report("the bests' plaques and the reading ribbon: drawn whole in the room and uncovered at every step from the Hut up, with each library");
+      chk(!sizes.length, "a plaque stands in each place the trophies leave free (2 trophies, 6 bests: 1, 2, 4, 6 plaques) and one ribbon hangs from a book of the library, at every step and library", sizes.slice(0, 3).join("; "));
+      await state(p, { kind: "field", step: 1, testBests: TB, reading: RD });
+      const t = await measure(p, "inside", ["best", "ribbon"]);
+      chk(!t.fixed.length, "the Tent draws neither plaque nor ribbon", JSON.stringify(t.fixed.map((f) => f.key)));
+    }
     /* A place the Tent does not draw yet says so in its sheet. */
     const notYet = [];
     for (const [pl, from] of Object.entries(FROM)) {
-      if (!THINGS(pl).length) continue;
+      if (!THINGS(pl).length || pl === "wallpaper") continue; // the Wallpaper has a row in List view, not a spot (release 288)
       await state(p, { kind: "field", step: from - 1, own: [THINGS(pl)[0]], places: { [pl]: THINGS(pl)[0] } });
       await p.evaluate((pl) => { const b = document.querySelector(`.qspot[data-place="${pl}"]`); b.click(); }, pl);
       await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
@@ -472,7 +536,7 @@ if (!B || !built) {
     for (let i = 0; i < data.length; i += c) if (Math.abs(data[i] - bg[0]) + Math.abs(data[i + 1] - bg[1]) + Math.abs(data[i + 2] - bg[2]) > 40) n++;
     return n;
   }
-  const allIds = [...Q.THINGS.map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
+  const allIds = [...Q.THINGS.filter((t) => BYID[t.id]).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
   const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
   const ink = { light: {}, dark: {} };
   for (const theme of ["light", "dark"]) {

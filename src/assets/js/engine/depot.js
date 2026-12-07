@@ -14,6 +14,8 @@
                1,000, campaign:<Monday> 100), of every achievement
                earned, once (ach:<achievement id> 10, release 206; the
                owner's decision of November 29, 2026, plans/coins.md),
+               of every Service milestone, once (service:<week>:<n> 20,
+               up to 100 a week, release 311; engine/service.js),
                plus each supply drop
      spent   = the price of every item bought, and of every step and
                thing of your quarters (engine/quarters.js)
@@ -69,14 +71,23 @@
 
    Pure: no DOM, no storage. scripts/check-depot.mjs tests it in node. */
 
-import { ITEMS, SEASON_NAMES } from "./depot-catalog.js";
+import { ITEMS as GEAR, SEASON_NAMES } from "./depot-catalog.js";
+import { KEYBOARDS } from "./keyboard-catalog.js";
+import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
-import { spentOf as quartersSpent } from "./quarters.js";
+import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
+import { isServiceId, serviceIdsEarned, MILESTONE_COINS } from "./service.js";
 
-export { ITEMS, SEASON_NAMES };
+/* The keyboards (release 303, WQ6; plans/keyboards.md) are Depot items of
+   the Keyboard slot: bought, sold back at half and traded as gear is, by
+   id and by grade. Each carries the definition that draws it. None is
+   worn: the body always holds the G board (the owner, November 28, 2026),
+   and a keyboard a person owns sits on the desk in their quarters. */
+export const ITEMS = Object.freeze([...GEAR, ...KEYBOARDS.map((k) => Object.freeze({ id: k.id, name: k.name, slot: "keyboard", group: k.group, grade: k.grade, season: null, ...(k.note ? { note: k.note } : {}) }))]);
+export { SEASON_NAMES };
 
 /* ---------------------------------------------------------------- *
  * Prices and rewards                                                 *
@@ -93,7 +104,7 @@ export { ITEMS, SEASON_NAMES };
 export const PRICES = Object.freeze({ standard: 50, rare: 150, unique: 400, revolutionary: null });
 export const GRADE_NAMES = Object.freeze({ standard: "Standard", rare: "Rare", unique: "Unique", revolutionary: "Revolutionary" });
 export const SOLD_GRADES = Object.freeze(["standard", "rare", "unique"]);
-export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10 });
+export const REWARDS = Object.freeze({ daily: 10, weekly: 50, monthly: 200, annual: 1000, campaign: 100, achievement: 10, service: MILESTONE_COINS });
 export const DROP_MIN = 5, DROP_MAX = 25;
 
 export const SLOTS = Object.freeze([
@@ -109,7 +120,12 @@ export const SLOTS = Object.freeze([
   { id: "cursor", name: "Cursor" },
   { id: "nameplate", name: "Nameplate" },
   { id: "effect", name: "Personal best effect" },
+  { id: "keyboard", name: "Keyboard" },
 ]);
+/* Owned but never worn in the picture: a keyboard sits on the desk of
+   your quarters (engine/quarters.js, the Keyboard place). */
+export const NOT_WORN = Object.freeze(["keyboard"]);
+const wearable = (it) => !!it && !NOT_WORN.includes(it.slot);
 /* One of each is worn, and none counts as gear: the frame, the bandana,
    and the four that are not drawn in the picture (release 195). */
 export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "cursor", "nameplate", "effect"]);
@@ -118,7 +134,8 @@ export const ONE_SLOTS = Object.freeze(["frame", "bandana", "background", "curso
 export const GEAR_SLOTS = Object.freeze(["head", "face", "neck", "back", "flag"]);
 export const MAX_GEAR = 4;
 
-export const itemById = (id) => ITEMS.find((it) => it.id === id) || null;
+/* The catalog, then the keyboards made with partners (engine/partner-keyboards.js; none unless the account service has told this page of them). */
+export const itemById = (id) => ITEMS.find((it) => it.id === id) || partnerItem(id);
 export const priceOf = (it) => (it && PRICES[it.grade] != null ? PRICES[it.grade] : null);
 /* Nothing in the catalog is held back by name: the owner's red and gold
    beret joined the Depot as a Unique item, and the olive, navy and sand
@@ -184,6 +201,7 @@ export const SEASON_WHEN = Object.freeze({
 /* Is the item sold on `date`? A grade that is sold (not Revolutionary),
    and in season if it has one. */
 export function forSale(it, date = new Date()) {
+  if (it && it.partner && !partnerOnSale(it, date)) return false;
   if (!it || neverSold(it) || !SOLD_GRADES.includes(it.grade) || priceOf(it) == null) return false;
   return !it.season || inSeason(it.season, date);
 }
@@ -214,7 +232,7 @@ export function depotOf(profile) {
    only ever loses coins; and the latest event of an item (bought, traded
    in or out, sold back) decides whether it is held, so an older record
    from another device cannot bring a sold item back. */
-export const SELL_SHARE = 0.5;
+export { SELL_SHARE };
 export const refundOf = (it) => (priceOf(it) == null ? 0 : Math.floor(priceOf(it) * SELL_SHARE));
 const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
 export function purchasesOf(dep) {
@@ -251,7 +269,7 @@ const TRADE_ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
 export function cleanTrade(id, t) {
   const r = obj(t);
   if (!TRADE_ID_RE.test(String(id || "")) || typeof r.at !== "string" || !r.at) return null;
-  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && itemById(x)) : []);
+  const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && (itemById(x) || isSellableKey(x))) : []);
   const coins = Math.round(Number(r.coins) || 0);
   return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0 };
 }
@@ -260,8 +278,11 @@ export function cleanTrade(id, t) {
    Signal flare frame for a 100-day streak, the Aurora for reaching Legend
    rank. Each is read from what the profile already keeps: the longest
    streak (the achievements' rule: the daily record or the lifetime count,
-   whichever is longer, and the badge if it was earned), and the highest
-   level ever shown (skill.peak), so a feat once done stays done. */
+   whichever is longer, and the badge if it was earned), and the kept rank
+   (skill.kept, engine/rank.js: Legend is earned with ten runs and never
+   lost, so a feat once done stays done). A profile whose highest level
+   had reached Legend's before ranks were kept is given the rank when it loads
+   (engine/kept-rank.js), so nobody loses the Aurora. */
 const LEGEND = rankById("legend");
 function longestStreak(p) {
   const d = obj(p.daily);
@@ -276,7 +297,13 @@ function longestStreak(p) {
 const hasBadge = (p, id) => Array.isArray(p.achievements) && p.achievements.includes(id);
 export const FEATS = Object.freeze({
   "frame-flare": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
-  "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(p.skill).peak) || 0) >= (LEGEND ? LEGEND.from : 32) },
+  "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(obj(p.skill).kept).n) || 0) >= (LEGEND ? LEGEND.n : 12) },
+  /* Keyboard things earned (release K8; the Keyboards part, engine/keyboard-catalog.js): gold keycaps
+     for every lesson of the course, a keyboard for a 100-day streak, and the afterglow light for a
+     spotless run at 80 wpm. Each is the achievement's badge, as the pets' are. */
+  "keyboard-caps-gold": { how: "Earned by clearing every lesson of the course", test: (p) => hasBadge(p, "lesson-500") },
+  "keyboard-streak-100": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
+  "keyboard-lights-afterglow": { how: "Earned with a spotless run at 80 wpm", test: (p) => hasBadge(p, "clean-80-100") },
 });
 /* The Revolutionary items this profile has earned. */
 export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));
@@ -310,6 +337,9 @@ const ACH_IDS = new Set(ACHIEVEMENT_IDS);
 export const isAchievementId = (id) => typeof id === "string" && id.startsWith("ach:") && ACH_IDS.has(id.slice(4));
 export function idKind(id, today) {
   if (isAchievementId(id)) return "achievement";
+  /* A Service milestone (release 311): a week begun by today, and one
+     of its five (engine/service.js). */
+  if (isServiceId(id, today)) return "service";
   const m = /^(daily|weekly|monthly|annual|campaign):(\d{4}(?:-\d{2}(?:-\d{2})?)?)$/.exec(String(id || ""));
   if (!m) return "";
   const [, kind, key] = m;
@@ -385,6 +415,8 @@ export function ledgerOf(profile, now = new Date()) {
   const today = localDayIso(now);
   const counted = missionIdsDone(profile, now);
   for (const id of achievementIdsEarned(profile)) counted.add(id);
+  /* Service milestones (release 311), from the profile's weeks. */
+  for (const id of serviceIdsEarned(profile)) counted.add(id);
   const all = new Set([...counted, ...Object.keys(dep.banked)]);
   const earned = [];
   for (const id of all) {
@@ -408,7 +440,7 @@ export function ledgerOf(profile, now = new Date()) {
      record, as "q:" ids, each priced from its own tables. */
   const quarters = quartersSpent(profile);
   const spentTotal = bought.reduce((a, b) => a + b.price, 0) + quarters;
-  const soldTotal = sold.reduce((a, x) => a + x.coins, 0);
+  const soldTotal = sold.reduce((a, x) => a + x.coins, 0) + quartersRefunded(profile);
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
   return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
 }
@@ -431,7 +463,9 @@ export function coinsEarned(before, after) {
   if (!before || !after) return null;
   const had = new Set(before.earned.map((e) => e.id));
   const hadDrop = new Set(before.drops.map((d) => d.day));
-  const gained = after.earned.filter((e) => !had.has(e.id));
+  /* A Service milestone has a quiet line of its own on the card
+     (engine/service.js, milestoneLine), so it is left out here. */
+  const gained = after.earned.filter((e) => !had.has(e.id) && e.kind !== "service");
   const dropped = after.drops.filter((d) => !hadDrop.has(d.day));
   const n = gained.reduce((a, e) => a + e.coins, 0) + dropped.reduce((a, d) => a + d.coins, 0);
   if (!(n > 0)) return null;
@@ -493,20 +527,26 @@ export function withPurchase(dep, id, at, price) {
    sold in the Depot); "cooldown" (a trade brought it in under 24 hours
    ago: `ready` is when it can go); "unknown". Listings and offers are
    the account service's to check (POST /trade/sell). */
-const COOLDOWN_MS = 24 * 3600 * 1000;
+/* A quarters thing or frame is sold back by the same rule, through
+   engine/quarters.js (its key is "q:<id>"): a bought one for half its
+   price, steps, kinds, styles and anything earned never ("kept"). */
+export const isQuartersKey = (id) => typeof id === "string" && id.startsWith(Q_PREFIX);
 export function sellable(profile, id, now = new Date()) {
-  const it = itemById(id);
-  if (!it) return { ok: false, reason: "unknown" };
-  if (!owns(profile, id)) return { ok: false, reason: "not-owned" };
+  const q = isQuartersKey(id);
+  const it = q ? null : itemById(id);
+  if (!q && !it) return { ok: false, reason: "unknown" };
+  if (q && !isSellableKey(id)) return { ok: false, reason: "kept" };
+  if (q ? !heldKeys(profile).has(id) : !owns(profile, id)) return { ok: false, reason: "not-owned" };
   const dep = depotOf(profile);
+  const price = q ? sellPriceOfKey(id) : priceOf(it);
+  const half = Math.floor(price * SELL_SHARE);
   /* The event that brought it in last: a purchase or a trade. */
   let best = null;
-  for (const b of purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
-  for (const [tid, t] of Object.entries(dep.trades)) {
-    const c = cleanTrade(tid, t);
-    if (c && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${tid}:${id}`, at: c.at, coins: refundOf(it), traded: true };
+  for (const b of q ? purchasesQ(profile) : purchasesOf(dep)) if (b.id === id && (!best || b.at >= best.at)) best = { key: b.key, at: b.at, coins: Math.floor(b.price * SELL_SHARE) };
+  for (const c of q ? tradesQ(profile).map((t) => ({ ...t, id: t.tid })) : Object.entries(dep.trades).map(([tid, t]) => ({ ...cleanTrade(tid, t), id: tid }))) {
+    if (c.at && c.in && c.in.includes(id) && (!best || c.at > best.at)) best = { key: `t:${c.id}:${id}`, at: c.at, coins: half, traded: true };
   }
-  if (!best || FEATS[id] || PRICES[it.grade] == null) return { ok: false, reason: "earned" };
+  if (!best || (!q && (FEATS[id] || PRICES[it.grade] == null))) return { ok: false, reason: "earned" };
   if (dep.sold[best.key]) return { ok: false, reason: "not-owned" };
   if (best.traded && Date.parse(best.at) + COOLDOWN_MS > +new Date(now)) return { ok: false, reason: "cooldown", ready: new Date(Date.parse(best.at) + COOLDOWN_MS).toISOString() };
   return { ok: true, key: best.key, coins: best.coins, at: best.at };
@@ -579,7 +619,7 @@ export function cleanWorn(worn, owned) {
   const byGroup = new Map();
   for (const id of Array.isArray(worn) ? worn : []) {
     const it = itemById(id);
-    if (!it || !have.has(id)) continue;
+    if (!wearable(it) || !have.has(id)) continue;
     const g = ONE_SLOTS.includes(it.slot) ? it.slot : `${it.slot}:${it.group || it.slot}`;
     byGroup.delete(g);
     byGroup.set(g, id);
@@ -610,7 +650,7 @@ export function toggleWorn(worn, id, owned) {
   const now = cleanWorn(worn, owned);
   if (now.includes(id)) return { worn: now.filter((x) => x !== id), removed: [] };
   const it = itemById(id);
-  if (!it || !(owned || []).includes(id)) return { worn: now, removed: [] };
+  if (!wearable(it) || !(owned || []).includes(id)) return { worn: now, removed: [] };
   const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   const rest = now.filter((x) => !same.includes(x));
   if (GEAR_SLOTS.includes(it.slot) && gearCount(rest) >= MAX_GEAR) return { worn: now, removed: [], full: true };
@@ -625,7 +665,7 @@ export function toggleWorn(worn, id, owned) {
 export function tryOn(worn, id, owned) {
   const it = itemById(id);
   const now = cleanWorn(worn, owned);
-  if (!it || now.includes(id)) return { worn: now, replaced: [] };
+  if (!wearable(it) || now.includes(id)) return { worn: now, replaced: [] };
   const same = now.filter((x) => { const o = itemById(x); return o.slot === it.slot && (ONE_SLOTS.includes(it.slot) || (o.group || o.slot) === (it.group || it.slot)); });
   let rest = now.filter((x) => !same.includes(x));
   const replaced = [...same];
@@ -739,7 +779,7 @@ export function missionLog(profile, now = new Date()) {
     return `${key}-12-31`;
   };
   for (const e of l.earned) {
-    if (e.kind === "achievement") continue;
+    if (e.kind === "achievement" || e.kind === "service") continue;
     const key = e.id.slice(e.kind.length + 1);
     const end = endOf(e.kind, key);
     const month = (end > today ? today : end).slice(0, 7);

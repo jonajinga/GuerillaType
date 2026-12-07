@@ -12,6 +12,7 @@
 import { MODE_POOLS, STORM, pickFragment, scoreFor, spawnIntervalMs, fallMs } from "../engine/punct-fragments.js";
 import { getActive } from "../profiles.js";
 
+const nFragments = (n) => `${n} ${n === 1 ? "fragment" : "fragments"}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* The start screen's notice, when Skip punctuation is on. */
@@ -141,7 +142,7 @@ export default {
         return {
           score, count: cleared,
           title: out.title || (out.quit ? "Round ended" : "Round over"),
-          rows: [["Cleared", String(cleared)], ["Leaks", String(leaks)], ["Longest combo", String(bestCombo)]],
+          rows: [["Cleared", nFragments(cleared)], ["Leaks", nFragments(leaks)], ["Longest combo", String(bestCombo)]],
         };
       },
       destroy() { stage.classList.remove("gx-storm"); },

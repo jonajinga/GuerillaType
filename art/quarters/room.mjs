@@ -15,7 +15,7 @@
    art ({ frame, pieces: [{ id, href }] }: the Art place, frames.mjs). */
 
 import { mergeFills, boxes, sh, fl, ln, at, C, ell, rect, poly, r2, inside, contact, castOn, glow, metal, plank, book, bookRow, cup, medal, plaque, markAt, TIER, bandHex, flame } from "./kit.mjs";
-import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe } from "./items.mjs";
+import { ITEMS, WINDOW_BOX, viewBody, trophyShelf, bookcase, rug, garland, globe, calendarArt, missionArt, bestArt, ribbonArt } from "./items.mjs";
 import { artPlace } from "./frames.mjs";
 
 export const W = 400, H = 250, FY = 186;
@@ -33,6 +33,17 @@ export const FLOORINGS = [
   { id: "floor-tile", name: "Terracotta tile", grade: "rare" }, { id: "floor-check", name: "Checkerboard", grade: "rare" },
   { id: "floor-flag", name: "Flagstones", grade: "standard" }, { id: "floor-herring", name: "Herringbone", grade: "unique" },
 ].map((w) => ({ ...w, fam: "finishes", place: "flooring" }));
+const WALLBYID = Object.fromEntries(WALLPAPERS.map((w) => [w.id, w]));
+const FLOORBYID = Object.fromEntries(FLOORINGS.map((w) => [w.id, w]));
+
+/* A wallpaper's or flooring's picture for a card: its pattern on a
+   square 48 across (the Depot's and the place sheet's size), or "" for
+   an id that is neither. */
+export function finishThumb(id) {
+  if (WALLBYID[id]) return wallFill(id, 0, 0, 48, 48);
+  if (FLOORBYID[id]) return floorFill(id, 0, 0, 48, 48);
+  return "";
+}
 
 /* A wall's pattern in its own tones (the lo and hi of its material), so
    it reads in both themes without a gray. x, y, w, h: the box. */
@@ -170,6 +181,44 @@ export const SLOTS = {
   top: { label: "Along the top", box: [0, 0, 400, 14] },
   wallpaper: { label: "Wallpaper", box: [124, 112, 50, 24] }, flooring: { label: "Flooring", box: [150, 230, 60, 18] },
 };
+/* The pets' places (the Pets board, art/pets, approved by the owner on
+   December 6, 2026; plans/wave-quarters.md, WQ9). A pet is drawn larger
+   than board 2's things: the floor place is sized for a pet in its bed,
+   in front of the bookcase. The high place is a ledge above the window,
+   drawn into the frame when a pet uses it: the owl stands on it, the bat
+   hangs under it. The desk, the wall under the window and the top take
+   the tank, the gecko and the hammock. A pet's drawing is on the 48
+   square; anchor "base" puts its foot line (24, 44) on at, "top" puts its
+   top middle (24, 0) there. The tank stands at the desk's right end,
+   where the desk place's thing stands (and takes its place while the
+   tank is there), clear of the keyboard, the book and the lamp; on the
+   crate desk of the first two steps it stands on the crate. */
+export const PET_SLOTS = {
+  floor: { label: "Pet's place", at: [344, 246], s: 1.6, anchor: "base" },
+  high: { label: "High place", at: [70, 31], s: 1, anchor: "base", ledge: true },
+  under: { label: "Under the high place", at: [70, 34.4], s: 0.9, anchor: "top", ledge: true },
+  desk: { label: "Desk", at: [286, 140], s: 0.8, anchor: "base" },
+  wall: { label: "Wall under the window", at: [70, 136], s: 0.8, anchor: "top" },
+  top: { label: "Along the top", at: [69.6, -2], s: 1.4, anchor: "top" },
+};
+/* The first step each pets' place is drawn at: the Tent has no window,
+   wall or desk of its own (PLACE_FROM), so what lives there waits. */
+export const PET_FROM = Object.freeze({ floor: 1, high: 2, under: 2, desk: 2, wall: 2, top: 2 });
+/* The high place: a plank ledge on two brackets, above the window. */
+export function highLedge() {
+  const x = 34, y = 31, w = 72;
+  return castOn(rect(x, y, w, 3.4)) + sh(poly([[x + 6, y + 3], [x + 11, y + 3], [x + 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 }) + sh(poly([[x + w - 11, y + 3], [x + w - 6, y + 3], [x + w - 6, y + 8]]), "woodDark", { lo: [0.8, 0], hi: 0 })
+    + plank(x, y, w, 3.4, "woodDark");
+}
+/* o.pet: { id, slot, body }, the pet in its home as one drawing; tagged
+   as a thing of the Pet place. */
+function petLayer(p, step) {
+  const S = PET_SLOTS[p.slot] || PET_SLOTS.floor, k = S.s, dy = S.anchor === "base" ? 44 : 0;
+  let [x, y] = S.at;
+  if (p.slot === "desk" && step <= 2) { x = 256; y = 156; }
+  return tagged(p.id || "pet", "pet", (S.ledge ? highLedge() : "") + `<g transform="translate(${r2(x - 24 * k)} ${r2(y - dy * k)}) scale(${k})">${p.body}</g>`);
+}
+
 /* Every thing placed carries data-q-item and data-q-place, so a page or
    a check can find it in the drawing (scripts/check-quarters-items.mjs). */
 export const tagged = (id, slot, body, attrs = "") => `<g data-q-item="${id}" data-q-place="${slot}"${attrs}>${body}</g>`;
@@ -194,7 +243,7 @@ function placed(item, slot, o, at2) {
 
 /* The trophies on the shelf: as many as the step holds (decision 4). */
 const TROPHY_ROW = [(x, y) => cup(x, y, 1.05, true), (x, y) => medal(x, y, "#C8372D"), (x, y) => plaque(x, y), (x, y) => cup(x, y, 0.82), (x, y) => medal(x, y, "#1F8585", 1, true), (x, y) => plaque(x, y, 0.85, true), (x, y) => cup(x, y, 0.9), (x, y) => medal(x, y, "#8350C8")];
-function trophies(kind, n, step = 5, id = "") {
+function trophies(kind, n, step = 5, id = "", bests = []) {
   const y = kind === "crate" ? 90 : kind === "glass" ? 92 : 86, w = step >= 4 ? 122 : step === 3 ? 84 : 66, x0 = 184 + (122 - w) / 2;
   let s = id ? tagged(id, "shelf", trophyShelf(kind, x0, y, w)) : `<g data-q-fixed="shelf">${trophyShelf(kind, x0, y, w)}</g>`;
   /* evenly along the shelf, the first and last a cup's half width in from
@@ -203,6 +252,16 @@ function trophies(kind, n, step = 5, id = "") {
   /* eight in a row stand a little smaller, so each keeps its own room */
   const k = STEP[step].trophies >= 8 ? 0.8 : 1;
   for (let i = 0; i < n; i++) { const tx = r2(x0 + 14 + i * gap); s += `<g data-q-trophy="${i}"${i === 0 ? ` class="shine-host"` : ""}>` + (k === 1 ? TROPHY_ROW[i](tx, y) : `<g transform="translate(${tx} ${y}) scale(${k}) translate(${-tx} ${-y})">${TROPHY_ROW[i](tx, y)}</g>`) + `</g>`; }
+  /* The person's bests (release 300, WQ3) stand in the places the
+     trophies leave free, after them and in the same row: as many as the
+     shelf has room for at the step (1 at the Hut's three places with
+     two trophies, none when the shelf is full of trophies). A plaque is
+     a little smaller than a trophy, so it keeps its own room. */
+  const free = Math.max(0, STEP[step].trophies - n), kb = step >= 5 ? 0.5 : 0.6;
+  (bests || []).slice(0, free).forEach((b, j) => {
+    const tx = r2(x0 + 14 + (n + j) * gap), k = kb;
+    s += `<g data-q-fixed="best" data-q-best="${escT(b.key || "")}"><title>${escT(bestLine(b))}</title><g transform="translate(${r2(tx - 24 * k)} ${r2(y - 45 * k)}) scale(${k})">${bestArt(b)}</g></g>`;
+  });
   return s;
 }
 
@@ -257,7 +316,7 @@ export const LIBRARY = Object.freeze({
 /* The places a step does not draw yet: the Tent has no window, no wall
    of its own, no shelves, and a crate for a desk. What stands there is
    kept, and shows from the step named here. */
-export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
+export const PLACE_FROM = Object.freeze({ window: 2, wall: 2, wallpaper: 2, shelf: 2, library: 2, keyboard: 3, art: 2 });
 function library(step, id) {
   if (step < 2) return "";
   const L = LIBRARY[step], it = id && BYID[id];
@@ -291,23 +350,107 @@ function library(step, id) {
   return s;
 }
 
+/* The book a ribbon hangs from (release 300, WQ3): the fourth book of the
+   top row of the library, in the room's units, worked out as bookRow
+   lays the row, so the ribbon follows the book whatever the step and
+   whichever bookcase stands there. */
+function bookIn(x, x1, by, hMax, seed, idx) {
+  let n = seed, i = 0;
+  while (x < x1 - 3) {
+    const w = Math.min(x1 - x, 2.6 + ((n * 7) % 4) * 0.6), h = hMax * (0.74 + ((n * 11) % 9) / 34);
+    if (i === idx) return [x, by - h, w, h];
+    x += w + 0.3; n++; i++;
+  }
+  return null;
+}
+function ribbonBook(step, id) {
+  if (step < FIXED_FROM.ribbon) return null;
+  const L = LIBRARY[step];
+  if (id === "lib-crate") {
+    /* the first crate's row, mapped through the crate case's own scale */
+    const sx = L.w / 28, sy = step >= 4 ? 4.7 : step === 3 ? 2.4 : 2.6, top = FY - 34 * sy;
+    const b = bookIn(12.4, 35.6, 25.2, 11, 3, 3);
+    return b && [L.x + (b[0] - 10) * sx, top + (b[1] - 10) * sy, b[2] * sx, b[3] * sy];
+  }
+  if (step === 2) return bookIn(L.x + 2, L.x + 2 + STEP[2].books * 3.6, L.top, 22, 2, 3);
+  const rows = step === 3 ? 2 : 3, rh = (FY - L.top - 4.8) / rows;
+  return bookIn(L.x + 3.4, L.x + L.w - 3.4, L.top + 2.4 + rh - 2, rh - 4, 0, 3);
+}
+function ribbonAt(r, step, id) {
+  const b = r && ribbonBook(step, id);
+  if (!b) return "";
+  const k = Math.min(0.55, (b[3] * 0.8 + 1.6) / 34), cx = b[0] + b[2] / 2;
+  return `<g data-q-fixed="ribbon"><title>${escT(readingLine(r))}</title><g transform="translate(${r2(cx - 24 * k)} ${r2(b[1] - 1.6 - 3.4 * k)}) scale(${r2(k)})">${ribbonArt(r)}</g></g>`;
+}
+
+/* What the room shows of your practice (release 299, WQ2): fixed parts,
+   not things to buy, drawn only when the page gives the state
+   (engine/quarters-state.js). From the step named here: the calendar
+   from the Tent, where the tent has no wall and it hangs on the back of
+   the canvas (the open kinds, from the rope; the cave and the bell, on
+   their wall), and the mission card from the Bungalow, pinned to the
+   wall over the desk, since the desk top is full. */
+export const FIXED_FROM = Object.freeze({ calendar: 1, mission: 3, best: 2, ribbon: 2 });
+const escT = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+/* The calendar's words, "A calendar marks 12 days practiced this month." */
+export function calendarName(c) {
+  const n = Array.isArray(c && c.days) ? c.days.length : 0;
+  return n ? `A calendar marks ${n} ${n === 1 ? "day" : "days"} practiced this month.` : "A calendar for this month, with no days marked yet.";
+}
+function calendarAt(c, step, shelter) {
+  if (!c) return "";
+  let cx = 48, y = 140, k = 0.9;
+  if (step === 1) { cx = { cave: 80, bell: 108, open: 150 }[shelter] || 165; y = shelter === "open" ? 153 : shelter === "cave" ? 104 : shelter === "bell" ? 104 : 100; k = shelter === "open" ? 0.7 : 0.9; }
+  const hang = step === 1 && shelter === "open" ? at(1, ln(`M${cx - 6},${r2(y - 4.4 * k)}L${cx},${r2(y - 3.2 * k)}L${cx + 6},${r2(y - 4.4 * k)}`, C("rope"), 0.8)) : "";
+  return `<g data-q-fixed="calendar"><title>${escT(calendarName(c))}</title>${hang}<g transform="translate(${r2(cx - 24 * k)} ${r2(y - 4 * k)}) scale(${k})">${calendarArt(c)}</g></g>`;
+}
+export function missionName(m) {
+  const t = Array.isArray(m && m.tasks) ? m.tasks : [];
+  const done = m && m.complete ? t.length : t.filter((x) => (x && typeof x === "object" ? x.met : x)).length;
+  return m && m.complete ? "Today's mission: done." : `Today's mission: ${done} of ${t.length} done.`;
+}
+/* A best's words, "Your best is 72 wpm in the 60-second test." The room's
+   state gives the line, in the person's own unit; a drawing given only
+   the kind names only the kind. */
+export function bestLine(b) {
+  if (b && b.line) return b.line;
+  const name = b && b.mode === "words" ? `${b.length}-word test` : `${b && b.length}-second test`;
+  return `You have a best in the ${name}.`;
+}
+export const readingLine = (r) => (r && r.line) || "A ribbon marks your place in the book you are reading.";
+function missionAt(m, step) {
+  if (!m || step < FIXED_FROM.mission) return "";
+  return `<g data-q-fixed="mission"><title>${escT(missionName(m))}</title><g transform="translate(244.4 96.2) scale(0.8)">${missionArt(m)}</g></g>`;
+}
+
 export function roomBody(o = {}) {
+  const pet = o.pet && !o.empty && (o.step || 5) >= (PET_FROM[o.pet.slot] || 1) ? o.pet : null;
+  /* a tank on the desk takes the desk place's thing's spot while it is there */
+  const base = pet && pet.slot === "desk" ? { ...o, places: { ...(o.places || {}), desk: undefined } } : o;
+  return roomBase(base) + (pet ? petLayer(pet, o.step || 5) : "");
+}
+function roomBase(o = {}) {
   const pl = o.places || {}, get = (p) => BYID[pl[p]];
+  /* the wallpaper and flooring a person placed (release 288) take the
+     place of the kind's own; with none placed the room is as it was */
+  const wallId = pl.wallpaper && WALLBYID[pl.wallpaper] ? pl.wallpaper : o.wall;
+  const floorId = pl.flooring && FLOORBYID[pl.flooring] ? pl.flooring : o.floor;
   const step = o.step || 5, ST = STEP[step];
   const n = o.trophies ?? ST.trophies;
   const px = (o.w || 800) / W;
   const shelfKind = { "shelf-bamboo": "bamboo", "shelf-crate": "crate", "shelf-brass": "brass", "shelf-glass": "glass" }[pl.shelf] || "plain";
   let s;
   if (step === 1 && !o.empty) {
-    s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : o.floor || "floor-planks", 0, FY, W, H - FY);
+    s = shelter(o) + floorFill(o.shelter === "tent" ? "floor-reed" : o.shelter === "cave" ? "floor-rock" : o.shelter === "bell" ? "floor-metal" : floorId || "floor-planks", 0, FY, W, H - FY);
     s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>`;
     s += bedroll(40, 232) + `<g data-q-fixed="desk">${crateDesk(196, 186)}</g><g data-q-fixed="books">${bookStack(204, 156, ST.books)}</g><g data-q-fixed="cup">${cup(246, 156, 1.2)}</g>`;
     s += place(get("light") || BYID["light-lantern"], "light", { ...o }, [200, o.shelter === "tent" ? 14 : 0]);
     for (const p of ["floor", "pet"]) s += place(get(p), p, o);
     if (pl.desk) s += place(get("desk"), "desk", o, [262, 156]);
+    if (!o.empty) s += calendarAt(o.calendar, 1, o.shelter || "tent");
     return s;
   }
-  s = wallFill(o.wall || "wall-logs", 0, 0, W, FY) + floorFill(o.floor || "floor-planks", 0, FY, W, H - FY);
+  s = wallFill(wallId || "wall-logs", 0, 0, W, FY) + floorFill(floorId || "floor-planks", 0, FY, W, H - FY);
   s += `<path d="${rect(0, FY, W, 5)}" fill="var(--vb-shadow)"/>` + sh(rect(0, FY - 6, W, 6), "woodDark", { lo: [0, 2], hi: [0, 1.2] });
   s += beam() + windowAt(o);
   if (!o.empty) s += place(get("window"), "window", o);
@@ -316,8 +459,8 @@ export function roomBody(o = {}) {
   s += `<g data-q-fixed="picture">${pictureFrame(px, o.picture)}</g>`;
   /* the Art place (release 253): a painting under your picture, from the Hut */
   if (!o.empty && o.art) s += artPlace(step, o.art);
-  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "");
-  s += library(step, o.empty ? "" : pl.library);
+  s += trophies(o.empty ? "plain" : shelfKind, o.empty ? 0 : n, step, o.empty ? "" : get("shelf") ? pl.shelf : "", o.empty ? [] : o.bests);
+  s += library(step, o.empty ? "" : pl.library) + (o.empty ? "" : ribbonAt(o.reading, step, pl.library));
   if (step >= 3) s += rug(178, 222, 118, 20, o.band || "teal");
   s += `<path d="${poly([[104, 202], [186, 200], [236, 250], [118, 250]])}" fill="var(--vb-shaft)" fill-opacity=".5"/>`;
   if (step === 2) s += `<g data-q-fixed="desk">${crateDesk(196, 186)}</g><g data-q-fixed="books">${bookStack(204, 156, 2)}</g>` + place(get("desk"), "desk", o, [250, 156]);
@@ -337,6 +480,7 @@ export function roomBody(o = {}) {
       else if (!pl[slot] || slot === "window") s += place(it, slot === "window" ? "window" : slot, o);
     }
   }
+  if (!o.empty) s += calendarAt(o.calendar, step, "") + missionAt(o.mission, step);
   if (o.empty) s += slotsOverlay(o);
   return s;
 }

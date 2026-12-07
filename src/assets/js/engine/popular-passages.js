@@ -113,16 +113,16 @@ export function topAnswer(rows) {
   return { passages: out };
 }
 
-/* A passage's row on the page: its first words, cut at a word. */
-export function passageLabel(text, max = 48) {
+/* A passage's row on the page: its first words, whole (the owner,
+   November 29, 2026: text is never cut off), with no ellipsis. The row
+   wraps onto another line where it needs to. */
+export function passageLabel(text, words = 8) {
   const t = String(text || "").replace(/\s+/g, " ").trim();
-  if (t.length <= max) return t;
-  const cut = t.slice(0, max - 1);
-  const sp = cut.lastIndexOf(" ");
-  return (sp > max / 2 ? cut.slice(0, sp) : cut).replace(/[\s,;:.]+$/, "") + "…";
+  const w = t.split(" ");
+  return w.length <= words ? t : w.slice(0, words).join(" ").replace(/[\s,;:]+$/, "");
 }
-/* How many, in words: "14 times", "once". */
-export const timesText = (n) => (Number(n) === 1 ? "once" : `${Number(n).toLocaleString("en-US")} times`);
+/* How many, in words: "Counted once", "Counted 14 times". */
+export const timesText = (n) => (Number(n) === 1 ? "Counted once" : `Counted ${Number(n).toLocaleString("en-US")} times`);
 /* The practice page's address for a test of one passage. */
 export const passageHref = (slug, c, p) => `/practice/?book=${encodeURIComponent(slug)}&ch=${c}&p=p${p}`;
 

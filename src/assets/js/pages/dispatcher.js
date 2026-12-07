@@ -23,6 +23,9 @@ import { makeCall, scoreCall, callWpm, answers, plain, SCENARIOS, FIELDS, alphab
 import { loadVoices, pickVoice, speechPrefs, synth, createSpeaker } from "../a11y/speech.js";
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText } from "../util/speed-unit.js";
+import { activeClock } from "../engine/active-time.js";
+import { reportService, reportTime, preloadTotals } from "../service-report.js";
+import { sentences } from "../util/service-line.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "gt:dispatcher";
@@ -115,6 +118,37 @@ function play(lines, rate, onEnd) {
 
 /* ---------------------------------------------------------------- a call */
 let call = null, t0 = 0, tick = 0, choice = { play: "normal", alphabet: "nato" }, spoken = false;
+
+/* ---------------------------------------------------------------- time typed
+   One measure of time typing (release 311; engine/active-time.js): a
+   call's typing time is its keystrokes' gaps, each one second at most,
+   so listening to the caller counts nothing. A key that types is a key;
+   one that deletes takes a key back, so 103 keys with 3 deleted is 97%
+   accuracy. Pasted text is not typing and counts nothing. The call's
+   points go to Service, and its time to site totals and to Stats' totals
+   of time typed (service-report.js, addTypedTime), when it is sent or
+   left with the page. A call is no run, so none is counted. */
+let typing = null, strokes = { keys: 0, gone: 0 };
+function startTyping() { typing = activeClock(); strokes = { keys: 0, gone: 0 }; preloadTotals(); }
+form.addEventListener("beforeinput", (e) => {
+  if (!typing || !call) return;
+  const kind = String(e.inputType || "");
+  if (kind.startsWith("insertFromPaste") || kind === "insertFromDrop") return;
+  if (kind.startsWith("insert")) strokes.keys++;
+  else if (kind.startsWith("delete")) strokes.gone++;
+  else return;
+  typing.key(performance.now());
+});
+function reportTyping() {
+  if (!typing) return null;
+  const clock = typing;
+  typing = null;
+  if (!clock.ms) return null;
+  const acc = strokes.keys ? Math.max(0, strokes.keys - strokes.gone) / strokes.keys * 100 : 0;
+  reportTime(clock.ms, { even: clock.even });
+  return reportService({ activeMs: clock.ms, acc, keys: strokes.keys + strokes.gone, even: clock.even, run: true, stats: true });
+}
+addEventListener("pagehide", () => { if (call && !views.call.hidden) reportTyping(); });
 const status = $("dispatcher-status"), clock = $("dispatcher-clock"), again = $("dispatcher-again"), words = $("dispatcher-words");
 const mmss = (secs) => `${Math.floor(secs / 60)}:${String(Math.floor(secs % 60)).padStart(2, "0")}`;
 const elapsed = () => (performance.now() - t0) / 1000;
@@ -143,6 +177,8 @@ async function takeCall() {
   words.replaceChildren();
   show("call");
   inputs[0].focus();
+  reportTyping();
+  startTyping();
   t0 = performance.now();
   clock.textContent = "0:00";
   clearInterval(tick);
@@ -185,14 +221,22 @@ function finish() {
   const typed = Object.fromEntries(FIELDS.map(([id], i) => [id, inputs[i].value]));
   const chars = Object.values(typed).reduce((n, v) => n + Array.from(v).length, 0);
   const s = scoreCall(call, typed, secs);
+  const svc = reportTyping();
   const right = answers(call);
   const unit = speedUnit(profile);
 
   $("dispatcher-verdict").textContent = s.dispatchable ? "Ready to send help" : "Help can't be sent";
   const why = { address: "the address", cross: "the cross street", callback: "the callback number" };
   $("dispatcher-why").textContent = s.dispatchable
-    ? "The address and the callback number match what the caller said."
-    : `${list(s.why.map((w) => why[w])).replace(/^./, (c) => c.toUpperCase())} ${s.why.length > 1 ? "do" : "does"} not match what the caller said, character for character.`;
+    ? (s.addressClose
+      ? `The callback number matches, and the address is enough to send help, for half its points: ${[s.streetClose && "a street's name has one letter wrong", s.crossOff && "the cross street is missing or does not match"].filter(Boolean).join(", and ")}.`
+      : "The address and the callback number match what the caller said.")
+    : `${list(s.why.map((w) => why[w])).replace(/^./, (c) => c.toUpperCase())} ${s.why.length > 1 ? "do" : "does"} not match what the caller said.`;
+  /* The call's service points (util/service-line.js), drawn with the result. */
+  const svcLine = $("dispatcher-service");
+  const svcText = svc && svc.text ? sentences(svc.text, svc.line) : "";
+  svcLine.textContent = svcText;
+  svcLine.hidden = !svcText;
   $("dispatcher-score").textContent = `${s.percent}%`;
   $("dispatcher-points").textContent = `${s.points} of ${s.possible} points`;
   $("dispatcher-time").textContent = mmss(s.seconds);
@@ -206,13 +250,13 @@ function finish() {
   const typedText = (v) => (String(v).trim() ? String(v).trim() : "nothing");
   for (const item of s.items) {
     const wrap = document.createElement("div");
-    wrap.className = `dispatcher__item${item.ok ? "" : " dispatcher__item--missed"}`;
+    wrap.className = `dispatcher__item${item.ok ? "" : item.close ? " dispatcher__item--close" : " dispatcher__item--missed"}`;
     const dt = document.createElement("dt");
     const name = document.createElement("span");
     name.textContent = ITEM_NAMES[item.id];
     const pts = document.createElement("span");
     pts.className = "dispatcher__points";
-    pts.textContent = `${item.points} of ${item.possible}`;
+    pts.textContent = `${item.points} of ${item.possible}${item.close ? ", close" : ""}`;
     dt.append(name, pts);
     wrap.append(dt);
     if (item.id === "address") {
@@ -222,7 +266,7 @@ function finish() {
     else if (item.id === "what") wrap.append(said("You typed", typedText(typed.what)), said("Key words", call.natureWords.join(", ")));
     else if (item.id === "hurt") wrap.append(said("You typed", typedText(typed.hurt)), said("The caller said", String(call.hurt)));
     else if (item.id === "name") wrap.append(said("You typed", typedText(typed.name)), said("The caller said", right.name));
-    else if (item.id === "complete") wrap.append(said("Hazards typed", typedText(typed.hazards)), said("Urgent detail", `${call.urgent} (key words: ${call.urgentWords.join(", ")})`));
+    else if (item.id === "complete") wrap.append(said("What happened typed", typedText(typed.what)), said("Hazards typed", typedText(typed.hazards)), said("Urgent detail", `${call.urgent} (key words: ${call.urgentWords.join(", ")})`));
     else if (item.id === "accurate") wrap.append(said("Words with a slip", String(s.slips)));
     dl.append(wrap);
   }

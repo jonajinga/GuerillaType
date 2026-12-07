@@ -30,6 +30,9 @@
    already here. The one exception is pressed on purpose: "Tell
    <handle>" at the end, in a build with accounts (_mountTell). */
 
+import { readLog } from "../engine/active-time.js";
+import { FLAG_WPM } from "../engine/limits.js";
+import { reportService, reportTime, preloadTotals } from "../service-report.js";
 import { TypingEngine, isMobileLike } from "../engine/typing-engine.js";
 import { loadReference } from "../engine/skill-ref.js";
 import { listLanguage, trackId } from "../engine/skill.js";
@@ -188,6 +191,9 @@ export class GhostTest {
     this.saved = null;
     this.compare = null;
     this.destroyed = false;
+    /* A race left with the page reports the typing it had. */
+    this._hide = () => this._reportLeft();
+    if (typeof addEventListener === "function") addEventListener("pagehide", this._hide);
     this.doc = (this.root && this.root.ownerDocument) || document;
     injectStyle(this.doc);
     /* A link can carry the text without the replay (a run too long for
@@ -211,6 +217,8 @@ export class GhostTest {
   // ------------------------------------------------------------ markup
   start() {
     if (this.destroyed || !this.test) return false;
+    /* A race begun again counts the typing it had (release 311). */
+    this._reportLeft();
     this._teardownRun();
     this.result = null; this.saved = null; this.compare = null; this.ghostAtEnd = null;
     const label = testLabel(this.test);
@@ -253,6 +261,7 @@ export class GhostTest {
     this.themWpmEl = this.root.querySelector("[data-ghost-them-wpm]");
     this.root.querySelector("[data-ghost-restart]").addEventListener("click", () => this.start());
     this.root.querySelector("[data-ghost-leave]").addEventListener("click", () => this.leave());
+    preloadTotals();
     this._buildEngine();
     this.root.scrollIntoView({ block: "start", behavior: "auto" });
     return true;
@@ -493,6 +502,9 @@ export class GhostTest {
     if (this.mods) res.mods = encodeMods(this.mods);
     this.result = res;
     if (res.failed) {
+      /* A race ended with Esc, or broken by a rule, counts the typing it
+         had: to Service and site totals, never to a record. */
+      this._reportLeft(res.keylog || (this.engine && this.engine.keylog));
       this._paintFailed(res);
       return;
     }
@@ -507,6 +519,19 @@ export class GhostTest {
     res.ime = !!res.ime && !res.touch;
     try { res.charStats = charStats(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang) }); } catch {}
     try { res.errorKinds = errorKinds(res.keylog, res.target, { ms: res.ms, prefs: this.viewerPrefs, locale: localeForList(res.lang), layout: res.layout || undefined }); } catch {}
+    /* One measure of time typing (release 311; engine/active-time.js):
+       the run's active time for the totals, and its Service points. */
+    try {
+      const act = readLog(res.keylog);
+      res.activeMs = act.ms;
+      /* Once: what the race reports when it is begun again or left is
+         not reported again, nor is a finished race. */
+      if (this.engine) this.engine._svcDone = true;
+      const got = reportService({ activeMs: act.ms, acc: res.accuracy, keys: res.chars, suspect: !!res.suspect, even: act.even, run: true, profileId: this.profileId || undefined });
+      res._serviceLine = got.line;
+      res._serviceText = got.text;
+      reportTime(act.ms, { suspect: !!res.suspect, even: act.even });
+    } catch {}
     let rec = null;
     try {
       rec = recordSession(res, this.model.serializeForSave(), {
@@ -614,6 +639,8 @@ export class GhostTest {
         <p class="ghost-where__legend"><span><span class="ghost-where__swatch" style="background:var(--fg-0)"></span>you were faster</span><span><span class="ghost-where__swatch" style="box-shadow:inset 0 0 0 1.5px var(--fg-1)"></span>${this.name ? `${esc(this.name)} was faster` : "they were faster"}</span></p>
       </div>
       <p class="ghost-run__note" data-ghost-saved${res._notSaved ? ' role="alert"' : ""}>${esc(savedLine)}</p>
+      ${res._serviceText ? `<p class="ghost-run__note" id="tt-service-points">${esc(res._serviceText)}</p>` : ""}
+      ${res._serviceLine ? `<p class="ghost-run__note" id="tt-service">${esc(res._serviceLine)}</p>` : ""}
       <div class="ghost-run__actions">
         <button type="button" class="btn btn--primary" data-ghost-again>Type it again</button>
         ${res._notSaved ? "" : `<button type="button" class="btn" id="tt-ghost-share" data-share data-share-kind="result" data-share-surface="share-landing">Share your run</button>`}
@@ -693,10 +720,38 @@ export class GhostTest {
 
   // ------------------------------------------------------------ leave
   leave() {
+    this._reportLeft();
     this._teardownRun();
     this.root.hidden = true;
     this.root.innerHTML = "";
     this.onDone();
+  }
+
+  /* The typing of a race that ends as no result (release 311): begun
+     again, left (Back to their run), ended before its end, or left with
+     the page. Its active time since its first key goes to Service and to
+     site totals, as a finished race's does, by the same rule
+     (service-report.js). Once for an engine: `_svcDone` is set here and
+     when a finished race reports, so no path counts a race twice. `log`
+     is a finished engine's keylog (a race ended with Esc); a race still
+     going is read from the engine. */
+  _reportLeft(log) {
+    const e = this.engine;
+    if (!e || e._svcDone || !e.startTs) return null;
+    if (!log && !(e.running && !e.finished)) return null;
+    e._svcDone = true;
+    try {
+      const r = readLog(log || e.keylog);
+      if (!(r.ms > 0)) return null;
+      const keys = Math.max(0, Number(e.totalKeystrokes) || 0);
+      const ok = Math.max(0, (Number(e.correctKeys) || 0) - (Number(e.autoCorrect) || 0));
+      const acc = keys > 0 ? Math.max(0, Math.min(100, (ok / keys) * 100)) : 0;
+      const secs = Math.max(0, Math.floor(((e._pauseAt || e.now()) - e.startTs) / 1000));
+      const suspect = secs > 0 && ((Number(e.correctChars) || 0) / 5) / (secs / 60) > FLAG_WPM;
+      reportService({ activeMs: r.ms, acc, keys, suspect, even: r.even, run: true, profileId: this.profileId || undefined });
+      reportTime(r.ms, { suspect, even: r.even });
+      return r.ms;
+    } catch { return null; }
   }
 
   _teardownRun() {
@@ -711,7 +766,9 @@ export class GhostTest {
 
   destroy() {
     if (this.destroyed) return;
+    this._reportLeft();
     this._teardownRun();
+    if (typeof removeEventListener === "function") removeEventListener("pagehide", this._hide);
     this.destroyed = true;
   }
 

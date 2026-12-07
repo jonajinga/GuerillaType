@@ -14,6 +14,8 @@ eleventyComputed:
   # See quote-detail.njk for why every one of these carries `| safe`.
   title: "{{ parable.title | safe }}: a parable to type"
   description: "{{ parable.text | truncate(160) | safe }}"
+  metaTitle: "{{ parable | metaTitle('parable') | safe }}"
+  metaDescription: "{{ parable | metaDescription('parable') | safe }}"
   # One card for every parable (release 218).
   ogImage: "/og/parables.png"
   ogImageAlt: "Parables on GuerillaType: fables and parables to type"

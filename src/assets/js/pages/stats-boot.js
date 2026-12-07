@@ -9,6 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
+import { keepsPlain, listsParts } from "../keyboards/build.js";
 import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
@@ -88,6 +89,8 @@ const PARTS = {
   "../stats/endurance-view.js": ["mountEndurance"],
   "../stats/training-view.js": ["mountTraining"],
   "../stats/mission-log-view.js": ["paintMissionLog"],
+  /* Release 311: Service. */
+  "../stats/service-view.js": ["paintService"],
   /* Release 256: measured speed, the slowest pairs, key hesitation and
      the keys typed instead. */
   "../stats/measured-view.js": ["measuredReadings", "measuredSeries", "trendOf", "trendLine"],
@@ -151,6 +154,7 @@ const mountWorks = lazy("../stats/works-view.js", "mountWorks");
 const mountEndurance = lazy("../stats/endurance-view.js", "mountEndurance");
 const mountTraining = lazy("../stats/training-view.js", "mountTraining");
 const paintMissionLog = lazy("../stats/mission-log-view.js", "paintMissionLog");
+const paintService = lazy("../stats/service-view.js", "paintService");
 const measuredReadings = lazy("../stats/measured-view.js", "measuredReadings");
 const measuredSeries = lazy("../stats/measured-view.js", "measuredSeries");
 const trendOf = lazy("../stats/measured-view.js", "trendOf");
@@ -399,6 +403,7 @@ paintAccuracy(acc, UNIT);
 paintTotals(totalsOf(lt));
 paintYear(profile);
 part("#mission-log-tiles", () => paintMissionLog(profile));
+part("#service-tiles", () => paintService(profile));
 paintNow(profile, UNIT);
 part("#progress-svg", () => paintSpeed(profile, UNIT));
 document.querySelectorAll("#speed-by [data-unit]").forEach((b) => b.addEventListener("click", () => { progressUnit = b.dataset.unit; part("#progress-svg", () => paintProgress(getActive(), UNIT)); }, { signal }));
@@ -737,8 +742,9 @@ function paintKbLegend() {
     kbLegend.innerHTML = `<span class="kb-legend__lbl">${lo}</span> <span class="kb-legend__bar" aria-hidden="true"></span> <span class="kb-legend__lbl">${hi}</span>`;
   }
 }
+let kbSkin = null;
 function paintKb() {
-  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey });
+  renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey, skin: kbSkin });
   /* A layout with no letter keys (the number pad) has no mastery to
      show: the choice is not offered, and Errors is drawn in its place
      (the owner, November 30, 2026). */
@@ -748,7 +754,7 @@ function paintKb() {
   if (!lettered && kbMetric === "mastery") {
     kbMetric = "errorRate";
     document.querySelectorAll(".kb-toggle__btn").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.metric === kbMetric)));
-    renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey });
+    renderKeyboard(kbSvg, boardStats(), { layout: profile.settings.layout, metric: kbMetric, layer: kbLayer, focusKey: kbKey, skin: kbSkin });
   }
   if (kbLayerBox) kbLayerBox.hidden = !kbSvg.dataset.layered;
   if (kbSum) {
@@ -769,6 +775,20 @@ function paintKb() {
   const shown = kbKey != null ? kbGroupOf(kbKey) : null;
   if (shown) for (const g of kbGroups()) g.setAttribute("tabindex", g === shown ? "0" : "-1");
 }
+/* The keyboard on your desk gives the key map its case and its keycap
+   rims (release 306; keyboards/skin.js, stats/viz-keyboard.js). The skin
+   kept at the last visit paints with the board at once; the module then
+   checks it against the desk and the "Use the plain keyboard" switch, and
+   the board is drawn again only if the answer differs. */
+try {
+  const kept = JSON.parse(localStorage.getItem("tt:kb-skin") || "null");
+  if (kept && kept.v === 2 && kept.vars && Object.keys(kept.vars).length && typeof kept.id === "string" && (!keepsPlain((getActive() || {}).preferences || {}) || listsParts((getActive() || {}).preferences || {}))) kbSkin = kept;
+} catch { /* none kept */ }
+import("../keyboards/skin.js").then(async (m) => {
+  const p = getActive();
+  const s = m.skinNow(p) || (await m.skinLater(p));
+  if ((s ? s.id : "") !== (kbSkin ? kbSkin.id : "")) { kbSkin = s; part("#kb-svg", paintKb); }
+}).catch(() => { /* the key map stays plain */ });
 part("#kb-svg", paintKb);
 document.querySelectorAll(".kb-toggle__btn").forEach((b) => {
   b.addEventListener("click", () => {

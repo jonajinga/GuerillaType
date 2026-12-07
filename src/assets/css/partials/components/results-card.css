@@ -76,7 +76,7 @@
 /* What a new best beat, after it, and a test's best and usual in its
    place (release 256): quiet words, not a badge. */
 .results__gain,.results__usual{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
-.results__gain{color:var(--fg-0)}
+.results__gain{color:var(--fg-0);text-wrap:balance}
 .results__pr[hidden]{display:none}
 .results__side{grid-column:3;grid-row:1;display:flex;gap:var(--space-5);align-items:flex-end}
 .results__metric{display:flex;flex-direction:column;gap:.15rem;min-width:0}
@@ -137,7 +137,9 @@
 .results__numbers{margin:0 0 var(--space-4)}
 .results__numbers .results__value{font-size:var(--fs-600)}
 /* The personal best, when a part comes before it, on a line of its own. */
-.results__pb{margin:0 0 var(--space-3)}
+/* The best and what it beat, side by side with a gap, as in the line
+   over the speed (release 275). */
+.results__pb{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-3)}
 .results__xp-part{margin:0 0 var(--space-4)}
 .results__xp-part .results__xp{margin:0}
 /* Missed words: each word the run had a wrong key in. */
@@ -298,7 +300,24 @@
 .results__weakkey-key{font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.2}
 .results__weakkey-ms,.results__weakkey-miss{font-family:var(--font-sans);font-size:.75rem;line-height:1.2;color:var(--fg-2);white-space:nowrap;font-variant-numeric:tabular-nums}
 .results__weakkey-miss{color:var(--bad)}
-.results__weakavg{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+.results__weakavg,.results__slowkb-note{margin:.5rem 0 0;font-size:var(--fs-200);color:var(--fg-2)}
+/* The keys where you slowed or slipped, on a small keyboard (release 312;
+   viz/results-keyboard.js): warmer the more a key cost, dashed when it
+   was missed. Heat only, no lights. */
+.results__slowkb{display:block;width:100%;max-width:560px;height:auto;margin:.6rem 0 0}
+.results__slowkb-cap{fill:var(--bg-2);stroke:var(--rule);stroke-width:1.5}
+.results__slowkb-lbl{font-family:var(--font-mono);font-size:30px;fill:var(--fg-1);text-anchor:middle;dominant-baseline:central}
+.results__slowkb [data-heat] .results__slowkb-lbl{fill:var(--fg-0);font-weight:700}
+.results__slowkb [data-heat="1"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 16%, var(--bg-2))}
+.results__slowkb [data-heat="2"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 28%, var(--bg-2))}
+.results__slowkb [data-heat="3"] .results__slowkb-cap{fill:color-mix(in oklab, var(--warn) 40%, var(--bg-2))}
+.results__slowkb [data-heat] .results__slowkb-cap{stroke:color-mix(in oklab, var(--warn) 72%, var(--fg-0));stroke-width:2.5}
+.results__slowkb [data-slip] .results__slowkb-cap{stroke:var(--fg-0);stroke-width:3;stroke-dasharray:7 3}
+@media (forced-colors:active){
+  .results__slowkb-cap{fill:Canvas;stroke:CanvasText}
+  .results__slowkb [data-heat] .results__slowkb-cap{fill:Highlight}
+  .results__slowkb [data-heat] .results__slowkb-lbl{fill:HighlightText}
+}
 .results__metrics{display:flex;flex-wrap:wrap;gap:var(--space-2) var(--space-5)}
 .results__details .results__value{font-size:var(--fs-500)}
 .results__details .run-detail__chars{margin:0}
@@ -388,13 +407,17 @@
 /* A new personal best, said once, in the line over the speed: words in
    the ink, no pill and no picture. */
 .results--run .results__lead .results__pr{padding:0;background:transparent;color:var(--fg-0);border-radius:0;font-size:var(--fs-200)}
-.results--run .results__lead--best{margin-bottom:var(--space-1)}
+/* The label has a line of its own, with what it beat under it, at every
+   width; both wrap rather than run past the card. */
+.results--run .results__lead--best{flex-direction:column;flex-wrap:nowrap;gap:.15rem;margin-bottom:var(--space-1)}
+.results--run .results__lead--best > *{max-width:100%;overflow-wrap:anywhere}
+.results--run .results__lead--best .results__pr{white-space:normal}
 /* A flex line, so the space between the number and its unit is not a
    space of the number's size. The size follows the figure's length
    (--len, util/results-layout.js), so a speed to two places in any
    unit, "9,335.78 wph" included, fits a 320 px phone (release 257). */
 .results--run .results__title{
-  display:flex;align-items:baseline;justify-content:center;gap:.5rem;
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:0 .5rem;
   margin:0;font-size:clamp(min(4rem, 144vw / var(--len, 6)), min(24vw, 12svh, 144vw / var(--len, 6)), 6.75rem);font-weight:var(--fw-bold);
   line-height:1;letter-spacing:-.035em;
 }
@@ -609,7 +632,7 @@
    paintBestEffect): at the head's right side, behind its words, taking
    no room. */
 .results__head{position:relative;isolation:isolate}
-.results__fx{position:absolute;z-index:-1;inset-block-start:-1rem;inset-inline-end:0;width:min(240px,45%);pointer-events:none;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0)}
+.results__fx{will-change:transform;position:absolute;z-index:-1;inset-block-start:-1rem;inset-inline-end:0;width:min(240px,45%);pointer-events:none;line-height:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0)}
 .results__fx svg{width:100%;height:auto;overflow:visible}
 
 /* Letter practice's block (release 201; the owner's approval of 28

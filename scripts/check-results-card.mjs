@@ -61,6 +61,9 @@
         Standard keeps the time in Details, with the line under it; a
         layout with the time on the card has it there, and the card
         still fits at 360x640.
+     N. (release 323) A Service row in More about this run says what the
+        run earned in service points and the week's total, "+120 service
+        points, 1,840 this week", drawn with the card, not added after.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -122,7 +125,7 @@ const firstScreen = (p) => p.evaluate(() => {
   const bars = [".site-header", ".practice-bar"].map((s) => document.querySelector(s)).filter(Boolean)
     .filter((el) => ["sticky", "fixed"].includes(getComputedStyle(el).position))
     .map((el) => el.getBoundingClientRect().bottom);
-  const metric = (word) => [...document.querySelectorAll("#tt-results .results__head .results__metric")].find((m) => new RegExp(`^${word}$`).test(m.querySelector(".results__label")?.textContent.trim() || ""));
+  const metric = (word) => [...document.querySelectorAll("#tt-results .results__head .results__metric")].find((m) => word === "raw speed" ? m.dataset.measure === "raw" : new RegExp(`^${word}$`).test(m.querySelector(".results__label")?.textContent.trim() || ""));
   const buttons = [...document.querySelectorAll("#tt-results .results__actions > .results__btn")];
   const main = buttons.filter((b) => b.classList.contains("btn--primary") || b.hasAttribute("data-main"));
   const summary = document.querySelector("#tt-results-details > summary");
@@ -230,6 +233,23 @@ for (const size of [
   });
   chk(!!setupLine && setupLine.text === "10 words · English 1k", `A. ${size.name}: the line over the speed says the setup in words`, JSON.stringify(setupLine));
   chk(!!setupLine && setupLine.top >= s.floor - 1 && setupLine.bottom <= s.vh + 1 && setupLine.h <= setupLine.fs * 2.2 && !!s.parts.speed && setupLine.bottom <= s.parts.speed.top + 1, `A. ${size.name}: on one line, over the speed, on the first screen`, JSON.stringify([setupLine, s.parts.speed]));
+  /* Service (release 323): More about this run has a Service row that
+     says what the run earned and the week's total, drawn with the card
+     (it is in the page at once and stays where it was). The first
+     screen holds no more lines than it did. */
+  {
+    const at = () => p.evaluate(() => { const el = document.getElementById("tt-service-points"); if (!el) return null; const r = el.getBoundingClientRect(); return { text: el.textContent.trim(), top: Math.round(r.top - document.querySelector("#tt-results-details > summary").getBoundingClientRect().top), inRow: !!el.closest("#results-service-row"), inDetails: !!el.closest("#tt-results-details"), title: (el.closest(".results__row") || document).querySelector(".results__row-title")?.textContent.trim() }; });
+    const one = await at();
+    await p.waitForTimeout(400);
+    const two = await at();
+    /* What the run earned, from the profile: a run the gate types may earn
+       none (how fast a machine types it decides), and the row must say
+       which, exactly. */
+    const earned = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js?v=" + (window.__cssVersion || "")); const last = (m.getActive() || {}).serviceLast; return last ? (last.why ? -1 : Number(last.points) || 0) : null; }).catch(() => null);
+    const shape = earned < 0 ? /^No service points: / : earned > 0 ? /^\+\d[\d,]* service points?, \d[\d,]* this week$/ : /^No service points this run, \d[\d,]* this week$/;
+    chk(!!one && earned !== null && shape.test(one.text) && (!(earned > 0) || one.text.startsWith(`+${earned.toLocaleString("en-US")} `)) && one.inRow && one.inDetails && one.title === "Service", `N. ${size.name}: More about this run has a Service row: the run's service points, as the profile counted them, and the week's`, JSON.stringify({ ...one, earned }));
+    chk(!!one && !!two && one.text === two.text, `N. ${size.name}: and it is the same a moment later (it is in the card as drawn, not added after: check-service, I)`, JSON.stringify([one, two]));
+  }
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
   chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
   chk(/^\d+\.\d\d$/.test(s.speedText || "") && /^\d+\.\d%$/.test(s.accText || "") && /^\d+\.\d\d$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
@@ -793,6 +813,112 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   });
   await typeRun(p);
   chk((await line("tt-picture-invite")) === null, "N. a profile that chose a picture is never asked");
+  await ctx.close();
+}
+
+/* ── P. A new personal best has its line, and the Depot effect plays on ──
+   The label "New personal best" takes a line to itself, with what it beat
+   (the gain) under it, at every width from 320 to 1440 px and in both
+   themes, nothing cut off. And the effect a person wears plays to its end
+   through a card laid out again (a rank line, the crowd, a board's reply)
+   and under the fireworks, neither starting the other over (the owner,
+   December 5, 2026). A slow run, then a quicker one that beats it, with
+   the effect worn and the fireworks allowed under the browser's driver. */
+console.log("\nP. the personal best's own line, and the Depot effect");
+for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, "dark"], [768, "light"], [1280, "light"], [1280, "dark"], [1440, "light"]]) {
+  const phone = w < 640;
+  const tag = `${w}px ${theme}`;
+  const ctx = await browser.newContext({
+    viewport: { width: w, height: phone ? 844 : 900 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: phone ? 2 : 1,
+    serviceWorkers: "block", reducedMotion: "no-preference",
+  });
+  await ctx.addInitScript((t) => { window.__ttFireworks = true; try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(() => { try { localStorage.clear(); } catch {} });
+  const lineOf = () => p.evaluate(() => {
+    const pr = document.querySelector("#tt-results .results__pr"), gain = document.getElementById("tt-best-gain");
+    if (!pr) return null;
+    const r = (e) => e.getBoundingClientRect(), one = r(pr);
+    const lh = parseFloat(getComputedStyle(pr).lineHeight) || 16;
+    const box = (e) => { const b = r(e), cs = getComputedStyle(e); return { in: b.left >= -0.5 && b.right <= innerWidth + 0.5, clip: e.scrollWidth <= e.clientWidth + 1, ell: cs.textOverflow === "ellipsis" }; };
+    return {
+      text: pr.textContent.trim(), oneLine: one.height < lh * 1.6, gain: gain ? gain.textContent.trim() : "",
+      under: gain ? r(gain).top >= one.bottom - 1 && r(gain).top > one.top + one.height / 2 : null,
+      own: gain ? !(r(gain).top < one.bottom - 1 && r(gain).left > one.left) : true,
+      boxes: [box(pr), ...(gain ? [box(gain)] : [])], page: document.documentElement.scrollWidth - innerWidth,
+    };
+  });
+  await typeRun(p, { wrong: false });
+  const a = await lineOf();
+  chk(a && a.text === "New personal best" && a.oneLine && a.boxes.every((b) => b.in && b.clip && !b.ell) && a.page <= 0, `P. ${tag}: a first best is one line, whole, inside the card`, JSON.stringify(a));
+  /* Wear a Coin shower, then beat it: the label, and under it what it beat. */
+  await p.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), outfit: ["effect-coins"] }; x.depot = { bought: { "effect-coins": { at: "2026-11-01T00:00:00Z", price: 50 } }, banked: {}, drops: {} }; return x; });
+    m.updateActive((x) => { for (const b of Object.values(x.testBests || {})) { b.wpm = 5; if (b.nc != null) b.ms = b.nc / 5 / 5 * 60000; } return x; });
+  });
+  const fxP = p.waitForSelector("#tt-results .results__fx", { state: "attached", timeout: 20000 }).catch(() => null);
+  await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });
+  await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+  await p.waitForFunction(() => window.__tt && window.__tt.target && !/^Loading/.test(document.getElementById("tt-hint").textContent));
+  await p.click(".tt-stage").catch(() => {});
+  const t = await p.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await p.keyboard.type(t, { delay: 60 });
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
+  await fxP;
+  const b = await lineOf();
+  chk(b && b.text === "New personal best" && b.oneLine && !!b.gain && b.under && b.own && b.boxes.every((x) => x.in && x.clip && !x.ell) && b.page <= 0, `P. ${tag}: the label has a line to itself and what it beat is under it, nothing cut off`, JSON.stringify(b));
+  /* The effect: lay the card out again mid-play, as a later line does. */
+  const fx = await p.evaluate(async () => {
+    const node = document.querySelector("#tt-results .results__fx");
+    if (!node) return null;
+    window.__fxNode = node;
+    const live = () => node.getAnimations({ subtree: true });
+    const before = live(), ct1 = before.length ? Math.min(...before.map((a) => a.currentTime)) : null;
+    window.dispatchEvent(new Event("gt:results-card"));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const cur = document.querySelector("#tt-results .results__fx");
+    const after = cur ? cur.getAnimations({ subtree: true }) : [];
+    const ct2 = after.length ? Math.min(...after.map((a) => a.currentTime)) : null;
+    return { same: cur === node, n1: before.length, n2: after.length, ct1, ct2, play: node.querySelector("svg")?.getAttribute("data-fx") || "", fw: !!document.querySelector(".tt-fireworks canvas") };
+  });
+  chk(fx && fx.same && fx.play === "play" && fx.n1 > 0 && fx.n2 === fx.n1 && fx.ct2 !== null && fx.ct2 >= fx.ct1, `P. ${tag}: a card laid out again keeps the effect, and it goes on from where it was`, JSON.stringify(fx));
+  chk(fx && fx.fw, `P. ${tag}: the fireworks are over the page while it plays`, JSON.stringify(fx));
+  /* It plays to its end, on screen, with the fireworks still going, then holds. */
+  await p.waitForFunction(() => { const n = document.querySelector("#tt-results .results__fx"); return !!n && n.getAnimations({ subtree: true }).every((a) => a.playState === "finished") || (n && n.getAnimations({ subtree: true }).length === 0); }, null, { timeout: 12000 }).catch(() => {});
+  const end = await p.evaluate(() => {
+    const n = document.querySelector("#tt-results .results__fx");
+    const r = n && n.getBoundingClientRect();
+    return { same: n === window.__fxNode, shown: !!r && r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth, still: n ? n.getAnimations({ subtree: true }).every((a) => a.playState === "finished") : false };
+  });
+  chk(end.same && end.shown && end.still, `P. ${tag}: the effect ran to its end on the same node, and stays on the card`, JSON.stringify(end));
+  chk(errs.length === 0, `P. ${tag}: no page errors`, errs.join(" | "));
+  if (process.env.SHOTS) await p.screenshot({ path: `${process.env.SHOTS}/pb-${w}-${theme}.png` });
+  await ctx.close();
+}
+{
+  /* With reduced motion: the still frame only, even through a layout. */
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
+  await ctx.addInitScript(() => { window.__ttFireworks = true; });
+  const p = await ctx.newPage();
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(async () => {
+    try { localStorage.clear(); } catch {}
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), outfit: ["effect-coins"] }; x.depot = { bought: { "effect-coins": { at: "2026-11-01T00:00:00Z", price: 50 } }, banked: {}, drops: {} }; return x; });
+  });
+  await typeRun(p, { wrong: false });
+  await p.waitForSelector("#tt-results .results__fx", { state: "attached", timeout: 10000 }).catch(() => {});
+  const rm = await p.evaluate(async () => {
+    window.dispatchEvent(new Event("gt:results-card"));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const n = document.querySelector("#tt-results .results__fx");
+    return { fx: !!n, play: n ? n.querySelector("svg").getAttribute("data-fx") : "", anims: n ? n.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length : -1, fw: !!document.querySelector(".tt-fireworks") };
+  });
+  chk(rm.fx && !rm.play && rm.anims === 0 && !rm.fw, "P. with reduced motion the effect is its still frame, through a new layout too, and no fireworks", JSON.stringify(rm));
   await ctx.close();
 }
 

@@ -12,6 +12,7 @@
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { icon } from "../util/icons.js";
 
+const nWords = (n) => `${n} ${n === 1 ? "word" : "words"}`;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* Bonus words: an ordinary target with a box around it; the word names
@@ -306,7 +307,7 @@ export default {
         return {
           score, count: caught, missed,
           title: out.title || (out.quit ? "Round ended" : "Round over"),
-          rows: [["Caught", String(caught)], ["Missed", String(missed)], ["Longest combo", String(bestCombo)]],
+          rows: [["Caught", nWords(caught)], ["Missed", nWords(missed)], ["Longest combo", String(bestCombo)]],
         };
       },
       destroy() { stage.classList.remove("gx-catch", "is-frozen"); },

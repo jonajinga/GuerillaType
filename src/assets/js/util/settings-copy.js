@@ -1372,10 +1372,16 @@ const SOUND = {
           label: "Sound theme",
           shortLabel: "Key sound",
           startLabel: "Key sound",
-          hint: "A sound for each key you press. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.",
+          hint: "A sound for each key you press. Your keyboard sounds the way the keyboard you built in the workbench feels, and its case colors the tone. The sounds made in your browser download nothing. A recorded set downloads one small file from this site the first time it is chosen. Pick one, then press Play a sample or type in the box below to hear it.",
           guide: "sound-settings",
           oldNames: [],
           choicesFrom: "src/_data/soundThemes.js",
+        },
+        "pref-soundRelease": {
+          label: "Sound as a key comes up",
+          hint: "With the key sound Your keyboard, each key makes a quieter sound as it comes up. Turn this off to hear only the keys going down. Shown only when Your keyboard is the key sound.",
+          guide: "sound-settings",
+          oldNames: [],
         },
         "pref-errorSound": {
           label: "Error sound",
@@ -1411,7 +1417,7 @@ const SOUND = {
         },
         "pref-haptics": {
           label: "Buzz on a mistake",
-          hint: "A short buzz when you press a wrong key, on a phone that can buzz. It works with the sound off.",
+          hint: "A short buzz when you press a wrong key, on a phone that can buzz. It works with the sound off. With the key sound Your keyboard, each key buzzes in a pattern for its feel.",
           guide: "sound-settings",
           oldNames: [],
         },
@@ -1539,10 +1545,11 @@ const KEYBOARD = {
         "pref-keyboardLabels": {
           label: "Key labels",
           shortLabel: "Labels",
-          hint: "Follow the Shift key shows each key's Shift character while you hold Shift. Blank keys help you learn the keys without reading them.",
+          hint: "Fading leaves a key blank once Stats shows you have learned it, and brings its label back when you start to miss it. Follow the Shift key shows each key's Shift character while you hold Shift.",
           guide: "keyboard-settings",
           oldNames: [],
           choices: [
+            { value: "fading", label: "Fading" },
             { value: "lower", label: "Lowercase" },
             { value: "upper", label: "Capitals" },
             { value: "shift", label: "Follow the Shift key", short: "Shift" },
@@ -1564,6 +1571,38 @@ const KEYBOARD = {
         "pref-keyboardFingerColors": {
           label: "Color-code keyboard by finger",
           hint: "Tints each key with its finger's color, adds a legend strip, and pulses the next key when the keyboard lights it. Requires the virtual keyboard to be on.",
+          guide: "keyboard-settings",
+          oldNames: [],
+        },
+        "pref-keyboardStill": {
+          label: "Keep the keyboard still",
+          shortLabel: "Keep it still",
+          hint: "A mistake on the on-screen keyboard shows as a steady mark that does not shake, and the next key does not pulse. A device set to reduce motion gets this already. Only matters while the on-screen keyboard is on.",
+          guide: "keyboard-settings",
+          oldNames: [],
+        },
+        "pref-plainKeyboard": {
+          label: "Use the plain keyboard",
+          shortLabel: "Plain keyboard",
+          hint: "The keyboard on your desk, if you have one, gives its keycap and case colors to the on-screen keyboard and to the key map in Stats. Turn this on to keep both plain.",
+          guide: "keyboard-settings",
+          oldNames: [],
+        },
+        "pref-keyboardEffects": {
+          label: "Lights while you type",
+          shortLabel: "Lights while typing",
+          hint: "Calm keeps your keyboard to its quiet lights during a test: the next key, a glow where you press, a fading trail, finger zones and Heat. Any other light rests on Steady until the test ends. Effects lets every light play. The workbench always plays the light you chose, and none moves when motion is reduced.",
+          guide: "keyboard-settings",
+          oldNames: [],
+          choices: [
+            { value: "calm", label: "Calm", short: "Calm" },
+            { value: "effects", label: "Effects", short: "Effects" },
+          ],
+        },
+        "pref-keyboardHidden": {
+          label: "Hide the keyboard while I type",
+          shortLabel: "Hide it while typing",
+          hint: "The keyboard goes out of sight with your first key, and comes back at a mistake until you type two seconds without one.",
           guide: "keyboard-settings",
           oldNames: [],
         },

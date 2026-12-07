@@ -21,7 +21,7 @@ pageSlug: ranks
     that says to type a test first. -#}
 {% import "partials/apple.njk" as apple %}
 <div class="ranks-page">
-{{ apple.title("Ranks", { back: "You", backHref: "/menu/you/", lede: (ranks.length | num) + " ranks, from " + rankRules.first + " to " + rankRules.last + ". Each is a band of levels, and your level is your measured speed.", info: { label: "About the ranks", guide: "xp-and-levels", tip: true } }) }}
+{{ apple.title("Ranks", { back: "You", backHref: "/menu/you/", lede: (ranks.length | num) + " ranks, from " + rankRules.first + " to " + rankRules.last + ". Each is a band of levels. Ten runs earn one, and you keep it.", info: { label: "About the ranks", guide: "xp-and-levels", tip: true } }) }}
 
 <div class="glist ap-rows ranks-groups">
   <section class="glist__group" aria-labelledby="ranks-you-title">
@@ -32,7 +32,9 @@ pageSlug: ranks
       <span class="ranks-you__text">
         <span class="ranks-you__name" data-ranks-you-name></span>
         <span class="ranks-you__line" data-ranks-you-level></span>
+        <span class="ranks-you__line" data-ranks-you-pace hidden></span>
         <span class="ranks-you__line" data-ranks-you-next></span>
+        <span class="ranks-you__line" data-ranks-you-held></span>
       </span>
     </div>
     <p class="ranks-you__none" data-ranks-none>Your rank shows here after a few runs of {{ rankRules.paceSeconds }} seconds or more. <a href="/">Type a test</a></p>
@@ -54,15 +56,19 @@ pageSlug: ranks
 
   <section class="glist__group" aria-labelledby="ranks-how-title">
     <h2 class="glist__title" id="ranks-how-title">What it takes</h2>
-    <ul class="glist__rows ranks-how">
-      <li><p class="glist__row">Each level is {{ rankRules.step }} wpm of measured speed: level {{ rankRules.example.level }} is {{ rankRules.example.from }} up to {{ rankRules.example.to }} wpm.</p></li>
-      <li><p class="glist__row">Measured speed is how fast you type the common words of your language, with each mistake costing the time it takes to fix it.</p></li>
-      <li><p class="glist__row">It reads your last {{ rankRules.presses | num }} key presses, so it rises as you improve and falls if you slip. One bad run moves it only a little, and time away changes nothing.</p></li>
-      <li><p class="glist__row">Your rank follows your level up and down. You keep a level until your speed falls under it by more than {{ rankRules.hold }} wpm or {{ rankRules.holdPercent }} percent of your speed, whichever is larger.</p></li>
-    </ul>
+    <table class="fact-table ranks-how">
+      <caption class="visually-hidden">What it takes to rise in rank</caption>
+      <thead class="visually-hidden"><tr><th scope="col">Part</th><th scope="col">How it works</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Level</th><td>Each level is {{ rankRules.step }} wpm of measured speed: level {{ rankRules.example.level }} is {{ rankRules.example.from }} up to {{ rankRules.example.to }} wpm.</td></tr>
+        <tr><th scope="row">Speed</th><td>How fast you type the common words of your language, with each mistake costing the time it takes to fix it.</td></tr>
+        <tr><th scope="row">Reads</th><td>Your last {{ rankRules.presses | num }} key presses, so it rises as you improve and falls if you slip. One bad run moves it only a little, and time away changes nothing.</td></tr>
+        <tr><th scope="row">Rank</th><td>You earn a rank with {{ rankRules.keptRuns }} runs at its first level or above, and keep it for good. Your level still follows your speed, and a line under your rank shows it.</td></tr>
+      </tbody>
+    </table>
   </section>
 
-  {%- set whereMore = "Signed in, your rank comes before your codename in your picture's menu, in the Field Post, in duels and on your public page, beside it in friends lists, and after it on the leaderboards. Its insignia shows once: before the rank's name, or as a patch at the lower left of your picture. Beside other people's codenames, a rank comes from their ranked runs on the boards, or else from the level their public page shows." if site.accounts.enabled else "" %}
+  {%- set whereMore = "Signed in, your rank comes before your codename in your picture's menu, in the Field Post, in duels and on your public page, beside it in friends lists, and after it on the leaderboards. Its insignia shows once: before the rank's name, or as a patch at the lower left of your picture. Beside other people's codenames, a rank is the one their account keeps, or else the rank of their public page's level." if site.accounts.enabled else "" %}
   <section class="glist__group" id="ranks-where" aria-labelledby="ranks-where-title">
     <h2 class="glist__title" id="ranks-where-title">Where your rank shows</h2>
     <ul class="glist__rows">

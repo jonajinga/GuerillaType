@@ -9,7 +9,7 @@
    (profiles.js KEEP_ON_RESET). */
 
 import { getActive, updateActive } from "../profiles.js";
-import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt } from "../engine/quarters.js";
+import { build, buyThing, setPlace, buyLook, setKind, setStyle, buyFrame, setArt, thingById, frameById, FREE_FRAME, PREFIX, chooseFirstPet, setPetLook } from "../engine/quarters.js";
 import { myLedger } from "./my-outfit.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 
@@ -106,4 +106,26 @@ export function buyQuartersFrame(id, now = new Date()) {
   if (out.ok) announce();
   return { ok: out.ok, reason: out.reason, balance: out.balance, price: out.price };
 }
+/* The first pet, free, and its name (release 308, WQ9): kept in the
+   preferences, never as a purchase. true when kept. */
+export const chooseFirstPetNow = (animal, name) => { const p = getActive(); return !!p && savePrefsQ(chooseFirstPet(p, animal, name, myKeyboards(p), countryWorn(p))); };
+/* Change a pet's name, coat, home, cloth or collar, each from the site's
+   lists. true when kept. */
+export const choosePetLook = (animal, patch) => { const p = getActive(); return !!p && savePrefsQ(setPetLook(p, animal, patch)); };
+
 export const chooseArt = (patch, isPiece = null) => { const p = getActive(); return !!p && savePrefsQ(setArt(p, patch, isPiece)); };
+
+/* A thing or frame sold back (release 302, WQ5) leaves the place it
+   held: its place is cleared, or the Art place goes back to the plain
+   wood frame. Only where it was; another thing's place is not touched.
+   true when kept (or when nothing needed doing). */
+export function clearPlacedKey(key) {
+  const p = getActive();
+  if (!p || typeof key !== "string" || !key.startsWith(PREFIX)) return false;
+  const id = key.slice(PREFIX.length);
+  const places = (p.preferences && p.preferences.quarters && p.preferences.quarters.places) || {};
+  const t = thingById(id);
+  if (t) return places[t.place] === id ? placeThing(t.place, null) : true;
+  if (frameById(id)) return (places.art && places.art.frame) === id ? chooseArt({ frame: FREE_FRAME }) : true;
+  return true;
+}

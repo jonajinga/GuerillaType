@@ -912,6 +912,22 @@ await category("Keyboard", async () => {
     await openPractice();
     return [await attr("html", "data-finger-colors") === null && !(await seen(".live-kb__legend")), "no finger tints and no legend"];
   } });
+  await setting("Keep the keyboard still, on", "pref-keyboardStill", { click: true }, { path: "p.keyboardStill", value: true, before: withKeyboard, effect: async () => {
+    await openPractice();
+    return [await page.evaluate(() => document.getElementById("tt-live-keyboard").hasAttribute("data-still")), "the keyboard is marked still, so a mistake shows without a shake"];
+  } });
+  await setting("Hide the keyboard while I type, on", "pref-keyboardHidden", { click: true }, { path: "p.keyboardHidden", value: true, before: withKeyboard, effect: async () => {
+    await openPractice(); await useText("abc");
+    const before = await attr("#tt-live-keyboard", "data-veil");
+    await page.keyboard.type("a"); await page.waitForTimeout(100);
+    const during = await attr("#tt-live-keyboard", "data-veil");
+    return [before === null && during === "hidden", "the keyboard shows until the first key, then goes out of sight", JSON.stringify({ before, during })];
+  } });
+
+  await setting("Use the plain keyboard, on", "pref-plainKeyboard", { click: true }, { path: "p.plainKeyboard", value: true, before: withKeyboard, effect: async () => {
+    await openPractice();
+    return [!(await attr("#tt-live-keyboard", "data-skin")), "the keyboard under the text wears no skin"];
+  } });
 
   /* The two settings of this device, on a phone. */
   await setting("This device has a physical keyboard", "pref-physicalKeyboard", { click: true }, { path: "p.physicalKeyboard", value: true, effect: async () => {

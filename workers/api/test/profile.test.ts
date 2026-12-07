@@ -204,7 +204,7 @@ describe("public profile: the parts a person chooses (release 23)", () => {
       pinned: ["ten-k-chars", "not-earned"],
       fav: { book: "emma", layout: "dvorak", lang: "pl", mods: ["backward", "a b"], note: "hello" },
     });
-    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false });
+    expect(s.show).toEqual({ records: false, activity: true, library: true, achievements: true, favorites: true, curve: false, ranks: false, quarters: false, keyboard: false, service: false });
     expect(s.bests).toEqual({});
     expect(s.library).toEqual([{ s: "emma", n: 12, r: true }, { s: "persuasion", n: 0 }]);
     expect(s.ach).toEqual(["first-session", "ten-k-chars"]);
@@ -266,6 +266,16 @@ describe("public profile: the picture (release 38)", () => {
 });
 
 describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
+  it("keeps a wallpaper and a flooring in their own places, and drops any other id (release 288)", () => {
+    const places = (pl: Record<string, unknown>) => cleanSummary({ show: { quarters: true }, quarters: { step: 3, kind: "field", places: pl } }).quarters!.places;
+    expect(places({ wallpaper: "wall-camo", flooring: "floor-herring" })).toEqual({ wallpaper: "wall-camo", flooring: "floor-herring" });
+    // A flooring is not a wallpaper, and a made-up id, a number or a wall thing is dropped.
+    expect(places({ wallpaper: "floor-tile", flooring: "wall-stone" })).toEqual({});
+    expect(places({ wallpaper: "wall-nothing", flooring: 7 })).toEqual({});
+    expect(places({ wallpaper: "wall-clock", flooring: "floor-mat" })).toEqual({});
+    // The Wall and Floor places keep to their own things.
+    expect(places({ wall: "wall-stone", floor: "floor-reed" })).toEqual({});
+  });
   it("keeps the step, the kind, the style and each place as ids from the quarters' lists, only when it is on", () => {
     const on = cleanSummary({ show: { quarters: true }, quarters: {
       step: 2, kind: "field", style: "style-treehut", since: "2026-11-20", day: "2026-11-28", note: "hi",
@@ -326,5 +336,120 @@ describe("public profile: the curve and the places (release 36)", () => {
     await call("PUT", "/me/public", me.h, { profileId: PROFILE, summary: { show: { records: true, ranks: true } } });
     const on = await (await call("GET", `/u/${me.u.handle}`, anonHeaders())).json<any>();
     expect(on.ranks.map((e: any) => [e.board, e.period, e.rank, e.total])).toEqual([["time-30", wk, 2, 2]]);
+  });
+});
+
+describe("public profile: your keyboard (release 303)", () => {
+  it("keeps a keyboard id only while Show my keyboard is on, and only a keyboard's id", () => {
+    const kb = (show: Record<string, boolean>, keyboard: unknown) => cleanSummary({ show, keyboard }).keyboard;
+    expect(kb({ keyboard: true }, "keyboard-form-60")).toBe("keyboard-form-60");
+    // Off, an item that is no keyboard, or a made-up id, leaves it out.
+    expect(kb({ keyboard: false }, "keyboard-form-60")).toBeUndefined();
+    expect(kb({ keyboard: true }, "frame-rope")).toBeUndefined();
+    expect(kb({ keyboard: true }, "keyboard-nothing")).toBeUndefined();
+    expect(kb({ keyboard: true }, 7)).toBeUndefined();
+    // The desk place goes with it: turned off, the quarters part no longer names the keyboard.
+    const q = (on: boolean) => cleanSummary({ show: { quarters: true, keyboard: on }, quarters: { step: 3, kind: "field", places: { keyboard: "keyboard-form-60" } } }).quarters!.places;
+    expect(q(true)).toEqual({ keyboard: "keyboard-form-60" });
+    expect(q(false)).toEqual({});
+  });
+});
+
+describe("public profile: the active build (release K7)", () => {
+  const build = (show: boolean, b: unknown) => cleanSummary({ show: { keyboard: show }, build: b }).build;
+  const good = { name: "Evening", settings: { form: "split", feel: "tactile", depth: "deep", legend: { size: "large", position: "front", shifted: true }, light: { mode: "wave", color: "blue", color2: "violet", brightness: "bright", speed: "fast" }, underglow: "amber" }, parts: ["keyboard-caps-olive", "keyboard-case-walnut", "keyboard-profile-round", "keyboard-artisan-gorilla", "keyboard-cable-red", "keyboard-rest-walnut", "keyboard-mat-sand", "keyboard-voice-deep", "keyboard-lights-wave"] };
+  it("keeps the build only while Show my keyboard is on", () => {
+    expect(build(true, good)).toEqual(good);
+    expect(build(false, good)).toBeUndefined();
+    expect(cleanSummary({ build: good }).build).toBeUndefined();
+  });
+  it("is well under 1 KB at its largest", () => {
+    expect(JSON.stringify(build(true, good)).length).toBeLessThan(1024);
+  });
+  it("takes the name only from the site's list, never words", () => {
+    expect(build(true, { ...good, name: "<b>Mine</b>" })).toBeUndefined();
+    expect(build(true, { ...good, name: 7 })).toBeUndefined();
+    expect(build(true, "Everyday")).toBeUndefined();
+    expect(build(true, [good])).toBeUndefined();
+  });
+  it("drops what the schema does not allow and keeps the rest", () => {
+    const b = build(true, { name: "Everyday", settings: { form: "triangle", feel: "clicky", extra: "x", legend: { size: "huge", position: "front", shifted: "yes" }, light: { mode: "disco", color: "pink", brightness: "bright" }, underglow: 5 }, parts: [] })!;
+    expect(b.settings).toEqual({ feel: "clicky", legend: { position: "front" }, light: { brightness: "bright" } });
+  });
+  it("keeps only parts the site sells, one of each kind, and no ids that are not parts", () => {
+    const b = build(true, { name: "Everyday", settings: {}, parts: ["keyboard-caps-olive", "keyboard-caps-navy", "keyboard-form-60", "frame-rope", "keyboard-nothing", 7, "<b>", "keyboard-case-silver"] })!;
+    expect(b.parts).toEqual(["keyboard-caps-olive", "keyboard-case-silver"]);
+  });
+  it("reads a sold light the build does not wear as Steady", () => {
+    const b = build(true, { name: "Everyday", settings: { light: { mode: "ripple", color: "blue" } }, parts: [] })!;
+    expect(b.settings).toEqual({ light: { color: "blue" } });
+    const worn = build(true, { name: "Everyday", settings: { light: { mode: "ripple" } }, parts: ["keyboard-lights-ripple"] })!;
+    expect(worn.settings).toEqual({ light: { mode: "ripple" } });
+  });
+  it("reaches the public page through publish and GET /u/:handle", async () => {
+    const { u, h } = await signIn();
+    const summary = { streakDays: 1, bests: {}, achievements: 0, activity: {}, show: { keyboard: true }, build: good };
+    expect((await call("PUT", "/me/public", h, { profileId: PROFILE, summary })).status).toBe(200);
+    const p = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(p.summary.build).toEqual(good);
+  });
+});
+
+describe("public profile: the pet (release 308, WQ9)", () => {
+  const pet = (places: Record<string, unknown>, look?: unknown, show = true) => cleanSummary({ show: { quarters: show }, quarters: { step: 3, kind: "field", places, pet: look } }).quarters;
+  it("keeps the pet in the Pet's bed place with its looks, each from the site's lists", () => {
+    const q = pet({ pet: "animal-cat" }, { name: "Pepper", coat: "plain", home: "cushion", cloth: "stars", collar: "blue" })!;
+    expect(q.places).toEqual({ pet: "animal-cat" });
+    expect(q.pet).toEqual({ name: "Pepper", coat: "plain", home: "cushion", cloth: "stars", collar: "blue" });
+  });
+  it("replaces a name that is not on the list, a coat, a home or a cloth that is not offered, and a home the pet does not live in", () => {
+    const q = pet({ pet: "animal-dog" }, { name: "Hotdog <b>", coat: "plaid", home: "tank", cloth: "lava", collar: "ultraviolet" })!;
+    expect(q.pet!.name).not.toBe("Hotdog <b>");
+    expect(q.pet).toMatchObject({ cloth: "teal" });
+    expect(q.pet!.home).not.toBe("tank");
+    expect(q.pet!.coat).not.toBe("plaid");
+  });
+  it("has no pet part with no pet in the place, and none when Show my quarters is off", () => {
+    expect(pet({ shelf: "shelf-brass" }, { name: "Pepper" })!.pet).toBeUndefined();
+    expect(pet({ pet: "pet-dog" }, { name: "Pepper" })!.pet).toBeUndefined();
+    expect(pet({ pet: "animal-cat" }, { name: "Pepper" }, false)).toBeUndefined();
+  });
+  it("keeps an earned pet too, since it is counted from the profile and not bought", () => {
+    expect(pet({ pet: "animal-owl" }, {})!.places).toEqual({ pet: "animal-owl" });
+  });
+});
+
+describe("public profile: your service points (release 323)", () => {
+  const rows = async (userId: string, week: string) => {
+    const at = new Date().toISOString();
+    await env.DB.batch([
+      env.DB.prepare("INSERT OR REPLACE INTO service_points (period, user_id, pts, ms, runs, at) VALUES (?, ?, 1840, 1900000, 12, ?)").bind(week, userId, at),
+      env.DB.prepare("INSERT OR REPLACE INTO service_points (period, user_id, pts, ms, runs, at) VALUES ('all', ?, 52300, 54000000, 400, ?)").bind(userId, at),
+    ]);
+  };
+  it("keeps the switch as a part, on unless the person turned it off", () => {
+    expect(cleanSummary({ show: { service: true } }).show!.service).toBe(true);
+    expect(cleanSummary({ show: { service: false } }).show!.service).toBe(false);
+    expect(cleanSummary({ show: {} }).show!.service).toBe(false);
+  });
+  it("adds this week's and all time's points, from the service's own count, only while Show my service points is on", async () => {
+    const { weekOf } = await import("../../../src/assets/js/engine/service.js");
+    const { ensureService } = await import("../src/lb/service.js");
+    const { u, h } = await signIn();
+    await ensureService(env);
+    await rows(u.id, weekOf(Date.now()));
+    const put = (service: boolean) => call("PUT", "/me/public", h, { profileId: PROFILE, summary: { streakDays: 1, show: { service } } });
+    expect((await put(true)).status).toBe(200);
+    const on = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(on.service).toEqual({ week: 1840, all: 52300 });
+    // A figure the browser publishes is never read: only the service's own rows are.
+    expect((await put(false)).status).toBe(200);
+    const off = await (await call("GET", `/u/${u.handle}`, anonHeaders())).json<any>();
+    expect(off.service).toBeUndefined();
+    // Nothing counted yet reads as zero, not as missing.
+    const other = await signIn();
+    await call("PUT", "/me/public", other.h, { profileId: "11111111-2222-4333-8444-666666666666", summary: { streakDays: 1, show: { service: true } } });
+    const none = await (await call("GET", `/u/${other.u.handle}`, anonHeaders())).json<any>();
+    expect(none.service).toEqual({ week: 0, all: 0 });
   });
 });

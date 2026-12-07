@@ -184,6 +184,9 @@ export const PAGES = [
      and 6), in both builds, as a new visitor meets them: no coins yet,
      the gear on sale today, and nothing in the Cache. */
   { slug: "you-depot", url: "/you/depot/", builds: BOTH },
+  /* The workbench (release K3): the keyboard, a line to type on, the
+     build's name, one button and the parts' rows closed. */
+  { slug: "keyboard", url: "/keyboard/", builds: BOTH },
   { slug: "you-cache", url: "/you/cache/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
@@ -222,6 +225,10 @@ export const PAGES = [
   { slug: "game-boards", url: "/leaderboards/games/", builds: ON },
   /* The endless runs' boards: an empty board, as the game boards'. */
   { slug: "endless-boards", url: "/leaderboards/endless/", builds: ON },
+  /* Service, the effort board (release 311): your week from the
+     profile, the board (empty here, as calm never meets the service),
+     and its rules. */
+  { slug: "service-board", url: "/leaderboards/service/", builds: ON },
   /* Most improved (release 54, 54.3 A): Play's Most improved row. */
   { slug: "most-improved", url: "/most-improved/", builds: ON },
   /* The weekly hour (release 63): Play's Weekly hour row. */

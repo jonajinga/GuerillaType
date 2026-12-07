@@ -775,8 +775,14 @@ await pageG.evaluate(async () => {
   });
 });
 await pageG.goto(B + "/custom/", { waitUntil: "domcontentloaded" });
-const seeded = await pageG.waitForSelector(".saved-item", { timeout: 30000 }).then(() => true).catch(() => false);
-if (!seeded) await bail("G. the bundled sample seeded itself into an empty list");
+/* Since release 191 the sample is an offer on a first visit, and is stored
+   only when the person keeps it or starts typing it: Keep stores it under
+   an id the app mints. */
+const offered = await pageG.waitForSelector('#text-sample-offer [data-action="sample-keep"]', { timeout: 30000 }).then(() => true).catch(() => false);
+if (!offered) await bail("G. the bundled sample is offered on a first visit to an empty list");
+await pageG.click('#text-sample-offer [data-action="sample-keep"]');
+const seeded = await pageG.waitForFunction(() => JSON.parse(localStorage.getItem("tt:custom-texts") || "[]").some((x) => x && x.sample), null, { timeout: 30000 }).then(() => true).catch(() => false);
+if (!seeded) await bail("G. keeping the offered sample stores it under an id the app minted");
 const sample = await pageG.evaluate(() => {
   const list = JSON.parse(localStorage.getItem("tt:custom-texts") || "[]");
   const it = list.find((x) => x && x.sample) || list[0] || null;

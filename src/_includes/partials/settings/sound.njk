@@ -11,8 +11,8 @@
         panel changes. -#}
     {{ row.toggle("pref-soundMuted") }}
     {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
-    {% call row.select("pref-soundTheme", { describedby: "pref-soundTheme-credit" }) %}
-          {% for s in soundThemes %}{% if s.kind == "off" %}
+    {% call row.select("pref-soundTheme", { describedby: "pref-soundTheme-credit-text" }) %}
+          {% for s in soundThemes %}{% if s.kind == "off" or s.kind == "keyboard" %}
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endif %}{% endfor %}
           <optgroup label="Made in your browser">
@@ -22,9 +22,11 @@
             {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
           </optgroup>
     {% endcall %}
-    {# The credit for the recorded set that is chosen, and word if its
-       file could not be loaded. Filled by settings-boot.js. #}
-    <p class="settings-note sound-credit" id="pref-soundTheme-credit" role="status" hidden></p>
+    {# The credit for the recorded set that is chosen, one line ("Sound by
+       ..."), with its source and license in the i box beside it; or, when
+       its file could not be loaded, "Did not load. Playing Click." Filled
+       by settings-boot.js (release 296). #}
+    <p class="settings-note sound-credit" id="pref-soundTheme-credit" role="status" hidden><span id="pref-soundTheme-credit-text"></span><a class="info-btn info-btn--hang" id="pref-soundTheme-info" href="/guide/#settings" data-opens="sound-rights" aria-haspopup="dialog" aria-label="About this sound's source and license" hidden>{% inlineSvg "info" %}</a></p>
     <div class="settings__row glist__row" data-kind="custom">
       <input type="text" id="sound-preview" class="sound-preview" placeholder="Type here to try the sound" autocomplete="off" aria-label="Type here to try the sound">
       <button type="button" class="btn btn--small" id="sound-sample">{% inlineSvg "play" %}Play a sample</button>
@@ -34,6 +36,9 @@
           <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
           {% endfor %}
     {% endcall %}
+    {#- The quieter sound as a key comes up, with Your keyboard only
+        (settings-boot.js shows the row when that is the key sound). -#}
+    {{ row.toggle("pref-soundRelease", { row: 'id="pref-soundRelease-row" hidden' }) }}
     {{ row.toggle("pref-errorSoundAlone") }}
     {{ row.range("pref-soundVolume", { min: 0, max: 100, step: 5, value: 50 }) }}
     {{ row.select("pref-timeWarning") }}
@@ -71,4 +76,5 @@
     {{ row.range("pref-bgVolume", { min: 0, max: 100, step: 5, value: 30, out: true }) }}
     {{ row.toggle("pref-bgFirstKey") }}
   {{ row.endgroup("background-sound") }}
+  {% infoSheet "sound-rights", "About this sound", "settings" %}<p id="sound-rights-text">Where the chosen recorded sound comes from, and the license that lets this site use it.</p>{% endinfoSheet %}
 </section>

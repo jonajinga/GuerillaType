@@ -329,6 +329,27 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     <div class="glist" id="mission-log-months-box" hidden><section class="glist__group" aria-labelledby="mission-log-months-h"><h4 class="glist__title" id="mission-log-months-h">By month</h4><ul class="glist__rows" id="mission-log-months" role="list"></ul></section></div>
   </section>
 
+  {# Service (release 311; engine/service.js): the effort count, apart
+     from ranks and levels. A point for each second of active typing, a
+     point off for each percent of accuracy under 100, nothing under 85%.
+     Your weeks, your last run in plain words, and the next milestone.
+     stats/service-view.js fills it from the profile, in both builds. #}
+  <section class="stats-section" id="service">
+    {{ head("service-title", "Service", "service", "Service") }}
+    <div class="glist"><div class="glist__rows" id="service-tiles">
+      {{ fig("This week", "svc", "week", "0 service points", "weekSub", "") }}
+      {{ fig("Last week", "svc", "last", "0 service points") }}
+      {{ fig("All time", "svc", "all", "0 service points", "allSub", "") }}
+      {{ fig("Your last run", "svc", "run", "None yet", "runSub", "") }}
+      {#- The board itself, with accounts: its page is reached from here
+          and from Change board on the leaderboards. -#}
+      {%- if site.accounts.enabled %}
+      <a class="glist__row" id="service-board-link" href="/leaderboards/service/"><span class="glist__label">Service board</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+      {%- endif %}
+    </div></div>
+    <p class="tt-goal stats-goal" id="service-next"><span class="tt-goal__text" data-svc-next></span><span class="tt-goal__bar" aria-hidden="true"></span></p>
+  </section>
+
   {#- Lessons (release 255, C4): one row a lesson, most recent first,
       with its latest result, its best, whether it is passed, and an
       arrow for the way its speed is going (stats/viz-lesson-trends.js).

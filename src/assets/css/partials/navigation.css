@@ -425,6 +425,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 .pm-card__name > *{vertical-align:middle}
 .pm-card__sub{font-size:var(--fs-200);color:var(--fg-2);line-height:1.3}
 .pm-card__sub[hidden]{display:none}
+.pm-card__service a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;display:inline-block;min-height:24px}
 .pm-card__coins{display:inline-flex;align-items:center;gap:.375rem;margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;white-space:nowrap}
 .pm-coin{display:inline-flex}
 .pm-coin .coin{display:block}

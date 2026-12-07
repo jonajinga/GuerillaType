@@ -22,6 +22,7 @@ import * as lbPosting from "./lb/posting.js";
 import * as lbGames from "./lb/games.js";
 import * as lbSeq from "./lb/sequences.js";
 import * as timeSkill from "./lb/time-skill.js";
+import * as service from "./lb/service.js";
 import * as social from "./social/routes.js";
 import * as pictures from "./social/pictures.js";
 import * as codenameFlag from "./social/codename-flag.js";
@@ -40,6 +41,7 @@ import * as shared from "./social/shared.js";
 import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
+import * as partnerKeyboards from "./social/partner-keyboards.js";
 import * as groupLeague from "./social/group-league.js";
 import * as bracket from "./social/bracket.js";
 import * as relay from "./social/relay.js";
@@ -56,7 +58,7 @@ import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
 import * as push from "./push/routes.js";
-import { withRanks } from "./social/ranks.js";
+import { withRanks, putMyRank } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
 /* Tiny matcher: ":name" segments capture. Enough for this surface, and
@@ -142,6 +144,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "PUT" && pathname === "/me/picture") return pictures.putPicture(request, env, ctx);
   // A country flag beside the codename (release flags). See src/social/codename-flag.ts.
   if (m === "PUT" && pathname === "/me/flag") return codenameFlag.putFlag(request, env, ctx);
+  // The rank this browser has kept, folded into the account's (phase 2 of plans/ranks-and-honors.md). See src/social/ranks.ts.
+  if (m === "PUT" && pathname === "/me/rank") return putMyRank(request, env, ctx);
   const u = match(pathname, "/u/:handle");
   if (u && m === "GET") return profile.getPublicProfile(request, env, u.handle!);
 
@@ -176,6 +180,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Time typed and Skill (release 88). See src/lb/time-skill.ts.
   if (m === "GET" && pathname === "/lb/time-typed") return timeSkill.timeBoard(request, env, ctx);
   if (m === "GET" && pathname === "/lb/skill") return timeSkill.skillBoard(request, env, ctx);
+  // Service, the effort board (release 311). See src/lb/service.ts.
+  if (m === "POST" && pathname === "/service/run") return service.postRun(request, env, ctx);
+  if (m === "GET" && pathname === "/service") return service.board(request, env, ctx);
   // The weekly typing hour (release 63). See src/lb/hour.ts.
   if (m === "GET" && pathname === "/lb/hour") return hour.board(request, env, ctx);
   // Weekly leagues (release 55). See src/lb/leagues.ts.
@@ -395,6 +402,19 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
+
+  // Keyboards made with partners (release 307, migration 0079). The list
+  // on sale is public; the desk's routes are the owner's. See
+  // src/social/partner-keyboards.ts.
+  if (m === "GET" && pathname === "/keyboards/partners") return partnerKeyboards.publicList(request, env);
+  if (m === "GET" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskList(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskAdd(request, env, ctx);
+  const deskKb = match(pathname, "/desk/partner-keyboards/:id");
+  if (deskKb && m === "PUT") return partnerKeyboards.deskEdit(request, env, ctx, deskKb.id!);
+  const deskKbRetire = match(pathname, "/desk/partner-keyboards/:id/retire");
+  if (deskKbRetire && m === "POST") return partnerKeyboards.deskActive(request, env, ctx, deskKbRetire.id!, false);
+  const deskKbRestore = match(pathname, "/desk/partner-keyboards/:id/restore");
+  if (deskKbRestore && m === "POST") return partnerKeyboards.deskActive(request, env, ctx, deskKbRestore.id!, true);
 
   // The Trading Post (migration 0065). See src/social/trading-post.ts.
   // The fixed paths sit above /trade/listings/:id on purpose.

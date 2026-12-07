@@ -108,8 +108,9 @@ chk(readFileSync(ART_JS, "utf8") === artSource(), "lib/og/depot-art.js is what s
 chk(readFileSync(CATALOG_JS, "utf8") === catalogSource(), "engine/depot-catalog.js is what scripts/depot-art.mjs writes");
 /* A country flag's drawing is its own file (lib/og/flags.js); check-flags
    holds those to the ISO list. */
-chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
-  `every item (${D.ITEMS.length}) has a drawing, a slot, a grade and a name`);
+const KEYBOARD_IDS = new Set((await import("../src/assets/js/engine/keyboard-catalog.js")).KEYBOARDS.map((k) => k.id));
+chk(D.ITEMS.length > 40 && D.ITEMS.every((it) => (it.country ? flagSrc(it.country) && it.slot === "flag" : it.slot === "keyboard" ? KEYBOARD_IDS.has(it.id) : DEPOT_ART[it.id]) && D.SLOTS.some((s) => s.id === it.slot) && D.GRADE_NAMES[it.grade] && typeof it.name === "string" && it.name),
+  `every item (${D.ITEMS.length}) has a drawing (a keyboard, its own art/keyboards drawing), a slot, a grade and a name`);
 chk(new Set(D.ITEMS.map((it) => it.id)).size === D.ITEMS.length, "no two items share an id");
 chk(!/var\(--ink\)|class="/.test(readFileSync(ART_JS, "utf8")), "the drawings' ink and paper are inline var(--ink-c) and var(--paper-c), with no class left");
 
@@ -272,8 +273,15 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
   const forged = { ...x, depot: { ...D.depotOf(x), sold: { "frame-rope@nope": { item: "frame-rope", at: t(5).toISOString() }, "frame-rope": { item: "frame-rope", at: "2020-01-01T00:00:00.000Z" }, "neck-tags": { item: "neck-tags", at: t(5).toISOString() } } } };
   chk(D.owns(forged, "frame-rope") && D.ledgerOf(forged, t(5)).balance === D.ledgerOf(x, t(5)).balance, "a sale of no purchase, of another item, or before its purchase counts nothing");
   /* earned gear is never sold back (B18) */
-  const legend = { ...P, skill: { peak: 40 } };
+  const legend = { ...P, skill: { peak: 40, kept: { n: 12, held: {} } } };
   chk(D.owns(legend, "effect-aurora") && D.sellable(legend, "effect-aurora", NOW).reason === "earned", "gear earned by a feat is never sold back");
+  /* The Aurora follows the kept rank (release 316): a level that was once high earns nothing alone, and the one-time backfill gives a profile that had reached Legend the rank, so it keeps the item. */
+  const lvl = { ...P, skill: { peak: 40, tracks: {}, days: {} } };
+  chk(!D.owns({ ...P, skill: { peak: 40, kept: { n: 11, held: {} } } }, "effect-aurora") && !D.owns(lvl, "effect-aurora"), "the Aurora needs the Legend rank kept, not a high level alone");
+  const KR = await import("../src/assets/js/engine/kept-rank.js");
+  const grand = { ...P, skill: { peak: 33, tracks: { "qwerty|keyboard": { cur: { x: 1, w: 90, l: 19, p: [0, 0, 0, 0], at: 1 } } }, days: {} } };
+  const kk = KR.backfillKept(grand);
+  chk(kk && kk.n === 12 && D.owns({ ...grand, skill: { ...grand.skill, kept: kk } }, "effect-aurora"), "a profile that once reached level 32 keeps the Aurora through the backfill");
   /* a traded item waits a day (B18), then is sold once per copy (B23e) */
   const traded = { ...P, depot: { bought: {}, banked: {}, drops: {}, trades: { tr0001: { at: t(0).toISOString(), in: ["neck-tags"], out: [], coins: -30 } } } };
   chk(D.sellable(traded, "neck-tags", t(60)).reason === "cooldown" && D.sellable(traded, "neck-tags", t(24 * 60 + 1)).ok && D.sellable(traded, "neck-tags", t(24 * 60 + 1)).coins === 25, "an item from a trade waits 24 hours, then sells back for half its grade's price");
@@ -287,6 +295,63 @@ console.log("\n## C2. Selling back (release 196; the owner's answers B17 to B23)
   const TP = await import("../src/assets/js/engine/trading-post.js");
   const nowMs = NOW.getTime();
   chk(TP.importPlan({ earned: [...done] }, nowMs).coins - TP.importPlan({ earned: [...done], sold: [{ item: "frame-rope", at: t(1).toISOString() }] }, nowMs).coins === 25, "the import takes what each sale back lost, so selling first never makes coins");
+}
+
+/* ---------------------------------------------------------------- C3 */
+console.log("\n## C3. Quarters things sell back by the same rule (release 302, WQ5; the owner's answer 5)");
+{
+  const Q = await import("../src/assets/js/engine/quarters.js");
+  const TP = await import("../src/assets/js/engine/trading-post.js");
+  const t = (k) => new Date(NOW.getTime() + k * 60000);
+  const grade = (g) => Q.THINGS.find((x) => x.grade === g);
+  const std = grade("standard"), rare = grade("rare"), uniq = grade("unique");
+  const key = (x) => `q:${x.id}`;
+  const base = D.ledgerOf(P, NOW).balance;
+  /* half of 50, 150 and 400, rounded down, as gear: 25, 75 and 200 */
+  for (const [x, half] of [[std, 25], [rare, 75], [uniq, 200]]) {
+    const bought = Q.buyThing(P, x.id, base, t(0));
+    const s = D.sellBack(bought.profile, key(x), t(1));
+    chk(bought.ok && s.ok && s.coins === half && D.refundOf(D.itemById("frame-rope")) === 25 && !Q.ownsThing(s.profile, x.id) && D.ledgerOf(s.profile, t(1)).balance === base - Q.priceOfThing(x) + half,
+      `selling back a ${x.grade} quarters thing pays half its price (${half}), and it leaves your quarters`, JSON.stringify({ ok: s.ok, coins: s.coins }));
+  }
+  /* sell, buy again, sell: every loop loses coins (the same B23 rule, for quarters keys) */
+  let y = Q.buyThing(P, std.id, base, t(0)).profile;
+  const bal = [D.ledgerOf(y, t(0)).balance];
+  for (let k = 0; k < 3; k++) {
+    y = D.sellBack(y, key(std), t(1 + 2 * k)).profile;
+    bal.push(D.ledgerOf(y, t(1 + 2 * k)).balance);
+    const again = Q.buyThing(y, std.id, bal[bal.length - 1], t(2 + 2 * k));
+    y = again.profile;
+    bal.push(D.ledgerOf(y, t(2 + 2 * k)).balance);
+  }
+  chk(bal.every((v, i) => !i || (i % 2 ? v === bal[i - 1] + 25 : v === bal[i - 1] - 50)) && bal[bal.length - 1] === bal[0] - 75 && Q.ownsThing(y, std.id) && Object.keys(D.depotOf(y).buys).length === 3 && Object.keys(D.depotOf(y).sold).length === 3,
+    "sell, buy again, sell, buy again: each loop loses 25, each purchase is its own record, and what is sold stays sold once", JSON.stringify(bal));
+  chk(D.sellBack(D.sellBack(Q.buyThing(P, std.id, base, t(0)).profile, key(std), t(1)).profile, key(std), t(2)).reason === "not-owned", "sold once: asked again, nothing changes");
+  /* a frame sells as a thing does; a step, a kind and a style never */
+  const fr = Q.FRAMES.find((f) => f.grade === "rare");
+  const fb = Q.buyFrame(P, fr.id, base, t(0));
+  const fs = D.sellBack(fb.profile, `q:${fr.id}`, t(1));
+  chk(fb.ok && fs.ok && fs.coins === 75 && !Q.ownsFrame(fs.profile, fr.id) && Q.artOf({ ...fs.profile, preferences: { quarters: { places: { art: { frame: fr.id } } } } }).frame === Q.FREE_FRAME, "a frame sells back for half too, and the Art place falls back to the plain wood frame");
+  const rich = Q.buyLook(P, "kind-tree", base, t(0)).profile;
+  chk(D.sellable(rich, "q:kind-tree", t(1)).reason === "kept" && D.sellable(rich, "q:style-treehut", t(1)).reason === "kept" && D.sellable(rich, "q:step-2", t(1)).reason === "kept" && D.sellable(P, "q:frame-wood", t(1)).reason === "kept" && D.sellBack(rich, "q:kind-tree", t(1)).ok === false, "steps, kinds, styles and the free frame are never sold back");
+  chk(Q.sellPriceOfKey("q:kind-airship") === null && Q.sellPriceOfKey("q:style-lighthouse-hq") === null && !Q.THINGS.some((x) => Q.priceOfThing(x) == null && Q.isSellableKey(key(x))), "anything earned is never sold back");
+  chk(D.sellable(P, key(std), t(1)).reason === "not-owned", "what is not yours cannot be sold back");
+  /* an older record from another device cannot bring a sold thing back, and a sale with no purchase counts nothing */
+  const own1 = Q.buyThing(P, std.id, base, t(0)).profile, sold1 = D.sellBack(own1, key(std), t(1)).profile;
+  const stale = D.mergeDepot(D.depotOf(sold1), D.depotOf(own1));
+  chk(!Q.ownsThing({ ...P, depot: stale }, std.id) && D.ledgerOf({ ...P, depot: stale }, t(9)).balance === D.ledgerOf(sold1, t(9)).balance && JSON.stringify(D.mergeDepot(stale, D.depotOf(sold1))) === JSON.stringify(D.mergeDepot(stale, stale)), "folded with a device that still holds the old purchase, the thing stays sold, the coins are the same, and the fold is idempotent");
+  const forged = { ...own1, depot: { ...D.depotOf(own1), sold: { "q:nothing": { item: `q:${std.id}`, at: t(5).toISOString() }, [key(std)]: { item: key(std), at: "2020-01-01T00:00:00.000Z" } } } };
+  chk(Q.ownsThing(forged, std.id) && D.ledgerOf(forged, t(5)).balance === D.ledgerOf(own1, t(5)).balance, "a sale of no purchase, or from before its purchase, counts nothing");
+  /* a copy a trade brought waits a day, then sells back for half */
+  const trade = { ...P, depot: { bought: {}, banked: {}, drops: {}, trades: { tr0002: { at: t(0).toISOString(), in: [key(rare)], out: [], coins: -30 } } } };
+  chk(Q.ownsThing(trade, rare.id) && D.sellable(trade, key(rare), t(60)).reason === "cooldown" && D.sellable(trade, key(rare), t(24 * 60 + 1)).coins === 75, "a quarters thing from a trade waits 24 hours, then sells back for half its grade's price");
+  /* a trade takes it out of the hands that gave it */
+  const gone = { ...own1, depot: { ...D.depotOf(own1), trades: { tr0003: { at: t(5).toISOString(), in: [], out: [key(std)], coins: 30 } } } };
+  chk(!Q.ownsThing(gone, std.id), "a quarters thing traded away is no longer held");
+  /* the Trading Post: only a thing or frame you can sell back may change hands, and the one import counts what a sale lost */
+  chk(TP.tradable(key(std)) && TP.tradable(`q:${fr.id}`) && !TP.tradable("q:kind-tree") && !TP.tradable("q:step-2") && !TP.tradable("q:style-treehut") && !TP.tradable("q:frame-wood") && !TP.tradable("q:nothing"), "the Trading Post takes a thing or frame of your quarters, never a step, a kind, a style or the plain frame");
+  chk(JSON.stringify(TP.cleanTerms({ item: key(std) })) === JSON.stringify({ item: key(std) }) && TP.cleanTerms({ item: "q:kind-tree" }) === null && TP.termsText({ item: key(std) }) === std.name, "a listing may want a quarters thing, by its name");
+  chk(TP.importPlan({ earned: [...done] }, NOW.getTime()).coins - TP.importPlan({ earned: [...done], sold: [{ item: key(std), at: t(1).toISOString() }] }, NOW.getTime()).coins === 25, "the import takes what each sale of a quarters thing lost");
 }
 
 /* ---------------------------------------------------------------- D */
@@ -411,11 +476,12 @@ if (B && built) {
       });
     }, { own, worn, who, runsToday });
   }
-  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {} } = {}) {
+  async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, partners = null, asked = null } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 2, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
     await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
     const p = await ctx.newPage();
     p.on("pageerror", (e) => errors.push(`${path}: ${String(e).slice(0, 200)}`));
+    if (asked) p.on("request", (r) => { if (/keyboards\/partners/.test(r.url())) asked.push(r.url()); });
     if (API) {
       await p.route(`${API}/**`, async (r) => {
         const req = r.request();
@@ -423,6 +489,7 @@ if (B && built) {
         const u = new URL(req.url());
         if (u.pathname === "/auth/me") return json(r, { user: { id: "u-1", handle: ME }, expiresAt: new Date(now + 864e5).toISOString() });
         if (u.pathname === "/inbox/count") return json(r, { unseen: 0, groups: 0 });
+        if (u.pathname === "/keyboards/partners" && partners) return json(r, { keyboards: partners });
         if (req.method() !== "GET") return json(r, { ok: true });
         return json(r, { error: "not_found" }, 404);
       });
@@ -435,7 +502,8 @@ if (B && built) {
   }
 
   /* G. The Depot (release 196: the redesign board, B1 to B20). */
-  const ORDER = ["Frames", "Bandanas", "Hats", "Face", "Neck", "Back", "Flags", "Looks", "Backgrounds", "Cursors", "Nameplates", "Effects"];
+  const ORDER = ["Head", "Face", "Neck", "Back", "Flag", "Looks", "Frame", "Bandana", "Background", "Nameplate", "Cursor", "Effects"];
+  const GROUP_ORDER = ["You", "Your picture", "Typing"];
   for (const theme of ["light", "dark"]) {
     for (const width of [390, 1440]) {
       const where = `${theme}, ${width} px`;
@@ -450,8 +518,114 @@ if (B && built) {
         me: !!document.querySelector("[data-depot-me] svg[data-outfit]"),
         line: document.querySelector("[data-depot-line]").textContent,
       }));
-      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a section a slot, in the board's order, each closed to start, and Quarters under the Gear`, JSON.stringify(first));
+      chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start, and Quarters behind the switch`, JSON.stringify(first));
       chk(first.me && first.line === "Gear 0 of 4 worn. Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
+      /* The switch (release 301, WQ4): three parts, You, Keyboards and Quarters, and nothing that promises what is not there. */
+      const sw = await p.evaluate(async () => {
+        const Q = await import("/assets/js/pages/depot-quarters.js");
+        return {
+          opts: [...document.querySelectorAll("#depot-part .seg__opt")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`),
+          youGroups: [...document.querySelectorAll('[data-depot-panel="you"] .depot-group__title')].map((h) => h.textContent),
+          youShown: !document.querySelector('[data-depot-panel="you"]').hidden, qShown: !document.querySelector('[data-depot-panel="quarters"]').hidden,
+          qGroups: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-group__title')].map((h) => h.textContent),
+          qHeads: [...document.querySelectorAll('[data-depot-panel="quarters"] .depot-sec__title')].map((h) => h.textContent), want: Q.SECTIONS.map((x) => x.head),
+        };
+      });
+      chk(JSON.stringify(sw.opts) === '["You:true","Keyboards:false","Quarters:false"]' && JSON.stringify(sw.youGroups) === JSON.stringify(GROUP_ORDER) && sw.youShown && !sw.qShown, `the switch (${where}): You, Keyboards and Quarters only, You first, with the groups You, Your picture and Typing`, JSON.stringify(sw));
+      chk(JSON.stringify(sw.qGroups) === '["Quarters"]' && JSON.stringify(sw.qHeads) === JSON.stringify(sw.want) && sw.want.join("|") === "Furniture|Walls and floors|Outside|Pets|Kinds and styles|Art frames", "Quarters holds the shelves Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames, in that order; a group with nothing for sale is not shown", JSON.stringify(sw));
+      if (theme === "light" && width === 390) {
+        await p.click('#depot-part [data-part="quarters"]');
+        await p.waitForTimeout(200);
+        const q1 = await p.evaluate(() => ({ you: document.querySelector('[data-depot-panel="you"]').hidden, q: document.querySelector('[data-depot-panel="quarters"]').hidden, pressed: document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed") }));
+        await p.reload({ waitUntil: "load" });
+        await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+        const q2 = await p.evaluate(() => document.querySelector('#depot-part [data-part="quarters"]').getAttribute("aria-pressed"));
+        chk(q1.you && !q1.q && q1.pressed === "true" && q2 === "true", "choosing Quarters shows its part and the visit remembers it", JSON.stringify([q1, q2]));
+        /* Keyboards (release 303, WQ6): the third part, ten shelves (six at first; the profiles, voices and desk mats came with release K5, the lights with release K6), each keyboard a card with its own drawing and a Buy named for its price. */
+        await p.click('#depot-part [data-part="keyboards"]');
+        await p.waitForTimeout(200);
+        const ksums = p.locator("[data-depot-keyboards] .depot-sec > summary");
+        for (let i = 0, n = await ksums.count(); i < n; i++) {
+          if (!(await p.locator("[data-depot-keyboards] .depot-sec").nth(i).evaluate((x) => x.open))) await ksums.nth(i).click();
+        }
+        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 49, null, { timeout: 15000 }).catch(() => {});
+        const kb = await p.evaluate(() => ({
+          shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
+          bench: (() => { const a = document.querySelector('[data-depot-panel="keyboards"] a#depot-workbench'); return a ? `${a.querySelector(".glist__label").textContent}|${a.querySelector(".glist__value").textContent}|${a.getAttribute("href")}|${a.getBoundingClientRect().height >= 44}` : ""; })(),
+          heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent),
+          cards: document.querySelectorAll("[data-depot-keyboards] .depot-item").length,
+          art: document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length,
+          buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
+          later: [...document.querySelectorAll("[data-depot-keyboards] .depot-later__item")].map((li) => `${li.querySelector(".depot-item__name").textContent}: ${li.querySelector(".depot-later__when").textContent}`),
+          earnedBuy: document.querySelectorAll('[data-depot-keyboards] [data-buy-k="keyboard-caps-gold"], [data-depot-keyboards] [data-buy-k="keyboard-streak-100"], [data-depot-keyboards] [data-buy-k="keyboard-lights-afterglow"]').length,
+          uniqueBuys: ["daylight", "carriage", "rhythm"].map((a) => (document.querySelector(`[data-buy-k="keyboard-alive-${a}"]`) || {}).ariaLabel || ""),
+        }));
+        chk(kb.bench === "Build your keyboard|Free|/keyboard/|true", "the Keyboards part ends with one row, Build your keyboard, that opens the workbench, a 44 px target (D25, item 1)", kb.bench);
+        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats" && kb.cards === 46 && kb.art === 49 && kb.buys, "Keyboards holds ten shelves and 46 keyboards on sale, each drawn, each Buy named for its price, and three earned things drawn under See all", JSON.stringify(kb));
+        /* Release K8: three Unique keyboards at 400, and three things earned, never sold, each with how to earn it and no Buy. */
+        chk(kb.uniqueBuys.every((l) => /for 400 GuerillaCoin$/.test(l)) && kb.uniqueBuys.length === 3 && kb.earnedBuy === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with a 100-day streak|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));
+        /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
+        {
+          const fx = JSON.parse(readFileSync(join(ROOT, "art/keyboards/partners/example-keyworks-basecamp.json"), "utf8"));
+          delete fx.sale;
+          const asked = [];
+          const pk = await open("/you/depot/", { width: 390, theme, partners: [fx], asked, seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
+          await pk.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+          await pk.p.click('#depot-part [data-part="keyboards"]');
+          await pk.p.waitForTimeout(API ? 1200 : 400);
+          const shelf = await pk.p.evaluate(() => {
+            const sec = document.getElementById("depot-sec-k-partners");
+            return { heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent), cards: sec ? sec.querySelectorAll(".depot-item").length : 0, text: document.querySelector("[data-depot-keyboards]").textContent };
+          });
+          if (API) {
+            chk(asked.length >= 1 && shelf.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats|Made with partners" && shelf.cards === 1, "with accounts, the Keyboards part reads the list at run time and shows partner keyboards on a shelf of their own", JSON.stringify([asked.length, shelf.heads, shelf.cards]));
+            chk(!/Example Keyworks/.test(shelf.text), "the maker's name is not on the shelf or the card", shelf.text.slice(0, 200));
+            await pk.p.evaluate(() => { const sec = document.getElementById("depot-sec-k-partners"); sec.open = true; });
+            await pk.p.waitForSelector('#depot-sec-k-partners .kb-art svg', { timeout: 10000 }).catch(() => {});
+            await pk.p.click('#depot-sec-k-partners [data-see-k]');
+            await pk.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
+            const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
+            chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
+            chk(/Its voice and lights play when it is on your desk\. You do not need to buy them separately\./.test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));
+            await pk.p.keyboard.press("Escape");
+            const plainFx = { ...fx, id: "example-keyworks-plain", name: "Plain tenkeyless", voice: undefined, lights: undefined };
+            const pp = await open("/you/depot/", { width: 390, theme, partners: [plainFx], seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
+            await pp.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+            await pp.p.click('#depot-part [data-part="keyboards"]');
+            await pp.p.waitForTimeout(1200);
+            await pp.p.evaluate(() => { document.getElementById("depot-sec-k-partners").open = true; });
+            await pp.p.click('#depot-sec-k-partners [data-see-k]');
+            await pp.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
+            const plainSheet = await pp.p.evaluate(() => document.querySelector("#item-sheet").textContent);
+            chk(!/Its voice|Its lights|do not need to buy/.test(plainSheet), "a partner keyboard with no voice or lights says nothing of them", plainSheet.slice(0, 200));
+            await pp.ctx.close();
+          } else {
+            chk(asked.length === 0 && shelf.heads.length === 10 && !/Example Keyworks/.test(shelf.text) && !(await pk.p.content()).includes("Example Keyworks"), "with accounts off, nothing is fetched, nothing is shown, and nothing changes", JSON.stringify([asked.length, shelf.heads]));
+          }
+          if (API) {
+            /* A retired keyboard that you own is on the shelf as owned and drawn; one you do not own is not there. */
+            const gone = { ...fx, id: "example-keyworks-gone", name: "Gone tenkeyless", retired: true };
+            const other = { ...fx, id: "example-keyworks-other", name: "Other tenkeyless", retired: true };
+            const rk = await open("/you/depot/", { width: 390, theme, partners: [fx, gone, other], seedWith: { own: ["example-keyworks-gone"] } });
+            await rk.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+            await rk.p.click('#depot-part [data-part="keyboards"]');
+            await rk.p.waitForTimeout(1200);
+            const r = await rk.p.evaluate(() => [...document.querySelectorAll("#depot-sec-k-partners .depot-item")].map((c) => c.id + (c.hasAttribute("data-owned") ? ":owned" : "") + (c.querySelector("[data-buy-k]") ? ":buy" : "")));
+            chk(r.join("|") === "item-example-keyworks-basecamp:buy|item-example-keyworks-gone:owned", "a retired partner keyboard you own stays on the shelf as owned, with no Buy; one you do not own is not offered", JSON.stringify(r));
+            await rk.ctx.close();
+          }
+          /* A list that cannot be read shows nothing and breaks nothing. */
+          const none = await open("/you/depot/", { width: 390, theme, seedWith: { own: ["frame-rope"] } });
+          await none.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+          await none.p.click('#depot-part [data-part="keyboards"]');
+          await none.p.waitForTimeout(500);
+          const failed = await none.p.evaluate(() => [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent).join("|"));
+          chk(failed === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats", "a list that cannot be read shows no partner shelf and leaves the other ten as they were", failed);
+          await pk.ctx.close(); await none.ctx.close();
+        }
+        await p.click('#depot-part [data-part="you"]');
+        await p.waitForTimeout(100);
+      }
       /* By locator, so a summary drawn again (the service's count arriving
          with accounts) is found again rather than clicked detached. */
       const sums = p.locator("[data-depot-catalog] .depot-sec > summary");
@@ -464,8 +638,8 @@ if (B && built) {
         const { getActive } = await import("/assets/js/profiles.js");
         const P = getActive();
         /* Country flags are in their own sheet (check-flags), not cards. */
-        const sale = d.catalogNow(new Date()).filter((it) => !it.country).map((it) => it.id);
-        return { balance: d.ledgerOf(P).balance, shown: [...new Set([...sale, ...d.ownedIds(P).filter((id) => !d.itemById(id).country)])], earned: Object.keys(d.FEATS) };
+        const sale = d.catalogNow(new Date()).filter((it) => !it.country && it.slot !== "keyboard").map((it) => it.id);
+        return { balance: d.ledgerOf(P).balance, shown: [...new Set([...sale, ...d.ownedIds(P).filter((id) => !d.itemById(id).country && d.itemById(id).slot !== "keyboard")])], earned: Object.keys(d.FEATS) };
       });
       const got = await p.evaluate((price) => {
         const targets = [...document.querySelectorAll(".depot-page a, .depot-page button, .depot-page summary")].filter((a) => a.getClientRects().length && !a.closest("dialog")).map((a) => { const r = a.getBoundingClientRect(); return [a.textContent.trim().slice(0, 30) || a.getAttribute("aria-label"), Math.round(r.height), Math.round(r.width)]; });
@@ -518,15 +692,23 @@ if (B && built) {
       chk(all.grid && all.pressed === "true" && all.later.some((t) => /Signal flare frame.*Earned with a 100-day streak/.test(t)), "See all opens the grid in place, with the earned and out-of-season items under it, each saying when or how", JSON.stringify(all));
       await shot(p, `depot-${width}-${theme}`);
       if (theme === "light" && width === 390) {
-        /* Try an item on from the keyboard and leave: nothing changes (B14). */
+        /* The one sheet for every thing: a card opens it with the thing large, its grade, its price with the coin, where it goes, its state and Try on and Buy; Try on puts it on you inside the dashed ring (B14). */
         const before = await p.evaluate(async () => (await import("/assets/js/social/my-outfit.js")).myWorn());
         const tryId = await p.$eval("#depot-sec-frame [data-try]:not([data-try='frame-rope'])", (b) => b.dataset.try);
         await p.focus(`[data-try="${tryId}"]`);
         await p.keyboard.press("Enter");
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
         await p.waitForSelector("#item-sheet [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
-        const t1 = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, ring: document.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), line: document.querySelector("[data-item-line]").textContent, yes: document.querySelector("[data-item-yes]").textContent, no: document.querySelector("[data-item-no]").textContent }));
-        chk(t1.title === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && /You have [\d,]+, and would have [\d,]+ left\./.test(t1.line) && t1.yes === "Buy" && t1.no === "Not now", "a card opens Trying on: the dashed ring, what it replaces, the balance after, Buy and Not now", JSON.stringify(t1));
+        const sheetOf = () => p.evaluate(() => {
+          const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; };
+          return { name: t("#item-sheet-title"), meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector('[data-item-price] svg.coin[role="img"][aria-label="GuerillaCoin"]'), where: t("[data-item-where]"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), ring: d.querySelector("[data-item-pic]").classList.contains("item-sheet__pic--try"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()), layers: document.querySelectorAll("dialog[open]").length, pic: !!d.querySelector("[data-item-pic] svg") };
+        });
+        const t0 = await sheetOf();
+        chk(t0.name !== "" && /^(Standard|Rare|Unique|Revolutionary)/.test(t0.meta) && /^\d/.test(t0.price) && t0.coin && /^Frames your picture\./.test(t0.where) && t0.state === "Not yours yet" && !t0.ring && t0.pic && JSON.stringify(t0.buttons) === '["Try on","Buy"]' && !t0.links.length && t0.layers === 1, "a card opens the one sheet: the thing large, its name, its grade in words, its price with the coin, where it goes, its state, Try on and Buy", JSON.stringify(t0));
+        await p.click("#item-sheet [data-act='try']");
+        await p.waitForTimeout(300);
+        const t1 = await sheetOf();
+        chk(t1.state === "Trying on" && t1.ring && /In place of your rope frame\./.test(t1.line) && !/left|would have|You will have/.test(t1.line + t1.note) && /Only a preview/.test(t1.note) && JSON.stringify(t1.buttons) === '["Buy"]', "Try on puts it on you inside the dashed ring, says what it replaces, shows no balance after, and leaves Buy", JSON.stringify(t1));
         await p.keyboard.press("Escape");
         await p.waitForTimeout(200);
         const after = await p.evaluate(async () => ({ worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), focus: document.activeElement && document.activeElement.dataset.try }));
@@ -537,7 +719,7 @@ if (B && built) {
         await p.focus(`#depot-sec-neck [data-buy="${buyId}"]`);
         await p.keyboard.press("Enter");
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-        const focusBuy = await p.evaluate(() => document.activeElement && document.activeElement.hasAttribute("data-item-yes") && document.activeElement.textContent);
+        const focusBuy = await p.evaluate(() => document.activeElement && document.activeElement.dataset.act === "buy" && document.activeElement.textContent.trim());
         chk(focusBuy === "Buy", "a card's Buy opens the sheet with its Buy in focus", String(focusBuy));
         await shot(p, "depot-try-390-light");
         await p.keyboard.press("Enter");
@@ -546,80 +728,91 @@ if (B && built) {
           const d = await import("/assets/js/engine/depot.js");
           const { getActive } = await import("/assets/js/profiles.js");
           const st = document.getElementById("depot-status");
-          return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance, title: document.getElementById("item-sheet-title").textContent, line: document.querySelector("[data-item-line]").textContent, yes: document.querySelector("[data-item-yes]").textContent };
+          return { owns: d.owns(getActive(), id), status: st.hidden ? "" : st.textContent, role: st.getAttribute("role"), balance: d.ledgerOf(getActive()).balance };
         }, buyId);
-        chk(res.owns && res.balance === want.balance - cost && res.title === "Bought" && res.line === `Bought. You have ${(want.balance - cost).toLocaleString("en-US")} GuerillaCoin left.` && res.yes === "Wear it" && /^Bought .+\. [\d,]+ GuerillaCoin left\. It is in your cache\.$/.test(res.status) && res.role === "status", "bought: owned, its price spent once, the line, Wear it and Done", JSON.stringify(res));
-        await p.click("#item-sheet [data-item-yes]");
+        const t2 = await sheetOf();
+        chk(res.owns && res.balance === want.balance - cost && t2.state === "You own this" && t2.line === "Bought." && JSON.stringify(t2.buttons) === '["Wear"]' && !/left/.test(t2.line + t2.note) && /^Bought .+\. It is in your cache\.$/.test(res.status) && res.role === "status", "bought: owned, its price spent once, no balance in the sheet, and Wear (the balance is on the page)", JSON.stringify({ res, t2 }));
+        await p.click("#item-sheet [data-act='wear']");
         await p.waitForTimeout(200);
         const worn2 = await p.evaluate(async () => (await import("/assets/js/social/my-outfit.js")).myWorn());
-        chk(worn2.includes(buyId), "Wear it puts it on", JSON.stringify(worn2));
-        /* In your Cache: Sell back, confirmed in the same sheet (B16 to B20). */
+        chk(worn2.includes(buyId), "Wear puts it on", JSON.stringify(worn2));
+        /* A thing you own: when and for what, Take off, and Sell back for half (B16 to B20). */
         await p.click('[data-try="frame-rope"]');
         await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-        const own = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, line: document.querySelector("[data-item-line]").textContent, more: document.querySelector("[data-item-more]").textContent, yes: document.querySelector("[data-item-yes]").textContent }));
-        chk(own.title === "In your Cache" && /^Bought on .+ for 50 GuerillaCoin\.$/.test(own.line) && own.more === "Sell back for 25 GuerillaCoin" && own.yes === "Take off", "an item you own opens In your Cache: when and for what, Take off, and Sell back for half", JSON.stringify(own));
+        const own = await sheetOf();
+        chk(own.state === "Worn" && /^Bought on .+ for 50 GuerillaCoin\.$/.test(own.line) && own.links[0] === "Sell back for 25 GuerillaCoin" && JSON.stringify(own.buttons) === '["Take off"]', "a thing you own opens the same sheet: its state, when and for what, Take off, and Sell back for half under it", JSON.stringify(own));
+        chk(API ? own.links.some((l) => l === "List on the Trading Post") : !own.links.some((l) => /Trading Post/.test(l)), "List on the Trading Post is under the buttons with accounts, and nowhere without them", JSON.stringify(own.links));
         const bal0 = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
         await p.click("#item-sheet [data-act='sell']");
-        const ask = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, line: document.querySelector("[data-item-line]").textContent, yes: document.querySelector("[data-item-yes]").textContent, no: document.querySelector("[data-item-no]").textContent, layers: document.querySelectorAll("dialog[open]").length }));
-        chk(ask.title === "Sell it back?" && ask.line === `Sell back the Rope frame for 25 GuerillaCoin? It leaves your Cache and your picture. You will have ${(bal0 + 25).toLocaleString("en-US")}. Buying it again costs 50.` && ask.yes === "Sell back" && ask.no === "Keep it" && ask.layers === 1, "the confirmation takes the sheet's place: the line, the balance after, Sell back and Keep it", JSON.stringify(ask));
-        await p.click("#item-sheet [data-item-yes]");
+        const ask = await sheetOf();
+        chk(ask.state === "Sell it back?" && ask.line === "Sell back the Rope frame for 25 GuerillaCoin? It leaves your Cache and your picture. Buying it again costs 50." && JSON.stringify(ask.buttons) === '["Sell back","Keep it"]' && ask.layers === 1, "the confirmation takes the sheet's place: the line, Sell back and Keep it", JSON.stringify(ask));
+        await p.click("#item-sheet [data-act='sold']");
         await p.waitForTimeout(300);
         const sold = await p.evaluate(async () => {
           const d = await import("/assets/js/engine/depot.js");
           const { getActive } = await import("/assets/js/profiles.js");
           return { owns: d.owns(getActive(), "frame-rope"), worn: (await import("/assets/js/social/my-outfit.js")).myWorn(), balance: d.ledgerOf(getActive()).balance, line: document.querySelector("[data-item-line]").textContent };
         });
-        chk(!sold.owns && !sold.worn.includes("frame-rope") && sold.balance === bal0 + 25 && sold.line === `Sold back the Rope frame. 25 GuerillaCoin added: you have ${(bal0 + 25).toLocaleString("en-US")}.`, "sold back: it leaves your Cache and your picture, and the coins are added", JSON.stringify(sold));
+        chk(!sold.owns && !sold.worn.includes("frame-rope") && sold.balance === bal0 + 25 && sold.line === "Sold back the Rope frame for 25 GuerillaCoin.", "sold back: it leaves your Cache and your picture, and the coins are added", JSON.stringify(sold));
         await p.keyboard.press("Escape");
       }
       await ctx.close();
     }
   }
 
-  /* H. Your cache. */
+  /* H. Your cache (release 301: the switch, and rows that open the one sheet). */
   for (const [theme, width, who] of [["light", 390, "gorilla"], ["dark", 390, "orangutan"], ["light", 1440, "chimpanzee"], ["dark", 1440, "female"]]) {
     const where = `${theme}, ${width} px, ${who}`;
     const own = ["head-cap", "neck-tags", "back-strap-olive", "face-paint-olive", "face-grass", "frame-rope", "band-woodland", "look-beard-short", "neck-flannel", "frame-leaves"];
     const { ctx, p } = await open("/you/cache/", { width, theme, seedWith: { own, worn: ["frame-leaves", "band-woodland", "head-cap", "neck-flannel"], who } });
-    await p.waitForSelector(".cache-tile__btn", { timeout: 10000 }).catch(() => {});
+    await p.waitForSelector(".cache-row", { timeout: 10000 }).catch(() => {});
     await p.waitForSelector('[data-cache-preview][data-pic="outfit"]', { timeout: 5000 }).catch(() => {});
     const g1 = await p.evaluate(() => ({
-      tiles: document.querySelectorAll(".cache-tile__btn").length,
-      pressed: [...document.querySelectorAll('.cache-tile__btn[aria-pressed="true"]')].map((b) => b.dataset.wear).sort(),
+      rows: document.querySelectorAll("[data-cache-items] .cache-row").length,
+      worn: [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more).sort(),
+      groups: [...document.querySelectorAll("[data-cache-items] .glist__title")].map((h) => h.textContent),
+      opts: [...document.querySelectorAll("#cache-part .seg__opt")].map((b) => `${b.textContent}:${b.getAttribute("aria-pressed")}`),
+      slotFilter: !!document.querySelector("[data-cache-slot], [data-cache-filter]"),
+      chevrons: document.querySelectorAll("[data-cache-items] .glist__chevron").length,
       count: document.querySelector("[data-cache-count]").textContent,
       pic: document.querySelector("[data-cache-preview]").dataset.pic,
+      foot: [...document.querySelectorAll(".cache-foot a")].map((a) => `${a.textContent.trim()} ${a.getAttribute("href")} ${!!a.querySelector(".glist__chevron svg")}`),
       wide: document.documentElement.scrollWidth > window.innerWidth + 1,
     }));
-    chk(g1.tiles === own.length && JSON.stringify(g1.pressed) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
-      `Your cache (${where}): every item, what is worn pressed, the gear counted, the picture wearing it`, JSON.stringify(g1));
+    chk(g1.rows === own.length && JSON.stringify(g1.worn) === JSON.stringify(["band-woodland", "frame-leaves", "head-cap", "neck-flannel"]) && JSON.stringify(g1.groups) === JSON.stringify(["You", "Your picture"]) && g1.count === "Gear 2 of 4" && g1.pic === "outfit" && !g1.wide,
+      `Your cache (${where}): every item as a quiet row in the groups' order, where it is at the right, the gear counted, the picture wearing it`, JSON.stringify(g1));
+    chk(JSON.stringify(g1.opts) === '["You:true","Keyboards:false","Quarters:false"]' && !g1.slotFilter && g1.chevrons === 0, "the switch of You, Keyboards and Quarters stands in place of the slot filter, and a row that opens the sheet has no chevron", JSON.stringify(g1));
+    chk(JSON.stringify(g1.foot) === JSON.stringify(API ? ["Supply Depot /you/depot/ true", "Trading Post /you/trading-post/ true"] : ["Supply Depot /you/depot/ true"]), "the foot leads to the Supply Depot, and with accounts to the Trading Post, each with a chevron right", JSON.stringify(g1.foot));
     await shot(p, `cache-${width}-${theme}-${who}`);
     if (theme === "light" && width === 390) {
-      /* More on a tile: In your Cache, with Sell back (B16). */
+      /* A row opens the one sheet: its state, Wear, and Sell back (B16). */
       await p.click('[data-more="neck-tags"]');
       await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
-      const more = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, sell: document.querySelector("[data-item-more]").textContent, yes: document.querySelector("[data-item-yes]").textContent }));
-      chk(more.title === "In your Cache" && more.sell === "Sell back for 25 GuerillaCoin" && more.yes === "Wear", "More on a tile opens In your Cache, with Wear and Sell back", JSON.stringify(more));
+      const more = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { name: d.querySelector("#item-sheet-title").textContent, state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((b) => b.textContent.trim()) }; });
+      chk(more.name === "Dog tags" && more.state === "You own this" && JSON.stringify(more.buttons) === '["Wear"]' && more.links[0] === "Sell back for 25 GuerillaCoin", "a row opens the one sheet: You own this, Wear, and Sell back", JSON.stringify(more));
+      await shot(p, "cache-sheet-390-light");
       await p.keyboard.press("Escape");
       await p.waitForTimeout(100);
-      /* Wear two more, from the keyboard, then a fifth is refused. */
-      for (const id of ["back-strap-olive", "face-paint-olive"]) { await p.focus(`[data-wear="${id}"]`); await p.keyboard.press("Enter"); await p.waitForTimeout(100); }
-      await p.focus('[data-wear="face-grass"]'); await p.keyboard.press("Space"); await p.waitForTimeout(100);
-      const g2 = await p.evaluate(() => ({ count: document.querySelector("[data-cache-count]").textContent, grass: document.querySelector('[data-wear="face-grass"]').getAttribute("aria-pressed"), status: document.getElementById("cache-status").textContent, focus: document.activeElement && document.activeElement.dataset.wear }));
-      chk(g2.count === "Gear 4 of 4" && g2.grass === "false" && /^Four pieces of gear are worn already\. Take one off/.test(g2.status) && g2.focus === "face-grass", "a fifth piece is refused with a line that says what to do, and focus stays", JSON.stringify(g2));
-      /* Filter by slot. */
-      await p.selectOption("[data-cache-slot]", "neck");
-      await p.waitForTimeout(100);
-      const shown = await p.$$eval(".cache-tile__btn", (bs) => bs.map((b) => b.dataset.wear));
-      chk(shown.length === 2 && shown.every((id) => id.startsWith("neck-")), "filtered by slot", JSON.stringify(shown));
+      /* Wear two more through the sheet, from the keyboard, then a fifth takes the place of the last (B13). */
+      const wearVia = async (id) => { await p.focus(`[data-more="${id}"]`); await p.keyboard.press("Enter"); await p.waitForSelector("#item-sheet[open]"); await p.click("#item-sheet [data-item-buttons] .btn"); await p.waitForTimeout(150); };
+      for (const id of ["back-strap-olive", "face-paint-olive"]) await wearVia(id);
+      await wearVia("face-grass");
+      const g2 = await p.evaluate(() => ({ count: document.querySelector("[data-cache-count]").textContent, status: document.getElementById("cache-status").textContent, state: document.querySelector('[data-more="face-grass"] .cache-row__state').textContent }));
+      chk(g2.count === "Gear 4 of 4" && /^Wearing .+, in place of /.test(g2.status) && g2.state === "Worn", "a fifth piece takes the place of the last, and the line says so", JSON.stringify(g2));
       /* A kit, saved and worn again. */
-      await p.selectOption("[data-cache-slot]", "all");
       await p.fill("#cache-kit-name", "Field day");
       await p.click(".cache-kits__save button");
-      await p.focus('[data-wear="head-cap"]'); await p.keyboard.press("Enter"); await p.waitForTimeout(100);
+      await wearVia("head-cap");
       await p.click('[data-kit="Field day"]');
       await p.waitForTimeout(100);
-      const g3 = await p.evaluate(() => ({ cap: document.querySelector('[data-wear="head-cap"]').getAttribute("aria-pressed"), kit: document.querySelector('[data-kit="Field day"]').getAttribute("aria-pressed") }));
-      chk(g3.cap === "true" && g3.kit === "true", "a kit saved, then worn again with one press", JSON.stringify(g3));
+      const g3 = await p.evaluate(() => ({ cap: document.querySelector('[data-more="head-cap"] .cache-row__state').textContent, kit: document.querySelector('[data-kit="Field day"]').getAttribute("aria-pressed") }));
+      chk(g3.cap === "Worn" && g3.kit === "true", "a kit saved, then worn again with one press", JSON.stringify(g3));
+      /* The Quarters part: the same rows for what you own for your quarters, and the visit remembers the choice. */
+      await p.click('#cache-part [data-part="quarters"]');
+      await p.waitForTimeout(150);
+      const q1 = await p.evaluate(() => ({ you: document.querySelector('[data-cache-panel="you"]').hidden, q: document.querySelector('[data-cache-panel="quarters"]').hidden, empty: !document.querySelector("[data-cache-quarters-empty]").hidden }));
+      chk(q1.you && !q1.q && q1.empty, "Quarters says plainly that you own nothing for your quarters yet", JSON.stringify(q1));
+      await p.click('#cache-part [data-part="you"]');
       /* You, and the header's button, wear it too. */
       await p.goto(B + "/menu/you/", { waitUntil: "load" });
       await p.waitForTimeout(600);
@@ -715,6 +908,85 @@ if (B && built) {
       }
       await ctx.close();
     }
+  }
+
+  /* J. One cursor choice (the owner, December 5, 2026): a cursor worn from
+     the Depot is a cursor style like any other, chosen in either place and
+     shown as chosen in both. Settings > Cursor style lists the cursors you
+     own; choosing a shape takes the worn one off; wearing one in the Depot
+     shows in Settings; and a plain visit stores nothing (release 191). */
+  {
+    const { ctx, p } = await open("/settings/", { width: 1280, seedWith: { own: ["cursor-brass", "cursor-pencil", "frame-rope"], worn: ["cursor-brass", "frame-rope"] } });
+    await p.waitForSelector("#set-caret", { timeout: 10000 });
+    /* The page binds its controls once it has loaded: the Depot's group is the sign. */
+    await p.waitForSelector("#set-caret optgroup[data-depot]", { state: "attached", timeout: 10000 });
+    const view = () => p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      const a = m.getActive();
+      const sel = document.getElementById("set-caret");
+      const cacheWorn = (a.preferences.outfit || []).filter((id) => id.startsWith("cursor-"));
+      return { select: sel.value, shape: a.settings.caret || "line", worn: cacheWorn, outfit: a.preferences.outfit || [], group: [...sel.querySelectorAll("optgroup[data-depot] option")].map((o) => o.value) };
+    });
+    const j1 = await view();
+    chk(j1.select === "cursor-brass" && JSON.stringify(j1.group) === JSON.stringify(["cursor-brass", "cursor-pencil"].filter((x) => j1.group.includes(x))) && j1.group.length === 2, "J. Settings lists the cursors you own from the Depot, and the one worn shows as chosen", JSON.stringify(j1));
+    /* The preview draws what is chosen: the Depot cursor, or the shape. */
+    const prev = () => p.evaluate(() => {
+      const box = document.getElementById("settings-preview-text"), c = box.querySelector(".tt-caret");
+      const cs = getComputedStyle(c);
+      return { depot: box.getAttribute("data-depot-cursor"), cls: c.className, img: cs.backgroundImage !== "none" && /url\(/.test(cs.backgroundImage), w: cs.borderTopWidth };
+    });
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").hasAttribute("data-depot-cursor"), null, { timeout: 8000 }).catch(() => {});
+    const pv1 = await prev();
+    chk(pv1.depot === "cursor-brass" && pv1.img, "J. the preview draws the Depot cursor that is chosen, not the line", JSON.stringify(pv1));
+    await p.selectOption("#set-caret", "underline");
+    await p.waitForTimeout(200);
+    const pv2 = await prev();
+    chk(!pv2.depot && !pv2.img && /tt-caret--underline/.test(pv2.cls), "J. and the shape once a shape is chosen", JSON.stringify(pv2));
+    const j2 = await view();
+    chk(j2.select === "underline" && j2.shape === "underline" && j2.worn.length === 0 && j2.outfit.includes("frame-rope"), "J. a shape chosen in Settings takes the worn Depot cursor off, and keeps the rest of the outfit", JSON.stringify(j2));
+    await p.selectOption("#set-caret", "cursor-pencil");
+    await p.waitForTimeout(200);
+    const j3 = await view();
+    chk(j3.select === "cursor-pencil" && JSON.stringify(j3.worn) === '["cursor-pencil"]' && j3.shape === "underline", "J. a Depot cursor chosen in Settings is worn, and replaces any other", JSON.stringify(j3));
+    /* The Depot's own way: wear another, then take it off; Settings follows without a reload. */
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").getAttribute("data-depot-cursor") === "cursor-pencil", null, { timeout: 8000 }).catch(() => {});
+    chk((await prev()).depot === "cursor-pencil", "J. the preview follows a Depot cursor chosen in the list", JSON.stringify(await prev()));
+    await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.toggleItem("cursor-brass"); });
+    await p.waitForTimeout(200);
+    await p.waitForFunction(() => document.getElementById("settings-preview-text").getAttribute("data-depot-cursor") === "cursor-brass", null, { timeout: 8000 }).catch(() => {});
+    chk((await prev()).depot === "cursor-brass", "J. and one worn in the Depot", JSON.stringify(await prev()));
+    const j4 = await view();
+    chk(j4.select === "cursor-brass" && JSON.stringify(j4.worn) === '["cursor-brass"]', "J. wearing one in the Depot shows as chosen in Settings", JSON.stringify(j4));
+    await p.evaluate(async () => { const m = await import("/assets/js/social/my-outfit.js"); m.toggleItem("cursor-brass"); });
+    await p.waitForTimeout(200);
+    const j5 = await view();
+    chk(j5.select === "underline" && j5.worn.length === 0, "J. taking it off in the Depot returns Settings to the shape chosen there", JSON.stringify(j5));
+    /* And back the other way: Settings first, then Your cache shows it worn. */
+    await p.selectOption("#set-caret", "cursor-brass");
+    await p.waitForTimeout(200);
+    await p.goto(B + "/you/cache/", { waitUntil: "load" });
+    await p.waitForSelector(".cache-row", { timeout: 10000 });
+    const cache = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more).sort());
+    chk(cache.includes("cursor-brass") && !cache.includes("cursor-pencil"), "J. a cursor chosen in Settings shows as worn in Your cache", JSON.stringify(cache));
+    await p.goto(B + "/settings/", { waitUntil: "load" });
+    await p.waitForSelector("#set-caret optgroup[data-depot]", { state: "attached", timeout: 10000 });
+    chk((await view()).select === "cursor-brass", "J. and it is still the choice in Settings after a reload");
+    await p.selectOption("#set-caret", "block");
+    await p.waitForTimeout(200);
+    await p.goto(B + "/you/cache/", { waitUntil: "load" });
+    await p.waitForSelector(".cache-row", { timeout: 10000 });
+    const cache2 = await p.evaluate(() => [...document.querySelectorAll("[data-cache-items] .cache-row")].filter((b) => b.querySelector(".cache-row__state").textContent === "Worn").map((b) => b.dataset.more));
+    chk(!cache2.some((id) => id.startsWith("cursor-")), "J. a shape chosen in Settings shows no Depot cursor worn in Your cache", JSON.stringify(cache2));
+    await ctx.close();
+    /* A plain visit stores nothing until the first save. */
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+    const q = await ctx2.newPage();
+    await q.goto(B + "/settings/", { waitUntil: "load" });
+    await q.waitForSelector("#set-caret", { timeout: 10000 });
+    await q.waitForTimeout(500);
+    const keys = await q.evaluate(() => Object.keys(localStorage));
+    chk(keys.length === 0, "J. a plain visit to Settings stores nothing in localStorage", JSON.stringify(keys));
+    await ctx2.close();
   }
 
   chk(!errors.length, "no page errors", errors.slice(0, 4).join(" | "));

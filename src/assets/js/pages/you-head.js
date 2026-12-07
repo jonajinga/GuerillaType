@@ -30,9 +30,12 @@ import { fillDisc, setDiscPatch } from "../social/person.js";
 import { shownPicture, pictureChosen, PICTURE_EVENT } from "../social/my-picture.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
-import { rankOfLevel, nextRankText } from "../engine/rank.js";
+import { nextRankText, paceLine } from "../engine/rank.js";
+import { ownShown } from "../engine/kept-rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
 import { speedText, speedUnit, speedValue, speedUnitOf, ruleText } from "../util/speed-unit.js";
+import { totalsOf } from "../engine/service.js";
+import { headLine } from "../util/service-line.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
 const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
@@ -66,6 +69,11 @@ function paintDepotHead(head, worn, rankName, name) {
     if (b) head.setAttribute("data-bg", ""); else head.removeAttribute("data-bg");
     plateEl.innerHTML = pl && name ? views.nameplateSvg(pl, { width: 264, rank: rankName, handle: name, seed: "yp" }) : "";
     plateEl.hidden = !(pl && name);
+    /* The estimate in the drawing keeps the words on the plate; this makes
+       it exact, now and when the fonts have loaded (release 289). */
+    const fit = () => { if (!plateEl.hidden) views.fitPlateText(plateEl.querySelector("svg")); };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (key === depotDrawn) fit(); }).catch(() => {});
     nameEl.classList.toggle("visually-hidden", !plateEl.hidden);
     /* The plate writes the rank's name without its insignia, and hides
        the line that has it: the picture's patch shows the rank then
@@ -98,21 +106,25 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
        the next one's threshold under the speed. The picture has no
        patch then (release 252: one insignia per person), except while
        a nameplate hides that line (paintDepotHead). */
-    const rank = cur && cur.l >= 1 ? rankOfLevel(cur.l) : null;
+    const shown = cur && cur.l >= 1 ? ownShown(p) : null;
+    const rank = shown ? shown.rank : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
     fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || !plateShown(head) });
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
+    /* The quiet second line: the pace when it is another rank than the
+       kept one ("Typing at Squad Leader pace this week"). */
+    const pace = paceLine(shown);
     /* The rank before the codename is the way to the ranks page
        (release 229), its insignia as tall as the letters; without a
        codename the rank stands alone, the level under it. */
     if (handle) {
       setCodename(name, handle, rank && rank.n);
-      sub.textContent = [level, days].filter(Boolean).join(" · ");
+      sub.textContent = [level, days, pace].filter(Boolean).join(" · ");
     } else if (rank) {
       name.textContent = "";
       name.append(rankTag(rank.n));
-      sub.textContent = [level, days].filter(Boolean).join(" · ");
+      sub.textContent = [level, days, pace].filter(Boolean).join(" · ");
     } else {
       name.textContent = level || days;
       sub.textContent = level ? days : "";
@@ -142,11 +154,14 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
       else { val.textContent = String(speedValue(sp, unit)); u.textContent = speedUnitOf(unit); }
       /* The next rank's threshold, after the tile's line ("Last 30
          days. Courier at 40 wpm."); nothing at the top rank. */
-      const next = rank ? nextRankText(cur.l, (w) => ruleText(w, unit)) : "";
+      const next = rank ? nextRankText(rank.from, (w) => ruleText(w, unit)) : "";
       head.querySelector("[data-you-speed-sub]").textContent = next ? `Last 30 days. ${next}.` : "Last 30 days";
       head.querySelector("[data-you-streak]").textContent = streak.toLocaleString();
       head.querySelector("[data-you-streak-unit]").textContent = streak === 1 ? "day" : "days";
     }
+    /* Your service points, this week and all time (util/service-line.js). */
+    const svc = head.querySelector("[data-you-service]");
+    if (svc) { const t = p ? totalsOf(p) : null; svc.textContent = t ? headLine(t.week.pts, t.all.pts) : "Service points"; }
     if (runs) head.setAttribute("data-runs", ""); else head.removeAttribute("data-runs");
     /* Remembered for the next first paint (partials/you/header.njk):
        "2" a head with its numbers, "1" a head, "0" none. */

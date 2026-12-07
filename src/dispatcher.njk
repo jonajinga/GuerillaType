@@ -86,6 +86,7 @@ description: "A made-up caller reports an emergency in your device's voice, and 
       {{ apple.tile("Speed", '<span id="dispatcher-speed"></span>', "", "From the start of the call") }}
       {{ apple.tile("Urgent detail", '<span id="dispatcher-urgent"></span>', "", '<span id="dispatcher-urgent-what"></span>') }}
     {% endcall %}
+    <p class="dispatcher__why" id="dispatcher-service" hidden></p>
     <h3 class="dispatcher__record-title">The record</h3>
     <dl class="dispatcher__record" id="dispatcher-record"></dl>
     <div class="ap-pair">

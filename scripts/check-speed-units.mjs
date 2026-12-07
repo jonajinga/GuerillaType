@@ -343,7 +343,9 @@ let sharedQuery = "";
     return { option: opt ? opt.textContent.trim() : null, guide: /cps \(characters per second\)/.test(guide) };
   });
   chk(told.option === "cps: characters per second" && told.guide, "F. what the unit measures is said where it is chosen, and in the guide", JSON.stringify(told));
-  chk(card.raw.replace(/\s/g, "") === `${U.speedValue(U.runRaw(s), "cps")}raw`, "F. raw is in cps too", card.raw);
+  /* The raw tile carries the unit before "raw" since release 283
+     ("12.37 cps raw"). */
+  chk(card.raw.replace(/\s/g, "") === `${U.speedValue(U.runRaw(s), "cps")}cpsraw`, "F. raw is in cps too", card.raw);
   chk(card.legend === "cps" && / cps\b/.test(card.word), "F. the speed chart's legend and each word's speed are in cps", `${card.legend} / ${card.word}`);
   chk(Number.isFinite(s.wpm) && s.wpm > 20 && pr.preferences.speedUnit === "cps", "F. the run is kept in wpm underneath", String(s.wpm));
   sharedQuery = await p.evaluate(async (id) => {

@@ -9,6 +9,8 @@
 
 import { getProfiles, getActive, getActiveId, setActiveId, addProfile, renameProfile, deleteProfile, exportJson, importJson, updateActive, testConfig, resetAdaptiveModel, liveSpeedOn, resetSettings, exportSettings, importSettings, setFailRulesFor, runningProfileId } from "../profiles.js";
 import { listWordLists } from "../engine/own-lists.js";
+import { ownedIds, itemById } from "../engine/depot.js";
+import { toggleItem, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
@@ -19,7 +21,8 @@ import { liftCustomTheme, isCustomThemeChoice } from "../util/custom-theme.js";
 import { syncModControls, mountModControls } from "./settings-mods.js";
 import { mountSettingsPage } from "./settings-page.js";
 import { renderBackgroundGrid, mountBackgroundPicker, setOwnThumb, renderCoverGroups, ensureBackgroundOption } from "../background-picker.js";
-import { isCoverBackground, coverCredit as coverCreditParts, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
+import { isCoverBackground, coverLine, coverRights, BACKGROUNDS, museumPage, sourceOf } from "../engine/backgrounds.js";
+import { icon } from "../util/icons.js";
 import { SPACE_BACKGROUNDS, spacePage, spaceSource } from "../engine/space-backgrounds.js";
 import { TAGS } from "../engine/social.js";
 import { patchFirstTest } from "../util/first-test.js";
@@ -29,7 +32,7 @@ import { mountReadingSettings } from "./settings-reading.js";
 import { mountGoalSettings } from "./settings-goal.js";
 import { mountTextLayoutSettings } from "./settings-text-layout.js";
 import { mountCardSettings } from "./settings-card.js";
-import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
+import { writePreference, writeLiveSpeed, applyPreference, writeSetting, cursorChoice, isDepotCursor, writeStopOnError, writeAutoAdvance } from "../util/pref-write.js";
 import { mountKeyboardSettings } from "./settings-keyboard.js";
 import { mountSpeechSettings } from "./settings-speech.js";
 import { mountLettersSettings } from "./settings-letters.js";
@@ -244,6 +247,30 @@ export async function mountSettings({ signal } = {}) {
     for (const l of lists) { const o = document.createElement("option"); o.value = l.id; o.textContent = l.name; g.appendChild(o); }
     setLang.appendChild(g);
   }
+  /* One cursor choice (the owner, December 5, 2026): the cursors you own
+     from the Supply Depot are options of Cursor style, in a group at the
+     end. The worn one shows as chosen here and in the Depot; choosing a
+     shape takes it off (util/pref-write.js writeSetting). */
+  function depotCursorGroup(p) {
+    if (!setCaret) return;
+    let g = setCaret.querySelector("optgroup[data-depot]");
+    if (g) g.remove();
+    let ids = [];
+    try { ids = ownedIds(p).filter(isDepotCursor); } catch { ids = []; }
+    if (!ids.length) return;
+    g = document.createElement("optgroup");
+    g.label = "From the Supply Depot";
+    g.dataset.depot = "";
+    for (const id of ids) {
+      const it = itemById(id);
+      if (!it) continue;
+      const o = document.createElement("option");
+      o.value = id;
+      o.textContent = it.name;
+      g.appendChild(o);
+    }
+    if (g.children.length) setCaret.appendChild(g);
+  }
   function syncSettings() {
     const p = getActive();
     ownListGroup();
@@ -256,7 +283,7 @@ export async function mountSettings({ signal } = {}) {
       if (setLang.value !== p.settings.language) setLang.value = "en-1k";
     }
     if (setLayout) setLayout.value = p.settings.layout;
-    if (setCaret) setCaret.value = p.settings.caret || "line";
+    if (setCaret) { depotCursorGroup(p); setCaret.value = cursorChoice(p); }
     /* The same choice as Stop on error, Letter (profiles.js testConfig). */
     if (setFreedom) setFreedom.checked = testConfig(p).stopOnError !== "letter";
     if (setLiveWpm) setLiveWpm.checked = liveSpeedOn(p);
@@ -271,7 +298,15 @@ export async function mountSettings({ signal } = {}) {
   }
   bindSetting(setLang, "language");
   bindSetting(setLayout, "layout");
-  bindSetting(setCaret, "caret");
+  if (setCaret) {
+    setCaret.addEventListener("change", () => {
+      if (isDepotCursor(setCaret.value)) {
+        if (cursorChoice(getActive()) !== setCaret.value) toggleItem(setCaret.value);
+      } else writeSetting("caret", setCaret.value);
+    });
+    /* The Depot, another tab or a synced device may change the worn cursor. */
+    for (const ev of [OUTFIT_EVENT, "gt:synced"]) window.addEventListener(ev, () => { if (setCaret.isConnected) syncSettings(); });
+  }
   /* Allow forward typing past errors: off is Stop on error, Letter. It
      writes that one preference, so the three controls that show it (this
      switch, "Stop cursor on error" and the Stop on error list), and Test
@@ -306,7 +341,7 @@ export async function mountSettings({ signal } = {}) {
     /* The input extras (plans/parity.md, section 6), off by default. */
     "oppositeShift", "britishSpelling",
     "layoutEmulate",   // M7b: type through the selected layout's key map
-    "showVirtualKeyboard", "keyboardFingerColors",
+    "showVirtualKeyboard", "keyboardFingerColors", "keyboardStill", "keyboardHidden", "plainKeyboard",
     "mobileKeyboard",
     "showTicker", "hideUI", "hideToolbar", "autoScroll",
     /* Auto-advance group. Not part of the per-mode autoAdvance map
@@ -339,6 +374,8 @@ export async function mountSettings({ signal } = {}) {
     /* Fireworks on a new personal best, on. */
     "bestFireworks",
     "errorSoundAlone", "teasing",
+    /* The quieter sound as a key comes up, with Your keyboard (release K4), on. */
+    "soundRelease",
     /* Mute all sounds (util/sound-switch.js), off. */
     "soundMuted",
   ];
@@ -369,7 +406,7 @@ export async function mountSettings({ signal } = {}) {
        finished word, and how many words are highlighted. */
     "typedEffect", "wordEffect", "wordEffectOn", "highlightWord",
     /* What the on-screen keyboard lights (viz/live-keyboard.js). */
-    "keyboardMode",
+    "keyboardMode", "keyboardEffects",
     /* The cursor's color, blink, thickness and height, and the pace
        cursor's shape (util/cursor-look.js). */
     "cursorColor", "cursorBlink", "cursorThickness", "cursorHeight", "paceCaretStyle",
@@ -442,7 +479,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur", "soundRelease"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -828,6 +865,14 @@ export async function mountSettings({ signal } = {}) {
     /* Sound preview box: every key typed in it plays the theme as it
        is currently chosen; Backspace plays the error sound. Keystrokes
        are user gestures, so the AudioContext may start here. */
+    /* The release sound's row shows only with Your keyboard (release K4). */
+    const relRow = document.getElementById("pref-soundRelease-row");
+    const keySound = document.getElementById("pref-soundTheme");
+    if (relRow && keySound) {
+      const showRelease = () => { relRow.hidden = keySound.value !== "keyboard"; };
+      keySound.addEventListener("change", showRelease);
+      showRelease();
+    }
     const box = document.getElementById("sound-preview");
     if (box) {
       import("../engine/sounds.js").then((S) => {
@@ -837,9 +882,10 @@ export async function mountSettings({ signal } = {}) {
           volume: (parseInt((document.getElementById("pref-soundVolume") || {}).value, 10) || 0) / 100,
           haptics: !!(document.getElementById("pref-haptics") || {}).checked,
           errorAlone: !!(document.getElementById("pref-errorSoundAlone") || {}).checked,
+          release: (document.getElementById("pref-soundRelease") || { checked: true }).checked,
         });
         apply();
-        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone"].forEach((id) => {
+        ["pref-soundTheme", "pref-errorSound", "pref-soundVolume", "pref-haptics", "pref-errorSoundAlone", "pref-soundRelease"].forEach((id) => {
           const el = document.getElementById(id);
           if (el) { el.addEventListener("change", apply); el.addEventListener("input", apply); }
         });
@@ -849,24 +895,36 @@ export async function mountSettings({ signal } = {}) {
            license (CC BY asks for the credit where the sound is used),
            or, when its file could not be loaded, what plays instead. */
         const credit = document.getElementById("pref-soundTheme-credit");
+        const creditText = document.getElementById("pref-soundTheme-credit-text");
+        const creditInfo = document.getElementById("pref-soundTheme-info");
+        const rightsText = document.getElementById("sound-rights-text");
         const paintCredit = async () => {
-          if (!credit || !themeSel) return;
+          if (!credit || !themeSel || !creditText) return;
           const id = themeSel.value;
           const row = S.SOUND_THEMES.find((t) => t.id === id);
-          if (!row || row.kind !== "recorded") { credit.hidden = true; credit.textContent = ""; return; }
+          if (!row || row.kind !== "recorded") { credit.hidden = true; creditText.textContent = ""; if (creditInfo) creditInfo.hidden = true; return; }
           const state = await S.loadSoundSet(id);
           if (themeSel.value !== id) return;
-          credit.textContent = "";
+          creditText.textContent = "";
           if (state === "failed") {
+            /* One short line, and what to do is to choose the set again. */
             const fb = S.SOUND_THEMES.find((t) => t.id === row.fallback);
-            credit.textContent = `This set did not load, so the ${fb ? fb.name : "Click"} sound plays instead. Check your connection, then choose the set again.`;
+            creditText.textContent = `Did not load. Playing ${fb ? fb.name : "Click"}.`;
+            if (creditInfo) creditInfo.hidden = true;
           } else {
+            /* One line: who made it. Where it is from and its license wait
+               behind the i beside it (release 296). */
             const c = row.credit;
             const link = (href, text) => { const a = document.createElement("a"); a.href = href; a.rel = "noopener"; a.textContent = text; return a; };
-            credit.append(
-              `Recorded by ${c.by} (`, link(c.url, c.title), ` on ${c.site || "OpenGameArt"}), `,
-              link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
-              ". Cut into single keys for this site.");
+            creditText.textContent = `Sound by ${c.by}`;
+            if (rightsText) {
+              rightsText.textContent = "";
+              rightsText.append(
+                link(c.url, c.title), ` on ${c.site || "OpenGameArt"}, `,
+                link(c.licenseUrl, c.license === "CC0" ? "CC0, public domain" : c.license),
+                ". Cut into single keys for this site.");
+            }
+            if (creditInfo) creditInfo.hidden = false;
           }
           credit.hidden = false;
         };
@@ -883,7 +941,13 @@ export async function mountSettings({ signal } = {}) {
         }
         box.addEventListener("keydown", (e) => {
           if (e.key === "Backspace") S.playMistake();
-          else if (e.key.length === 1) S.playKey();
+          else if (e.key === "Shift" && S.keyboardSoundOn()) S.playKey(e.key);
+          else if (e.key.length === 1 || (e.key === "Enter" && S.keyboardSoundOn())) S.playKey(e.key);
+        });
+        /* With Your keyboard, keys come up with their quieter sound too. */
+        box.addEventListener("keyup", (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey || (e.key.length !== 1 && !["Enter", "Shift"].includes(e.key))) return;
+          S.playRelease(e.key);
         });
       }).catch(() => {});
     }
@@ -1050,26 +1114,59 @@ export async function mountSettings({ signal } = {}) {
        written for every picture in the page before (owner, 16 November
        2026: Settings loaded slowly; the ~400 hidden credits were more
        than a quarter of the page). */
+    /* The same rule as the picture viewer (release 296, the owner's
+       "plainer pages"): one line, the work in italics, the artist and the
+       year, and an i button beside it for where the picture is from and
+       why it is free. The sheet is part of the credit's box, so it goes
+       when the picture changes. */
+    function creditBox(kind, id, work, rest, rights) {
+      const box = document.createElement("div");
+      box.className = "settings-note background-credit";
+      box.dataset[kind] = id;
+      const line = document.createElement("p");
+      line.className = "background-credit__line";
+      const it = document.createElement("i");
+      it.textContent = work;
+      line.append(it);
+      if (rest) line.append(`, ${rest}`);
+      const btn = document.createElement("a");
+      btn.className = "info-btn info-btn--hang";
+      btn.href = "/guide/#settings";
+      btn.setAttribute("data-opens", "bg-rights");
+      btn.setAttribute("aria-haspopup", "dialog");
+      btn.setAttribute("aria-label", "About this picture's source and license");
+      btn.innerHTML = icon("info");
+      line.append(" ", btn);
+      const sheet = document.createElement("dialog");
+      sheet.className = "dialog info-sheet";
+      sheet.id = "bg-rights";
+      sheet.setAttribute("aria-labelledby", "bg-rights-title");
+      sheet.innerHTML = `<div class="sheet__grip info-sheet__grip" aria-hidden="true"></div>
+        <div class="dialog__head info-sheet__head">
+          <h2 class="dialog__title info-sheet__title" id="bg-rights-title">About this picture</h2>
+          <button type="button" class="dialog__close info-sheet__close" data-closes>${icon("x")}<span class="visually-hidden">Close</span></button>
+        </div>
+        <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="bg-rights__text"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#settings">More in the Field Manual</a></p></div>`;
+      sheet.querySelector(".bg-rights__text").append(...rights);
+      box.append(line, sheet);
+      const own = document.getElementById("own-picture");
+      if (own) own.after(box);
+    }
     function pictureCredit() {
       const old = document.querySelector("[data-background-credit]");
       if (old && old.dataset.backgroundCredit === pick.value) return;
       if (old) old.remove();
       const link = (href, text, rel = "noopener") => { const a = document.createElement("a"); a.href = href; a.rel = rel; a.textContent = text; return a; };
-      const p = document.createElement("p");
-      p.className = "settings-note background-credit";
-      p.dataset.backgroundCredit = pick.value;
       const m = BACKGROUNDS.find((b) => b.id === pick.value);
       const sp = m ? null : SPACE_BACKGROUNDS.find((b) => b.id === pick.value);
       if (m) {
         const src = sourceOf(m);
-        p.append(`${m.title}, ${m.artist}, ${m.year}. `, link(museumPage(m), src.name), `, ${src.license}.`);
+        creditBox("backgroundCredit", pick.value, m.title, [m.artist, m.year].filter(Boolean).join(", "), [link(museumPage(m), src.name), `, ${src.license}.`]);
       } else if (sp) {
         const src = spaceSource(sp);
         const line = /[.]$/.test(sp.credit) ? sp.credit : sp.credit + ".";
-        p.append(`${sp.title}. Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, ".");
-      } else return;
-      const own = document.getElementById("own-picture");
-      if (own) own.after(p);
+        creditBox("backgroundCredit", pick.value, sp.title, "", [`Credit: ${line} `, link(spacePage(sp), src.name), ", ", src.licenseUrl ? link(src.licenseUrl, src.license, "noopener license") : src.license, "."]);
+      }
     }
     /* A cover's credit, in the same place and form as a museum
        picture's: one line, drawn from the list of covers. */
@@ -1081,17 +1178,13 @@ export async function mountSettings({ signal } = {}) {
       if (old && old.dataset.coverCredit === pick.value) return;
       if (old) old.remove();
       if (!c) return;
-      const [before, label, href, after] = coverCreditParts(c);
-      const p = document.createElement("p");
-      p.className = "settings-note background-credit";
-      p.dataset.coverCredit = pick.value;
+      const [work, rest] = coverLine(c);
+      const [before, label, href, after] = coverRights(c);
       const a = document.createElement("a");
       a.href = href;
       a.rel = "noopener";
       a.textContent = label;
-      p.append(before, a, after);
-      const own = document.getElementById("own-picture");
-      if (own) own.after(p);
+      creditBox("coverCredit", pick.value, work, rest, [before, a, after]);
     }
     ids.forEach((id) => {
       const el = document.getElementById(id);
@@ -1352,6 +1445,9 @@ export async function mountSettings({ signal } = {}) {
     if (pace && paceRow) paceRow.hidden = pace.value !== "custom";
     const tagRow = document.getElementById("pref-paceCaretTag-row");
     if (pace && tagRow) tagRow.hidden = pace.value !== "tag";
+    const relRow = document.getElementById("pref-soundRelease-row");
+    const keySound = document.getElementById("pref-soundTheme");
+    if (relRow && keySound) relRow.hidden = keySound.value !== "keyboard";
     if (window.applyTypingSizing) window.applyTypingSizing(prefs);
     if (window.applyTypingFont) window.applyTypingFont(prefs.typingFont || "jetbrains-mono", prefs.typingFontLocal || "");
     if (window.applyTextLayout) window.applyTextLayout(prefs);

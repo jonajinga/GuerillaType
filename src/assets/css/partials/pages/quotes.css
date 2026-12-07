@@ -28,6 +28,8 @@
 .lib-search{position:relative;flex:1 1 16rem;min-width:0;display:block}
 .lib-search > .icon{position:absolute;left:.85rem;top:50%;width:18px;height:18px;margin-top:-9px;color:var(--fg-2);pointer-events:none}
 .lib-search input{padding-left:2.6rem}
+/* On the narrowest phones the box trims its padding, so its hint is not cut. */
+@media (max-width:359.98px){.lib-search input{padding-left:2.3rem;padding-right:.5rem}}
 .lib-tools__row > .btn .icon{width:18px;height:18px}
 
 /* The books' three filters. */

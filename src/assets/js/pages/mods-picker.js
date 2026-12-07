@@ -165,7 +165,7 @@ export function mountModsPicker(root, { idle = null } = {}) {
         }
       }
     }
-    /* Each group's count: "1 of 28" with some on, "28" with none. */
+    /* Each group's count: "1 of 28" with some on, "28" with none; a screen reader hears "modifiers" after it. */
     for (const g of groups) {
       const all = [...g.querySelectorAll("[data-mod-row]")];
       const n = all.filter((row) => boxOf(row) && boxOf(row).checked).length;

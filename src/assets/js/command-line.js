@@ -30,7 +30,7 @@
    once. */
 
 import { getActive, liveSpeedOn, testConfig, NO_ROOM_MESSAGE, readingOnce } from "./profiles.js";
-import { writePreference, writeLiveSpeed, applyPreference, writeSetting, writeStopOnError, writeAutoAdvance } from "./util/pref-write.js";
+import { writePreference, writeLiveSpeed, applyPreference, writeSetting, cursorChoice, isDepotCursor, writeStopOnError, writeAutoAdvance } from "./util/pref-write.js";
 import { chooseTheme } from "./util/theme-choose.js";
 import { isCustomThemeChoice, restoreCustomTheme, THEME_TOKENS } from "./util/custom-theme.js";
 import { profileMods, writeModifier, writeWholeSet } from "./util/mods-pref.js";
@@ -255,7 +255,17 @@ function writerFor(row) {
   switch (id) {
     case "set-language": return setting("language", () => settings().language || row.dflt);
     case "set-layout": return setting("layout", () => settings().layout || row.dflt);
-    case "set-caret": return setting("caret", () => settings().caret || row.dflt);
+    /* One cursor choice (util/pref-write.js): a shape taken here takes a
+       worn Depot cursor off, and undo puts it back. */
+    case "set-caret": return {
+      get: () => cursorChoice(getActive()) || row.dflt,
+      set: (v) => {
+        const had = cursorChoice(getActive());
+        const hadShape = settings().caret;
+        const ok = writeSetting("caret", v);
+        return { key: "caret", ok, undo: () => { writeSetting("caret", hadShape); if (isDepotCursor(had)) import("./social/my-outfit.js").then((m) => m.toggleItem(had)).catch(() => {}); } };
+      },
+    };
     case "set-smooth-caret": return setting("smoothCaret", () => settings().smoothCaret !== false);
     case "set-live-wpm": return {
       get: () => liveSpeedOn(getActive()),

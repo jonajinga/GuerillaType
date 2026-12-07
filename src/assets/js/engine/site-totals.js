@@ -33,7 +33,20 @@
 import { isMissWord } from "./missed-words.js";
 import { isBookKey } from "./site-book.js";
 
-export const OUTCOMES = ["done", "early", "restart"];
+export const OUTCOMES = ["done", "early", "restart", "piece", "time"];
+/* Release 311 (engine/active-time.js, one measure of time typing):
+   every record may carry `ta`, the run's ACTIVE seconds (a gap between
+   keys counted as one second at most, a pause as nothing), and the
+   service adds it to the day's "typed" counter, beside the old "secs",
+   which stays. Two kinds of record are new:
+     piece  a half hour or so of a long run that is still going: its
+            characters, keys, seconds and active seconds, and no run, so
+            a run of hours is counted as it goes and never dropped;
+     time   the active seconds of a run that counts as no run: one left
+            when the page was closed, or one that failed its lesson's
+            minimum.
+   A restart may carry its active seconds too. */
+const PIECE_SECS = 2400;
 const WORD = /^[a-z0-9][a-z0-9-]{0,31}$/;
 
 /* The speed bands, in wpm, by their floor: 0, 10, ... 150. */
@@ -57,7 +70,9 @@ export function makeRecord(run) {
   const r = run || {};
   const o = OUTCOMES.includes(r.outcome) ? r.outcome : null;
   if (!o) return null;
-  if (o === "restart") return { o };
+  const ta = Math.max(0, Math.round(Number(r.active) || 0));
+  if (o === "restart") return ta > 0 ? { o, ta } : { o };
+  if (o === "time") return ta > 0 ? { o, ta } : null;
   const clean = (x) => (typeof x === "string" && WORD.test(x.toLowerCase()) ? x.toLowerCase() : "other");
   const rec = {
     o,
@@ -70,6 +85,11 @@ export function makeRecord(run) {
     w: wpmBand(r.wpm),
     a: accBand(r.acc),
   };
+  if (ta > 0) rec.ta = Math.min(ta, rec.s + 1);
+  if (o === "piece") {
+    delete rec.w; delete rec.a;
+    return ta > 0 ? rec : null;
+  }
   /* Releases 51 and 52 (below): which of the site's texts a finished
      run typed, and that it set a personal best. Nothing else of either.
      Release 53 (engine/missed-words.js): on a timed or word test, the
@@ -92,7 +112,25 @@ export function makeRecord(run) {
 export function recordRows(rec) {
   const r = rec && typeof rec === "object" ? rec : null;
   if (!r || !OUTCOMES.includes(r.o)) return null;
-  if (r.o === "restart") return Object.keys(r).length === 1 ? [["run:restart", 1]] : null;
+  /* Active seconds (release 311): a whole number, no more than a piece
+     of a run can hold on its own, and never more than its seconds. */
+  const okTa = (v, cap) => Number.isInteger(v) && v >= 1 && v <= cap;
+  if (r.o === "restart") {
+    const keys = Object.keys(r);
+    if (keys.length === 1) return [["run:restart", 1]];
+    if (keys.length === 2 && okTa(r.ta, PIECE_SECS)) return [["run:restart", 1], ["typed", r.ta]];
+    return null;
+  }
+  if (r.o === "time") return Object.keys(r).length === 2 && okTa(r.ta, PIECE_SECS) ? [["typed", r.ta]] : null;
+  if (r.o === "piece") {
+    const keys = Object.keys(r).sort().join(",");
+    if (keys !== "c,k,l,m,o,s,ta,x") return null;
+    for (const f of ["m", "l", "k"]) if (typeof r[f] !== "string" || !WORD.test(r[f])) return null;
+    for (const f of ["c", "x", "s"]) if (!Number.isInteger(r[f]) || r[f] < 0) return null;
+    if (r.s > PIECE_SECS || !okTa(r.ta, r.s + 1) || r.c > 60000 || r.x > 80000) return null;
+    if (r.s > 0 && r.c / r.s > 25) return null;
+    return [["chars", r.c], ["keys", r.x], ["secs", r.s], ["typed", r.ta]];
+  }
   /* The nine fields every finished run has, and the three a finished
      run may add: a site text's key (release 51), the flag of a personal
      best (release 52), which is 1 or absent, and on a timed or word test
@@ -106,6 +144,8 @@ export function recordRows(rec) {
        early, may name a book and chapter; it adds no counter here, and
        engine/site-book.js (bookCount) decides whether it counts. */
     if (f === "b" && r.m === "book" && isBookKey(r.b)) continue;
+    /* Active seconds (release 311), on a finished or early run. */
+    if (f === "ta" && okTa(r.ta, Number(r.s) + 1)) continue;
     if (r.o !== "done") return null;
     if (f === "t" && isTextKey(r.t)) continue;
     if (f === "p" && r.p === 1) continue;
@@ -131,6 +171,9 @@ export function recordRows(rec) {
     [`wpm:${r.w}`, 1],
     [`acc:${r.a}`, 1],
     ...(r.p === 1 ? [["pb", 1]] : []),
+    /* Time typed, by the one measure (release 311): the run's active
+       seconds, or its seconds from a page that sends none. */
+    ["typed", r.ta !== undefined ? r.ta : r.s],
   ];
 }
 const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
@@ -139,8 +182,9 @@ const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
    `rows` are the stored counters, { day, k, n }; `today` is the UTC date
    "YYYY-MM-DD". Returns:
      { today, week, year, all }  each { done, early, restarts, chars,
-                                 keys, secs }, the true counts, 0 for
-                                 none
+                                 keys, secs, typed }, the true counts, 0
+                                 for none; typed is time typed by the
+                                 one measure (release 311)
      perDay                      [{ day, runs }] for the last 30 days
                                  before today
      modes, langs, layouts       [{ id, share }] from every day before
@@ -149,9 +193,25 @@ const BASE_FIELDS = ["a", "c", "k", "l", "m", "o", "s", "w", "x"];
      since                       the first day counted, or null */
 const RUN_KEYS = ["run:done", "run:early"];
 /* The figures of summed counters, each the true count, 0 for none. */
-function figuresOf(t) {
+function figuresOf(t, typed) {
   const n = (k) => Number(t[k]) || 0;
-  return { done: n("run:done"), early: n("run:early"), restarts: n("run:restart"), chars: n("chars"), keys: n("keys"), secs: n("secs") };
+  return { done: n("run:done"), early: n("run:early"), restarts: n("run:restart"), chars: n("chars"), keys: n("keys"), secs: n("secs"), typed: typed === undefined ? n("typed") : typed };
+}
+/* Time typed in seconds over some rows (release 311): each day's
+   "typed" counter, the one measure, and for a day from before it was
+   counted, that day's "secs". */
+function typedOf(rows) {
+  const days = new Map();
+  for (const r of rows) {
+    if (!r || (r.k !== "typed" && r.k !== "secs")) continue;
+    const d = days.get(r.day) || { typed: null, secs: 0 };
+    if (r.k === "typed") d.typed = (d.typed || 0) + (Number(r.n) || 0);
+    else d.secs += Number(r.n) || 0;
+    days.set(r.day, d);
+  }
+  let s = 0;
+  for (const d of days.values()) s += d.typed !== null ? d.typed : d.secs;
+  return s;
 }
 /* Each id's share of the counters under `prefix`, most first; none when
    nothing is counted. */
@@ -170,7 +230,7 @@ export function summarize(rows, today) {
   const day0 = (d) => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10));
   const t0 = day0(today);
   const weekStart = new Date(t0 - 6 * 86400000).toISOString().slice(0, 10);
-  const block = figuresOf;
+  const block = (t, pred) => figuresOf(t, typedOf(rows.filter((r) => pred(r.day))));
   const shares = sharesOf;
   const before = sum((d) => d < today);
   const perDay = [];
@@ -181,10 +241,10 @@ export function summarize(rows, today) {
   }
   const days = rows.map((r) => r.day).filter(Boolean).sort();
   return {
-    today: block(sum((d) => d === today)),
-    week: block(sum((d) => d >= weekStart && d <= today)),
-    year: block(sum((d) => d.slice(0, 4) === today.slice(0, 4))),
-    all: block(sum(() => true)),
+    today: block(sum((d) => d === today), (d) => d === today),
+    week: block(sum((d) => d >= weekStart && d <= today), (d) => d >= weekStart && d <= today),
+    year: block(sum((d) => d.slice(0, 4) === today.slice(0, 4)), (d) => d.slice(0, 4) === today.slice(0, 4)),
+    all: block(sum(() => true), () => true),
     perDay,
     modes: shares(before, "mode:"),
     langs: shares(before, "lang:"),
@@ -294,7 +354,7 @@ export function summarizeSpan(rows, span, today, since = null) {
     for (const r of list) t[r.k] = (t[r.k] || 0) + (Number(r.n) || 0);
     return t;
   };
-  const figures = figuresOf(sum(inSpan));
+  const figures = figuresOf(sum(inSpan), typedOf(inSpan));
   const step = stepOf(from, to);
   const bars = barsOf(from, to, step).map((b) => {
     const n = inSpan.filter((r) => r.day >= b.from && r.day <= b.to && RUN_KEYS.includes(r.k)).reduce((s, r) => s + (Number(r.n) || 0), 0);
@@ -477,4 +537,20 @@ export function sendRecord(run, opts = {}) {
     } else Promise.resolve(sent).catch(() => {});
     return true;
   } catch { return false; }
+}
+
+/* Time typed outside the typing page's runs (release 311): a game's
+   round, a race against a shared run, a call in the dispatcher. Each
+   sends only its active seconds, as "time" records of half an hour at
+   most, so a long one is never refused for its length. */
+export const TIME_RECORD_SECS = 1800;
+export function sendTypedTime(activeMs, opts = {}) {
+  let left = Math.max(0, Math.round((Number(activeMs) || 0) / 1000));
+  let sent = false;
+  while (left >= 1) {
+    const ta = Math.min(TIME_RECORD_SECS, left);
+    sent = sendRecord({ outcome: "time", active: ta }, opts) || sent;
+    left -= ta;
+  }
+  return sent;
 }

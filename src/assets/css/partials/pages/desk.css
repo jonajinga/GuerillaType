@@ -253,3 +253,11 @@
   .desk-planner{grid-column:2 / -1;padding:0 0 0 var(--space-3);border-left:1px solid var(--rule-soft);max-width:60rem}
   .desk-post-form{grid-template-columns:minmax(0,1fr)}
 }
+/* Partner keyboards (release 307): a row says what it is, and its two buttons wrap under it on a phone. */
+.desk-kb-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-3);padding:var(--space-3) var(--space-2);border-bottom:1px solid var(--rule)}
+.desk-kb-row__words{flex:1 1 16rem;min-width:0;overflow-wrap:anywhere}
+/* The partner keyboard's build (release K9): plain selects from the site's lists, two to a row where there is room. */
+.desk-kb-build{display:grid;grid-template-columns:repeat(auto-fit,minmax(13rem,1fr));gap:var(--space-4);margin:0;padding:var(--space-4) 0 0;border:0;border-top:1px solid var(--rule);min-width:0}
+.desk-kb-build > legend{padding:0 var(--space-2) 0 0;font-weight:var(--fw-medium)}
+.desk-kb-build > .desk-hint{grid-column:1 / -1;margin:0}
+.desk-kb-build select:disabled{opacity:.55}

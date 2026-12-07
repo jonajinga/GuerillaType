@@ -53,6 +53,7 @@ import { rankByNo } from "../engine/rank.js";
 import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
+import { pointsText } from "../engine/service.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -180,11 +181,131 @@ function paint(data) {
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
+  paintKeyboard(s, sh).catch(() => { $("u-keyboard-h").closest("section").hidden = true; });
+  paintBuild(s, sh, data).catch(() => { $("u-build").hidden = true; });
   paintQuarters(s, data, sh).catch(() => { for (const id of ["u-trophies", "u-shelf"]) $(id).hidden = true; $("u-quarters-h").closest("section").hidden = true; });
   paintRating(data.rating);
+  paintService(data.service, sh);
   paintHonors(data.honors, data.honorsTotal).catch(() => { $("u-honors-part").hidden = true; });
   if (sh.ranks) paintRanks(data.ranks).catch(() => { $("u-ranks").closest("section").hidden = true; });
   if (sh.ranks) paintPlacesOver(data.placesOver).catch(() => { $("u-ranks-time").closest("section").hidden = true; });
+}
+
+/* Your keyboard (release 303, WQ6; plans/keyboards.md): the one on the
+   desk of their quarters, shown on its stand under a spotlight, with
+   Show my keyboard on. The summary names only an id of the site's own
+   list; the drawing is the site's own (keyboards/draw.js). Nothing here
+   when the part is off or the id is not one this site sells. */
+async function paintKeyboard(s, sh) {
+  const sec = $("u-keyboard-h").closest("section");
+  sec.hidden = true;
+  const id = sh.keyboard && typeof s.keyboard === "string" ? s.keyboard : "";
+  if (!id) return;
+  const K = await import("../keyboards/draw.js");
+  await K.knowPartnerKeyboards();
+  const info = K.keyboardInfo(id);
+  if (!info) return;
+  const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "";
+  await K.loadKeyboardArt();
+  $("u-keyboard-art").innerHTML = K.keyboardMarkup(id, "showcase", { layout: fav && K.layoutOf({ preferences: { layout: fav } }) === fav ? fav : "qwerty" });
+  $("u-keyboard-art").closest("figure").setAttribute("aria-label", `Keyboard: ${info.name}`);
+  $("u-keyboard-name").textContent = info.name;
+  sec.hidden = false;
+}
+
+/* The build on the workbench (release K7, "The showcase"; plans/keyboards.md):
+   the active build the summary carries while Show my keyboard is on, as a
+   still frame under its name. The drawing, and the code that moves it, load
+   only when this part comes on screen or Play is pressed (keyboards/
+   showcase.js). Play types the owner's fastest verified run on it, from the
+   keystrokes the account service keeps as its proof; with no such run, or
+   with the best runs turned off, there is no Play. Hear it plays a few keys
+   when pressed, and Play is silent unless Sound with Play is on. Nothing
+   here plays by itself. */
+async function paintBuild(s, sh, data) {
+  const sec = $("u-build");
+  sec.hidden = true;
+  const raw = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build) ? s.build : null;
+  if (!raw) return;
+  const { BUILD_NAMES } = await import("../keyboards/build.js");
+  if (!BUILD_NAMES.includes(raw.name)) return;
+  $("u-build-name").textContent = raw.name;
+
+  let run = null;
+  if (sh.records && data.handle && data.verified && typeof data.verified === "object") {
+    for (const [board, v] of Object.entries(data.verified)) {
+      const wpm = v && num(v.wpm, 0, 400);
+      if (v && v.proof && wpm != null && (!run || wpm > run.wpm)) run = { board, period: typeof v.period === "string" ? v.period : "all", wpm };
+    }
+  }
+  $("u-build-play-row").hidden = !run;
+  $("u-build-sound-row").hidden = !run;
+  if (run) $("u-build-play-value").textContent = `${speedValue(run.wpm, UNIT)} ${UNIT}`;
+  sec.hidden = false;
+
+  let mod = null, pub = null, drawing = null, player = null;
+  const status = (t) => { $("u-build-status").textContent = t; };
+  const load = async () => (mod ||= await import("../keyboards/showcase.js"));
+  const visitor = async () => {
+    try {
+      const prefs = ((await import("../profiles.js")).getActive() || {}).preferences || {};
+      return { volume: typeof prefs.soundVolume === "number" ? prefs.soundVolume : 0.5, still: prefs.keyboardStill === true };
+    } catch { return { volume: 0.5, still: false }; }
+  };
+  /* The drawing, once. A page that cannot draw it hides the part. */
+  const draw = () => (drawing ||= (async () => {
+    const m = await load();
+    pub = m.checked(raw);
+    if (!pub) { sec.hidden = true; throw new Error("build"); }
+    const fav = s.fav && typeof s.fav.layout === "string" ? s.fav.layout : "qwerty";
+    const label = await m.drawBuild(pub, { layout: fav, keepStill: (await visitor()).still });
+    $("u-build-fig").setAttribute("aria-label", `${data.handle ? `${data.handle}'s keyboard` : "Keyboard"}, ${label}`);
+  })());
+  if (typeof IntersectionObserver === "function") {
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); draw().catch(() => {}); } }, { rootMargin: "200px" });
+    io.observe(sec);
+  } else draw().catch(() => {});
+
+  $("u-build-hear").addEventListener("click", async () => {
+    try { await draw(); status(""); await mod.sample(pub, (await visitor()).volume); } catch { status("The sound could not be played here."); }
+  });
+
+  const btn = $("u-build-play"), name = $("u-build-play-name"), icon$ = $("u-build-play-icon");
+  const mark = (on) => {
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    name.textContent = on ? "Stop" : "Play their best run";
+    const tpl = $("u-build-icons").content.querySelector(`[data-icon="${on ? "square" : "play"}"]`);
+    if (tpl) icon$.innerHTML = tpl.innerHTML;
+  };
+  btn.addEventListener("click", async () => {
+    if (player && player.playing()) { player.stop(); return; }
+    if (!run) return;
+    btn.disabled = true;
+    status("Opening the replay…");
+    try {
+      const [{ getProof }] = await Promise.all([import("../net/lb-api.js"), draw()]);
+      const proof = await getProof(run.board, data.handle, run.period);
+      const entries = mod.entriesOfProof(proof && proof.log);
+      if (!entries.length) throw new Error("log");
+      const v = await visitor();
+      const sound = $("u-build-sound").checked ? { s: await mod.readySound(v.volume), heard: mod.heardOf(pub) } : null;
+      const typed = $("u-build-typed");
+      typed.textContent = "";
+      typed.hidden = false;
+      mod.setMoving(true, v.still);
+      mark(true);
+      status("Playing.");
+      player = mod.play(entries, {
+        sound,
+        onText: (t) => { typed.textContent = t; },
+        onEnd: (done) => { mod.setMoving(false, v.still); mark(false); status(done ? "Done." : "Stopped."); },
+      });
+    } catch {
+      status("The replay could not be opened. Try again in a moment.");
+    } finally {
+      btn.disabled = false;
+    }
+  });
 }
 
 /* Your quarters (plans/quarters.md, Q2b; quarters board 1, decisions
@@ -216,7 +337,43 @@ async function paintQuarters(s, data, sh) {
       if (piece) art = { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the ${frameById(clean.frame).name.replace(/^./, (c) => c.toLowerCase())}` };
     } catch { art = null; }
   }
-  const room = publicRoom(q, { achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art });
+  /* The keyboard on the desk, while Show my keyboard is on (the summary
+     carries it only then): its drawing loads here, with the room. */
+  let keyboard = null;
+  const chosen = sh.keyboard && q.places && typeof q.places.keyboard === "string" ? q.places.keyboard : "";
+  /* The desk draws the build the summary carries (release K7), small, on the
+     keyboard chosen for the desk or, with none, on the site's own board; its
+     light is Steady. */
+  const hasBuild = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build);
+  if (chosen || hasBuild) {
+    try {
+      const K = await import("../keyboards/draw.js");
+      await K.loadKeyboardArt();
+      await K.knowPartnerKeyboards();
+      let worn = null, pub = null;
+      if (hasBuild) {
+        const [P, B] = await Promise.all([import("../keyboards/parts.js"), import("../keyboards/public-build.js")]);
+        pub = B.cleanPublicBuild(s.build, P.partOf);
+        if (pub) worn = P.wornOf(B.buildOfPublic(pub), new Set(pub.parts)).values;
+      }
+      const kid = chosen || (pub ? K.PLAIN_ID : "");
+      const info = kid && (kid === K.PLAIN_ID ? { name: `A keyboard, the ${pub.name} build` } : K.keyboardInfo(kid));
+      if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty", worn }), name: info.name };
+    } catch { keyboard = null; }
+  }
+  /* The pet in its bed or home (release 308, WQ9): its looks are ids of the
+     site's own lists, each made whole here again, and its drawing loads
+     here, with the room. */
+  let pet = null;
+  const pid = q.places && typeof q.places.pet === "string" ? q.places.pet : "";
+  if (pid) {
+    try {
+      const { petOfThing, petLook } = await import("../engine/quarters.js");
+      const a = petOfThing(pid), D = await import("../pets/draw.js");
+      if (a) { await D.loadPetArt(); const look = petLook(q.pet, a.id); const part = D.roomPet(a.id, look, new Date()); if (part) pet = { part, name: look.name, kind: a.name.replace(/^./, (c) => c.toLowerCase()), asleep: D.petAsleepNow(a.id) }; }
+    } catch { pet = null; }
+  }
+  const room = publicRoom(q, { keyboard, pet, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null });
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and
@@ -275,6 +432,19 @@ function setQuartersView(fig, v) {
 
 /* The season's rating and tier (release 37): present only when the owner
    turned on Show my rating. The account service counts it. */
+/* Service points (release 323; engine/service.js): this week's and all
+   time's, as the account service counted them, with Show my service
+   points on. A service from before sends none, and the part stays
+   hidden. */
+function paintService(v, sh) {
+  const sec = $("u-service-h").closest("section");
+  const week = v && typeof v === "object" ? num(v.week, 0, 1e9) : null, all = v && typeof v === "object" ? num(v.all, 0, 1e10) : null;
+  if (!sh.service || week == null || all == null) { sec.hidden = true; return; }
+  $("u-service-week").textContent = pointsText(week);
+  $("u-service-all").textContent = pointsText(all);
+  sec.hidden = false;
+}
+
 function paintRating(r) {
   const sec = $("u-rating-part");
   const pts = r && typeof r === "object" ? num(r.points, 0.1, 1000) : null;

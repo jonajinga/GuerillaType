@@ -3,10 +3,17 @@
 
    A rank is a name for a band of levels. The level is skill.js's:
    1 + floor(effective wpm / 5), kept until the speed falls under its
-   floor by more than 2 wpm or 3% of the speed (skill.js, levelFor). The
-   rank follows the current level up and down (the owner, 22 November
-   2026: "follow the current level up and down"), so it has no memory of
-   its own: the level's grace is the rank's grace.
+   floor by more than 2 wpm or 3% of the speed (skill.js, levelFor).
+
+   A rank is earned and kept (the owner, 5 December 2026, plans/ranks-
+   and-honors.md, phase 2; this replaces the decision of 22 November 2026
+   that a rank follows the level up and down). It is earned by holding
+   its speed across ten qualifying runs at its first level or above, and
+   it is never lost. A qualifying run is one that feeds the skill model
+   (skill.js, skipReason: not failed, flagged, assisted or modified, and
+   long enough), and its level is the level the reading shows after it.
+   The level itself still moves with the speed; it is the person's PACE,
+   shown as a quiet second line beside the kept rank.
 
      Recruit          levels  1 to  4   under 20 wpm
      Lookout                  5 to  6   from 20 wpm
@@ -20,6 +27,13 @@
      Field Commander         22 to 25   from 105 wpm
      Commander               26 to 31   from 125 wpm
      Legend                  32 and up  from 155 wpm
+
+   The kept rank is { n, held }: `n` the highest rank earned (0 before a
+   first reading) and `held[rank number]` how many qualifying runs have
+   been at that rank's first level or above, for each rank above `n`
+   that has any (at most nine: the tenth earns it). Two copies fold by
+   the larger of each number, so the fold is idempotent, commutative
+   and associative, and a copy can only ever go up.
 
    Pure: no imports, no DOM, no storage, so the account service
    (workers/api/src/social/ranks.ts), the pages and scripts/
@@ -82,3 +96,101 @@ export function nextRankText(level, speed = (w) => `${w} wpm`) {
 /* "Scout BrassKestrel482": a rank and a codename read together. With no
    rank, the codename alone. */
 export const withRank = (rank, codename) => (rank ? `${rank.name} ${codename}` : String(codename || ""));
+
+/* ------------------------------------------------------------------ */
+/* The kept rank. */
+
+/* How many qualifying runs at a rank's first level or above earn it. */
+export const KEPT_RUNS = 10;
+
+const whole = (v) => { const n = Math.floor(Number(v)); return Number.isFinite(n) ? n : 0; };
+
+/* A kept rank in its one shape: { n, held }, `n` from 0 to the top rank
+   and `held` only for ranks above `n`, each from 1 to KEPT_RUNS - 1. */
+export function cleanKept(k) {
+  const src = k && typeof k === "object" ? k : {};
+  const n = Math.max(0, Math.min(RANKS.length, whole(src.n)));
+  const held = {};
+  const h = src.held && typeof src.held === "object" && !Array.isArray(src.held) ? src.held : {};
+  for (const key of Object.keys(h)) {
+    const r = Number(key);
+    const c = Math.min(KEPT_RUNS, whole(h[key]));
+    if (!Number.isInteger(r) || r <= n || r > RANKS.length || c < 1) continue;
+    held[r] = c;
+  }
+  /* A rank with all its runs is earned, whoever's copy said so. */
+  let top = n;
+  for (const key of Object.keys(held)) if (held[key] >= KEPT_RUNS && Number(key) > top) top = Number(key);
+  if (top !== n) return cleanKept({ n: top, held });
+  for (const key of Object.keys(held)) if (held[key] >= KEPT_RUNS) delete held[key];
+  return { n, held };
+}
+
+/* A kept rank holds anything worth keeping. */
+export const keptHasData = (k) => !!k && (k.n >= 1 || Object.keys(k.held || {}).length > 0);
+
+/* One qualifying run, at `level` once it was read: each rank above the
+   kept one whose first level the run is at or above gains a run, and a
+   rank with ten has been earned. The first reading earns Recruit, the
+   rank everyone starts in. A run with no level changes nothing. */
+export function keptStep(kept, level) {
+  const k = cleanKept(kept);
+  const l = Number(level);
+  if (!Number.isFinite(l) || l < 1) return k;
+  const held = { ...k.held };
+  let n = Math.max(1, k.n);
+  for (const r of RANKS) if (r.n > n && r.from <= l) held[r.n] = (held[r.n] || 0) + 1;
+  return cleanKept({ n, held });
+}
+
+/* Two copies folded into one: the higher rank, and for each rank above
+   it the larger count. */
+export function mergeKept(a, b) {
+  const A = cleanKept(a), B = cleanKept(b);
+  const held = {};
+  for (const key of new Set([...Object.keys(A.held), ...Object.keys(B.held)])) held[key] = Math.max(A.held[key] || 0, B.held[key] || 0);
+  return cleanKept({ n: Math.max(A.n, B.n), held });
+}
+
+/* The kept rank worked out once from what a device already stores
+   (the one-time backfill, so nobody loses a rank in the change):
+   `readings` is a list of [level, runs], the level a day's last reading
+   shows and how many qualifying runs that day had; `current` is the
+   level shown now. Each rank gets the runs at its first level or above;
+   ten earn it. The rank of the current level is always kept as well, so
+   no one is lower than the rank they showed before. */
+export function keptFromReadings(readings, current = 0) {
+  const held = {};
+  let n = 0;
+  for (const [level, runs] of Array.isArray(readings) ? readings : []) {
+    const l = Number(level), c = Math.max(0, whole(runs));
+    if (!Number.isFinite(l) || l < 1 || !c) continue;
+    for (const r of RANKS) if (r.from <= l) held[r.n] = (held[r.n] || 0) + c;
+  }
+  for (const r of RANKS) if ((held[r.n] || 0) >= KEPT_RUNS) n = r.n;
+  const now = rankOfLevel(current);
+  if (now) n = Math.max(n, now.n);
+  else if (Object.keys(held).length) n = Math.max(1, n);
+  return cleanKept({ n, held });
+}
+
+/* What to show for a person: the kept rank, and their pace's rank when
+   it is another one ("Field Commander, typing at Squad Leader pace this
+   week"). `level` is the level shown now, or 0 for none. With no kept
+   rank yet (a reading that has not been counted), the level's own rank
+   stands, as it did before ranks were kept. */
+export function shownRank(kept, level) {
+  const k = cleanKept(kept);
+  const pace = rankOfLevel(level);
+  const rank = k.n >= 1 ? RANKS[k.n - 1] : pace;
+  return { rank, pace: pace && rank && pace.n !== rank.n ? pace : null, kept: k };
+}
+
+/* The quiet second line, or "". */
+export const paceLine = (shown) => (shown && shown.pace ? `Typing at ${shown.pace.name} pace this week` : "");
+
+/* How far the next rank is: { rank, runs, of } or null at the top. */
+export function keptProgress(shown) {
+  const next = shown && shown.rank ? nextRank(shown.rank) : null;
+  return next ? { rank: next, runs: (shown.kept.held && shown.kept.held[next.n]) || 0, of: KEPT_RUNS } : null;
+}

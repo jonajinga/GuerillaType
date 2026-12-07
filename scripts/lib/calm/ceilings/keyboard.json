@@ -1,0 +1,12 @@
+{
+  "page": "/keyboard/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 152, "first": 15, "screens": 2.6, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 177, "first": 14, "screens": 2.2 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 158, "first": 16, "screens": 2.7, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 188, "first": 15, "screens": 2.3 }
+  }
+}

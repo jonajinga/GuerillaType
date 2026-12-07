@@ -196,7 +196,7 @@ console.log("\nE. a first visit is not mistaken for old data");
   }));
   /* A visit stores nothing until the first save (profiles.js,
      getProfiles): the Default a visitor types into is held in memory. */
-  for (const path of ["/", "/practice/", "/privacy/", "/guide/"]) {
+  for (const path of ["/", "/practice/", "/practice/?book=39-steps&ch=0&page=0", "/library/39-steps/", "/privacy/", "/guide/"]) {
     await p.goto(B + path, { waitUntil: "load" });
     await p.waitForTimeout(800);
     const r = await trace();

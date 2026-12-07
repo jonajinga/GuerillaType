@@ -204,7 +204,7 @@ One for each setup of a timed, word or quote test: its length, word list, punctu
 
 A run sets a best only if it counts: not practice, an early end, a pause, a repeat, a run from a link, a run under the minimum length, or a flagged run.
 
-On the results card a new best says what it beat, "New personal best, up 2.4 on 68": the gain to a tenth and your old best. A test that could set a best and did not says your best for its setup and your usual speed there, the middle of your last 10 counted runs of it once there are 3: "Your best here: 72. Usual: 64."
+On the results card a new best says what it beat: "New personal best" and then "2.40 wpm faster than your old best, 68.00 wpm". A test that could set a best and did not says your best for its setup and your usual speed there, the middle of your last 10 counted runs of it once there are 3: "Your best here: 72. Usual: 64."
 
 **Its history**, on a best, opens the runs that raised that best, newest first, among the runs the profile keeps. A best whose run is no longer kept still counts, so a slower run after it is not called a new best. The day you earned each achievement is under Achievements.
 
@@ -214,7 +214,7 @@ On the results card a new best says what it beat, "New personal best, up 2.4 on 
 
 The results card draws your speed second by second. The solid line is net speed so far. The dashed line is the raw pace of each second. A cross marks a second with a wrong key. Hover, touch or focus the chart and use the arrow keys to read a second.
 
-Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct.
+Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct. When you fixed any wrong keys, the line adds how many, so every wrong key in your accuracy is there.
 
 </details>
 

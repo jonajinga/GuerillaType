@@ -50,7 +50,7 @@
   <div class="mods__groups">
     {%- for g in modifiers.groups %}
     <section class="mods__group"{% if st %} id="modifiers-{{ g.kind }}"{% endif %} data-mods-group="{{ g.kind }}">
-      <{{ hx }} class="mods__head"><button type="button" class="mods__toggle" aria-expanded="false" aria-controls="{{ p }}s-{{ g.kind }}"><span class="mods__title">{{ g.title }}</span><span class="mods__count" data-mods-count>{{ g.items.length }}</span>{% inlineSvg "chevron-down" %}</button></{{ hx }}>
+      <{{ hx }} class="mods__head"><button type="button" class="mods__toggle" aria-expanded="false" aria-controls="{{ p }}s-{{ g.kind }}"><span class="mods__title">{{ g.title }}</span><span class="mods__count"><span data-mods-count>{{ g.items.length }}</span><span class="visually-hidden"> modifiers</span></span>{% inlineSvg "chevron-down" %}</button></{{ hx }}>
       <div class="mods__panel" id="{{ p }}s-{{ g.kind }}">
         <ul class="mods__rows">
           {%- for m in g.items %}

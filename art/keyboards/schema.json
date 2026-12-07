@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guerillatype.com/schema/keyboard.json",
+  "title": "A keyboard",
+  "description": "One keyboard, drawn from this data alone in every place it shows: the Quarters desk, the live keyboard and the Stats key map, the profile showcase, the back of the whole figure, the wall rack, the results card and the Supply Depot (art/keyboards/kit.mjs). The site's own keyboards and partner makers' keyboards use the same definition; partners' definitions live in the account service, never in the repository.",
+  "type": "object",
+  "required": ["id", "name", "form", "keycaps", "grade"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{2,63}$", "description": "Unique, lower case, words joined by hyphens." },
+    "name": { "type": "string", "minLength": 2, "maxLength": 48, "description": "As the Depot shows it, in the site's voice: no hype, no marks." },
+    "maker": {
+      "type": "object", "additionalProperties": false, "required": ["name"],
+      "properties": {
+        "name": { "type": "string", "maxLength": 32 },
+        "plate": { "$ref": "#/$defs/plate" }
+      }
+    },
+    "form": { "enum": ["60", "75", "tkl", "full", "split", "ortho", "typewriter"], "description": "The keyboard's form (kit.mjs FORMS). The keys follow the site's own geometry for the person's layout." },
+    "case": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "shape": { "enum": ["rounded", "slab", "g"], "default": "rounded", "description": "g: the top right corner rounded as the mark's G, as far as the bezel allows." },
+        "color": { "$ref": "#/$defs/color" },
+        "material": { "enum": ["silver", "graphite", "red", "blue", "walnut", "acrylic"], "description": "One of the site's case materials (art/tokens.mjs CASES); color wins over it when both are given." },
+        "glow": { "enum": ["accent", "ink", "amber", "green", "blue", "violet"], "description": "The underglow's color (release K9), one of the site's light colors (keyboards/build.js LIGHT_COLORS). With this keyboard on the desk, a build that sets no underglow of its own shows it." }
+      }
+    },
+    "keycaps": {
+      "type": "object", "additionalProperties": false,
+      "description": "Either a colorway of the site's (null for the logo's ink and paper, which follows the viewer's theme), or colors of the maker's own. Every legend is held to 3:1 against its cap: one that is not is drawn in near black or near white instead.",
+      "properties": {
+        "colorway": { "enum": [null, "olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon", "gold"] },
+        "alphas": { "$ref": "#/$defs/color" }, "mods": { "$ref": "#/$defs/color" }, "accent": { "$ref": "#/$defs/color" }, "space": { "$ref": "#/$defs/color" },
+        "legend": { "$ref": "#/$defs/color" }, "modLegend": { "$ref": "#/$defs/color" }, "accentLegend": { "$ref": "#/$defs/color" },
+        "rows": { "type": "object", "description": "A color for every letter key of a row, by row number from the top of the main block (0 the number row).", "propertyNames": { "pattern": "^[0-5]$" }, "additionalProperties": { "$ref": "#/$defs/color" } },
+        "keys": { "type": "object", "description": "A color for one key, by the site's key id (_esc, _enter, _space) or its physical code (KeyG).", "propertyNames": { "pattern": "^(_[a-z0-9-]+|[A-Z][A-Za-z0-9]+)$" }, "additionalProperties": { "$ref": "#/$defs/color" } }
+      }
+    },
+    "legend": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "font": { "enum": ["Inter 600"], "default": "Inter 600", "description": "The site's own type, drawn as outlines where a letter is at least 6 px tall; small marks below that." },
+        "size": { "enum": ["small", "medium", "large"], "description": "The legends' size on the live keyboard (release K9; keyboards/build.js LEGEND_SIZES). A build that sets none follows it while this keyboard is on the desk." },
+        "position": { "enum": ["center", "top-left", "front"], "description": "Where a legend sits on its cap (release K9; keyboards/build.js LEGEND_POSITIONS)." },
+        "shifted": { "type": "boolean", "description": "Whether the shifted marks show (release K9)." }
+      }
+    },
+    "artisan": {
+      "type": "object", "additionalProperties": false,
+      "description": "One artisan key, on Escape (or the key in its place on a 60 percent board): a shape from the site's set, or, later, a vetted drawing.",
+      "properties": {
+        "shape": { "enum": ["gorilla", "banana", "coin", "leaf"] },
+        "svg": { "type": "object", "additionalProperties": false, "required": ["asset", "vetted"], "properties": { "asset": { "type": "string", "pattern": "^[a-z0-9-]+\\.svg$" }, "vetted": { "const": true } }, "description": "An uploaded drawing, shown only once the site has checked it: one path set on a 24 grid, no scripts, links, images or text." }
+      },
+      "oneOf": [{ "required": ["shape"] }, { "required": ["svg"] }]
+    },
+    "profile": { "enum": ["low", "sculpted", "round"], "default": "low", "description": "The shape of the keycaps (release K5): Low is the site's own; Sculpted sets each row at its own height; Round is tall with round tops." },
+    "voice": { "enum": ["deep", "quiet", "typewriter"], "description": "How the keys sound, from the site's own voices (the sound is synthesized in the browser; the definition only names it)." },
+    "lights": {
+      "type": "object", "additionalProperties": false, "required": ["mode"],
+      "description": "The lights of the keyboard (release K6, extended in K9): a mode and its colors, brightness and speed, every one from the site's own lists (keyboards/build.js). The lights are drawn in the browser; the definition only names them. With the keyboard on the desk, a build that leaves its lights unset plays these, and a sold mode (Ripple, Wave, Color cycle) plays without buying it, since the keyboard itself was bought.",
+      "properties": {
+        "mode": { "enum": ["ripple", "wave", "cycle", "afterglow"], "description": "A light of the site's own that is sold (release K6): a ring from each key, a wave of two colors, a slow cycle of color. A partner keyboard may name only the sold three; Afterglow is earned and no keyboard gives it." },
+        "color": { "enum": ["accent", "ink", "amber", "green", "blue", "violet"], "description": "The light's color, for the modes that take one (Ripple and Wave); Wave's first color." },
+        "color2": { "enum": ["accent", "ink", "amber", "green", "blue", "violet"], "description": "Wave's second color." },
+        "brightness": { "enum": ["dim", "medium", "bright"] },
+        "speed": { "enum": ["slow", "medium", "fast"] }
+      }
+    },
+    "alive": { "enum": ["daylight", "carriage", "rhythm"], "description": "Something alive in a whole keyboard (release K8): lights that follow the time of day on the person's clock, a typewriter's carriage that moves as keys are pressed and returns with a bell, or an underglow that beats with the rhythm of the keys. It is drawn in the browser (keyboards/alive.js); the definition only names it, and a picture of it holds still." },
+    "mat": { "enum": ["olive", "navy", "sand", "charcoal"], "description": "A desk mat under the board, one of the site's four." },
+    "feel": { "enum": ["clicky", "tactile", "linear"], "description": "How a key's press moves on the live keyboard and how it sounds on the desk." },
+    "light": { "$ref": "#/$defs/color", "description": "The soft light under a pressed key; the accent keys' color when left out." },
+    "grade": { "enum": ["standard", "rare", "unique", "earned"] },
+    "price": { "type": ["integer", "null"], "enum": [50, 150, 400, null], "description": "GuerillaCoin, by grade; null for a keyboard that is only earned." },
+    "earn": { "type": "object", "additionalProperties": false, "required": ["how"], "properties": { "how": { "type": "string", "maxLength": 140, "description": "How it is earned, in the site's words, such as an achievement's name." } } },
+    "sale": { "type": "object", "additionalProperties": false, "required": ["from"], "properties": { "from": { "type": "string", "format": "date" }, "to": { "type": "string", "format": "date" } }, "description": "The dates it is sold; it is kept by everyone who has it after." }
+  },
+  "$defs": {
+    "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "plate": {
+      "type": "object", "additionalProperties": false, "required": ["text"],
+      "properties": { "text": { "type": "string", "maxLength": 20, "pattern": "^[A-Za-z0-9 &.'-]+$" }, "color": { "$ref": "#/$defs/color" }, "ink": { "$ref": "#/$defs/color" } },
+      "description": "The maker's mark: a small plate on the case's front bezel, its name drawn from the site's type."
+    }
+  },
+  "allOf": [
+    { "if": { "properties": { "grade": { "const": "earned" } } }, "then": { "required": ["earn"], "properties": { "price": { "const": null } } } },
+    { "if": { "properties": { "grade": { "enum": ["standard", "rare", "unique"] } } }, "then": { "required": ["price"] } }
+  ]
+}

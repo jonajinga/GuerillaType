@@ -35,6 +35,7 @@ const DEFAULT_PREFERENCES = {
   // A profile made before this keeps the value it has stored.
   showVirtualKeyboard: false, keyboardFingerColors: true,
   haptics: false,       // a buzz on a mistake, where the phone supports it (decision 38)
+  soundRelease: true,   // with the key sound Your keyboard: the quieter sound as a key comes up (release K4)
   showTicker: false,
   reportFrequency: "word",
   hideUI: false, hideToolbar: false, autoScroll: true, ignoreCapitalization: false,
@@ -197,8 +198,27 @@ const DEFAULT_PREFERENCES = {
      keyboardLook() in viz/keyboard-geometry.js, which turns anything
      else into these defaults: the board the site always drew. */
   keyboardShape: "staggered", // staggered | split | matrix | split-matrix | alice | steno | steno-matrix
-  keyboardLabels: "lower",    // lower | upper | blank | shift
+  keyboardLabels: "fading",   // fading | lower | upper | blank | shift (fading since release 312)
   keyboardKeys: "numbers",    // letters | numbers | full
+  /* Reduced motion on the keyboard (release 304): a mistake is a still
+     mark and the next key does not pulse. Off; a device that asks for
+     less motion gets it anyway (live-aids.css). */
+  keyboardStill: false,
+  /* Hide the keyboard while I type (release 312): out of sight from the
+     first key of a run, back at a mistake until two seconds without one
+     (viz/live-keyboard.js). Off: a learner who turned the keyboard on to
+     see the keys would otherwise watch it go. */
+  keyboardHidden: false,
+  /* The keyboard's lights while a test runs (release K6): "calm" keeps to
+     the lights that are quiet (Steady, Glow on press, Trail, Next key,
+     Finger zones and Heat) and rests any other on Steady until the run
+     ends; "effects" lets every light play. A choice of the person's, not
+     part of a build (keyboards/build.js; viz/live-keyboard.js). */
+  keyboardEffects: "calm",     // calm | effects
+  /* Use the plain keyboard (release 306): the keyboard on your desk skins
+     the on-screen keyboard and the key map in Stats unless this is on
+     (keyboards/skin.js). Off. With no keyboard on the desk nothing changes. */
+  plainKeyboard: false,
   /* The layout it draws: "" follows the keyboard layout (drawnLayout()
      in viz/keyboard-geometry.js); a layout id draws that one instead. */
   keyboardLayout: "",
@@ -322,8 +342,10 @@ export function testConfig(profile) {
 /* Break reminders joined it in release 247 (the owner, November 30,
    2026: on by default, every 25 minutes of typing), and Show decimals
    in release 257 (the owner, December 1, 2026: "Show exact speeds to
-   two decimal places"). */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true });
+   two decimal places"), and Fading key labels in release 312: a letter
+   keeps its label until Stats shows the key is learned, so a beginner
+   sees every label; a profile that chose Lowercase keeps it. */
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading" });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};
@@ -1085,7 +1107,7 @@ const KEEP_ON_RESET = {
      leaves it as it is, and the settings file leaves it out. So with
      what it wears from the Supply Depot and the kits saved (social/
      my-outfit.js), which name items the profile owns. */
-  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters"],
+  preferences: ["layoutEmulate", "physicalKeyboard", "customThemes", "historyPresets", "picture", "outfit", "kits", "quarters", "keyboard"],
 };
 function resetGroup(cur, defaults, keep) {
   const now = cur && typeof cur === "object" && !Array.isArray(cur) ? cur : {};
@@ -1118,7 +1140,7 @@ export function resetSettings() {
    (own-picture.js): with it chosen, the file names no picture and says
    why in its `note`. */
 export const SETTINGS_FILE_KIND = "guerillatype-settings";
-const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture", "outfit", "kits"];
+const LEAVE_OUT_OF_FILE = ["customThemes", "historyPresets", "resultDetailsOpen", "picture", "outfit", "kits", "keyboard"];
 const FILE_KEY = /^[A-Za-z][A-Za-z0-9]{0,40}$/;
 /* A value a setting can hold: a switch, a number, null, a short string,
    or a small list or map of those (auto-advance). Anything larger is

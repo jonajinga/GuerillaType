@@ -32,7 +32,7 @@
 /* Each page (about 32 KB of entries) is laid out only when it is near the screen, so a
    long scroll of S stays smooth. A page is laid out in full once when it
    comes, and only then (data-cv, pages/dictionary-page.js) is it left
-   out while far away, so the height kept for it is its own and nothing
+   out while far away, never while any of it shows (release 286), so the height kept for it is its own and nothing
    on the screen moves. */
 .dict-page{contain-intrinsic-size:auto 16000px}
 .dict-page[data-cv]{content-visibility:auto}
@@ -63,8 +63,12 @@
 #dict-after,.dict-empty{overflow-anchor:none}
 .dict-empty{max-width:none;margin:var(--space-6) 0;text-align:center;font-size:var(--fs-300);color:var(--fg-2)}
 .dict-empty[hidden]{display:none}
-.dict-about p{max-width:none;font-size:var(--fs-200);line-height:1.6}
-.dict-about p:last-child{margin-bottom:0}
+/* About the dictionary and the encyclopedia: three labeled lines (release 294). */
+.dict-about{margin:0;font-size:var(--fs-200);line-height:1.6}
+.dict-about>div{margin:0 0 var(--space-3)}
+.dict-about>div:last-child{margin-bottom:0}
+.dict-about dt{font-weight:var(--fw-medium);color:var(--fg-2)}
+.dict-about dd{margin:0;max-width:none}
 
 /* The index. */
 .dict-index__list{list-style:none;margin:0;padding:0}

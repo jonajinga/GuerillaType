@@ -33,9 +33,26 @@ const own = (o, id) => !!o && Object.prototype.hasOwnProperty.call(o, id);
 /* One quote by its id, or null when there is none. */
 export async function quoteById(id) {
   if (!id) return null;
+  if (YEAR_BOOK_RE.test(id)) return yearPassageById(id);
   if (_quotes) return _quotes.find((q) => q.id === id) || null;
   const all = await loadShard(quoteShardOf(id));
   return own(all, id) ? all[id] : null;
+}
+
+/* From 2027 the text of the year is a passage of a book (release 275;
+   src/_data/yearTexts.json), not a quote: it is typed by the same
+   address as a quote by its id (the challenges page's link), from its
+   frozen copy, which keeps its author, its source and its paragraphs
+   ("\n" between them; the page draws each as a block). */
+const YEAR_BOOK_RE = /^book-[a-z0-9-]+-\d+-p\d+-p\d+$/;
+async function yearPassageById(id) {
+  try {
+    const { YEAR_TEXTS } = await import("./ranked-year-texts.js");
+    const t = Object.values(YEAR_TEXTS).find((x) => x && x.id === id);
+    return t ? { id: t.id, text: t.text, author: t.author || "", source: t.source || "", ...(t.part ? { sourceKind: "part" } : {}) } : null;
+  } catch {
+    return null;
+  }
 }
 
 /* Today's: the same for every visitor on the same day. The UTC day is

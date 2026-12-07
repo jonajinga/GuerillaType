@@ -56,12 +56,12 @@ const chk = (ok, n, x = "") => {
 const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 const squash = (s) => s.replace(/\s+/g, " ");
 
-const GUIDE_TIME = "Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and camp races, each from its first key to its last, as the server's replay measured it. A run needs 95% accuracy or better.";
+const GUIDE_TIME = "Time typed counts how long you typed in runs the server checked itself: ranked runs, duels and camp races, as the server's replay measured them, with a gap between keys counting one second at most, as everywhere on the site. A run needs 95% accuracy or better.";
 const GUIDE_SKILL = "The server measures a whole run, not each key and word, so your XP here is close to the XP on Stats but not the same.";
 const GUIDE_WHO = "You are on these two boards while you have an entry on one of the others";
 const PRIVACY = "**Time typed and skill.** While you have an entry on a board and Post my runs to the boards is on, a ranked run the server accepts, a duel's run and a camp race's run also count toward Time typed.";
 const PRIVACY_LONG = "A day's, week's, month's or year's time typed is deleted within an hour of its end; the runs kept for Skill stay until Remove my entries or your account's deletion.";
-const TIME_NOTE = "Time typed counts ranked runs, duels and camp races the server replayed, each from its first key to its last, at 95% accuracy or better. A run that overlaps one already counted counts nothing.";
+const TIME_NOTE = "Time typed counts ranked runs, duels and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing.";
 
 console.log("\n## A. The rules");
 {
@@ -101,14 +101,14 @@ console.log("\n## B. The account service");
   chk(/SELECT blocked_id FROM blocks WHERE user_id = \?/.test(ts) && /filter\(\(r\) => !hide\.has\(r\.user_id\)\)/.test(ts), "the people you blocked are hidden, places kept");
   chk(!/timeText|xpText|wpm: v\.wpm|claimed/.test(ts), "nothing the browser claims is read");
   const routes = read("workers/api/src/lb/routes.ts");
-  chk(/await recordTime\(env, userId, \{ board, ms: computed\.ms, acc: computed\.acc \}, now\);/.test(routes)
+  chk(/await recordTime\(env, userId, \{ board, ms: computed\.ms, acc: computed\.acc, active: r\.active \}, now\);/.test(routes) && /active: activeMsOfLog\(entries\),/.test(routes)
     && /await recordSkill\(env, userId, board, layout, \{ raw: computed\.raw, acc: computed\.acc, consistency: computed\.consistency, ms: computed\.ms, keys: r\.chars \}, now\);/.test(routes)
     && /if \(await postingOff\(env, userId\)\) return 0;/.test(ts),
-    "an accepted ranked run counts by the replay's own numbers (release 246: a quote's own board takes a ticket and counts once, so it adds time too), and nothing while posting is off");
+    "an accepted ranked run counts by the replay's own numbers, its active time included (release 311; release 246: a quote's own board takes a ticket and counts once, so it adds time too), and nothing while posting is off");
   chk(/spec\.hour\) \{\s*await recordHourRun[\s\S]{0,200}await recordTime\(/.test(routes), "the weekly hour's run counts its time");
   chk(/await deleteTimeSkill\(env, user\.id\);/.test(routes), "Remove my entries takes both");
-  chk(/await recordTime\(env, user\.id, \{ board: d\.board, ms, acc \}\);/.test(read("workers/api/src/social/duels.ts")) && /await recordTime\(env, user\.id, \{ board: r\.board, ms, acc \}\);/.test(read("workers/api/src/social/group-races.ts")),
-    "a duel's run and a group race's run count by their replay");
+  chk(/await recordTime\(env, user\.id, \{ board: d\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/duels.ts")) && /await recordTime\(env, user\.id, \{ board: r\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/group-races.ts")),
+    "a duel's run and a group race's run count by their replay, by its active time (release 311)");
   chk(/await sweepTimeSkill\(env, runsAt\);/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes ended windows");
   const mig = existsSync(join(ROOT, "workers/api/migrations/0052_time_skill.sql")) ? read("workers/api/migrations/0052_time_skill.sql") : "";
   chk(["lb_time", "lb_time_clock", "lb_skill_runs", "lb_skill"].every((t) => new RegExp(`CREATE TABLE IF NOT EXISTS ${t} \\(`).test(mig) && ts.includes(`CREATE TABLE IF NOT EXISTS ${t} (`)) && !/DROP|ALTER/.test(mig),
@@ -258,11 +258,15 @@ if (B && built && API) {
   {
     const { ctx, p } = await open({ path: "/leaderboards/?board=time-typed" });
     await shown(p);
-    chk(await p.evaluate(() => document.querySelector("#lb-pop-kind .pop__text").textContent === "Time typed" && document.getElementById("lb-pop-test").hidden && document.getElementById("lb-pop-lang").hidden), "Time typed is a kind of the first choice, with no length and no word list");
+    chk(await p.evaluate(() => !document.getElementById("lb-boardhead").hidden && document.getElementById("lb-heading").textContent === "Time typed" && !document.getElementById("lb-find").open), "the board's name with Change board beside it");
+    await p.click("#lb-change");
+    await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    chk(await p.evaluate(() => document.getElementById("lb-find").open && document.activeElement && document.activeElement.id === "lb-find-title"), "Change board opens its sheet here too, focus on its title");
+    chk(await p.evaluate(() => (() => { const k = document.getElementById("lb-kind"); return k.options[k.selectedIndex].textContent; })() === "Time typed" && document.getElementById("lb-which").hidden && document.getElementById("lb-language").hidden), "Time typed is an option of What, with no Which and no Language (release 275)");
     await p.selectOption("#lb-kind", "skill");
     await p.waitForURL((u) => u.search === "?board=skill", { timeout: 10000, waitUntil: "commit" }).catch(() => {});
     await shown(p);
-    chk(await p.evaluate(() => document.querySelector("#lb-pop-kind .pop__text").textContent === "Skill" && !document.getElementById("lb-pop-lang").hidden), "choosing Skill opens its board, with the word list");
+    chk(await p.evaluate(() => (() => { const k = document.getElementById("lb-kind"); return k.options[k.selectedIndex].textContent; })() === "Skill" && !document.getElementById("lb-language").hidden && document.getElementById("lb-lang").tagName === "SELECT"), "choosing Skill opens its board, with Language, a pop-up list");
     await ctx.close();
   }
   {
@@ -277,7 +281,7 @@ if (B && built && API) {
     chk(s.wide <= 0, "no sideways scroll at 390 px", String(s.wide));
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
-    chk(JSON.stringify(await fields(p)) === '["lb-span-pick"]', "Filters shows the window alone", JSON.stringify(await fields(p)));
+    chk(JSON.stringify(await fields(p)) === '["lb-span-pick"]', "More filters shows the window alone", JSON.stringify(await fields(p)));
     asked.length = 0;
     await p.selectOption("#lb-span-pick", "day");
     await p.waitForFunction(() => document.getElementById("lb-summary").textContent.startsWith("Today"), null, { timeout: 5000 }).catch(() => {});
@@ -295,10 +299,21 @@ if (B && built && API) {
     chk(/so it can differ from the XP on your Stats\.$/.test(s.note), "the note says the board's XP is the server's measure", s.note);
     await p.click("#lb-filters-open");
     await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
-    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "Filters shows the layout (the language is the pop-up button above the board)", JSON.stringify(await fields(p)));
+    chk(JSON.stringify(await fields(p)) === '["lb-layout"]', "More filters shows the layout (the language is in Change board)", JSON.stringify(await fields(p)));
+    /* The language is in Change board's sheet: close More filters first,
+       as a person would, and open it again for the layout. */
+    await p.keyboard.press("Escape");
+    await p.waitForSelector("#lb-filters:not([open])", { state: "attached", timeout: 5000 }).catch(() => {});
     asked.length = 0;
+    await p.click("#lb-change");
+    await p.waitForFunction(() => document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
     await p.selectOption("#lb-lang", "pl");
     await p.waitForFunction(() => document.getElementById("lb-heading").textContent === "Skill, Polish", null, { timeout: 5000 }).catch(() => {});
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => !document.getElementById("lb-find").open, null, { timeout: 5000 }).catch(() => {});
+    chk(await p.evaluate(() => document.activeElement && document.activeElement.id === "lb-change"), "Escape closes the sheet, focus back on Change board");
+    await p.click("#lb-filters-open");
+    await p.waitForSelector("#lb-filters[open]", { timeout: 5000 }).catch(() => {});
     await p.selectOption("#lb-layout", "dvorak");
     await p.waitForFunction(() => document.getElementById("lb-summary").textContent.startsWith("Dvorak"), null, { timeout: 5000 }).catch(() => {});
     const q = await state(p);

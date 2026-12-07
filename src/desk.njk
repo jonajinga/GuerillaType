@@ -78,7 +78,7 @@
         Today, Messages, Board, Planner and Stats, each with its count
         where the desk has one. A column on a computer; on a phone one
         line, a button that names the place and opens the list. -#}
-    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["stats", "Stats", "#stats"]] %}
+    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["stats", "Stats", "#stats"]] %}
     <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
       <div class="desk-places__bar">
         <a class="btn btn--primary desk-write" id="desk-write" href="#new">{% inlineSvg "plus" %}<span>Write a post</span></a>
@@ -253,6 +253,50 @@
         <a class="btn" id="desk-plan-next" href="#planner"><span>Next</span>{% inlineSvg "chevron-right" %}</a>
       </div>
       <ol class="desk-plan-days" id="desk-plan-days" aria-labelledby="desk-planner-title"></ol>
+    </section>
+
+    {#- Partner keyboards (release 307, WQ8): the keyboards made with
+        partners, from GET /desk/partner-keyboards, which answers the owner
+        alone. A definition is pasted as JSON and checked by the service
+        against art/keyboards/schema.json. The page holds none of its own. -#}
+    <section class="desk-section desk-keyboards" id="desk-keyboards-view" aria-labelledby="desk-keyboards-title" hidden>
+      <h2 class="desk-pane-title" id="desk-keyboards-title" tabindex="-1">Keyboards</h2>
+      <p class="desk-line" id="desk-kb-line" aria-live="polite"></p>
+      <ul class="desk-rows" id="desk-kb-list" aria-labelledby="desk-keyboards-title"></ul>
+      <form class="desk-post-form" id="desk-kb-form" novalidate>
+        <section class="desk-block" aria-labelledby="desk-h-kb">
+          <h3 class="desk-block__title" id="desk-h-kb">Add or edit a keyboard</h3>
+          <div class="desk-field">
+            <label for="desk-kb-def">Definition (JSON)</label>
+            <textarea id="desk-kb-def" rows="14" spellcheck="false" autocomplete="off" aria-describedby="desk-kb-hint"></textarea>
+            <p class="desk-hint" id="desk-kb-hint">Checked against the keyboard schema when you save. The price follows the grade: 50, 150 or 400.</p>
+          </div>
+          {#- The build (release K9): a voice, lights, an underglow, a profile
+              and legends, each chosen from the site's own lists, which the
+              page fills from the same lists the workbench uses. They write
+              into the definition above and read from it; the service checks
+              every value again. Nothing here is the partner's own. -#}
+          <fieldset class="desk-kb-build" id="desk-kb-build" aria-describedby="desk-kb-build-hint">
+            <legend>Its build</legend>
+            <p class="desk-hint" id="desk-kb-build-hint">Chosen from the site's own voices, lights and colors. With the keyboard on a person's desk, a build that leaves these unset plays them.</p>
+            <div class="desk-field"><label for="desk-kb-voice">Voice</label><select id="desk-kb-voice" data-kb-ctl="voice"></select></div>
+            <div class="desk-field"><label for="desk-kb-mode">Lights</label><select id="desk-kb-mode" data-kb-ctl="mode"></select></div>
+            <div class="desk-field"><label for="desk-kb-color">Light color</label><select id="desk-kb-color" data-kb-ctl="color"></select></div>
+            <div class="desk-field"><label for="desk-kb-color2">Second color (Wave)</label><select id="desk-kb-color2" data-kb-ctl="color2"></select></div>
+            <div class="desk-field"><label for="desk-kb-brightness">Brightness</label><select id="desk-kb-brightness" data-kb-ctl="brightness"></select></div>
+            <div class="desk-field"><label for="desk-kb-speed">Speed</label><select id="desk-kb-speed" data-kb-ctl="speed"></select></div>
+            <div class="desk-field"><label for="desk-kb-glow">Underglow</label><select id="desk-kb-glow" data-kb-ctl="glow"></select></div>
+            <div class="desk-field"><label for="desk-kb-profile">Profile</label><select id="desk-kb-profile" data-kb-ctl="profile"></select></div>
+            <div class="desk-field"><label for="desk-kb-lsize">Legend size</label><select id="desk-kb-lsize" data-kb-ctl="lsize"></select></div>
+            <div class="desk-field"><label for="desk-kb-lpos">Legend position</label><select id="desk-kb-lpos" data-kb-ctl="lpos"></select></div>
+            <div class="desk-field"><label class="desk-check"><input type="checkbox" id="desk-kb-shifted" data-kb-ctl="shifted"> <span>Show shift marks</span></label></div>
+          </fieldset>
+          <div class="desk-actions">
+            <button type="submit" class="btn btn--primary" id="desk-kb-save">Add keyboard</button>
+            <button type="button" class="btn" id="desk-kb-clear" hidden>Cancel edit</button>
+          </div>
+        </section>
+      </form>
     </section>
 
     <div class="desk-item-pane" id="desk-item-pane">

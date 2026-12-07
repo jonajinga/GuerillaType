@@ -21,7 +21,8 @@
         links them); /authors/ lists every author once; the library page,
         the site map and the search's list reach it.
      C. In a browser (with BASE_URL): an author's entry, its links and the
-        quotes list it opens; a quote's author and work under the text on
+        quotes list it opens; its quotes shown whole, with no ellipsis the
+        quote's own text lacks; a quote's author and work under the text on
         the practice page, with names a screen reader can say, reached by
         Tab; following one in the middle of a run pauses the run; a quote
         whose work is not here has no link; the reader's byline; the site
@@ -32,7 +33,7 @@
 
 import fs from "node:fs";
 import path from "node:path";
-import { buildAuthorIndex, authorKey, normTitle, KINDS } from "../lib/authors.js";
+import { buildAuthorIndex, authorKey, normTitle, KINDS, SPLIT_NAMES, listSlug } from "../lib/authors.js";
 import { splitAuthors } from "../src/assets/js/util/author-names.js";
 import { sourceHref } from "../src/assets/js/util/work-links.js";
 import { AUTHOR_SHARDS, authorShardOf } from "../src/assets/js/util/author-names.js";
@@ -116,6 +117,26 @@ for (const w of X.works) for (const p of splitAuthors(w.author)) {
 chk(missingWork.length === 0, "every author's entry lists each book, story, speech and poem of theirs", some(missingWork));
 const kinds = new Set(KINDS.map(([k]) => k));
 chk(X.authors.every((a) => Object.keys(a.counts).every((k) => kinds.has(k)) && Object.values(a.counts).reduce((n, c) => n + c, 0) === a.total), "every author's counts add up to their total");
+
+/* Two writers named Samuel Butler: the poet of Hudibras (born 1612) and
+   the novelist of Erewhon (born 1835) are two entries, each with the
+   right works, and the old shared address is a choice between them. */
+const BUTLER = { poet: "Samuel Butler (1612)", novelist: "Samuel Butler (1835)" };
+const poet = X.authors.find((a) => a.names.includes(BUTLER.poet));
+const novelist = X.authors.find((a) => a.names.includes(BUTLER.novelist));
+chk(!!poet && !!novelist && poet.slug !== novelist.slug, "the two Samuel Butlers are two entries with two slugs", `${poet && poet.slug}, ${novelist && novelist.slug}`);
+chk(!X.authors.some((a) => a.names.includes("Samuel Butler")) && !X.works.some((w) => w.author === "Samuel Butler") && !quotes.some((q) => q.author === "Samuel Butler"), "no text is credited to a bare Samuel Butler");
+const butlerWorks = X.works.filter((w) => /^Samuel Butler \(\d{4}\)$/.test(w.author));
+chk(butlerWorks.length >= 4 && butlerWorks.every((w) => w.author === (w.id === "hudibras" ? BUTLER.poet : BUTLER.novelist)), "Hudibras is the poet's and every other Butler book the novelist's", butlerWorks.map((w) => `${w.id}: ${w.author}`).join("; "));
+if (poet && novelist) {
+  const hrefs = (a) => (a.listed.book || []).map((x) => x[1]).sort().join(",");
+  chk(hrefs(poet) === "/library/hudibras/", "the poet's entry lists Hudibras and nothing else", hrefs(poet));
+  chk(hrefs(novelist) === butlerWorks.filter((w) => w.id !== "hudibras").map((w) => w.href).sort().join(",") && !hrefs(novelist).includes("hudibras"), "the novelist's entry lists his books and not Hudibras", hrefs(novelist));
+  const hq = quotes.filter((q) => q.source === "Hudibras" && /Butler/.test(q.author)), oq = quotes.filter((q) => q.source !== "Hudibras" && /^Samuel Butler \(/.test(q.author));
+  chk(hq.length > 0 && hq.every((q) => q.author === BUTLER.poet) && oq.length > 0 && oq.every((q) => q.author === BUTLER.novelist), "each Butler quote is credited to the one who wrote it", `${hq.length} Hudibras, ${oq.length} other`);
+  chk(poet.counts.quote === hq.length && novelist.counts.quote === oq.length, "each entry counts its own quotes", `${poet.counts.quote}, ${novelist.counts.quote}`);
+  chk(!bySlug.has("samuel-butler") && SPLIT_NAMES["samuel-butler"].every((n) => X.authors.some((a) => a.names.includes(n))), "the old shared address is free for the choice, and every name it splits into has an entry");
+}
 
 console.log("\n## B. The build");
 const SITE = path.resolve("_site");
@@ -209,6 +230,14 @@ if (!fs.existsSync(path.join(SITE, "data", "links.json"))) {
   const ah = fs.readFileSync(path.join(SITE, "authors", "index.html"), "utf8");
   const rows = [...ah.matchAll(/<li\b[^>]*>/g)].map((m) => m[0]).filter((t) => /\bauthor-row\b/.test(t)).map((t) => (t.match(/\bdata-id="?([a-z0-9-]+)/) || [])[1]).filter(Boolean);
   chk(rows.length === X.authors.length && new Set(rows).size === rows.length, "/authors/ lists every author once", `${rows.length}`);
+  /* The old address of the shared name: a choice of the two. */
+  if (poet && novelist) {
+    const sf = path.join(SITE, "data", "authors", `${authorShardOf("samuel-butler")}.json`);
+    const ch = fs.existsSync(sf) ? read(sf)["samuel-butler"] : null;
+    chk(!!ch && ch.n === "Samuel Butler" && Array.isArray(ch.x) && ch.x.map((r) => r[1]).join() === `${poet.slug},${novelist.slug}`, "/data/authors holds a choice at the old Samuel Butler address, the poet then the novelist", JSON.stringify(ch && ch.x && ch.x.map((r) => r[1])));
+    chk(!!ch && ch.x.map((r) => r[2]).join("|") === "1612 to 1680. English.|1835 to 1902. English.", "each choice has its own life in one line", JSON.stringify(ch && ch.x && ch.x.map((r) => r[2])));
+    chk(L.a[BUTLER.poet] === poet.slug && L.a[BUTLER.novelist] === novelist.slug && !("Samuel Butler" in L.a), "/data/links.json sends each name to its own entry");
+  }
   const lib = fs.readFileSync(path.join(SITE, "library", "index.html"), "utf8");
   const map = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(/href="?\/authors\/"?/.test(lib) && /href="?\/authors\/"?/.test(map), "the library page and the site map link /authors/");
@@ -245,6 +274,29 @@ if (B) {
     const count = await page.evaluate(() => Number((document.getElementById("quotes-count").textContent.match(/[\d,]+/) || ["0"])[0].replace(/,/g, "")));
     chk(count === Number(ql[1].match(/\d+/)[0]), "the quotes list it opens holds that many, all theirs", `${count}, "${ql[1]}"`);
   }
+  /* Its quotes, whole (CLAUDE.md, "Text is never cut off"): each quote an
+     author's page shows is the quote's own text, with no ellipsis that
+     the text does not have. On the entry above, and on the three whose
+     shown quotes are the longest. */
+  const quoteText = new Map(quotes.map((x) => [String(x.id), String(x.text)]));
+  const flat = (t) => t.replace(/[ \t]*\n+[ \t]*/g, " / ");
+  const longest = X.authors.filter((a) => a.quoteSample && a.quoteSample.length && a.slug !== twain.slug)
+    .map((a) => [a.slug, Math.max(...a.quoteSample.map(([, t]) => String(t).length))]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s]) => s);
+  const cut = [];
+  let shown = 0;
+  for (const slug of [twain.slug, ...longest]) {
+    await page.goto(`${B}/authors/?a=${slug}`, { waitUntil: "load" });
+    await page.waitForSelector("#author-works .author-works", { timeout: 15000 }).catch(() => {});
+    const rows = await page.evaluate(() => [...document.querySelectorAll(".author-works__list--quotes a")].map((a) => [new URL(a.href).searchParams.get("qid"), a.textContent]));
+    for (const [qid, text] of rows) {
+      shown++;
+      const src = quoteText.get(String(qid));
+      if (src == null) { cut.push(`${slug}: quote ${qid} is not in the quotes`); continue; }
+      if (/(…|\.\.\.)\s*$/.test(text) && !/(…|\.\.\.)\s*$/.test(src)) cut.push(`${slug}: quote ${qid} ends in an ellipsis its text does not have: "${text.slice(-40)}"`);
+      else if (text !== flat(src)) cut.push(`${slug}: quote ${qid} is not shown whole: "${text.slice(0, 40)}"`);
+    }
+  }
+  chk(shown > 4 && !cut.length, `an author's page shows each of its quotes whole, with no ellipsis its text lacks (${shown} quotes on ${1 + longest.length} pages)`, cut.slice(0, 4).join(" | "));
   await page.goto(`${B}/authors/?a=no-such-author`, { waitUntil: "load" });
   await page.waitForTimeout(800);
   const none = await page.evaluate(() => [document.getElementById("author-missing").textContent, getComputedStyle(document.getElementById("author-index")).display]);
@@ -316,6 +368,33 @@ if (B) {
   await page.waitForSelector("[data-tippy-root]", { timeout: 5000 }).catch(() => {});
   const tip = await page.evaluate(() => (document.querySelector("[data-tippy-root]") || {}).textContent || document.querySelector(".book-header__byline a.src-link").getAttribute("title") || "");
   chk(!raw && /^Everything by Bram Stoker here$/.test(tip.trim()), "an author link's tooltip is made on the page, not carried in the HTML", tip);
+
+  /* Two writers named Samuel Butler. */
+  if (poet && novelist) {
+    await page.goto(`${B}/authors/?a=samuel-butler`, { waitUntil: "load" });
+    await page.waitForSelector("#author-works .author-works", { timeout: 15000 }).catch(() => {});
+    const ch = await page.evaluate(() => ({
+      h1: document.getElementById("authors-title").textContent,
+      note: document.getElementById("author-note").textContent,
+      links: [...document.querySelectorAll("#author-works a")].map((a) => [a.getAttribute("href"), a.textContent]),
+      year: [...document.querySelectorAll("#author-works .author-works__year")].map((s) => s.textContent),
+      index: getComputedStyle(document.getElementById("author-index")).display,
+    }));
+    chk(ch.h1 === "Samuel Butler" && /Two writers share this name/.test(ch.note) && ch.index === "none", "the old Samuel Butler address says two writers share the name", JSON.stringify([ch.h1, ch.note]));
+    chk(JSON.stringify(ch.links) === JSON.stringify([[`/authors/?a=${poet.slug}`, BUTLER.poet], [`/authors/?a=${novelist.slug}`, BUTLER.novelist]]) && ch.year.join("|") === "1612 to 1680. English.|1835 to 1902. English.", "it offers each of them, by name and life", JSON.stringify(ch.links));
+    for (const [who, a, book, other] of [["poet", poet, "Hudibras", "Erewhon"], ["novelist", novelist, "Erewhon", "Hudibras"]]) {
+      await page.goto(`${B}/authors/?a=${a.slug}`, { waitUntil: "load" });
+      await page.waitForSelector("#author-book-list a", { timeout: 15000 }).catch(() => {});
+      const e = await page.evaluate(() => ({ h1: document.getElementById("authors-title").textContent, life: document.getElementById("author-life").textContent, books: [...document.querySelectorAll("#author-book-list a")].map((x) => x.textContent), quotes: [...document.querySelectorAll(".author-works__list--lists a")].map((x) => x.getAttribute("href")) }));
+      chk(e.h1 === a.name && e.books.some((b) => b.includes(book)) && !e.books.some((b) => b.includes(other)) && e.life === (who === "poet" ? "1612 to 1680. English." : "1835 to 1902. English."), `the ${who}'s page has his own life and books`, JSON.stringify(e));
+      chk(e.quotes.some((h) => h === `/quotes/?by=${listSlug(a.name)}`), `the ${who}'s quotes link to a list made by his own name`, JSON.stringify(e.quotes));
+    }
+    for (const [slug, a] of [["hudibras", poet], ["erewhon", novelist]]) {
+      await page.goto(`${B}/library/${slug}/`, { waitUntil: "networkidle" });
+      const by = await page.evaluate(() => [...document.querySelectorAll(".book-header__byline a.src-link")].map((x) => x.getAttribute("href")));
+      chk(by.includes(`/authors/?a=${a.slug}`), `${slug}'s byline links to ${a.name}`, JSON.stringify(by));
+    }
+  }
   await browser.close();
 }
 

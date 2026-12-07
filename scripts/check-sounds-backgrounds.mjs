@@ -114,8 +114,9 @@ const synth = S.SOUND_THEMES.filter((t) => t.kind === "synth");
 const recorded = S.SOUND_THEMES.filter((t) => t.kind === "recorded");
 chk(synth.length >= 28, `at least 28 themes made in the browser (${synth.length})`);
 chk(recorded.length >= 11, `at least 11 recorded sets (${recorded.length})`);
+chk(S.SOUND_THEMES.filter((t) => t.kind === "keyboard").map((t) => t.id).join() === "keyboard" && S.SOUND_THEMES[1].id === "keyboard", "Your keyboard is one sound, right after Off, and is neither made nor recorded")
 chk(new Set(S.SOUND_THEMES.map((t) => t.id)).size === S.SOUND_THEMES.length, "sound theme ids are unique");
-chk(S.SOUND_THEMES.every((t) => ["off", "synth", "recorded"].includes(t.kind)), "every theme says what kind it is");
+chk(S.SOUND_THEMES.every((t) => ["off", "keyboard", "synth", "recorded"].includes(t.kind)), "every theme says what kind it is");
 const soundDir = path.join(ROOT, "src/assets/sounds");
 const soundFiles = fs.readdirSync(soundDir);
 let soundBytes = 0;
@@ -536,6 +537,64 @@ if (!BASE) {
     await context.close();
   }
 
+  /* ---- Your keyboard (release K4): a voice for each feel, colored by the case ---- */
+  {
+    const { context, page, errors } = await fresh();
+    await page.goto(BASE + "/privacy/");
+    await page.mouse.click(5, 300);
+    const r = await page.evaluate(async () => {
+      const S = await import("/assets/js/engine/sounds.js");
+      const nodes = (f) => { const b = window.__audio.osc + window.__audio.buf; f(); return window.__audio.osc + window.__audio.buf - b; };
+      const real = Math.random; Math.random = () => 0.37;
+      const out = { feel: {}, key: {}, material: {}, up: {}, pitch: [], tone: {}, toneUp: {}, threw: null };
+      try {
+        S.setSoundPrefs({ theme: "keyboard", volume: 0.5, release: true, haptics: false });
+        for (const feel of ["linear", "tactile", "clicky"]) out.feel[feel] = nodes(() => S.previewKeyboardKey("a", { feel, material: "plastic" }));
+        for (const k of ["a", " ", "Enter", "Shift", "Backspace"]) out.key[k] = nodes(() => S.previewKeyboardKey(k, { feel: "linear", material: "plastic" }));
+        for (const m of ["plastic", "wood", "metal", "acrylic"]) out.material[m] = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: m }));
+        /* the voices sold in the Supply Depot (release K5), each a few nodes a key, in place of the feel's */
+        for (const tone of ["deep", "quiet", "typewriter"]) {
+          out.tone[tone] = { a: nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic", tone })), space: nodes(() => S.previewKeyboardKey(" ", { feel: "linear", material: "plastic", tone })), enter: nodes(() => S.previewKeyboardKey("Enter", { feel: "linear", material: "plastic", tone })), metal: nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "metal", tone })) };
+          out.toneUp[tone] = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic", tone }, true));
+        }
+        out.toneUnknown = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic", tone: "loud" })) === out.feel.linear;
+        out.up.on = nodes(() => S.playRelease("a"));
+        S.setSoundPrefs({ release: false });
+        out.up.off = nodes(() => S.playRelease("a"));
+        out.up.offPreview = nodes(() => S.previewKeyboardKey("a", { feel: "linear", material: "plastic" }, true));
+        S.setSoundPrefs({ release: true, volume: 0 });
+        out.up.mute = nodes(() => S.playKey("a")) + nodes(() => S.playRelease("a"));
+        S.setSoundPrefs({ theme: "click", volume: 0.5 });
+        out.up.other = nodes(() => S.playRelease("a"));
+        out.up.otherOn = S.releaseSoundOn();
+        /* a vibration pattern for each feel, only with haptics on */
+        S.setSoundPrefs({ theme: "keyboard", volume: 0.5, haptics: true });
+        const buzzes = [];
+        Object.defineProperty(navigator, "vibrate", { value: (p) => { buzzes.push(JSON.stringify(p)); return true; }, configurable: true });
+        for (const feel of ["linear", "tactile", "clicky"]) { S.setSoundPrefs({ feel }); S.playKey("a"); }
+        out.buzz = buzzes.slice();
+        S.setSoundPrefs({ haptics: false }); buzzes.length = 0; S.playKey("a");
+        out.buzzOff = buzzes.length;
+        out.prefs = S.soundPrefsOf({ soundTheme: "keyboard", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [], settings: { feel: "clicky" } }] } });
+        out.prefsDefault = S.soundPrefsOf({ soundTheme: "keyboard" });
+      } catch (e) { out.threw = String(e); }
+      Math.random = real;
+      return out;
+    });
+    chk(!r.threw, "Your keyboard plays without an error", r.threw);
+    chk(Object.values(r.feel).every((n) => n >= 2 && n <= 8), `each feel is a few nodes a key (${JSON.stringify(r.feel)})`);
+    chk(r.key[" "] > r.key.a && r.key.Enter > r.key.a && r.key.Shift > r.key.a && r.key.Backspace > r.key.a, `the space bar, Enter, Shift and Backspace add a rattle (${JSON.stringify(r.key)})`);
+    chk(r.material.metal > r.material.plastic && r.material.acrylic > r.material.plastic && r.material.wood >= 2, `metal rings and acrylic sounds hollow, with a note more than plastic (${JSON.stringify(r.material)})`);
+    chk(["deep", "quiet", "typewriter"].every((t) => Object.values(r.tone[t]).every((n) => n >= 2 && n <= 8) && r.toneUp[t] >= 1 && r.toneUp[t] <= 3) && r.toneUnknown, `each sold voice is a few nodes a key, down and up, and a voice that is not one is the feel's own (${JSON.stringify(r.tone)})`);
+    chk(r.tone.typewriter.space !== r.tone.typewriter.a && r.tone.deep.metal > r.tone.deep.a && r.tone.quiet.a === 2, `Typewriter's space bar is its own sound, the case still colors a voice, and Quiet is the lightest, two nodes (${JSON.stringify(r.tone)})`);
+    chk(r.up.on >= 2 && r.up.off === 0 && r.up.offPreview === 0, `the release sound plays, and does not with its switch off (${JSON.stringify(r.up)})`);
+    chk(r.up.mute === 0 && r.up.other === 0 && r.up.otherOn === false, "at volume 0 or with another key sound, Your keyboard makes no sound");
+    chk(JSON.stringify(r.buzz) === JSON.stringify(["[8]", "[10,16,6]", "[5,14,5]"]) && r.buzzOff === 0, `each feel has its own buzz with haptics on, and none with them off (${r.buzz})`);
+    chk(r.prefs.feel === "clicky" && r.prefs.release === true && r.prefsDefault.feel === "linear", `the build's feel reaches the sound's settings (${r.prefs.feel}, then ${r.prefsDefault.feel} with no build)`);
+    chk(errors.length === 0, "no uncaught error", errors.join(" | "));
+    await context.close();
+  }
+
   /* ---- recorded: fetched only when chosen, once, from this site ---- */
   {
     const { context, page, errors, requests } = await fresh();
@@ -598,7 +657,7 @@ if (!BASE) {
     await page.waitForFunction(() => { const p = document.getElementById("pref-soundTheme-credit"); return p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {});
     const said = await page.evaluate(() => document.getElementById("pref-soundTheme-credit").textContent);
     const fb = synth.find((s) => s.id === set.fallback);
-    chk(said.includes("did not load") && said.includes(fb.name) && /choose the set again/.test(said), "Settings says the set did not load, what plays instead and what to do", said);
+    chk(said === `Did not load. Playing ${fb.name}.` && !(await page.isVisible("#pref-soundTheme-info")), "Settings says in one short line that the set did not load and what plays instead, with no i box for a sound that is not playing", said);
     await page.click("#sound-preview");
     const before = requests.filter((u) => u.includes("/assets/sounds/")).length;
     const osc0 = await page.evaluate(() => window.__audio.osc);
@@ -757,9 +816,10 @@ if (!BASE) {
     const cc = recorded.find((t) => t.credit.license !== "CC0") || recorded[0];
     await page.selectOption("#pref-soundTheme", cc.id);
     await page.waitForFunction(() => { const p = document.getElementById("pref-soundTheme-credit"); return p && !p.hidden; }, null, { timeout: 10000 }).catch(() => {});
-    const credit = await page.evaluate(() => { const p = document.getElementById("pref-soundTheme-credit"); return { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; });
-    chk(credit.text.includes(cc.credit.by) && credit.text.includes(cc.credit.license) && credit.links.includes(cc.credit.url) && credit.links.includes(cc.credit.licenseUrl) && /Cut into single keys/.test(credit.text),
-      `${cc.name}: Settings credits the author, the work, the licence and the change`, credit.text);
+    const credit = await page.evaluate(() => { const p = document.getElementById("pref-soundTheme-credit"); const r = document.getElementById("sound-rights-text"); return { line: document.getElementById("pref-soundTheme-credit-text").textContent, info: !document.getElementById("pref-soundTheme-info").hidden, text: r.textContent, links: [...r.querySelectorAll("a")].map((a) => a.href), lineLinks: p.querySelectorAll("#pref-soundTheme-credit-text a").length }; });
+    chk(credit.line === `Sound by ${cc.credit.by}` && credit.info && credit.lineLinks === 0, `${cc.name}: Settings gives one line, "Sound by ..." and the author, with an i button beside it`, credit.line);
+    chk(credit.text.includes(cc.credit.license) && credit.links.includes(cc.credit.url) && credit.links.includes(cc.credit.licenseUrl) && /Cut into single keys/.test(credit.text),
+      `${cc.name}: its i box credits the work, the license and the change`, credit.text);
     await page.selectOption("#pref-soundTheme", "click");
     await page.waitForTimeout(100);
     chk(await page.evaluate(() => document.getElementById("pref-soundTheme-credit").hidden), "no credit line for a theme made in the browser");
@@ -865,6 +925,9 @@ if (!BASE) {
     await page.waitForTimeout(150);
     const mc = await page.evaluate((id) => document.querySelector(`[data-background-credit="${id}"]`).textContent, met.id);
     chk(mc.includes("Metropolitan Museum of Art") && mc.includes("Open Access") && mc.includes(met.artist), "a Met picture is credited to the Met, public domain (Open Access)", mc);
+    /* Release 296: the picture viewer's rule, in Settings: one line (the work in italics, the artist, the year) and an i button for the source and license. */
+    const bl = await page.evaluate((id) => { const l = document.querySelector(`[data-background-credit="${id}"] .background-credit__line`); return { first: l.firstChild.tagName, text: l.textContent.replace(/\s+/g, " ").trim(), btn: !!l.querySelector('a.info-btn[data-opens="bg-rights"][aria-label]'), links: l.querySelectorAll("a:not(.info-btn)").length, h: Math.round(l.getBoundingClientRect().height) }; }, met.id);
+    chk(bl.first === "I" && bl.text.includes(met.artist) && bl.btn && bl.links === 0, "a museum picture's credit is one line, the work in italics and the artist, with an i button beside it", JSON.stringify(bl));
     const mark = await page.evaluate((id) => document.querySelector(`#bg-grid .bg-card[data-background-id="${id}"] .bg-card__pick`).getAttribute("aria-pressed"), met.id);
     chk(mark === "true", "a choice made through the select (Reset, a preset) moves the mark too");
     await page.selectOption("#pref-background", "");
@@ -906,7 +969,7 @@ if (!BASE) {
       const b = B.BACKGROUNDS.find((x) => x.source === src);
       await page.selectOption("#pref-background", b.id);
       await page.waitForTimeout(80);
-      const c = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return { text: p.textContent, href: (p.querySelector("a") || {}).href }; }, b.id);
+      const c = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return { text: p.textContent, href: (p.querySelector(".bg-rights__text a") || {}).href }; }, b.id);
       chk(c.text.includes(B.SOURCES[src].name) && c.text.includes(B.SOURCES[src].license) && c.text.includes(b.title) && c.href === B.museumPage(b), `a picture from the ${B.SOURCES[src].name} is credited to it, ${B.SOURCES[src].license}, with a link to its page`, c.text);
     }
     await page.selectOption("#pref-background", "");
@@ -981,7 +1044,7 @@ if (!BASE) {
         value: document.getElementById("pref-background").value, layer: document.documentElement.getAttribute("data-backdrop"),
         src: img && img.currentSrc, w: img && img.naturalWidth, alt: img && img.getAttribute("alt"),
         pressed: [...document.querySelectorAll("#bg-grid .bg-card__pick[aria-pressed=true]")].map((b) => b.closest(".bg-card").dataset.backgroundId),
-        credit: credit && !credit.hidden ? { text: credit.textContent, href: (credit.querySelector("a") || {}).href } : null,
+        credit: credit && !credit.hidden ? { text: credit.textContent, href: (credit.querySelector(".bg-rights__text a") || {}).href } : null,
         museumCredits: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).length,
         dimHidden: document.getElementById("pref-backgroundDim-row").hidden,
       };
@@ -1106,7 +1169,7 @@ if (!BASE) {
       return {
         value: document.getElementById("pref-background").value, layer: document.documentElement.getAttribute("data-backdrop"),
         src: img && img.currentSrc, w: img && img.naturalWidth, alt: img && img.getAttribute("alt"),
-        credit: credit && !credit.hidden ? { text: credit.textContent, links: [...credit.querySelectorAll("a")].map((a) => a.href) } : null,
+        credit: credit && !credit.hidden ? { text: credit.textContent, links: [...credit.querySelectorAll(".bg-rights__text a")].map((a) => a.href) } : null,
         others: [...document.querySelectorAll("[data-background-credit]")].filter((p) => !p.hidden).length,
         dimHidden: document.getElementById("pref-backgroundDim-row").hidden,
       };
@@ -1135,7 +1198,7 @@ if (!BASE) {
        2026), so the NASA picture is chosen first. */
     await page.evaluate((id) => { const s = document.getElementById("pref-background"); s.value = id; s.dispatchEvent(new Event("change", { bubbles: true })); }, nasa.id);
     await page.waitForTimeout(200);
-    const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll("a")].map((a) => a.href) }; }, nasa.id);
+    const nc = await page.evaluate((id) => { const p = document.querySelector(`[data-background-credit="${id}"]`); return p && { text: p.textContent, links: [...p.querySelectorAll(".bg-rights__text a")].map((a) => a.href) }; }, nasa.id);
     chk(!!nc && straight(nc.text).includes(straight(nasa.credit)) && /public domain/.test(nc.text) && nc.links.join() === SP.spacePage(nasa), "a NASA picture's credit names NASA's credit, says public domain and links its page", JSON.stringify(nc));
     /* (Quick settings offered this too, until it went on 13 November 2026: plans/quiet.md, S3.) */
     chk(errors.length === 0, "no uncaught error", errors.join(" | "));

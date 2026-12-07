@@ -18,6 +18,7 @@ import { isCustomBookSlug } from "./book-structure.js";
 import { addRun as addWorkRun, ensureWorks } from "./work-stats.js";
 import { feedRun, skipReason, newTrack, reading, curOf, runReport, reasonLine, regions, levelBand, trackId, cleanSkill, capSkill, emptySkill, parseTrackId, textScript, trackLang, SCRIPTS } from "./skill.js";
 import { referenceFor } from "./skill-ref.js";
+import { keptStep } from "./rank.js";
 import { countsAsRun as countsForMissions, WHOLE_TEXT_MODES, tallyRun } from "./run-counts.js";
 import { keyCellFor } from "./layouts.js";
 import { bucket as quoteBucket } from "./quotes.js";
@@ -54,8 +55,10 @@ function linkRecord(result, link) {
   const out = {
     v: 1,
     exact: {
-      wpm: num4(result.wpm),
-      raw: num4(result.raw),
+      /* The exact speeds where the practice page kept them beside the
+         tenths (release 257), so the row's link is the card's link. */
+      wpm: num4(Number.isFinite(result._wpmExact) ? result._wpmExact : result.wpm),
+      raw: num4(Number.isFinite(result._rawExact) ? result._rawExact : result.raw),
       acc: num4(result.accuracy),
       con: num4(result.consistency),
       ms: num4(result.ms),
@@ -187,6 +190,9 @@ function skillStep(p, entry, result, now) {
         reason: change ? reasonLine(report, change > 0) : "",
       });
       p.skill.peak = Math.max(Number(p.skill.peak) || 0, t.cur.l);
+      /* The kept rank (engine/rank.js): this run is a qualifying run,
+         at the level its reading shows. */
+      p.skill.kept = keptStep(p.skill.kept, t.cur.l);
       const day = todayIso();
       p.skill.days[day] = { ...(p.skill.days[day] || {}), [tid]: [t.cur.x, t.cur.w, t.cur.l, t.cur.at, regions(t, ref, cellFor)] };
     }
@@ -369,6 +375,15 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
      board's card. Only a run typed to its end, the kind a board takes. */
   if (result.context === "ranked" && !result.stopped && !result.suspect && typeof result.rankedBoard === "string" && /^[a-z0-9-]{1,80}$/.test(result.rankedBoard)) entry.rb = result.rankedBoard;
 
+  /* The time a run adds to the totals (release 311): its active time,
+     by the site's one measure (engine/active-time.js: a gap between keys
+     counts one second at most, a pause nothing), which the page works
+     out from the run's keystroke log. A caller that has none (an older
+     page) adds the run's whole length, as before. Its speed is still
+     worked out from its whole length (`ms`), as the card shows it. */
+  const typedMs = Number.isFinite(Number(result.activeMs)) && result.activeMs !== null ? Math.max(0, Math.round(Number(result.activeMs))) : (Number(result.ms) || 0);
+  if (typedMs !== (Number(result.ms) || 0)) entry.am = typedMs;
+
   const meta = { newBest: false, bestKey: null, prevBest: null, noBest, quoteBestKey: null, quoteBest: null, newQuoteBest: false, achievementsEarned: [], achievementsQuiet: [], xp: null };
   const now = new Date();
 
@@ -398,7 +413,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       p.lifetime.sessions += 1;
       p.lifetime.chars += entry.chars;
       p.lifetime.correctChars += entry.correctChars;
-      p.lifetime.totalMs += result.ms || 0;
+      p.lifetime.totalMs += typedMs;
       /* The runs too short to count toward the achievements of runs
          (engine/run-counts.js), from release 206 on. */
       if (!countsForMissions(entry)) p.lifetime.shortRuns = (Number(p.lifetime.shortRuns) || 0) + 1;
@@ -504,7 +519,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       p.daily = p.daily || {};
       const day = p.daily[today] || { sessions: 0, timeMs: 0, chars: 0 };
       day.sessions++;
-      day.timeMs += result.ms || 0;
+      day.timeMs += typedMs;
       day.chars += entry.chars;
       /* The day's speed and accuracy as sums (release 242): the runs'
          speeds added up, their accuracies added up, both in tenths so
@@ -735,7 +750,7 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
       const hourKey = localHourKey(new Date(entry.at));
       const hr = p.hourly[hourKey] || { sessions: 0, timeMs: 0, chars: 0 };
       hr.sessions++;
-      hr.timeMs += result.ms || 0;
+      hr.timeMs += typedMs;
       hr.chars += entry.chars;
       if (!countsForMissions(entry)) hr.short = (Number(hr.short) || 0) + 1;
       p.hourly[hourKey] = hr;

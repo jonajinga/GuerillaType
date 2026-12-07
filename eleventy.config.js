@@ -9,7 +9,7 @@ import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
 import bookMetaData from "./src/_data/bookMeta.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
-import { timeLine, scopedLine, typeTime, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
+import { timeLine, scopedLine, typeTime, readCell, typeCell, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -33,11 +33,12 @@ const { labels: changeLabels, kinds: CHANGE_KINDS } = changeLabelsData;
 import { HIDDEN_LISTS } from "./lib/wordlist-registry.js";
 import { mascotSvg, FACES } from "./lib/og/picture.js";
 import { loadCovers, coverOf } from "./lib/covers.js";
-import { genericTitles } from "./lib/book-title.js";
+import { genericTitles, titleAlone } from "./lib/book-title.js";
 import { fillContents } from "./lib/contents-list.js";
 import { guideSection, fillPage as fillGuideSheets, fillOpenings, sheet as guideSheet } from "./scripts/lib/guide-sheets.mjs";
 import { soundLabel } from "./lib/rhyme-list.js";
 import { buildAuthorIndex } from "./lib/authors.js";
+import { pageMeta } from "./lib/page-meta.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 const themesCss = themesData.themesCss;
@@ -176,6 +177,7 @@ const CSS_ORDER = [
      practice page draws them. Out of global.css for its budget (releases
      151 to 157 took it past 42 KB). */
   "pages/live-aids.css",
+  "pages/keyboard.css",
   /* The typing keyboard on a phone (engine/virtual-keyboard.js): the
      practice page and the games draw it. Out of global.css for its
      budget too. */
@@ -303,8 +305,10 @@ const PAGE_BUNDLES = {
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
   practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
-  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css"],
+  read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
+  /* The workbench (release K3): the live keyboard's own styles, and its own. */
+  keyboard: ["pages/apple.css", "pages/live-aids.css", "pages/keyboard.css"],
   /* The games share one shell and one stylesheet (notes/games-review.md). */
   game: ["pages/apple.css", "pages/virtual-keyboard.css", "pages/game.css"],
   games: ["pages/apple.css", "pages/games.css", "pages/stats.css"],
@@ -376,6 +380,7 @@ const PAGE_CSS_RULES = [
   [/^\/stats\/$/, "stats"],
   [/^\/settings\/([a-z-]+\/)?$/, "settings"],
   [/^\/highlights\/$/, "highlights"],
+  [/^\/keyboard\/$/, "keyboard"],
   [/^\/custom\/$/, "custom"],
   [/^\/contact\/$/, "contact"],
   [/^\/lessons\/$/, "lessons"],
@@ -455,8 +460,9 @@ function minifyCss(filename, css) {
   try {
     return lightningcss.transform({ filename, code: Buffer.from(css), minify: true, sourceMap: false }).code.toString("utf8");
   } catch (err) {
-    console.warn(`[lightningcss] ${filename} minify failed:`, err?.message || err);
-    return css;
+    /* A stylesheet that will not minify fails the build (December 5, 2026):
+       two shipped unminified for weeks behind a warning. */
+    throw new Error(`[lightningcss] ${filename} minify failed: ${err?.message || err}`);
   }
 }
 const readPartial = (partial) => {
@@ -821,6 +827,10 @@ export default function (eleventyConfig) {
   /* The page bundles (see PAGE_BUNDLES above): written once the build
      is done, beside global.css, and named by base.njk through pageCss. */
   eleventyConfig.addFilter("pageCss", (url) => pageCssFor(url));
+  // Search and tab titles and descriptions for pages made from a template
+  // (lib/page-meta.js); the page's heading still reads from `title`.
+  eleventyConfig.addFilter("metaTitle", (item, kind, all) => pageMeta(kind, item, all).title);
+  eleventyConfig.addFilter("metaDescription", (item, kind, all) => pageMeta(kind, item, all).description);
   /* The announcements a page carries (release 108; partials/announcement.njk):
      those that end on or after the day of the build and start within the
      next 45 days, only the build's own (an accounts line only with
@@ -875,7 +885,7 @@ export default function (eleventyConfig) {
         const css = bundleOrder(name).map(readPartial).join("\n");
         fs.writeFileSync(path.join(dir, `page-${name}.css`), minifyCss(`page-${name}.css`, css));
       }
-    } catch (e) { console.warn("[11ty:page-css] failed:", e && e.message); }
+    } catch (e) { if (/minify failed/.test(String(e && e.message))) throw e; console.warn("[11ty:page-css] failed:", e && e.message); }
     /* Every theme but Light and Dark, one small file each, loaded only
        while it is in use (see the comment above DEFAULT_THEMES in
        src/_data/themes.js). Written as generated: each is one rule set
@@ -981,8 +991,7 @@ export default function (eleventyConfig) {
           });
           return result.code.toString("utf8");
         } catch (err) {
-          console.warn("[lightningcss] minify failed:", err?.message || err);
-          return concatenated;
+          throw new Error(`[lightningcss] global.css minify failed: ${err?.message || err}`);
         }
       };
     },
@@ -1074,15 +1083,14 @@ export default function (eleventyConfig) {
        for the reason the cards and the versioner are: Cloudflare Pages
        runs Eleventy directly, and the first release with the step in
        `npm run build` shipped every script unminified (1 November 2026).
-       Build mode only, never under --serve. A failure is loud but does
-       not stop the deploy: an unminified script still works. */
+       Build mode only, never under --serve. A failure stops the build
+       (December 5, 2026): one file shipped unminified for weeks behind
+       a warning nobody read. */
     if (ev.runMode === "build" || ev.runMode == null) {
-      try {
+      {
         const { spawnSync } = await import("node:child_process");
         const r = spawnSync(process.execPath, ["scripts/minify-js.mjs"], { stdio: "inherit", env: process.env });
-        if (r.status !== 0) console.warn(`[11ty:minify-js] exited ${r.status}; some scripts ship unminified`);
-      } catch (e) {
-        console.warn("[11ty:minify-js] failed:", e && e.message);
+        if (r.status !== 0) throw new Error(`[11ty:minify-js] exited ${r.status}; some scripts would ship unminified`);
       }
     }
   });
@@ -1288,6 +1296,9 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("timeLine", (chars, words) => timeParts(timeLine({ chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM, speed: SPEED_HTML })));
   eleventyConfig.addFilter("scopedTime", (label, chars, words) => scopedLine({ label, chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM }));
   eleventyConfig.addFilter("typeTime", (chars) => typeTime(Number(chars) || 0, DEFAULT_WPM));
+  /* The cells of the book details' time table (partials/book-reader.njk). */
+  eleventyConfig.addFilter("readCell", (words) => readCell(Number(words) || 0));
+  eleventyConfig.addFilter("typeCell", (chars) => typeCell(Number(chars) || 0, DEFAULT_WPM));
   eleventyConfig.addFilter("countWords", (text) => countWords(Array.isArray(text) ? text.join(" ") : text));
   eleventyConfig.addGlobalData("timeDefaultWpm", DEFAULT_WPM);
   /* A sound a tongue twister drills, as its list names it (lib/rhyme-list.js). */
@@ -1349,8 +1360,10 @@ export default function (eleventyConfig) {
   /* Every picture a list's thumbnail can open larger
      (util/picture-viewer.js; src/covers-data.njk): by "book:<slug>",
      "story:<slug>" or "parable:<id>", [address, width, height, alt,
-     the picture's title, credit, license], the license as a number in
-     `licenses`, since most pictures share one. */
+     the picture's title, artist, year, rights], the rights, in plain
+     words, as a number in `licenses`, since the fables' pictures share
+     two. The viewer sets the title, artist and year as one line of
+     credit, and the rights behind its i button. */
   eleventyConfig.addFilter("coverViewData", (books, stories, parables) => {
     const images = [], at = new Map(), licenses = [], lic = new Map(), items = {};
     const add = (kind, list, idOf) => {
@@ -1360,7 +1373,7 @@ export default function (eleventyConfig) {
         if (!at.has(cv.key)) {
           if (!lic.has(cv.license)) { lic.set(cv.license, licenses.length); licenses.push(cv.license); }
           at.set(cv.key, images.length);
-          images.push([cv.avif, cv.width, cv.height, cv.alt, (cv.picture && cv.picture.title) || cv.work || "", cv.credit || "", lic.get(cv.license)]);
+          images.push([cv.avif, cv.width, cv.height, cv.alt, (cv.picture && cv.picture.title) || cv.work || "", (cv.picture && cv.picture.artist) || "", (cv.picture && cv.picture.year) || "", lic.get(cv.license)]);
         }
         items[`${kind}:${idOf(it)}`] = at.get(cv.key);
       }
@@ -1400,9 +1413,14 @@ export default function (eleventyConfig) {
     return JSON.stringify((books || []).map((b) => (b.similar || []).map((o) => at.get(o.slug)).filter((i) => i != null)));
   });
   eleventyConfig.addFilter("bookFirstPageCount", (book) => (book.chapters[0] ? book.chapters[0].pages.length : 1));
+  let shellGeneric = null;
   eleventyConfig.addFilter("bookShellJson", (book) => JSON.stringify({
     slug: book.slug,
     title: book.title,
+    /* The author and the title where it stands alone, so the book's
+       page can name it for the typing test's way back (tt:book-first). */
+    author: book.author || "",
+    alone: titleAlone(book.title, book.author, shellGeneric || (shellGeneric = libraryGenericTitles())),
     chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages, c: c.c || 0, w: c.w || 0 })),
     first: book.first,
   }).replace(/</g, "\\u003c"));

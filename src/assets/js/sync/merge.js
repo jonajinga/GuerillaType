@@ -64,6 +64,7 @@ import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
 import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
+import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
 import { countsAsRun } from "../engine/run-counts.js";
@@ -71,6 +72,7 @@ import { localDayIso, localHourKey } from "../util/format.js";
 import { isOneChar, trimTyped, cleanDays, keepDays, dayNumber } from "../engine/typed-instead.js";
 import { slowScore } from "../engine/slow-words.js";
 import { SLOW_WORDS_CAP } from "../engine/limits.js";
+import { isWeekKey } from "../engine/service.js";
 /* The cap of saved history filters, written out so the fold does not
    load the history page (stats/history.js PRESETS_MAX). */
 const PRESETS_MAX = 8;
@@ -145,6 +147,11 @@ export const ADDITIVE = {
      day the smaller (`min`). */
   works:         { sum: ["n", "ms", "ch", "er", "ws", "as"], max: ["b", "d1"], min: ["d0"] },
   workCh:        { sum: ["n", "ms", "ws", "as"], max: ["d1"] },
+  /* Service (release 311; engine/service.js): each UTC week's service
+     points, active time and runs, keyed by the week ("2026-W49"), so
+     a week typed on two devices is the sum of both, and its milestones
+     are counted from that sum. */
+  service:       { sum: ["pts", "ms", "runs"], max: [], key: isWeekKey },
 };
 /* Additive, but part of what "Reset adaptive model" clears, so they are
    only summed across devices that share the current model epoch. */
@@ -861,7 +868,7 @@ function uniqueRunTotals(L, remotes) {
   const out = { daily: {}, hourly: {}, lifetime: {} };
   const add = (map, key, run, short) => {
     const b = map[key] || (map[key] = { sessions: 0, timeMs: 0, chars: 0 });
-    b.sessions += 1; b.timeMs += num(run.ms); b.chars += num(run.chars);
+    b.sessions += 1; b.timeMs += num(run.am ?? run.ms); b.chars += num(run.chars);
     if (short) b.short = num(b.short) + 1;
   };
   const lt = out.lifetime;
@@ -876,7 +883,7 @@ function uniqueRunTotals(L, remotes) {
     lt.sessions = num(lt.sessions) + 1;
     lt.chars = num(lt.chars) + num(run.chars);
     lt.correctChars = num(lt.correctChars) + num(run.correctChars);
-    lt.totalMs = num(lt.totalMs) + num(run.ms);
+    lt.totalMs = num(lt.totalMs) + num(run.am ?? run.ms);
     if (short) lt.shortRuns = num(lt.shortRuns) + 1;
   }
   return out;
@@ -1205,6 +1212,15 @@ function foldShared(P, L, remotes, { deviceId, now, epoch, localStale }) {
   P.settingsAt = settings.ts;
   P.preferences = prefs.values;
   P.preferencesAt = prefs.ts;
+  /* The keyboard's builds (keyboards/build.js, release K3): `active` and
+     `builds` were each settled to the device that changed them last, so
+     they may disagree (a build deleted on one device, picked on another).
+     The fold ends with at most six builds, none twice, and an active
+     build that exists. */
+  if (P.preferences.keyboard !== undefined && P.preferences.keyboard !== null) {
+    const kept = cleanKeyboard(P.preferences.keyboard);
+    if (kept) P.preferences = { ...P.preferences, keyboard: kept };
+  }
   P.name = name;
   P.nameAt = nameAt || null;
   /* In the schema 9 shape whoever sent it: a device on an older build
@@ -1473,7 +1489,7 @@ const cleanReading = (r) => {
   if (str(r.done) && !Number.isNaN(Date.parse(r.done)) && r.done <= r.at) out.done = r.done;
   return out;
 };
-const READ_KEY = /^(?:(quote|idiom|parable|poem|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11}|(?:song|rhyme|twister|selftalk|fact):[a-z0-9-]{1,80}|eb:[a-z0-9-]{1,120})$/;
+const READ_KEY = /^(?:(quote|idiom|parable|poem|myth|recipe|correspondence|book):[A-Za-z0-9._-]{1,120}|wiki:[a-z]{2,3}:[1-9]\d{0,11}|(?:song|rhyme|twister|selftalk|fact):[a-z0-9-]{1,80}|eb:[a-z0-9-]{1,120})$/;
 function mergeReading(a, b) {
   const out = {};
   for (const k of keysOf(a, b)) {

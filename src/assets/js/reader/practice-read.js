@@ -1,6 +1,6 @@
 /* Read on the practice page (the owner's request of 2 November 2026):
-   the text of a library run (a quote, idiom, poem, parable or book
-   page) shown to read in the text's place, from where the cursor is,
+   the text of a library run (a quote, idiom, poem, parable, myth,
+   recipe, letter or book page) shown to read in the text's place, from where the cursor is,
    with Type this book (poem, parable...) at the top typing from the
    paragraph being read. practice-boot.js loads this
    on the first press of Read, and owns the switch: it hides the text,
@@ -16,8 +16,13 @@
 
 import { mountReader } from "./reader.js";
 import { itemDoc, chapterParas, locate, practiceHref, KIND_INFO } from "./doc.js";
+import { isPdKind, loadPdItem } from "./pd-items.js";
 
 async function itemFor(kind, id) {
+  /* A myth, a recipe or a letter is in files of its own (pd-items.js). */
+  if (isPdKind(kind)) {
+    try { const got = await loadPdItem(kind, id); return got ? got.item : null; } catch { return null; }
+  }
   const info = KIND_INFO[kind];
   if (!info || !id) return null;
   try {

@@ -44,6 +44,10 @@ import { plainKey } from "../engine/plain-keys.js";
 import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish } from "../engine/sounds.js";
 import { mountVirtualKeyboard, unmountVirtualKeyboard, highlightNextKey } from "../engine/virtual-keyboard.js";
 import { getActive, updateActive } from "../profiles.js";
+import { activeClock } from "../engine/active-time.js";
+import { FLAG_WPM } from "../engine/limits.js";
+import { reportService, reportTime, preloadTotals } from "../service-report.js";
+import { sentences } from "../util/service-line.js";
 import { todayIso } from "../util/format.js";
 import { setRunning, setPaused } from "../util/run-state.js";
 import { speedUnit, speedText, ruleText } from "../util/speed-unit.js";
@@ -320,6 +324,9 @@ export function runGame(game) {
     for (const c of chars) { if (state !== "play") break; key(plainKey(c)); }
   }
   function key(ch) {
+    /* Every key pressed is typing (release 311), by the game's own clock,
+       which stands still while the game is paused. */
+    if (clock) clock.key(gameMs);
     const res = round.key(ch, buffer);
     logEvent(ch, res === "bad" ? "x" : res === "ignore" || !res ? "-" : "r");
     if (res === "ignore" || !res) return;
@@ -346,6 +353,7 @@ export function runGame(game) {
   }
   function onBackspace(word) {
     if (state !== "play" || !round) return;
+    if (clock) clock.key(gameMs);
     logEvent(word ? "\u007f" : "\b", "-");
     /* A game that counts Backspace itself (Typing Golf, where each is a
        stroke) is given it whatever the line holds. */
@@ -358,6 +366,7 @@ export function runGame(game) {
   }
   function onEnter() {
     if (state !== "play" || !round) return;
+    if (clock) clock.key(gameMs);
     logEvent("\n", "-");
     if (round.enter && round.enter(buffer) === "handled") return;
     buffer = "";
@@ -405,7 +414,9 @@ export function runGame(game) {
   /* What the end of a round needs, loaded while the first round starts,
      so ending one costs no wait and no stutter. */
   let recorder = null, catalog = null;
+  let clock = null;
   function preload() {
+    preloadTotals();
     if (!recorder) recorder = import("../engine/session-recorder.js").catch(() => null);
     if (!catalog) catalog = import("../engine/achievements.js").catch(() => null);
   }
@@ -431,6 +442,8 @@ export function runGame(game) {
     el.hudBest.textContent = readBest(mode).score ? (game.formatScore ? game.formatScore(readBest(mode).score, UNIT) : readBest(mode).score.toLocaleString()) : "None yet";
     buffer = ""; bad = false;
     tally = { right: 0, wrong: 0, typedChars: 0, typingMs: 0, burstAt: 0, bestStreak: 0, events: {} };
+    /* The round's active time (release 311; engine/active-time.js). */
+    clock = activeClock();
     gameMs = 0;
     el.stage.innerHTML = "";
     el.hint.textContent = "";
@@ -502,6 +515,8 @@ export function runGame(game) {
 
   function pause() {
     if (state !== "play" && state !== "count") return;
+    /* A pause counts nothing, however long. */
+    if (clock) clock.pause();
     const wasCount = state === "count";
     clearTimeout(countTimer);
     cancelAnimationFrame(raf); raf = 0;
@@ -524,7 +539,18 @@ export function runGame(game) {
     layout();
     countdown(pausedFromCount ? pendingStart : null);
   }
+  /* A round begun again, or left with the page, reports the typing it
+     had (release 311): its points to Service, as a round's are. */
+  function leaveRound() {
+    if (!clock || !clock.ms) { clock = null; return; }
+    const keys = tally.right + tally.wrong;
+    reportService({ activeMs: clock.ms, acc: keys ? (tally.right / keys) * 100 : 0, keys, even: clock.even, run: true });
+    reportTime(clock.ms, { even: clock.even });
+    clock = null;
+  }
+  addEventListener("pagehide", () => { if (state === "play" || state === "pause" || state === "count") leaveRound(); });
   function restart() {
+    leaveRound();
     clearTimeout(countTimer);
     cancelAnimationFrame(raf); raf = 0;
     el.pauseMenu.hidden = true;
@@ -547,6 +573,10 @@ export function runGame(game) {
     el.count.hidden = true;
     playFinish();
 
+    /* The round's active time and its Service points (release 311). */
+    const activeMs = clock ? clock.ms : 0;
+    const even = clock ? clock.even : false;
+    clock = null;
     const typingMin = tally.typingMs / 60000;
     const wpm = sum.wpm != null ? sum.wpm : (typingMin > 0 ? (tally.typedChars / 5) / typingMin : 0);
     const keys = tally.right + tally.wrong;
@@ -556,6 +586,10 @@ export function runGame(game) {
     const kept = tally.right >= MIN_KEYS;
     const counts = sum.counts !== false;           // a lost race sets no best
     const isBest = kept && counts && score > 0 && score > before.score;
+    /* Service (release 311): every round's typing counts, kept or not;
+       a speed over the site's flag limit counts nothing. */
+    const service = reportService({ activeMs, acc, keys, suspect: wpm > FLAG_WPM, even, run: true });
+    reportTime(activeMs, { suspect: wpm > FLAG_WPM, even });
     let earned = [], quiet = 0;
     if (kept) {
       /* What the profile proved before this round was saved: earned by
@@ -592,7 +626,8 @@ export function runGame(game) {
           p.daily = p.daily && typeof p.daily === "object" ? p.daily : {};
           const b = p.daily[day] || { sessions: 0, timeMs: 0, chars: 0 };
           b.games = (Number(b.games) || 0) + 1;
-          b.gameMs = (Number(b.gameMs) || 0) + Math.max(0, Math.round(tally.typingMs || 0));
+          /* Time typed is the one measure (release 311): active time. */
+          b.gameMs = (Number(b.gameMs) || 0) + Math.max(0, Math.round(activeMs));
           b.gameChars = (Number(b.gameChars) || 0) + Math.max(0, Math.round(tally.typedChars || 0));
           /* And this game's own rounds, for a mission of one game
              (engine/missions.js, gameField; release 223). */
@@ -623,7 +658,7 @@ export function runGame(game) {
       ? `<span class="gx-end__big">${esc(game.formatScore(score, UNIT))}</span>`
       : `<span class="gx-end__big">${score.toLocaleString()}<span class="gx-end__unit"> points</span></span>`;
     const rows = [
-      ["Accuracy", keys ? acc + "%" : "None"],
+      ["Accuracy", keys ? acc + "%" : "Nothing typed"],
       ["Speed", speedText(wpm, UNIT)],
       ...(sum.rows || []),
     ];
@@ -641,9 +676,12 @@ export function runGame(game) {
     }
     const after = readBest(mode);
     const fmt = (n) => (game.formatScore ? game.formatScore(n, UNIT) : n.toLocaleString());
-    el.endBest.textContent = isBest
+    const bestText = isBest
       ? (before.score ? `Your last best was ${fmt(before.score)}.` : "Your first personal best in this mode.")
       : after.score ? `Your personal best: ${fmt(after.score)}.` : "";
+    /* The round's service points (util/service-line.js) and a Service
+       milestone's quiet line (engine/service.js, milestoneLine). */
+    el.endBest.textContent = [bestText, sentences(service.text, service.line)].filter(Boolean).join(" ");
     el.endNote.hidden = kept;
     el.endNote.textContent = kept ? "" : `This round is not kept: it had fewer than ${MIN_KEYS} right keys.`;
     if (earned.length) {
@@ -661,7 +699,7 @@ export function runGame(game) {
       el.endQuiet.hidden = !(quiet && lib && lib.quietHtml);
       el.endQuiet.innerHTML = el.endQuiet.hidden ? "" : lib.quietHtml(quiet);
     }
-    say(`${title}. ${el.endScore.textContent.trim()}. Accuracy ${rows[0][1]}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
+    say(`${title}. ${el.endScore.textContent.trim()}. ${keys ? `Accuracy ${rows[0][1]}` : "Nothing typed"}, speed ${rows[1][1]}.${earned.length ? " Achievement earned." : ""}`);
     /* The numbers count up from zero (the owner, 22 November 2026), after
        the live region has said the final ones. */
     countUp([el.endScore.querySelector(".gx-end__big"), ...el.endStats.querySelectorAll("dd")]);

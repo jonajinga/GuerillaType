@@ -5,11 +5,12 @@ import { DAY_MS } from "../crypto.js";
 import { boardLang, isRankedLayout, periodEnd, periodOf, windowOf } from "../../../../src/assets/js/engine/ranked.js";
 import {
   OVERLAP_SLACK_MS, SKILL_KEEP_RUNS, TIME_BOARD, TIME_OPENS_ON, TIME_WINDOWS,
-  countedMs, effectiveWpm, isSkillLang, isSkillRun, skillBoardFor, skillOf,
+  countedMs, effectiveWpm, isSkillLang, isSkillRun, skillBoardFor, skillOf, typedMs,
 } from "../../../../src/assets/js/engine/time-skill.js";
 import { levelFor } from "../../../../src/assets/js/engine/skill.js";
 import { ensureDefaults, notOptedOut } from "../social/defaults.js";
 import { postingOff } from "./posting.js";
+import { keepRankStep } from "../social/ranks.js";
 import type { Env } from "../env.js";
 
 /* Time typed and Skill (release 88; plans/boards.md, "Release 88, Time
@@ -33,7 +34,8 @@ import type { Env } from "../env.js";
    Time typed (recordTime): POST /lb/submit (a run with a ticket, the
    weekly hour's included), a duel's run and a group race's run call it
    with the replay's own length and accuracy. One run adds to the day,
-   week, month and year it is accepted in. The record of when the last
+   week, month and year it is accepted in, by its active time (release
+   276: a gap between keys counts one second at most). The record of when the last
    counted run ended (lb_time_clock) refuses a run that overlaps it, in
    the same statement that moves it, so two runs sent at once cannot
    both count.
@@ -95,9 +97,13 @@ const iso = (ms: number) => new Date(ms).toISOString();
 /* ── Recording ───────────────────────────────────────────────────── */
 
 /* Add one replayed run to its typist's time typed. -> the ms counted. */
-export async function recordTime(env: Env, userId: string, run: { board: string; ms: number; acc: number }, nowMs = Date.now()): Promise<number> {
-  const ms = countedMs(run);
-  if (!ms) return 0;
+export async function recordTime(env: Env, userId: string, run: { board: string; ms: number; acc: number; active?: number }, nowMs = Date.now()): Promise<number> {
+  /* The run's length rules the clock below; what it adds is its active
+     time (release 311, engine/time-skill.js typedMs), the site's one
+     measure of time typing. */
+  const span = countedMs(run);
+  if (!span) return 0;
+  const ms = typedMs(run);
   try {
     await ensureTables(env);
     /* Post my runs to the boards off: nothing reaches Time typed. */
@@ -108,7 +114,7 @@ export async function recordTime(env: Env, userId: string, run: { board: string;
       `INSERT INTO lb_time_clock (user_id, until)
          SELECT ?1, ?2 WHERE EXISTS (SELECT 1 FROM lb_entries WHERE user_id = ?1)
        ON CONFLICT (user_id) DO UPDATE SET until = excluded.until WHERE lb_time_clock.until <= ?3`,
-    ).bind(userId, nowMs, nowMs - ms + OVERLAP_SLACK_MS).run();
+    ).bind(userId, nowMs, nowMs - span + OVERLAP_SLACK_MS).run();
     if (!moved.meta.changes) return 0;
     const at = iso(nowMs);
     await env.DB.batch(TIME_WINDOWS.map((w) => env.DB.prepare(
@@ -158,6 +164,9 @@ export async function recordSkill(
       .bind(userId, lang, layout).first<{ level: number | null; wpm: number }>();
     const before = prev ? (prev.level ?? 1 + Math.floor(Math.max(0, prev.wpm) / 5)) : 0;
     const level = levelFor(s.wpm, before);
+    /* The kept rank counts this run at this level (social/ranks.ts), before
+       the track's row moves. */
+    await keepRankStep(env, userId, level);
     await env.DB.prepare(
       `INSERT INTO lb_skill (lang, layout, user_id, xp, wpm, runs, at, level)
          SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?3)

@@ -213,7 +213,7 @@ export function drillList(drills, keyMap, key = "drills") {
   });
   return {
     key, one: "drill", many: "drills",
-    search: "Search drills", placeholder: "Search drills and keys",
+    search: "Search drills and keys", placeholder: "Search drills",
     filters: [
       { key: "kind", label: "Kind", all: "All kinds", options: DRILL_KINDS.filter(([v]) => rows.some((r) => r.kind === v)) },
       { key: "row", label: "Row", all: "Any row", options: ROWS },
@@ -255,7 +255,7 @@ export function lessonList(stages) {
   const rows = groups.flatMap((g) => g.rows);
   return {
     key: "lessons", one: "lesson", many: "lessons",
-    search: "Search lessons", placeholder: "Search lessons and keys",
+    search: "Search lessons and keys", placeholder: "Search lessons",
     filters: [
       { key: "stage", label: "Stage", all: "All stages", options: groups.map((g) => [g.key, g.label]) },
       { key: "text", label: "Text", all: "Any text", options: [["fresh", "Fresh text each time"], ["passage", "A set passage"]] },

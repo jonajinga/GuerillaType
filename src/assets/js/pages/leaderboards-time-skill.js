@@ -34,6 +34,8 @@ import { speedUnit, speedText } from "../util/speed-unit.js";
 import { swipeToClose } from "../util/sheet-swipe.js";
 import { kindById, boardOfChoice, isLanguage } from "../lb/picker.js";
 import { mountPicker, leftShort } from "../lb/picker-ui.js";
+import { mountSearch } from "../lb/search-ui.js";
+import { mountFinder } from "../lb/finder.js";
 
 const $ = (id) => document.getElementById(id);
 const el = {
@@ -105,7 +107,11 @@ function paintControls() {
   f.layout.value = layout;
   picker.paint({ kind: pickerKind(), test: pickerKind(), quote: false, lang, win: "", periods: "none" });
   el.controls.hidden = false;
+  finder.show();
 }
+
+/* Change board (lb/finder.js): the three choices, in one sheet. */
+const finder = mountFinder();
 
 /* The kinds that are not this page's own are the other script's: the
    board of the choice opens, in the word list chosen last. */
@@ -115,7 +121,7 @@ const picker = mountPicker({
     const k = kindById(id);
     let chosen = "en";
     try { const l = localStorage.getItem(LANG_KEY); if (isLanguage(l)) chosen = l; } catch {}
-    location.assign(k.link ? `/leaderboards/?kind=${id}` : `/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, k.first, chosen))}`);
+    location.assign(k.link || k.href ? `/leaderboards/?kind=${id}` : `/leaderboards/?board=${encodeURIComponent(boardOfChoice(id, k.first, chosen))}`);
   },
   onTest() {},
   onLang(v) {
@@ -127,7 +133,15 @@ const picker = mountPicker({
   onLink() {},
 });
 
+/* The box that finds a board (release 275): a board found opens by its
+   address, which leaderboards-boot.js shows. */
+mountSearch({ lang: () => lang, onPick: (b) => location.assign(`/leaderboards/?board=${encodeURIComponent(b)}`) });
+
+/* The reset sits in the band at the top of the page (release 275),
+   whose place and gap are a speed board's: here only its reset shows. */
 function paintReset() {
+  const band = $("lb-stand");
+  if (band) band.hidden = false;
   const at = current && Date.parse(current.resetsAt);
   if (!Number.isFinite(at)) { el.reset.textContent = ""; el.reset.hidden = true; return; }
   const left = at - now();
@@ -236,7 +250,7 @@ function render(data) {
     : "Nobody is on this board yet.";
   paintMe(data, entries);
   el.note.textContent = kind === "time"
-    ? "Time typed counts ranked runs, duels and camp races the server replayed, each from its first key to its last, at 95% accuracy or better. A run that overlaps one already counted counts nothing."
+    ? "Time typed counts ranked runs, duels and camp races the server replayed, at 95% accuracy or better, with a gap between keys counting one second at most. A run that overlaps one already counted counts nothing."
     : `Skill XP is worked out by the server from each person's last ranked runs of 30 seconds or more on timed and word tests in ${langName()}, on the layout chosen in Settings, so it can differ from the XP on your Stats.`;
   el.note.hidden = false;
   paintPlay();

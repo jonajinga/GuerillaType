@@ -60,8 +60,11 @@ const stale = Object.entries(files).filter(([p, t]) => !existsSync(p) || readFil
 chk(!stale.length, "the site's drawing code, catalog and tokens are art/quarters's own, current (node scripts/quarters-art.mjs)", stale.join(", "));
 /* The copy is checked current above, so its source draws the same. */
 const I = await import("../art/quarters/items.mjs").catch((e) => ({ err: e }));
-chk(!I.err && Q.THINGS.every((t) => I.ITEMS.some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err);
-chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => ["standard", "rare", "unique"].includes(t.grade)), `Standard, Rare and Unique things, all sold (D1): ${Q.THINGS.length}`);
+const RM = await import("../art/quarters/room.mjs").catch((e) => ({ err: e }));
+/* the wallpapers and floorings are drawn by the room itself (release 288) */
+const FINISHES = RM.err ? [] : [...RM.WALLPAPERS, ...RM.FLOORINGS];
+chk(!I.err && !RM.err && Q.THINGS.filter((t) => t.kind !== "pet" && t.kind !== "home").every((t) => [...I.ITEMS, ...FINISHES].some((it) => it.id === t.id && it.place === t.place)), "every thing on sale has its drawing, in its place", I.err || RM.err);
+chk(Q.THINGS.length >= 50 && Q.THINGS.every((t) => ["standard", "rare", "unique"].includes(t.grade) || (t.kind === "pet" && t.earn)), `Standard, Rare and Unique things, all sold but three earned pets (D1): ${Q.THINGS.length}`);
 chk(!Q.THINGS.some((t) => t.id === "desk-lamp"), "the desk lamp comes with the desk and is not sold (the owner, November 28, 2026)");
 chk(!Q.THINGS.some((t) => /beret/i.test(t.id + t.name)), "no beret among quarters things");
 const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/quarters-art.css"), "utf8");
@@ -145,6 +148,20 @@ chk(!/buyQuartersLook|buyQuartersThing|data-buy-look/.test(qpage) && /buyQuarter
   "things, kinds and styles are bought in the Depot alone, at the tables' price; Your quarters builds the steps");
 const kb = { ...r2.profile, preferences: { quarters: { places: { keyboard: "kb-test" } } } };
 chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb-test" && Q.setPlace(kb, "keyboard", "kb-other", ["kb-test"]) === null, "the Keyboard place holds only a keyboard owned in the Depot (the owner, November 28, 2026)");
+/* The desk draws the active build (release K7): the parts it wears over the keyboard's own, and a board of the site's own where none is chosen. */
+{
+  const PT = await import("../src/assets/js/keyboards/parts.js");
+  const PB = await import("../src/assets/js/keyboards/public-build.js");
+  const base = { id: "kb-x", form: "60", keycaps: { colorway: "retro" }, case: { material: "graphite" }, cable: "red" };
+  const dressed = PT.wearDef(base, { keycaps: "olive", case: "walnut", profile: "round", artisan: "gorilla", rest: "leather", mat: "navy" });
+  chk(dressed.keycaps.colorway === "olive" && dressed.case.material === "walnut" && dressed.profile === "round" && dressed.artisan.shape === "gorilla" && dressed.rest === "leather" && dressed.mat === "navy" && dressed.cable === "red" && dressed.id === "kb-x", "the desk keyboard wears the build's parts over its own, and keeps what the build does not wear");
+  chk(JSON.stringify(PT.wearDef(base, {})) === JSON.stringify(base) && base.keycaps.colorway === "retro", "a build that wears nothing leaves the keyboard as it was, and the definition is not changed");
+  const pub = PB.cleanPublicBuild({ name: "Everyday", settings: {}, parts: ["keyboard-caps-olive"] }, PT.partOf);
+  chk(PT.wornOf(PB.buildOfPublic(pub), new Set(pub.parts)).values.keycaps === "olive", "a build on a public page wears the parts its summary names");
+  const mine = QP0.withQuarters({ show: { keyboard: true, quarters: false } }, { preferences: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Sprint", parts: [], settings: { feel: "linear" } }] } } });
+  chk(mine.build && mine.build.name === "Sprint", "the summary carries the active build while Show my keyboard is on");
+  chk(QP0.withQuarters({ show: { keyboard: false } }, { preferences: { keyboard: { active: "b1", builds: [{ id: "b1", name: "Sprint", parts: [], settings: {} }] } } }).build === undefined && QP0.withQuarters({ show: { keyboard: true } }, { preferences: {} }).build === undefined, "and not while it is off, nor for a person who made no build");
+}
 
 /* The Country flag place (release 240): the flag worn, free and up from
    the first wear; Nothing keeps it down through other choices; the
@@ -211,7 +228,7 @@ const youPageSrc = readFileSync(join(ROOT, "src/you-page.njk"), "utf8"), privacy
 chk(/Show my quarters<\/span><span class="switch"><input type="checkbox" data-pub-part="quarters">/.test(youPageSrc) && /Show my quarters, on Your public page, turns the room off/.test(privacySrc), "Your public page has the switch, and the privacy page says how to turn it off");
 const routesTs = readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8"), tpTs = readFileSync(join(ROOT, "workers/api/src/social/trading-post.ts"), "utf8");
 const mig74 = existsSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql")) ? readFileSync(join(ROOT, "workers/api/migrations/0074_trade_quarters.sql"), "utf8") : "";
-chk(/"quarters"\] as const/.test(routesTs) && /cleanQuarters/.test(routesTs) && /CREATE TABLE IF NOT EXISTS trade_quarters/.test(mig74) && !/DROP|ALTER/i.test(mig74.replace(/--.*$/gm, "")) && /export async function buyQuarters/.test(tpTs), "the account service checks the part, and learns quarters purchases in migration 0074 (additive)");
+chk(/"quarters", "keyboard"(, "[a-z]+")*\] as const/.test(routesTs) && /cleanQuarters/.test(routesTs) && /CREATE TABLE IF NOT EXISTS trade_quarters/.test(mig74) && !/DROP|ALTER/i.test(mig74.replace(/--.*$/gm, "")) && /export async function buyQuarters/.test(tpTs), "the account service checks the part, and learns quarters purchases in migration 0074 (additive)");
 
 /* ---------------------------------------------------------------- C */
 const built = existsSync(join(SITE, "you/quarters/index.html"));
@@ -235,6 +252,124 @@ if (existsSync(join(SITE, "index.html"))) {
     }
     chk(/quarters-page\.js/.test(page) && existsSync(join(SITE, "assets/js/quarters/art/room.js")) && existsSync(join(SITE, "assets/js/og/outfit.js")), "the page's script and the drawing code are served");
   }
+}
+
+/* ---------------------------------------------------------------- L */
+console.log("\n## L. What the room shows of your practice (release 299), in node");
+const RS = await import("../src/assets/js/engine/quarters-state.js");
+{
+  const at = new Date(2026, 11, 15, 14);        // December 15, 2026, a Tuesday
+  const iso = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const mk = (daily, extra = {}) => ({ id: "rs", preferences: {}, daily, sessions: [], achievements: [], lifetime: { sessions: 0 }, ...extra });
+  const none = RS.roomState(mk({}), at);
+  chk(none.daysThisMonth.length === 0 && none.practicedToday === false && none.month.length === 31 && none.month.first === 1 && none.month.month === 11, "no runs: no days marked, not practiced today, December 2026 has 31 days and begins on a Tuesday (1, Monday 0)", JSON.stringify(none.month));
+  const three = RS.roomState(mk({ [iso(2026, 12, 3)]: { sessions: 2 }, [iso(2026, 12, 9)]: { games: 1 }, [iso(2026, 12, 12)]: { sessions: 1 }, [iso(2026, 11, 30)]: { sessions: 4 } }), at);
+  chk(JSON.stringify(three.daysThisMonth) === "[3,9,12]" && three.practicedToday === false, "runs on three days this month and one last month: those three days, in order, and last month's day is not counted", JSON.stringify(three.daysThisMonth));
+  const today = RS.roomState(mk({ [iso(2026, 12, 15)]: { sessions: 1 }, [iso(2026, 12, 2)]: { sessions: 0, games: 0 }, [iso(2026, 12, 20)]: { sessions: 3 } }), at);
+  chk(JSON.stringify(today.daysThisMonth) === "[15]" && today.practicedToday === true, "practiced today: today is marked and practicedToday is true; a day with no runs and a day after today are not marked", JSON.stringify(today.daysThisMonth));
+  /* The same reading as the desk lamp's (engine/quarters.js typedOn), day by day. */
+  const mixed = mk({ [iso(2026, 12, 1)]: { sessions: 1 }, [iso(2026, 12, 4)]: { games: 2 }, [iso(2026, 12, 5)]: { timeMs: 60000 } });
+  chk(RS.roomState(mixed, at).daysThisMonth.every((d) => Q.typedOn(mixed, iso(2026, 12, d))) && JSON.stringify(RS.roomState(mixed, at).daysThisMonth) === "[1,4]", "a day counts as the desk lamp counts it: a test or a game, not time alone");
+  /* February in a leap year and a Sunday start, for the grid. */
+  const feb = RS.roomState(mk({}), new Date(2028, 1, 10));
+  chk(feb.month.length === 29 && feb.month.first === 1, "February 2028 has 29 days and begins on a Tuesday", JSON.stringify(feb.month));
+  const sun = RS.roomState(mk({}), new Date(2026, 10, 10));
+  chk(sun.month.length === 30 && sun.month.first === 6, "November 2026 has 30 days and begins on a Sunday (6)", JSON.stringify(sun.month));
+  /* A mission partly done: today's daily mission, with each task's state. */
+  const M = await import("../src/assets/js/engine/missions.js");
+  const base = mk({});
+  const m0 = RS.roomState(base, at).mission;
+  chk(m0 && m0.tasksTotal >= 1 && m0.tasksDone === 0 && m0.complete === false && m0.tasks.length === m0.tasksTotal && m0.line === `Today's mission: 0 of ${m0.tasksTotal} done.` && m0.id === M.periodsOf(at).daily.id, "today's mission with nothing done: 0 tasks done, its id is today's daily, and the line says so", JSON.stringify(m0));
+  /* Today's daily (December 15, 2026) is two dictionary runs and ten minutes. Ten minutes typed meets the second task only. */
+  const day15 = iso(2026, 12, 15);
+  const part = mk({ [day15]: { timeMs: 10 * 60000 } });
+  const m1 = RS.roomState(part, at).mission;
+  chk(m1 && m1.tasksTotal === 2 && m1.tasksDone === 1 && m1.tasks[0].met === false && m1.tasks[1].met === true && m1.complete === false && m1.line === "Today's mission: 1 of 2 done.", "a mission partly done: ten minutes meets one of its two tasks, the line says \"1 of 2 done\", and it is not complete", JSON.stringify(m1));
+  const dict = [0, 1].map((k) => ({ id: `d${k}`, at: new Date(2026, 11, 15, 9, k * 6).toISOString(), mode: "dictionary", wpm: 60, raw: 62, acc: 97, cons: 80, chars: 900, correctChars: 880, errors: 2, ms: 300000, layout: "qwerty" }));
+  const full = mk({ [day15]: { sessions: 2, timeMs: 12 * 60000, chars: 1800 } }, { sessions: dict, lifetime: { sessions: 2 } });
+  const m2 = RS.roomState(full, at).mission;
+  chk(m2 && m2.complete === true && m2.tasksDone === 2 && m2.line === "Today's mission: done.", "a mission with every task met is complete, and its line says done", JSON.stringify(m2));
+  /* Trophies and books: what the step holds, never more than earned. */
+  const six = mk({}, { achievements: ["a1", "a2", "a3", "a4", "a5", "a6", 7, null], lifetime: { sessions: 1 } });
+  const hut = { ...six, depot: { bought: { "q:step-2": { at: "2026-12-01T00:00:00Z", price: 250 } } } };
+  const rsHut = RS.roomState(hut, at);
+  chk(RS.roomState(six, at).step === 1 && RS.roomState(six, at).trophies === 1 && RS.roomState(six, at).books === 3 && rsHut.step === 2 && rsHut.trophies === 3 && rsHut.books === 8, "trophies are the achievements earned up to the step's shelf (1 at the Tent, 3 at the Hut), and books are the step's (3, 8)", JSON.stringify([RS.roomState(six, at).trophies, rsHut.trophies, rsHut.books]));
+  chk(RS.roomState(null, at).daysThisMonth.length === 0 && RS.roomState(undefined, at).step === 1, "a missing profile is read as an empty one");
+  /* The room's names. */
+  const ART = await import("../art/quarters/room.mjs");
+  await (await import("../art/quarters/kit.mjs")).loadMark();
+  chk(ART.calendarName({ days: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] }) === "A calendar marks 12 days practiced this month." && ART.calendarName({ days: [4] }) === "A calendar marks 1 day practiced this month." && !/miss|lost|skip/i.test(ART.calendarName({ days: [] })), "the calendar's name is a plain sentence with the count, and never speaks of a miss");
+  chk(ART.missionName({ tasks: [true, true, false] }) === "Today's mission: 2 of 3 done." && ART.missionName({ tasks: [false], complete: true }) === "Today's mission: done.", "the card's name counts the tasks done");
+  /* The drawings: a calendar marks exactly the practiced days and crosses nothing out; the card ticks the tasks done. */
+  const cal = (days) => ART.roomBody({ step: 3, w: 800, calendar: { first: 1, length: 31, days }, mission: { tasks: [true, false, true] } });
+  const body = cal([1, 2, 5]), body0 = cal([]);
+  const marks = (b) => { const g = (b.match(/<g data-q-fixed="calendar">[\s\S]*?<\/g><\/g>/) || [""])[0]; return ((g.match(/<path d="([^"]*)" fill="var\(--vb-leaf\)"/) || [0, ""])[1].match(/M/g) || []).length; };
+  chk(marks(body) === 3 && marks(body0) === 0 && body !== body0, "the calendar marks each practiced day with a leaf-green square (3 days, 3 squares), and an empty month has none", `${marks(body)} ${marks(body0)}`);
+  chk(!/<g data-q-fixed="calendar">[\s\S]*?<\/g><\/g>/.test(body) || !/stroke="var\(--vb-red/.test((body.match(/<g data-q-fixed="calendar">[\s\S]*?<\/g><\/g>/) || [""])[0]), "no day is struck through in red");
+  const has = (step, shelter) => { const b = ART.roomBody({ step, shelter, w: 800, calendar: { first: 0, length: 30, days: [1] }, mission: { tasks: [false, false] } }); return { cal: /data-q-fixed="calendar"/.test(b), mis: /data-q-fixed="mission"/.test(b) }; };
+  const grid = { 1: has(1), 2: has(2), 3: has(3), 4: has(4), 5: has(5), cave: has(1, "cave"), open: has(1, "open"), bell: has(1, "bell") };
+  chk([1, 2, 3, 4, 5, "cave", "open", "bell"].every((k) => grid[k].cal) && !grid[1].mis && !grid[2].mis && !grid.open.mis && grid[3].mis && grid[4].mis && grid[5].mis, "the calendar is drawn from the Tent (at every kind's tent, cave, open sides and bell), the mission card from the Bungalow (step 3) and not below", JSON.stringify(grid));
+  chk(!ART.roomBody({ step: 5, w: 800 }).includes("data-q-fixed=\"calendar\"") && !ART.roomBody({ step: 5, w: 800 }).includes("data-q-fixed=\"mission\""), "a room drawn with no state shows neither (a page that has not read the profile)");
+  chk(ART.FIXED_FROM.calendar === 1 && ART.FIXED_FROM.mission === Q.STEPS.findIndex((x) => x.name === "Bungalow") + 1, "the card comes from the Bungalow, step 3 of engine/quarters.js", JSON.stringify(ART.FIXED_FROM));
+}
+
+/* ---------------------------------------------------------------- N */
+console.log("\n## N. Your bests and your reading on the shelves (release 300), in node");
+{
+  const at = new Date(2026, 11, 15, 14);
+  const mk = (extra) => ({ id: "rb", preferences: {}, daily: {}, sessions: [], achievements: [], lifetime: { sessions: 0 }, ...extra });
+  const tb = {
+    "time:60|en-1k|-|standard|qwerty": { wpm: 72.4, acc: 97, at: "2026-12-01T10:00:00Z" },
+    "time:60|en-5k|-|standard|qwerty": { wpm: 68, acc: 98, at: "2026-12-02T10:00:00Z" },
+    "time:15|en-1k|-|standard|qwerty": { wpm: 80, acc: 95, at: "2026-12-01T10:00:00Z" },
+    "words:25|en-1k|-|assisted|qwerty": { wpm: 99, acc: 90, at: "2026-12-01T10:00:00Z" },
+    "words:25|en-1k|-|standard|qwerty": { wpm: 55, acc: 96, at: "2026-12-01T10:00:00Z" },
+    "words:10|en-1k|-|standard|dvorak": { wpm: 61, acc: 99, at: "2026-12-01T10:00:00Z" },
+    "quote:short|-|-|standard|qwerty": { wpm: 90, acc: 99, at: "2026-12-01T10:00:00Z" },
+  };
+  const none = RS.roomState(mk({}), at);
+  chk(Array.isArray(none.bests) && none.bests.length === 0 && none.reading === null, "no test and no book: no bests and no reading");
+  const rs = RS.roomState(mk({ testBests: tb }), at);
+  chk(JSON.stringify(rs.bests.map((b) => b.key)) === '["time:15","time:60","words:10","words:25"]', "bests are one for each kind of test, the standard lengths first (15 and 60 seconds, then 10 and 25 words); a quote's best is left out", JSON.stringify(rs.bests.map((b) => b.key)));
+  chk(rs.bests[1].wpm === 72.4 && rs.bests[3].wpm === 55, "a kind's best is the fastest of its setups (72.4 over 68 at 60 seconds), and an assisted run's 99 is left out of the 25-word test", JSON.stringify(rs.bests.map((b) => b.wpm)));
+  chk(rs.bests[1].line === "Your best is 72.4 wpm in the 60-second test." && rs.bests[2].line === "Your best is 61 wpm in the 10-word test." && rs.bests[1].name === "60-second test", "each best has its sentence, in wpm by default", JSON.stringify(rs.bests.map((b) => b.line)));
+  chk(/ wps in the 60-second test\.$/.test(RS.roomState(mk({ testBests: tb, preferences: { speedUnit: "wps" } }), at).bests[1].line), "the sentence is in the person's own unit", RS.roomState(mk({ testBests: tb, preferences: { speedUnit: "wps" } }), at).bests[1].line);
+  /* the public profile counts the same bests */
+  const PS = await import("../src/assets/js/engine/public-summary.js");
+  const pub = PS.buildSummary(mk({ testBests: tb }), at).bests;
+  chk(JSON.stringify(Object.keys(pub)) === JSON.stringify(rs.bests.map((b) => b.key)) && rs.bests.every((b) => pub[b.key].wpm === b.wpm), "the room's bests are the public profile's: the same kinds, the same order, the same speeds", JSON.stringify(pub));
+  chk(RS.roomState(mk({ testBests: { "time:60|-|-|standard|qwerty": { wpm: "x" }, junk: 5, "time:30|-|-|standard|qwerty": null } }), at).bests.length === 0 && RS.roomState(mk({ testBests: [] }), at).bests.length === 0, "a damaged record is not a best");
+  /* reading */
+  const reading = {
+    "book:alpha-one": { at: "2026-12-01T10:00:00Z", ch: 2, para: 5 },
+    "book:gamma-three": { at: "2026-12-02T10:00:00Z", ch: 1, para: 3, sig: "s1" },
+    "book:beta-two": { at: "2026-12-03T10:00:00Z", ch: 0, para: 1, done: "2026-12-03T10:00:00Z" },
+    "book:no-place": { at: "2026-12-04T10:00:00Z" },
+    "poem:ozymandias": { at: "2026-12-05T10:00:00Z", para: 2 },
+  };
+  const rd = RS.roomState(mk({ reading }), at).reading;
+  chk(rd && rd.id === "gamma-three" && rd.ch === 1 && rd.para === 3 && rd.href === "/read/?book=gamma-three&zen=1" && rd.line === "A ribbon marks your place in the book you are reading.", "the book in progress is the latest saved place in a book not read to its end (not a finished book, a record with no place, or a poem), with the reader's address", JSON.stringify(rd));
+  chk(RS.roomState(mk({ reading: { "book:beta-two": { at: "2026-12-03T10:00:00Z", para: 1, done: "2026-12-03T10:00:00Z" }, "song:x": { at: "2026-12-03T10:00:00Z", para: 0 } } }), at).reading === null && RS.roomState(mk({ reading: "no" }), at).reading === null, "with every book read to its end, or a damaged record, there is no ribbon");
+  chk(RS.roomState(mk({ reading: { "book:custom:my-text": { at: "2026-12-03T10:00:00Z", para: 1 }, "book:song:wild-rover": { at: "2026-12-03T10:00:00Z", para: 1 }, "book:wiki:en:123": { at: "2026-12-03T10:00:00Z", para: 1 } } }), at).reading === null, "your texts, songs and articles are not a book on the library's shelf, so they leave no ribbon");
+  /* the drawings */
+  const ART = await import("../art/quarters/room.mjs");
+  await (await import("../art/quarters/kit.mjs")).loadMark();
+  const count = (b, k) => (b.match(new RegExp(`data-q-fixed="${k}"`, "g")) || []).length;
+  const B4 = rs.bests;
+  const grid = [1, 2, 3, 4, 5].map((step) => ({ step, plaques: count(ART.roomBody({ step, w: 800, trophies: 1, bests: B4 }), "best"), full: count(ART.roomBody({ step, w: 800, trophies: ART.STEP[step].trophies, bests: B4 }), "best"), none: count(ART.roomBody({ step, w: 800, trophies: 1 }), "best") }));
+  chk(JSON.stringify(grid.map((g) => g.plaques)) === "[0,2,3,4,4]" && grid.every((g) => g.full === 0 && g.none === 0), "a plaque stands in each place the trophies leave free (none at the Tent, which has no shelf; 2, 3, 4 and 4 of the four with one trophy), none on a shelf full of trophies, none without the state", JSON.stringify(grid));
+  const eight = ART.roomBody({ step: 5, w: 800, trophies: 0, bests: Array.from({ length: 12 }, (_, i) => ({ key: `time:${i + 1}`, mode: "time", length: i + 1, wpm: 50 })) });
+  chk(count(eight, "best") === 8, "never more plaques than the shelf has room for (8 at the Estate)", count(eight, "best"));
+  const titled = (b) => [...b.matchAll(/<g data-q-fixed="best" data-q-best="([^"]*)"><title>([^<]*)<\/title>/g)].map((m) => [m[1], m[2]]);
+  chk(JSON.stringify(titled(ART.roomBody({ step: 4, w: 800, trophies: 1, bests: B4 }))) === JSON.stringify(B4.map((b) => [b.key, b.line])), "each plaque is named by its sentence", JSON.stringify(titled(ART.roomBody({ step: 4, w: 800, trophies: 1, bests: B4 }))));
+  const timeP = ART.roomBody({ step: 3, w: 800, trophies: 0, bests: [B4[1]] }), wordsP = ART.roomBody({ step: 3, w: 800, trophies: 0, bests: [B4[3]] });
+  chk(timeP !== wordsP && count(timeP, "best") === 1 && count(wordsP, "best") === 1, "a timed test's plaque and a words test's plaque are drawn differently");
+  const ribs = {};
+  for (const step of [1, 2, 3, 4, 5]) for (const lib of ["", "lib-crate", "lib-case"]) ribs[`${step}${lib ? " " + lib : ""}`] = count(ART.roomBody({ step, w: 800, places: lib ? { library: lib } : {}, reading: rd }), "ribbon");
+  chk(Object.entries(ribs).every(([k, n]) => n === (k[0] === "1" ? 0 : 1)), "the ribbon hangs from a book of the library at every step from the Hut up, with the wall shelf, the bookcase and the crate bookcase, and not at the Tent", JSON.stringify(ribs));
+  chk(count(ART.roomBody({ step: 4, w: 800 }), "ribbon") === 0 && ART.FIXED_FROM.best === 2 && ART.FIXED_FROM.ribbon === 2, "no ribbon without a book in progress, and both come from the Hut");
+  const ribT = (ART.roomBody({ step: 4, w: 800, reading: rd }).match(/<g data-q-fixed="ribbon"><title>([^<]*)<\/title>/) || [])[1];
+  chk(ribT === rd.line, "the ribbon is named by its sentence", ribT);
 }
 
 /* ---------------------------------------------------------------- I */
@@ -284,8 +419,11 @@ if (B && built) {
   const errors = [];
   const cors = API ? { "access-control-allow-origin": new URL(B).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" } : {};
   const json = (r, body, status = 200) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
-  async function seed(p, { own = [], achievements = ["days-10"] } = {}) {
-    await p.evaluate(async ({ own, achievements }) => {
+  /* Four supply drops of 25 coins (the run's own earning, engine/depot.js)
+     leave the profile enough after the Hut for the Treehouse village (150),
+     which the missions alone no longer do. */
+  async function seed(p, { own = [], achievements = ["days-10"], testBests = null, reading = null } = {}) {
+    await p.evaluate(async ({ own, achievements, testBests, reading }) => {
       const m = await import("/assets/js/profiles.js");
       const f = await import("/assets/js/util/format.js");
       const now = new Date();
@@ -299,11 +437,13 @@ if (B && built) {
         x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
         x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
         x.achievements = achievements;
-        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+        if (testBests) x.testBests = testBests;
+        if (reading) x.reading = reading;
+        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
         x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: {} } };
         return x;
       });
-    }, { own, achievements });
+    }, { own, achievements, testBests, reading });
   }
   async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true, tz = undefined } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", ...(tz ? { timezoneId: tz } : {}) });
@@ -341,7 +481,7 @@ if (B && built) {
     chk((await stepText(p)) === "Step 1 of 5: Tent", `${where}: its step under it`);
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
-    chk(rows === 10, `${where}: the ten places of the room, the desk's Keyboard and the Art place among them`, rows);
+    chk(rows === 12, `${where}: the twelve places of the room, the desk's Keyboard, the Art place, the Wallpaper and the Flooring among them`, rows);
     chk(await p.locator("[data-quarters-outside-list] button").count() === 6 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof, Yard and Country flag rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
@@ -391,29 +531,30 @@ if (B && built) {
       /* The card of a kind not yours: drawn large, its grade and price,
          and Get it in the Supply Depot, at its own card there. */
       await p.locator('[data-q-see="kind-tree"]').click();
-      await p.waitForTimeout(100);
-      const det = await p.evaluate(() => { const d = document.querySelector("#quarters-look [data-q-detail]"), a = d.querySelector(".qdetail__go"); return { shown: !d.hidden, grid: !document.querySelector("#quarters-look [data-q-main]").hidden, name: (d.querySelector(".qdetail__name") || {}).textContent, focus: document.activeElement && document.activeElement.matches(".qdetail__name"), meta: (d.querySelector(".qdetail__meta") || {}).textContent, coin: !!d.querySelector(".qdetail__meta svg.coin"), art: !!d.querySelector(".qdetail__pic svg path"), href: a && a.getAttribute("href"), go: a && a.textContent, primary: a && a.classList.contains("btn--primary"), back: !!d.querySelector("[data-q-back]") }; });
-      chk(det.shown && !det.grid && det.name === "Treehouse village" && det.focus && det.art && det.coin && /Rare/.test(det.meta) && /150/.test(det.meta) && det.back, "pressing a kind on sale opens its card in the sheet, the focus on its name: drawn large, Rare, 150 coins", JSON.stringify(det));
+      await p.waitForSelector("#item-sheet[open] [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
+      const sheetNow = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), a = d.querySelector("[data-item-buttons] a"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), focus: document.activeElement && document.activeElement.id === "item-sheet-title", meta: t("[data-item-meta]"), price: t("[data-item-price]"), coin: !!d.querySelector("[data-item-price] svg.coin"), art: !!d.querySelector("[data-item-pic] svg path"), where: t("[data-item-where]"), state: t("[data-item-state]"), href: a && a.getAttribute("href"), go: a && a.textContent.trim(), primary: a && a.classList.contains("btn--primary"), look: document.getElementById("quarters-look").open }; });
+      const det = await sheetNow();
+      chk(det.open && det.name === "Treehouse village" && det.focus && det.art && det.coin && det.meta === "Rare" && det.price === "150" && det.state === "Not yours yet" && /^At your step, the .+\.$/.test(det.where) && det.look, "pressing a kind on sale opens the one sheet over the choices, the focus on its name: drawn large, Rare, 150 coins, where it goes, its state", JSON.stringify(det));
       chk(det.href === "/you/depot/#item-q-kind-tree" && det.go === "Get it in the Supply Depot" && det.primary, "its one button, Get it in the Supply Depot, goes to its own card there", JSON.stringify(det));
       await p.keyboard.press("Escape");
       await p.waitForTimeout(100);
-      chk(await p.evaluate(() => document.getElementById("quarters-look").open && document.querySelector("#quarters-look [data-q-detail]").hidden && document.activeElement && document.activeElement.dataset.qSee === "kind-tree"), "Escape goes back one step, to the grid and the card pressed");
+      chk(await p.evaluate(() => document.getElementById("quarters-look").open && !document.getElementById("item-sheet").open && document.activeElement && document.activeElement.dataset.qSee === "kind-tree"), "Escape goes back one step, to the grid and the card pressed");
       await p.locator('[data-q-see="kind-airship"]').click();
-      await p.waitForTimeout(100);
-      const ea = await p.evaluate(() => { const d = document.querySelector("#quarters-look [data-q-detail]"), a = d.querySelector(".qdetail__go"); return { meta: d.querySelector(".qdetail__meta").textContent, award: !!d.querySelector(".qdetail__meta .icon--award"), href: a.getAttribute("href"), go: a.textContent }; });
-      chk(ea.award && /Earned with Triple digits/.test(ea.meta) && ea.href === "/stats/#achievements" && ea.go === "See achievements", "an earned kind's card names its achievement and leads to the achievements", JSON.stringify(ea));
-      await p.locator("#quarters-look [data-q-back]").click();
+      await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+      const ea = await sheetNow();
+      chk(/^Earned with Triple digits$/.test(ea.price) && !ea.coin && ea.meta === "" && ea.href === "/stats/#achievements" && ea.go === "See achievements", "an earned kind's sheet names its achievement and leads to the achievements", JSON.stringify(ea));
+      await p.keyboard.press("Escape");
       await p.waitForTimeout(50);
-      chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.qSee === "kind-airship"), "Back returns to the grid, on the card pressed");
+      chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.qSee === "kind-airship"), "closing returns to the grid, on the card pressed");
       await p.keyboard.press("Escape");
       chk(await p.evaluate(() => !document.getElementById("quarters-look").open), "Escape on the grid closes the sheet");
       /* Q2 in the Depot: Get it in the Supply Depot lands on its card;
          buy the kind there, and live in it. */
       await p.goto(`${B}/you/depot/#item-q-kind-tree`, { waitUntil: "load" });
-      await p.waitForSelector("#depot-sec-q-kind[open] #item-q-kind-tree .depot-item__art svg", { timeout: 15000 }).catch(() => {});
-      chk(await p.locator("#item-q-kind-tree .depot-item__art svg").count() === 1 && await p.evaluate(() => !!document.activeElement && !!document.activeElement.closest("#item-q-kind-tree")), "the card's link opens the Depot's Kinds section, draws each kind, and puts the focus on the Treehouse village");
+      await p.waitForSelector("#depot-sec-q-kinds[open] #item-q-kind-tree .depot-item__art svg", { timeout: 15000 }).catch(() => {});
+      chk(await p.locator("#item-q-kind-tree .depot-item__art svg").count() === 1 && await p.evaluate(() => !!document.activeElement && !!document.activeElement.closest("#item-q-kind-tree")), "the card's link opens the Depot's Quarters part and its Kinds and styles shelf, draws each kind, and puts the focus on the Treehouse village");
       await p.locator('[data-buy-q="kind-tree"]').click();
-      await p.locator("#depot-q-confirm-buy").click();
+      await p.locator("#item-sheet [data-act='buy']").click();
       await p.waitForTimeout(150);
       chk(/^Bought: Treehouse village\./.test(await p.locator("#depot-status").textContent()), "buy the Treehouse village in the Depot", await p.locator("#depot-status").textContent());
       await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
@@ -429,25 +570,44 @@ if (B && built) {
   /* E. Buy in the Depot, then place it, from the keyboard. */
   {
     const { ctx, p } = await open("/you/depot/", { width: 390 });
+    await p.click('#depot-part [data-part="quarters"]');
     await p.waitForSelector("[data-depot-quarters] .depot-sec", { timeout: 10000 }).catch(() => {});
-    const heads = await p.evaluate(() => ({ group: (document.getElementById("depot-quarters-h") || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.textContent), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__state")].map((h) => h.textContent), sheet: !!document.getElementById("depot-quarters") }));
-    const sec = (list) => list.filter((pl) => Q.THINGS.some((t) => t.place === pl.id)).map((pl) => pl.name);
-    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Kinds", "Styles", ...sec(Q.PLACES), "Frames for art", ...sec(Q.OUTSIDE)]) && !heads.sheet, "the Supply Depot sells quarters under Quarters, beside the Gear: Kinds, Styles, a section a place, and the frames for art (release 253), with no sheet of their own", JSON.stringify(heads));
-    const sold = Q.THINGS.filter((t) => t.place === "shelf").length;
-    chk(heads.state[2] === `${sold} on sale`, "each section counts what is on sale in it, from the data", heads.state[2]);
-    for (const sec of ["shelf", "roof"]) await p.click(`#depot-sec-q-${sec} > summary`);
+    const heads = await p.evaluate(() => ({ group: (document.querySelector("[data-depot-quarters] .depot-group__title") || {}).textContent, secs: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__title")].map((h) => h.textContent), state: [...document.querySelectorAll("[data-depot-quarters] .depot-sec__state")].map((h) => h.textContent), confirm: !!document.getElementById("depot-q-confirm") }));
+    chk(heads.group === "Quarters" && JSON.stringify(heads.secs) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Kinds and styles", "Art frames"]) && !heads.confirm, "the Supply Depot sells quarters in its Quarters part, in the groups' one order: Furniture, Walls and floors, Outside, Pets, Kinds and styles, and Art frames (release 253), and asks in the one sheet, with no confirmation of its own", JSON.stringify(heads));
+    const FURNITURE = ["shelf", "library", "desk", "wall", "window", "floor", "light"];
+    const sold = Q.THINGS.filter((t) => FURNITURE.includes(t.place)).length;
+    chk(heads.state[0] === `${sold} on sale`, "each shelf counts what is on sale in it, from the data", heads.state[0]);
+    for (const sec of ["furniture", "outside"]) await p.click(`#depot-sec-q-${sec} > summary`);
     await p.waitForSelector("#item-q-shelf-bamboo .depot-item__art svg", { timeout: 15000 }).catch(() => {});
     await p.waitForSelector("#item-q-roof-gorilla .depot-item__art svg", { timeout: 15000 }).catch(() => {});
-    chk(await p.locator("#item-q-shelf-bamboo .depot-item__art svg").count() === 1, "each quarters card draws its thing as its section opens");
+    chk(await p.locator("#item-q-shelf-bamboo .depot-item__art svg").count() === 1, "each quarters card draws its thing as its shelf opens");
     chk(await p.locator("#item-q-roof-gorilla .depot-item__art svg mask").count() >= 1 && await p.locator('[data-buy-q="roof-gorilla"]').count() === 1, "the gorilla weather vane is sold, cut from the site's own mark");
     const before = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     await p.locator('[data-buy-q="shelf-bamboo"]').click();
-    await p.waitForSelector("#depot-q-confirm [data-depot-q-confirm-art] svg", { timeout: 5000 }).catch(() => {});
-    chk(/^Standard\. For the trophy shelf place\./.test(await p.locator("#depot-q-confirm-meta").textContent()) && await p.locator("#depot-q-confirm [data-depot-q-confirm-art] svg").count() === 1, "Buy asks once more, with the thing drawn larger and its grade");
-    await p.locator("#depot-q-confirm-buy").click();
-    await p.waitForTimeout(150);
+    await p.waitForSelector("#item-sheet[open] [data-item-pic] svg", { timeout: 5000 }).catch(() => {});
+    const bam = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { meta: d.querySelector("[data-item-meta]").textContent, where: d.querySelector("[data-item-where]").textContent, state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), svg: d.querySelectorAll("[data-item-pic] svg").length, coin: !!d.querySelector("[data-item-price] svg.coin") }; });
+    chk(bam.meta === "Standard" && bam.where === "For the trophy shelf place." && bam.state === "Not yours yet" && JSON.stringify(bam.buttons) === '["Buy"]' && bam.svg === 1 && bam.coin, "Buy opens the one sheet, with the thing drawn larger, its grade, its price with the coin, where it goes", JSON.stringify(bam));
+    await p.locator("#item-sheet [data-act='buy']").click();
+    await p.waitForTimeout(250);
+    const placed = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
+    chk(placed.state === "Not placed" && placed.line === "Bought." && JSON.stringify(placed.buttons) === '["Place in your quarters"]' && JSON.stringify(placed.links) === JSON.stringify(API ? ["Sell back for 25 GuerillaCoin", "List on the Trading Post"] : ["Sell back for 25 GuerillaCoin"]), "bought: Not placed, with Place in your quarters alone, and under it Sell back for half its price (release 302) and, with accounts, List on the Trading Post", JSON.stringify(placed));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(100);
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
     chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
+    /* Place it from the sheet: Place in your quarters, then Move and Put away. */
+    await p.locator('[data-see-q="shelf-bamboo"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    await p.locator("#item-sheet [data-act='place']").click();
+    await p.waitForTimeout(150);
+    chk(/^Bamboo shelf stands in the trophy shelf place\.$/.test(await p.locator("#depot-status").textContent()), "Place in your quarters puts it in its place", await p.locator("#depot-status").textContent());
+    await p.locator('[data-see-q="shelf-bamboo"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    const mv = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), href: (d.querySelector("[data-item-buttons] a") || {}).href || "" }; });
+    chk(mv.state === "On your trophy shelf" && JSON.stringify(mv.buttons) === '["Move in your quarters","Put away"]' && /\/you\/quarters\/$/.test(mv.href), "a placed thing says where it is, and has Move in your quarters and Put away", JSON.stringify(mv));
+    await p.locator("#item-sheet [data-act='away']").click();
+    await p.waitForTimeout(150);
+    chk(/^The trophy shelf place is empty\.$/.test(await p.locator("#depot-status").textContent()), "Put away empties the place", await p.locator("#depot-status").textContent());
     await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
     await p.waitForSelector(".quarters-room__svg", { state: "attached" });
     await p.locator("[data-quarters-in]").click();
@@ -484,6 +644,90 @@ if (B && built) {
       return !n;
     }).map((e) => e.outerHTML.slice(0, 80)));
     chk(!unnamed.length, "every control on the page has a name", unnamed.join(" | "));
+    await ctx.close();
+  }
+
+  /* H. Your cache holds your quarters things (release 302, WQ5): every
+     thing, kind, style and frame you own, by the Quarters groups in
+     their one order, each with where it is; the one sheet places it,
+     moves it, puts it away and sells it back at half. */
+  for (const width of [390, 1280]) {
+    const wp = Q.THINGS.find((x) => x.place === "wallpaper");
+    const own = ["q:shelf-bamboo", "q:desk-mug", "q:roof-gorilla", `q:${wp.id}`, "q:frame-oak", "q:kind-tree", "q:style-treehut"];
+    const { ctx, p } = await open("/you/cache/", { width, seedWith: { own, achievements: ["days-10", "wpm-100"] } });
+    /* A year's mission banked (1,000 coins), so the balance stays above zero and each change of it can be read. */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.depot = { ...x.depot, banked: { ...x.depot.banked, [`annual:${new Date().getFullYear() - 1}`]: 1 } }; return x; }); });
+    await p.reload({ waitUntil: "load" });
+    await p.waitForSelector(".cache-row, [data-cache-empty]", { timeout: 10000 }).catch(() => {});
+    await p.click('#cache-part [data-part="quarters"]');
+    await p.waitForFunction(() => { const a = document.querySelectorAll("[data-cache-quarters] .cache-row .qart"); return a.length > 0 && [...a].every((x) => x.querySelector("svg")); }, null, { timeout: 15000 }).catch(() => {});
+    const g = await p.evaluate(() => ({
+      groups: [...document.querySelectorAll("[data-cache-quarters] .glist__title")].map((h) => h.textContent),
+      rows: [...document.querySelectorAll("[data-cache-quarters] .cache-row")].map((b) => `${b.dataset.thing}:${b.querySelector(".cache-row__name").textContent}:${b.querySelector(".cache-row__state").textContent}`),
+      drawn: [...document.querySelectorAll("[data-cache-quarters] .cache-row")].filter((b) => b.querySelector(".qart svg")).length,
+      empty: document.querySelector("[data-cache-quarters-empty]").hidden, youHidden: document.querySelector('[data-cache-panel="you"]').hidden,
+    }));
+    chk(JSON.stringify(g.groups) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Kinds and styles", "Art frames"]) && g.empty && g.youHidden, `${width} px: Your cache's Quarters part lists the groups you own something in, in the one order`, JSON.stringify(g));
+    const want = [`shelf-bamboo:Bamboo shelf:Not placed`, `desk-mug:Tin mug:Not placed`, `${wp.id}:${wp.name}:Not placed`, `roof-gorilla:${Q.thingById("roof-gorilla").name}:Not placed`, `animal-panther:${Q.thingById("animal-panther").name}:Not placed`, `home-cot:${Q.thingById("home-cot").name}:Your pet lives in it`, `kind-tree:${Q.kindById("tree").name}:Not placed`, `style-treehut:${Q.styleById("style-treehut").name}:Not placed`, `kind-airship:${Q.kindById("airship").name}:Not placed`, `frame-oak:${Q.frameById("frame-oak").name}:Not placed`];
+    chk(g.rows.length === want.length && want.every((w) => g.rows.includes(w)) && g.drawn === g.rows.length, `${width} px: every thing you own is a row, with its drawing, its name and where it is`, JSON.stringify(g.rows));
+    const sheet = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
+    const rowState = (key) => p.locator(`[data-thing="${key}"] .cache-row__state`).textContent();
+    const ledger = () => p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
+    /* Place, move, put away. */
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    const sellLinks = API ? ["Sell back for 25 GuerillaCoin", "List on the Trading Post"] : ["Sell back for 25 GuerillaCoin"];
+    let sh = await sheet();
+    chk(sh.name === "Tin mug" && sh.state === "Not placed" && JSON.stringify(sh.buttons) === '["Place in your quarters"]' && JSON.stringify(sh.links) === JSON.stringify(sellLinks), `${width} px: a thing not placed has Place in your quarters, and under it Sell back${API ? " and List on the Trading Post" : ""}`, JSON.stringify(sh));
+    await p.locator("#item-sheet [data-act='place']").click();
+    await p.waitForTimeout(250);
+    chk((await rowState("desk-mug")) === "On your desk", `${width} px: Place in your quarters, and the row says On your desk`, await rowState("desk-mug"));
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    sh = await sheet();
+    chk(sh.state === "On your desk" && JSON.stringify(sh.buttons) === '["Move in your quarters","Put away"]', `${width} px: a thing placed has Move in your quarters and Put away`, JSON.stringify(sh));
+    await p.locator("#item-sheet [data-act='away']").click();
+    await p.waitForTimeout(250);
+    chk((await rowState("desk-mug")) === "Not placed", `${width} px: Put away, and the row says Not placed`);
+    /* A kind, a style and an earned kind say why they are never sold back, in one line, and offer no link. */
+    for (const [key, line] of [["kind-tree", "A kind shapes every step of your quarters, so it is never sold back."], ["style-treehut", "A style shapes the outside of a step, so it is never sold back."], ["kind-airship", "Earned things are never sold back."]]) {
+      await p.locator(`[data-thing="${key}"]`).click();
+      await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+      sh = await sheet();
+      chk(sh.note === line && !sh.links.length, `${width} px: ${key} says in one line why it is never sold back, and offers no link`, JSON.stringify(sh));
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(150);
+    }
+    /* Selling a placed thing takes it out of its place, pays half, and a second purchase loses coins. */
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    await p.locator("#item-sheet [data-act='place']").click();
+    await p.waitForTimeout(250);
+    const before = await ledger();
+    await p.locator('[data-thing="desk-mug"]').click();
+    await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
+    await p.locator("#item-sheet [data-act='sell']").click();
+    await p.waitForTimeout(150);
+    sh = await sheet();
+    chk(sh.state === "Sell it back?" && sh.line === "Sell back the tin mug for 25 GuerillaCoin? It leaves your Cache and your quarters. Buying it again costs 50." && JSON.stringify(sh.buttons) === '["Sell back","Keep it"]', `${width} px: Sell back asks once, and says it leaves the quarters too`, JSON.stringify(sh));
+    await p.locator("#item-sheet [data-act='sold']").click();
+    await p.waitForTimeout(400);
+    sh = await sheet();
+    const after = await p.evaluate(async () => {
+      const q = await import("/assets/js/engine/quarters.js"), { getActive } = await import("/assets/js/profiles.js");
+      const me = getActive();
+      return { owns: q.ownsThing(me, "desk-mug"), desk: (me.preferences.quarters && me.preferences.quarters.places || {}).desk || "", rows: document.querySelectorAll('[data-thing="desk-mug"]').length };
+    });
+    chk(sh.state === "Sold back" && sh.line === "Sold back the tin mug for 25 GuerillaCoin." && JSON.stringify(sh.buttons) === '["Done"]' && !after.owns && !after.desk && !after.rows && (await ledger()) === before + 25, `${width} px: sold back for half, taken out of its place, gone from the cache, the coins added`, JSON.stringify({ sh, after }));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(150);
+    const rebuy = await p.evaluate(async () => {
+      const m = await import("/assets/js/social/my-quarters.js"), d = await import("/assets/js/engine/depot.js"), { getActive } = await import("/assets/js/profiles.js");
+      const b0 = d.ledgerOf(getActive()).balance;
+      const r = m.buyQuartersThing("desk-mug");
+      return { ok: r.ok, lost: b0 - d.ledgerOf(getActive()).balance };
+    });
+    chk(rebuy.ok && rebuy.lost === 50 && (await ledger()) === before - 25, `${width} px: buying it again costs the full 50, so selling and buying again lost 25`, JSON.stringify(rebuy));
     await ctx.close();
   }
 
@@ -613,7 +857,8 @@ if (B && built) {
     const i = await aligned(p, "[data-quarters-room]");
     const st = await p.evaluate(() => ({ hash: location.hash, out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden }));
     chk(st.hash === "#inside" && st.inn && !st.out, `${where}: the door takes you inside, and the address says #inside`, JSON.stringify(st));
-    chk(i.n === 10 && !i.bad.length && Q.PLACES.every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the ten places, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
+    /* the Wallpaper and the Flooring are the walls and the floor as a whole: rows in List view, not spots (release 288) */
+    chk(i.n === 10 && !i.bad.length && Q.PLACES.filter((pl) => !["wallpaper", "flooring"].includes(pl.id)).every((pl) => i.names.some((x) => x.startsWith(`${pl.name}: `))), `${where}: inside, a named button over each of the ten places with a spot, lined up with the drawing`, i.bad.concat(i.names).join(" | "));
     if (theme === "light" && width === 1440) {
       await p.locator('.qspot[data-place="desk"]').click();
       await p.waitForTimeout(250);
@@ -655,7 +900,7 @@ if (B && built) {
       await p.reload({ waitUntil: "load" });
       await p.waitForTimeout(300);
       const b2 = await lv();
-      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 10 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the same ten places as rows, and stays after a reload", JSON.stringify([a, b2]));
+      chk(a.pressed === "true" && !a.scene && a.list && a.rows === 12 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the twelve places as rows, and stays after a reload", JSON.stringify([a, b2]));
       await p.locator("[data-quarters-listview]").click();
       chk((await lv()).scene, "List view off brings the scene back");
     }
@@ -832,6 +1077,127 @@ if (B && built) {
     await t2.p.waitForTimeout(250);
     chk((await t2.p.locator("#quarters-art [data-quarters-art-lead]").textContent()) === "The Tent has no wall for art yet: what you choose shows from the Hut.", "at the Tent the Art sheet says the art shows from the Hut");
     await t2.ctx.close();
+  }
+  /* M. The room shows your practice (release 299): the calendar from
+     the Tent, today's mission card from the Bungalow, each named, and
+     the room's own name says so. */
+  for (const [own, calendar, mission] of [[[], true, false], [["q:step-2"], true, false], [["q:step-2", "q:step-3"], true, true], [["q:step-2", "q:step-3", "q:step-4", "q:step-5"], true, true]]) {
+    const step = own.length + 1, where = `step ${step}`;
+    const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own } });
+    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+    const r = await p.evaluate(() => {
+      const svg = document.querySelector("[data-quarters-room] .quarters-room__svg");
+      const cal = svg.querySelector('[data-q-fixed="calendar"]'), mis = svg.querySelector('[data-q-fixed="mission"]');
+      const leaf = cal ? (cal.querySelector('path[fill="var(--vb-leaf)"]') || { getAttribute: () => "" }).getAttribute("d") : "";
+      const box = (g) => { if (!g) return null; const b = g.getBoundingClientRect(), s = svg.getBoundingClientRect(); return b.width > 4 && b.height > 4 && b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom; };
+      return { cal: !!cal, mis: !!mis, calName: cal && cal.querySelector("title") ? cal.querySelector("title").textContent : "", misName: mis && mis.querySelector("title") ? mis.querySelector("title").textContent : "", marks: (leaf.match(/M/g) || []).length, today: new Date().getDate(), label: svg.getAttribute("aria-label"), calIn: box(cal), misIn: box(mis), ticks: mis ? mis.querySelectorAll('path[fill="var(--vb-leaf)"]').length : 0 };
+    });
+    const want = Math.min(r.today, 22);
+    chk(r.cal === calendar && r.mis === mission, `${where}: the calendar ${calendar ? "hangs" : "is not drawn"} and the mission card ${mission ? "is pinned" : "is not drawn"}`, JSON.stringify(r));
+    chk(r.cal && r.marks === want && r.calName === `A calendar marks ${want} ${want === 1 ? "day" : "days"} practiced this month.`, `${where}: the calendar marks each of the ${want} days practiced this month, and is named so`, JSON.stringify(r));
+    chk(r.cal && r.calIn === true && (!mission || r.misIn === true), `${where}: the drawings are in the room, whole`, JSON.stringify(r));
+    chk((r.label || "").includes(`A calendar marks ${want} ${want === 1 ? "day" : "days"} practiced this month.`) && (mission ? /Today's mission: (\d of \d done|done)\./.test(r.label) && /^Today's mission: (\d of \d done|done)\.$/.test(r.misName) && r.label.includes(r.misName) : !/Today's mission/.test(r.label)), `${where}: the room's name carries the calendar's sentence${mission ? " and the mission's" : ", and no mission"}`, r.label);
+    chk(!/\bmissed\b|\bmiss\b|\blost\b|skipped/i.test(r.label), `${where}: the room's name never speaks of a loss`);
+    await ctx.close();
+  }
+  /* O. Your bests and your reading (release 300): plaques on the trophy
+     shelf and a ribbon in the book in progress, each named by its
+     sentence; the room's name carries them; pressing the shelf and the
+     library still opens their sheets, each with one link that leads on
+     (the achievements; the reader at the saved place); a visitor sees
+     bests only when the profile shows them, and never the ribbon. */
+  {
+    const TB = { "time:60|en-1k|-|standard|qwerty": { wpm: 72, acc: 97, at: "2026-12-01T10:00:00Z" }, "time:15|en-1k|-|standard|qwerty": { wpm: 81, acc: 96, at: "2026-12-01T10:00:00Z" }, "words:25|en-1k|-|standard|qwerty": { wpm: 64, acc: 98, at: "2026-12-01T10:00:00Z" } };
+    const RD = { "book:pride-and-prejudice": { at: "2026-12-02T10:00:00Z", ch: 3, para: 4 } };
+    const LINES = ["Your best is 81 wpm in the 15-second test.", "Your best is 72 wpm in the 60-second test.", "Your best is 64 wpm in the 25-word test."];
+    const RIBBON = "A ribbon marks your place in the book you are reading.";
+    const read = (p) => p.evaluate(() => {
+      const svg = document.querySelector("[data-quarters-room] .quarters-room__svg"), s = svg.getBoundingClientRect();
+      const whole = (g) => { const b = g.getBoundingClientRect(); return b.width > 2 && b.height > 4 && b.left >= s.left && b.right <= s.right && b.top >= s.top && b.bottom <= s.bottom; };
+      const best = [...svg.querySelectorAll('[data-q-fixed="best"]')], rib = svg.querySelector('[data-q-fixed="ribbon"]');
+      return { n: best.length, names: best.map((g) => g.querySelector("title").textContent), whole: best.every(whole), rib: !!rib, ribName: rib ? rib.querySelector("title").textContent : "", ribWhole: rib ? whole(rib) : null, label: svg.getAttribute("aria-label") };
+    });
+    const hut = ["q:step-2", "q:step-3", "q:step-4"];
+    {
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB, reading: RD } });
+      await p.waitForSelector('.quarters-room__svg [data-q-fixed="best"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      const r = await read(p);
+      chk(r.n === 3 && JSON.stringify(r.names) === JSON.stringify(LINES) && r.whole, "step 4: three bests stand on the trophy shelf, in the standard order, each named by its sentence, whole in the room", JSON.stringify(r));
+      chk(r.rib && r.ribName === RIBBON && r.ribWhole === true, "step 4: a ribbon hangs from a book of the library, named, whole in the room", JSON.stringify(r));
+      chk(LINES.every((l) => r.label.includes(l)) && r.label.includes(RIBBON), "the room's name carries each best's sentence and the ribbon's", r.label);
+      chk(!/\bmissed\b|\blost\b|never set/i.test(r.label), "the room's name never speaks of a loss");
+      /* the trophy shelf: its sheet, with one link to the achievements */
+      await p.locator('.qspot[data-place="shelf"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const sh = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = [...d.querySelectorAll("[data-quarters-sheet-foot] a.qsheet__go")]; return { open: d.open, title: document.getElementById("quarters-sheet-title").textContent, links: a.map((x) => [x.textContent, x.getAttribute("href")]), choices: d.querySelectorAll("[data-quarters-choices] .qcard").length }; });
+      chk(sh.open && sh.title === "Trophy shelf" && sh.choices > 0 && sh.links.length === 1 && sh.links[0][1] === "/stats/#achievements" && sh.links[0][0] === "See your achievements", "pressing the trophy shelf still opens its sheet, with one link to your achievements", JSON.stringify(sh));
+      await p.locator("#quarters-sheet a.qsheet__go").click();
+      await p.waitForURL(/\/stats\/#achievements$/, { timeout: 8000 }).catch(() => {});
+      chk(/\/stats\/#achievements$/.test(p.url()), "the link opens Stats at the achievements", p.url());
+      await ctx.close();
+    }
+    {
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB, reading: RD } });
+      await p.waitForSelector('.qspot[data-place="library"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      await p.locator('.qspot[data-place="library"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const lb = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = [...d.querySelectorAll("[data-quarters-sheet-foot] a.qsheet__go")]; return { open: d.open, title: document.getElementById("quarters-sheet-title").textContent, links: a.map((x) => [x.textContent, x.getAttribute("href")]), choices: d.querySelectorAll("[data-quarters-choices] .qcard").length }; });
+      chk(lb.open && lb.title === "Library shelf" && lb.choices > 0 && lb.links.length === 1 && lb.links[0][0] === "Open your book at your place" && lb.links[0][1] === "/read/?book=pride-and-prejudice&zen=1", "pressing the library shelf with a book in progress still opens its sheet, with one link that opens the reader at your place", JSON.stringify(lb));
+      await p.locator("#quarters-sheet a.qsheet__go").click();
+      await p.waitForURL(/\/read\/\?book=pride-and-prejudice/, { timeout: 8000 }).catch(() => {});
+      chk(/\/read\/\?book=pride-and-prejudice/.test(p.url()), "the link opens the reader on that book", p.url());
+      await ctx.close();
+    }
+    {
+      /* the keyboard's place is the bench: its sheet opens the workbench (after release 327) */
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut } });
+      await p.waitForSelector('.qspot[data-place="keyboard"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      await p.locator('.qspot[data-place="keyboard"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const kb = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = [...d.querySelectorAll("[data-quarters-sheet-foot] a.qsheet__go")]; return { open: d.open, title: document.getElementById("quarters-sheet-title").textContent, links: a.map((x) => [x.textContent, x.getAttribute("href")]) }; });
+      chk(kb.open && kb.title === "Keyboard" && kb.links.length === 1 && kb.links[0][0] === "Build your keyboard" && kb.links[0][1] === "/keyboard/", "pressing the keyboard's place opens its sheet, with one link to the workbench", JSON.stringify(kb));
+      await ctx.close();
+    }
+    {
+      /* no book in progress: no ribbon, no link; the shelf's link stays */
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB } });
+      await p.waitForSelector('.qspot[data-place="library"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      const r = await read(p);
+      await p.locator('.qspot[data-place="library"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const n = await p.locator("#quarters-sheet a.qsheet__go").count();
+      chk(!r.rib && !r.label.includes("ribbon") && n === 0, "with no book in progress there is no ribbon and the library's sheet has no link", JSON.stringify([r.rib, n]));
+      await ctx.close();
+    }
+    {
+      /* the Tent has no shelf and no library; a full shelf has no room */
+      const t = await open("/you/quarters/#inside", { width: 1280, seedWith: { testBests: TB, reading: RD } });
+      await t.p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+      const rt = await read(t.p);
+      chk(rt.n === 0 && !rt.rib && !/Your best is|ribbon/.test(rt.label), "at the Tent no best and no ribbon is drawn or said", JSON.stringify(rt));
+      await t.ctx.close();
+      const f = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: ["q:step-2"], achievements: ["days-10", "days-30", "days-100"], testBests: TB, reading: RD } });
+      await f.p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+      const rf = await read(f.p);
+      chk(rf.n === 0 && rf.rib && !/Your best is/.test(rf.label), "a Hut shelf full of its three trophies has no room for a plaque and says none, and the ribbon still hangs", JSON.stringify(rf));
+      await f.ctx.close();
+    }
+    {
+      /* a visitor's room, drawn by the page's own code */
+      const { ctx, p } = await open("/you/quarters/", { width: 1280 });
+      const v = await p.evaluate(async () => {
+        const PR = await import("/assets/js/quarters/public-room.js");
+        const q = { kind: "field", step: 4, places: {} }, bests = { "time:60": { wpm: 72.4, acc: 97 }, "time:15": { wpm: 80, acc: 95 } };
+        const on = PR.publicRoom(q, { achievements: 1, handle: "QuietOtter", bests }), off = PR.publicRoom(q, { achievements: 1, handle: "QuietOtter", bests: null });
+        const n = (r, k) => (r.svg.match(new RegExp(`data-q-fixed="${k}"`, "g")) || []).length;
+        const lab = (r) => (r.svg.match(/aria-label="([^"]*)"/) || [0, ""])[1];
+        return { onN: n(on, "best"), offN: n(off, "best"), ribbon: n(on, "ribbon") + n(off, "ribbon"), label: lab(on), offLabel: lab(off), link: /\/read\//.test(on.svg + on.label) };
+      });
+      chk(v.onN === 2 && v.label.includes("QuietOtter's best is 80 wpm in the 15-second test.") && v.label.includes("QuietOtter's best is 72.4 wpm in the 60-second test."), "a visitor sees the bests a profile shows, in the standard order, named in the room's name", JSON.stringify(v));
+      chk(v.offN === 0 && !/best is/.test(v.offLabel), "with Show my records off, a visitor's room has no plaque and no sentence", JSON.stringify(v));
+      chk(v.ribbon === 0 && !v.link, "a visitor never sees the reading ribbon or a link to the reader", JSON.stringify(v));
+      await ctx.close();
+    }
   }
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();
