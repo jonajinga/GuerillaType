@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 328: A door to the workbench (2026-12-07)
+
+The bench of `plans/keyboards.md` ("The workbench": reached "in Your quarters from the bench"). The quarters have no Workshop room yet, so the bench is the desk's Keyboard place.
+
+- The Keyboard place's sheet (`pages/quarters-page.js` `paintSheet`) ends with one link, Build your keyboard, to `/keyboard/`, as the trophy shelf links to the achievements and the library to the book in progress. It shows whether or not the person owns a keyboard, since the workbench is free.
+- The Supply Depot's Keyboards part ends with a quiet row, Build your keyboard, Free, to `/keyboard/` (`src/you-depot.njk`, `#depot-workbench`), as decision 1 of D25 in `plans/wave-quarters.md` asks.
+- The guide's quarters paragraph (`partials/guide/supply-depot.md`) says so.
+- Gates: `quarters` (the sheet's one link), `depot` (the row), `voice`, `no-cut`, `calm`, `changelog`, `public-clean`.
+
 ## Release 327: Partner builds (2026-12-07)
 
 Release K9 of the keyboards plan (`plans/keyboards.md`).
