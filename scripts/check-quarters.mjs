@@ -1610,7 +1610,7 @@ if (B && built) {
     }
     /* the outside view alone fetches nothing from iso/; opening Inside loads the house, and ?iso=1 in the address changes nothing */
     {
-      const { ctx, p } = await open("/you/quarters/", { width: 1280, seedWith: { own: ["q:step-2", "q:step-3"] } });
+      const { ctx, p } = await open("/you/quarters/", { width: 1280, seedWith: { own: ["q:step-2"] } }); // the Hut keeps today's outside; Field's step 3 draws its own (section M)
       await p.waitForSelector("[data-quarters-in]", { state: "attached", timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(800);
       const iso = () => p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\//.test(n)));
@@ -1798,13 +1798,14 @@ if (B && built) {
       /* the page opened on the room fetches nothing until the person steps out; then the outside is drawn */
       {
         const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00#inside", { width: 1280, seedWith: { own: OWN(5) } });
-        await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 15000 }).catch(() => {});
+        await p.waitForSelector("svg[data-quarters-grid]", { state: "attached", timeout: 15000 }).catch(() => {});
         await p.waitForTimeout(1200);
-        const before = await asks(p);
+        /* the house is the inside (release 335), so the room loads iso/; the outside's own chunk waits until the person steps out */
+        const before = (await asks(p)).filter((n) => /^outside|^art\/outside\//.test(n));
         await p.locator("[data-quarters-out]").click();
         await iso(p);
         const o = await info(p);
-        chk(!before.length && o.mode === "iso", "opened on the room, the page asks for nothing under /quarters/iso/; stepping outside draws the new outside", JSON.stringify({ before, mode: o.mode }));
+        chk(!before.length && o.mode === "iso", "opened on the room, the page asks for nothing of the outside's drawing; stepping outside draws the new outside", JSON.stringify({ before, mode: o.mode }));
         await ctx.close();
       }
       /* a chunk that fails to load leaves today's outside, with no error */

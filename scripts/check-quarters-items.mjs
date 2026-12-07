@@ -394,9 +394,11 @@ if (!B || !built) {
      for the contact sheet. */
   mkdirSync(LOGS, { recursive: true });
   const shots = {};
+  const OTHER_KIND = Q.KINDS.find((k) => k.id !== "field" && !k.earn).id;
   const canon = (id) => {
     const place = BYID[id].place, inside = INSIDE.includes(place);
-    return { view: inside ? "inside" : "outside", s: { kind: "field", step: 5, own: [id], places: { [place]: id } } };
+    /* Outside, a kind other than Field: Field's headquarters is drawn anew (release 335), with its own garden and flag (check-quarters, section M). */
+    return { view: inside ? "inside" : "outside", s: inside ? { kind: "field", step: 5, own: [id], places: { [place]: id } } : { kind: OTHER_KIND, step: 5, own: [id], places: { [place]: id } } };
   };
   async function alone(p, id, place, { full = false } = {}) {
     return p.evaluate(({ id, place, full }) => {
@@ -448,7 +450,7 @@ if (!B || !built) {
   }
   /* the flat room is no longer on the page, so what is drawn alone is what is drawn outside */
   const allIds = [...Q.THINGS.filter((t) => BYID[t.id] && OUTSIDE.includes(BYID[t.id].place)).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
-  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
+  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr", "roof-vane"], outfit: ["flag-cc-fr"], places: { roof: "roof-vane" } } } /* a roof vane, which the new outside has no place for yet, keeps today's outside (plans/wq10-phase7-outside.md); the new outside's own flag is checked in check-quarters, section M */ : canon(id));
   const ink = { light: {}, dark: {} };
   for (const theme of ["light", "dark"]) {
     const { ctx, p } = await open({ theme });
