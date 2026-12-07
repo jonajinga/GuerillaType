@@ -545,7 +545,7 @@ export function mountInbox() {
       box.append(action("Accept", "accept", { onClick: answer(true), aria: `Accept ${n.from}'s friend request` }),
         action("Decline", "decline", { onClick: answer(false), aria: `Decline ${n.from}'s friend request` }));
     } else if (n.kind === "duel" && n.open) {
-      box.append(action("Type it", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
+      box.append(action("Type", "duel", { href: `/practice/?duel=${encodeURIComponent(n.duel)}` }));
     } else if (n.kind === "duel_result" && n.from && n.duel && !(n.data && n.data.series && !n.data.series.done)) {
       /* Rematch (open duels, part two): one press asks for a new duel of
          the same kind on a fresh text, which opens to be typed first. */
@@ -566,13 +566,13 @@ export function mountInbox() {
         },
       }));
     } else if (n.kind === "group_race" && n.open) {
-      box.append(action("Type it", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
+      box.append(action("Type", "grouprace", { href: `/practice/?grouprace=${encodeURIComponent(n.race)}` }));
     } else if (n.kind === "group_race") {
       box.append(action("Open", "open", { href: "/camps/race/", aria: "Open Camp race" }));
     } else if (n.kind === "bracket" && n.match) {
-      box.append(action("Type it", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
+      box.append(action("Type", "bracket", { href: `/practice/?bracket=${encodeURIComponent(n.match)}` }));
     } else if (n.kind === "relay" && n.turn) {
-      box.append(action("Type it", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
+      box.append(action("Type", "relay", { href: `/practice/?relay=${encodeURIComponent(n.relay)}` }));
     } else if ((n.kind === "bracket" || n.kind === "relay") && n.group) {
       box.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
     } else if (n.kind === "desk" && n.desk) {

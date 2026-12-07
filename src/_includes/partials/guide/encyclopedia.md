@@ -4,7 +4,7 @@ The [1911 encyclopedia](/library/encyclopedia/) holds {{ eb1911.total | num }} a
 
 - Pick a letter in the index, or find an article by the words of its title. Each row says how long the article takes to type, at your own speed once you have a few runs and at 40 wpm until then, and how much of it you have typed.
 - **Type** on a row types the article's opening paragraph as one test. **Encyclopedia** in the Mode list does the same for an article drawn at random, and so does **Random** on the page.
-- An article's title opens it in the reader, which is the article's page: how much you have typed, then **Type the whole article** and **Type the opening paragraph**. The information button beside the title says where it was printed, how long it takes to type, and how long is left. The whole article is typed a section at a time, a page at a time within each, and your place is kept to the character, so **Go on typing the article** starts where you stopped. A long article with no headings of its own is typed in parts.
+- An article's title opens it in the reader, which is the article's page: how much you have typed, then **Type the whole article** and **Type the opening paragraph**. The information button beside the title says where it was printed, how long it takes to type, and how long is left. The whole article is typed a section at a time, a page at a time within each, and your place is kept to the character, so **Continue** starts where you stopped. A long article with no headings of its own is typed in parts.
 - A run of an article is its own mode, Encyclopedia, in your stats. It counts toward your totals, your streak and XP, and sets no personal best.
 
 <details class="article-more">

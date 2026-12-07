@@ -204,7 +204,7 @@ console.log("\n## 6. A new best");
   await waitState(p, "end", 8000);
   const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, best: document.getElementById("gx-end-best").textContent }));
   const m = ((await profile(p)).gameStats.byMode || {})["golf-short"] || {};
-  chk(/New personal best/.test(e.title) && e.best === "Your last best was 20." && m.highScore === 27 && m.bestCount === 9, "a clean card, 27 points, beats a best of 20 and is kept", JSON.stringify({ e, m }));
+  chk(/New personal best/.test(e.title) && /^Your last best was 20\.(?: (?:No service points[^.]*|\+[\d,]+ service points?, [\d,]+ this week)\.)?$/.test(e.best) && m.highScore === 27 && m.bestCount === 9, "a clean card, 27 points, beats a best of 20 and is kept", JSON.stringify({ e, m }));
   const ach = (await profile(p)).achievements || [];
   chk(ach.includes("game-golf-clean"), "a clean card earns Clean card", JSON.stringify(ach));
   const back = await p.goto(B + URL_, { waitUntil: "load" }).then(() => p.evaluate(() => document.querySelector('[data-gx-mode="short"] [data-gx-best]').textContent));

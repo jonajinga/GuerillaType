@@ -63,7 +63,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
     <h2 class="next-hero__title" id="next-lesson-title">{{ first.name }}</h2>
     <p class="next-hero__line" id="next-lesson-line">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</p>
     <div class="next-hero__bar" aria-hidden="true"><span class="next-hero__fill" id="next-lesson-fill"></span></div>
-    <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Start</a>
+    <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Type</a>
   </section>
   <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills</a> <span class="learn-front__line">Short drills, from one key to whole words.</span></p>
 </div>
@@ -114,7 +114,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
         </p>
       </div>
       <span class="lc-row__progress" data-lc-progress></span>
-      <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="l-{{ r.id }}">Start</a>
+      <a class="btn btn--small lib-item__type lc-start" href="{{ r.href }}" aria-describedby="l-{{ r.id }}">Type</a>
     </li>
     {%- endfor %}
   </ul>
@@ -185,7 +185,7 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
           <span class="lib-item__title">${escape(it.title)}</span>
           <span class="lc-meta"><span>${count} segments</span>${resuming ? `<span>resuming at ${seg + 1} of ${count}</span>` : ""}${best ? `<span>best ${speedText(best.wpm, speedUnit())}</span>` : ""}</span>
         </a>
-        <span class="btn btn--small lib-item__type" aria-hidden="true">Start</span>
+        <span class="btn btn--small lib-item__type" aria-hidden="true">Type</span>
       </li>`;
     }).join("");
   }

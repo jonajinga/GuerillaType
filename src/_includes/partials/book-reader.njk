@@ -72,7 +72,7 @@
       <p class="book-header__place" id="book-place">Not typed yet.</p>
     </div>
     <div class="book-header__go ap-pair">
-      <button type="button" class="btn btn--primary" id="book-resume">Continue</button>
+      <button type="button" class="btn btn--primary" id="book-resume">Type</button>
       {# The reader (/read/, src/read.njk), opened in Zen, the text alone
          (the owner's request of 22 November 2026): a paragraph can still
          be chosen and read alone there. #}
@@ -672,7 +672,13 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     } });
   function paintHead() {
     const pl = placeAt || bookPlace(getActive(), slug, BOOK_SIG);
-    head(Object.keys(prog.typed || {}).length, placeAt, pl && pl.ch < CHAPTERS.length ? pl.ch : null);
+    const done = Object.keys(prog.typed || {}).length;
+    head(done, placeAt, pl && pl.ch < CHAPTERS.length ? pl.ch : null);
+    {#- Continue only once begun; before that, and after the last
+       paragraph, the button starts from the first page (the papercut
+       sweep: one name for one action). #}
+    const total = CHAPTERS.reduce((n, c) => n + c.n, 0);
+    resumeBtn.textContent = (pl || done > 0) && done < total ? "Continue" : "Type";
   }
 
   function goType(pid) {

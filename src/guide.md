@@ -6,7 +6,7 @@ cta:
   title: "Skip the Field Manual"
   body: "Prefer to learn by doing? Jump straight in."
   actions:
-    - { label: "Take a 30-second test", url: "/practice/?mode=time&duration=30", primary: true }
+    - { label: "Type for 30 seconds", url: "/practice/?mode=time&duration=30", primary: true }
     - { label: "Open the lessons", url: "/lessons/" }
 ---
 
