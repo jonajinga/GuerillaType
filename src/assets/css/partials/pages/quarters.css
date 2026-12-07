@@ -23,7 +23,7 @@
    at the foot of the scene's picture while the scene shows. */
 .qscene__stage > .qscene__toast{position:absolute;bottom:var(--space-3);max-width:min(440px, calc(100% - 2rem))}
 .qscene__art svg{display:block;width:100%;height:100%}
-.qscene__spots{position:absolute;inset:0}
+.qscene__spots{position:absolute;inset:0;pointer-events:none}.qscene__spots>*{pointer-events:auto}
 .qscene.is-moving{pointer-events:none}
 /* A spot: the place's whole box, at least 44 px each way, with a dot at
    its middle so a touch screen shows where to press, and its name as a

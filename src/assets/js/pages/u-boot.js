@@ -374,8 +374,10 @@ async function paintQuarters(s, data, sh) {
     } catch { pet = null; }
   }
   const roomOpts = { keyboard, pet, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null };
-  /* ?iso=1 (WQ10): the same quarters as the isometric house, which public-room.js fetches only then. */
-  const room = /[?&]iso=1(?:&|$)/.test(location.search) ? await publicHouse(q, roomOpts) : publicRoom(q, roomOpts);
+  /* The quarters on a profile is the isometric house, framed whole. The flat picture is only for a house that would not load. */
+  let room = null;
+  try { room = await publicHouse(q, roomOpts); } catch { room = null; }
+  if (!room) room = publicRoom(q, roomOpts);
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and

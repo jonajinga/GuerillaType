@@ -43,7 +43,7 @@
         named for the part, a move is said in a status line and keeps
         focus with the part, the preview is hidden from a screen reader
         and out of reach, and the card's Edit is a named link.
-     Q. The house behind ?iso=1 (WQ10, plans/wq10-phase45.md): the grid
+     Q. The house, the inside (WQ10, plans/wq10-phase45.md): the grid
         is a group named "Inside the ..." with a description, each place
         is a named button that opens a dialog, the drawing is hidden
         from a screen reader, Describe the room says whether it is open,
@@ -446,10 +446,10 @@ if (!B) {
     chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
   }
 
-  console.log("\nQ. the house behind ?iso=1");
+  console.log("\nQ. the house, the inside");
   {
     await page.goto(B + "/privacy/", { waitUntil: "load" });
-    await page.goto(B + "/you/quarters/?iso=1#inside", { waitUntil: "load" });
+    await page.goto(B + "/you/quarters/#inside", { waitUntil: "load" });
     await page.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 15000 }).catch(() => {});
     await page.waitForSelector("[data-quarters-describe-btn]", { state: "attached", timeout: 15000 }).catch(() => {});
     const grid = page.locator("svg[data-quarters-grid]");

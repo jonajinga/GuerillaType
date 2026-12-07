@@ -193,8 +193,8 @@ export const PAGES = [
   { slug: "you-quarters", url: "/you/quarters/", builds: BOTH },
   /* The inside as a grid (WQ10, plans/wq10-phase45.md), opened by its
      address: the house drawn in isometric, its places one grid that
-     counts once. Not final: the page behind ?iso=1 is not the page yet. */
-  { slug: "you-quarters-iso", url: "/you/quarters/?iso=1#inside", builds: BOTH },
+     counts once. It has its own ceiling, held to the page's first screen. */
+  { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },

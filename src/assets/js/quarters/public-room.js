@@ -110,10 +110,10 @@ function roomWords({ kind, step, st, o }, { handle = "", art = null, keyboard = 
 }
 
 /* The same quarters as the isometric house (WQ10, plans/wq10-phase45.md,
-   phase 5), behind ?iso=1: view 0, framed whole, one picture with the
-   same label and nothing to press. The house comes in through import(),
-   so a profile page without ?iso=1 never fetches it. { svg, name } or
-   null. */
+   phase 5), now what a profile shows: view 0, framed whole, one picture
+   with the same label and nothing to press. The house comes in through
+   import(). { svg, name } or null; it throws if the house will not load,
+   and the page then draws publicRoom, the flat picture. */
 export async function publicHouse(q, opts = {}) {
   const made = prepare(q, opts);
   if (!made) return null;
