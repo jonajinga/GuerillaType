@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 331: Four small fixes (2026-12-07)
+
+Four fixes from the sweep of December 5, 2026.
+
+- The "Keep your runs" card (`account-invite.js`) was left-aligned in a centered results card: `.account-invite` and its buttons are now centered (`results-card.css`).
+- The library's Started list with nothing begun showed "No books match these filters." It now says "Books you begin show here. Open any book and press Type." (`library-boot.js`, through `emptyText`; `util/list-controls.js` falls back to its own line when `emptyText` returns nothing).
+- Field Post (`you-inbox.njk`, accounts build only) says what Dispatches are.
+- The guide hyphenated words at line ends: `body[data-page="guide"] .prose` is `hyphens:manual` (`site-pages.css`); `.prose` and the book reader are unchanged.
+
 ## Release 330: Easier to tap (2026-12-07)
 
 The papercut sweep's sixth fix (`plans/quality-wave.md`, 13f, item 6): targets of 44 px.

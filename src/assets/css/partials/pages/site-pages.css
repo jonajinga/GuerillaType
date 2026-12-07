@@ -22,6 +22,10 @@
 .article-body h3,.prose h3{font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);letter-spacing:0}
 .article-body > p:first-of-type{font-size:inherit}
 .prose{max-width:40rem}
+/* The guide never breaks a word at a line's end (owner, "text should
+   never get cut off"); the book reader keeps its hyphens, as books are
+   printed. */
+body[data-page="guide"] .prose{hyphens:manual;-webkit-hyphens:manual}
 .prose p,.prose li{line-height:1.65}
 
 /* ---- The walls: each note is its words and a quiet line under them,

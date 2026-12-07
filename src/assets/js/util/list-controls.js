@@ -317,9 +317,9 @@ export function mountListControls(opts) {
       emptyEl.hidden = n > 0 || (!f && total === 0);
       if (!n && emptyText) {
         const said = state.q.trim();
-        emptyText.textContent = opts.emptyText ? opts.emptyText(state) : said
+        emptyText.textContent = (opts.emptyText && opts.emptyText(state)) || (said
           ? `No ${many} match "${said}"${nChosen ? " with these filters" : ""}.`
-          : `No ${many} match these filters.`;
+          : `No ${many} match these filters.`);
       }
     }
     clearTimeout(liveTimer);
