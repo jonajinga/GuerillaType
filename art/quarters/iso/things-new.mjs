@@ -317,15 +317,17 @@ function fireplace(o) {
   p.push(f === 1 && on ? B(0.6, 0.3, 0.3, 1.2, 0.44, 0.44, "woodDark") : rod([0.6, 0.38, lz + 0.05], [1.2, 0.34, lz + 0.09 - (on && f === 2 ? 0.02 : 0)], 0.07, "woodDark", { cap: true }));
   p.push(sw(B(1.5, 0.7, 0.78, 1.62, 0.74, 0.9, on ? "gold" : "red")));
   if (on) {
-    const h = [0.55, 0.42, 0.34][f];
-    p.push(flame(0.7, 0.4, 0.32, h, 0.28), flame(0.95, 0.4, 0.3, h * 1.15, 0.3, "pumpkin", "marigold"), flame(1.2, 0.4, 0.3, h * 0.8, 0.26));
-    for (let i = 0; i < (f === 2 ? 5 : 2); i++) p.push(leaf(ball(0.7 + i * 0.12, 0.36, 0.45 + h + (i % 2) * 0.1, 0.015, hi("lit")).polys, { id: "spark", free: true }));
-    p.push(pool(0.9, 1.1, 0, 0.9, 0.55), wallGlow(0.9, 0.45));
+    // big flames, so they still read when the room is drawn 16 px to a floor square: a tall tongue in the middle, two beside it
+    // and a low bright bed of fire along the logs. Each frame lowers the fire as the log settles.
+    const h = [0.8, 0.64, 0.5][f];
+    p.push(flame(0.72, 0.4, 0.3, h * 0.78, 0.4), flame(1.2, 0.4, 0.3, h * 0.7, 0.38), flame(0.96, 0.4, 0.28, h * 1.08, 0.5, "pumpkin", "marigold"), flame(0.84, 0.36, 0.3, h * 0.55, 0.3, "marigold", "lit"), flame(1.08, 0.36, 0.3, h * 0.6, 0.3, "marigold", "lit"));
+    for (let i = 0; i < (f === 2 ? 5 : 2); i++) p.push(leaf(ball(0.7 + i * 0.12, 0.36, 0.4 + h + (i % 2) * 0.1, 0.015, hi("lit")).polys, { id: "spark", free: true }));
+    p.push(pool(0.9, 1.1, 0, 1.25, 0.8), wallGlow(0.9, 0.62, 0.52, 0.58));
   }
   return G(p, "floor-fireplace");
 }
 /* a soft light in the opening of the firebox (a flat glow on its back) */
-const wallGlow = (x, z) => leaf([{ pts: ngon(x, 0.12 + 0.0, 0.5, 14, 0, 0.5).map(([a, b]) => [a, 0.121, 0.55 + (b - 0.12) * 1.0]), n: [0, 1, 0], mat: GLOW, glow: true }], { id: "glow", glow: true });
+const wallGlow = (x, zc, rx = 0.5, rz = 0.5) => leaf([{ pts: ngon(x, 0, rx, 14, 0, rz).map(([a, b]) => [a, 0.121, zc + b]), n: [0, 1, 0], mat: GLOW, glow: true }], { id: "glow", glow: true });
 
 /* The brass orrery: a brass tripod, a central sun, three arms with planets on brass rings (frame 0 to 2: they travel). */
 function orrery(o) {

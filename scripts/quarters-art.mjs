@@ -44,6 +44,9 @@ export const OUT_DIR = join(ROOT, "src/assets/js/quarters/art");
 export const ISO_OUT_DIR = join(ROOT, "src/assets/js/quarters/iso/art");
 /* What the isometric inside may weigh, gzipped, all its files together (plans/wq10-build.md, phase 1). */
 export const ISO_GZIP_MAX = 120 * 1024;
+/* The keyboards on the desk and the pets in their places load as chunks of their own, only when the house shows
+   them (plans/wq10-phase6.md), each with a limit of its own. */
+export const ISO_KEYBOARDS_MAX = 16 * 1024, ISO_PETS_MAX = 32 * 1024;
 export const CATALOG_JS = join(ROOT, "src/assets/js/engine/quarters-catalog.js");
 export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
 
@@ -77,6 +80,12 @@ const SOURCES = [
    site's own copies. The boards and the checks stay in the art. */
 export const ISO_SOURCES = ["kit", "room", "finishes", "things", "things-lib", "things-more", "things-new", "things-switch", "things-gap", "hero", "desk-things", "floor-things", "wall-things", "kind-insides"];
 const ISO_OUTSIDE = [["../kit.mjs", "../../art/kit.js"], ["../room.mjs", "../../art/room.js"], ["../../../lib/og/picture.js", "../../../og/picture.js"]];
+/* The two chunks. The keyboards' core sits beside the core and takes the site's own tokens; the pets sit in a folder
+   below and reach the kit and the hero things one level up. */
+export const ISO_KEYBOARDS = ["desk-keyboards"];
+export const ISO_PETS = ["birds", "coats", "homes", "index", "lib", "quad", "small"];
+const KEYBOARDS_SWAPS = [["../../tokens.mjs", "../../art/art-tokens.js"]];
+const PETS_SWAPS = [["../kit.mjs", "../kit.js"], ["../hero.mjs", "../hero.js"]];
 /* The drawings measure their own text with Node's Buffer; the browser has none. */
 const BYTE_LEN = "const ByteLen = (s) => new TextEncoder().encode(s).length;\n";
 
@@ -123,20 +132,30 @@ export function codeFiles() {
   return out;
 }
 
+/* One module of the isometric copy: the listed imports swapped, "./x.mjs" turned into "./x.js", any other import that
+   leaves the folder refused, the comments out, and Node's Buffer replaced by the browser's own byte count. */
+function isoModule(from, swaps, nested = false) {
+  let src = readFileSync(join(ART, from), "utf8");
+  for (const [a, b] of swaps) src = src.split(`"${a}"`).join(`"${b}"`);
+  src = src.replace(/"\.\/([\w-]+)\.mjs"/g, '"./$1.js"');
+  if (nested) src = src.replace(/"\.\.\/([\w-]+)\.mjs"/g, '"../$1.js"');
+  const bad = src.match(/(?:from|import\()\s*"\.[^"]*"/g)?.filter((m) => !/"\.\/[\w-]+\.js"|"\.\.\/\.\.\/(?:art\/[\w-]+\.js|\.\.\/og\/picture\.js)"|"\.\.\/(?:kit|hero)\.js"/.test(m));
+  if (bad?.length) throw new Error(`quarters-art: ${from} imports something the site copy does not have: ${bad.join(", ")}`);
+  src = strip(src);
+  if (/\bBuffer\b/.test(src)) src = src.replace(/Buffer\.byteLength\(/g, "ByteLen(").replace(/^(import [^\n]*\n)(?!import)/m, `$1${BYTE_LEN}`);
+  if (/\bBuffer\b/.test(src)) throw new Error(`quarters-art: ${from} still uses Buffer`);
+  return HEAD(from) + src;
+}
 export function isoFiles() {
   const out = {};
-  for (const name of ISO_SOURCES) {
-    const from = `quarters/iso/${name}.mjs`;
-    let src = readFileSync(join(ART, from), "utf8");
-    for (const [a, b] of ISO_OUTSIDE) src = src.split(`"${a}"`).join(`"${b}"`);
-    src = src.replace(/"\.\/([\w-]+)\.mjs"/g, '"./$1.js"');
-    const bad = src.match(/(?:from|import\()\s*"\.[^"]*"/g)?.filter((m) => !/"\.\/[\w-]+\.js"|"\.\.\/\.\.\/(?:art\/[\w-]+\.js|\.\.\/og\/picture\.js)"/.test(m));
-    if (bad?.length) throw new Error(`quarters-art: ${from} imports something the site copy does not have: ${bad.join(", ")}`);
-    src = strip(src);
-    if (/\bBuffer\b/.test(src)) src = src.replace(/Buffer\.byteLength\(/g, "ByteLen(").replace(/^(import [^\n]*\n)(?!import)/m, `$1${BYTE_LEN}`);
-    if (/\bBuffer\b/.test(src)) throw new Error(`quarters-art: ${from} still uses Buffer`);
-    out[name + ".js"] = HEAD(from) + src;
-  }
+  for (const name of ISO_SOURCES) out[name + ".js"] = isoModule(`quarters/iso/${name}.mjs`, ISO_OUTSIDE);
+  return out;
+}
+/* The keyboards' chunk and the pets' chunk, by path under the iso copy's folder. */
+export function isoChunkFiles() {
+  const out = { keyboards: {}, pets: {} };
+  for (const name of ISO_KEYBOARDS) out.keyboards[name + ".js"] = isoModule(`quarters/iso/${name}.mjs`, KEYBOARDS_SWAPS);
+  for (const name of ISO_PETS) out.pets[`pets/${name}.js`] = isoModule(`quarters/iso/pets/${name}.mjs`, PETS_SWAPS, true);
   return out;
 }
 /* The gzip size of the copy, file by file and together (the files are
@@ -213,6 +232,8 @@ export async function expected() {
   const files = {};
   for (const [name, text] of Object.entries(codeFiles())) files[join(OUT_DIR, name)] = text;
   for (const [name, text] of Object.entries(isoFiles())) files[join(ISO_OUT_DIR, name)] = text;
+  const chunks = isoChunkFiles();
+  for (const set of Object.values(chunks)) for (const [name, text] of Object.entries(set)) files[join(ISO_OUT_DIR, name)] = text;
   files[CATALOG_JS] = await catalogFile();
   files[CSS] = await cssFile();
   return files;
@@ -225,10 +246,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (stale.length) { console.error(`quarters-art: stale, run node scripts/quarters-art.mjs:\n  ${stale.join("\n  ")}`); process.exit(1); }
     const z = isoSizes();
     if (z.total > ISO_GZIP_MAX) { console.error(`quarters-art: the inside is ${z.total} bytes gzipped, over ${ISO_GZIP_MAX}:\n  ${z.per.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
-    console.log(`quarters-art: ${Object.keys(files).length} files current; the inside is ${(z.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_GZIP_MAX / 1024})`);
+    const ch = isoChunkFiles(), kz = isoSizes(ch.keyboards), pz = isoSizes(ch.pets);
+    for (const [what, got, max, rows] of [["keyboards", kz.total, ISO_KEYBOARDS_MAX, kz.per], ["pets", pz.total, ISO_PETS_MAX, pz.per]]) {
+      if (got > max) { console.error(`quarters-art: the ${what} chunk is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
+    }
+    console.log(`quarters-art: ${Object.keys(files).length} files current; the inside is ${(z.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_GZIP_MAX / 1024}), the keyboards ${(kz.total / 1024).toFixed(1)} KB (at most ${ISO_KEYBOARDS_MAX / 1024}), the pets ${(pz.total / 1024).toFixed(1)} KB (at most ${ISO_PETS_MAX / 1024})`);
   } else {
     mkdirSync(OUT_DIR, { recursive: true });
     mkdirSync(ISO_OUT_DIR, { recursive: true });
+    mkdirSync(join(ISO_OUT_DIR, "pets"), { recursive: true });
     for (const [p, t] of Object.entries(files)) writeFileSync(p, t);
     console.log(`quarters-art: wrote ${Object.keys(files).length} files`);
   }
