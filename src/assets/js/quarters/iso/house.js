@@ -52,8 +52,8 @@ export const openAt = (place, step) => step >= (PLACE_FROM[place] || 1);
    south walls, y on the east and west walls; h and v when the two differ), and the height z. It hangs on the first
    side that stands in the view, moved along the wall to the nearest clear span. The main room's north wall is the Art
    place's (the centerpiece, claimed first), so the shelf, the light and the wall things start on the free wall beside it
-   (a0 3.6, 4.55 and 0.1), and a wall thing too wide for the 1.4 left of the frame hangs in the bunk room, on its
-   north or west wall. A floor spot is the top left corner
+   (a0 3.6, 4.55 and 0.25), and a wall thing or a light too wide for the wall left beside the frame hangs in the bunk
+   room, on its north or west wall. A floor spot is the top left corner
    of the thing's footprint, moved to fit the room. */
 export const ANCHORS = Object.freeze({
   desk: [{ from: 1, room: "tent", at: [1.4, 1.4] }, { from: 2, room: "main", at: [1.3, 0.1] }],
@@ -61,6 +61,7 @@ export const ANCHORS = Object.freeze({
   light: [
     { from: 1, room: "tent", free: [2, 2], z: 2.2, desk: "book", deskRoom: "tent" },
     { from: 2, room: "main", sides: ["N", "S"], a0: 4.55, z: 2.35, desk: "book", deskRoom: "main" },
+    { from: 2, room: "bunk", sides: ["N", "W", "S", "E"], a0: { h: -3.0, v: 0.3 }, z: 2.35 },
     { from: 2, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 1.0, v: 5.5 }, z: 2.35 },
     { from: 2, room: "workshop", sides: ["W", "E"], a0: { v: 6.5 }, z: 2.35 },
     { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.0, v: 1.0 }, z: 2.35 },
@@ -71,7 +72,7 @@ export const ANCHORS = Object.freeze({
     { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.5, v: 0.3 }, z: 1.5 },
   ],
   wall: [
-    { from: 2, room: "main", sides: ["N", "S"], a0: 0.1 },
+    { from: 2, room: "main", sides: ["N", "S"], a0: 0.25 },
     { from: 2, room: "bunk", sides: ["N", "W", "S", "E"], a0: { h: -3.0, v: 0.3 } },
     { from: 5, room: "workshop", sides: ["W", "E"], a0: { v: 6.0 } },
     { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.0, v: 1.0 } },

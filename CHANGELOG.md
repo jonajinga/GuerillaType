@@ -22,7 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The Art place moves from the bunk room to the main room's north wall as its centerpiece (the owner, December 7, 2026), from the approved design on art/centerpiece: a 2.0 by 1.4 frame at x 1.5 to 3.5, z 1.35, centered over the site's desk (x 1.3 to 3.7), with a picture light whose lip and warm wash show at dusk and night only. `art/quarters/iso/centerpiece.mjs` draws the six frames in 3D and lays each piece as an `<image>` on the wall's plane, in depth order as the pet's picture is; it is copied to the site's core, whose gzip limit goes from 120 to 126 KB for it (2.9 KB).
 - In views 1 and 2, where the north wall is the cut near wall, the art is not drawn and its spot stays (the owner's answer: no second copy on another wall). The Tent has no Art place, as before.
 - The main room's back window leaves the north wall: on the south wall at x 3.3 to 4.5 from the Hut to the Lodge, and gone at headquarters, inside and on its outside (room.mjs openings take a last step; room-hq.mjs drops it). The Bungalow's outside lights the new south window at night.
-- The main room's shelf, lamp and wall things start beside the frame (a0 3.6, 4.55 and 0.1); a wall thing too wide for the space left hangs in the bunk room. The wallpaper's touch area keeps off the art's.
+- The main room's shelf, lamp and wall things start beside the frame (a0 3.6, 4.55 and 0.25); a wall thing or a light too wide for the space left hangs in the bunk room (at the Hut the string of lights hangs there in view 0). The wallpaper's touch area keeps off the art's.
 
 ## Release 338: Things outside the new Field quarters (2026-12-07)
 
