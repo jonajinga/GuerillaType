@@ -116,7 +116,7 @@ a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px
    on this page's pattern: an article's title links to it in the reader,
    under it how long it takes to type, and at the right how much of it is
    typed and Type, its opening paragraph. */
-.eb-row__t{color:var(--fg-0);text-decoration:none}
+.eb-row__t{display:inline-block;padding:12px 0;margin:-12px 0;color:var(--fg-0);text-decoration:none}
 @media (hover:hover){.eb-row__t:hover{text-decoration:underline}}
 .eb-row__t:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .eb-row__meta{margin:2px 0 0;font-size:var(--fs-200);color:var(--fg-2)}

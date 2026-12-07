@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 330: Easier to tap (2026-12-07)
+
+The papercut sweep's sixth fix (`plans/quality-wave.md`, 13f, item 6): targets of 44 px.
+
+- The encyclopedia's row titles (`.eb-row__t`) and an article's source link (`.reader__source a`) take 12 px of padding with a matching negative margin, so the hit area grows and nothing moves; the link on Ranks' empty line is 44 px tall (`ranks.css`); Say it again (`#tt-quiz-again`) is 44 px (`--btn-small-h`, that button only).
+- The A to Z index of the dictionary and the encyclopedia is unchanged: 26 letters of 44 px fit neither a phone's height (the rail down the right edge) nor a computer's screen (the sticky column, where `dictionary-page` checks every letter stays in view). Its design is put to the owner.
+- The typing page's Back link and `btn--small` already reached 44 px (`--tap-target` and the `::after` hit area); the gate now guards them.
+- New gate `targets` (`scripts/check-targets.mjs`, both builds): every target above at 390 and 1440 px, by its box or by `elementFromPoint` 21 px either side of its middle, and no sideways scroll at 390.
 ## Release 329: One name for one action (2026-12-07)
 
 The papercut sweep's second fix (`plans/quality-wave.md`, 13f, item 2): one name for one action.

@@ -412,6 +412,7 @@ html[data-zen][data-read-mode] .test-bar{display:none !important}
 .reader__other-link .icon{width:18px;height:18px}
 /* A fact's source under it (read-boot.js openShort): quiet, in the
    site's own type, as the wiki credit is. */
+.reader__source a{display:inline-block;padding-block:12px;margin-block:-12px}
 .reader__source{margin:1.6em auto 0;font-family:var(--font-sans);font-size:max(.8em, var(--fs-100));line-height:1.5;color:var(--text-muted, inherit);text-align:center}
 /* A riddle's answer (notes/rhymes.md): after the riddle, shown only when asked. */
 .reader__answer{margin-top:var(--space-5)}
