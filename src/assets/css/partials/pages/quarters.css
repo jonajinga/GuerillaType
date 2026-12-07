@@ -23,7 +23,7 @@
    at the foot of the scene's picture while the scene shows. */
 .qscene__stage > .qscene__toast{position:absolute;bottom:var(--space-3);max-width:min(440px, calc(100% - 2rem))}
 .qscene__art svg{display:block;width:100%;height:100%}
-.qscene__spots{position:absolute;inset:0}
+.qscene__spots{position:absolute;inset:0;pointer-events:none}.qscene__spots>*{pointer-events:auto}
 .qscene.is-moving{pointer-events:none}
 /* A spot: the place's whole box, at least 44 px each way, with a dot at
    its middle so a touch screen shows where to press, and its name as a
@@ -39,6 +39,8 @@
 .qspot:hover .qspot__tag,.qspot:focus-visible .qspot__tag,.qspot--door .qspot__tag{opacity:1}
 /* The way in: its tag always shows, so the first thing to do is plain. */
 .qspot--door::before{background:var(--fg-0);box-shadow:0 0 0 2px var(--bg-0),0 1px 4px rgba(0,0,0,.35)}
+/* On the new outside the way in's tag sits at the left of its dot, level with it, so no other spot's dot is under its words. */
+.qspot--side .qspot__tag{left:auto;right:calc(50% + 14px);top:50%;bottom:auto;transform:translateY(-50%)}
 .qspot--next .qspot__tag{white-space:normal;width:max-content;max-width:min(16rem, 70vw);text-align:left;border-radius:10px}
 @media (prefers-reduced-motion:no-preference){.qspot__tag{transition:opacity var(--t-fast) var(--ease)}}
 /* Under the scene: Step outside, the step, and the outside's tools. */

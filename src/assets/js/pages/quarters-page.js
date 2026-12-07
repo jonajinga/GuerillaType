@@ -27,7 +27,7 @@ import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatche
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, chooseFirstPetNow, choosePetLook, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { loadPetArt, petArtLoaded, roomPet, petThumb, homeThumb } from "../pets/draw.js";
-import { deskMarkup, deskDef, fillKeyboards, knowPartnerKeyboards, PLAIN_ID } from "../keyboards/draw.js";
+import { deskDef, fillKeyboards, knowPartnerKeyboards, PLAIN_ID } from "../keyboards/draw.js";
 import { wornFor } from "../keyboards/parts.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
@@ -39,12 +39,12 @@ import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
-import { roomBody, PLACE_FROM, PET_FROM, FIXED_FROM, finishThumb, calendarName, readingLine } from "../quarters/art/room.js";
+import { PLACE_FROM, PET_FROM, FIXED_FROM, finishThumb, calendarName, readingLine } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlag } from "../quarters/art/kinds.js";
-import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
+import { OUTSIDE as OUT_BOX, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
 import { livingSky, clockFrom, skyAt } from "../quarters/sky.js";
 
 wireOpens();
@@ -176,68 +176,33 @@ function drawRoom(p, kind, step, places, values, art) {
   const rs = roomState(p, new Date(), { accounts: !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in") });
   const o = { ...artKind(kind.id).room, step: Math.max(1, step), places, trophies: rs.trophies, lamp: typedOn(p, localDayIso(new Date())) ? 1 : 0, band: bandOf(p), w, picture: step >= 2 ? pictureSvg(p, 32 * w / 400) : null,
     calendar: { first: rs.month.first, length: rs.month.length, days: rs.daysThisMonth }, mission: rs.mission, bests: rs.bests, reading: rs.reading };
-  /* The keyboard on the desk (release 303, WQ6): drawn by keyboards/draw.js,
-     which loads with the first one and draws the room again once here. */
-  /* The pet in its bed or home (release 308, WQ9), drawn by pets/draw.js,
-     which loads with the first one and draws the room again once here;
-     asleep or awake by the clock. */
+  /* The inside is the isometric house, drawn by drawHouse (below). It draws the pet and the desk's keyboard itself
+     (iso/pets.js, iso/keyboards.js), from the pet's looks and the clock and from the keyboard chosen for the desk. */
   const pa = places[PET_PLACE] ? petOfThing(places[PET_PLACE]) : null;
   petWords = "";
-  /* behind ?iso=1 the house draws the pet itself (iso/pets.js), from the pet's looks and the clock, so the 2D art is left unloaded */
-  let isoPet = null;
-  if (pa && ISO) {
+  let pet = null;
+  if (pa) {
     const look = petLookOf(p, pa.id), home = homeById(look.home);
-    isoPet = { animal: pa.id, look: { home: look.home, coat: look.coat, cloth: look.cloth, collar: look.collar }, asleep: petAsleep(pa, artClock()) };
+    pet = { animal: pa.id, look: { home: look.home, coat: look.coat, cloth: look.cloth, collar: look.collar }, asleep: petAsleep(pa, artClock()) };
     if (Math.max(1, step) >= (PET_FROM[(home && home.slot) || "floor"] || 1)) petWords = petPhrase(p, places, artClock());
     petWake();
-  } else if (pa) {
-    if (!petArtLoaded()) loadPetArt().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {});
-    else {
-      const rp = roomPet(pa.id, petLookOf(p, pa.id), artClock());
-      if (rp) { o.pet = rp; if (Math.max(1, step) >= (PET_FROM[rp.slot] || 1)) petWords = petPhrase(p, places, artClock()); }
-      petWake();
-    }
   }
-  /* Behind ?iso=1 the inside is the isometric house, drawn by drawHouse (below) in place of this room. */
-  if (ISO) {
-    /* the desk's keyboard as the 2D desk resolves it (keyboards/draw.js deskDef), and the underglow a build or a partner's keyboard names */
-    const deskKb = places.keyboard || (cleanKeyboard(p.preferences && p.preferences.keyboard) ? PLAIN_ID : ""), worn = deskKb ? wornFor(getActive()) : null;
-    const builds = cleanKeyboard(p.preferences && p.preferences.keyboard), active = builds && (builds.builds.find((b) => b.id === builds.active) || builds.builds[0]);
-    const def = deskKb ? deskDef(deskKb, null, worn.values) : null, glow = (active && active.settings && active.settings.underglow) || (worn && worn.desk && worn.desk.underglow) || "";
-    return drawHouse({ p, kind, step, places, values, art, rs, o, kb: def ? { id: deskKb, def, glow, under: glowHex(glow) } : null, pet: isoPet });
-  }
-  /* The desk draws the active build small (release K7; plans/keyboards.md,
-     "Where the keyboard shows"): the keyboard chosen for the desk wearing
-     the build's parts, or, with none chosen and a build made, the site's
-     own board wearing them. Its light is Steady: the desk draws no moving
-     light. */
-  const deskKb = places.keyboard || (cleanKeyboard(p.preferences && p.preferences.keyboard) ? PLAIN_ID : "");
-  if (deskKb) { const kb = deskMarkup(deskKb, () => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), null, wornFor(getActive()).values); if (kb) o.keyboard = kb; }
-  /* the Art place: the piece the frame shows now; a change fades in
-     over it (fadeArt below) */
-  if (artShown) o.art = { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] };
-  /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
-     the highlights drop, as on a profile. */
-  const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  box.innerHTML = `<svg class="quarters-room__svg" viewBox="0 0 400 250" preserveAspectRatio="xMidYMid meet" data-view="${htmlEscape(o.view || "")}" role="img" aria-label="${htmlEscape(roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs))}">${body}</svg>`;
-  const name = `Inside the ${stepName(kind, Math.max(1, step))}`;
-  inView.setAttribute("aria-label", name);
-  redraw(q("[data-quarters-spots]"), roomSpots(step, places).map((sp) => {
-    const pl = PLACES.find((x) => x.id === sp.id);
-    return spotHtml(sp, ROOM, `${pl.name}: ${values[sp.id]}`, `data-place="${sp.id}" data-opens="${sheetOf(sp.id)}" aria-haspopup="dialog"`);
-  }).join(""));
+  /* the desk's keyboard (keyboards/draw.js deskDef): the one chosen for the desk, or with none chosen and a build made, the site's own board; and the underglow a build or a partner's keyboard names */
+  const deskKb = places.keyboard || (cleanKeyboard(p.preferences && p.preferences.keyboard) ? PLAIN_ID : ""), worn = deskKb ? wornFor(getActive()) : null;
+  const builds = cleanKeyboard(p.preferences && p.preferences.keyboard), active = builds && (builds.builds.find((b) => b.id === builds.active) || builds.builds[0]);
+  const def = deskKb ? deskDef(deskKb, null, worn.values) : null, glow = (active && active.settings && active.settings.underglow) || (worn && worn.desk && worn.desk.underglow) || "";
+  return drawHouse({ p, kind, step, places, values, art, rs, o, kb: def ? { id: deskKb, def, glow, under: glowHex(glow) } : null, pet });
 }
 /* The Art place has a sheet of its own (release 253). */
 const sheetOf = (place) => (place === ART_PLACE ? "quarters-art" : "quarters-sheet");
 
-/* ---- the house behind ?iso=1 (WQ10, plans/wq10-phase45.md, phase 5) ----
+/* ---- the house (WQ10, plans/wq10-phase45.md, phase 5; the inside for everyone, phase 7) ----
    The inside drawn in isometric by quarters/iso/house.js, its places one
    roving grid (iso/grid.js), with a turn to each side, a menu of rooms and
-   a description of the room. Nothing here runs, and nothing under iso/ is
-   fetched, without ?iso=1: the modules come in through import() alone. The
-   house is drawn again only when what it shows changes (a resize and the
+   a description of the room. The modules come in through import() alone, so
+   nothing under iso/ is fetched until the inside is opened. ?iso=1 in an
+   address does nothing. The house is drawn again only when what it shows changes (a resize and the
    sky ask often); the other three views are drawn when the page is idle; the view turned to is not remembered. */
-const ISO = /[?&]iso=1(?:&|$)/.test(location.search);
 let isoM = null, isoLoading = null;
 /* an underglow color of a build ("accent" and "ink" are the page's own) as a hex color, or "" */
 const glowHex = (id) => {
@@ -363,7 +328,8 @@ function drawHouse(a) {
   iso.args = a;
   redraw(q("[data-quarters-spots]"), "");
   wantChunks(a);
-  if (!isoM) { loadIso().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); return; }
+  /* the house's code is fetched when the inside is opened (setView), not while the outside shows */
+  if (!isoM) { if (!inView.hidden) wantHouse(); return; }
   const { H, G, C } = isoM, n = Math.max(1, step), clock = artClock(), sk = skyAt(clock), mode = isoMode();
   const name = stepName(kind, n);
   inView.setAttribute("aria-label", `Inside the ${name}`);
@@ -411,25 +377,17 @@ function drawHouse(a) {
    The piece up is chosen from the time and the list alone
    (engine/quarters.js artIndex), so two tabs agree. The clock is the
    viewer's, or the one ?qtime and ?qdate set, moving on from the load
-   (quarters/sky.js clockFrom). Each visit: the piece of the last visit
-   shows first, and the next fades in once the room is in view. A change
-   is a crossfade of about 600 ms; with reduced motion the new piece is
-   there at once. */
+   (quarters/sky.js clockFrom). When the clock chooses another piece, the
+   house is drawn again with it (the house has no crossfade). */
 const SEEDED = clockFrom(location.search), LOADED = Date.now();
 const artClock = () => (SEEDED ? new Date(SEEDED.getTime() + (Date.now() - LOADED)) : new Date());
 const VISIT = artClock();
-const FADE_MS = 600;
-let artShown = "", artTarget = "", artFrom = "", artTimer = 0, fading = 0;
+let artShown = "", artTarget = "", artTimer = 0;
 function artState(art) {
   const i = artIndex(art, artClock(), VISIT);
   artTarget = i < 0 ? "" : art.pieces[i];
-  if (!artTarget) { artShown = ""; artFrom = ""; return; }
-  if (!art.pieces.includes(artShown)) {
-    /* first drawn: on a visit, the last visit's piece, to fade from */
-    const n = art.pieces.length;
-    artShown = art.every === "visit" && n > 1 && !artFrom && !reduced() ? art.pieces[(i - 1 + n) % n] : artTarget;
-    artFrom = artShown;
-  }
+  if (!artTarget) { artShown = ""; return; }
+  if (!art.pieces.includes(artShown)) artShown = artTarget;
   clearTimeout(artTimer);
   const wait = artChangesIn(art, artClock());
   if (wait != null) artTimer = setTimeout(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), Math.min(wait + 50, 2 ** 31 - 1));
@@ -443,26 +401,45 @@ function petWake() {
   const next = [at(7, 0), at(21, 0), at(7, 1)].find((d) => d > t);
   petTimer = setTimeout(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)), Math.min(next - t + 50, 2 ** 31 - 1));
 }
+/* The house takes the piece the clock chose at the next drawing; it has no crossfade. */
 function fadeArt() {
-  if (!artTarget || artTarget === artShown || inView.hidden || root.classList.contains("is-list")) return;
-  const layers = inView.querySelector("[data-art-layers]"), old = layers && layers.querySelector("[data-art-piece]");
-  if (!old) return;
-  const token = ++fading, to = artTarget;
-  const next = old.cloneNode(false);
-  next.setAttribute("data-art-piece", to);
-  next.setAttribute("href", pieceThumb(to));
-  const done = () => { if (token !== fading || !next.isConnected) return; for (const x of layers.querySelectorAll("[data-art-piece]")) if (x !== next) x.remove(); next.removeAttribute("opacity"); next.style.opacity = ""; artShown = to; };
-  const img = new Image();
-  img.src = pieceThumb(to);
-  const ready = typeof img.decode === "function" ? img.decode().catch(() => {}) : Promise.resolve();
-  ready.then(() => {
-    if (token !== fading || !layers.isConnected) return;
-    if (reduced() || typeof next.animate !== "function") { layers.append(next); done(); return; }
-    next.style.opacity = "0";
-    layers.append(next);
-    const a = next.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FADE_MS, easing: "ease-in-out", fill: "forwards" });
-    a.finished.then(() => { a.cancel(); done(); }).catch(() => {});
-  });
+  if (!artTarget || artTarget === artShown) return;
+  artShown = artTarget;
+  window.dispatchEvent(new CustomEvent(QUARTERS_EVENT));
+}
+
+/* Field's outside in the new drawing (WQ10 phase 7, plans/wq10-phase7-outside.md): the Bungalow and Field headquarters
+   with no style chosen for the step. The art and its module (quarters/iso/outside.js) come in through import() alone,
+   only when the outside shows such a step; until they are here, today's outside shows, and it is drawn again once they
+   are. A chunk that fails to load leaves today's outside as it is, with no error shown. Every other kind, and the
+   Tent, the Hut and the Lodge, never ask for it. */
+const FIELD_NEW_STEPS = [3, 5];
+const outIso = { mod: null, handle: {}, loading: {}, failed: {}, pending: false };
+/* The outside is asked for only while it is in view: not from inside the room, not in List view. Where it was held back,
+   going out or leaving List view draws it (kickOutside). */
+const outsideShown = () => !listOn && wantView() === "outside";
+const kickOutside = () => { if (outIso.pending && outsideShown()) { outIso.pending = false; window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); } };
+/* The new drawing has no place for the things of the Door, the Roof and the Yard (the art draws them only as objects for
+   its rooms and boards), except the vegetable patch, which is the garden bed it always draws. A person who has any other
+   thing placed outside keeps today's outside, where each one shows. */
+const DRAWN_OUTSIDE = ["yard-garden"];
+const undrawnOutside = (out) => ["door", "roof", "yard"].some((k) => out[k] && !DRAWN_OUTSIDE.includes(out[k]));
+function wantFieldOutside(kind, sn, style, out) {
+  if (style || kind.id !== "field" || !FIELD_NEW_STEPS.includes(sn) || undrawnOutside(out)) return null;
+  if (outIso.handle[sn]) return outIso.handle[sn];
+  if (!outsideShown()) { outIso.pending = true; return null; }
+  if (!outIso.loading[sn] && !outIso.failed[sn]) {
+    outIso.loading[sn] = true;
+    Promise.resolve().then(() => import("../quarters/iso/outside.js"))
+      .then((m) => (outIso.mod = m).load(sn).then((h) => { outIso.handle[sn] = h; performance.mark("q-outside:loaded"); }))
+      .catch(() => { outIso.failed[sn] = true; })
+      .finally(() => {
+        outIso.loading[sn] = false;
+        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs */
+        if (outIso.handle[sn]) { if (outIso.last && outIso.last.sn === sn) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
+      });
+  }
+  return null;
 }
 
 /* Outside: the kind at your step, or the step's style, with the things
@@ -471,6 +448,7 @@ function fadeArt() {
 function drawOutside(p, kind, step, places, values, nx, bal) {
   const box = q("[data-quarters-outside-art]");
   const sn = Math.max(1, step), style = styleOf(p, sn);
+  outIso.last = { sn, args: [p, kind, step, places, values, nx, bal] };
   const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
   const out = { door: places.door, roof: places.roof, yard: places.yard, flag: places.flag };
   const cc = places.flag ? countryWorn(p) : "";
@@ -479,20 +457,33 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
   const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
   const band = bandOf(p);
-  const geo = outsideSpots(art, sn, { band, places: out, flag: cc });
   const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
-  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
+  const hNew = wantFieldOutside(kind, sn, style, out);
+  const clock = artClock();
+  if (hNew && box.dataset.outside !== "iso") performance.mark("q-outside:start");
+  const fresh = hNew ? outIso.mod.draw(hNew, { time: clock, mode: isoMode(), season: outIso.mod.seasonNow(clock), label: htmlEscape(label), nx, fill, flag: cc }) : null;
+  if (fresh) performance.mark("q-outside:built");
+  const geo = fresh ? fresh.geo : outsideSpots(art, sn, { band, places: out, flag: cc });
+  const of = fresh ? fresh.of : OUT_BOX;
+  const markup = fresh ? fresh.svg : `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
+  /* the drawing is large, so an unchanged one is not put in again */
+  if (box._markup !== markup) {
+    box.innerHTML = markup; box._markup = markup;
+    if (fresh) performance.mark("q-outside:set");
+    if (fresh) requestAnimationFrame(() => setTimeout(() => performance.mark("q-outside:painted"), 0));
+  }
+  box.dataset.outside = fresh ? "iso" : "today";
   outView.setAttribute("aria-label", `Outside the ${here}`);
   const sp = geo.spots.map((s) => {
-    if (s.id === "enter") return spotHtml(s, OUT_BOX, `Go inside the ${here}`, "data-quarters-in", " qspot--door");
+    if (s.id === "enter") return spotHtml(s, of, `Go inside the ${here}`, "data-quarters-in", fresh ? " qspot--door qspot--side" : " qspot--door");
     const pl = OUTSIDE.find((x) => x.id === s.id);
-    return spotHtml(s, OUT_BOX, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
+    return spotHtml(s, of, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"${fresh && s.id === "flag" ? " data-up" : ""}`);
   });
   if (nx) {
     const sc = geo.scaffold, nm = stepName(kind, nx.step.n);
     const needs = nx.needs.map((x) => `${lower(x.name)} ${x.done ? "earned" : "to earn"}`);
     const words = [`${n(Math.min(bal, nx.coins))} of ${n(nx.coins)} coins`, ...needs].join(", ");
-    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, OUT_BOX, `${nm}: ${words}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold`, " qspot--next"));
+    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, of, `${nm}: ${words}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold`, " qspot--next"));
   }
   /* Read left to right, as the picture is. */
   redraw(q("[data-quarters-outside-spots]"), sp.map((h, i) => [h, geo.spots[i] ? geo.spots[i].cx : (geo.scaffold.x + geo.scaffold.w / 2)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(""));
@@ -625,13 +616,16 @@ function doorOrigin() {
   return d ? `${d.style.getPropertyValue("--x")} ${d.style.getPropertyValue("--y")}` : "50% 70%";
 }
 let moving = null;
+const wantHouse = () => { if (!isoM) loadIso().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); };
 function setView(v, { animate = true, focus = true } = {}) {
   if (v === view) return;
   view = v;
+  if (v === "outside") kickOutside();
   scene.dataset.view = v;
   const toIn = v === "inside", to = toIn ? inView : outView, from = toIn ? outView : inView;
   if (moving) { moving.forEach((a) => a.cancel()); moving = null; }
   to.hidden = false;
+  if (toIn) wantHouse();
   outBtn.hidden = !toIn;
   if (iso.ui) iso.ui.box.hidden = !toIn;
   q("[data-quarters-tools]").hidden = toIn;
@@ -695,7 +689,7 @@ try { listOn = localStorage.getItem(LIST_KEY) === "list"; } catch {}
 listBtn.addEventListener("click", () => {
   listOn = !listOn;
   setList(listOn);
-  if (!listOn) fadeArt();
+  if (!listOn) { fadeArt(); kickOutside(); }
   try { if (listOn) localStorage.setItem(LIST_KEY, "list"); else localStorage.removeItem(LIST_KEY); } catch {}
 });
 

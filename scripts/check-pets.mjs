@@ -249,7 +249,7 @@ if (B && built) {
   /* F. Choosing the first pet, naming it, and changing its looks. */
   for (const theme of ["light", "dark"]) {
     const { ctx, p } = await open("/you/quarters/", { theme, seed: { own: ["q:step-2"] } });
-    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+    await p.waitForSelector(".quarters-outside__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const first = p.locator("[data-quarters-first-open]").first();
     chk(await first.count() > 0, `${theme}: at the Hut with no pet, Choose your first pet is offered`);
     await first.click();
@@ -266,14 +266,17 @@ if (B && built) {
     await p.waitForTimeout(500);
     const st = await stored(p);
     chk(st.q.firstPet === "cat" && st.q.places && st.q.places.pet === "animal-cat" && st.q.pets && st.q.pets.cat && st.q.pets.cat.name === "Pepper" && !st.bought.some((k) => /animal-/.test(k)), `${theme}: kept as the first pet, in the Pet's bed place, and no purchase is stored`, JSON.stringify(st));
-    const label = await p.locator(".quarters-room__svg").getAttribute("aria-label").catch(() => "");
-    chk(/Pepper, the (camp )?cat/i.test(label || ""), `${theme}: the room's words name the pet`, label);
     chk(await p.locator("[data-quarters-first-open]").count() === 0, `${theme}: once chosen, the choice is not offered again`);
-    chk(await p.locator(".quarters-room__svg [data-q-item='animal-cat']").count() > 0, `${theme}: the pet is drawn in the room`);
-    /* Your pet */
+    /* Inside, the house (release 335): its words name the pet, and the
+       pet is drawn once the pets chunk arrives (a figure carries --pf). */
     await p.locator("[data-quarters-in]").click();
-    await p.waitForSelector('.qspot[data-place="pet"]', { state: "visible", timeout: 5000 });
-    await p.locator('.qspot[data-place="pet"]').click();
+    await p.waitForFunction(() => { const s = document.querySelector("svg[data-quarters-grid]"); return s && s.querySelectorAll('g[style*="--pf:"]').length > 0; }, null, { timeout: 15000 }).catch(() => {});
+    const label = await p.evaluate(() => { const s = document.querySelector("svg[data-quarters-grid]"), d = s && document.getElementById(s.getAttribute("aria-describedby")); return d ? d.textContent : ""; });
+    chk(/Pepper, the (camp )?cat/i.test(label || ""), `${theme}: the room's words name the pet`, label);
+    chk(await p.locator('svg[data-quarters-grid] g[style*="--pf:"]').count() > 0, `${theme}: the pet is drawn in the room`);
+    /* Your pet */
+    await p.waitForSelector('.hgrid__hit[data-place="pet"]', { state: "attached", timeout: 5000 });
+    await p.locator('.hgrid__hit[data-place="pet"]').click();
     await p.locator("#quarters-sheet [data-quarters-pet-open]").click();
     await p.waitForTimeout(400);
     const fields = await p.locator("[data-pet-field]").evaluateAll((l) => l.map((e) => e.dataset.petField));
@@ -290,7 +293,7 @@ if (B && built) {
   /* An earned pet and the Hut already built. */
   {
     const { ctx, p } = await open("/you/quarters/", { seed: { own: ["q:step-2", "q:step-3"], achievements: ["days-10", "wpm-100"] } });
-    await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+    await p.waitForSelector(".quarters-outside__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const own = await p.evaluate(async () => { const Q = await import("/assets/js/engine/quarters.js"); const m = await import("/assets/js/profiles.js"); return { owned: Q.petsOwned(m.getActive()), due: Q.firstPetDue(m.getActive()) }; });
     chk(own.owned.join() === "panther" && own.due, "Triple digits brings the panther with no purchase, and the first pet is still free to choose", JSON.stringify(own));
     await ctx.close();

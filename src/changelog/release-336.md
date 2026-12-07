@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 336
 date: 2026-12-07
-order: 999
+order: 364
 title: "Grades and new insignia"
 labels: [profiles, stats]
 ---
