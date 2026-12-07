@@ -11,13 +11,12 @@
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
-import { nextRank, rankFloorWpm, paceLine, keptProgress, KEPT_RUNS } from "../engine/rank.js";
+import { nextRank, rankFloorWpm, keptProgress, gradeOf } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg } from "../og/rank-art.js";
-import { speedText, speedUnit, floorText, thresholdText, gapText, ruleText } from "../util/speed-unit.js";
+import { speedUnit, floorText, gapText, ruleText } from "../util/speed-unit.js";
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
-const numberWord = (n) => (n === KEPT_RUNS ? "ten" : fmt(n));
 
 export function paintRanks(root = document, profile = getActive()) {
   const card = root.querySelector("[data-ranks-you]");
@@ -42,26 +41,21 @@ export function paintRanks(root = document, profile = getActive()) {
 
   const wpm = Math.max(0, Number(cur.w) || 0);
   card.dataset.rank = rank.id;
-  card.querySelector("[data-ranks-you-mark]").innerHTML = insigniaSvg(rank.n, { size: 48 });
+  card.querySelector("[data-ranks-you-mark]").innerHTML = insigniaSvg(rank.n, { size: 48, pips: gradeOf(rank.n, cur.l) });
   card.querySelector("[data-ranks-you-name]").textContent = rank.name;
-  card.querySelector("[data-ranks-you-level]").textContent = `Level ${fmt(cur.l)}, at ${floorText(wpm, unit)}.`;
+  card.querySelector("[data-ranks-you-level]").textContent = `Level ${fmt(cur.l)} \u00b7 ${floorText(wpm, unit)}`;
   const next = nextRank(rank);
-  const pace = paceLine(shown);
-  const paceEl = card.querySelector("[data-ranks-you-pace]");
-  paceEl.textContent = pace ? `${pace}.` : "";
-  paceEl.hidden = !pace;
+  /* The way to the next rank, one line: "7.00 wpm to Commander". Once the
+     pace has reached its first level the line is the runs counted toward
+     it ("4 of 10 runs toward Commander"); until then the card's
+     information window says what the runs are. */
   const prog = keptProgress(shown);
+  const reached = !!next && cur.l >= next.from;
+  const gap = next ? gapText(wpm, rankFloorWpm(next), unit) : "";
+  card.querySelector("[data-ranks-you-next]").textContent = !next ? "The highest rank" : gap ? `${gap} to ${next.name}` : "";
   const heldEl = card.querySelector("[data-ranks-you-held]");
-  heldEl.textContent = prog ? `${prog.rank.name} takes ${numberWord(prog.of)} runs at level ${fmt(prog.rank.from)} or above: ${fmt(prog.runs)} so far.` : "";
-  heldEl.hidden = !prog;
-  let line = "The highest rank.";
-  if (next) {
-    const floor = rankFloorWpm(next);
-    const gap = gapText(wpm, floor, unit);
-    line = `${next.name} begins at level ${fmt(next.from)}, ${thresholdText(floor, unit)}`
-      + (gap ? `: ${gap} to go.` : ".");
-  }
-  card.querySelector("[data-ranks-you-next]").textContent = line;
+  heldEl.textContent = prog && reached ? `${fmt(prog.runs)} of ${fmt(prog.of)} runs toward ${prog.rank.name}` : "";
+  heldEl.hidden = !heldEl.textContent;
   return rank;
 }
 
