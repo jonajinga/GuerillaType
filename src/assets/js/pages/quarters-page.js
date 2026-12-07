@@ -482,10 +482,14 @@ function wantFieldOutside(kind, sn, style) {
   if (!outsideShown()) { outIso.pending = true; return null; }
   if (!outIso.loading[sn] && !outIso.failed[sn]) {
     outIso.loading[sn] = true;
-    import("../quarters/iso/outside.js")
+    Promise.resolve().then(() => import("../quarters/iso/outside.js"))
       .then((m) => (outIso.mod = m).load(sn).then((h) => { outIso.handle[sn] = h; performance.mark("q-outside:loaded"); }))
       .catch(() => { outIso.failed[sn] = true; })
-      .finally(() => { outIso.loading[sn] = false; if (outIso.handle[sn]) window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); });
+      .finally(() => {
+        outIso.loading[sn] = false;
+        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs */
+        if (outIso.handle[sn]) { if (outIso.last && outIso.last.sn === sn) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
+      });
   }
   return null;
 }
@@ -496,6 +500,7 @@ function wantFieldOutside(kind, sn, style) {
 function drawOutside(p, kind, step, places, values, nx, bal) {
   const box = q("[data-quarters-outside-art]");
   const sn = Math.max(1, step), style = styleOf(p, sn);
+  outIso.last = { sn, args: [p, kind, step, places, values, nx, bal] };
   const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
   const out = { door: places.door, roof: places.roof, yard: places.yard, flag: places.flag };
   const cc = places.flag ? countryWorn(p) : "";
