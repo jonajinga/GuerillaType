@@ -408,12 +408,47 @@ function fadeArt() {
   window.dispatchEvent(new CustomEvent(QUARTERS_EVENT));
 }
 
+/* Field's outside in the new drawing (WQ10 phase 7, plans/wq10-phase7-outside.md): the Bungalow and Field headquarters
+   with no style chosen for the step. The art and its module (quarters/iso/outside.js) come in through import() alone,
+   only when the outside shows such a step; until they are here, today's outside shows, and it is drawn again once they
+   are. A chunk that fails to load leaves today's outside as it is, with no error shown. Every other kind, and the
+   Tent, the Hut and the Lodge, never ask for it. */
+const FIELD_NEW_STEPS = [3, 5];
+const outIso = { mod: null, handle: {}, loading: {}, failed: {}, pending: false };
+/* The outside is asked for only while it is in view: not from inside the room, not in List view. Where it was held back,
+   going out or leaving List view draws it (kickOutside). */
+const outsideShown = () => !listOn && wantView() === "outside";
+const kickOutside = () => { if (outIso.pending && outsideShown()) { outIso.pending = false; window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); } };
+/* The new drawing has no place for the things of the Door, the Roof and the Yard (the art draws them only as objects for
+   its rooms and boards), except the vegetable patch, which is the garden bed it always draws. A person who has any other
+   thing placed outside keeps today's outside, where each one shows. */
+const DRAWN_OUTSIDE = ["yard-garden"];
+const undrawnOutside = (out) => ["door", "roof", "yard"].some((k) => out[k] && !DRAWN_OUTSIDE.includes(out[k]));
+function wantFieldOutside(kind, sn, style, out) {
+  if (style || kind.id !== "field" || !FIELD_NEW_STEPS.includes(sn) || undrawnOutside(out)) return null;
+  if (outIso.handle[sn]) return outIso.handle[sn];
+  if (!outsideShown()) { outIso.pending = true; return null; }
+  if (!outIso.loading[sn] && !outIso.failed[sn]) {
+    outIso.loading[sn] = true;
+    Promise.resolve().then(() => import("../quarters/iso/outside.js"))
+      .then((m) => (outIso.mod = m).load(sn).then((h) => { outIso.handle[sn] = h; performance.mark("q-outside:loaded"); }))
+      .catch(() => { outIso.failed[sn] = true; })
+      .finally(() => {
+        outIso.loading[sn] = false;
+        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs */
+        if (outIso.handle[sn]) { if (outIso.last && outIso.last.sn === sn) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
+      });
+  }
+  return null;
+}
+
 /* Outside: the kind at your step, or the step's style, with the things
    of the Door, Roof and Yard places, the way in, and the next step's
    scaffolding. */
 function drawOutside(p, kind, step, places, values, nx, bal) {
   const box = q("[data-quarters-outside-art]");
   const sn = Math.max(1, step), style = styleOf(p, sn);
+  outIso.last = { sn, args: [p, kind, step, places, values, nx, bal] };
   const art = style ? STYLE_ART.find((s) => s.id === style.id) : artKind(kind.id);
   const out = { door: places.door, roof: places.roof, yard: places.yard, flag: places.flag };
   const cc = places.flag ? countryWorn(p) : "";
@@ -422,20 +457,33 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const hour = sky ? `, ${sky.words((artKind(kind.id).scene || {}).ground)}` : "";
   const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
   const band = bandOf(p);
-  const geo = outsideSpots(art, sn, { band, places: out, flag: cc });
   const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
-  box.innerHTML = `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
+  const hNew = wantFieldOutside(kind, sn, style, out);
+  const clock = artClock();
+  if (hNew && box.dataset.outside !== "iso") performance.mark("q-outside:start");
+  const fresh = hNew ? outIso.mod.draw(hNew, { time: clock, mode: isoMode(), season: outIso.mod.seasonNow(clock), label: htmlEscape(label), nx, fill, flag: cc }) : null;
+  if (fresh) performance.mark("q-outside:built");
+  const geo = fresh ? fresh.geo : outsideSpots(art, sn, { band, places: out, flag: cc });
+  const of = fresh ? fresh.of : OUT_BOX;
+  const markup = fresh ? fresh.svg : `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
+  /* the drawing is large, so an unchanged one is not put in again */
+  if (box._markup !== markup) {
+    box.innerHTML = markup; box._markup = markup;
+    if (fresh) performance.mark("q-outside:set");
+    if (fresh) requestAnimationFrame(() => setTimeout(() => performance.mark("q-outside:painted"), 0));
+  }
+  box.dataset.outside = fresh ? "iso" : "today";
   outView.setAttribute("aria-label", `Outside the ${here}`);
   const sp = geo.spots.map((s) => {
-    if (s.id === "enter") return spotHtml(s, OUT_BOX, `Go inside the ${here}`, "data-quarters-in", " qspot--door");
+    if (s.id === "enter") return spotHtml(s, of, `Go inside the ${here}`, "data-quarters-in", fresh ? " qspot--door qspot--side" : " qspot--door");
     const pl = OUTSIDE.find((x) => x.id === s.id);
-    return spotHtml(s, OUT_BOX, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
+    return spotHtml(s, of, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"${fresh && s.id === "flag" ? " data-up" : ""}`);
   });
   if (nx) {
     const sc = geo.scaffold, nm = stepName(kind, nx.step.n);
     const needs = nx.needs.map((x) => `${lower(x.name)} ${x.done ? "earned" : "to earn"}`);
     const words = [`${n(Math.min(bal, nx.coins))} of ${n(nx.coins)} coins`, ...needs].join(", ");
-    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, OUT_BOX, `${nm}: ${words}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold`, " qspot--next"));
+    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, of, `${nm}: ${words}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold`, " qspot--next"));
   }
   /* Read left to right, as the picture is. */
   redraw(q("[data-quarters-outside-spots]"), sp.map((h, i) => [h, geo.spots[i] ? geo.spots[i].cx : (geo.scaffold.x + geo.scaffold.w / 2)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(""));
@@ -572,6 +620,7 @@ const wantHouse = () => { if (!isoM) loadIso().then(() => window.dispatchEvent(n
 function setView(v, { animate = true, focus = true } = {}) {
   if (v === view) return;
   view = v;
+  if (v === "outside") kickOutside();
   scene.dataset.view = v;
   const toIn = v === "inside", to = toIn ? inView : outView, from = toIn ? outView : inView;
   if (moving) { moving.forEach((a) => a.cancel()); moving = null; }
@@ -640,7 +689,7 @@ try { listOn = localStorage.getItem(LIST_KEY) === "list"; } catch {}
 listBtn.addEventListener("click", () => {
   listOn = !listOn;
   setList(listOn);
-  if (!listOn) fadeArt();
+  if (!listOn) { fadeArt(); kickOutside(); }
   try { if (listOn) localStorage.setItem(LIST_KEY, "list"); else localStorage.removeItem(LIST_KEY); } catch {}
 });
 

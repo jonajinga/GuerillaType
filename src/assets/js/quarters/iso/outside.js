@@ -1,0 +1,104 @@
+/* Field's outside in the new drawing (WQ10, plans/wq10-phase7-outside.md): the Bungalow (step 3) and Field headquarters
+   (step 5) from outside, drawn by the art's own outsides (art/outside/), on a plot of ground cut like a diorama. Every
+   other kind, and Field's other steps, keep today's outside; the page asks this module only for a step that has the
+   drawing, and only through import(), so the chunk is fetched when the outside shows one.
+
+   What the page gets from draw(): the svg's markup, the frame it is drawn in (so a spot's place in percent is the same
+   at every width), and the spots and the scaffolding's box in that frame, found from the drawing's own geometry. The
+   clock sets day, dusk or night as the inside does; nothing in the drawing moves. */
+
+import { skyAt } from "../sky.js";
+import { scaffoldSvg } from "../spots.js";
+import { countryFlag } from "../art/kinds.js";
+
+/* the Field steps that have the new drawing; the Tent, the Hut and the Lodge keep today's */
+export const NEW_STEPS = [3, 5];
+export const hasNew = (kindId, step) => kindId === "field" && NEW_STEPS.includes(step);
+
+/* The outside is drawn in the stage's own shape (8 by 5), so the spots over it sit at the same percent at every width. */
+const STAGE = 8 / 5;
+const nameTime = (t) => ({ dawn: "day", day: "day", dusk: "dusk", night: "night" })[skyAt(t).phase];
+/* the page knows the season from the clock (quarters/sky.js); the art's own default is summer */
+export const seasonNow = (t) => skyAt(t).season || "summer";
+
+/* which of the art's lights are on, by time: the porch from dusk, the rooms as the art's own still has them */
+const ON = { day: [], dusk: ["porch", "main", "hall", "deck", "cellar"], night: ["porch", "main", "bunk", "study", "hall", "deck", "cellar"] };
+const STATE_ROOMS = ["porch", "main", "bunk", "study", "workshop", "hall", "deck", "cellar"];
+const CSS = [
+  ...STATE_ROOMS.map((s) => `.ox:not(.s-${s}) .on-${s},.ox.s-${s} .off-${s}{display:none}`),
+  ".ox:not(.t-day) .only-day,.ox:not(.t-dusk) .only-dusk,.ox:not(.t-night) .only-night,.ox.t-day .not-day,.ox.t-night .not-night{display:none}",
+  ".ox.t-day .pool{opacity:.3}.ox.t-dusk .pool{opacity:.75}",
+].join("");
+
+const loaded = {};
+/* The modules a step's outside draws with. A failed load is tried again next time. */
+export function load(step) {
+  if (!NEW_STEPS.includes(step)) return Promise.reject(new Error("no new outside for this step"));
+  return (loaded[step] ||= Promise.all([import("./art/outside/scene/lib.js"), step === 5 ? import("./art/outside/scene-hq/outside-hq.js") : import("./art/outside/scene/outside.js")])
+    .then(([L, O]) => ({ step, L, O }), (e) => { delete loaded[step]; throw e; }));
+}
+
+const r1 = (v) => Math.round(v * 10) / 10;
+/* a box in the drawing's units: center and size, from screen points */
+const boxOf = (pts, pad = 0) => {
+  const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  return { cx: r1((x0 + x1) / 2), cy: r1((y0 + y1) / 2), w: r1(x1 - x0 + pad), h: r1(y1 - y0 + pad) };
+};
+
+/* The places, found in the drawing's own world (x east, y south, z up) with the renderer's projection (S = 40 pixels a
+   floor square): the way in is the door's leaf, the Door place the path before it, the Roof place the long roof, the
+   Yard place the garden bed, the Country flag its pole's cloth. A spot is at least 44 px on the page whatever its size
+   here; these are the drawing's own sizes, in units of S. */
+const S = 40;
+function spotsOf(o) {
+  const pj = o.R.pj;
+  const door = boxOf([pj(5.25, 0.7, 0), pj(5.25, 1.7, 0), pj(5.25, 1.7, 2.1), pj(5.25, 0.7, 2.1)]);
+  const path = pj(7.2, 1.2, 0.1), roof = pj(-1.0, 2.0, 4.4), bed = pj(7.5, 4.4, 0.3), fl = o.flag;
+  const at = (id, p, w, h) => ({ id, cx: r1(p[0]), cy: r1(p[1]), w: r1(w * S), h: r1(h * S) });
+  return { enter: { id: "enter", ...door }, door: at("door", path, 1.5, 1.2), roof: at("roof", roof, 3, 1.8), yard: at("yard", bed, 2.4, 1.6), flag: at("flag", [fl[0] + 0.4 * S, fl[1] + 0.2 * S], 1.8, 2.4) };
+}
+
+/* the frame: the drawing's own box, widened to the stage's shape and kept centered */
+function frameOf(vb) {
+  let [x, y, w, h] = vb;
+  if (w / h < STAGE) { const nw = h * STAGE; x -= (nw - w) / 2; w = nw; } else { const nh = w / STAGE; y -= (nh - h) / 2; h = nh; }
+  return [r1(x), r1(y), r1(w), r1(h)];
+}
+
+const cache = new Map();
+/* Build once for a step, a season and a time of day, then lay the spots and the scaffolding on it. */
+export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag = null }) {
+  const { step, L, O } = h, tn = nameTime(time), season2 = season || "summer";
+  const key = `${step}|${season2}|${tn}|${mode}`;
+  let c = cache.get(key);
+  if (!c) {
+    if (cache.size > 6) cache.clear();
+    const built = O.buildOutside({ S: 40, season: season2, pre: "o" }), p = O.paintOutside(built);
+    let body = p.body;
+    /* the front door shut: the art draws six leaf frames and the page shows one; the shut one is all this needs */
+    if (p.doorFrames) body = body.replace(/(<g class="dfs"[^>]*>)<\/g>/, `$1${p.doorFrames[0]}</g>`);
+    const on = tn === "day" ? [] : ON[tn], cls = ["ox", `t-${tn}`, `m-${mode}`, ...on.map((s) => `s-${s}`)].join(" ");
+    const t = L.tokens(mode, tn), vars = L.cssDecl(t, L.usedNames(body + CSS).filter((n) => t[n] != null));
+    const vb = frameOf(p.vb);
+    c = { built, p, body, cls, vars, vb, spots: spotsOf(built), flagAt: built.flag };
+    cache.set(key, c);
+  }
+  const [vx, vy, vw, vh] = c.vb;
+  let body = c.body;
+  /* the Country flag worn flies from the pole in place of the red flag: its cloth, from the page's own flag drawing */
+  if (flag) {
+    const cloth = (countryFlag(0, 0, flag, undefined) || "").match(/<g class="wave"[\s\S]*<\/g>(?=<\/g>$)/);
+    if (cloth) {
+      const [fx, fy] = c.flagAt, H = 0.55 * S, k = H / 10.5;
+      body = body.replace(h.O.flagAt(fx, fy, S), `<g transform="translate(${r1(fx - 0.7 * k)} ${r1(fy - H + 31 * k)}) scale(${Math.round(k * 1000) / 1000})">${cloth[0]}</g>`);
+    }
+  }
+  const sp = c.spots, list = [sp.enter, sp.door, sp.roof, sp.yard, sp.flag].map((s) => ({ ...s, cx: r1(s.cx - vx), cy: r1(s.cy - vy) }));
+  /* the scaffolding for the next step stands beside the plot, in the frame's free corner at the right, at a quarter of a
+     house's height; scaffoldSvg draws in a box 38 by 52 and is scaled to it */
+  const sw = r1(vw * 0.1), sk = sw / 38, sc = { x: r1(vw * 0.885), y: r1(vh * 0.64), w: sw, h: r1(52 * sk) };
+  const scaf = nx ? `<g transform="translate(${r1(sc.x + vx)} ${r1(sc.y + vy)}) scale(${Math.round(sk * 1000) / 1000})">${scaffoldSvg({ x: 0, y: 0, w: 38, h: 52 }, fill)}</g>` : "";
+  const svg = `<svg class="quarters-outside__svg quarters-outside__svg--iso" xmlns="http://www.w3.org/2000/svg" viewBox="${c.vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}"><style>${CSS}</style>`
+    + `<g class="${c.cls}" style="${c.vars}">${body}</g>${scaf}</svg>`;
+  return { svg, of: { w: vw, h: vh }, geo: { spots: list, scaffold: sc } };
+}

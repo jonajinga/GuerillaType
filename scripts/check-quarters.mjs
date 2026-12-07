@@ -46,7 +46,7 @@ import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
 import * as D from "../src/assets/js/engine/depot.js";
 import { mergeDepot } from "../src/assets/js/engine/depot.js";
-import { expected, isoSizes, isoChunkFiles, ISO_GZIP_MAX, ISO_KEYBOARDS_MAX, ISO_PETS_MAX } from "./quarters-art.mjs";
+import { expected, isoSizes, isoChunkFiles, isoOutsideFiles, ISO_GZIP_MAX, ISO_KEYBOARDS_MAX, ISO_PETS_MAX, ISO_OUTSIDE_NATURE_MAX, ISO_OUTSIDE_FIELD_MAX } from "./quarters-art.mjs";
 import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
 const QP0 = await import("../src/assets/js/engine/quarters-public.js");
 
@@ -86,6 +86,15 @@ chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024
   /* the keyboards and the pets are chunks of their own (plans/wq10-phase6.md), each held to its own size */
   const chunks = isoChunkFiles(), kz = isoSizes(chunks.keyboards), pz = isoSizes(chunks.pets);
   chk(kz.total <= ISO_KEYBOARDS_MAX, `the keyboards' chunk is ${(kz.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_KEYBOARDS_MAX / 1024} KB`, kz.per.map(([n, b]) => `${n} ${b}`).join(", "));
+  const oAll = isoOutsideFiles(), oNat = isoSizes(Object.fromEntries(Object.entries(oAll).filter(([n]) => n === "outside/nature.js"))), oRest = isoSizes(Object.fromEntries(Object.entries(oAll).filter(([n]) => n !== "outside/nature.js")));
+  chk(oRest.total <= ISO_OUTSIDE_FIELD_MAX && oNat.total <= ISO_OUTSIDE_NATURE_MAX, `Field's outside is ${(oRest.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_OUTSIDE_FIELD_MAX / 1024} KB, and its nature kit ${(oNat.total / 1024).toFixed(1)} KB, at most ${ISO_OUTSIDE_NATURE_MAX / 1024} KB`, oRest.per.map(([n, b]) => `${n} ${b}`).join(", "));
+  {
+    const mod = readFileSync(join(ROOT, "src/assets/js/quarters/iso/outside.js"), "utf8"), page = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
+    const steps = (t, re) => ((t.match(re) || [])[1] || "").replace(/\s/g, "");
+    chk(steps(mod, /NEW_STEPS = \[([^\]]*)\]/) === "3,5" && steps(page, /FIELD_NEW_STEPS = \[([^\]]*)\]/) === "3,5", "the field steps with the new outside are 3 and 5, in the module and in the page that asks for it");
+    const imports = [...Object.values(oAll)].join("\n").match(/(?:from|import\()\s*"[^"]+"/g) || [];
+    chk(!imports.some((m) => /figures|inside\.js|paint-hq|house\.js|\.mjs"/.test(m)), "Field's outside imports neither the figures, the inside house nor any .mjs file");
+  }
   chk(pz.total <= ISO_PETS_MAX, `the pets' chunk is ${(pz.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_PETS_MAX / 1024} KB`, pz.per.map(([n, b]) => `${n} ${b}`).join(", "));
 }
 {
@@ -523,8 +532,8 @@ if (B && built) {
   /* Four supply drops of 25 coins (the run's own earning, engine/depot.js)
      leave the profile enough after the Hut for the Treehouse village (150),
      which the missions alone no longer do. */
-  async function seed(p, { own = [], achievements = ["days-10"], testBests = null, reading = null, places = {}, keyboard = null, pets = null } = {}) {
-    await p.evaluate(async ({ own, achievements, testBests, reading, places, keyboard, pets }) => {
+  async function seed(p, { own = [], achievements = ["days-10"], testBests = null, reading = null, places = {}, keyboard = null, pets = null, quarters = {} } = {}) {
+    await p.evaluate(async ({ own, achievements, testBests, reading, places, keyboard, pets, quarters }) => {
       const m = await import("/assets/js/profiles.js");
       const f = await import("/assets/js/util/format.js");
       const now = new Date();
@@ -541,10 +550,10 @@ if (B && built) {
         if (testBests) x.testBests = testBests;
         if (reading) x.reading = reading;
         x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
-        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places, ...(pets ? { pets } : {}) }, ...(keyboard ? { keyboard } : {}) };
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places, ...(pets ? { pets } : {}), ...quarters }, ...(keyboard ? { keyboard } : {}) };
         return x;
       });
-    }, { own, achievements, testBests, reading, places, keyboard, pets });
+    }, { own, achievements, testBests, reading, places, keyboard, pets, quarters });
   }
   async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true, tz = undefined } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", ...(tz ? { timezoneId: tz } : {}) });
@@ -1088,7 +1097,8 @@ if (B && built) {
   /* Inside at night: the window shows the hour's sky; with less motion,
      a still frame, the right moon, nothing moving. */
   for (const reduced of [false, true]) {
-    const { ctx, p } = await open("/you/quarters/?qdate=2026-12-25&qtime=21:30#inside", { width: 390, reduced, tz: NY, seedWith: { own: ["q:step-2", "q:step-3", "q:pet-cat"] } });
+    /* the Beach style is today's drawing of the Bungalow's outside, with the living sky behind it (the new drawing carries its own light) */
+    const { ctx, p } = await open("/you/quarters/?qdate=2026-12-25&qtime=21:30#inside", { width: 390, reduced, tz: NY, seedWith: { own: ["q:step-2", "q:step-3", "q:pet-cat", "q:style-beach"], quarters: { style: { 3: "style-beach" } } } });
     await p.evaluate(async () => { const m = await import("/assets/js/social/my-quarters.js"); m.placeThing("pet", "pet-cat"); });
     await p.waitForTimeout(250);
     await inHouse(p);
@@ -1617,6 +1627,201 @@ if (B && built) {
       await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
       chk(await p.locator(`svg[data-quarters-grid] ${HITS}`).count() >= 5, "?iso=1 in the address does nothing: the page is the same house", "");
       await ctx.close();
+    }
+  }
+
+  /* M. Field's outside in the new drawing (WQ10 phase 7, plans/wq10-phase7-outside.md). At steps 3 and 5 with no style
+     chosen, the outside is the art's own drawing: the three places and the way in are working spots, the scaffolding
+     stands there when there is a next step, the clock sets day, dusk or night, both themes read, nothing moves with
+     reduced motion, no text is cut off, and the drawing stays under the element budget in every season. Every other
+     kind, and the Tent, the Hut and the Lodge, keep today's outside and fetch nothing under /quarters/iso/. */
+  console.log("\n## M. Field's outside in the new drawing, in a browser");
+  {
+    const OWN = (n) => [2, 3, 4, 5].filter((k) => k <= n).map((k) => `q:step-${k}`);
+    const NAME = { 3: "Bungalow", 5: "Field headquarters" };
+    const info = (p) => p.evaluate(() => {
+      const art = document.querySelector("[data-quarters-outside-art]"), svg = art.querySelector("svg"), g = svg && svg.querySelector("g.ox"), stage = document.querySelector(".qscene__stage").getBoundingClientRect();
+      const gr = g ? g.getBoundingClientRect() : { left: 0, right: 0, top: 0, bottom: 0 };
+      const spots = [...document.querySelectorAll("[data-quarters-outside-spots] .qspot")].map((b) => {
+        const r = b.getBoundingClientRect();
+        return { id: b.dataset.spot, name: b.querySelector(".qspot__tag").textContent, w: r.width, h: r.height, cx: r.left + r.width / 2, cy: r.top + r.height / 2, place: b.dataset.place || "", scaffold: b.hasAttribute("data-quarters-scaffold") };
+      });
+      return { mode: art.dataset.outside, cls: g ? g.getAttribute("class") : "", els: svg ? svg.querySelectorAll("*").length : -1, texts: svg ? svg.querySelectorAll("text").length : -1,
+        moving: svg ? [...svg.querySelectorAll("*")].filter((e) => getComputedStyle(e).animationName !== "none").length + svg.querySelectorAll("animate, animateTransform, animateMotion").length : -1,
+        scaffold: svg ? svg.querySelectorAll(".qscaffold").length : -1, label: svg ? svg.getAttribute("aria-label") : "", spots, over: { l: gr.left, r: gr.right, t: gr.top, b: gr.bottom }, stage: { l: stage.left, r: stage.right, t: stage.top, b: stage.bottom },
+        vb: svg ? svg.getAttribute("viewBox") : "", sky: !!(svg && svg.querySelector("[data-sky]")) };
+    });
+    const iso = (p) => p.waitForFunction(() => document.querySelector("[data-quarters-outside-art]").dataset.outside === "iso", null, { timeout: 20000 }).catch(() => {});
+    const asks = (p) => p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\//.test(n)).map((n) => n.replace(/^.*\/quarters\/iso\//, "").replace(/\?.*$/, "")));
+    for (const width of [390, 1280]) for (const step of [3, 5]) {
+      const where = `step ${step}, ${width} px`;
+      const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width, seedWith: { own: OWN(step) } });
+      await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+      await iso(p);
+      const o = await info(p), a = await asks(p);
+      const ids = o.spots.map((x) => x.id).sort().join(), want = (step === 3 ? ["door", "enter", "flag", "next", "roof", "yard"] : ["door", "enter", "flag", "roof", "yard"]).join();
+      chk(o.mode === "iso" && /^ox t-day m-light( |$)/.test(o.cls) && o.label.startsWith(`Your quarters from outside: the ${NAME[step]}`) && a.includes("outside.js") && !o.sky, `${where}: the outside is the new drawing, named, by day`, JSON.stringify({ mode: o.mode, cls: o.cls, label: o.label.slice(0, 70), a: a.length }));
+      chk(ids === want, `${where}: the way in, Door, Roof, Yard and the Country flag are spots${step === 3 ? ", and the scaffolding for the Lodge" : ", and no scaffolding at the last step"}`, ids);
+      chk(o.spots.every((x) => x.w >= 43.5 && x.h >= 43.5 && x.cx >= o.stage.l && x.cx <= o.stage.r && x.cy >= o.stage.t && x.cy <= o.stage.b), `${where}: every spot is 44 px at least and inside the stage`, o.spots.map((x) => `${x.id} ${Math.round(x.w)}x${Math.round(x.h)}`).join(" "));
+      chk(o.spots.filter((x) => !x.scaffold).every((x) => x.cx > o.over.l && x.cx < o.over.r && x.cy > o.over.t && x.cy < o.over.b), `${where}: each place's spot is over the drawing, from its own geometry`, JSON.stringify(o.over));
+      chk(o.spots.find((x) => x.id === "enter").name === `Go inside the ${NAME[step]}` && ["Door", "Roof", "Yard", "Country flag"].every((k) => o.spots.some((x) => x.name.startsWith(`${k}: `))), `${where}: the spots are named buttons`, o.spots.map((x) => x.name).join(" | "));
+      chk(o.scaffold === (step === 3 ? 1 : 0), `${where}: the scaffolding is drawn when there is a next step`, o.scaffold);
+      chk(o.els > 0 && o.els <= 1600, `${where}: the outside is at most 1,600 svg elements`, o.els);
+      chk(o.texts === 0, `${where}: the drawing holds no text to cut off`, o.texts);
+      if (width === 1280) {
+        await p.locator('.qspot[data-place="roof"]').click();
+        await p.waitForTimeout(250);
+        chk(await p.evaluate(() => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === "Roof"), `${where}: the Roof spot opens its sheet`);
+        await p.keyboard.press("Escape");
+        await p.waitForTimeout(100);
+        for (const place of ["door", "yard", "flag"]) {
+          await p.locator(`.qspot[data-place="${place}"]`).click();
+          await p.waitForTimeout(200);
+          chk(await p.evaluate(() => document.getElementById("quarters-sheet").open), `${where}: the ${place} spot opens its sheet`);
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(100);
+        }
+        if (step === 3) {
+          await p.locator("[data-quarters-scaffold]").click();
+          await p.waitForTimeout(250);
+          chk(await p.evaluate(() => { const d = document.getElementById("quarters-next-sheet"); return d.open && /Lodge/.test(document.getElementById("quarters-next-sheet-title").textContent); }), `${where}: the scaffolding opens the next step's sheet`);
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(100);
+        }
+        await p.locator("[data-quarters-in]").click();
+        await p.waitForTimeout(800);
+        chk(await p.evaluate(() => location.hash === "#inside" && document.querySelector("[data-quarters-outside]").hidden && !document.querySelector("[data-quarters-room]").hidden), `${where}: the way in takes the view inside`);
+      }
+      /* nothing cut off: each spot's name, shown on focus, wraps and stays in the window */
+      const cut = await p.evaluate(async () => {
+        if (document.querySelector("[data-quarters-outside]").hidden) { location.hash = ""; await new Promise((r) => setTimeout(r, 900)); }
+        const bad = [];
+        for (const b of document.querySelectorAll("[data-quarters-outside-spots] .qspot")) {
+          b.focus();
+          const t = b.querySelector(".qspot__tag"), r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+          if (cs.textOverflow === "ellipsis" || t.scrollWidth > t.clientWidth + 1 || r.left < -0.5 || r.right > innerWidth + 0.5) bad.push(`${b.dataset.spot}: ${Math.round(r.left)}..${Math.round(r.right)} of ${innerWidth}`);
+        }
+        return bad;
+      });
+      chk(!cut.length, `${where}: every spot's name wraps and stays in the window`, cut.join(" | "));
+      /* no dot is over any name: the way in's name always shows, and each other name shows on focus; every name is checked against every spot's dot */
+      const covered = await p.evaluate(() => {
+        const spots = [...document.querySelectorAll("[data-quarters-outside-spots] .qspot")], dots = spots.map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.spot, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), bad = [];
+        for (const b of spots) {
+          b.focus();
+          const t = b.querySelector(".qspot__tag"), r = t.getBoundingClientRect();
+          for (const d of dots) if (d.x + 6 > r.left && d.x - 6 < r.right && d.y + 6 > r.top && d.y - 6 < r.bottom) bad.push(`${d.id} over the name of ${b.dataset.spot}`);
+        }
+        return bad;
+      });
+      chk(!covered.length, `${where}: no spot's dot is over any spot's name`, covered.join(" | "));
+      await ctx.close();
+    }
+    /* the clock: day, dusk and night as the art clock says, the lights on from dusk */
+    for (const [word, qs, tz, cls, lit] of [["night", "?qdate=2026-06-21&qtime=23:30", undefined, "t-night", true], ["dusk", "?qdate=2026-12-25&qtime=16:40", "America/New_York", "t-dusk", true], ["day", "?qdate=2026-12-25&qtime=12:00", "America/New_York", "t-day", false]]) {
+      const { ctx, p } = await open(`/you/quarters/${qs}`, { width: 1280, tz, seedWith: { own: OWN(5) } });
+      await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+      await iso(p);
+      const o = await info(p), dark = await p.evaluate(() => [...document.querySelectorAll("g.ox [class*='on-']")].filter((e) => getComputedStyle(e).display !== "none").length);
+      chk(o.mode === "iso" && o.cls.split(" ").includes(cls) && o.cls.split(" ").includes("s-porch") === lit && (dark > 0) === lit, `at ${word} the art clock gives ${cls}, and the porch and windows are lit only from dusk`, `${o.cls} lit ${dark}`);
+      await ctx.close();
+    }
+    /* the seasons: by the page's own season, under the element budget at every one, both steps */
+    for (const [season, date] of [["spring", "2026-04-10"], ["summer", "2026-07-10"], ["autumn", "2026-10-10"], ["winter", "2026-01-10"]]) {
+      const worst = [];
+      for (const step of [3, 5]) {
+        const { ctx, p } = await open(`/you/quarters/?qdate=${date}&qtime=12:00`, { width: 1280, tz: "America/New_York", seedWith: { own: OWN(step) } });
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await iso(p);
+        const o = await info(p);
+        worst.push(`${step}: ${o.els}${o.mode === "iso" ? "" : " (not drawn)"}`);
+        await ctx.close();
+      }
+      chk(worst.every((w) => !/not drawn/.test(w) && +w.split(": ")[1] <= 1600), `${season}: both outsides are drawn and at most 1,600 svg elements`, worst.join(", "));
+    }
+    /* the dark theme and reduced motion */
+    {
+      const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=23:30", { width: 1280, theme: "dark", reduced: true, seedWith: { own: OWN(5) } });
+      await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+      await iso(p);
+      const o = await info(p);
+      chk(o.mode === "iso" && /\bm-dark\b/.test(o.cls) && o.moving === 0, "in the dark theme the drawing wears the dark tones, and with reduced motion nothing in it moves", `${o.cls} moving ${o.moving}`);
+      await ctx.close();
+    }
+    /* a thing placed at the Door, the Roof or the Yard: the new drawing has none of them but the vegetable patch (the garden bed it always draws), so any other keeps today's outside, where it shows */
+    for (const [thing, place, drawn] of [["roof-vane", "roof", false], ["door-bell", "door", false], ["yard-bike", "yard", false], ["yard-garden", "yard", true]]) {
+      const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width: 1280, seedWith: { own: [...OWN(5), `q:${thing}`], places: { [place]: thing } } });
+      await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(1500);
+      const o = await info(p), a = await asks(p);
+      chk(drawn ? o.mode === "iso" : o.mode === "today" && !a.length, `${thing} placed at the ${place}: ${drawn ? "the new drawing (its garden bed is the vegetable patch)" : "today's outside, with nothing requested under /quarters/iso/"}`, JSON.stringify({ mode: o.mode, a }));
+      await ctx.close();
+    }
+    /* today's outside where there is no new drawing: another kind, the earlier steps, a style, and a failed load */
+    {
+      const ask0 = async (path, seedWith, name, kind) => {
+        const { ctx, p } = await open(path, { width: 1280, seedWith });
+        if (kind) {
+          await p.evaluate(async (k) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), kind: k } }; return x; }); }, kind);
+          await p.goto(B + path, { waitUntil: "load" });
+        }
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1200);
+        const o = await info(p), a = await asks(p);
+        chk(o.mode === "today" && !a.length && o.spots.length >= 5, `${name}: today's outside, and nothing requested under /quarters/iso/`, JSON.stringify({ mode: o.mode, a }));
+        await ctx.close();
+      };
+      await ask0("/you/quarters/?qdate=2026-06-21&qtime=12:00", { own: OWN(2) }, "Field at the Hut");
+      await ask0("/you/quarters/?qdate=2026-06-21&qtime=12:00", { own: ["q:kind-tree"].concat(OWN(3)), places: {} }, "another kind at step 3", "tree");
+      const kindPath = "/you/quarters/?qdate=2026-06-21&qtime=12:00";
+      {
+        const { ctx, p } = await open(kindPath, { width: 1280, seedWith: { own: ["q:kind-tree", ...OWN(5)] } });
+        await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), kind: "tree" } }; return x; }); });
+        await p.goto(B + kindPath, { waitUntil: "load" });
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1200);
+        const o = await info(p), a = await asks(p);
+        chk(o.mode === "today" && !a.length && /Treetop village/.test(o.label) && !/^ox/.test(o.cls), "the Treetop village kind at Field headquarters' step keeps today's outside, and requests nothing under /quarters/iso/", JSON.stringify({ mode: o.mode, a, label: o.label.slice(0, 60) }));
+        await ctx.close();
+      }
+      const sty = Q.STYLES.find((s) => s.id === "style-beach");
+      if (sty) {
+        const { ctx, p } = await open(kindPath, { width: 1280, seedWith: { own: [`q:${sty.id}`, ...OWN(sty.step)] } });
+        await p.evaluate(async ({ id, step }) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), style: { [step]: id } } }; return x; }); }, { id: sty.id, step: sty.step });
+        await p.goto(B + kindPath, { waitUntil: "load" });
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1200);
+        const o = await info(p), a = await asks(p);
+        chk(o.mode === "today" && !a.length, `a style chosen for step ${sty.step} keeps its own outside (${sty.id}), and nothing is requested under /quarters/iso/`, JSON.stringify({ mode: o.mode, a }));
+        await ctx.close();
+      }
+      /* the page opened on the room fetches nothing until the person steps out; then the outside is drawn */
+      {
+        const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00#inside", { width: 1280, seedWith: { own: OWN(5) } });
+        await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1200);
+        const before = await asks(p);
+        await p.locator("[data-quarters-out]").click();
+        await iso(p);
+        const o = await info(p);
+        chk(!before.length && o.mode === "iso", "opened on the room, the page asks for nothing under /quarters/iso/; stepping outside draws the new outside", JSON.stringify({ before, mode: o.mode }));
+        await ctx.close();
+      }
+      /* a chunk that fails to load leaves today's outside, with no error */
+      {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
+        await ctx.route(/\/quarters\/iso\/outside\.js/, (r) => r.abort());
+        const q2 = await ctx.newPage(), errs = [];
+        q2.on("pageerror", (e) => errs.push(String(e)));
+        await q2.goto(`${B}/privacy/`, { waitUntil: "load" });
+        await seed(q2, { own: OWN(5) });
+        await q2.goto(`${B}/you/quarters/?qdate=2026-06-21&qtime=12:00`, { waitUntil: "load" });
+        await q2.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await q2.waitForTimeout(1500);
+        const o = await info(q2);
+        chk(o.mode === "today" && o.spots.length >= 5 && !errs.length, "a chunk that fails to load leaves today's outside, with its spots, and no error", JSON.stringify({ mode: o.mode, spots: o.spots.length, errs }));
+        await ctx.close();
+      }
     }
   }
 

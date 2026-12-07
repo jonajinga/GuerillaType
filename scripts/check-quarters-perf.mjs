@@ -17,6 +17,10 @@
    them, so the limits hold for every draw of the load, the one with both among them.
 
    Each limit is the lower of the brief's figure and one and a half times the first measured value (FIRST below; notes/gate-timings.md).
+   Phase 7 adds Field headquarters from outside (the new drawing, at the heaviest season, at night), at 390 and 1280 px in the same
+   slowed browser: from the chunk arriving to the outside painted at most OUTSIDE.ms (the page's marks q-outside:loaded and
+   q-outside:painted, set whenever the page draws the new outside), and at most OUTSIDE.elements svg elements.
+
    Skipped, and said so, without BASE_URL.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-perf.mjs   (npm run quarters-perf) */
@@ -39,6 +43,8 @@ FIRST.turnMedian = BRIEF.turnMedian / 1.5; FIRST.turnWorst = BRIEF.turnWorst / 1
 const REDRAW = 1000, WITH_CHUNKS = 3000; // the chunks are asked for once the first drawing is painted (it measured 2.1 s; the house with them 2.4 to 2.6 s)
 const LIMIT = Object.fromEntries(Object.entries(BRIEF).map(([k, v]) => [k, Math.min(v, Math.round(FIRST[k] * 1.5 * 1000) / 1000)]));
 const SLOW = 4;
+/* Field headquarters from outside (plans/wq10-phase7-outside.md): from the chunk loaded to painted, and the drawing's elements */
+const OUTSIDE = { ms: 500, elements: 1600 };
 
 if (!B) {
   console.log("\n(quarters-perf skipped: no BASE_URL. Serve _site and set BASE_URL to run it.)");
@@ -157,6 +163,40 @@ for (const width of [390, 1280]) {
   results.push({ width, load, turns, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length });
   await ctx.close();
 }
+/* Field headquarters from outside, cold, in the slowed browser: the page opens on the outside, which shows today's drawing until the chunk is here */
+const outs = [];
+for (const width of [390, 1280]) {
+  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
+  await page.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await page.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const f = await import("/assets/js/util/format.js");
+    const now = new Date();
+    m.updateActive((x) => {
+      x.daily = {}; x.sessions = [];
+      for (let n = 21; n >= 0; n--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9); x.daily[f.localDayIso(d)] = { sessions: 6, timeMs: 20 * 60000, chars: 6000 }; }
+      x.achievements = ["days-10"];
+      x.depot = { bought: Object.fromEntries([2, 3, 4, 5].map((n) => [`q:step-${n}`, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: {} } };
+      return x;
+    });
+  });
+  const cold = await ctx.newPage();
+  cold.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
+  const cdp = await ctx.newCDPSession(cold);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
+  await cold.goto(`${B}/you/quarters/?qdate=2026-04-10&qtime=23:30`, { waitUntil: "load" });
+  await cold.waitForFunction(() => performance.getEntriesByName("q-outside:painted").length > 0, null, { timeout: 60000 }).catch(() => {});
+  await cold.waitForTimeout(500);
+  outs.push({ width, ...(await cold.evaluate(() => {
+    const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
+    const loaded = at("q-outside:loaded")[0], start = at("q-outside:start")[0], painted = at("q-outside:painted")[0], built = at("q-outside:built")[0], set = at("q-outside:set")[0], svg = document.querySelector("[data-quarters-outside-art] svg");
+    return { loaded, start, painted, built, set, mode: document.querySelector("[data-quarters-outside-art]").dataset.outside, elements: svg ? svg.querySelectorAll("*").length : -1 };
+  })) });
+  await ctx.close();
+}
 await browser.close();
 
 console.log(`\nWorst case, Field headquarters, every place filled, night, CPU slowed ${SLOW} times`);
@@ -173,6 +213,14 @@ for (const r of results) {
   chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
   chk(r.maxEls <= LIMIT.elements, `${w}: the house is at most ${LIMIT.elements} svg elements, on load and after every turn`, r.maxEls);
+}
+console.log(`\nField headquarters from outside, spring night, CPU slowed ${SLOW} times`);
+for (const o of outs) {
+  const ms = o.painted - o.loaded;
+  console.log(`  ${o.width} px: chunk loaded to painted ${round(ms)} ms (built ${round(o.built - o.loaded)} ms, set ${round(o.set - o.built)} ms, painted ${round(o.painted - o.set)} ms after), ${o.elements} svg elements`);
+  chk(o.mode === "iso" && o.loaded > 0 && o.painted > o.loaded, `${o.width} px: the new outside is drawn`, JSON.stringify(o));
+  chk(ms <= OUTSIDE.ms, `${o.width} px: from the chunk loaded to the outside painted is at most ${OUTSIDE.ms} ms`, round(ms));
+  chk(o.elements > 0 && o.elements <= OUTSIDE.elements, `${o.width} px: the outside is at most ${OUTSIDE.elements} svg elements`, o.elements);
 }
 chk(!errors.length, "no page or console errors", errors.slice(0, 3).join(" | "));
 console.log(`\n${pass} passed, ${fail} failed`);
