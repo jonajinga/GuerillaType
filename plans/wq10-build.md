@@ -26,7 +26,7 @@ Each phase is a commit on a `task/wq10-*` branch that merges to main without cha
 3. **The house for a person.** `src/assets/js/quarters/iso/house.js` builds the house for a kind, a step and a set of places: the rooms that step has, joined by doorways; each place's thing at its spot in its room; the window's sky (`quarters/sky.js`); the lights by time of day. `iso/camera.js` turns it in four views and cuts the near walls. A node test draws every kind at every step in every view with every thing placed, under the element budget.
 4. **One grid.** `iso/grid.js`: the room is one control with one Tab stop; the arrow keys move between places in reading order; Enter opens the place's sheet, as a spot does today; a list of the rooms moves between them; Describe the room says what stands where. `check-calm` learns to count such a grid once (the owner's word, December 5, 2026). `screen-reader` gains the grid.
 5. **The page, behind a switch only gates turn on.** `quarters-page.js` draws the new view when `?iso=1` is in the address, for the gates and the progress page; visitors keep today's room. `public-room.js` the same. New gate `quarters-perf`: the first draw and a turn of the camera, at 390 and 1280 px, on a slowed browser.
-6. **The weak spots** fixed on the art branch and copied.
+6. **The weak spots** fixed on the art branch and copied, with the keyboards on the desk and the pets in their places (`plans/wq10-phase6.md`). Done on `task/wq10-p6`: the panther, the fireplace and the stove come over with their fixes (the submarine's hull is an outside and waits for phase 7). The keyboards (`iso/keyboards.js` with `iso/art/desk-keyboards.js`, 9.8 KB gzipped) and the pets (`iso/pets.js` with `iso/art/pets/`, 23.7 KB) are chunks of their own, fetched only when the house shows one; the core stays at 119.3 KB with the house and camera. Two cuts keep the fullest house under 1,600 elements at room scale: a cable's coil is left plain, and the pet's figure is drawn as one path for each shape, without the second lighting a sub-pixel step would show. Left for the release: the keyboard takes QWERTY here (the art's board has one layout), and a home that lives up on a ledge or on the desk in the 2D room stands on the floor at the pet place.
 7. **Release.** The switch goes away, the new view is the room for everyone, Field's outside is the new drawing, and the other kinds keep today's outside. Gates: `quarters`, `quarters-items` (every thing at every step in four views, uncovered), `quarters-perf`, `screen-reader`, `calm` (both builds), `apple`, `public-profile` (accounts on), `no-cut`, `voice`, `changelog`.
 
 ## Before the release (found in the screenshots of phases 4 and 5, December 7, 2026; fixed the same day)
@@ -40,3 +40,13 @@ Each phase is a commit on a `task/wq10-*` branch that merges to main without cha
 
 - The art batches D1 to D24 and D26 are taken as approved: the owner accepted all recommendations on December 6, 2026, and approved the pets. The four weak spots above are fixed before release.
 - The house is drawn in the browser from the copied kit, as the room is today, not from prebuilt pictures: a person's room is one of thousands of combinations, and prebuilt pictures of each would be far larger.
+
+## The owner's answers, December 7, 2026
+
+1. No flat room in Settings: the house is the inside, and List view stays for a list of the places.
+2. Yes: the 15 door, roof and yard things the new outside has no place for (plans/wq10-phase7-outside.md) are drawn, each with its anchor on the outside, as the next art batch, before the other kinds' outsides.
+3. The outsides go in the recommended order: Field's steps 1, 2 and 4 first, then kind by kind in the order the boards were drawn.
+4. The December 5 boards are approved as they stand (D2, D11 to D14, D16a and D16b, D17 to D19, D21, D22, D24, D26 and the three outsides).
+5. Wall art keeps switching without a fade. The owner added: "I'd like the art frame/piece to be a main centerpiece." The art place becomes the room's centerpiece: a larger frame on the main room's chief wall, seen first in the default view. A follow-up after release 335.
+6. The cursor at 45 percent of the view (release 334) is right.
+7. The desk's Test coins work.

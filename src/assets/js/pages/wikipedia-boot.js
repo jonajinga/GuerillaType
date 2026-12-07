@@ -148,7 +148,7 @@ function timeOf(prof, a, wpm) {
    mark and how far it was typed, and Delete. ── */
 function recent() {
   const ul = $("wiki-recent");
-  const empty = $("wiki-recent-empty");
+  const block = $("wiki-recent-block");
   if (!ul) return;
   const items = recentArticles();
   const prof = getActive() || {};
@@ -163,7 +163,7 @@ function recent() {
     const del = `<button type="button" class="btn btn--small wiki-row__delete" data-delete="${esc(key)}" aria-label="Delete ${esc(a.title)}">Delete</button>`;
     return row({ id: a.id, title: a.title, line, marks, extra: del, typeLabel: bookPlace(prof, wikiSlug(a.lang, a.id)) ? "Continue" : "Type" });
   }).join("");
-  if (empty) empty.hidden = items.length > 0;
+  if (block) block.hidden = items.length === 0;
 }
 const recentList = $("wiki-recent");
 if (recentList) recentList.addEventListener("click", async (e) => {

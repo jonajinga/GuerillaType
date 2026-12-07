@@ -15,7 +15,7 @@
    flags; social/name-flags.js): "Scout BrassKestrel482" and a 16 by 12
    flag on the same line, named for a screen reader. */
 
-import { rankByNo, nextRankText, paceLine } from "../engine/rank.js";
+import { rankByNo, nextRankText, paceLine, gradeOf } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg, patchSvg } from "../og/rank-art.js";
 import { getActive } from "../profiles.js";
@@ -112,12 +112,12 @@ export function patchNode(rankNo) {
   s.className = "disc__patch";
   s.setAttribute("aria-hidden", "true");
   s.dataset.rank = r.id;
-  s.innerHTML = patchSvg(r.n, { width: 30 });
+  s.innerHTML = patchSvg(r.n, { width: 28 });
   return s;
 }
 
 /* Your own rank, large (You and Stats): the 48 px insignia, the rank's
-   name and where the next one begins ("Courier at 40 wpm"), from this
+   name, the grade as pips under it and where the next one begins ("Courier at 40 wpm"), from this
    browser's kept rank (engine/rank.js), in both builds, and under them
    the pace when it is another rank ("Typing at Squad Leader pace this
    week"). `el` holds [data-rank-own-mark], [data-rank-own-name],
@@ -133,7 +133,7 @@ export function paintOwnRank(el, level, speed, profile = getActive()) {
   if (!r) return null;
   el.dataset.rank = r.id;
   const q = (k) => el.querySelector(`[data-rank-own-${k}]`);
-  q("mark").innerHTML = insigniaSvg(r.n, { size: 48 });
+  q("mark").innerHTML = insigniaSvg(r.n, { size: 48, pips: gradeOf(r.n, s.level) });
   q("name").textContent = r.name;
   const next = nextRankText(r.from, speed);
   q("next").textContent = next || "The highest rank";

@@ -532,7 +532,7 @@ export function mountReader(host, opts) {
       return;
     }
     doneNote.hidden = !(read && atEnd);
-    doneNote.innerHTML = read && atEnd ? `${icon("book-open-check")}<span>${isBook ? `You read this ${NOUN[kind] || "book"} to the end.` : "You read this to the end."}</span>` : "";
+    doneNote.innerHTML = read && atEnd ? `<span class="reader__mark">${icon("book-open-check")}<span>Read</span></span>` : "";
   }
 
   /* ── A book's chapters ── */

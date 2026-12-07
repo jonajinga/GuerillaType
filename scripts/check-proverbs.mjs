@@ -151,7 +151,7 @@ if (B) {
       return { rows: rows.length, shown: rows.filter((r) => !r.hidden).length, first: a ? a.getAttribute("href") : "", text: a ? a.textContent.trim() : "", line: top ? top.querySelector(".lib-item__line").textContent.trim() : "", h1: document.querySelector("h1").textContent.trim(), lede: !!document.querySelector(".page-title__lede"), info: (document.querySelector(".page-title .info-btn") || {}).getAttribute ? document.querySelector(".page-title .info-btn").getAttribute("aria-label") : "", subj: [...document.querySelectorAll('[data-lc-filter="subject"] option')].length, wide: document.documentElement.scrollWidth > innerWidth + 1 };
     });
     chk(st.rows === list.length && st.first === `/practice/?mode=proverb&pz=${list[0].id}&from=proverb` && st.text === list[0].text, `${vp.width}: every proverb is a row, in Preston's order, each typing that one`, JSON.stringify(st));
-    chk(st.line === `Filed under ${list[0].subject.toLowerCase()}`, `${vp.width}: a row says the word Preston files it under`, st.line);
+    chk(st.line === list[0].subject.charAt(0).toUpperCase() + list[0].subject.slice(1).toLowerCase(), `${vp.width}: a row says the word Preston files it under`, st.line);
     chk(st.h1 === "Proverbs" && !st.lede && st.info === "About the proverbs" && st.subj > 20, `${vp.width}: the title, its explanation in the i box with no lede, and the subjects to filter by`, JSON.stringify(st));
     chk(!st.wide, `${vp.width}: nothing is wider than the screen`);
     if (vp.width === 1440) {

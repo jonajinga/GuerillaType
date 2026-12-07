@@ -14,6 +14,12 @@ Drills are short, repetitive, focused practice on a single key cluster or skill.
 
 Each of {{ modeLists.drillLanguages.length | num }} languages also has a page of its own, with its letter pairs, groups of letters and common words.
 
+The drills of rows, hands and fingers whose keys are fixed use QWERTY's places for them, so on another layout they show only where those keys sit in the same places. The drills made from your own keys follow your keyboard layout. On a touch screen the drills of rows, hands, fingers and single keys are hidden until you press Show hidden drills.
+
+The Tongue twisters drill types a few well-known twisters as one run of words. The [tongue twisters](/tongue-twisters/) page has whole twisters from old books, one at a time.
+{% if site.accounts.enabled %}
+**Words everyone misses** is this week's most mistyped words on the site, in the language of your word list. A new set comes every Monday.
+{% endif %}
 Every drill adds extra repetitions of your weakest characters while still showing every word.
 
 Each drill runs in words mode with its own word set. Use drills as warm-ups (30 seconds each) or to recover muscle memory after a slump.

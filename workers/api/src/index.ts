@@ -42,6 +42,7 @@ import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
 import * as partnerKeyboards from "./social/partner-keyboards.js";
+import * as testCoins from "./social/test-coins.js";
 import * as groupLeague from "./social/group-league.js";
 import * as bracket from "./social/bracket.js";
 import * as relay from "./social/relay.js";
@@ -409,6 +410,11 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/keyboards/partners") return partnerKeyboards.publicList(request, env);
   if (m === "GET" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskList(request, env, ctx);
   if (m === "POST" && pathname === "/desk/partner-keyboards") return partnerKeyboards.deskAdd(request, env, ctx);
+  // Coins for testing (migration 0082): the owner's desk tool. See
+  // src/social/test-coins.ts.
+  if (m === "GET" && pathname === "/desk/test-coins") return testCoins.deskList(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/test-coins") return testCoins.deskGrant(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/test-coins/remove") return testCoins.deskRemove(request, env, ctx);
   const deskKb = match(pathname, "/desk/partner-keyboards/:id");
   if (deskKb && m === "PUT") return partnerKeyboards.deskEdit(request, env, ctx, deskKb.id!);
   const deskKbRetire = match(pathname, "/desk/partner-keyboards/:id/retire");

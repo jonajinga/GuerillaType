@@ -33,7 +33,7 @@ export const POSITIONAL = {
   "home-row": { name: "Home row", keys: (k) => k.block && k.row === 2 },
   "top-row": { name: "Top row", keys: (k) => k.block && k.row === 1 },
   "bottom-row": { name: "Bottom row", keys: (k) => k.block && k.row === 3 },
-  "number-row": { name: "Number row", kind: "rows", keys: (k) => k.row === 0 && k.col >= 1 && k.col <= 10, desc: "The ten digits of the number row, each with the finger that reaches it." },
+  "number-row": { name: "Number row", kind: "rows", keys: (k) => k.row === 0 && k.col >= 1 && k.col <= 10 },
   "left-hand": { name: "Left hand", keys: (k) => k.block && k.finger >= 1 && k.finger <= 4 },
   "right-hand": { name: "Right hand", keys: (k) => k.block && k.finger >= 5 && k.finger <= 8 },
   ...Object.fromEntries(FINGER_IDS.map((f, i) => [`finger-${f}`, { finger: i + 1, shift: true, keys: (k) => k.block && k.finger === i + 1 }])),
@@ -42,28 +42,25 @@ export const POSITIONAL = {
      key-digit1, key-semicolon. */
   ...Object.fromEntries(ALL_KEYS.map((key) => [`key-${key.code.replace(/^Key/, "").toLowerCase()}`, {
     kind: "keys", code: key.code, name: `One key: the ${QWERTY_CAP[key.code]} key on QWERTY`, focusCode: key.code,
-    desc: "One key and the other keys under its finger, as your layout has them.",
     keys: (k, f) => k.code === key.code || (k.block && k.finger === f),
   }])),
   /* The home row and one key more, then another: the order a course
      adds them. */
   ...Object.fromEntries(TEACH.map((code, i) => [`block-${i + 1}`, {
     kind: "blocks", name: `Building block ${i + 1}: the home row and ${i + 1} ${i ? "keys" : "key"} more`, focusCode: code,
-    desc: `The home row, then ${TEACH.slice(0, i + 1).map((c) => `the ${QWERTY_CAP[c]}`).join(", ")} key${i ? "s" : ""} (QWERTY's places), one added at a time.`,
     keys: (k) => homeBlock(k) || TEACH.slice(0, i + 1).includes(k.code),
   }])),
-  "rows-home-top": { kind: "reaches", name: "Home and top rows", keys: (k) => k.block && (k.row === 2 || k.row === 1), desc: "The reach up from the home row." },
-  "rows-home-bottom": { kind: "reaches", name: "Home and bottom rows", keys: (k) => k.block && (k.row === 2 || k.row === 3), desc: "The reach down from the home row." },
-  "rows-top-bottom": { kind: "reaches", name: "Top and bottom rows", keys: (k) => k.block && (k.row === 1 || k.row === 3), desc: "The long reach, over the home row." },
-  "rows-letters": { kind: "reaches", name: "All three letter rows", keys: (k) => k.block, desc: "Every key of the letter block." },
+  "rows-home-top": { kind: "reaches", name: "Home and top rows", keys: (k) => k.block && (k.row === 2 || k.row === 1) },
+  "rows-home-bottom": { kind: "reaches", name: "Home and bottom rows", keys: (k) => k.block && (k.row === 2 || k.row === 3) },
+  "rows-top-bottom": { kind: "reaches", name: "Top and bottom rows", keys: (k) => k.block && (k.row === 1 || k.row === 3) },
+  "rows-letters": { kind: "reaches", name: "All three letter rows", keys: (k) => k.block },
   ...Object.fromEntries(FINGER_IDS.map((f, i) => [`reach-${f}`, {
     kind: "reaches", name: `Reach: ${FINGER_NAMES[i]}`, finger: i + 1,
-    desc: `The ${FINGER_NAMES[i]}'s whole column, the number row included.`,
     keys: (k) => k.finger === i + 1 && (k.block || (k.row === 0 && k.col >= 1 && k.col <= 10)),
   }])),
-  "same-finger": { kind: "reaches", name: "Same-finger pairs", special: "sameFinger", keys: (k) => k.block, desc: "Words with two keys in a row under one finger, the slowest pairs to type, as your layout places them." },
-  "shift-opposite": { kind: "shift", name: "Shift with the other hand", special: "shift", keys: (k) => k.block, desc: "Capitalized words: hold Shift with the hand that is not typing the letter." },
-  "space-fingers": { kind: "rows", name: "Space after every finger", special: "space", keys: (k) => k.block, desc: "Short words, each ending under a different finger, so the thumb meets the space bar from every side." },
+  "same-finger": { kind: "reaches", name: "Same-finger pairs", special: "sameFinger", keys: (k) => k.block },
+  "shift-opposite": { kind: "shift", name: "Shift with the other hand", special: "shift", keys: (k) => k.block },
+  "space-fingers": { kind: "rows", name: "Space after every finger", special: "space", keys: (k) => k.block },
 };
 export const isPositional = (id) => Object.hasOwn(POSITIONAL, String(id || ""));
 
@@ -531,13 +528,11 @@ export function languageDrills(lang, name, words) {
   const out = [];
   for (const g of [...pairs, ...groups]) {
     const pair = Array.from(g).length === 2;
-    out.push({ id: `bg-${lang}-${g}`, name: `${pair ? "Pair" : "Group"}: ${g}`, kind: "pairs", lang, keys: g,
-      desc: `${name} words with "${g}" in them, from its 5,000 commonest.` });
+    out.push({ id: `bg-${lang}-${g}`, name: `${pair ? "Pair" : "Group"}: ${g}`, kind: "pairs", lang, keys: g });
   }
   for (const [a, b] of BANDS) {
     if (a > (words || []).length) break;
-    out.push({ id: `fq-${lang}-${a}-${b}`, name: `Words ${a.toLocaleString("en-US")} to ${b.toLocaleString("en-US")}`, kind: "bands", lang, keys: "",
-      desc: `${name}'s ${a === 1 ? "100 commonest words" : `words ${a.toLocaleString("en-US")} to ${b.toLocaleString("en-US")} by how common they are`}.` });
+    out.push({ id: `fq-${lang}-${a}-${b}`, name: `Words ${a.toLocaleString("en-US")} to ${b.toLocaleString("en-US")}`, kind: "bands", lang, keys: "" });
   }
   return out;
 }
@@ -551,8 +546,8 @@ const SYMBOLS = [
   ["backslash", "\\", "Backslash"], ["pipe", "|", "Vertical bar"], ["backtick", "`", "Backtick"], ["tilde", "~", "Tilde"],
 ];
 const NUMBER_DRILLS = [
-  ["pairs", "Two-digit numbers", "Every number from 10 to 99, in any order."],
-  ["money", "Money", "Prices with a dollar sign, cents and thousands."],
+  ["pairs", "Two-digit numbers"],
+  ["money", "Money"],
   ["dates", "Dates", "Dates written as 2026-11-08 and 11/08/2026."],
   ["times", "Times", "Times of day written as 9:30 and 14:05."],
   ["phone", "Phone numbers", "Phone numbers written as 555-0123 and (555) 012-3456."],
@@ -570,21 +565,21 @@ export function generatedDrills(codeLists = []) {
   const out = [];
   for (const [id, def] of Object.entries(POSITIONAL)) {
     if (!def.kind) continue;
-    out.push({ id, name: def.name, kind: def.kind, desc: def.desc || "", positional: true });
+    out.push({ id, name: def.name, kind: def.kind, positional: true });
   }
-  for (const [k, name, desc] of NUMBER_DRILLS) out.push({ id: `num-${k}`, name, kind: "numbers", desc, keys: "0123456789" });
-  for (const [k, ch, name] of SYMBOLS) out.push({ id: `sym-${k}`, name: `Symbol: ${name}`, kind: "symbols", desc: `The ${name.toLowerCase()}, typed with words and numbers as it is in real text.`, keys: ch, words: [ch] });
+  for (const [k, name, desc] of NUMBER_DRILLS) out.push({ id: `num-${k}`, name, kind: "numbers", desc: desc || "", keys: "0123456789" });
+  for (const [k, ch, name] of SYMBOLS) out.push({ id: `sym-${k}`, name: `Symbol: ${name}`, kind: "symbols", keys: ch, words: [ch] });
   for (const l of codeLists) {
     const label = String(l.name).replace(/^Code: /, "");
     for (const part of Object.keys(CODE_PARTS)) {
       const toks = [...new Set(codePart(part, l.words))];
       if (toks.length < 8) continue;
-      out.push({ id: `cx-${l.id}-${part}`, name: `${label}: ${CODE_PARTS[part].name}`, kind: "code", desc: `The ${CODE_PARTS[part].name} of the ${label} list, ${toks.length} of them.`, keys: [...new Set(toks.join(""))].join("").replace(/\s/g, ""), words: toks });
+      out.push({ id: `cx-${l.id}-${part}`, name: `${label}: ${CODE_PARTS[part].name}`, kind: "code", keys: [...new Set(toks.join(""))].join("").replace(/\s/g, ""), words: toks });
     }
   }
-  out.push({ id: "you-keys", name: "Your weakest keys", kind: "yours", desc: "Words chosen for the keys you type slowest or miss most, from your own record.", keys: "" });
-  out.push({ id: "you-pairs", name: "Your weakest pairs", kind: "yours", desc: "Words that hold the letter pairs you type slowest or miss most.", keys: "" });
-  out.push({ id: "you-missed", name: "Your missed words", kind: "yours", desc: "The words you mistyped lately, most missed first.", keys: "" });
+  out.push({ id: "you-keys", name: "Your weakest keys", kind: "yours", keys: "" });
+  out.push({ id: "you-pairs", name: "Your weakest pairs", kind: "yours", keys: "" });
+  out.push({ id: "you-missed", name: "Your missed words", kind: "yours", keys: "" });
   return out;
 }
 

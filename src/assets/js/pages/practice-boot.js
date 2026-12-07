@@ -1675,14 +1675,18 @@ let startAt = (() => {
   const at = parseInt(params.get("at"), 10);
   if (!(at > 0)) return null;
   const key = spotKey({ book: params.get("book"), ch: params.get("ch"), page: params.get("page"), para: params.get("p"), kind: params.get("mode"), id: params.get("pid") || params.get("qid") || params.get("iid") || params.get("pz") });
-  return key ? { key, at } : null;
+  /* back=1: the place where typing stopped (a book's Type this page),
+     said as such, not as a spot the person chose. */
+  return key ? { key, at, back: params.get("back") === "1" } : null;
 })();
 function dropAtParam() {
   if (!params.has("at")) return;
   params.delete("at");
+  params.delete("back");
   try {
     const u = new URL(location.href);
     u.searchParams.delete("at");
+    u.searchParams.delete("back");
     history.replaceState(history.state, "", u.pathname + u.search + u.hash);
   } catch {}
 }

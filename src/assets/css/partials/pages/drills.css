@@ -14,3 +14,5 @@
 }
 .lc-note--after{margin-top:var(--space-5);line-height:1.75}
 .lc-note--after a{white-space:nowrap}
+/* A link that stands alone is a control: a full 44 px to press. */
+.lc-note--solo a{display:inline-flex;align-items:center;min-height:var(--tap-target)}

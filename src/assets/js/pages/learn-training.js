@@ -13,7 +13,6 @@ import { getActive } from "../profiles.js";
 import * as Letters from "../engine/letters.js";
 import { lessonsToNextLetter, nextLetterLine } from "../engine/next-letter.js";
 import { layoutRows } from "../engine/layouts.js";
-import { speedUnit, speedText } from "../util/speed-unit.js";
 
 const root = document.documentElement;
 const KEY = "tt:learn-view";
@@ -81,9 +80,6 @@ async function drawMap() {
   const open = rows.filter((r) => r.state !== "locked");
   const focus = rows.find((r) => r.state === "focus");
   const next = Letters.nextLetter(rec, order);
-  const sp = (w) => speedText(w, speedUnit(p));
-  const secs = Letters.lessonSeconds(p.preferences);
-  const len = secs < 60 ? `about ${secs} seconds` : secs === 60 ? "about a minute" : secs === 90 ? "about a minute and a half" : "about two minutes";
   const [one, many] = Letters.STAGE_NOUN[stage];
   const lead = stage === "letters" ? "" : "Every letter is unlocked. ";
   const switched = t.switched ? ` This layout does not type ${languageName(t.from)}, so Training is in ${languageName(lang)}.` : "";
@@ -94,7 +90,7 @@ async function drawMap() {
      "Next letter in about 3 lessons.", once five lessons since the last
      letter opened give a rise to go on. */
   const est = next && Letters.keyStage(next) === "letters" ? nextLetterLine(lessonsToNextLetter(rec && rec.r)) : "";
-  status.textContent = `${lead}${open.length} of ${rows.length} ${many} unlocked${focus ? `; the focus ${one} is ${iso(focus.ch)}` : ""}. ${next ? `${iso(next)} unlocks when the newest unlocked ${one} reaches ${sp(target.wpm)} and every unlocked ${one} ${target.acc}% accuracy.` : `Every ${one} is unlocked.`}${est ? ` ${est}` : ""} A lesson lasts ${len}.${switched}`;
+  status.textContent = [`${lead}${open.length} of ${rows.length} ${many} unlocked.`, focus ? `Focus ${one}: ${iso(focus.ch)}.` : "", est, switched.trim()].filter(Boolean).join(" ");
 }
 
 function languageName(lang) {

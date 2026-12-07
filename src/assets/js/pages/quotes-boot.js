@@ -188,7 +188,7 @@ function mountQuotes() { return mountListControls({
     return (typed ? ` · ${typed} typed` : "") + (read ? ` · ${read} read` : "");
   },
   emptyText(state) {
-    if (state.f.status === "fav" && !favSet.size) return "No favorites yet. Open a quote and press Add to favorites under it, or on a quote's results card.";
+    if (state.f.status === "fav" && !favSet.size) return "No favorites yet.";
     const said = state.q.trim();
     return said ? `No quotes match "${said}". Try fewer letters, or clear the filters.` : "No quotes match these filters.";
   },

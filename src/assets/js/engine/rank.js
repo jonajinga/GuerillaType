@@ -1,4 +1,4 @@
-/* Ranks: twelve guerrilla ranks over the skill level (plans/
+/* Ranks: seventeen guerrilla ranks over the skill level (plans/
    guerrilla-theme.md, items 1 and 2; TODO.md, "Ranks with insignia").
 
    A rank is a name for a band of levels. The level is skill.js's:
@@ -26,7 +26,22 @@
      Column Leader           19 to 21   from 90 wpm
      Field Commander         22 to 25   from 105 wpm
      Commander               26 to 31   from 125 wpm
-     Legend                  32 and up  from 155 wpm
+     Legend                  32 to 34   from 155 wpm
+     Legend I                35 to 37   from 170 wpm
+     Legend II               38 to 40   from 185 wpm
+     Legend III              41 to 44   from 200 wpm
+     Legend IV               45 to 50   from 220 wpm
+     Legend V                51 and up  from 250 wpm
+
+   The five grades above Legend (the owner, 7 December 2026, plans/
+   ranks-and-honors.md) are ranks 13 to 17, earned by the same rule as
+   every rank. Only two accounts had ranked runs that day, the fastest at
+   105.66 wpm, too few to set them from data, so they follow the plan's
+   top of about 250 wpm in widening steps, to be reviewed once 30 people
+   reach 155 wpm.
+
+   Inside a rank, each level is a grade, shown as a pip under the
+   insignia from 48 px up (gradeOf below).
 
    The kept rank is { n, held }: `n` the highest rank earned (0 before a
    first reading) and `held[rank number]` how many qualifying runs have
@@ -55,7 +70,12 @@ export const RANKS = Object.freeze([
   { n: 9, id: "column-leader", name: "Column Leader", from: 19, to: 21 },
   { n: 10, id: "field-commander", name: "Field Commander", from: 22, to: 25 },
   { n: 11, id: "commander", name: "Commander", from: 26, to: 31 },
-  { n: 12, id: "legend", name: "Legend", from: 32, to: Infinity },
+  { n: 12, id: "legend", name: "Legend", from: 32, to: 34 },
+  { n: 13, id: "legend-1", name: "Legend I", from: 35, to: 37 },
+  { n: 14, id: "legend-2", name: "Legend II", from: 38, to: 40 },
+  { n: 15, id: "legend-3", name: "Legend III", from: 41, to: 44 },
+  { n: 16, id: "legend-4", name: "Legend IV", from: 45, to: 50 },
+  { n: 17, id: "legend-5", name: "Legend V", from: 51, to: Infinity },
 ].map((r) => Object.freeze(r)));
 
 export const RANK_COUNT = RANKS.length;
@@ -70,7 +90,7 @@ export function rankOfLevel(level) {
   return null;
 }
 
-/* The rank with this number (1 to 12), or null. The account service
+/* The rank with this number (1 to 17), or null. The account service
    sends a rank's number, never the level under it. */
 export function rankByNo(n) {
   const k = Number(n);
@@ -79,14 +99,14 @@ export function rankByNo(n) {
 
 export const rankById = (id) => RANKS.find((r) => r.id === id) || null;
 
-/* The rank after this one, or null for Legend. */
+/* The rank after this one, or null for the highest, Legend V. */
 export const nextRank = (rank) => (rank && rank.n < RANKS.length ? RANKS[rank.n] : null);
 
 /* The effective speed at which a rank begins: its first level's floor. */
 export const rankFloorWpm = (rank) => (rank ? (rank.from - 1) * STEP : 0);
 
 /* "Courier at 40 wpm": the next rank and where it begins, or "" for
-   Legend. `speed` writes a speed in the person's own unit (util/
+   the highest rank. `speed` writes a speed in the person's own unit (util/
    speed-unit.js speedText); wpm by default. */
 export function nextRankText(level, speed = (w) => `${w} wpm`) {
   const next = nextRank(rankOfLevel(level));
@@ -193,4 +213,19 @@ export const paceLine = (shown) => (shown && shown.pace ? `Typing at ${shown.pac
 export function keptProgress(shown) {
   const next = shown && shown.rank ? nextRank(shown.rank) : null;
   return next ? { rank: next, runs: (shown.kept.held && shown.kept.held[next.n]) || 0, of: KEPT_RUNS } : null;
+}
+
+/* The grade inside a rank: { pips, filled } for the pips under the
+   insignia. `pips` is how many levels the rank spans (none for the open
+   top rank, whose grades are the ranks above Legend); `filled` is the
+   person's level within the rank, counted from the first. The level is
+   the current one, the pace: a pace above the rank's band fills every
+   pip, and a pace below the kept rank (a slow week) shows the first pip
+   only, since the rank itself is never lost. */
+export function gradeOf(keptRankNo, level) {
+  const r = rankByNo(keptRankNo);
+  if (!r || r.to === Infinity) return { pips: 0, filled: 0 };
+  const pips = r.to - r.from + 1, l = Math.floor(Number(level));
+  const at = Number.isFinite(l) ? l - r.from + 1 : 1;
+  return { pips, filled: Math.max(1, Math.min(pips, at)) };
 }

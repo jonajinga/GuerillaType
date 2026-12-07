@@ -2,7 +2,7 @@
   "page": "/you/progress-link/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 121, "first": 13, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 151, "first": 13, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 119, "first": 10, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 149, "first": 10, "screens": 1.7 }
   }
 }

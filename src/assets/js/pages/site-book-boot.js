@@ -18,16 +18,10 @@ function paint(p) {
     row.querySelector("[data-sb-state]").textContent = state;
     if (k === p.open) row.setAttribute("aria-current", "step"); else row.removeAttribute("aria-current");
   });
-  const now = $("[data-sb-now]");
-  if (p.open === null) { now.hidden = true; return; }
-  const row = rows[p.open];
-  $("[data-sb-open-name]").textContent = `Chapter ${p.open + 1}`;
-  $("[data-sb-open-title]").textContent = row ? row.dataset.title || "" : "";
-  $("[data-sb-open-pct]").textContent = p.chapterPct === null ? "" : `${p.chapterPct}% typed`;
+  if (p.open === null) return;
   const type = $("[data-sb-type]");
   type.textContent = `Type chapter ${p.open + 1}`;
   type.href = `/practice/?book=${encodeURIComponent(SITE_BOOK.slug)}&ch=${p.open}&page=0`;
-  now.hidden = false;
 }
 
 async function load() {

@@ -129,6 +129,10 @@ export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${en
 export const deskKeyboards = () => call("GET", "/desk/partner-keyboards");
 export const deskKeyboardAdd = (definition) => call("POST", "/desk/partner-keyboards", { definition });
 export const deskKeyboardEdit = (id, definition) => call("PUT", `/desk/partner-keyboards/${encodeURIComponent(id)}`, { definition });
+/* Coins for testing (workers/api/src/social/test-coins.ts), the owner's. */
+export const deskTestCoins = () => call("GET", "/desk/test-coins");
+export const deskTestCoinsGive = (handle, coins) => call("POST", "/desk/test-coins", coins ? { handle, coins } : { handle });
+export const deskTestCoinsRemove = (handle) => call("POST", "/desk/test-coins/remove", { handle });
 export const deskKeyboardActive = (id, on) => call("POST", `/desk/partner-keyboards/${encodeURIComponent(id)}/${on ? "restore" : "retire"}`, {});
 /* The desk's Planner (release 126): a draft post a day, with the owner's
    edits and the days marked posted. */

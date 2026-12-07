@@ -193,8 +193,8 @@ export const PAGES = [
   { slug: "you-quarters", url: "/you/quarters/", builds: BOTH },
   /* The inside as a grid (WQ10, plans/wq10-phase45.md), opened by its
      address: the house drawn in isometric, its places one grid that
-     counts once. Not final: the page behind ?iso=1 is not the page yet. */
-  { slug: "you-quarters-iso", url: "/you/quarters/?iso=1#inside", builds: BOTH },
+     counts once. It has its own ceiling, held to the page's first screen. */
+  { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
@@ -551,9 +551,9 @@ export const CONTENT = [
   "article.article-body",          // 4. the guide, privacy, terms, the license, the site map
   "article.prose",                 //    why contribute
   /* A book's page and an author's (plans/apple-sitewide.md, phase 1):
-     the description and the note on an author are prose about the work,
+     the description (in the details sheet) and the note on an author are prose about the work,
      and the chapters, the books and the titles are rows of a catalog. */
-  ".book-header__about > p:not(.book-header__credit)",
+  ".book-about__body p",
   ".book-chapters__list",
   ".book-author p",
   "#author-note",

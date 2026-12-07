@@ -36,8 +36,8 @@
         "60 up to 65 wpm", and the speed achievements need a run of 100
         characters or more.
    Browser (BASE_URL):
-     M. The Ranks page at 29.6 wpm: "Level 6, at 29.6 wpm." and "Scout
-        begins at level 7, 30 wpm: 0.4 wpm to go."
+     M. The Ranks page at 29.6 wpm: "Level 6 \u00b7 29.60 wpm" and "0.40
+        wpm to Scout".
 
    Run: node scripts/check-progress-math.mjs
         BASE_URL=http://127.0.0.1:8765 node scripts/check-progress-math.mjs */
@@ -90,7 +90,7 @@ console.log("## A. Rank speeds never round up");
   const line = r && r.body.find((x) => /begins at/.test(x));
   chk(line === "Your pace held at Lookout. Scout begins at 30 wpm. Your measured speed is 29.60 wpm.", "the field report at 29.6 wpm says 29.60, not 30, beside Scout's 30", line);
   const src = read("src/assets/js/pages/ranks-page.js");
-  chk(/floorText\(wpm, unit\)/.test(src) && /gapText\(wpm, floor, unit\)/.test(src) && !/Math\.ceil\(floor - wpm\)/.test(src), "the Ranks page writes your speed with floorText and the way to go with gapText");
+  chk(/floorText\(wpm, unit\)/.test(src) && /gapText\(wpm, rankFloorWpm\(next\), unit\)/.test(src) && !/Math\.ceil\(floor - wpm\)/.test(src), "the Ranks page writes your speed with floorText and the way to go with gapText");
 }
 
 /* ---------------------------------------------------------------- B */
@@ -241,9 +241,9 @@ console.log("\n## J. The activity grid runs Monday to Sunday");
 console.log("\n## K. The words");
 {
   const guide = read("src/_includes/partials/guide/xp-and-levels.md"), ranks = read("src/ranks.njk");
-  chk(/Level 13 is 60 up to 65 wpm\./.test(guide) && /is \{\{ rankRules\.example\.from \}\} up to \{\{ rankRules\.example\.to \}\} wpm\./.test(ranks), "level 13 is 60 up to 65 wpm, in the guide and on the Ranks page");
+  chk(/Level 13 is 60 up to 65 wpm\./.test(guide) && /rankRules\.example\.from \| string\) \+ " up to " \+ \(rankRules\.example\.to \| string\) \+ " wpm\."/.test(ranks), "level 13 is 60 up to 65 wpm, in the guide and on the Ranks page");
   const said = [guide, ranks, read("src/assets/js/stats/skill-view.js").split("\n").filter((l) => /line:/.test(l)).join("\n"), ALL_ACHIEVEMENTS.map((a) => a.desc).join("\n")].join("\n");
-  chk(!/effective speed/i.test(said) && /measured speed/.test(guide) && /<th scope="row">Speed<\/th><td>How fast you type/.test(ranks), "one name for the number: measured speed", (said.match(/.{0,40}effective speed.{0,20}/i) || [""])[0]);
+  chk(!/effective speed/i.test(said) && /measured speed/.test(guide) && /\["Speed", "How fast you type/.test(ranks), "one name for the number: measured speed", (said.match(/.{0,40}effective speed.{0,20}/i) || [""])[0]);
 }
 
 /* ---------------------------------------------------------------- L */
@@ -314,7 +314,7 @@ if (B) {
     await p.goto(`${B}/ranks/`, { waitUntil: "load" });
     await p.waitForFunction(() => { const c = document.querySelector("[data-ranks-you]"); return c && !c.hidden; }, null, { timeout: 8000 }).catch(() => {});
     const got = await p.evaluate(() => ({ level: (document.querySelector("[data-ranks-you-level]") || {}).textContent, next: (document.querySelector("[data-ranks-you-next]") || {}).textContent }));
-    chk(got.level === "Level 6, at 29.60 wpm." && got.next === "Scout begins at level 7, 30 wpm: 0.40 wpm to go.", "29.6 wpm reads 29.60, with 0.40 wpm to go to Scout", JSON.stringify(got));
+    chk(got.level === "Level 6 \u00b7 29.60 wpm" && got.next === "0.40 wpm to Scout", "29.6 wpm reads 29.60, with 0.40 wpm to go to Scout", JSON.stringify(got));
     await ctx.close();
   } finally { await browser.close(); }
   chk(!errors.length, "no page errors", errors.join(" | "));

@@ -11,6 +11,7 @@ import {
 import { priceOfKey, sellPriceOfKey, isSellableKey } from "../../../../src/assets/js/engine/quarters.js";
 import { milestoneCounted, weekPointsOf } from "../lb/service.js";
 import { loadPartnerKeyboards, retiredHeldBy } from "./partner-keyboards.js";
+import { applyGrant, testCoinsOf } from "./test-coins.js";
 import type { Env } from "../env.js";
 
 /* The Trading Post (plans/guerrilla-theme.md, "The Trading Post";
@@ -145,6 +146,9 @@ async function settle(env: Env, userId: string, nowMs = Date.now()): Promise<voi
   try {
     await ensureArrivals(env);
     const now = iso(nowMs);
+    /* Coins for testing (social/test-coins.ts) reach the purse here too,
+       apart from the import and its allowance. */
+    await applyGrant(env, userId, now);
     await env.DB.batch([
       env.DB.prepare(`UPDATE trade_purses SET coins = coins + (SELECT COALESCE(SUM(coins), 0) FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2), updated_at = ?2
         WHERE user_id = ?1 AND EXISTS (SELECT 1 FROM trade_arrivals WHERE user_id = ?1 AND due <= ?2)`).bind(userId, now),
@@ -486,10 +490,18 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
        (release 246); the rest arrives day by day (settle). */
     const given = Math.min(plan.coins, importAllowance(await ageOf(env, user.id, nowMs)));
     await ensureArrivals(env);
+    /* Coins for testing (social/test-coins.ts) go in beside the import,
+       not through it, so its allowance does not cut them. Whatever this
+       browser spent beyond what it earned was spent from them (its
+       balance held them), so that much is taken off, and nothing is
+       spent twice. */
+    const grant = await testCoinsOf(env, user.id);
+    const granted = grant > 0 ? Math.max(0, grant - Math.max(0, plan.spent - plan.earned)) : 0;
     const stmts: D1PreparedStatement[] = [
       env.DB.prepare(`INSERT INTO trade_purses (user_id, coins, imported_at, imported_coins, imported_items, updated_at) VALUES (?, ?, ?, ?, ?, ?)`)
-        .bind(user.id, given, now, given, plan.items.length, now),
+        .bind(user.id, given + granted, now, given, plan.items.length, now),
     ];
+    if (grant > 0) stmts.push(env.DB.prepare(`UPDATE test_grants SET applied = coins WHERE user_id = ? AND coins = ?`).bind(user.id, grant));
     if (given < plan.coins) {
       stmts.push(env.DB.prepare(`INSERT INTO trade_import_owed (user_id, total, at) VALUES (?, ?, ?)`).bind(user.id, plan.coins, now));
     }

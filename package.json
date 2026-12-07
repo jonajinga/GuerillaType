@@ -40,6 +40,7 @@
     "modifiers": "node scripts/check-modifiers.mjs",
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",
+    "cursor-fit": "node scripts/check-cursor-fit.mjs",
     "word-effects": "node scripts/check-word-effects.mjs",
     "input-extras": "node scripts/check-input-extras.mjs",
     "idioms": "node scripts/check-idioms.mjs",

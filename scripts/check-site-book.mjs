@@ -252,9 +252,7 @@ if (B) {
         status: 200,
         h1: q("h1").textContent.trim(),
         line: q("[data-sb-line]").textContent,
-        now: !q("[data-sb-now]").hidden,
-        openName: q("[data-sb-open-name]").textContent,
-        openPct: q("[data-sb-open-pct]").textContent,
+        now: !!q("[data-sb-now]"),
         type: type ? type.textContent : null,
         href: type ? type.getAttribute("href") : null,
         states: [...document.querySelectorAll("[data-sb-ch] [data-sb-state]")].map((x) => x.textContent),
@@ -306,7 +304,7 @@ if (B) {
       const b = await bookPage(p);
       chk(b.status === 200 && /Alice/.test(b.h1) && b.back === "/menu/library/", "the page has the book's title and goes back to Library", JSON.stringify(b));
       chk(b.line === progressLine(readProgress(ANSWER)), "the progress line is the answer's (64.4 A)", b.line);
-      chk(b.now && b.openName === "Chapter 3" && b.openPct === `${ANSWER.chapterPct}% typed`, "Now open is chapter 3, with its percent", JSON.stringify(b));
+      chk(!b.now, "no Now open group: the button names the open chapter and the list marks it", JSON.stringify(b));
       chk(b.type === "Type chapter 3" && b.href === `/practice/?book=${book.slug}&ch=2&page=0`, "one button types it", `${b.type} ${b.href}`);
       chk(b.states.length === 12 && b.states.slice(0, 2).every((s) => s === "Done") && b.states[2] === "Open" && b.states.slice(3).every((s) => s === "Not yet open"), "the chapters are Done, Open and Not yet open", b.states.join(", "));
       chk(asked.length >= 1 && asked.every((a) => !a.cookie), "the page asks without a cookie", JSON.stringify(asked));
@@ -315,7 +313,7 @@ if (B) {
     {
       const { ctx, p } = await page({ ...ANSWER, open: 0, typed: null, pct: null, chapterPct: null });
       const b = await bookPage(p);
-      chk(b.line === "Too few runs yet to show the progress." && b.openPct === "" && b.states[0] === "Open", "a null answer from an older service: no number, and the open chapter", JSON.stringify(b));
+      chk(b.line === "Too few runs yet to show the progress." && b.states[0] === "Open", "a null answer from an older service: no number, and the open chapter", JSON.stringify(b));
       await ctx.close();
     }
     {

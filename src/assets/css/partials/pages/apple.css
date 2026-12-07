@@ -25,7 +25,7 @@
 .ap-tile dt{font-size:var(--fs-200);color:var(--fg-2)}
 .ap-tile dd{margin:0}
 .ap-tile__value{margin-top:var(--space-1);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
-.ap-tile__pair{white-space:nowrap}
+.ap-tile__pair{white-space:normal}
 .ap-tile__unit{font-size:var(--fs-300);font-weight:var(--fw-medium);letter-spacing:0;color:var(--fg-2)}
 .ap-tile dd.ap-tile__sub{margin-top:var(--space-1);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 @media (min-width:900px){

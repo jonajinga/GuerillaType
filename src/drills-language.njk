@@ -12,9 +12,8 @@ eleventyComputed:
   description: "Letter pairs, groups and the commonest words of {{ lang.name }}, a drill each, made from its 5,000 commonest words."
 ---
 {% import "partials/list-controls.njk" as lc %}
-{% call lc.head("Drills in " + lang.name, "drills", "the drills") %}
-  <p class="page-title__lede">Letter pairs, groups and words, from the commonest down.</p>
-{% endcall %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Drills in " + lang.name, { cls: "lc-head", back: "Drills", backHref: "/drills/", lede: "Letter pairs, groups and words, from the commonest down.", info: { label: "About the drills", guide: "drills", tip: true } }) }}
 
 {# A page a language (plans/challenges-drills.md, decision 6): its 60
    commonest letter pairs, its 40 commonest groups, and its words by
@@ -30,5 +29,5 @@ eleventyComputed:
 {{ dl.rows(L) }}
 {{ lc.tail(cfg) }}
 </div>
-<p class="lc-note lc-note--after">Every drill on <a href="/drills/">the drills page</a>, and these in {{ modeLists.drillLanguages.length }} languages: {% for l in modeLists.drillLanguages %}{% if l.code == lang.code %}{{ l.name }}{% else %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{% endif %}{{ ", " if not loop.last else "." }}{% endfor %}</p>
+<p class="lc-note lc-note--after">Other languages: {% set others = [] %}{% for l in modeLists.drillLanguages %}{% if l.code != lang.code %}{% set others = (others.push(l), others) %}{% endif %}{% endfor %}{% for l in others %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
 

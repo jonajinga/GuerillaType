@@ -40,6 +40,7 @@
    the profile's preference bgSound, beside bgVolume and bgFirstKey,
    saved like every setting (util/pref-write.js), quietly: no analytics. */
 import { getActive } from "./profiles.js";
+import { KEY_PROFILES, KEY_ACTIVE } from "./storage.js";
 import { bgById, bgName, bgPrefsOf, bgCreditParts } from "./engine/bg-catalog.js";
 import { liveContext, activated } from "./engine/audio-context.js";
 import { icon } from "./util/icons.js";
@@ -61,11 +62,27 @@ const ss = {
 };
 /* The person's choice, whatever the Sound switch says: what the list in
    Settings shows. */
-const chosenPrefs = () => bgPrefsOf(((getActive() || {}).preferences) || {});
+/* The active profile's preferences, parsed again only when the stored
+   profiles or the active profile change. Asked on every key (the first
+   key may start the sound), and with a long history a fresh parse of
+   the whole profile took several milliseconds a key, twice a key on a
+   slower computer, enough to make the cursor lag at a typist's pace.
+   Comparing the stored text with the last one read costs far less than
+   parsing it. Callers only read what this returns. */
+let memo = { raw: null, id: null, prefs: null };
+function activePrefs() {
+  let raw = null, id = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); id = localStorage.getItem(KEY_ACTIVE); } catch {}
+  if (raw && memo.prefs && raw === memo.raw && id === memo.id) return memo.prefs;
+  const prefs = ((getActive() || {}).preferences) || {};
+  memo = raw ? { raw, id, prefs } : { raw: null, id: null, prefs: null };
+  return prefs;
+}
+const chosenPrefs = () => bgPrefsOf(activePrefs());
 /* What plays. With the Sound switch off (util/sound-switch.js, the
    preference soundMuted) that is nothing, and the choice is kept. */
 const prefs = () => {
-  const raw = ((getActive() || {}).preferences) || {};
+  const raw = activePrefs();
   const p = bgPrefsOf(raw);
   return raw.soundMuted === true ? { ...p, sound: "off" } : p;
 };

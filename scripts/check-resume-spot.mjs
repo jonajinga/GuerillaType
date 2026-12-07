@@ -425,6 +425,18 @@ console.log("\nJ. Continue typing on the book's page comes back to the same view
     const got = await p.evaluate(() => ({ before: document.querySelectorAll(".tt-char--before").length, cursor: window.__tt.cursor }));
     chk(want(new URL(p.url())), `J. ${label}: Continue typing opens the view it was left in`, p.url());
     chk(got.before === n && got.cursor === 0, `J. ${label}: and the cursor is on the character where typing stopped`, JSON.stringify({ ...got, n }));
+    /* Type this page, on the page that holds the place, starts at the
+       same character, whether the place was kept for the page or for a
+       paragraph typed alone (the owner, December 7, 2026). */
+    const rest = flat(t.slice(firstNonSpace(t, n))).slice(0, 24);
+    await p.goto(`${B}/library/${slug}/`, { waitUntil: "load" });
+    await p.waitForSelector("#book-stop", { timeout: 15000 }).catch(() => {});
+    await p.click("#book-type-page");
+    await p.waitForURL(/\/practice\/.*page=/);
+    await ready();
+    await p.waitForTimeout(600);
+    const tp = await p.evaluate(() => { const x = window.__tt.target; return { head: (Array.isArray(x) ? x.join("\n") : x).slice(0, 40), cursor: window.__tt.cursor, url: location.search }; });
+    chk(flat(tp.head).startsWith(rest) && tp.cursor === 0 && !/[?&](at|back)=/.test(tp.url), `J. ${label}: Type this page starts at the character where typing stopped`, JSON.stringify({ ...tp, rest }));
   }
 }
 

@@ -2,11 +2,11 @@
   "page": "/parables/p-aesop-ant/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 57, "first": 12, "screens": 2, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 84, "first": 14, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 56, "first": 12, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 83, "first": 12, "screens": 1.7 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 62, "first": 14, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 97, "first": 16, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 13, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 94, "first": 13, "screens": 1.7 }
   }
 }

@@ -15,6 +15,7 @@ ogImageAlt: "Correspondence on GuerillaType: famous letters to type"
     own: the site keeps its files for the texts. Named Correspondence so
     it is not taken for Letter practice. The credits are in the i box. -#}
 {% import "partials/apple.njk" as apple %}
+{% import "partials/time.njk" as time %}
 {{ apple.title("Correspondence", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", info: { label: "About the letters", guide: "correspondence-mode", opens: "correspondence-about", tip: true } }) }}
 
 {% set lib = { kind: "correspondence", search: "Search letters, writers and years", label: "Search letters", random: "Random letter" } %}
@@ -24,6 +25,7 @@ ogImageAlt: "Correspondence on GuerillaType: famous letters to type"
   <div class="corpus-about">
     <p>{{ correspondence.items.length | num }} letters by {{ correspondence.writers.length | num }} writers, in the order they were written. Each is whole, as its edition prints it, with its own spelling and punctuation. Search finds a letter by its writer, the person it was written to, or its year.</p>
     <p>Press a letter to type it, or Read to read it first. A check marks one you typed to its end at 80% accuracy or better.</p>
+    <p>{{ time.basisText(timeDefaultWpm) }}</p>
     {%- for s in correspondence.sources %}
     <p>From <cite class="work">{{ s.title }}</cite>{% if s.credit %}, {{ s.credit }}{% endif %}, {{ s.printed }}. {{ s.rights }} Typed from <a href="{{ s.url }}" rel="noopener">{{ s.host }}</a>.</p>
     {%- endfor %}

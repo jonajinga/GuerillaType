@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 342
 date: 2026-12-07
-order: 999
+order: 370
 title: "One line for what a run earned"
 labels: [typing-test, stats, profiles]
 ---

@@ -30,7 +30,7 @@ const PAGES = [
   "/self-talk/", "/myths/", "/correspondence/", "/idioms/", "/poetry/", "/rhymes/",
   "/tongue-twisters/", "/speeches/", "/plays/", "/stories/", "/authors/", "/challenges/",
   "/drills/", "/wikipedia/", "/wordlists/", "/wordlists/mk-5k/", "/wordlists/el-5k/",
-  "/settings/", "/", "/practice/", "/practice/?mode=phonetic", "/practice/?mode=sqrt2",
+  "/settings/", "/u/", "/", "/practice/", "/practice/?mode=phonetic", "/practice/?mode=sqrt2",
 ];
 const SHELVES = "/shelves/";
 
@@ -82,6 +82,19 @@ const measure = () => {
     const clamp = cs.webkitLineClamp || cs.getPropertyValue("-webkit-line-clamp");
     if (clamp && clamp !== "none" && el.scrollHeight > el.clientHeight + 1) {
       out.push(`"${el.textContent.trim().slice(0, 40)}" is cut by a line clamp (${name(el)})`);
+    }
+  }
+
+  /* E. A figure card (the profile's Best speed and Streak): none of its text runs past the card's edge, so a unit wraps
+     below its number instead of being cut off at the border. */
+  for (const tile of document.querySelectorAll(".ap-tile")) {
+    if (!seen(tile)) continue;
+    const box = tile.getBoundingClientRect(), walker = document.createTreeWalker(tile, NodeFilter.SHOW_TEXT);
+    for (let t; (t = walker.nextNode());) {
+      if (!t.data.trim()) continue;
+      const rg = document.createRange();
+      rg.selectNodeContents(t);
+      for (const r of rg.getClientRects()) if (r.width > 0.5 && r.right > box.right + 1) out.push(`"${t.data.trim().slice(0, 30)}" runs past its card's edge, ${Math.round(r.right - box.right)} px (${name(tile)})`);
     }
   }
 
@@ -147,7 +160,17 @@ if (drill && drill !== "/drills/") pages.push(drill);
 
 for (const [w, h] of WIDTHS) {
   for (const p of pages) {
-    await run(p, null, w, h, p === "/settings/"
+    await run(p, null, w, h, p === "/u/"
+      ? async (page) => {
+        /* the profile page (accounts build) shows its figures once it has a profile: show the card with a long figure */
+        await page.evaluate(() => {
+          const t = document.querySelector(".u-tiles");
+          for (let e = t; e && e !== document.body; e = e.parentElement) e.hidden = false;
+          for (const [k, v] of [["best", "88.50"], ["streak", "365"]]) { const el = document.querySelector(`[data-u="${k}"]`); if (el) el.textContent = v; }
+          for (const el of document.querySelectorAll(".u-fig .ap-tile__unit")) { el.hidden = false; el.textContent = "wpm"; }
+        });
+        await page.waitForTimeout(100);
+      } : p === "/settings/"
       ? async (page) => {
         /* The typing font field sits in the text card's group. */
         await page.evaluate(() => { const f = document.getElementById("pref-typingFontLocal"); if (f) { f.scrollIntoView(); for (let e = f.parentElement; e; e = e.parentElement) { if (e.tagName === "DETAILS") e.open = true; e.hidden = false; } } });
