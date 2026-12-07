@@ -476,8 +476,13 @@ const outIso = { mod: null, handle: {}, loading: {}, failed: {}, pending: false 
    going out or leaving List view draws it (kickOutside). */
 const outsideShown = () => !listOn && wantView() === "outside";
 const kickOutside = () => { if (outIso.pending && outsideShown()) { outIso.pending = false; window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); } };
-function wantFieldOutside(kind, sn, style) {
-  if (style || kind.id !== "field" || !FIELD_NEW_STEPS.includes(sn)) return null;
+/* The new drawing has no place for the things of the Door, the Roof and the Yard (the art draws them only as objects for
+   its rooms and boards), except the vegetable patch, which is the garden bed it always draws. A person who has any other
+   thing placed outside keeps today's outside, where each one shows. */
+const DRAWN_OUTSIDE = ["yard-garden"];
+const undrawnOutside = (out) => ["door", "roof", "yard"].some((k) => out[k] && !DRAWN_OUTSIDE.includes(out[k]));
+function wantFieldOutside(kind, sn, style, out) {
+  if (style || kind.id !== "field" || !FIELD_NEW_STEPS.includes(sn) || undrawnOutside(out)) return null;
   if (outIso.handle[sn]) return outIso.handle[sn];
   if (!outsideShown()) { outIso.pending = true; return null; }
   if (!outIso.loading[sn] && !outIso.failed[sn]) {
@@ -510,24 +515,26 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const label = `Your quarters from outside: the ${here}${names.length ? `, with ${names.join(", ")}` : ""}${nx ? `, and scaffolding for the ${stepName(kind, nx.step.n)} beside it` : ""}${hour}.`;
   const band = bandOf(p);
   const fill = nx ? ((nx.coins ? Math.min(1, bal / nx.coins) : 1) + nx.needs.filter((x) => x.done).length) / (1 + nx.needs.length) : 0;
-  const hNew = wantFieldOutside(kind, sn, style);
+  const hNew = wantFieldOutside(kind, sn, style, out);
   const clock = artClock();
   if (hNew && box.dataset.outside !== "iso") performance.mark("q-outside:start");
   const fresh = hNew ? outIso.mod.draw(hNew, { time: clock, mode: isoMode(), season: outIso.mod.seasonNow(clock), label: htmlEscape(label), nx, fill, flag: cc }) : null;
+  if (fresh) performance.mark("q-outside:built");
   const geo = fresh ? fresh.geo : outsideSpots(art, sn, { band, places: out, flag: cc });
   const of = fresh ? fresh.of : OUT_BOX;
   const markup = fresh ? fresh.svg : `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;
   /* the drawing is large, so an unchanged one is not put in again */
   if (box._markup !== markup) {
     box.innerHTML = markup; box._markup = markup;
+    if (fresh) performance.mark("q-outside:set");
     if (fresh) requestAnimationFrame(() => setTimeout(() => performance.mark("q-outside:painted"), 0));
   }
   box.dataset.outside = fresh ? "iso" : "today";
   outView.setAttribute("aria-label", `Outside the ${here}`);
   const sp = geo.spots.map((s) => {
-    if (s.id === "enter") return spotHtml(s, of, `Go inside the ${here}`, "data-quarters-in", " qspot--door");
+    if (s.id === "enter") return spotHtml(s, of, `Go inside the ${here}`, "data-quarters-in", fresh ? " qspot--door qspot--side" : " qspot--door");
     const pl = OUTSIDE.find((x) => x.id === s.id);
-    return spotHtml(s, of, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"`);
+    return spotHtml(s, of, `${pl.name}: ${values[s.id]}`, `data-place="${s.id}" data-opens="quarters-sheet" aria-haspopup="dialog"${fresh && s.id === "flag" ? " data-up" : ""}`);
   });
   if (nx) {
     const sc = geo.scaffold, nm = stepName(kind, nx.step.n);

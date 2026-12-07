@@ -1696,6 +1696,17 @@ if (B && built) {
         return bad;
       });
       chk(!cut.length, `${where}: every spot's name wraps and stays in the window`, cut.join(" | "));
+      /* no dot is over any name: the way in's name always shows, and each other name shows on focus; every name is checked against every spot's dot */
+      const covered = await p.evaluate(() => {
+        const spots = [...document.querySelectorAll("[data-quarters-outside-spots] .qspot")], dots = spots.map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.spot, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), bad = [];
+        for (const b of spots) {
+          b.focus();
+          const t = b.querySelector(".qspot__tag"), r = t.getBoundingClientRect();
+          for (const d of dots) if (d.x + 6 > r.left && d.x - 6 < r.right && d.y + 6 > r.top && d.y - 6 < r.bottom) bad.push(`${d.id} over the name of ${b.dataset.spot}`);
+        }
+        return bad;
+      });
+      chk(!covered.length, `${where}: no spot's dot is over any spot's name`, covered.join(" | "));
       await ctx.close();
     }
     /* the clock: day, dusk and night as the art clock says, the lights on from dusk */
@@ -1727,6 +1738,15 @@ if (B && built) {
       await iso(p);
       const o = await info(p);
       chk(o.mode === "iso" && /\bm-dark\b/.test(o.cls) && o.moving === 0, "in the dark theme the drawing wears the dark tones, and with reduced motion nothing in it moves", `${o.cls} moving ${o.moving}`);
+      await ctx.close();
+    }
+    /* a thing placed at the Door, the Roof or the Yard: the new drawing has none of them but the vegetable patch (the garden bed it always draws), so any other keeps today's outside, where it shows */
+    for (const [thing, place, drawn] of [["roof-vane", "roof", false], ["door-bell", "door", false], ["yard-bike", "yard", false], ["yard-garden", "yard", true]]) {
+      const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width: 1280, seedWith: { own: [...OWN(5), `q:${thing}`], places: { [place]: thing } } });
+      await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+      await p.waitForTimeout(1500);
+      const o = await info(p), a = await asks(p);
+      chk(drawn ? o.mode === "iso" : o.mode === "today" && !a.length, `${thing} placed at the ${place}: ${drawn ? "the new drawing (its garden bed is the vegetable patch)" : "today's outside, with nothing requested under /quarters/iso/"}`, JSON.stringify({ mode: o.mode, a }));
       await ctx.close();
     }
     /* today's outside where there is no new drawing: another kind, the earlier steps, a style, and a failed load */

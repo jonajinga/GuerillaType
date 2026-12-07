@@ -192,8 +192,8 @@ for (const width of [390, 1280]) {
   await cold.waitForTimeout(500);
   outs.push({ width, ...(await cold.evaluate(() => {
     const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
-    const loaded = at("q-outside:loaded")[0], start = at("q-outside:start")[0], painted = at("q-outside:painted")[0], svg = document.querySelector("[data-quarters-outside-art] svg");
-    return { loaded, start, painted, mode: document.querySelector("[data-quarters-outside-art]").dataset.outside, elements: svg ? svg.querySelectorAll("*").length : -1 };
+    const loaded = at("q-outside:loaded")[0], start = at("q-outside:start")[0], painted = at("q-outside:painted")[0], built = at("q-outside:built")[0], set = at("q-outside:set")[0], svg = document.querySelector("[data-quarters-outside-art] svg");
+    return { loaded, start, painted, built, set, mode: document.querySelector("[data-quarters-outside-art]").dataset.outside, elements: svg ? svg.querySelectorAll("*").length : -1 };
   })) });
   await ctx.close();
 }
@@ -217,7 +217,7 @@ for (const r of results) {
 console.log(`\nField headquarters from outside, spring night, CPU slowed ${SLOW} times`);
 for (const o of outs) {
   const ms = o.painted - o.loaded;
-  console.log(`  ${o.width} px: chunk loaded to painted ${round(ms)} ms (drawn in ${round(o.painted - o.start)} ms), ${o.elements} svg elements`);
+  console.log(`  ${o.width} px: chunk loaded to painted ${round(ms)} ms (built ${round(o.built - o.loaded)} ms, set ${round(o.set - o.built)} ms, painted ${round(o.painted - o.set)} ms after), ${o.elements} svg elements`);
   chk(o.mode === "iso" && o.loaded > 0 && o.painted > o.loaded, `${o.width} px: the new outside is drawn`, JSON.stringify(o));
   chk(ms <= OUTSIDE.ms, `${o.width} px: from the chunk loaded to the outside painted is at most ${OUTSIDE.ms} ms`, round(ms));
   chk(o.elements > 0 && o.elements <= OUTSIDE.elements, `${o.width} px: the outside is at most ${OUTSIDE.elements} svg elements`, o.elements);
