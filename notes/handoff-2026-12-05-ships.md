@@ -6,7 +6,7 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 331 are live (December 7, about 5:30 UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2), 330 easier to tap (sweep 6), 331 four small fixes (sweep 7). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
+Releases through 333 are live (December 7, about 9:00 UTC). 332 is 333, typing without lag, stops the timer and the progress line restyling about 880 elements every frame (key to paint at 4x throttle fell from 96 to 24 ms), reads the sound profile only when it changes, and shortens the cursor glide (40, 70 and 120 ms). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2), 330 easier to tap (sweep 6), 331 four small fixes (sweep 7). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
 
 Cloudflare builds now and then stall right after cloning and are stopped at the time limit (about 34 minutes; a good build takes 5 to 9). It happened to 314, 315 and 316. Retrying the deployment through the Pages API (`deployments/<id>/retry`) has worked every time.
 
@@ -15,6 +15,9 @@ Cloudflare builds now and then stall right after cloning and are stopped at the 
 - **Release 330, Easier to tap (sweep 6), is live** (da022886a): 44 px hit areas for the encyclopedia's titles, an article's source link, Ranks' empty-line link and Say it again, and a new gate, `targets`. The A to Z index of the dictionary and the encyclopedia is left as it is: 26 letters of 44 px fit neither a phone's height nor a computer's screen. Its design is put to the owner (below).
 
 ## For the owner
+
+- **The results card, regrouped** (next release, task/card-regroup, worktree gt-card): the owner accepted the redesign board and its four answers on December 7, and added two things: the who line shows the person as they dress (flag, items worn and nameplate), and the flag stands as close to the picture everywhere as it does on You, one rule with a gate. Its gates are running. Screenshots go to the owner before it ships.
+- **The race page, head to head** (a private board): the leaderboard's Watch and Race links do not carry `by=<handle>`, so /r/ says "Someone typed this". The board shows both people side by side. Awaiting approval and two answers: a private profile shows codename and picture only (recommended); a signed-out share keeps "Someone typed this" (recommended). Built after the card.
 
 - **The A to Z index on the dictionary and the encyclopedia** (the 44 px question): recommended, a Letters button beside the search that opens a sheet of 44 px letters, reachable anywhere on the page; or the letters as a block at the top of the page (the dictionary is one long page, so a long way back up); or keep the rail and let a finger slide down it. Waiting on the owner.
 - **Release 329's rule for names**: Start typing begins a fresh test; Type is on a row, or on a card that names one thing (a book, the next lesson, today's challenge); Continue only once begun; "Start over" stays for typing a text again from its start, which is not a reset.
@@ -39,7 +42,7 @@ Cloudflare builds now and then stall right after cloning and are stopped at the 
 ## Next, after the ships
 
 - The four saved branches.
-- The page-weight plan, drafted (scratchpad, to go in as plans/page-weight.md once the owner has read it); the Bierce chapter table; the A to Z index once the owner chooses.
+- The page-weight plan, drafted (scratchpad, to go in as plans/page-weight.md once the owner has read it); the A to Z index once the owner chooses.
 - The Quarters session raised the Depot's calm ceiling for walls and floors (0fa6b4bfa), against the rule that ceilings only go down. Raise it with the owner.
 - The compound's design board (plans/quarters.md). The shelves stay with the Quarters session (QW3).
 
