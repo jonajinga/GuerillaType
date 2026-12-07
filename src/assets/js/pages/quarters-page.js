@@ -419,11 +419,29 @@ const outIso = { mod: null, handle: {}, loading: {}, failed: {}, pending: false 
    going out or leaving List view draws it (kickOutside). */
 const outsideShown = () => !listOn && wantView() === "outside";
 const kickOutside = () => { if (outIso.pending && outsideShown()) { outIso.pending = false; window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); } };
-/* The new drawing has no place for the things of the Door, the Roof and the Yard (the art draws them only as objects for
-   its rooms and boards), except the vegetable patch, which is the garden bed it always draws. A person who has any other
-   thing placed outside keeps today's outside, where each one shows. */
-const DRAWN_OUTSIDE = ["yard-garden"];
+/* The things of the Door, the Roof and the Yard that the new drawing has (the vegetable patch is the garden bed it always
+   draws; the fifteen others come in a chunk of their own, quarters/iso/art/outside/outside-things.js). A person with a
+   thing placed outside that it does not draw keeps today's outside, where each one shows. */
+const OUTSIDE_THINGS = ["door-plank", "door-arch", "door-beads", "door-bell", "roof-vane", "roof-gorilla", "roof-solar", "roof-dish", "roof-birdhouse",
+  "yard-firering", "yard-mailbox", "yard-bike", "yard-barrel", "yard-swing", "yard-sign"];
+const DRAWN_OUTSIDE = ["yard-garden", ...OUTSIDE_THINGS];
 const undrawnOutside = (out) => ["door", "roof", "yard"].some((k) => out[k] && !DRAWN_OUTSIDE.includes(out[k]));
+const thingsOutside = (out) => ["door", "roof", "yard"].map((k) => out[k]).filter((id) => OUTSIDE_THINGS.includes(id));
+/* The things' chunk is asked for once, when the new outside is drawn with one of them placed; the outside is drawn at once
+   without them and again, once, when they are here. A chunk that fails to load leaves the outside as it is, with no error shown. */
+const outThings = { loading: false, failed: false };
+function wantOutsideThings(sn, out) {
+  const mod = outIso.mod;
+  if (!mod || !thingsOutside(out).length || mod.thingsLoaded() || outThings.loading || outThings.failed) return;
+  outThings.loading = true;
+  mod.loadThings()
+    .then(() => { performance.mark("q-outside-things:loaded"); })
+    .catch(() => { outThings.failed = true; })
+    .finally(() => {
+      outThings.loading = false;
+      if (mod.thingsLoaded() && outIso.last && outIso.last.sn === sn) drawOutside(...outIso.last.args);
+    });
+}
 function wantFieldOutside(kind, sn, style, out) {
   if (style || kind.id !== "field" || !FIELD_NEW_STEPS.includes(sn) || undrawnOutside(out)) return null;
   if (outIso.handle[sn]) return outIso.handle[sn];
@@ -461,7 +479,8 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const hNew = wantFieldOutside(kind, sn, style, out);
   const clock = artClock();
   if (hNew && box.dataset.outside !== "iso") performance.mark("q-outside:start");
-  const fresh = hNew ? outIso.mod.draw(hNew, { time: clock, mode: isoMode(), season: outIso.mod.seasonNow(clock), label: htmlEscape(label), nx, fill, flag: cc }) : null;
+  const fresh = hNew ? outIso.mod.draw(hNew, { time: clock, mode: isoMode(), season: outIso.mod.seasonNow(clock), label: htmlEscape(label), nx, fill, flag: cc, things: thingsOutside(out) }) : null;
+  if (hNew) wantOutsideThings(sn, out);
   if (fresh) performance.mark("q-outside:built");
   const geo = fresh ? fresh.geo : outsideSpots(art, sn, { band, places: out, flag: cc });
   const of = fresh ? fresh.of : OUT_BOX;

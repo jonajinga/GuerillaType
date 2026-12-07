@@ -15,3 +15,10 @@ export function mergeShadows(list) {
   for (const m of list.join("").matchAll(/<path d="([^"]*)" fill="var\(--sx-shadow\)" fill-opacity="([^"]*)" filter="url\(#(\w+)\)"\/>/g)) { const k = `${m[2]}|${m[3]}`; by.set(k, (by.get(k) || "") + m[1]); }
   return [...by].map(([k, d]) => { const [op, f] = k.split("|"); return `<path d="${d}" fill="var(--sx-shadow)" fill-opacity="${op}" filter="url(#${f})"/>`; }).join("");
 }
+
+/* The things of the Door, the Roof and the Yard (iso/art/outside/outside-things.js) are a chunk of their own. The two
+   outsides ask for them here; until the page has fetched the chunk and handed it in (setOutsideThings), they add
+   nothing, and the outside is drawn as it is without them. */
+let THINGS = null;
+export const setOutsideThings = (m) => { THINGS = m; };
+export const outsideThings = (kind, things, ctx) => THINGS ? THINGS.outsideThings(kind, things, ctx) : { nodes: [], flats: [], door: null, placed: [] };

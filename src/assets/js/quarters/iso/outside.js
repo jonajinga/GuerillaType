@@ -5,11 +5,13 @@
 
    What the page gets from draw(): the svg's markup, the frame it is drawn in (so a spot's place in percent is the same
    at every width), and the spots and the scaffolding's box in that frame, found from the drawing's own geometry. The
-   clock sets day, dusk or night as the inside does; nothing in the drawing moves. */
+   clock sets day, dusk or night as the inside does; nothing in the drawing moves. The things placed at the Door, the Roof
+   and the Yard come in a chunk of their own (loadThings), and are drawn once it is here. */
 
 import { skyAt } from "../sky.js";
 import { scaffoldSvg } from "../spots.js";
 import { countryFlag } from "../art/kinds.js";
+import { setOutsideThings } from "./outside-site.js";
 
 /* the Field steps that have the new drawing; the Tent, the Hut and the Lodge keep today's */
 export const NEW_STEPS = [3, 5];
@@ -29,6 +31,17 @@ const CSS = [
   ".ox:not(.t-day) .only-day,.ox:not(.t-dusk) .only-dusk,.ox:not(.t-night) .only-night,.ox.t-day .not-day,.ox.t-night .not-night{display:none}",
   ".ox.t-day .pool{opacity:.3}.ox.t-dusk .pool{opacity:.75}",
 ].join("");
+
+/* The things a person can place at the Door, the Roof and the Yard that the new outside draws (art/outside/outside-things.js,
+   a chunk of its own). The vegetable patch is the garden bed the outside always draws, so it needs nothing. */
+export const THING_IDS = ["door-plank", "door-arch", "door-beads", "door-bell", "roof-vane", "roof-gorilla", "roof-solar", "roof-dish", "roof-birdhouse",
+  "yard-firering", "yard-mailbox", "yard-bike", "yard-barrel", "yard-swing", "yard-sign"];
+let thingsP = null, thingsOn = false;
+/* The things' chunk, fetched once. Until it is here, the outside is drawn without them. */
+export function loadThings() {
+  return (thingsP ||= import("./art/outside/outside-things.js").then(async (m) => { await m.ready(); setOutsideThings(m); thingsOn = true; return m; }));
+}
+export const thingsLoaded = () => thingsOn;
 
 const loaded = {};
 /* The modules a step's outside draws with. A failed load is tried again next time. */
@@ -67,16 +80,25 @@ function frameOf(vb) {
 
 const cache = new Map();
 /* Build once for a step, a season and a time of day, then lay the spots and the scaffolding on it. */
-export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag = null }) {
+export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag = null, things = [] }) {
   const { step, L, O } = h, tn = nameTime(time), season2 = season || "summer";
-  const key = `${step}|${season2}|${tn}|${mode}`;
+  /* the placed things are drawn once their chunk is here */
+  const placed = thingsOn ? things.filter((id) => THING_IDS.includes(id)) : [];
+  const key = `${step}|${season2}|${tn}|${mode}|${placed.join(",")}`;
   let c = cache.get(key);
   if (!c) {
     if (cache.size > 6) cache.clear();
-    const built = O.buildOutside({ S: 40, season: season2, pre: "o" }), p = O.paintOutside(built);
+    const built = O.buildOutside({ S: 40, season: season2, pre: "o", things: placed }), p = O.paintOutside(built);
     let body = p.body;
     /* the front door shut: the art draws six leaf frames and the page shows one; the shut one is all this needs */
     if (p.doorFrames) body = body.replace(/(<g class="dfs"[^>]*>)<\/g>/, `$1${p.doorFrames[0]}</g>`);
+    /* each placed thing is named by its id and its place, as today's outside names them: the art's own group for it, or,
+       for a door at headquarters, the door's frame it is drawn in */
+    for (const id of placed) {
+      const pl = id.split("-")[0], tagged = ` data-q-item="${id}" data-q-place="${pl}"`;
+      if (body.includes(`<g data-id="out-${id}"`)) body = body.replace(`<g data-id="out-${id}"`, `<g data-id="out-${id}"${tagged}`);
+      else if (pl === "door") body = body.replace('<g class="dfs"', `<g class="dfs"${tagged}`);
+    }
     const on = tn === "day" ? [] : ON[tn], cls = ["ox", `t-${tn}`, `m-${mode}`, ...on.map((s) => `s-${s}`)].join(" ");
     const t = L.tokens(mode, tn), vars = L.cssDecl(t, L.usedNames(body + CSS).filter((n) => t[n] != null));
     const vb = frameOf(p.vb);
@@ -98,7 +120,7 @@ export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag =
      house's height; scaffoldSvg draws in a box 38 by 52 and is scaled to it */
   const sw = r1(vw * 0.1), sk = sw / 38, sc = { x: r1(vw * 0.885), y: r1(vh * 0.64), w: sw, h: r1(52 * sk) };
   const scaf = nx ? `<g transform="translate(${r1(sc.x + vx)} ${r1(sc.y + vy)}) scale(${Math.round(sk * 1000) / 1000})">${scaffoldSvg({ x: 0, y: 0, w: 38, h: 52 }, fill)}</g>` : "";
-  const svg = `<svg class="quarters-outside__svg quarters-outside__svg--iso" xmlns="http://www.w3.org/2000/svg" viewBox="${c.vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}"><style>${CSS}</style>`
+  const svg = `<svg class="quarters-outside__svg quarters-outside__svg--iso" xmlns="http://www.w3.org/2000/svg" viewBox="${c.vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}"${placed.length ? ` data-things="${placed.join(" ")}"` : ""}><style>${CSS}</style>`
     + `<g class="${c.cls}" style="${c.vars}">${body}</g>${scaf}</svg>`;
   return { svg, of: { w: vw, h: vh }, geo: { spots: list, scaffold: sc } };
 }
