@@ -102,7 +102,7 @@ KIND["floor-in-tree"] = { tw: 2, th: 2.4, draw(pre, L) {
   planks(L, { tw: 2, th: 2.4, pw: 0.4, nj: 2, sw: 0.035, ground: F("wood"), hi: F("wood", "-hi"), lo: F("wood", "-lo"), seam: F("wood", "-lo"), pHi: 0.3, pLo: 0.3, nails: true, knots: 0.35, seed: 2 });
 } };
 
-/* ---- boat: painted tongue-and-groove boards, a pale stripe low on the wall, deck planks with caulk */
+/* ---- boat: painted tongue-and-groove boards, a pale band low on the wall, deck planks with caulk */
 KIND["wall-in-boat"] = { tw: 1, th: 3, draw(pre, L) {
   L.f(W("stone"), R(0, 0, 1, 3)); L.f(A("water"), R(0, 0, 1, 3), 0.4);
   let g = "", b = "";
