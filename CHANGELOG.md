@@ -22,7 +22,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 The papercut sweep's sixth fix (`plans/quality-wave.md`, 13f, item 6): targets of 44 px.
 
 - The encyclopedia's row titles (`.eb-row__t`) and an article's source link (`.reader__source a`) take 12 px of padding with a matching negative margin, so the hit area grows and nothing moves; the link on Ranks' empty line is 44 px tall (`ranks.css`); Say it again (`#tt-quiz-again`) is 44 px (`--btn-small-h`, that button only).
-- On a computer, the A to Z letters of the dictionary and the encyclopedia are 44 px tall (`dictionary.css`). On a phone they stay a rail down the right edge for now: 26 letters of 44 px do not fit a phone's height, and the choice of design is put to the owner.
+- The A to Z index of the dictionary and the encyclopedia is unchanged: 26 letters of 44 px fit neither a phone's height (the rail down the right edge) nor a computer's screen (the sticky column, where `dictionary-page` checks every letter stays in view). Its design is put to the owner.
 - The typing page's Back link and `btn--small` already reached 44 px (`--tap-target` and the `::after` hit area); the gate now guards them.
 - New gate `targets` (`scripts/check-targets.mjs`, both builds): every target above at 390 and 1440 px, by its box or by `elementFromPoint` 21 px either side of its middle, and no sideways scroll at 390.
 ## Release 329: One name for one action (2026-12-07)

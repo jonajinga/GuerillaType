@@ -82,7 +82,7 @@ a.dict-index__a:focus-visible{outline:2px solid var(--focus);outline-offset:-2px
 @media (min-width:768px){
   .dict-body{grid-template-columns:7.5rem minmax(0,1fr);gap:var(--space-6)}
   .dict-index{position:sticky;top:calc(var(--header-h, 64px) + var(--space-3));align-self:start;max-height:calc(100vh - var(--header-h, 64px) - var(--space-5));overflow-y:auto;overscroll-behavior:contain}
-  .dict-index__a{align-items:center;min-height:44px;padding:1px var(--space-2);border-radius:var(--radius);font-size:var(--fs-200);line-height:24px}
+  .dict-index__a{min-height:26px;padding:1px var(--space-2);border-radius:var(--radius);font-size:var(--fs-200);line-height:24px}
 }
 @media (max-width:767.98px){
   .dict-body{gap:0}

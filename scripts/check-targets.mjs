@@ -107,18 +107,12 @@ const startQuiz = async (page) => {
 };
 
 for (const [w, h] of SIZES) {
-  /* On a phone the letters are a rail down the right edge, too short for
-     26 targets of 44 px; how they should work there waits on the
-     owner's choice (notes/handoff-2026-12-05-ships.md), so the letters
-     are measured on a computer only until then. */
-  const phone = w < 600;
-  if (phone) console.log(`NOTE the A to Z rail at ${w} is not measured: its design waits on the owner`);
-  else {
-  await run("encyclopedia letters", "/library/encyclopedia/", w, h, ".dict-index a.dict-index__a", { wide: true, noScroll: true });
-  await run("encyclopedia letter A", "/library/encyclopedia/a/", w, h, ".dict-index a.dict-index__a", { wide: true, noScroll: true });
-  }
+  /* The A to Z index of the dictionary and the encyclopedia: 26 letters
+     of 44 px do not fit the height of a phone or of a computer's screen,
+     so its design waits on the owner's choice
+     (notes/handoff-2026-12-05-ships.md) and it is not measured here. */
+  console.log(`NOTE the A to Z index at ${w} is not measured: its design waits on the owner`);
   await run("encyclopedia titles", "/library/encyclopedia/a/", w, h, ".eb-row a.eb-row__t, .eb-row a.lib-item__title");
-  if (!phone) await run("dictionary letters", "/library/dictionary/", w, h, ".dict-index a.dict-index__a", { wide: true, noScroll: true });
   if (article) await run("article source", article, w, h, ".reader__source a", { prep: (p) => p.waitForSelector(".reader__source a", { timeout: 8000 }).catch(() => {}) });
   else fail(`article source at ${w}`, "no article found on letter A");
   await run("typing page Back", "/practice/?from=quote", w, h, "#tt-back-link:not([hidden])");
