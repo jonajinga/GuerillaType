@@ -251,3 +251,6 @@ A chosen run (`--only` or `--changed`) drew all of the roughly 3,600 link-previe
 | SVG elements | 1292 | 1600 |
 
 It runs alone, after the other gates, beside `typing-perf`.
+
+
+After the polish of December 7, 2026 (rooms tagged and dimmed, night tones by the clock), on the same worst case at 4 times slowed: 390 px, build to painted 336 ms, painted 1851 ms after navigation, turns median 115 ms (worst 121), 3.1 percent of reframe frames over 33 ms, 1445 elements; 1280 px, 364 ms, 1954 ms, turns median 122 ms (worst 133), 5.8 percent, 1449 elements. Every limit still holds; the reframe figure sits close to its 6.2 percent limit.
