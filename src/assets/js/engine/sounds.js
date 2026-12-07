@@ -837,6 +837,15 @@ export function previewKeyboardKey(key, v, up) {
     else { keyDown(c, c.currentTime + 0.001, key); if (haptics) { try { if (navigator.vibrate) navigator.vibrate(FEEL_HAPTICS[voice.feel]); } catch {} } }
   } finally { voice.feel = had.feel; voice.material = had.material; voice.tone = had.tone; }
 }
+/* The carriage's bell (release K8; keyboards/alive.js): a soft ding when a
+   carriage returns, made fresh in the browser. Silent when key sounds are off
+   or the volume is 0, so it follows Sound as every key sound does. */
+export function playBell() {
+  if (theme === "off" || volume <= 0) return;
+  tone({ freq: 1568, type: "sine", attack: 0.002, release: 0.9, peak: 0.1 });
+  tone({ freq: 2349, type: "sine", attack: 0.002, release: 0.5, peak: 0.04 });
+  tone({ freq: 3136, type: "sine", attack: 0.002, release: 0.25, peak: 0.015 });
+}
 export function playRelease(key) {
   if (!releaseSoundOn()) return;
   const c = live();

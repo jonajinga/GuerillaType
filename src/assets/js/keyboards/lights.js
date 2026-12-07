@@ -58,6 +58,12 @@ export const RIPPLE = {
 };
 const RING_W = 78;
 const MAX_RIPPLES = 8;
+/* Afterglow (release K8, earned with a spotless run at 80 wpm): the key you
+   press, and a little of its neighbors, hold a warm gold and fade over
+   3.8 seconds. It is a press's light like Ripple, so it asks the flash guard
+   the same way, and a key that is pressed again while it glows only
+   brightens a little: the glow never goes dark between presses. */
+export const AFTERGLOW = { life: 3800, near: 84, rgb: [226, 175, 60], max: 40 };
 const FRAME_MS = 1000 / 30;
 /* A key's glow rises in 120 ms and falls in 300 ms, so a ripple front is a
    swell and not a flicker. */
@@ -122,7 +128,7 @@ export function createLights(env) {
   let wide = 1;
 
   const visible = () => typeof document === "undefined" || !document.hidden;
-  const moving = () => !cfg.still && visible() && (cfg.mode === "wave" || cfg.mode === "breathing" || cfg.mode === "cycle" || (cfg.mode === "ripple" && (ripples.length > 0 || pending.length > 0 || alive)) || (cfg.underMode === "breathing" && cfg.under));
+  const moving = () => !cfg.still && visible() && (cfg.mode === "wave" || cfg.mode === "breathing" || cfg.mode === "cycle" || ((cfg.mode === "ripple" || cfg.mode === "afterglow") && (ripples.length > 0 || pending.length > 0 || alive)) || (cfg.underMode === "breathing" && cfg.under));
 
   /* Put a key's glow on its rectangle, writing only what changed. */
   function paint(k, alpha, color) {
@@ -226,29 +232,31 @@ export function createLights(env) {
       }
       return;
     }
-    if (m === "ripple") frameRipple(now);
+    if (m === "ripple" || m === "afterglow") frameRipple(now);
   }
 
   function frameRipple(now) {
     const dt = Math.min(100, now - (prevT || now)); prevT = now;
     alive = false;
-    const sp = RIPPLE[cfg.speed] || RIPPLE.medium;
+    const after = cfg.mode === "afterglow";
+    const sp = after ? { life: AFTERGLOW.life } : RIPPLE[cfg.speed] || RIPPLE.medium;
+    const base = after ? AFTERGLOW.rgb : c1;
     ripples = ripples.filter((r) => now - r.t0 < sp.life);
-    const col = css(c1);
+    const col = css(base);
     for (const k of keys) {
       let raw = 0;
       for (const r of ripples) {
         const age = now - r.t0, fade = Math.pow(1 - age / sp.life, 1.5);
-        const d = Math.hypot(k.cx - r.x, k.cy - r.y), x = (d - (sp.v * age) / 1000) / RING_W;
-        const v = Math.exp(-x * x) * fade;
+        const d = Math.hypot(k.cx - r.x, k.cy - r.y);
+        const v = after ? (d < 1 ? 1 : d < AFTERGLOW.near ? 0.34 : 0) * fade : Math.exp(-(((d - (sp.v * age) / 1000) / RING_W) ** 2)) * fade;
         if (v > raw) raw = v;
       }
       let target = 0;
       if (raw > LIT) {
         if (!k.lit && !k.blocked) {
-          const got = guard.light(k.id, now, HOLD_MS, c1);
+          const got = guard.light(k.id, now, HOLD_MS, base);
           if (got === "refuse") k.blocked = true; else { k.lit = true; }
-        } else if (k.lit) guard.light(k.id, now, HOLD_MS, c1);
+        } else if (k.lit) guard.light(k.id, now, HOLD_MS, base);
         if (k.lit) { k.until = now + HOLD_MS; target = raw; }
       } else if (raw < DARK) k.blocked = false;
       if (k.lit && now > k.until && raw < DARK) { k.lit = false; guard.stop(k.id, now); }
@@ -282,10 +290,13 @@ export function createLights(env) {
      eight alive at once; a press while eight are alive starts none). */
   function takePending(now) {
     const list = pending; pending = [];
-    if (cfg.mode !== "ripple" || cfg.still) return;
+    if ((cfg.mode !== "ripple" && cfg.mode !== "afterglow") || cfg.still) return;
+    const most = cfg.mode === "afterglow" ? AFTERGLOW.max : MAX_RIPPLES;
     for (const caps of list) for (const cap of caps) {
       const k = byCap.get(cap);
-      if (!k || ripples.length >= MAX_RIPPLES) continue;
+      if (!k) continue;
+      /* Ripple starts none while its eight are alive; an afterglow drops its oldest. */
+      if (ripples.length >= most) { if (cfg.mode === "ripple") continue; ripples.shift(); }
       ripples.push({ x: k.cx, y: k.cy, t0: now });
     }
   }
@@ -294,13 +305,14 @@ export function createLights(env) {
      ask for a frame. With motion reduced a press is a steady glow on the
      key for a moment, asked of the flash guard first. */
   function press(caps) {
-    if (cfg.mode !== "ripple") return;
+    if (cfg.mode !== "ripple" && cfg.mode !== "afterglow") return;
     if (cfg.still) {
       const now = performance.now();
+      const base = cfg.mode === "afterglow" ? AFTERGLOW.rgb : c1;
       for (const cap of caps) {
         const k = byCap.get(cap);
-        if (!k || isSaturatedRed(c1) || guard.light(k.id, now, 200, c1) === "refuse") continue;
-        paint(k, amax, css(c1));
+        if (!k || isSaturatedRed(base) || guard.light(k.id, now, 200, base) === "refuse") continue;
+        paint(k, amax, css(base));
         const t = setTimeout(() => { stillTimers.delete(t); paint(k, 0, k.css); guard.stop(k.id, performance.now()); }, 200);
         stillTimers.add(t);
       }

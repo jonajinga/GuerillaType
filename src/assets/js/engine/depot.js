@@ -298,6 +298,12 @@ const hasBadge = (p, id) => Array.isArray(p.achievements) && p.achievements.incl
 export const FEATS = Object.freeze({
   "frame-flare": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
   "effect-aurora": { how: "Earned by reaching Legend rank", test: (p) => (Number(obj(obj(p.skill).kept).n) || 0) >= (LEGEND ? LEGEND.n : 12) },
+  /* Keyboard things earned (release K8; the Keyboards part, engine/keyboard-catalog.js): gold keycaps
+     for every lesson of the course, a keyboard for a 100-day streak, and the afterglow light for a
+     spotless run at 80 wpm. Each is the achievement's badge, as the pets' are. */
+  "keyboard-caps-gold": { how: "Earned by clearing every lesson of the course", test: (p) => hasBadge(p, "lesson-500") },
+  "keyboard-streak-100": { how: "Earned with a 100-day streak", test: (p) => hasBadge(p, "streak-100") || longestStreak(p) >= 100 },
+  "keyboard-lights-afterglow": { how: "Earned with a spotless run at 80 wpm", test: (p) => hasBadge(p, "clean-80-100") },
 });
 /* The Revolutionary items this profile has earned. */
 export const featsEarned = (profile) => Object.keys(FEATS).filter((id) => itemById(id) && FEATS[id].test(obj(profile)));

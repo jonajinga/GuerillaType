@@ -24,7 +24,7 @@
    Pure: no DOM, no storage, and the part lookup is handed in, so the
    browser, the account service and the gates read one module. */
 
-import { BUILD_NAMES, cleanSettings, cleanKeyboard, SOLD_LIGHTS } from "./build.js";
+import { BUILD_NAMES, cleanSettings, cleanKeyboard, PART_LIGHTS } from "./build.js";
 
 export const BUILD_MAX = 1024;
 const isId = (v) => typeof v === "string" && /^[a-z0-9-]{1,60}$/.test(v);
@@ -43,9 +43,9 @@ export function cleanPublicBuild(raw, partOf) {
     if (!p || kinds.has(p.kind)) continue;
     kinds.add(p.kind); parts.push(id);
   }
-  /* A sold light that the build does not wear reads as Steady. */
+  /* A sold or earned light that the build does not wear reads as Steady. */
   const mode = settings.light && settings.light.mode;
-  if (SOLD_LIGHTS.includes(mode) && !kinds.has("lights")) { delete settings.light.mode; if (!Object.keys(settings.light).length) delete settings.light; }
+  if (PART_LIGHTS.includes(mode) && !kinds.has("lights")) { delete settings.light.mode; if (!Object.keys(settings.light).length) delete settings.light; }
   const out = { name, settings, parts };
   return JSON.stringify(out).length <= BUILD_MAX ? out : null;
 }

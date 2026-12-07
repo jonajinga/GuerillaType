@@ -22,7 +22,7 @@
 
 import { getActive } from "../profiles.js";
 import { partnerItems } from "../engine/partner-keyboards.js";
-import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES } from "../engine/depot.js";
+import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
 import { kindOf, stepOf, STEPS, placesOf } from "../engine/quarters.js";
 import { placeThing, myKeyboards } from "../social/my-quarters.js";
@@ -50,7 +50,7 @@ const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.make
 export function entriesOf(slot, p) {
   const sec = SECTIONS.find((s) => s.slot === slot);
   if (!sec) return [];
-  return groupItems(sec.group).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: owns(p, it.id), line: lineOf(it) }));
+  return groupItems(sec.group).map((it) => ({ key: it.id, id: it.id, name: it.name, grade: it.grade, mine: owns(p, it.id), line: lineOf(it), ...(FEATS[it.id] ? { earn: FEATS[it.id].how } : {}) }));
 }
 /* The partners' shelf holds what is on sale and what you own, retired or not. */
 const groupItems = (group) => (group === "partners" ? partnerItems().filter((it) => forSale(it, new Date()) || owns(getActive(), it.id)) : ITEMS.filter((it) => it.slot === "keyboard" && it.group === group));
@@ -82,7 +82,7 @@ export function openKeyboard(e, ctx, said = "") {
   const it = itemById(e.key), p = getActive();
   const balance = ctx.balanceNow(), price = priceOf(e);
   const spec = {
-    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, where: it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || "", wide: true,
+    name: e.name, grade: GRADE_NAMES[e.grade] || "", price, priceText: e.earn || "", where: it && it.partner && it.maker ? `Made with ${it.maker}.` : e.line || "", wide: true,
     pic: () => keyboardSvg(e.id, "card", { width: 300 }), line: said, buttons: [], links: [], onClose: ctx.onClose,
   };
   let sale = null;
@@ -95,12 +95,15 @@ export function openKeyboard(e, ctx, said = "") {
     if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
       if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${e.id}` });
+    } else if (!sale.ok && sale.reason === "earned") {
+      spec.note = "Earned things are never sold back.";
     } else if (!sale.ok && sale.reason === "cooldown") {
       spec.note = `Just received in a trade. It can be sold back ${new Date(sale.ready).toDateString() === new Date().toDateString() ? "later today" : `on ${new Date(sale.ready).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`}.`;
     }
   } else {
     spec.state = "Not yours yet";
-    if (!forSale(it, new Date())) spec.line = "Not on sale today.";
+    if (e.earn) { spec.line = `${e.earn}, never sold.`; spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
+    else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
     else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/you/depot/#item-${e.key}` });
     else if (balance < price) {
       spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
@@ -165,8 +168,10 @@ export function mountKeyboards(ctx) {
     return SECTIONS.map((s) => {
       const all = entriesOf(s.slot, p);
       if (!all.length) return null;
-      const fresh = all.filter((e) => !e.mine);
-      return { ...s, shown: [...fresh, ...all.filter((e) => e.mine)], later: [], state: fresh.length ? `${n(fresh.length)} on sale` : "All owned", sig: all.map((e) => e.key).join(",") };
+      const fresh = all.filter((e) => !e.mine && !e.earn);
+      /* What is earned and not yet yours waits under See all, with how it is earned (release K8). */
+      const later = all.filter((e) => !e.mine && e.earn);
+      return { ...s, shown: [...fresh, ...all.filter((e) => e.mine)], later, state: fresh.length ? `${n(fresh.length)} on sale` : "All owned", sig: all.map((e) => e.key).join(",") };
     }).filter(Boolean);
   }
   /* A card, of the gear's own look: the picture, the name, the price or
@@ -181,6 +186,9 @@ export function mountKeyboards(ctx) {
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
       + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
   }
+  /* A thing earned and not yet yours, under See all: its picture, its name and how it is earned. */
+  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art depot-item__art--scene kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="140" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">${htmlEscape(e.earn)}</span></li>`;
   const fill = (d) => fillKeyboards(d);
   const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy: ctx.buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
   /* A card pressed: the one sheet. */
@@ -190,5 +198,5 @@ export function mountKeyboards(ctx) {
     const e = findEntry(b.dataset.buyK || b.dataset.seeK);
     if (e) openKeyboard(e, sheetCtx);
   });
-  return { sections, cardHtml, fill };
+  return { sections, cardHtml, laterHtml, fill };
 }

@@ -102,7 +102,7 @@ export const GROUPS = [
 ];
 export async function catalogFile() {
   const I = await import(join(ART, "keyboards/items.mjs"));
-  const rows = [...I.FORM_ITEMS, ...I.ADDON_ITEMS, ...I.PART_ITEMS].map((k) => ({ id: k.id, name: k.name, group: GROUP[k.kind], grade: k.tier, ...(k.note ? { note: k.note } : {}), def: k.def }));
+  const rows = [...I.FORM_ITEMS, ...I.ADDON_ITEMS, ...I.PART_ITEMS, ...I.UNIQUE_ITEMS, ...I.EARNED_ITEMS].map((k) => ({ id: k.id, name: k.name, group: GROUP[k.kind], grade: k.tier, ...(k.note ? { note: k.note } : {}), def: k.def }));
   for (const r of rows) if (!r.group) throw new Error(`keyboards-art: ${r.id} has no group`);
   const body = JSON.stringify(rows).replace(/\},\{"id"/g, "},\n  {\"id\"").replace(/^\[/, "[\n  ").replace(/\]$/, ",\n]");
   return `/* The keyboards on sale in the Supply Depot (plans/keyboards.md, WQ6):

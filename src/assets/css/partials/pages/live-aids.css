@@ -188,6 +188,20 @@
 .live-kb__lights{pointer-events:none}
 .live-kb__glow{fill:transparent;fill-opacity:0;pointer-events:none}
 .live-kb__under{position:absolute;inset:4px;z-index:-1;border-radius:calc(var(--radius) + 6px);background:var(--accent);filter:blur(16px);opacity:0;pointer-events:none}
+/* WHAT IS ALIVE (release K8; keyboards/alive.js). The daylight's edge light eases
+   to the next color over twenty seconds; the carriage steps along the rail in
+   70 ms and returns in 420 ms; neither moves when the keyboard is held still. */
+.live-kb__under--alive[data-alive="daylight"]{transition:opacity 20s linear,background-color 20s linear}
+.live-kb__carriage{pointer-events:none}
+.live-kb__carriage-rail{fill:var(--fg-1);opacity:.35}
+.live-kb__carriage-head{fill:var(--fg-0);transition:transform 70ms ease-out}
+.live-kb__carriage-head rect{fill:var(--fg-0)}
+.live-kb__carriage[data-return] .live-kb__carriage-head{transition:transform 420ms cubic-bezier(.3,.7,.3,1)}
+.live-kb[data-skin] .live-kb__carriage-rail,.live-kb[data-skin] .live-kb__carriage-head rect{fill:var(--kbs-case-ink)}
+.live-kb[data-still] .live-kb__under--alive,.live-kb[data-still] .live-kb__carriage-head,.live-kb[data-alive-still] .live-kb__under--alive,.live-kb[data-alive-still] .live-kb__carriage-head{transition:none}
+@media (prefers-reduced-motion:reduce){
+  .live-kb__under--alive,.live-kb__carriage-head{transition:none}
+}
 @media (forced-colors:active){
   .live-kb__lights,.live-kb__under{display:none}
 }

@@ -52,7 +52,7 @@
 import { fingerForKey, bucketLabel, NUMPAD_KEYS, keyCellFor, getLayout } from "../engine/layouts.js";
 import { keyboardCaps, keyboardLook, viewBoxFor, homeBumps, KB_LOOK_DEFAULTS, CELL_H, GAP, PITCH_X, PITCH_Y } from "./keyboard-geometry.js";
 import { createFlashGuard } from "./flash-guard.js";
-import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS } from "../keyboards/build.js";
+import { LIGHT_CSS, GLOW, TRAVEL, PRESS, CALM_LIGHTS, GLOW_LIGHTS, PRESS_LIGHTS } from "../keyboards/build.js";
 
 const NS = "http://www.w3.org/2000/svg";
 
@@ -158,7 +158,7 @@ export function setKeyboardStill(on) {
    depth of a press, and the size of a legend. The form, the legend's
    place and the Shift marks are part of the drawing, so they come with
    mountLiveKeyboard's look; the rest is put on the box here. */
-const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", ripple: "static", wave: "static", breathing: "static", cycle: "static", zones: "static", heat: "static", next: "next" };
+const MODE_OF_LIGHT = { off: "static", steady: "static", press: "react", trail: "react", ripple: "static", wave: "static", breathing: "static", cycle: "static", afterglow: "static", zones: "static", heat: "static", next: "next" };
 /* The build as last given, whether a run is going, Calm or Effects, the
    site's switch for stillness, and the keys that run warm (Heat). */
 let buildR = null, runOn = false, calm = true, stillOn = false, heatMap = {};
@@ -219,6 +219,7 @@ function applyLights() {
   const r = buildR, set = r.light.mode, eff = effectiveLight(set, runOn, calm);
   host.dataset.light = eff;
   host.dataset.lightSet = set;
+  applyAlive();
   pressMs = eff === "trail" ? 120 : 180;
   setKeyboardMode(MODE_OF_LIGHT[eff] || "static");
   const under = r.underglow || "";
@@ -240,6 +241,33 @@ function applyLights() {
   }
 }
 
+/* WHAT IS ALIVE (release K8; keyboards/alive.js). A Unique keyboard on the
+   desk of the person's quarters gives the keyboard one live element: lights
+   that follow the time of day, a carriage, or an edge light that beats with
+   the keys. The code that draws it loads the first time one is asked for. In
+   Calm, while a test is going, it holds one still frame, and with motion
+   reduced it holds one everywhere (the same rule as the lights). */
+let alive = null, aliveLoad = null, aliveKind = "";
+export function setKeyboardAlive(kind) {
+  aliveKind = typeof kind === "string" ? kind : "";
+  applyAlive();
+}
+function applyAlive() {
+  const host = document.getElementById("tt-live-keyboard");
+  if (!host) return;
+  if (aliveKind) host.dataset.alive = aliveKind; else host.removeAttribute("data-alive");
+  if (!aliveKind && !alive) return;
+  const cfg = { kind: aliveKind, still: isStill(), rest: calm && runOn, under: !(buildR && buildR.underglow) };
+  if (alive) { alive.configure(cfg); return; }
+  if (aliveLoad) return;
+  aliveLoad = import("../keyboards/alive.js").then((m) => {
+    const h = document.getElementById("tt-live-keyboard");
+    if (!h || !svg) { aliveLoad = null; return; }
+    alive = m.createAlive({ host: h, svg });
+    alive.configure({ kind: aliveKind, still: isStill(), rest: calm && runOn, under: !(buildR && buildR.underglow) });
+  }).catch(() => { aliveLoad = null; });
+}
+
 /* THE PRESS. A key goes down while it is held and comes up when it is let
    go (is-down; live-aids.css moves the cap, the legend and the bump by the
    build's travel in the build's time, and not at all with reduced motion).
@@ -252,12 +280,15 @@ let toDown = [], toUp = [], pressFrame = 0;
 function pressDown(e) {
   if (e.repeat || !svg || caps.size === 0) return;
   const list = caps.get(e.code);
-  if (!list) return;
+  if (!list && !(alive && aliveKind === "carriage")) return;
   const host = document.getElementById("tt-live-keyboard");
   if (!host || host.hidden || notTheTests(e.target)) return;
+  /* A typewriter's carriage moves for a key the drawn board may not show (Backspace). */
+  if (!list) { alive.press(e.code); return; }
   toDown.push(list);
   if (!pressFrame) pressFrame = requestAnimationFrame(flushPress);
-  if (lights && lightCfg && lightCfg.mode === "ripple") lights.press(list);
+  if (alive && aliveKind) alive.press(e.code);
+  if (lights && lightCfg && PRESS_LIGHTS.includes(lightCfg.mode)) lights.press(list);
 }
 function pressUp(e) {
   const list = caps.get(e.code);
@@ -324,7 +355,7 @@ export function setKeyboardHidden(on) {
 export function beginKeyboardVeil() {
   /* The run has begun: in Calm, a light that is not calm rests (in the
      next frame, so the key itself pays nothing). */
-  if (!runOn) { runOn = true; if (buildR && effectiveLight(buildR.light.mode, true, calm) !== buildR.light.mode) requestAnimationFrame(applyLights); }
+  if (!runOn) { runOn = true; if (buildR && effectiveLight(buildR.light.mode, true, calm) !== buildR.light.mode) requestAnimationFrame(applyLights); else if (aliveKind && calm) applyAlive(); }
   if (veil === "armed") hideBoard();
 }
 /* The run is over: the keyboard shows again, as it is between runs. */
@@ -650,6 +681,7 @@ function buildSvg(layoutName) {
   }
   paintArtisan();
   if (lights) lights.rebuild(placedKeys, placedW);
+  if (alive) alive.rebuild();
 }
 
 /* THE ARTISAN KEY (release K5; keyboards/parts.js). One key drawn from the

@@ -208,13 +208,13 @@ console.log("\nkeyboard on — the keypress stays fast with the on-screen keyboa
    handler between is in it. The browser's own event timing reports only
    events over 16 ms, which is too coarse to guard 4. */
 const pctOf = (a, p) => { const s = a.slice().sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * p))] : 0; };
-async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = false, own = [] } = {}) {
+async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = false, own = [], earn = [] } = {}) {
   const page = await browser.newPage({ viewport: { width: 1366, height: 900 } });
   const errors = [];
   page.on("pageerror", (e) => errors.push(String(e)));
   try {
     await page.goto(BASE + "/practice/", { waitUntil: "networkidle" });
-    await page.evaluate(async ({ prefs, desk, learned, own }) => {
+    await page.evaluate(async ({ prefs, desk, learned, own, earn }) => {
       const m = await import("/assets/js/profiles.js");
       const d = desk ? await import("/assets/js/engine/depot.js") : null;
       m.updateActive((pr) => {
@@ -222,12 +222,14 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
         /* A keyboard bought and put on the desk (release 306): the skin is worn. */
         if (desk) { const dep = d.depotOf(pr); d.withPurchase(dep, desk, new Date().toISOString(), 50); pr.depot = dep; pr.preferences.quarters = { ...(pr.preferences.quarters || {}), places: { keyboard: desk } }; }
         /* Lights bought in the Supply Depot (release K6). */
+        /* Afterglow is earned, not bought (release K8): the achievement is in the profile. */
+        if (earn.length) pr.achievements = earn;
         if (own.length) pr.depot = { ...(pr.depot || {}), bought: Object.fromEntries(own.map((id) => [id, { at: "2026-11-01T00:00:00Z", price: 150 }])) };
         /* Every letter learned, as Stats counts it (release 312): the fading keyboard draws them blank. */
         if (learned) { pr.perCharDetail = {}; for (const ch of "abcdefghijklmnopqrstuvwxyz") pr.perCharDetail[ch] = { n: 200, errors: 0, sumMs: 40000, t: 200, tMs: 40000, lastSeen: Date.now(), lastError: null }; }
         return pr;
       });
-    }, { prefs, desk, learned, own });
+    }, { prefs, desk, learned, own, earn });
     await page.goto(BASE + c.url, { waitUntil: "networkidle" });
     await page.waitForSelector(".tt-char", { timeout: 10000 });
     await page.click(".tt-stage").catch(() => {});
@@ -240,6 +242,10 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
       /* The glow layer's own writes (release K6): the lights under the caps are drawn in the frame, so they show here as changes. */
       const lyr = document.querySelector("#tt-live-keyboard-svg .live-kb__lights");
       if (lyr) new MutationObserver((l) => { window.__gw += l.length; }).observe(lyr, { subtree: true, attributes: true });
+      /* What is alive in a Unique keyboard (release K8): its edge light or its carriage, and how often each is written. */
+      window.__aw = 0;
+      const al = document.querySelector("#tt-live-keyboard .live-kb__under--alive, #tt-live-keyboard-svg .live-kb__carriage-head");
+      if (al) new MutationObserver((l) => { window.__aw += l.length; }).observe(al, { attributes: true });
       /* The sounds scheduled (release K4): every source node a key starts. */
       for (const N of [window.AudioBufferSourceNode, window.OscillatorNode]) {
         if (!N) continue;
@@ -282,7 +288,8 @@ async function runKeyboard(c, prefs, { mistakes = true, desk = "", learned = fal
     });
     const sounds = await page.evaluate(() => window.__snd);
     const glow = await page.evaluate(() => ({ writes: window.__gw, layer: !!document.querySelector("#tt-live-keyboard-svg .live-kb__lights"), under: !!document.querySelector("#tt-live-keyboard .live-kb__under") }));
-    return { ...r, ...typed, shown, skinned, sounds, glow, errors, keys: sent.length };
+    const alive = await page.evaluate(() => ({ writes: window.__aw, el: !!document.querySelector("#tt-live-keyboard .live-kb__under--alive, #tt-live-keyboard-svg .live-kb__carriage-head"), kind: (document.getElementById("tt-live-keyboard") || document.body).dataset.alive || "" }));
+    return { ...r, ...typed, shown, skinned, sounds, glow, alive, errors, keys: sent.length };
   } finally {
     await page.close();
   }
@@ -298,12 +305,12 @@ for (const c of KB_CASES) {
   const off = await runKeyboard(c, { showVirtualKeyboard: false }, { mistakes: true }).catch((e) => ({ failed: e.message }));
   /* "fading" is the fading keyboard with every letter learned and the hidden board on (release 312): blank caps, and the board out of sight and back at each mistake. */
   /* "ripple" and "wave" are the busiest of the lights of release K6, bought, at their fastest and brightest with the underglow on and Effects on: a ring from every key typed at about 160 keys a second, and every key's glow redrawn 30 times a second. The keypress costs what it did, the frame callbacks stay under 4 ms, and the glow is drawn. */
-  for (const lights of ["next", "react", "skin", "fading", "sound", "ripple", "wave"]) {
+  for (const lights of ["next", "react", "skin", "fading", "sound", "ripple", "wave", "afterglow", "daylight", "carriage", "rhythm"]) {
     try {
-      const skin = lights === "skin", fading = lights === "fading", sound = lights === "sound", fx = lights === "ripple" || lights === "wave";
-      const deskId = skin ? "keyboard-caps-navy" : sound ? "keyboard-case-walnut" : "";
+      const skin = lights === "skin", fading = lights === "fading", sound = lights === "sound", fx = lights === "ripple" || lights === "wave" || lights === "afterglow", live = lights === "daylight" || lights === "carriage" || lights === "rhythm";
+      const deskId = skin ? "keyboard-caps-navy" : sound ? "keyboard-case-walnut" : live ? `keyboard-alive-${lights}` : "";
       const FX_PREFS = { keyboardEffects: "effects", keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: [`keyboard-lights-${lights}`], settings: { light: { mode: lights, brightness: "bright", speed: "fast", color: "amber", color2: "blue" }, underglow: "green" } }] } };
-      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin || sound ? "react" : fading || fx ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}), ...(sound ? SOUND_PREFS : {}), ...(fx ? FX_PREFS : {}) }, { desk: deskId, learned: fading, own: fx ? [`keyboard-lights-${lights}`] : [] });
+      const on = await runKeyboard(c, { showVirtualKeyboard: true, keyboardMode: skin || sound ? "react" : fading || fx || live ? "next" : lights, keyboardFingerColors: true, keyboardStill: false, ...(fading ? { keyboardLabels: "fading", keyboardHidden: true } : {}), ...(sound ? SOUND_PREFS : {}), ...(fx ? FX_PREFS : {}), ...(live ? { keyboardEffects: "effects" } : {}) }, { desk: deskId, learned: fading, own: fx && lights !== "afterglow" ? [`keyboard-lights-${lights}`] : [], earn: lights === "afterglow" ? ["clean-80-100"] : [] });
       const perKey = on.reads / on.keys, perKeyOff = off.reads != null ? off.reads / off.keys : 0;
       const hs = on.hs.slice(1), p99 = pctOf(hs, 0.99), raf99 = pctOf(on.raf, 0.99);
       /* Layout reads: the keyboard adds none. The text's own, with a wrong key now and then, are in the off run too. */
@@ -312,6 +319,8 @@ for (const c of KB_CASES) {
       if (!(on.shown > 0 && on.marks >= 2)) why.push("the keyboard was not drawn with its bumps");
       if (deskId && on.skinned !== deskId) why.push(`the desk keyboard's skin was not on (${on.skinned || "none"})`);
       if (!deskId && on.skinned) why.push("a skin was on with no keyboard on the desk");
+      /* A Unique keyboard on the desk draws its live element, and with Effects on it is written while keys are typed (the carriage and the beat; daylight is still between its minutes). */
+      if (live && !(on.alive.el && on.alive.kind === lights && (lights === "daylight" || on.alive.writes > 10))) why.push(`the live element was not drawn or did not move (${JSON.stringify(on.alive)})`);
       if (fx && !(on.glow.layer && on.glow.under && on.glow.writes > 20)) why.push(`the glow was not drawn (${JSON.stringify(on.glow)})`);
       /* Each right key starts a handful of nodes (at least two); a key coming up, a few more. */
       if (sound && !(on.sounds >= on.keys * 2)) why.push(`Your keyboard made ${on.sounds} sounds for ${on.keys} keys`);

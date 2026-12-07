@@ -548,15 +548,20 @@ if (B && built) {
         for (let i = 0, n = await ksums.count(); i < n; i++) {
           if (!(await p.locator("[data-depot-keyboards] .depot-sec").nth(i).evaluate((x) => x.open))) await ksums.nth(i).click();
         }
-        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 43, null, { timeout: 15000 }).catch(() => {});
+        await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 49, null, { timeout: 15000 }).catch(() => {});
         const kb = await p.evaluate(() => ({
           shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
           heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent),
           cards: document.querySelectorAll("[data-depot-keyboards] .depot-item").length,
           art: document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length,
           buys: [...document.querySelectorAll("[data-depot-keyboards] [data-buy-k]")].every((b) => /^Buy .+ for (50|150|400) GuerillaCoin$/.test(b.getAttribute("aria-label"))),
+          later: [...document.querySelectorAll("[data-depot-keyboards] .depot-later__item")].map((li) => `${li.querySelector(".depot-item__name").textContent}: ${li.querySelector(".depot-later__when").textContent}`),
+          earnedBuy: document.querySelectorAll('[data-depot-keyboards] [data-buy-k="keyboard-caps-gold"], [data-depot-keyboards] [data-buy-k="keyboard-streak-100"], [data-depot-keyboards] [data-buy-k="keyboard-lights-afterglow"]').length,
+          uniqueBuys: ["daylight", "carriage", "rhythm"].map((a) => (document.querySelector(`[data-buy-k="keyboard-alive-${a}"]`) || {}).ariaLabel || ""),
         }));
-        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats" && kb.cards === 43 && kb.art === 43 && kb.buys, "Keyboards holds ten shelves and 43 keyboards, each drawn, each Buy named for its price", JSON.stringify(kb));
+        chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats" && kb.cards === 46 && kb.art === 49 && kb.buys, "Keyboards holds ten shelves and 46 keyboards on sale, each drawn, each Buy named for its price, and three earned things drawn under See all", JSON.stringify(kb));
+        /* Release K8: three Unique keyboards at 400, and three things earned, never sold, each with how to earn it and no Buy. */
+        chk(kb.uniqueBuys.every((l) => /for 400 GuerillaCoin$/.test(l)) && kb.uniqueBuys.length === 3 && kb.earnedBuy === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with a 100-day streak|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));
         /* Keyboards made with partners (release 307, WQ8): with accounts, the list is read when the page loads and a shelf of its own appears, the maker's name only on the keyboard's own sheet; with accounts off, nothing is asked and nothing shows. Only the made-up maker of art/keyboards/partners is used. */
         {
           const fx = JSON.parse(readFileSync(join(ROOT, "art/keyboards/partners/example-keyworks-basecamp.json"), "utf8"));

@@ -65,12 +65,12 @@ import { getLessonById, lessonText, loadCourseOrder, loadLessons, reviewText, ke
 import { weakestKeys } from "../engine/weak-keys.js";
 import { passRule, missedRule, lessonPassed, nextInCourse, courseNumber, isRetiredLesson, RETIRED_LINE, reviewAfter } from "../engine/course.js";
 import { buildSourceText, evaluateGoal, challengeRules, sourceLists, sourceCount, streamPool, drillOutcome } from "../engine/challenge-runner.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, setKeyboardMode, setKeyboardSize, setKeyboardStill, setKeyboardSkin, markMistake, setKeyboardFade, setKeyboardHidden, beginKeyboardVeil, endKeyboardVeil, setKeyboardBuild, setKeyboardEffects, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
 import { resolveBuild, buildLook, keepsPlain } from "../keyboards/build.js";
 import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
-import { skinNow, skinLater } from "../keyboards/skin.js";
+import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -4022,6 +4022,8 @@ function startEngine(target) {
     const wear = skinNow(freshProfile);
     setKeyboardSkin(wear);
     if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
+    /* What is alive in the keyboard on the desk, if it is a Unique one (release K8; keyboards/alive.js). */
+    setKeyboardAlive(aliveOf(freshProfile));
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);

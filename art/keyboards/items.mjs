@@ -12,7 +12,7 @@
    and the tilt stand are free settings (decided in phase 6), and so is
    the layout. The hands' items (hands.mjs) are sold here too. */
 
-import { FORMS, FORM_IDS, PRICE, PROFILES, VOICES, MATS, LIGHTS } from "./kit.mjs";
+import { FORMS, FORM_IDS, PRICE, PROFILES, VOICES, MATS, LIGHTS, ALIVE } from "./kit.mjs";
 import { HAND_ITEMS } from "./hands.mjs";
 import { KEYBOARD } from "../slots/items.mjs";
 
@@ -29,10 +29,24 @@ const PLAIN = { form: "60", keycaps: { colorway: null } };
 export const PART_ITEMS = [
   ...["sculpted", "round"].map((p) => ({ id: `keyboard-profile-${p}`, kind: "Profile", name: `Keycap profile, ${p}`, tier: "rare", price: PRICE.rare, note: PROFILES[p].note, def: { ...PLAIN, profile: p } })),
   ...["deep", "quiet", "typewriter"].map((v) => ({ id: `keyboard-voice-${v}`, kind: "Voice", name: `Voice, ${v}`, tier: "rare", price: PRICE.rare, note: VOICES[v].note, def: { ...PLAIN, voice: v } })),
-  ...Object.keys(LIGHTS).map((m) => ({ id: `keyboard-lights-${m}`, kind: "Lights", name: `Lights, ${LIGHTS[m].name.toLowerCase()}`, tier: "rare", price: PRICE.rare, note: LIGHTS[m].note, def: { ...PLAIN, lights: { mode: m } } })),
+  ...Object.keys(LIGHTS).filter((m) => !LIGHTS[m].earned).map((m) => ({ id: `keyboard-lights-${m}`, kind: "Lights", name: `Lights, ${LIGHTS[m].name.toLowerCase()}`, tier: "rare", price: PRICE.rare, note: LIGHTS[m].note, def: { ...PLAIN, lights: { mode: m } } })),
   ...Object.keys(MATS).map((m) => ({ id: `keyboard-mat-${m}`, kind: "Desk mat", name: `Desk mat, ${MATS[m].name.toLowerCase()}`, tier: "standard", price: PRICE.standard, def: { ...PLAIN, mat: m } })),
 ];
 export const HAND_DEPOT = Object.entries(HAND_ITEMS).map(([id, h]) => ({ id: `hands-${id}`, kind: "Hands", name: h.name, tier: h.grade, price: PRICE[h.grade], note: h.note, season: h.season, item: id }));
 /* The feel of a keyboard's press (the live keyboard's motion and the
    desk's sound): each form has one by default; a partner board names its own. */
 export const FEEL = { 60: "tactile", 75: "tactile", tkl: "linear", full: "linear", split: "tactile", ortho: "linear", typewriter: "clicky" };
+
+/* Unique keyboards (release K8): a whole keyboard with something alive in it,
+   400 GuerillaCoin each. The definition names the live element (`alive`);
+   keyboards/alive.js draws it in the browser. */
+export const UNIQUE_ITEMS = Object.entries(ALIVE).map(([a, v]) => ({ id: v.id, kind: "Keyboard", name: `Keyboard, ${v.name.toLowerCase()}`, tier: "unique", price: PRICE.unique, note: v.note, def: { form: v.form, keycaps: { colorway: v.colorway }, ...(v.material ? { case: { material: v.material } } : {}), alive: a } }));
+/* Earned and never sold (release K8): each has the achievement that earns it
+   (src/assets/js/engine/depot.js FEATS) and no price. Gold keycaps for
+   clearing every lesson of the course, a keyboard for a hundred-day streak,
+   and a lights mode for a spotless run at 80 wpm. */
+export const EARNED_ITEMS = [
+  { id: "keyboard-caps-gold", kind: "Keycap set", name: "Keycaps, gold", tier: "revolutionary", price: null, note: "Gold caps for the whole course.", def: { form: "60", keycaps: { colorway: "gold" } } },
+  { id: "keyboard-streak-100", kind: "Keyboard", name: "Keyboard, the hundred-day board", tier: "revolutionary", price: null, note: "A split board in graphite and gold, for a hundred days in a row.", def: { form: "split", keycaps: { colorway: "gold" }, case: { material: "graphite" } } },
+  { id: "keyboard-lights-afterglow", kind: "Lights", name: "Lights, afterglow", tier: "revolutionary", price: null, note: LIGHTS.afterglow.note, def: { ...PLAIN, lights: { mode: "afterglow" } } },
+];

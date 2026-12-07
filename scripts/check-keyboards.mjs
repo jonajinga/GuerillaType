@@ -71,17 +71,26 @@ const chk = (ok, msg, detail = "") => { count++; if (ok) console.log(`ok   ${msg
 /* ---- B. the keyboards on sale ---- */
 const I = await import("../art/keyboards/items.mjs");
 {
-  const source = [...I.FORM_ITEMS, ...I.ADDON_ITEMS, ...I.PART_ITEMS];
-  chk(KEYBOARDS.length === 43 && KEYBOARDS.length === source.length, `43 keyboards on sale, the boards, add-ons and parts of art/keyboards/items.mjs (${KEYBOARDS.length})`);
+  const source = [...I.FORM_ITEMS, ...I.ADDON_ITEMS, ...I.PART_ITEMS, ...I.UNIQUE_ITEMS, ...I.EARNED_ITEMS];
+  chk(KEYBOARDS.length === 49 && KEYBOARDS.length === source.length, `49 keyboards, the boards, add-ons, parts, three Unique keyboards and three earned things of art/keyboards/items.mjs (${KEYBOARDS.length})`);
   chk(new Set(KEYBOARDS.map((k) => k.id)).size === KEYBOARDS.length, "every keyboard has an id of its own");
   chk(KEYBOARDS.every((k) => !/^hands-/.test(k.id)) && I.HAND_DEPOT.length === 6, "the six pairs of hands are not sold: a desk has no place for them");
   const groups = new Set(KEYBOARD_GROUPS.map((g) => g.id));
   chk(KEYBOARDS.every((k) => groups.has(k.group)), "every keyboard is in one of the ten groups", KEYBOARDS.filter((k) => !groups.has(k.group)).map((k) => k.id).join(", "));
   chk(KEYBOARD_GROUPS.every((g) => KEYBOARDS.some((k) => k.group === g.id)), "no group is empty (an empty shelf is not shown)");
-  const wrong = KEYBOARDS.filter((k) => { const it = D.itemById(k.id); return !it || it.slot !== "keyboard" || it.grade !== k.grade || D.priceOf(it) !== D.PRICES[k.grade] || !D.SOLD_GRADES.includes(it.grade) || !D.forSale(it, new Date("2026-12-06")); });
-  chk(!wrong.length, "each is a Depot item of the Keyboard slot, on sale, priced by its grade", wrong.map((k) => k.id).join(", "));
-  chk(KEYBOARDS.every((k) => (k.grade === "standard" ? 50 : k.grade === "rare" ? 150 : 400) === D.priceOf(D.itemById(k.id))), "Standard 50, Rare 150, Unique 400");
-  chk(KEYBOARDS.every((k) => k.grade !== "revolutionary") && !KEYBOARDS.some((k) => k.season), "none is earned and none waits for a season");
+  const sold = KEYBOARDS.filter((k) => k.grade !== "revolutionary"), earned = KEYBOARDS.filter((k) => k.grade === "revolutionary");
+  const wrong = sold.filter((k) => { const it = D.itemById(k.id); return !it || it.slot !== "keyboard" || it.grade !== k.grade || D.priceOf(it) !== D.PRICES[k.grade] || !D.SOLD_GRADES.includes(it.grade) || !D.forSale(it, new Date("2026-12-06")); });
+  chk(!wrong.length, "each one sold is a Depot item of the Keyboard slot, on sale, priced by its grade", wrong.map((k) => k.id).join(", "));
+  chk(sold.every((k) => (k.grade === "standard" ? 50 : k.grade === "rare" ? 150 : 400) === D.priceOf(D.itemById(k.id))), "Standard 50, Rare 150, Unique 400");
+  /* release K8: three things are earned, never sold, each by an achievement the site has */
+  const ACH = await import("../src/assets/js/engine/achievement-ids.js");
+  chk(earned.map((k) => k.id).join() === "keyboard-caps-gold,keyboard-streak-100,keyboard-lights-afterglow" && earned.every((k) => { const it = D.itemById(k.id); return it && it.slot === "keyboard" && it.grade === "revolutionary" && D.priceOf(it) === null && !D.forSale(it, new Date("2026-12-06")) && D.FEATS[k.id] && D.FEATS[k.id].how && !k.season; }), "three things are earned and never sold: gold keycaps, the hundred-day board and the afterglow light, each with a feat");
+  chk(!KEYBOARDS.some((k) => k.season), "none waits for a season");
+  const badge = (id) => ({ achievements: [id] });
+  chk(D.FEATS["keyboard-caps-gold"].test(badge("lesson-500")) && !D.FEATS["keyboard-caps-gold"].test({}) && D.FEATS["keyboard-streak-100"].test(badge("streak-100")) && !D.FEATS["keyboard-streak-100"].test(badge("streak-60")) && D.FEATS["keyboard-lights-afterglow"].test(badge("clean-80-100")) && !D.FEATS["keyboard-lights-afterglow"].test(badge("clean-60-100")), "gold caps come with lesson-500, the board with streak-100 and the afterglow with clean-80-100, and not with the next one down");
+  chk(["lesson-500", "streak-100", "clean-80-100"].every((id) => ACH.ACHIEVEMENT_IDS.includes(id)), "the three achievements exist (no new achievement is added)");
+  chk(D.ownedIds(badge("lesson-500")).includes("keyboard-caps-gold") && !D.ownedIds({}).includes("keyboard-caps-gold") && D.owns(badge("streak-100"), "keyboard-streak-100"), "earning the achievement is owning the thing, and nothing else is");
+  chk(D.sellable(badge("lesson-500"), "keyboard-caps-gold").ok === false && D.sellable(badge("lesson-500"), "keyboard-caps-gold").reason === "earned", "an earned keyboard thing is never sold back");
   chk(D.SLOTS.some((s) => s.id === "keyboard"), "the Depot has a Keyboard slot");
   const owned = KEYBOARDS.map((k) => k.id);
   chk(D.cleanWorn(owned, owned).length === 0, "a keyboard is never worn: cleanWorn leaves every one out");
@@ -206,15 +215,15 @@ const I = await import("../art/keyboards/items.mjs");
   const B = await import("../src/assets/js/keyboards/build.js");
   const kinds = {};
   for (const p of P.PARTS) (kinds[p.kind] ||= []).push(p.id);
-  chk(P.PART_KINDS.every((k) => kinds[k] && kinds[k].length) && Object.keys(kinds).length === 9 && kinds.lights && kinds.lights.length === 3, "there are nine kinds of part (eight rows in the Parts list, and the lights, chosen as a mode), each with something in it", JSON.stringify(Object.keys(kinds)));
-  chk(P.PARTS.length === 36 && KEYBOARDS.filter((k) => k.group === "boards").every((k) => !P.partOf(k.id)), "36 parts (the 24 add-ons that are parts and the twelve new ones), and a form is a whole keyboard, never a part", String(P.PARTS.length));
-  const fresh = (kind) => KEYBOARDS.filter((k) => ({ profiles: "profile", voices: "voice", mats: "mat", lights: "lights" })[k.group] === kind);
+  chk(P.PART_KINDS.every((k) => kinds[k] && kinds[k].length) && Object.keys(kinds).length === 9 && kinds.lights && kinds.lights.length === 4, "there are nine kinds of part (eight rows in the Parts list, and the lights, chosen as a mode), each with something in it", JSON.stringify(Object.keys(kinds)));
+  chk(P.PARTS.length === 38 && KEYBOARDS.filter((k) => k.group === "boards").every((k) => !P.partOf(k.id)), "38 parts (the 24 add-ons that are parts, the twelve new ones, and the two earned: gold keycaps and the afterglow), and a form is a whole keyboard, never a part", String(P.PARTS.length));
+  const fresh = (kind) => KEYBOARDS.filter((k) => k.grade !== "revolutionary" && ({ profiles: "profile", voices: "voice", mats: "mat", lights: "lights" })[k.group] === kind);
   const price = (list) => list.every((k) => D.priceOf(D.itemById(k.id)) === (k.grade === "rare" ? 150 : 50));
   chk(fresh("profile").length === 2 && fresh("profile").every((k) => k.grade === "rare") && price(fresh("profile")) && ["sculpted", "round"].every((p) => fresh("profile").some((k) => k.def.profile === p)), "profiles: Sculpted and Round, Rare, 150 (Low is the free default)");
   chk(fresh("voice").length === 3 && fresh("voice").every((k) => k.grade === "rare") && price(fresh("voice")) && ["deep", "quiet", "typewriter"].every((v) => fresh("voice").some((k) => k.def.voice === v)), "voices: Deep, Quiet and Typewriter, Rare, 150");
   chk(fresh("lights").length === 3 && fresh("lights").every((k) => k.grade === "rare") && price(fresh("lights")) && ["ripple", "wave", "cycle"].every((m) => fresh("lights").some((k) => k.def.lights.mode === m && k.id === `keyboard-lights-${m}`)) && JSON.stringify(B.SOLD_LIGHTS) === '["ripple","wave","cycle"]', "lights: Ripple, Wave and Color cycle, Rare, 150, and the three the build treats as sold");
   chk(fresh("mat").length === 4 && fresh("mat").every((k) => k.grade === "standard") && price(fresh("mat")), "desk mats: four, Standard, 50");
-  chk(KEYBOARDS.filter((k) => ["profiles", "voices", "mats", "lights"].includes(k.group)).every((k) => D.refundOf(D.itemById(k.id)) === D.priceOf(D.itemById(k.id)) / 2), "each new part sells back at half");
+  chk(KEYBOARDS.filter((k) => ["profiles", "voices", "mats", "lights"].includes(k.group) && k.grade !== "revolutionary").every((k) => D.refundOf(D.itemById(k.id)) === D.priceOf(D.itemById(k.id)) / 2), "each new part sells back at half");
   const mats = fresh("mat").map((k) => KIT.MATS[k.def.mat]);
   const lowOnBoth = mats.every((m) => ["#FFFFFF", "#111111"].every((g) => contrast(m.color, g) >= 1.2));
   chk(mats.length === 4 && lowOnBoth, "a mat's color is its own, with a rim of ink to read on light and dark paper");
@@ -241,7 +250,7 @@ const I = await import("../art/keyboards/items.mjs");
   const drawn = [];
   for (const th of ["light", "dark"]) {
     const base = V.depotCard({ ...plainDef }, { th, width: 140 });
-    for (const k of KEYBOARDS.filter((x) => ["profiles", "voices", "mats", "lights"].includes(x.group))) {
+    for (const k of KEYBOARDS.filter((x) => ["profiles", "voices", "mats", "lights"].includes(x.group) && x.grade !== "revolutionary")) {
       const svg = V.depotCard({ ...k.def, id: k.id }, { th, width: 140 });
       drawn.push([k.id, th, svg !== base && !/NaN|undefined/.test(svg), k.group === "voices" ? /kb-voice-mark/.test(svg) : k.group === "lights" ? /kb-lights-glow/.test(svg) : true]);
     }
@@ -253,6 +262,64 @@ const I = await import("../art/keyboards/items.mjs");
   chk(new Set(glows).size === 3, "the three lights have three different glows");
   const deskMat = V.desk({ ...plainDef, mat: "navy" }, { th: "light", roomPx: 800 }).svg;
   chk(/#2F4A78/i.test(deskMat) && !/#2F4A78/i.test(V.desk({ ...plainDef }, { th: "light", roomPx: 800 }).svg), "a desk mat lies under the board on the desk");
+}
+
+const P0 = await import("../src/assets/js/keyboards/parts.js");
+/* ---- G. Unique keyboards, and what is alive in them (release K8) ---- */
+{
+  const B = await import("../src/assets/js/keyboards/build.js");
+  const A = await import("../src/assets/js/keyboards/alive.js");
+  const SK = await import("../src/assets/js/keyboards/skin.js");
+  const F = await import("../src/assets/js/viz/flash-guard.js");
+  const schema = JSON.parse(readFileSync(join(ROOT, "art/keyboards/schema.json"), "utf8"));
+  const uniq = KEYBOARDS.filter((k) => k.grade === "unique" && k.def.alive);
+  chk(uniq.map((k) => k.def.alive).join() === "daylight,carriage,rhythm" && uniq.every((k) => k.group === "boards" && D.priceOf(D.itemById(k.id)) === 400 && D.refundOf(D.itemById(k.id)) === 200 && D.forSale(D.itemById(k.id), new Date("2026-12-06"))), "three Unique keyboards at 400 GuerillaCoin, in the Boards shelf, selling back at half: daylight, a carriage typewriter and a rhythm board");
+  chk(JSON.stringify(schema.properties.alive.enum) === JSON.stringify(B.ALIVE_KINDS) && JSON.stringify(Object.keys(KIT.ALIVE)) === JSON.stringify(B.ALIVE_KINDS), "the schema, the kit and the site name the same three live elements");
+  chk(uniq.every((k) => !P0.partOf(k.id)), "a Unique keyboard is a whole keyboard, never a part");
+  chk(uniq.every((k) => !/\b(calm|gate|deploy|ceiling)\b/i.test(k.name + (k.note || ""))) && uniq.every((k) => /^[A-Za-z, -]+$/.test(k.name) && !/[\u2013\u2014]/.test(k.note || "")), "their names and lines are plain words, with no dash");
+  /* the three draw, still, on a card, the desk and the stand, in both themes and every layout */
+  const bad = [];
+  let n = 0;
+  for (const k of uniq) for (const th of ["light", "dark"]) for (const layout of Object.keys(V.LAYOUT_NAME)) {
+    const def = { ...k.def, id: k.id }, plain = { ...def }; delete plain.alive;
+    const card = V.depotCard(def, { th, layout, width: 300 }), desk = V.desk(def, { th, roomPx: 800, layout }).svg, show = V.showcase(def, { th, layout }).svg;
+    const mark = new RegExp(k.def.alive === "carriage" ? "kb-carriage" : `kb-alive--${k.def.alive}`);
+    n++;
+    if (![card, desk, show].every((x) => !/NaN|undefined/.test(x)) || !mark.test(card) || !(k.def.alive === "carriage" ? /kb-carriage/.test(desk) && /kb-carriage/.test(show) : /ka-/.test(desk) && /ka-/.test(show)) || card === V.depotCard(plain, { th, layout, width: 300 })) bad.push(`${k.id} ${th} ${layout}`);
+    const ids = [...card.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]);
+    if (new Set(ids).size !== ids.length) bad.push(`${k.id} ${th} ${layout} ids`);
+  }
+  chk(n === 3 * 2 * 8 && !bad.length, `each draws its live element, held still, on its card, the desk and the stand, in both themes and eight layouts (${n} drawings)`, bad.slice(0, 5).join("; "));
+  const partCard = (id) => V.depotCard({ ...KEYBOARDS.find((k) => k.id === id).def, id }, { th: "light", width: 300 });
+  chk(["keyboard-caps-gold", "keyboard-streak-100", "keyboard-lights-afterglow"].every((id) => !/NaN|undefined/.test(partCard(id)) && partCard(id).length > 400), "the three earned things draw on a card");
+  chk(KIT.colorsOf({ form: "60", keycaps: { colorway: "gold" } }, "light").legend.a && ["light", "dark"].every((th) => { const C = KIT.colorsOf({ form: "60", keycaps: { colorway: "gold" } }, th); return ["a", "m", "x"].every((kd) => contrast(C.legend[kd], C[kd][1]) >= 4.5); }), "gold keycaps keep their legends at 4.5 to 1 in both themes");
+  /* daylight: a cool dawn, a bright day, a warm dusk, a dim night; slow; never red */
+  const at = (h, m = 0) => A.dayLight(new Date(2026, 11, 6, h, m));
+  const dawn = at(6, 30), day = at(12), dusk = at(18, 30), night = at(2);
+  chk(dawn.rgb[2] > dawn.rgb[0] + 40 && day.share === 1 && day.rgb[0] > 200 && dusk.rgb[0] > dusk.rgb[2] + 80 && night.share < 0.5 && night.rgb[2] > night.rgb[0], "daylight is a cool dawn, a bright day, a warm dusk and a dim night", JSON.stringify({ dawn, dusk }));
+  let worstStep = 0, anyRed = false, over = 0;
+  let prev = at(0, 0);
+  for (let m = 1; m <= 24 * 60; m++) {
+    const c = at(Math.floor(m / 60) % 24, m % 60), d = Math.max(...c.rgb.map((v, i) => Math.abs(v - prev.rgb[i])), Math.abs(c.share - prev.share) * 255);
+    if (m < 24 * 60) worstStep = Math.max(worstStep, d);
+    if (F.isSaturatedRed(c.rgb)) anyRed = true;
+    if (0.45 * c.share > 0.45 + 1e-9) over++;
+    prev = c;
+  }
+  chk(worstStep <= 14 && !anyRed && !over, `it changes at most ${worstStep.toFixed(1)} of 255 in a minute, is never a saturated red and never above 45 percent`, worstStep);
+  chk(A.dayLight(new Date(2026, 11, 6, 23, 59)).share >= 0.4 && A.dayName(new Date(2026, 11, 6, 3)) === "night" && A.dayName(new Date(2026, 11, 6, 7)) === "dawn" && A.dayName(new Date(2026, 11, 6, 12)) === "day" && A.dayName(new Date(2026, 11, 6, 19)) === "dusk", "the part of the day is named for a screen reader");
+  /* the carriage */
+  chk(A.LINE === 52 && A.prints("KeyA") && A.prints("Space") && A.prints("Digit4") && !A.prints("Enter") && !A.prints("ShiftLeft") && !A.prints("Backspace") && !A.prints("ArrowLeft"), "the carriage steps for the keys that print, not for Shift, Backspace, Enter or the arrows, a line is 52");
+  /* the rhythm */
+  chk(A.beatRate(0) === 0.5 && A.beatRate(1000) === 1.5 && A.beatRate(2) <= A.beatRate(5) && A.beatRate(5) <= A.beatRate(9) && A.BEAT.max <= 1.5 && A.BEAT.max < F.MAX_FLASHES_PER_SECOND, "the beat follows the keys but is never faster than a beat and a half a second, under the three a second of the guidelines");
+  /* worn by the desk */
+  const id = "keyboard-alive-daylight";
+  const prof = { preferences: { quarters: { places: { keyboard: id } } }, depot: { bought: { [id]: { at: "2026-11-01T00:00:00Z", price: 400 } } } };
+  chk(SK.aliveOf(prof) === "daylight" && SK.aliveOf({ ...prof, preferences: { ...prof.preferences, plainKeyboard: true } }) === "" && SK.aliveOf({ preferences: {} }) === "" && SK.aliveOf({ preferences: { quarters: { places: { keyboard: id } } } }) === "", "the keyboard on the desk gives its live element, only while it is owned, and Use the plain keyboard turns it off");
+  chk(["rhythm", "carriage"].every((a) => SK.aliveOf({ ...prof, preferences: { quarters: { places: { keyboard: `keyboard-alive-${a}` } } }, depot: { bought: { [`keyboard-alive-${a}`]: { at: "2026-11-01T00:00:00Z", price: 400 } } } }) === a), "each of the other two is given the same way");
+  /* afterglow is a light a build wears only while it is owned */
+  const r = (worn) => B.resolveBuild({}, { id: "b1", name: "Everyday", parts: [], settings: { light: { mode: "afterglow" } } }, worn).light.mode;
+  chk(r({ values: { lights: "afterglow" } }) === "afterglow" && r({ values: {} }) === "steady" && B.EARNED_LIGHTS.join() === "afterglow" && B.PART_LIGHTS.join() === "ripple,wave,cycle,afterglow" && !B.CALM_LIGHTS.includes("afterglow") && B.GLOW_LIGHTS.includes("afterglow"), "Afterglow is worn only while it is owned, is a glow light, and rests in Calm");
 }
 
 console.log(`\ncheck-keyboards: ${count - bad} of ${count} checks passed`);

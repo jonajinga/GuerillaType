@@ -29,7 +29,7 @@
       "type": "object", "additionalProperties": false,
       "description": "Either a colorway of the site's (null for the logo's ink and paper, which follows the viewer's theme), or colors of the maker's own. Every legend is held to 3:1 against its cap: one that is not is drawn in near black or near white instead.",
       "properties": {
-        "colorway": { "enum": [null, "olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon"] },
+        "colorway": { "enum": [null, "olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon", "gold"] },
         "alphas": { "$ref": "#/$defs/color" }, "mods": { "$ref": "#/$defs/color" }, "accent": { "$ref": "#/$defs/color" }, "space": { "$ref": "#/$defs/color" },
         "legend": { "$ref": "#/$defs/color" }, "modLegend": { "$ref": "#/$defs/color" }, "accentLegend": { "$ref": "#/$defs/color" },
         "rows": { "type": "object", "description": "A color for every letter key of a row, by row number from the top of the main block (0 the number row).", "propertyNames": { "pattern": "^[0-5]$" }, "additionalProperties": { "$ref": "#/$defs/color" } },
@@ -51,7 +51,8 @@
     },
     "profile": { "enum": ["low", "sculpted", "round"], "default": "low", "description": "The shape of the keycaps (release K5): Low is the site's own; Sculpted sets each row at its own height; Round is tall with round tops." },
     "voice": { "enum": ["deep", "quiet", "typewriter"], "description": "How the keys sound, from the site's own voices (the sound is synthesized in the browser; the definition only names it)." },
-    "lights": { "type": "object", "additionalProperties": false, "required": ["mode"], "properties": { "mode": { "enum": ["ripple", "wave", "cycle"], "description": "A light of the site's own that is sold (release K6): a ring from each key, a wave of two colors, a slow cycle of color. The lights are drawn in the browser; the definition only names the mode." } } },
+    "lights": { "type": "object", "additionalProperties": false, "required": ["mode"], "properties": { "mode": { "enum": ["ripple", "wave", "cycle", "afterglow"], "description": "A light of the site's own that is sold (release K6): a ring from each key, a wave of two colors, a slow cycle of color. The lights are drawn in the browser; the definition only names the mode." } } },
+    "alive": { "enum": ["daylight", "carriage", "rhythm"], "description": "Something alive in a whole keyboard (release K8): lights that follow the time of day on the person's clock, a typewriter's carriage that moves as keys are pressed and returns with a bell, or an underglow that beats with the rhythm of the keys. It is drawn in the browser (keyboards/alive.js); the definition only names it, and a picture of it holds still." },
     "mat": { "enum": ["olive", "navy", "sand", "charcoal"], "description": "A desk mat under the board, one of the site's four." },
     "feel": { "enum": ["clicky", "tactile", "linear"], "description": "How a key's press moves on the live keyboard and how it sounds on the desk." },
     "light": { "$ref": "#/$defs/color", "description": "The soft light under a pressed key; the accent keys' color when left out." },

@@ -46,7 +46,7 @@ export function validate(d) {
   if (d.maker && d.maker.plate) { const pl = d.maker.plate; if (!pl.text || pl.text.length > 20 || !/^[A-Za-z0-9 &.'-]+$/.test(pl.text)) err.push("maker.plate.text: up to 20 letters, digits, spaces and & . ' -"); }
   if (d.feel && !P.feel.enum.includes(d.feel)) err.push("feel");
   if (d.lights !== undefined) { allowed(d.lights, P.lights.properties, "lights"); if (!P.lights.properties.mode.enum.includes(d.lights && d.lights.mode)) err.push("lights.mode"); }
-  for (const f of ["profile", "voice", "mat"]) if (d[f] !== undefined && !P[f].enum.includes(d[f])) err.push(f);
+  for (const f of ["profile", "voice", "mat", "alive"]) if (d[f] !== undefined && !P[f].enum.includes(d[f])) err.push(f);
   if (!P.grade.enum.includes(d.grade)) err.push("grade");
   if (d.grade === "earned") { if (!d.earn || !d.earn.how) err.push("an earned keyboard says how in earn.how"); if (d.price != null) err.push("an earned keyboard has no price"); }
   else if (![50, 150, 400].includes(d.price)) err.push("price must be 50, 150 or 400 GuerillaCoin, by grade");

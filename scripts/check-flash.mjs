@@ -263,8 +263,9 @@ for (const theme of ["light", "dark"]) {
    the same run at 20 keys a second, right and wrong, with every glow (the
    soft layer under each cap, and the underglow behind the board) read frame
    by frame as the color it makes over the page's paper. */
-const NEW_MODES = ["ripple", "wave", "breathing", "cycle", "zones", "heat"];
-const SOLD = { ripple: "keyboard-lights-ripple", wave: "keyboard-lights-wave", cycle: "keyboard-lights-cycle" };
+const NEW_MODES = ["ripple", "wave", "breathing", "cycle", "afterglow", "zones", "heat"];
+/* Afterglow (release K8) is earned, not bought: the achievement that earns it is put in the profile. */
+const SOLD = { ripple: "keyboard-lights-ripple", wave: "keyboard-lights-wave", cycle: "keyboard-lights-cycle", afterglow: "keyboard-lights-afterglow" };
 const GLOW_SAMPLER = () => {
   const glows = [...document.querySelectorAll("#tt-live-keyboard-svg .live-kb__glow")];
   const under = document.querySelector("#tt-live-keyboard .live-kb__under");
@@ -318,7 +319,8 @@ async function setBuild(p, mode, extra = {}) {
   await p.evaluate(async ({ mode, sold, stats, extra }) => {
     const m = await import("/assets/js/profiles.js");
     m.updateActive((pr) => {
-      pr.depot = { ...(pr.depot || {}), bought: sold ? { [sold]: { at: "2026-11-01T00:00:00Z", price: 150 } } : {} };
+      pr.depot = { ...(pr.depot || {}), bought: sold && sold !== "keyboard-lights-afterglow" ? { [sold]: { at: "2026-11-01T00:00:00Z", price: 150 } } : {} };
+      pr.achievements = sold === "keyboard-lights-afterglow" ? ["clean-80-100"] : [];
       Object.assign(pr, stats);
       pr.preferences = { ...(pr.preferences || {}), showVirtualKeyboard: true, keyboardMode: "next", keyboardFingerColors: true, keyboardStill: false, keyboardEffects: "effects", ...extra.prefs,
         keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: sold ? [sold] : [], settings: { light: { mode, brightness: "bright", speed: "fast", color: "amber", color2: "blue" }, underglow: "green" } }] } };
@@ -387,7 +389,7 @@ for (const theme of ["light", "dark"]) {
     const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: how === "the system" ? "reduce" : "no-preference" });
     const q = await c2.newPage();
     await q.goto(BASE + "/practice/");
-    for (const mode of ["wave", "breathing", "cycle", "ripple"]) {
+    for (const mode of ["wave", "breathing", "cycle", "ripple", "afterglow"]) {
       await setBuild(q, mode, { prefs: { keyboardStill: how !== "the system" } });
       await q.goto(BASE + "/practice/?mode=words&words=60");
       await ready(q);
@@ -396,7 +398,7 @@ for (const theme of ["light", "dark"]) {
       const still = await writes(q, 1100);
       let ok = still.n === 0;
       let detail = `${still.n} changes in a second`;
-      if (mode === "ripple") {
+      if (mode === "ripple" || mode === "afterglow") {
         /* A press is a steady glow for a moment, and nothing spreads. */
         await q.keyboard.type("e");
         await q.waitForTimeout(60);
@@ -422,7 +424,7 @@ for (const theme of ["light", "dark"]) {
   const p = await ctx.newPage();
   await p.goto(BASE + "/practice/");
   const lightOf = (p) => p.evaluate(() => { const h = document.getElementById("tt-live-keyboard"); return h ? h.dataset.light : null; });
-  for (const [effects, mode, during] of [["calm", "ripple", "steady"], ["calm", "wave", "steady"], ["calm", "breathing", "steady"], ["calm", "cycle", "steady"], ["calm", "heat", "heat"], ["calm", "zones", "zones"], ["calm", "trail", "trail"], ["effects", "wave", "wave"], ["effects", "breathing", "breathing"], ["effects", "ripple", "ripple"]]) {
+  for (const [effects, mode, during] of [["calm", "ripple", "steady"], ["calm", "wave", "steady"], ["calm", "breathing", "steady"], ["calm", "cycle", "steady"], ["calm", "heat", "heat"], ["calm", "zones", "zones"], ["calm", "trail", "trail"], ["effects", "wave", "wave"], ["effects", "breathing", "breathing"], ["effects", "ripple", "ripple"], ["calm", "afterglow", "steady"], ["effects", "afterglow", "afterglow"]]) {
     await setBuild(p, mode, { prefs: { keyboardEffects: effects } });
     await p.goto(BASE + "/practice/?mode=words&words=5");
     await ready(p);
@@ -439,6 +441,179 @@ for (const theme of ["light", "dark"]) {
     chk(before === mode && mid === during && after === mode, `C2. ${effects === "calm" ? "Calm" : "Effects"}, ${mode}: ${before} before the run, ${mid} during it (should be ${during}), ${after} after it`);
   }
   await ctx.close();
+}
+
+/* ---- C3. What is alive in a Unique keyboard (release K8) ----
+   The three Unique keyboards, one on the desk at a time: daylight (the edge
+   light follows the time of day on the person's own clock, slowly), the
+   carriage typewriter (a carriage that steps along as keys print and
+   returns at the end of a line, with a bell when Sound is on) and the rhythm
+   board (an edge light that beats with the keys, never faster than a beat and
+   a half a second). The same run at 20 keys a second, in both themes, with
+   the edge light and the carriage read frame by frame; the quarters have
+   a radio that plays nothing yet, so the third follows the rhythm of the
+   keys, and this gate says so. */
+const ALIVE_ID = { daylight: "keyboard-alive-daylight", carriage: "keyboard-alive-carriage", rhythm: "keyboard-alive-rhythm" };
+/* The person's own clock, set before the page runs: `hour` o'clock today. */
+const CLOCK = (hour) => `(() => { const R = Date, off = new R(2026, 11, 6, ${hour}, 0, 0).getTime() - R.now();
+  window.Date = class extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + off); } static now() { return R.now() + off; } }; })();`;
+const SOUNDS = `(() => { const f = (window.__freqs = []); const o = AudioParam.prototype.setValueAtTime; AudioParam.prototype.setValueAtTime = function (v, t) { f.push(Math.round(v)); return o.call(this, v, t); }; })();`;
+async function setAlive(p, kind, extra = {}) {
+  await p.evaluate(async ({ id, extra }) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((pr) => {
+      pr.depot = { ...(pr.depot || {}), bought: { [id]: { at: "2026-11-01T00:00:00Z", price: 400 } } };
+      pr.achievements = [];
+      pr.preferences = { ...(pr.preferences || {}), showVirtualKeyboard: true, keyboardMode: "next", keyboardFingerColors: true, keyboardStill: false, keyboardEffects: "effects", soundTheme: "off", soundVolume: 0.5, ...extra,
+        quarters: { ...((pr.preferences || {}).quarters || {}), places: { keyboard: id } } };
+      return pr;
+    });
+  }, { id: ALIVE_ID[kind], extra });
+}
+const headX = (p) => p.evaluate(() => { const h = document.querySelector("#tt-live-keyboard-svg .live-kb__carriage-head"); const m = h && /translateX\(([-\d.]+)px\)/.exec(h.style.transform); return h ? (m ? parseFloat(m[1]) : 0) : null; });
+const underNow = (p) => p.evaluate(() => { const u = document.querySelector("#tt-live-keyboard .live-kb__under--alive"); if (!u) return null; const cs = getComputedStyle(u); return { bg: cs.backgroundColor, op: parseFloat(cs.opacity), day: u.dataset.day || "" }; });
+const typeLetters = async (p, n, perSecond) => { for (let i = 0; i < n; i++) { await p.keyboard.type("etaoinshrdlu"[i % 12]); await p.waitForTimeout(1000 / perSecond); } };
+const bellsOf = (p) => p.evaluate(() => (window.__freqs || []).filter((f) => f === 1568).length);
+for (const theme of ["light", "dark"]) {
+  /* daylight, at four hours of the day: the color, the share, and nothing flashing at 20 keys a second */
+  for (const [hour, name, test] of [[7, "dawn", (c) => c[2] > c[0] + 25], [12, "day", (c) => c[0] > 200 && c[1] > 170], [18, "dusk", (c) => c[0] > c[2] + 60], [23, "night", (c) => c[2] > c[0] + 40 && c[0] < 120]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(CLOCK(hour));
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(BASE + "/keyboard/");
+    await setAlive(p, "daylight");
+    await p.goto(BASE + "/keyboard/");
+    await p.waitForSelector("#tt-live-keyboard .live-kb__under--alive", { timeout: 10000 }).catch(() => {});
+    await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await p.waitForTimeout(400);
+    const u = await underNow(p);
+    const c = u ? (/rgba?\((\d+)[ ,]+(\d+)[ ,]+(\d+)/.exec(u.bg) || []).slice(1, 4).map(Number) : [];
+    await p.evaluate(GLOW_SAMPLER);
+    await p.focus("[data-kb-try]").catch(() => {});
+    await typeLetters(p, 40, 20);
+    await p.waitForTimeout(300);
+    const r = await analyzeGlow(p);
+    chk(!!u && c.length === 3 && test(c) && u.op > 0.1 && u.op <= 0.451 && u.day === name && r.worst === 0 && r.red.length === 0 && r.frames > 30,
+      `C3. ${theme}, daylight at ${name}: the edge light is ${c.join(",")} at ${u ? u.op : "none"}, never above 45 percent, named ${u ? u.day : "none"}, flashes ${r.worst} a second at 20 keys a second, ${r.red.length} red`);
+    await ctx.close();
+  }
+  /* the carriage, in the workbench: it steps with each key that prints, returns after a line, and rings only with Sound on */
+  for (const sound of ["off", "on"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    await ctx.addInitScript(SOUNDS);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(BASE + "/keyboard/");
+    await setAlive(p, "carriage", { soundTheme: sound === "on" ? "keyboard" : "off" });
+    await p.goto(BASE + "/keyboard/");
+    await p.waitForSelector("#tt-live-keyboard-svg .live-kb__carriage-head", { timeout: 10000 }).catch(() => {});
+    await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await p.focus("[data-kb-try]").catch(() => {});
+    await p.waitForTimeout(300);
+    const x0 = await headX(p);
+    await typeLetters(p, 10, 12);
+    await p.waitForTimeout(200);
+    const x1 = await headX(p);
+    await p.keyboard.press("Backspace");
+    await p.waitForTimeout(150);
+    const x2 = await headX(p);
+    /* keys to the end of the line: it returns, and the bell is the one sound that is not a key's */
+    await typeLetters(p, 50, 25);
+    await p.waitForTimeout(500);
+    const x3 = await headX(p);
+    const bells = await bellsOf(p);
+    chk(x0 === 0 && x1 > x0 && x2 < x1 && x2 > x0 && x3 < x1, `C3. ${theme}, carriage typewriter, Sound ${sound}: the carriage is at ${x0}, steps to ${x1} after ten keys, back to ${x2} after Backspace, and has returned to ${x3} after a line`);
+    chk(sound === "on" ? bells >= 1 && bells <= 2 : bells === 0, `C3. ${theme}, carriage typewriter, Sound ${sound}: the bell rang ${bells} time${bells === 1 ? "" : "s"} (${sound === "on" ? "once for each return" : "never, with Sound off"})`);
+    await ctx.close();
+  }
+  /* the carriage and the edge light of the rhythm board, read frame by frame at 20 keys a second */
+  for (const kind of ["carriage", "rhythm"]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(BASE + "/keyboard/");
+    await setAlive(p, kind);
+    await p.goto(BASE + "/keyboard/");
+    await p.waitForSelector(kind === "rhythm" ? "#tt-live-keyboard .live-kb__under--alive" : "#tt-live-keyboard-svg .live-kb__carriage-head", { timeout: 10000 }).catch(() => {});
+    await p.evaluate((t) => document.documentElement.setAttribute("data-theme", t), theme);
+    await p.focus("[data-kb-try]").catch(() => {});
+    await p.waitForTimeout(300);
+    await p.evaluate(GLOW_SAMPLER);
+    await p.evaluate(() => { const h = document.querySelector("#tt-live-keyboard-svg .live-kb__carriage-head rect:last-child"); window.__headFills = []; const t = () => { if (window.__flashStop) return; if (h) window.__headFills.push(getComputedStyle(h).fill + "|" + getComputedStyle(h).opacity); requestAnimationFrame(t); }; requestAnimationFrame(t); });
+    await typeLetters(p, 60, 20);
+    await p.waitForTimeout(400);
+    const r = await analyzeGlow(p);
+    const fills = await p.evaluate(() => [...new Set(window.__headFills)]);
+    const range = kind === "rhythm" ? r.under.reduce((a, x) => [Math.min(a[0], x.a), Math.max(a[1], x.a)], [1, 0]) : [0, 0];
+    const moved = kind === "carriage" ? (await headX(p)) !== null : true;
+    chk(r.worst <= F.MAX_FLASHES_PER_SECOND && r.red.length === 0 && r.frames > 30 && moved && (kind === "carriage" ? fills.length === 1 : r.maxUnder > 0.05 && r.maxUnder <= 0.451 && range[1] - range[0] > 0.04),
+      `C3. ${theme}, ${kind === "rhythm" ? "rhythm board (it follows the keys; the quarters' radio plays nothing yet)" : "carriage typewriter"}, 20 keys a second: ${kind === "rhythm" ? `the edge light flashes ${r.worst} a second, between ${range[0].toFixed(2)} and ${range[1].toFixed(2)}, never above 45 percent (${r.maxUnder.toFixed(2)})` : `the carriage keeps one color (${fills.length}) and nothing flashes (${r.worst})`}, ${r.red.length} red, ${r.frames} frames`);
+    if (kind === "rhythm") {
+      /* it settles: with no key for four seconds it stops drawing */
+      await p.waitForTimeout(4300);
+      const quiet = await p.evaluate(() => new Promise((done) => { const u = document.querySelector("#tt-live-keyboard .live-kb__under--alive"); let n = 0; const mo = new MutationObserver((l) => { n += l.length; }); mo.observe(u, { attributes: true }); setTimeout(() => { mo.disconnect(); done(n); }, 1000); }));
+      chk(quiet === 0, `C3. ${theme}, rhythm board: four seconds after the last key it draws nothing (${quiet} changes in a second)`);
+    }
+    await ctx.close();
+  }
+}
+/* Where it plays: Calm holds one frame during a test, Effects plays; reduced motion holds one frame everywhere. */
+{
+  for (const [how, ctxOpts, prefs] of [["Calm", {}, { keyboardEffects: "calm" }], ["Effects", {}, { keyboardEffects: "effects" }], ["motion reduced by the device", { reducedMotion: "reduce" }, { keyboardEffects: "effects" }], ["motion reduced by the switch", {}, { keyboardEffects: "effects", keyboardStill: true }]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...ctxOpts });
+    await ctx.addInitScript(SOUNDS);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => errors.push(e.message));
+    await p.goto(BASE + "/practice/");
+    await setAlive(p, "carriage", { soundTheme: "keyboard", ...prefs });
+    await p.goto(BASE + "/practice/?mode=words&words=60");
+    await ready(p);
+    await p.waitForSelector("#tt-live-keyboard-svg .live-kb__carriage-head", { timeout: 10000 }).catch(() => {});
+    await p.click("#tt-stage").catch(() => {});
+    await p.waitForTimeout(300);
+    const a = await headX(p);
+    await typeRun(p, 12, 10, false);
+    await p.waitForTimeout(250);
+    const b = await headX(p);
+    const still = how === "Calm" || /reduced/.test(how);
+    const moves = !still;
+    chk(still ? b === a : b > a, `C3. ${how}, during a test: the carriage ${still ? "holds still" : "steps along"} (${a} then ${b})`);
+    if (still) { const bells = await bellsOf(p); chk(bells === 0, `C3. ${how}: no bell rings, since the carriage never returns (${bells})`); }
+    await ctx.close();
+  }
+  /* daylight: Calm keeps the edge light at the color of the moment through a test, and nothing eases */
+  for (const [how, ctxOpts, prefs] of [["Calm", {}, { keyboardEffects: "calm" }], ["motion reduced", { reducedMotion: "reduce" }, { keyboardEffects: "effects" }]]) {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, ...ctxOpts });
+    await ctx.addInitScript(CLOCK(12));
+    const p = await ctx.newPage();
+    await p.goto(BASE + "/practice/");
+    await setAlive(p, "daylight", prefs);
+    await p.goto(BASE + "/practice/?mode=words&words=60");
+    await ready(p);
+    await p.waitForSelector("#tt-live-keyboard .live-kb__under--alive", { timeout: 10000 }).catch(() => {});
+    await p.click("#tt-stage").catch(() => {});
+    await typeRun(p, 6, 8, false);
+    const tr = await p.evaluate(() => getComputedStyle(document.querySelector("#tt-live-keyboard .live-kb__under--alive")).transitionDuration);
+    chk(tr.split(",").every((x) => parseFloat(x) < 0.001), `C3. daylight, ${how}, during a test: the edge light does not ease (transition ${tr})`);
+    await ctx.close();
+  }
+  /* reduced motion: the rhythm board holds one steady frame while keys are pressed */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: "reduce" });
+    const p = await ctx.newPage();
+    await p.goto(BASE + "/keyboard/");
+    await setAlive(p, "rhythm");
+    await p.goto(BASE + "/keyboard/");
+    await p.waitForSelector("#tt-live-keyboard .live-kb__under--alive", { timeout: 10000 }).catch(() => {});
+    await p.focus("[data-kb-try]").catch(() => {});
+    await p.evaluate(() => { const u = document.querySelector("#tt-live-keyboard .live-kb__under--alive"); window.__alN = 0; new MutationObserver((l) => { window.__alN += l.length; }).observe(u, { attributes: true }); });
+    await typeLetters(p, 20, 10);
+    await p.waitForTimeout(500);
+    const n = await p.evaluate(() => window.__alN);
+    chk(n === 0, `C3. with motion reduced, the rhythm board holds one still frame while keys are pressed (${n} changes)`);
+    await ctx.close();
+  }
 }
 
 /* Still: the marks show, nothing moves. */

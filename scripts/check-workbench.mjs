@@ -111,7 +111,7 @@ const soldB = { keyboard: { active: "k", builds: [{ id: "k", name: "Sprint", par
 chk(B.resolveBuild(soldB).light.mode === "ripple" && B.resolveBuild(soldB, undefined, { values: {} }).light.mode === "steady" && B.resolveBuild(soldB, undefined, { values: { lights: "ripple" } }).light.mode === "ripple" && B.resolveBuild(soldB, undefined, { values: { lights: "wave" } }).light.mode === "steady", "a sold light shows only while the build wears it and it is owned; otherwise it is the site's own Steady");
 chk(B.resolveBuild(soldB).light.speed === "fast" && B.resolveBuild(soldB).light.color2 === "amber" && B.resolveBuild(soldB).underglow === "blue" && B.resolveBuild({}).underglow === "" && B.resolveBuild({}).light.speed === "medium", "speed, a second color and the underglow are a build's, and the underglow is off to begin with");
 chk(["ripple", "wave", "cycle"].every((m) => B.SOLD_LIGHTS.includes(m)) && B.SOLD_LIGHTS.length === 3 && ["breathing", "zones", "heat", "steady", "press", "trail", "next"].every((m) => B.LIGHT_MODES.includes(m) && !B.SOLD_LIGHTS.includes(m)), "Ripple, Wave and Color cycle are sold; Breathing, Finger zones, Heat and the calm lights are free");
-chk(B.CALM_LIGHTS.join() === "off,steady,press,trail,next,zones,heat" && B.LIGHT_MODES.every((m) => B.CALM_LIGHTS.includes(m) || ["ripple", "wave", "breathing", "cycle"].includes(m)), "Calm allows Steady, Glow on press, Trail, Next key, Finger zones and Heat, and rests Ripple, Wave, Breathing and Color cycle on Steady");
+chk(B.CALM_LIGHTS.join() === "off,steady,press,trail,next,zones,heat" && B.LIGHT_MODES.every((m) => B.CALM_LIGHTS.includes(m) || ["ripple", "wave", "breathing", "cycle", "afterglow"].includes(m)), "Calm allows Steady, Glow on press, Trail, Next key, Finger zones and Heat, and rests Ripple, Wave, Breathing and Color cycle on Steady");
 const look = B.buildLook({ keyboardShape: "alice" }, { shape: "alice", labels: "fading", keys: "numbers" });
 chk(look.shape === "alice" && look.labels === "fading" && look.shifted === false && look.position === "center", "the look the keyboard is drawn in keeps Settings' labels and keys");
 
@@ -507,7 +507,7 @@ const rowsOf = (id) => p.evaluate((id) => ({
 }), id);
 const none = {};
 for (const id of KINDS) none[id] = await rowsOf(id);
-chk(none.case.links.length === 6 && none.keycaps.links.length === 8 && none.profile.links.length === 2 && none.voice.links.length === 3 && none.mat.links.length === 4 && none.artisan.links.length === 4 && none.cable.links.length === 4 && none.rest.links.length === 2, "M. with nothing owned, every part is listed as a link", JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, none[k].links.length]))));
+chk(none.case.links.length === 6 && none.keycaps.links.length === 9 && none.profile.links.length === 2 && none.voice.links.length === 3 && none.mat.links.length === 4 && none.artisan.links.length === 4 && none.cable.links.length === 4 && none.rest.links.length === 2, "M. with nothing owned, every part is listed as a link", JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, none[k].links.length]))));
 const walnut = none.case.links.find((l) => /walnut/i.test(l.text));
 chk(walnut && walnut.href === "/you/depot/#item-keyboard-case-walnut" && /Unique/.test(walnut.text) && /400 GuerillaCoin/.test(walnut.text) && /Not yours yet/.test(walnut.label), "M. a part not owned shows its grade and price and links to its place in the Supply Depot", JSON.stringify(walnut));
 chk(KINDS.every((k) => none[k].links.every((l) => l.h >= 44)), "M. every part not owned is a 44 px row");
@@ -632,7 +632,10 @@ console.log("\nN. Lights, all of them (release K6)");
   await settled(p);
   await open(p, "lights");
   /* A sold light not owned is a link to the Depot with its price, and not a choice. */
-  const rows = await p.evaluate(() => [...document.querySelectorAll("#wb-part-lights .wb-choices a.wb-unowned")].map((a) => ({ v: a.dataset.v, href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })));
+  let rows = await p.evaluate(() => [...document.querySelectorAll("#wb-part-lights .wb-choices a.wb-unowned")].map((a) => ({ v: a.dataset.v, href: a.getAttribute("href"), text: a.textContent.replace(/\s+/g, " ").trim(), label: a.getAttribute("aria-label"), h: Math.round(a.getBoundingClientRect().height) })));
+  const earned = rows.filter((r) => r.v === "afterglow");
+  rows = rows.filter((r) => r.v !== "afterglow");
+  chk(earned.length === 1 && /Earned/.test(earned[0].text) && !/GuerillaCoin/.test(earned[0].text), "N. Afterglow, not earned, is listed with how it is earned and no price", JSON.stringify(earned));
   chk(rows.length === 3 && rows.map((r) => r.v).join() === "ripple,wave,cycle" && rows.every((r) => /^\/you\/depot\/#item-keyboard-lights-(ripple|wave|cycle)$/.test(r.href) && /Rare, 150 GuerillaCoin/.test(r.text) && /Opens the Supply Depot/.test(r.label) && r.h >= 44), "N. Ripple, Wave and Color cycle, not owned, are links to the Depot with their price", JSON.stringify(rows));
   chk((await p.locator('#wb-part-lights button.wb-choice').evaluateAll((els) => els.map((e) => e.dataset.v))).join() === LIGHTS_FREE.join(), "N. and the free lights are choices: off, steady, press, trail, breathing, zones, heat, next");
   /* Owned, one is a choice that wears its part. */
@@ -809,6 +812,19 @@ console.log("\nO. The showcase (release K7)");
   chk(/viewBox="-24 -24 /.test(svgText) && !/class="live-kb__/.test(svgText) && /fill:\s*rgb/.test(svgText), "O. it is the same SVG with the colors the page resolved written into it, and no stylesheet needed", svgText.slice(0, 160));
   chk(await p.evaluate(() => !document.getElementById("tt-live-keyboard").hasAttribute("data-snap") && !!document.querySelector("#tt-live-keyboard-svg .live-kb__key.is-next")), "O. and the page is as it was after: the next key still marked, nothing left set");
   chk(!/keyboards\/(showcase|picture|local-best)/.test(read("src/assets/js/pages/practice-boot.js") + read("src/assets/js/viz/live-keyboard.js")), "O. the typing page loads none of it");
+}
+
+/* ---- K8 ---- */
+console.log("\nK8. Earned parts and the live keyboards (release 326)");
+{
+  await p.evaluate(() => localStorage.clear());
+  await p.goto(BASE + "/keyboard/");
+  await settled(p);
+  await open(p, "lights");
+  const row = await p.evaluate(() => { const a = document.querySelector('#wb-part-lights [data-v="afterglow"]'); return a ? { tag: a.tagName, text: a.textContent.replace(/\s+/g, " ").trim() } : null; });
+  chk(row && /Earned/.test(row.text) && !/GuerillaCoin/.test(row.text), "K8. Afterglow, not earned, says how it is earned and has no price", JSON.stringify(row));
+  const live = await p.evaluate(async () => (await import("/assets/js/keyboards/build.js")).PART_LIGHTS.join());
+  chk(/afterglow/.test(live), "K8. Afterglow is a light a build may wear", live);
 }
 
 /* ---- L ---- */

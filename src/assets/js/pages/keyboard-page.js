@@ -14,16 +14,16 @@ import { getActive, updateActive } from "../profiles.js";
 import { writePreference } from "../util/pref-write.js";
 import { setSoundPrefs, soundPrefsOf, previewKeyboardKey, playMistake } from "../engine/sounds.js";
 import { keyboardLook, drawnLayout } from "../viz/keyboard-geometry.js";
-import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat } from "../viz/live-keyboard.js";
+import { mountLiveKeyboard, showLiveKeyboard, highlightChar, markMistake, setKeyboardBuild, setKeyboardSize, setKeyboardStill, setKeyboardSkin, setKeyboardHeat, setKeyboardAlive } from "../viz/live-keyboard.js";
 import { heatLetters } from "../viz/key-fade.js";
 import { mountFnLayer, mountKnob, FN_ACTIONS } from "../keyboards/fn-layer.js";
 import { setSoundOn } from "../util/sound-switch.js";
 import { keyboardInfo } from "../keyboards/draw.js";
 import { speedUnit, speedValue } from "../util/speed-unit.js";
 import { patchKeyboardBox } from "./settings-keyboard.js";
-import { itemById, priceOf, GRADE_NAMES } from "../engine/depot.js";
+import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
-import { skinOf, deskKeyboardId } from "../keyboards/skin.js";
+import { skinOf, deskKeyboardId, aliveOf } from "../keyboards/skin.js";
 import {
   FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX, SPEEDS, SOLD_LIGHTS, COLORED_LIGHTS, MOVING_LIGHTS,
   FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, SPEED_NAMES, LIGHT_CSS,
@@ -181,6 +181,8 @@ const PARTS = {
    a choice that also wears its part; one they do not own is a link to the
    Supply Depot with its price. A build keeps the id of a light it no longer
    owns, so buying it back wears it again (keyboards/parts.js). */
+/* Where a part is in the Supply Depot: its card, or for a part that is earned and not on sale, its shelf (it waits under See all with how it is earned). */
+const depotHref = (id) => (FEATS[id] ? `/you/depot/#depot-sec-k-${(itemById(id) || {}).group}` : `/you/depot/#item-${id}`);
 const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
 function chooseLight(mode, text) {
   const b = current(), part = soldPart(mode);
@@ -197,8 +199,8 @@ function lightRows(value) {
     const part = soldPart(v);
     if (part && !owned.has(part.id)) {
       const it = itemById(part.id), price = it ? priceOf(it) : null;
-      const price$ = price ? `${GRADE_NAMES[part.grade] || part.grade}, ${n(price)} GuerillaCoin` : GRADE_NAMES[part.grade] || part.grade;
-      ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: `/you/depot/#item-${part.id}`, "data-v": v, "aria-label": `${LIGHT_NAMES[v]}. Not yours yet. ${price$}. Opens the Supply Depot.` },
+      const price$ = price ? `${GRADE_NAMES[part.grade] || part.grade}, ${n(price)} GuerillaCoin` : FEATS[part.id] ? FEATS[part.id].how : GRADE_NAMES[part.grade] || part.grade;
+      ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(part.id), "data-v": v, "aria-label": `${LIGHT_NAMES[v]}. Not yours yet. ${price$}. Opens the Supply Depot.` },
         h("span", { class: "glist__label", text: LIGHT_NAMES[v] }), h("span", { class: "glist__value", text: price$ }))));
       continue;
     }
@@ -248,8 +250,8 @@ function partRows(kind, r) {
   for (const p of items.filter((x) => owned.has(x.id))) row(short(p), p.id, w === p.id, () => wear(kind, p.id, `${PART_NAMES[kind]}: ${short(p)}.`));
   for (const p of items.filter((x) => !owned.has(x.id))) {
     const it = itemById(p.id), price = it ? priceOf(it) : null;
-    const price$ = price ? `${GRADE_NAMES[p.grade] || p.grade}, ${n(price)} GuerillaCoin` : GRADE_NAMES[p.grade] || p.grade;
-    ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: `/you/depot/#item-${p.id}`, "aria-label": `${short(p)}. Not yours yet. ${price$}. Opens the Supply Depot.` },
+    const price$ = price ? `${GRADE_NAMES[p.grade] || p.grade}, ${n(price)} GuerillaCoin` : FEATS[p.id] ? FEATS[p.id].how : GRADE_NAMES[p.grade] || p.grade;
+    ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(p.id), "aria-label": `${short(p)}. Not yours yet. ${price$}. Opens the Supply Depot.` },
       h("span", { class: "glist__label", text: short(p) }), h("span", { class: "glist__value", text: price$ }))));
   }
   return ul;
@@ -311,6 +313,8 @@ function drawKeyboard() {
      over the desk keyboard over the plain one (keyboards/skin.js). */
   const run = ++skinRun;
   skinOf(getActive(), b).then((rec) => { if (run === skinRun) setKeyboardSkin(rec); }).catch(() => {});
+  /* What is alive in the keyboard on the desk (release K8): it plays here between runs. */
+  setKeyboardAlive(aliveOf(getActive()));
   drawExtras();
   showLiveKeyboard(true);
   highlightChar(LINE[pos] || null);

@@ -30,7 +30,8 @@ export function desk(def, { th = "light", roomPx = 800, layout, box = DESK_BOX }
   const ex = box.x0 + 0.8;
   out += `<path d="M${r2(cx0 + 2)},${r2(y0 + 0.6)}C${r2(cx0 + 2)},${r2(y0 - 2.6)} ${r2(cx0 - 2)},${r2(y0 - 2.4)} ${r2((cx0 + ex) / 2)},${r2(y0 - 2.3)}S${r2(ex)},${r2(y0 - 1.6)} ${r2(ex)},${r2(y0 + 0.8)}" fill="none" stroke="${cable}" stroke-width=".9" stroke-linecap="round"/>`;
   out += `<path d="M${r2(x0 + 0.6)},${r2(fy - 0.4)}H${r2(x0 + wR - 0.6)}Q${r2(x0 + wR)},${r2(fy)} ${r2(x0 + wR - 0.4)},${r2(fy + fh * 0.7)}L${r2(x0 + wR - 1.2)},${r2(fy + fh)}H${r2(x0 + 1.2)}L${r2(x0 + 0.4)},${r2(fy + fh * 0.7)}Q${r2(x0)},${r2(fy)} ${r2(x0 + 0.6)},${r2(fy - 0.4)}Z" fill="${C.two ? t.ink : C.case[2]}"/>`;
-  out += `<g transform="${m}">${k.svg}</g>`;
+  const A = def.alive ? aliveArt(def.alive, k, th) : { under: "", over: "" };
+  out += `<g transform="${m}">${A.under}${k.svg}${A.over}</g>`;
   out += `<clipPath id="${id}"><path d="${caseD(k.B)}" transform="${m}"/></clipPath><g clip-path="url(#${id})" class="lamp-light"><ellipse cx="${r2(Math.max(x0 + 4, DESK.lamp[0] + 14))}" cy="${r2(y0 + hR * 0.4)}" rx="${r2(Math.min(30, wR * 0.5))}" ry="${r2(hR * 1.1)}" fill="#FFE7A0" fill-opacity=".2"/></g>`;
   if (rest) { const T = fixedTones(rest.color), rw = wR * 0.9, rx = x0 + (wR - rw) / 2, ry = box.front - REST_D + 0.3; out += `<rect x="${r2(rx)}" y="${r2(ry)}" width="${r2(rw)}" height="${r2(REST_D - 0.6)}" rx="1" fill="${T[1]}"/><rect x="${r2(rx + 0.4)}" y="${r2(ry)}" width="${r2(rw - 0.8)}" height=".6" rx=".3" fill="${T[0]}"/><rect x="${r2(rx)}" y="${r2(ry + REST_D - 1.1)}" width="${r2(rw)}" height=".5" rx=".25" fill="${T[2]}"/>`; }
   const bbox = [Math.min(x0, box.x0), y0 - 3, x0 + wR + DESK.lean * hR, box.front];
@@ -62,8 +63,8 @@ export function showcase(def, { th = "light", width = 300, layout } = {}) {
   s += `<path class="spot" d="M${r2(cx - 18)},0H${r2(cx + 18)}L${r2(cx + width * 0.42)},${base}H${r2(cx - width * 0.42)}Z" fill="url(#spot${th[0]}${def.id || ""})"/>`;
   s += `<ellipse cx="${r2(cx)}" cy="${base + 8}" rx="${r2(width * 0.36)}" ry="6" fill="${th === "dark" ? "#000" : "#1A0E06"}" fill-opacity=".18"/>`;
   s += `<path d="M${r2(cx - width * 0.3)},${base - 4}H${r2(cx + width * 0.3)}L${r2(cx + width * 0.33)},${base + 6}H${r2(cx - width * 0.33)}Z" fill="${t.ink}"/><path d="M${r2(cx - width * 0.3)},${base - 4}H${r2(cx + width * 0.3)}" stroke="${t.paper}" stroke-opacity=".35" stroke-width="1"/>`;
-  const tilt = 0.52, by = base - 6 - k.h * tilt;
-  s += `<g><path d="M${r2(kx + 2)},${r2(base - 6)}h${r2(k.w - 4)}l-2,4h${r2(-(k.w - 8))}Z" fill="${k.C.two ? t.ink : k.C.case[2]}"/><g transform="translate(${r2(kx)} ${r2(by)}) scale(1 ${tilt})">${k.svg}</g></g>`;
+  const tilt = 0.52, by = base - 6 - k.h * tilt, A = def.alive ? aliveArt(def.alive, k, th) : { under: "", over: "" };
+  s += `<g><path d="M${r2(kx + 2)},${r2(base - 6)}h${r2(k.w - 4)}l-2,4h${r2(-(k.w - 8))}Z" fill="${k.C.two ? t.ink : k.C.case[2]}"/><g transform="translate(${r2(kx)} ${r2(by)}) scale(1 ${tilt})">${A.under}${k.svg}${A.over}</g></g>`;
   return { svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${H}" width="${width}" height="${H}">${s}</svg>`, w: width, h: H };
 }
 export function slung(def) {
@@ -114,7 +115,28 @@ export function depotCard(def, { th = "light", width = 300, layout } = {}) {
   const u = (width - 8) / (W + 0.84);
   const k = flat(def, { u, th, layout, idp: `dp${def.id || ""}${th[0]}` });
   const D = decor(def, k, th);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r2(-4 - D.l)} ${r2(-4 - D.t)} ${r2(k.w + 8 + D.l + D.r)} ${r2(k.h + 8 + D.t + D.b)}" width="${Math.round(k.w + 8 + D.l + D.r)}" height="${Math.round(k.h + 8 + D.t + D.b)}">${D.under}${k.svg}${D.over}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${r2(-4 - D.l)} ${r2(-4 - D.t)} ${r2(k.w + 8 + D.l + D.r)} ${r2(k.h + 8 + D.t + D.b)}" width="${Math.round(k.w + 8 + D.l + D.r)}" height="${Math.round(k.h + 8 + D.t + D.b)}">${D.under}${k.svg}${D.overBoard || ""}${D.over}</svg>`;
+}
+export function aliveArt(kind, k, th = "light") {
+  const t = theme(th), out = { under: "", over: "", pad: { l: 0, r: 0, t: 0, b: 0 } };
+  if (kind === "daylight" || kind === "rhythm") {
+    const mx = k.w * 0.05, my = k.h * 0.2, id = `ka-${kind}`;
+    out.pad = { l: mx, r: mx, t: my, b: my };
+    const stops = kind === "daylight" ? [[0, "#7f9fd8"], [0.34, "#f2cf6b"], [0.68, "#e58f4a"], [1, "#4b5791"]] : [[0, "#3f8fa0"], [1, "#3f8fa0"]];
+    out.under = `<defs><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient></defs>`
+      + `<rect x="${r2(-mx)}" y="${r2(-my)}" width="${r2(k.w + 2 * mx)}" height="${r2(k.h + 2 * my)}" rx="${r2(k.h * 0.14)}" fill="url(#${id})" fill-opacity=".42"/>`;
+    if (kind === "rhythm") {
+      const hs = [0.35, 0.6, 0.9, 1, 0.8, 0.5, 0.3], bw = k.w * 0.03, gap = bw * 1.6, x0 = k.w / 2 - (hs.length * bw + (hs.length - 1) * (gap - bw)) / 2, top = k.h + my * 0.16, room = my * 0.62;
+      out.under += hs.map((h, i) => `<rect x="${r2(x0 + i * gap)}" y="${r2(top + room * (1 - h))}" width="${r2(bw)}" height="${r2(room * h)}" rx="${r2(bw / 2)}" fill="#3f8fa0" fill-opacity=".8"/>`).join("");
+    }
+  } else if (kind === "carriage") {
+    const b = k.B.b, rh = Math.max(1.2, b * 0.3), ry = Math.max(0.6, (b - rh) / 2), rx = b * 0.9, rw = k.w - 2 * rx, cw = Math.max(rh * 3.2, rw * 0.1), cx = rx + (rw - cw) * 0.62;
+    out.over = `<g class="kb-carriage"><rect x="${r2(rx)}" y="${r2(ry + rh * 0.3)}" width="${r2(rw)}" height="${r2(rh * 0.4)}" rx="${r2(rh * 0.2)}" fill="${t.ink}" fill-opacity=".45"/>`
+      + `<rect x="${r2(cx)}" y="${r2(ry)}" width="${r2(cw)}" height="${r2(rh)}" rx="${r2(rh * 0.4)}" fill="${t.ink}"/>`
+      + `<rect x="${r2(cx + cw * 0.12)}" y="${r2(ry + rh * 0.22)}" width="${r2(cw * 0.76)}" height="${r2(rh * 0.2)}" rx="${r2(rh * 0.1)}" fill="${t.paper}" fill-opacity=".7"/>`
+      + `<path d="M${r2(rx - rh * 0.1)},${r2(ry + rh * 0.5)}h${r2(-Math.min(rx * 0.6, rh * 1.2))}" stroke="${t.ink}" stroke-width="${r2(Math.max(0.6, rh * 0.22))}" stroke-linecap="round"/></g>`;
+  }
+  return out;
 }
 export function decor(def, k, th = "light") {
   const t = theme(th), out = { under: "", over: "", l: 0, t: 0, r: 0, b: 0 };
@@ -129,7 +151,10 @@ export function decor(def, k, th = "light") {
     out.l = out.r = Math.max(out.l, mx); out.t = Math.max(out.t, my); out.b = Math.max(out.b, my);
     const stops = { wave: [[0, "#3f8fa0"], [1, "#7d82d6"]], cycle: [[0, "#d9a21b"], [0.34, "#6f9a1f"], [0.67, "#3f8fa0"], [1, "#7d82d6"]] }[def.lights.mode];
     let g = "";
-    if (stops) {
+    if (def.lights.mode === "afterglow") {
+      g = `<defs><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#e2af3c" stop-opacity=".62"/><stop offset="1" stop-color="#e2af3c" stop-opacity=".08"/></linearGradient></defs>` +
+        `<rect x="${r2(-mx)}" y="${r2(-my)}" width="${r2(k.w + 2 * mx)}" height="${r2(k.h + 2 * my)}" rx="${r2(k.h * 0.14)}" fill="url(#${id})"/>`;
+    } else if (stops) {
       g = `<defs><linearGradient id="${id}" x1="0" x2="1" y1="0" y2="0">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join("")}</linearGradient></defs>` +
         `<rect x="${r2(-mx)}" y="${r2(-my)}" width="${r2(k.w + 2 * mx)}" height="${r2(k.h + 2 * my)}" rx="${r2(k.h * 0.14)}" fill="url(#${id})" fill-opacity=".42"/>`;
     } else {
@@ -138,6 +163,12 @@ export function decor(def, k, th = "light") {
         [[0.2, 0.6], [0.34, 0.4], [0.48, 0.25]].map(([f, o]) => `<ellipse cx="${r2(cx)}" cy="${r2(cy)}" rx="${r2(k.w * f)}" ry="${r2(k.w * f * 0.38)}" fill="none" stroke="#d9a21b" stroke-opacity="${o}" stroke-width="${r2(Math.max(1, k.w * 0.012))}"/>`).join("");
     }
     out.under += `<g class="kb-lights-glow">${g}</g>`;
+  }
+  if (def.alive) {
+    const A = aliveArt(def.alive, k, th);
+    out.l = Math.max(out.l, A.pad.l); out.r = Math.max(out.r, A.pad.r); out.t = Math.max(out.t, A.pad.t); out.b = Math.max(out.b, A.pad.b);
+    out.under += `<g class="kb-alive kb-alive--${def.alive}">${A.under}</g>`;
+    out.overBoard = A.over;
   }
   if (def.voice) {
     const s = k.h * 0.34, sw = Math.max(1, k.w * 0.012), cx = k.w + s * 0.35 + out.r, cy = k.h * 0.32;

@@ -196,7 +196,7 @@ function paintSections(p, worn) {
   }).join(""))).join("");
   /* Keyboards, the middle part of the switch (pages/depot-keyboards.js). */
   const kcat = q("[data-depot-keyboards]");
-  if (kcat && keyboards) kcat.innerHTML = groupHtml("Keyboards", keyboards.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(keyboards.cardHtml).join(""), later: "" })).join(""));
+  if (kcat && keyboards) kcat.innerHTML = groupHtml("Keyboards", keyboards.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(keyboards.cardHtml).join(""), later: s.later.map(keyboards.laterHtml).join("") })).join(""));
   /* Quarters, the other part of the switch (pages/depot-quarters.js). */
   const qcat = q("[data-depot-quarters]");
   if (qcat && quarters) qcat.innerHTML = groupHtml("Quarters", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join(""));

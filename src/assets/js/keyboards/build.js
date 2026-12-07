@@ -43,6 +43,8 @@
    much for the fold); scripts/check-workbench.mjs holds the two equal. */
 
 export const BUILDS_MAX = 6;
+/* What can be alive in a Unique keyboard (release K8; keyboards/alive.js). */
+export const ALIVE_KINDS = ["daylight", "carriage", "rhythm"];
 export const FORMS = ["staggered", "split", "matrix", "split-matrix", "alice", "steno", "steno-matrix"];
 export const FEELS = ["linear", "tactile", "clicky"];
 export const DEPTHS = ["shallow", "normal", "deep"];
@@ -52,15 +54,21 @@ export const LEGEND_POSITIONS = ["center", "top-left", "front"];
    what Settings calls the next key and each key as you press it, "off" is
    nothing. Ripple, Wave and Color cycle are sold in the Supply Depot (one
    part each, keyboards/parts.js, kind "lights"); the rest are free. */
-export const LIGHT_MODES = ["off", "steady", "press", "trail", "ripple", "wave", "breathing", "cycle", "zones", "heat", "next"];
+export const LIGHT_MODES = ["off", "steady", "press", "trail", "ripple", "wave", "breathing", "cycle", "afterglow", "zones", "heat", "next"];
 export const SOLD_LIGHTS = ["ripple", "wave", "cycle"];
+/* Afterglow (release K8) is earned with a spotless run at 80 wpm and never
+   sold; a build wears it as it wears a sold light, only while it is owned. */
+export const EARNED_LIGHTS = ["afterglow"];
+export const PART_LIGHTS = [...SOLD_LIGHTS, ...EARNED_LIGHTS];
 /* While a test runs and Settings says Calm, only these play; any other
    mode rests on Steady until the run ends. Effects lets every mode play. */
 export const CALM_LIGHTS = ["off", "steady", "press", "trail", "next", "zones", "heat"];
 /* The lights that move on their own or with a press: they take a speed. */
 export const MOVING_LIGHTS = ["ripple", "wave", "breathing", "cycle"];
+/* The lights a press starts (Ripple spreads from the key, Afterglow stays on it). */
+export const PRESS_LIGHTS = ["ripple", "afterglow"];
 /* The lights drawn as a glow under the caps (keyboards/lights.js). */
-export const GLOW_LIGHTS = ["ripple", "wave", "breathing", "cycle", "zones", "heat"];
+export const GLOW_LIGHTS = ["ripple", "wave", "breathing", "cycle", "afterglow", "zones", "heat"];
 export const SPEEDS = ["slow", "medium", "fast"];
 export const SPEED_NAMES = { slow: "Slow", medium: "Medium", fast: "Fast" };
 /* The lights that take a color of the person's: not the cycle (its own
@@ -99,7 +107,7 @@ export const FEEL_NAMES = { linear: "Linear", tactile: "Tactile", clicky: "Click
 export const DEPTH_NAMES = { shallow: "Shallow", normal: "Normal", deep: "Deep" };
 export const SIZE_NAMES = { small: "Small", medium: "Medium", large: "Large" };
 export const POSITION_NAMES = { center: "Center", "top-left": "Top left", front: "Front edge" };
-export const LIGHT_NAMES = { off: "Off", steady: "Steady", press: "Glow on press", trail: "Trail", ripple: "Ripple", wave: "Wave", breathing: "Breathing", cycle: "Color cycle", zones: "Finger zones", heat: "Heat", next: "Next key" };
+export const LIGHT_NAMES = { off: "Off", steady: "Steady", press: "Glow on press", trail: "Trail", ripple: "Ripple", wave: "Wave", breathing: "Breathing", cycle: "Color cycle", afterglow: "Afterglow", zones: "Finger zones", heat: "Heat", next: "Next key" };
 export const COLOR_NAMES = { accent: "Site color", ink: "Ink", amber: "Amber", green: "Green", blue: "Blue", violet: "Violet" };
 export const BRIGHT_NAMES = { dim: "Dim", medium: "Medium", bright: "Bright" };
 
@@ -194,7 +202,7 @@ export function resolveBuild(prefs, build, worn) {
      person owns it: otherwise the site's own Steady (keyboards/parts.js,
      as every part is checked). `worn` is parts.js wornOf(); without it
      the caller asks for the choice as made. */
-  if (worn && SOLD_LIGHTS.includes(mode) && !(worn.values && worn.values.lights === mode)) mode = "steady";
+  if (worn && PART_LIGHTS.includes(mode) && !(worn.values && worn.values.lights === mode)) mode = "steady";
   return {
     id: b.id, name: b.name,
     form: s.form || (FORMS.includes(p.keyboardShape) ? p.keyboardShape : "staggered"),

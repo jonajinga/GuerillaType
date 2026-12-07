@@ -36,7 +36,7 @@ import { getActive } from "../profiles.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
 import { placesOf } from "../engine/quarters.js";
 import { keyboardInfo, isKeyboardId } from "./draw.js";
-import { keepsPlain, resolveBuild } from "./build.js";
+import { keepsPlain, resolveBuild, ALIVE_KINDS } from "./build.js";
 import { wornFor } from "./parts.js";
 
 export const SKIN_KEY = "tt:kb-skin";
@@ -89,6 +89,16 @@ export function deskKeyboardId(p = getActive()) {
   if (typeof raw !== "string" || !isKeyboardId(raw)) return "";
   const mine = ownedIds(p).filter((id) => (itemById(id) || {}).slot === "keyboard");
   return placesOf(p, mine, countryWorn(p)).keyboard || "";
+}
+
+/* What is alive in the keyboard on the desk (release K8): "daylight",
+   "carriage" or "rhythm", or "" for none. It follows the desk's keyboard as
+   its colors do, and "Use the plain keyboard" turns it off with them. */
+export function aliveOf(p = getActive()) {
+  const prefs = p && p.preferences;
+  if (!prefs || prefs.plainKeyboard === true) return "";
+  const id = deskKeyboardId(p), info = id && keyboardInfo(id), a = info && info.def && info.def.alive;
+  return ALIVE_KINDS.includes(a) ? a : "";
 }
 
 /* ---- colors, in the browser's own arithmetic ---------------------------

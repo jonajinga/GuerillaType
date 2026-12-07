@@ -54,7 +54,10 @@ Object.assign(COLORWAYS, {
   lavender: { name: "Lavender", colors: { case: "#CFC6E6", alphas: "#EEEAF7", mods: "#A99CCB", accent: "#6B55A8", legend: "#3B3260", modLegend: "#211B38", accentLegend: "#F4F1FB" } },
   carbon: { name: "Carbon and orange", colors: { case: "#3A3D42", alphas: "#4A4E55", mods: "#2E3136", accent: "#E5762A", legend: "#ECEDEF", accentLegend: "#1C1D20" } },
 });
-export const CW_ALL = ["ink", "olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon"];
+Object.assign(COLORWAYS, {
+  gold: { name: "Gold", colors: { case: "#6E5514", alphas: "#E2C05A", mods: "#B48B24", accent: "#F6DE92", legend: "#2B2208", modLegend: "#1D1705", accentLegend: "#2B2208" } },
+});
+export const CW_ALL = ["ink", "olive", "navy", "retro", "white", "bumble", "matcha", "lavender", "carbon", "gold"];
 export const CASES = {
   silver: { name: "Anodized silver", kind: "metal", color: "#B9BEC4" },
   graphite: { name: "Anodized graphite", kind: "metal", color: "#4A4E54" },

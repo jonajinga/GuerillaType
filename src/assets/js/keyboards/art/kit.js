@@ -28,6 +28,12 @@ export const LIGHTS = {
   ripple: { name: "Ripple", note: "A soft ring spreads from each key you press." },
   wave: { name: "Wave", note: "Two colors of your choice drift across the board." },
   cycle: { name: "Color cycle", note: "The whole board turns slowly through colors." },
+  afterglow: { name: "Afterglow", note: "Each key you press leaves a warm glow that fades slowly.", earned: true },
+};
+export const ALIVE = {
+  daylight: { name: "Daylight", id: "keyboard-alive-daylight", form: "75", colorway: "white", material: "acrylic", note: "Its lights follow the time of day on your own clock: a cool dawn, a bright day, a warm dusk, a dim night. They change slowly and never flash." },
+  carriage: { name: "Carriage typewriter", id: "keyboard-alive-carriage", form: "typewriter", colorway: "retro", note: "A carriage that moves along as you type and returns at the end of a line, with a soft bell when Sound is on." },
+  rhythm: { name: "Rhythm", id: "keyboard-alive-rhythm", form: "tkl", colorway: "carbon", material: "graphite", note: "Its underglow beats with the rhythm of your keys, slowly, and never faster than a gentle pulse." },
 };
 export const MATS = {
   olive: { name: "Olive", color: "#6B7A3A" },
