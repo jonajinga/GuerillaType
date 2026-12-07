@@ -20,8 +20,7 @@ h1 + ul, h2 + ul, h3 + ul, h4 + ul,
 h1 + ol, h2 + ol, h3 + ol, h4 + ol,
 h1 + table, h2 + table, h3 + table, h4 + table { margin-top:0 }
 
-.h-display,.display{font-family:var(--font-display);font-size:var(--fs-display);line-height:1.05;letter-spacing:-.02em;font-weight:var(--fw-bold)}
-.h-display em{font-style:italic;color:var(--fg-0);font-weight:inherit}
+.display{font-family:var(--font-display);font-size:var(--fs-display);line-height:1.05;letter-spacing:-.02em;font-weight:var(--fw-bold)}
 
 p{margin:0 0 1em 0;max-width:var(--content-width);line-height:1.7}
 p + p{margin-top:0}

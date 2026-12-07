@@ -127,7 +127,7 @@ html[data-touch="true"] .quote-marks__collect{min-height:44px}
 /* Your own rank, large, on You and Stats. */
 .rank-own{display:flex;align-items:center;gap:var(--space-3);margin:0 0 var(--space-5);font-family:var(--font-sans);--rank-ink:var(--fg-0);--rank-paper:var(--bg-0)}
 .rank-own[hidden]{display:none}
-.rank-own__mark svg{display:block;width:48px;height:48px}
+.rank-own__mark svg{display:block;width:48px;height:auto}
 .rank-own__text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .rank-own__name{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .rank-own__next{font-size:var(--fs-200);color:var(--fg-2)}

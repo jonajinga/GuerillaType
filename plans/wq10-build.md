@@ -40,3 +40,13 @@ Each phase is a commit on a `task/wq10-*` branch that merges to main without cha
 
 - The art batches D1 to D24 and D26 are taken as approved: the owner accepted all recommendations on December 6, 2026, and approved the pets. The four weak spots above are fixed before release.
 - The house is drawn in the browser from the copied kit, as the room is today, not from prebuilt pictures: a person's room is one of thousands of combinations, and prebuilt pictures of each would be far larger.
+
+## The owner's answers, December 7, 2026
+
+1. No flat room in Settings: the house is the inside, and List view stays for a list of the places.
+2. Yes: the 15 door, roof and yard things the new outside has no place for (plans/wq10-phase7-outside.md) are drawn, each with its anchor on the outside, as the next art batch, before the other kinds' outsides.
+3. The outsides go in the recommended order: Field's steps 1, 2 and 4 first, then kind by kind in the order the boards were drawn.
+4. The December 5 boards are approved as they stand (D2, D11 to D14, D16a and D16b, D17 to D19, D21, D22, D24, D26 and the three outsides).
+5. Wall art keeps switching without a fade. The owner added: "I'd like the art frame/piece to be a main centerpiece." The art place becomes the room's centerpiece: a larger frame on the main room's chief wall, seen first in the default view. A follow-up after release 335.
+6. The cursor at 45 percent of the view (release 334) is right.
+7. The desk's Test coins work.

@@ -83,6 +83,15 @@ describe("answers carry rankNo beside each codename", () => {
     expect(row(b).rankNo).toBe(1);
   });
 
+  it("a rank above Legend is earned by ten runs, and the board carries its number", async () => {
+    const a = await signIn();
+    for (let i = 0; i < TEN; i++) await skillRun(a, 171);  // level 35: Legend I, rank 13
+    const out = await (await call("GET", "/lb/skill", anonHeaders())).json<any>();
+    const row = out.entries.find((e: any) => e.handle === a.u.handle);
+    expect(row.rankNo).toBe(13);
+    expect((await keptOf(a))!.rank_no).toBe(13);
+  });
+
   it("on a friends list, only for those with a known skill", async () => {
     const a = await signIn(), b = await signIn(), c = await signIn();
     await publish(b, { skill: { level: 8, xp: 1, layout: "qwerty", input: "keyboard" } });
@@ -180,7 +189,10 @@ describe("migration 0081 keeps everyone's rank", () => {
   const migration = ((env as any).TEST_MIGRATIONS as { name: string; queries: string[] }[]).find((m) => m.name.startsWith("0081_"))!;
   const backfill = migration.queries.find((q) => q.includes("INSERT OR IGNORE"))!;
 
-  it("maps every level to engine/rank.js's rank", async () => {
+  /* The migration ran when Legend was the top rank (December 7, 2026 added
+     Legend I to V), so it keeps nobody above Legend, number 12: the grades
+     above it are earned by runs, as every rank is. */
+  it("maps every level to engine/rank.js's rank, with Legend the top it knew", async () => {
     const a = await signIn();
     for (let level = 1; level <= 40; level++) {
       await env.DB.batch([
@@ -190,7 +202,7 @@ describe("migration 0081 keeps everyone's rank", () => {
           .bind(a.u.id, new Date().toISOString(), level),
       ]);
       await env.DB.prepare(backfill).run();
-      expect((await keptOf(a))!.rank_no, `level ${level}`).toBe(rankOfLevel(level)!.n);
+      expect((await keptOf(a))!.rank_no, `level ${level}`).toBe(Math.min(12, rankOfLevel(level)!.n));
     }
   });
 

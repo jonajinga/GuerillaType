@@ -1,5 +1,5 @@
 {
-  "page": "/you/quarters/?iso=1#inside",
+  "page": "/you/quarters/#inside",
   "final": false,
   "off": {
     "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 60, "first": 14, "screens": 2, "tabs": 4 },

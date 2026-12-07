@@ -1,8 +1,8 @@
-/* The house behind ?iso=1 stays quick (WQ10, plans/wq10-phase45.md, phase 5).
+/* The house, the inside, stays quick (WQ10, plans/wq10-phase45.md, phase 5).
 
    The worst case: Field headquarters with every place filled by the heaviest thing there is for it, eight trophies, the lamp
    on, at night, at 390 and 1280 px, in a browser whose CPU is slowed four times. One cold load, then five turns and two
-   reframes (Whole house, then a room). The page itself sets the marks this reads (pages/quarters-page.js, only with ?iso=1):
+   reframes (Whole house, then a room). The page itself sets the marks this reads (pages/quarters-page.js):
    q-house:start, q-house:built and q-house:painted, then q-turn:start and q-turn:painted.
 
      Build to painted        at most LIMIT.build ms      q-house:start to q-house:painted
@@ -17,6 +17,12 @@
    them, so the limits hold for every draw of the load, the one with both among them.
 
    Each limit is the lower of the brief's figure and one and a half times the first measured value (FIRST below; notes/gate-timings.md).
+   Phase 7 adds Field headquarters from outside (the new drawing, at the heaviest season, at night), at 390 and 1280 px in the same
+   slowed browser: from the chunk arriving to the outside painted at most OUTSIDE.ms (the page's marks q-outside:loaded and
+   q-outside:painted, set whenever the page draws the new outside), and at most OUTSIDE.elements svg elements.
+   The fullest outside, the Bungalow in spring at night with a door, a roof and a yard thing placed, is held to the same limits,
+   timed from the things' own chunk loaded (q-outside-things:loaded) to the outside painted with them.
+
    Skipped, and said so, without BASE_URL.
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-perf.mjs   (npm run quarters-perf) */
@@ -39,6 +45,8 @@ FIRST.turnMedian = BRIEF.turnMedian / 1.5; FIRST.turnWorst = BRIEF.turnWorst / 1
 const REDRAW = 1000, WITH_CHUNKS = 3000; // the chunks are asked for once the first drawing is painted (it measured 2.1 s; the house with them 2.4 to 2.6 s)
 const LIMIT = Object.fromEntries(Object.entries(BRIEF).map(([k, v]) => [k, Math.min(v, Math.round(FIRST[k] * 1.5 * 1000) / 1000)]));
 const SLOW = 4;
+/* Field headquarters from outside (plans/wq10-phase7-outside.md): from the chunk loaded to painted, and the drawing's elements */
+const OUTSIDE = { ms: 500, elements: 1600 };
 
 if (!B) {
   console.log("\n(quarters-perf skipped: no BASE_URL. Serve _site and set BASE_URL to run it.)");
@@ -98,7 +106,7 @@ async function fillAll(page) {
   return picks;
 }
 
-const URL_Q = "/you/quarters/?iso=1&qtime=23:30&qdate=2026-12-25#inside";
+const URL_Q = "/you/quarters/?qtime=23:30&qdate=2026-12-25#inside";
 const results = [];
 for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
@@ -157,6 +165,45 @@ for (const width of [390, 1280]) {
   results.push({ width, load, turns, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length });
   await ctx.close();
 }
+/* Field headquarters from outside, cold, in the slowed browser: the page opens on the outside, which shows today's drawing until the chunk is here */
+const outs = [];
+/* and the fullest outside: the Bungalow in spring (its petals make it the heaviest), with a door, a roof and a yard thing,
+   whose chunk comes after the outside's own; timed from that chunk loaded to the outside painted with them */
+const FULLEST = { door: "door-bell", roof: "roof-gorilla", yard: "yard-bike" };
+for (const [what, step, places] of [["hq", 5, {}], ["fullest", 3, FULLEST]]) for (const width of [390, 1280]) {
+  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
+  await page.goto(`${B}/privacy/`, { waitUntil: "load" });
+  await page.evaluate(async ({ step, places }) => {
+    const m = await import("/assets/js/profiles.js");
+    const f = await import("/assets/js/util/format.js");
+    const now = new Date();
+    m.updateActive((x) => {
+      x.daily = {}; x.sessions = [];
+      for (let n = 21; n >= 0; n--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9); x.daily[f.localDayIso(d)] = { sessions: 6, timeMs: 20 * 60000, chars: 6000 }; }
+      x.achievements = ["days-10"];
+      x.depot = { bought: Object.fromEntries([...[2, 3, 4, 5].filter((n) => n <= step).map((n) => `q:step-${n}`), ...Object.values(places).map((id) => `q:${id}`)].map((k) => [k, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places } };
+      return x;
+    });
+  }, { step, places });
+  const cold = await ctx.newPage();
+  cold.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
+  const cdp = await ctx.newCDPSession(cold);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
+  await cold.goto(`${B}/you/quarters/?qdate=2026-04-10&qtime=23:30`, { waitUntil: "load" });
+  await cold.waitForFunction((things) => { const t = performance.getEntriesByName("q-outside-things:loaded")[0]; return things ? !!t && performance.getEntriesByName("q-outside:painted").some((e) => e.startTime > t.startTime) : performance.getEntriesByName("q-outside:painted").length > 0; }, what === "fullest", { timeout: 60000 }).catch(() => {});
+  await cold.waitForTimeout(500);
+  outs.push({ width, what, ...(await cold.evaluate((things) => {
+    const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
+    /* with things, from their chunk loaded to the first drawing painted after it */
+    const from = things ? at("q-outside-things:loaded")[0] : at("q-outside:loaded")[0], after = (n) => at(n).find((t) => t >= from);
+    const loaded = from, start = at("q-outside:start")[0], painted = after("q-outside:painted"), built = after("q-outside:built"), set = after("q-outside:set"), svg = document.querySelector("[data-quarters-outside-art] svg");
+    return { loaded, start, painted, built, set, mode: document.querySelector("[data-quarters-outside-art]").dataset.outside, things: svg ? svg.getAttribute("data-things") || "" : "", elements: svg ? svg.querySelectorAll("*").length : -1 };
+  }, what === "fullest")) });
+  await ctx.close();
+}
 await browser.close();
 
 console.log(`\nWorst case, Field headquarters, every place filled, night, CPU slowed ${SLOW} times`);
@@ -173,6 +220,15 @@ for (const r of results) {
   chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
   chk(r.maxEls <= LIMIT.elements, `${w}: the house is at most ${LIMIT.elements} svg elements, on load and after every turn`, r.maxEls);
+}
+for (const o of outs) {
+  const ms = o.painted - o.loaded;
+  if (o === outs[0] || o.what !== outs[outs.indexOf(o) - 1].what) console.log(o.what === "hq" ? `\nField headquarters from outside, spring night, CPU slowed ${SLOW} times` : `\nThe Bungalow from outside with a door, a roof and a yard thing (${Object.values(FULLEST).join(", ")}), spring night, CPU slowed ${SLOW} times`);
+  if (o.what === "fullest") chk(o.things.split(" ").sort().join() === Object.values(FULLEST).sort().join(), `${o.width} px: the outside is drawn with all three things`, o.things);
+  console.log(`  ${o.width} px: ${o.what === "fullest" ? "the things' chunk" : "chunk"} loaded to painted ${round(ms)} ms (built ${round(o.built - o.loaded)} ms, set ${round(o.set - o.built)} ms, painted ${round(o.painted - o.set)} ms after), ${o.elements} svg elements`);
+  chk(o.mode === "iso" && o.loaded > 0 && o.painted > o.loaded, `${o.width} px: the new outside is drawn`, JSON.stringify(o));
+  chk(ms <= OUTSIDE.ms, `${o.width} px: from the chunk loaded to the outside painted is at most ${OUTSIDE.ms} ms`, round(ms));
+  chk(o.elements > 0 && o.elements <= OUTSIDE.elements, `${o.width} px: the outside is at most ${OUTSIDE.elements} svg elements`, o.elements);
 }
 chk(!errors.length, "no page or console errors", errors.slice(0, 3).join(" | "));
 console.log(`\n${pass} passed, ${fail} failed`);

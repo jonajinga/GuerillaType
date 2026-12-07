@@ -16,7 +16,11 @@
       home it has, asleep and awake, draws in all four views and both modes, its figure put in the place the kit gave it;
       and the fullest house, with the largest keyboard and the largest pet, stays under the budget at every step.
 
-   Run: node scripts/check-quarters-house.mjs   (scripts/check-quarters.mjs runs it as section A3) */
+  10. Field's outside with the things of the Door, the Roof and the Yard (section A5, run here only): every combination
+      of one of each, both outsides, four seasons, day and night, light and dark, drawn with all three at no more than
+      1,600 elements.
+
+   Run: node scripts/check-quarters-house.mjs   (scripts/check-quarters.mjs runs 1 to 9 as section A3) */
 
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -186,6 +190,35 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   chk(n2 > 700 && !errs2.length, `every catalog thing, from its step, in every view, is drawn in its suggested room, on its surface and inside it (${n2} drawings, ${hidden} hidden where the walls do not stand)`, errs2.slice(0, 6).join("; "));
   const manyHidden = [...hiddenIn].filter(([, n]) => n > 1).map(([k, n]) => `${k} in ${n} views`);
   chk(!manyHidden.length, "no catalog thing is hidden in more than one view at any step", manyHidden.join("; "));
+  /* ---------- 2b. the house as the one inside (phase 7): every thing a place inside can hold, placed alone at the last step and with the
+     heaviest thing of every other place around it, in each of the four views: it draws without throwing, its picture is inside the
+     frame (the viewBox), and at the default view no other thing stands in front of it and covers it ---------- */
+  {
+    const errsF = [], errsH = [];
+    let nF = 0, nH = 0;
+    const area2 = (b) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
+    const inter = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    for (const t of ROOMTHINGS.filter((x) => x.place !== "wallpaper" && x.place !== "flooring")) {
+      for (const view of VIEWS) {
+        let r;
+        try { r = H.buildHouse({ step: 5, view, time: "day", places: { ...heaviest, [t.place]: t.id }, state: { trophies: 0 } }); } catch (e) { errsF.push(`${t.id} view ${view}: threw ${e.message}`); continue; }
+        const e = r.things.find((q) => q.role === "thing" && q.id === t.id);
+        nF++;
+        if (!e || !e.shown) continue; // hidden only where no wall stands: held by section 2
+        const [vx, vy, vw, vh] = r.viewBox, sb = C.screenBox(5, view, 32, e.bb);
+        if (sb[0] < vx - 0.5 || sb[1] < vy - 0.5 || sb[2] > vx + vw + 0.5 || sb[3] > vy + vh + 0.5) errsF.push(`${t.id} view ${view}: outside the frame [${sb.map(Math.round)}] in [${[vx, vy, vx + vw, vy + vh].map(Math.round)}]`);
+        if (view !== 0) continue;
+        nH++;
+        for (const o of r.things.filter((q) => q.role === "thing" && q.shown && q.place !== t.place && q.place !== "pet")) {
+          const ob = C.screenBox(5, view, 32, o.bb), a = area2(sb);
+          const ahead = o.bb[3] + o.bb[4] > e.bb[3] + e.bb[4] + 0.01 && o.bb[5] >= e.bb[5] - 0.01;
+          if (a > 0 && ahead && inter(sb, ob) / a > 0.9) errsH.push(`${t.id} at the default view is behind ${o.id}`);
+        }
+      }
+    }
+    chk(nF > 200 && !errsF.length, `every thing a place inside can hold, placed among the heaviest of the others, draws in each of the four views and stands inside the frame (${nF} drawings)`, errsF.slice(0, 8).join("; "));
+    chk(nH > 50 && !errsH.length, `at the default view no thing is hidden behind another thing in front of it (${nH} things)`, errsH.slice(0, 8).join("; "));
+  }
   say(`     hidden only where no span of a standing wall is free: ${hiddenWhy.slice(0, 40).join(" ")}${hiddenWhy.length > 40 ? " ..." : ""}`);
   /* the fixed furniture, too: backed by a cut wall, cut down */
   for (const step of STEPN) for (const view of VIEWS) {
@@ -383,6 +416,43 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   return { worstBy, emptyBy, heaviest, worstWithBoth };
 }
 
+/* Field's outside with the things of the Door, the Roof and the Yard (art/quarters/iso/outside-things.mjs, release 335's
+   outside): every combination of one door, one roof and one yard thing, both outsides (the Bungalow and Field headquarters),
+   four seasons, day and night, light and dark, is drawn with all three and stays at or under 1,600 svg elements, as the page
+   draws it (iso/outside.js draw, the scaffolding at the Bungalow). With none placed, the drawing is the same, byte for byte,
+   before and after the things' chunk is loaded. */
+export async function checkOutsideThings(chk, { registered = false } = {}) {
+  if (!registered) await registerResolver();
+  console.log("\n## A5. Field's outside with the things of the Door, the Roof and the Yard, in node");
+  const O = await import(join(ISO, "outside.js"));
+  const ids = (pl) => O.THING_IDS.filter((id) => id.startsWith(pl + "-"));
+  const els = (svg) => (svg.match(/<[a-zA-Z]/g) || []).length - 1;
+  const TIMES = { day: new Date(2026, 5, 21, 12), night: new Date(2026, 5, 21, 23, 30) };
+  const opts = (step, season, tn, mode) => ({ time: TIMES[tn], mode, season, label: "x", nx: step === 3 ? { step: { n: 4 } } : null, fill: 0.5 });
+  const before = {};
+  for (const step of [3, 5]) { const h = await O.load(step); for (const season of ["spring", "autumn"]) before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
+  await O.loadThings();
+  const changed = [];
+  for (const [k, svg] of Object.entries(before)) { const [step, season] = k.split("|"); const h = await O.load(+step); if (O.draw(h, { ...opts(+step, season, "day", "light"), things: [] }).svg !== svg) changed.push(k); }
+  chk(!changed.length, "with nothing placed, the outside is the same, byte for byte, before and after the things' chunk is loaded", changed.join(", "));
+  const over = [], missing = [], worst = {};
+  for (const step of [3, 5]) {
+    const h = await O.load(step);
+    for (const season of ["spring", "summer", "autumn", "winter"]) for (const tn of ["day", "night"]) for (const mode of ["light", "dark"]) {
+      const o = opts(step, season, tn, mode), k = `${step === 3 ? "Bungalow" : "headquarters"} ${season}`;
+      for (const d of ids("door")) for (const r of ids("roof")) for (const y of ids("yard")) {
+        const svg = O.draw(h, { ...o, things: [d, r, y] }).svg, n = els(svg), got = (svg.match(/ data-things="([^"]*)"/) || [, ""])[1].split(" ");
+        if (![d, r, y].every((id) => got.includes(id) && svg.includes(`data-q-item="${id}"`))) missing.push(`${k} ${tn} ${mode}: ${d}, ${r}, ${y}`);
+        if (n > 1600) over.push(`${k} ${tn} ${mode} ${d}, ${r}, ${y}: ${n}`);
+        if (!worst[k] || n > worst[k][0]) worst[k] = [n, `${d}, ${r}, ${y}`];
+      }
+    }
+  }
+  console.log(`     the fullest of each: ${Object.entries(worst).map(([k, [n, w]]) => `${k} ${n} (${w})`).join("; ")}`);
+  chk(!missing.length, `every one of the ${ids("door").length * ids("roof").length * ids("yard").length} combinations of a door, a roof and a yard thing is drawn, at both steps, in four seasons, by day and at night, in light and dark`, missing.slice(0, 6).join("; "));
+  chk(!over.length, "and each is at most 1,600 svg elements", over.slice(0, 6).join("; "));
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   let fails = 0, passes = 0;
   const chk = (ok, name, extra = "") => {
@@ -390,6 +460,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (ok) passes++; else fails++;
   };
   await checkHouse(chk);
+  await checkOutsideThings(chk, { registered: true });
   console.log(`\n${passes} passed, ${fails} failed`);
   process.exit(fails ? 1 : 0);
 }
