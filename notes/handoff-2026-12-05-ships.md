@@ -6,7 +6,7 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 330 are live (December 7, about 4:30 UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2), 330 easier to tap (sweep 6). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
+Releases through 331 are live (December 7, about 5:30 UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2), 330 easier to tap (sweep 6), 331 four small fixes (sweep 7). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
 
 Cloudflare builds now and then stall right after cloning and are stopped at the time limit (about 34 minutes; a good build takes 5 to 9). It happened to 314, 315 and 316. Retrying the deployment through the Pages API (`deployments/<id>/retry`) has worked every time.
 
@@ -39,7 +39,7 @@ Cloudflare builds now and then stall right after cloning and are stopped at the 
 ## Next, after the ships
 
 - The four saved branches.
-- Sweep 7 (small polish); the page-weight plan; the Bierce chapter table; the A to Z index once the owner chooses.
+- The page-weight plan, drafted (scratchpad, to go in as plans/page-weight.md once the owner has read it); the Bierce chapter table; the A to Z index once the owner chooses.
 - The Quarters session raised the Depot's calm ceiling for walls and floors (0fa6b4bfa), against the rule that ceilings only go down. Raise it with the owner.
 - The compound's design board (plans/quarters.md). The shelves stay with the Quarters session (QW3).
 
