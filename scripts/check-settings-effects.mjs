@@ -772,13 +772,13 @@ await category("Look", async () => {
   {
     await openSettings(); await settle();
     await openPractice();
-    chk((await glide()).startsWith("0.11s"), "Smooth cursor motion (on by default): the cursor glides", await glide());
+    chk((await glide()).startsWith("0.07s"), "Smooth cursor motion (on by default): the cursor glides", await glide());
   }
   await setting("Smooth cursor motion, off", "set-smooth-caret", { click: true }, { path: "s.smoothCaret", value: false, def: [true, undefined], effect: async () => {
     await openPractice();
     return [(await glide()) === "0s" && await attr("html", "data-caret-smooth") === null, "the cursor jumps", await glide()];
   } });
-  for (const [pick, d] of [["fast", "0.06s"], ["slow", "0.18s"]]) {
+  for (const [pick, d] of [["fast", "0.04s"], ["slow", "0.12s"]]) {
     await setting(`Cursor glide speed, ${pick}`, "pref-caretSmoothSpeed", { pick }, { path: "p.caretSmoothSpeed", value: pick, def: ["medium", undefined], effect: async () => {
       await openPractice();
       return [(await glide()).startsWith(d), `the glide takes ${d}`, await glide()];

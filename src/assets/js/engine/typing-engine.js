@@ -86,6 +86,25 @@ export function isMobileLike() {
   return false;
 }
 
+
+/* The live figures are drawn every frame while a run goes. A write of
+   the same text still replaces the node and makes the browser restyle
+   the page, about 900 elements, sixty times a second; at a typist's
+   pace that work delayed each letter's paint by tens of milliseconds
+   on a slower computer. So a figure is written only when it changes. */
+function put(el, txt) {
+  if (el && el.textContent !== txt) el.textContent = txt;
+}
+
+/* The progress line moves by a transform, which needs no layout, and
+   only when it has moved a tenth of a percent. */
+function setFill(el, pct) {
+  const v = Math.round(pct * 10) / 1000;
+  if (el._fill === v) return;
+  el._fill = v;
+  el.style.transform = `scaleX(${v})`;
+}
+
 export class TypingEngine {
   constructor(opts) {
     this.opts = opts;
@@ -625,7 +644,7 @@ export class TypingEngine {
     this._reportAt = 0;
     this._reportLine = null;
     this.updateLive(0, 100, 0, true);
-    if (this.timerEl) this.timerEl.style.width = "0%";
+    if (this.timerEl) setFill(this.timerEl, 0);
     // Mobile: never auto-focus, never tell the user to "press any key".
     // The surface stays blurred until they tap. We re-arm the waiting
     // flag on every start() (not just the constructor) so restart and
@@ -1542,8 +1561,8 @@ export class TypingEngine {
          the text node, at frame rate. */
       /* Accuracy rounded down, as the card shows it (wholeAccuracy). */
       const w = speedValue(this.shown.wpm, this.speedUnit), a = wholeAccuracy(this.shown.acc);
-      if (wel && wel.textContent !== w) wel.textContent = w;
-      if (ael && ael.textContent !== a) ael.textContent = a;
+      put(wel, w);
+      put(ael, a);
       if (tel) {
         if (this.mode === "time" || this.mode === "tape" || this.timed) {
           const remain = Math.max(0, this.duration - (ms || 0));
@@ -1555,27 +1574,27 @@ export class TypingEngine {
             const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60), sec = secs % 60;
             const two = (n) => String(n).padStart(2, "0");
             const txt = h ? `${h}:${two(m)}:${two(sec)}` : `${m}:${two(sec)}`;
-            if (tel.textContent !== txt) tel.textContent = txt;
-            if (tlb && tlb.textContent !== "left") tlb.textContent = "left";
+            put(tel, txt);
+            put(tlb, "left");
           } else {
-            tel.textContent = String(secs);
-            if (tlb) tlb.textContent = secs === 1 ? "second left" : "seconds left";
+            put(tel, String(secs));
+            put(tlb, secs === 1 ? "second left" : "seconds left");
           }
         } else if (this.mode === "words") {
           /* The words left (plans/app.md, decision 15): the words not yet
              finished, the one under the cursor included. */
           const wordsDone = this.targetArr.slice(0, this.cursor).join("").split(/\s+/).filter(Boolean).length;
           const left = Math.max(0, this.wordsTarget - wordsDone + (this.cursor > 0 && this.targetArr[this.cursor - 1] !== " " ? 1 : 0));
-          tel.textContent = String(Math.min(this.wordsTarget, left));
-          if (tlb) tlb.textContent = left === 1 ? "word left" : "words left";
+          put(tel, String(Math.min(this.wordsTarget, left)));
+          put(tlb, left === 1 ? "word left" : "words left");
         } else if (isPuzzleMode(this.mode) || this.mode === "quote" || this.mode === "dialogue" || this.mode === "dictionary" || this.mode === "custom" || this.mode === "lesson" || this.mode === "drill" || this.mode === "challenge" || this.mode === "adaptive" || this.mode === "letters" || this.mode === "book" || this.mode === "idiom" || this.mode === "poem" || this.mode === "parable") {
           const pct = this.targetArr.length ? Math.round((this.cursor / this.targetArr.length) * 100) : 0;
-          tel.textContent = `${pct}%`;
-          if (tlb) tlb.textContent = "complete";
+          put(tel, `${pct}%`);
+          put(tlb, "complete");
         } else {
           const secs = Math.round((ms || 0) / 1000);
-          tel.textContent = String(secs);
-          if (tlb) tlb.textContent = secs === 1 ? "second elapsed" : "seconds elapsed";
+          put(tel, String(secs));
+          put(tlb, secs === 1 ? "second elapsed" : "seconds elapsed");
         }
       }
     }
@@ -1588,7 +1607,7 @@ export class TypingEngine {
       } else if (this.targetArr.length) {
         pct = Math.min(100, (this.cursor / this.targetArr.length) * 100);
       }
-      this.timerEl.style.width = pct + "%";
+      setFill(this.timerEl, pct);
     }
   }
 
