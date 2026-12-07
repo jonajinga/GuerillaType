@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 259 new posts, one feature each, oldest first.
+-- 261 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1591,3 +1591,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-336' AND title = 'Grades and new insignia' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Things outside the new Field quarters', 'In Field quarters, the Bungalow and Field headquarters now show what you place outside: a door, a bell, a weather vane, a solar panel, a dish, a birdhouse, a fire ring, a mailbox, a bike, a rain barrel, a swing, or a sign. Things on the outside stand where nothing hides them, and each spot can be reached with a finger on a phone.', 'live', '["profiles"]', NULL, NULL, 'release-338', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-338' AND title = 'Things outside the new Field quarters');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-338' AND title = 'Things outside the new Field quarters' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Cursors that fit every font', 'Every cursor now stands as tall as the letters and lines up with them in every typing font, at every text size and on a phone. The Supply Depot''s drawn cursors, such as the pencil, and the ghost cursor follow the same fit.', 'live', '["typing-test","look-and-sound"]', NULL, NULL, 'release-339', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-339' AND title = 'Cursors that fit every font');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-339' AND title = 'Cursors that fit every font' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

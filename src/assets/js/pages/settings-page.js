@@ -40,6 +40,7 @@
    every timer, when the dialog closes. */
 
 import { getActive } from "../profiles.js";
+import { fitCursor } from "../engine/cursor-fit.js";
 import { isCustomThemeChoice } from "../util/custom-theme.js";
 import { readableAccent } from "../util/text-look.js";
 import { cursorLook, applyCursorLook } from "../util/cursor-look.js";
@@ -633,6 +634,7 @@ function mountPreview({ signal, later = setTimeout } = {}) {
 
   function place() {
     const c = chars[Math.min(pos, chars.length - 1)];
+    fitCursor(box, getComputedStyle(box), chars[0].offsetHeight);
     caret.style.left = c.offsetLeft + "px";
     caret.style.top = c.offsetTop + "px";
   }

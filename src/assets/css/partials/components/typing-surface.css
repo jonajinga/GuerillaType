@@ -223,13 +223,13 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
    their distinctive shape; the previous rule clobbered them all
    to a thin vertical bar regardless of preference. */
 .tt-text.tt-text--tape .tt-caret--line{
-  height:var(--tt-cursor-h, 1.2em);width:var(--tt-cursor-w, 2px);top:.18em;
+  height:var(--tt-cursor-h, var(--tt-gh, 1.2em));width:var(--tt-cursor-w, 2px);top:.18em;
 }
 .tt-text.tt-text--tape .tt-caret--block{
-  height:var(--tt-cursor-h, 1.2em);width:calc(var(--typing-advance, .6em) - .05em);top:.18em;
+  height:var(--tt-cursor-h, var(--tt-gh, 1.2em));width:calc(var(--typing-advance, .6em) - .05em);top:.18em;
 }
 .tt-text.tt-text--tape .tt-caret--underline{
-  height:var(--tt-cursor-w, 2px);width:calc(var(--typing-advance, .6em) - .05em);top:auto;transform:translateY(1.4em);
+  height:var(--tt-cursor-w, 2px);width:calc(var(--typing-advance, .6em) - .05em);top:auto;transform:translateY(calc(var(--tt-gb, 1.02em) + .05em));
 }
 /* Caret-anchor indicator removed. The blinking text caret already
    marks the fixed read position; the vertical accent bar was
@@ -613,13 +613,13 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    that draw one (pages/practice-boot.js paintDepotCursor). */
 
 /* The bars. Line is the default, the classic insertion point. */
-.tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
-.tt-caret--thin{width:var(--tt-cursor-w, 1px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
-.tt-caret--thick{width:var(--tt-cursor-w, 4px);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em)}
+.tt-caret--line{width:var(--tt-cursor-w, 2px);height:var(--tt-cursor-h, var(--tt-gh, 1.2em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em))}
+.tt-caret--thin{width:var(--tt-cursor-w, 1px);height:var(--tt-cursor-h, var(--tt-gh, 1.2em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em))}
+.tt-caret--thick{width:var(--tt-cursor-w, 4px);height:var(--tt-cursor-h, var(--tt-gh, 1.2em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em))}
 /* I-beam: a bar with a short stroke across each end, centred on the
    gap before the letter. Drawn with three gradients, so one element. */
 .tt-caret--ibeam{
-  width:.4em;height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em);translate:-50% 0;
+  width:.4em;height:var(--tt-cursor-h, var(--tt-gh, 1.2em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));translate:-50% 0;
   background:
     linear-gradient(var(--c),var(--c)) center/var(--tt-cursor-w, 2px) 100% no-repeat,
     linear-gradient(var(--c),var(--c)) top/100% var(--tt-cursor-w, 2px) no-repeat,
@@ -627,7 +627,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 }
 /* Double bar: two thin bars side by side, centred on the gap. */
 .tt-caret--double{
-  width:calc(var(--tt-cursor-w, 2px) * 2 + .1em);height:var(--tt-cursor-h, 1.2em);margin-top:var(--tt-cursor-y, 0em);translate:-50% 0;
+  width:calc(var(--tt-cursor-w, 2px) * 2 + .1em);height:var(--tt-cursor-h, var(--tt-gh, 1.2em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));translate:-50% 0;
   background:
     linear-gradient(var(--c),var(--c)) left/var(--tt-cursor-w, 2px) 100% no-repeat,
     linear-gradient(var(--c),var(--c)) right/var(--tt-cursor-w, 2px) 100% no-repeat;
@@ -640,30 +640,30 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    and a narrow font like Iosevka (.5em) no longer gets a cursor 40%
    wider than the character under it. */
 .tt-caret--block{
-  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, var(--tt-gh, 1.25em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));
   top:.1em;
   background:color-mix(in oklab, var(--c) 50%, transparent);
   border-radius:0;
 }
 /* Half block: the lower half of the cell, as a terminal draws it. */
 .tt-caret--half{
-  width:calc(var(--typing-advance, .6em) + .1em);height:calc(var(--tt-cursor-h, 1.25em) / 2);
-  margin-top:calc(var(--tt-cursor-y, 0em) + var(--tt-cursor-h, 1.25em) / 2);
+  width:calc(var(--typing-advance, .6em) + .1em);height:calc(var(--tt-cursor-h, var(--tt-gh, 1.25em)) / 2);
+  margin-top:calc(var(--tt-cursor-y, var(--tt-gt, 0em)) + var(--tt-cursor-h, var(--tt-gh, 1.25em)) / 2);
   background:color-mix(in oklab, var(--c) 55%, transparent);
 }
 .tt-caret--outline{
-  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);top:.1em;
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, var(--tt-gh, 1.25em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));top:.1em;
   background:transparent;border:var(--tt-cursor-w, 2px) solid var(--c);box-sizing:border-box;
 }
 .tt-caret--box{
-  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);top:.1em;
+  width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, var(--tt-gh, 1.25em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));top:.1em;
   background:color-mix(in oklab, var(--c) 22%, transparent);
   border-bottom:var(--tt-cursor-w, 2px) solid var(--c);box-sizing:border-box;
 }
 /* Brackets: an outline with the middle of its top and bottom masked
    away, which leaves a bracket on each side of the letter. */
 .tt-caret--bracket{
-  width:calc(var(--typing-advance, .6em) + .2em);height:var(--tt-cursor-h, 1.25em);margin-top:var(--tt-cursor-y, 0em);translate:-.05em 0;
+  width:calc(var(--typing-advance, .6em) + .2em);height:var(--tt-cursor-h, var(--tt-gh, 1.25em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));translate:-.05em 0;
   background:transparent;border:var(--tt-cursor-w, 2px) solid var(--c);box-sizing:border-box;
   -webkit-mask-image:linear-gradient(90deg,#000 0 26%,transparent 26% 74%,#000 74%);
   mask-image:linear-gradient(90deg,#000 0 26%,transparent 26% 74%,#000 74%);
@@ -671,7 +671,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Soft glow: a pool of the cursor's color behind the letter, fading
    out at its edges. */
 .tt-caret--glow{
-  width:calc(var(--typing-advance, .6em) + .5em);height:calc(var(--tt-cursor-h, 1.25em) + .2em);margin-top:calc(var(--tt-cursor-y, 0em) - .1em);translate:-.2em 0;
+  width:calc(var(--typing-advance, .6em) + .5em);height:calc(var(--tt-cursor-h, var(--tt-gh, 1.25em)) + .2em);margin-top:calc(var(--tt-cursor-y, var(--tt-gt, 0em)) - .1em);translate:-.2em 0;
   background:radial-gradient(closest-side, color-mix(in oklab, var(--c) 34%, transparent), color-mix(in oklab, var(--c) 14%, transparent) 65%, transparent);
   border-radius:50%;
 }
@@ -681,25 +681,25 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 .tt-caret--underline{
   width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-w, 2px);
   top:auto;
-  /* 1.25em sits just under the descenders; 1.4em read as belonging
-     to the gap between lines. */
-  transform:translateY(1.25em);
+  /* Just under the baseline: a line of the text's own, not one that
+     reads as belonging to the gap between lines. */
+  transform:translateY(calc(var(--tt-gb, 1.02em) + .05em));
 }
 .tt-caret--dot{
-  /* Just under the glyph: 1.35em put it on the next line's cap height. */
-  width:.35em;height:.35em;top:auto;transform:translateY(1.12em) translateX(calc(var(--typing-advance, .6em) / 2 - .175em));
+  /* Just under the baseline: 1.35em put it on the next line's cap height. */
+  width:.35em;height:.35em;top:auto;transform:translateY(calc(var(--tt-gb, 1.02em) + .1em)) translateX(calc(var(--typing-advance, .6em) / 2 - .175em));
   border-radius:50%;
 }
 /* Wedge: a small triangle under the letter, pointing up at it. */
 .tt-caret--wedge{
-  width:.5em;height:.32em;top:auto;transform:translateY(1.1em) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
+  width:.5em;height:.32em;top:auto;transform:translateY(calc(var(--tt-gb, 1.02em) + .08em)) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
   clip-path:polygon(50% 0,100% 100%,0 100%);
 }
 /* Spark: a small four-pointed star under the letter, the site's own
    in place of the pictures other sites offer. One color, like every
    other shape. */
 .tt-caret--spark{
-  width:.5em;height:.5em;top:auto;transform:translateY(1.02em) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
+  width:.5em;height:.5em;top:auto;transform:translateY(var(--tt-gb, 1.02em)) translateX(calc(var(--typing-advance, .6em) / 2 - .25em));
   clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);
 }
 /* None: no cursor. The colors of the text still show where you are,
@@ -739,15 +739,15 @@ html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
    pace-caret.js owns the transform; its color stays its own, so it is
    never taken for yours. */
 .tt-pace-caret{
-  position:absolute;left:0;top:0;width:2px;height:1.2em;
+  position:absolute;left:0;top:0;width:2px;height:var(--tt-cursor-h, var(--tt-gh, 1.2em));margin-top:var(--tt-cursor-y, var(--tt-gt, 0em));
   background:color-mix(in oklab, var(--fg-2) 55%, transparent);
   pointer-events:none;z-index:0;opacity:0;will-change:transform;
 }
 .tt-pace-caret--thick{width:4px}
-.tt-pace-caret--block{width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;background:color-mix(in oklab, var(--fg-2) 30%, transparent)}
-.tt-pace-caret--outline{width:calc(var(--typing-advance, .6em) + .1em);height:1.25em;background:transparent;border:2px solid color-mix(in oklab, var(--fg-2) 60%, transparent);box-sizing:border-box}
-.tt-pace-caret--underline{width:calc(var(--typing-advance, .6em) + .1em);height:2px;margin-top:1.25em}
-.tt-pace-caret--dot{width:.3em;height:.3em;border-radius:50%;margin-top:1.14em;margin-left:calc(var(--typing-advance, .6em) / 2 - .15em)}
+.tt-pace-caret--block{width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, var(--tt-gh, 1.25em));background:color-mix(in oklab, var(--fg-2) 30%, transparent)}
+.tt-pace-caret--outline{width:calc(var(--typing-advance, .6em) + .1em);height:var(--tt-cursor-h, var(--tt-gh, 1.25em));background:transparent;border:2px solid color-mix(in oklab, var(--fg-2) 60%, transparent);box-sizing:border-box}
+.tt-pace-caret--underline{width:calc(var(--typing-advance, .6em) + .1em);height:2px;margin-top:calc(var(--tt-gb, 1.02em) + .05em)}
+.tt-pace-caret--dot{width:.3em;height:.3em;border-radius:50%;margin-top:calc(var(--tt-gb, 1.02em) + .12em);margin-left:calc(var(--typing-advance, .6em) / 2 - .15em)}
 .tt-pace-caret[data-on="true"]{opacity:1}
 .tt-stage[data-focused="false"] .tt-pace-caret{opacity:0}
 /* A crowd of ghosts (release 59; pages/crowd-run.js): earlier runs of the
@@ -755,7 +755,7 @@ html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
    text and your own cursor keep their look. Moved by transform only, as
    the pace cursor is; with reduced motion they step a word at a time. */
 .tt-crowd-ghost{
-  position:absolute;left:0;top:0;width:1px;height:1.2em;
+  position:absolute;left:0;top:0;width:1px;height:var(--tt-gh, 1.2em);margin-top:var(--tt-gt, 0em);
   background:color-mix(in oklab, var(--fg-2) 40%, transparent);
   pointer-events:none;z-index:0;opacity:0;will-change:transform;
 }
@@ -826,30 +826,16 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
     height:calc(var(--text-lh, 1.55) * 4em) !important;max-height:none !important;overflow:hidden !important;
     mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);-webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
   }
-  /* Only the bar carets get the shorter phone height. This was a bare
-     .tt-caret rule, which came after every shape rule at the same
-     specificity, so on a phone the block, outline, box, underline and
-     dot carets all collapsed to a 2px bar (the underline and dot one
-     line too low). */
-  .tt-caret--line,.tt-caret--thin,.tt-caret--thick,.tt-caret--ibeam,.tt-caret--double{height:var(--tt-cursor-h, 1.05em)}
+  /* The bar cursors were shorter here (1.05em) and, under 480 px, moved
+     down by a fixed .22em; the cursor now takes its place from the
+     typing font's own measures at every width (engine/cursor-fit.js,
+     the notes above the shapes), so no phone rule is left. */
 }
 /* Phone-portrait: tighter padding only. Don't touch line-height --
    the caret JS reads computed line-height to drive scroll math, and
    any mismatch puts the caret in the wrong position when lines wrap. */
 @media (max-width:479.98px){
   .tt-stage{padding:var(--space-2) 0;margin-block:var(--space-3)}
-  /* Nudge the line-caret down by half the leading so it visually
-     centers on the glyph rather than pinning to the line-box top
-     (which on a tight mobile viewport reads as "between lines").
-     Scoped to the short-text standard mode -- skipped on the reader
-     and full-text modes which already align correctly. */
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--line,
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thin,
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--thick,
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--ibeam,
-  .tt-text:not(.tt-text--full):not(.tt-text--reader) .tt-caret--double{
-    margin-top:var(--tt-cursor-y, .22em);
-  }
 }
 /* Landscape phones: viewport height is ~360-414, so the typing
    surface must stay above the fold. Compress vertical breathing
@@ -903,6 +889,5 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
   .letter-strip__key--focus .letter-strip__ch{color:Highlight}
 }
 /* A Supply Depot cursor, on the practice stage and in Settings' preview (util/depot-cursor.js); the rule and its notes began in pages/practice.css. */
-:is(.tt-stage,.settings-preview__text)[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s,1.2em) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y,0em) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
+:is(.tt-stage,.settings-preview__text)[data-depot-cursor] .tt-caret.tt-caret.tt-caret{--dc-h:calc(var(--dc-s, var(--tt-gh, 1.2em)) * var(--dc-k,1.1));width:calc(var(--dc-h) / 2);height:var(--dc-h);margin-top:calc(var(--dc-y, var(--tt-gt, 0em)) - var(--dc-h) * var(--dc-t,.1515));translate:-50% 0;background:var(--tt-cursor-img) center/contain no-repeat;border:0;box-shadow:none;outline:0;border-radius:0}
 :is(.tt-stage,.settings-preview__text)[data-depot-cursor-behind] .tt-caret.tt-caret{z-index:-1}
-@media (max-width:639.98px){.tt-stage,.settings-preview__text{--dc-s:1.05em}}

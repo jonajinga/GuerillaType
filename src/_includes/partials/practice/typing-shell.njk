@@ -972,6 +972,31 @@
             var cr = tx.getBoundingClientRect(), fr = first.getBoundingClientRect();
             caret.style.left = (fr.left - cr.left) + "px";
             caret.style.top = (fr.top - cr.top) + "px";
+            /* Where the letters stand in their boxes, for the cursor's
+               shapes: the same sum as engine/cursor-fit.js, so the
+               cursor does not move when that module loads. */
+            var fit = function () {
+            try {
+              var cs = getComputedStyle(tx), sz = parseFloat(cs.fontSize), rh = first.getBoundingClientRect().height, lh = parseFloat(cs.lineHeight);
+              var g = d.createElement("canvas").getContext("2d");
+              g.font = cs.font || (cs.fontStyle + " " + cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily);
+              var ma = g.measureText("Hdgp"), mh = g.measureText("H");
+              var fa = ma.fontBoundingBoxAscent, fd = ma.fontBoundingBoxDescent, ia = ma.actualBoundingBoxAscent, idd = ma.actualBoundingBoxDescent, cp = mh.actualBoundingBoxAscent;
+              if (sz > 0 && rh > 0 && fa >= 0 && fd >= 0 && ia > 0 && cp > 0 && fa + fd > 0) {
+                var bs = (rh - (fa + fd)) / 2 + fa, ll = lh > 0 ? lh : rh;
+                var em = function (px) { return (Math.round(px / sz * 1e4) / 1e4) + "em"; };
+                tx.style.setProperty("--tt-gt", em(bs - ia));
+                tx.style.setProperty("--tt-gh", em(ia + idd));
+                tx.style.setProperty("--tt-gb", em(bs));
+                tx.style.setProperty("--tt-gct", em(bs - cp));
+                tx.style.setProperty("--tt-gcap", em(cp));
+                tx.style.setProperty("--tt-gl", em((rh - ll) / 2));
+              }
+            } catch (e) {}
+            };
+            fit();
+            /* A face still arriving changes the letters' boxes: the same sum again when it is in. */
+            if (d.fonts && d.fonts.status !== "loaded" && d.fonts.ready) d.fonts.ready.then(fit);
           }
         };
         /* Keys typed before the page's script is ready are kept, with

@@ -124,10 +124,14 @@ async function typeAndSample() {
          only; the idle blink is infinite and finish() throws on it. */
       const caretEl = document.querySelector(".tt-caret");
       caretEl.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
+      /* caretTop is where the cursor was put, its top less the margin
+         that stands it on the letters (engine/cursor-fit.js), for D's
+         comparison with the letter's own top; drawnTop is the cursor as
+         seen, for C. */
       const caret = caretEl.getBoundingClientRect();
       const chars = document.querySelectorAll(".tt-char");
       const prev = chars[idx] ? chars[idx].getBoundingClientRect() : null;
-      return { i: idx + 1, scrollY: window.scrollY, caretTop: caret.top, caretLeft: caret.left,
+      return { i: idx + 1, scrollY: window.scrollY, caretTop: caret.top - (parseFloat(getComputedStyle(caretEl).marginTop) || 0), drawnTop: caret.top, caretLeft: caret.left,
                prevRight: prev ? prev.right : null, prevTop: prev ? prev.top : null, vh: window.innerHeight };
     }, i));
   }
@@ -151,8 +155,8 @@ for (let k = 1; k < samples.length - 1; k++) {
 }
 chk(drops === 0, "A. scrollY never decreases while typing forward", drops ? `${drops} drops, worst ${Math.round(worstDrop)}px` : "");
 chk(biggest <= info.lineH * 2.5, "B. no keystroke moves the page more than two lines", `max ${Math.round(biggest)}px (line ${Math.round(info.lineH)}px) at char ${biggestAt}`);
-const off = samples.filter((s) => s.caretTop < 0 || s.caretTop > s.vh - 40);
-chk(off.length === 0, "C. caret stayed inside the viewport at every sample", off.length ? `${off.length} outside, first at char ${off[0].i} top=${Math.round(off[0].caretTop)}` : "");
+const off = samples.filter((s) => s.drawnTop < 0 || s.drawnTop > s.vh - 40);
+chk(off.length === 0, "C. caret stayed inside the viewport at every sample", off.length ? `${off.length} outside, first at char ${off[0].i} top=${Math.round(off[0].drawnTop)}` : "");
 for (const b of info.breaks) {
   // After typing char b-1 the cursor rests ON the break (index b).
   const s = samples[b - 1];
