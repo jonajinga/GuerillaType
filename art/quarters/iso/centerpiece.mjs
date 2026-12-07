@@ -35,7 +35,8 @@ const flatTok = (n) => { const c = TOKEN[n] || `var(--vb-${n})`; return flat(c);
 const lift = shiftGroup;
 
 /* the size and the place, in floor squares */
-export const CENTER = Object.freeze({ w: 2.0, h: 1.4, z: 1.35, cx: 2.05, side: "N", today: { w: 1.0, h: 0.74, z: 1.75, a0: 0.55 } });
+/* cx is the middle of the site's desk (house.js ANCHORS.desk: x 1.3 to 3.7), so the frame hangs over it at x 1.5 to 3.5 */
+export const CENTER = Object.freeze({ w: 2.0, h: 1.4, z: 1.35, cx: 2.5, side: "N", today: { w: 1.0, h: 0.74, z: 1.75, a0: 0.55 } });
 export const A0 = CENTER.cx - CENTER.w / 2;
 /* the spot at each step: none at the Tent (today's behavior), the north wall from the Hut on */
 export const SPOTS = Object.freeze({ tent: null, hut: { side: "N", a0: A0, z: CENTER.z }, bungalow: { side: "N", a0: A0, z: CENTER.z }, lodge: { side: "N", a0: A0, z: CENTER.z }, hq: { side: "N", a0: A0, z: CENTER.z } });

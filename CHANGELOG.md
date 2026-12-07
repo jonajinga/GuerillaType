@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 340: Your art takes the main room's wall (2026-12-07)
+
+- The Art place moves from the bunk room to the main room's north wall as its centerpiece (the owner, December 7, 2026), from the approved design on art/centerpiece: a 2.0 by 1.4 frame at x 1.5 to 3.5, z 1.35, centered over the site's desk (x 1.3 to 3.7), with a picture light whose lip and warm wash show at dusk and night only. `art/quarters/iso/centerpiece.mjs` draws the six frames in 3D and lays each piece as an `<image>` on the wall's plane, in depth order as the pet's picture is; it is copied to the site's core, whose gzip limit goes from 120 to 126 KB for it (2.9 KB).
+- In views 1 and 2, where the north wall is the cut near wall, the art is not drawn and its spot stays (the owner's answer: no second copy on another wall). The Tent has no Art place, as before.
+- The main room's back window leaves the north wall: on the south wall at x 3.3 to 4.5 from the Hut to the Lodge, and gone at headquarters, inside and on its outside (room.mjs openings take a last step; room-hq.mjs drops it). The Bungalow's outside lights the new south window at night.
+- The main room's shelf, lamp and wall things start beside the frame (a0 3.6, 4.55 and 0.1); a wall thing too wide for the space left hangs in the bunk room. The wallpaper's touch area keeps off the art's.
+
 ## Release 338: Things outside the new Field quarters (2026-12-07)
 
 - The 15 door, roof and yard things the new Field outside had no place for (release 335 kept the old outside for anyone with one placed) are drawn there now, from the approved art (art/outside-things): `outside-things.mjs` with an anchor for each on the Bungalow and on headquarters. A placed door takes the plain leaf's place in the door's frame and still opens. They load as their own chunk, `ISO_OUTSIDE_THINGS` (5.3 KB gzip, limit 6.1), only when one is placed; the base outside is 34.8 KB of 40.

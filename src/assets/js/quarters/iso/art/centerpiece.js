@@ -6,7 +6,7 @@ const leafOf = (polys, o = {}) => { const s = leaf(polys); if (o.cls) s.cls = o.
 const TOKEN = { "sx-sheen": "var(--q-sheen)" };
 const flatTok = (n) => { const c = TOKEN[n] || `var(--vb-${n})`; return flat(c); };
 const lift = shiftGroup;
-export const CENTER = Object.freeze({ w: 2.0, h: 1.4, z: 1.35, cx: 2.05, side: "N", today: { w: 1.0, h: 0.74, z: 1.75, a0: 0.55 } });
+export const CENTER = Object.freeze({ w: 2.0, h: 1.4, z: 1.35, cx: 2.5, side: "N", today: { w: 1.0, h: 0.74, z: 1.75, a0: 0.55 } });
 export const A0 = CENTER.cx - CENTER.w / 2;
 export const SPOTS = Object.freeze({ tent: null, hut: { side: "N", a0: A0, z: CENTER.z }, bungalow: { side: "N", a0: A0, z: CENTER.z }, lodge: { side: "N", a0: A0, z: CENTER.z }, hq: { side: "N", a0: A0, z: CENTER.z } });
 const K = CENTER.w / 46;
