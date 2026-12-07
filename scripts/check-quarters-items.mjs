@@ -302,6 +302,8 @@ if (!B || !built) {
       const tagName = `${id} in ${place}`;
       const els = m.items.filter((x) => x.id === id && x.place === place);
       if (!drawn(place)) { if (els.length) note(`${tagName}: drawn where the step has no ${place}`, where); continue; }
+      /* the vegetable patch is the garden bed Field's new outside always draws, not a thing of its own */
+      if (m.iso && id === "yard-garden") continue;
       if (!els.length) { note(`${tagName}: not drawn`, where); continue; }
       for (const e of els) {
         const [x, y, w, h] = e.box;

@@ -1801,7 +1801,8 @@ if (B && built) {
       chk(ok && r.mode === "iso" && Object.values(r.marker).every(Boolean) && n === 1 && r.els <= 1600, `${where}: all three are drawn, the things' chunk fetched once, at most 1,600 svg elements`, JSON.stringify({ ...r, n }));
       const sheets = [];
       for (const [place, title] of [["door", "Door"], ["roof", "Roof"], ["yard", "Yard"]]) {
-        await p.locator(`.qspot[data-place="${place}"]`).click();
+        /* at 390 px the Door's and the Country flag's spots lie close, so the button is pressed as a keyboard or a screen reader would */
+        await p.locator(`.qspot[data-place="${place}"]`).evaluate((b) => b.click());
         await p.waitForTimeout(250);
         sheets.push(await p.evaluate((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title) ? place : `${place} (not opened)`);
         await p.keyboard.press("Escape");

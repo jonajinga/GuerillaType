@@ -24,7 +24,15 @@ const YARD_FRONT = {
   "yard-swing": { x: 7.0, y: -0.8, r: 0 },
   "yard-sign": { x: 7.6, y: -0.65, r: 0 },
 };
-const SWING_BUNGALOW = { x: -1.5, y: 6.1, r: 0 };
+const YARD_BUNGALOW = {
+  "yard-swing": { x: -1.5, y: 6.1, r: 0 },
+  "yard-sign": { x: -1.5, y: 6.1, r: 0 },
+  "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
+};
+const YARD_HQ = {
+  "yard-swing": { x: 6.75, y: 3.05, r: 0 },
+  "yard-sign": { x: 6.9, y: 2.8, r: 0 },
+};
 const ROOF_BUNGALOW = {
   "roof-vane": { at: "ridge", x: 4.1 },
   "roof-gorilla": { at: "ridge", x: 3.7 },
@@ -43,12 +51,12 @@ export const ANCHORS = {
   bungalow: {
     roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
     door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
-    yard: { things: { ...YARD_FRONT, "yard-swing": SWING_BUNGALOW, "yard-barrel": { x: 5.72, y: 0.18, r: 3, pipe: [5.33, -0.17], elbow: [0, -1], eave: 3.03 } }, sort: "box" },
+    yard: { things: { ...YARD_FRONT, ...YARD_BUNGALOW }, sort: "box" },
   },
   hq: {
     roof: { ...roofOf(-0.55, 4.125), things: ROOF_HQ, sort: "house" },
     door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.5, y1: 1.75, into: [-1, 0], hinge: "hi" }, q: 0, frames: true, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
-    yard: { things: { ...YARD_FRONT, "yard-barrel": { x: 5.72, y: 4.55, r: 3, pipe: [5.5, 4.2], elbow: [0, -1], eave: 3.03 } }, sort: "box" },
+    yard: { things: { ...YARD_FRONT, ...YARD_HQ, "yard-barrel": { x: 5.72, y: 4.55, r: 3, pipe: [5.5, 4.2], elbow: [0, -1], eave: 3.03 } }, sort: "box" },
   },
 };
 const ROOF_THINGS = ROOF_BUNGALOW;

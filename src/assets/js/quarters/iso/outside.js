@@ -112,7 +112,7 @@ export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag =
     const cloth = (countryFlag(0, 0, flag, undefined) || "").match(/<g class="wave"[\s\S]*<\/g>(?=<\/g>$)/);
     if (cloth) {
       const [fx, fy] = c.flagAt, H = 0.55 * S, k = H / 10.5;
-      body = body.replace(h.O.flagAt(fx, fy, S), `<g transform="translate(${r1(fx - 0.7 * k)} ${r1(fy - H + 31 * k)}) scale(${Math.round(k * 1000) / 1000})">${cloth[0]}</g>`);
+      body = body.replace(h.O.flagAt(fx, fy, S), `<g data-q-fixed="country-flag" transform="translate(${r1(fx - 0.7 * k)} ${r1(fy - H + 31 * k)}) scale(${Math.round(k * 1000) / 1000})">${cloth[0]}</g>`);
     }
   }
   const sp = c.spots, list = [sp.enter, sp.door, sp.roof, sp.yard, sp.flag].map((s) => ({ ...s, cx: r1(s.cx - vx), cy: r1(s.cy - vy) }));

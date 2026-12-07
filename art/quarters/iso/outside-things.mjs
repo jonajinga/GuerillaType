@@ -58,8 +58,8 @@ export const ready = () => loadMark();
      takes the place of the leaf in the six door frames the page shows (outside-hq.mjs doorFrames), so it opens
      as the plain door did. The bell hangs on the wall south of the door, under the porch light.
    yard: a free cell of the front lawn, between the path and the garden bed, or a cell that suits the thing (the
-     mailbox by the gate; the barrel at the house's corner, its pipe under the eave: at the Bungalow the north-east
-   corner, since the fruit tree hides the south one, and at headquarters where the main roof and the hall's meet). Each is [x, y] of its footprint's
+     mailbox by the gate; the barrel against the house, its pipe under the eave: at the Bungalow on the south wall
+   (YARD_BUNGALOW), and at headquarters where the main roof and the hall's meet). Each is [x, y] of its footprint's
      middle and r, the quarter turns (kit.mjs place: the front faces +y, -x, -y, +x for r 0 to 3).
    sort: how the outside's painter orders it (kit.mjs order, by boxes): every thing is one node with its own box;
      "house" means the node's box sits inside the house's, so it is drawn after the house (it stands on the house
@@ -80,9 +80,21 @@ const YARD_FRONT = {
 /* the roof's places: on the ridge by the east gable, on the south slope west of them. At headquarters the
    chimney (on the north wall) rises behind the roof where x - y is about 1.3 on screen, so the slope things
    move west of it. */
-/* The tire swing at the Bungalow: north of the path it stood behind the flag's cloth (the pole is at 9.2, 2.4), so it
-   stands on the lawn south of the path, between the path and the garden bed, where nothing covers it at the default view. */
-const SWING_BUNGALOW = { x: -1.5, y: 6.1, r: 0 };
+/* Moved where nothing covers them at the default view (the site's quarters-items gate measures it): north of the path the
+   tire swing and the signpost stood behind the flag's cloth (its pole is at 9.2, 2.4) and the pine by the gate, and at the
+   Bungalow the barrel stood behind the bush at the house's north-east corner. At the Bungalow the swing and the signpost
+   stand on the lawn west of the birch, in front of the big tree, and the barrel against the south wall between the
+   birch and the bush, its pipe up to the south eave; at headquarters the swing and the signpost stand south of the path,
+   before the hall's corner, between the path and the garden bed. */
+const YARD_BUNGALOW = {
+  "yard-swing": { x: -1.5, y: 6.1, r: 0 },
+  "yard-sign": { x: -1.5, y: 6.1, r: 0 },
+  "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
+};
+const YARD_HQ = {
+  "yard-swing": { x: 6.75, y: 3.05, r: 0 },
+  "yard-sign": { x: 6.9, y: 2.8, r: 0 },
+};
 const ROOF_BUNGALOW = {
   "roof-vane": { at: "ridge", x: 4.1 },
   "roof-gorilla": { at: "ridge", x: 3.7 },
@@ -101,12 +113,12 @@ export const ANCHORS = {
   bungalow: {
     roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
     door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
-    yard: { things: { ...YARD_FRONT, "yard-swing": SWING_BUNGALOW, "yard-barrel": { x: 5.72, y: 0.18, r: 3, pipe: [5.33, -0.17], elbow: [0, -1], eave: 3.03 } }, sort: "box" },
+    yard: { things: { ...YARD_FRONT, ...YARD_BUNGALOW }, sort: "box" },
   },
   hq: {
     roof: { ...roofOf(-0.55, 4.125), things: ROOF_HQ, sort: "house" },
     door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.5, y1: 1.75, into: [-1, 0], hinge: "hi" }, q: 0, frames: true, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
-    yard: { things: { ...YARD_FRONT, "yard-barrel": { x: 5.72, y: 4.55, r: 3, pipe: [5.5, 4.2], elbow: [0, -1], eave: 3.03 } }, sort: "box" },
+    yard: { things: { ...YARD_FRONT, ...YARD_HQ, "yard-barrel": { x: 5.72, y: 4.55, r: 3, pipe: [5.5, 4.2], elbow: [0, -1], eave: 3.03 } }, sort: "box" },
   },
 };
 const ROOF_THINGS = ROOF_BUNGALOW;
