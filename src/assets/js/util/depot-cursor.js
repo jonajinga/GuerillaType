@@ -32,8 +32,9 @@ export function showDepotCursor(stage, id) {
    wear and a theme: drawn on a canvas four times over, the first and last
    rows with ink in them, strokes and all. The cell is then sized and
    moved (typing-surface.css) so the drawing spans the plain line
-   cursor's height from its top, 1.2em, or 1.05em on a phone (the owner,
-   November 29, 2026). A canvas needs no layout, so it measures while the
+   cursor's height from its top (the owner, November 29, 2026): the
+   letters' own box in the typing font (engine/cursor-fit.js), at every
+   width. A canvas needs no layout, so it measures while the
    page is still hidden; without a measure the CSS keeps its old size. */
 function fitDepotCursor(stage, url, key) {
   const m = /^url\("(.*)"\)$/.exec(url);

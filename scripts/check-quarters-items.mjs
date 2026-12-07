@@ -231,6 +231,14 @@ if (!B || !built) {
       requestAnimationFrame(() => requestAnimationFrame(() => { t = setTimeout(done, 120); }));
     }));
   }
+  /* Field's new outside (steps 3 and 5 with no style) draws the things of the Door, the Roof and the Yard from a chunk of its
+     own, fetched once the outside is drawn: wait until each placed thing is named in the drawing */
+  async function thingsDrawn(p, s, places) {
+    if (s.kind && s.kind !== "field" || s.style || ![3, 5].includes(s.step)) return;
+    const ids = Object.values(places || {}).filter((id) => /^(door|roof|yard)-/.test(id) && id !== "yard-garden");
+    if (!ids.length) return;
+    await p.waitForFunction((ids) => { const g = document.querySelector("[data-quarters-outside-art] svg"); return !!g && ids.every((id) => g.querySelector(`[data-q-item="${id}"]`)); }, ids, { timeout: 15000 }).catch(() => {});
+  }
   async function view(p, v) {
     await p.evaluate((v) => { if (v === "inside" && location.hash !== "#inside") location.hash = "#inside"; if (v === "outside" && location.hash) location.hash = ""; }, v);
     await p.waitForFunction((v) => document.querySelector("[data-quarters-scene]").dataset.view === v && !document.querySelector(".qscene.is-moving"), v, { timeout: 5000 }).catch(() => {});
@@ -282,7 +290,7 @@ if (!B || !built) {
     const items = [...svg.querySelectorAll("[data-q-item]")].map((g) => ({ id: g.dataset.qItem, place: g.dataset.qPlace, ...look(g, `item:${g.dataset.qItem}`) }));
     const fixed = [...svg.querySelectorAll(protect.map((f) => (f === "trophy" ? "[data-q-trophy]" : f === "scaffold" ? ".qscaffold" : `[data-q-fixed="${f}"]`)).join(","))].map((g) => look(g, g.classList.contains("qscaffold") ? "scaffold" : g.dataset.qTrophy != null ? `trophy:${g.dataset.qTrophy}` : `fixed:${g.dataset.qFixed}`));
     const spots = [...view.querySelectorAll(".qspot[data-place]")].map((b) => ({ place: b.dataset.place, cx: Number(b.dataset.cx), cy: Number(b.dataset.cy), w: parseFloat(b.style.getPropertyValue("--w")) / 100 * vb.width, h: parseFloat(b.style.getPropertyValue("--h")) / 100 * vb.height }));
-    return { items, fixed, spots, vb: [vb.width, vb.height] };
+    return { items, fixed, spots, vb: [vb.width, vb.height], iso: svg.classList.contains("quarters-outside__svg--iso") };
   }, { which, protect });
   const COVER = 0.12;
   /* (a) and (b) for one view's measure. `want`: { place: id } placed;
@@ -294,12 +302,16 @@ if (!B || !built) {
       const tagName = `${id} in ${place}`;
       const els = m.items.filter((x) => x.id === id && x.place === place);
       if (!drawn(place)) { if (els.length) note(`${tagName}: drawn where the step has no ${place}`, where); continue; }
+      /* the vegetable patch is the garden bed Field's new outside always draws, not a thing of its own */
+      if (m.iso && id === "yard-garden") continue;
       if (!els.length) { note(`${tagName}: not drawn`, where); continue; }
       for (const e of els) {
         const [x, y, w, h] = e.box;
         if (e.hidden || w < 1 || h < 1 || !e.painted) note(`${tagName}: draws nothing to see`, `${where} ${JSON.stringify(e.box)} painted ${e.painted}`);
         if (x < -1 || y < -1 || x + w > m.vb[0] + 1 || y + h > m.vb[1] + 1) note(`${tagName}: runs out of the scene`, `${where} ${JSON.stringify(e.box)}`);
-        const sp = m.spots.find((s) => s.place === place);
+        /* on Field's new outside (release 335) a thing stands where the art puts it (art/quarters/iso/outside-things.mjs),
+           and its place's spot stays where it was: check-quarters.mjs, section M, holds the spots there */
+        const sp = !m.iso && m.spots.find((s) => s.place === place);
         if (sp) {
           /* the Door place's button stands beside the way in, over the door */
           const pad = place === "door" ? 26 : 12, sx0 = sp.cx - sp.w / 2 - pad, sx1 = sp.cx + sp.w / 2 + pad, sy0 = sp.cy - sp.h / 2 - pad, sy1 = sp.cy + sp.h / 2 + pad;
@@ -374,6 +386,7 @@ if (!B || !built) {
     const flagCases = FLAG ? [{ outfit: ["flag-cc-fr"], own: ["flag-cc-fr"] }, {}] : [{}];
     for (const sc of scenes) for (const [r, places] of rounds(OUT_THINGS).entries()) for (const fc of r === 0 ? flagCases : flagCases.slice(0, 1)) {
       await state(p, { ...sc, own: [...Object.values(places), ...(fc.own || [])], places, outfit: fc.outfit });
+      await thingsDrawn(p, sc, places);
       const m = await measure(p, "outside", PROTECT_OUT);
       /* every place has its spot at every kind and step (release 261) */
       for (const pl of OUTSIDE) if (!m.spots.some((x) => x.place === pl)) note(`the ${pl} place: no spot`, sc.where);
@@ -397,15 +410,20 @@ if (!B || !built) {
   const OTHER_KIND = Q.KINDS.find((k) => k.id !== "field" && !k.earn).id;
   const canon = (id) => {
     const place = BYID[id].place, inside = INSIDE.includes(place);
-    /* Outside, a kind other than Field: Field's headquarters is drawn anew (release 335), with its own garden and flag (check-quarters, section M). */
-    return { view: inside ? "inside" : "outside", s: inside ? { kind: "field", step: 5, own: [id], places: { [place]: id } } : { kind: OTHER_KIND, step: 5, own: [id], places: { [place]: id } } };
+    /* Outside, Field headquarters (release 335), which draws the things of the Door, the Roof and the Yard itself, standing
+       still as the whole drawing does; the vegetable patch is its garden bed, with no drawing of its own to measure, so it is
+       measured on another kind's outside. */
+    const field = !inside && id !== "yard-garden";
+    return { view: inside ? "inside" : "outside", still: field, s: inside || field ? { kind: "field", step: 5, own: [id], places: { [place]: id } } : { kind: OTHER_KIND, step: 5, own: [id], places: { [place]: id } } };
   };
   async function alone(p, id, place, { full = false } = {}) {
     return p.evaluate(({ id, place, full }) => {
       const view = document.querySelector(`[data-quarters-scene]`).dataset.view === "inside" ? document.querySelector("[data-quarters-room]") : document.querySelector("[data-quarters-outside]");
       const svg = view.querySelector(".qscene__art svg");
       const g = svg.querySelector(`[data-q-item="${id}"][data-q-place="${place}"]`) || (id === "country-flag" ? svg.querySelector('[data-q-fixed="country-flag"]') : null);
-      for (const c of svg.children) c.style.visibility = full || !g || c === g || c.contains(g) ? "" : "hidden";
+      /* everything but the thing is hidden, at every level down to it (on Field's new outside the thing stands deep in the drawing) */
+      for (const e of svg.querySelectorAll("[data-alone-hid]")) { e.style.visibility = ""; e.removeAttribute("data-alone-hid"); }
+      if (!full && g) for (let n = g; n && n !== svg; n = n.parentElement) for (const c of n.parentElement.children) if (c !== n && !/^(defs|style|clipPath)$/i.test(c.tagName)) { c.style.visibility = "hidden"; c.setAttribute("data-alone-hid", ""); }
       /* alone, on a plain ground no drawing uses, so pale steam or a
          firefly shows against it in either theme */
       svg.style.background = full ? "" : "#ff00ff";
@@ -450,7 +468,8 @@ if (!B || !built) {
   }
   /* the flat room is no longer on the page, so what is drawn alone is what is drawn outside */
   const allIds = [...Q.THINGS.filter((t) => BYID[t.id] && OUTSIDE.includes(BYID[t.id].place)).map((t) => t.id), ...(FLAG ? ["country-flag"] : [])];
-  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: "field", step: 5, own: ["flag-cc-fr", "roof-vane"], outfit: ["flag-cc-fr"], places: { roof: "roof-vane" } } } /* a roof vane, which the new outside has no place for yet, keeps today's outside (plans/wq10-phase7-outside.md); the new outside's own flag is checked in check-quarters, section M */ : canon(id));
+  /* the country flag on another kind's outside, where it waves; the new outside's own flag is checked in check-quarters, section M */
+  const stateFor = (id) => (id === "country-flag" ? { view: "outside", s: { kind: OTHER_KIND, step: 5, own: ["flag-cc-fr"], outfit: ["flag-cc-fr"], places: {} } } : canon(id));
   const ink = { light: {}, dark: {} };
   for (const theme of ["light", "dark"]) {
     const { ctx, p } = await open({ theme });
@@ -458,6 +477,7 @@ if (!B || !built) {
       const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
       await view(p, c.view);
       await state(p, c.s);
+      await thingsDrawn(p, c.s, c.s.places);
       const box = await alone(p, id, place, { full: true });
       if (box) { (shots[id] ||= {})[theme] = await p.screenshot({ clip: box }); }
       ink[theme][id] = await aloneInk(p, id, place);
@@ -474,11 +494,13 @@ if (!B || !built) {
     const { ctx, p } = await open({ theme: "light", reduced });
     const wrong = [];
     for (const id of allIds) {
-      const should = id === "country-flag" ? true : moves[id];
-      if (!should && reduced) continue;
       const c = stateFor(id), place = id === "country-flag" ? "flag" : BYID[id].place;
+      /* nothing in Field's new outside moves (plans/wq10-phase7-outside.md) */
+      const should = id === "country-flag" ? true : !c.still && moves[id];
+      if (!should && reduced) continue;
       await view(p, c.view);
       await state(p, c.s);
+      await thingsDrawn(p, c.s, c.s.places);
       await p.waitForTimeout(150);
       const a = await alone(p, id, place);
       if (!a) { wrong.push(`${id}: not drawn`); continue; }

@@ -5,4 +5,4 @@ import { RANKS, rankFloorWpm } from "../assets/js/engine/rank.js";
 
 const levels = (r) => (r.to === Infinity ? `${r.from} and up` : r.to === r.from + 1 ? `${r.from} and ${r.to}` : `${r.from} to ${r.to}`);
 
-export default RANKS.map((r) => ({ n: r.n, id: r.id, name: r.name, levels: levels(r), fromWpm: rankFloorWpm(r) }));
+export default RANKS.map((r) => ({ n: r.n, id: r.id, name: r.name, from: r.from, levels: levels(r), fromWpm: rankFloorWpm(r) }));

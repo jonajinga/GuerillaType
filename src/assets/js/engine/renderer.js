@@ -1,3 +1,4 @@
+import { fitCursor } from "./cursor-fit.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
 /* Characters that run left to right even in a right-to-left text:
@@ -505,7 +506,8 @@ export class Renderer {
     const flipped = this.container.classList.contains("tt-text--flipped");
     /* Which way the text runs. Read here, where the cache is rebuilt
        (a new text, a resize), never on a key. */
-    this._rtl = getComputedStyle(this.container).direction === "rtl";
+    const cs = getComputedStyle(this.container);
+    this._rtl = cs.direction === "rtl";
     /* Letters in reverse (a test modifier, release 111) draws each word's
        letters right to left while the text runs left to right: a bar
        cursor then stands on a letter's right side, as in a right-to-left
@@ -605,6 +607,15 @@ export class Renderer {
           this._zeroWidth = true; break;
         }
       }
+    }
+
+    /* Where the letters stand in their boxes, for the cursor's shapes
+       (cursor-fit.js): a font, a size or a line height changes it, and
+       each of those rebuilds this cache; a key never does. */
+    if (from === 0) {
+      let h = 0;
+      for (let k = 0; k < n && !(h > 0); k++) h = pos[k * 4 + 3];
+      fitCursor(this.container, cs, h);
     }
 
     this._posCount = n;

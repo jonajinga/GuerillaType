@@ -11,6 +11,7 @@ import { buildRoom } from "../room.mjs";
 import * as N from "../nature.mjs";
 import { HERO } from "../hero.mjs";
 import { renderer, sorted, leaves, bbOf } from "./lib.mjs";
+import { outsideThings } from "../outside-things.mjs";
 
 const VIEW = 0, W = 5, D = 4;
 export const SEASONS = ["spring", "summer", "autumn", "winter", "rain"];
@@ -61,7 +62,7 @@ function bareTree(ax, ay, k, seed) {
   return `<path d="${s}" fill="none" stroke="var(--vb-line)" stroke-width="${(5 * k).toFixed(1)}" stroke-linecap="round"/><path d="${s}" fill="none" stroke="var(--vb-wood-lo)" stroke-width="${(3.2 * k).toFixed(1)}" stroke-linecap="round"/><path d="${snow}" fill="none" stroke="var(--vb-snow-hi)" stroke-width="${(2.2 * k).toFixed(1)}" stroke-linecap="round"/>`;
 }
 
-export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
+export function buildOutside({ S = 40, season = "summer", pre = "o", things = [] } = {}) {
   const R = renderer({ view: VIEW, S, W, D, pre }), sc = { W, D, S, ox: 0, oy: 0 }, nodes = [], flats = [];
   const winter = season === "winter", rain = season === "rain";
   GROW = (x, y) => R.path([[x, y]], false);
@@ -76,7 +77,7 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   if (winter) ch.push(box(CHIM.x - 0.34, CHIM.y - 0.04, 4.67, 0.68, 0.54, 0.05, "snow"));
   houseItems.push(...ch, porchLight(DOOR.y0 - 0.24), porchLight(DOOR.y1 + 0.24));
   // lit windows at dusk and night: a warm room seen through the glass (a gradient, the sash, a curtain edge)
-  const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5 }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15 }];
+  const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5 }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15 }, { face: "y", c: 4.255, a0: 3.3, a1: 4.5 }];
   const house = { id: "house", items: houseItems, bb: bbOf(houseItems) };
   add(house, { shadow: "house" });
 
@@ -133,7 +134,14 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   add(pole, { shadow: "round", pad: 0.06 });
   const [fx, fy] = R.pj(FP.x, FP.y, 3.3);
 
-  return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)] };
+  /* the things a person placed at the Door, the Roof and the Yard (outside-things.mjs); with none, nothing is added */
+  const ot = things.length ? outsideThings("bungalow", things, { R, season, pre }) : null;
+  if (ot) { for (const q of ot.nodes) add(q.node, q.opt); flats.push(...ot.flats); }
+  /* with any of them placed, spring's petals and autumn's fallen leaves are thinned (paintOutside), so the outside stays
+     within the page's budget of 1,600 elements */
+  const thin = !!(ot && ot.placed.length);
+
+  return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)], ...(thin ? { thin } : {}) };
 }
 let GROW = null;
 function raw(r) {
@@ -188,10 +196,13 @@ export function paintOutside(o) {
   lit += `<ellipse class="only-night pool" transform="matrix(${mF.join(" ")})" cx="6.0" cy="2.9" rx="0.9" ry="0.7" fill="url(#${pre}gw)"/><ellipse class="only-night pool" transform="matrix(${mF.join(" ")})" cx="-1.75" cy="4.95" rx="0.8" ry="0.7" fill="url(#${pre}gw)"/>`;
 
   /* autumn's fallen leaves, on the ground under the trees */
+  /* thinned when things are placed outside: one leaf or petal in three is drawn */
+  const keep = (i) => !o.thin || i % 3 === 0;
   let fallen = "";
   if (season === "autumn") {
     const cols = ["sx-leafA", "sx-leafB", "sx-leafC"];
     for (const [cx, cy, rr, m] of [[7.9, 5.6, 1.7, 60], [-4.2, 5.9, 2.0, 70], [1.9, 6.6, 1.0, 24], [7.2, 1.6, 1.2, 12]]) for (let i = 0; i < m; i++) {
+      if (!keep(i)) continue;
       const a = hash(i * 2.3 + cx) * 6.283, r = Math.sqrt(hash(i * 4.1 + cy)) * rr, [x, y] = R.pj(cx + Math.cos(a) * r + 0.3, cy + Math.sin(a) * r * 0.8, 0), rot = Math.round(hash(i) * 180);
       fallen += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(0.1 * S)}" ry="${n(0.05 * S)}" transform="rotate(${rot} ${n(x)} ${n(y)})" fill="var(--${cols[i % 3]})" stroke="var(--sx-edge)" stroke-opacity=".5" stroke-width=".6"/>`;
     }
@@ -200,8 +211,8 @@ export function paintOutside(o) {
   let petals = "";
   if (season === "spring") {
     const t = nodes.find((q) => q.node.id && q.node.id.startsWith("fruitTree"));
-    if (t) { const bx = t.node.sbox, cx = (bx[0] + bx[2]) / 2, cy = bx[1] + (bx[3] - bx[1]) * 0.32, rx = (bx[2] - bx[0]) * 0.4, ry = (bx[3] - bx[1]) * 0.26; for (let i = 0; i < 90; i++) { const a = hash(i * 1.7) * 6.283, r = Math.sqrt(hash(i * 3.3)); const x = cx + Math.cos(a) * r * rx, y = cy + Math.sin(a) * r * ry; petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.075 * S)}" fill="var(--sx-blossom)" stroke="var(--sx-edge)" stroke-opacity=".45" stroke-width=".6"/><circle cx="${n(x - 0.015 * S)}" cy="${n(y - 0.015 * S)}" r="${n(0.028 * S)}" fill="var(--sx-blossom-hi)"/>`; } }
-    for (let i = 0; i < 24; i++) { const [x, y] = R.pj(7.9 + (hash(i * 9.1) - 0.3) * 2.4, 5.6 + (hash(i * 7.7) - 0.5) * 2, 0); petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.03 * S)}" fill="var(--sx-blossom)"/>`; }
+    if (t) { const bx = t.node.sbox, cx = (bx[0] + bx[2]) / 2, cy = bx[1] + (bx[3] - bx[1]) * 0.32, rx = (bx[2] - bx[0]) * 0.4, ry = (bx[3] - bx[1]) * 0.26; for (let i = 0; i < 90; i++) { if (!keep(i)) continue; const a = hash(i * 1.7) * 6.283, r = Math.sqrt(hash(i * 3.3)); const x = cx + Math.cos(a) * r * rx, y = cy + Math.sin(a) * r * ry; petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.075 * S)}" fill="var(--sx-blossom)" stroke="var(--sx-edge)" stroke-opacity=".45" stroke-width=".6"/><circle cx="${n(x - 0.015 * S)}" cy="${n(y - 0.015 * S)}" r="${n(0.028 * S)}" fill="var(--sx-blossom-hi)"/>`; } }
+    for (let i = 0; i < 24; i++) { if (!keep(i)) continue; const [x, y] = R.pj(7.9 + (hash(i * 9.1) - 0.3) * 2.4, 5.6 + (hash(i * 7.7) - 0.5) * 2, 0); petals += `<circle cx="${n(x)}" cy="${n(y)}" r="${n(0.03 * S)}" fill="var(--sx-blossom)"/>`; }
   }
 
   /* things in the painter's order */

@@ -135,7 +135,6 @@ const CSS_ORDER = [
   /* Swipe to turn the page, on every reading page (util/page-swipe.js). */
   "components/swipe.css",
   "components/theme-toggle.css",
-  "components/profile-switcher.css",
   "components/typing-surface.css",
   "components/live-stats.css",
   "components/results-card.css",

@@ -93,7 +93,7 @@ const CSS = `
 .ghost-run .tt-stage{margin:var(--space-3) 0 0;padding:var(--space-4);background:var(--bg-1);border-radius:var(--radius);min-height:6em}
 .ghost-run__hint{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-2)}
 .ghost-run__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
-.tt-ghost-caret{position:absolute;left:0;top:0;width:2px;height:1.2em;background:color-mix(in oklab, var(--fg-0) 35%, transparent);pointer-events:none;z-index:0;opacity:0;will-change:transform;border-radius:1px}
+.tt-ghost-caret{position:absolute;left:0;top:0;width:2px;height:var(--tt-gh, 1.2em);margin-top:var(--tt-gt, 0em);background:color-mix(in oklab, var(--fg-0) 35%, transparent);pointer-events:none;z-index:0;opacity:0;will-change:transform;border-radius:1px}
 .tt-ghost-caret[data-on="true"]{opacity:1}
 .tt-ghost-caret[data-wrong="true"]{background:color-mix(in oklab, var(--bad) 55%, transparent)}
 .ghost-vs{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3);margin-top:var(--space-4)}

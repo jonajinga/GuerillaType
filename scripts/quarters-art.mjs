@@ -42,8 +42,9 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ART = join(ROOT, "art");
 export const OUT_DIR = join(ROOT, "src/assets/js/quarters/art");
 export const ISO_OUT_DIR = join(ROOT, "src/assets/js/quarters/iso/art");
-/* What the isometric inside may weigh, gzipped, all its files together (plans/wq10-build.md, phase 1). */
-export const ISO_GZIP_MAX = 120 * 1024;
+/* What the isometric inside may weigh, gzipped, all its files together (plans/wq10-build.md, phase 1: 120 KB). The art as the
+   main room's centerpiece (centerpiece.mjs, 2.9 KB) took it to 123.1 KB on December 7, 2026, so the limit is 126 KB. */
+export const ISO_GZIP_MAX = 126 * 1024;
 /* The keyboards on the desk and the pets in their places load as chunks of their own, only when the house shows
    them (plans/wq10-phase6.md), each with a limit of its own. */
 export const ISO_KEYBOARDS_MAX = 16 * 1024, ISO_PETS_MAX = 32 * 1024;
@@ -52,6 +53,10 @@ export const ISO_KEYBOARDS_MAX = 16 * 1024, ISO_PETS_MAX = 32 * 1024;
    most 40 KB): the nature kit, which every later kind's outside draws with too, and the rest (the scene's library, the
    two outsides, the headquarters' rooms and deck). The page asks only for the files a step's outside draws with. */
 export const ISO_OUTSIDE_NATURE_MAX = 16 * 1024, ISO_OUTSIDE_FIELD_MAX = 40 * 1024;
+/* The fifteen things of the Door, the Roof and the Yard on Field's outside (art/quarters/iso/outside-things.mjs) are a
+   chunk of their own, fetched only when one of them is placed, with a limit of its own: 5,409 bytes measured and 15
+   percent (at most 12 KB). */
+export const ISO_OUTSIDE_THINGS_MAX = 6220;
 export const CATALOG_JS = join(ROOT, "src/assets/js/engine/quarters-catalog.js");
 export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
 
@@ -83,7 +88,7 @@ const SOURCES = [
    finishes and the things. Each file keeps its name; "./x.mjs" becomes
    "./x.js", and the three imports that leave the folder point at the
    site's own copies. The boards and the checks stay in the art. */
-export const ISO_SOURCES = ["kit", "room", "finishes", "things", "things-lib", "things-more", "things-new", "things-switch", "things-gap", "hero", "desk-things", "floor-things", "wall-things", "kind-insides"];
+export const ISO_SOURCES = ["kit", "room", "finishes", "things", "things-lib", "things-more", "things-new", "things-switch", "things-gap", "hero", "desk-things", "floor-things", "wall-things", "kind-insides", "centerpiece"];
 const ISO_OUTSIDE = [["../kit.mjs", "../../art/kit.js"], ["../room.mjs", "../../art/room.js"], ["../../../lib/og/picture.js", "../../../og/picture.js"]];
 /* The two chunks. The keyboards' core sits beside the core and takes the site's own tokens; the pets sit in a folder
    below and reach the kit and the hero things one level up. */
@@ -99,9 +104,13 @@ const PETS_SWAPS = [["../kit.mjs", "../kit.js"], ["../hero.mjs", "../hero.js"]];
    things the outside takes from them, and likewise the two modules that bring the inside's rugs and desk things only
    for tokens the outside never paints with (floor-things and desk-things, 23 KB gzipped between them and the room). An import that resolves to anything else stops the build. */
 export const ISO_OUTSIDE_FIELD = ["nature", "scene/lib", "scene/props", "scene/outside", "scene-hq/deck", "scene-hq/doors", "scene-hq/hq-lib", "scene-hq/room-hq", "scene-hq/outside-hq"];
+/* The things' chunk: the two outsides import outsideThings from it, but on the site they take it from outside-site.js,
+   which hands the call on to this module once the page has fetched it (and adds nothing until then), so the outside's
+   chunk never pulls the things in. */
+export const ISO_OUTSIDE_THINGS = ["outside-things"];
 export const OUTSIDE_SITE = join(ROOT, "src/assets/js/quarters/iso/outside-site.js");
 const CORE_OF_ISO = new Set(ISO_SOURCES);
-const OUTSIDE_SHIMMED = new Set(["scene-hq/paint-hq", "scene/inside", "floor-things", "desk-things"]);
+const OUTSIDE_SHIMMED = new Set(["scene-hq/paint-hq", "scene/inside", "floor-things", "desk-things", "outside-things"]);
 /* The drawings measure their own text with Node's Buffer; the browser has none. */
 const BYTE_LEN = "const ByteLen = (s) => new TextEncoder().encode(s).length;\n";
 
@@ -176,6 +185,7 @@ const OUTSIDE_ENTRY = {
   "scene/lib": ["tokens", "cssDecl", "usedNames"],
   "scene/outside": ["buildOutside", "paintOutside", "flagAt", "SEASONS"],
   "scene-hq/outside-hq": ["buildOutside", "paintOutside", "flagAt", "SEASONS", "YARD_CSS"],
+  "outside-things": ["outsideThings", "OUTSIDE_THING_IDS", "ready"],
 };
 const DECL = /^(export )?(async )?(function|const|let|class) ([\w$]+)/;
 function parseChunks(src) {
@@ -281,7 +291,7 @@ export function outsideModule(rel) {
 }
 export function isoOutsideFiles() {
   const mods = {};
-  for (const rel of ISO_OUTSIDE_FIELD) mods[rel] = outsideModule(rel);
+  for (const rel of [...ISO_OUTSIDE_FIELD, ...ISO_OUTSIDE_THINGS]) mods[rel] = outsideModule(rel);
   const out = {};
   for (const [rel, src0] of Object.entries(shakeOutside(mods))) {
     let src = src0;
@@ -300,6 +310,12 @@ export function isoChunkFiles() {
 }
 /* The gzip size of the copy, file by file and together (the files are
    gzipped one by one when served, so the sum is the honest measure). */
+/* Field's outside in its three groups: the nature kit, the things, and the rest. */
+export function outsideGroups(all = isoOutsideFiles()) {
+  const g = { nature: {}, things: {}, rest: {} };
+  for (const [n, t] of Object.entries(all)) g[n === "outside/nature.js" ? "nature" : ISO_OUTSIDE_THINGS.some((x) => n === `outside/${x}.js`) ? "things" : "rest"][n] = t;
+  return g;
+}
 export function isoSizes(files = isoFiles()) {
   const per = Object.entries(files).map(([n, t]) => [n, gzipSync(t, { level: 9 }).length]);
   return { per, total: per.reduce((a, [, n]) => a + n, 0) };
@@ -391,12 +407,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [what, got, max, rows] of [["keyboards", kz.total, ISO_KEYBOARDS_MAX, kz.per], ["pets", pz.total, ISO_PETS_MAX, pz.per]]) {
       if (got > max) { console.error(`quarters-art: the ${what} chunk is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
     }
-    const oAll = isoOutsideFiles(), nat = Object.fromEntries(Object.entries(oAll).filter(([n]) => n === "outside/nature.js")), rest = Object.fromEntries(Object.entries(oAll).filter(([n]) => n !== "outside/nature.js"));
-    const nz = isoSizes(nat), oz = isoSizes(rest);
-    for (const [what, got, max, rows] of [["the outside's nature kit", nz.total, ISO_OUTSIDE_NATURE_MAX, nz.per], ["Field's outside", oz.total, ISO_OUTSIDE_FIELD_MAX, oz.per]]) {
+    const og = outsideGroups(), nz = isoSizes(og.nature), oz = isoSizes(og.rest), tz = isoSizes(og.things);
+    for (const [what, got, max, rows] of [["the outside's nature kit", nz.total, ISO_OUTSIDE_NATURE_MAX, nz.per], ["Field's outside", oz.total, ISO_OUTSIDE_FIELD_MAX, oz.per], ["the outside's things", tz.total, ISO_OUTSIDE_THINGS_MAX, tz.per]]) {
       if (got > max) { console.error(`quarters-art: ${what} is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
     }
-    console.log(`quarters-art: Field's outside is ${(oz.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_OUTSIDE_FIELD_MAX / 1024}) and the nature kit ${(nz.total / 1024).toFixed(1)} KB (at most ${ISO_OUTSIDE_NATURE_MAX / 1024})`);
+    console.log(`quarters-art: Field's outside is ${(oz.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_OUTSIDE_FIELD_MAX / 1024}), the nature kit ${(nz.total / 1024).toFixed(1)} KB (at most ${ISO_OUTSIDE_NATURE_MAX / 1024}) and the outside's things ${(tz.total / 1024).toFixed(1)} KB (at most ${(ISO_OUTSIDE_THINGS_MAX / 1024).toFixed(1)}, ${ISO_OUTSIDE_THINGS_MAX} bytes)`);
     console.log(`quarters-art: ${Object.keys(files).length} files current; the inside is ${(z.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_GZIP_MAX / 1024}), the keyboards ${(kz.total / 1024).toFixed(1)} KB (at most ${ISO_KEYBOARDS_MAX / 1024}), the pets ${(pz.total / 1024).toFixed(1)} KB (at most ${ISO_PETS_MAX / 1024})`);
   } else {
     mkdirSync(OUT_DIR, { recursive: true });

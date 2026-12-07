@@ -60,7 +60,8 @@ for (const [name, url] of MODES) {
     await p.waitForTimeout(350);
     const at = await p.evaluate(() => {
       const c = document.querySelector(".tt-caret");
-      return c ? { y: Math.round(c.getBoundingClientRect().top), s: Math.round(scrollY) } : null;
+      /* Where the cursor was put on its line: its drawn top less the margin that stands it on the letters (engine/cursor-fit.js). */
+      return c ? { y: Math.round(c.getBoundingClientRect().top - (parseFloat(getComputedStyle(c).marginTop) || 0)), s: Math.round(scrollY) } : null;
     });
     if (at === null) continue;
     const y = at.y;

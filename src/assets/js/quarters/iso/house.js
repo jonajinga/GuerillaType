@@ -22,7 +22,7 @@ import { SWITCH_THINGS } from "./art/things-switch.js";
 import { THINGS, lowBookcase } from "./art/things.js";
 import { shiftGroup, leaf } from "./art/things-lib.js";
 import { calendarArt, missionArt, bestArt } from "../art/items.js";
-import { artPlace, ART_SPOT } from "../art/frames.js";
+import { centerSpec, artSvg, CENTER, A0 } from "./art/centerpiece.js";
 import { markAt, sh, rect, VARS } from "../art/kit.js";
 import { skyAt, sunTimes } from "../sky.js";
 import { project, screenBox, roomsOf, originOf, houseFrame, roomFrames, standingAt, exposed, cutDown, CUT_Z, TENT_ROOM } from "./camera.js";
@@ -50,30 +50,35 @@ export const openAt = (place, step) => step >= (PLACE_FROM[place] || 1);
 /* ---- where each place stands, by step (world units, x east, y south) ----------------------------------------------
    A thing on a wall has candidates: a side of the room and where it starts along that wall (a0: x on the north and
    south walls, y on the east and west walls; h and v when the two differ), and the height z. It hangs on the first
-   side that stands in the view, moved along the wall to the nearest clear span. A floor spot is the top left corner
+   side that stands in the view, moved along the wall to the nearest clear span. The main room's north wall is the Art
+   place's (the centerpiece, claimed first), so the shelf, the light and the wall things start on the free wall beside it
+   (a0 3.6, 4.55 and 0.25), and a wall thing or a light too wide for the wall left beside the frame hangs in the bunk
+   room, on its north or west wall. A floor spot is the top left corner
    of the thing's footprint, moved to fit the room. */
 export const ANCHORS = Object.freeze({
   desk: [{ from: 1, room: "tent", at: [1.4, 1.4] }, { from: 2, room: "main", at: [1.3, 0.1] }],
   keyboard: [{ from: 3, room: "main", on: "desk", spot: "keyboard" }],
   light: [
     { from: 1, room: "tent", free: [2, 2], z: 2.2, desk: "book", deskRoom: "tent" },
-    { from: 2, room: "main", sides: ["N", "S"], a0: 1.7, z: 2.35, desk: "book", deskRoom: "main" },
+    { from: 2, room: "main", sides: ["N", "S"], a0: 4.55, z: 2.35, desk: "book", deskRoom: "main" },
+    { from: 2, room: "bunk", sides: ["N", "W", "S", "E"], a0: { h: -3.0, v: 0.3 }, z: 2.35 },
     { from: 2, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 1.0, v: 5.5 }, z: 2.35 },
     { from: 2, room: "workshop", sides: ["W", "E"], a0: { v: 6.5 }, z: 2.35 },
     { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.0, v: 1.0 }, z: 2.35 },
   ],
   shelf: [
-    { from: 2, room: "main", sides: ["N", "S"], a0: 0.2, z: 1.5 },
+    { from: 2, room: "main", sides: ["N", "S"], a0: 3.6, z: 1.5 },
     { from: 5, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 0.3, v: 5.0 }, z: 1.5 },
     { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.5, v: 0.3 }, z: 1.5 },
   ],
   wall: [
-    { from: 2, room: "main", sides: ["N", "S"], a0: 3.35 },
+    { from: 2, room: "main", sides: ["N", "S"], a0: 0.25 },
+    { from: 2, room: "bunk", sides: ["N", "W", "S", "E"], a0: { h: -3.0, v: 0.3 } },
     { from: 5, room: "workshop", sides: ["W", "E"], a0: { v: 6.0 } },
     { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.0, v: 1.0 } },
     { from: 5, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 1.5, v: 5.5 } },
   ],
-  art: [{ from: 2, room: "bunk", sides: ["N", "S"], a0: -1.05, z: 1.4 }],
+  art: [{ from: 2, room: "main", sides: ["N"], a0: A0, z: CENTER.z }],
   window: [{ from: 2, room: "bunk", sides: ["N", "S"], a0: -2.35 }],
   library: [
     { from: 1, room: "tent", at: [0.05, 1.2], back: "W" },
@@ -422,6 +427,37 @@ export function buildHouse(o = {}, mods = {}) {
     note("keyboard", deskRoom, places.keyboard || null, n, ghost, { surface: "desk", anchor: { room: deskRoom, spot: "keyboard" } });
   }
 
+  /* ---- the art: the main room's centerpiece (the owner, December 7, 2026), from the Hut ----------------------------------
+     A frame two squares wide and 1.4 tall on the main room's north wall over the desk, with a picture light, drawn in 3D
+     (art/quarters/iso/centerpiece.mjs). Its span is claimed first, so the shelf, the light and the rest move to free wall.
+     The art itself (an image on the wall's plane, and at dusk and night the shade and the light's wash) is SVG laid in the
+     frame's place in the depth order: two empty patches stand for it, one in the box of the wall (before the frame, so the
+     frame's lip lies over the picture) and one in front of the frame (the wash), and each becomes its picture below,
+     as the pet's does. Where the north wall is the cut near wall (views 1 and 2), nothing is drawn and the place keeps
+     its hit area. */
+  if (openAt("art", step)) {
+    const a = anchorOf("art", step), rm = roomRect(a.room), hasArt = art && Array.isArray(art.pieces) && art.pieces.length;
+    const spec = centerSpec(hasArt ? art.frame : undefined), z0 = a.z, z1 = a.z + spec.h;
+    const ok = clear(rm, "N", a.a0, a.a0 + spec.w, z0, z1) && !hiddenBy(ghostWall(rm, "N", a.a0, spec.w, z0, z1, 0.05));
+    claim(rm, "N", a.a0, a.a0 + spec.w, z0, z1);
+    if (ok && hasArt) {
+      const node = dr(spec, a.a0, rm.y0, 0, { z: a.z, on: night });
+      const cp = artSvg({ pj, pre, frame: spec.frame, a0: a.a0, z: a.z, y0: rm.y0, pieces: art.pieces, night });
+      const marker = (id, y, svg, h) => {
+        const m = `var(--${id})`, X0 = a.a0, X1 = a.a0 + spec.w, Z0 = a.z, Z1 = a.z + CENTER.h;
+        const lf = leaf([{ pts: [[X0, y, Z0], [X1, y, Z0], [X1, y, Z1], [X0, y, Z1]], n: [0, 1, 0], mat: [m, m, m], glow: true }], { id });
+        lf.bb = [X0, rm.y0 + h, Z0, X1, rm.y0 + h, Z1];
+        solids.push(lf);
+        varList.push(`--${id}:rgba(0,0,0,0)`);
+        sprites.push({ mark: id, at: [0, 0, 0], svg });
+      };
+      solids.push(node);
+      marker("hs-art-under", rm.y0 + 0.02, () => `<g data-q-item="${spec.frame}" data-q-place="art" data-art-frame="${spec.frame}">${cp.under}</g>`, 0);
+      if (cp.over) { marker("hs-art-over", rm.y0 + 0.02, () => cp.over, spec.d); defs.push(`<defs><filter id="${pre}b2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${r1(0.07 * S)}"/></filter></defs>`); }
+      note("art", a.room, "art", node, null, { surface: "wall", side: "N", anchor: { room: a.room, side: "N", a0: r1(a.a0), z: r1(a.z) } });
+    } else note("art", a.room, hasArt ? "art" : null, null, ghostWall(rm, "N", a.a0, spec.w, z0, z0 + CENTER.h, 0.05), { surface: "wall", anchor: { room: a.room, side: "N" } });
+  }
+
   /* ---- light ---- */
   {
     const a = anchorsOf("light", step)[0], spec = lightId ? SPECS[lightId] : null;
@@ -517,7 +553,7 @@ export function buildHouse(o = {}, mods = {}) {
     if (spec) { const r = onFloor(spec, "main", [1.3, 1.55], { asGround: true }); things.push({ place: null, id: spec.id, role: "fixed", room: "main", bb: bbr(r.node.bb), shown: true, surface: "floor" }); }
   }
 
-  /* ---- 2D drawings laid on a wall: the picture, the calendar, the mission card, the bests and the Art frame ---- */
+  /* ---- 2D drawings laid on a wall: the picture, the calendar, the mission card and the bests ---- */
   let nPat = 0;
   function onWall2D(tag, content, tw, th, wdt, pref, roomOrder = WALL2D, zBottom = 1.5) {
     if (!content) return null;
@@ -554,16 +590,13 @@ export function buildHouse(o = {}, mods = {}) {
     const free = Math.max(0, (BEST_CAP[step] || 0) - nTroph);
     (state.bests || []).slice(0, free).forEach((b, i) => onWall2D(`best-${i}`, bestArt(b), TILE, TILE, 0.5, 0.2 + i * 0.5));
   }
-  if (openAt("art", step)) {
-    const a = anchorOf("art", step), rm = roomRect(a.room), sp = ART_SPOT[Math.max(2, step)], hasArt = art && Array.isArray(art.pieces) && art.pieces.length;
-    const placed = hasArt ? onWall2D("art", `<g transform="translate(${-sp.x} ${-sp.y})">${artPlace(Math.max(2, step), art)}</g>`, sp.w, sp.h, 0.72, a.a0, [[a.room, a.sides]], a.z) : null;
-    note("art", a.room, hasArt ? "art" : null, placed ? { bb: placed.bb } : null, ghostWall(rm, a.sides[0], prefOf(a.a0, a.sides[0]), 0.72, a.z, a.z + 0.55, 0.05), { surface: "wall", anchor: { room: a.room, side: a.sides[0] } });
-    if (placed) { const t = things.findIndex((q) => q.id === "art" && q.role === "thing"); if (t >= 0 && things.filter((q) => q.place === "art").length > 1) things.splice(t, 1); }
-  }
 
   /* ---- wallpaper and flooring: a patch of each, for the hit areas, placed where no other hit area has its center ---- */
   const ctr = (bb) => { const [x0, y0, x1, y1] = screenBox(step, view, S, bb); return [(x0 + x1) / 2, (y0 + y1) / 2]; };
-  const free = (bb) => { const c = ctr(bb); return hitsRaw.every((h) => { const d = ctr(h.bb); return Math.hypot(c[0] - d[0], c[1] - d[1]) >= 12; }); };
+  /* a patch also keeps off the Art place's frame, which is large: its hit area would lie under the patch's */
+  const artBox = (hitsRaw.find((h) => h.place === "art" && h.thing) || {}).bb;
+  const offArt = (bb) => { if (!artBox) return true; const a = screenBox(step, view, S, artBox), b = screenBox(step, view, S, bb); return b[2] <= a[0] || b[0] >= a[2] || b[3] <= a[1] || b[1] >= a[3]; };
+  const free = (bb) => { const c = ctr(bb); return offArt(bb) && hitsRaw.every((h) => { const d = ctr(h.bb); return Math.hypot(c[0] - d[0], c[1] - d[1]) >= 12; }); };
   if (openAt("wallpaper", step)) {
     let g = null;
     for (const f of [0.25, 0.5, 0.75, 0.1]) for (const r of roomList) for (const side of ["N", "W", "S", "E"]) {
