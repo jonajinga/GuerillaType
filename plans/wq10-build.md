@@ -29,6 +29,13 @@ Each phase is a commit on a `task/wq10-*` branch that merges to main without cha
 6. **The weak spots** fixed on the art branch and copied.
 7. **Release.** The switch goes away, the new view is the room for everyone, Field's outside is the new drawing, and the other kinds keep today's outside. Gates: `quarters`, `quarters-items` (every thing at every step in four views, uncovered), `quarters-perf`, `screen-reader`, `calm` (both builds), `apple`, `public-profile` (accounts on), `no-cut`, `voice`, `changelog`.
 
+## Before the release (found in the screenshots of phases 4 and 5, December 7, 2026)
+
+- **Framing.** The page opens framed on the desk's room, but the frame cuts the main room at Field headquarters and shows parts of the rooms around it. A framed room must show whole, and the rooms out of focus are dimmed (phase 4 and 5 decision 4, once house.js marks its rooms).
+- **Night.** At night the room looks almost as it does by day: only the window and the lamp's pool change. Answer 12 asks for the room to sink at dusk and night and for each light to lay a warm pool. The house must take the night tones (kit.mjs WALL_NIGHT and FLOOR_NIGHT) by the clock, not only by the theme.
+- **Calm.** At 390 px the first screen holds 16 controls without accounts and 17 with them, one more than today's room in each build. The turn buttons, the Room menu and Describe the room fold into fewer controls (for example, Describe into the Room menu) until the first screen is at or under today's ceiling.
+- **The bar on a phone.** The five controls under the room stand in five rows at 390 px. They sit in one or two rows before release.
+
 ## Decisions taken under the standing word
 
 - The art batches D1 to D24 and D26 are taken as approved: the owner accepted all recommendations on December 6, 2026, and approved the pets. The four weak spots above are fixed before release.
