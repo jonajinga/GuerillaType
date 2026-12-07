@@ -1,5 +1,5 @@
 import { env } from "cloudflare:test";
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { recordService, seasonPlaces, sweepService } from "../src/lb/service.js";
 import { recordTime } from "../src/lb/time-skill.js";
 import { recordSeason } from "../src/lb/honors.js";
@@ -233,6 +233,12 @@ describe("POST /service/run and the board", () => {
 
 describe("milestones pay through the Trading Post, once and as counted", () => {
   it("credits a week's milestones only as far as the service counted it, and never past the cap", async () => {
+    /* The runs below are dated up to 93 minutes back, so the clock is
+       held in the middle of a week: in a week's first hour and a half
+       some of them would count in the week before. */
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(weekStart(weekOf(Date.now())) + 3.5 * 86_400_000);
+    try {
     const a = await signIn();
     const week = weekOf(Date.now());
     expect((await call("POST", "/trade/start", a.h, {})).status).toBe(200);
@@ -251,6 +257,7 @@ describe("milestones pay through the Trading Post, once and as counted", () => {
     const capped = await (await call("POST", "/trade/earn", a.h, { earned: [1, 2, 3, 4, 5, 6, 7].map((n) => `service:${week}:${n}`) })).json<any>();
     expect(capped.credited).toBe(3 * MILESTONE_COINS);
     expect(two.credited + capped.credited).toBe(WEEK_COIN_CAP);
+    } finally { vi.useRealTimers(); }
   });
 });
 

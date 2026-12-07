@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 999: One name for one action (2026-12-07)
+
+The papercut sweep's second fix (`plans/quality-wave.md`, 13f, item 2): one name for one action.
+
+- **Start typing** begins a fresh test: the shared-run page (`s.njk`), Ranks' empty line and the Pinned page's empty state. The guide's 30-second link says **Type for 30 seconds**.
+- **Type** on a row, or on a card that names one thing (the next lesson, today's challenge, the endurance run, the endless board): drills, challenges, lessons, the leaderboard hub's boards, the Inbox's duel, race, bracket and relay notices, and the open duel page (`d.njk`, `open-duel-page.js`), where Start and Type it were.
+- A book's head button (`book-reader.njk`, `#book-resume`) says Type until a paragraph is typed or a place is kept, and Continue after; at the end of the book it says Type again, since it then starts at the first page. A 1911 article's "Go on typing the article" is now Continue.
+- Resets kept their names: "Start over" on a text of your own, a ghost race and a stopped endurance run starts that typing again, which is not a reset.
+- Gates changed with their sentences: `author-notes`, `sequences`, `leaderboards-hub`.
+- Two faults left by release 323, found by this run: the Stats page's Service section took the id `service-points` (it shared `service` with the guide's Service heading, which `overlay-panels` forbids, since the guide opens over Stats), with the You page's head, the picture menu and `check-service` following it; and `check-xp` now expects the public profile's `service` part, which starts on.
+- The Worker test that credits a week's milestones (`test/service.test.ts`) dated its runs up to 93 minutes back but claimed them for the current week, so it failed in the first hour and a half of every week (first seen Monday, December 7, just after midnight UTC). The clock is now held in the middle of a week for that test.
+- Faults left by my own releases 319 and 323, which this run found: the tour's Leaderboards step pointed at `#lb-controls`, which 319 moved into the board's sheet, and now points at the board's name and Change board (`#lb-boardhead`); and `skyline-guard`, `star-shooter` and `typing-golf` expected the end screen's best line alone, where 323 adds the service sentence after it.
+
 ## Release 326: Unique keyboards (2026-12-07)
 
 Release K8 of the keyboards plan (`plans/keyboards.md`).

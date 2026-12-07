@@ -378,7 +378,7 @@ if (B && built && API) {
     /* The list: typists first, then the open boards. */
     await p.waitForFunction(() => !document.getElementById("lb-list").hidden && document.querySelectorAll("#lb-list .lb-list__facts").length > 0, null, { timeout: 8000 }).catch(() => {});
     const list = await p.evaluate(() => [...document.querySelectorAll("#lb-list .lb-list__item")].map((li) => `${li.querySelector(".lb-list__name").textContent}:${(li.querySelector(".lb-list__facts") || {}).textContent || ""}:${(li.querySelector(".lb-list__go") || {}).textContent || ""}`));
-    chk(list.length === 7 && /^60 seconds:120 typists this week · 1st BraveFinch1, .+ · you 41st:Start$/.test(list[0]) && /^15 seconds:5 typists this week/.test(list[1]) && list.slice(2).every((x) => /:Open:Take 1st place$/.test(x)), "in the sheet, the boards of the kind: those with typists first, with how many, first place and your place, then the empty ones, Open, with Take 1st place", JSON.stringify(list));
+    chk(list.length === 7 && /^60 seconds:120 typists this week · 1st BraveFinch1, .+ · you 41st:Type$/.test(list[0]) && /^15 seconds:5 typists this week/.test(list[1]) && list.slice(2).every((x) => /:Open:Take 1st place$/.test(x)), "in the sheet, the boards of the kind: those with typists first, with how many, first place and your place, then the empty ones, Open, with Take 1st place", JSON.stringify(list));
     chk(await p.evaluate(() => /ranked=time-30/.test([...document.querySelectorAll("#lb-list .lb-list__go")].map((a) => a.getAttribute("href")).join(" "))), "Take 1st place starts that run");
     await p.keyboard.press("Escape");
     await p.waitForTimeout(150);
