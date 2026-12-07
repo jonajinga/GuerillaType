@@ -77,7 +77,7 @@ export function buildOutside({ S = 40, season = "summer", pre = "o", things = []
   if (winter) ch.push(box(CHIM.x - 0.34, CHIM.y - 0.04, 4.67, 0.68, 0.54, 0.05, "snow"));
   houseItems.push(...ch, porchLight(DOOR.y0 - 0.24), porchLight(DOOR.y1 + 0.24));
   // lit windows at dusk and night: a warm room seen through the glass (a gradient, the sash, a curtain edge)
-  const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5 }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15 }];
+  const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5 }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15 }, { face: "y", c: 4.255, a0: 3.3, a1: 4.5 }];
   const house = { id: "house", items: houseItems, bb: bbOf(houseItems) };
   add(house, { shadow: "house" });
 

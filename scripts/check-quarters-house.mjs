@@ -90,7 +90,7 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   /* the suggested room of each place at each step (plans/wq10-phase3.md, "Where each place stands") */
   const WHERE = {
     desk: (s) => (s === 1 ? "tent" : "main"), light: (s) => (s === 1 ? "tent" : "main"), keyboard: () => "main", shelf: (s) => (s >= 5 ? "hall" : "main"),
-    wall: (s) => (s >= 5 ? "workshop" : "main"), art: () => "bunk", window: () => "bunk", floor: (s) => (s === 1 ? "tent" : "main"), pet: (s) => (s === 1 ? "tent" : "main"),
+    wall: (s) => (s >= 5 ? "workshop" : "main"), art: () => "main", window: () => "bunk", floor: (s) => (s === 1 ? "tent" : "main"), pet: (s) => (s === 1 ? "tent" : "main"),
     library: (s) => (s === 1 ? "tent" : s === 2 ? "bunk" : "study"),
   };
   const TOP = { desk: 0.606 };

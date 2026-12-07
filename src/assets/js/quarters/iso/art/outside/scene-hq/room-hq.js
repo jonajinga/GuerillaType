@@ -27,7 +27,7 @@ const WINZ = [1.0, 2.2], DOORZ = [0, 2.2];
 const W_ = (x0, x1, y0, y1, from = 1) => ({ x0, x1, y0, y1, z0: WINZ[0], z1: WINZ[1], kind: "win", from });
 const D_ = (x0, x1, y0, y1, from = 1, extra = {}) => ({ x0, x1, y0, y1, z0: DOORZ[0], z1: DOORZ[1], kind: "door", from, ...extra });
 const OPENINGS = [
-  D_(5, 5.25, 0.5, 1.75), W_(5, 5.25, 2.3, 3.5), W_(1.9, 3.1, -0.25, 0), // the main room: the way in, a front window, a back window
+  D_(5, 5.25, 0.5, 1.75), W_(5, 5.25, 2.3, 3.5), // the main room: the way in and a front window; the back window left the north wall for the art (../centerpiece.mjs) and headquarters' south wall is the trophy hall's, so it has none
   D_(-0.25, 0, 1.25, 2.5), W_(-2.35, -1.15, -0.25, 0), W_(-2.35, -1.15, 4, 4.25), // bunk room: doorway from the main room, two windows
   D_(-3.5, -3.25, 0.75, 2, 2), W_(-5, -3.8, -0.25, 0, 2), W_(-7.75, -7.5, 1.4, 2.6, 2), // study
   D_(-6.25, -5, 3, 3.25, 3), W_(-7.75, -7.5, 4.6, 5.8, 3), W_(-6.1, -4.9, 7.25, 7.5, 3), W_(-3.5, -3.25, 5, 6.2, 3), // workshop

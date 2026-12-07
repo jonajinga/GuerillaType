@@ -59,7 +59,7 @@ export function buildOutside({ S = 40, season = "summer", pre = "o", things = []
   const ch = [box(CHIM.x - 0.3, CHIM.y, 0, 0.6, 0.46, 4.55, "brick", { courses: [0.6, 1.2, 1.8, 2.4, 3.0, 3.6, 4.2] }), box(CHIM.x - 0.36, CHIM.y - 0.06, 4.55, 0.72, 0.58, 0.12, "stone"), box(CHIM.x - 0.12, 4.25, 2.0, 0.24, 0.36, 0.24, "iron")];
   if (winter) ch.push(box(CHIM.x - 0.34, CHIM.y - 0.04, 4.67, 0.68, 0.54, 0.05, "snow"));
   houseItems.push(...ch, porchLight(DOOR.y0 - 0.24), porchLight(DOOR.y1 + 0.24));
-  const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5 }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15 }];
+  const wins = [{ face: "x", c: 5.255, a0: 2.3, a1: 3.5 }, { face: "y", c: 4.255, a0: -2.35, a1: -1.15 }, { face: "y", c: 4.255, a0: 3.3, a1: 4.5 }];
   const house = { id: "house", items: houseItems, bb: bbOf(houseItems) };
   add(house, { shadow: "house" });
   const g = GROUND, gm = winter ? "snow" : "grass";
