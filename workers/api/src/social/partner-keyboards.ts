@@ -30,6 +30,9 @@ import type { Env } from "../env.js";
 
 const isMissingTable = (e: unknown) => /no such table/i.test(String((e as Error)?.message ?? e));
 const MAX_BODY = 8192;
+/* A definition is data: ids and values from the site's lists, colors, a
+   name. Its whole text is capped, so a build cannot grow without bound. */
+const MAX_DEFINITION = 4096;
 const PRICE_BY_GRADE: Record<string, number> = { standard: PRICES.standard!, rare: PRICES.rare!, unique: PRICES.unique! };
 
 type Row = { id: string; definition: string; grade: string; active: number; added: string };
@@ -106,16 +109,22 @@ function check(s: S, v: unknown, at: string, root: S, out: string[]): void {
    keyboard: a maker's name, a grade that is sold (standard, rare or
    unique) with the price of that grade, an id the site's own catalog does
    not use, no uploaded drawing, and a sale that does not end before it
-   begins. Returns the messages, none when it passes. */
+   begins. A whole build (release K9) is the same definition with a voice
+   and lights, each id and value drawn from the site's own lists by the
+   schema (an unknown voice, light, color, speed or profile is refused),
+   and no keyboard may give Afterglow, which is earned. Returns the
+   messages, none when it passes. */
 export function validatePartnerKeyboard(def: unknown): string[] {
   const out: string[] = [];
+  if (JSON.stringify(def ?? null).length > MAX_DEFINITION) return [`definition: longer than ${MAX_DEFINITION} characters`];
   check(schema as S, def, "", schema as S, out);
   if (out.length) return out.slice(0, 12);
-  const d = def as Def & { maker?: { name?: string }; price?: number | null; artisan?: { svg?: unknown }; sale?: { from: string; to?: string } };
+  const d = def as Def & { maker?: { name?: string }; price?: number | null; artisan?: { svg?: unknown }; lights?: { mode?: string }; sale?: { from: string; to?: string } };
   if (!d.maker || !d.maker.name || !d.maker.name.trim()) out.push("maker.name: a partner keyboard names its maker");
   if (!(d.grade in PRICE_BY_GRADE)) out.push("grade: a partner keyboard is standard, rare or unique, and is bought with GuerillaCoin");
   else if (d.price !== PRICE_BY_GRADE[d.grade]) out.push(`price: ${PRICE_BY_GRADE[d.grade]} for a ${d.grade} keyboard`);
   if ((ITEMS as readonly { id: string }[]).some((it) => it.id === d.id)) out.push("id: the site already has an item with this id");
+  if (d.lights && d.lights.mode === "afterglow") out.push("lights.mode: afterglow is earned, and no keyboard gives it");
   if (d.artisan && d.artisan.svg) out.push("artisan.svg: only the site's own shapes, for now");
   if (d.sale && d.sale.to && d.sale.to < d.sale.from) out.push("sale.to: before sale.from");
   return out;

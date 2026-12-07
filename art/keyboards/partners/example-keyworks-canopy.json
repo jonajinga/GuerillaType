@@ -8,6 +8,8 @@
   "legend": { "font": "Inter 600" },
   "artisan": { "shape": "coin" },
   "feel": "linear",
+  "voice": "quiet",
+  "lights": { "mode": "wave", "color": "blue", "color2": "violet", "brightness": "dim", "speed": "slow" },
   "light": "#7FD3D3",
   "grade": "earned",
   "price": null,

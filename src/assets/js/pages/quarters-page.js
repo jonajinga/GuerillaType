@@ -675,10 +675,12 @@ function paintSheet(place) {
   /* Pressing the trophy shelf or the library still opens the sheet that
      chooses its shelf (release 300); a link in it goes on to the
      achievements, or to the book in progress, opened by the reader at
-     the saved place. */
+     the saved place. The keyboard's place is the bench, the door to the
+     workbench (plans/keyboards.md, "The workbench"). */
   const rd = place === "library" ? roomState(p).reading : null;
   const go = place === "pet" ? (firstPetDue(p) ? `<button type="button" class="btn btn--primary qsheet__go" data-quarters-first-open>Choose your first pet</button>` : petsOwned(p).length ? `<button type="button" class="btn qsheet__go" data-quarters-pet-open>Your pet</button>` : "")
     : place === "shelf" ? `<a class="btn qsheet__go" href="/stats/#achievements">See your achievements</a>`
+    : isKey ? `<a class="btn qsheet__go" href="/keyboard/">Build your keyboard</a>`
     : rd ? `<a class="btn qsheet__go" href="${htmlEscape(rd.href)}">Open your book at your place</a>` : "";
   sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = (sale.length
     ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`

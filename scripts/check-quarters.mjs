@@ -1149,6 +1149,16 @@ if (B && built) {
       await ctx.close();
     }
     {
+      /* the keyboard's place is the bench: its sheet opens the workbench (after release 327) */
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut } });
+      await p.waitForSelector('.qspot[data-place="keyboard"]', { state: "attached", timeout: 10000 }).catch(() => {});
+      await p.locator('.qspot[data-place="keyboard"]').click();
+      await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 4000 }).catch(() => {});
+      const kb = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = [...d.querySelectorAll("[data-quarters-sheet-foot] a.qsheet__go")]; return { open: d.open, title: document.getElementById("quarters-sheet-title").textContent, links: a.map((x) => [x.textContent, x.getAttribute("href")]) }; });
+      chk(kb.open && kb.title === "Keyboard" && kb.links.length === 1 && kb.links[0][0] === "Build your keyboard" && kb.links[0][1] === "/keyboard/", "pressing the keyboard's place opens its sheet, with one link to the workbench", JSON.stringify(kb));
+      await ctx.close();
+    }
+    {
       /* no book in progress: no ribbon, no link; the shelf's link stays */
       const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: hut, testBests: TB } });
       await p.waitForSelector('.qspot[data-place="library"]', { state: "attached", timeout: 10000 }).catch(() => {});

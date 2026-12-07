@@ -148,6 +148,7 @@ const cp = read("src/assets/js/util/settings-copy.js");
 const prof = read("src/assets/js/profiles.js");
 chk(/keyboardEffects: "calm"/.test(prof) && /"quarters", "keyboard"\]/.test(prof), "a reset leaves the builds alone, and Calm is the default for lights while you type");
 chk(existsSync(join(ROOT, "src/changelog/release-313.md")), "What's new has the release's entry");
+chk(/id="wb-desk-note"/.test(page) && /desk-build\.js/.test(read("src/assets/js/pages/keyboard-page.js")) && /worn\.desk/.test(read("src/assets/js/keyboards/build.js")), "a partner keyboard's voice and lights reach a build through the one rule, build then desk then plain (release K9)");
 chk(existsSync(join(ROOT, "scripts/lib/calm/ceilings/keyboard.json")), "the page has a ceiling in calm");
 chk(/guard\.start\(capId\(cap\)/.test(lk) && /litOn\(key, "pressed", "is-pressed"\)/.test(lk), "the lights still ask the flash guard before a key lights");
 
@@ -825,6 +826,72 @@ console.log("\nK8. Earned parts and the live keyboards (release 326)");
   chk(row && /Earned/.test(row.text) && !/GuerillaCoin/.test(row.text), "K8. Afterglow, not earned, says how it is earned and has no price", JSON.stringify(row));
   const live = await p.evaluate(async () => (await import("/assets/js/keyboards/build.js")).PART_LIGHTS.join());
   chk(/afterglow/.test(live), "K8. Afterglow is a light a build may wear", live);
+}
+
+/* ---- K9 ---- */
+console.log("\nK9. A partner keyboard on the desk lends its voice and lights (release K9)");
+{
+  /* Only the made-up maker of art/keyboards/partners is used here. */
+  const fx = JSON.parse(read("art/keyboards/partners/example-keyworks-basecamp.json"));
+  const html = readFileSync(join(SITE, "keyboard", "index.html"), "utf8");
+  const tag = (html.match(/<meta\b[^>]*\bname=["']?gt-api["']?[^>]*>/i) || [])[0];
+  const cm = tag && tag.match(/\bcontent=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+  const API = (cm && (cm[1] ?? cm[2] ?? cm[3]) || "").replace(/\/$/, "") || null;
+  chk(/id="?wb-desk-note"?[^>]*\bhidden\b/.test(html) && !/Example Keyworks|Basecamp/.test(html), "K9. the page has one hidden line for it, and no partner's name in the built page");
+  const asked = [];
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const q = await ctx.newPage();
+  q.on("console", (m) => { if (m.type() === "error" && !/net::ERR|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  q.on("pageerror", (e) => errors.push(String(e)));
+  q.on("request", (r) => { if (/keyboards\/partners/.test(r.url())) asked.push(r.url()); });
+  if (API) {
+    const cors = { "access-control-allow-origin": new URL(BASE).origin, "access-control-allow-credentials": "true", "access-control-allow-headers": "Content-Type", "access-control-allow-methods": "GET,POST,PUT,DELETE" };
+    await q.route(`${API}/**`, async (r) => {
+      const u = new URL(r.request().url());
+      if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: cors });
+      if (u.pathname === "/keyboards/partners") return r.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify({ keyboards: [{ ...fx, case: { ...fx.case, glow: "violet" }, lights: { mode: "wave", color: "blue", color2: "violet", brightness: "bright", speed: "fast" }, sale: undefined }] }) });
+      return r.fulfill({ status: 404, contentType: "application/json", headers: cors, body: "{}" });
+    });
+  }
+  await q.goto(BASE + "/keyboard/");
+  await q.evaluate(() => localStorage.clear());
+  await q.evaluate((id) => {
+    const raw = JSON.parse(localStorage.getItem("tt:profiles") || "null");
+    const now = new Date().toISOString();
+    const set = async () => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((pr) => { pr.preferences = { ...(pr.preferences || {}), quarters: { places: { keyboard: id } } }; pr.depot = { ...(pr.depot || {}), bought: { ...((pr.depot && pr.depot.bought) || {}), [id]: { at: now, price: 150 } } }; return pr; });
+    };
+    return set();
+  }, fx.id);
+  await q.goto(BASE + "/keyboard/");
+  await q.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20 && document.querySelector("#wb-part-form [data-body] button"), null, { timeout: 15000 });
+  if (!API) {
+    await q.waitForTimeout(400);
+    chk(asked.length === 0 && await q.locator("#wb-desk-note").isHidden(), "K9. with accounts off, nothing is asked and the line stays hidden");
+  } else {
+    await q.waitForSelector("#wb-desk-note:not([hidden])", { timeout: 10000 }).catch(() => {});
+    const note = await q.locator("#wb-desk-note").textContent();
+    chk(asked.length >= 1 && note === "The voice, lights, underglow, and legends this build leaves unset come from the Basecamp tenkeyless on your desk.", "K9. the workbench says in one line that the voice, lights, underglow and legends come from the keyboard on the desk", note);
+    const lit = await q.evaluate(() => ({ value: document.querySelector('#wb-part-lights [data-value]').textContent.trim(), voice: document.querySelector('#wb-part-voice [data-value]').textContent.trim(), describe: document.getElementById("wb-describe").textContent }));
+    chk(lit.value === "Wave" && /^Deep, from your desk$/.test(lit.voice) && /lights: wave, blue and violet, bright, fast/.test(lit.describe) && /underglow: violet/.test(lit.describe), "K9. Wave plays though it is not bought, the voice shows as the desk's, and the text equivalent says so", JSON.stringify(lit));
+    await open(q, "lights");
+    const rows = await q.evaluate(() => ({ wave: (document.querySelector('#wb-part-lights [data-v="wave"]') || {}).tagName, waveOn: (document.querySelector('#wb-part-lights [data-v="wave"]') || document.body).getAttribute("aria-pressed"), ripple: (document.querySelector('#wb-part-lights [data-v="ripple"]') || {}).tagName }));
+    chk(rows.wave === "BUTTON" && rows.waveOn === "true" && rows.ripple === "A", "K9. Wave is a choice marked as chosen; Ripple, which the keyboard does not name, is still a link to the Depot", JSON.stringify(rows));
+    await q.locator('#wb-part-lights [data-v="steady"]').click();
+    const own = await q.evaluate(async () => { const m = await import("/assets/js/keyboards/build.js"); const pr = JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; return { mode: pr.keyboard.builds[0].settings.light.mode, r: m.resolveBuild(pr).light.mode }; });
+    chk(own.mode === "steady", "K9. a light the build chooses wins over the desk's", JSON.stringify(own));
+    chk(await q.locator("#wb-desk-note").textContent().then((t) => /^The voice, underglow, and legends this build/.test(t) && !/lights/.test(t)), "K9. and the line then names only what the build still leaves unset");
+    await q.locator('#wb-part-lights [data-v="wave"]').click().catch(() => {});
+    const back = await q.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.keyboard.builds[0].settings.light || {});
+    chk(back.mode === undefined, "K9. choosing the desk keyboard's light again hands the choice back to the desk", JSON.stringify(back));
+    await q.evaluate((id) => import("/assets/js/profiles.js").then((m) => m.updateActive((pr) => { pr.preferences = { ...pr.preferences, plainKeyboard: true }; return pr; })), fx.id);
+    await q.goto(BASE + "/keyboard/");
+    await q.waitForFunction(() => document.querySelectorAll("#tt-live-keyboard-svg .live-kb__key").length > 20, null, { timeout: 15000 });
+    await q.waitForTimeout(500);
+    chk(await q.locator("#wb-desk-note").isHidden(), "K9. with Use the plain keyboard on, the desk lends nothing and the line is hidden");
+  }
+  await ctx.close();
 }
 
 /* ---- L ---- */

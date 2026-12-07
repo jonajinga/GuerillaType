@@ -551,6 +551,7 @@ if (B && built) {
         await p.waitForFunction(() => document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length >= 49, null, { timeout: 15000 }).catch(() => {});
         const kb = await p.evaluate(() => ({
           shown: !document.querySelector('[data-depot-panel="keyboards"]').hidden && document.querySelector('[data-depot-panel="you"]').hidden,
+          bench: (() => { const a = document.querySelector('[data-depot-panel="keyboards"] a#depot-workbench'); return a ? `${a.querySelector(".glist__label").textContent}|${a.querySelector(".glist__value").textContent}|${a.getAttribute("href")}|${a.getBoundingClientRect().height >= 44}` : ""; })(),
           heads: [...document.querySelectorAll("[data-depot-keyboards] .depot-sec__title")].map((h) => h.textContent),
           cards: document.querySelectorAll("[data-depot-keyboards] .depot-item").length,
           art: document.querySelectorAll("[data-depot-keyboards] .kb-art svg").length,
@@ -559,6 +560,7 @@ if (B && built) {
           earnedBuy: document.querySelectorAll('[data-depot-keyboards] [data-buy-k="keyboard-caps-gold"], [data-depot-keyboards] [data-buy-k="keyboard-streak-100"], [data-depot-keyboards] [data-buy-k="keyboard-lights-afterglow"]').length,
           uniqueBuys: ["daylight", "carriage", "rhythm"].map((a) => (document.querySelector(`[data-buy-k="keyboard-alive-${a}"]`) || {}).ariaLabel || ""),
         }));
+        chk(kb.bench === "Build your keyboard|Free|/keyboard/|true", "the Keyboards part ends with one row, Build your keyboard, that opens the workbench, a 44 px target (D25, item 1)", kb.bench);
         chk(kb.shown && kb.heads.join("|") === "Boards|Keycaps|Cases|Artisan keys|Cables|Wrist rests|Profiles|Voices|Lights|Desk mats" && kb.cards === 46 && kb.art === 49 && kb.buys, "Keyboards holds ten shelves and 46 keyboards on sale, each drawn, each Buy named for its price, and three earned things drawn under See all", JSON.stringify(kb));
         /* Release K8: three Unique keyboards at 400, and three things earned, never sold, each with how to earn it and no Buy. */
         chk(kb.uniqueBuys.every((l) => /for 400 GuerillaCoin$/.test(l)) && kb.uniqueBuys.length === 3 && kb.earnedBuy === 0 && kb.later.join("|") === "Keyboard, the hundred-day board: Earned with a 100-day streak|Keycaps, gold: Earned by clearing every lesson of the course|Lights, afterglow: Earned with a spotless run at 80 wpm", "three Unique keyboards are 400 GuerillaCoin, and the three earned things have no Buy and say how they are earned", JSON.stringify([kb.uniqueBuys, kb.earnedBuy, kb.later]));
@@ -584,6 +586,19 @@ if (B && built) {
             await pk.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
             const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
             chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
+            chk(/Its voice and lights play when it is on your desk\. You do not need to buy them separately\./.test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));
+            await pk.p.keyboard.press("Escape");
+            const plainFx = { ...fx, id: "example-keyworks-plain", name: "Plain tenkeyless", voice: undefined, lights: undefined };
+            const pp = await open("/you/depot/", { width: 390, theme, partners: [plainFx], seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
+            await pp.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+            await pp.p.click('#depot-part [data-part="keyboards"]');
+            await pp.p.waitForTimeout(1200);
+            await pp.p.evaluate(() => { document.getElementById("depot-sec-k-partners").open = true; });
+            await pp.p.click('#depot-sec-k-partners [data-see-k]');
+            await pp.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
+            const plainSheet = await pp.p.evaluate(() => document.querySelector("#item-sheet").textContent);
+            chk(!/Its voice|Its lights|do not need to buy/.test(plainSheet), "a partner keyboard with no voice or lights says nothing of them", plainSheet.slice(0, 200));
+            await pp.ctx.close();
           } else {
             chk(asked.length === 0 && shelf.heads.length === 10 && !/Example Keyworks/.test(shelf.text) && !(await pk.p.content()).includes("Example Keyworks"), "with accounts off, nothing is fetched, nothing is shown, and nothing changes", JSON.stringify([asked.length, shelf.heads]));
           }

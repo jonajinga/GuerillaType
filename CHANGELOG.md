@@ -25,6 +25,38 @@ The papercut sweep's sixth fix (`plans/quality-wave.md`, 13f, item 6): targets o
 - On a computer, the A to Z letters of the dictionary and the encyclopedia are 44 px tall (`dictionary.css`). On a phone they stay a rail down the right edge for now: 26 letters of 44 px do not fit a phone's height, and the choice of design is put to the owner.
 - The typing page's Back link and `btn--small` already reached 44 px (`--tap-target` and the `::after` hit area); the gate now guards them.
 - New gate `targets` (`scripts/check-targets.mjs`, both builds): every target above at 390 and 1440 px, by its box or by `elementFromPoint` 21 px either side of its middle, and no sideways scroll at 390.
+## Release 329: One name for one action (2026-12-07)
+
+The papercut sweep's second fix (`plans/quality-wave.md`, 13f, item 2): one name for one action.
+
+- **Start typing** begins a fresh test: the shared-run page (`s.njk`), Ranks' empty line and the Pinned page's empty state. The guide's 30-second link says **Type for 30 seconds**.
+- **Type** on a row, or on a card that names one thing (the next lesson, today's challenge, the endurance run, the endless board): drills, challenges, lessons, the leaderboard hub's boards, the Inbox's duel, race, bracket and relay notices, and the open duel page (`d.njk`, `open-duel-page.js`), where Start and Type it were.
+- A book's head button (`book-reader.njk`, `#book-resume`) says Type until a paragraph is typed or a place is kept, and Continue after; at the end of the book it says Type again, since it then starts at the first page. A 1911 article's "Go on typing the article" is now Continue.
+- Resets kept their names: "Start over" on a text of your own, a ghost race and a stopped endurance run starts that typing again, which is not a reset.
+- Gates changed with their sentences: `author-notes`, `sequences`, `leaderboards-hub`, `encyclopedia`.
+- Two faults left by release 323, found by this run: the Stats page's Service section took the id `service-points` (it shared `service` with the guide's Service heading, which `overlay-panels` forbids, since the guide opens over Stats), with the You page's head, the picture menu and `check-service` following it; and `check-xp` now expects the public profile's `service` part, which starts on.
+- The Worker test that credits a week's milestones (`test/service.test.ts`) dated its runs up to 93 minutes back but claimed them for the current week, so it failed in the first hour and a half of every week (first seen Monday, December 7, just after midnight UTC). The clock is now held in the middle of a week for that test.
+- Faults left by my own releases 319 and 323, which this run found: the tour's Leaderboards step pointed at `#lb-controls`, which 319 moved into the board's sheet, and now points at the board's name and Change board (`#lb-boardhead`); and `skyline-guard`, `star-shooter` and `typing-golf` expected the end screen's best line alone, where 323 adds the service sentence after it.
+## Release 328: A door to the workbench (2026-12-07)
+
+The bench of `plans/keyboards.md` ("The workbench": reached "in Your quarters from the bench"). The quarters have no Workshop room yet, so the bench is the desk's Keyboard place.
+
+- The Keyboard place's sheet (`pages/quarters-page.js` `paintSheet`) ends with one link, Build your keyboard, to `/keyboard/`, as the trophy shelf links to the achievements and the library to the book in progress. It shows whether or not the person owns a keyboard, since the workbench is free.
+- The Supply Depot's Keyboards part ends with a quiet row, Build your keyboard, Free, to `/keyboard/` (`src/you-depot.njk`, `#depot-workbench`), as decision 1 of D25 in `plans/wave-quarters.md` asks.
+- The guide's quarters paragraph (`partials/guide/supply-depot.md`) says so.
+- Gates: `quarters` (the sheet's one link), `depot` (the row), `voice`, `no-cut`, `calm`, `changelog`, `public-clean`.
+
+## Release 327: Partner builds (2026-12-07)
+
+Release K9 of the keyboards plan (`plans/keyboards.md`).
+
+- A partner keyboard may carry a whole build (`art/keyboards/schema.json`): `voice`, `profile`, `legend` (`size`, `position`, `shifted`), `case.glow` (the underglow's color) and `lights` (`mode`, `color`, `color2`, `brightness`, `speed`), every value one of the site's own lists (`keyboards/build.js`, `keyboards/parts.js`). The definition names ids and values only; nothing a partner writes runs or draws except its name on the card and the plate. No new column: the definition's existing JSON holds it, so there is no migration.
+- The Worker (`workers/api/src/social/partner-keyboards.ts`) checks it by the schema, so an unknown voice, light, color, brightness, speed, underglow, profile or legend size is refused. It also refuses Afterglow (earned, never given by a keyboard) and a definition over 4096 characters (the body cap of 8192 stays).
+- The owner's desk form has plain selects for the voice, light mode (the three sold), colors, brightness, speed, underglow, profile and legends, filled from the same lists as the workbench, written into the definition box and read from it.
+- `keyboards/desk-build.js deskBuildOf` reads what a partner keyboard on the desk lends; `resolveBuild` and `voiceOf` use it where a build leaves a thing unset (the build, then the desk, then the plain). A sold light or a voice that the keyboard names plays with it without being bought; Afterglow does not. Use the plain keyboard turns it off. The typing page and the workbench ask for the partners' list once, only when the desk holds a keyboard they do not know, and only in the build with accounts.
+- The workbench says in one line (`#wb-desk-note`) which of voice, lights, underglow and legends come from the keyboard on the desk, and the Voice row says "from your desk". The Depot sheet of a partner keyboard with a voice or lights says they play on the desk with no need to buy them.
+- Lights follow what they always followed: Lights while you type (Calm rests Ripple, Wave and Color cycle during a run), the flash guard and reduced motion. No light code changed.
+- Gates: `keyboards` (section H), `workbench` (K9), `depot`, Worker tests (`partner-keyboards.test.ts`), `flash`, `calm`, `voice`, `no-cut`, `public-clean`, `changelog`.
 
 ## Release 326: Unique keyboards (2026-12-07)
 

@@ -72,6 +72,45 @@ describe("the checker", () => {
   });
 });
 
+describe("a partner keyboard's whole build (release K9)", () => {
+  const bad = (d: unknown) => validatePartnerKeyboard(d).join("|");
+  const build = { voice: "typewriter", profile: "round", legend: { font: "Inter 600", size: "large", position: "front", shifted: true }, case: { shape: "g", color: "#55602F", glow: "violet" }, lights: { mode: "wave", color: "blue", color2: "violet", brightness: "dim", speed: "slow" } };
+  it("passes a voice, lights, an underglow and legends from the site's lists", () => {
+    expect(bad(def(build))).toBe("");
+    expect(bad(def({ lights: { mode: "cycle" } }))).toBe("");
+  });
+  it("refuses a voice the site does not have", () => {
+    expect(bad(def({ voice: "thunder" }))).toMatch(/voice: not one of/);
+    expect(bad(def({ profile: "tall" }))).toMatch(/profile: not one of/);
+  });
+  it("refuses a light, a color, a brightness, a speed or an underglow the site does not have", () => {
+    expect(bad(def({ lights: { mode: "strobe" } }))).toMatch(/lights\.mode: not one of/);
+    expect(bad(def({ lights: { mode: "ripple", color: "#FF0000" } }))).toMatch(/lights\.color: not one of/);
+    expect(bad(def({ lights: { mode: "ripple", brightness: "blinding" } }))).toMatch(/lights\.brightness/);
+    expect(bad(def({ lights: { mode: "ripple", speed: "frantic" } }))).toMatch(/lights\.speed/);
+    expect(bad(def({ lights: { mode: "ripple", script: "alert(1)" } }))).toMatch(/lights\.script: not part of a keyboard/);
+    expect(bad(def({ lights: { color: "blue" } }))).toMatch(/lights\.mode: required/);
+    expect(bad(def({ case: { color: "#55602F", glow: "#00FF00" } }))).toMatch(/case\.glow: not one of/);
+    expect(bad(def({ legend: { size: "huge" } }))).toMatch(/legend\.size: not one of/);
+  });
+  it("refuses Afterglow, which is earned", () => {
+    expect(bad(def({ lights: { mode: "afterglow" } }))).toMatch(/afterglow is earned/);
+  });
+  it("refuses a definition that is too long, keeping its cap", () => {
+    const keys: Record<string, string> = {};
+    for (let i = 0; i < 400; i++) keys[`Key${String(i).padStart(3, "A")}`] = "#112233";
+    expect(bad(def({ keycaps: { ...(basecamp as any).keycaps, keys } }))).toMatch(/longer than 4096/);
+  });
+  it("keeps a build through the desk and serves it to the public list", async () => {
+    expect((await add(def(build))).status).toBe(201);
+    const list = await json(await call("GET", "/keyboards/partners", {}));
+    expect(list.keyboards[0]).toMatchObject({ voice: "typewriter", lights: { mode: "wave", color: "blue", color2: "violet", brightness: "dim", speed: "slow" }, case: { glow: "violet" } });
+    expect((await add(def({ id: "example-keyworks-bad", voice: "thunder" }))).status).toBe(400);
+    const big = await add(def({ id: "example-keyworks-big", keycaps: { ...(basecamp as any).keycaps, keys: Object.fromEntries(Array.from({ length: 300 }, (_, i) => [`Key${String(i).padStart(3, "A")}`, "#112233"])) } }));
+    expect(big.status).toBe(400);
+  });
+});
+
 describe("the desk's routes", () => {
   it("answer 404 to anyone but the owner, signed in or not", async () => {
     const other = await signIn();

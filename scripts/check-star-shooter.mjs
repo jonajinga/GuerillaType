@@ -271,7 +271,7 @@ console.log("\n## 7. Sprint: 60 seconds, and a new best");
   await p.waitForTimeout(50);
   const st = await stateOf(p);
   const e = await p.evaluate(() => ({ title: document.getElementById("gx-end-title").textContent, best: document.getElementById("gx-end-best").textContent, score: document.getElementById("gx-end-score").textContent.trim() }));
-  chk(st === "end" && /New personal best/.test(e.title) && e.best === "Your last best was 20.", "at 60 seconds Sprint ends, and the end screen shows the new personal best", JSON.stringify({ st, ...e }));
+  chk(st === "end" && /New personal best/.test(e.title) && /^Your last best was 20\.(?: (?:No service points[^.]*|\+[\d,]+ service points?, [\d,]+ this week)\.)?$/.test(e.best), "at 60 seconds Sprint ends, and the end screen shows the new personal best", JSON.stringify({ st, ...e }));
   const prof = await profile(p);
   const m = prof.gameStats.byMode["stars-sprint"] || {};
   chk(m.highScore === s2.score && m.highScore > 20 && m.rounds === 2 && e.score.startsWith(m.highScore.toLocaleString("en-US")), "the new best is saved under stars-sprint", JSON.stringify(m));

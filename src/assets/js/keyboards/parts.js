@@ -34,6 +34,7 @@
 import { KEYBOARDS } from "../engine/keyboard-catalog.js";
 import { ownedIds } from "../engine/depot.js";
 import { cleanKeyboard, defaultBuild, buildsOf } from "./build.js";
+import { deskBuildOf } from "./desk-build.js";
 
 /* The order the workbench lists them in, and their names. */
 export const PART_KINDS = ["keycaps", "case", "profile", "artisan", "cable", "rest", "mat", "voice"];
@@ -95,7 +96,9 @@ export function wornOf(build, owned) {
 export function wornFor(profile, build) {
   const k = buildsOf((profile && profile.preferences) || {});
   const b = build || k.builds.find((x) => x.id === k.active) || k.builds[0];
-  return wornOf(b, () => new Set(ownedIds(profile)));
+  /* `desk` is what a partner keyboard on the desk lends to a build that
+     leaves its voice and lights unset (release K9; keyboards/desk-build.js). */
+  return { ...wornOf(b, () => new Set(ownedIds(profile))), desk: deskBuildOf(profile) };
 }
 export const ownedSet = (profile) => new Set(ownedIds(profile));
 

@@ -197,29 +197,37 @@ export function activeBuild(prefs) {
    person's Settings: one object for the drawing, the page and the gates. */
 export function resolveBuild(prefs, build, worn) {
   const p = obj(prefs), b = build || activeBuild(p), s = b.settings;
-  let mode = s.light && s.light.mode ? s.light.mode : ({ next: "next", react: "press", static: "off" }[p.keyboardMode] || "next");
+  /* A partner keyboard on the desk (release K9; keyboards/desk-build.js,
+     carried on `worn.desk`) lends its lights, underglow and legends to what
+     the build leaves unset: the build wins, then the desk, then the plain. */
+  const d = obj(worn && worn.desk), dl = obj(d.lights), dg = obj(d.legend);
+  const setMode = s.light && s.light.mode;
+  let mode = setMode || dl.mode || ({ next: "next", react: "press", static: "off" }[p.keyboardMode] || "next");
   /* A light that is sold shows only while the build wears it, and the
      person owns it: otherwise the site's own Steady (keyboards/parts.js,
      as every part is checked). `worn` is parts.js wornOf(); without it
-     the caller asks for the choice as made. */
-  if (worn && PART_LIGHTS.includes(mode) && !(worn.values && worn.values.lights === mode)) mode = "steady";
+     the caller asks for the choice as made. A sold light that the keyboard
+     on the desk names plays with it, since the keyboard was bought; the
+     earned Afterglow never does. */
+  const fromDesk = !setMode && !!dl.mode && SOLD_LIGHTS.includes(mode);
+  if (worn && PART_LIGHTS.includes(mode) && !(worn.values && worn.values.lights === mode) && !fromDesk) mode = "steady";
   return {
     id: b.id, name: b.name,
     form: s.form || (FORMS.includes(p.keyboardShape) ? p.keyboardShape : "staggered"),
     formSet: !!s.form,
     keycaps: s.keycaps === "ink" ? "ink" : "",
-    legend: { size: (s.legend && s.legend.size) || "medium", position: (s.legend && s.legend.position) || "center", shifted: !!(s.legend && s.legend.shifted) },
+    legend: { size: (s.legend && s.legend.size) || dg.size || "medium", position: (s.legend && s.legend.position) || dg.position || "center", shifted: s.legend && typeof s.legend.shifted === "boolean" ? s.legend.shifted : !!dg.shifted },
     feel: s.feel || "linear",
     depth: s.depth || "normal",
-    light: { mode, modeSet: !!(s.light && s.light.mode), color: (s.light && s.light.color) || "accent", color2: (s.light && s.light.color2) || "violet", brightness: (s.light && s.light.brightness) || "medium", speed: (s.light && s.light.speed) || "medium" },
-    underglow: s.underglow || "",
+    light: { mode, modeSet: !!setMode, fromDesk: !setMode && !!dl.mode && mode === dl.mode, color: (s.light && s.light.color) || dl.color || "accent", color2: (s.light && s.light.color2) || dl.color2 || "violet", brightness: (s.light && s.light.brightness) || dl.brightness || "medium", speed: (s.light && s.light.speed) || dl.speed || "medium" },
+    underglow: s.underglow || d.underglow || "",
   };
 }
 
 /* The look the drawing is made in (keyboardLook()'s three choices), with
    the build's form in place of Settings' shape where the build chose one. */
 export function buildLook(prefs, baseLook, build, worn) {
-  const r = resolveBuild(prefs, build);
+  const r = resolveBuild(prefs, build, worn && worn.desk ? { desk: worn.desk } : undefined);
   /* `worn` is keyboards/parts.js wornOf(): the profile is a part, so it is
      drawn with the keys (a Sculpted or Round cap is shaped when it is made). */
   const profile = worn && worn.values && worn.values.profile;

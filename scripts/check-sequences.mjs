@@ -227,7 +227,7 @@ console.log("\n## F. The site's source");
     "/endless/?seq=<id> forwards to the run's new address with its rule, with a plain link where scripts are off");
   chk(!existsSync(join(ROOT, "src/assets/js/pages/endless-run.js")), "the old run page's script is gone");
   chk(/permalink: on \? "\/leaderboards\/endless\/" : false/.test(read("src/leaderboards-endless.11tydata.js")), "the boards' page only with accounts");
-  chk(/href="\/practice\/\?mode=pi">Start<\/a>/.test(read("src/leaderboards-endless.njk")) && /seqAddress\(b\.seq, b\.rule\)/.test(read("src/assets/js/pages/endless-boards-page.js")), "the boards' Start opens the run in the typing test");
+  chk(/href="\/practice\/\?mode=pi">Type<\/a>/.test(read("src/leaderboards-endless.njk")) && /seqAddress\(b\.seq, b\.rule\)/.test(read("src/assets/js/pages/endless-boards-page.js")), "the boards' Start opens the run in the typing test");
   const shell = pageSource("src/_includes/partials/practice/typing-shell.njk");
   chk(/id="tt-endless-lines"/.test(shell) && /id="tt-endless-input"/.test(shell) && /endless\.modeIds/.test(shell) && /setAttribute\("data-endless",""\)/.test(shell), "the typing area has the run's lines, its box, and html[data-endless] from the first paint");
   chk(/id="tt-mode-pick"/.test(shell) && /modePanel\.groups/.test(shell) && /id="tt-seq-choice"/.test(shell) && /id="tt-seq-ghost"/.test(shell) && /id="tt-options-rule" data-for="seq"/.test(shell), "the bar names the mode and opens every mode, then the run's choice; Options names the rule and holds Ghost of your best");
