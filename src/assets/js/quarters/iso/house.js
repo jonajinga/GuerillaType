@@ -373,7 +373,23 @@ export function buildHouse(o = {}, mods = {}) {
   const sky = skyAt(dateOf(o.time || "day"));
   for (const s of [...sc.solids, ...sc.back]) for (const p of s.polys || []) if (Array.isArray(p.mat) && p.mat[1] === "var(--q-pane)" && !p.ao) p.mat = [`url(#${pre}sky)`, `url(#${pre}sky)`, `url(#${pre}sky)`];
   defs.push(`<defs><linearGradient id="${pre}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hs-sky-top)"/><stop offset="1" style="stop-color:var(--hs-sky-bot)"/></linearGradient></defs>`);
-  const vars = [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, sinkVars(ROOM_TOKENS, timeName, mode)].filter(Boolean).join(";");
+  const varList = [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, sinkVars(ROOM_TOKENS, timeName, mode)].filter(Boolean);
+  /* What a loaded module's drawing may carry besides its solids: vars (a style string for the svg, such as the keyboard's
+     colors), defs (markup for the svg's defs) and sprite (a flat picture laid in depth order, see the render below). */
+  const sprites = [];
+  const adopt = (n) => {
+    if (!n) return null;
+    /* a drawing may be one solid, or a list of them (the keyboard's mat, glow, board, rest and cable, each ordered with
+       the desk on its own, as the art's scene does); the list stands for its box */
+    const list = Array.isArray(n) ? n : [n];
+    if (!list.length) return null;
+    solids.push(...list);
+    if (n.vars) varList.push(n.vars);
+    if (n.defs) defs.push(n.defs);
+    if (n.sprite) sprites.push(n.sprite);
+    if (!Array.isArray(n)) return n;
+    return { bb: [0, 1, 2].map((i) => Math.min(...list.map((q) => q.bb[i]))).concat([3, 4, 5].map((i) => Math.max(...list.map((q) => q.bb[i])))) };
+  };
 
   /* ---- the desk, its lamp, the practice on it ---- */
   const deskA = anchorOf("desk", step), org = deskA.at, deskRoom = deskA.room, lampOn = night && !!state.lamp;
@@ -402,7 +418,7 @@ export function buildHouse(o = {}, mods = {}) {
   if (openAt("keyboard", step)) {
     const k = DESK_SPOTS.keyboard, ghost = [org[0] + k[0], org[1] + k[1], DESK_SURFACE, org[0] + k[2], org[1] + k[3], DESK_SURFACE + 0.14];
     let n = null;
-    if (mods.keyboards && typeof mods.keyboards.draw === "function") { n = mods.keyboards.draw({ x: ghost[0], y: ghost[1], z: DESK_SURFACE, view, ...ctx, keyboard: o.keyboard || places.keyboard || null }) || null; if (n) solids.push(n); }
+    if (mods.keyboards && typeof mods.keyboards.draw === "function") n = adopt(mods.keyboards.draw({ x: ghost[0], y: ghost[1], z: DESK_SURFACE, view, ...ctx, S, mode, time: timeName, keyboard: o.keyboard || places.keyboard || null }));
     note("keyboard", deskRoom, places.keyboard || null, n, ghost, { surface: "desk", anchor: { room: deskRoom, spot: "keyboard" } });
   }
 
@@ -492,8 +508,7 @@ export function buildHouse(o = {}, mods = {}) {
     const a = anchorOf("pet", step), id = places.pet || null, spec = id ? SPECS[id] : null, rm = roomRect(a.room);
     if (spec) { const r = onFloor(spec, a.room, a.at); note("pet", a.room, id, r.node, null, { surface: "floor", side: r.side, cut: r.cut, anchor: { room: a.room, at: r.at } }); }
     else if (id && mods.pets && typeof mods.pets.draw === "function") {
-      const n = mods.pets.draw({ id, at: a.at, room: rm, view, ...ctx, pet: o.pet || null });
-      if (n) solids.push(n);
+      const n = adopt(mods.pets.draw({ id, at: a.at, room: rm, view, ...ctx, S, mode, time: timeName, pet: o.pet || null }));
       note("pet", a.room, id, n || null, ghostFloor(rm, a.at, 1.0, 1.0, 0.5), { surface: "floor", anchor: { room: a.room, at: a.at } });
     } else note("pet", a.room, id, null, ghostFloor(rm, a.at, 1.0, 1.0, 0.5), { surface: "floor", anchor: { room: a.room, at: a.at } });
   }
@@ -584,11 +599,24 @@ export function buildHouse(o = {}, mods = {}) {
   };
   const rn = render(scene, { view, S }, { roomOf: roomAtBb });
   const wrap = (rn.svg.match(/<g stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round">/) || ['<g stroke="var(--vb-line)" stroke-linejoin="round">'])[0];
-  const lit = rn.body.replace(/<path d="([^"]*)" fill="var\(--(q-lamp-pool|vb-glow)\)"/g, '<path class="pool" d="$1" fill="var(--$2)"');
+  let lit = rn.body.replace(/<path d="([^"]*)" fill="var\(--(q-lamp-pool|vb-glow)\)"/g, '<path class="pool" d="$1" fill="var(--$2)"');
+  /* A sprite (the pet) is a flat picture, which the kit cannot draw. Its drawing leaves an empty path of its own in the
+     solids, so the kit puts it in depth order; here the path becomes the picture. The kit draws a thing inside a group that
+     outlines it, so the group closes before the picture and opens again after it, and the picture keeps its own outline. */
+  for (const sp of sprites) {
+    const mark = new RegExp(`<path d="[^"]*" fill="var\\(--${sp.mark}\\)" stroke="none"/>`);
+    const m = mark.exec(lit);
+    if (!m) continue;
+    const open = lit.slice(0, m.index).match(/(?:<g filter="url\(#qol[^"]*\)">)(?:<g filter="url\(#qrim\)">)?(?![\s\S]*<g filter)/);
+    const tag = open && !/<\/g>/.test(lit.slice(open.index + open[0].length, m.index)) ? open[0] : null;
+    const [px, py] = pj(...sp.at), flat = sp.svg(px, py);
+    lit = lit.slice(0, m.index) + (tag ? `${"</g>".repeat(tag.match(/<g /g).length)}${flat}${tag}` : flat) + lit.slice(m.index + m[0].length);
+  }
   const body = `${defs.join("")}${wrap}${lit}</g>`;
   const viewBox = houseFrame(step, view, S), frames = roomFrames(step, view, S, STAGE_ASPECT);
   const css = `${STATE_CSS}${FOCUS_CSS}`;
   const cls = ["hs", `t-${timeName}`, `m-${mode}`, focus ? "focus" : ""].filter(Boolean).join(" ");
+  const vars = varList.join(";");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" viewBox="${viewBox.join(" ")}" width="${viewBox[2]}" height="${viewBox[3]}" style="${vars}"><style>${css}</style>${body}</svg>`;
 
   /* ---- hit areas: one for each open place, in reading order ---- */

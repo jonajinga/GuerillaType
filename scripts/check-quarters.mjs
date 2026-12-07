@@ -46,7 +46,7 @@ import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
 import * as D from "../src/assets/js/engine/depot.js";
 import { mergeDepot } from "../src/assets/js/engine/depot.js";
-import { expected, isoSizes, ISO_GZIP_MAX } from "./quarters-art.mjs";
+import { expected, isoSizes, isoChunkFiles, ISO_GZIP_MAX, ISO_KEYBOARDS_MAX, ISO_PETS_MAX } from "./quarters-art.mjs";
 import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
 const QP0 = await import("../src/assets/js/engine/quarters-public.js");
 
@@ -82,6 +82,12 @@ chk(/\.qart\{--q-ink:var\(--fg-0\);--q-paper:var\(--bg-0\)/.test(css) && /\[data
 console.log("\n## A2. The isometric inside's copy");
 const isoSize = isoSizes();
 chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_GZIP_MAX / 1024} KB`, isoSize.per.map(([n, b]) => `${n} ${b}`).join(", "));
+{
+  /* the keyboards and the pets are chunks of their own (plans/wq10-phase6.md), each held to its own size */
+  const chunks = isoChunkFiles(), kz = isoSizes(chunks.keyboards), pz = isoSizes(chunks.pets);
+  chk(kz.total <= ISO_KEYBOARDS_MAX, `the keyboards' chunk is ${(kz.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_KEYBOARDS_MAX / 1024} KB`, kz.per.map(([n, b]) => `${n} ${b}`).join(", "));
+  chk(pz.total <= ISO_PETS_MAX, `the pets' chunk is ${(pz.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_PETS_MAX / 1024} KB`, pz.per.map(([n, b]) => `${n} ${b}`).join(", "));
+}
 {
   /* The site serves lib/og/ at /assets/js/og/ (eleventy.config.js), so the copy's import of it
      has no file in src; a resolver turns that path into lib/og/ for this check only. */
@@ -517,8 +523,8 @@ if (B && built) {
   /* Four supply drops of 25 coins (the run's own earning, engine/depot.js)
      leave the profile enough after the Hut for the Treehouse village (150),
      which the missions alone no longer do. */
-  async function seed(p, { own = [], achievements = ["days-10"], testBests = null, reading = null } = {}) {
-    await p.evaluate(async ({ own, achievements, testBests, reading }) => {
+  async function seed(p, { own = [], achievements = ["days-10"], testBests = null, reading = null, places = {}, keyboard = null, pets = null } = {}) {
+    await p.evaluate(async ({ own, achievements, testBests, reading, places, keyboard, pets }) => {
       const m = await import("/assets/js/profiles.js");
       const f = await import("/assets/js/util/format.js");
       const now = new Date();
@@ -535,10 +541,10 @@ if (B && built) {
         if (testBests) x.testBests = testBests;
         if (reading) x.reading = reading;
         x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: Object.fromEntries([1, 2, 3, 4].map((n) => [f.localDayIso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9)), { n: 25, at: new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9).toISOString() }])) };
-        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: {} } };
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places, ...(pets ? { pets } : {}) }, ...(keyboard ? { keyboard } : {}) };
         return x;
       });
-    }, { own, achievements, testBests, reading });
+    }, { own, achievements, testBests, reading, places, keyboard, pets });
   }
   async function open(path, { width = 390, theme = "light", reduced = false, seedWith = {}, reseed = true, tz = undefined } = {}) {
     const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", ...(tz ? { timezoneId: tz } : {}) });
@@ -1521,6 +1527,69 @@ if (B && built) {
       const later = await box(p);
       chk(rooms > 1 && soon !== a && soon === later, "reduced motion: the camera is at its frame at once, and nothing moves after", `${a} ${soon} ${later}`);
       await ctx.close();
+    }
+    /* the keyboard on the desk and the pet in its place (WQ10 phase 6, plans/wq10-phase6.md): each is a chunk fetched once, and only when the house shows it */
+    {
+      const OWN = ["q:step-2", "q:step-3", "q:step-4", "q:step-5"];
+      const chunks = (p) => p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name.replace(location.origin, "").replace(/\?.*$/, "")).filter((n) => /\/quarters\/iso\/(keyboards|pets|art\/desk-keyboards|art\/pets\/)/.test(n)));
+      const count = (list, re) => list.filter((n) => re.test(n)).length;
+      /* an owned full-size keyboard with the build's underglow, and the panther in a crate */
+      const build = { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: ["keyboard-mat-navy", "keyboard-cable-red", "keyboard-rest-leather"], settings: { underglow: "blue" } }] };
+      const seedBoth = { own: [...OWN, "keyboard-form-full", "keyboard-mat-navy", "keyboard-cable-red", "keyboard-rest-leather", "q:animal-dog", "q:home-crate"], places: { keyboard: "keyboard-form-full", pet: "animal-dog" }, keyboard: build, pets: { dog: { home: "crate", cloth: "blue" } } };
+      const modes = {};
+      for (const theme of ["light", "dark"]) {
+        const { ctx, p } = await open("/you/quarters/?iso=1&qtime=12:00#inside", { width: 1280, theme, reduced: true, seedWith: seedBoth });
+        await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+        await p.waitForFunction(() => document.querySelector("svg[data-quarters-grid] [style*='--kb-a']") || /--kb-a:/.test((document.querySelector("svg[data-quarters-grid]") || { getAttribute: () => "" }).getAttribute("style") || ""), null, { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(600);
+        const got = await chunks(p);
+        chk(count(got, /\/iso\/keyboards\.js$/) === 1 && count(got, /\/iso\/art\/desk-keyboards\.js$/) === 1, `${theme}: with a desk keyboard, the page loads exactly one keyboards chunk`, got.join(" "));
+        chk(count(got, /\/iso\/pets\.js$/) === 1 && count(got, /\/iso\/art\/pets\/homes\.js$/) === 1 && count(got, /\/iso\/art\/pets\/index\.js$/) === 1, `${theme}: with a pet placed, exactly one pets chunk`, got.join(" "));
+        const d = await p.evaluate(() => {
+          const svg = document.querySelector("svg[data-quarters-grid]"), st = svg.getAttribute("style") || "";
+          return { a: (/--kb-a:(#[0-9a-f]{6})/i.exec(st) || [])[1], ug: /--kb-ug0:rgba\(\d+,\d+,\d+,[\d.]+\)/.test(st) && !/--kb-ug0:rgba\(0,0,0,0\)/.test(st), cases: svg.querySelectorAll('[fill*="--kb-case"]').length, loose: /--hs-sp\d+\)"/.test(svg.innerHTML.replace(/--hs-sp\d+:[^;"]*/g, "")),
+            figure: svg.querySelectorAll('g[style*="--pf:"]').length, cloth: /--bf:#2f6fd0/i.test(st), kb: !!svg.querySelector('.hgrid__hit[data-place="keyboard"]'), els: svg.querySelectorAll("*").length };
+        });
+        modes[theme] = d.a;
+        chk(!!d.a && d.ug && d.cases > 0, `${theme}: the keyboard is on the desk with its colors set on the svg, the build's underglow lit`, JSON.stringify(d));
+        chk(d.figure === 1 && !d.loose && d.cloth, `${theme}: the pet stands in its place, in the cloth of its bed`, JSON.stringify(d));
+        await ctx.close();
+      }
+      chk(modes.light && modes.dark && modes.light !== modes.dark, "the plain keycaps differ between the light and the dark theme", JSON.stringify(modes));
+      /* a person with neither loads neither */
+      {
+        const { ctx, p } = await open("/you/quarters/?iso=1&qtime=12:00#inside", { width: 1280, reduced: true, seedWith: { own: OWN } });
+        await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(600);
+        const got = await chunks(p);
+        chk(!got.length, "a person with no desk keyboard and no pet loads neither chunk", got.join(" "));
+        await ctx.close();
+      }
+      /* a keyboard at a step that does not open its place is not fetched, and a pet alone loads only the pets */
+      {
+        const { ctx, p } = await open("/you/quarters/?iso=1&qtime=12:00#inside", { width: 1280, reduced: true, seedWith: { own: ["q:step-2", "keyboard-form-full", "q:animal-dog"], places: { keyboard: "keyboard-form-full", pet: "animal-dog" } } });
+        await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(600);
+        const got = await chunks(p);
+        chk(count(got, /keyboards/) === 0 && count(got, /\/iso\/pets\.js$/) === 1, "at the Hut, where the desk has no keyboard place, only the pets load", got.join(" "));
+        await ctx.close();
+      }
+      /* a chunk that fails to load leaves the hit area, with nothing said and no error */
+      {
+        const c2 = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "reduce" });
+        await c2.route(/\/quarters\/iso\/(keyboards|pets)\.js/, (r) => r.abort());
+        const q2 = await c2.newPage();
+        const errs = [];
+        q2.on("pageerror", (e) => errs.push(String(e)));
+        await q2.goto(`${B}/privacy/`, { waitUntil: "load" });
+        await seed(q2, seedBoth);
+        await q2.goto(`${B}/you/quarters/?iso=1&qtime=12:00#inside`, { waitUntil: "load" });
+        await q2.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+        await q2.waitForTimeout(600);
+        const n = await q2.locator(HITS).count(), kb = await q2.locator('.hgrid__hit[data-place="keyboard"]').count(), pet = await q2.locator('.hgrid__hit[data-place="pet"]').count();
+        chk(n === 12 && kb === 1 && pet === 1 && !errs.length, "a chunk that fails to load leaves the keyboard's and the pet's places as hit areas, and no error", `${n} ${kb} ${pet} ${errs.join()}`);
+        await c2.close();
+      }
     }
     /* the default page fetches nothing from iso/, and is the page it was */
     {

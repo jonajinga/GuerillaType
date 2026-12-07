@@ -27,7 +27,7 @@ import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatche
 import { myLedger, myWorn } from "../social/my-outfit.js";
 import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, chooseFirstPetNow, choosePetLook, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { loadPetArt, petArtLoaded, roomPet, petThumb, homeThumb } from "../pets/draw.js";
-import { deskMarkup, fillKeyboards, knowPartnerKeyboards, PLAIN_ID } from "../keyboards/draw.js";
+import { deskMarkup, deskDef, fillKeyboards, knowPartnerKeyboards, PLAIN_ID } from "../keyboards/draw.js";
 import { wornFor } from "../keyboards/parts.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { itemById, countryWorn, ownedIds } from "../engine/depot.js";
@@ -183,7 +183,14 @@ function drawRoom(p, kind, step, places, values, art) {
      asleep or awake by the clock. */
   const pa = places[PET_PLACE] ? petOfThing(places[PET_PLACE]) : null;
   petWords = "";
-  if (pa) {
+  /* behind ?iso=1 the house draws the pet itself (iso/pets.js), from the pet's looks and the clock, so the 2D art is left unloaded */
+  let isoPet = null;
+  if (pa && ISO) {
+    const look = petLookOf(p, pa.id), home = homeById(look.home);
+    isoPet = { animal: pa.id, look: { home: look.home, coat: look.coat, cloth: look.cloth, collar: look.collar }, asleep: petAsleep(pa, artClock()) };
+    if (Math.max(1, step) >= (PET_FROM[(home && home.slot) || "floor"] || 1)) petWords = petPhrase(p, places, artClock());
+    petWake();
+  } else if (pa) {
     if (!petArtLoaded()) loadPetArt().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {});
     else {
       const rp = roomPet(pa.id, petLookOf(p, pa.id), artClock());
@@ -192,7 +199,13 @@ function drawRoom(p, kind, step, places, values, art) {
     }
   }
   /* Behind ?iso=1 the inside is the isometric house, drawn by drawHouse (below) in place of this room. */
-  if (ISO) return drawHouse({ p, kind, step, places, values, art, rs, o });
+  if (ISO) {
+    /* the desk's keyboard as the 2D desk resolves it (keyboards/draw.js deskDef), and the underglow a build or a partner's keyboard names */
+    const deskKb = places.keyboard || (cleanKeyboard(p.preferences && p.preferences.keyboard) ? PLAIN_ID : ""), worn = deskKb ? wornFor(getActive()) : null;
+    const builds = cleanKeyboard(p.preferences && p.preferences.keyboard), active = builds && (builds.builds.find((b) => b.id === builds.active) || builds.builds[0]);
+    const def = deskKb ? deskDef(deskKb, null, worn.values) : null, glow = (active && active.settings && active.settings.underglow) || (worn && worn.desk && worn.desk.underglow) || "";
+    return drawHouse({ p, kind, step, places, values, art, rs, o, kb: def ? { id: deskKb, def, glow, under: glowHex(glow) } : null, pet: isoPet });
+  }
   /* The desk draws the active build small (release K7; plans/keyboards.md,
      "Where the keyboard shows"): the keyboard chosen for the desk wearing
      the build's parts, or, with none chosen and a build made, the site's
@@ -226,7 +239,13 @@ const sheetOf = (place) => (place === ART_PLACE ? "quarters-art" : "quarters-she
    sky ask often); the other three views are drawn when the page is idle; the view turned to is not remembered. */
 const ISO = /[?&]iso=1(?:&|$)/.test(location.search);
 let isoM = null, isoLoading = null;
-const iso = { view: 0, framed: undefined, key: "", base: "", prep: "", cache: new Map(), stop: null, house: null, grid: null, tween: null, args: null, ui: null };
+/* an underglow color of a build ("accent" and "ink" are the page's own) as a hex color, or "" */
+const glowHex = (id) => {
+  if (id !== "accent" && id !== "ink") return "";
+  const v = getComputedStyle(document.documentElement).getPropertyValue(id === "accent" ? "--accent" : "--fg-0").trim();
+  return /^#[0-9a-f]{6}$/i.test(v) ? v : "";
+};
+const iso = { mods: {}, failed: {}, loading: {}, view: 0, framed: undefined, key: "", base: "", prep: "", cache: new Map(), stop: null, house: null, grid: null, tween: null, args: null, ui: null };
 const loadIso = () => (isoLoading ||= Promise.all([import("../quarters/iso/house.js"), import("../quarters/iso/grid.js"), import("../quarters/iso/camera.js"), import("../util/menu-button.js")]).then(([H, G, C, M]) => {
   isoM = { H, G, C, M };
   buildIsoUi();
@@ -320,8 +339,18 @@ function turnBy(dir) {
   if (sky) sky.redraw();
   requestAnimationFrame(() => setTimeout(() => performance.mark("q-turn:painted"), 0));
 }
+/* The keyboards and the pets are chunks of their own (iso/keyboards.js, iso/pets.js with their art), fetched only when the house
+   shows one: the keyboards when the step opens the keyboard place and the person has a desk keyboard or a build, the pets when
+   one is placed. The house is drawn at once without them and again when one arrives; one that fails to load leaves its place
+   as a hit area, with nothing said. */
+function wantChunk(name, want) {
+  if (!want || iso.mods[name] || iso.failed[name] || iso.loading[name]) return;
+  iso.loading[name] = true;
+  (name === "keyboards" ? import("../quarters/iso/keyboards.js") : import("../quarters/iso/pets.js"))
+    .then((m) => { iso.mods[name] = m; iso.cache.clear(); iso.key = ""; if (iso.args) drawHouse(iso.args); }, () => { iso.failed[name] = true; });
+}
 function drawHouse(a) {
-  const { kind, step, places, values, art, rs, o } = a;
+  const { kind, step, places, values, art, rs, o, kb, pet } = a;
   iso.args = a;
   redraw(q("[data-quarters-spots]"), "");
   if (!isoM) { loadIso().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); return; }
@@ -329,16 +358,19 @@ function drawHouse(a) {
   const name = stepName(kind, n);
   inView.setAttribute("aria-label", `Inside the ${name}`);
   /* what the house shows, without the view: the drawings of the four views are kept while this holds */
-  const base = JSON.stringify([kind.id, n, places, mode, sk.phase, sk.top, sk.low, o.lamp, o.trophies, o.band, o.picture, o.calendar, o.mission, o.bests, rs.reading, artShown, artTarget, art.frame, values, name]);
+  wantChunk("keyboards", !!kb && H.openAt("keyboard", n));
+  wantChunk("pets", !!pet);
+  const base = JSON.stringify([kind.id, n, places, mode, sk.phase, sk.top, sk.low, o.lamp, o.trophies, o.band, o.picture, o.calendar, o.mission, o.bests, rs.reading, artShown, artTarget, art.frame, values, name, kb, pet, !!iso.mods.keyboards, !!iso.mods.pets]);
   const key = `${iso.view}${base}`;
   const labelOf = (h) => { const pl = PLACES.find((x) => x.id === h.place); return `${pl ? pl.name : h.place}: ${values[h.place]}`; };
   if (key === iso.key && iso.grid) { iso.grid.frame(iso.grid.frame()); return; }
   if (base !== iso.base) { iso.base = base; iso.cache.clear(); }
   const inputs = { kind: kind.id, step: n, places, time: clock, mode, art: artShown ? { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] } : null,
+    keyboard: kb, pet,
     state: { lamp: o.lamp, trophies: o.trophies, books: rs.books, band: o.band, picture: o.picture, calendar: o.calendar, mission: o.mission, bests: o.bests } };
   performance.mark("q-house:start");
   let house = iso.cache.get(iso.view);
-  if (!house) { house = H.buildHouse({ ...inputs, view: iso.view }); iso.cache.set(iso.view, house); }
+  if (!house) { house = H.buildHouse({ ...inputs, view: iso.view }, iso.mods); iso.cache.set(iso.view, house); }
   performance.mark("q-house:built");
   const box = q("[data-quarters-art]"), had = box.contains(document.activeElement) ? document.activeElement.dataset.place : null;
   if (iso.grid) { iso.stop = iso.grid.at(); iso.grid.destroy(); }
@@ -360,7 +392,7 @@ function drawHouse(a) {
       if (iso.base !== base) return;
       const v = todo.shift();
       if (v === undefined) return;
-      if (!iso.cache.has(v)) iso.cache.set(v, H.buildHouse({ ...inputs, view: v }));
+      if (!iso.cache.has(v)) iso.cache.set(v, H.buildHouse({ ...inputs, view: v }, iso.mods));
       idle(next);
     };
     idle(next);

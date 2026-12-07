@@ -12,6 +12,10 @@
      A reframe               at most LIMIT.slowFrames of its frames over 33 ms
      SVG elements            at most LIMIT.elements, in the house's own svg
 
+   Since phase 6 the worst case also holds the largest keyboard (full size, with the build's underglow, mat, cable and rest) on
+   the desk and the largest pet (the panther in a crate). Their chunks arrive after the first draw, which is drawn at once without
+   them, so the limits hold for every draw of the load, the one with both among them.
+
    Each limit is the lower of the brief's figure and one and a half times the first measured value (FIRST below; notes/gate-timings.md).
    Skipped, and said so, without BASE_URL.
 
@@ -59,6 +63,7 @@ async function fillAll(page) {
       }
       if (best) out[pl] = best.id;
     }
+    delete out.pet;
     return out;
   });
   await page.evaluate(async (picks) => {
@@ -76,8 +81,12 @@ async function fillAll(page) {
       x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
       x.achievements = ["days-10", "days-30", "days-100", "days-250", "time-5h", "time-25h", "time-100h", "wpm-100", "streak-365", "lesson-500", "streak-100"];
       const own = [2, 3, 4, 5].map((n) => `q:step-${n}`).concat(Object.values(picks).map((id) => `q:${id}`));
-      x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
-      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: picks } };
+      /* the largest keyboard and the largest pet: a full-size board wearing a mat, a cable and a rest, its underglow lit by the build, and the panther in a crate */
+      const gear = ["keyboard-form-full", "keyboard-mat-navy", "keyboard-cable-red", "keyboard-rest-leather"];
+      const all = own.concat(gear, ["q:animal-panther", "q:home-crate"]);
+      x.depot = { bought: Object.fromEntries(all.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: { ...picks, keyboard: "keyboard-form-full", pet: "animal-panther" }, pets: { panther: { home: "crate" } } },
+        keyboard: { active: "b1", builds: [{ id: "b1", name: "Everyday", parts: gear.slice(1), settings: { underglow: "blue" } }] } };
       return x;
     });
   }, picks);
@@ -101,13 +110,17 @@ for (const width of [390, 1280]) {
   await cold.goto(B + URL_Q, { waitUntil: "load" });
   await cold.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 60000 });
   await cold.waitForFunction(() => performance.getEntriesByName("q-house:painted").length > 0, null, { timeout: 60000 });
+  /* the chunks arrive after the first draw, and the house is drawn again with them */
+  await cold.waitForFunction(() => { const s = document.querySelector("svg[data-quarters-grid]"); return s && /--kb-a:/.test(s.getAttribute("style") || "") && s.querySelector('g[style*="--pf:"]'); }, null, { timeout: 60000 });
   await cold.waitForTimeout(3000); // the page draws the other three views while it is idle
   const load = await cold.evaluate(() => {
     const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
     const start = at("q-house:start"), built = at("q-house:built"), painted = at("q-house:painted");
     const firstPainted = painted.find((t) => t >= start[0]);
+    /* every draw of the load: its start to its first painted after it; the last one holds the keyboard and the pet */
+    const draws = start.map((t) => (painted.find((q) => q >= t) ?? Infinity) - t), lastPainted = painted.at(-1);
     const svg = document.querySelector("svg[data-quarters-grid]");
-    return { start: start[0], built: built[0], painted: firstPainted, draws: start.length, elements: svg ? svg.querySelectorAll("*").length : -1,
+    return { start: start[0], built: built[0], painted: firstPainted, buildEach: draws, lastPainted, draws: start.length, elements: svg ? svg.querySelectorAll("*").length : -1,
       hits: document.querySelectorAll(".hgrid__hit").length, label: (document.querySelector("[data-quarters-step]") || {}).textContent };
   });
   /* five turns */
@@ -144,11 +157,11 @@ await browser.close();
 console.log(`\nWorst case, Field headquarters, every place filled, night, CPU slowed ${SLOW} times`);
 for (const r of results) {
   const w = `${r.width} px`;
-  const build = r.load.painted - r.load.start, med = median(r.turns), worst = Math.max(...r.turns);
+  const build = Math.max(r.load.painted - r.load.start, ...r.load.buildEach), med = median(r.turns), worst = Math.max(...r.turns);
   console.log(`  ${w}: build to painted ${round(build)} ms (built in ${round(r.load.built - r.load.start)} ms), painted ${round(r.load.painted)} ms after the navigation started, turns ${r.turns.map(round).join(", ")} ms, ${round(r.slow * 100)} percent of ${r.frames} reframe frames over 33 ms, ${r.maxEls} svg elements, ${r.load.hits} places, ${r.load.draws} draws at load`);
   chk(r.load.hits === 12 && r.picks >= 8, `${w}: every place is filled and every place is in the grid`, `${r.load.hits} places, ${r.picks} things`);
   chk(r.load.painted > 0 && build <= LIMIT.build, `${w}: build to painted is at most ${LIMIT.build} ms`, round(build));
-  chk(r.load.painted <= LIMIT.painted, `${w}: the house is painted at most ${LIMIT.painted} ms after the navigation started`, round(r.load.painted));
+  chk(r.load.lastPainted <= LIMIT.painted, `${w}: the house, the keyboard and the pet among it, is painted at most ${LIMIT.painted} ms after the navigation started`, round(r.load.lastPainted));
   chk(med <= LIMIT.turnMedian, `${w}: a turn, click to painted, has a median of at most ${LIMIT.turnMedian} ms`, round(med));
   chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);

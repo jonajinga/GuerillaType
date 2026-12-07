@@ -9,7 +9,12 @@
    5. One hit area for each open place, inside the viewBox, in reading order, no two centers closer than 8 units.
    6. Colors are only var() values. Lights are on only at dusk and night, and the light pools are hidden by day.
    7. The viewBox is the same for the empty and the full house.
-   8. The core copy is at most 120 KB gzipped (the keyboard and pet chunks are measured on their own, once they exist).
+   8. The core copy is at most 120 KB gzipped; the keyboards' and the pets' chunks are held to their own limits by
+      quarters-art.mjs --check (section K of check-quarters runs it).
+   9. The keyboards and the pets (phase 6, plans/wq10-phase6.md): every keyboard the site sells, a partner's made-up one,
+      and the plain board draw in all four views and both modes, with their colors set on the svg; every pet in every
+      home it has, asleep and awake, draws in all four views and both modes, its figure put in the place the kit gave it;
+      and the fullest house, with the largest keyboard and the largest pet, stays under the budget at every step.
 
    Run: node scripts/check-quarters-house.mjs   (scripts/check-quarters.mjs runs it as section A3) */
 
@@ -109,6 +114,7 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   const FULL = (step, extra = {}) => ({ step, places: { ...heaviest }, art: { frame: "frame-gilt", pieces: [{ id: "p", href: "p.png" }] }, time: "night", ...extra,
     state: { trophies: [1, 3, 4, 6, 8][step - 1], books: 30, lamp: 1, band: "teal", calendar: { first: 2, length: 30, days: [1, 2, 3, 5, 8, 9, 10, 12, 15, 20] }, mission: { complete: false, tasks: [{ met: true }, { met: false }, { met: false }] }, bests: bestsList, ...(extra.state || {}) } });
   const over = [], worstBy = {}, emptyBy = {};
+  let worstWithBoth = 0;
   let draws = 0, bad = "";
   for (const kind of KINDS) for (const step of STEPN) for (const view of VIEWS) {
     for (const [name, o] of [["empty", { step, view, kind, places: {}, state: {} }], ["full", { ...FULL(step), view, kind }]]) {
@@ -307,12 +313,74 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   const art = isoSizes().total, house = gz("house.js"), camera = gz("camera.js"), total = art + house + camera;
   chk(total <= ISO_GZIP_MAX, `the core copy is ${(total / 1024).toFixed(1)} KB gzipped (art ${(art / 1024).toFixed(1)}, house.js ${(house / 1024).toFixed(1)}, camera.js ${(camera / 1024).toFixed(1)}), at most ${ISO_GZIP_MAX / 1024} KB`);
 
+  /* ---------- 9. the keyboards on the desk and the pets in their places ---------- */
+  {
+    const KB = await import(join(ISO, "keyboards.js")), PT = await import(join(ISO, "pets.js"));
+    const KC = await import(join(ROOT, "src/assets/js/engine/keyboard-catalog.js")), PC = await import(join(ROOT, "src/assets/js/engine/pet-catalog.js"));
+    const mods = { keyboards: KB, pets: PT }, MODES = ["light", "dark"];
+    const wearing = (b, mode, time = "day") => ({ step: 5, view: 0, mode, time, places: {}, state: {}, ...b });
+    /* a keyboard of a made-up maker, as the account service would hand it over: every field an id or a value from the site's own lists */
+    const partner = { id: "keyboard-partner-test", form: "tkl", keycaps: { colorway: "lavender" }, case: { material: "walnut", glow: "violet" }, cable: "teal", mat: "sand", rest: "leather" };
+    const boards = [...KC.KEYBOARDS.map((k) => [k.id, k.id]), ["plain", "plain"], [partner.id, { id: partner.id, def: partner }]];
+    let drawn = 0, errK = "", noColor = "", unshown = "";
+    for (const [name, kb] of boards) for (const mode of MODES) for (const view of VIEWS) {
+      let r;
+      try { r = H.buildHouse(wearing({ view, keyboard: kb }, mode), mods); } catch (e) { errK ||= `${name} ${view} ${mode}: ${e.stack.split("\n").slice(0, 3).join(" | ")}`; continue; }
+      drawn++;
+      const th = r.things.find((t) => t.place === "keyboard");
+      if (!th || !th.shown) unshown ||= `${name} ${view} ${mode}`;
+      const style = (r.svg.match(/^<svg[^>]*style="([^"]*)"/) || [])[1] || "";
+      if (!/--kb-a:#[0-9a-f]{6}/i.test(style) || !/--kb-case:#/.test(style) || !/--kb-ug0:/.test(style)) noColor ||= `${name} ${view} ${mode}`;
+      if (r.elements > H.ELEMENT_BUDGET) errK ||= `${name} ${view} ${mode}: ${r.elements} elements`;
+    }
+    chk(!errK && drawn === boards.length * 2 * 4, `every keyboard the site sells, a partner's and the plain board draw in all four views and both modes (${drawn} drawings)`, errK);
+    chk(!unshown, "each is drawn on the desk, not left as a hit area", unshown);
+    chk(!noColor, "a keyboard's colors are set on the svg, in both modes", noColor);
+    const ink = (m) => (/--kb-a:(#[0-9a-f]{6})/i.exec(H.buildHouse(wearing({ keyboard: "keyboard-form-60" }, m), mods).svg) || [])[1];
+    chk(ink("light") && ink("dark") && ink("light") !== ink("dark"), "the plain keycaps take the theme's ink, and the dark theme's differs from the light", `${ink("light")} ${ink("dark")}`);
+    const shownKb = (b) => H.buildHouse(wearing(b), mods).things.some((t) => t.place === "keyboard" && t.shown);
+    chk(!shownKb({ keyboard: "nonesuch" }) && !shownKb({ keyboard: null }), "no keyboard, or one the art does not know, leaves the hit area as it is");
+
+    const wide = { id: "full-worst", def: { form: "full", keycaps: { colorway: "carbon" }, case: { material: "walnut" }, profile: "sculpted", artisan: { shape: "gorilla" }, cable: "red", rest: "leather", mat: "check" }, glow: "blue", under: "#4A8CF0" };
+    const pets = PC.PET_ANIMALS.flatMap((a) => a.homes.map((home) => ({ a, home })));
+    let drawnP = 0, errP = "", loose = "", unshownP = "";
+    for (const { a, home } of pets) for (const asleep of [true, false]) for (const mode of MODES) for (const view of VIEWS) {
+      let r;
+      try { r = H.buildHouse(wearing({ view, places: { pet: `animal-${a.id}` }, pet: { animal: a.id, look: { home, coat: a.coats[a.coats.length - 1][0], cloth: "gingham", collar: "blue" }, asleep } }, mode), mods); } catch (e) { errP ||= `${a.id} ${home} ${view}: ${e.stack.split("\n").slice(0, 3).join(" | ")}`; continue; }
+      drawnP++;
+      const th = r.things.find((t) => t.place === "pet");
+      if (!th || !th.shown) unshownP ||= `${a.id} in ${home} ${view}`;
+      if (/fill="var\(--hs-sp\d+\)"/.test(r.body)) loose ||= `${a.id} in ${home} ${view}: the place of its figure is left in the drawing`;
+      if (r.elements > H.ELEMENT_BUDGET) errP ||= `${a.id} in ${home} ${view}: ${r.elements} elements`;
+    }
+    chk(!errP && drawnP === pets.length * 2 * 2 * 4, `every pet in every home it has, asleep and awake, draws in all four views and both modes (${drawnP} drawings)`, errP);
+    chk(!unshownP && !loose, "each pet and home is drawn in its place, with its figure laid where the kit put it", unshownP || loose);
+    const homes = PC.PET_HOMES;
+    const missing = homes.filter((h) => { const a = PC.PET_ANIMALS.find((x) => x.id === h.pets[0]); const r = H.buildHouse(wearing({ places: { pet: `animal-${a.id}` }, pet: { animal: a.id, look: { home: h.id } } }), mods); return !r.things.find((t) => t.place === "pet" && t.shown) || !a.homes.includes(h.id) && false; });
+    chk(!missing.length && homes.length >= 12, `every bed and home the site has draws (${homes.length})`, missing.map((h) => h.id).join());
+    chk(!H.buildHouse(wearing({ places: { pet: "animal-nonesuch" } }), mods).things.find((t) => t.place === "pet" && t.shown) && PT.draw({ id: "nothing", room: C.roomsOf(5)[0] }) === null, "an id the art does not know draws nothing, and leaves the hit area");
+
+    /* the worst case: the fullest house, with the largest keyboard and the largest pet with its home, in every view */
+    let bigPet = null;
+    for (const { a, home } of pets) { let n = 0; for (const view of VIEWS) n = Math.max(n, H.buildHouse(wearing({ view, places: { pet: `animal-${a.id}` }, pet: { animal: a.id, look: { home }, asleep: false } }), mods).elements); if (!bigPet || n > bigPet.n) bigPet = { a, home, n }; }
+    const worstMods = {}, overM = [];
+    for (const kind of KINDS) for (const step of STEPN) for (const view of VIEWS) {
+      const places = { ...FULL(step).places, pet: `animal-${bigPet.a.id}` }, o = { ...FULL(step), kind, view, places, pet: { animal: bigPet.a.id, look: { home: bigPet.home }, asleep: false }, ...(step >= 3 ? { keyboard: wide } : {}) };
+      const r = H.buildHouse(o, mods);
+      worstMods[step] = Math.max(worstMods[step] || 0, r.elements);
+      if (r.elements > H.ELEMENT_BUDGET) overM.push(`${kind} step ${step} view ${view}: ${r.elements}`);
+    }
+    say(`     with the largest keyboard (full size, underglow, mat, cable and rest) and the largest pet (${bigPet.a.id} in ${bigPet.home}): ${STEPN.map((s) => `step ${s}: ${worstMods[s]}`).join("; ")}`);
+    chk(!overM.length, `the fullest house with both stays under ${H.ELEMENT_BUDGET} elements in every view`, overM.slice(0, 6).join("; "));
+    worstWithBoth = Math.max(...Object.values(worstMods));
+  }
+
   /* the camera */
   const T = C.tweenFrame([0, 0, 100, 100], [10, 20, 200, 300], () => {}, { reduced: true });
   let last = null; C.tweenFrame([0, 0, 1, 1], [5, 5, 9, 9], (f) => { last = f; }, { reduced: true });
   const [px, py] = C.project(5, 1, 32)(2, 3, 0.5), [ux, uy] = C.unproject(5, 1, 32)(px, py, 0.5);
   chk(Math.abs(ux - 2) < 1e-9 && Math.abs(uy - 3) < 1e-9 && C.turn(3, 1) === 0 && C.turn(0, -1) === 3 && JSON.stringify(last) === "[5,5,9,9]" && !!T, "the camera: project and unproject agree in every view, a turn wraps, reduced motion is at once");
-  return { worstBy, emptyBy, heaviest };
+  return { worstBy, emptyBy, heaviest, worstWithBoth };
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
