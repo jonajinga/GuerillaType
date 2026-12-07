@@ -1,0 +1,12 @@
+{
+  "page": "/you/quarters/?iso=1#inside",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 65, "first": 16, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 90, "first": 15, "screens": 1.7 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 17, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 101, "first": 16, "screens": 1.8 }
+  }
+}

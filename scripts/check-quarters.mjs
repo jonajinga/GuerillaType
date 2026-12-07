@@ -19,9 +19,15 @@
      F. Reduced motion: nothing in a drawing moves.
      G. At 360 px every row, label, button and caption shows all its
         words, wrapping rather than cut off.
-     K. Release 230: the choice sheets are grids of picture cards (D and
+     Release 230: the choice sheets are grids of picture cards (D and
         E check the Kind's and the shelf's); an empty place shows what
         the Depot sells for it and a button there; Hide spots.
+     K. The house behind ?iso=1 (WQ10, plans/wq10-phase45.md): the grid
+        of places, one Tab stop, its keys, its sheet and the focus coming
+        back, the turn, the Room menu, Describe, List view and Hide
+        spots, reduced motion; and the default page fetching nothing
+        under /quarters/iso/. In node, A4: the description, the markup
+        and how the page reaches iso/.
    The living sky (QW2, quarters/sky.js):
      I. Node: the moon's phase on published dates, counted here again
         from a known new moon and the synodic month; dawn, day, dusk and
@@ -110,6 +116,54 @@ chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024
 {
   const { checkHouse } = await import("./check-quarters-house.mjs");
   await checkHouse(chk, { registered: true });
+}
+
+
+/* The grid of the house and the page behind ?iso=1 (WQ10, plans/wq10-phase45.md), in node. */
+{
+  console.log("\n## A4. The grid of the house, in node");
+  const H = await import(join(ROOT, "src/assets/js/quarters/iso/house.js"));
+  const G = await import(join(ROOT, "src/assets/js/quarters/iso/grid.js"));
+  const nameOfPlace = Object.fromEntries(Q.PLACES.map((pl) => [pl.id, pl.name]));
+  const labelOf = (h) => `${nameOfPlace[h.place]}: nothing yet`;
+  const lead = "Your quarters, the test.";
+  const missing = [], strays = [], badMark = [];
+  for (const step of [1, 2, 3, 4, 5]) for (const view of [0, 1, 2, 3]) {
+    const house = H.buildHouse({ step, view, places: {}, state: {} });
+    const text = G.describeHouse(house, { lead, labelOf });
+    if (!text.startsWith(lead)) strays.push(`${step}/${view}: the lead is not first`);
+    for (const h of house.hits) if (!text.toLowerCase().includes(`${nameOfPlace[h.place].toLowerCase()}, nothing yet`)) missing.push(`${step}/${view}: ${h.place}`);
+    for (const r of house.rooms) if (house.hits.some((h) => h.room === r.id) && !text.includes(`${r.name}: `)) missing.push(`${step}/${view}: room ${r.id}`);
+    const mark = G.gridMarkup(house, { labelOf, opensOf: () => "quarters-sheet", name: "test", mode: "light" });
+    const paths = [...mark.matchAll(/<path class="hgrid__hit"([^>]*)\/>/g)].map((m) => m[1]);
+    const attr = (a, k) => (a.match(new RegExp(`${k}="([^"]*)"`)) || [])[1];
+    const stops = paths.filter((a) => attr(a, "tabindex") === "0").length, others = paths.filter((a) => attr(a, "tabindex") === "-1").length;
+    if (stops !== 1 || others !== house.hits.length - 1 || paths.length !== house.hits.length) badMark.push(`${step}/${view}: ${stops} stop, ${others} others, ${paths.length} of ${house.hits.length}`);
+    if (JSON.stringify(paths.map((a) => attr(a, "data-place"))) !== JSON.stringify(house.hits.map((h) => h.place))) badMark.push(`${step}/${view}: the order`);
+    if (paths.some((a, i) => attr(a, "aria-label") !== labelOf(house.hits[i]))) badMark.push(`${step}/${view}: a label differs from its spot's`);
+    if (!/role="group" aria-label="Inside the test" aria-describedby="quarters-describe" data-quarters-grid data-calm-grid/.test(mark) || !/class="hs t-day m-light hgrid quarters-house__svg"/.test(mark)) badMark.push(`${step}/${view}: the group`);
+    if (!/<g class="hgrid__art" aria-hidden="true">/.test(mark)) badMark.push(`${step}/${view}: the drawing is not hidden`);
+  }
+  chk(!missing.length && !strays.length, "describeHouse names every open place and every room that has one, at every step and view, today's sentence first", [...missing, ...strays].slice(0, 4).join("; "));
+  chk(!badMark.length, "gridMarkup has one Tab stop and N-1 others, in the order of the hits, each labelled as its spot is, in a named group with a description, the drawing hidden", badMark.slice(0, 4).join("; "));
+  const lamp = H.buildHouse({ step: 3, view: 0, time: "night", places: {}, state: { lamp: 1 } }), noLamp = H.buildHouse({ step: 3, view: 0, time: "night", places: {}, state: {} }), dayLamp = H.buildHouse({ step: 3, view: 0, time: "day", places: {}, state: { lamp: 1 } });
+  chk(G.describeHouse(lamp, { labelOf }).endsWith("The desk lamp is lit.") && !/lamp is lit/.test(G.describeHouse(noLamp, { labelOf })) && !/lamp is lit/.test(G.describeHouse(dayLamp, { labelOf })), "the description adds the lamp only at night, with the lamp on");
+  const tent = H.buildHouse({ step: 1, view: 0, places: {}, state: {} }), hut = H.buildHouse({ step: 5, view: 0, places: {}, state: {} });
+  chk(tent.hits.length === 5 && !tent.hits.some((h) => ["shelf", "wall", "window", "art", "keyboard", "wallpaper"].includes(h.place)) && hut.hits.length === 12, "the grid follows the house: five places at the Tent, twelve at Field headquarters", `${tent.hits.length}, ${hut.hits.length}`);
+  /* Each hit measures at least MIN_PX on the screen at the unit given (no hull may be smaller than the least). */
+  const small = G.gridMarkup(tent, { frame: tent.viewBox, unit: 0.5 });
+  chk(G.MIN_PX >= 24 && /d="M[^"]*"/.test(small), "a place is never under 24 by 24 px (WCAG 2.5.8): a clear rectangle joins any hull smaller", G.MIN_PX);
+  /* The page reaches iso/ only through import(). */
+  const reach = (file) => {
+    const src = readFileSync(join(ROOT, file), "utf8");
+    const all = [...src.matchAll(/["'`][^"'`\n]*\/iso\/[^"'`\n]*["'`]/g)].map((m) => ({ at: m.index, text: m[0] }));
+    const bad = all.filter((m) => !/import\(\s*$/.test(src.slice(Math.max(0, m.at - 16), m.at)) || /^\s*(import|export)[^(]*from/.test(src.slice(Math.max(0, src.lastIndexOf("\n", m.at)), m.at)));
+    return { n: all.length, bad: bad.map((m) => m.text) };
+  };
+  const pageR = reach("src/assets/js/pages/quarters-page.js"), roomR = reach("src/assets/js/quarters/public-room.js");
+  chk(pageR.n >= 3 && !pageR.bad.length && !/^\s*import[^\n]*\/iso\//m.test(readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8")), "quarters-page.js reaches iso/ only through import(): the default page fetches none of it", pageR.bad.join(", "));
+  chk(roomR.n === 1 && !roomR.bad.length, "public-room.js reaches iso/ only through import(), and u-boot.js only through public-room.js", roomR.bad.join(", "));
+  chk(!/\/iso\//.test(readFileSync(join(ROOT, "src/assets/js/pages/u-boot.js"), "utf8")), "u-boot.js names no file under iso/");
 }
 
 /* ---------------------------------------------------------------- B */
@@ -1240,6 +1294,153 @@ if (B && built) {
       await ctx.close();
     }
   }
+
+  /* ---------------------------------------------------------------- K */
+  console.log("\n## K. The house behind ?iso=1, in a browser");
+  {
+    const HITS = ".hgrid__hit";
+    const places = (p) => p.locator(HITS).evaluateAll((els) => els.map((e) => e.dataset.place));
+    const stop = (p) => p.evaluate(() => (document.querySelector(".hgrid__hit[tabindex='0']") || { dataset: {} }).dataset.place);
+    const active = (p) => p.evaluate(() => { const a = document.activeElement; return a ? (a.dataset.place ? `${a.classList.contains("hgrid__hit") ? "hit:" : ""}${a.dataset.place}` : a.dataset.quartersTurn ? `turn:${a.dataset.quartersTurn}` : a.hasAttribute("data-quarters-room-btn") ? "room" : a.hasAttribute("data-quarters-describe-btn") ? "describe" : a.hasAttribute("data-quarters-out") ? "out" : a.hasAttribute("data-quarters-spots-toggle") ? "spots" : a.tagName) : ""; });
+    const box = (p) => p.locator("svg[data-quarters-grid]").getAttribute("viewBox");
+    const focusHit = (p, place) => p.evaluate((pl) => document.querySelector(`.hgrid__hit[data-place="${pl}"]`).focus(), place);
+    /* the camera has come to rest: the move (650 ms, on a layer of its own, the viewBox kept until its end) is over and the viewBox holds still */
+    const settled = async (p) => { await p.waitForTimeout(120); await p.waitForFunction(() => { const s = document.querySelector("svg[data-quarters-grid]"); return s && !s.style.transform; }, null, { timeout: 5000 }).catch(() => {}); let last = ""; for (let i = 0; i < 20; i++) { const v = await box(p); if (v === last) return v; last = v; await p.waitForTimeout(100); } return last; };
+    for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
+      const where = `${theme}, ${width} px`;
+      const { ctx, p } = await open("/you/quarters/?iso=1#inside", { width, theme, seedWith: { own: ["q:step-2", "q:step-3"] } });
+      await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+      const list = await places(p);
+      chk(await p.locator("svg[data-quarters-grid]").count() === 1 && list.length === 12 && await p.locator("[data-quarters-spots] .qspot").count() === 0 && await p.locator(`svg[data-quarters-grid] [tabindex="0"]`).count() === 1,
+        `${where}: the grid is there, with no spots and one Tab stop`, list.join());
+      const labels = await p.locator(HITS).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+      chk(labels.every((l) => /^[A-Z][^:]*: .+/.test(l)), `${where}: each place is named as its spot is: place, a colon, what stands there`, labels.slice(0, 3).join(" | "));
+      /* Tab order: the grid, then Step outside, then the turn buttons, the Room menu, Describe, Hide spots */
+      await focusHit(p, list[0]);
+      const order = [];
+      for (let i = 0; i < 5; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
+      chk(JSON.stringify(order) === JSON.stringify(["out", "turn:-1", "room", "describe", "spots"]), `${where}: Tab runs from the grid to Step outside, the turn buttons (one stop, Right and Left move between them), Room, Describe and Hide spots`, order.join());
+      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
+      const inTurn = [await active(p)];
+      await p.keyboard.press("ArrowRight"); inTurn.push(await active(p));
+      await p.keyboard.press("ArrowRight"); inTurn.push(await active(p));
+      await p.keyboard.press("ArrowLeft"); inTurn.push(await active(p));
+      await p.keyboard.press("ArrowLeft"); inTurn.push(await active(p));
+      chk(JSON.stringify(inTurn) === JSON.stringify(["turn:-1", "turn:1", "turn:1", "turn:-1", "turn:-1"]), `${where}: Right and Left move between Turn left and Turn right, and stop at the ends`, inTurn.join());
+      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
+      chk((await active(p)) === `hit:${list[0]}`, `${where}: and Shift+Tab goes back to the grid, on the place it left`, await active(p));
+      /* the keys */
+      const press = async (k) => { await p.keyboard.press(k); return active(p); };
+      const rooms = await p.locator(HITS).evaluateAll((els) => els.map((e) => e.dataset.room));
+      const firstOf = (r) => `hit:${list[rooms.indexOf(r)]}`, lastOf = (r) => `hit:${list[rooms.lastIndexOf(r)]}`;
+      const room0 = rooms[0], roomsSeen = [...new Set(rooms)];
+      const keys = [];
+      keys.push(["Right", await press("ArrowRight") === `hit:${list[1]}`]);
+      keys.push(["Left", await press("ArrowLeft") === `hit:${list[0]}`]);
+      keys.push(["Left at the start stays", await press("ArrowLeft") === `hit:${list[0]}`]);
+      keys.push(["End", await press("End") === lastOf(room0)]);
+      keys.push(["Home", await press("Home") === firstOf(room0)]);
+      keys.push(["Control+End", await press("Control+End") === `hit:${list[list.length - 1]}`]);
+      keys.push(["Right at the end stays", await press("ArrowRight") === `hit:${list[list.length - 1]}`]);
+      keys.push(["Control+Home", await press("Control+Home") === `hit:${list[0]}`]);
+      keys.push(["PageDown", await press("PageDown") === firstOf(roomsSeen[1])]);
+      keys.push(["PageUp", await press("PageUp") === firstOf(roomsSeen[0])]);
+      /* Down and Up stay in the room and move by the screen: down goes to a place lower in the picture, or on to the next */
+      await press("Control+Home");
+      const pos = () => p.locator(HITS).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { place: e.dataset.place, room: e.dataset.room, cy: r.top + r.height / 2 }; }));
+      const before = await pos(), at0 = before[0];
+      const down = await press("ArrowDown"), dp = down.replace("hit:", ""), dh = before.find((h) => h.place === dp);
+      keys.push(["Down", !!dh && dh.place !== at0.place && (dh.cy >= at0.cy - 1 || dp === list[1]) && dh.room === at0.room]);
+      const up = await press("ArrowUp");
+      keys.push(["Up", up === `hit:${list[0]}` || before.find((h) => h.place === up.replace("hit:", "")).cy <= dh.cy + 1]);
+      chk(keys.every((k) => k[1]), `${where}: Right, Left, Home, End, Control+Home, Control+End, PageDown, PageUp, Down and Up move as the brief says`, keys.filter((k) => !k[1]).map((k) => k[0]).join(", "));
+      chk((await stop(p)) === (await active(p)).replace("hit:", ""), `${where}: the Tab stop follows the focus`);
+      /* the ring, and the size of each place */
+      const ring = await p.evaluate(() => { const e = document.activeElement, cs = getComputedStyle(e); return { w: parseFloat(cs.strokeWidth), s: cs.stroke, v: cs.vectorEffect }; });
+      chk(ring.w >= 2 && ring.s !== "none" && ring.v === "non-scaling-stroke", `${where}: the focus ring is ${ring.w} px wide, whatever the zoom`, JSON.stringify(ring));
+      const small = await p.locator(HITS).evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return [e.dataset.place, Math.round(r.width), Math.round(r.height)]; }).filter((x) => x[1] < 24 || x[2] < 24));
+      chk(!small.length, `${where}: each place measures at least 24 by 24 px`, JSON.stringify(small));
+      /* Enter on the desk opens its sheet, and Escape gives the focus back to the desk */
+      await focusHit(p, "desk");
+      await p.keyboard.press("Enter");
+      await p.waitForSelector("#quarters-sheet[open]", { timeout: 4000 }).catch(() => {});
+      chk(await p.locator("#quarters-sheet[open]").count() === 1 && /Desk/.test(await p.locator("#quarters-sheet-title").textContent()), `${where}: Enter on the desk opens the desk's sheet`);
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(150);
+      chk((await active(p)) === "hit:desk" && await p.locator("#quarters-sheet[open]").count() === 0, `${where}: Escape closes it and the focus is on the desk again`, await active(p));
+      /* a turn changes the viewBox and keeps the place and the room */
+      await focusHit(p, "light");
+      const v0 = await settled(p), r0 = await p.locator('[data-quarters-room-name]').textContent();
+      await p.locator('[data-quarters-turn="1"]').click();
+      const v1 = await box(p);
+      chk(v1 !== v0 && (await stop(p)) === "light" && (await active(p)) === "turn:1" && (await p.locator('[data-quarters-room-name]').textContent()) === r0, `${where}: a turn changes the viewBox, keeps the place and the room, and leaves the focus on the button`, `${v0} -> ${v1}`);
+      for (let i = 0; i < 3; i++) await p.locator('[data-quarters-turn="1"]').click();
+      chk(await box(p) === v0, `${where}: four turns come back to the first view`);
+      await p.locator('[data-quarters-turn="-1"]').click();
+      chk(await box(p) !== v0, `${where}: Turn left goes the other way`);
+      await p.locator('[data-quarters-turn="1"]').click();
+      /* the Room menu reframes the camera */
+      await p.locator("[data-quarters-room-btn]").click();
+      const items = await p.locator("[data-quarters-room-menu] .more-menu__item").evaluateAll((els) => els.map((e) => e.textContent));
+      chk(items[0] === "Whole house" && items.length === 1 + roomsSeen.length, `${where}: the Room menu lists Whole house, then each room`, items.join());
+      /* the house opens on the whole house, so go into a room first and then ask for the whole house back */
+      await p.locator(`[data-quarters-room-menu] [data-room-id="${roomsSeen[0]}"]`).click();
+      const frameNow = await settled(p);
+      await p.locator("[data-quarters-room-btn]").click();
+      await p.locator('[data-quarters-room-menu] [data-room-id=""]').click();
+      const whole = await settled(p);
+      chk(whole !== frameNow && (await p.locator("[data-quarters-room-name]").textContent()) === "Room: Whole house", `${where}: Whole house reframes the camera`, `${frameNow} -> ${whole}`);
+      await p.locator("[data-quarters-room-btn]").click();
+      await p.locator(`[data-quarters-room-menu] [data-room-id="${roomsSeen[1]}"]`).click();
+      const second = await settled(p);
+      chk(second !== whole && (await stop(p)) === list[rooms.indexOf(roomsSeen[1])] && /^Room: /.test(await p.locator("[data-quarters-room-name]").textContent()), `${where}: a room reframes the camera and takes the stop to its first place`, `${whole} -> ${second}`);
+      /* moving by key into another room reframes it */
+      await focusHit(p, list[rooms.lastIndexOf(roomsSeen[1])]);
+      await p.keyboard.press("ArrowRight");
+      const third = await settled(p);
+      if (roomsSeen.length > 2) chk(third !== second, `${where}: moving by key into the next room brings the camera to it`, `${second} -> ${third}`);
+      /* Describe */
+      await p.locator("[data-quarters-describe-btn]").click();
+      const dtext = await p.locator("#quarters-describe").textContent();
+      chk(await p.locator("#quarters-describe").isVisible() && await p.locator("[data-quarters-describe-btn]").getAttribute("aria-expanded") === "true" && /^Your quarters, the Bungalow\./.test(dtext) && /Main room: /.test(dtext), `${where}: Describe the room opens, today's sentence first and then each room`, dtext.slice(0, 120));
+      /* Hide spots, List view */
+      const dots = () => p.locator(".hgrid__dot").evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== "none").length);
+      const shown = await dots();
+      await p.locator("[data-quarters-spots-toggle]").click();
+      const hidden = await dots();
+      await p.locator("[data-quarters-spots-toggle]").click();
+      chk(shown === list.length && hidden === 0 && (await dots()) === list.length, `${where}: Hide spots hides the dots and shows them again`, `${shown} ${hidden}`);
+      await p.locator("[data-quarters-listview]").click();
+      chk(await p.locator("[data-quarters-list]").isVisible() && await p.locator("[data-quarters-scene]").isHidden() && await p.locator("[data-quarters-places] button").count() >= 12, `${where}: List view lists every place`);
+      await p.locator("[data-quarters-listview]").click();
+      chk(await p.locator("[data-quarters-scene]").isVisible() && await p.locator(HITS).count() === list.length, `${where}: and the house comes back from it`);
+      await ctx.close();
+    }
+    /* nothing moves under reduced motion */
+    {
+      const { ctx, p } = await open("/you/quarters/?iso=1#inside", { width: 1280, reduced: true, seedWith: { own: ["q:step-2", "q:step-3"] } });
+      await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+      const rooms = await p.locator("[data-quarters-room-menu]").evaluate((m) => m.children.length);
+      await p.locator("[data-quarters-room-btn]").click();
+      const a = await box(p);
+      await p.locator('[data-quarters-room-menu] [data-room-id=""]').click();
+      const soon = await box(p);
+      await p.waitForTimeout(900);
+      const later = await box(p);
+      chk(rooms > 1 && soon !== a && soon === later, "reduced motion: the camera is at its frame at once, and nothing moves after", `${a} ${soon} ${later}`);
+      await ctx.close();
+    }
+    /* the default page fetches nothing from iso/, and is the page it was */
+    {
+      const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, seedWith: { own: ["q:step-2", "q:step-3"] } });
+      await p.waitForSelector(".quarters-room__svg", { state: "attached", timeout: 10000 }).catch(() => {});
+      const asked = await p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\//.test(n)));
+      const extra = await p.evaluate(() => ({ grid: document.querySelectorAll("[data-quarters-grid], .hgrid__hit, [data-quarters-turn-box], #quarters-describe").length, spots: document.querySelectorAll("[data-quarters-spots] .qspot").length }));
+      chk(!asked.length && extra.grid === 0 && extra.spots > 0, "the default page requests nothing under /quarters/iso/, and has no grid, no turn buttons and its own spots", JSON.stringify({ asked, extra }));
+      await ctx.close();
+    }
+  }
+
   chk(!errors.length, "no page or console errors", errors.slice(0, 5).join(" | "));
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks D to G are skipped)");

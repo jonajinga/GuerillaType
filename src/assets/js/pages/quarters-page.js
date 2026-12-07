@@ -45,7 +45,7 @@ import { atTier, keyed, VARS } from "../quarters/art/kit.js";
 import { ITEMS } from "../quarters/art/items.js";
 import { KINDS as KIND_ART, STYLES as STYLE_ART, sceneBody, countryFlag } from "../quarters/art/kinds.js";
 import { ROOM, OUTSIDE as OUT_BOX, roomSpots, outsideSpots, scaffoldSvg } from "../quarters/spots.js";
-import { livingSky, clockFrom } from "../quarters/sky.js";
+import { livingSky, clockFrom, skyAt } from "../quarters/sky.js";
 
 wireOpens();
 
@@ -191,6 +191,8 @@ function drawRoom(p, kind, step, places, values, art) {
       petWake();
     }
   }
+  /* Behind ?iso=1 the inside is the isometric house, drawn by drawHouse (below) in place of this room. */
+  if (ISO) return drawHouse({ p, kind, step, places, values, art, rs, o });
   /* The desk draws the active build small (release K7; plans/keyboards.md,
      "Where the keyboard shows"): the keyboard chosen for the desk wearing
      the build's parts, or, with none chosen and a build made, the site's
@@ -214,6 +216,148 @@ function drawRoom(p, kind, step, places, values, art) {
 }
 /* The Art place has a sheet of its own (release 253). */
 const sheetOf = (place) => (place === ART_PLACE ? "quarters-art" : "quarters-sheet");
+
+/* ---- the house behind ?iso=1 (WQ10, plans/wq10-phase45.md, phase 5) ----
+   The inside drawn in isometric by quarters/iso/house.js, its places one
+   roving grid (iso/grid.js), with a turn to each side, a menu of rooms and
+   a description of the room. Nothing here runs, and nothing under iso/ is
+   fetched, without ?iso=1: the modules come in through import() alone. The
+   house is drawn again only when what it shows changes (a resize and the
+   sky ask often); the other three views are drawn when the page is idle; the view turned to is not remembered. */
+const ISO = /[?&]iso=1(?:&|$)/.test(location.search);
+let isoM = null, isoLoading = null;
+const iso = { view: 0, framed: undefined, key: "", base: "", prep: "", cache: new Map(), stop: null, house: null, grid: null, tween: null, args: null, ui: null };
+const loadIso = () => (isoLoading ||= Promise.all([import("../quarters/iso/house.js"), import("../quarters/iso/grid.js"), import("../quarters/iso/camera.js"), import("../util/menu-button.js")]).then(([H, G, C, M]) => {
+  isoM = { H, G, C, M };
+  buildIsoUi();
+}));
+const ISO_CSS = ".qiso{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.qiso[hidden]{display:none}.qiso .btn{min-height:44px;white-space:normal;text-align:left}.qiso .btn .icon{width:18px;height:18px;flex:none}.qiso__turn{display:flex;flex-wrap:wrap;gap:var(--space-2)}"
+  + ".qiso__room{position:relative;display:inline-flex}.qscene__describe{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}";
+/* light or dark, by the paper of the drawings (the test sky.js makes) */
+const isoMode = () => { const v = getComputedStyle(inView).getPropertyValue("--vb-paper").trim(); return /^#[0-9a-f]{6}$/i.test(v) && [1, 3, 5].reduce((a, i) => a + parseInt(v.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light"; };
+const roomNameNow = () => { const r = iso.framed && iso.house && iso.house.rooms.find((x) => x.id === iso.framed); return r ? r.name : "Whole house"; };
+function buildIsoUi() {
+  if (iso.ui) return;
+  const style = document.createElement("style");
+  style.textContent = ISO_CSS;
+  document.head.append(style);
+  const box = document.createElement("div");
+  box.className = "qiso";
+  box.setAttribute("data-quarters-turn-box", "");
+  box.hidden = view !== "inside";
+  /* The two turns are one group with one Tab stop (a roving tabindex, as the grid is): Left and Right move between them. */
+  box.innerHTML = `<div class="qiso__turn" role="group" aria-label="Turn" data-calm-grid><button type="button" class="btn btn--small" tabindex="0" data-quarters-turn="-1">${icon("rotate-ccw")}<span>Turn left</span></button>`
+    + `<button type="button" class="btn btn--small" tabindex="-1" data-quarters-turn="1">${icon("rotate-cw")}<span>Turn right</span></button></div>`
+    + `<div class="menu-anchor qiso__room"><button type="button" class="btn btn--small" id="quarters-room-btn" aria-expanded="false" aria-controls="quarters-room-menu" data-quarters-room-btn><span data-quarters-room-name>Room: Whole house</span>${icon("chevron-down")}</button>`
+    + `<div class="more-menu" id="quarters-room-menu" role="group" aria-label="Room" hidden data-quarters-room-menu></div></div>`
+    + `<button type="button" class="btn btn--small" aria-expanded="false" aria-controls="quarters-describe" data-quarters-describe-btn>${icon("info")}<span>Describe the room</span></button>`;
+  const bar = q(".qscene__bar");
+  bar.insertBefore(box, spotsBtn && spotsBtn.parentElement === bar ? spotsBtn : null);
+  const text = document.createElement("p");
+  text.id = "quarters-describe";
+  text.className = "qscene__describe";
+  text.hidden = true;
+  bar.after(text);
+  const btn = box.querySelector("[data-quarters-room-btn]"), menu = box.querySelector("[data-quarters-room-menu]"), desc = box.querySelector("[data-quarters-describe-btn]");
+  isoM.M.menuButton(btn, menu);
+  const turns = [...box.querySelectorAll("[data-quarters-turn]")];
+  const rove = (to) => { for (const t of turns) t.tabIndex = t === to ? 0 : -1; };
+  box.querySelector(".qiso__turn").addEventListener("keydown", (e) => {
+    const i = turns.indexOf(e.target), to = e.key === "ArrowRight" ? turns[Math.min(1, i + 1)] : e.key === "ArrowLeft" ? turns[Math.max(0, i - 1)] : e.key === "Home" ? turns[0] : e.key === "End" ? turns[1] : null;
+    if (i < 0 || !to) return;
+    e.preventDefault();
+    rove(to);
+    to.focus();
+  });
+  box.querySelector(".qiso__turn").addEventListener("focusin", (e) => { if (turns.includes(e.target)) rove(e.target); });
+  box.addEventListener("click", (e) => {
+    const t = e.target.closest("[data-quarters-turn]");
+    if (t) { turnBy(Number(t.dataset.quartersTurn)); return; }
+    const r = e.target.closest("[data-room-id]");
+    if (r) { frameRoom(r.dataset.roomId, true); return; }
+    if (e.target.closest("[data-quarters-describe-btn]")) {
+      text.hidden = !text.hidden;
+      desc.setAttribute("aria-expanded", text.hidden ? "false" : "true");
+    }
+  });
+  iso.ui = { box, btn, menu, text };
+}
+/* the room menu, Whole house first, and its button's name */
+function isoRooms() {
+  const u = iso.ui, h = iso.house;
+  if (!u || !h) return;
+  u.btn.querySelector("[data-quarters-room-name]").textContent = `Room: ${roomNameNow()}`;
+  const rows = [["", "Whole house"], ...h.rooms.map((r) => [r.id, r.name])];
+  u.menu.innerHTML = rows.map(([id, nm]) => `<button type="button" class="more-menu__item" data-room-id="${htmlEscape(id)}"${(iso.framed || "") === id ? ' aria-current="true"' : ""}>${htmlEscape(nm)}</button>`).join("");
+}
+/* the camera: the frame of a room, or of the whole house (""), reached in a tween; the stop goes to the room's first place */
+function frameRoom(id, fromMenu = false) {
+  const g = iso.grid, h = iso.house;
+  if (!g || !h) return;
+  const to = id ? (h.rooms.find((r) => r.id === id) || {}).frame : h.viewBox;
+  if (!to) return;
+  iso.framed = id;
+  if (iso.tween) iso.tween.cancel();
+  iso.tween = g.glide(to, { reduced: reduced() });
+  if (fromMenu && id) { const first = h.hits.find((x) => x.room === id); if (first) g.focusPlace(first.place, { focus: false }); }
+  isoRooms();
+}
+/* a quarter turn: the house drawn again in the next view, the place and the room kept, the focus left on the button */
+function turnBy(dir) {
+  if (!iso.args) return;
+  performance.mark("q-turn:start");
+  iso.view = isoM.C.turn(iso.view, dir);
+  iso.key = "";
+  drawHouse(iso.args);
+  if (sky) sky.redraw();
+  requestAnimationFrame(() => setTimeout(() => performance.mark("q-turn:painted"), 0));
+}
+function drawHouse(a) {
+  const { kind, step, places, values, art, rs, o } = a;
+  iso.args = a;
+  redraw(q("[data-quarters-spots]"), "");
+  if (!isoM) { loadIso().then(() => window.dispatchEvent(new CustomEvent(QUARTERS_EVENT))).catch(() => {}); return; }
+  const { H, G, C } = isoM, n = Math.max(1, step), clock = artClock(), sk = skyAt(clock), mode = isoMode();
+  const name = stepName(kind, n);
+  inView.setAttribute("aria-label", `Inside the ${name}`);
+  /* what the house shows, without the view: the drawings of the four views are kept while this holds */
+  const base = JSON.stringify([kind.id, n, places, mode, sk.phase, sk.top, sk.low, o.lamp, o.trophies, o.band, o.picture, o.calendar, o.mission, o.bests, rs.reading, artShown, artTarget, art.frame, values, name]);
+  const key = `${iso.view}${base}`;
+  const labelOf = (h) => { const pl = PLACES.find((x) => x.id === h.place); return `${pl ? pl.name : h.place}: ${values[h.place]}`; };
+  if (key === iso.key && iso.grid) { iso.grid.frame(iso.grid.frame()); return; }
+  if (base !== iso.base) { iso.base = base; iso.cache.clear(); }
+  const inputs = { kind: kind.id, step: n, places, time: clock, mode, art: artShown ? { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] } : null,
+    state: { lamp: o.lamp, trophies: o.trophies, books: rs.books, band: o.band, picture: o.picture, calendar: o.calendar, mission: o.mission, bests: o.bests } };
+  performance.mark("q-house:start");
+  let house = iso.cache.get(iso.view);
+  if (!house) { house = H.buildHouse({ ...inputs, view: iso.view }); iso.cache.set(iso.view, house); }
+  performance.mark("q-house:built");
+  const box = q("[data-quarters-art]"), had = box.contains(document.activeElement) ? document.activeElement.dataset.place : null;
+  if (iso.grid) { iso.stop = iso.grid.at(); iso.grid.destroy(); }
+  if (iso.tween) iso.tween.cancel();
+  if (iso.framed === undefined) { const d = house.hits.find((h) => h.place === "desk"); iso.framed = d ? d.room : ""; }
+  if (iso.framed && !house.rooms.some((r) => r.id === iso.framed)) iso.framed = "";
+  iso.house = house;
+  iso.grid = G.mountGrid(box, house, { labelOf, opensOf: sheetOf, name, mode, stop: iso.stop, framed: iso.framed, onRoom: (id) => { if (iso.framed && iso.framed !== id) frameRoom(id); } });
+  iso.key = key;
+  if (had) iso.grid.focusPlace(had);
+  if (iso.ui) iso.ui.text.textContent = G.describeHouse(house, { lead: roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs), labelOf });
+  isoRooms();
+  requestAnimationFrame(() => setTimeout(() => performance.mark("q-house:painted"), 0));
+  /* the other three views are drawn while the page is idle, so a turn finds its house ready and only has to show it */
+  const todo = [0, 1, 2, 3].filter((v) => !iso.cache.has(v)), idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300));
+  if (todo.length && iso.prep !== base) {
+    iso.prep = base;
+    const next = () => {
+      if (iso.base !== base) return;
+      const v = todo.shift();
+      if (v === undefined) return;
+      if (!iso.cache.has(v)) iso.cache.set(v, H.buildHouse({ ...inputs, view: v }));
+      idle(next);
+    };
+    idle(next);
+  }
+}
 
 /* ---- the Art place's changes (release 253) ----
    The piece up is chosen from the time and the list alone
@@ -421,7 +565,7 @@ const nameOf = (place, id) => (place === "keyboard" ? ((itemById(id) || {}).name
 const cap1 = (t) => t.replace(/^./, (c) => c.toUpperCase());
 /* The control that opened a choice, wherever it is now: the spot in the
    scene, or the row in List view. */
-const opener = (sel) => [...root.querySelectorAll(sel)].find((e) => e.offsetParent) || null;
+const opener = (sel) => [...root.querySelectorAll(sel)].find((e) => e.offsetParent || (e instanceof SVGElement && e.getClientRects().length)) || null;
 
 /* ---- going in and out ----
    The door takes the view through it (a short zoom and fade, the site's
@@ -441,6 +585,7 @@ function setView(v, { animate = true, focus = true } = {}) {
   if (moving) { moving.forEach((a) => a.cancel()); moving = null; }
   to.hidden = false;
   outBtn.hidden = !toIn;
+  if (iso.ui) iso.ui.box.hidden = !toIn;
   q("[data-quarters-tools]").hidden = toIn;
   const done = () => {
     from.hidden = true;
@@ -694,8 +839,8 @@ root.addEventListener("click", (e) => {
   const inn = e.target.closest("[data-quarters-in]");
   if (inn) { goIn(); return; }
   const b = e.target.closest("[data-place]");
-  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
-  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : ".glist__row"; paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
+  if (b && b.dataset.place === ART_PLACE) { artOpenedFrom = b.classList.contains("qspot") ? ".qspot" : b.classList.contains("hgrid__hit") ? ".hgrid__hit" : ".glist__row"; closeFrames(false); paintArt(true); artSheet.querySelector("[data-quarters-art-note]").textContent = ""; beside(artSheet, b); }
+  else if (b) { openedFrom = b.classList.contains("qspot") ? ".qspot" : b.classList.contains("hgrid__hit") ? ".hgrid__hit" : ".glist__row"; paintSheet(b.dataset.place); sheet.querySelector("[data-quarters-sheet-note]").textContent = ""; beside(sheet, b); }
   const sc = e.target.closest("[data-quarters-scaffold]");
   if (sc) beside(nextSheet, sc);
   const lk = e.target.closest("[data-look]");

@@ -1,0 +1,156 @@
+/* The house behind ?iso=1 stays quick (WQ10, plans/wq10-phase45.md, phase 5).
+
+   The worst case: Field headquarters with every place filled by the heaviest thing there is for it, eight trophies, the lamp
+   on, at night, at 390 and 1280 px, in a browser whose CPU is slowed four times. One cold load, then five turns and two
+   reframes (Whole house, then a room). The page itself sets the marks this reads (pages/quarters-page.js, only with ?iso=1):
+   q-house:start, q-house:built and q-house:painted, then q-turn:start and q-turn:painted.
+
+     Build to painted        at most LIMIT.build ms      q-house:start to q-house:painted
+     House painted           at most LIMIT.painted ms    q-house:painted, from the start of the navigation
+     A turn                  median at most LIMIT.turnMedian ms, worst at most LIMIT.turnWorst ms
+                             q-turn:start (the click) to q-turn:painted
+     A reframe               at most LIMIT.slowFrames of its frames over 33 ms
+     SVG elements            at most LIMIT.elements, in the house's own svg
+
+   Each limit is the lower of the brief's figure and one and a half times the first measured value (FIRST below; notes/gate-timings.md).
+   Skipped, and said so, without BASE_URL.
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-perf.mjs   (npm run quarters-perf) */
+
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); if (ok) pass++; else fail++; };
+
+/* The brief's figures, and the first measurement of each (7 December 2026, this container, CPU slowed four times, the worse
+   of 390 and 1280 px). A limit is the lower of the brief's figure and 1.5 times the first measurement (notes/gate-timings.md). */
+const BRIEF = { build: 500, painted: 2500, turnMedian: 200, turnWorst: 300, slowFrames: 0.1, elements: 1600 };
+const FIRST = { build: 346.6, painted: 1965.1, turnMedian: 121.7, turnWorst: 124.9, slowFrames: 0.041, elements: 1292 };
+const LIMIT = Object.fromEntries(Object.entries(BRIEF).map(([k, v]) => [k, Math.min(v, Math.round(FIRST[k] * 1.5 * 1000) / 1000)]));
+const SLOW = 4;
+
+if (!B) {
+  console.log("\n(quarters-perf skipped: no BASE_URL. Serve _site and set BASE_URL to run it.)");
+  console.log(`\n${pass} passed, ${fail} failed`);
+  process.exit(0);
+}
+
+const { chromium } = await import("./lib/gate-browser.mjs");
+const browser = await chromium.launch();
+const errors = [];
+const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
+const round = (v) => Math.round(v * 10) / 10;
+
+/* the heaviest thing for each place, found at Field headquarters in a page at full speed, and the profile that owns them all */
+async function fillAll(page) {
+  const picks = await page.evaluate(async () => {
+    const H = await import("/assets/js/quarters/iso/house.js");
+    const Q = await import("/assets/js/engine/quarters.js");
+    const out = {};
+    for (const pl of H.PLACE_ORDER) {
+      if (pl === "keyboard" || pl === "art") continue;
+      let best = null;
+      for (const t of Q.THINGS.filter((x) => x.place === pl && !x.kind)) {
+        let n = 0;
+        for (const view of [0, 1, 2, 3]) n = Math.max(n, H.buildHouse({ step: 5, view, places: { [pl]: t.id }, state: {} }).elements);
+        if (!best || n > best.n) best = { id: t.id, n };
+      }
+      if (best) out[pl] = best.id;
+    }
+    return out;
+  });
+  await page.evaluate(async (picks) => {
+    const m = await import("/assets/js/profiles.js");
+    const f = await import("/assets/js/util/format.js");
+    const now = new Date();
+    m.updateActive((x) => {
+      x.daily = {}; x.sessions = [];
+      for (let n = 21; n >= 0; n--) {
+        const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9);
+        x.daily[f.localDayIso(d)] = { sessions: 6, timeMs: 20 * 60000, chars: 6000 };
+        for (let k = 0; k < 6; k++) x.sessions.push({ id: `s_${n}_${k}`, at: new Date(Math.min(d.getTime() + k * 60000, now.getTime() - 60000 * (k + 1))).toISOString(), mode: "time", wpm: 40 + k, raw: 44, acc: 97, cons: 80, chars: 600, correct: 570, errors: 18, durationMs: 60000 });
+      }
+      x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
+      x.lifetime = { ...(x.lifetime || {}), sessions: x.sessions.length };
+      x.achievements = ["days-10", "days-30", "days-100", "days-250", "time-5h", "time-25h", "time-100h", "wpm-100", "streak-365", "lesson-500", "streak-100"];
+      const own = [2, 3, 4, 5].map((n) => `q:step-${n}`).concat(Object.values(picks).map((id) => `q:${id}`));
+      x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places: picks } };
+      return x;
+    });
+  }, picks);
+  return picks;
+}
+
+const URL_Q = "/you/quarters/?iso=1&qtime=23:30&qdate=2026-12-25#inside";
+const results = [];
+for (const width of [390, 1280]) {
+  const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(`${width}: ${String(e).slice(0, 200)}`));
+  page.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errors.push(`${width}: console: ${c.text().slice(0, 200)}`); });
+  await page.goto(`${B}/privacy/`, { waitUntil: "load" });
+  const picks = await fillAll(page);
+  /* the slowed browser: one cold load of the page, the code and the art as a first visit gets them (a new context keeps nothing) */
+  const cold = await ctx.newPage();
+  cold.on("pageerror", (e) => errors.push(`${width}: ${String(e).slice(0, 200)}`));
+  const cdp = await ctx.newCDPSession(cold);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
+  await cold.goto(B + URL_Q, { waitUntil: "load" });
+  await cold.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 60000 });
+  await cold.waitForFunction(() => performance.getEntriesByName("q-house:painted").length > 0, null, { timeout: 60000 });
+  await cold.waitForTimeout(3000); // the page draws the other three views while it is idle
+  const load = await cold.evaluate(() => {
+    const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
+    const start = at("q-house:start"), built = at("q-house:built"), painted = at("q-house:painted");
+    const firstPainted = painted.find((t) => t >= start[0]);
+    const svg = document.querySelector("svg[data-quarters-grid]");
+    return { start: start[0], built: built[0], painted: firstPainted, draws: start.length, elements: svg ? svg.querySelectorAll("*").length : -1,
+      hits: document.querySelectorAll(".hgrid__hit").length, label: (document.querySelector("[data-quarters-step]") || {}).textContent };
+  });
+  /* five turns */
+  const turns = [];
+  let maxEls = load.elements;
+  for (let i = 0; i < 5; i++) {
+    const before = await cold.evaluate(() => performance.getEntriesByName("q-turn:painted").length);
+    await cold.locator('[data-quarters-turn="1"]').click();
+    await cold.waitForFunction((n) => performance.getEntriesByName("q-turn:painted").length > n, before, { timeout: 30000 });
+    const t = await cold.evaluate(() => {
+      const s = performance.getEntriesByName("q-turn:start").at(-1), p = performance.getEntriesByName("q-turn:painted").at(-1);
+      return { ms: p.startTime - s.startTime, els: document.querySelector("svg[data-quarters-grid]").querySelectorAll("*").length };
+    });
+    turns.push(t.ms); maxEls = Math.max(maxEls, t.els);
+  }
+  /* two reframes: the frames from the press to the end of the move (650 ms, and a little over), counted from the page's own frame clock */
+  const frames = [];
+  for (const id of ["", "main"]) {
+    await cold.evaluate(() => {
+      window.__f = []; let last = 0; const on = (t) => { if (last) window.__f.push(t - last); last = t; if (window.__go) requestAnimationFrame(on); };
+      window.__go = true; requestAnimationFrame(on);
+    });
+    await cold.locator("[data-quarters-room-btn]").click();
+    await cold.locator(`[data-quarters-room-menu] [data-room-id="${id}"]`).click();
+    await cold.waitForTimeout(720);
+    frames.push(...await cold.evaluate(() => { window.__go = false; return window.__f; }));
+  }
+  const slow = frames.filter((d) => d > 33).length / Math.max(1, frames.length);
+  results.push({ width, load, turns, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length });
+  await ctx.close();
+}
+await browser.close();
+
+console.log(`\nWorst case, Field headquarters, every place filled, night, CPU slowed ${SLOW} times`);
+for (const r of results) {
+  const w = `${r.width} px`;
+  const build = r.load.painted - r.load.start, med = median(r.turns), worst = Math.max(...r.turns);
+  console.log(`  ${w}: build to painted ${round(build)} ms (built in ${round(r.load.built - r.load.start)} ms), painted ${round(r.load.painted)} ms after the navigation started, turns ${r.turns.map(round).join(", ")} ms, ${round(r.slow * 100)} percent of ${r.frames} reframe frames over 33 ms, ${r.maxEls} svg elements, ${r.load.hits} places, ${r.load.draws} draws at load`);
+  chk(r.load.hits === 12 && r.picks >= 8, `${w}: every place is filled and every place is in the grid`, `${r.load.hits} places, ${r.picks} things`);
+  chk(r.load.painted > 0 && build <= LIMIT.build, `${w}: build to painted is at most ${LIMIT.build} ms`, round(build));
+  chk(r.load.painted <= LIMIT.painted, `${w}: the house is painted at most ${LIMIT.painted} ms after the navigation started`, round(r.load.painted));
+  chk(med <= LIMIT.turnMedian, `${w}: a turn, click to painted, has a median of at most ${LIMIT.turnMedian} ms`, round(med));
+  chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
+  chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
+  chk(r.maxEls <= LIMIT.elements, `${w}: the house is at most ${LIMIT.elements} svg elements, on load and after every turn`, r.maxEls);
+}
+chk(!errors.length, "no page or console errors", errors.slice(0, 3).join(" | "));
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

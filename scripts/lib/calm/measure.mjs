@@ -42,6 +42,11 @@
  *   its value, or its placeholder while it is empty; a list (a <select>)
  *   with the choice it shows.
  *
+ *   A grid. A container marked [data-calm-grid] with a role of group or
+ *   grid, a name, two or more members and exactly one member in the Tab
+ *   order counts as one control, its own box. Any other marked container
+ *   counts every member, and is listed in badGrids, which fails the gate.
+ *
  *   First screen. The controls with at least half their target inside
  *   the window before any scrolling. */
 
@@ -324,12 +329,33 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
     }
     return out;
   }
-  const targets = [];
+  /* A grid counts once. A container marked [data-calm-grid] is one
+     control, with its own box, when it is a group or a grid, has a
+     name, holds at least two members and has exactly one of them in
+     the Tab order (a roving tabindex: the arrow keys do the rest). One
+     that fails any of these counts every member, and is listed in
+     badGrids, which the gate fails. */
+  const pressable = (el) => {
+    const role = el.getAttribute("role");
+    return !(role && !PRESSED.includes(role) && !el.matches(NATIVE)) && !el.closest("[inert]");
+  };
+  const targets = [], inGrid = new Set(), badGrids = [];
+  for (const g of root.querySelectorAll("[data-calm-grid]")) {
+    const box = shownBox(g);
+    if (!box || g.closest("[inert]")) continue;
+    const role = g.getAttribute("role");
+    const by = (g.getAttribute("aria-labelledby") || "").split(/\s+/).map((id) => (document.getElementById(id) || {}).textContent || "").join("").trim();
+    const named = !!((g.getAttribute("aria-label") || "").trim() || by);
+    const members = [...g.querySelectorAll(SELECTOR)].filter(pressable);
+    const stops = members.filter((m) => m.tabIndex >= 0).length;
+    if ((role === "group" || role === "grid") && named && members.length >= 2 && stops === 1) {
+      for (const m of members) inGrid.add(m);
+      targets.push({ el: g, l: box.left, t: box.top, r: box.right, b: box.bottom, w: box.width, h: box.height, lines: null, plain: true });
+    } else badGrids.push(nameOf(g));
+  }
   for (const el of root.querySelectorAll(SELECTOR)) {
     /* In the Tab order but not something to press: a region that scrolls, a group. */
-    const role = el.getAttribute("role");
-    if (role && !PRESSED.includes(role) && !el.matches(NATIVE)) continue;
-    if (el.closest("[inert]")) continue;
+    if (!pressable(el) || inGrid.has(el)) continue;
     const own = shownBox(el);
     const more = [...[...(el.labels || [])].map(shownBox).filter(Boolean), ...(own ? stretchOf(el) : [])];
     const parts = own ? [own, ...more] : more;
@@ -437,6 +463,7 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
     barShown: !!barEl && barEl.checkVisibility(VIS),
     layers: document.querySelectorAll("dialog[open], [popover]:popover-open").length,
     seen: { controls: targets.length, contentWords },
+    badGrids,
     worst: {
       small: grouped(smallList, (a, b) => Math.min(a.w, a.h) - Math.min(b.w, b.h) || a.w * a.h - b.w * b.h, keep),
       tiny: grouped(tinyList, (a, b) => a.px - b.px, keep),

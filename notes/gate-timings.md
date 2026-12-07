@@ -236,3 +236,18 @@ Sum of old gate times: 8206 s. New, run 5 (cold cards): sum 8349 s, wall 2954 s.
 ## Link-preview cards only when a gate reads them (November 28, 2026)
 
 A chosen run (`--only` or `--changed`) drew all of the roughly 3,600 link-preview cards for the build without accounts, even when no chosen gate looked at one, and in a fresh container the card cache is empty, so every card was drawn again. Release-check now draws them only in the release run, or when a chosen gate reads them in its own file or in a `scripts/lib` module it imports; otherwise it builds with `OG_SKIP=1`, which keeps any cards already in `_site/og`. `--list` says which it will do. The owner agreed to the change on November 28, 2026.
+
+## quarters-perf (December 7, 2026)
+
+`npm run quarters-perf` (WQ10 phase 5) loads Field headquarters with every place filled, at night, with the CPU slowed four times, then makes five turns and two reframes, at 390 and 1280 px. Each limit is the lower of the brief's figure and one and a half times the first measurement (the worse of the two widths), and the first measurements are kept in the gate's `FIRST` constant.
+
+| Measure | First measured | Limit |
+|---|---|---|
+| Build to painted | 346.6 ms | 500 ms |
+| House painted, from the navigation | 1965.1 ms | 2500 ms |
+| Turn, median | 121.7 ms | 200 ms |
+| Turn, worst | 124.9 ms | 187.4 ms |
+| Reframe frames over 33 ms | 4.1 percent | 6.2 percent |
+| SVG elements | 1292 | 1600 |
+
+It runs alone, after the other gates, beside `typing-perf`.

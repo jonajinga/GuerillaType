@@ -77,6 +77,10 @@ export const FIXTURE = `<!doctype html>
   <select style="left:440px;top:650px;width:200px;height:44px"><option>First choice</option><option selected>Twenty seconds</option></select><!-- control; 2 words -->
   <input type="password" value="secret words" style="left:660px;top:650px;width:200px;height:44px"><!-- control; no words -->
 
+  <!-- grids: a good one counts once, a bad one counts every member and is listed -->
+  <div data-calm-grid role="group" aria-label="Good grid" style="left:0;top:1100px;width:200px;height:60px;display:flex"><div role="button" tabindex="0" aria-label="One" style="width:30px;height:30px"></div><div role="button" tabindex="-1" aria-label="Two" style="width:30px;height:30px"></div><div role="button" tabindex="-1" aria-label="Three" style="width:30px;height:30px"></div></div><!-- control: the grid once, 200x60 -->
+  <div data-calm-grid role="group" aria-label="Bad grid" style="left:300px;top:1100px;width:200px;height:60px;display:flex"><div role="button" tabindex="0" aria-label="One" style="width:44px;height:44px"></div><div role="button" tabindex="0" aria-label="Two" style="width:44px;height:44px"></div></div><!-- 2 controls, and one bad grid: two members are in the Tab order -->
+
   <!-- below the first screen -->
   <button type="button" style="left:0;top:1000px;width:44px;height:44px">Below</button><!-- control, not in the first screen -->
   <button type="button" style="left:60px;top:880px;width:44px;height:44px">Edge</button><!-- control: 20 of its 44 px show, under half -->
@@ -101,7 +105,9 @@ export const EXPECT = {
   first: 24,
   screens: 2,
   tabs: 3,
-  controls: 26,
+  /* the 26 above + the good grid (1) + the bad grid's two members (2) */
+  controls: 29,
+  badGrids: 1,
 };
 
 /* A line of text with a known width: the one number above that a font

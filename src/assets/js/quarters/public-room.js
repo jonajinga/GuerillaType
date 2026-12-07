@@ -39,7 +39,22 @@ const bandOf = (pic) => { const p = parsePicture(pic); return p && p.kind === "m
    frame, label }, worked out by the page (pages/u-boot.js, from
    engine/quarters-art.js, loaded only when the part has art); none, no
    painting, as when the account service is older than the Art place. */
-export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W, art = null, activity = null, bests = null, keyboard = null, pet = null } = {}) {
+export function publicRoom(q, opts = {}) {
+  const made = prepare(q, opts);
+  if (!made) return null;
+  const { kind, step, o } = made, w = opts.w === undefined ? W : opts.w;
+  const label = roomWords(made, opts);
+  const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+  /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
+     the highlights drop, as in Your quarters. */
+  const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
+  const svg = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${esc(label)}">${body}</svg>`;
+  return { svg, name: stepName(kind, step) };
+}
+
+/* What both drawings of the room are made from: the kind, the step, the
+   places and the room's own options (the practice it shows), or null. */
+function prepare(q, { achievements = 0, pic = "", handle = "", now = new Date(), w = W, art = null, activity = null, bests = null, keyboard = null, pet = null } = {}) {
   const kind = q && kindById(q.kind);
   const step = q && Number.isInteger(q.step) && q.step >= 1 && q.step <= 5 ? q.step : 0;
   if (!kind || !step) return null;
@@ -79,19 +94,40 @@ export function publicRoom(q, { achievements = 0, pic = "", handle = "", now = n
   /* The pet (release 308, WQ9): its drawing, made by pets/draw.js, asleep
      or awake by the visitor's own clock. */
   if (pet && pet.part) o.pet = pet.part;
+  return { kind, step, st, places, o };
+}
+
+/* The room in words, for the picture's label: one sentence of what
+   stands in it, whichever way it is drawn. */
+function roomWords({ kind, step, st, o }, { handle = "", art = null, keyboard = null, pet = null } = {}) {
   const name = stepName(kind, step);
-  const things = PLACES.map((pl) => ({ pl, t: thingById(places[pl.id]) })).filter((x) => x.t && !(pl_isPet(x.pl) && o.pet)).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
+  const things = PLACES.map((pl) => ({ pl, t: thingById(o.places[pl.id]) })).filter((x) => x.t && !(pl_isPet(x.pl) && o.pet)).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const hung = o.art && step >= 2 && art.label ? ` On the wall: ${art.label}.` : "";
   const petNow = o.pet && step >= (PET_FROM[o.pet.slot] || 1) && pet.name ? ` ${pet.name}, the ${pet.kind}, is ${pet.asleep ? "asleep" : "awake"}.` : "";
   const onDesk = o.keyboard && step >= 3 && keyboard.name ? ` On the desk: ${keyboard.name.replace(/^./, (c) => c.toLowerCase())}.` : "";
   const bestsDrawn = o.bests && o.bests.length && step >= 2 ? o.bests.slice(0, Math.max(0, st.trophies - o.trophies)).map((b) => b.line).join(" ") : "";
-  const label = `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
+  return `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
+}
+
+/* The same quarters as the isometric house (WQ10, plans/wq10-phase45.md,
+   phase 5), behind ?iso=1: view 0, framed whole, one picture with the
+   same label and nothing to press. The house comes in through import(),
+   so a profile page without ?iso=1 never fetches it. { svg, name } or
+   null. */
+export async function publicHouse(q, opts = {}) {
+  const made = prepare(q, opts);
+  if (!made) return null;
+  const { kind, step, places, o } = made, now = opts.now || new Date();
+  const { buildHouse } = await import("./iso/house.js");
+  const label = roomWords(made, opts);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
-  /* The detail ladder (art/STANDARD.md, section 4): under 400 px wide
-     the highlights drop, as in Your quarters. */
-  const body = w < 400 ? atTier(1, () => roomBody(o)) : roomBody(o);
-  const svg = `<svg class="quarters-room__svg" viewBox="0 0 400 250" role="img" aria-label="${esc(label)}">${body}</svg>`;
-  return { svg, name };
+  const paper = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue("--vb-paper").trim() : "";
+  const mode = /^#[0-9a-f]{6}$/i.test(paper) && [1, 3, 5].reduce((n, i) => n + parseInt(paper.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light";
+  const h = buildHouse({ kind: kind.id, step, places, view: 0, time: now, mode, art: o.art || null,
+    state: { lamp: o.lamp, trophies: o.trophies, books: made.st.books, band: o.band, picture: o.picture, calendar: o.calendar, bests: o.bests } });
+  /* the picture alone: the house's own drawing, no places to press, the label said once */
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="quarters-room__svg hs t-${h.time} m-${mode}" viewBox="${h.viewBox.join(" ")}" style="${h.vars}" role="img" aria-label="${esc(label)}"><style>${h.css}</style>${h.body}</svg>`;
+  return { svg, name: stepName(kind, step) };
 }
 
 /* The same quarters from outside (release 234; the owner, November 30,

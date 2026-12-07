@@ -118,6 +118,7 @@
     "pets": "node scripts/check-pets.mjs",
     "pets-art": "node scripts/pets-art.mjs",
     "quarters-items": "node scripts/check-quarters-items.mjs",
+    "quarters-perf": "node scripts/check-quarters-perf.mjs",
     "keyboards": "node scripts/check-keyboards.mjs",
     "keyboards-art": "node scripts/keyboards-art.mjs",
     "depot-fit": "node scripts/check-depot-fit.mjs",

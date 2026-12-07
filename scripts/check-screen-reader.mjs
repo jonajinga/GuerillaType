@@ -43,6 +43,11 @@
         named for the part, a move is said in a status line and keeps
         focus with the part, the preview is hidden from a screen reader
         and out of reach, and the card's Edit is a named link.
+     Q. The house behind ?iso=1 (WQ10, plans/wq10-phase45.md): the grid
+        is a group named "Inside the ..." with a description, each place
+        is a named button that opens a dialog, the drawing is hidden
+        from a screen reader, Describe the room says whether it is open,
+        and the turn buttons are named.
 
    Usage: node scripts/check-screen-reader.mjs     (npm run screen-reader)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-screen-reader.mjs */
@@ -439,6 +444,36 @@ if (!B) {
     const menu = page.getByRole("menu", { name: "More" }).and(page.locator("#tt-card-menu"));
     const edit = menu.getByRole("menuitem", { name: "Edit this card" });
     chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
+  }
+
+  console.log("\nQ. the house behind ?iso=1");
+  {
+    await page.goto(B + "/privacy/", { waitUntil: "load" });
+    await page.goto(B + "/you/quarters/?iso=1#inside", { waitUntil: "load" });
+    await page.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector("[data-quarters-describe-btn]", { timeout: 15000 }).catch(() => {});
+    const grid = page.locator("svg[data-quarters-grid]");
+    const info = await grid.evaluate((svg) => {
+      const d = document.getElementById(svg.getAttribute("aria-describedby"));
+      const hits = [...svg.querySelectorAll(".hgrid__hit")];
+      const art = svg.querySelector(".hgrid__art");
+      return {
+        role: svg.getAttribute("role"), name: svg.getAttribute("aria-label"), described: !!d && d.textContent.trim().length > 20,
+        hits: hits.length, named: hits.every((h) => h.getAttribute("role") === "button" && /^[A-Z][^:]*: .+/.test(h.getAttribute("aria-label") || "")),
+        popups: hits.every((h) => h.getAttribute("aria-haspopup") === "dialog"), artHidden: !!art && art.getAttribute("aria-hidden") === "true",
+        stops: hits.filter((h) => h.tabIndex === 0).length,
+      };
+    });
+    chk(info.role === "group" && /^Inside the .+/.test(info.name || "") && info.described, "the grid is a group named \"Inside the ...\" with a description", JSON.stringify([info.role, info.name, info.described]));
+    chk(info.hits >= 5 && info.named && info.popups && info.stops === 1, "every place is a named button that opens a dialog, and only one is in the Tab order", JSON.stringify(info));
+    chk(info.artHidden && await grid.getByRole("button").count() === info.hits, "the drawing is hidden from a screen reader: the buttons are all it offers", info.artHidden);
+    const desk = grid.getByRole("button", { name: /^Desk: / });
+    chk(await desk.count() === 1 && await desk.getAttribute("aria-haspopup") === "dialog", "the Desk is a button that says it opens a dialog", await desk.count());
+    const dbtn = page.locator("[data-quarters-describe-btn]");
+    chk(await dbtn.getAttribute("aria-expanded") === "false" && await page.locator("#quarters-describe").isHidden(), "Describe the room says it is closed", await dbtn.getAttribute("aria-expanded"));
+    await dbtn.click();
+    chk(await dbtn.getAttribute("aria-expanded") === "true" && await page.locator("#quarters-describe").isVisible(), "and open, once pressed");
+    chk(await page.getByRole("button", { name: "Turn left", exact: true }).count() === 1 && await page.getByRole("button", { name: "Turn right", exact: true }).count() === 1 && await page.getByRole("button", { name: /^Room: / }).count() === 1, "the turn buttons and the Room menu are named");
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

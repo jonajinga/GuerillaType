@@ -772,6 +772,28 @@ try {
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */
   chk(seen.room && /quarters, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
+  /* WQ10 (plans/wq10-phase45.md): with ?iso=1 the room is the isometric house, one picture with the same label
+     and nothing to press, and a visitor gets no turn buttons; without it the page fetches nothing from iso/. */
+  {
+    const iv = await v2.newPage();
+    await iv.route((u) => u.pathname === `/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
+    await iv.goto(`${B}/u/${handle}?iso=1`, { waitUntil: "load" });
+    await iv.waitForSelector("#u-quarters-art svg.hs", { timeout: 15000 }).catch(() => {});
+    const house = await iv.evaluate(() => {
+      const art = document.getElementById("u-quarters-art"), svg = art.querySelector("svg.quarters-room__svg");
+      return {
+        role: svg && svg.getAttribute("role"), label: svg && svg.getAttribute("aria-label"), drawn: !!svg && svg.classList.contains("hs"),
+        focusable: art.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [role="button"]').length,
+        grid: art.querySelectorAll("[data-quarters-grid], .hgrid__hit").length,
+        turns: document.querySelectorAll("[data-quarters-turn], [data-quarters-turn-box]").length,
+      };
+    });
+    chk(house.drawn && house.role === "img" && house.label === seen.roomLabel && house.focusable === 0 && house.grid === 0 && house.turns === 0,
+      "with ?iso=1 a visitor sees the house as one picture, an img with the same label, nothing in it to focus, no grid and no turn buttons", JSON.stringify(house));
+    await iv.close();
+    const asked = await vp.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\//.test(n)).length);
+    chk(asked === 0, "without ?iso=1 the profile fetches nothing under /quarters/iso/", asked);
+  }
   chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off", JSON.stringify(seen.trophies));
   /* The sample profile holds "ten-sessions", which is no achievement of
      the site's: the page shows only ids it knows. */

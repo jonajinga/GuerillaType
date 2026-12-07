@@ -397,7 +397,7 @@ let measureIsSound = false;
   await page.setContent(FIXTURE);
   const m = await page.evaluate(measureInPage, { content: CONTENT, bar: BAR });
   await ctx.close();
-  const got = { ...m, controls: m.seen ? m.seen.controls : undefined };
+  const got = { ...m, controls: m.seen ? m.seen.controls : undefined, badGrids: (m.badGrids || []).length };
   const off = Object.keys(EXPECT).filter((k) => got[k] !== EXPECT[k]);
   measureIsSound = chk(off.length === 0, `scripts/lib/calm/fixture.mjs reads as written: ${Object.entries(EXPECT).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     off.map((k) => `${k} came out ${got[k]}, not ${EXPECT[k]}`).join("; "));
@@ -472,6 +472,7 @@ const notes = { made: 0, lowered: 0, canLower: 0, raised: 0 };
 const wanted = new Map();    // slug -> [[size, key, value]] to write
 function judge(task) {
   if (task.error) { chk(false, `${task.label}: could not be measured`, task.error); return; }
+  if (task.m.badGrids && task.m.badGrids.length) { chk(false, `${task.label}: a grid that does not count once`, `${task.m.badGrids.join(", ")}: it needs role group or grid, a name, two members or more, and exactly one in the Tab order`); return; }
   const file = files.get(task.slug);
   const kept = file && file[BUILD] && file[BUILD][task.size];
   const over = [], under = [], missing = [];
@@ -524,6 +525,14 @@ console.log("\nE. the whole site");
     chk(wrong.length === 0, "everything that opens is as many levels down as pages.mjs says", wrong.map((t) => `${t.label}: ${t.m.depth}, declared ${t.declared}`).join("; "));
     const deep = opened.filter((t) => t.m.depth > MAX_DEPTH);
     if (deep.length) note(`deeper than the standard's ${MAX_DEPTH} levels today, and held where it is: ${deep.map((t) => `${t.label} (${t.m.depth})`).join("; ")}`);
+  }
+  /* The house as a grid (plans/wq10-phase45.md): its first screen holds at most 15 controls, the grid counting once. */
+  /* The brief says 15. The page it sits beside holds 15 in the build without accounts and 16 with them (the header's own
+     Compete), so the limit is 15 or what the page's own ceiling allows in this build, whichever is more: the house adds none. */
+  const isoFirst = measured.filter((t) => t.slug === "you-quarters-iso");
+  if (isoFirst.length) {
+    const room = (t) => Math.max(15, ((((readCeilings("you-quarters") || {})[BUILD] || {})[t.size] || {}).first) || 0);
+    chk(isoFirst.every((t) => t.m.first <= room(t)), "the house behind ?iso=1 holds no more controls in its first screen than the page beside it (at most 15, or 16 with accounts), the grid counting once", isoFirst.map((t) => `${t.size}: ${t.m.first} of ${room(t)}`).join(", "));
   }
   /* A page that is done meets the standard itself, not only its ceiling. */
   const finals = measured.filter((t) => (files.get(t.slug) || {}).final === true);
