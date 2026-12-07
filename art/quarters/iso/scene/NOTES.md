@@ -69,7 +69,7 @@ An inner line is therefore never as heavy as an outline. The audit's "grey web" 
 14. Snowfall and rain spilled onto the page. Both are now masked to a soft oval over the scene.
 15. Blossom was too sparse to read. Petals now fill the canopy, measured from the tree's own drawn box.
 16. The birch stayed green in autumn. In autumn it is replaced by a small autumn broadleaf.
-17. The wet sheen was missing, because roof normals are not unit length. The normals are now normalized, and the sheen is a striped pattern over the slopes.
+17. The wet sheen was missing, because roof normals are not unit length. The normals are now normalized, and the sheen is a banded pattern over the slopes.
 18. In the greet, the dog sat inside the gorilla's outline. It now sits one square away, facing the gorilla.
 19. The body changed (446a8f55f). The desk pose now passes `seat: false` and `desk: false` and keeps no prop. The room's stool and keyboard are used instead. The check confirms the key contact sits on the keyboard's middle within 1 px.
 20. Round 5 (owner, December 5, 2026). **Ink.** The characters no longer follow the page theme inside a room: fixed `--sx-mark-ink` and `--sx-mark-paper`, the brightness dimming is gone, and the rim light keeps a black gorilla apart from the dark night wall (looked at: it reads on both pages). The faces sheet outside a room keeps the theme. The poses sheet now sits its cells on room wall and floor so the dark ink shows on the dark page.
