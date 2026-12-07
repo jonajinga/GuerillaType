@@ -152,7 +152,9 @@ const FLOOR = {
   } },
 };
 export const FINISH = { ...WALL, ...FLOOR };
-export const kindOf = (id) => (id in WALL ? "wall" : "floor");
+/* the drawing helpers, for the modules that add finishes (kind-insides.mjs registers its own in FINISH) */
+export { n, R, ELL, LOL, HIL, layers, each };
+export const kindOf = (id) => (id in WALL || /^wall-/.test(id) ? "wall" : "floor");
 
 /* ---- the projection of a plane ------------------------------------- */
 const LO = "var(--vb-hole)", LO_OP = ".22";
@@ -167,7 +169,7 @@ export function planeMatrix(axis, view, S, W, D, at = [0, 0]) {
 /* ---- a registry of what a scene needs ------------------------------ */
 export function finisher({ view = 0, S = 32, W = 5, D = 4, pre = "f" } = {}) {
   const need = new Map(); // pattern id -> { id (finish), axis, lo, at }
-  const code = (id) => pre + id.replace(/^(wall|floor)-/, "").slice(0, 4);
+  const code = (id) => pre + id[0] + id.replace(/^(wall|floor)-/, "").replace(/-/g, "").slice(0, 6); // wall and floor of one name stay apart
   const c2 = (v) => Math.round(v * 100);
   /* the fill of one face: url(#...) of the finish's pattern on its plane, in the face's tone.
      A wall (axis "x" or "y" is the way it runs): c is the plane's coordinate across, room the room it
@@ -239,7 +241,7 @@ export function finishScene(scene, o = {}) {
   }
   if (floor) for (const s of leaves(scene.floor)) {
     if (!s.polys || s.bb[2] > -0.1 || s.bb[5] > 0.01) continue;
-    for (const p of s.polys) if (p.n[2] === 1 && typeof p.mat === "string" && p.mat !== "grass") { const u = fr.fill(floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
+    for (const p of s.polys) if (p.n[2] === 1 && p.mat && p.mat !== "grass" && !(Array.isArray(p.mat) && /grass|url\(/.test(p.mat[1]))) /* a floor top: a material name, or the room tones (an array of three) */ { const u = fr.fill(floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
   }
   return fr.defs();
 }
