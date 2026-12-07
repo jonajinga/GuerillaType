@@ -16,6 +16,10 @@
                    its id and ":off" when it is hidden.
      cardHead      the custom layout's top row: four places, each a
                    measure's id or "" for none.
+     cardSections  the ids of the sections of More about this run that are
+                   hidden (earned, words, chart, keys, compared, run);
+                   all are shown when it is missing. Not part of a
+                   layout: a preset or Custom shows the same sections.
      cardChart     the custom layout's chart: { speed, raw, errors }
                    switches for its three lines, smooth ("off", "light"
                    or "strong") and height ("short", "medium", "tall").
@@ -135,7 +139,15 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* ---------------- writing ---------------- */
 
-const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart"];
+/* The sections of More about this run (practice-boot.js), in order, each
+   with its name; Settings can show or hide each. */
+export const SECTIONS = ["earned", "words", "chart", "keys", "compared", "run"];
+export const SECTION_NAMES = { earned: "Earned", words: "Words", chart: "Chart", keys: "Keys", compared: "Compared with you", run: "This run" };
+export const hiddenSections = (prefs) => {
+  const v = prefs && prefs.cardSections;
+  return Array.isArray(v) ? SECTIONS.filter((id) => v.includes(id)) : [];
+};
+const CARD_KEYS = ["resultsCard", "cardParts", "cardHead", "cardChart", "cardSections"];
 const encodeParts = (list) => list.map((p) => (p.on ? p.id : `${p.id}:off`));
 function save(mut) {
   return !!updateActive((p) => {
@@ -150,6 +162,15 @@ export function writeCardPreset(name) {
   const ok = save((pr) => { pr.resultsCard = v; });
   Analytics.prefToggled({ key: "resultsCard", value: v });
   return ok;
+}
+/* Show or hide one section of More about this run. */
+export function writeCardSection(id, on) {
+  if (!SECTIONS.includes(id)) return false;
+  return save((pr) => {
+    const hidden = hiddenSections(pr).filter((x) => x !== id);
+    if (!on) hidden.push(id);
+    if (hidden.length) pr.cardSections = SECTIONS.filter((x) => hidden.includes(x)); else delete pr.cardSections;
+  });
 }
 /* A change to the layout in use, which becomes the custom one. `mut`
    gets a copy of the layout to change. */
@@ -198,6 +219,8 @@ export function cardWriter(id) {
   if (id === "pref-resultsCard") { get = () => presetOf(prefsNow()); write = writeCardPreset; }
   const show = /^pref-cardShow-(.+)$/.exec(id);
   if (show && PARTS.includes(show[1])) { get = () => partOn(cardLayout(prefsNow()), show[1]); write = (on) => writeCardPart(show[1], on); }
+  const sec = /^pref-cardSection-(.+)$/.exec(id);
+  if (sec && SECTIONS.includes(sec[1])) { get = () => !hiddenSections(prefsNow()).includes(sec[1]); write = (on) => writeCardSection(sec[1], on); }
   const head = /^pref-cardHead([1-4])$/.exec(id);
   if (head) { const i = Number(head[1]) - 1; get = () => cardLayout(prefsNow()).head[i] || ""; write = (v) => writeCardHead(i, v); }
   if (id in CHART_IDS) { const k = CHART_IDS[id]; get = () => cardLayout(prefsNow()).chart[k]; write = (v) => writeCardChart(k, v); }
@@ -262,7 +285,11 @@ function headHtml(layout, data, pbInHead) {
     + (f ? `<p class="results__title" data-measure="${first}" style="--len:${Math.max(4, String(f.value == null ? "" : f.value).length)}"${f.tip ? ` data-tip="${esc(f.tip)}"` : ""}><span class="results__title-num">${f.valueHtml || esc(f.value)}</span> <small class="results__title-unit">${esc(f.label)}</small></p>` : "")
     + (rest.length ? `<div class="results__side">${rest.map((id) => metricHtml(id, measureOf(id))).join("")}</div>` : "")
     + (data.coins ? `<div class="results__earned-slot" data-earned-slot></div>` : "")
-    + (data.metaHtml || "");
+    + (data.metaHtml || "")
+    /* Room for the one line that may come after the card is drawn (the
+       rank, the crowd, the site's book): kept from the first paint so
+       nothing below it moves when it arrives. */
+    + (data.late ? `<div class="results__late" data-late>${data.lateHtml || ""}</div>` : "");
 }
 
 /* Lay a drawn card out. `card` holds `.results__head` and

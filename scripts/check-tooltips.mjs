@@ -171,7 +171,7 @@ await p.tap(".tt-stage").catch(() => {});
   }
 }
 await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
-await p.evaluate(() => { const d = document.getElementById("tt-results-details"); if (d) d.open = true; });
+await p.evaluate(() => { const d = document.getElementById("tt-results-details"); if (d) d.open = true; for (const s of document.querySelectorAll("#tt-results-details .results__section")) s.open = true; });
 await p.waitForTimeout(400);
 const chip = await p.$(".results__weakkey");
 if (chip) {

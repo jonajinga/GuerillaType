@@ -521,8 +521,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   /* Since the results card of 31 October (plans/app.md, decision 22)
      the new achievements are one line, "3 new achievements", that
      opens to the ones the run earned. */
-  chk(js.includes('${earned.length} new achievement${earned.length === 1 ? "" : "s"}'),
-      "J2 the achievements line counts without a mark or a dash");
+  /* December 7, 2026: the count is part of the one earned line
+     (fx/coin-line.js), "Earned 34 coins, 48 XP, and 2 achievements." */
+  const coinJs = await (await import("node:fs/promises")).readFile(new URL("../src/assets/js/fx/coin-line.js", import.meta.url), "utf8");
+  chk(coinJs.includes('said(num(p.achievements), "achievement", "achievements")') && js.includes("r._achCount = earned.length"),
+      "J2 the earned line counts the achievements without a mark or a dash");
   /* The line shows its name, so it has no tooltip (plans/quiet.md,
      decision 3: a control shows its name, and fuller help is in the
      guide). */
@@ -589,7 +592,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
        card's small muted words, which the weak-keys label must match. */
     const eb = vis("#tt-results .results__head .results__label");
     const intro = [...document.querySelectorAll("#tt-results .results__intro > *")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 2).map((e) => e.textContent.trim());
-    const ach = vis(".results__achievements-eyebrow");
+    const ach = vis(".results__earned-line");
     return {
       weakHasClass: lbl ? lbl.classList.contains("results__weaklabel") : null,
       hidden: vis("#tt-results") ? vis("#tt-results").hidden : null,
@@ -630,10 +633,10 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   }
 
   if (card.ach !== null) {
-    chk(!/★/.test(card.ach), "J3 the achievements eyebrow carries no star", JSON.stringify(card.ach));
-    chk(!/[—–]/.test(card.ach), "J3 the achievements eyebrow carries no dash", JSON.stringify(card.ach));
-    chk(/^\d+ new achievements?$/.test(card.ach),
-        "J3 the achievements line reads N new achievement(s)", JSON.stringify(card.ach));
+    chk(!/★/.test(card.ach), "J3 the earned line carries no star", JSON.stringify(card.ach));
+    chk(!/[—–]/.test(card.ach), "J3 the earned line carries no dash", JSON.stringify(card.ach));
+    chk(/^Earned .*\d+ achievements?\.$/.test(card.ach),
+        "J3 the earned line ends with N achievement(s)", JSON.stringify(card.ach));
   } else {
     console.log("  note  J3 this run unlocked no achievements; the eyebrow was not rendered");
   }

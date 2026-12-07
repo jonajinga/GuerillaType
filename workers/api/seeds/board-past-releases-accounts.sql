@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 172 new posts, one feature each, oldest first.
+-- 173 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1069,3 +1069,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-331' AND title = 'Four small fixes' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'One line for what a run earned', 'What a run earned is one line on the results card, such as "Earned 34 coins, 48 XP, and 2 achievements." Each part shows only when the run earned some. Service points join that line when your run earns them. Press the line and it opens a new Earned section of More about this run. It lists where the coins came from, the XP, the achievements and your balance before and after. More about this run is six sections: Earned, Words, Chart, Keys, Compared with you, and This run. Each opens and closes on its own, and the card remembers your choice. Settings, under After a run, can hide any of them. The supply drop''s crate still falls and opens, and its coins now count in the line. The card''s first line shows you as you dressed yourself, with the nameplate you wear in place of the plain codename and rank. Your flag stands close beside your picture everywhere it shows, as it does on your You page. A flag you wear stays on its pole beside your picture, and no longer jumps to a second pole once your gear has drawn. The results card holds still when you set a personal best. Lines that arrive a moment later fill a space kept for them, and the celebration plays over the card without moving it.', 'live', '["typing-test","stats","profiles"]', NULL, NULL, 'release-999', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-999' AND title = 'One line for what a run earned');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-999' AND title = 'One line for what a run earned' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

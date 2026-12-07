@@ -106,6 +106,13 @@ export function percentileText(board, pct) {
    { board } for a ranked run (its board, in its own period: today for a
    daily board), or { run } for any other run (its setup's board, all
    time). */
+/* Whether a run will have a line (the card keeps room for it from the
+   first paint, util/results-layout.js), known before the board answers. */
+export function percentileExpected({ board, run } = {}) {
+  const b = board || rankedSetupBoard(run);
+  return !!(b && boardSpec(b));
+}
+
 export async function percentileLine({ board, run, wpm, now = Date.now() } = {}) {
   const b = board || rankedSetupBoard(run);
   if (!b || !boardSpec(b)) return "";

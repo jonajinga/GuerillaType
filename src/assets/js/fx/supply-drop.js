@@ -7,8 +7,8 @@
    Under the card's numbers, in a stage of its own fixed height, so
    nothing on the card moves: a small cargo aircraft crosses the stage's
    top, a wooden crate with two straps falls from it under a parachute,
-   lands on the card's axis, its lid opens, and the GuerillaCoin rises
-   out with the amount, "+23". About 2.3 seconds, with the browser's own
+   lands on the card's axis and its lid opens (December 7, 2026: its coins
+   are counted in the card's earned line, so none rise out). About 2.1 seconds, with the browser's own
    Web Animations; no library.
 
    The aircraft, the parachute and the crate are pictures, not icons:
@@ -20,8 +20,6 @@
    over it, so with reduced motion, or if anything fails, the open crate
    simply shows. Under automation it moves only when a gate asks
    (window.__ttDrop), as the count-up does. */
-
-import { coinMark } from "./coin-line.js";
 
 /* Seen from the side, flying right: a high wing over a deep body, an
    engine and its propeller's blur, an upswept tail with the cargo ramp
@@ -71,19 +69,11 @@ export function dropNode(n) {
   const stage = document.createElement("div");
   stage.className = "drop__stage";
   stage.setAttribute("aria-hidden", "true");
-  const pill = document.createElement("span");
-  pill.className = "results__earned drop__pill";
-  const mark = coinMark();
-  if (mark) pill.append(mark);
-  const num = document.createElement("b");
-  num.className = "results__earned-n";
-  num.textContent = `+${coins.toLocaleString("en-US")}`;
-  pill.append(num);
   const fall = document.createElement("span");
   fall.className = "drop__fall";
   fall.innerHTML = CHUTE + CRATE;
   stage.innerHTML = PLANE;
-  stage.append(pill, fall);
+  stage.append(fall);
   box.append(said, stage);
   return box;
 }
@@ -97,7 +87,7 @@ export function openDrop(box, still = false) {
   const done = () => { box.dataset.open = "true"; };
   if (still || reduced() || (navigator.webdriver && !window.__ttDrop) || typeof stage.animate !== "function") { done(); return; }
   const q = (s) => stage.querySelector(s);
-  const plane = q(".drop__plane"), fall = q(".drop__fall"), chute = q(".drop__chute"), body = q(".drop__box"), lid = q(".drop__lid"), pill = q(".drop__pill"), coin = q(".results__coin");
+  const plane = q(".drop__plane"), fall = q(".drop__fall"), chute = q(".drop__chute"), body = q(".drop__box"), lid = q(".drop__lid");
   const sr = stage.getBoundingClientRect();
   const w = sr.width || 320;
   const pw = plane.getBoundingClientRect().width || 80;
@@ -125,16 +115,12 @@ export function openDrop(box, still = false) {
   body.animate([
     { transform: "none" }, { transform: "scale(1.05,.9)", offset: 0.4 }, { transform: "none" },
   ], { duration: 220, delay: 1400, easing: "ease-out" });
-  lid.animate([
+  const opened = lid.animate([
     { transform: "none" },
     { transform: "translate(-3px,-9px) rotate(-28deg)", offset: 0.35 },
     { transform: "translate(-40px,18px) rotate(-12deg)" },
   ], { duration: 520, delay: 1520, easing: "ease-in", fill: "backwards" });
-  if (coin) coin.animate([{ transform: "rotateY(0)" }, { transform: "rotateY(360deg)" }], { duration: 640, delay: 1760, easing: "ease-in-out" });
-  const last = pill.animate([
-    { transform: "translateY(26px) scale(.5)", opacity: 0 },
-    { transform: "translateY(-3px) scale(1.04)", opacity: 1, offset: 0.7 },
-    { transform: "translateY(0) scale(1)", opacity: 1 },
-  ], { duration: 600, delay: 1720, easing: "ease-out", fill: "backwards" });
-  last.finished.then(done, done);
+  /* The coins are counted in the card's earned line, so nothing rises
+     from the crate: the drop is done when its lid is open. */
+  opened.finished.then(done, done);
 }

@@ -56,7 +56,7 @@ const off = {
   "src/assets/js/picture-menu-card.js": /\{ patch: !handle \}/,
   "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| !plateShown\(head\) \}/,
   "src/assets/js/pages/u-boot.js": /fillDisc\(\$\("u-disc"\), data\.handle, data\.pic, data\.rankNo, undefined, \{ patch: false \}\)/,
-  "src/assets/js/social/run-who.js": /\{ patch: !rank \}/,
+  "src/assets/js/social/run-who.js": /\{ patch: !rank \|\| !!plate \}/,
   "src/assets/js/social/run-by.js": /fillDisc\(box\.querySelector\("\[data-person-disc\]"\), by, pic, rk, undefined, \{ patch: false \}\)/,
   "src/assets/js/social/partner-line.js": /partner\.rankNo, \{ patch: false \}\)/,
   "src/assets/js/share/share.js": /fillDisc\(disc, c\.handle, pic, rk, undefined, \{ patch: false \}\)/,

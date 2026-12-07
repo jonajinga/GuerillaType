@@ -14,6 +14,7 @@ import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../e
 import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
 import { reportService } from "../service-report.js";
+import { percentileExpected } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
 import { runMissedWord, listLanguage, everyoneWords, personLanguage } from "../engine/missed-words.js";
@@ -433,7 +434,7 @@ import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
-import { coinLine, coinMark, playCoinLine } from "../fx/coin-line.js";
+import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
@@ -1877,6 +1878,9 @@ function reportRunTime(result, { failed = false } = {}) {
   result._service = got.b;
   result._serviceLine = failed ? null : got.line;
   result._serviceText = failed ? null : got.text;
+  /* The numbers behind them, for the card's one earned line. */
+  result._servicePoints = failed || !got.text || !got.b || got.b.why ? 0 : Math.max(0, Math.round(Number(got.b.points) || 0));
+  result._milestoneCoins = failed ? 0 : got.coins || 0;
 }
 
 function sameTarget(a, b) {
@@ -3286,16 +3290,24 @@ window.addEventListener("gt:picture", warmWho);
 window.addEventListener("gt:outfit", warmWho);
 /* A Depot cursor put on or taken off elsewhere (Settings, the command line) shows at once. */
 window.addEventListener("gt:outfit", () => paintDepotCursor(stage, (getActive() || {}).preferences));
-/* What the run added to the purse, under the numbers: the coin line,
-   and a supply drop's crate with its own coins (release 229), the coin
-   line then holding only the rest. */
+/* What the run earned, under the numbers, in one line (December 7,
+   2026; fx/coin-line.js): coins, XP, service points and achievements,
+   with a supply drop's crate above it (release 229), its coins counted
+   in the line. The same four, itemized, are the Earned section of More
+   about this run. */
+function earnedParts(r) {
+  const xp = r._meta && r._meta.xp;
+  const gain = xp && !xp.skipped && !xp.pending && !xp.provisional && Number(xp.change) > 0 ? Math.round(Number(xp.change)) : 0;
+  const coins = (r._coins ? r._coins.n : r._drop ? r._drop.n : 0) + (r._milestoneCoins || 0);
+  return { coins, xp: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
+}
 function earnedNode(r) {
-  if (!r._drop) return coinLine(r._coins);
+  const line = earnedLine(earnedParts(r));
+  if (!line) return null;
   const box = document.createElement("div");
   box.className = "results__earned-stack";
-  const rest = r._coins && r._coins.rest ? coinLine(r._coins.rest) : null;
-  if (rest) box.append(rest);
-  box.append(dropNode(r._drop.n));
+  if (r._drop) box.append(dropNode(r._drop.n));
+  box.append(line);
   return box;
 }
 /* An amount of coins: the coin drawing and the number (the owner, 28
@@ -4650,6 +4662,8 @@ function handleFinish(result) {
     if (!result.failed && purseBefore) {
       const purseAfter = ledgerOf(getActive());
       result._coins = coinsEarned(purseBefore, purseAfter);
+      /* The balance either side of the run, for the card's Earned section. */
+      result._purse = { before: purseBefore.balance, after: purseAfter.balance };
       /* Bank what this run completed (engine/depot.js, banked), so a
          mission done today stays done when a later run changes what it
          was counted from (a personal best beaten again, say). */
@@ -5859,6 +5873,32 @@ function rememberResultDetails(open) {
   });
 }
 
+/* The six sections of More about this run, in order (December 7, 2026).
+   Each is a <details>; whether it opens when the card is drawn is kept
+   per section in the preference resultSections ({ id: true|false }), and
+   a section can be hidden for good in Settings, After a run, Results card
+   (cardSections, the ids hidden). */
+const RESULT_SECTIONS = [["earned", "Earned"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
+const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
+function sectionOpen(id) {
+  const v = resultPrefs().resultSections;
+  if (v && typeof v === "object" && typeof v[id] === "boolean") return v[id];
+  return false;
+}
+function cardSectionHidden(id) {
+  const v = resultPrefs().cardSections;
+  return Array.isArray(v) && v.includes(id);
+}
+function rememberSection(id, open) {
+  if (sectionOpen(id) === !!open) return;
+  updateActive((p) => {
+    p.preferences = p.preferences || {};
+    const was = p.preferences.resultSections;
+    p.preferences.resultSections = { ...(was && typeof was === "object" && !Array.isArray(was) ? was : {}), [id]: !!open };
+    return p;
+  });
+}
+
 /* Keys typed past the end of a run. A timed test ends on the clock,
    often mid-word, and the next key or two land on the card: a space
    there scrolled the page and took the card off the screen. For a
@@ -6171,6 +6211,7 @@ function renderResults(r) {
   const weak = slowKeys.keys;
   const meta = r._meta || {};
   const earned = Array.isArray(r._earnedAchievements) ? r._earnedAchievements : [];
+  r._achCount = earned.length;
   // Human-readable key labels used in weak-key tooltips. Falls back to
   // the literal character.
   const keyLabel = (c) => {
@@ -6560,7 +6601,7 @@ function renderResults(r) {
   const csNow = r.charStats ? [r.charStats.correct, r.charStats.incorrect, r.charStats.extra, r.charStats.missed] : null;
   const leftNow = errs > 0 ? leftIn(errs, csNow) : null;
   const fixedText = leftNow == null ? "" : `${(errs - leftNow).toLocaleString("en-US")} fixed`;
-  const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h3 class="results__row-title">${title}</h3><div class="results__row-body">${body}</div></div>`;
+  const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h4 class="results__row-title">${title}</h4><div class="results__row-body">${body}</div></div>`;
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
   const detailsOpen = resultDetailsOpen();
@@ -6586,6 +6627,85 @@ function renderResults(r) {
   if (r._assembly === undefined) r._assembly = r._pictureInvite ? false : assemblyDue();
   const lettersCard = r._letters ? lettersCardHtml(r._letters) : { block: "", detail: "" };
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
+  /* More about this run, in six sections (December 7, 2026; the owner's
+     decision): what the run earned, its words, its chart, its keys,
+     what to compare it with, and the run itself. A section with no
+     rows for this run is left out; each opens and closes on its own,
+     and the choice is kept per section (resultSections). */
+  const earnedOk = !r.failed && !r._notSaved;
+  const coinRows = [];
+  if (earnedOk) {
+    if (r._drop) coinRows.push(`${coinFigure(r._drop.n)} from a supply drop`);
+    if (r._coins && r._coins.rest) coinRows.push(`${coinFigure(r._coins.rest.n)} ${htmlEscape(r._coins.rest.reason)}`);
+    if (r._milestoneCoins > 0) coinRows.push(`${coinFigure(r._milestoneCoins)} for a service milestone`);
+  }
+  const purse = earnedOk && r._purse && r._purse.after > r._purse.before ? r._purse : null;
+  const coinsRow = coinRows.length ? detailRow("Coins", `
+          <ul class="results__earned-list">${coinRows.map((t) => `<li>${t}</li>`).join("")}</ul>
+          ${purse ? `<p class="results__note" id="tt-balance">Your balance went from ${coinFigure(purse.before)} to ${coinFigure(purse.after)}.</p>` : ""}`, `id="results-coins-row"`) : "";
+  const achRow = earned.length ? detailRow("Achievements", `
+          <div id="tt-achievements">
+            <ul class="results__achievements-list">
+              ${earned.map((a) => `
+              <li class="results__achievement">
+                <span class="results__achievement-name">${htmlEscape(inUnit(a.name, unitNow))}</span>
+                <span class="results__achievement-desc">${htmlEscape(inUnit(a.desc || "", unitNow))}</span>
+              </li>`).join("")}
+            </ul>
+          </div>`, `id="results-achievements-row"`) : "";
+  const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
+          const name = htmlEscape(keyLabel(k.ch));
+          /* Its numbers, in a few words (plans/quiet.md, decision 3);
+             the line under the keys gives the average of them all. */
+          const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
+          return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
+        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
+  const sectionRows = {
+    earned: [
+      coinsRow,
+      xpHtml ? detailRow("XP", xpHtml) : "",
+      r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : "",
+      achRow,
+    ],
+    words: [
+      detailRow("Mistakes", `
+          <div class="results__metrics">
+            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
+          </div>`, `id="results-errors-row" data-errors-row`),
+      lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : "",
+      detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`),
+      detailRow("Each word", `
+          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
+          <div id="results-words"></div>`, `id="results-words-row"`),
+    ],
+    chart: [
+      detailRow("Speed", `
+          <div class="results__metrics">
+            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
+            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
+          </div>`),
+    ],
+    keys: [weak.length ? weakRow : ""],
+    compared: [detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)],
+    run: [
+      detailRow("Time", `
+          <div class="results__metrics">
+            <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
+          </div>`, `id="results-time-row" data-time-row`),
+      r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
+      resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
+      credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
+      detailRow("More", `<div class="results__more">${more.join("")}</div>`),
+    ],
+  };
+  const sectionsHtml = RESULT_SECTIONS.map(([id, title]) => {
+    const rows = sectionRows[id].filter(Boolean);
+    if (!rows.length) return "";
+    return `<details class="results__section" id="results-sec-${id}" data-section="${id}"${sectionOpen(id) ? " open" : ""}${cardSectionHidden(id) ? " hidden" : ""}>
+          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${ICONS.chevron}</summary>
+          <div class="results__section-body">${rows.join("")}</div>
+        </details>`;
+  }).join("");
   resultsEl.innerHTML = `
     <header class="results__intro">
       ${r.failed && r.failed.reason === "short" ? `
@@ -6621,53 +6741,11 @@ function renderResults(r) {
     <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
     <div class="results__actions" data-part="actions">${row.join("")}</div>
     ${r._pictureInvite ? `<p class="results__assembly results__invite" id="tt-picture-invite">Make it yours: <a href="/you/picture/">pick a character and bandana</a></p>` : r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
-    ${earned.length ? `
-    <details class="results__achievements" id="tt-achievements">
-      <summary class="results__achievements-eyebrow">${ICONS.medal}<span>${earned.length} new achievement${earned.length === 1 ? "" : "s"}</span>${ICONS.chevron}</summary>
-      <ul class="results__achievements-list">
-        ${earned.map((a) => `
-        <li class="results__achievement">
-          <span class="results__achievement-name">${htmlEscape(inUnit(a.name, unitNow))}</span>
-          <span class="results__achievement-desc">${htmlEscape(inUnit(a.desc || "", unitNow))}</span>
-        </li>`).join("")}
-      </ul>
-    </details>` : ""}
     ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
       <summary class="results__details-summary"><span>More about this run</span>${ICONS.chevron}</summary>
       <div class="results__details-body" id="results-detail">
-        ${detailRow("Mistakes", `
-          <div class="results__metrics">
-            <div class="results__metric" data-measure="errors"><span class="results__value">${errs.toLocaleString("en-US")}</span> <span class="results__label">${errs === 1 ? "mistake" : "mistakes"}</span>${fixedText ? `<span class="visually-hidden">,</span> <span class="results__fixed" id="tt-mistakes-fixed">${htmlEscape(fixedText)}</span>` : ""}</div>
-          </div>`, `id="results-errors-row" data-errors-row`)}
-        ${lettersCard.detail ? detailRow("Letters", lettersCard.detail, `id="results-letters-row"`) : ""}
-        ${detailRow("Characters", `<div id="results-chars"></div>`, `id="results-chars-row" hidden`)}
-        ${detailRow("Speed", `
-          <div class="results__metrics">
-            <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
-            <div class="results__metric"><span class="results__value">${consistencyHtml(r.consistency, showDecimals(prefs))}</span><span class="results__label">consistency</span></div>
-          </div>`)}
-        ${detailRow("Time", `
-          <div class="results__metrics">
-            <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
-          </div>`, `id="results-time-row" data-time-row`)}
-        ${xpHtml ? detailRow("XP", xpHtml) : ""}
-        ${r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : ""}
-        ${detailRow("Each word", `
-          ${hasPerWord ? `<div class="results__words-chart" role="img" aria-label="Your speed, word by word"><svg id="results-wpm-chart" class="chart__svg"></svg></div>` : ""}
-          <div id="results-words"></div>`, `id="results-words-row"`)}
-        ${weak.length ? `<div class="results__row"><h3 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h3><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
-          const name = htmlEscape(keyLabel(k.ch));
-          /* Its numbers, in a few words (plans/quiet.md, decision 3);
-             the line under the keys gives the average of them all. */
-          const tip = [k.ms ? `${k.ms} ms` : "", k.missed ? `missed ${k.missed} of ${k.n}` : `${k.n} typed, none missed`].filter(Boolean).join(", ");
-          return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
-        }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : ""}
-        ${r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`}
-        ${resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : ""}
-        ${detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)}
-        ${credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : ""}
-        ${detailRow("More", `<div class="results__more">${more.join("")}</div>`)}
+        ${sectionsHtml}
       </div>
     </details>
     </div>
@@ -6703,6 +6781,8 @@ function renderResults(r) {
        quiet lines under the numbers are added to metaHtml as they come. */
     leadHtml: `<p class="results__meta" id="tt-setup-line">${htmlEscape(testLine)}</p>${segLine}`,
     metaHtml: "",
+    late: lateDue(r),
+    lateHtml: "",
   };
   /* Mental math (pages/puzzle-run.js) is measured in problems, not
      speed: its large figure is the problems right a minute, beside it
@@ -6727,7 +6807,7 @@ function renderResults(r) {
      util/results-layout.js keeps across a new layout. */
   if (r._who === undefined) r._who = whoNow ? whoNow.cloneNode(true) : null;
   if (r._who) resultsEl._card.who = r._who;
-  if ((r._coins || r._drop) && !r.failed && !r._notSaved) {
+  if (!r.failed && !r._notSaved) {
     if (r._coinNode === undefined) r._coinNode = earnedNode(r);
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
@@ -6906,10 +6986,12 @@ function renderResults(r) {
   const replayRow = document.getElementById("results-replay-row");
   const canReplay = Array.isArray(r.keylog) && r.keylog.length > 0 && !!targetStr && !!replayRow;
   if (replayRow) replayRow.hidden = !canReplay;
+  syncSections();
   const details = document.getElementById("tt-results-details");
+  const comparedSec = document.getElementById("results-sec-compared");
   let replayAsked = false;
   const mountReplayHere = async () => {
-    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected) return;
+    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (comparedSec && !comparedSec.open)) return;
     replayAsked = true;
     try {
       const { mountReplay } = await import("../share/replay.js");
@@ -6931,6 +7013,16 @@ function renderResults(r) {
       rememberResultDetails(details.open);
       if (details.open && hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
       mountReplayHere();
+    });
+    /* Each section keeps its own choice; the chart and the replay are
+       drawn once the section that holds them is open. */
+    resultsEl.querySelectorAll(".results__section").forEach((sec) => {
+      sec.addEventListener("toggle", () => {
+        if (!sec.isConnected) return;
+        rememberSection(sec.dataset.section, sec.open);
+        if (sec.open && sec.dataset.section === "words" && hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
+        if (sec.open) mountReplayHere();
+      });
     });
     mountReplayHere();
   }
@@ -7050,20 +7142,77 @@ document.addEventListener("click", (e) => {
    (lb/percentile.js; plans/boards.md, L8 and L9). Only with accounts;
    the run's speed stays in this browser. A card drawn again before the
    answer comes keeps its own line out. */
+function percentileRun(r) {
+  return { mode: state.mode, duration: state.duration, words: state.words, quote: state.quote, list: state.language, extras: r.extras, rule: r.rule, mods: r.mods, context: r.context, prefsMask: prefsMask(runPrefs) };
+}
 function paintPercentile(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return;
   if (resultsEl.dataset.glarses === "true") return;
   const card = resultsEl._card;
   if (!card) return;
-  const run = { mode: state.mode, duration: state.duration, words: state.words, quote: state.quote, list: state.language, extras: r.extras, rule: r.rule, mods: r.mods, context: r.context, prefsMask: prefsMask(runPrefs) };
+  const run = percentileRun(r);
   import("../lb/percentile.js")
     .then((m) => m.percentileLine({ board: ranked ? ranked.board : null, run, wpm: r.wpm }))
     .then((line) => {
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
-      card.metaHtml += `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`;
-      layoutCard();
+      addLate(card, `<p class="results__meta results__rank" id="tt-percentile">${htmlEscape(line)}</p>`, "percentile");
     })
     .catch(() => {});
+}
+
+/* Lines that arrive after the card is drawn (the rank, the crowd, the
+   site's book) never move it (the owner, December 7, 2026). The card
+   keeps one line of room for them from its first paint, when one is
+   due (`late`, util/results-layout.js); the first to arrive fills it,
+   if it fits on one line, measured out of sight first. Any other goes
+   under Compared with you, in More about this run, which is below the
+   first screen or closed. */
+function lateDue(r) {
+  if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || (engine && engine._stopped)) return false;
+  if (resultsEl.dataset.glarses === "true") return false;
+  return !!(r._meta && r._meta.newBest) || percentileExpected({ board: ranked ? ranked.board : null, run: percentileRun(r) });
+}
+function lateFits(html) {
+  const slot = resultsEl.querySelector("[data-late]");
+  if (!slot) return false;
+  const probe = document.createElement("div");
+  probe.className = "results__late-probe";
+  probe.innerHTML = html;
+  slot.append(probe);
+  const line = parseFloat(getComputedStyle(probe).lineHeight) || 20;
+  const fits = probe.offsetHeight <= line * 1.5;
+  probe.remove();
+  return fits;
+}
+function addLate(card, html, id) {
+  if (resultsEl._card !== card) return;
+  /* Each line is added once, however often it is asked for. */
+  card.lateSeen = card.lateSeen || new Set();
+  if (card.lateSeen.has(id)) return;
+  card.lateSeen.add(id);
+  if (card.late && lateFits(html)) {
+    /* The rank is the line the room is for: when it comes second, the
+       line that took the room goes under Compared with you instead. */
+    const old = card.lateHtml, oldId = card.lateId;
+    if (!old || id === "percentile") {
+      card.lateHtml = html;
+      card.lateId = id;
+      layoutCard();
+      if (old) toCompared(old, oldId);
+      return;
+    }
+  }
+  toCompared(html, id);
+}
+function toCompared(html, id) {
+  const body = resultsEl.querySelector("#results-sec-compared > .results__section-body");
+  if (!body || body.querySelector(`[data-late-row="${id}"]`)) return;
+  const row = document.createElement("div");
+  row.className = "results__row";
+  row.dataset.lateRow = id;
+  row.innerHTML = `<div class="results__row-body">${html}</div>`;
+  body.append(row);
+  syncSections();
 }
 
 /* "41 others set a personal best today", one line under the figures
@@ -7080,12 +7229,51 @@ function paintPercentile(r) {
    of More about this run, drawn with the card: the first screen holds
    no more lines (plans/quiet.md, S8; check-results-card, A, B, J, K). */
 function paintServiceLine(r) {
-  if (!r || r.failed || !r._serviceLine) return;
+  if (!r || r.failed || r._notSaved) return;
   const card = resultsEl._card;
-  if (!card || (card.metaHtml || "").includes('id="tt-service"')) return;
-  card.metaHtml = (card.metaHtml || "") + `<p class="results__meta" id="tt-service">${htmlEscape(r._serviceLine)}</p>`;
+  if (!card) return;
+  /* The points join the earned line (fx/coin-line.js) when they arrive
+     after the card is drawn; a milestone's coins are in it too. */
+  if (r._coinNode) {
+    const box = r._coinNode.querySelector(".results__earned-box");
+    if (box) updateEarned(box, earnedParts(r));
+    return;
+  }
+  const node = earnedNode(r);
+  if (!node) return;
+  r._coinNode = node;
+  card.coins = node;
   layoutCard();
 }
+
+/* The sections of More about this run: each is left out of the page when
+   it has no rows, hidden when Settings says so, and gone from sight when
+   every row in it is hidden (a replay a run has none of). The link in the
+   earned line follows. */
+function syncSections() {
+  const secs = [...resultsEl.querySelectorAll(".results__section")];
+  for (const sec of secs) {
+    const rows = [...sec.querySelectorAll(":scope > .results__section-body > .results__row")];
+    const empty = !rows.some((row) => !row.hidden && !(row.id === "tt-run-tags" && !row.children.length));
+    sec.hidden = empty || cardSectionHidden(sec.dataset.section);
+  }
+  const earnedSec = resultsEl.querySelector("#results-sec-earned");
+  const details = resultsEl.querySelector("#tt-results-details");
+  const off = !earnedSec || earnedSec.hidden || !details || details.hasAttribute("data-off");
+  resultsEl.querySelectorAll(".results__earned-link").forEach((a) => { a.disabled = off; });
+}
+resultsEl.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest(".results__earned-link");
+  if (!a) return;
+  e.preventDefault();
+  const details = resultsEl.querySelector("#tt-results-details");
+  const sec = resultsEl.querySelector("#results-sec-earned");
+  if (!details || !sec || sec.hidden) return;
+  details.open = true;
+  sec.open = true;
+  const h = sec.querySelector(".results__section-title");
+  if (h) { try { h.focus({ preventScroll: true }); } catch {} try { h.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch {} }
+});
 
 function paintNotAlone(r) {
   if (!document.querySelector('meta[name="gt-api"]') || !r || r.failed || r._notSaved || !(r._meta && r._meta.newBest)) return;
@@ -7096,8 +7284,7 @@ function paintNotAlone(r) {
     .then((total) => {
       const line = othersLine(total, !!r._pbCounted);
       if (!line || resultsEl._card !== card || resultsEl.hidden) return;
-      card.metaHtml += `<p class="results__meta" id="tt-not-alone">${htmlEscape(line)}</p>`;
-      layoutCard();
+      addLate(card, `<p class="results__meta" id="tt-not-alone">${htmlEscape(line)}</p>`, "not-alone");
     })
     .catch(() => {});
 }
@@ -7120,8 +7307,7 @@ function paintSiteBook(r) {
   if (!line) return;
   r._siteBookShown = true;
   const html = htmlEscape(line).replace("the site’s book", `<a href="${SITE_BOOK_PATH}">the site’s book</a>`);
-  card.metaHtml += `<p class="results__meta" id="tt-site-book">${html}</p>`;
-  layoutCard();
+  addLate(card, `<p class="results__meta" id="tt-site-book">${html}</p>`, "site-book");
 }
 
 /* A quote's own board (release 37; plans/boards.md, Q1 to Q3): See the
@@ -7148,6 +7334,8 @@ function layoutCard() {
   const layout = cardLayout((getActive() || profile).preferences);
   const had = resultsEl.getAttribute("data-chart-height") || "medium";
   arrangeCard(resultsEl, layout, data);
+  syncSections();
+  if (data.who && !resultsEl.hidden) import("../social/run-who.js").then((m) => m.fitWho(resultsEl)).catch(() => {});
   const want = chartInput(layout);
   const key = JSON.stringify(want);
   if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
@@ -7162,7 +7350,7 @@ window.addEventListener("gt:results-card", layoutCard);
 window.ttCardPreview = () => {
   if (resultsEl.hidden || stage.dataset.state !== "done" || !resultsEl._card) return null;
   const c = resultsEl._card;
-  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: c.metaHtml.replace(/ id="[^"]*"/g, ""), run: c.run || null };
+  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: (c.metaHtml + (c.lateHtml || "")).replace(/ id="[^"]*"/g, ""), run: c.run || null };
 };
 
 /* What a run was, in words, for the line over the speed on its card

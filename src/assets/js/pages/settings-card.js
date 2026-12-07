@@ -16,7 +16,7 @@
    Each move is said in the status line: "Chart, 3 of 11." */
 
 import { getActive } from "../profiles.js";
-import { cardLayout, arrangeCard, chartInput, partOn, writeCardPreset, writeCardPart, writeCardOrder, writeCardHead, writeCardChart, PART_NAMES, PRESET_NAMES } from "../util/results-layout.js";
+import { cardLayout, arrangeCard, chartInput, partOn, writeCardPreset, writeCardPart, writeCardOrder, writeCardHead, writeCardChart, writeCardSection, hiddenSections, SECTIONS, PART_NAMES, PRESET_NAMES } from "../util/results-layout.js";
 import { mountRunDetail } from "../stats/run-detail.js";
 import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
@@ -166,6 +166,8 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
       if (!el) continue;
       if (el.type === "checkbox") el.checked = !!layout.chart[k]; else el.value = layout.chart[k];
     }
+    const hidden = hiddenSections(prefs());
+    for (const id of SECTIONS) { const box = document.getElementById(`pref-cardSection-${id}`); if (box) box.checked = !hidden.includes(id); }
     syncMoves();
     drawPreview(layout);
   }
@@ -188,6 +190,10 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
     const id = r.dataset.part;
     const box = document.getElementById(`pref-cardShow-${id}`);
     on(box, "change", () => after(writeCardPart(id, box.checked)));
+  }
+  for (const id of SECTIONS) {
+    const box = document.getElementById(`pref-cardSection-${id}`);
+    on(box, "change", () => after(writeCardSection(id, box.checked)));
   }
   for (const [id, k] of Object.entries(CHART_CONTROLS)) {
     const el = document.getElementById(id);

@@ -157,7 +157,7 @@ const firstScreen = (p) => p.evaluate(() => {
     accText: (metric("accuracy")?.querySelector(".results__value") || {}).textContent,
     rawText: (metric("raw speed")?.querySelector(".results__value") || {}).textContent,
     errText: (metric("time")?.querySelector(".results__value") || {}).textContent,
-    inDetails: (() => { const row = document.getElementById("results-errors-row"); return row ? { first: row === document.querySelector("#results-detail > .results__row"), text: row.textContent.replace(/\s+/g, " ").trim() } : null; })(),
+    inDetails: (() => { const row = document.getElementById("results-errors-row"); return row ? { first: row === document.querySelector('#results-detail [data-section="words"] .results__row'), text: row.textContent.replace(/\s+/g, " ").trim() } : null; })(),
     /* The offer of an account under a good run (release 106, accounts
        on, signed out, once a week) is not the card's own: the card is
        measured above it. */
@@ -255,20 +255,25 @@ for (const size of [
   chk(/^\d+\.\d\d$/.test(s.speedText || "") && /^\d+\.\d%$/.test(s.accText || "") && /^\d+\.\d\d$/.test(s.rawText || "") && /^(\d+ min )?\d+(\.\d)?s$|^\d+ min$|^\d+ h/.test(s.errText || ""),
     `A. ${size.name}: speed and raw speed to two places, accuracy to one (Show decimals, on by default), and time read as numbers (time in the site's own format)`, JSON.stringify([s.speedText, s.accText, s.rawText, s.errText]));
   /* Release 201 (the owner's approval of 28 November 2026): time takes
-     mistakes' place under the speed; Mistakes is the first row of More about this run.
+     mistakes' place under the speed; Mistakes is the first row of the Words section of More about this run.
      Since release 256 it says how many were fixed, after a comma a
      screen reader hears: "1 mistake, 1 fixed". */
-  chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ mistakes?(, \d+ fixed)?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of More about this run`, JSON.stringify(s.inDetails));
+  chk(!!s.inDetails && s.inDetails.first && /^Mistakes \d+ mistakes?(, \d+ fixed)?$/.test(s.inDetails.text), `A. ${size.name}: Mistakes is the first row of the Words section of More about this run`, JSON.stringify(s.inDetails));
   chk(s.cardH <= s.vh, `B. ${size.name}: with Details closed the card (above any offer of an account) is no taller than the window`, `${Math.round(s.cardH)} of ${s.vh}`);
   chk(s.detailsOpen === false && s.detailsDrawn === false, `E. ${size.name}: Details is closed for a new visitor`, JSON.stringify([s.detailsOpen, s.detailsDrawn]));
 
+  /* The achievements are part of the Earned section of More about this
+     run (December 7, 2026): their count is in the earned line on the face,
+     and the list is under it, in the section. */
   const ach = await p.evaluate(async () => {
     const d = document.getElementById("tt-achievements");
     const { ACHIEVEMENTS } = await import("/assets/js/engine/achievements.js");
+    const line = document.getElementById("tt-coins");
     return {
       present: !!d,
-      open: d ? d.open : null,
-      line: d ? d.querySelector("summary").textContent.trim() : null,
+      inSection: !!(d && d.closest('#tt-results-details .results__section[data-section="earned"]')),
+      onFace: !!(d && d.closest(".results__head, .results__parts > :not(#tt-results-details)")),
+      line: line ? line.textContent.replace(/\s+/g, " ").trim() : null,
       names: d ? [...d.querySelectorAll(".results__achievement-name")].map((e) => e.textContent.trim()) : [],
       catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
       /* The first entry for an id, as the card's byId() reads it: a few
@@ -277,18 +282,24 @@ for (const size of [
     };
   });
   const held1 = await achievementsHeld(p);
-  chk(ach.present && ach.open === false, `C. ${size.name}: a first run's new achievements are one closed line`, JSON.stringify([ach.present, ach.open]));
-  const n = Number((ach.line || "").match(/^(\d+) new achievements?$/)?.[1]);
-  chk(n > 0 && n === ach.names.length, `C. ${size.name}: the line reads "N new achievements" and opens to N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
+  chk(ach.present && ach.inSection && !ach.onFace, `C. ${size.name}: a first run's new achievements are listed in the Earned section, not on the card's face`, JSON.stringify([ach.present, ach.inSection, ach.onFace]));
+  const n = Number((ach.line || "").match(/(\d+) achievements?\.$/)?.[1]);
+  chk(n > 0 && n === ach.names.length, `C. ${size.name}: the earned line reads "N achievements" and the section lists N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
   chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
   const names = (ids) => new Set(ids.map((id) => ach.nameOf[id]).filter(Boolean));
   const held1Names = names(held1);
   chk(ach.names.every((nm) => held1Names.has(nm)), `C. ${size.name}: each listed achievement is one this profile now holds`,
     JSON.stringify(ach.names.filter((nm) => !held1Names.has(nm))));
-  await p.click("#tt-achievements > summary");
-  const achOpen = await p.evaluate(() => [...document.querySelectorAll("#tt-achievements .results__achievement")].filter((e) => e.checkVisibility()).length);
-  chk(achOpen === n, `C. ${size.name}: pressed, the line shows the ${n} it counts`, String(achOpen));
-  await p.click("#tt-achievements > summary");
+  /* The line's link opens More about this run at Earned and moves focus
+     to its heading. */
+  const closedAtFirst = await p.evaluate(() => [...document.querySelectorAll(".results__section")].every((s) => !s.open));
+  chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed`, closedAtFirst);
+  const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.textContent.trim(), line: document.getElementById("tt-coins").textContent.trim(), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
+  chk(control.tag === "BUTTON" && control.text === control.line.replace(/\s+/g, " ") && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
+  await p.click(".results__earned-link");
+  const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement")].filter((e) => e.checkVisibility()).length }));
+  chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === n, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and the ${n} show`, JSON.stringify(linked));
+  await p.evaluate(() => { document.getElementById("tt-results-details").open = false; });
 
   const pb = await p.evaluate(() => {
     const card = document.getElementById("tt-results");
@@ -377,7 +388,7 @@ for (const size of [
   const newNames = names(held2.filter((id) => !held1.includes(id)));
   chk(r2.names.every((nm) => newNames.has(nm) && !held1Names.has(nm)),
     `C. ${size.name}: a later run lists only achievements it earned, none held before it`, JSON.stringify(r2.names));
-  chk(!(await p.$("#tt-achievements")) || r2.names.length > 0, `C. ${size.name}: no achievements line without an achievement`);
+  chk(!(await p.$("#tt-achievements")) || r2.names.length > 0, `C. ${size.name}: no achievements list without an achievement`);
   await p.click("#tt-results-details > summary");
   chk(await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.resultDetailsOpen === false),
     `E. ${size.name}: closing it is remembered too`);

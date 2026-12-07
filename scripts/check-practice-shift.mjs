@@ -25,6 +25,14 @@
      E. Fewer parts: a variant has at most one line above its text (the
         title), the way back is in the test bar, and the rest is in one
         caption under the text.
+     F. The results card holds still after it shows (the owner, December
+        7, 2026), above all when the run sets a personal best with the
+        effects on: a first 15-second test, the CPU four times slower, on
+        a phone and a computer. With accounts, the board's, the site's
+        and the percentile's answers are held back about 1.5 seconds. From
+        the moment the card shows until four seconds after the last late
+        answer, the layout shifts add up to at most 0.01, and the speed
+        does not move by more than a pixel.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-practice-shift.mjs
           (npm run practice-shift; needs _site served, an OG_SKIP=1 build is fine) */
@@ -95,9 +103,11 @@ async function customPath(p) {
 }
 
 const browser = await chromium.launch();
+/* SHIFT_ONLY=F runs only the results card's state while it is worked on. */
+const only = process.env.SHIFT_ONLY || "";
 
 /* ── A, B, C ───────────────────────────────────────────────────── */
-for (const [vpName, vp] of [["phone", PHONE], ["computer", DESK]]) {
+for (const [vpName, vp] of only && only !== "ABC" ? [] : [["phone", PHONE], ["computer", DESK]]) {
   console.log(`\nA and B. On a ${vpName}`);
   for (const [name, path0] of VARIANTS) {
     const ctx = await browser.newContext(vp);
@@ -201,7 +211,7 @@ const read = (p) => p.evaluate(() => {
     text: [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""),
   };
 });
-for (let [name, path, wantText] of [
+for (let [name, path, wantText] of only && only !== "DE" ? [] : [
   ["a lesson", "/practice/?lesson=9", false],
   ["a lesson that sets its text", "/practice/?lesson=150", true],
   ["a challenge", "/practice/?challenge=sprint&mode=time&duration=60", false],
@@ -250,6 +260,85 @@ for (let [name, path, wantText] of [
     else chk(late.backInBar && /^Back to /.test(late.back), `E. ${name} on a ${vpName}: the way back is in the test bar`, late.back);
     chk(late.captionUnder === true, `E. ${name} on a ${vpName}: the rest is one caption under the text`, late.caption);
   }
+}
+
+/* ── F ─────────────────────────────────────────────────────────── */
+console.log("\nF. The results card, a personal best with effects");
+for (const [vpName, vp] of only && only !== "F" ? [] : [["phone", PHONE], ["computer", DESK]]) {
+  const ctx = await browser.newContext({ ...vp, serviceWorkers: "block" });
+  await ctx.addInitScript(OBSERVE);
+  await ctx.addInitScript(() => {
+    /* When the card shows, and where the speed stands from then on. */
+    window.__shown = 0; window.__tops = [];
+    const loop = () => {
+      const card = document.getElementById("tt-results");
+      if (card && !card.hidden && !card.hasAttribute("data-guard")) {
+        if (!window.__shown) window.__shown = performance.now();
+        const t = card.querySelector(".results__title");
+        if (t) { const y = Math.round((t.getBoundingClientRect().top + scrollY) * 10) / 10; if (!window.__tops.length || window.__tops[window.__tops.length - 1] !== y) { window.__tops.push(y); window.__topAt = (window.__topAt || []).concat(Math.round(performance.now() - window.__shown)); } }
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+  });
+  const replies = [];
+  let answer = 0;
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/?mode=time&duration=15", { waitUntil: "load", timeout: 60000 });
+  const api = await p.evaluate(() => { const m = document.querySelector('meta[name="gt-api"]'); return m ? m.getAttribute("content") : ""; });
+  if (api) {
+    const origin = new URL(api).origin;
+    /* The account service answers every question about a first test
+       late, as a slow connection does: the day's count of personal
+       bests, the site's totals and the board's spread. */
+    await ctx.route((u) => u.origin === origin, async (route) => {
+      const url = new URL(route.request().url());
+      const cors = { "Access-Control-Allow-Origin": "*" };
+      if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { ...cors, "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "*" } });
+      await new Promise((r) => setTimeout(r, 1500));
+      replies.push(Date.now());
+      let body = {};
+      if (/\/totals\/pb$/.test(url.pathname)) body = { day: "x", pb: 42 };
+      else if (/\/spread$/.test(url.pathname)) body = { total: 400, bands: Array.from({ length: 20 }, (_, i) => [i * 10, 20]) };
+      else if (/\/totals\/run$/.test(url.pathname)) body = { ok: true };
+      await route.fulfill({ status: 200, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+    });
+  }
+  await p.reload({ waitUntil: "load", timeout: 60000 });
+  await ready(p);
+  const cdp = await ctx.newCDPSession(p);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const target = await p.evaluate(() => window.__tt.target);
+  const text = Array.isArray(target) ? target.join(" ") : String(target);
+  await p.click("#tt-text", { position: { x: 12, y: 12 } }).catch(() => {});
+  const end = Date.now() + 17000;
+  for (let i = 0; Date.now() < end && i < text.length; i++) {
+    if (await p.evaluate(() => { const c = document.getElementById("tt-results"); return !!c && !c.hidden; })) break;
+    await p.keyboard.type(text[i], { delay: 70 });
+  }
+  await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 });
+  /* Until four seconds after the last late answer (at least six seconds). */
+  const t0 = Date.now();
+  while (Date.now() - t0 < 6000 || (replies.length && Date.now() - Math.max(...replies) < 4000)) await p.waitForTimeout(250);
+  const got = await p.evaluate(() => {
+    const after = window.__ls.filter((e) => e.t >= window.__shown - 2);
+    const tops = window.__tops;
+    return {
+      shown: Math.round(window.__shown), pb: !!document.querySelector("#tt-results .results__pr"),
+      fx: !!document.querySelector("#tt-results .results__fx, .fx-best"),
+      late: [...document.querySelectorAll("#tt-percentile, #tt-not-alone")].map((n) => n.textContent.trim()),
+      shifts: after, move: tops.length ? Math.max(...tops) - Math.min(...tops) : -1, steps: tops.map((y, i) => `${y}@${(window.__topAt || [])[i]}ms`).join(" "),
+    };
+  });
+  const s = sum(got.shifts);
+  chk(got.pb, `F. ${vpName}: the run set a personal best`, JSON.stringify({ pb: got.pb, replies: replies.length }));
+  if (api) chk(got.late.length === 2 && got.late.some((t) => /others? .*personal best today/.test(t)) && got.late.some((t) => /^Faster than/.test(t)), `F. ${vpName}: the late lines did arrive`, JSON.stringify(got.late));
+  chk(s <= 0.01, `F. ${vpName}: the card shifts at most 0.01 from showing to the last late answer`, `${s.toFixed(4)} ${top(got.shifts)}${api ? ` (${replies.length} late answers)` : " (no accounts)"}`);
+  chk(got.move >= 0 && got.move <= 1, `F. ${vpName}: the speed does not move by more than a pixel`, `${got.move}px: ${got.steps}`);
+  chk(errs.length === 0, `F. ${vpName}: no page errors`, errs.join(" | "));
+  await ctx.close();
 }
 
 await browser.close();

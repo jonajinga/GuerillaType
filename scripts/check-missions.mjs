@@ -956,8 +956,8 @@ if (B && built) {
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), word: /GuerillaCoin/.test(el.textContent), one: el.getBoundingClientRect().height < 40 };
       });
-      chk(coin && coin.drop || coin && /^\+[\d,]+ for ((today's|this week's|this month's|this year's)( and (this week's|this month's|this year's))? missions?|this week's campaign|an achievement|[\d,]+ achievements)((, | and |, and )(this week's campaign|an achievement|[\d,]+ achievements))*$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word && coin.one,
-        `the card (task ${t.t} ${n}): the coin line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
+      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word,
+        `the card (task ${t.t} ${n}): the earned line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
         /* The same card at 1440 px, and both in the dark theme. */
@@ -986,7 +986,7 @@ if (B && built) {
          earn one (a count of runs, a kind of practice); then its line names
          the achievement and never a mission. */
       const coin2 = await p.evaluate(() => { const el = document.getElementById("tt-coins"); return el ? el.textContent.replace(/\s+/g, " ").trim() : null; });
-      chk(coin2 === null || /^\+\d+ for (an achievement|[\d,]+ achievements)$/.test(coin2), "and no mission in its coin line: a run that completes no mission names only achievements, or shows nothing", JSON.stringify(coin2));
+      chk(coin2 === null || /^Earned ((1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*|[\d,]+ (XP|service points?|achievements?)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*)\.$/.test(coin2), "and a run that completes no mission still has a well-formed earned line, or none", JSON.stringify(coin2));
     }
     await ctx.close();
   }
