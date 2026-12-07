@@ -38,10 +38,8 @@ body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-
    0.631em at 400, 0.660em at 600 and 0.674em at 700. */
 .page__head h1{margin-bottom:var(--space-3);max-width:14.51em;margin-inline:auto}
 .page__title{margin-bottom:var(--space-3)}
-.page__subtitle{font-family:var(--font-body);color:var(--fg-1);font-size:var(--fs-500);margin:var(--space-3) auto 0;max-width:32.8em;line-height:1.5;font-weight:var(--fw-regular)}
-.page__hint{color:var(--fg-2);font-size:var(--fs-300);max-width:32.8em;margin:var(--space-2) auto 0;font-family:var(--font-sans)}
 .page__head--left{text-align:left}
-.page__head--left h1,.page__head--left .page__subtitle,.page__head--left .page__hint{margin-inline:0}
+.page__head--left h1{margin-inline:0}
 .practice-shell{width:100%;max-width:var(--max-width);margin-inline:auto;padding:var(--space-3) var(--gutter)}
 .section{padding-block:var(--space-6)}
 .section--tight{padding-block:var(--space-4)}
@@ -86,5 +84,4 @@ body:is([data-page="library"],[data-page="poetry"],[data-page="parables"],[data-
    plans/app.md 3 to 5), folded in from look.css on 1 November. */
 .page__head{margin-bottom:var(--space-6);padding-bottom:var(--space-5)}
 .page__head h1:last-child{margin-bottom:0}
-.page__head .lessons-reading{margin-top:var(--space-2)}
 .page__head{border-bottom-color:var(--rule-soft)}

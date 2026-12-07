@@ -23,6 +23,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - With one placed, spring petals and autumn leaves thin to one in three, so the fullest outside stays under 1,600 elements in every season (1,525 at most at the Bungalow, 1,223 at headquarters).
 - Yard things the house, a bush, the pine or the flag covered were moved: the Bungalow's swing and signpost to the lawn west of the birch, its rain barrel against the south wall; headquarters' swing and signpost to the west lawn by the stump. Nothing in the new outside moves, so the bead curtain, bell, fire ring and swing stand still there.
 - The outside's spots spread so that no two 44 px touch areas overlap at 390 or 1280 px; at 390 px the flag's spot had covered the Door's. The Door, flag and Yard dots stand a little apart from their things, and the Roof's moves west. check-quarters, section M, checks every pair, presses each with a real click, and checks each of the 15 alone at steps 3 and 5; check-quarters-house A5 counts every combination; check-quarters-perf adds the fullest Bungalow (178 ms from the chunk to painted at 4x slowdown).
+## Release 337: Your rank in line with your name (2026-12-07)
+
+- The owner, on a screenshot of the picture menu (2026-12-07): "align the text and/or make the rank more prominent". The rank's line began with its 16 px insignia, which set the rank's words in from the codename below. The picture menu now draws the insignia as the patch on the picture (fillDisc with patch true, signed in or out), removes the inline mark from the rank line, and sets the rank's name in semibold. Still one insignia per person (release 252); check-one-insignia now expects the patch there.
+- global.css was 45,125 bytes compressed on main, over theme-grid's 44 KB cap (no release since 331 ran theme-grid). Removed rules no page uses: .page__subtitle, .page__hint, .lessons-reading, .h-display, .stack-lg, .grid-2 to .grid-4, .checkbox-grid, and components/profile-switcher.css whole (the switcher went with the Settings rework). About 270 bytes compressed.
 
 ## Release 336: Grades and new insignia (2026-12-07)
 

@@ -53,8 +53,7 @@ chk(/export function fillDisc\(el, handle, pic, rankNo, worn, \{ patch = true \}
 const off = {
   "src/assets/js/pages/leaderboards-boot.js": /paintDisc\(sheet\.disc, e, \{ patch: false \}\)/,
   "src/assets/js/pages/leaderboards-time-skill.js": /fillDisc\(disc, e\.handle, picOf\(e\), e\.rankNo, undefined, \{ patch: false \}\)/,
-  "src/assets/js/picture-menu-card.js": /\{ patch: !handle \}/,
-  "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| !plateShown\(head\) \}/,
+    "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| !plateShown\(head\) \}/,
   "src/assets/js/pages/u-boot.js": /fillDisc\(\$\("u-disc"\), data\.handle, data\.pic, data\.rankNo, undefined, \{ patch: false \}\)/,
   "src/assets/js/social/run-who.js": /\{ patch: !rank \}/,
   "src/assets/js/social/run-by.js": /fillDisc\(box\.querySelector\("\[data-person-disc\]"\), by, pic, rk, undefined, \{ patch: false \}\)/,
@@ -216,7 +215,9 @@ if (!B) {
       if (!API) continue;
 
       /* The picture menu's head (with accounts only): signed in, the
-         rank before the codename and no patch. */
+         insignia is the patch on the picture, and the rank's name, with
+         no mark of its own, lines up with the codename (owner, December
+         7, 2026). */
       {
         const { ctx, p } = await open("/privacy/", { width, theme });
         await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
@@ -225,7 +226,7 @@ if (!B) {
         await p.waitForSelector("[data-pm-card][data-painted]", { timeout: 5000 }).catch(() => {});
         await p.waitForTimeout(350);
         const rows = await count(p, "[data-pm-card]", "Scout");
-        chk(one(rows) && rows[0].kinds === "inline" && named(rows), `the picture menu's head (${at}): one insignia, before the codename, and no patch on the picture`, JSON.stringify(rows));
+        chk(one(rows) && rows[0].kinds === "patch" && named(rows), `the picture menu's head (${at}): one insignia, the patch on the picture, and none before the rank's name`, JSON.stringify(rows));
         await shot(p, `picture-menu-${width}-${theme}`);
         await ctx.close();
       }
