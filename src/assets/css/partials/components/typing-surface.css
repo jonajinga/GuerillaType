@@ -721,10 +721,14 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    makes the move glide. Three speeds, and "off" (no attribute) keeps
    the instant jump. The transition is on the compositor-unfriendly
    left/top rather than transform because the renderer owns transform
-   for the tape slide; at one element the cost is nil. */
-html[data-caret-smooth="fast"] .tt-caret{transition:left 60ms linear, top 60ms linear}
-html[data-caret-smooth="medium"] .tt-caret{transition:left 110ms ease-out, top 110ms ease-out}
-html[data-caret-smooth="slow"] .tt-caret{transition:left 180ms ease-out, top 180ms ease-out}
+   for the tape slide; at one element the cost is nil.
+   Each glide is shorter than the time between two keys inside a word
+   at a good pace (about 100 ms at 60 wpm): a longer glide began again
+   at every key before it had arrived, so the cursor trailed the text
+   (owner, December 7, 2026). */
+html[data-caret-smooth="fast"] .tt-caret{transition:left 40ms ease-out, top 40ms ease-out}
+html[data-caret-smooth="medium"] .tt-caret{transition:left 70ms ease-out, top 70ms ease-out}
+html[data-caret-smooth="slow"] .tt-caret{transition:left 120ms ease-out, top 120ms ease-out}
 html[data-caret-smooth] .tt-caret.tt-caret--trail{transition:none}
 /* Reduced motion: base.css cuts every transition to .01ms, so the
    glide (on by default) is already an instant jump there. */

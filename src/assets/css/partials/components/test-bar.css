@@ -706,7 +706,7 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
 
 /* The thin progress line under the text, while a run is going. */
 .tt-progress{box-sizing:border-box;height:2px;margin:var(--space-2) auto 0;max-width:var(--tt-col, var(--typing-max-width, none));padding-inline:var(--tt-inset, 0px);background:transparent;overflow:hidden}
-.tt-progress__fill{width:0;height:100%;background:var(--accent);transition:width 120ms linear}
+.tt-progress__fill{width:100%;height:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform 120ms linear}
 .tt-stage:not([data-state="running"]) .tt-progress{visibility:hidden}
 
 /* ---- The results card takes the text's place ---- */

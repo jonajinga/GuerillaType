@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 999: Typing without lag (2026-12-07)
+
+- The owner reported heavy lag at 60 wpm in every mode: the cursor and the ghost cursor fell behind the letters. Measured in a browser slowed four times: every frame restyled about 880 elements, because the engine wrote the timer's label (and, in most modes, its number) and the progress line's width on every animation frame whether or not they had changed. Now each live figure is written only when its text changes, and the progress line moves by a transform in steps of a tenth of a percent. Style work over the same typing fell from about 4 seconds to 0.3; frames over 50 ms fell from 113 to 8, and keydown-to-paint at the median from 96 ms to 24 ms.
+- bg-sound-ui.js asked for the active profile's preferences on each keydown and beforeinput (whether the first key starts background sound), parsing the whole stored profile each time; with 3,000 runs that cost about 630 ms over 80 keys at 4x. It now keeps the parsed preferences until the stored profiles or the active profile change.
+- The cursor's glide speeds were 60, 110 and 180 ms; at 60 wpm the keys inside a word come under 100 ms apart, so the default glide never arrived. They are now 40, 70 and 120 ms, ease-out. check-look and check-settings-effects pin the new values.
+
 ## Release 332: The longest books, lighter (2026-12-07)
 
 A book page wrote every chapter's name twice: in the page's data (`BOOK.chapters`, which the reader needs) and as the options of the chapter list under the page. Bierce's poems (929 chapters) came to 243 KB and Les Misérables to 226 KB in the build with accounts, against the book pages' budget of 224 KB (`check-book-reader`).
