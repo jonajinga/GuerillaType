@@ -116,7 +116,7 @@ function mineRows(mine) {
     const b = document.createElement(m.made ? "button" : "a");
     b.className = "btn";
     if (m.made) { b.type = "button"; b.textContent = "Copy link"; b.addEventListener("click", () => copyOwn(m.code)); }
-    else { b.href = t.href; b.textContent = "Type it"; }
+    else { b.href = t.href; b.textContent = "Type"; }
     row.append(b);
     return row;
   }));

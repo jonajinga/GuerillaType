@@ -263,7 +263,7 @@ console.log("\n## H. Loose ends of release 311: a race left, the dispatcher's ti
   chk(/sentences\(service\.text, service\.line\)/.test(read("src/assets/js/games/shell.js")), "a game's last screen says it");
   chk(/res\._serviceText = got\.text/.test(read("src/assets/js/share/ghost.js")) && /id="tt-service-points"/.test(read("src/assets/js/share/ghost.js")), "a race says it");
   chk(/sentences\(svc\.text, svc\.line\)/.test(read("src/assets/js/pages/dispatcher.js")) && /id="dispatcher-service"/.test(read("src/dispatcher.njk")), "a dispatcher call says it");
-  chk(/headLine\(t\.week\.pts, t\.all\.pts\)/.test(read("src/assets/js/pages/you-head.js")) && /href="\/stats\/#service" data-you-service/.test(read("src/_includes/partials/you/header.njk")), "the You page's head links this week's and all time's to Stats' Service section");
+  chk(/headLine\(t\.week\.pts, t\.all\.pts\)/.test(read("src/assets/js/pages/you-head.js")) && /href="\/stats\/#service-points" data-you-service/.test(read("src/_includes/partials/you/header.njk")), "the You page's head links this week's and all time's to Stats' Service section");
   chk(/weekLine\(t\.week\.pts\)/.test(read("src/assets/js/picture-menu-card.js")) && /data-pm-service/.test(read("src/_includes/partials/nav/picture-menu.njk")), "your picture's menu has this week's points");
   chk(/paintService\(data\.service, sh\)/.test(read("src/assets/js/pages/u-boot.js")) && /data-pub-part="service"/.test(read("src/you-page.njk")) && /Show my service points/.test(read("src/privacy.md")), "the public page paints them, with a switch the privacy page names");
   chk(/<meta name="generator" content="Eleventy">/.test(read("src/_includes/layouts/base.njk")), "every page's head says Eleventy generated it");
@@ -369,12 +369,12 @@ if (B && built) {
       chk(s.next === "1,800 service points to the next milestone (+20 coins)." && s.share === "0.5", "the next milestone and its bar", JSON.stringify([s.next, s.share]));
     }
     chk(s.wide <= 0, `no sideways scroll at ${width} px`, String(s.wide));
-    const c = await cut(p, "#service");
+    const c = await cut(p, "#service-points");
     chk(!c.length, `nothing cut off at ${width} px`, c.join(" | "));
     if (SHOTS) {
-      await p.locator("#service").scrollIntoViewIfNeeded().catch(() => {});
+      await p.locator("#service-points").scrollIntoViewIfNeeded().catch(() => {});
       await sleep(300);
-      await p.locator("#service").screenshot({ path: join(SHOTS, `stats-service-${API ? "on" : "off"}-${width}.png`) }).catch((e) => console.log("  (shot failed)", String(e).slice(0, 120)));
+      await p.locator("#service-points").screenshot({ path: join(SHOTS, `stats-service-${API ? "on" : "off"}-${width}.png`) }).catch((e) => console.log("  (shot failed)", String(e).slice(0, 120)));
     }
     await ctx.close();
   }
@@ -394,7 +394,7 @@ if (B && built) {
       const a = document.querySelector("[data-you-service]"), r = a.getBoundingClientRect();
       return { text: a.textContent, href: a.getAttribute("href"), shown: r.width > 0 && r.height >= 24, hasRuns: head.hasAttribute("data-runs"), wide: document.documentElement.scrollWidth - innerWidth };
     });
-    chk(h.text === "5,400 service points this week, 9,050 all time" && h.href === "/stats/#service", "the You page's head says this week's points and all time's, and links to Stats' Service section", JSON.stringify(h));
+    chk(h.text === "5,400 service points this week, 9,050 all time" && h.href === "/stats/#service-points", "the You page's head says this week's points and all time's, and links to Stats' Service section", JSON.stringify(h));
     chk(h.hasRuns ? h.shown : true, "and it is drawn with the head's numbers", JSON.stringify(h));
     chk(h.wide <= 0, "with no sideways scroll", String(h.wide));
     if (API) {
@@ -404,7 +404,7 @@ if (B && built) {
         const el = document.querySelector("[data-pm-service]");
         return { text: el.textContent, hidden: el.closest("[data-pm-service-row]").hidden, href: el.getAttribute("href") };
       });
-      chk(m.text === "5,400 service points this week" && !m.hidden && m.href === "/stats/#service", "your picture's menu says this week's points", JSON.stringify(m));
+      chk(m.text === "5,400 service points this week" && !m.hidden && m.href === "/stats/#service-points", "your picture's menu says this week's points", JSON.stringify(m));
       await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.service = {}; pr.serviceLast = null; return pr; }); const mod = await import("/assets/js/picture-menu-card.js"); mod.paintCard(); });
       chk(await p.evaluate(() => document.querySelector("[data-pm-service-row]").hidden), "and says nothing before there are any");
     } else chk(!(await p.$("[data-pm-service]")), "a build without accounts has no picture menu card");

@@ -865,8 +865,8 @@ function listItem({ name, href, board: b, total, leader, me, figs }) {
     const empty = figs && !(total > 0);
     go.className = `btn ${empty ? "btn--primary" : ""} btn--small lb-list__go`.replace(/\s+/g, " ");
     go.href = runHref(b);
-    go.textContent = empty ? "Take 1st place" : "Start";
-    go.setAttribute("aria-label", `${empty ? "Take 1st place" : "Start"}: ${boardName(b)}`);
+    go.textContent = empty ? "Take 1st place" : "Type";
+    go.setAttribute("aria-label", `${empty ? "Take 1st place" : "Type"}: ${boardName(b)}`);
     li.appendChild(go);
   }
   return li;
