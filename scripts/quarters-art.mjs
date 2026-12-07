@@ -35,7 +35,7 @@
 // tones under a theme whose mode is dark.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -47,6 +47,11 @@ export const ISO_GZIP_MAX = 120 * 1024;
 /* The keyboards on the desk and the pets in their places load as chunks of their own, only when the house shows
    them (plans/wq10-phase6.md), each with a limit of its own. */
 export const ISO_KEYBOARDS_MAX = 16 * 1024, ISO_PETS_MAX = 32 * 1024;
+/* Field's outside (plans/wq10-phase7-outside.md) is fetched only when the outside shows the field quarters at a step that
+   has the new drawing. It is two groups of files, each with a limit of its own (the measured size and 15 percent, at
+   most 40 KB): the nature kit, which every later kind's outside draws with too, and the rest (the scene's library, the
+   two outsides, the headquarters' rooms and deck). The page asks only for the files a step's outside draws with. */
+export const ISO_OUTSIDE_NATURE_MAX = 16 * 1024, ISO_OUTSIDE_FIELD_MAX = 40 * 1024;
 export const CATALOG_JS = join(ROOT, "src/assets/js/engine/quarters-catalog.js");
 export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
 
@@ -86,6 +91,16 @@ export const ISO_KEYBOARDS = ["desk-keyboards"];
 export const ISO_PETS = ["birds", "coats", "homes", "index", "lib", "quad", "small"];
 const KEYBOARDS_SWAPS = [["../../tokens.mjs", "../../art/art-tokens.js"]];
 const PETS_SWAPS = [["../kit.mjs", "../kit.js"], ["../hero.mjs", "../hero.js"]];
+/* Field's outside: the modules the Bungalow's and Field headquarters' outsides draw with (art/quarters/iso/scene,
+   scene-hq and the nature kit), written under iso/art/outside/ with the same folders. Their imports are found by
+   resolving each one against the art's own folder: a module of the core goes to its copy in iso/art/, the kit's tokens
+   and the og picture file to the site's own, a module of this chunk to its own copy, and the two modules that reach the
+   figures or the inside house (paint-hq and inside) to a small site module, iso/outside-site.js, that holds the two
+   things the outside takes from them. An import that resolves to anything else stops the build. */
+export const ISO_OUTSIDE_FIELD = ["nature", "scene/lib", "scene/props", "scene/outside", "scene-hq/deck", "scene-hq/doors", "scene-hq/hq-lib", "scene-hq/room-hq", "scene-hq/outside-hq"];
+export const OUTSIDE_SITE = join(ROOT, "src/assets/js/quarters/iso/outside-site.js");
+const CORE_OF_ISO = new Set(ISO_SOURCES);
+const OUTSIDE_SHIMMED = new Set(["scene-hq/paint-hq", "scene/inside"]);
 /* The drawings measure their own text with Node's Buffer; the browser has none. */
 const BYTE_LEN = "const ByteLen = (s) => new TextEncoder().encode(s).length;\n";
 
@@ -149,6 +164,130 @@ function isoModule(from, swaps, nested = false) {
 export function isoFiles() {
   const out = {};
   for (const name of ISO_SOURCES) out[name + ".js"] = isoModule(`quarters/iso/${name}.mjs`, ISO_OUTSIDE);
+  return out;
+}
+/* Field's outside uses a part of each of these modules (the nature kit has twenty-odd kinds and the outside draws
+   fourteen; scene/lib and hq-lib carry the inside's figures and fade boxes). The copy keeps what a module of the chunk
+   or the site's own outside.js asks for (OUTSIDE_ENTRY) and what those declarations call, over and over until nothing
+   changes, so the palm, the willow, the dune and the inside's own helpers stay on the art branch. A module that starts
+   using another name just finds it kept, since asking is how a name is kept; the check draws every season and step. */
+const OUTSIDE_ENTRY = {
+  "scene/lib": ["tokens", "cssDecl", "usedNames"],
+  "scene/outside": ["buildOutside", "paintOutside", "flagAt", "SEASONS"],
+  "scene-hq/outside-hq": ["buildOutside", "paintOutside", "flagAt", "SEASONS", "YARD_CSS"],
+};
+const DECL = /^(export )?(async )?(function|const|let|class) ([\w$]+)/;
+function parseChunks(src) {
+  const lines = src.split("\n"), chunks = [];
+  let cur = null;
+  for (const l of lines) {
+    const m = l.match(DECL);
+    if (m) { cur = { text: l, name: m[4], exp: !!m[1], fixed: false }; chunks.push(cur); }
+    else if (/^[A-Za-z_$]/.test(l)) { cur = { text: l, name: null, exp: false, fixed: true }; chunks.push(cur); }
+    else if (cur) cur.text += "\n" + l;
+    else chunks.push((cur = { text: l, name: null, exp: false, fixed: true }));
+  }
+  return chunks;
+}
+/* The code of a chunk without the text of its strings and templates (the expressions inside a template's ${} stay), so
+   a word in a string is not taken for a name. Regular expressions are not looked for: none in these modules holds a quote. */
+function codeOnly(src) {
+  let out = "", i = 0;
+  const stack = [];                       // "`" while in a template's text, "{" in code inside ${}
+  let mode = "code";
+  while (i < src.length) {
+    const c = src[i];
+    if (mode === "code") {
+      if (c === '"' || c === "'") { const q = c; i++; while (i < src.length && src[i] !== q) i += src[i] === "\\" ? 2 : 1; i++; out += '""'; continue; }
+      if (c === "`") { mode = "tpl"; i++; continue; }
+      if (c === "{") stack.push("{");
+      if (c === "}") { if (stack.length && stack[stack.length - 1] === "${") { stack.pop(); mode = "tpl"; i++; out += " "; continue; } stack.pop(); }
+      out += c; i++;
+    } else {
+      if (c === "\\") { i += 2; continue; }
+      if (c === "`") { mode = "code"; i++; continue; }
+      if (c === "$" && src[i + 1] === "{") { stack.push("${"); mode = "code"; i += 2; out += " "; continue; }
+      i++;
+    }
+  }
+  /* an object's keys are not names */
+  return out.replace(/([{,]\s*)[\w$]+(\s*:)/g, "$1k$2");
+}
+/* a name by itself: not part of a longer name and not a property after a single dot (a spread's three dots are fine) */
+const wordRe = (n) => new RegExp(`(?<![\\w$])(?<!(?<!\\.\\.)\\.)${n.replace(/\$/g, "\\$")}(?![\\w$])`, "g");
+/* the names each module of the chunk takes from another, by what it still refers to */
+function asked(mods) {
+  const want = {};
+  for (const [rel, src] of Object.entries(mods)) {
+    const body = src.replace(/^import [^\n]*\n/gm, "");
+    for (const m of src.matchAll(/^import (\{[^}]*\}|\* as (\w+)) from "([^"]+)"/gm)) {
+      const dep = join(dirname(rel), m[3]).replace(/\.m?js$/, "");
+      if (!mods[dep]) continue;
+      const set = (want[dep] ||= new Set());
+      if (m[2]) for (const x of body.matchAll(new RegExp(`\\b${m[2]}\\.([\\w$]+)`, "g"))) set.add(x[1]);
+      else for (const part of m[1].slice(1, -1).split(",")) { const [from, as] = part.trim().split(/\s+as\s+/); if (from && wordRe(as || from).test(body)) set.add(from); }
+    }
+  }
+  return want;
+}
+/* An import line keeps only the names the module still refers to, and goes when none is left. */
+function dropUnusedImports(src) {
+  const body = src.replace(/^import [^\n]*\n?/gm, "");
+  return src.replace(/^import \{([^}]*)\} from ("[^"]+";?)\n?/gm, (m, names, from) => {
+    const kept = names.split(",").map((x) => x.trim()).filter((x) => x && wordRe(x.split(/\s+as\s+/).pop()).test(body));
+    return kept.length ? `import { ${kept.join(", ")} } from ${from}\n` : "";
+  });
+}
+export function shakeOutside(mods) {
+  mods = { ...mods };
+  for (let again = true; again;) {
+    again = false;
+    const want = asked(mods);
+    for (const rel of Object.keys(mods)) {
+      const keep = new Set([...(OUTSIDE_ENTRY[rel] || []), ...(want[rel] || [])]);
+      const chunks = parseChunks(mods[rel]), live = new Set(), todo = chunks.filter((c) => c.fixed || keep.has(c.name));
+      todo.forEach((c) => live.add(c));
+      while (todo.length) {
+        const text = codeOnly(todo.pop().text);
+        for (const c of chunks) if (!live.has(c) && wordRe(c.name).test(text)) { live.add(c); todo.push(c); }
+      }
+      chunks.splice(0, chunks.length, ...chunks.filter((c) => live.has(c)));
+      let next = chunks.map((c) => c.text).join("\n");
+      next = dropUnusedImports(next);
+      if (next !== mods[rel]) { mods[rel] = next; again = true; }
+    }
+  }
+  return mods;
+}
+/* One module of Field's outside. `rel` is its path under art/quarters/iso without the extension. */
+export function outsideModule(rel) {
+  const here = join("quarters/iso", rel + ".mjs");
+  let src = readFileSync(join(ART, here), "utf8");
+  const to = join(ISO_OUT_DIR, "outside", rel + ".js"), dirOut = dirname(to);
+  const relTo = (target) => { let r = relative(dirOut, target); if (!r.startsWith(".")) r = "./" + r; return r; };
+  src = src.replace(/((?:from|import\()\s*)"(\.[^"]*)"/g, (m, head, spec) => {
+    const abs = join(dirname(here), spec), isoRel = abs.startsWith("quarters/iso/") ? abs.slice("quarters/iso/".length).replace(/\.mjs$/, "") : null;
+    let target = null;
+    if (isoRel && ISO_OUTSIDE_FIELD.includes(isoRel)) target = join(ISO_OUT_DIR, "outside", isoRel + ".js");
+    else if (isoRel && CORE_OF_ISO.has(isoRel)) target = join(ISO_OUT_DIR, isoRel + ".js");
+    else if (isoRel && OUTSIDE_SHIMMED.has(isoRel)) target = OUTSIDE_SITE;
+    else if (abs === "quarters/kit.mjs") target = join(OUT_DIR, "kit.js");
+    else if (abs === "../lib/og/picture.js") target = join(ROOT, "src/assets/js/og/picture.js");
+    if (!target) throw new Error(`quarters-art: ${here} imports something the site copy does not have: ${spec}`);
+    return `${head}"${relTo(target)}"`;
+  });
+  return strip(src);
+}
+export function isoOutsideFiles() {
+  const mods = {};
+  for (const rel of ISO_OUTSIDE_FIELD) mods[rel] = outsideModule(rel);
+  const out = {};
+  for (const [rel, src0] of Object.entries(shakeOutside(mods))) {
+    let src = src0;
+    if (/\bBuffer\b/.test(src)) src = src.replace(/Buffer\.byteLength\(/g, "ByteLen(").replace(/^(import [^\n]*\n)(?!import)/m, `$1${BYTE_LEN}`);
+    if (/\bBuffer\b/.test(src)) throw new Error(`quarters-art: ${rel} still uses Buffer`);
+    out[`outside/${rel}.js`] = HEAD(join("quarters/iso", rel + ".mjs")) + src;
+  }
   return out;
 }
 /* The keyboards' chunk and the pets' chunk, by path under the iso copy's folder. */
@@ -234,6 +373,7 @@ export async function expected() {
   for (const [name, text] of Object.entries(isoFiles())) files[join(ISO_OUT_DIR, name)] = text;
   const chunks = isoChunkFiles();
   for (const set of Object.values(chunks)) for (const [name, text] of Object.entries(set)) files[join(ISO_OUT_DIR, name)] = text;
+  for (const [name, text] of Object.entries(isoOutsideFiles())) files[join(ISO_OUT_DIR, name)] = text;
   files[CATALOG_JS] = await catalogFile();
   files[CSS] = await cssFile();
   return files;
@@ -250,11 +390,19 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [what, got, max, rows] of [["keyboards", kz.total, ISO_KEYBOARDS_MAX, kz.per], ["pets", pz.total, ISO_PETS_MAX, pz.per]]) {
       if (got > max) { console.error(`quarters-art: the ${what} chunk is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
     }
+    const oAll = isoOutsideFiles(), nat = Object.fromEntries(Object.entries(oAll).filter(([n]) => n === "outside/nature.js")), rest = Object.fromEntries(Object.entries(oAll).filter(([n]) => n !== "outside/nature.js"));
+    const nz = isoSizes(nat), oz = isoSizes(rest);
+    for (const [what, got, max, rows] of [["the outside's nature kit", nz.total, ISO_OUTSIDE_NATURE_MAX, nz.per], ["Field's outside", oz.total, ISO_OUTSIDE_FIELD_MAX, oz.per]]) {
+      if (got > max) { console.error(`quarters-art: ${what} is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
+    }
+    console.log(`quarters-art: Field's outside is ${(oz.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_OUTSIDE_FIELD_MAX / 1024}) and the nature kit ${(nz.total / 1024).toFixed(1)} KB (at most ${ISO_OUTSIDE_NATURE_MAX / 1024})`);
     console.log(`quarters-art: ${Object.keys(files).length} files current; the inside is ${(z.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_GZIP_MAX / 1024}), the keyboards ${(kz.total / 1024).toFixed(1)} KB (at most ${ISO_KEYBOARDS_MAX / 1024}), the pets ${(pz.total / 1024).toFixed(1)} KB (at most ${ISO_PETS_MAX / 1024})`);
   } else {
     mkdirSync(OUT_DIR, { recursive: true });
     mkdirSync(ISO_OUT_DIR, { recursive: true });
     mkdirSync(join(ISO_OUT_DIR, "pets"), { recursive: true });
+    mkdirSync(join(ISO_OUT_DIR, "outside/scene"), { recursive: true });
+    mkdirSync(join(ISO_OUT_DIR, "outside/scene-hq"), { recursive: true });
     for (const [p, t] of Object.entries(files)) writeFileSync(p, t);
     console.log(`quarters-art: wrote ${Object.keys(files).length} files`);
   }
