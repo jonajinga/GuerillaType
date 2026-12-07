@@ -59,16 +59,27 @@ const boxOf = (pts, pad = 0) => {
 };
 
 /* The places, found in the drawing's own world (x east, y south, z up) with the renderer's projection (S = 40 pixels a
-   floor square): the way in is the door's leaf, the Door place the path before it, the Roof place the long roof, the
-   Yard place the garden bed, the Country flag its pole's cloth. A spot is at least 44 px on the page whatever its size
-   here; these are the drawing's own sizes, in units of S. */
-const S = 40;
+   floor square): the way in is the door's leaf, the Roof place the long roof west of the chimney, high enough that the
+   Country flag's name, shown above its spot, passes under its dot at 390 px. The rest stand round the way in, where they
+   are near what they name and a finger can reach each one: a spot is at least 44 px on the page (about 4.4 S across at
+   390 px), and the doorway, the path, the flag and the garden bed lie within less than that of each other there. So the
+   Door place stands on the path at its gate end and the Country flag just past its cloth's tip, both a spot's width east
+   of the way in and a spot's height apart; the Yard place stands a spot's width west of the way in, beside the garden
+   bed. No two spots' hit areas meet at 390 or 1280 px (check-quarters, section M). Sizes in units of S; the page widens
+   a spot to 44 px. */
+const S = 40, APART = 4.6 * S;
 function spotsOf(o) {
   const pj = o.R.pj;
   const door = boxOf([pj(5.25, 0.7, 0), pj(5.25, 1.7, 0), pj(5.25, 1.7, 2.1), pj(5.25, 0.7, 2.1)]);
-  const path = pj(7.2, 1.2, 0.1), roof = pj(-1.0, 2.0, 4.4), bed = pj(7.5, 4.4, 0.3), fl = o.flag;
+  const roof = pj(-3.5, 2.0, 4.4), bed = pj(7.5, 4.4, 0.3);
   const at = (id, p, w, h) => ({ id, cx: r1(p[0]), cy: r1(p[1]), w: r1(w * S), h: r1(h * S) });
-  return { enter: { id: "enter", ...door }, door: at("door", path, 1.5, 1.2), roof: at("roof", roof, 3, 1.8), yard: at("yard", bed, 2.4, 1.6), flag: at("flag", [fl[0] + 0.4 * S, fl[1] + 0.2 * S], 1.8, 2.4) };
+  return {
+    enter: { id: "enter", ...door },
+    door: at("door", [door.cx + APART, door.cy - 1.25 * S + APART], 1.5, 1.2),
+    roof: at("roof", roof, 3, 1.8),
+    yard: at("yard", [door.cx - APART, bed[1]], 2.4, 1.6),
+    flag: at("flag", [door.cx + APART, door.cy - 1.25 * S], 1.8, 2.4),
+  };
 }
 
 /* the frame: the drawing's own box, widened to the stage's shape and kept centered */

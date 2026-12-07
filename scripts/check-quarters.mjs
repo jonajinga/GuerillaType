@@ -1671,6 +1671,16 @@ if (B && built) {
       chk(o.els > 0 && o.els <= 1600, `${where}: the outside is at most 1,600 svg elements`, o.els);
       chk(o.texts === 0, `${where}: the drawing holds no text to cut off`, o.texts);
       chk(!a.includes("art/outside/outside-things.js"), `${where}: with nothing placed outside, the things' chunk is not fetched`, a.join());
+      /* a finger reaches every spot: no two spots' hit areas (each button's own box, 44 px at least) overlap */
+      const meet = await p.evaluate(() => {
+        const r = [...document.querySelectorAll("[data-quarters-outside-spots] .qspot")].map((b) => ({ id: b.dataset.spot, ...b.getBoundingClientRect().toJSON() })), bad = [];
+        for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+          const ox = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left), oy = Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top);
+          if (ox > 0.5 && oy > 0.5) bad.push(`${r[i].id} and ${r[j].id} (${Math.round(ox)} by ${Math.round(oy)} px)`);
+        }
+        return bad;
+      });
+      chk(!meet.length, `${where}: no two spots' hit areas overlap`, meet.join(" | "));
       if (width === 1280) {
         await p.locator('.qspot[data-place="roof"]').click();
         await p.waitForTimeout(250);
@@ -1801,8 +1811,8 @@ if (B && built) {
       chk(ok && r.mode === "iso" && Object.values(r.marker).every(Boolean) && n === 1 && r.els <= 1600, `${where}: all three are drawn, the things' chunk fetched once, at most 1,600 svg elements`, JSON.stringify({ ...r, n }));
       const sheets = [];
       for (const [place, title] of [["door", "Door"], ["roof", "Roof"], ["yard", "Yard"]]) {
-        /* at 390 px the Door's and the Country flag's spots lie close, so the button is pressed as a keyboard or a screen reader would */
-        await p.locator(`.qspot[data-place="${place}"]`).evaluate((b) => b.click());
+        /* a real pointer press, so a person can reach each spot (no other spot's hit area lies over it) */
+        await p.locator(`.qspot[data-place="${place}"]`).click({ timeout: 5000 });
         await p.waitForTimeout(250);
         sheets.push(await p.evaluate((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title) ? place : `${place} (not opened)`);
         await p.keyboard.press("Escape");

@@ -30,8 +30,8 @@ const YARD_BUNGALOW = {
   "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
 };
 const YARD_HQ = {
-  "yard-swing": { x: 6.75, y: 3.05, r: 0 },
-  "yard-sign": { x: 6.9, y: 2.8, r: 0 },
+  "yard-swing": { x: -6.6, y: 7.9, r: 0 },
+  "yard-sign": { x: -6.6, y: 7.9, r: 0 },
 };
 const ROOF_BUNGALOW = {
   "roof-vane": { at: "ridge", x: 4.1 },

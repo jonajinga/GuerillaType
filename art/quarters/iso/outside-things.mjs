@@ -84,16 +84,16 @@ const YARD_FRONT = {
    tire swing and the signpost stood behind the flag's cloth (its pole is at 9.2, 2.4) and the pine by the gate, and at the
    Bungalow the barrel stood behind the bush at the house's north-east corner. At the Bungalow the swing and the signpost
    stand on the lawn west of the birch, in front of the big tree, and the barrel against the south wall between the
-   birch and the bush, its pipe up to the south eave; at headquarters the swing and the signpost stand south of the path,
-   before the hall's corner, between the path and the garden bed. */
+   birch and the bush, its pipe up to the south eave; at headquarters the swing and the signpost stand on the west lawn by
+   the stump, clear of the way in, the path and the bell. */
 const YARD_BUNGALOW = {
   "yard-swing": { x: -1.5, y: 6.1, r: 0 },
   "yard-sign": { x: -1.5, y: 6.1, r: 0 },
   "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
 };
 const YARD_HQ = {
-  "yard-swing": { x: 6.75, y: 3.05, r: 0 },
-  "yard-sign": { x: 6.9, y: 2.8, r: 0 },
+  "yard-swing": { x: -6.6, y: 7.9, r: 0 },
+  "yard-sign": { x: -6.6, y: 7.9, r: 0 },
 };
 const ROOF_BUNGALOW = {
   "roof-vane": { at: "ridge", x: 4.1 },
