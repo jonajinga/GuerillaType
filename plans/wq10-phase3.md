@@ -22,15 +22,15 @@ Written December 7, 2026 from a reading of `art/quarters/iso/scene-hq/` (branch 
 
 ## Where each place stands (starting suggestions)
 
-World units, x east, y south. A thing on a wall has a pair of anchors `[room, side, a0, z]` on opposite walls and hangs on the one that stands in the view.
+World units, x east, y south. A thing on a wall has a pair of anchors `[room, side, a0, z]` on opposite walls and hangs on the one that stands in the view. A place may list further anchors (as built in `ANCHORS`): the thing takes the first anchor, newest step first and then in the order listed, whose wall stands in this view and has a free span that no standing wall in front hides by more than 3 percent. Every catalog thing is drawn in at least three of the four views at every step; the test lists any that are not.
 
 | Place | Tent | Hut | Bungalow | Lodge | Field HQ |
 |---|---|---|---|---|---|
 | desk | on the crate, (1.4, 1.4) | main, `HERO.desk` at (1.3, 0.1), its own lamp, keyboard and thing off; the thing at `DESK_SPOTS.thing` | same | same | same |
 | keyboard | none | none | `DESK_SPOTS.keyboard` | same | same |
-| light | wall kind under the ridge (2, 2), z 2.2; desk kind on the desk | wall kind main N/S, a0 1.7, z 2.35; desk kind at `DESK_SPOTS.book` | same | same | same |
-| shelf | none | main N/S, a0 0.2 | same | same | trophy hall |
-| wall | none | main N/S, a0 3.35 | same | same | workshop E/W |
+| light | wall kind under the ridge (2, 2), z 2.2; desk kind on the desk | wall kind main N/S, a0 1.7, z 2.35; desk kind at `DESK_SPOTS.book` | same | same | same, then the hall (W, E, S, N), the workshop (W, E) and the study when the main room has no free span |
+| shelf | none | main N/S, a0 0.2 | same | same | trophy hall W/E/S/N, then main N/S, then the study (N, W, S, E) |
+| wall | none | main N/S, a0 3.35 | same (the study as a second room from the Lodge) | same | workshop E/W, then main N/S, then the study, then the hall |
 | art | none | bunk N/S, a0 -1.05 | same | same | same |
 | window | none | bunk room's windows | same | same | same |
 | library | the Tent's low bookcase | bunk, a bookcase against W | study, the bookcase at (-7.3, 0), its thing at (-5.0, 0.4) | same | same |

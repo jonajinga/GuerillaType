@@ -131,7 +131,7 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
     return !C.roomsOf(step).some((o) => q[0] > o.x0 && q[0] < o.x1 && q[1] > o.y0 && q[1] < o.y1) && room !== "tent";
   };
   const standsIn = (step, room, side, view) => outer(step, room, side) && C.STANDING_SIDES[view].includes(side);
-  const errs2 = [], errs3 = [], hiddenWhy = [];
+  const errs2 = [], errs3 = [], hiddenWhy = [], hiddenIn = new Map();
   let n2 = 0, n3 = 0, hidden = 0, cutCases = 0;
   const WALLSIDES = { main: ["N", "S"], bunk: ["N", "S"], hall: ["W", "E", "S", "N"], workshop: ["W", "E"] };
   for (const t of ROOMTHINGS.filter((x) => x.place !== "wallpaper" && x.place !== "flooring")) {
@@ -140,11 +140,12 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
       const e = r.things.find((q) => q.role === "thing" && q.id === t.id);
       n2++;
       if (!e) { errs2.push(`${t.id} step ${step} view ${view}: not in things`); continue; }
-      const room = WHERE[t.place](step), rm = stepRect(step, room);
-      if (e.room !== room) { errs2.push(`${t.id} step ${step}: in ${e.room}, suggested ${room}`); continue; }
+      const room = WHERE[t.place](step), allowed = [room, ...(H.ANCHORS[t.place] || []).filter((q) => q.from <= step && stepRect(step, q.room)).map((q) => q.room)];
+      if (!allowed.includes(e.room)) { errs2.push(`${t.id} step ${step}: in ${e.room}, anchors ${allowed.join("/")}`); continue; }
+      const rm = stepRect(step, e.room);
       const wallish = e.surface === "wall";
       if (!e.shown) {
-        hidden++;
+        hidden++; const hk = `${t.id}@${step}`; hiddenIn.set(hk, (hiddenIn.get(hk) || 0) + 1);
         const sides = t.place === "window" ? ["N", "S"] : (WALLSIDES[room] || []);
         const anyStanding = sides.some((s) => standsIn(step, room, s, view));
         if (!wallish || (anyStanding && t.place !== "shelf" && t.place !== "wall" && t.place !== "light")) errs2.push(`${t.id} step ${step} view ${view}: not drawn although a wall of ${room} stands`);
@@ -163,7 +164,10 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
         const side = e.side, touch = { N: Math.abs(b[1] - rm.y0) < 0.1, S: Math.abs(b[4] - rm.y1) < 0.1, W: Math.abs(b[0] - rm.x0) < 0.1, E: Math.abs(b[3] - rm.x1) < 0.1 }[side];
         if (!touch) errs2.push(`${t.id} step ${step} view ${view}: not on the ${side} wall`);
         n3++;
-        if (!standsIn(step, room, side, view)) errs3.push(`${t.id} step ${step} view ${view}: hangs on the ${side} wall of ${room}, which is cut here`);
+        const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2, rr = stepRect(step, e.room);
+        const pt = { N: [cx, rr.y0 - 0.125], S: [cx, rr.y1 + 0.125], W: [rr.x0 - 0.125, cy], E: [rr.x1 + 0.125, cy] }[side];
+        const wb = R.buildRoom(R.STEPS[step - 1].id, { view, mode: "inside", things: false }).solids.filter((q) => q.polys && q.polys.length && q.bb[5] > 0.31 && Math.min(q.bb[3] - q.bb[0], q.bb[4] - q.bb[1]) >= 0.25 - 1e-6).map((q) => q.bb);
+        if (!C.standingAt(wb, pt[0], pt[1], t.place === "window" ? 0.5 : cz)) errs3.push(`${t.id} step ${step} view ${view}: hangs on the ${side} wall of ${room}, which is cut here`);
       }
       if (fam === "floor" && e.side && stepRect(step, room) && !(e.bb[5] <= 0.7 && !e.cut)) { // tall and backed by a wall: cut down where that wall is cut
         const cutHere = C.exposed(e.side, view);
@@ -173,6 +177,8 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
     }
   }
   chk(n2 > 700 && !errs2.length, `every catalog thing, from its step, in every view, is drawn in its suggested room, on its surface and inside it (${n2} drawings, ${hidden} hidden where the walls do not stand)`, errs2.slice(0, 6).join("; "));
+  const manyHidden = [...hiddenIn].filter(([, n]) => n > 1).map(([k, n]) => `${k} in ${n} views`);
+  chk(!manyHidden.length, "no catalog thing is hidden in more than one view at any step", manyHidden.join("; "));
   say(`     hidden only where no span of a standing wall is free: ${hiddenWhy.slice(0, 40).join(" ")}${hiddenWhy.length > 40 ? " ..." : ""}`);
   /* the fixed furniture, too: backed by a cut wall, cut down */
   for (const step of STEPN) for (const view of VIEWS) {

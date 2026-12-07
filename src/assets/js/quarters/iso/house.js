@@ -55,14 +55,20 @@ export const ANCHORS = Object.freeze({
   light: [
     { from: 1, room: "tent", free: [2, 2], z: 2.2, desk: "book", deskRoom: "tent" },
     { from: 2, room: "main", sides: ["N", "S"], a0: 1.7, z: 2.35, desk: "book", deskRoom: "main" },
+    { from: 2, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 1.0, v: 5.5 }, z: 2.35 },
+    { from: 2, room: "workshop", sides: ["W", "E"], a0: { v: 6.5 }, z: 2.35 },
+    { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.0, v: 1.0 }, z: 2.35 },
   ],
   shelf: [
     { from: 2, room: "main", sides: ["N", "S"], a0: 0.2, z: 1.5 },
     { from: 5, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 0.3, v: 5.0 }, z: 1.5 },
+    { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.5, v: 0.3 }, z: 1.5 },
   ],
   wall: [
     { from: 2, room: "main", sides: ["N", "S"], a0: 3.35 },
     { from: 5, room: "workshop", sides: ["W", "E"], a0: { v: 6.0 } },
+    { from: 2, room: "study", sides: ["N", "W", "S", "E"], a0: { h: -6.0, v: 1.0 } },
+    { from: 5, room: "hall", sides: ["W", "E", "S", "N"], a0: { h: 1.5, v: 5.5 } },
   ],
   art: [{ from: 2, room: "bunk", sides: ["N", "S"], a0: -1.05, z: 1.4 }],
   window: [{ from: 2, room: "bunk", sides: ["N", "S"], a0: -2.35 }],
@@ -75,6 +81,10 @@ export const ANCHORS = Object.freeze({
   pet: [{ from: 1, room: "tent", at: [2.6, 2.9] }, { from: 2, room: "main", at: [4.1, 3.2] }],
 });
 const anchorOf = (place, step) => { let a = null; for (const e of ANCHORS[place] || []) if (e.from <= step) a = e; return a; };
+/* every anchor of a place that this step can use, the newest first and then in the order listed: the first whose wall
+   stands in the view and has a free span takes the thing */
+const anchorsOf = (place, step) => (ANCHORS[place] || []).map((e, i) => [e, i]).filter(([e]) => e.from <= step && (e.room === "tent" ? step === 1 : step > 1)).sort((a, b) => b[0].from - a[0].from || a[1] - b[1]).map(([e]) => e).filter((e) => !e.room || roomIdsOf(step).includes(e.room));
+const roomIdsOf = (step) => roomsOf(step).map((r) => r.id);
 const roomRect = (id) => (id === "tent" ? TENT_ROOM : ROOMS[id]);
 /* the windows of the bunk room, on its north and south walls (art/quarters/iso/room.mjs OPENINGS); the panes themselves
    are checked in the test, so a change there is found */
@@ -322,14 +332,15 @@ export function buildHouse(o = {}, mods = {}) {
 
   /* ---- light ---- */
   {
-    const a = anchorOf("light", step), spec = lightId ? SPECS[lightId] : null;
+    const a = anchorsOf("light", step)[0], spec = lightId ? SPECS[lightId] : null;
     if (spec && lightFam === "desk") { const n = onDesk(spec, "book", { on: night }); solids.push(n); note("light", deskRoom, lightId, n, null, { surface: "desk", anchor: { room: deskRoom, spot: "book" } }); }
     else if (spec && a.free) {
       const top = spec.draw(0, 0, 0, ctx).bb[5], n = dr(spec, a.free[0] - spec.w / 2, a.free[1] - spec.d / 2, 0, { on: night, z: a.z - top });
       solids.push(n); note("light", "tent", lightId, n, null, { surface: "air", anchor: { room: "tent", at: a.free, z: a.z } });
     } else if (spec) {
-      const hung = onWall(spec, a.room, a.sides, a.a0, { zTop: a.z, extra: { on: night } });
-      if (hung) { solids.push(hung.node); note("light", a.room, lightId, hung.node, null, { surface: "wall", side: hung.side, anchor: { room: a.room, side: hung.side, a0: r1(hung.a0), z: r1(hung.z) } }); }
+      let hung = null, ha = a;
+      for (const c of anchorsOf("light", step)) if (!hung && c.sides) { hung = onWall(spec, c.room, c.sides, c.a0, { zTop: c.z, extra: { on: night } }); ha = c; }
+      if (hung) { solids.push(hung.node); note("light", ha.room, lightId, hung.node, null, { surface: "wall", side: hung.side, anchor: { room: ha.room, side: hung.side, a0: r1(hung.a0), z: r1(hung.z) } }); }
       else note("light", a.room, lightId, null, ghostWall(roomRect(a.room), a.sides[0], prefOf(a.a0, a.sides[0]), spec.w, a.z - spec.h, a.z), { surface: "wall", side: a.sides[0], anchor: { room: a.room, side: a.sides[0] } });
     } else if (a.free) note("light", "tent", null, null, [a.free[0] - 0.25, a.free[1] - 0.25, a.z - 0.5, a.free[0] + 0.25, a.free[1] + 0.25, a.z]);
     else note("light", a.room, null, null, ghostWall(roomRect(a.room), a.sides[0], prefOf(a.a0, a.sides[0]), 0.5, a.z - 0.7, a.z));
@@ -337,9 +348,11 @@ export function buildHouse(o = {}, mods = {}) {
 
   /* ---- shelf and its trophies (from the Hut) ---- */
   if (openAt("shelf", step)) {
-    const a = anchorOf("shelf", step), id = places.shelf || null, spec = id ? SPECS[id] : HERO.shelfBamboo;
-    const rm = roomRect(a.room), set = KINDS_ROW.slice(0, Math.min(3, nTroph));
-    const hung = onWall(spec, a.room, a.sides, a.a0, { zBottom: a.z, extra: { set } });
+    let a = anchorsOf("shelf", step)[0];
+    const id = places.shelf || null, spec = id ? SPECS[id] : HERO.shelfBamboo, set = KINDS_ROW.slice(0, Math.min(3, nTroph));
+    let hung = null;
+    for (const c of anchorsOf("shelf", step)) if (!hung) { hung = onWall(spec, c.room, c.sides, c.a0, { zBottom: c.z, extra: { set } }); if (hung) a = c; }
+    const rm = roomRect(a.room);
     if (hung) {
       solids.push(hung.node);
       note("shelf", a.room, id, hung.node, null, { surface: "wall", side: hung.side, anchor: { room: a.room, side: hung.side, a0: r1(hung.a0), z: r1(hung.z) } });
@@ -352,8 +365,11 @@ export function buildHouse(o = {}, mods = {}) {
 
   /* ---- wall, window ---- */
   if (openAt("wall", step)) {
-    const a = anchorOf("wall", step), id = places.wall || null, spec = id ? SPECS[id] : null, rm = roomRect(a.room);
-    const hung = spec ? onWall(spec, a.room, a.sides, a.a0, {}) : null;
+    let a = anchorsOf("wall", step)[0];
+    const id = places.wall || null, spec = id ? SPECS[id] : null;
+    let hung = null;
+    if (spec) for (const c of anchorsOf("wall", step)) if (!hung) { hung = onWall(spec, c.room, c.sides, c.a0, {}); if (hung) a = c; }
+    const rm = roomRect(a.room);
     if (hung) { solids.push(hung.node); note("wall", a.room, id, hung.node, null, { surface: "wall", side: hung.side, anchor: { room: a.room, side: hung.side, a0: r1(hung.a0), z: r1(hung.z) } }); }
     else note("wall", a.room, id, null, ghostWall(rm, a.sides[0], prefOf(a.a0, a.sides[0]), spec ? spec.w : 1, 1.2, 2.2), { surface: "wall", side: a.sides[0], anchor: { room: a.room, side: a.sides[0] } });
   }
