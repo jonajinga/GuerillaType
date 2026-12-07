@@ -16,6 +16,9 @@ Cloudflare builds now and then stall right after cloning and are stopped at the 
 
 ## For the owner
 
+- **Answered December 7** (relayed by the Quarters session, verbatim): the A to Z letters stay as they are ("i like it, not worried about touch size there anymore"); the page-weight plan goes ahead ("do what is best to make it fast and world class/best in class"); it starts after the three releases in flight. The ranks and honors board (round 5) and plan are approved; ribbons, medals and patches are never sold, traded or given. Legend I to V set at 170, 185, 200, 220 and 250 wpm (too few accounts to set them from data; review at 30 people over 155 wpm).
+- **In flight** (numbers at ship time; the Quarters session takes 335 for the quarters view): the results card regrouping with the no-shift rule (gt-card), grades and new insignia (gt-ranks, task/ranks-grades), cursors that fit every font (gt-cursor, task/cursor-fit).
+
 - **The results card, regrouped** (next release, task/card-regroup, worktree gt-card): the owner accepted the redesign board and its four answers on December 7, and added two things: the who line shows the person as they dress (flag, items worn and nameplate), and the flag stands as close to the picture everywhere as it does on You, one rule with a gate. Its gates are running. Screenshots go to the owner before it ships.
 - **The race page, head to head** (a private board): the leaderboard's Watch and Race links do not carry `by=<handle>`, so /r/ says "Someone typed this". The board shows both people side by side. Awaiting approval and two answers: a private profile shows codename and picture only (recommended); a signed-out share keeps "Someone typed this" (recommended). Built after the card.
 
