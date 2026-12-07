@@ -121,6 +121,12 @@ function start() {
          chosen, with its pager; /library/ shows them all. */
       idle: FROM > 0 ? (r) => own.has(r.id) : null,
       idleCount: pageCount,
+      /* Started, not finished, with nothing begun: say what shows here
+         and how to begin, where the filter's own line would only say no
+         book matches. The button is Type until a book is begun. */
+      emptyText(state) {
+        return state.f.status === "started" && !state.q.trim() ? "Books you begin show here. Open any book and press Type." : "";
+      },
       onRender(matched, shown, { idle }) {
         if (pager) pager.hidden = !(idle && FROM > 0);
         /* With a search, a filter or a sort on, the list is the page:
