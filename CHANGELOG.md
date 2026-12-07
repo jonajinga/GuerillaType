@@ -17,6 +17,11 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 337: Your rank in line with your name (2026-12-07)
+
+- The owner, on a screenshot of the picture menu (2026-12-07): "align the text and/or make the rank more prominent". The rank's line began with its 16 px insignia, which set the rank's words in from the codename below. The picture menu now draws the insignia as the patch on the picture (fillDisc with patch true, signed in or out), removes the inline mark from the rank line, and sets the rank's name in semibold. Still one insignia per person (release 252); check-one-insignia now expects the patch there.
+- global.css was 45,125 bytes compressed on main, over theme-grid's 44 KB cap (no release since 331 ran theme-grid). Removed rules no page uses: .page__subtitle, .page__hint, .lessons-reading, .h-display, .stack-lg, .grid-2 to .grid-4, .checkbox-grid, and components/profile-switcher.css whole (the switcher went with the Settings rework). About 270 bytes compressed.
+
 ## Release 336: Grades and new insignia (2026-12-07)
 
 - Phases 3 and 4 of plans/ranks-and-honors.md together. The owner approved board round 5 and the plan on 2026-12-07 and chose direction C: A's keycap patches for ranks 1 to 6, B's brass bars in the shields for 7 to 9, A's commander badges and Legend.

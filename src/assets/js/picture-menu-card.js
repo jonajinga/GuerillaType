@@ -42,10 +42,13 @@ export function paintCard(root = document) {
   const cur = tid && p.skill && p.skill.tracks && p.skill.tracks[tid] && p.skill.tracks[tid].cur;
   const shown = cur && cur.l >= 1 ? ownShown(p) : null;
   const rank = shown ? shown.rank : null;
-  /* Signed in, the rank and its insignia come before the codename, so
-     the picture has no patch (release 252: one insignia per person);
-     signed out the rank is not written, and the patch shows it. */
-  try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p), { patch: !handle }); } catch {}
+  /* One insignia per person (release 252), and here it is the patch on
+     the picture: the rank's name has its own line above the codename,
+     and an insignia at the start of that line would set its words in
+     from the codename's (the owner, December 7, 2026: "align the text
+     and/or make the rank more prominent"). Signed out the rank is not
+     written, and the patch shows it too. */
+  try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p), { patch: true }); } catch {}
   if (handle) {
     setCodename(name, handle, rank && rank.n);
     /* The rank is a link to the ranks page (release 211), which says
@@ -59,8 +62,10 @@ export function paintCard(root = document) {
          (check-theme-grid, H). A 24 px target in its line, in the
          card's own ink, on its own line above the codename
          (the owner, December 7, 2026). */
-      a.style.cssText = "display:block;min-height:24px;color:inherit;text-underline-offset:3px;font-size:var(--fs-200);font-weight:var(--fw-regular)";
+      a.style.cssText = "display:block;min-height:24px;color:inherit;text-underline-offset:3px;font-size:var(--fs-200);font-weight:var(--fw-semibold)";
       a.setAttribute("aria-label", `${tag.textContent.trim()}, all the ranks`);
+      /* The words alone, flush with the codename; the patch is the insignia. */
+      for (const svg of tag.querySelectorAll("svg")) svg.remove();
       tag.replaceWith(a);
       a.append(tag);
     }
