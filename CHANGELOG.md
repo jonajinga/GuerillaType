@@ -29,6 +29,11 @@ Release K8 of the keyboards plan (`plans/keyboards.md`).
 - Earned, never sold, Revolutionary (`FEATS` in `engine/depot.js`, as the Signal flare frame is): `keyboard-caps-gold` (Gold, a new colorway, with `lesson-500`), `keyboard-streak-100` (a split board in graphite and gold, with `streak-100`) and `keyboard-lights-afterglow` (a light mode, with `clean-80-100`, "Spotless at 80 wpm", the nearest existing perfect run at a set speed; no achievement was added). Afterglow (`lights.js`, `AFTERGLOW`): the key pressed holds a warm gold (45 percent at most) and its neighbors a third of it, over 3.8 seconds, through the flash guard as Ripple is; it is worn only while owned (`PART_LIGHTS`) and rests in Calm. In the Depot they wait under See all, "Not on sale today", with how to earn them; the sheet says it too, and the workbench lists an unowned one with how to earn it.
 - Gates: `keyboards` (section G), `depot`, `flash` (the three live elements and Afterglow, both themes), `achievements`, `workbench`, `quarters`, `typing-perf`, `trading-post`, `calm`, `voice`, `no-cut`, `public-clean`, `changelog`.
 
+## Release 325: Your rank, sent once (2026-12-06)
+
+Release 316's kept-rank sync (social/kept-rank-sync.js) kept its last send in module memory, so each page load started with nothing sent and sent an unchanged rank again (PUT /me/rank), 2.5 seconds after sign-in was known. check-public-profile G ("a sync cycle that changed nothing sends nothing") failed whenever that send fell in its window, on main too. The number is given when it ships.
+
+- The last send (account, profile id, rank, time) is kept in sessionStorage under `tt:kept-rank-sent.v1`, read when the sync starts and written after each send; another account in the same tab sends its own. The privacy page lists it, with accounts.
 ## Release 324: The showcase (2026-12-06)
 
 Release K7 of the keyboards plan (`plans/keyboards.md`).
