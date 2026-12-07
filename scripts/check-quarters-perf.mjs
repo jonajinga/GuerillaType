@@ -1,8 +1,8 @@
-/* The house behind ?iso=1 stays quick (WQ10, plans/wq10-phase45.md, phase 5).
+/* The house, the inside, stays quick (WQ10, plans/wq10-phase45.md, phase 5).
 
    The worst case: Field headquarters with every place filled by the heaviest thing there is for it, eight trophies, the lamp
    on, at night, at 390 and 1280 px, in a browser whose CPU is slowed four times. One cold load, then five turns and two
-   reframes (Whole house, then a room). The page itself sets the marks this reads (pages/quarters-page.js, only with ?iso=1):
+   reframes (Whole house, then a room). The page itself sets the marks this reads (pages/quarters-page.js):
    q-house:start, q-house:built and q-house:painted, then q-turn:start and q-turn:painted.
 
      Build to painted        at most LIMIT.build ms      q-house:start to q-house:painted
@@ -98,7 +98,7 @@ async function fillAll(page) {
   return picks;
 }
 
-const URL_Q = "/you/quarters/?iso=1&qtime=23:30&qdate=2026-12-25#inside";
+const URL_Q = "/you/quarters/?qtime=23:30&qdate=2026-12-25#inside";
 const results = [];
 for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
