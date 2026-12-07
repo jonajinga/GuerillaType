@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 338: Things outside the new Field quarters (2026-12-07)
+
+- The 15 door, roof and yard things the new Field outside had no place for (release 335 kept the old outside for anyone with one placed) are drawn there now, from the approved art (art/outside-things): `outside-things.mjs` with an anchor for each on the Bungalow and on headquarters. A placed door takes the plain leaf's place in the door's frame and still opens. They load as their own chunk, `ISO_OUTSIDE_THINGS` (5.3 KB gzip, limit 6.1), only when one is placed; the base outside is 34.8 KB of 40.
+- With one placed, spring petals and autumn leaves thin to one in three, so the fullest outside stays under 1,600 elements in every season (1,525 at most at the Bungalow, 1,223 at headquarters).
+- Yard things the house, a bush, the pine or the flag covered were moved: the Bungalow's swing and signpost to the lawn west of the birch, its rain barrel against the south wall; headquarters' swing and signpost to the west lawn by the stump. Nothing in the new outside moves, so the bead curtain, bell, fire ring and swing stand still there.
+- The outside's spots spread so that no two 44 px touch areas overlap at 390 or 1280 px; at 390 px the flag's spot had covered the Door's. The Door, flag and Yard dots stand a little apart from their things, and the Roof's moves west. check-quarters, section M, checks every pair, presses each with a real click, and checks each of the 15 alone at steps 3 and 5; check-quarters-house A5 counts every combination; check-quarters-perf adds the fullest Bungalow (178 ms from the chunk to painted at 4x slowdown).
+
 ## Release 336: Grades and new insignia (2026-12-07)
 
 - Phases 3 and 4 of plans/ranks-and-honors.md together. The owner approved board round 5 and the plan on 2026-12-07 and chose direction C: A's keycap patches for ranks 1 to 6, B's brass bars in the shields for 7 to 9, A's commander badges and Legend.
