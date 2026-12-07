@@ -13,7 +13,10 @@
                desk of the person's quarters; with neither, plain plastic.
      tone      a voice the build wears (Deep, Quiet or Typewriter, bought in
                the Supply Depot and checked against what is owned), which
-               takes the place of the feel's own voice; "" for the feel's.
+               takes the place of the feel's own voice; where the build
+               wears none, the voice of a partner keyboard on the desk
+               (release K9; keyboards/desk-build.js), which plays with that
+               keyboard without buying it; "" for the feel's.
 
    All follow the one rule of the workbench: what a build sets, the build
    wins; what it leaves unset follows what it always followed. */
@@ -24,6 +27,7 @@ import { resolveBuild } from "./build.js";
 import { deskKeyboardId } from "./skin.js";
 import { wornFor } from "./parts.js";
 import { keyboardInfo } from "./draw.js";
+import { knowDeskPartner } from "./desk-build.js";
 
 export const MATERIALS = ["plastic", "wood", "metal", "acrylic"];
 
@@ -42,8 +46,8 @@ export function voiceOf(p = getActive(), build) {
   const prefs = (p && p.preferences) || {};
   let material = "plastic", tone = "";
   try {
-    const worn = wornFor(p, build).values;
-    tone = worn.voice || "";
+    const all = wornFor(p, build), worn = all.values;
+    tone = worn.voice || (all.desk && all.desk.voice) || "";
     if (worn.case) material = caseKindOf({ case: { material: worn.case } });
     else {
       const id = deskKeyboardId(p);
@@ -53,3 +57,7 @@ export function voiceOf(p = getActive(), build) {
   } catch { /* nothing worn, no desk keyboard */ }
   return { feel: resolveBuild(prefs, build).feel, material, tone };
 }
+
+/* The partners' list read when the desk holds a partner's keyboard the page
+   has not heard of (a build with accounts), so its voice is known. */
+export const voiceReady = (p = getActive()) => knowDeskPartner(p);

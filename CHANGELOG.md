@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 327: Partner builds (2026-12-07)
+
+Release K9 of the keyboards plan (`plans/keyboards.md`).
+
+- A partner keyboard may carry a whole build (`art/keyboards/schema.json`): `voice`, `profile`, `legend` (`size`, `position`, `shifted`), `case.glow` (the underglow's color) and `lights` (`mode`, `color`, `color2`, `brightness`, `speed`), every value one of the site's own lists (`keyboards/build.js`, `keyboards/parts.js`). The definition names ids and values only; nothing a partner writes runs or draws except its name on the card and the plate. No new column: the definition's existing JSON holds it, so there is no migration.
+- The Worker (`workers/api/src/social/partner-keyboards.ts`) checks it by the schema, so an unknown voice, light, color, brightness, speed, underglow, profile or legend size is refused. It also refuses Afterglow (earned, never given by a keyboard) and a definition over 4096 characters (the body cap of 8192 stays).
+- The owner's desk form has plain selects for the voice, light mode (the three sold), colors, brightness, speed, underglow, profile and legends, filled from the same lists as the workbench, written into the definition box and read from it.
+- `keyboards/desk-build.js deskBuildOf` reads what a partner keyboard on the desk lends; `resolveBuild` and `voiceOf` use it where a build leaves a thing unset (the build, then the desk, then the plain). A sold light or a voice that the keyboard names plays with it without being bought; Afterglow does not. Use the plain keyboard turns it off. The typing page and the workbench ask for the partners' list once, only when the desk holds a keyboard they do not know, and only in the build with accounts.
+- The workbench says in one line (`#wb-desk-note`) which of voice, lights, underglow and legends come from the keyboard on the desk, and the Voice row says "from your desk". The Depot sheet of a partner keyboard with a voice or lights says they play on the desk with no need to buy them.
+- Lights follow what they always followed: Lights while you type (Calm rests Ripple, Wave and Color cycle during a run), the flash guard and reduced motion. No light code changed.
+- Gates: `keyboards` (section H), `workbench` (K9), `depot`, Worker tests (`partner-keyboards.test.ts`), `flash`, `calm`, `voice`, `no-cut`, `public-clean`, `changelog`.
+
 ## Release 326: Unique keyboards (2026-12-07)
 
 Release K8 of the keyboards plan (`plans/keyboards.md`).

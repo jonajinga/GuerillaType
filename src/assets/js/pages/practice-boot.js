@@ -43,7 +43,7 @@ import { localeForList } from "../engine/case-fold.js";
 import { dirForList } from "../engine/text-direction.js";
 import { poemToLines, parableParts, workName, quoteToTarget } from "../engine/piece-target.js";
 import { bookStructureSig, isCustomBookSlug as isCustomBook, customBookId, PARAS_PER_PAGE, paragraphBlocks, pageStarts, lineJoins, isWikiBookSlug, isSongBookSlug, rhymeKindOf, shortKindOf, isShortBookSlug, isEbBookSlug } from "../engine/book-structure.js";
-import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn } from "../engine/sounds.js";
+import { setSoundPrefs, soundPrefsOf, playKey, playMistake, playFinish, playTimeWarning, playRelease, releaseSoundOn, keyboardSoundOn, refreshKeyboardVoice } from "../engine/sounds.js";
 import { PaceCaret, paceTargetWpm, recentAverage, runsInMode } from "../engine/pace-caret.js";
 import { getActive, getActiveId, updateActive, physicalKeyboardOn, testConfig, getLessonBest, setLessonBest, lessonBestsOf, NO_ROOM_MESSAGE, markRunning, noteRun, liveSpeedOn } from "../profiles.js";
 import { noteModelLoaded } from "../engine/model-seen.js";
@@ -71,6 +71,7 @@ import { wornFor } from "../keyboards/parts.js";
 import { blankLetters, heatLetters } from "../viz/key-fade.js";
 import { slowKeyboardHtml } from "../viz/results-keyboard.js";
 import { skinNow, skinLater, aliveOf } from "../keyboards/skin.js";
+import { knowDeskPartner } from "../keyboards/desk-build.js";
 import { mountHandGuide, showHandGuide, handGuideNext, handGuideWanted, handGuideShown } from "../viz/hand-guide.js";
 import { keyboardLook, boxKey, drawnLayout } from "../viz/keyboard-geometry.js";
 import { mountLiveTicker, showLiveTicker, recordKeystroke, resetTicker, updateWpm as updateTickerWpm, setTickerUnit } from "../viz/live-ticker.js";
@@ -4024,6 +4025,15 @@ function startEngine(target) {
     if (!wear) skinLater(freshProfile).then((sk) => { if (sk) setKeyboardSkin(sk); });
     /* What is alive in the keyboard on the desk, if it is a Unique one (release K8; keyboards/alive.js). */
     setKeyboardAlive(aliveOf(freshProfile));
+    /* A partner keyboard on the desk (release K9) lends its voice and lights to what the build leaves unset. Its definition comes from the account service, so the typing page asks once, only when the desk holds a keyboard it does not know, and draws the lights, the colors and the sound again when it arrives. */
+    knowDeskPartner(freshProfile).then((known) => {
+      if (!known) return;
+      const again = getActive() || freshProfile, pr = (again && again.preferences) || prefs;
+      setKeyboardBuild(resolveBuild(pr, undefined, wornFor(again)));
+      skinLater(again).then((sk) => { if (sk) setKeyboardSkin(sk); }).catch(() => {});
+      setKeyboardAlive(aliveOf(again));
+      refreshKeyboardVoice();
+    }).catch(() => {});
     showLiveKeyboard(true);
     rememberKeyboardBox(boxKey(drawnLayout(prefs, runLayout()), look));
     highlightChar(firstCh || null);

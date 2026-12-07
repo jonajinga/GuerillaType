@@ -322,5 +322,59 @@ const P0 = await import("../src/assets/js/keyboards/parts.js");
   chk(r({ values: { lights: "afterglow" } }) === "afterglow" && r({ values: {} }) === "steady" && B.EARNED_LIGHTS.join() === "afterglow" && B.PART_LIGHTS.join() === "ripple,wave,cycle,afterglow" && !B.CALM_LIGHTS.includes("afterglow") && B.GLOW_LIGHTS.includes("afterglow"), "Afterglow is worn only while it is owned, is a glow light, and rests in Calm");
 }
 
+/* ---- H. a partner keyboard as a whole build (release K9) ---- */
+{
+  /* Only the made-up maker of art/keyboards/partners is used here. */
+  const PK = await import("../src/assets/js/engine/partner-keyboards.js");
+  const B = await import("../src/assets/js/keyboards/build.js");
+  const DB = await import("../src/assets/js/keyboards/desk-build.js");
+  const VO = await import("../src/assets/js/keyboards/voice.js");
+  const KB = await import("../art/keyboards/build.mjs");
+  const dir = join(ROOT, "art/keyboards/partners");
+  const defs = readdirSync(dir).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(dir, f), "utf8")));
+  const basecamp = defs.find((d) => d.id === "example-keyworks-basecamp");
+  const schema = JSON.parse(readFileSync(join(ROOT, "art/keyboards/schema.json"), "utf8")), SP = schema.properties;
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  /* the schema names only values the site has */
+  chk(same(SP.lights.properties.color.enum, B.LIGHT_COLORS) && same(SP.lights.properties.color2.enum, B.LIGHT_COLORS) && same(SP.case.properties.glow.enum, B.LIGHT_COLORS) && same(SP.lights.properties.brightness.enum, B.BRIGHTNESS) && same(SP.lights.properties.speed.enum, B.SPEEDS), "the schema's light colors, underglow colors, brightness and speeds are the site's own lists");
+  chk(same(SP.legend.properties.size.enum, B.LEGEND_SIZES) && same(SP.legend.properties.position.enum, B.LEGEND_POSITIONS) && same(SP.lights.properties.mode.enum, B.PART_LIGHTS) && same(SP.voice.enum, DB.DESK_VOICES) && same(SP.profile.enum, ["low", ...P0.PARTS.filter((p) => p.kind === "profile").map((p) => p.value)]), "its legend sizes and positions, light modes, voices and profiles are the site's own lists");
+  chk(!!basecamp && basecamp.voice === "deep" && basecamp.lights && basecamp.lights.mode === "ripple" && KB.validate(basecamp).ok && defs.every((d) => KB.validate(d).ok), "the made-up maker's keyboards carry a whole build and pass the schema's rules");
+  const bad1 = [{ ...basecamp, voice: "thunder" }, { ...basecamp, lights: { mode: "strobe" } }, { ...basecamp, lights: { mode: "ripple", color: "#FF0000" } }, { ...basecamp, lights: { mode: "ripple", speed: "frantic" } }, { ...basecamp, case: { ...basecamp.case, glow: "pink" } }, { ...basecamp, legend: { size: "huge" } }];
+  chk(bad1.every((d) => !KB.validate(d).ok), "an unknown voice, light, color, speed, underglow or legend is refused by the builder's rules");
+  /* the desk lends the build */
+  PK.setPartnerKeyboards([{ ...basecamp, case: { ...basecamp.case, glow: "green" }, legend: { font: "Inter 600", size: "large", position: "front", shifted: true }, lights: { mode: "wave", color: "blue", color2: "violet", brightness: "dim", speed: "slow" } }]);
+  const id = basecamp.id;
+  const prof = (over = {}, owns = true) => ({ preferences: { quarters: { places: { keyboard: id } }, ...over }, depot: { bought: owns ? { [id]: { at: "2026-11-01T00:00:00Z", price: 150 } } : {} } });
+  const lent = DB.deskBuildOf(prof());
+  chk(lent && lent.id === id && lent.voice === "deep" && lent.lights.mode === "wave" && lent.lights.color === "blue" && lent.lights.color2 === "violet" && lent.lights.brightness === "dim" && lent.lights.speed === "slow" && lent.underglow === "green" && lent.legend.size === "large" && lent.legend.shifted === true, "a partner keyboard on the desk lends its voice, lights, underglow and legends", JSON.stringify(lent));
+  chk(DB.deskBuildOf(prof({}, false)) === null && DB.deskBuildOf({ preferences: {} }) === null && DB.deskBuildOf(prof({ plainKeyboard: true })) === null, "it lends nothing when the person does not own it, has it off the desk, or uses the plain keyboard");
+  chk(DB.deskBuildOf({ preferences: { quarters: { places: { keyboard: "keyboard-alive-daylight" } } }, depot: { bought: { "keyboard-alive-daylight": { at: "2026-11-01T00:00:00Z", price: 400 } } } }) === null, "a keyboard of the site's own lends no voice or lights");
+  const worn = (values = {}, ids = {}) => ({ values, ids, desk: lent });
+  const unset = { id: "b1", name: "Everyday", parts: [], settings: {} };
+  const rb = (build, w) => B.resolveBuild({}, build, w);
+  let r = rb(unset, worn());
+  chk(r.light.mode === "wave" && r.light.fromDesk && !r.light.modeSet && r.light.color === "blue" && r.light.color2 === "violet" && r.light.brightness === "dim" && r.light.speed === "slow" && r.underglow === "green" && r.legend.size === "large" && r.legend.position === "front" && r.legend.shifted === true, "a build that leaves its lights unset plays the desk keyboard's, with its colors, brightness and speed", JSON.stringify(r.light));
+  chk(B.SOLD_LIGHTS.includes(r.light.mode) && !worn().values.lights, "a sold light that the keyboard names plays without the light being bought");
+  r = rb({ ...unset, settings: { light: { mode: "heat", color: "amber" }, underglow: "violet", legend: { size: "small" } } }, worn());
+  chk(r.light.mode === "heat" && !r.light.fromDesk && r.light.color === "amber" && r.light.speed === "slow" && r.underglow === "violet" && r.legend.size === "small" && r.legend.position === "front", "what a build sets, the build wins; what it leaves unset follows the desk", JSON.stringify([r.light, r.underglow, r.legend]));
+  r = rb({ ...unset, settings: { light: { mode: "ripple" } } }, worn());
+  chk(r.light.mode === "steady", "a sold light the build itself names, and does not own, still rests on Steady");
+  r = rb(unset, { values: {}, ids: {}, desk: { ...lent, lights: { mode: "afterglow" } } });
+  chk(r.light.mode === "steady", "Afterglow, which is earned, is never given by a keyboard");
+  chk(rb(unset, { values: {}, ids: {} }).light.mode === "next" && rb(unset).light.mode === "next" && rb(unset).underglow === "", "with no keyboard of a partner on the desk, nothing changes");
+  r = rb({ ...unset, settings: { light: { mode: "off" } } }, worn());
+  chk(r.light.mode === "off", "a build that chose no lights keeps none");
+  /* the voice */
+  const voiced = (p, build) => VO.voiceOf(p, build).tone;
+  chk(voiced(prof(), unset) === "deep", "a build that wears no voice sounds the desk keyboard's voice");
+  chk(voiced(prof(), { ...unset, parts: ["keyboard-voice-quiet"] }) === "deep" && voiced({ ...prof(), depot: { bought: { [id]: { at: "2026-11-01T00:00:00Z", price: 150 }, "keyboard-voice-quiet": { at: "2026-11-01T00:00:00Z", price: 150 } } } }, { ...unset, parts: ["keyboard-voice-quiet"] }) === "quiet", "a voice the build wears, and owns, wins over the desk's");
+  chk(voiced(prof({ plainKeyboard: true }), unset) === "" && voiced(prof({}, false), unset) === "", "with the plain keyboard, or a keyboard not owned, the feel's own voice");
+  /* the words in the workbench */
+  chk(DB.lentWords(lent, {}, { ids: {} }).join() === "voice,lights,underglow,legends" && DB.lentWords(lent, { light: { mode: "heat" }, underglow: "blue" }, { ids: { voice: "keyboard-voice-quiet" } }).join() === "legends" && DB.joinWords(["voice", "lights"]) === "voice and lights" && DB.joinWords(["voice", "lights", "underglow"]) === "voice, lights, and underglow", "the workbench's line names only what the build leaves unset, with the serial comma");
+  /* the lights follow every rule they already follow */
+  chk(!B.CALM_LIGHTS.includes("wave") && !B.CALM_LIGHTS.includes("ripple") && !B.CALM_LIGHTS.includes("cycle"), "a partner's light rests in Calm during a run, as Wave, Ripple and Color cycle do");
+  PK.setPartnerKeyboards([]);
+}
+
 console.log(`\ncheck-keyboards: ${count - bad} of ${count} checks passed`);
 process.exit(bad ? 1 : 0);
