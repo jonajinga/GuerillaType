@@ -11,7 +11,7 @@
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
-import { nextRank, rankFloorWpm, paceLine, keptProgress, KEPT_RUNS } from "../engine/rank.js";
+import { nextRank, rankFloorWpm, paceLine, keptProgress, gradeOf, KEPT_RUNS } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { insigniaSvg } from "../og/rank-art.js";
 import { speedText, speedUnit, floorText, thresholdText, gapText, ruleText } from "../util/speed-unit.js";
@@ -42,7 +42,7 @@ export function paintRanks(root = document, profile = getActive()) {
 
   const wpm = Math.max(0, Number(cur.w) || 0);
   card.dataset.rank = rank.id;
-  card.querySelector("[data-ranks-you-mark]").innerHTML = insigniaSvg(rank.n, { size: 48 });
+  card.querySelector("[data-ranks-you-mark]").innerHTML = insigniaSvg(rank.n, { size: 48, pips: gradeOf(rank.n, cur.l) });
   card.querySelector("[data-ranks-you-name]").textContent = rank.name;
   card.querySelector("[data-ranks-you-level]").textContent = `Level ${fmt(cur.l)}, at ${floorText(wpm, unit)}.`;
   const next = nextRank(rank);

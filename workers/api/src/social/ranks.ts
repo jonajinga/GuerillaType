@@ -13,7 +13,7 @@ import type { Env } from "../env.js";
    object in a JSON answer (a board's row, a friend, a duel's two sides,
    a profile), withRanks adds `rankNo` beside it (and `fromRankNo` beside
    a dispatch's `from`, `withRankNo` beside a shared book's `with`): the
-   number of that person's rank, 1 (Recruit) to 12 (Legend), from
+   number of that person's rank, 1 (Recruit) to 17 (Legend V), from
    src/assets/js/engine/rank.js. Only the rank's number travels, never
    the level or the speed under it.
 
@@ -158,7 +158,7 @@ export async function keepRankStep(env: Env, userId: string, level: number): Pro
    account's browser has kept, folded into the one the service keeps (the
    higher rank, the larger counts), and the folded rank sent back, so a
    device that typed less takes the rank another device or a ranked run
-   earned. Only numbers: a rank from 0 to 12, and counts for the ranks
+   earned. Only numbers: a rank from 0 to 17, and counts for the ranks
    above it. It is believed as a published level is: every rank is shown
    to the person's own friends and boards only as a rank, never as a
    speed. */

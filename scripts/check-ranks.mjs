@@ -38,13 +38,13 @@
 import { existsSync, readFileSync, readdirSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { RANKS, rankOfLevel, rankByNo, nextRankText, rankFloorWpm, withRank, KEPT_RUNS, cleanKept, keptStep, mergeKept, keptFromReadings, shownRank, paceLine, keptProgress } from "../src/assets/js/engine/rank.js";
+import { RANKS, rankOfLevel, rankByNo, nextRankText, rankFloorWpm, withRank, KEPT_RUNS, cleanKept, keptStep, mergeKept, keptFromReadings, shownRank, paceLine, keptProgress, gradeOf } from "../src/assets/js/engine/rank.js";
 import { backfillKept, keptReadings, ownShown } from "../src/assets/js/engine/kept-rank.js";
 import { mergeSkill, cleanSkill } from "../src/assets/js/engine/skill.js";
 import { levelFor } from "../src/assets/js/engine/skill.js";
-import { RANK_ART, BRASS, insigniaSvg, patchSvg, PATCH_MIN_PX } from "../lib/og/rank-art.js";
+import { RANK_ART, BRASS, BRASS_LO, BRASS_HI, tierOf, insigniaSvg, patchSvg, PATCH_MIN_PX } from "../lib/og/rank-art.js";
 import { markSvg, ownerSvg } from "../lib/og/picture.js";
-import { artSource, servedFiles, ART_JS, IMG_DIR } from "./rank-art.mjs";
+import { servedFiles, IMG_DIR } from "./rank-art.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -63,7 +63,7 @@ console.log("## A. The rank of every level");
   const WANT = [
     ["Recruit", 1, 4], ["Lookout", 5, 6], ["Scout", 7, 8], ["Courier", 9, 10], ["Fighter", 11, 12], ["Marksman", 13, 14],
     ["Squad Leader", 15, 16], ["Platoon Leader", 17, 18], ["Column Leader", 19, 21], ["Field Commander", 22, 25],
-    ["Commander", 26, 31], ["Legend", 32, Infinity],
+    ["Commander", 26, 31], ["Legend", 32, 34], ["Legend I", 35, 37], ["Legend II", 38, 40], ["Legend III", 41, 44], ["Legend IV", 45, 50], ["Legend V", 51, Infinity],
   ];
   chk(RANKS.length === WANT.length && RANKS.every((r, i) => r.name === WANT[i][0] && r.from === WANT[i][1] && r.to === WANT[i][2] && r.n === i + 1),
     "the owner's ranks, in order, over the levels decided", RANKS.map((r) => `${r.name} ${r.from}-${r.to}`).join(", "));
@@ -73,15 +73,15 @@ console.log("## A. The rank of every level");
     if (from > 1 && (rankOfLevel(from - 1) || {}).name === name) bad.push(`${from - 1} is already ${name}`);
   }
   chk(!bad.length, "each rank begins and ends at its levels, on both sides of every boundary", bad.join("; "));
-  chk([0, -1, NaN, null, undefined, "x"].every((l) => rankOfLevel(l) === null) && rankOfLevel(999).name === "Legend",
-    "no level, no rank; past 32, always Legend");
+  chk([0, -1, NaN, null, undefined, "x"].every((l) => rankOfLevel(l) === null) && rankOfLevel(999).name === "Legend V",
+    "no level, no rank; past 51, always Legend V");
   /* Each level is 5 wpm: level = 1 + floor(wpm / 5). */
   const byWpm = (w) => rankOfLevel(1 + Math.floor(w / 5)).name;
-  chk(byWpm(19.9) === "Recruit" && byWpm(20) === "Lookout" && byWpm(39.9) === "Scout" && byWpm(40) === "Courier" && byWpm(104.9) === "Column Leader" && byWpm(105) === "Field Commander" && byWpm(155) === "Legend",
-    "from effective speed: Lookout from 20 wpm, Courier from 40, Field Commander from 105, Legend from 155");
-  chk(nextRankText(7) === "Courier at 40 wpm" && nextRankText(1) === "Lookout at 20 wpm" && nextRankText(31) === "Legend at 155 wpm" && nextRankText(32) === "" && nextRankText(9, (w) => `${w * 5} cpm`) === "Fighter at 250 cpm",
-    "the next rank's threshold, in the person's unit, and none after Legend");
-  chk(rankByNo(3).name === "Scout" && rankByNo(13) === null && rankByNo(0) === null && rankByNo(2.5) === null && rankByNo(null) === null && rankFloorWpm(rankByNo(12)) === 155,
+  chk(byWpm(19.9) === "Recruit" && byWpm(20) === "Lookout" && byWpm(39.9) === "Scout" && byWpm(40) === "Courier" && byWpm(104.9) === "Column Leader" && byWpm(105) === "Field Commander" && byWpm(155) === "Legend" && byWpm(169.9) === "Legend" && byWpm(170) === "Legend I" && byWpm(185) === "Legend II" && byWpm(200) === "Legend III" && byWpm(220) === "Legend IV" && byWpm(250) === "Legend V",
+    "from effective speed: Lookout from 20 wpm, Courier from 40, Field Commander from 105, Legend from 155, then Legend I from 170, II from 185, III from 200, IV from 220 and V from 250");
+  chk(nextRankText(7) === "Courier at 40 wpm" && nextRankText(1) === "Lookout at 20 wpm" && nextRankText(31) === "Legend at 155 wpm" && nextRankText(32) === "Legend I at 170 wpm" && nextRankText(51) === "" && nextRankText(9, (w) => `${w * 5} cpm`) === "Fighter at 250 cpm",
+    "the next rank's threshold, in the person's unit, and none after Legend V");
+  chk(rankByNo(3).name === "Scout" && rankByNo(17).name === "Legend V" && rankByNo(18) === null && rankByNo(0) === null && rankByNo(2.5) === null && rankByNo(null) === null && rankFloorWpm(rankByNo(12)) === 155,
     "a rank from the number the service sends, and nothing from anything else");
   chk(withRank(rankByNo(3), "BrassKestrel482") === "Scout BrassKestrel482" && withRank(null, "BrassKestrel482") === "BrassKestrel482",
     "a rank and a codename read together, and a codename alone without one");
@@ -134,7 +134,8 @@ console.log("\n## B2. The kept rank");
   let mix = cleanKept(null);
   for (let i = 0; i < 10; i++) { mix = keptStep(mix, 11); mix = keptStep(mix, 3); }
   chk(name(mix) === "Fighter", "runs at Fighter pace count even with slower runs between them", name(mix));
-  chk(name(run(cleanKept(null), 40, 10)) === "Legend", "ten runs at level 40 earn Legend, every rank on the way");
+  chk(name(run(cleanKept(null), 33, 10)) === "Legend", "ten runs at level 33 earn Legend, every rank on the way");
+  chk(name(run(cleanKept(null), 51, 10)) === "Legend V" && name(run(cleanKept(null), 40, 10)) === "Legend II", "ten runs at level 51 earn Legend V, and at level 40 Legend II: the grades above Legend are earned like any rank");
   chk(keptStep(k, 0).n === k.n && keptStep(k, NaN).n === k.n && keptStep(k, null).n === k.n, "a run with no level changes nothing");
   /* The pace line. */
   const sh = shownRank({ n: 10 }, 15);
@@ -144,7 +145,7 @@ console.log("\n## B2. The kept rank");
   chk(shownRank(null, 13).rank.name === "Marksman" && shownRank(null, 0).rank === null, "a profile with no kept rank yet shows its level's rank, as it did before");
   chk(paceLine(shownRank({ n: 2 }, 20)) === "Typing at Column Leader pace this week", "a pace above the rank has the line too");
   const prog = keptProgress(shownRank({ n: 6, held: { 7: 4 } }, 15));
-  chk(prog && prog.rank.name === "Squad Leader" && prog.runs === 4 && prog.of === 10 && keptProgress(shownRank({ n: 12 }, 40)) === null, "the Ranks page's count toward the next rank, and none past Legend", JSON.stringify(prog));
+  chk(prog && prog.rank.name === "Squad Leader" && prog.runs === 4 && prog.of === 10 && keptProgress(shownRank({ n: 17 }, 60)) === null && keptProgress(shownRank({ n: 12 }, 40)).rank.name === "Legend I", "the Ranks page's count toward the next rank, and none past Legend V", JSON.stringify(prog));
   /* Folding. */
   const A = { n: 4, held: { 5: 6, 6: 2 } }, Bk = { n: 3, held: { 4: 9, 5: 8 } };
   const m = mergeKept(A, Bk);
@@ -153,7 +154,7 @@ console.log("\n## B2. The kept rank");
   chk(mergeKept({ n: 3, held: { 4: 10 } }, null).n === 4, "a count of ten is a rank earned, whoever's copy said it");
   const sk = mergeSkill({ kept: { n: 5, held: {} } }, { kept: { n: 7, held: { 8: 3 } } });
   chk(sk.kept && sk.kept.n === 7 && sk.kept.held[8] === 3 && cleanSkill({ kept: "x" }).kept === undefined && cleanSkill({}).kept === undefined, "sync folds a profile's kept rank, and a profile with none has none");
-  chk(JSON.stringify(cleanKept({ n: 99, held: { 2: -1, x: 3, 13: 4, 9: 2.9 } })) === JSON.stringify({ n: 12, held: {} }) && JSON.stringify(cleanKept({ n: 3, held: { 9: 2.9, 1: 5 } })) === JSON.stringify({ n: 3, held: { 9: 2 } }), "nonsense is cleaned, never trusted");
+  chk(JSON.stringify(cleanKept({ n: 99, held: { 2: -1, x: 3, 13: 4, 9: 2.9 } })) === JSON.stringify({ n: 17, held: {} }) && JSON.stringify(cleanKept({ n: 3, held: { 9: 2.9, 1: 5 } })) === JSON.stringify({ n: 3, held: { 9: 2 } }), "nonsense is cleaned, never trusted");
   /* The backfill. */
   const today = new Date(2026, 11, 5, 12);
   const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -200,17 +201,39 @@ console.log("\n## B2. The kept rank");
 /* ---------------------------------------------------------------- C */
 console.log("\n## C. The drawings");
 {
-  chk(read("lib/og/rank-art.js") === artSource(), "lib/og/rank-art.js is the approved art, as scripts/rank-art.mjs writes it");
+  const artSrc = read("lib/og/rank-art.js");
+  chk(!/^\s*import\b/m.test(artSrc) && !/\b(document|window)\b/.test(artSrc.replace(/\/\*[\s\S]*?\*\//g, "")), "lib/og/rank-art.js is plain code with no imports and nothing of the browser, so the pages, cards and account service share it");
+  chk(RANK_ART.every((a) => [16, 24, 48, 128].every((px) => insigniaSvg(a.n, { size: px, pips: { pips: 3, filled: 2 } }) === insigniaSvg(a.n, { size: px, pips: { pips: 3, filled: 2 } }))), "a drawing is the same every time it is drawn (ids included)");
   const served = servedFiles();
   const inSite = existsSync(IMG_DIR) ? readdirSync(IMG_DIR).filter((f) => f.endsWith(".svg")).sort() : [];
-  chk(served.length === 24 && inSite.join() === served.map((f) => f.name).join() && served.every((f) => readFileSync(join(IMG_DIR, f.name), "utf8") === f.text),
-    "src/assets/img/ranks/ serves each insignia and its patch, as approved", `${inSite.length} files`);
+  chk(served.length === RANKS.length * 2 && inSite.join() === served.map((f) => f.name).join() && served.every((f) => readFileSync(join(IMG_DIR, f.name), "utf8") === f.text),
+    "src/assets/img/ranks/ serves each insignia and its patch, as scripts/rank-art.mjs draws them from lib/og/rank-art.js", `${inSite.length} files`);
   chk(RANK_ART.length === RANKS.length && RANK_ART.every((a, i) => a.n === RANKS[i].n && a.id === RANKS[i].id && a.name === RANKS[i].name),
     "the drawings' names are engine/rank.js's");
+  chk([[16, "S16"], [17, "S24"], [24, "S24"], [25, "M"], [48, "M"], [64, "M"], [65, "L"], [128, "L"]].every(([px, t]) => tierOf(px) === t), "a drawing is made for each size: 16, 24, 48 and 128 px, never a scaled blur");
+  const sizes = [16, 24, 48, 128], viewBoxes = new Set();
+  for (const a of RANK_ART) for (const px of sizes) { const svg = insigniaSvg(a.n, { size: px }); viewBoxes.add(`${px}:${(svg.match(/viewBox="([^"]+)"/) || [])[1]}`); }
+  chk([...viewBoxes].sort().join() === "128:0 0 24 24,16:0 0 16 16,24:0 0 24 24,48:0 0 24 24", "16 px is drawn on a 16 box, one unit to the pixel; the others on the 24 box", [...viewBoxes].join(" "));
+  const bodies = new Set(RANK_ART.map((a) => insigniaSvg(a.n, { size: 48 })));
+  chk(bodies.size === RANK_ART.length && new Set(RANK_ART.map((a) => insigniaSvg(a.n, { size: 16 }))).size === RANK_ART.length && new Set(RANK_ART.map((a) => insigniaSvg(a.n, { size: 24 }))).size === RANK_ART.length, "every rank, Legend's five grades included, has its own drawing at 16, 24 and 48 px");
   const colors = new Set();
-  for (const a of RANK_ART) for (const svg of [insigniaSvg(a.n), patchSvg(a.n)]) for (const c of svg.match(/#[0-9A-Fa-f]{3,6}\b/g) || []) colors.add(c.toUpperCase());
-  chk(BRASS === "#A27A0C" && [...colors].every((c) => c === BRASS || c === "#111" || c === "#FFF"), "brass #A27A0C is the one fixed color; ink and paper are the theme's", [...colors].join(" "));
-  chk(RANK_ART.every((a) => !/class="ink/.test(a.body) || /var\(--rank-ink/.test(insigniaSvg(a.n))) && RANK_ART.every((a) => /var\(--rank-paper/.test(patchSvg(a.n)) && /var\(--rank-ink/.test(patchSvg(a.n))), "ink and paper come from the page's theme");
+  const toneOk = new Set([BRASS, BRASS_LO, BRASS_HI, "#111", "#FFF"]);
+  for (const a of RANK_ART) for (const px of sizes) for (const svg of [insigniaSvg(a.n, { size: px, pips: { pips: 2, filled: 1 } }), patchSvg(a.n)]) for (const c of svg.match(/#[0-9A-Fa-f]{3,6}\b/g) || []) colors.add(c.toUpperCase());
+  chk(BRASS === "#A27A0C" && [...colors].every((c) => toneOk.has(c)), "brass #A27A0C, in a lighter and a darker tone, is the only color; ink and paper are the theme's", [...colors].join(" "));
+  chk(RANK_ART.every((a) => /var\(--rank-ink/.test(insigniaSvg(a.n)) && /var\(--rank-ink/.test(patchSvg(a.n)) && /var\(--rank-paper/.test(patchSvg(a.n))) && /fill="#222"/.test(insigniaSvg(3, { ink: "#222", paper: "#eee" })) && !/var\(--rank/.test(insigniaSvg(3, { ink: "#222", paper: "#eee" })), "ink and paper come from the page's theme, or from a share card's own");
+  const pip = (px, g) => (insigniaSvg(1, { size: px, pips: g }).match(/<circle/g) || []).length;
+  chk(pip(48, { pips: 4, filled: 1 }) === 4 && pip(128, { pips: 2, filled: 2 }) === 2 && pip(24, { pips: 4, filled: 1 }) === 0 && pip(16, { pips: 4, filled: 1 }) === 0 && pip(48, { pips: 0, filled: 0 }) === 0 && pip(48, null) === 0,
+    "pips sit under the insignia from 48 px up, one for each level in the rank, and none at 16 and 24 px");
+  chk(/viewBox="0 0 24 29.2"/.test(insigniaSvg(1, { size: 48, pips: { pips: 4, filled: 1 } })) && /viewBox="0 0 24 24"/.test(insigniaSvg(1, { size: 48 })), "the pips make the drawing taller, and only they do");
+  /* Grades inside a rank (gradeOf). */
+  const G = (n, l) => JSON.stringify(gradeOf(n, l));
+  chk(G(1, 1) === '{"pips":4,"filled":1}' && G(1, 3) === '{"pips":4,"filled":3}' && G(1, 4) === '{"pips":4,"filled":4}' && G(2, 5) === '{"pips":2,"filled":1}' && G(2, 6) === '{"pips":2,"filled":2}' && G(9, 21) === '{"pips":3,"filled":3}' && G(10, 25) === '{"pips":4,"filled":4}' && G(11, 26) === '{"pips":6,"filled":1}',
+    "a grade: the pips are the levels in the rank, and the filled ones the level within it");
+  chk(G(3, 40) === '{"pips":2,"filled":2}' && G(3, 4) === '{"pips":2,"filled":1}' && G(11, 3) === '{"pips":6,"filled":1}' && G(3, 0) === '{"pips":2,"filled":1}' && G(3, NaN) === '{"pips":2,"filled":1}',
+    "a pace above the rank fills every pip; a pace below the kept rank shows its first pip only");
+  chk(RANKS.every((r) => r.to === Infinity || gradeOf(r.n, r.to).pips === r.to - r.from + 1 && gradeOf(r.n, r.to).filled === gradeOf(r.n, r.to).pips && gradeOf(r.n, r.from).filled === 1) && G(17, 60) === '{"pips":0,"filled":0}' && G(0, 5) === '{"pips":0,"filled":0}' && G(99, 5) === '{"pips":0,"filled":0}',
+    "every rank's pips run from its first level to its last, and the open top rank and a number that is no rank have none");
+  chk(G(12, 33) === '{"pips":3,"filled":2}' && G(13, 35) === '{"pips":3,"filled":1}' && G(15, 44) === '{"pips":4,"filled":4}' && G(16, 45) === '{"pips":6,"filled":1}', "Legend and the grades above it have their pips too");
   chk(insigniaSvg(3, { size: 16 }).includes('width="16" height="16"') && insigniaSvg(3, { size: 48 }).includes('width="48"') && /aria-hidden="true"/.test(insigniaSvg(3)),
     "16 px beside a codename, 48 px for your own, hidden from a screen reader (the name is written beside it)");
   const big = markSvg({ cut: "head", face: "grin", band: "teal", size: 64, rank: 3 });
@@ -287,7 +310,7 @@ if (built) {
   const you = readFileSync(join(SITE, "menu/you/index.html"), "utf8"), stats = readFileSync(join(SITE, "stats/index.html"), "utf8");
   chk(!/data-rank-own\b/.test(you) && /data-you-speed-sub\b/.test(you) && /data-rank-own\b/.test(stats), "Stats has the place for your own rank; You has it in its head (release 229)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
-  chk(/Each level has a rank: Recruit for levels 1 to 4, Lookout for levels 5 and 6,[^.]*, and Legend for levels 32 and up\./.test(squash(guide)), "the guide's list of ranks, as built");
+  chk(/Each level has a rank: Recruit for levels 1 to 4, Lookout for levels 5 and 6,[^.]*, Legend for levels 32 to 34, Legend I for levels 35 to 37, Legend II for levels 38 to 40, Legend III for levels 41 to 44, Legend IV for levels 45 to 50, and Legend V for levels 51 and up\./.test(squash(guide)), "the guide's list of ranks, as built");
   chk(API ? /your rank shows before your codename/.test(guide) : !/codename/i.test(guide), API ? "with accounts, the guide says where a rank shows" : "without accounts, the guide never names a codename");
   chk(existsSync(join(SITE, "assets/img/ranks/rank-03-scout.svg")) && existsSync(join(SITE, "assets/js/og/rank-art.js")) && existsSync(join(SITE, "assets/js/engine/rank.js")), "the insignia and the rank modules are served");
 }
@@ -482,13 +505,13 @@ if (B && built) {
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks F are skipped)");
 
-/* Release 296: What it takes is a real table of four rows (the owner's "plainer pages", December 5, 2026). */
+/* Release 296: What it takes is a real table of two rows (the owner's "plainer pages", December 5, 2026). */
 {
   const njk = read("src/ranks.njk");
   const tbl = (njk.match(/<table class="fact-table ranks-how">[\s\S]*?<\/table>/) || [""])[0];
   const rows = tbl.split("<tr>").slice(2);
-  chk(/<caption class="visually-hidden">What it takes/.test(tbl) && /<th scope="col">Part<\/th><th scope="col">How it works<\/th>/.test(tbl) && rows.length === 4 && rows.every((r) => /^<th scope="row">[^<]+<\/th><td>/.test(r)), "What it takes is a table with a caption, column headers and a row header in each of its four rows", `${rows.length} rows`);
-  chk(!/ranks-how">\s*<li>/.test(njk) && /Speed<\/th><td>How fast you type/.test(tbl), "and no longer four paragraphs in a list");
+  chk(/<caption class="visually-hidden">What it takes/.test(tbl) && /<th scope="col">Part<\/th><th scope="col">How it works<\/th>/.test(tbl) && rows.length === 2 && rows.every((r) => /^<th scope="row">[^<]+<\/th><td>/.test(r)), "What it takes is a table with a caption, column headers and a row header in each of its two rows", `${rows.length} rows`);
+  chk(!/ranks-how">\s*<li>/.test(njk) && /Level<\/th><td>Each level is/.test(tbl) && /Rank<\/th><td>A rank is yours for good/.test(tbl), "and no longer four paragraphs in a list");
 }
 
 console.log(`\n${fails ? `${fails} FAILED` : "all passed"}`);
