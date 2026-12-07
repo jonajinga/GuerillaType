@@ -311,11 +311,13 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       {# A story in one part has no list to choose from. The reader
          script still reads the select, so it is hidden, not gone. #}
       <select id="book-chapter-select" class="book-reader__chapter-select"{% if oneOrParts and book.chapters.length == 1 %} hidden{% endif %}>
-        {% for ch in book.chapters %}
-        {# A story's parts are named by their own numerals ("IV"), so the
-           list does not number them a second time. #}
-        <option value="{{ loop.index0 }}">{% if oneOrParts and ch.title %}{{ ch.title | reading }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</option>
-        {% endfor %}
+        {#- Only the first chapter is written here; the script adds the
+            rest from BOOK (pages/book-chapters.js, fillChapterSelect),
+            so a book of 929 chapters does not carry their names twice.
+            A story's parts are named by their own numerals ("IV"), so
+            the list does not number them a second time. #}
+        {%- set ch = book.chapters[0] %}
+        <option value="0">{% if oneOrParts and ch.title %}{{ ch.title | reading }}{% else %}1{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</option>
       </select>
       {%- set firstPages = book | bookFirstPageCount %}
       <div class="book-reader__pager">
@@ -388,7 +390,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   import { countWords } from "/assets/js/util/time-text.js?v={{ cssVersion }}";
   import { wireOpens } from "/assets/js/util/opens.js?v={{ cssVersion }}";
   import { swipeToClose } from "/assets/js/util/sheet-swipe.js?v={{ cssVersion }}";
-  import { mountHead } from "/assets/js/pages/book-chapters.js?v={{ cssVersion }}";
+  import { mountHead, fillChapterSelect } from "/assets/js/pages/book-chapters.js?v={{ cssVersion }}";
 
   {#- Render a public-domain book for typing: chapter dropdown,
      paginated paragraph view, click-to-type per paragraph, "type this
@@ -489,6 +491,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   }
 
   const chSel = document.getElementById("book-chapter-select");
+  fillChapterSelect(chSel, CHAPTERS, {{ "true" if oneOrParts else "false" }});
   const pageLabel = document.getElementById("book-page-label");
   const content = document.getElementById("book-page-content");
   const prevBtn = document.getElementById("book-prev-page");

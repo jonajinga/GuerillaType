@@ -14,10 +14,33 @@ const esc = (s) => String(s).replace(/[<>&"]/g, (c) => ({ "<": "&lt;", ">": "&gt
 /* chapters: [{ title }]; parts: a story's, a speech's or a play's parts,
    named by their own titles; pick(ch): open a chapter; warm(ch): start
    fetching it. Returns paint(here), here the chapter being read or null. */
+/* The chapter list under the page (the select), filled here from the
+   chapters the page already holds rather than written into the page a
+   second time: Bierce's poems have 929, which made the page 243 KB
+   against the book pages' 224 KB. The page writes the first option, so
+   the list reads right before this runs; its width is the layout's,
+   not its options', so nothing moves. Names as the head's list. */
+export function chapterName(c, i, parts) {
+  return parts && c.title ? readingForm(c.title) : `${i + 1}${c.title ? `. ${readingForm(c.title)}` : ""}`;
+}
+export function fillChapterSelect(sel, chapters, parts) {
+  if (!sel || sel.options.length >= chapters.length) return;
+  const at = sel.value;
+  const frag = document.createDocumentFragment();
+  for (let i = sel.options.length; i < chapters.length; i++) {
+    const o = document.createElement("option");
+    o.value = String(i);
+    o.textContent = chapterName(chapters[i], i, parts);
+    frag.appendChild(o);
+  }
+  sel.appendChild(frag);
+  sel.value = at;
+}
+
 export function mountChapters({ list, all, chapters, parts, pick, warm }) {
   if (!list) return () => {};
   let showAll = false, key = "", here = null;
-  const name = (c, i) => (parts && c.title ? readingForm(c.title) : `${i + 1}${c.title ? `. ${readingForm(c.title)}` : ""}`);
+  const name = (c, i) => chapterName(c, i, parts);
   /* Drawn again only when the window or the mark changes, so a row with
      the focus keeps it. */
   function paint(h) {
