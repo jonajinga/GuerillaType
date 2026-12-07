@@ -24,7 +24,8 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
 import { skinOf, deskKeyboardId, aliveOf } from "../keyboards/skin.js";
-import { deskBuildOf, knowDeskPartner, lentWords, joinWords } from "../keyboards/desk-build.js";
+import { deskBuildOf, lentWords, joinWords } from "../keyboards/desk-build.js";
+import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import {
   FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX, SPEEDS, SOLD_LIGHTS, COLORED_LIGHTS, MOVING_LIGHTS,
   FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, SPEED_NAMES, LIGHT_CSS,

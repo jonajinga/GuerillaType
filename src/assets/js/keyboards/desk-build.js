@@ -19,9 +19,10 @@
    keyboard itself was bought. Afterglow is earned and no keyboard gives it:
    it still plays only where it is owned.
 
-   Pure but for the profile it reads and, in knowDeskPartner, one fetch of
-   the partners' list in a build with accounts (the same list the Depot
-   reads, net/partner-keyboards.js). Imports no drawing code. */
+   Pure but for the profile it reads. Imports no drawing code and no network
+   code: the account service reads this file through keyboards/parts.js, so
+   the one fetch of the partners' list lives apart, in
+   keyboards/desk-partner.js. */
 
 import { getActive } from "../profiles.js";
 import { ownedIds, itemById, countryWorn } from "../engine/depot.js";
@@ -81,17 +82,5 @@ export function lentWords(desk, settings, worn) {
   if (desk && desk.legend && !s.legend) out.push("legends");
   return out;
 }
-export const joinWords = (list) => (list.length < 3 ? list.join(" and ") : `${list.slice(0, -1).join(", ")}, and ${list[list.length - 1]}`);
 
-/* A page that has not read the partners' list (the typing page, the
-   workbench) asks once when the desk holds a keyboard it does not know, in a
-   build with accounts. Resolves to true when that made the desk keyboard
-   known, so the page draws again. Nothing is fetched with no accounts or
-   when the desk holds none of a partner's. */
-export async function knowDeskPartner(p = getActive()) {
-  if (typeof document === "undefined" || !document.querySelector('meta[name="gt-api"]')) return false;
-  const raw = p && p.preferences && p.preferences.quarters && p.preferences.quarters.places && p.preferences.quarters.places.keyboard;
-  if (typeof raw !== "string" || !raw || isPartnerKeyboard(raw) || itemById(raw)) return false;
-  try { await (await import("../net/partner-keyboards.js")).loadPartnerKeyboards(); } catch { return false; }
-  return isPartnerKeyboard(raw);
-}
+export const joinWords = (list) => (list.length < 3 ? list.join(" and ") : `${list.slice(0, -1).join(", ")}, and ${list[list.length - 1]}`);

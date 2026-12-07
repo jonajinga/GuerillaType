@@ -376,5 +376,30 @@ const P0 = await import("../src/assets/js/keyboards/parts.js");
   PK.setPartnerKeyboards([]);
 }
 
+/* ---- I. the account service bundles no browser code (after release 327) ----
+   The account service imports some of the site's own modules (the catalog,
+   the parts, a public build). Its bundler follows every import, an import
+   made on demand included, so a path from one of those into the browser's
+   network code (net/) broke its build after K9. Walk every site module it
+   reaches and fail on net/ or on a file that is not there. */
+{
+  const { resolve: rs, relative: rel } = await import("node:path");
+  const IMP = /(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)["']([^"']+)["']/gm;
+  const tsFiles = [];
+  const walkTs = (d) => { for (const f of readdirSync(d, { withFileTypes: true })) { const p = join(d, f.name); if (f.isDirectory()) walkTs(p); else if (/\.ts$/.test(f.name)) tsFiles.push(p); } };
+  walkTs(join(ROOT, "workers/api/src"));
+  const seen = new Map(), queue = [];
+  for (const f of tsFiles) for (const m of readFileSync(f, "utf8").matchAll(IMP)) { const t = rs(dirname(f), m[1]); if (t.startsWith(join(ROOT, "src/"))) { if (!seen.has(t)) { seen.set(t, f); queue.push(t); } } }
+  const bad = [];
+  while (queue.length) {
+    const f = queue.shift();
+    if (!existsSync(f)) { bad.push(`${rel(ROOT, f)} (not there, from ${rel(ROOT, seen.get(f))})`); continue; }
+    if (f.includes("/src/assets/js/net/")) { bad.push(`${rel(ROOT, f)} (from ${rel(ROOT, seen.get(f))})`); continue; }
+    if (!/\.(js|mjs)$/.test(f)) continue;
+    for (const m of readFileSync(f, "utf8").matchAll(IMP)) { if (!m[1].startsWith(".")) continue; const t = rs(dirname(f), m[1]); if (!seen.has(t)) { seen.set(t, f); queue.push(t); } }
+  }
+  chk(seen.size > 20 && !bad.length, `the account service reaches ${seen.size} of the site's modules, none of them network code and none missing`, bad.slice(0, 5).join("; "));
+}
+
 console.log(`\ncheck-keyboards: ${count - bad} of ${count} checks passed`);
 process.exit(bad ? 1 : 0);

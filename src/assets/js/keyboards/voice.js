@@ -27,7 +27,7 @@ import { resolveBuild } from "./build.js";
 import { deskKeyboardId } from "./skin.js";
 import { wornFor } from "./parts.js";
 import { keyboardInfo } from "./draw.js";
-import { knowDeskPartner } from "./desk-build.js";
+import { knowDeskPartner } from "./desk-partner.js";
 
 export const MATERIALS = ["plastic", "wood", "metal", "acrylic"];
 
