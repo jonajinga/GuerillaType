@@ -319,7 +319,7 @@ function rug(color) {
     p.push(box(0.08, 0, 0, w - 0.16, d, Z, m));
     p.push(box(0, 0.05, 0, 0.08, d - 0.1, 0.012, "cream"), box(w - 0.08, 0.05, 0, 0.08, d - 0.1, 0.012, "cream")); // the fringe
     /* the weave, as flat patches in one leaf, laid from the outside in: a dark border band with cream
-       dashes, a cream pin stripe, the field, and a stepped medallion (nested bands, so it reads as a
+       dashes, a thin cream line, the field, and a stepped medallion (nested bands, so it reads as a
        pattern and never as a hole) */
     const q = (x0, y0, x1, y1, z, mat) => ({ pts: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], n: [0, 0, 1], mat });
     const lo = flat(mark(m, "lo")), hi = flat(mark(m, "hi")), cr = flat(V("cream")), base = flat(mark(m, ""));
