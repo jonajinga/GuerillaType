@@ -53,8 +53,34 @@ export const QMAT = {
 const SINGLE = {
   "q-win": ["#CFE6EE", "#F2C25A"], "q-win-hi": ["#EEF7FA", "#FFE7A0"], "q-win-lo": ["#9FC4D3", "#C98A2E"],
   "q-sheen": ["rgba(255,255,255,.4)", "rgba(255,255,255,.12)"],
+  /* the line of an object (the isometric rooms' edges): near-black by day, a deepened tone at night.
+     The mark, the characters and key legends keep --q-ink. */
+  "vb-line": ["#2B2219", "#77716A"],
+  /* grounding (iso/kit.mjs): the cast shadow a thing throws on what it stands on, the tight contact
+     shadow at its base (drawn over the cast, so the two together are darkest at the base), and the
+     occlusion band where a wall meets the floor. Ink by day; by night a shadow is black and denser,
+     or it would not part from a dark floor or the dark page (1.15:1 at the base, measured). */
+  "q-cast": ["rgba(43,34,25,.17)", "rgba(0,0,0,.36)"],
+  "q-contact": ["rgba(43,34,25,.2)", "rgba(0,0,0,.42)"],
+  "q-ao": ["rgba(43,34,25,.2)", "rgba(0,0,0,.38)"],
+  /* the materials' highlights (iso/kit.mjs QM): warm metal (brass, gold, copper), cool metal (iron,
+     steel), and the pale streak across glass */
+  "q-shine-warm": ["rgba(255,244,205,.6)", "rgba(255,236,180,.42)"],
+  "q-shine-cool": ["rgba(255,255,255,.42)", "rgba(230,236,242,.3)"],
+  "q-glass-streak": ["rgba(255,255,255,.55)", "rgba(235,245,250,.35)"],
+  /* the dark page (iso/kit.mjs): a window seen from inside shows the sky, day blue and night a deep blue
+     with a soft glow at its head (q-win stays the lamplit pane seen from outside); a dark machine catches a rim of light on its upper-left edges; a lamp lays a warm pool */
+  "q-pane": ["#CFE6EE", "#243B63"], "q-pane-hi": ["#EEF7FA", "#33507F"], "q-pane-lo": ["#9FC4D3", "#1A2B4A"],
+  "q-pane-glow": ["rgba(255,255,255,.5)", "rgba(150,182,226,.5)"],
+  "q-rim": ["rgba(255,255,255,0)", "rgba(222,228,236,.62)"],
+  "q-lamp-pool": ["rgba(255,206,104,.42)", "rgba(255,190,84,.34)"],
 };
 const THEMES = { light: theme("light"), dark: theme("dark") };
+export const ROOM_WALLS = ["canvas", "wood", "woodDark", "stone", "plaster"], ROOM_FLOORS = ["floor", "wood", "stone", "clay", "grass"]; // grass: the courtyard's lawn sinks with the floors at night, not above them
+/* at night, as relative luminance: a wall's face between these two, the floor's top at most this */
+export const WALL_NIGHT = [0.085, 0.13], FLOOR_NIGHT = 0.042;
+const mat3 = (k, mode) => (QMAT[k] || VB[k])[mode];
+const relLum = (h) => { const c = [1, 3, 5].map((i) => parseInt(h.replace("#", "").slice(i - 1, i + 1), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
 /* Every variable, light and dark. */
 function allVars(mode) {
   const v = {};
@@ -62,6 +88,14 @@ function allVars(mode) {
   for (const src of [VB, QMAT]) for (const [k, m] of Object.entries(src)) { const [hi, b, lo] = m[mode]; v[`vb-${k}-hi`] = hi; v[`vb-${k}`] = b; v[`vb-${k}-lo`] = lo; }
   for (const [k, s] of Object.entries(VBS)) v[`vb-${k}`] = s[mode === "light" ? 0 : 1];
   for (const [k, s] of Object.entries(SINGLE)) v[k] = s[mode === "light" ? 0 : 1];
+  /* the room's own surfaces (iso/room.mjs): by day the material itself. By night every wall comes to one
+     band of value (a dark wood lifts, a pale plaster sinks) and the floor sinks to one value under them, so a dark room reads floor, then wall,
+     then the lit faces of what stands in it (iso/kit-check.mjs measures it) */
+  // move a material's three tones together toward white or black until the chosen tone reaches lum
+  const toward = (t, k, to, lum) => { const up = to === "#FFFFFF"; let a = 0, b = 1; for (let i = 0; i < 24; i++) { const f = (a + b) / 2; if ((relLum(mix(t[k], to, f)) < lum) === up) a = f; else b = f; } return t.map((c) => mix(c, to, b)); };
+  const night = (t, k, lo, hi) => (mode === "light" ? t : relLum(t[k]) < lo ? toward(t, k, "#FFFFFF", lo) : relLum(t[k]) > hi ? toward(t, k, "#000000", hi) : t);
+  for (const k of ROOM_WALLS) { const t = night(mat3(k, mode), 1, ...WALL_NIGHT); ["-hi", "", "-lo"].forEach((x, i) => { v[`q-wall-${k}${x}`] = t[i]; }); }
+  for (const k of ROOM_FLOORS) { const t = night(mat3(k, mode), 0, 0, FLOOR_NIGHT); ["-hi", "", "-lo"].forEach((x, i) => { v[`q-floor-${k}${x}`] = t[i]; }); }
   return v;
 }
 export const VARS = { light: allVars("light"), dark: allVars("dark") };
