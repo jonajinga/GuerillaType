@@ -731,6 +731,9 @@ try {
   await vp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
   await vp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
   await vp.waitForSelector('[data-u-part="achievements"]:not([hidden]) .u-badge', { timeout: 15000 }).catch(() => {});
+  /* the room and the trophy shelf are painted after the figures, once the room's own parts have loaded */
+  await vp.waitForSelector("#u-quarters-art svg, #u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
+  await vp.waitForSelector("#u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
   const seen = await vp.evaluate(() => ({
     parts: Object.fromEntries([...document.querySelectorAll("[data-u-part]")].map((s) => [s.dataset.uPart, !s.hidden])),
     pinned: [...document.querySelectorAll("#u-pinned .u-badge__name")].map((x) => x.textContent),
@@ -799,6 +802,35 @@ try {
       const got = await iv.evaluate(look);
       chk(got.role === "img" && got.label === seen.roomLabel && got.focusable === 0 && got.drawn === (query === "?iso=1"), name, JSON.stringify(got));
       await iv.close();
+    }
+  }
+  /* A profile with a pet and a desk keyboard (phase 7): the house draws both once their chunks have come, and the label names
+     what is drawn. With the chunks blocked, the house is left as drawn and the label names neither. */
+  {
+    const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
+    const data = JSON.parse(m[1]);
+    data.summary = { ...(data.summary || {}), show: { ...((data.summary || {}).show || {}), quarters: true, keyboard: true }, quarters: { kind: "field", step: 3, since: "2026-12-01", places: { pet: "animal-cat", keyboard: "keyboard-form-full" } } };
+    const html = fn2.html.replace(m[0], () => `<script type="application/json" id="gt-u-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`);
+    let bare = 0;
+    for (const blocked of [true, false]) {
+      const pv = await v2.newPage();
+      await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
+      if (blocked) await pv.route((u) => /\/quarters\/iso\/(keyboards|pets)\.js/.test(u.pathname), (route) => route.abort());
+      await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await pv.waitForSelector("#u-quarters-art svg.hs", { state: "attached", timeout: 15000 }).catch(() => {});
+      if (!blocked) await pv.waitForFunction(() => / is (asleep|awake)\./.test((document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label") || ""), null, { timeout: 8000 }).catch(() => {});
+      await pv.waitForTimeout(500);
+      const got = await pv.evaluate(() => {
+        const svg = document.querySelector("#u-quarters-art svg"), label = svg ? svg.getAttribute("aria-label") : "";
+        return { label, drawn: !!svg && svg.classList.contains("hs"), pet: !!svg && svg.querySelectorAll('[data-place="pet"], [data-thing="pet"]').length, size: svg ? svg.innerHTML.length : 0 };
+      });
+      got.petInLabel = / is (asleep|awake)\./.test(got.label);
+      got.kbInLabel = /On the desk:/.test(got.label);
+      got.chunks = await pv.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\/(keyboards|pets)\.js/.test(n)).length);
+      if (blocked) bare = got.size;
+      if (!blocked) chk(got.size > bare + 500 && got.drawn && got.petInLabel && got.kbInLabel && got.chunks === 2, "a profile with a pet and a desk keyboard: the house loads both chunks, draws more than without them, and the label names the pet and the keyboard it draws", JSON.stringify(got));
+      else chk(got.drawn && !got.petInLabel && !got.kbInLabel, "with the keyboards and pets chunks blocked, the house stays as drawn and its label names neither the pet nor the keyboard", JSON.stringify(got));
+      await pv.close();
     }
   }
   chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off", JSON.stringify(seen.trophies));

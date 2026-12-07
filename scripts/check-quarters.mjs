@@ -168,7 +168,7 @@ chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024
   };
   const pageR = reach("src/assets/js/pages/quarters-page.js"), roomR = reach("src/assets/js/quarters/public-room.js");
   chk(pageR.n >= 3 && !pageR.bad.length && !/^\s*import[^\n]*\/iso\//m.test(readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8")), "quarters-page.js reaches iso/ only through import(): the default page fetches none of it", pageR.bad.join(", "));
-  chk(roomR.n === 1 && !roomR.bad.length, "public-room.js reaches iso/ only through import(), and u-boot.js only through public-room.js", roomR.bad.join(", "));
+  chk(roomR.n === 3 && !roomR.bad.length, "public-room.js reaches iso/ (the house, its keyboards and its pets) only through import(), and u-boot.js only through public-room.js", roomR.bad.join(", "));
   chk(!/\/iso\//.test(readFileSync(join(ROOT, "src/assets/js/pages/u-boot.js"), "utf8")), "u-boot.js names no file under iso/");
 }
 

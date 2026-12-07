@@ -186,6 +186,35 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   chk(n2 > 700 && !errs2.length, `every catalog thing, from its step, in every view, is drawn in its suggested room, on its surface and inside it (${n2} drawings, ${hidden} hidden where the walls do not stand)`, errs2.slice(0, 6).join("; "));
   const manyHidden = [...hiddenIn].filter(([, n]) => n > 1).map(([k, n]) => `${k} in ${n} views`);
   chk(!manyHidden.length, "no catalog thing is hidden in more than one view at any step", manyHidden.join("; "));
+  /* ---------- 2b. the house as the one inside (phase 7): every thing a place inside can hold, placed alone at the last step and with the
+     heaviest thing of every other place around it, in each of the four views: it draws without throwing, its picture is inside the
+     frame (the viewBox), and at the default view no other thing stands in front of it and covers it ---------- */
+  {
+    const errsF = [], errsH = [];
+    let nF = 0, nH = 0;
+    const area2 = (b) => Math.max(0, b[2] - b[0]) * Math.max(0, b[3] - b[1]);
+    const inter = (a, b) => Math.max(0, Math.min(a[2], b[2]) - Math.max(a[0], b[0])) * Math.max(0, Math.min(a[3], b[3]) - Math.max(a[1], b[1]));
+    for (const t of ROOMTHINGS.filter((x) => x.place !== "wallpaper" && x.place !== "flooring")) {
+      for (const view of VIEWS) {
+        let r;
+        try { r = H.buildHouse({ step: 5, view, time: "day", places: { ...heaviest, [t.place]: t.id }, state: { trophies: 0 } }); } catch (e) { errsF.push(`${t.id} view ${view}: threw ${e.message}`); continue; }
+        const e = r.things.find((q) => q.role === "thing" && q.id === t.id);
+        nF++;
+        if (!e || !e.shown) continue; // hidden only where no wall stands: held by section 2
+        const [vx, vy, vw, vh] = r.viewBox, sb = C.screenBox(5, view, 32, e.bb);
+        if (sb[0] < vx - 0.5 || sb[1] < vy - 0.5 || sb[2] > vx + vw + 0.5 || sb[3] > vy + vh + 0.5) errsF.push(`${t.id} view ${view}: outside the frame [${sb.map(Math.round)}] in [${[vx, vy, vx + vw, vy + vh].map(Math.round)}]`);
+        if (view !== 0) continue;
+        nH++;
+        for (const o of r.things.filter((q) => q.role === "thing" && q.shown && q.place !== t.place && q.place !== "pet")) {
+          const ob = C.screenBox(5, view, 32, o.bb), a = area2(sb);
+          const ahead = o.bb[3] + o.bb[4] > e.bb[3] + e.bb[4] + 0.01 && o.bb[5] >= e.bb[5] - 0.01;
+          if (a > 0 && ahead && inter(sb, ob) / a > 0.9) errsH.push(`${t.id} at the default view is behind ${o.id}`);
+        }
+      }
+    }
+    chk(nF > 200 && !errsF.length, `every thing a place inside can hold, placed among the heaviest of the others, draws in each of the four views and stands inside the frame (${nF} drawings)`, errsF.slice(0, 8).join("; "));
+    chk(nH > 50 && !errsH.length, `at the default view no thing is hidden behind another thing in front of it (${nH} things)`, errsH.slice(0, 8).join("; "));
+  }
   say(`     hidden only where no span of a standing wall is free: ${hiddenWhy.slice(0, 40).join(" ")}${hiddenWhy.length > 40 ? " ..." : ""}`);
   /* the fixed furniture, too: backed by a cut wall, cut down */
   for (const step of STEPN) for (const view of VIEWS) {

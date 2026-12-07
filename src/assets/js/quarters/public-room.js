@@ -99,32 +99,48 @@ function prepare(q, { achievements = 0, pic = "", handle = "", now = new Date(),
 
 /* The room in words, for the picture's label: one sentence of what
    stands in it, whichever way it is drawn. */
-function roomWords({ kind, step, st, o }, { handle = "", art = null, keyboard = null, pet = null } = {}) {
+function roomWords({ kind, step, st, o }, { handle = "", art = null, keyboard = null, pet = null, hide = {} } = {}) {
   const name = stepName(kind, step);
-  const things = PLACES.map((pl) => ({ pl, t: thingById(o.places[pl.id]) })).filter((x) => x.t && !(pl_isPet(x.pl) && o.pet)).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
+  const things = PLACES.map((pl) => ({ pl, t: thingById(o.places[pl.id]) })).filter((x) => x.t && !(pl_isPet(x.pl) && (o.pet || hide.pet))).map(({ pl, t }) => t.name.replace(/^./, (c) => c.toLowerCase()) + (pl.id === "wallpaper" ? " on the walls" : pl.id === "flooring" ? " on the floor" : ""));
   const hung = o.art && step >= 2 && art.label ? ` On the wall: ${art.label}.` : "";
-  const petNow = o.pet && step >= (PET_FROM[o.pet.slot] || 1) && pet.name ? ` ${pet.name}, the ${pet.kind}, is ${pet.asleep ? "asleep" : "awake"}.` : "";
-  const onDesk = o.keyboard && step >= 3 && keyboard.name ? ` On the desk: ${keyboard.name.replace(/^./, (c) => c.toLowerCase())}.` : "";
+  const petNow = o.pet && !hide.pet && step >= (PET_FROM[o.pet.slot] || 1) && pet.name ? ` ${pet.name}, the ${pet.kind}, is ${pet.asleep ? "asleep" : "awake"}.` : "";
+  const onDesk = o.keyboard && !hide.keyboard && step >= 3 && keyboard.name ? ` On the desk: ${keyboard.name.replace(/^./, (c) => c.toLowerCase())}.` : "";
   const bestsDrawn = o.bests && o.bests.length && step >= 2 ? o.bests.slice(0, Math.max(0, st.trophies - o.trophies)).map((b) => b.line).join(" ") : "";
   return `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
+}
+
+/* The keyboards and the pets of the house are chunks of their own (iso/keyboards.js, iso/pets.js), as on Your quarters. This
+   fetches the ones wanted and returns { keyboards, pets } with the ones that loaded; a chunk that fails to load is left out,
+   and the house is drawn without it. */
+export async function houseChunks({ keyboard = false, pet = false } = {}) {
+  const mods = {};
+  await Promise.all([
+    keyboard ? import("./iso/keyboards.js").then((m) => { mods.keyboards = m; }, () => {}) : null,
+    pet ? import("./iso/pets.js").then((m) => { mods.pets = m; }, () => {}) : null,
+  ]);
+  return mods;
 }
 
 /* The same quarters as the isometric house (WQ10, plans/wq10-phase45.md,
    phase 5), now what a profile shows: view 0, framed whole, one picture
    with the same label and nothing to press. The house comes in through
-   import(). { svg, name } or null; it throws if the house will not load,
-   and the page then draws publicRoom, the flat picture. */
+   import(). `opts.house` carries the desk keyboard ({ id, def, glow, under }) and the pet ({ animal, look, asleep })
+   to draw, and `opts.mods` the chunks that drew them (houseChunks); without a chunk its thing is not drawn, and
+   the label names only what the house shows. { svg, name } or null; it throws if the house will not load, and the
+   page then draws publicRoom, the flat picture. */
 export async function publicHouse(q, opts = {}) {
   const made = prepare(q, opts);
   if (!made) return null;
   const { kind, step, places, o } = made, now = opts.now || new Date();
   const { buildHouse } = await import("./iso/house.js");
-  const label = roomWords(made, opts);
   const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const paper = typeof document !== "undefined" ? getComputedStyle(document.documentElement).getPropertyValue("--vb-paper").trim() : "";
   const mode = /^#[0-9a-f]{6}$/i.test(paper) && [1, 3, 5].reduce((n, i) => n + parseInt(paper.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light";
-  const h = buildHouse({ kind: kind.id, step, places, view: 0, time: now, mode, art: o.art || null,
-    state: { lamp: o.lamp, trophies: o.trophies, books: made.st.books, band: o.band, picture: o.picture, calendar: o.calendar, bests: o.bests } });
+  const h = buildHouse({ kind: kind.id, step, places, view: 0, time: now, mode, art: o.art || null, keyboard: (opts.house && opts.house.keyboard) || null, pet: (opts.house && opts.house.pet) || null,
+    state: { lamp: o.lamp, trophies: o.trophies, books: made.st.books, band: o.band, picture: o.picture, calendar: o.calendar, bests: o.bests } }, opts.mods || {});
+  /* the label names only what is drawn: a pet or a keyboard whose chunk is missing is not in the house */
+  const shown = (place) => h.things.some((t) => t.place === place && t.shown);
+  const label = roomWords(made, { ...opts, hide: { pet: !shown("pet"), keyboard: !shown("keyboard") } });
   /* the picture alone: the house's own drawing, no places to press, the label said once */
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="quarters-room__svg hs t-${h.time} m-${mode}" viewBox="${h.viewBox.join(" ")}" style="${h.vars}" role="img" aria-label="${esc(label)}"><style>${h.css}</style>${h.body}</svg>`;
   return { svg, name: stepName(kind, step) };

@@ -321,7 +321,7 @@ async function paintQuarters(s, data, sh) {
   $("u-shelf").hidden = true;
   sec.hidden = true;
   if (!q) return;
-  const { publicRoom, publicOutside, publicHouse } = await import("../quarters/public-room.js");
+  const { publicRoom, publicOutside, publicHouse, houseChunks } = await import("../quarters/public-room.js");
   /* Drawn at the column's width (the part itself is still hidden here). */
   const w = Math.round(sec.parentElement.getBoundingClientRect().width) || 320;
   /* The Art place (release 253): the piece up at this visit, in its
@@ -358,7 +358,13 @@ async function paintQuarters(s, data, sh) {
       }
       const kid = chosen || (pub ? K.PLAIN_ID : "");
       const info = kid && (kid === K.PLAIN_ID ? { name: `A keyboard, the ${pub.name} build` } : K.keyboardInfo(kid));
-      if (info) keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty", worn }), name: info.name };
+      if (info) {
+        /* what the house needs to draw it: the definition on the desk, wearing the build's parts, and the underglow the build names
+           ("accent" and "ink" are the page's own colors) */
+        const glow = (pub && pub.settings && pub.settings.underglow) || "", def = K.deskDef(kid, null, worn);
+        const own = glow === "accent" || glow === "ink" ? getComputedStyle(document.documentElement).getPropertyValue(glow === "accent" ? "--accent" : "--fg-0").trim() : "";
+        keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty", worn }), name: info.name, house: def ? { id: kid, def, glow, under: /^#[0-9a-f]{6}$/i.test(own) ? own : "" } : null };
+      }
     } catch { keyboard = null; }
   }
   /* The pet in its bed or home (release 308, WQ9): its looks are ids of the
@@ -370,13 +376,15 @@ async function paintQuarters(s, data, sh) {
     try {
       const { petOfThing, petLook } = await import("../engine/quarters.js");
       const a = petOfThing(pid), D = await import("../pets/draw.js");
-      if (a) { await D.loadPetArt(); const look = petLook(q.pet, a.id); const part = D.roomPet(a.id, look, new Date()); if (part) pet = { part, name: look.name, kind: a.name.replace(/^./, (c) => c.toLowerCase()), asleep: D.petAsleepNow(a.id) }; }
+      if (a) { await D.loadPetArt(); const look = petLook(q.pet, a.id); const part = D.roomPet(a.id, look, new Date()); if (part) pet = { part, name: look.name, kind: a.name.replace(/^./, (c) => c.toLowerCase()), asleep: D.petAsleepNow(a.id), house: { animal: a.id, look: { home: look.home, coat: look.coat, cloth: look.cloth, collar: look.collar }, asleep: D.petAsleepNow(a.id) } }; }
     } catch { pet = null; }
   }
   const roomOpts = { keyboard, pet, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null };
   /* The quarters on a profile is the isometric house, framed whole. The flat picture is only for a house that would not load. */
+  const house = { keyboard: (keyboard && keyboard.house) || null, pet: (pet && pet.house) || null };
   let room = null;
-  try { room = await publicHouse(q, roomOpts); } catch { room = null; }
+  try { room = await publicHouse(q, { ...roomOpts, house }); } catch { room = null; }
+  const drawnHouse = !!room;
   if (!room) room = publicRoom(q, roomOpts);
   if (!room) return;
   $("u-quarters-art").innerHTML = room.svg;
@@ -402,6 +410,18 @@ async function paintQuarters(s, data, sh) {
   const since = longDate(q.since);
   $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
   sec.hidden = false;
+  /* The house is drawn first without the desk keyboard and the pet, and again when their chunks (the house's keyboards and
+     pets chunks) have come, as on Your quarters. A chunk that fails to load leaves the house as it is, its label naming only what is drawn. */
+  if (drawnHouse && (house.keyboard || house.pet)) {
+    requestAnimationFrame(() => setTimeout(async () => {
+      try {
+        const mods = await houseChunks({ keyboard: !!house.keyboard, pet: !!house.pet });
+        if (!mods.keyboards && !mods.pets) return;
+        const again = await publicHouse(q, { ...roomOpts, house, mods });
+        if (again) $("u-quarters-art").innerHTML = again.svg;
+      } catch { /* the house stays as drawn */ }
+    }, 0));
+  }
   if (sh.achievements && Array.isArray(s.ach) && s.ach.length) {
     const { ACHIEVEMENTS } = await import("../engine/achievements.js");
     const by = new Map(ACHIEVEMENTS.map((a) => [a.id, a]));
