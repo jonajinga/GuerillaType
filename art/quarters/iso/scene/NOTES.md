@@ -125,3 +125,32 @@ An inner line is therefore never as heavy as an outline. The audit's "grey web" 
 
 13. **Desk height. Closed (round 6, December 5, 2026).** The furniture is now built to the gorilla's scale. `kit.mjs` exports `DESK_TOP` (0.60), `TABLE_TOP` (0.62), `SEAT_TOP` (0.30) and `DESK_SURFACE` (0.606, where things on the desk stand); the desk, the old `things.mjs` desk, the workbench, the armchair, the desk things and the scene all read them. The body and its seat were not changed.
 14. **Seated pose. Closed for the scene (round 6).** `deskPose(dz, raise)` still lives in `figures.mjs`, but both numbers now come from the furniture: `dz` from the stool's seat (`STOOL.seat`, which is `SEAT_TOP`) and `raise` from the key height (`KEY_TOP` in `inside.mjs`). The body does not need a `seatHeight` option for this scene.
+
+## Things outside: the Door, the Roof and the Yard (December 7, 2026)
+
+Fifteen things a person can place outside Field quarters, drawn on the Bungalow (step 3, `scene/outside.mjs`) and on Field headquarters (step 5, `scene-hq/outside-hq.mjs`). The code is `outside-things.mjs`; the board is `outside-things-board.mjs` (writes `outside-things-board.html` and `.png`); the check is `outside-things-check.mjs`. Both outsides take `things` (a list of ids) in `buildOutside`; with none, nothing is added, and the check proves both empty outsides draw byte for byte what `origin/art/quarters-wave` draws, in all five seasons.
+
+- Door: `door-plank`, `door-arch`, `door-beads`, `door-bell`. Roof: `roof-vane`, `roof-gorilla`, `roof-solar`, `roof-dish`, `roof-birdhouse`. Yard: `yard-firering`, `yard-mailbox`, `yard-bike`, `yard-barrel`, `yard-swing`, `yard-sign`. One thing per place; a later one replaces an earlier one.
+
+**Reused.** The three doors are the inside's hero doors (`HERO.doorPlank`, `doorArch`, `doorBeads`), fitted into each outside's doorway through `scene-hq/doors.mjs leafFrame`; at headquarters the door takes the plain leaf's place in the six door frames, so it opens as before. The bell is `HERO.bell`, hung by the door. The arrow vane, dish, birdhouse, fire ring, mailbox, bike, barrel, tire swing and signpost are the gap things (`things-gap.mjs`), set on their new ground. Faces come out of `scene-hq/hq-lib.mjs drawThing`, which merges faces that share a paint.
+
+**Drawn new.** A saddle in iron that sits astride the ridge (under the vanes and the birdhouse) and a wooden wedge that levels the dish on the slope; the solar panel laid on the slope (rails, a steel frame, night-blue cells in a 6 by 3 grid, at the roof's pitch); the gorilla vane: the gap vane's post, cross and gold tail with a plate in the vane's plane that is the master mark's head cut from iron (`../kit.mjs markCut`, the same cut the site's gorilla vane uses; the mascot is not redrawn); the barrel's downpipe from the eave, its elbow and its shoe; snow on every face that looks up, in winter.
+
+**Anchors** (world units; `ANCHORS` in `outside-things.mjs`):
+
+| Place | Bungalow | Headquarters |
+| --- | --- | --- |
+| Roof ridge | vane x 4.1, gorilla x 3.7, birdhouse x 4.45; ridge y 2.0, top z 4.578 | vane x 4.3, gorilla x 4.3, birdhouse x 4.6; ridge y 1.79 |
+| Roof slope (south) | solar x 2.35, y 2.45 (1.3 by 0.95); dish x 4.1, y 2.75 | solar x 1.55, y 2.4; dish x 2.35, y 2.65 (west of the chimney on screen) |
+| Door | opening x 5 to 5.25, y 0.7 to 1.7, leaf set 0.09 in; bell x 5.25, y 1.82, z 0.62 | opening y 0.5 to 1.75, in the door frames; bell the same |
+| Yard | fire ring 7.35, -0.35; mailbox 9.05, 0.12; bike 7.3, -0.45; swing 7.0, -0.8; sign 7.6, -0.65 (the lawn north of the path); barrel 5.72, 0.18 at the north-east corner, pipe at 5.33, -0.17 | the same lawn; barrel 5.72, 4.55 where the main roof meets the hall's, pipe at 5.5, 4.2 |
+
+The yard things sit on the one part of the front lawn no tree hides at the default view; the swing still loses a corner of its frame behind the flag's cloth. Roof and door things sort with the house (drawn after it); yard things sort by their boxes with the fence and the plants, and give the walkers a solid to go round (the barrel's is the barrel alone, not its pipe).
+
+**The check** (`node outside-things-check.mjs`): every id in four views, summer and winter, light and dark, with no NaN and every color a token; each placed alone on both outsides: inside the frame, the door leaf inside its opening, a yard footprint inside the plot and clear of every other solid, at most 10 percent hidden by the house (worst: 1 percent), no depth cycle; elements at night; the empty outsides unchanged.
+
+**Elements at night.** Bungalow empty 1,369, fullest 1,440 (bell, gorilla vane, bike). Headquarters empty 1,078, fullest 1,147. In spring and autumn the fullest Bungalow is 1,626 and 1,605, over 1,600, but the empty Bungalow is already 1,555 and 1,534 there (the petals and leaves); the things add about 71.
+
+**Size.** Measured with `scripts/quarters-art.mjs`'s own `outsideModule`, `shakeOutside` and gzip at level 9: `outside-things` adds 5,261 bytes gzipped and the two outsides 193 more, so the field chunk (without the nature kit) goes from 34,676 to 40,130 bytes, under the 40,960-byte limit by 830 bytes. If that is too close, the module can load as a chunk of its own only when a thing is placed (the outsides would take the things' drawing as an argument rather than import it).
+
+**Running it here.** `scene/figures.mjs` imports the avatar body by an absolute path to another checkout; where that is absent, run the board and the check with a resolve hook that maps it to a copy of `art/avatars/body.mjs`.

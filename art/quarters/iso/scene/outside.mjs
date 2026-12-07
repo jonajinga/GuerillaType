@@ -11,6 +11,7 @@ import { buildRoom } from "../room.mjs";
 import * as N from "../nature.mjs";
 import { HERO } from "../hero.mjs";
 import { renderer, sorted, leaves, bbOf } from "./lib.mjs";
+import { outsideThings } from "../outside-things.mjs";
 
 const VIEW = 0, W = 5, D = 4;
 export const SEASONS = ["spring", "summer", "autumn", "winter", "rain"];
@@ -61,7 +62,7 @@ function bareTree(ax, ay, k, seed) {
   return `<path d="${s}" fill="none" stroke="var(--vb-line)" stroke-width="${(5 * k).toFixed(1)}" stroke-linecap="round"/><path d="${s}" fill="none" stroke="var(--vb-wood-lo)" stroke-width="${(3.2 * k).toFixed(1)}" stroke-linecap="round"/><path d="${snow}" fill="none" stroke="var(--vb-snow-hi)" stroke-width="${(2.2 * k).toFixed(1)}" stroke-linecap="round"/>`;
 }
 
-export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
+export function buildOutside({ S = 40, season = "summer", pre = "o", things = [] } = {}) {
   const R = renderer({ view: VIEW, S, W, D, pre }), sc = { W, D, S, ox: 0, oy: 0 }, nodes = [], flats = [];
   const winter = season === "winter", rain = season === "rain";
   GROW = (x, y) => R.path([[x, y]], false);
@@ -132,6 +133,9 @@ export function buildOutside({ S = 40, season = "summer", pre = "o" } = {}) {
   pole.items.forEach((q) => (q.bb = [FP.x - 0.08, FP.y - 0.08, q.cyl ? q.cyl.z : 0, FP.x + 0.08, FP.y + 0.08, 3.48]));
   add(pole, { shadow: "round", pad: 0.06 });
   const [fx, fy] = R.pj(FP.x, FP.y, 3.3);
+
+  /* the things a person placed at the Door, the Roof and the Yard (outside-things.mjs); with none, nothing is added */
+  if (things.length) { const ot = outsideThings("bungalow", things, { R, season, pre }); for (const q of ot.nodes) add(q.node, q.opt); flats.push(...ot.flats); }
 
   return { R, nodes, flats, ground, house, wins, season, S, pre, flag: [fx, fy], chimTop: R.pj(CHIM.x, CHIM.y + 0.23, 4.67), porch: [R.pj(DOOR.x, DOOR.y0 - 0.24, 1.9), R.pj(DOOR.x, DOOR.y1 + 0.24, 1.9)] };
 }
