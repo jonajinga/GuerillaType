@@ -443,3 +443,7 @@ shade toward its foot.
    nothing). A copy on another wall would make two pictures of one piece.
 2. Headquarters loses the main room's back window. Recommended: accept it; the east window and the lamp light the room, and
    the outside drawing (outside-hq.mjs) should drop that window too when this is wired.
+
+### The owner's answers, December 7, 2026
+
+The owner accepted every recommendation: the art is not drawn in the two views where the north wall is the cut near wall (no second copy on another wall), and headquarters gives up its back window, so its outside drawing (outside-hq.mjs) drops that window too when the centerpiece reaches the site.
