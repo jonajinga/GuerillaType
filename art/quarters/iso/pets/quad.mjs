@@ -7,7 +7,7 @@ import { Fr, F0, knee } from "./lib.mjs";
 export const QUAD = {
   dog: { name: "Dog", hsc: 1, k: 1, sx: 1, hh: 59, bw: 40, lw: 15, tl: 1, tw: 10, head: "dog", trick: "beg", collar: true, lean: 34, tilt: 0, fore: 1 },
   cat: { name: "Cat", hsc: 0.8, k: 0.53, sx: 1.18, hh: 62, bw: 38, lw: 13, tl: 1.9, tw: 10, head: "cat", trick: "roll", collar: true, lean: 34, tilt: 0, fore: 1 },
-  panther: { name: "Panther", hsc: 0.96, k: 1.0, sx: 1.15, hh: 54, bw: 35, lw: 15, tl: 1.5, tw: 12, head: "panther", trick: "spin", collar: true, lean: 34, tilt: 0, fore: 1 },
+  panther: { name: "Panther", hsc: 0.96, k: 1.0, sx: 1.15, hh: 47, bw: 33, lw: 15, tl: 1.5, tw: 13, paw: "round", lowTail: true, head: "panther", trick: "spin", collar: true, lean: 34, tilt: 0, fore: 1 },
   monkey: { name: "Monkey", hsc: 0.84, k: 0.66, sx: 0.92, hh: 52, bw: 36, lw: 13, tl: 1.9, tw: 8, head: "monkey", trick: "wave", collar: true, lean: 14, tilt: 12, fore: 1.2 },
   pup: { name: "Gorilla pup", hsc: 0.84, k: 0.66, sx: 0.88, hh: 50, bw: 42, lw: 16, tl: 0, tw: 0, head: "pup", trick: "roll", collar: false, lean: 12, tilt: 16, fore: 1.3, band: true },
 };
@@ -21,7 +21,7 @@ function head(sp, fr, st = {}) {
   const ears = () => {
     if (k === "dog") { E(fr.blob([[-3, -12], [-10, -12], [-15, -6], [-17, 3], [-17, 12], [-12, 19], [-8, 20], [-4, 16], [-2, 9], [-1, 0], [-2, -8]], "fur", { ln: true })); if (back) E(fr.blob([[8, -12], [14, -12], [18, -4], [19, 6], [16, 14], [11, 14], [8, 6]], "ps")); return; }
     if (k === "cat") { E(fr.poly([[-8, -9], [-11, -29], [6, -13]], "fur", { ln: true })); E(fr.poly([[-7, -12], [-8.6, -23], [1, -13.5]], "belly", { sil: false })); E(fr.poly([[5, -12], [14, -27], [16, -8]], "ps")); return; }
-    if (k === "panther") { E(fr.blob([[-10, -8], [-10, -20], [-6, -22], [2, -13]], "fur", { ln: true })); E(fr.poly([[-8, -11], [-8, -17], [-3, -13]], "belly", { sil: false })); E(fr.blob([[4, -12], [8, -22], [12, -21], [15, -9]], "ps")); return; }
+    if (k === "panther") { E(fr.ell(-9, -11.5, 5.6, 5.8, "fur", { ln: true })); E(fr.ell(-9, -11, 3, 3.4, "belly", { sil: false })); E(fr.ell(9.5, -12.5, 5.4, 5.6, "ps")); return; }
     if (k === "monkey") { E(fr.ell(-9, 1, 8.5, 9.5, "fur", { ln: true })); E(fr.ell(-9, 1, 5, 6, "belly", { sil: false })); E(fr.ell(11, -10, 6, 7, "ps")); return; }
     E(fr.ell(-9, 1, 6.5, 7.5, "fur", { ln: true })); E(fr.ell(-9, 1, 3.6, 4.6, "belly", { sil: false }));
   };
@@ -36,8 +36,8 @@ function head(sp, fr, st = {}) {
   } else if (k === "cat" || k === "panther") {
     const big = k === "panther";
     ears();
-    E(fr.ell(0, 0, big ? 16.5 : 17, big ? 13.5 : 14.5, "fur")); E(fr.cap([big ? 9 : 8, 3], [big ? 25 : 17, 5], big ? 13 : 11, "fur"));
-    if (!back) { E(fr.blob(big ? [[18, 9], [24, 9], [28, 11], [24, 14], [17, 13.6]] : [[12, 8.6], [17, 8.6], [20, 10.6], [16, 13], [11, 12]], "belly", { sil: false })); E(fr.poly(big ? [[25, 2], [30, 3], [28, 7], [24.6, 7]] : [[18, 2.6], [21.6, 3.4], [19.6, 6.8], [17, 6.4]], "nose", { sil: false })); }
+    E(fr.ell(0, 0, big ? 17 : 17, big ? 15 : 14.5, "fur")); E(fr.cap([big ? 9 : 8, 4], [big ? 15.5 : 17, 5.5], big ? 11.5 : 11, "fur"));
+    if (!back) { E(fr.blob(big ? [[14, 9.4], [20, 9.4], [24, 11], [20.6, 14.4], [13.4, 13.8]] : [[12, 8.6], [17, 8.6], [20, 10.6], [16, 13], [11, 12]], "belly", { sil: false })); E(fr.poly(big ? [[22.6, 2.6], [27.4, 3.2], [25.6, 7.2], [22.4, 6.8]] : [[18, 2.6], [21.6, 3.4], [19.6, 6.8], [17, 6.4]], "nose", { sil: false })); }
   } else {
     ears();
     E(fr.ell(0, k === "pup" ? -2 : 0, k === "pup" ? 18.5 : 17, k === "pup" ? 17 : 16, "fur"));
@@ -59,7 +59,7 @@ function head(sp, fr, st = {}) {
     if (st.mouth === "open") { E(fr.blob([[19, 12], [29, 13.4], [34, 14.6], [30, 21], [23, 22], [19, 17]], "nose", { sil: false })); E(fr.blob([[22, 18], [28, 18.4], [28, 24], [24, 24.4]], "mark", { sil: false, nolit: true })); }
     else E(fr.curve([[33, 13.4], [26, 14.6], [19.5, 12.4]], { sw: 1.4 }));
   } else if (k === "cat" || k === "panther") {
-    const x0 = k === "cat" ? 19 : 24; E(fr.curve([[x0, 6.6], [x0 - 1, 9.4], [x0 - 4, 10.4]], { sw: 1.2 }));
+    const x0 = k === "cat" ? 19 : 21; E(fr.curve([[x0, 6.6], [x0 - 1, 9.4], [x0 - 4, 10.4]], { sw: 1.2 }));
     if (st.mouth === "open") E(fr.blob([[x0 - 3, 9.6], [x0, 10], [x0 - 1, 15], [x0 - 4, 14]], "nose", { sil: false }));
     E(fr.curve([[x0 - 4, 7], [x0 + 6, 3]], { sw: 0.8, op: 0.9 })); E(fr.curve([[x0 - 4, 8], [x0 + 6, 9]], { sw: 0.8, op: 0.9 }));
   } else {
@@ -70,13 +70,13 @@ function head(sp, fr, st = {}) {
 }
 
 /* ---- parts of the body ------------------------------------------------------------------------- */
-const pawAt = (x, y, k, near) => F0.ell(x + 4 * k, y - 3.4 * k, 8 * k, 3.6 * k, near ? "fur" : "ps", near ? { ln: true } : {});
+const pawAt = (x, y, k, near, round) => round ? F0.ell(x + 3 * k, y - 3.8 * k, 6.4 * k, 4.4 * k, near ? "fur" : "ps", near ? { ln: true } : {}) : F0.ell(x + 4 * k, y - 3.4 * k, 8 * k, 3.6 * k, near ? "fur" : "ps", near ? { ln: true } : {});
 /* a leg from its root to a ground point: thigh, shin, paw. dir: the knee bends forward (+1, the hind leg) or back */
 function leg(sp, root, foot, near, hind, lift = 0) {
   const k = sp.k, w = sp.lw * k, er = w * 0.36, g = [foot[0], -lift * k - er], role = near ? "fur" : "ps", o = near ? { ln: true } : {};
   const dist = Math.hypot(g[0] - root[0], g[1] - root[1]), l = Math.max(dist * 0.58, (-root[1]) * 0.52), K = knee(root, g, l, l, hind ? 1 : -1);
   const out = [F0.cap(root, K.knee, w * (hind ? 1.35 : 1.05), w * 0.9, role, o), F0.cap(K.knee, K.foot, w * 0.88, w * 0.72, role, o)];
-  out.push(pawAt(K.foot[0] - 1 * k, K.foot[1] + er - 0.2 * k, k, near));
+  out.push(pawAt(K.foot[0] - 1 * k, K.foot[1] + er - 0.2 * k, k, near, sp.paw === "round"));
   return out;
 }
 const collarOf = (sp, a, b, o = {}) => {
@@ -117,6 +117,8 @@ const headMarks = (sp, fr, coatId, back) => {
   if ((coatId === "tawny" || coatId === "snow") && k === "panther") for (const [x, y] of [[-2, -6], [3, -9], [8, -5]]) M(fr.ell(x, y, 1.8, 1.8, "mark"));
   return o;
 };
+const LOW_DEFAULT = (sp) => sp.lowTail ? LOW : [[0, 0], [-14, -12], [-24, -30]];
+const LOW = [[0, 0], [-14, 8], [-24, 12], [-33, 6], [-39, -9]], LOW_B = [[0, 0], [-14, 6], [-25, 8], [-34, 0], [-40, -13]];
 const sc = (sp, pts, ox = 0, oy = 0) => pts.map(([x, y]) => [ox + x * sp.k * sp.tl, oy + y * sp.k * sp.tl]);
 const patch = (sp, ct, shapes) => shapes; void patch;
 
@@ -130,9 +132,9 @@ function standBody(sp, S, st = {}) {
   const fr = new Fr(S.hd[0] + (st.hx || 0), S.hd[1] + by + (st.hy || 0), st.hr ?? -2, st.flip ? -1 : 1, sp.hsc);
   const hr = hip[1] - -S.H * 0; void hr;
   const fRoot = [sh[0] - 4 * k, sh[1] + 10 * k], hRoot = [hip[0] + 2 * k, hip[1] + 8 * k], A = st.legs;
-  if (st.back) o.push(...tailOf(sp, sc(sp, st.tail || [[0, 0], [-14, -12], [-24, -30]], hip[0] - 6 * k, hip[1] - 2 * k)));
+  if (st.back) o.push(...tailOf(sp, sc(sp, st.tail || LOW_DEFAULT(sp), hip[0] - 6 * k, hip[1] - 2 * k)));
   o.push(...leg(sp, fRoot, [sh[0] + A.ff[0] * k, 0], false, false, A.ff[1]), ...leg(sp, hRoot, [hip[0] + A.fh[0] * k, 0], false, true, A.fh[1]));
-  if (!st.back) o.push(...tailOf(sp, sc(sp, st.tail || [[0, 0], [-14, -12], [-24, -30]], hip[0] - 6 * k, hip[1] - 2 * k)));
+  if (!st.back) o.push(...tailOf(sp, sc(sp, st.tail || LOW_DEFAULT(sp), hip[0] - 6 * k, hip[1] - 2 * k)));
   o.push(F0.cap(hip, sh, sp.bw * k, "fur"));
   if (st.coat) o.push(...markings(sp, st.coat, hip, sh, sp.bw * k));
   o.push(F0.ell((hip[0] + sh[0]) / 2, hip[1] + sp.bw * 0.52 * k, (sh[0] - hip[0]) / 2 * 0.92, sp.bw * 0.16 * k, "belly", { clip: true }));
@@ -150,7 +152,7 @@ function build(sp, name, view, o = {}) {
   if (name === "walkA" || name === "walkB") {
     const S = frame(sp), A = name === "walkA";
     const legs = A ? { nf: [16, 0], ff: [-14, 5], nh: [-18, 5], fh: [14, 0] } : { nf: [-14, 5], ff: [16, 0], nh: [16, 0], fh: [-16, 5] };
-    const b = standBody(sp, S, { coat: o.coat, legs, bob: A ? 0 : -3 * k, back, tail: A ? [[0, 0], [-16, -8], [-30, -26]] : [[0, 0], [-16, -14], [-26, -34]], hr: A ? 2 : -4 });
+    const b = standBody(sp, S, { coat: o.coat, legs, bob: A ? 0 : -3 * k, back, tail: sp.lowTail ? (A ? LOW : LOW_B) : A ? [[0, 0], [-16, -8], [-30, -26]] : [[0, 0], [-16, -14], [-26, -34]], hr: A ? 2 : -4 });
     E(b); E(head(sp, b.hd, hs).map((s) => s));
     return out;
   }
@@ -167,7 +169,7 @@ function build(sp, name, view, o = {}) {
   const happy = name === "happy", wave = name === "wave";
   const bh = happy ? [(sp.lean > 20 ? 46 : 22) * k, (-(90 + sp.tilt * 0.4) + (sp.lean > 20 ? 0 : 6)) * k] : [ch[0] + (sp.lean > 20 ? 18 : 6) * k, (-(100 + sp.tilt * 0.6) + (sp.lean > 20 ? 0 : -2)) * k];
   const fr = new Fr(bh[0], bh[1], happy ? 14 : -10, 1, sp.hsc);
-  const tailPts = happy ? [[-36, -6], [-52, -14], [-62, -34]] : [[-34, -7], [-66, -9]];
+  const tailPts = sp.lowTail ? (happy ? [[-36, -6], [-50, -6], [-62, -10], [-68, -22]] : [[-34, -7], [-50, -5], [-62, -7], [-68, -19]]) : happy ? [[-36, -6], [-52, -14], [-62, -34]] : [[-34, -7], [-66, -9]];
   if (back) E(tailOf(sp, tailPts.map(([x, y]) => [x * k * sp.sx * 0.9, y * k]), "fur"));
   const fRoot = [ch[0] - 2 * k, ch[1] + 10 * k];
   E(leg(sp, fRoot, [ch[0] + 4 * k, 0], false, false));

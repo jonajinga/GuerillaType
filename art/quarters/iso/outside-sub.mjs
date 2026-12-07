@@ -111,8 +111,8 @@ function littleSub(sc) {
 }
 function bigSub(sc, cx, L, r, o = {}) {
   const cz = SEA + 0.18;
-  underwater(sc, cx, CY, cz, L, r, SEA, "uw"); foam(sc, cx, CY, L * 1.06, r * 1.45, "foam");
-  sc.solids.push(spindle(cx, CY, cz, L, r, "steel", { half: true, steps: 12, n: 14, mats: o.deep ? ["steel", "steel", "steel", "red", "steel", "steel", "steel", "steel", "red", "steel", "steel", "steel"] : ["steel", "steel", "steel", "steel", "red", "steel", "steel", "steel", "steel", "steel"], id: "hull" }));
+  underwater(sc, cx, CY, cz, L, r, SEA, "uw"); foam(sc, cx, CY, L * 1.1, r * 1.65, "foam");
+  sc.solids.push(spindle(cx, CY, cz, L, r, "hull", { half: true, steps: 12, n: 14, mats: o.deep ? ["hull", "hull", "hull", "red", "hull", "hull", "hull", "hull", "red", "hull", "hull", "hull"] : ["hull", "hull", "hull", "hull", "red", "hull", "hull", "hull", "hull", "hull"], id: "hull" }));
   hullFinish(sc, cx, cz, L, r, { w: o.deep ? 1.0 : 0.8, d: 0.6, h: o.deep ? 0.9 : 0.8 }, "bs", { towerMat: "steel" });
   fins(sc, cx, cz, L, r, "fn");
   // a deck gun forward of the tower, and a rail

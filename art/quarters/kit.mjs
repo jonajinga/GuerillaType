@@ -45,7 +45,9 @@ export const QMAT = {
   pumpkin: M("#DA7A26", "#A85C1C"), marigold: M("#E8A020", "#B07818"), rose: M("#C23A50", "#95293C"),
   pine: M("#3E6B3A", "#2E5A2C"), blue: M("#2F5C9A", "#284E83"), gold: M("#E2B227", "#B88F1C"),
   olive: M("#5F6B3A", "#4B552E"), leather: M("#7A4E2D", "#5E3B22"), cream: M("#F1E6C8", "#B2A88E"),
-  steel: M("#8C949B", "#6B737A"), lit: M("#F6CF72", "#F2C25A"),
+  steel: M("#8C949B", "#6B737A"),
+  /* a ship's hull: dark slate by day, so it stands out against the pale sea, and pale by night, so it stands out against the dark one (measured: 3:1 or more against the water in both) */
+  hull: M("#2E3942", "#C4CCD2"), lit: M("#F6CF72", "#F2C25A"),
   /* the Art place's black lacquer frame (release 253) */
   lacquer: M("#24201D", "#48423C"),
 };
