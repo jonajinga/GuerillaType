@@ -728,10 +728,23 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     paint();
   }
 
-  function typePage() {
-    {#- Whole-page mode: concatenate all paragraphs on the current page #}
-    {#- into one typing target. Practice-boot reads ?page=N and joins. #}
-    window.location.href = `/practice/?book=${encodeURIComponent(slug)}&ch=${chapterIx}&page=${pageIx}`;
+  {#- The page shown, typed whole (practice-boot reads ?page=N and joins
+     its paragraphs). When the place where typing stopped is on this
+     page, the run starts at that very character, as Continue does
+     (the owner, December 7, 2026: Type this page was the one button
+     that did not). The place may have been kept for a paragraph typed
+     alone, which the page's own spot does not know, so the character
+     goes in the address (at=), which the practice page and its early
+     script both read. #}
+  async function typePage() {
+    const ch = chapterIx, pg = pageIx;
+    const base = `/practice/?book=${encodeURIComponent(slug)}&ch=${ch}&page=${pg}`;
+    let at = 0;
+    try {
+      const got = await placeOf();
+      if (got && !got.next && got.ch === ch && got.page === pg && got.at > 0) at = got.at;
+    } catch {}
+    window.location.href = at > 0 ? `${base}&at=${at}&back=1` : base;
   }
 
   /* Back to the top of the page: a glide, at once with reduced motion. */

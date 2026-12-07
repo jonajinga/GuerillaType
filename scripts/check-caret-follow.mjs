@@ -52,16 +52,20 @@ for (const [name, url] of MODES) {
   const keys = await p.$$eval(".tt-char", (els) =>
     els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)));
 
-  let offscreen = 0, samples = 0, lo = 1e9, hi = -1e9;
+  let offscreen = 0, samples = 0, lo = 1e9, hi = -1e9, lowScrolled = -1e9, scrolledN = 0;
   for (let i = 0; i < keys.length; i++) {
     await p.keyboard.type(keys[i], { delay: 1 });
     if (i % 25 !== 0 || i === 0) continue;
-    const y = await p.evaluate(() => {
+    /* once the scroll has settled (it eases over a few frames) */
+    await p.waitForTimeout(350);
+    const at = await p.evaluate(() => {
       const c = document.querySelector(".tt-caret");
-      return c ? Math.round(c.getBoundingClientRect().top) : null;
+      return c ? { y: Math.round(c.getBoundingClientRect().top), s: Math.round(scrollY) } : null;
     });
-    if (y === null) continue;
+    if (at === null) continue;
+    const y = at.y;
     samples++; lo = Math.min(lo, y); hi = Math.max(hi, y);
+    if (at.s > 0) { scrolledN++; lowScrolled = Math.max(lowScrolled, y); }
     // A caret flush with the bottom edge is already too late: the line
     // you are about to type has to be visible, not merely the cursor.
     if (y < 0 || y > VH - 40) offscreen++;
@@ -69,6 +73,8 @@ for (const [name, url] of MODES) {
   chk(samples > 0, `${name}: caret was sampled while typing`, `${samples} samples over ${keys.length} chars`);
   chk(offscreen === 0, `${name}: caret never left the readable area`,
     samples ? `range ${lo}..${hi} in a ${VH}px viewport, ${offscreen} outside` : "");
+  /* Once the page follows, the cursor's line rides just above the middle (the owner, December 7, 2026): never lower than 45 percent of the view, give or take a pixel. */
+  if (scrolledN) chk(lowScrolled <= Math.round(VH * 0.45) + 2, `${name}: while the page follows, the cursor rides just above the middle`, `lowest ${lowScrolled} of ${VH} px over ${scrolledN} samples`);
   await p.close();
 }
 

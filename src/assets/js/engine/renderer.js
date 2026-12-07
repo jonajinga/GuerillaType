@@ -12,6 +12,14 @@ const SPACE = " "; // non-breaking display char for spaces (visual only)
 /* How long after the last key the cursor starts to blink again. */
 const BLINK_REST = 1000;
 
+/* How low the cursor's line may ride in the whole-page modes before the page
+   scrolls: just above the middle of what can be seen, so the eyes rest near
+   the center and half a screen of the coming text shows below (the owner,
+   December 7, 2026: "a little low ... I am having to look down"). It used to
+   be four lines or 28 percent above the bottom, about 70 percent down a
+   computer screen. A short view keeps at least a line between the two edges. */
+const followMax = (vh, line, min) => Math.max(min + line, Math.min(vh - Math.max(line * 4, vh * 0.28), vh * 0.45));
+
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
     this.container = container;
@@ -350,7 +358,7 @@ export class Renderer {
        deeper margin below so the NEXT line is already on screen rather
        than arriving flush with the bottom edge. */
     const min = Math.max(line * 2, vh * 0.15);
-    const max = vh - Math.max(line * 4, vh * 0.28);
+    const max = followMax(vh, line, min);
 
     /* Nudge by exactly the overshoot, never re-centre. Typing forward
        moves the page one line at a time as the caret wraps. The old
@@ -422,8 +430,8 @@ export class Renderer {
     this._contDocTop = cr.top + (window.scrollY || window.pageYOffset || 0);
     const line = r.height || 28;
     const top = r.top - vTop;
-    const max = vh - Math.max(line * 4, vh * 0.28);
     const min = Math.max(line * 2, vh * 0.15);
+    const max = followMax(vh, line, min);
     let delta = 0;
     if (top > max) delta = top - max;
     else if (top < 0) delta = top - min;
