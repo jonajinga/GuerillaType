@@ -78,7 +78,7 @@
         Today, Messages, Board, Planner and Stats, each with its count
         where the desk has one. A column on a computer; on a phone one
         line, a button that names the place and opens the list. -#}
-    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["stats", "Stats", "#stats"]] %}
+    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["testcoins", "Test coins", "#testcoins"], ["stats", "Stats", "#stats"]] %}
     <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
       <div class="desk-places__bar">
         <a class="btn btn--primary desk-write" id="desk-write" href="#new">{% inlineSvg "plus" %}<span>Write a post</span></a>
@@ -294,6 +294,33 @@
           <div class="desk-actions">
             <button type="submit" class="btn btn--primary" id="desk-kb-save">Add keyboard</button>
             <button type="button" class="btn" id="desk-kb-clear" hidden>Cancel edit</button>
+          </div>
+        </section>
+      </form>
+    </section>
+
+    {#- Coins for testing (plans/test-coins.md): GuerillaCoin granted to an
+        account of the owner's own, from GET /desk/test-coins, which answers
+        the owner alone. The account is chosen by its handle at run time;
+        the page holds none. -#}
+    <section class="desk-section desk-testcoins" id="desk-testcoins-view" aria-labelledby="desk-testcoins-title" hidden>
+      <h2 class="desk-pane-title" id="desk-testcoins-title" tabindex="-1">Test coins</h2>
+      <p class="desk-line" id="desk-tc-line" aria-live="polite"></p>
+      <ul class="desk-rows" id="desk-tc-list" aria-labelledby="desk-testcoins-title"></ul>
+      <form class="desk-post-form" id="desk-tc-form" novalidate>
+        <section class="desk-block" aria-labelledby="desk-h-tc">
+          <h3 class="desk-block__title" id="desk-h-tc">Give coins to an account</h3>
+          <div class="desk-field">
+            <label for="desk-tc-handle">Handle</label>
+            <input type="text" id="desk-tc-handle" autocomplete="off" spellcheck="false" required>
+          </div>
+          <div class="desk-field">
+            <label for="desk-tc-coins">Coins</label>
+            <input type="number" id="desk-tc-coins" min="1" step="1" inputmode="numeric" aria-describedby="desk-tc-hint">
+            <p class="desk-hint" id="desk-tc-hint">A second gift adds to the first. Only that account sees them.</p>
+          </div>
+          <div class="desk-actions">
+            <button type="submit" class="btn btn--primary" id="desk-tc-save">Give coins</button>
           </div>
         </section>
       </form>

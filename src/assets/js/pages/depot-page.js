@@ -129,6 +129,21 @@ function remember(slot, open, sig) {
 const isOpen = (slot, sig) => !!(chosen[slot] && chosen[slot].sig === sig && chosen[slot].open);
 const allOpen = new Set();
 
+/* Coins for testing (plans/test-coins.md): one line in your own ledger,
+   only on an account the owner granted some. Made here, so an account
+   with none has the page it always had. */
+function paintGranted(coins) {
+  let el = root.querySelector("[data-depot-granted]");
+  if (!coins) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement("p");
+    el.className = "depot-me__line";
+    el.setAttribute("data-depot-granted", "");
+    q("[data-depot-line]").after(el);
+  }
+  el.textContent = `Coins for testing: ${n(coins)}`;
+}
+
 /* ---- The page ---- */
 let busy = false;
 let drawnMe = "";
@@ -138,6 +153,7 @@ function paint() {
   if (!l) return;
   if (purse) l.balance = purse.coins;
   q("[data-depot-balance]").textContent = n(l.balance);
+  paintGranted(l.granted);
   const worn = myWorn(p);
   q("[data-depot-line]").textContent = `Gear ${gearCount(worn)} of ${MAX_GEAR} worn. Press an item to try it on.`;
   const owned = ownedIds(p);

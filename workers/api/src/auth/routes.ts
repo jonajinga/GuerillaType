@@ -7,6 +7,7 @@ import { nowIso, sha256Hex } from "../crypto.js";
 import { sweepUserPrefix } from "../sweep.js";
 import { dropSessionDevice, dropUserDevices, dropUserDevicesStep, ensurePushTable } from "../push/store.js";
 import { isOwnerAccount } from "../social/owner-picture.js";
+import { testCoinsOf } from "../social/test-coins.js";
 import type { Env } from "../env.js";
 
 /* Only same-origin app paths.
@@ -174,7 +175,10 @@ export async function me(request: Request, env: Env, ctx: ExecutionContext): Pro
   // release 205 no page draws a different picture from it: the owner's
   // picture is the one the owner chose, as anyone's is.
   const owner = isOwnerAccount(env, user.id) ? { owner: true } : {};
-  return json({ user: { ...user, providers: await listIdentities(env, user.id), ...owner }, expiresAt }, request, env);
+  /* Coins for testing (social/test-coins.ts): only an account that holds
+     a grant gets the field, and only in its own answer. */
+  const granted = await testCoinsOf(env, user.id);
+  return json({ user: { ...user, providers: await listIdentities(env, user.id), ...owner, ...(granted ? { testCoins: granted } : {}) }, expiresAt }, request, env);
 }
 
 /* POST /auth/handle/reroll -- a new generated handle.

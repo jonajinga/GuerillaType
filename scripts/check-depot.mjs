@@ -193,6 +193,30 @@ const trimmed = { ...banked, sessions: [], daily: {} };
 chk(banked && D.ledgerOf(trimmed, NOW).earnedTotal === want, "missions kept as ids still count once the runs that did them are gone");
 const fake = { ...P, depot: { bought: {}, drops: {}, banked: { "daily:2030-01-01": 1, "weekly:2026-11-24": 1, "annual:1": 1, "bonus:2026": 1, [`daily:${dayStr(NOW)}`]: 999 } } };
 chk(D.ledgerOf(fake, NOW).earnedTotal === want, "a future, misshapen or unknown id earns nothing, and a kept id earns the table's reward");
+/* Coins for testing (plans/test-coins.md): the account service sends a
+   grant on the account's own sign-in answer, and the browser keeps it
+   with its session, never in the profile. ledgerOf adds it to the
+   balance only; the earned total and everything earned stay as they
+   were, a number typed into a profile is ignored, and with no grant (or
+   signed out) the ledger is byte for byte what it was. */
+{
+  const had = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  let stored = null;
+  Object.defineProperty(globalThis, "localStorage", { configurable: true, value: { getItem: (k) => (k === "tt:session.v1" ? stored : null) } });
+  const plain = JSON.stringify(D.ledgerOf(P, NOW));
+  const signedIn = (extra) => JSON.stringify({ user: { id: "u1", ...extra }, expiresAt: null, lastVerifiedAt: new Date().toISOString() });
+  stored = signedIn({});
+  chk(JSON.stringify(D.ledgerOf(P, NOW)) === plain, "signed in with no grant, the ledger is byte for byte what it was");
+  stored = signedIn({ testCoins: 1000000 });
+  const g = D.ledgerOf(P, NOW);
+  chk(g.granted === 1000000 && g.balance === want + 1000000 && g.earnedTotal === want && g.earned.length === D.ledgerOf({ ...P }, NOW).earned.length, "a granted total is added to the balance, and to nothing earned");
+  chk(D.buy(P, item.id, NOW).ok && D.ledgerOf(D.buy(P, item.id, NOW).profile, NOW).balance === want + 1000000 - 50, "a granted total can be spent, like any coins");
+  chk(D.ledgerOf({ ...P, depot: { ...D.depotOf(P), granted: 999999 }, testCoins: 999999 }, NOW).balance === want + 1000000, "a number typed into a profile is ignored: only the service's figure counts");
+  for (const bad of [-5, 1.5, "100", null, 1e12]) { stored = signedIn({ testCoins: bad }); if (JSON.stringify(D.ledgerOf(P, NOW)) !== plain) chk(false, `a granted total of ${JSON.stringify(bad)} is ignored`); }
+  stored = null;
+  chk(JSON.stringify(D.ledgerOf(P, NOW)) === plain, "signed out, the ledger is byte for byte what it was");
+  if (had) Object.defineProperty(globalThis, "localStorage", had); else delete globalThis.localStorage;
+}
 /* Achievements pay (release 206; plans/coins.md, C1): 10 each, once, as
    ach:<id>, counted from profile.achievements and kept in banked, checked
    against the catalog's ids (engine/achievement-ids.js, which is what
