@@ -1315,12 +1315,12 @@ if (B && built) {
         `${where}: the grid is there, with no spots and one Tab stop`, list.join());
       const labels = await p.locator(HITS).evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
       chk(labels.every((l) => /^[A-Z][^:]*: .+/.test(l)), `${where}: each place is named as its spot is: place, a colon, what stands there`, labels.slice(0, 3).join(" | "));
-      /* Tab order: the grid, then Step outside, then the turn buttons, the Room menu, Describe, Hide spots */
+      /* Tab order: the grid, then Step outside, then the turn buttons, the Room menu (Describe the room is its last row), Hide spots */
       await focusHit(p, list[0]);
       const order = [];
-      for (let i = 0; i < 5; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
-      chk(JSON.stringify(order) === JSON.stringify(["out", "turn:-1", "room", "describe", "spots"]), `${where}: Tab runs from the grid to Step outside, the turn buttons (one stop, Right and Left move between them), Room, Describe and Hide spots`, order.join());
-      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
+      for (let i = 0; i < 4; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
+      chk(JSON.stringify(order) === JSON.stringify(["out", "turn:-1", "room", "spots"]), `${where}: Tab runs from the grid to Step outside, the turn buttons (one stop, Right and Left move between them), Room and Hide spots`, order.join());
+      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
       const inTurn = [await active(p)];
       await p.keyboard.press("ArrowRight"); inTurn.push(await active(p));
       await p.keyboard.press("ArrowRight"); inTurn.push(await active(p));
@@ -1382,7 +1382,7 @@ if (B && built) {
       /* the Room menu reframes the camera */
       await p.locator("[data-quarters-room-btn]").click();
       const items = await p.locator("[data-quarters-room-menu] .more-menu__item").evaluateAll((els) => els.map((e) => e.textContent));
-      chk(items[0] === "Whole house" && items.length === 1 + roomsSeen.length, `${where}: the Room menu lists Whole house, then each room`, items.join());
+      chk(items[0] === "Whole house" && items.length === 2 + roomsSeen.length && items[items.length - 1] === "Describe the room", `${where}: the Room menu lists Whole house, then each room, then Describe the room`, items.join());
       /* the house opens on the whole house, so go into a room first and then ask for the whole house back */
       await p.locator(`[data-quarters-room-menu] [data-room-id="${roomsSeen[0]}"]`).click();
       const frameNow = await settled(p);
@@ -1399,8 +1399,19 @@ if (B && built) {
       await p.keyboard.press("ArrowRight");
       const third = await settled(p);
       if (roomsSeen.length > 2) chk(third !== second, `${where}: moving by key into the next room brings the camera to it`, `${second} -> ${third}`);
-      /* Describe */
-      await p.locator("[data-quarters-describe-btn]").click();
+      /* Describe: the last row of the Room menu, reached by the keys alone (End on the menu's rows is Down from the last room), named for a reader */
+      await p.locator("[data-quarters-room-btn]").focus();
+      await p.keyboard.press("Enter");
+      const rowsN = await p.locator("[data-quarters-room-menu] .more-menu__item").count();
+      for (let i = 0; i < rowsN - 1; i++) await p.keyboard.press("ArrowDown");
+      const onRow = await p.evaluate(() => { const a = document.activeElement; return { name: a.textContent.trim(), has: a.hasAttribute("data-quarters-describe-btn"), exp: a.getAttribute("aria-expanded"), ctl: a.getAttribute("aria-controls") }; });
+      chk(onRow.has && onRow.name === "Describe the room" && onRow.exp === "false" && onRow.ctl === "quarters-describe", `${where}: the arrow keys reach Describe the room, the Room menu's last row, closed and naming what it shows`, JSON.stringify(onRow));
+      await p.keyboard.press("Enter");
+      await p.waitForTimeout(100);
+      chk((await active(p)) === "room" && await p.locator("[data-quarters-room-menu]").isHidden(), `${where}: choosing it closes the menu and the focus is on the Room button`, await active(p));
+      await p.locator("[data-quarters-room-btn]").click();
+      chk(await p.locator("[data-quarters-describe-btn]").getAttribute("aria-expanded") === "true", `${where}: and the row says the description is open`);
+      await p.keyboard.press("Escape");
       const dtext = await p.locator("#quarters-describe").textContent();
       chk(await p.locator("#quarters-describe").isVisible() && await p.locator("[data-quarters-describe-btn]").getAttribute("aria-expanded") === "true" && /^Your quarters, the Bungalow\./.test(dtext) && /Main room: /.test(dtext), `${where}: Describe the room opens, today's sentence first and then each room`, dtext.slice(0, 120));
       /* Hide spots, List view */
@@ -1414,6 +1425,87 @@ if (B && built) {
       chk(await p.locator("[data-quarters-list]").isVisible() && await p.locator("[data-quarters-scene]").isHidden() && await p.locator("[data-quarters-places] button").count() >= 12, `${where}: List view lists every place`);
       await p.locator("[data-quarters-listview]").click();
       chk(await p.locator("[data-quarters-scene]").isVisible() && await p.locator(HITS).count() === list.length, `${where}: and the house comes back from it`);
+      await ctx.close();
+    }
+    /* Before the release (plans/wq10-build.md): a framed room shows whole, the rooms out of focus are dimmed, the room sinks at dusk and night
+       under either theme, and the controls under the room sit in two rows on a phone. */
+    for (const width of [390, 1280]) {
+      const own = ["q:step-2", "q:step-3", "q:step-4", "q:step-5"];
+      const { ctx, p } = await open("/you/quarters/?iso=1&qtime=12:00#inside", { width, reduced: true, seedWith: { own } });
+      await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+      /* the room's own parts (the group the kit tags with its room) against the stage's edges */
+      const extent = () => p.evaluate(() => {
+        const s = document.querySelector("svg[data-quarters-grid]"), st = s.getBoundingClientRect();
+        let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+        for (const e of s.querySelectorAll("g.rm.on path")) { const b = e.getBoundingClientRect(); if (!b.width && !b.height) continue; x0 = Math.min(x0, b.left); y0 = Math.min(y0, b.top); x1 = Math.max(x1, b.right); y1 = Math.max(y1, b.bottom); }
+        return { margin: Math.min(x0 - st.left, y0 - st.top, st.right - x1, st.bottom - y1), n: s.querySelectorAll("g.rm.on").length };
+      });
+      const cut = [];
+      let seen = 0;
+      for (let view = 0; view < 4; view++) {
+        const ids = await p.locator("[data-quarters-room-menu] [data-room-id]").evaluateAll((els) => els.map((e) => e.dataset.roomId).filter(Boolean)).catch(() => []);
+        const list = ids.length ? ids : await (async () => { await p.locator("[data-quarters-room-btn]").click(); const r = await p.locator("[data-quarters-room-menu] [data-room-id]").evaluateAll((els) => els.map((e) => e.dataset.roomId).filter(Boolean)); await p.keyboard.press("Escape"); return r; })();
+        for (const id of list) {
+          await p.locator("[data-quarters-room-btn]").click();
+          await p.locator(`[data-quarters-room-menu] [data-room-id="${id}"]`).click();
+          const e = await extent();
+          seen++;
+          if (e.n === 0 || e.margin < 4) cut.push(`view ${view} ${id}: ${Math.round(e.margin)} px, ${e.n} groups`);
+        }
+        await p.locator('[data-quarters-turn="1"]').click();
+      }
+      chk(seen >= 20 && !cut.length, `${width} px: each room, framed from the menu in each of the four views, shows whole with a margin of at least 4 px (${seen} frames at Field headquarters)`, cut.slice(0, 4).join("; "));
+      /* dimming: the framed room is bright, the others are faded, and the whole house fades none */
+      await p.locator("[data-quarters-room-btn]").click();
+      await p.locator(`[data-quarters-room-menu] [data-room-id="main"]`).click();
+      await p.waitForTimeout(300);
+      const dim = await p.evaluate(() => {
+        const s = document.querySelector("svg[data-quarters-grid]"), op = (e) => parseFloat(getComputedStyle(e).opacity);
+        const on = [...s.querySelectorAll("g.rm.on")], off = [...s.querySelectorAll("g.rm:not(.on)")];
+        return { focus: s.classList.contains("focus"), on: on.length, off: off.length, onMin: Math.min(...on.map(op)), offMax: Math.max(...off.map(op)), rooms: [...new Set([...s.querySelectorAll("g.rm")].map((g) => g.dataset.room))].length };
+      });
+      chk(dim.focus && dim.on > 0 && dim.off > 0 && dim.onMin === 1 && dim.offMax < 0.5 && dim.rooms >= 4, `${width} px: the framed room is bright and the rooms out of focus are dimmed`, JSON.stringify(dim));
+      await p.locator("[data-quarters-room-btn]").click();
+      await p.locator('[data-quarters-room-menu] [data-room-id=""]').click();
+      await p.waitForTimeout(300);
+      const whole = await p.evaluate(() => { const s = document.querySelector("svg[data-quarters-grid]"); return { focus: s.classList.contains("focus"), faded: [...s.querySelectorAll("g.rm")].filter((g) => parseFloat(getComputedStyle(g).opacity) < 1).length, n: s.querySelectorAll("g.rm").length }; });
+      chk(!whole.focus && whole.faded === 0 && whole.n > 0, `${width} px: the whole house shows no dimming`, JSON.stringify(whole));
+      await ctx.close();
+    }
+    /* night by the clock, under both themes: a wall and a floor of the room, by day and at night */
+    {
+      const tone = async (theme, time) => {
+        const { ctx, p } = await open(`/you/quarters/?iso=1&qtime=${time}#inside`, { width: 1280, theme, reduced: true, seedWith: { own: ["q:step-2", "q:step-3"] } });
+        await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+        const r = await p.evaluate(() => {
+          const s = document.querySelector("svg[data-quarters-grid]");
+          const lum = (c) => { const m = c.match(/[\d.]+/g).map(Number).slice(0, 3).map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };
+          const fillOf = (sel) => { const e = s.querySelector(sel); return e ? getComputedStyle(e).fill : null; };
+          const wall = fillOf('path[fill^="var(--q-wall-"]'), floor = fillOf('path[fill^="var(--q-floor-"]');
+          const pools = [...s.querySelectorAll(".pool")].filter((e) => getComputedStyle(e).display !== "none").length;
+          return { wall, floor, wl: wall ? lum(wall) : null, fl: floor ? lum(floor) : null, pools, cls: s.getAttribute("class") };
+        });
+        await ctx.close();
+        return r;
+      };
+      const ld = await tone("light", "12:00"), ln = await tone("light", "23:30"), dd = await tone("dark", "12:00"), dn = await tone("dark", "23:30");
+      chk(ld.wall && ln.wall && ln.wall !== ld.wall && ln.wl < ld.wl * 0.7 && ln.floor !== ld.floor && ln.fl < ld.fl, "under the light theme the walls and floor sink at night: the wall and the floor are darker than by day", JSON.stringify([ld.wall, ln.wall, ld.floor, ln.floor]));
+      chk(dn.wall === dd.wall && dn.floor === dd.floor && dd.wall !== ld.wall, "under the dark theme they are the night tones by day too, and do not change at night", JSON.stringify([dd.wall, dn.wall]));
+      chk(ln.wl < 0.2 && ln.fl < 0.1, "and the sunk tones are the kit's night tones: a wall under 0.2 and a floor under 0.1 in relative luminance", JSON.stringify([ln.wl, ln.fl]));
+      chk(ld.pools === 0 && ln.pools > 0 && dn.pools > 0, "a light lays its warm pool only at dusk and night: none by day, one at night under either theme", JSON.stringify([ld.pools, ln.pools, dd.pools, dn.pools]));
+    }
+    /* the controls under the room: two rows on a phone */
+    {
+      const { ctx, p } = await open("/you/quarters/?iso=1#inside", { width: 390, seedWith: { own: ["q:step-2", "q:step-3", "q:step-4", "q:step-5"] } });
+      await p.waitForSelector(`svg[data-quarters-grid] ${HITS}`, { timeout: 15000 }).catch(() => {});
+      const rows = await p.evaluate(() => {
+        const tops = [...document.querySelectorAll("[data-quarters-out], [data-quarters-turn], [data-quarters-room-btn], [data-quarters-spots-toggle]")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().top));
+        const ys = [...new Set(tops)].sort((a, b) => a - b), rowsN = ys.filter((y, i) => !i || y - ys[i - 1] > 8).length;
+        return { rowsN, n: tops.length, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+      chk(rows.n === 5 && rows.rowsN <= 2 && rows.wide <= 0, "at 390 px the five controls under the room sit in at most two rows, with nothing running off the side", JSON.stringify(rows));
+      const names = await p.locator("[data-quarters-turn]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+      chk(names.join() === "Turn left,Turn right", "and the two turns are still named Turn left and Turn right", names.join());
       await ctx.close();
     }
     /* nothing moves under reduced motion */

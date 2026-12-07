@@ -68,6 +68,7 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
   const C = await import(join(ISO, "camera.js"));
   const R = await import(join(ISO, "art/room.js"));
   const K = await import(join(ISO, "art/kit.js"));
+  const QK = await import(join(ROOT, "src/assets/js/quarters/art/kit.js"));
   const Q = await import(join(ROOT, "src/assets/js/engine/quarters.js"));
   const say = (s) => { if (!quiet) console.log(s); };
 
@@ -259,6 +260,47 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
     if (JSON.stringify(a) !== JSON.stringify(b) || JSON.stringify(a) !== JSON.stringify(c)) errs7.push(`step ${step} view ${view}: ${a} / ${b}`);
   }
   chk(!errs7.length, "the viewBox is the same for the empty and the full house", errs7.slice(0, 4).join("; "));
+
+  /* ---------- 7b. rooms: tagged, whole in their frames, sunk at night ---------- */
+  const errs9 = [];
+  for (const step of STEPN) for (const view of VIEWS) {
+    const h = H.buildHouse(FULL(step, { view, time: "night" }));
+    const tags = new Set([...h.body.matchAll(/<g class="rm" data-room="([a-z]+)">/g)].map((m) => m[1]));
+    for (const r of h.rooms) if (!tags.has(r.id)) errs9.push(`step ${step} view ${view}: no group for ${r.id}`);
+    const opened = (h.body.match(/<g class="rm" /g) || []).length, balanced = h.body.split("<g").length === h.body.split("</g>").length;
+    if (!balanced || !opened) errs9.push(`step ${step} view ${view}: the groups do not close`);
+    /* every room's frame holds the whole room: its floor and its walls' tops, with the wall's thickness */
+    const pj = C.project(step, view, 32);
+    for (const r of C.roomsOf(step)) {
+      const f = h.rooms.find((q) => q.id === r.id).frame;
+      for (const [x, y] of [[r.x0 - 0.25, r.y0 - 0.25], [r.x1 + 0.25, r.y0 - 0.25], [r.x1 + 0.25, r.y1 + 0.25], [r.x0 - 0.25, r.y1 + 0.25]]) for (const z of [-0.2, 3]) {
+        const [sx, sy] = pj(x, y, z);
+        if (sx < f[0] + 8 || sx > f[0] + f[2] - 8 || sy < f[1] + 8 || sy > f[1] + f[3] - 8) errs9.push(`step ${step} view ${view} ${r.id}: a corner is within 8 units of the frame's edge`);
+      }
+      if (Math.abs(f[2] / f[3] - H.STAGE_ASPECT) > 0.02) errs9.push(`step ${step} view ${view} ${r.id}: the frame is not the stage's shape`);
+    }
+  }
+  chk(!errs9.length, "every room's parts are in a group of their own (class rm, data-room), and every room's frame holds the whole room with a margin, in the stage's shape", [...new Set(errs9)].slice(0, 4).join("; "));
+  /* a wall that ran past two rooms is cut at the wall between them: no box of a house at step 5 spans two rooms' lengths */
+  {
+    const rooms = C.roomsOf(5), box = R.buildRoom("hq", { view: 0, mode: "inside", things: false }).solids;
+    const cut = H.splitShell(box, rooms);
+    const vol = (list) => list.reduce((a, b) => a + (b.bb ? (b.bb[3] - b.bb[0]) * (b.bb[4] - b.bb[1]) * (b.bb[5] - b.bb[2]) : 0), 0);
+    /* a box is split only along its long side, and its pieces meet: none crosses the middle of the gap between two rooms that stand side by side */
+    const crossing = (list) => list.filter((b) => b.bb && b.polys && [[0, 3, 1, 4], [1, 4, 0, 3]].some(([lo, hi, p0, p1]) => (b.bb[hi] - b.bb[lo]) > 1.5 * (b.bb[p1] - b.bb[p0]) && rooms.some((a) => rooms.some((c) => { const g = lo === 0 ? [a.x1, c.x0] : [a.y1, c.y0]; return g[1] - g[0] > 0 && g[1] - g[0] <= 0.6 && b.bb[lo] + 0.05 < (g[0] + g[1]) / 2 && b.bb[hi] - 0.05 > (g[0] + g[1]) / 2 && (lo === 0 ? Math.min(a.y1, c.y1) > Math.max(a.y0, c.y0) && b.bb[4] > Math.max(a.y0, c.y0) - 0.3 && b.bb[1] < Math.min(a.y1, c.y1) + 0.3 : Math.min(a.x1, c.x1) > Math.max(a.x0, c.x0) && b.bb[3] > Math.max(a.x0, c.x0) - 0.3 && b.bb[0] < Math.min(a.x1, c.x1) + 0.3); }))));
+    chk(cut.length > box.length && crossing(box).length > 0 && crossing(cut).length === 0 && Math.abs(vol(cut) - vol(box)) < 1e-6, "the shell's long walls are cut at the wall between two rooms, and no wall is lost or grown by it", `${box.length} -> ${cut.length} boxes, crossing ${crossing(box).length} -> ${crossing(cut).length}, volume ${vol(box)} -> ${vol(cut)}`);
+  }
+  /* night by the clock: the room's tokens take the dark mode's values at night under a light theme, half way at dusk, and none under a dark theme or by day */
+  {
+    const tok = (h, n) => (h.vars.match(new RegExp(`--${n}:(#[0-9a-f]{6})`)) || [])[1];
+    const day = H.buildHouse(FULL(4, { time: "day" })), dusk = H.buildHouse(FULL(4, { time: "dusk" })), night = H.buildHouse(FULL(4, { time: "night" })), dark = H.buildHouse(FULL(4, { time: "night", mode: "dark" }));
+    const lum = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+    const n = "q-wall-plaster", f = "q-floor-floor";
+    const ok = !tok(day, n) && !tok(dark, n) && tok(night, n) === QK.VARS.dark[n].toLowerCase() && tok(night, f) === QK.VARS.dark[f].toLowerCase()
+      && tok(dusk, n) && lum(tok(dusk, n)) < lum(QK.VARS.light[n]) && lum(tok(dusk, n)) > lum(QK.VARS.dark[n]) && lum(tok(night, n)) < lum(QK.VARS.light[n]);
+    chk(ok, "at night the room's wall and floor tokens are the dark mode's night tones under a light theme, half way at dusk, and not set by day or under a dark theme", JSON.stringify([tok(day, n), tok(dusk, n), tok(night, n), tok(dark, n), QK.VARS.light[n], QK.VARS.dark[n]]));
+    chk(H.FOCUS_CSS.includes(".hs.focus .rm:not(.on)") && !/dimFilters|hdim/.test(H.FOCUS_CSS), "the rooms out of focus are dimmed by a rule of FOCUS_CSS on the rm groups");
+  }
 
   /* ---------- 8. size ---------- */
   const gz = (f) => gzipSync(readFileSync(join(ISO, f)), { level: 9 }).length;

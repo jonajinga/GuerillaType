@@ -50,15 +50,16 @@ const centerOf = (h) => [r1(h.x + h.w / 2), r1(h.y + h.h / 2)];
      frame         the viewBox shown; the house's whole one when none
      unit          viewBox units in a screen px, for the least size of a hit and the dot (1 when unknown) */
 export function gridMarkup(house, opts = {}) {
-  const { labelOf = (h) => h.place, opensOf = () => "quarters-sheet", name = "quarters", mode = "light", frame = house.viewBox, unit = 1 } = opts;
+  const { labelOf = (h) => h.place, opensOf = () => "quarters-sheet", name = "quarters", mode = "light", frame = house.viewBox, unit = 1, framed = null } = opts;
+  const focused = !!(framed && house.rooms.some((r) => r.id === framed));
   const here = house.hits.some((h) => h.place === opts.stop) ? opts.stop : house.hits.length ? house.hits[0].place : null;
   const hits = house.hits.map((h) => {
     const c = centerOf(h);
     return `<path class="hgrid__hit" role="button" tabindex="${h.place === here ? 0 : -1}" aria-label="${esc(labelOf(h))}" aria-haspopup="dialog" data-place="${esc(h.place)}" data-opens="${esc(opensOf(h.place))}" data-room="${esc(h.room)}" d="${hitPath(h, MIN_PX * unit)}"/>`
       + `<circle class="hgrid__dot" cx="${c[0]}" cy="${c[1]}" r="${r1(5 * unit)}" aria-hidden="true"/>`;
   }).join("");
-  return `<svg xmlns="http://www.w3.org/2000/svg" class="hs t-${house.time} m-${mode} hgrid quarters-house__svg" viewBox="${frame.join(" ")}" style="${house.vars}" role="group" aria-label="Inside the ${esc(name)}" aria-describedby="quarters-describe" data-quarters-grid data-calm-grid>`
-    + `<style>${house.css}${GRID_CSS}</style><g class="hgrid__art" aria-hidden="true">${house.body}</g><g class="hgrid__hits">${hits}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" class="hs t-${house.time} m-${mode}${focused ? " focus" : ""} hgrid quarters-house__svg" viewBox="${frame.join(" ")}" style="${house.vars}" role="group" aria-label="Inside the ${esc(name)}" aria-describedby="quarters-describe" data-quarters-grid data-calm-grid>`
+    + `<style>${house.css}${GRID_CSS}</style><g class="hgrid__art" aria-hidden="true">${focused ? house.body.split(`class="rm" data-room="${framed}"`).join(`class="rm on" data-room="${framed}"`) : house.body}</g><g class="hgrid__hits">${hits}</g></svg>`;
 }
 
 /* The room in words: today's sentence first (opts.lead), then one sentence for each room that has places, named
@@ -83,6 +84,7 @@ export function describeHouse(house, { lead = "", roomName = null, labelOf = (h)
      focusPlace(place, {focus})   move the stop there, and the focus unless focus is false
      frame(box)                   set the viewBox, and fit each place to it; frame() reads it
      glide(box, {reduced})        move the camera to box in 650 ms, on a layer of its own; { cancel, done }
+     focus(roomId)                keep that room bright and dim the rest; none: the whole house, nothing dimmed
      destroy()                    let go of the listeners */
 export function mountGrid(host, house, opts = {}) {
   const { onRoom = null, framed = null } = opts;
@@ -92,6 +94,12 @@ export function mountGrid(host, house, opts = {}) {
   const perPx = (f) => { const [w, h] = size(); return 1 / Math.min(w / f[2], h / f[3]); };
   host.innerHTML = gridMarkup(house, { ...opts, frame: cur, unit: perPx(cur) });
   const svg = host.querySelector("svg.hgrid");
+  /* the room the camera is on stays bright; the others are dimmed (house.js FOCUS_CSS); the whole house dims none */
+  const focus = (id) => {
+    const on = !!(id && house.rooms.some((r) => r.id === id));
+    svg.classList.toggle("focus", on);
+    for (const g of svg.querySelectorAll("g.rm")) g.classList.toggle("on", on && g.dataset.room === id);
+  };
   const hits = house.hits, byPlace = new Map();
   for (const h of hits) {
     const el = svg.querySelector(`.hgrid__hit[data-place="${CSS.escape(h.place)}"]`);
@@ -202,6 +210,7 @@ export function mountGrid(host, house, opts = {}) {
       return cur.slice();
     },
     glide,
+    focus,
     destroy() {
       if (glideOn) glideOn.cancel();
       svg.removeEventListener("focusin", onFocus);

@@ -232,7 +232,12 @@ const loadIso = () => (isoLoading ||= Promise.all([import("../quarters/iso/house
   buildIsoUi();
 }));
 const ISO_CSS = ".qiso{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.qiso[hidden]{display:none}.qiso .btn{min-height:44px;white-space:normal;text-align:left}.qiso .btn .icon{width:18px;height:18px;flex:none}.qiso__turn{display:flex;flex-wrap:wrap;gap:var(--space-2)}"
-  + ".qiso__room{position:relative;display:inline-flex}.qscene__describe{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}";
+  + ".qiso__room{position:relative;display:inline-flex}.qscene__describe{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}"
+  + ".qiso .more-menu__item[data-quarters-describe-btn]{margin-top:var(--space-1);border-top:1px solid var(--rule-soft);border-radius:0 0 var(--radius-sm, 6px) var(--radius-sm, 6px)}"
+  /* On a phone the controls sit in two rows: the step's name above them, then Step outside and the two turns, then the Room menu and Hide spots.
+     The box lets its parts join the bar's own wrap, and the turns say Left and Right (their names stay Turn left and Turn right). */
+  + "@media (max-width:520px){.qscene__bar:has(.qiso:not([hidden])) .qscene__step{order:-1;flex:1 1 100%}.qscene__bar:has(.qiso:not([hidden])) .qiso{display:contents}"
+  + ".qiso__turn{flex-wrap:nowrap}.qiso__word{display:none}.qiso__dir{text-transform:capitalize}}";
 /* light or dark, by the paper of the drawings (the test sky.js makes) */
 const isoMode = () => { const v = getComputedStyle(inView).getPropertyValue("--vb-paper").trim(); return /^#[0-9a-f]{6}$/i.test(v) && [1, 3, 5].reduce((a, i) => a + parseInt(v.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light"; };
 const roomNameNow = () => { const r = iso.framed && iso.house && iso.house.rooms.find((x) => x.id === iso.framed); return r ? r.name : "Whole house"; };
@@ -246,11 +251,10 @@ function buildIsoUi() {
   box.setAttribute("data-quarters-turn-box", "");
   box.hidden = view !== "inside";
   /* The two turns are one group with one Tab stop (a roving tabindex, as the grid is): Left and Right move between them. */
-  box.innerHTML = `<div class="qiso__turn" role="group" aria-label="Turn" data-calm-grid><button type="button" class="btn btn--small" tabindex="0" data-quarters-turn="-1">${icon("rotate-ccw")}<span>Turn left</span></button>`
-    + `<button type="button" class="btn btn--small" tabindex="-1" data-quarters-turn="1">${icon("rotate-cw")}<span>Turn right</span></button></div>`
+  box.innerHTML = `<div class="qiso__turn" role="group" aria-label="Turn" data-calm-grid><button type="button" class="btn btn--small" tabindex="0" data-quarters-turn="-1" aria-label="Turn left">${icon("rotate-ccw")}<span><span class="qiso__word">Turn </span><span class="qiso__dir">left</span></span></button>`
+    + `<button type="button" class="btn btn--small" tabindex="-1" data-quarters-turn="1" aria-label="Turn right">${icon("rotate-cw")}<span><span class="qiso__word">Turn </span><span class="qiso__dir">right</span></span></button></div>`
     + `<div class="menu-anchor qiso__room"><button type="button" class="btn btn--small" id="quarters-room-btn" aria-expanded="false" aria-controls="quarters-room-menu" data-quarters-room-btn><span data-quarters-room-name>Room: Whole house</span>${icon("chevron-down")}</button>`
-    + `<div class="more-menu" id="quarters-room-menu" role="group" aria-label="Room" hidden data-quarters-room-menu></div></div>`
-    + `<button type="button" class="btn btn--small" aria-expanded="false" aria-controls="quarters-describe" data-quarters-describe-btn>${icon("info")}<span>Describe the room</span></button>`;
+    + `<div class="more-menu" id="quarters-room-menu" role="group" aria-label="Room" hidden data-quarters-room-menu></div></div>`;
   const bar = q(".qscene__bar");
   bar.insertBefore(box, spotsBtn && spotsBtn.parentElement === bar ? spotsBtn : null);
   const text = document.createElement("p");
@@ -258,7 +262,7 @@ function buildIsoUi() {
   text.className = "qscene__describe";
   text.hidden = true;
   bar.after(text);
-  const btn = box.querySelector("[data-quarters-room-btn]"), menu = box.querySelector("[data-quarters-room-menu]"), desc = box.querySelector("[data-quarters-describe-btn]");
+  const btn = box.querySelector("[data-quarters-room-btn]"), menu = box.querySelector("[data-quarters-room-menu]");
   isoM.M.menuButton(btn, menu);
   const turns = [...box.querySelectorAll("[data-quarters-turn]")];
   const rove = (to) => { for (const t of turns) t.tabIndex = t === to ? 0 : -1; };
@@ -275,9 +279,10 @@ function buildIsoUi() {
     if (t) { turnBy(Number(t.dataset.quartersTurn)); return; }
     const r = e.target.closest("[data-room-id]");
     if (r) { frameRoom(r.dataset.roomId, true); return; }
-    if (e.target.closest("[data-quarters-describe-btn]")) {
+    const d = e.target.closest("[data-quarters-describe-btn]");
+    if (d) {
       text.hidden = !text.hidden;
-      desc.setAttribute("aria-expanded", text.hidden ? "false" : "true");
+      d.setAttribute("aria-expanded", text.hidden ? "false" : "true");
     }
   });
   iso.ui = { box, btn, menu, text };
@@ -288,7 +293,9 @@ function isoRooms() {
   if (!u || !h) return;
   u.btn.querySelector("[data-quarters-room-name]").textContent = `Room: ${roomNameNow()}`;
   const rows = [["", "Whole house"], ...h.rooms.map((r) => [r.id, r.name])];
-  u.menu.innerHTML = rows.map(([id, nm]) => `<button type="button" class="more-menu__item" data-room-id="${htmlEscape(id)}"${(iso.framed || "") === id ? ' aria-current="true"' : ""}>${htmlEscape(nm)}</button>`).join("");
+  /* Describe the room is the last row: it shows the paragraph under the bar, and stays one row of the menu, so the first screen holds one control less */
+  u.menu.innerHTML = rows.map(([id, nm]) => `<button type="button" class="more-menu__item" data-room-id="${htmlEscape(id)}"${(iso.framed || "") === id ? ' aria-current="true"' : ""}>${htmlEscape(nm)}</button>`).join("")
+    + `<button type="button" class="more-menu__item" aria-expanded="${u.text.hidden ? "false" : "true"}" aria-controls="quarters-describe" data-quarters-describe-btn>Describe the room</button>`;
 }
 /* the camera: the frame of a room, or of the whole house (""), reached in a tween; the stop goes to the room's first place */
 function frameRoom(id, fromMenu = false) {
@@ -298,6 +305,7 @@ function frameRoom(id, fromMenu = false) {
   if (!to) return;
   iso.framed = id;
   if (iso.tween) iso.tween.cancel();
+  g.focus(id);
   iso.tween = g.glide(to, { reduced: reduced() });
   if (fromMenu && id) { const first = h.hits.find((x) => x.room === id); if (first) g.focusPlace(first.place, { focus: false }); }
   isoRooms();

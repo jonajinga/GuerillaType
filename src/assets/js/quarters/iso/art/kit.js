@@ -523,8 +523,18 @@ export function render(scene, cam, o = {}) {
   const dark = (s) => { const b = s.bb; if (b && b[5] - b[2] < 0.3 * Math.max(b[3] - b[0], b[4] - b[1])) return false; // a standing machine, not a flat one
     let n = 0, k = 0; for (const l of leavesOf(s)) for (const p of l.polys || []) { const a = area3(p.pts); n += a; if (RIMMED.has(matName(p.mat))) k += a; } return n > 0 && k / n > 0.5; };
   const close = () => { push({ kind: "close" }); };
+  const roomOf = typeof o.roomOf === "function" ? o.roomOf : null;
+  let inRoom = null;
+  const toRoom = (r) => {
+    if (r === inRoom) return;
+    if (run) { close(); run = false; }
+    if (inRoom) push({ kind: "rmclose" });
+    if (r) push({ kind: "rmopen", room: r });
+    inRoom = r;
+  };
   const isThing = (s) => !!(s.shadow || s.mount);
   const drawNode = (s, top = false) => {
+    if (top && roomOf) toRoom(s.bb ? roomOf(s.bb) : inRoom);
     if (s.shade || s.ao) { if (run) { close(); run = false; } return drawLeaf(s); }
     const plain = !s.items && !isThing(s);
     if (top && plain) { if (!run) { open(); run = true; } return drawLeaf(s); }
@@ -552,11 +562,19 @@ export function render(scene, cam, o = {}) {
   if (run) { close(); run = false; }
   drawList(scene.ground || []);
   const all = withShades(scene.solids || [], scene, view, true), low = all.filter((s) => s.shade && s.ground.kind === "floor" && (s.ground.surface ? s.ground.surface.floor : s.bb[5] <= 1e-3));
-  for (const k of [0, 1]) for (const s of low) if (s.shade[k]) push({ d: shPath(s.shade[k]), fill: s.shade[k].fill, kind: "s" });
+  const lowBy = new Map();
+  for (const s of low) { const r = roomOf ? roomOf(s.bb) : null; if (!lowBy.has(r)) lowBy.set(r, []); lowBy.get(r).push(s); }
+  for (const [r, list] of lowBy) {
+    if (roomOf) toRoom(r);
+    for (const k of [0, 1]) for (const s of list) if (s.shade[k]) push({ d: shPath(s.shade[k]), fill: s.shade[k].fill, kind: "s" });
+  }
+  if (roomOf) toRoom(null);
   for (const s of low) grounds.push(s.ground);
   drawList(all.filter((s) => !low.includes(s)));
+  if (roomOf) toRoom(null);
   const out = []; let last = null;
   for (const e of els) {
+    if (e.kind === "rmclose" && last && last.kind === "rmopen") { out.pop(); last = out[out.length - 1] || null; continue; }
     if (e.kind === "close" && last && last.kind === "open") { out.pop(); last = out[out.length - 1] || null; continue; }
     if (last && (e.kind === "f" || e.kind === "s") && last.kind === e.kind && e.fill === last.fill && e.stroke === last.stroke && e.op === last.op) last.d += e.d; else { last = { ...e }; out.push(last); }
   }
@@ -571,7 +589,7 @@ export function render(scene, cam, o = {}) {
   const rings = out.filter((e) => e.kind === "open").length, rims = out.some((e) => e.kind === "open" && e.rim);
   const rw = lw(Math.max(1, L.inner * 1.2)), stack = [];
   const rim = rims ? `<filter id="qrim"><feOffset in="SourceAlpha" dx="${rw}" dy="${rw}"/><feComposite in="SourceAlpha" operator="out" result="e"/><feFlood flood-color="var(--q-rim)"/><feComposite in2="e" operator="in"/><feComposite in2="SourceGraphic"/></filter>` : "";
-  const body = `<defs>${grads}${rings ? ring : ""}${rim}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "open" ? (stack.push(!!e.rim), `<g filter="url(#${fid})">${e.rim ? '<g filter="url(#qrim)">' : ""}`) : e.kind === "close" ? (stack.pop() ? "</g></g>" : "</g>") : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"${e.stroke ? ` stroke="${e.stroke}"` : ""}${e.op ? ` fill-opacity="${e.op}"` : ""}/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
+  const body = `<defs>${grads}${rings ? ring : ""}${rim}</defs>`.replace("<defs></defs>", "") + out.map((e) => e.kind === "rmopen" ? `<g class="rm" data-room="${e.room}">` : e.kind === "rmclose" ? "</g>" : e.kind === "open" ? (stack.push(!!e.rim), `<g filter="url(#${fid})">${e.rim ? '<g filter="url(#qrim)">' : ""}`) : e.kind === "close" ? (stack.pop() ? "</g></g>" : "</g>") : e.kind === "f" ? `<path d="${e.d}" fill="${e.fill}"${e.stroke ? ` stroke="${e.stroke}"` : ""}${e.op ? ` fill-opacity="${e.op}"` : ""}/>` : e.kind === "s" ? `<path d="${e.d}" fill="${e.fill}" stroke="none"/>` : e.rank === "fine" && !L.fine ? "" : `<path d="${e.d}" fill="none" stroke="${e.stroke}" stroke-width="${lw(e.rank === "fine" ? L.fine : L.inner)}"/>`).join("");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vx} ${vy} ${w} ${h}" width="${w}" height="${h}"><g stroke="var(--vb-line)" stroke-width="${lw(L.inner)}" stroke-linejoin="round">${body}</g></svg>`;
-  return { svg, body, elements: out.filter((e) => e.kind !== "close").length + 2 + (rings ? 6 : 0) + (rims ? 6 + out.filter((e) => e.rim).length : 0), bytes: ByteLen(svg), w, h, order: ids, grounds, weights: L };
+  return { svg, body, elements: out.filter((e) => e.kind !== "close" && e.kind !== "rmopen" && e.kind !== "rmclose").length + 2 + (rings ? 6 : 0) + (rims ? 6 + out.filter((e) => e.rim).length : 0), bytes: ByteLen(svg), w, h, order: ids, grounds, weights: L };
 }

@@ -23,12 +23,14 @@ import { THINGS, lowBookcase } from "./art/things.js";
 import { shiftGroup, leaf } from "./art/things-lib.js";
 import { calendarArt, missionArt, bestArt } from "../art/items.js";
 import { artPlace, ART_SPOT } from "../art/frames.js";
-import { markAt, sh, rect } from "../art/kit.js";
+import { markAt, sh, rect, VARS } from "../art/kit.js";
 import { skyAt, sunTimes } from "../sky.js";
 import { project, screenBox, roomsOf, originOf, houseFrame, roomFrames, standingAt, exposed, cutDown, CUT_Z, TENT_ROOM } from "./camera.js";
 
 export { roomsOf };
 export const ELEMENT_BUDGET = 1600;
+/* the page's stage is 8 by 5 (quarters.css .qscene__stage): a room's frame takes that shape, so the room fills the stage */
+export const STAGE_ASPECT = 1.6;
 const E = 1e-6;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -122,14 +124,31 @@ export const STATE_CSS = [
   ".hs.t-day .pool{display:none}.hs.t-dusk .pool{opacity:.75}",
   ".hs:not(.t-day) .only-day,.hs:not(.t-dusk) .only-dusk,.hs:not(.t-night) .only-night,.hs.t-day .not-day,.hs.t-night .not-night{display:none}",
 ].join("");
-/* the focus option: a room not in focus is much dimmer and drawn plainly (the page groups its rooms; see dimFilters) */
+/* the focus option: a room not in focus is much dimmer and drawn plainly (the page groups its rooms; see the kit's roomOf).
+   It fades toward the page itself, so every theme's stage shows it in its own paper; the art scene's color matrix mixed toward
+   one fixed cream, which shows as a tint on a gray or a dark stage. */
 export const FOCUS_CSS = [
-  ".hs.focus.m-light .rm:not(.on){filter:url(#hdimL)}.hs.focus.m-dark .rm:not(.on){filter:url(#hdimD)}",
+  ".hs.focus .rm:not(.on){opacity:.3}",
   ".hs.focus .rm:not(.on) path[stroke-opacity]{stroke:none}",
   ".hs.focus .rm:not(.on) path[fill=none],.hs.focus .rm.shd:not(.on){display:none}",
 ].join("");
-/* what the dimming does to a color: 30 percent of it, 70 percent of the page (a light page or a dark one) */
-export const dimFilters = (pre = "h") => [["L", [0.953, 0.925, 0.875]], ["D", [0.086, 0.075, 0.059]]].map(([k, c]) => `<filter id="${pre}dim${k}" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="${[0, 1, 2].map((r) => [0, 1, 2, 3, 4].map((q) => (q === r ? 0.3 : q === 4 ? r2(0.7 * c[r]) : 0)).join(" ")).join(" ")} 0 0 0 1 0"/></filter>`).join("");
+
+/* ---- night by the clock, under either theme ----------------------------------------------------------------------------
+   The theme says which tokens a page wears, not what time it is. At dusk and night the room's own surfaces sink to the
+   night tones the kit computes (art/quarters/kit.mjs: WALL_NIGHT and FLOOR_NIGHT, in the dark mode's --q-wall-* and
+   --q-floor-*) even under a light theme: the house sets those tokens on its own svg, and the wallpaper and flooring
+   (whose patterns use the palette's own tokens) wear the dark values in a group of their own, so nothing else changes. Dusk
+   goes half way. A dark theme already wears the night tones, so it sets nothing. */
+const hex6 = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null);
+const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}` : b; };
+const ROOM_TOKEN = /^q-(wall|floor)-/;
+export const sinkVars = (names, time, mode) => {
+  if (mode === "dark" || (time !== "dusk" && time !== "night")) return "";
+  const t = time === "night" ? 1 : 0.5;
+  return [...new Set(names)].filter((n) => VARS.light[n] != null && VARS.dark[n] != null && VARS.light[n] !== VARS.dark[n]).sort().map((n) => `--${n}:${mixTone(VARS.light[n], VARS.dark[n], t)}`).join(";");
+};
+export const ROOM_TOKENS = Object.keys(VARS.light).filter((n) => ROOM_TOKEN.test(n));
+const palette = (svg) => [...svg.matchAll(/var\(--((?:vb|q)-[a-zA-Z0-9-]+)\)/g)].map((m) => m[1]).filter((n) => !ROOM_TOKEN.test(n));
 
 /* ---- the trophies a shelf holds: three on its own boards, the rest on a plank beside it ----------------------------- */
 const TROPHY = { cup: cupSolid, medal: medalSolid, plaque: plaqueSolid };
@@ -164,6 +183,61 @@ const hull = (pts) => {
   for (const q of [...p].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
   return lo.slice(0, -1).concat(up.slice(0, -1));
 };
+
+/* ---- walls that run past a room: cut where one room ends ----------------------------------------------------------------
+   The shell joins cells of equal wall into long boxes, so one box may run along a bunk room and the main room at once, and
+   cannot be told to belong to one of them. A box that runs the length of two neighboring rooms is cut across, half way
+   through the wall between them, into one box for each, so every part of the drawing can be tagged with its room. Only the
+   box's faces and lines are cut; its look is the same. A cut is made only across the box's long side. */
+const clipPts = (pts, ax, c, keepLow) => {
+  const out = [], inside = (v) => (keepLow ? v[ax] <= c + E : v[ax] >= c - E);
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], ia = inside(a), ib = inside(b);
+    if (ia) out.push(a);
+    if (ia !== ib && Math.abs(b[ax] - a[ax]) > E) { const t = (c - a[ax]) / (b[ax] - a[ax]); out.push(a.map((v, k) => v + (b[k] - v) * t)); }
+  }
+  return out;
+};
+const clipSeg = (l, ax, c, keepLow) => {
+  const [a, b] = l, ia = keepLow ? a[ax] <= c + E : a[ax] >= c - E, ib = keepLow ? b[ax] <= c + E : b[ax] >= c - E;
+  if (ia && ib) return l;
+  if (!ia && !ib) return null;
+  const t = (c - a[ax]) / (b[ax] - a[ax]), m = a.map((v, k) => v + (b[k] - v) * t);
+  return ia ? [a, m] : [m, b];
+};
+const spanOf = (pts) => pts.reduce((r, q) => [Math.min(r[0], q[0]), Math.min(r[1], q[1]), Math.min(r[2], q[2]), Math.max(r[3], q[0]), Math.max(r[4], q[1]), Math.max(r[5], q[2])], [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]);
+function cutLeaf(s, ax, c) {
+  const part = (keepLow) => {
+    const polys = [];
+    for (const p of s.polys) {
+      const pts = clipPts(p.pts, ax, c, keepLow);
+      if (pts.length < 3) continue;
+      const q = { ...p, pts };
+      if (p.lines) { q.lines = p.lines.map((l) => clipSeg(l, ax, c, keepLow)).filter((l) => l && Math.hypot(l[1][0] - l[0][0], l[1][1] - l[0][1], l[1][2] - l[0][2]) > E); if (!q.lines.length) delete q.lines; }
+      polys.push(q);
+    }
+    return polys.length ? { ...s, polys, bb: spanOf(polys.flatMap((p) => p.pts)) } : null;
+  };
+  return [part(true), part(false)].filter(Boolean);
+}
+export function splitShell(list, rooms) {
+  const cuts = [];
+  for (const a of rooms) for (const b of rooms) {
+    if (b.x0 > a.x1 - E && b.x0 - a.x1 <= 0.6) { const lo = Math.max(a.y0, b.y0), hi = Math.min(a.y1, b.y1); if (hi > lo) cuts.push({ ax: 0, c: (a.x1 + b.x0) / 2, lo: lo - 0.3, hi: hi + 0.3 }); }
+    if (b.y0 > a.y1 - E && b.y0 - a.y1 <= 0.6) { const lo = Math.max(a.x0, b.x0), hi = Math.min(a.x1, b.x1); if (hi > lo) cuts.push({ ax: 1, c: (a.y1 + b.y0) / 2, lo: lo - 0.3, hi: hi + 0.3 }); }
+  }
+  let out = list;
+  for (const k of cuts) {
+    const next = [];
+    for (const s of out) {
+      const b = s.bb, long = b && s.polys && !s.items && !s.cyl ? (k.ax === 0 ? (b[3] - b[0]) > 1.5 * (b[4] - b[1]) : (b[4] - b[1]) > 1.5 * (b[3] - b[0])) : false;
+      const perp = b ? (k.ax === 0 ? [b[1], b[4]] : [b[0], b[3]]) : [0, 0];
+      if (long && b[k.ax] + 0.05 < k.c && b[k.ax + 3] - 0.05 > k.c && perp[1] > k.lo && perp[0] < k.hi) next.push(...cutLeaf(s, k.ax, k.c)); else next.push(s);
+    }
+    out = next;
+  }
+  return out;
+}
 
 export function buildHouse(o = {}, mods = {}) {
   const { kind = "field", places = {}, state = {}, mode = "light", S = 32, focus = null, art = null, pre = "h" } = o;
@@ -284,7 +358,8 @@ export function buildHouse(o = {}, mods = {}) {
   /* ---- the shell: the wallpaper, the flooring and the panes' sky ---- */
   const wall = places.wallpaper && step > 1 ? places.wallpaper : inside.wall;
   const floorId = places.flooring || inside.floor;
-  if (wall && !st.tent) defs.push(finishScene(sc, { view, S, wall, pre: `${pre}w` }));
+  const sunk = (svg) => { const v = sinkVars(palette(svg), timeName, mode); return v ? `<g style="${v}">${svg}</g>` : svg; };
+  if (wall && !st.tent) defs.push(sunk(finishScene(sc, { view, S, wall, pre: `${pre}w` })));
   if (floorId) {
     const fl = finisher({ view, S, W, D, pre: `${pre}f` });
     for (const s of sc.floor) {
@@ -293,12 +368,12 @@ export function buildHouse(o = {}, mods = {}) {
       if (!roomList.some((r) => cx > r.x0 && cx < r.x1 && cy > r.y0 && cy < r.y1)) continue;
       for (const p of s.polys) if (p.n[2] === 1 && p.mat != null) { const u = fl.fill(floorId, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
     }
-    defs.push(fl.defs());
+    defs.push(sunk(fl.defs()));
   }
   const sky = skyAt(dateOf(o.time || "day"));
   for (const s of [...sc.solids, ...sc.back]) for (const p of s.polys || []) if (Array.isArray(p.mat) && p.mat[1] === "var(--q-pane)" && !p.ao) p.mat = [`url(#${pre}sky)`, `url(#${pre}sky)`, `url(#${pre}sky)`];
   defs.push(`<defs><linearGradient id="${pre}sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--hs-sky-top)"/><stop offset="1" style="stop-color:var(--hs-sky-bot)"/></linearGradient></defs>`);
-  const vars = `--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`;
+  const vars = [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, sinkVars(ROOM_TOKENS, timeName, mode)].filter(Boolean).join(";");
 
   /* ---- the desk, its lamp, the practice on it ---- */
   const deskA = anchorOf("desk", step), org = deskA.at, deskRoom = deskA.room, lampOn = night && !!state.lamp;
@@ -498,12 +573,20 @@ export function buildHouse(o = {}, mods = {}) {
   }
 
   /* ---- draw ---- */
-  const scene = { W, D, floor: sc.floor, back: sc.back, ground: [...sc.ground, ...ground], solids: [...sc.solids, ...solids] };
-  const rn = render(scene, { view, S });
+  const scene = { W, D, floor: sc.floor, back: sc.back, ground: [...sc.ground, ...ground], solids: [...(st.tent ? sc.solids : splitShell(sc.solids, roomList)), ...solids] };
+  /* the room a solid stands in, by the center of its box on the plan; a thing out beyond every room (the courtyard's lawn)
+     belongs to none, so the focus never dims it */
+  const roomAtBb = (b) => {
+    const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2;
+    let best = null, d0 = 0.6;
+    for (const r of roomList) { const d = Math.hypot(Math.max(r.x0 - cx, 0, cx - r.x1), Math.max(r.y0 - cy, 0, cy - r.y1)); if (d < d0 - 1e-9) { d0 = d; best = r.id; } }
+    return best;
+  };
+  const rn = render(scene, { view, S }, { roomOf: roomAtBb });
   const wrap = (rn.svg.match(/<g stroke="[^"]*" stroke-width="[^"]*" stroke-linejoin="round">/) || ['<g stroke="var(--vb-line)" stroke-linejoin="round">'])[0];
   const lit = rn.body.replace(/<path d="([^"]*)" fill="var\(--(q-lamp-pool|vb-glow)\)"/g, '<path class="pool" d="$1" fill="var(--$2)"');
   const body = `${defs.join("")}${wrap}${lit}</g>`;
-  const viewBox = houseFrame(step, view, S), aspect = viewBox[2] / viewBox[3], frames = roomFrames(step, view, S, aspect);
+  const viewBox = houseFrame(step, view, S), frames = roomFrames(step, view, S, STAGE_ASPECT);
   const css = `${STATE_CSS}${FOCUS_CSS}`;
   const cls = ["hs", `t-${timeName}`, `m-${mode}`, focus ? "focus" : ""].filter(Boolean).join(" ");
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" class="${cls}" viewBox="${viewBox.join(" ")}" width="${viewBox[2]}" height="${viewBox[3]}" style="${vars}"><style>${css}</style>${body}</svg>`;
