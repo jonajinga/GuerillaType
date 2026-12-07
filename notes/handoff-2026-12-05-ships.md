@@ -6,21 +6,24 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 318 are live (c13d57780, December 6, evening). This session's: 311 Service, 315 one cursor choice, 316 a rank you keep (migration 0081 applied 16:22 UTC; six accounts backfilled), 317 Service reaches every race and call (it also pins Workbench in menu-coverage's You rows, from 313). The Quarters session's: 312, 313, 314 (your keyboard's sound) and 318 (keyboard parts); its K6 (lights) takes the next free number after this session's, and each session tells the other before and after a push.
+Releases through 325 are live (December 7, just after midnight UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart (with the engine ending a typed-out run at its last key, approved by the owner), 323 your service, where you look (the owner's request; also the Eleventy generator tag), 325 your rank, sent once. The Quarters session's: 312 to 314, 318, 322 (lights) and 324 (the showcase); its K8 (unique keyboards) is drafted as 326. Each session tells the other before and after a push.
 
 Cloudflare builds now and then stall right after cloning and are stopped at the time limit (about 34 minutes; a good build takes 5 to 9). It happened to 314, 315 and 316. Retrying the deployment through the Pages API (`deployments/<id>/retry`) has worked every time.
 
-## Ready or nearly (numbered at ship time, next is 319)
+## Ready or nearly
 
-1. `task/no-chips` (/home/user/gt-nochips): apple rule C. Change board's What, Which and Language are pop-up lists; Service shows a "Service board" row instead of navigating on change; the who-sees lists lose their pills. Merged with main through 317; gating (scratchpad/tnc).
-2. `task/replay-match` (/home/user/gt-replay, 515efdd8a): one count for card, replay, chart and character line; the card rounds accuracy down; the replay's clock reads the test's length; a words or quote run typed to its end ends on its last key (typing-engine.js `finish()`, approved by the owner December 6; check-engine-math 2b). Its What's new file is still `release-314.md` and must be renumbered and merged with main.
-3. `task/no-reload` (/home/user/gt-noreload, a2aad72c5): the owner's report of December 6, a test on the home page replaced by a new one on the first visit. pwa.js reloaded every page the new service worker took over, though after a deploy that page is already the new build. Now only a page of an older build reloads, and never during a test (it waits for the tab to be hidden). Gate: upgrade B, run with the live build 317 served locally as the old site, since the live site is out of reach from the container.
-4. `task/service-shown` (/home/user/gt-svc-shown, agent building): the owner's request of December 6, service points where a person expects them: a line on the results card and at the end of games, races and calls; the You page and, with accounts, the public profile (with a setting to hide it); this week's points by the coins in the picture menu; and `<meta name="generator" content="Eleventy">` in every page's head (also the owner's request).
+Nothing of this session's is waiting. The queue is empty after 325.
 
 ## For the owner
 
-- Nothing waiting. The engine change to end a run at its last key was approved on December 6 and is in `task/replay-match`.
-- The owner reported on December 6 that the home page did not load the keyboard and could not be typed in, just after 314 went live; it came right by itself within minutes and neither session could reproduce it on a fresh or a primed profile. If it returns, the browser console's first error is what is needed.
+- **The results card's Details ceiling was raised by 7 words** (196, and 2.3 screens at 390 px without accounts) by the owner's choice of December 6, so the service line can sit in More about this run. It is the one ceiling raised; the rule that ceilings only go down otherwise stands.
+- The owner reported on December 6 that the home page did not load the keyboard and could not be typed in, just after 314 went live; it came right by itself within minutes and neither session could reproduce it. If it returns, the browser console's first error is what is needed.
+
+## Lessons from December 6
+
+- Run every gate that reads a changed list, not only the gates of the files changed: 319 broke check-leaderboards (fixed in 321) and 323 broke check-quarters (fixed by the Quarters session in 324), each because its gate was not in the run.
+- Gates that drive the local Worker (public-profile, leaderboards with accounts) must serve the site on `localhost`, not `127.0.0.1`, or the sign-in cookie is not sent and they time out at sign-in.
+- The upgrade gate cannot reach the live site from the container; serve the last live build locally with Cloudflare's caching headers (scratchpad `cfserve.py`) as `UPGRADE_FROM`. Its check D fails against any build that already has card layouts; that is the check's premise, not a fault.
 
 ## Decided while the owner was away
 
