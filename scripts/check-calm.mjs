@@ -526,13 +526,13 @@ console.log("\nE. the whole site");
     const deep = opened.filter((t) => t.m.depth > MAX_DEPTH);
     if (deep.length) note(`deeper than the standard's ${MAX_DEPTH} levels today, and held where it is: ${deep.map((t) => `${t.label} (${t.m.depth})`).join("; ")}`);
   }
-  /* The house as a grid (plans/wq10-phase45.md): its first screen holds at most 15 controls, the grid counting once. */
-  /* The brief says 15. The page it sits beside holds 15 in the build without accounts and 16 with them (the header's own
-     Compete), so the limit is 15 or what the page's own ceiling allows in this build, whichever is more: the house adds none. */
+  /* The house as a grid (plans/wq10-phase45.md, and "Before the release" in plans/wq10-build.md): its first screen holds no more
+     controls than the page beside it, the grid counting once. Today's page is the limit in each build and at each width, with no
+     margin: the turns, the Room menu and Describe the room (a row of that menu) add none. */
   const isoFirst = measured.filter((t) => t.slug === "you-quarters-iso");
   if (isoFirst.length) {
-    const room = (t) => Math.max(15, ((((readCeilings("you-quarters") || {})[BUILD] || {})[t.size] || {}).first) || 0);
-    chk(isoFirst.every((t) => t.m.first <= room(t)), "the house behind ?iso=1 holds no more controls in its first screen than the page beside it (at most 15, or 16 with accounts), the grid counting once", isoFirst.map((t) => `${t.size}: ${t.m.first} of ${room(t)}`).join(", "));
+    const room = (t) => ((((readCeilings("you-quarters") || {})[BUILD] || {})[t.size] || {}).first);
+    chk(isoFirst.every((t) => room(t) != null && t.m.first <= room(t)), "the house behind ?iso=1 holds no more controls in its first screen than the page beside it (its own ceiling in this build), the grid counting once", isoFirst.map((t) => `${t.size}: ${t.m.first} of ${room(t)}`).join(", "));
   }
   /* A page that is done meets the standard itself, not only its ceiling. */
   const finals = measured.filter((t) => (files.get(t.slug) || {}).final === true);

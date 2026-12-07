@@ -451,7 +451,7 @@ if (!B) {
     await page.goto(B + "/privacy/", { waitUntil: "load" });
     await page.goto(B + "/you/quarters/?iso=1#inside", { waitUntil: "load" });
     await page.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 15000 }).catch(() => {});
-    await page.waitForSelector("[data-quarters-describe-btn]", { timeout: 15000 }).catch(() => {});
+    await page.waitForSelector("[data-quarters-describe-btn]", { state: "attached", timeout: 15000 }).catch(() => {});
     const grid = page.locator("svg[data-quarters-grid]");
     const info = await grid.evaluate((svg) => {
       const d = document.getElementById(svg.getAttribute("aria-describedby"));
@@ -469,10 +469,19 @@ if (!B) {
     chk(info.artHidden && await grid.getByRole("button").count() === info.hits, "the drawing is hidden from a screen reader: the buttons are all it offers", info.artHidden);
     const desk = grid.getByRole("button", { name: /^Desk: / });
     chk(await desk.count() === 1 && await desk.getAttribute("aria-haspopup") === "dialog", "the Desk is a button that says it opens a dialog", await desk.count());
-    const dbtn = page.locator("[data-quarters-describe-btn]");
-    chk(await dbtn.getAttribute("aria-expanded") === "false" && await page.locator("#quarters-describe").isHidden(), "Describe the room says it is closed", await dbtn.getAttribute("aria-expanded"));
+    /* Describe the room is the last row of the Room menu (the first screen holds one control less): a button a reader finds by name in the open
+       menu, saying whether the description is shown, and pointing at it. */
+    const roomBtn = page.locator("[data-quarters-room-btn]"), menuEl = page.locator("[data-quarters-room-menu]");
+    chk(await roomBtn.getAttribute("aria-expanded") === "false" && await roomBtn.getAttribute("aria-controls") === "quarters-room-menu" && await menuEl.getAttribute("role") === "group" && await menuEl.getAttribute("aria-label") === "Room", "the Room button says it opens a group named Room, closed");
+    await roomBtn.click();
+    const dbtn = menuEl.getByRole("button", { name: "Describe the room", exact: true });
+    const rowsAll = await menuEl.getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.trim()));
+    chk(await dbtn.count() === 1 && rowsAll[rowsAll.length - 1] === "Describe the room", "in the open menu, Describe the room is a button and the last one", rowsAll.join());
+    chk(await dbtn.getAttribute("aria-expanded") === "false" && await dbtn.getAttribute("aria-controls") === "quarters-describe" && await page.locator("#quarters-describe").isHidden(), "Describe the room says it is closed, and names what it shows", await dbtn.getAttribute("aria-expanded"));
     await dbtn.click();
+    await roomBtn.click();
     chk(await dbtn.getAttribute("aria-expanded") === "true" && await page.locator("#quarters-describe").isVisible(), "and open, once pressed");
+    await page.keyboard.press("Escape");
     chk(await page.getByRole("button", { name: "Turn left", exact: true }).count() === 1 && await page.getByRole("button", { name: "Turn right", exact: true }).count() === 1 && await page.getByRole("button", { name: /^Room: / }).count() === 1, "the turn buttons and the Room menu are named");
   }
 
