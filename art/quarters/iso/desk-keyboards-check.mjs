@@ -2,7 +2,8 @@
    Colors var(...) only; outlines hold 3:1 against both pages; nothing floats (every keyboard, rest and mat stands on the
    desk top, the cable runs from the board to the desk's back edge); sizes (a full board about half the desk, bytes at the
    room's scale); the same drawing twice is the same drawing; the pulse is never more than one a second. */
-import { deskScene, deskKit, buildKeyboard, sizeOf, kbVars, FORM_IDS, CW_ALL, CASES, HOURS, DESK_SURFACE, DESK_W, DESK_D, PULSE_PERIOD_S, PULSE, unique, U } from "./desk-keyboards.mjs";
+import { deskKit, buildKeyboard, sizeOf, kbVars, FORM_IDS, CW_ALL, CASES, HOURS, DESK_SURFACE, DESK_W, DESK_D, PULSE_PERIOD_S, PULSE, unique, U } from "./desk-keyboards.mjs";
+import { deskScene } from "./desk-keyboards-scene.mjs";
 import { VARS } from "../kit.mjs";
 import { contrast } from "../../tokens.mjs";
 

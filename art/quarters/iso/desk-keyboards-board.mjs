@@ -5,7 +5,8 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { boardCss } from "../kit.mjs";
-import { FORM_IDS, FORM_NAMES, CW_ALL, COLORWAYS, CASES, CABLES, RESTS, MATS, ARTISANS, PROFILES, HOURS, PULSE, PULSE_PERIOD_S, unique, kbStyle, deskScene, cardScene, profileSide } from "./desk-keyboards.mjs";
+import { FORM_IDS, FORM_NAMES, CW_ALL, COLORWAYS, CASES, CABLES, RESTS, MATS, ARTISANS, PROFILES, HOURS, PULSE, PULSE_PERIOD_S, unique, kbStyle } from "./desk-keyboards.mjs";
+import { deskScene, cardScene, profileSide } from "./desk-keyboards-scene.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const tile = (r, def, mode, label, scale = 1) => `<figure class="${mode === "dark" ? "qd" : "ql"}" style="${kbStyle(def, mode)}"><div class="art" style="zoom:${scale}">${r.svg}</div><figcaption>${label}</figcaption></figure>`;
