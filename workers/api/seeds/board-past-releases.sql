@@ -1568,8 +1568,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-330' AND title = 'Easier to tap' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'The longest books, lighter', 'A book with many chapters sends the list of their names once, not twice, so the longest books open sooner. Bierce''s poems, with 929 chapters, are about a fifth lighter.', 'live', '["library"]', NULL, NULL, 'release-999', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-999' AND title = 'The longest books, lighter');
+  SELECT 'ideas', 'The longest books, lighter', 'A book with many chapters sends the list of their names once, not twice, so the longest books open sooner. Bierce''s poems, with 929 chapters, are about a fifth lighter.', 'live', '["library"]', NULL, NULL, 'release-332', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-332' AND title = 'The longest books, lighter');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-999' AND title = 'The longest books, lighter' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-332' AND title = 'The longest books, lighter' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
