@@ -435,6 +435,7 @@ html[data-quiz] :is(#tt-text,.tt-live-row,#tt-caption,#tt-hint,.tt-progress,.tt-
 .tt-quiz[hidden]{display:none}
 html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
 .tt-quiz{max-width:var(--typing-max-width, 52rem);margin-inline:auto;min-width:0}
+#tt-quiz-again{--btn-small-h:44px}
 .tt-quiz__n2{margin-left:var(--space-3)}
 .tt-endless__time.is-low{color:var(--bad)}
 .tt-quiz__ask{text-align:center;margin:var(--space-2) 0 var(--space-4)}
