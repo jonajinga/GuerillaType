@@ -225,7 +225,7 @@ Smallest first. K1 and K2 need no new art or coins and can ship at any time; K5 
 
 #### K9. Partner builds
 
-- **Adds:** a partner's keyboard as a whole build, with a voice and lights from the site's parts (extends WQ8).
+- **Adds:** a partner's keyboard as a whole build, with a voice and lights from the site's parts (extends WQ8). Done in release 327: the definition names a voice, lights (mode, colors, brightness, speed), an underglow, a profile and legends from the site's lists; on a person's desk they are the defaults of builds that leave them unset (build, then desk, then plain); a sold light or a voice plays with the keyboard without buying it, Afterglow never; no migration.
 - **Gates:** `depot` (on), `keyboards`, `public-clean`, Worker tests.
 
 ## What is measured

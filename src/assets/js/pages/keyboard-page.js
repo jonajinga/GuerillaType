@@ -24,6 +24,8 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
 import { skinOf, deskKeyboardId, aliveOf } from "../keyboards/skin.js";
+import { deskBuildOf, lentWords, joinWords } from "../keyboards/desk-build.js";
+import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import {
   FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX, SPEEDS, SOLD_LIGHTS, COLORED_LIGHTS, MOVING_LIGHTS,
   FORM_NAMES, FEEL_NAMES, DEPTH_NAMES, SIZE_NAMES, POSITION_NAMES, LIGHT_NAMES, COLOR_NAMES, BRIGHT_NAMES, SPEED_NAMES, LIGHT_CSS,
@@ -38,6 +40,7 @@ const root = document.querySelector("[data-workbench]");
 let editId = null;           // the build being made
 let undo = [];               // earlier values of preferences.keyboard
 let deskId = "";             // the keyboard on the desk of the quarters, if any
+let deskBuild = null;        // what a partner keyboard on the desk lends to a build (keyboards/desk-build.js)
 let pos = 0;                 // how far along the line to type on
 let owned = new Set();       // the ids the person owns, read again at each redraw
 let skinRun = 0;
@@ -51,7 +54,7 @@ const current = () => {
   const k = buildsOf(prefs());
   return k.builds.find((b) => b.id === editId) || k.builds.find((b) => b.id === k.active) || k.builds[0];
 };
-const worn = () => wornOf(current(), owned);
+const worn = () => ({ ...wornOf(current(), owned), desk: deskBuild });
 const resolved = () => resolveBuild(prefs(), current(), worn());
 const n = (v) => Number(v).toLocaleString("en-US");
 /* A part's name as its row shows it: "Keycaps, olive and sand" is "Olive
@@ -184,10 +187,14 @@ const PARTS = {
 /* Where a part is in the Supply Depot: its card, or for a part that is earned and not on sale, its shelf (it waits under See all with how it is earned). */
 const depotHref = (id) => (FEATS[id] ? `/you/depot/#depot-sec-k-${(itemById(id) || {}).group}` : `/you/depot/#item-${id}`);
 const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
+/* The light a partner keyboard on the desk names plays with it, owned or not, while the build leaves its light unset. */
+const deskLight = (mode) => !!(deskBuild && deskBuild.lights && deskBuild.lights.mode === mode && soldPart(mode));
 function chooseLight(mode, text) {
   const b = current(), part = soldPart(mode);
-  let next = withSetting(prefs().keyboard, b.id, { light: { mode } });
-  if (next) next = withPart(next, b.id, "lights", part ? part.id : null);
+  /* Choosing the desk keyboard's own light, which is not bought, hands the choice back to the desk: the build leaves its light unset and follows it. */
+  const fromDesk = !!part && !owned.has(part.id) && deskLight(mode);
+  let next = withSetting(prefs().keyboard, b.id, { light: { mode: fromDesk ? null : mode } });
+  if (next) next = withPart(next, b.id, "lights", part && !fromDesk ? part.id : null);
   if (!next) return;
   if (!keep(next)) return;
   say(text || `Lights: ${LIGHT_NAMES[mode]}.`);
@@ -197,7 +204,7 @@ function lightRows(value) {
   const ul = h("ul", { class: "wb-choices" });
   for (const v of LIGHT_MODES) {
     const part = soldPart(v);
-    if (part && !owned.has(part.id)) {
+    if (part && !owned.has(part.id) && !deskLight(v)) {
       const it = itemById(part.id), price = it ? priceOf(it) : null;
       const price$ = price ? `${GRADE_NAMES[part.grade] || part.grade}, ${n(price)} GuerillaCoin` : FEATS[part.id] ? FEATS[part.id].how : GRADE_NAMES[part.grade] || part.grade;
       ul.append(h("li", {}, h("a", { class: "glist__row wb-unowned", href: depotHref(part.id), "data-v": v, "aria-label": `${LIGHT_NAMES[v]}. Not yours yet. ${price$}. Opens the Supply Depot.` },
@@ -262,6 +269,7 @@ for (const kind of PART_KINDS) {
       const w = worn().ids[kind];
       if (w) return short(partsOfKind(kind).find((p) => p.id === w));
       if (kind === "keycaps") return deskId && r.keycaps !== "ink" && prefs().plainKeyboard !== true ? "Desk keyboard" : "Ink and paper";
+      if (kind === "voice" && deskBuild && deskBuild.voice) { const vp = partsOfKind("voice").find((x) => x.value === deskBuild.voice); if (vp) return `${short(vp)}, from your desk`; }
       return OWN_NAMES[kind];
     },
     body: (r) => [
@@ -269,13 +277,26 @@ for (const kind of PART_KINDS) {
       kind === "keycaps" && !deskId ? h("p", { class: "wb-note", text: "The colors of a keyboard on your desk show here when you have one." }) : null,
       kind === "case" && deskId ? h("p", { class: "wb-note", text: "With none chosen, the case of the keyboard on your desk shows." }) : null,
       kind === "voice" ? h("p", { class: "wb-note", text: "A voice replaces the sound of the feel when Your keyboard is the key sound in Settings, Sound." }) : null,
+      kind === "voice" && deskBuild && deskBuild.voice && !worn().ids.voice ? h("p", { class: "wb-note", text: "With none chosen, the voice of the keyboard on your desk plays, and you do not need to buy it." }) : null,
     ],
   };
+}
+
+/* One line, under the build's name, when a partner keyboard on the desk lends
+   this build something it leaves unset (release K9). The keyboard's name is
+   the partner's data, set here as text. */
+function drawDeskNote() {
+  const note = $("wb-desk-note");
+  if (!note) return;
+  const lent = lentWords(deskBuild, current().settings, worn());
+  note.hidden = !lent.length;
+  note.textContent = lent.length ? `The ${joinWords(lent)} this build leaves unset come from the ${deskBuild.name} on your desk.` : "";
 }
 
 /* Rows keep their open state while a choice redraws them. */
 function drawParts() {
   const r = resolved();
+  drawDeskNote();
   for (const d of root.querySelectorAll("details[data-part]")) {
     const part = PARTS[d.dataset.part];
     d.querySelector("[data-value]").textContent = part.value(r);
@@ -333,7 +354,7 @@ const clamp01 = (v) => Math.max(0, Math.min(1, Math.round(v * 100) / 100));
 const volumeNow = () => (typeof prefs().soundVolume === "number" ? prefs().soundVolume : 0.5);
 const setVolume = (v) => { writePreference("soundVolume", clamp01(v), { quiet: true }); syncSound(); };
 /* The light a person may use, in the list's order: the free ones and the sold ones they own. */
-const usableLights = () => LIGHT_MODES.filter((m) => { const part = soldPart(m); return !part || owned.has(part.id); });
+const usableLights = () => LIGHT_MODES.filter((m) => { const part = soldPart(m); return !part || owned.has(part.id) || deskLight(m); });
 function doFn(i) {
   const r = resolved(), a = FN_ACTIONS[i];
   if (!a) return;
@@ -475,6 +496,7 @@ function refresh() {
   if (!current()) return;
   editId = current().id;
   owned = ownedSet(getActive());
+  try { deskBuild = deskBuildOf(getActive()); } catch { deskBuild = null; }
   readCase(); syncSound(); feelNow = resolved().feel;
   drawKeyboard(); drawParts(); drawName(); drawBuilds();
   const on = $("wb-show-kb");
@@ -599,8 +621,14 @@ async function drawExtras() {
 /* The desk keyboard, if any, is read once; what it lends the build shows
    in the keyboard and in the Keycaps row. */
 function loadDesk() {
-  try { deskId = deskKeyboardId(getActive()); } catch { deskId = ""; }
-  drawKeyboard(); drawParts();
+  const read = () => {
+    try { deskId = deskKeyboardId(getActive()); } catch { deskId = ""; }
+    try { deskBuild = deskBuildOf(getActive()); } catch { deskBuild = null; }
+    drawKeyboard(); drawParts();
+  };
+  read();
+  /* A partner's keyboard on the desk is known once the account service has told the page of it; then its voice and lights show. */
+  knowDeskPartner(getActive()).then((known) => { if (known) { read(); readCase(); } }).catch(() => {});
 }
 
 wire();

@@ -35,7 +35,8 @@ export function validate(d) {
   if (d.id && !new RegExp(P.id.pattern).test(d.id)) err.push(`id "${d.id}" must be lower case words joined by hyphens`);
   if (d.name && (d.name.length < 2 || d.name.length > 48)) err.push("name must be 2 to 48 characters");
   if (!FORM_IDS.includes(String(d.form))) err.push(`form must be one of ${FORM_IDS.join(", ")}`);
-  if (d.case) { allowed(d.case, P.case.properties, "case"); if (d.case.color && !HEX.test(d.case.color)) err.push("case.color must be a #RRGGBB color"); if (d.case.shape && !P.case.properties.shape.enum.includes(d.case.shape)) err.push("case.shape"); if (d.case.material && !CASES[d.case.material]) err.push("case.material"); }
+  if (d.case) { allowed(d.case, P.case.properties, "case"); if (d.case.color && !HEX.test(d.case.color)) err.push("case.color must be a #RRGGBB color"); if (d.case.shape && !P.case.properties.shape.enum.includes(d.case.shape)) err.push("case.shape"); if (d.case.material && !CASES[d.case.material]) err.push("case.material"); if (d.case.glow !== undefined && !P.case.properties.glow.enum.includes(d.case.glow)) err.push("case.glow"); }
+  if (d.legend) { allowed(d.legend, P.legend.properties, "legend"); for (const f of ["font", "size", "position"]) if (d.legend[f] !== undefined && !P.legend.properties[f].enum.includes(d.legend[f])) err.push(`legend.${f}`); if (d.legend.shifted !== undefined && typeof d.legend.shifted !== "boolean") err.push("legend.shifted"); }
   const kc = d.keycaps || {};
   allowed(kc, P.keycaps.properties, "keycaps");
   if (kc.colorway !== undefined && kc.colorway !== null && !COLORWAYS[kc.colorway]) err.push("keycaps.colorway");
@@ -45,7 +46,7 @@ export function validate(d) {
   if (d.artisan) { const a = d.artisan; if (!!a.shape === !!a.svg) err.push("artisan: a shape or a vetted svg, one of them"); if (a.shape && !P.artisan.properties.shape.enum.includes(a.shape)) err.push("artisan.shape"); if (a.svg && a.svg.vetted !== true) err.push("artisan.svg must be vetted"); }
   if (d.maker && d.maker.plate) { const pl = d.maker.plate; if (!pl.text || pl.text.length > 20 || !/^[A-Za-z0-9 &.'-]+$/.test(pl.text)) err.push("maker.plate.text: up to 20 letters, digits, spaces and & . ' -"); }
   if (d.feel && !P.feel.enum.includes(d.feel)) err.push("feel");
-  if (d.lights !== undefined) { allowed(d.lights, P.lights.properties, "lights"); if (!P.lights.properties.mode.enum.includes(d.lights && d.lights.mode)) err.push("lights.mode"); }
+  if (d.lights !== undefined) { allowed(d.lights, P.lights.properties, "lights"); if (!P.lights.properties.mode.enum.includes(d.lights && d.lights.mode)) err.push("lights.mode"); for (const f of ["color", "color2", "brightness", "speed"]) if (d.lights && d.lights[f] !== undefined && !P.lights.properties[f].enum.includes(d.lights[f])) err.push(`lights.${f}`); }
   for (const f of ["profile", "voice", "mat", "alive"]) if (d[f] !== undefined && !P[f].enum.includes(d[f])) err.push(f);
   if (!P.grade.enum.includes(d.grade)) err.push("grade");
   if (d.grade === "earned") { if (!d.earn || !d.earn.how) err.push("an earned keyboard says how in earn.how"); if (d.price != null) err.push("an earned keyboard has no price"); }

@@ -584,6 +584,19 @@ if (B && built) {
             await pk.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
             const sheet = await pk.p.evaluate(() => ({ text: document.querySelector("#item-sheet").textContent, price: document.querySelector("[data-item-price]") && document.querySelector("[data-item-price]").textContent, art: !!document.querySelector("#item-sheet [data-item-pic] svg") }));
             chk(/Made with Example Keyworks\./.test(sheet.text) && /150/.test(sheet.price || "") && sheet.art, "the maker's name is on that keyboard's own sheet, priced by its grade, drawn from its definition", JSON.stringify(sheet).slice(0, 300));
+            chk(/Its voice and lights play when it is on your desk\. You do not need to buy them separately\./.test(sheet.text), "a partner keyboard with a build says, on its own sheet, that its voice and lights play on the desk without buying them", sheet.text.slice(0, 300));
+            await pk.p.keyboard.press("Escape");
+            const plainFx = { ...fx, id: "example-keyworks-plain", name: "Plain tenkeyless", voice: undefined, lights: undefined };
+            const pp = await open("/you/depot/", { width: 390, theme, partners: [plainFx], seedWith: { own: ["frame-rope"], worn: ["frame-rope"] } });
+            await pp.p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
+            await pp.p.click('#depot-part [data-part="keyboards"]');
+            await pp.p.waitForTimeout(1200);
+            await pp.p.evaluate(() => { document.getElementById("depot-sec-k-partners").open = true; });
+            await pp.p.click('#depot-sec-k-partners [data-see-k]');
+            await pp.p.waitForSelector("#item-sheet[open]", { timeout: 5000 }).catch(() => {});
+            const plainSheet = await pp.p.evaluate(() => document.querySelector("#item-sheet").textContent);
+            chk(!/Its voice|Its lights|do not need to buy/.test(plainSheet), "a partner keyboard with no voice or lights says nothing of them", plainSheet.slice(0, 200));
+            await pp.ctx.close();
           } else {
             chk(asked.length === 0 && shelf.heads.length === 10 && !/Example Keyworks/.test(shelf.text) && !(await pk.p.content()).includes("Example Keyworks"), "with accounts off, nothing is fetched, nothing is shown, and nothing changes", JSON.stringify([asked.length, shelf.heads]));
           }

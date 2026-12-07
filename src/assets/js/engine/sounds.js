@@ -250,7 +250,7 @@ let voiceRun = 0;
 export function refreshKeyboardVoice() {
   if (theme !== "keyboard") return Promise.resolve();
   const n = ++voiceRun;
-  return import("../keyboards/voice.js").then((m) => {
+  return import("../keyboards/voice.js").then((m) => m.voiceReady().catch(() => false).then(() => m)).then((m) => {
     if (n !== voiceRun) return;
     const v = m.voiceOf();
     voice.feel = v.feel; voice.material = v.material; voice.tone = TONE_IDS.includes(v.tone) ? v.tone : "";

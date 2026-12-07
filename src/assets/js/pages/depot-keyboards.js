@@ -21,7 +21,7 @@
    gear's, which the page hands in. */
 
 import { getActive } from "../profiles.js";
-import { partnerItems } from "../engine/partner-keyboards.js";
+import { partnerItems, partnerDef } from "../engine/partner-keyboards.js";
 import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
 import { kindOf, stepOf, STEPS, placesOf } from "../engine/quarters.js";
@@ -44,6 +44,15 @@ export const SECTIONS = [
   /* Made with partners (release 307, WQ8): present only when the account service has told the page of some, in a build with accounts. */
   { slot: "k-partners", group: "partners", head: "Made with partners", note: "Keyboards made with keyboard makers, sold for GuerillaCoin like any other." },
 ];
+/* What a partner keyboard's build brings with it (release K9): its voice and
+   lights play when it is on the desk, with no need to buy those parts, since
+   the keyboard itself was bought. Said plainly on its card. */
+export function buildNoteOf(id) {
+  const d = partnerDef(id);
+  if (!d) return "";
+  const bits = [d.voice ? "voice" : "", d.lights && d.lights.mode ? "lights" : ""].filter(Boolean);
+  return bits.length ? `Its ${bits.join(" and ")} ${bits.length > 1 ? "play" : "plays"} when it is on your desk. You do not need to buy ${bits.length > 1 ? "them" : "it"} separately.` : "";
+}
 const lineOf = (it) => it.note || (it.partner && it.maker ? `Made with ${it.maker}.` : "") || (KEYBOARD_GROUPS.find((g) => g.id === it.group) || {}).note || "";
 
 /* What a shelf holds for this profile: { key, id, name, grade, mine, line }. */
@@ -110,6 +119,7 @@ export function openKeyboard(e, ctx, said = "") {
       spec.buttons.push({ label: "Missions", href: "/you/missions/" });
     } else spec.buttons.push({ label: "Buy", act: "buy" });
   }
+  if (!spec.note && it && it.partner) spec.note = buildNoteOf(e.id);
   let busy = false;
   spec.onAct = async (act) => {
     if (busy) return;
