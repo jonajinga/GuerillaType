@@ -6,21 +6,24 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 325 are live (December 7, just after midnight UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart (with the engine ending a typed-out run at its last key, approved by the owner), 323 your service, where you look (the owner's request; also the Eleventy generator tag), 325 your rank, sent once. The Quarters session's: 312 to 314, 318, 322 (lights) and 324 (the showcase); its K8 (unique keyboards) is drafted as 326. Each session tells the other before and after a push.
+Releases through 329 are live (December 7, about 3:40 UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
 
 Cloudflare builds now and then stall right after cloning and are stopped at the time limit (about 34 minutes; a good build takes 5 to 9). It happened to 314, 315 and 316. Retrying the deployment through the Pages API (`deployments/<id>/retry`) has worked every time.
 
 ## Ready or nearly
 
-Nothing of this session's is waiting. The queue is empty after 325.
+- **Release 330, Easier to tap (sweep 6), `task/targets`, gated and waiting to push** after the Quarters session's WQ10 phase 3: 44 px hit areas for the encyclopedia's titles, an article's source link, Ranks' empty-line link and Say it again, and a new gate, `targets`. The A to Z index of the dictionary and the encyclopedia is left as it is: 26 letters of 44 px fit neither a phone's height nor a computer's screen. Its design is put to the owner (below).
 
 ## For the owner
 
+- **The A to Z index on the dictionary and the encyclopedia** (the 44 px question): recommended, a Letters button beside the search that opens a sheet of 44 px letters, reachable anywhere on the page; or the letters as a block at the top of the page (the dictionary is one long page, so a long way back up); or keep the rail and let a finger slide down it. Waiting on the owner.
+- **Release 329's rule for names**: Start typing begins a fresh test; Type is on a row, or on a card that names one thing (a book, the next lesson, today's challenge); Continue only once begun; "Start over" stays for typing a text again from its start, which is not a reset.
 - **The results card's Details ceiling was raised by 7 words** (196, and 2.3 screens at 390 px without accounts) by the owner's choice of December 6, so the service line can sit in More about this run. It is the one ceiling raised; the rule that ceilings only go down otherwise stands.
 - The owner reported on December 6 that the home page did not load the keyboard and could not be typed in, just after 314 went live; it came right by itself within minutes and neither session could reproduce it. If it returns, the browser console's first error is what is needed.
 
 ## Lessons from December 6
 
+- December 7: a run of every gate that reads a changed list found six faults that earlier releases had left on main, four of them this session's (319: the tour's Leaderboards step; 323: check-xp, three game gates' best line, and the Stats `#service` id that clashed with the guide's), and one a Worker test that failed in the first 93 minutes of every week (`service.test.ts`, now on a held clock). Under a load near 23, many gates time out; judge by the retry alone.
 - Run every gate that reads a changed list, not only the gates of the files changed: 319 broke check-leaderboards (fixed in 321) and 323 broke check-quarters (fixed by the Quarters session in 324), each because its gate was not in the run.
 - Gates that drive the local Worker (public-profile, leaderboards with accounts) must serve the site on `localhost`, not `127.0.0.1`, or the sign-in cookie is not sent and they time out at sign-in.
 - The upgrade gate cannot reach the live site from the container; serve the last live build locally with Cloudflare's caching headers (scratchpad `cfserve.py`) as `UPGRADE_FROM`. Its check D fails against any build that already has card layouts; that is the check's premise, not a fault.
@@ -36,7 +39,7 @@ Nothing of this session's is waiting. The queue is empty after 325.
 ## Next, after the ships
 
 - The four saved branches.
-- Sweeps 2, 6 and 7; the page-weight plan; the Bierce chapter table.
+- Sweep 7 (small polish); the page-weight plan; the Bierce chapter table; the A to Z index once the owner chooses.
 - The Quarters session raised the Depot's calm ceiling for walls and floors (0fa6b4bfa), against the rule that ceilings only go down. Raise it with the owner.
 - The compound's design board (plans/quarters.md). The shelves stay with the Quarters session (QW3).
 
