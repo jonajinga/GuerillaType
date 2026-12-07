@@ -5,7 +5,8 @@ description: "Public-domain short stories, each typed whole from a named edition
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Short stories", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (stories.length | num) + " short stories, each typed whole from a named edition, a page at a time.", info: { label: "About the short stories", guide: "short-stories", tip: true } }) }}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Short stories", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (stories.length | num) + " short stories, each typed whole from a named edition, a page at a time.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the short stories", guide: "short-stories", tip: true } }) }}
 
 {# Set like the list of books (library.njk): one row per story, in the
    HTML so it shows before any script runs. A row is the title, linked
@@ -25,7 +26,7 @@ description: "Public-domain short stories, each typed whole from a named edition
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Default order", 1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
-{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{{ lc.bar(cfg) }}
 {% set kf = { key: cfg.key, filters: ["by", "length", "status"], front: kindFronts.stories, all: "Every story" } %}
 {% include "partials/kind-front.njk" %}
 {% import "partials/cover.njk" as covers %}
@@ -38,7 +39,7 @@ description: "Public-domain short stories, each typed whole from a named edition
     {{ covers.thumb(coverSheets.at("stories", story.slug), false, "story:" + story.slug) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ story.permalink }}">{{ story.title }}</a>
-      <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ story.wordCount | num }} words · {{ time.type(story.charCount) }}</p>
+      <p class="lib-item__line">{{ story.author }} · {{ story.year }} · {{ time.type(story.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ story.slug }}" data-total="{{ story.paragraphCount }}"></span>
   </li>

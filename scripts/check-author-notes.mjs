@@ -139,22 +139,21 @@ if (existsSync(page)) {
   const unq = (f) => readFileSync(f, "utf8").replace(/="([^"<>\s]*)"/g, "=$1");
   const html = unq(page);
   const head = (html.match(/<header class="?[^>]*\bbook-header\b[^>]*>[\s\S]*?<\/header>/) || [""])[0];
-  /* A short description is shown whole, as prose in the head, with the
-     credit to the edition, and no button or dialog. */
-  const about = (head.match(/<div class=book-header__about>[\s\S]*?<\/div>/) || [""])[0];
-  chk(/Ebenezer Scrooge/.test(about) && (about.match(/<p>/g) || []).length === descs["a-christmas-carol"].paras.length && />Description: Standard Ebooks<\/a>/.test(about) && !/From the description/.test(about) && !/id=book-about/.test(html), "A Christmas Carol: its description as prose in the head, whole, credited, with no button or dialog", about.replace(/\s+/g, " ").slice(0, 200));
+  /* The description is in the details sheet, whole, credited, with no
+     dialog of its own; the head holds none of it. */
+  const details = (html.match(/<dialog class="?dialog book-about"?[\s\S]*?<\/dialog>/) || [""])[0];
+  chk(/Ebenezer Scrooge/.test(details) && (details.match(/<p>/g) || []).length === descs["a-christmas-carol"].paras.length && />Standard Ebooks edition<\/a>/.test(details) && /id=book-about-open/.test(html) && !/book-header__about/.test(html), "A Christmas Carol: its description whole and credited in its dialog, opened from the details, none in the head", details.replace(/\s+/g, " ").slice(0, 200));
   chk(!/info-btn/.test(head) && !/id=author-about/.test(html), "no information button in the head, and no author's dialog");
-  chk(/book-header__details[\s\S]*book-header__title[\s\S]*book-header__byline[\s\S]*book-header__about[\s\S]*book-header__progress[\s\S]*book-header__go[\s\S]*id=book-resume[^>]*>Type<[\s\S]*zen=1[^>]*id=book-read-link/.test(head.replace(/id=book-read-link([^>]*)href=(\S+)/, "href=$2$1id=book-read-link")), "the cover, the title, the author, the description, the progress line, then Type (Continue once begun) and Read, with Read opening Zen", head.replace(/\s+/g, " ").slice(-300));
+  chk(/book-header__details[\s\S]*book-header__title[\s\S]*book-header__byline[\s\S]*book-header__progress[\s\S]*book-header__go[\s\S]*id=book-resume[^>]*>Type<[\s\S]*zen=1[^>]*id=book-read-link/.test(head.replace(/id=book-read-link([^>]*)href=(\S+)/, "href=$2$1id=book-read-link")), "the cover, the title, the author, the progress line, then Type (Continue once begun) and Read, with Read opening Zen", head.replace(/\s+/g, " ").slice(-300));
   chk(/class=book-header__byline>[\s\S]*Charles Dickens[\s\S]*, 1843</.test(head), "the author and the year on one line", (head.match(/<p class=book-header__byline>[\s\S]*?<\/p>/) || [""])[0]);
-  chk(/role=progressbar/.test(head) && /id=book-place>Not typed yet\.</.test(head), "a thin progress line, and words under it that a script fills");
+  chk(/role=progressbar/.test(head) && /id=book-place>(<\/p>)?\s*</.test(head), "a thin progress line, and an empty line under it that a script fills");
   chk(!/class=book-author\b/.test(html), "Dickens has his own page, so his note is there, not here");
-  /* A long description: its first paragraph, and More opens all of it. */
+  /* A long description is whole in the details too, with no More and no dialog. */
   const long = Object.entries(descs).find(([slug, d]) => d.paras.length > 1 && d.paras.join(" ").length > 900 && existsSync(resolve(ROOT, `_site/library/${slug}/index.html`)));
   if (long) {
     const h2 = unq(resolve(ROOT, `_site/library/${long[0]}/index.html`));
-    const ab = (h2.match(/<div class=book-header__about>[\s\S]*?<\/div>/) || [""])[0];
-    const dlg = (h2.match(/<dialog[^>]*id=book-about[\s\S]*?<\/dialog>/) || [""])[0];
-    chk((ab.match(/<p>/g) || []).length === 1 && /id=book-about-open[^>]*data-opens=book-about[^>]*>More</.test(ab) && (dlg.match(/<p>/g) || []).length === long[1].paras.length && /which its makers dedicate to the public domain/.test(dlg), `${long[0]}: a long description shows its first paragraph, and More opens the whole in a dialog`, ab.replace(/\s+/g, " ").slice(0, 200));
+    const dd = (h2.match(/<dialog class="?dialog book-about"?[\s\S]*?<\/dialog>/) || [""])[0];
+    chk((dd.match(/<p>/g) || []).length === long[1].paras.length && !/book-header__more/.test(h2), `${long[0]}: a long description is whole in its dialog, with no More in the head`, dd.replace(/\s+/g, " ").slice(0, 200));
   }
   /* An author with no page of their own: the note on this page, as prose. */
   const { buildAuthorIndex } = await import("../lib/authors.js");

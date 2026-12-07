@@ -24,10 +24,9 @@ pageSlug: site-book
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
     <h1 class="page-title__heading"><i>{{ B.title }}</i></h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#the-sites-book" aria-label="How the site's book counts">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#the-sites-book" aria-label="How the site's book counts" aria-haspopup="dialog" data-opens="sbook-about">{% inlineSvg "info" %}</a>
     </div>
   </header>
-  <p class="totals__status">This season, everyone types one book together, by {{ B.author }}. Only totals are counted, never names.</p>
 
   <div class="sbook__progress">
     <div class="sbook__bar" aria-hidden="true"><span class="sbook__fill" data-sb-fill style="--p:0"></span></div>
@@ -42,13 +41,6 @@ pageSlug: site-book
   </div>
 
   <div class="glist ap-rows">
-    <section class="glist__group" data-sb-now aria-labelledby="sb-now">
-      <h2 class="glist__title" id="sb-now">Now open</h2>
-      <ul class="glist__rows">
-        <li><div class="glist__row"><span class="glist__label"><span data-sb-open-name>Chapter 1</span><span class="glist__sub" data-sb-open-title>{{ B.chapters[0].title | reading }}</span></span><span class="glist__value" data-sb-open-pct></span></div></li>
-      </ul>
-    </section>
-
     <section class="glist__group" aria-labelledby="sb-chapters">
       <h2 class="glist__title" id="sb-chapters">Chapters</h2>
       <ol class="glist__rows" data-sb-chapters>
@@ -56,9 +48,12 @@ pageSlug: site-book
         <li><div class="glist__row" data-sb-ch="{{ loop.index0 }}" data-title="{{ ch.title | reading }}"><span class="glist__label">Chapter {{ loop.index }}<span class="glist__sub">{{ ch.title | reading }}</span></span><span class="glist__value" data-sb-state>{{ "Open" if loop.first else "Not yet open" }}</span></div></li>
         {%- endfor %}
       </ol>
-      <p class="glist__footnote"><a class="glist__footnote-link" href="/library/{{ B.slug }}/">The book in the library</a></p>
     </section>
   </div>
 </div>
+
+{% infoSheet "sbook-about", "How the site's book counts", "the-sites-book" %}
+<p class="info-sheet__lede">This season, everyone types one book together, by {{ B.author }}. Only totals are counted, never names.</p>
+{% endinfoSheet %}
 
 <script type="module" src="/assets/js/pages/site-book-boot.js?v={{ cssVersion }}"></script>

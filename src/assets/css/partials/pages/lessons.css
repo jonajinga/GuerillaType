@@ -10,7 +10,7 @@
 .learn-training{max-width:var(--col-list);margin:0 auto}
 html:not([data-learn="training"]) [data-learn-view="training"],
 html[data-learn="training"] [data-learn-view="course"]{display:none}
-.learn-training__lede,.learn-training__status{max-width:none}
+.learn-training__status{max-width:none}
 /* The Course on a layout in another script (release 32): one sentence
    and Training's button in place of the lessons. */
 .course-latin{max-width:var(--col-list);margin:0 auto}
@@ -19,9 +19,7 @@ html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){di
    lines are kept before the script writes it, so the map under it does
    not move. */
 .learn-training__status{min-height:3.4em;min-height:2lh;color:var(--fg-0)}
-@media (max-width:600px){.learn-training__status{min-height:5.1em;min-height:3lh}}
-@media (max-width:440px){.learn-training__status{min-height:6.8em;min-height:4lh}}
-@media (max-width:350px){.learn-training__status{min-height:8.5em;min-height:5lh}}
+@media (max-width:350px){.learn-training__status{min-height:5.1em;min-height:3lh}}
 .learn-training__actions{display:flex;flex-wrap:wrap;gap:.5rem;max-width:none}
 /* The keyboard map: the person's layout, each letter key with its state
    and confidence. State is shown by more than color: a thick outline for
@@ -36,9 +34,5 @@ html[data-course-latin="no"] [data-learn-view="course"] > :not(.course-latin){di
 .train-key--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 5px,var(--bg-2) 5px 7px)}
 .train-key--other{border-style:dashed;color:var(--fg-2)}
 .train-key--focus{border:3px solid var(--fg-0)}
-.train-map__key{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;font-size:var(--fs-200);color:var(--fg-1);max-width:none}
-.train-map__sample{display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border:1px solid var(--rule);border-radius:var(--radius-sm);font-family:var(--font-typing, var(--font-mono));margin-left:.6rem}
-.train-map__sample--focus{border:3px solid var(--fg-0)}
-.train-map__sample--locked{color:var(--fg-2);background:repeating-linear-gradient(135deg,transparent 0 4px,var(--bg-2) 4px 6px)}
 @media (max-width:600px){.train-key{height:2.25rem}.train-key__pct{display:none}.train-map{min-height:calc(4 * 2.25rem + 12px)}}
 

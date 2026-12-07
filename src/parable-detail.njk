@@ -46,7 +46,6 @@ eleventyComputed:
     {% set winter = cv and cv.picture.artist == "Milo Winter" %}
     {% set sameBook = ("Aesop for Children" if winter else "Vernon Jones") in (parable.source or "") %}
     {{ covers.page(cv, ("from " + ("The Aesop for Children" if winter else "Aesop's Fables")) if cv and not sameBook else "") }}
-    <p class="corpus-page__kind">Parable</p>
     <h1 class="corpus-page__title">{{ parable.title }}</h1>
     {% if parable.source %}<p class="corpus-page__byline">{{ parable.source | workTitle | workLink(parable.source, "Aesop", "parable:" + parable.id) | safe }}{% if parable.credit %}, {{ parable.credit }}{% endif %}{% if parable.year %} ({{ parable.year }}){% endif %}</p>{% endif %}
   </header>

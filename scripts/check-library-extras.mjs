@@ -59,13 +59,19 @@ const G = await mod("src/assets/js/engine/daily-goal.js");
    release (src/_data/held.js): until then the pages must not show them. */
 const SIMILAR = (await mod("src/_data/held.js")).default.similar;
 
-/* The line naming the speed is written by the list's script after the
-   page is parsed ("Typing times at wpm." until then): wait for its
-   number (and, after runs, for the recent speed) before reading it. */
-const speedNamed = (page, also = null) => page.waitForFunction((src) => {
-  const t = (document.querySelector("[data-time-basis]") || {}).textContent || "";
-  return /\d/.test(t) && (!src || new RegExp(src).test(t));
-}, also ? also.source : null, { timeout: 10000 }).catch(() => {});
+/* The speed the times use is no longer named on a list (the declutter
+   release: it is one sentence in the page's information window). The list's
+   script writes each row's typing time at the person's speed after the page
+   is parsed: wait for a row's time to be written before reading it. */
+const BASIS = /^Typing times use your recent speed, or \d+ wpm until you have runs\.$/;
+const speedNamed = (page, sel = "[data-time-type]") => page.waitForFunction((q) => { const e = document.querySelector(q); return !!e && /\d|under a minute/.test(e.textContent); }, sel, { timeout: 10000 }).catch(() => {});
+/* The sentence in the page's information window, and no line naming the speed
+   on the page itself. */
+const basisInWindow = (page) => page.evaluate(() => {
+  const sheet = document.getElementById("page-about") || document.querySelector("dialog.info-sheet");
+  const t = sheet ? [...sheet.querySelectorAll("p")].map((p) => p.textContent.replace(/\s+/g, " ").trim()).find((x) => /^Typing times/.test(x)) : "";
+  return { window: t || "", line: !!document.querySelector("[data-time-basis]") };
+});
 
 /* ── A ── */
 console.log("A. reading and typing times");
@@ -207,23 +213,21 @@ console.log("\nD. a book's page");
   const row = (html.match(/<tr\b[^>]*\bid="?book-time"?[^>]*>[\s\S]{0,300}/) || [""])[0];
   chk(/data-time-row/.test(row) && /data-time-chars="?\d+/.test(row) && /data-time-words="?\d+/.test(row) && /<th scope="?row"?>Book(?:<\/th>)?<td data-time-cell="?read"?>About [^<]+(?:<\/td>)?<td data-time-cell="?type"?>About /.test(row), "D. the HTML gives the book's Read and Type times in a table row", row);
   chk(/<table\b[^>]*\bid="?book-times"?[\s\S]*?<caption[^>]*>[^<]+(?:<\/caption>)?<thead><tr><th scope="?col"?>[\s\S]*?<th scope="?col"?>Read(?:<\/th>)?<th scope="?col"?>Type/.test(html) && /<th scope="?row"?>Page/.test(html), "D. the times are a real table, with a caption, column headers and row headers (Book, Page)");
-  chk(/data-time-note[^>]*>Times at <span data-speed-wpm="?40"?>40 wpm<\/span>\./.test(html) && !/time-est/.test(row), "D. the line under it says the speed, true for anyone: Times at 40 wpm.");
+  chk(!/data-time-note/.test(html) && !/time-est/.test(row), "D. no line under the table names the speed (the guide says it)");
   /* The minifier drops quotes and orders attributes its own way. */
   if (SIMILAR) chk(/<section\b[^>]*\bclass="?similar"?[\s>][^>]*>|<section\b[^>]*aria-labelledby="?similar-title"?[^>]*class="?similar"?>/.test(html) && /id="?similar-title"?>Similar books<\/h2>/.test(html), "D. Similar books is in the HTML");
   else chk(!/class="similar"/.test(html), "D. Similar books is held back: not in the HTML");
   const { ctx, page, errors } = await fresh();
   await page.goto(`${B}/library/${BOOK}/`, { waitUntil: "networkidle" });
   const cells = (id) => page.$$eval(`#${id} td`, (tds) => tds.map((t) => t.textContent.trim()));
-  const note = () => page.textContent("[data-time-note]");
   const [r0, t0] = await cells("book-time");
-  chk(/^About [\d.]+ hours$/.test(r0) && /^About [\d,.]+ hours$/.test(t0) && (await note()).trim() === "Times at 40 wpm.", "D. a new visitor: at 40 wpm", `${r0} | ${t0} | ${await note()}`);
+  chk(/^About [\d.]+ hours$/.test(r0) && /^About [\d,.]+ hours$/.test(t0) && true, "D. a new visitor: at 40 wpm", `${r0} | ${t0}`);
   const [pr, pt] = await cells("book-time-page");
   const [cr, ct] = await cells("book-time-chapter");
   chk(pr && pt && cr && ct && (await page.$$eval("#book-times tbody th", (h) => h.map((x) => x.textContent.trim()))).join() === "Book,Chapter,Page", "D. the table has rows for the book, the chapter and the page", [pr, pt, cr, ct].join(" | "));
   await seed(page, RUNS + " p.preferences.speedUnit = 'cpm';", 60);
   await page.reload({ waitUntil: "networkidle" });
   const t1 = (await cells("book-time"))[1];
-  chk((await note()).trim() === "Times at your recent speed, 300.00 cpm.", "D. with runs: the recent speed, in the person's unit, under the table", await note());
   const hours = (s) => Number((s.match(/about ([\d,.]+) hours?/i) || [, "0"])[1].replace(/,/g, ""));
   chk(hours(t1) > 0 && hours(t1) < hours(t0), "D. faster, so less time", `${hours(t0)} then ${hours(t1)}`);
   /* Typed marks, against the book's structure as the page checks it
@@ -266,8 +270,13 @@ console.log("\nE. the library");
   chk(head === "Short books to start with" && items >= 4, "E. a new visitor: short books to start with", `${head}, ${items}`);
   } else chk(await page.$("#library-rec") === null, "E. Recommended for you is held back: not on the page");
   await speedNamed(page);
-  const basis = await page.textContent("[data-time-basis]");
-  chk(basis === "Typing times at 40 wpm.", "E. the line above the list names the speed", basis);
+  const basis = await basisInWindow(page);
+  chk(BASIS.test(basis.window) && !basis.line, "E. the speed is said once, in the information window, and not above the list", JSON.stringify(basis));
+  /* A row other than the started book's: its time is the whole text's, at the speed. */
+  const OTHER = `#library-list .library-row:not([data-id="${BOOK}"]) [data-time-type]`;
+  const timeOf = (sel) => page.$eval(sel, (e) => ({ text: e.textContent, chars: Number(e.dataset.timeChars) }));
+  const r40 = await timeOf(OTHER);
+  chk(r40.text === T.typeTime(r40.chars, 40), "E. a new visitor's times are at 40 wpm", `${r40.text} for ${r40.chars} characters`);
   const rows = await page.$$eval("#library-list .library-row", (rs) => { const bad = rs.filter((r) => !/ · about [\d,.]+ (hours?|minutes?) to type$| · under a minute to type$/.test(r.querySelector(".lib-item__line").textContent)); return [rs.length, rs.length - bad.length, bad.slice(0, 3).map((r) => r.querySelector(".lib-item__line").textContent).join(" | ")]; });
   chk(rows[0] > 1000 && rows[0] === rows[1], "E. every book's row, drawn or in the HTML, ends with its typing time", `${rows[1]} of ${rows[0]} ${rows[2]}`);
   await seed(page, RUNS + ` p.bookProgress = { '${BOOK}': { typed: { '0:p0': { at: new Date().toISOString() } } } };`, 50);
@@ -279,9 +288,9 @@ console.log("\nE. the library");
   chk(!rec.ids.includes(BOOK), "E. what has been started is left out");
   chk(rec.why.length && rec.why.every((w) => /^Like Dracula, which you started$/.test(w)), "E. each says which book it is like", rec.why[0]);
   }
-  await speedNamed(page, /recent/);
-  const basis2 = await page.textContent("[data-time-basis]");
-  chk(basis2 === "Typing times at 50.00 wpm, your recent speed.", "E. and the times are at the recent speed", basis2);
+  await page.waitForFunction(([q, want]) => { const e = document.querySelector(q); return !!e && e.textContent === want; }, [OTHER, T.typeTime(r40.chars, 50)], { timeout: 10000 }).catch(() => {});
+  const r50 = await timeOf(OTHER);
+  chk(r50.chars === r40.chars && r50.text === T.typeTime(r50.chars, 50), "E. and the times follow the recent speed", `${r40.text} then ${r50.text}`);
   const left = await page.textContent(`#library-list .library-row[data-id="${BOOK}"] [data-time-type]`);
   chk(/left$/.test(left), "E. a book part typed shows the time left", left);
   chk(asked.length === 0, "E. nothing is sent: no request but reading", asked.join(" "));
@@ -300,9 +309,9 @@ console.log("\nF. the reader, poems, parables, stories and speeches");
        of 14 November 2026, plans/boards.md). */
     const got = await page.$$eval("#corpus-list .lib-item__line", (ls) => [ls.length, ls.filter((l) => /(about [\d.,]+ (minutes?|hours?)|under a minute) to type$/.test(l.textContent)).length]);
     chk(got[0] > 10 && got[0] === got[1], `F. ${item.replace(/\//g, "")} list: every row's typing time`, got.join(" of "));
-    await speedNamed(page);
-    const basis = await page.textContent("[data-time-basis]").catch(() => "");
-    chk(basis === "Typing times at 40 wpm.", `F. ${item.replace(/\//g, "")} list: the line naming the speed`, basis);
+    await speedNamed(page, "#corpus-list [data-time-type]");
+    const basis = await basisInWindow(page);
+    chk(BASIS.test(basis.window) && !basis.line, `F. ${item.replace(/\//g, "")} list: the speed is in the information window, not above the list`, JSON.stringify(basis));
     const href = await page.$eval("#corpus-list .lib-item__type", (a) => a.getAttribute("href"));
     await page.goto(B + href, { waitUntil: "networkidle" });
     /* The piece's own page has no time line under its title. */

@@ -61,7 +61,7 @@ function mount() {
   const list = $("dict-list"), main = list.parentElement;
   const before = $("dict-before"), after = $("dict-after");
   const prevBtn = $("dict-prev"), nextBtn = $("dict-next");
-  const status = $("dict-status"), empty = $("dict-empty");
+  const status = $("dict-status"), live = $("dict-live"), empty = $("dict-empty");
   const show = $("dict-show"), showText = $("dict-show-text");
   const fmt = (n) => Number(n).toLocaleString("en-US");
 
@@ -432,7 +432,7 @@ function mount() {
       if (rows.length > n) {
         rows[n].tabIndex = -1;
         rows[n].focus({ preventScroll: true });
-        status.textContent = `${fmt(rows.length - n)} more ${rows.length - n === 1 ? "entry" : "entries"} shown.`;
+        live.textContent = `${fmt(rows.length - n)} more ${rows.length - n === 1 ? "entry" : "entries"} shown.`;
       }
     });
   });
@@ -469,7 +469,8 @@ function mount() {
     const id = at ? at.dataset.id : (seq[0] ? seq[0].l : "a");
     await go(id);
     if (!list.querySelector(".dict-row")) place();
-    status.textContent = mode === "all" ? "" : `${SHOW_WORDS[mode]}: ${fmt(mode === "fav" ? favs.size : mode === "typed" ? Object.keys(typed).length : TOTAL - Object.keys(typed).length)} ${mode === "fav" && favs.size === 1 || mode === "typed" && Object.keys(typed).length === 1 ? "entry" : "entries"}.`;
+    status.textContent = "";
+    live.textContent = mode === "all" ? "" : `${SHOW_WORDS[mode]}: ${fmt(mode === "fav" ? favs.size : mode === "typed" ? Object.keys(typed).length : TOTAL - Object.keys(typed).length)} ${mode === "fav" && favs.size === 1 || mode === "typed" && Object.keys(typed).length === 1 ? "entry" : "entries"}.`;
   });
 
   /* Find a word: the letter's page whose first key is not after the

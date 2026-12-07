@@ -171,7 +171,7 @@ if (B) {
     chk(st.h1 === "Riddles" && !st.lede && st.info === "About the riddles" && !st.wide, `${vp.width}: the title, its explanation in the i box with no lede, and nothing wider than the screen`, JSON.stringify({ h1: st.h1, lede: st.lede, wide: st.wide }));
     await p.click(`.lib-item[data-id="${first.id}"] [data-show-answer]`);
     const open = await p.evaluate((id) => { const r = document.querySelector(`.lib-item[data-id="${id}"]`); const a = r.querySelector(".riddle-answer"); const b = r.querySelector("[data-show-answer]"); return { shown: !a.hidden && a.getClientRects().length > 0, text: a.textContent.trim(), exp: b.getAttribute("aria-expanded"), label: b.textContent.trim(), url: location.href, others: document.querySelectorAll(".riddle-answer:not([hidden])").length }; }, first.id);
-    chk(open.shown && open.text === `The answer: ${first.answer}` && open.exp === "true" && open.label === "Hide the answer" && open.others === 1 && !/practice/.test(open.url), `${vp.width}: Show the answer shows that answer alone, as the book prints it, and does not open the test`, JSON.stringify(open));
+    chk(open.shown && open.text === first.answer && open.exp === "true" && open.label === "Hide the answer" && open.others === 1 && !/practice/.test(open.url), `${vp.width}: Show the answer shows that answer alone, as the book prints it, and does not open the test`, JSON.stringify(open));
     await p.click(`.lib-item[data-id="${first.id}"] [data-show-answer]`);
     chk(await p.evaluate((id) => document.querySelector(`.lib-item[data-id="${id}"] .riddle-answer`).hidden, first.id), `${vp.width}: and Hide the answer hides it again`);
     if (vp.width === 1440) {

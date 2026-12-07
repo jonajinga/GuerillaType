@@ -551,9 +551,9 @@ export const CONTENT = [
   "article.article-body",          // 4. the guide, privacy, terms, the license, the site map
   "article.prose",                 //    why contribute
   /* A book's page and an author's (plans/apple-sitewide.md, phase 1):
-     the description and the note on an author are prose about the work,
+     the description (in the details sheet) and the note on an author are prose about the work,
      and the chapters, the books and the titles are rows of a catalog. */
-  ".book-header__about > p:not(.book-header__credit)",
+  ".book-about__body p",
   ".book-chapters__list",
   ".book-author p",
   "#author-note",

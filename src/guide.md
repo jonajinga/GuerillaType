@@ -2,12 +2,6 @@
 layout: layouts/article.njk
 title: "Field Manual"
 description: "How to use GuerillaType, and what it is: every kind of practice, the lessons, drills, challenges and games, the library, your own texts, stats, settings, sharing, privacy, and answers to common questions."
-cta:
-  title: "Skip the Field Manual"
-  body: "Prefer to learn by doing? Jump straight in."
-  actions:
-    - { label: "Type for 30 seconds", url: "/practice/?mode=time&duration=30", primary: true }
-    - { label: "Open the lessons", url: "/lessons/" }
 ---
 
 {#- Each section is a file of its own in _includes/partials/guide/, named
@@ -18,10 +12,6 @@ cta:
     line between two sections. A variable set inside a part stays in
     that part. src/_data/faqIndex.js and the gates read the guide with
     the parts in place, through scripts/lib/page-source.mjs. -#}
-{#- The Field Manual since 22 November 2026 (the owner's rename): one
-    line under the title says what it is. -#}
-<p class="guide-lede">How to use everything on the site.</p>
-
 {#- Take the tour, a row at the top (release 204, the owner, November 28,
     2026: it left the foot of Settings). -#}
 <div class="glist guide-tour">

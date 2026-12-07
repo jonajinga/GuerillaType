@@ -366,7 +366,7 @@ if (!B) {
     await q.click("[data-touch-show]");
     await q.waitForTimeout(300);
     const after = await q.evaluate(() => ({ note: !!document.querySelector("[data-touch-note]").offsetParent, places: [...document.querySelectorAll(".drill-row[data-follows]")].filter((el) => el.offsetParent).length }));
-    chk(before.note && before.places === 0 && !after.note && after.places > 0, "E16 on a touch screen the drills of places are hidden, one line says so, and Show them shows them", JSON.stringify({ before, after }));
+    chk(before.note && before.places === 0 && !after.note && after.places > 0, "E16 on a touch screen the drills of places are hidden, one button says so, and Show hidden drills shows them", JSON.stringify({ before, after }));
     await pctx.close();
   }
   chk(errors.length === 0, "E9 no script error", errors.slice(0, 2).join(" | "));

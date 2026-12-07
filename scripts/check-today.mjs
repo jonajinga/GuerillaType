@@ -146,8 +146,8 @@ if (B) {
   const sLinks = await p.evaluate(() => [document.getElementById("today-speech").getAttribute("href"), document.getElementById("today-speech-whole").getAttribute("href")]);
   const sUrl = (sp) => `/practice/?book=${sp.slug}&ch=${sp.ch}&${sp.whole ? "page=0" : `p=${sp.p}`}`;
   chk(sLinks[0] === sUrl(want.speech) && sLinks[1] === `/speeches/${want.speech.slug}/`, "the speech's row types it (whole, or its paragraph), and the row under it opens the whole speech", JSON.stringify(sLinks));
-  const foot = await p.evaluate(() => document.querySelector("#today .glist__footnote").textContent.replace(/\s+/g, " ").trim());
-  chk(/Typing times at 40 wpm\.$/.test(foot), "the footnote says the times are at 40 wpm for a visitor with no runs", foot);
+  const foot = await p.evaluate(() => ({ note: !!document.querySelector("#today .glist__footnote"), window: [...document.querySelectorAll("#page-about p")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) }));
+  chk(!foot.note && foot.window.includes("The same for everyone, and new each day at midnight UTC.") && foot.window.includes("Typing times use your recent speed, or 40 wpm until you have runs."), "no footnote: the information window says the picks are the same for everyone and the times use the recent speed, or 40 wpm with no runs", JSON.stringify(foot));
   await p.goto(B + links[0], { waitUntil: "load" });
   await p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 }).catch(() => {});
   const target = await p.evaluate(() => (window.__tt && window.__tt.target) || "");

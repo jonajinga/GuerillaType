@@ -213,7 +213,7 @@ export function courseTypes(layout) {
   return !lay || lay.script === "Latn";
 }
 /* The one sentence the Course says on such a layout. */
-export const COURSE_LATIN = "These lessons are for Latin keyboards, so on your layout, Training is the way to learn.";
+export const COURSE_LATIN = "The course is for Latin keyboards, so use Training.";
 
 /* The script of a layout's letters ("Latn", "Cyrl", "Grek", "Arab",
    "Hebr"), from the letters on its base layer, or null for one with

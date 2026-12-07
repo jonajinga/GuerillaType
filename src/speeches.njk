@@ -5,7 +5,8 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
 ---
 {% import "partials/list-controls.njk" as lc %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Speeches", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (speeches.length | num) + " speeches from every age, typed a page at a time.", info: { label: "About the speeches", guide: "speeches", tip: true } }) }}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Speeches", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (speeches.length | num) + " speeches from every age, typed a page at a time.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the speeches", guide: "speeches", tip: true } }) }}
 
 {# Set like the list of short stories (stories.njk): one row per speech,
    in the HTML so it shows before any script runs, oldest first. A row is
@@ -36,7 +37,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Oldest first", 1], ["year", "Newest first", -1], ["name", "Title, A to Z", 1], ["speaker", "Speaker, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
-{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{{ lc.bar(cfg) }}
 {% set kf = { key: cfg.key, filters: ["era", "country", "by", "kind", "length", "status"], front: kindFronts.speeches, all: "Every speech" } %}
 {% include "partials/kind-front.njk" %}
 <div class="lc-results" data-lc-results>
@@ -47,7 +48,7 @@ description: "Famous speeches from every age, typed a page at a time: inaugural 
   <li class="lib-item lc-row speech-row" data-id="{{ sp.slug }}" data-f-era="{{ sp.era }}" data-f-country="{{ sp.country | slugify }}" data-f-by="{{ sp.author | slugify }}" data-f-kind="{{ sp.speechKind }}" data-f-length="{{ 'short' if w < 1000 else ('medium' if w <= 2500 else ('long' if w <= 5000 else 'longest')) }}" data-s-length="{{ w }}" data-s-year="{{ sp.yearNum }}" data-s-speaker="{{ sp.author }}" data-more="{{ sp.occasion }} {{ sp.place }} {{ speechKinds[sp.speechKind].one }} {{ sp.country }}">
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ sp.permalink }}">{{ sp.title }}</a>
-      <p class="lib-item__line">{{ sp.author }} · {{ sp.dateText }} · {{ w | num }} words · {{ time.type(sp.charCount) }}</p>
+      <p class="lib-item__line">{{ sp.author }} · {{ sp.dateText }} · {{ time.type(sp.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ sp.slug }}" data-total="{{ sp.paragraphCount }}"></span>
   </li>

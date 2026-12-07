@@ -2,11 +2,11 @@
   "page": "/library/encyclopedia/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 1266, "tiny": 0, "words": 7350, "first": 50, "screens": 115, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 1473, "tiny": 0, "words": 9206, "first": 48, "screens": 114 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 103, "first": 36, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 130, "first": 36, "screens": 1.6 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 1266, "tiny": 0, "words": 7353, "first": 51, "screens": 115, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 1473, "tiny": 0, "words": 9217, "first": 49, "screens": 114.1 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 37, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 141, "first": 37, "screens": 1.7 }
   }
 }

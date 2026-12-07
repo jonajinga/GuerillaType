@@ -31,7 +31,7 @@ Where a quote, a poem or a self-talk line names the work it is from, and that wo
 
 A book's details say how long it takes to read and to type, in a small table with a row for the book, its chapter and its page. The lists of books, stories, speeches, poems and parables give each row's typing time, and so do your texts and the Wikipedia articles you opened.
 
-The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm, and the page says so.
+The reading time is at 240 words a minute, an ordinary pace for reading to yourself. The typing time is at your own recent speed: the middle speed of your last 20 runs, of any kind, so one fast or slow run does not swing it, and it goes up as you get faster. Until you have 3 runs it is at 40 wpm. Each list says the same in its information window.
 
 Once you have typed part of a text, the time is the time left from your place. Every time is rounded ("about 3 hours"), and the speed is shown in the unit you chose in Settings.
 

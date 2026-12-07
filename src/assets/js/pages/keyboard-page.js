@@ -24,7 +24,7 @@ import { patchKeyboardBox } from "./settings-keyboard.js";
 import { itemById, priceOf, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { PART_KINDS, PART_NAMES, OWN_NAMES, LOOK_KINDS, partsOfKind, wornOf, withPart, ownedSet } from "../keyboards/parts.js";
 import { skinOf, deskKeyboardId, aliveOf } from "../keyboards/skin.js";
-import { deskBuildOf, lentWords, joinWords } from "../keyboards/desk-build.js";
+import { deskBuildOf, lentWords } from "../keyboards/desk-build.js";
 import { knowDeskPartner } from "../keyboards/desk-partner.js";
 import {
   FORMS, FEELS, DEPTHS, LEGEND_SIZES, LEGEND_POSITIONS, LIGHT_MODES, LIGHT_COLORS, BRIGHTNESS, BUILDS_MAX, SPEEDS, SOLD_LIGHTS, COLORED_LIGHTS, MOVING_LIGHTS,
@@ -33,7 +33,7 @@ import {
 } from "../keyboards/build.js";
 
 const $ = (id) => document.getElementById(id);
-const LINE = "Type this line to feel the keys.";
+const LINE = "Pack my box with five dozen liquor jugs.";
 const UNDO_MAX = 20;
 
 const root = document.querySelector("[data-workbench]");
@@ -81,12 +81,15 @@ const icon = (name) => {
 function keep(next, { canUndo = true } = {}) {
   const before = (prefs().keyboard === undefined ? null : JSON.parse(JSON.stringify(prefs().keyboard)));
   const saved = updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.keyboard = next; return p; });
-  if (!saved) { say("This browser has no room left, so that change was not kept."); return false; }
+  if (!saved) { say("This browser has no room left, so that change was not kept.", true); return false; }
   undo = canUndo ? [...undo, before].slice(-UNDO_MAX) : [];
   patchKeyboardBox();
   return true;
 }
-function say(text) { const s = $("wb-status"); if (s) s.textContent = text; }
+/* What a change did, for a screen reader: the line is visually hidden, since the
+   control that was pressed already shows the new value. An error is the one
+   thing it shows (a second argument true). */
+function say(text, error) { const s = $("wb-status"); if (!s) return; s.textContent = text; s.classList.toggle("visually-hidden", !error); }
 
 /* Change one part of the build being made. */
 function set(patch, announce, extra) {
@@ -155,7 +158,6 @@ const PARTS = {
     body: (r) => [
       segField(FEELS, r.feel, FEEL_NAMES, (v) => set({ feel: v }, `Feel: ${FEEL_NAMES[v]}.`), "Feel"),
       segField(DEPTHS, r.depth, DEPTH_NAMES, (v) => set({ depth: v }, `Depth: ${DEPTH_NAMES[v]}.`), "Depth"),
-      h("p", { class: "wb-note", text: "A key stays still when your device asks for less motion, or when Keep the keyboard still is on in Settings." }),
     ],
   },
   lights: {
@@ -169,12 +171,9 @@ const PARTS = {
         m === "wave" ? swatches(r.light.color2, (v) => set({ light: { color2: v } }, `Second color: ${COLOR_NAMES[v]}.`), "Second color") : null,
         glow ? segField(BRIGHTNESS, r.light.brightness, BRIGHT_NAMES, (v) => set({ light: { brightness: v } }, `Brightness: ${BRIGHT_NAMES[v]}.`), "Brightness") : null,
         MOVING_LIGHTS.includes(m) ? segField(SPEEDS, r.light.speed, SPEED_NAMES, (v) => set({ light: { speed: v } }, `Speed: ${SPEED_NAMES[v]}.`), "Speed") : null,
-        m === "heat" ? h("p", { class: "wb-note", text: "Heat warms the keys you miss most. It shows once you have typed a few runs." }) : null,
-        m === "zones" ? h("p", { class: "wb-note", text: "Each finger has its own color, as in the hand guide." }) : null,
         switchRow("wb-under", "Underglow", !!r.underglow, (on) => set({ underglow: on ? (r.underglow || "accent") : null }, `Underglow ${on ? "on" : "off"}.`)),
         r.underglow ? swatches(r.underglow, (v) => set({ underglow: v }, `Underglow color: ${COLOR_NAMES[v]}.`), "Underglow color") : null,
         switchRow("wb-fn", "Show the settings keys", fnSwitch, (on) => { fnSwitch = on; fn.setSwitch(on); say(on ? "Settings keys shown on the number row." : "Settings keys hidden."); }),
-        h("p", { class: "wb-note", text: "Hold the Fn key on the keyboard, or turn this on, and keys 1 to 8 change the light and the sound here, and nowhere else. A 75 percent keyboard on your desk adds a knob that turns the volume. Which lights play while you type a test is Lights while you type, in Settings, Keyboard." }),
       ];
     },
   },
@@ -274,10 +273,6 @@ for (const kind of PART_KINDS) {
     },
     body: (r) => [
       h("div", { class: "wb-field", role: "group", "aria-label": PART_NAMES[kind] }, h("p", { class: "wb-field__name", text: PART_NAMES[kind], "aria-hidden": "true" }), partRows(kind, r)),
-      kind === "keycaps" && !deskId ? h("p", { class: "wb-note", text: "The colors of a keyboard on your desk show here when you have one." }) : null,
-      kind === "case" && deskId ? h("p", { class: "wb-note", text: "With none chosen, the case of the keyboard on your desk shows." }) : null,
-      kind === "voice" ? h("p", { class: "wb-note", text: "A voice replaces the sound of the feel when Your keyboard is the key sound in Settings, Sound." }) : null,
-      kind === "voice" && deskBuild && deskBuild.voice && !worn().ids.voice ? h("p", { class: "wb-note", text: "With none chosen, the voice of the keyboard on your desk plays, and you do not need to buy it." }) : null,
     ],
   };
 }
@@ -290,7 +285,7 @@ function drawDeskNote() {
   if (!note) return;
   const lent = lentWords(deskBuild, current().settings, worn());
   note.hidden = !lent.length;
-  note.textContent = lent.length ? `The ${joinWords(lent)} this build leaves unset come from the ${deskBuild.name} on your desk.` : "";
+  note.textContent = lent.length ? `Unset parts follow the ${deskBuild.name} on your desk.` : "";
 }
 
 /* Rows keep their open state while a choice redraws them. */
@@ -482,7 +477,7 @@ function drawBuilds() {
   }
   const full = k.builds.length >= BUILDS_MAX;
   $("wb-new").disabled = full;
-  $("wb-builds-note").textContent = full ? "You have six builds, the most you can keep. Delete one to make another." : "";
+  $("wb-builds-note").textContent = full ? "Six builds is the most. Delete one to add another." : "";
 }
 function askDelete(b) {
   const dlg = $("wb-delete");
@@ -548,7 +543,7 @@ function wire() {
     try {
       await (await import("../keyboards/picture.js")).savePicture($("tt-live-keyboard"), $("tt-live-keyboard-svg"), b.name);
       say(`Saved a picture of ${b.name}.`);
-    } catch { say("This browser could not make the picture."); }
+    } catch { say("This browser could not make the picture.", true); }
   });
   wirePlay();
   $("wb-show-kb").addEventListener("change", (e) => { writePreference("showVirtualKeyboard", e.target.checked); patchKeyboardBox(); say(e.target.checked ? "The keyboard shows under your typing text." : "The keyboard is off under your typing text."); });
