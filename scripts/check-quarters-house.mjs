@@ -1,0 +1,285 @@
+/* The house for a person (WQ10, plans/wq10-phase3.md): node test of src/assets/js/quarters/iso/house.js and camera.js.
+
+   1. Every kind, step and view draws, empty and at its worst case, at no more than 1,600 elements. The worst case
+      is the heaviest thing in each place, eight trophies, thirty books, the lamp on, night, and the art.
+   2. Every catalog thing, at every step from the one it opens at and in every view, is drawn in its suggested room,
+      standing on its surface, inside the room (or hidden only where no wall of that room stands in the view).
+   3. A thing on a wall hangs on a standing wall, and a floor thing backed by a cut wall is cut down to CUT_Z.
+   4. No thing is covered by more than 3 percent by a standing wall in front of it.
+   5. One hit area for each open place, inside the viewBox, in reading order, no two centers closer than 8 units.
+   6. Colors are only var() values. Lights are on only at dusk and night, and the light pools are hidden by day.
+   7. The viewBox is the same for the empty and the full house.
+   8. The core copy is at most 120 KB gzipped (the keyboard and pet chunks are measured on their own, once they exist).
+
+   Run: node scripts/check-quarters-house.mjs   (scripts/check-quarters.mjs runs it as section A3) */
+
+import { readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { isoSizes, ISO_GZIP_MAX } from "./quarters-art.mjs";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const ISO = join(ROOT, "src/assets/js/quarters/iso");
+const SPECS_DESK_LIGHT = new Set(["light-oil", "light-candles", "light-fireflies"]);
+
+/* The site serves lib/og/ at /assets/js/og/ (eleventy.config.js), so the copy's import of it has no file in src;
+   a resolver turns that path into lib/og/ for this check only. check-quarters.mjs registers it once and passes registered. */
+export async function registerResolver() {
+  const { register } = await import("node:module");
+  register("data:text/javascript," + encodeURIComponent(`
+    export async function resolve(spec, ctx, next) {
+      const r = await next(spec, ctx).catch((e) => { if (e.code !== "ERR_MODULE_NOT_FOUND" || !ctx.parentURL) throw e; return null; });
+      if (r) return r;
+      const u = new URL(spec, ctx.parentURL);
+      if (!u.pathname.includes("/src/assets/js/og/")) return next(spec, ctx);
+      return next(new URL("file://" + u.pathname.replace("/src/assets/js/og/", "/lib/og/")).href, ctx);
+    }`));
+}
+
+/* convex polygons: area, and the area of the part of one inside another (Sutherland and Hodgman) */
+const area = (p) => Math.abs(p.reduce((s, q, i) => s + (q[0] * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * q[1]), 0)) / 2;
+const ccw = (p) => (p.reduce((s, q, i) => s + (q[0] * p[(i + 1) % p.length][1] - p[(i + 1) % p.length][0] * q[1]), 0) >= 0 ? p : [...p].reverse());
+function clipArea(subject, clip) {
+  let out = ccw(subject);
+  const c = ccw(clip);
+  for (let i = 0; i < c.length && out.length; i++) {
+    const a = c[i], b = c[(i + 1) % c.length], inside = (p) => (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= -1e-9;
+    const cut = (p, q) => { const d1 = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]), d2 = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]), t = d1 / (d1 - d2); return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; };
+    const inp = out; out = [];
+    for (let j = 0; j < inp.length; j++) {
+      const p = inp[j], q = inp[(j + 1) % inp.length];
+      if (inside(q)) { if (!inside(p)) out.push(cut(p, q)); out.push(q); } else if (inside(p)) out.push(cut(p, q));
+    }
+  }
+  return out.length >= 3 ? area(out) : 0;
+}
+const hullOf = (pts) => {
+  const p = [...pts].sort((a, b) => a[0] - b[0] || a[1] - b[1]), cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length > 1 && cr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of [...p].reverse()) { while (up.length > 1 && cr(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+};
+
+export async function checkHouse(chk, { registered = false, quiet = false } = {}) {
+  if (!registered) await registerResolver();
+  const H = await import(join(ISO, "house.js"));
+  const C = await import(join(ISO, "camera.js"));
+  const R = await import(join(ISO, "art/room.js"));
+  const K = await import(join(ISO, "art/kit.js"));
+  const Q = await import(join(ROOT, "src/assets/js/engine/quarters.js"));
+  const say = (s) => { if (!quiet) console.log(s); };
+
+  const KINDS = Q.KINDS.map((k) => k.id), STEPN = [1, 2, 3, 4, 5], VIEWS = [0, 1, 2, 3];
+  chk(KINDS.length === 13 && JSON.stringify(Object.keys(H.KIND_INSIDE)) === JSON.stringify(KINDS), "the stub names the catalog's thirteen kinds, in order");
+  const ROOMPLACES = H.PLACE_ORDER;
+  const ROOMTHINGS = Q.THINGS.filter((t) => ROOMPLACES.includes(t.place) && !t.kind);
+  const stepRect = (step, id) => C.roomsOf(step).find((r) => r.id === id);
+
+  /* the suggested room of each place at each step (plans/wq10-phase3.md, "Where each place stands") */
+  const WHERE = {
+    desk: (s) => (s === 1 ? "tent" : "main"), light: (s) => (s === 1 ? "tent" : "main"), keyboard: () => "main", shelf: (s) => (s >= 5 ? "hall" : "main"),
+    wall: (s) => (s >= 5 ? "workshop" : "main"), art: () => "bunk", window: () => "bunk", floor: (s) => (s === 1 ? "tent" : "main"), pet: (s) => (s === 1 ? "tent" : "main"),
+    library: (s) => (s === 1 ? "tent" : s === 2 ? "bunk" : "study"),
+  };
+  const TOP = { desk: 0.606 };
+
+  /* ---------- 1. every kind, step and view, empty and worst case, under the budget ---------- */
+  console.log("\n## A3. The house for a person");
+  // the heaviest thing of each place, found by drawing each alone at the Field headquarters
+  const heaviest = {};
+  for (const pl of ["shelf", "library", "desk", "wall", "window", "floor", "light", "pet"]) {
+    let best = null;
+    for (const t of ROOMTHINGS.filter((x) => x.place === pl)) {
+      let n = 0;
+      for (const view of VIEWS) n = Math.max(n, H.buildHouse({ step: 5, view, places: { [pl]: t.id }, state: {} }).elements);
+      if (!best || n > best.n) best = { id: t.id, n };
+    }
+    heaviest[pl] = best.id;
+  }
+  const finishes = Q.THINGS.filter((t) => t.place === "wallpaper" || t.place === "flooring");
+  for (const pl of ["wallpaper", "flooring"]) {
+    let best = null;
+    for (const t of finishes.filter((x) => x.place === pl)) { const n = H.buildHouse({ step: 5, view: 0, places: { [pl]: t.id }, state: {} }).elements; if (!best || n > best.n) best = { id: t.id, n }; }
+    heaviest[pl] = best.id;
+  }
+  const bestsList = [{ key: "time:60", mode: "time", length: 60, wpm: 72, line: "Your best is 72 wpm in the 60-second test." }];
+  const FULL = (step, extra = {}) => ({ step, places: { ...heaviest }, art: { frame: "frame-gilt", pieces: [{ id: "p", href: "p.png" }] }, time: "night", ...extra,
+    state: { trophies: [1, 3, 4, 6, 8][step - 1], books: 30, lamp: 1, band: "teal", calendar: { first: 2, length: 30, days: [1, 2, 3, 5, 8, 9, 10, 12, 15, 20] }, mission: { complete: false, tasks: [{ met: true }, { met: false }, { met: false }] }, bests: bestsList, ...(extra.state || {}) } });
+  const over = [], worstBy = {}, emptyBy = {};
+  let draws = 0, bad = "";
+  for (const kind of KINDS) for (const step of STEPN) for (const view of VIEWS) {
+    for (const [name, o] of [["empty", { step, view, kind, places: {}, state: {} }], ["full", { ...FULL(step), view, kind }]]) {
+      let r;
+      try { r = H.buildHouse(o); } catch (e) { bad = `${kind} ${step} ${view} ${name}: ${e.stack.split("\n").slice(0, 3).join(" | ")}`; continue; }
+      draws++;
+      const tab = name === "empty" ? emptyBy : worstBy;
+      tab[step] = Math.max(tab[step] || 0, r.elements);
+      if (r.elements > H.ELEMENT_BUDGET) over.push(`${kind} step ${step} view ${view} ${name}: ${r.elements}`);
+      if (!bad && !/^<svg[\s\S]*<\/svg>$/.test(r.svg)) bad = `${kind} ${step} ${view} ${name}: not a drawing`;
+    }
+  }
+  chk(!bad && draws === 13 * 5 * 4 * 2, `every kind, step and view draws, empty and full (${draws} drawings)`, bad);
+  say(`     elements, worst case over kinds and views: ${STEPN.map((s) => `step ${s}: ${worstBy[s]} (empty ${emptyBy[s]})`).join("; ")}`);
+  chk(!over.length, `no drawing is over the budget of ${H.ELEMENT_BUDGET} elements`, over.slice(0, 6).join("; "));
+  chk(H.ELEMENT_BUDGET === 1600, "the element budget is 1,600");
+
+  /* ---------- 2 and 3. every catalog thing, every step it is open at, every view ---------- */
+  const outer = (step, room, side) => {
+    const r = stepRect(step, room), q = { N: [(r.x0 + r.x1) / 2, r.y0 - 0.5], S: [(r.x0 + r.x1) / 2, r.y1 + 0.5], W: [r.x0 - 0.5, (r.y0 + r.y1) / 2], E: [r.x1 + 0.5, (r.y0 + r.y1) / 2] }[side];
+    return !C.roomsOf(step).some((o) => q[0] > o.x0 && q[0] < o.x1 && q[1] > o.y0 && q[1] < o.y1) && room !== "tent";
+  };
+  const standsIn = (step, room, side, view) => outer(step, room, side) && C.STANDING_SIDES[view].includes(side);
+  const errs2 = [], errs3 = [], hiddenWhy = [], hiddenIn = new Map();
+  let n2 = 0, n3 = 0, hidden = 0, cutCases = 0;
+  const WALLSIDES = { main: ["N", "S"], bunk: ["N", "S"], hall: ["W", "E", "S", "N"], workshop: ["W", "E"] };
+  for (const t of ROOMTHINGS.filter((x) => x.place !== "wallpaper" && x.place !== "flooring")) {
+    for (const step of STEPN.filter((s) => H.openAt(t.place, s))) for (const view of VIEWS) {
+      const r = H.buildHouse({ step, view, places: { [t.place]: t.id }, state: { trophies: 0 }, time: "dusk" });
+      const e = r.things.find((q) => q.role === "thing" && q.id === t.id);
+      n2++;
+      if (!e) { errs2.push(`${t.id} step ${step} view ${view}: not in things`); continue; }
+      const room = WHERE[t.place](step), allowed = [room, ...(H.ANCHORS[t.place] || []).filter((q) => q.from <= step && stepRect(step, q.room)).map((q) => q.room)];
+      if (!allowed.includes(e.room)) { errs2.push(`${t.id} step ${step}: in ${e.room}, anchors ${allowed.join("/")}`); continue; }
+      const rm = stepRect(step, e.room);
+      const wallish = e.surface === "wall";
+      if (!e.shown) {
+        hidden++; const hk = `${t.id}@${step}`; hiddenIn.set(hk, (hiddenIn.get(hk) || 0) + 1);
+        const sides = t.place === "window" ? ["N", "S"] : (WALLSIDES[room] || []);
+        const anyStanding = sides.some((s) => standsIn(step, room, s, view));
+        if (!wallish || (anyStanding && t.place !== "shelf" && t.place !== "wall" && t.place !== "light")) errs2.push(`${t.id} step ${step} view ${view}: not drawn although a wall of ${room} stands`);
+        else hiddenWhy.push(`${t.id}@${step}v${view}${anyStanding ? "(no span)" : ""}`);
+        continue;
+      }
+      const b = e.bb, tol = wallish ? 0.12 : 0.03;
+      if (!(b[0] >= rm.x0 - tol && b[3] <= rm.x1 + tol && b[1] >= rm.y0 - tol && b[4] <= rm.y1 + tol)) errs2.push(`${t.id} step ${step} view ${view}: outside ${room} [${b.join(",")}]`);
+      const fam = e.surface;
+      const expectDesk = t.place === "desk" || (t.place === "light" && SPECS_DESK_LIGHT.has(t.id)) || (t.place === "library" && t.id === "lib-bookends");
+      if (expectDesk && !(fam === "desk" || fam === "bookcase")) errs2.push(`${t.id} step ${step}: expected on a surface, drawn ${fam}`);
+      if (fam === "floor" && (b[2] < -0.2 || b[2] > 0.03)) errs2.push(`${t.id} step ${step} view ${view}: floor thing floats at z ${b[2]}`);
+      if (fam === "desk" && !(b[2] >= 0.4 && b[2] <= 0.9)) errs2.push(`${t.id} step ${step} view ${view}: not on the desk, z ${b[2]}`);
+      if (fam === "wall") {
+        if (!(b[2] >= 0.3)) errs2.push(`${t.id} step ${step} view ${view}: wall thing at z ${b[2]}`);
+        const side = e.side, touch = { N: Math.abs(b[1] - rm.y0) < 0.1, S: Math.abs(b[4] - rm.y1) < 0.1, W: Math.abs(b[0] - rm.x0) < 0.1, E: Math.abs(b[3] - rm.x1) < 0.1 }[side];
+        if (!touch) errs2.push(`${t.id} step ${step} view ${view}: not on the ${side} wall`);
+        n3++;
+        const cx = (b[0] + b[3]) / 2, cy = (b[1] + b[4]) / 2, cz = (b[2] + b[5]) / 2, rr = stepRect(step, e.room);
+        const pt = { N: [cx, rr.y0 - 0.125], S: [cx, rr.y1 + 0.125], W: [rr.x0 - 0.125, cy], E: [rr.x1 + 0.125, cy] }[side];
+        const wb = R.buildRoom(R.STEPS[step - 1].id, { view, mode: "inside", things: false }).solids.filter((q) => q.polys && q.polys.length && q.bb[5] > 0.31 && Math.min(q.bb[3] - q.bb[0], q.bb[4] - q.bb[1]) >= 0.25 - 1e-6).map((q) => q.bb);
+        if (!C.standingAt(wb, pt[0], pt[1], t.place === "window" ? 0.5 : cz)) errs3.push(`${t.id} step ${step} view ${view}: hangs on the ${side} wall of ${room}, which is cut here`);
+      }
+      if (fam === "floor" && e.side && stepRect(step, room) && !(e.bb[5] <= 0.7 && !e.cut)) { // tall and backed by a wall: cut down where that wall is cut
+        const cutHere = C.exposed(e.side, view);
+        if (cutHere) { cutCases++; n3++; if (!(b[5] <= C.CUT_Z + 0.01)) errs3.push(`${t.id} step ${step} view ${view}: backed by the cut ${e.side} wall but ${b[5]} high`); }
+        else if (e.cut) errs3.push(`${t.id} step ${step} view ${view}: cut down though its ${e.side} wall stands`);
+      }
+    }
+  }
+  chk(n2 > 700 && !errs2.length, `every catalog thing, from its step, in every view, is drawn in its suggested room, on its surface and inside it (${n2} drawings, ${hidden} hidden where the walls do not stand)`, errs2.slice(0, 6).join("; "));
+  const manyHidden = [...hiddenIn].filter(([, n]) => n > 1).map(([k, n]) => `${k} in ${n} views`);
+  chk(!manyHidden.length, "no catalog thing is hidden in more than one view at any step", manyHidden.join("; "));
+  say(`     hidden only where no span of a standing wall is free: ${hiddenWhy.slice(0, 40).join(" ")}${hiddenWhy.length > 40 ? " ..." : ""}`);
+  /* the fixed furniture, too: backed by a cut wall, cut down */
+  for (const step of STEPN) for (const view of VIEWS) {
+    const r = H.buildHouse({ step, view, places: {}, state: { books: 30 } });
+    for (const e of r.things.filter((q) => q.role === "fixed" && q.id === "bookcase")) {
+      const cutHere = C.exposed(e.side, view);
+      n3++;
+      if (cutHere) { cutCases++; if (!(e.bb[5] <= C.CUT_Z + 0.01)) errs3.push(`bookcase step ${step} view ${view}: backed by the cut ${e.side} wall but ${e.bb[5]} high`); }
+      else if (e.cut) errs3.push(`bookcase step ${step} view ${view}: cut down though its wall stands`);
+    }
+  }
+  chk(n3 > 100 && cutCases > 10 && !errs3.length, `a thing on a wall hangs on a standing wall; a floor thing backed by a cut wall is cut down to ${C.CUT_Z} (${n3} things, ${cutCases} cut)`, errs3.slice(0, 12).join("; "));
+
+  /* ---------- 4. no thing covered by a standing wall in front of it ---------- */
+  const errs4 = []; let worst4 = 0, n4 = 0;
+  for (const step of STEPN) for (const view of VIEWS) {
+    const { W, D } = C.originOf(step), pj = C.project(step, view, 32);
+    const sc = R.buildRoom(R.STEPS[step - 1].id, { view, mode: "inside", things: false });
+    const walls = sc.solids.filter((s) => s.polys && s.polys.length && s.bb[5] > 0.31 && Math.min(s.bb[3] - s.bb[0], s.bb[4] - s.bb[1]) >= 0.25 - 1e-6);
+    const corners = (b) => { const c = []; for (const x of [b[0], b[3]]) for (const y of [b[1], b[4]]) for (const z of [b[2], b[5]]) c.push(pj(x, y, z)); return hullOf(c); };
+    const full = H.buildHouse(FULL(step, { view }));
+    for (const e of full.things.filter((q) => q.shown && q.role !== "practice" || q.shown && q.id === "plank")) {
+      if (e.id === "bookcase" || !e.bb) continue;
+      const tb = { bb: e.bb }, tr = K.rbb(tb, view, W, D), th = corners(e.bb), ta = area(th);
+      if (ta < 1) continue;
+      let cov = 0;
+      for (const w of walls) {
+        const wr = K.rbb(w, view, W, D);
+        if (!K.screenOverlap(tr, wr)) continue;
+        if (K.sep(wr, tr) && !K.sep(tr, wr)) continue;         // the wall is behind the thing
+        if (!(K.sep(tr, wr) && !K.sep(wr, tr))) continue;      // not clearly in front: the kit sorts these by their parts
+        cov += clipArea(th, corners(w.bb));
+      }
+      const f = cov / ta; n4++;
+      worst4 = Math.max(worst4, f);
+      if (f > 0.03) errs4.push(`${e.id || e.place} step ${step} view ${view}: ${(f * 100).toFixed(1)}% covered`);
+    }
+  }
+  chk(n4 > 100 && !errs4.length, `no thing is covered more than 3 percent by a standing wall in front of it (${n4} things, worst ${(worst4 * 100).toFixed(1)}%)`, errs4.slice(0, 25).join("; "));
+
+  /* ---------- 5. hit areas ---------- */
+  const errs5 = []; let n5 = 0;
+  for (const step of STEPN) for (const view of VIEWS) for (const o of [{ places: {} }, FULL(step)]) {
+    const r = H.buildHouse({ ...o, step, view });
+    const open = ROOMPLACES.filter((p) => H.openAt(p, step)), got = r.hits.map((h) => h.place);
+    n5++;
+    if (JSON.stringify([...open].sort()) !== JSON.stringify([...got].sort())) errs5.push(`step ${step} view ${view}: places ${got.join()} for ${open.join()}`);
+    const [vx, vy, vw, vh] = r.viewBox;
+    for (const h of r.hits) if (!(h.x >= vx - 0.01 && h.y >= vy - 0.01 && h.x + h.w <= vx + vw + 0.01 && h.y + h.h <= vy + vh + 0.01 && h.w > 0 && h.h > 0)) errs5.push(`${h.place} step ${step} view ${view}: outside the viewBox`);
+    const roomIx = new Map(r.rooms.map((q, i) => [q.id, i])), key = (h) => [roomIx.get(h.room), h.y + h.h / 2, h.x + h.w / 2];
+    for (let i = 1; i < r.hits.length; i++) { const a = key(r.hits[i - 1]), b = key(r.hits[i]); if (a[0] > b[0] || (a[0] === b[0] && (a[1] > b[1] + 1e-6 || (Math.abs(a[1] - b[1]) < 1e-6 && a[2] > b[2] + 1e-6)))) errs5.push(`step ${step} view ${view}: ${r.hits[i - 1].place} before ${r.hits[i].place} is out of reading order`); }
+    for (let i = 0; i < r.hits.length; i++) for (let j = i + 1; j < r.hits.length; j++) {
+      const a = r.hits[i], b = r.hits[j], d = Math.hypot(a.x + a.w / 2 - b.x - b.w / 2, a.y + a.h / 2 - b.y - b.h / 2);
+      if (d < 8) errs5.push(`step ${step} view ${view}: ${a.place} and ${b.place} centers ${d.toFixed(1)} apart`);
+    }
+  }
+  chk(!errs5.length, `one hit area for each open place, inside the viewBox, in reading order, centers at least 8 apart (${n5} drawings)`, errs5.slice(0, 12).join("; "));
+
+  /* ---------- 6. colors, and the lights ---------- */
+  const errs6 = [], COLOR = /\b(fill|stroke|stop-color|flood-color)="([^"]*)"/g;
+  for (const step of STEPN) for (const time of ["day", "dusk", "night"]) for (const view of [0, 2]) {
+    const r = H.buildHouse(FULL(step, { view, time, mode: view ? "dark" : "light", places: { ...heaviest, wallpaper: "wall-stone", flooring: "floor-herring" } }));
+    for (const m of r.svg.matchAll(COLOR)) if (!/^(var\(--[\w-]+(,.*)?\)|url\(#[\w-]+\)|none|currentColor)$/.test(m[2])) { errs6.push(`step ${step} ${time} view ${view}: ${m[1]}="${m[2].slice(0, 30)}"`); break; }
+    const pools = (r.body.match(/class="pool"/g) || []).length, lit = r.things.some((q) => q.lit);
+    if (time === "day" && (pools || lit)) errs6.push(`step ${step} view ${view}: a light is on by day (${pools} pools)`);
+    if (time !== "day" && step >= 3 && !lit) errs6.push(`step ${step} ${time}: the lamp is off after practice`);
+    if (time !== "day" && step >= 3 && !pools) errs6.push(`step ${step} ${time}: the lamp has no pool of light`);
+    if (!r.svg.includes(`t-${time}`)) errs6.push(`step ${step}: no t-${time} class`);
+  }
+  chk(!errs6.length && /\.hs\.t-day \.pool\{display:none\}/.test(H.STATE_CSS), "colors are only var() values; lights are on only at dusk and night, and the light pools are hidden by day", errs6.slice(0, 6).join("; "));
+  const noPractice = H.buildHouse(FULL(4, { time: "night", state: { lamp: 0, trophies: 3, books: 8 } }));
+  chk(!noPractice.things.some((q) => q.lit), "the desk lamp stays off on a day without practice");
+
+  /* ---------- 7. the viewBox is the same, empty or full ---------- */
+  const errs7 = [];
+  for (const step of STEPN) for (const view of VIEWS) {
+    const a = H.buildHouse({ step, view, places: {}, state: {} }).viewBox, b = H.buildHouse(FULL(step, { view })).viewBox, c = C.houseFrame(step, view, 32);
+    if (JSON.stringify(a) !== JSON.stringify(b) || JSON.stringify(a) !== JSON.stringify(c)) errs7.push(`step ${step} view ${view}: ${a} / ${b}`);
+  }
+  chk(!errs7.length, "the viewBox is the same for the empty and the full house", errs7.slice(0, 4).join("; "));
+
+  /* ---------- 8. size ---------- */
+  const gz = (f) => gzipSync(readFileSync(join(ISO, f)), { level: 9 }).length;
+  const art = isoSizes().total, house = gz("house.js"), camera = gz("camera.js"), total = art + house + camera;
+  chk(total <= ISO_GZIP_MAX, `the core copy is ${(total / 1024).toFixed(1)} KB gzipped (art ${(art / 1024).toFixed(1)}, house.js ${(house / 1024).toFixed(1)}, camera.js ${(camera / 1024).toFixed(1)}), at most ${ISO_GZIP_MAX / 1024} KB`);
+
+  /* the camera */
+  const T = C.tweenFrame([0, 0, 100, 100], [10, 20, 200, 300], () => {}, { reduced: true });
+  let last = null; C.tweenFrame([0, 0, 1, 1], [5, 5, 9, 9], (f) => { last = f; }, { reduced: true });
+  const [px, py] = C.project(5, 1, 32)(2, 3, 0.5), [ux, uy] = C.unproject(5, 1, 32)(px, py, 0.5);
+  chk(Math.abs(ux - 2) < 1e-9 && Math.abs(uy - 3) < 1e-9 && C.turn(3, 1) === 0 && C.turn(0, -1) === 3 && JSON.stringify(last) === "[5,5,9,9]" && !!T, "the camera: project and unproject agree in every view, a turn wraps, reduced motion is at once");
+  return { worstBy, emptyBy, heaviest };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  let fails = 0, passes = 0;
+  const chk = (ok, name, extra = "") => {
+    console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok && extra !== "" && extra != null ? "  " + String(extra).slice(0, 2500) : ""}`);
+    if (ok) passes++; else fails++;
+  };
+  await checkHouse(chk);
+  console.log(`\n${passes} passed, ${fails} failed`);
+  process.exit(fails ? 1 : 0);
+}

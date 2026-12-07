@@ -40,7 +40,7 @@ import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
 import * as D from "../src/assets/js/engine/depot.js";
 import { mergeDepot } from "../src/assets/js/engine/depot.js";
-import { expected } from "./quarters-art.mjs";
+import { expected, isoSizes, ISO_GZIP_MAX } from "./quarters-art.mjs";
 import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
 const QP0 = await import("../src/assets/js/engine/quarters-public.js");
 
@@ -70,6 +70,47 @@ chk(!Q.THINGS.some((t) => /beret/i.test(t.id + t.name)), "no beret among quarter
 const css = readFileSync(join(ROOT, "src/assets/css/partials/pages/quarters-art.css"), "utf8");
 chk(/prefers-reduced-motion:reduce\)\{\.qart \*\{animation:none!important\}/.test(css), "the drawings' motion stops when the device asks for less");
 chk(/\.qart\{--q-ink:var\(--fg-0\);--q-paper:var\(--bg-0\)/.test(css) && /\[data-theme="dark"\]/.test(css), "ink and paper are the theme's, and a dark theme takes the dark tones");
+
+/* The isometric inside (WQ10, plans/wq10-build.md phase 1): its copy is
+   current (above), small, and draws in node from the site's own files. */
+console.log("\n## A2. The isometric inside's copy");
+const isoSize = isoSizes();
+chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_GZIP_MAX / 1024} KB`, isoSize.per.map(([n, b]) => `${n} ${b}`).join(", "));
+{
+  /* The site serves lib/og/ at /assets/js/og/ (eleventy.config.js), so the copy's import of it
+     has no file in src; a resolver turns that path into lib/og/ for this check only. */
+  const { register } = await import("node:module");
+  register("data:text/javascript," + encodeURIComponent(`
+    export async function resolve(spec, ctx, next) {
+      const r = await next(spec, ctx).catch((e) => { if (e.code !== "ERR_MODULE_NOT_FOUND" || !ctx.parentURL) throw e; return null; });
+      if (r) return r;
+      const u = new URL(spec, ctx.parentURL);
+      if (!u.pathname.includes("/src/assets/js/og/")) return next(spec, ctx);
+      return next(new URL("file://" + u.pathname.replace("/src/assets/js/og/", "/lib/og/")).href, ctx);
+    }`));
+  const ISO = join(ROOT, "src/assets/js/quarters/iso/art");
+  const IR = await import(join(ISO, "room.js")).catch((e) => ({ err: e }));
+  const IK = await import(join(ISO, "kit.js")).catch((e) => ({ err: e }));
+  chk(!IR.err && !IK.err && Array.isArray(IR.STEPS) && IR.STEPS.length === 5, "the site copy of the inside's room and kit load in node, with five steps", IR.err || IK.err);
+  if (!IR.err && !IK.err) {
+    for (const st of IR.STEPS) {
+      const bad = [];
+      for (let view = 0; view < 4; view++) {
+        try {
+          const r = IK.render(IR.buildRoom(st.id, { view }), { view, S: 32 });
+          if (typeof r.svg !== "string" || !/^<svg[\s\S]*<\/svg>\s*$/.test(r.svg) || r.svg.length < 500) bad.push(`view ${view}: not a drawing`);
+        } catch (e) { bad.push(`view ${view}: ${e.message}`); }
+      }
+      chk(!bad.length, `step ${st.id} draws in all four views from the site copy`, bad.join("; "));
+    }
+  }
+}
+
+/* The house for a person (WQ10 phase 3): scripts/check-quarters-house.mjs prints its own heading, A3. */
+{
+  const { checkHouse } = await import("./check-quarters-house.mjs");
+  await checkHouse(chk, { registered: true });
+}
 
 /* ---------------------------------------------------------------- B */
 console.log("\n## B. The rules");

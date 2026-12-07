@@ -10,6 +10,12 @@
 //                                         any step with any things in it
 //                                         from about 50 KB compressed,
 //                                         not from thousands of files
+//   src/assets/js/quarters/iso/art/*.js   the isometric inside's drawing code
+//                                         (art/quarters/iso: kit, room, finishes
+//                                         and the things), comments taken
+//                                         out; no page imports it yet
+//                                         (plans/wq10-build.md); its gzip
+//                                         size is held to ISO_GZIP_MAX
 //   src/assets/js/engine/quarters-catalog.js
 //                                         the things on sale: id, name,
 //                                         place, grade; no drawing
@@ -28,12 +34,16 @@
 // draws them in its own ink. A material keeps its hue and takes its dark
 // tones under a theme whose mode is dark.
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const ART = join(ROOT, "art");
 export const OUT_DIR = join(ROOT, "src/assets/js/quarters/art");
+export const ISO_OUT_DIR = join(ROOT, "src/assets/js/quarters/iso/art");
+/* What the isometric inside may weigh, gzipped, all its files together (plans/wq10-build.md, phase 1). */
+export const ISO_GZIP_MAX = 120 * 1024;
 export const CATALOG_JS = join(ROOT, "src/assets/js/engine/quarters-catalog.js");
 export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
 
@@ -60,6 +70,15 @@ const SOURCES = [
   ["quarters/room.mjs", "room.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["./frames.mjs", "./frames.js"]]],
   ["quarters/kinds.mjs", "kinds.js", [["./kit.mjs", "./kit.js"], ["./items.mjs", "./items.js"], ["../../lib/og/flags.js", "../../og/flags.js"]]],
 ];
+
+/* The isometric inside (art/quarters/iso, WQ10): the kit, the room, the
+   finishes and the things. Each file keeps its name; "./x.mjs" becomes
+   "./x.js", and the three imports that leave the folder point at the
+   site's own copies. The boards and the checks stay in the art. */
+export const ISO_SOURCES = ["kit", "room", "finishes", "things", "things-lib", "things-more", "things-new", "things-switch", "things-gap", "hero", "desk-things", "floor-things", "wall-things"];
+const ISO_OUTSIDE = [["../kit.mjs", "../../art/kit.js"], ["../room.mjs", "../../art/room.js"], ["../../../lib/og/picture.js", "../../../og/picture.js"]];
+/* The drawings measure their own text with Node's Buffer; the browser has none. */
+const BYTE_LEN = "const ByteLen = (s) => new TextEncoder().encode(s).length;\n";
 
 /* The master mark in the site (release 194): the art draws it from
    art/phase0/mark.mjs, which the site does not serve; the site's copy
@@ -102,6 +121,29 @@ export function codeFiles() {
     out[to] = HEAD(from) + strip(src);
   }
   return out;
+}
+
+export function isoFiles() {
+  const out = {};
+  for (const name of ISO_SOURCES) {
+    const from = `quarters/iso/${name}.mjs`;
+    let src = readFileSync(join(ART, from), "utf8");
+    for (const [a, b] of ISO_OUTSIDE) src = src.split(`"${a}"`).join(`"${b}"`);
+    src = src.replace(/"\.\/([\w-]+)\.mjs"/g, '"./$1.js"');
+    const bad = src.match(/(?:from|import\()\s*"\.[^"]*"/g)?.filter((m) => !/"\.\/[\w-]+\.js"|"\.\.\/\.\.\/(?:art\/[\w-]+\.js|\.\.\/og\/picture\.js)"/.test(m));
+    if (bad?.length) throw new Error(`quarters-art: ${from} imports something the site copy does not have: ${bad.join(", ")}`);
+    src = strip(src);
+    if (/\bBuffer\b/.test(src)) src = src.replace(/Buffer\.byteLength\(/g, "ByteLen(").replace(/^(import [^\n]*\n)(?!import)/m, `$1${BYTE_LEN}`);
+    if (/\bBuffer\b/.test(src)) throw new Error(`quarters-art: ${from} still uses Buffer`);
+    out[name + ".js"] = HEAD(from) + src;
+  }
+  return out;
+}
+/* The gzip size of the copy, file by file and together (the files are
+   gzipped one by one when served, so the sum is the honest measure). */
+export function isoSizes(files = isoFiles()) {
+  const per = Object.entries(files).map(([n, t]) => [n, gzipSync(t, { level: 9 }).length]);
+  return { per, total: per.reduce((a, [, n]) => a + n, 0) };
 }
 
 const list = (rows) => JSON.stringify(rows, null, 0).replace(/\},\{/g, "},\n  {").replace(/^\[/, "[\n  ").replace(/\]$/, ",\n]");
@@ -170,6 +212,7 @@ ${pets}
 export async function expected() {
   const files = {};
   for (const [name, text] of Object.entries(codeFiles())) files[join(OUT_DIR, name)] = text;
+  for (const [name, text] of Object.entries(isoFiles())) files[join(ISO_OUT_DIR, name)] = text;
   files[CATALOG_JS] = await catalogFile();
   files[CSS] = await cssFile();
   return files;
@@ -180,9 +223,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (process.argv.includes("--check")) {
     const stale = Object.entries(files).filter(([p, t]) => !existsSync(p) || readFileSync(p, "utf8") !== t).map(([p]) => p.replace(ROOT + "/", ""));
     if (stale.length) { console.error(`quarters-art: stale, run node scripts/quarters-art.mjs:\n  ${stale.join("\n  ")}`); process.exit(1); }
-    console.log(`quarters-art: ${Object.keys(files).length} files current`);
+    const z = isoSizes();
+    if (z.total > ISO_GZIP_MAX) { console.error(`quarters-art: the inside is ${z.total} bytes gzipped, over ${ISO_GZIP_MAX}:\n  ${z.per.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
+    console.log(`quarters-art: ${Object.keys(files).length} files current; the inside is ${(z.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_GZIP_MAX / 1024})`);
   } else {
     mkdirSync(OUT_DIR, { recursive: true });
+    mkdirSync(ISO_OUT_DIR, { recursive: true });
     for (const [p, t] of Object.entries(files)) writeFileSync(p, t);
     console.log(`quarters-art: wrote ${Object.keys(files).length} files`);
   }
