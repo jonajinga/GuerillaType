@@ -106,6 +106,12 @@ chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024
   }
 }
 
+/* The house for a person (WQ10 phase 3): scripts/check-quarters-house.mjs prints its own heading, A3. */
+{
+  const { checkHouse } = await import("./check-quarters-house.mjs");
+  await checkHouse(chk, { registered: true });
+}
+
 /* ---------------------------------------------------------------- B */
 console.log("\n## B. The rules");
 const NOW = new Date(2026, 10, 23, 15);
