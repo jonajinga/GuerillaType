@@ -6,13 +6,13 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Live
 
-Releases through 329 are live (December 7, about 3:40 UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
+Releases through 330 are live (December 7, about 4:30 UTC). This session's since 311: 315 one cursor choice, 316 a rank you keep (migration 0081), 317 Service reaches every race and call, 319 Change board, plainer, 320 a test is never cut short by an update (pwa.js), 321 one count for a run, its replay and its chart, 323 your service, where you look (and the Eleventy generator tag), 325 your rank, sent once, 329 one name for one action (sweep 2), 330 easier to tap (sweep 6). The Quarters session's: 312 to 314, 318, 322, 324, 326 to 328, and WQ10's gate-only pushes. Each session tells the other before and after a push.
 
 Cloudflare builds now and then stall right after cloning and are stopped at the time limit (about 34 minutes; a good build takes 5 to 9). It happened to 314, 315 and 316. Retrying the deployment through the Pages API (`deployments/<id>/retry`) has worked every time.
 
 ## Ready or nearly
 
-- **Release 330, Easier to tap (sweep 6), `task/targets`, gated and waiting to push** after the Quarters session's WQ10 phase 3: 44 px hit areas for the encyclopedia's titles, an article's source link, Ranks' empty-line link and Say it again, and a new gate, `targets`. The A to Z index of the dictionary and the encyclopedia is left as it is: 26 letters of 44 px fit neither a phone's height nor a computer's screen. Its design is put to the owner (below).
+- **Release 330, Easier to tap (sweep 6), is live** (da022886a): 44 px hit areas for the encyclopedia's titles, an article's source link, Ranks' empty-line link and Say it again, and a new gate, `targets`. The A to Z index of the dictionary and the encyclopedia is left as it is: 26 letters of 44 px fit neither a phone's height nor a computer's screen. Its design is put to the owner (below).
 
 ## For the owner
 
