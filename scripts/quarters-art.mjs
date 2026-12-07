@@ -75,7 +75,7 @@ const SOURCES = [
    finishes and the things. Each file keeps its name; "./x.mjs" becomes
    "./x.js", and the three imports that leave the folder point at the
    site's own copies. The boards and the checks stay in the art. */
-export const ISO_SOURCES = ["kit", "room", "finishes", "things", "things-lib", "things-more", "things-new", "things-switch", "things-gap", "hero", "desk-things", "floor-things", "wall-things"];
+export const ISO_SOURCES = ["kit", "room", "finishes", "things", "things-lib", "things-more", "things-new", "things-switch", "things-gap", "hero", "desk-things", "floor-things", "wall-things", "kind-insides"];
 const ISO_OUTSIDE = [["../kit.mjs", "../../art/kit.js"], ["../room.mjs", "../../art/room.js"], ["../../../lib/og/picture.js", "../../../og/picture.js"]];
 /* The drawings measure their own text with Node's Buffer; the browser has none. */
 const BYTE_LEN = "const ByteLen = (s) => new TextEncoder().encode(s).length;\n";

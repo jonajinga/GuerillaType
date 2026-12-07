@@ -127,7 +127,8 @@ const FLOOR = {
   } },
 };
 export const FINISH = { ...WALL, ...FLOOR };
-export const kindOf = (id) => (id in WALL ? "wall" : "floor");
+export { n, R, ELL, LOL, HIL, layers, each };
+export const kindOf = (id) => (id in WALL || /^wall-/.test(id) ? "wall" : "floor");
 const LO = "var(--vb-hole)", LO_OP = ".22";
 export function planeMatrix(axis, view, S, W, D, at = [0, 0]) {
   const O = { W, D, ox: 0, oy: 0 }, vec = (x, y) => { const q = P(x, y, 0, view, S, O), o = P(0, 0, 0, view, S, O); return [q[0] - o[0], q[1] - o[1]]; };
@@ -137,7 +138,7 @@ export function planeMatrix(axis, view, S, W, D, at = [0, 0]) {
 }
 export function finisher({ view = 0, S = 32, W = 5, D = 4, pre = "f" } = {}) {
   const need = new Map(); // pattern id -> { id (finish), axis, lo, at }
-  const code = (id) => pre + id.replace(/^(wall|floor)-/, "").slice(0, 4);
+  const code = (id) => pre + id[0] + id.replace(/^(wall|floor)-/, "").replace(/-/g, "").slice(0, 6); // wall and floor of one name stay apart
   const c2 = (v) => Math.round(v * 100);
   function fill(id, axis, lo, c = 0, room = null) {
     let at;
@@ -195,7 +196,7 @@ export function finishScene(scene, o = {}) {
   }
   if (floor) for (const s of leaves(scene.floor)) {
     if (!s.polys || s.bb[2] > -0.1 || s.bb[5] > 0.01) continue;
-    for (const p of s.polys) if (p.n[2] === 1 && typeof p.mat === "string" && p.mat !== "grass") { const u = fr.fill(floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
+    for (const p of s.polys) if (p.n[2] === 1 && p.mat && p.mat !== "grass" && !(Array.isArray(p.mat) && /grass|url\(/.test(p.mat[1]))) /* a floor top: a material name, or the room tones (an array of three) */ { const u = fr.fill(floor, "f", false, [s.bb[0], s.bb[1]]); p.mat = [u, u, u]; delete p.lines; delete p.lineMat; }
   }
   return fr.defs();
 }

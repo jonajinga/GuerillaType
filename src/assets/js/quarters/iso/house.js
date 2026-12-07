@@ -12,6 +12,7 @@
 import { buildRoom, STEPS, ROOMS } from "./art/room.js";
 import { box, group, place, render, rbb, sep, screenOverlap, DESK_SURFACE } from "./art/kit.js";
 import { finisher, finishScene, planeMatrix } from "./art/finishes.js";
+import { KIND_FINISHES } from "./art/kind-insides.js";
 import { HERO, DESK_SPOTS, cupSolid, medalSolid, plaqueSolid } from "./art/hero.js";
 import { DESK_THINGS } from "./art/desk-things.js";
 import { WALL_THINGS, WINDOW_THINGS } from "./art/wall-things.js";
@@ -34,10 +35,10 @@ const r2 = (v) => Math.round(v * 100) / 100;
 export const countEls = (s) => (s.match(/<[a-zA-Z]/g) || []).length;
 
 /* ---- what each kind of quarters looks like inside ---------------------------------------------------------------
-   Phase 2 draws a finish for each of the thirteen kinds' walls and floor. Until then every kind keeps the room's own
-   materials (null), so a person's wallpaper and flooring still show and the test still goes through every kind. */
+   Each of the thirteen kinds has its own wall and floor (phase 2, art/quarters/iso/kind-insides.mjs). A person's
+   wallpaper and flooring, where chosen, cover them. */
 export const KIND_IDS = ["field", "tree", "boat", "cave", "mountain", "desert", "lighthouse", "train", "airship", "sub", "castle", "observatory", "ruin"];
-export const KIND_INSIDE = Object.freeze(Object.fromEntries(KIND_IDS.map((k) => [k, Object.freeze({ wall: null, floor: null })])));
+export const KIND_INSIDE = Object.freeze(Object.fromEntries(KIND_IDS.map((k) => [k, Object.freeze({ ...KIND_FINISHES[k] })])));
 
 /* ---- the places, and the step each opens at (art/quarters/room.mjs PLACE_FROM; the Tent opens desk, floor, light, pet, flooring) ---- */
 export const PLACE_ORDER = Object.freeze(["shelf", "library", "desk", "keyboard", "wall", "wallpaper", "art", "window", "floor", "flooring", "light", "pet"]);
