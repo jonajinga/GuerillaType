@@ -408,12 +408,11 @@ function fadeArt() {
   window.dispatchEvent(new CustomEvent(QUARTERS_EVENT));
 }
 
-/* Field's outside in the new drawing (WQ10 phase 7, plans/wq10-phase7-outside.md): the Bungalow and Field headquarters
-   with no style chosen for the step. The art and its module (quarters/iso/outside.js) come in through import() alone,
+/* Field's outside in the new drawing (WQ10 phase 7, plans/wq10-phase7-outside.md): every step, the Tent to Field
+   headquarters, with no style chosen for the step. The art and its module (quarters/iso/outside.js) come in through import() alone,
    only when the outside shows such a step; until they are here, today's outside shows, and it is drawn again once they
-   are. A chunk that fails to load leaves today's outside as it is, with no error shown. Every other kind, and the
-   Tent, the Hut and the Lodge, never ask for it. */
-const FIELD_NEW_STEPS = [3, 5];
+   are. A chunk that fails to load leaves today's outside as it is, with no error shown. Every other kind never asks for it. */
+const FIELD_NEW_STEPS = [1, 2, 3, 4, 5];
 const outIso = { mod: null, handle: {}, loading: {}, failed: {}, pending: false };
 /* The outside is asked for only while it is in view: not from inside the room, not in List view. Where it was held back,
    going out or leaving List view draws it (kickOutside). */

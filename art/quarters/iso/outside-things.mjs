@@ -102,6 +102,29 @@ const ROOF_BUNGALOW = {
   "roof-solar": { at: "slope", x: 2.35, y: 2.45, w: 1.3, d: 0.95 },
   "roof-dish": { at: "slope", x: 4.1, y: 2.75 },
 };
+/* The Tent's roof: its canvas ridge is 3 high at y 2 and its slopes fall 1.5 for each square, so the south slope the
+   camera sees is steep. Ridge things stand near the front gable; the solar panel and the dish sit west of the small
+   window flap (x 2.4 to 3.3, y 3.0 to 3.4). */
+const ROOF_TENT = {
+  "roof-vane": { at: "ridge", x: 3.1 },
+  "roof-gorilla": { at: "ridge", x: 3.0 },
+  "roof-birdhouse": { at: "ridge", x: 3.2 },
+  "roof-solar": { at: "slope", x: 0.45, y: 2.35, w: 1.3, d: 0.95 },
+  "roof-dish": { at: "slope", x: 1.0, y: 2.5 },
+};
+/* The Lodge's yard: the swing and the signpost stand on the south lawn, east of the woodpile and in front of the
+   birch, and the barrel on the main room's south wall as at the Bungalow. The Tent's: the barrel stands by the south
+   slope with a short stub of pipe (a tent has no eave), the swing and the signpost on the lawn south-west of it. */
+const YARD_LODGE = {
+  "yard-swing": { x: -0.3, y: 8.2, r: 0 },
+  "yard-sign": { x: -0.3, y: 8.2, r: 0 },
+  "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
+};
+const YARD_TENT = {
+  "yard-swing": { x: -1.5, y: 6.1, r: 0 },
+  "yard-sign": { x: -1.5, y: 6.1, r: 0 },
+  "yard-barrel": { x: 3.2, y: 4.8, r: 0, pipe: [3.0, 4.5], elbow: [0, 1], eave: 1.3 },
+};
 const ROOF_HQ = {
   "roof-vane": { at: "ridge", x: 4.3 },
   "roof-gorilla": { at: "ridge", x: 4.3 },
@@ -114,6 +137,26 @@ export const ANCHORS = {
     roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
     door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
     yard: { things: { ...YARD_FRONT, ...YARD_BUNGALOW }, sort: "box" },
+  },
+  /* the Hut and the Lodge: the Bungalow's main room, door, roof and yard (the main room is the same at all three) */
+  hut: {
+    roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
+    door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
+    yard: { things: { ...YARD_FRONT, ...YARD_BUNGALOW }, sort: "box" },
+  },
+  lodge: {
+    roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
+    door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
+    yard: { things: { ...YARD_FRONT, ...YARD_LODGE }, sort: "box" },
+  },
+  /* the Tent: its door is the flap in the east gable (y 1.5 to 2.5, 2 high). The outside draws two door poles and a lintel
+     pole round it, and the door things hang between them: the plank door and the arched door stand in the poles, the bead
+     curtain hangs from the lintel, and the bell hangs from the south pole's side. The canvas has no eave: the ridge
+     is 3 high at y 2, the slope 1.5 per square. */
+  tent: {
+    roof: { ridgeY: 2, zr: 3, k: 1.5, eave: 4, things: ROOF_TENT, sort: "house" },
+    door: { opening: { id: "in", x0: 3.95, x1: 4.2, y0: 1.5, y1: 2.5, into: [-1, 0], hinge: "hi" }, q: -0.05, zTop: 1.95, frames: false, bell: { x: 4.02, y: 2.85, z: 0.85 }, sort: "house" },
+    yard: { things: { ...YARD_FRONT, ...YARD_TENT }, sort: "box" },
   },
   hq: {
     roof: { ...roofOf(-0.55, 4.125), things: ROOF_HQ, sort: "house" },
@@ -242,7 +285,7 @@ export function draw(id, o = {}) {
   if (place_ === "door") {
     const d = A.door;
     if (id === "door-bell") { const b = d.bell; g = HERO.bell.draw(b.x, b.y, 3, { z: b.z, view, W, D }); g.id = id; }
-    else g = doorThing(id, d.opening, o.theta || 0, { q: d.q });
+    else g = doorThing(id, d.opening, o.theta || 0, { q: d.q, zTop: d.zTop });
     extra = { solid: null };
   } else if (place_ === "roof") {
     const r = A.roof, a = r.things[id];

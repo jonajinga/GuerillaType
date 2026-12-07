@@ -40,6 +40,23 @@ const ROOF_BUNGALOW = {
   "roof-solar": { at: "slope", x: 2.35, y: 2.45, w: 1.3, d: 0.95 },
   "roof-dish": { at: "slope", x: 4.1, y: 2.75 },
 };
+const ROOF_TENT = {
+  "roof-vane": { at: "ridge", x: 3.1 },
+  "roof-gorilla": { at: "ridge", x: 3.0 },
+  "roof-birdhouse": { at: "ridge", x: 3.2 },
+  "roof-solar": { at: "slope", x: 0.45, y: 2.35, w: 1.3, d: 0.95 },
+  "roof-dish": { at: "slope", x: 1.0, y: 2.5 },
+};
+const YARD_LODGE = {
+  "yard-swing": { x: -0.3, y: 8.2, r: 0 },
+  "yard-sign": { x: -0.3, y: 8.2, r: 0 },
+  "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
+};
+const YARD_TENT = {
+  "yard-swing": { x: -1.5, y: 6.1, r: 0 },
+  "yard-sign": { x: -1.5, y: 6.1, r: 0 },
+  "yard-barrel": { x: 3.2, y: 4.8, r: 0, pipe: [3.0, 4.5], elbow: [0, 1], eave: 1.3 },
+};
 const ROOF_HQ = {
   "roof-vane": { at: "ridge", x: 4.3 },
   "roof-gorilla": { at: "ridge", x: 4.3 },
@@ -52,6 +69,21 @@ export const ANCHORS = {
     roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
     door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
     yard: { things: { ...YARD_FRONT, ...YARD_BUNGALOW }, sort: "box" },
+  },
+  hut: {
+    roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
+    door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
+    yard: { things: { ...YARD_FRONT, ...YARD_BUNGALOW }, sort: "box" },
+  },
+  lodge: {
+    roof: { ...roofOf(-0.55, 4.55), things: ROOF_BUNGALOW, sort: "house" },
+    door: { opening: { id: "in", x0: 5, x1: 5.25, y0: 0.7, y1: 1.7, into: [-1, 0], hinge: "hi" }, q: -0.09, frames: false, bell: { x: 5.25, y: 1.82, z: 0.62 }, sort: "house" },
+    yard: { things: { ...YARD_FRONT, ...YARD_LODGE }, sort: "box" },
+  },
+  tent: {
+    roof: { ridgeY: 2, zr: 3, k: 1.5, eave: 4, things: ROOF_TENT, sort: "house" },
+    door: { opening: { id: "in", x0: 3.95, x1: 4.2, y0: 1.5, y1: 2.5, into: [-1, 0], hinge: "hi" }, q: -0.05, zTop: 1.95, frames: false, bell: { x: 4.02, y: 2.85, z: 0.85 }, sort: "house" },
+    yard: { things: { ...YARD_FRONT, ...YARD_TENT }, sort: "box" },
   },
   hq: {
     roof: { ...roofOf(-0.55, 4.125), things: ROOF_HQ, sort: "house" },
@@ -144,7 +176,7 @@ export function draw(id, o = {}) {
   if (place_ === "door") {
     const d = A.door;
     if (id === "door-bell") { const b = d.bell; g = HERO.bell.draw(b.x, b.y, 3, { z: b.z, view, W, D }); g.id = id; }
-    else g = doorThing(id, d.opening, o.theta || 0, { q: d.q });
+    else g = doorThing(id, d.opening, o.theta || 0, { q: d.q, zTop: d.zTop });
     extra = { solid: null };
   } else if (place_ === "roof") {
     const r = A.roof, a = r.things[id];
