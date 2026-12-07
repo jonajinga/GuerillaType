@@ -96,11 +96,12 @@ const PETS_SWAPS = [["../kit.mjs", "../kit.js"], ["../hero.mjs", "../hero.js"]];
    resolving each one against the art's own folder: a module of the core goes to its copy in iso/art/, the kit's tokens
    and the og picture file to the site's own, a module of this chunk to its own copy, and the two modules that reach the
    figures or the inside house (paint-hq and inside) to a small site module, iso/outside-site.js, that holds the two
-   things the outside takes from them. An import that resolves to anything else stops the build. */
+   things the outside takes from them, and likewise the two modules that bring the inside's rugs and desk things only
+   for tokens the outside never paints with (floor-things and desk-things, 23 KB gzipped between them and the room). An import that resolves to anything else stops the build. */
 export const ISO_OUTSIDE_FIELD = ["nature", "scene/lib", "scene/props", "scene/outside", "scene-hq/deck", "scene-hq/doors", "scene-hq/hq-lib", "scene-hq/room-hq", "scene-hq/outside-hq"];
 export const OUTSIDE_SITE = join(ROOT, "src/assets/js/quarters/iso/outside-site.js");
 const CORE_OF_ISO = new Set(ISO_SOURCES);
-const OUTSIDE_SHIMMED = new Set(["scene-hq/paint-hq", "scene/inside"]);
+const OUTSIDE_SHIMMED = new Set(["scene-hq/paint-hq", "scene/inside", "floor-things", "desk-things"]);
 /* The drawings measure their own text with Node's Buffer; the browser has none. */
 const BYTE_LEN = "const ByteLen = (s) => new TextEncoder().encode(s).length;\n";
 
@@ -269,8 +270,8 @@ export function outsideModule(rel) {
     const abs = join(dirname(here), spec), isoRel = abs.startsWith("quarters/iso/") ? abs.slice("quarters/iso/".length).replace(/\.mjs$/, "") : null;
     let target = null;
     if (isoRel && ISO_OUTSIDE_FIELD.includes(isoRel)) target = join(ISO_OUT_DIR, "outside", isoRel + ".js");
-    else if (isoRel && CORE_OF_ISO.has(isoRel)) target = join(ISO_OUT_DIR, isoRel + ".js");
     else if (isoRel && OUTSIDE_SHIMMED.has(isoRel)) target = OUTSIDE_SITE;
+    else if (isoRel && CORE_OF_ISO.has(isoRel)) target = join(ISO_OUT_DIR, isoRel + ".js");
     else if (abs === "quarters/kit.mjs") target = join(OUT_DIR, "kit.js");
     else if (abs === "../lib/og/picture.js") target = join(ROOT, "src/assets/js/og/picture.js");
     if (!target) throw new Error(`quarters-art: ${here} imports something the site copy does not have: ${spec}`);

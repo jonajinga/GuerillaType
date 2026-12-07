@@ -2,8 +2,8 @@
 
 import { P, rotVec, toneOf, order, rbb } from "../../kit.js";
 import { VARS } from "../../../../art/kit.js";
-import { RUG_IDS } from "../../floor-things.js";
-import { localVars } from "../../desk-things.js";
+import { RUG_IDS } from "../../../outside-site.js";
+import { localVars } from "../../../outside-site.js";
 import { BANDANAS } from "../../../../../og/picture.js";
 export function parse(c) {
   c = c.trim();

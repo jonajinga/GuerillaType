@@ -1,6 +1,11 @@
 /* What Field's outside takes from the art's inside scene and its painter, kept here so the outside's chunk never
    reaches the figures or the inside house (scripts/quarters-art.mjs maps both modules to this file). */
 
+/* The scene library writes a token for each rug and each desk thing; the outside paints with neither, so it takes no rugs
+   and no desk tokens, and the inside's modules that name them are never loaded for it. */
+export const RUG_IDS = [];
+export const localVars = () => ({});
+
 /* the ink and paper a character keeps in a scene; the outside holds no character, so this only keeps the import whole */
 export const MARK_STYLE = "--ink-c:var(--sx-mark-ink);--paper-c:var(--sx-mark-paper);--band-c:var(--sx-band)";
 
