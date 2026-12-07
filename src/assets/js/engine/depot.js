@@ -76,6 +76,7 @@ import { KEYBOARDS } from "./keyboard-catalog.js";
 import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
 import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
+import { readSessionCache } from "../util/session-cache.js";
 import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
 import { rankById } from "./rank.js";
 import { ACHIEVEMENT_IDS, ACHIEVEMENT_ALIASES } from "./achievement-ids.js";
@@ -402,12 +403,31 @@ export function achievementIdsEarned(profile) {
   return out;
 }
 
+/* Coins for testing (plans/test-coins.md): the owner's desk can grant an
+   account some GuerillaCoin to try the Depot, the quarters and the
+   Trading Post with. The account service keeps the grant and sends it on
+   the account's own sign-in answer (testCoins), and the browser keeps
+   that with its session, never in the profile: the profile syncs up, and
+   a number a device could type into it would be coins out of nothing.
+   Here it is only what the page shows before the Trading Post is opened;
+   after that the purse is the service's own count, which the grant has
+   already reached, and a purchase is checked against it there. Signed
+   out, or on an account with no grant, this is 0 and the ledger is what
+   it always was. */
+function grantedHere() {
+  const s = readSessionCache();
+  const g = s && s.user ? s.user.testCoins : 0;
+  return Number.isInteger(g) && g > 0 && g <= 1_000_000_000 ? g : 0;
+}
+
 /* The ledger, as of `now`:
      earned   [{ id, kind, coins }]  each mission, campaign and
                                      achievement, once
      drops    [{ day, coins, at }]
      bought   [{ id, price, at }]
      earnedTotal, spentTotal, balance (never below zero)
+   and, only on an account the owner granted coins for testing, `granted`
+   (added to the balance, never to earnedTotal or to anything earned),
    and `fresh`, the mission and achievement ids counted now that are not
    banked yet. */
 export function ledgerOf(profile, now = new Date()) {
@@ -442,7 +462,8 @@ export function ledgerOf(profile, now = new Date()) {
   const spentTotal = bought.reduce((a, b) => a + b.price, 0) + quarters;
   const soldTotal = sold.reduce((a, x) => a + x.coins, 0) + quartersRefunded(profile);
   const fresh = [...counted].filter((id) => !dep.banked[id] && idKind(id, today));
-  return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal), fresh };
+  const granted = grantedHere();
+  return { earned, drops, bought, sold, quarters, earnedTotal, spentTotal, soldTotal, traded, balance: Math.max(0, earnedTotal - spentTotal + traded + soldTotal + granted), fresh, ...(granted ? { granted } : {}) };
 }
 
 /* What one run added to the purse (release 201): `before` and `after`
