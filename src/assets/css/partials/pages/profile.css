@@ -46,6 +46,7 @@
    quiet rows. A badge is a word, not a chip. */
 .u-head .disc--huge{width:120px;height:120px;font-size:3rem}
 .u-head__handle{margin:var(--space-3) 0 0;max-width:100%;font-family:var(--font-sans);font-size:var(--fs-600);font-weight:var(--fw-bold);line-height:1.15;letter-spacing:-.015em;overflow-wrap:anywhere}
+.u-head__handle .rank-tag{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;line-height:1.4;color:var(--fg-1)}
 .u-head__sub,.u-head__meta{margin:0;font-size:var(--fs-200);color:var(--fg-2)}
 .u-head__meta{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-1) var(--space-2)}
 .u-head__badges{display:inline-flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2)}

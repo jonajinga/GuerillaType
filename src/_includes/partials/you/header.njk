@@ -47,7 +47,7 @@
       here"), and the next one's threshold is the speed tile's line. -#}
   {% call apple.tiles({ cls: "you-tiles" }) %}
     {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", '<span data-you-speed-sub>Last 30 days</span>') }}
-    {{ apple.tile("Streak", '<span class="ap-tile__pair"><span data-you-streak>0</span> <span class="ap-tile__unit" data-you-streak-unit>days</span></span>', "", "Days in a row") }}
+    {{ apple.tile("Streak", '<span class="ap-tile__pair"><span data-you-streak>0</span> <span class="ap-tile__unit" data-you-streak-unit>days</span></span>', "", "") }}
   {% endcall %}
   {#- Your service points (release 323; engine/service.js), one quiet
       link to Stats' Service section: this week's and all time's. Its

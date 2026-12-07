@@ -136,7 +136,11 @@
 .section-page .you-head__handle{margin-top:var(--space-2);font-size:clamp(1.05rem, 5.4vw, var(--fs-600));font-weight:var(--fw-bold);letter-spacing:-.015em;line-height:1.2;overflow-wrap:normal;text-wrap:balance}
 /* The rank before the codename is the link to the ranks page (release
    229), its insignia as tall as the letters, on their middle. */
-.section-page .you-head__handle .rank-tag svg{width:1em;height:1em;margin-right:.25em;vertical-align:-.14em}
+.section-page .you-head__handle .rank-tag svg{width:16px;height:16px;margin-right:.35em;vertical-align:-.2em}
+/* The rank has its own line above the codename (the owner, December 7,
+   2026): insignia and name in a smaller, lighter type, the codename below
+   at its own size. */
+.section-page .you-head__rank{display:block;font-size:var(--fs-200);font-weight:var(--fw-regular);letter-spacing:0;line-height:1.4}
 .you-head__rank{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:var(--rule);text-underline-offset:.18em}
 .you-head__rank:hover{text-decoration-color:currentColor}
 .section-page .you-tiles{display:none;width:100%;margin-top:var(--space-3);text-align:left}

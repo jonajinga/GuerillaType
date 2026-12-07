@@ -2,7 +2,7 @@
   "page": "/you/trading-post/",
   "final": false,
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 72, "first": 13, "screens": 2, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 102, "first": 13, "screens": 1.7 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 70, "first": 10, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 100, "first": 10, "screens": 1.7 }
   }
 }

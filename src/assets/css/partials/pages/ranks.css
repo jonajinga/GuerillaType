@@ -7,7 +7,7 @@
 .ranks-you[hidden]{display:none}
 .ranks-you__mark{flex:none;line-height:0}
 .ranks-you__mark svg{display:block;width:48px;height:auto}
-.ranks-you__text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ranks-you__text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 auto}
 .ranks-you__name{font-weight:var(--fw-semibold);color:var(--fg-0)}
 .ranks-you__line{font-size:var(--fs-200);color:var(--fg-2)}
 .ranks-you__none{margin:0;padding:var(--space-3) var(--space-4);color:var(--fg-1)}

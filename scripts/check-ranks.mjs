@@ -311,7 +311,7 @@ if (built) {
   chk(!/data-rank-own\b/.test(you) && /data-you-speed-sub\b/.test(you) && /data-rank-own\b/.test(stats), "Stats has the place for your own rank; You has it in its head (release 229)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/Each level has a rank: Recruit for levels 1 to 4, Lookout for levels 5 and 6,[^.]*, Legend for levels 32 to 34, Legend I for levels 35 to 37, Legend II for levels 38 to 40, Legend III for levels 41 to 44, Legend IV for levels 45 to 50, and Legend V for levels 51 and up\./.test(squash(guide)), "the guide's list of ranks, as built");
-  chk(API ? /your rank shows before your codename/.test(guide) : !/codename/i.test(guide), API ? "with accounts, the guide says where a rank shows" : "without accounts, the guide never names a codename");
+  chk(API ? /your rank has its own line above your codename on You/.test(guide) : !/codename/i.test(guide), API ? "with accounts, the guide says where a rank shows" : "without accounts, the guide never names a codename");
   chk(existsSync(join(SITE, "assets/img/ranks/rank-03-scout.svg")) && existsSync(join(SITE, "assets/js/og/rank-art.js")) && existsSync(join(SITE, "assets/js/engine/rank.js")), "the insignia and the rank modules are served");
 }
 
@@ -461,9 +461,9 @@ if (B && built) {
           const a = document.querySelector("[data-you-handle] .you-head__rank");
           const svg = a && a.querySelector("svg"), h = document.querySelector("[data-you-handle]");
           const fs = parseFloat(getComputedStyle(h).fontSize);
-          return { row: !!document.querySelector("[data-you-head] [data-rank-own]"), href: a && a.getAttribute("href"), label: a && a.getAttribute("aria-label"), w: svg ? Math.round(svg.getBoundingClientRect().width) : 0, fs: Math.round(fs), sub: (document.querySelector("[data-you-speed-sub]") || {}).textContent };
+          return { row: !!document.querySelector("[data-you-head] [data-rank-own]"), href: a && a.getAttribute("href"), label: a && a.getAttribute("aria-label"), w: svg ? Math.round(svg.getBoundingClientRect().width) : 0, fs: Math.round(fs), sub: (document.querySelector("[data-you-speed-sub]") || {}).textContent, streakSub: (document.querySelector("[data-you-streak]").closest(".ap-tile").querySelector(".ap-tile__sub") || {}).textContent.replace(/\u00a0/g, "").trim(), above: a && document.querySelector("[data-you-handle] .codename") ? a.getBoundingClientRect().bottom <= document.querySelector("[data-you-handle] .codename").getBoundingClientRect().top + 1 : null, afs: a ? Math.round(parseFloat(getComputedStyle(a).fontSize)) : 0 };
         });
-        chk(!own.row && own.href === "/ranks/" && own.label === "Scout, all the ranks" && Math.abs(own.w - own.fs) <= 1 && own.sub === "Last 30 days. Courier at 40 wpm.", `You (${at}): the rank is the link to the ranks page, its insignia 1em, and the next rank under the speed`, JSON.stringify(own));
+        chk(!own.row && own.href === "/ranks/" && own.label === "Scout, all the ranks" && own.w === 16 && own.sub === "Last 30 days" && own.streakSub === "" && (own.above === null || (own.above === true && own.afs < own.fs)), `You (${at}): the rank is the link to the ranks page on its own line above the codename, smaller, its insignia 16 px; the speed tile says only Last 30 days, the streak tile has no caption`, JSON.stringify(own));
         const head = await p.evaluate(() => document.querySelector("[data-you-handle]").textContent.replace(/\s+/g, " ").trim());
         chk(head === (API ? `Scout ${ME}` : "Scout"), API ? "and your rank before your codename in the head" : "and, without a codename, your rank alone in its place", head);
         await shot(p, `you-${width}-${theme}${API ? "" : "-no-accounts"}`);
@@ -482,10 +482,18 @@ if (B && built) {
           chk(o && o.name === "Field Commander" && o.next.startsWith("Commander at 125 wpm") && o.pace === "Typing at Squad Leader pace this week" && o.paceShown, `Stats (${at}): the kept rank, Field Commander, with the pace beside it`, JSON.stringify(o));
           await k.p.goto(B + "/ranks/", { waitUntil: "load" });
           await k.p.waitForSelector("[data-ranks-you]:not([hidden])", { timeout: 10000 }).catch(() => {});
-          const r = await k.p.evaluate(() => ({ name: document.querySelector("[data-ranks-you-name]").textContent, pace: document.querySelector("[data-ranks-you-pace]").textContent, held: document.querySelector("[data-ranks-you-held]").textContent, mine: (document.querySelector(".ranks-row[aria-current]") || {}).dataset && document.querySelector(".ranks-row[aria-current]").dataset.rank }));
-          chk(r.name === "Field Commander" && r.pace === "Typing at Squad Leader pace this week." && r.held === "Commander takes ten runs at level 26 or above: 4 so far." && r.mine === "field-commander", `Ranks (${at}): your kept rank, the pace line, and the runs toward the next rank`, JSON.stringify(r));
+          const r = await k.p.evaluate(() => ({ name: document.querySelector("[data-ranks-you-name]").textContent, level: document.querySelector("[data-ranks-you-level]").textContent, next: document.querySelector("[data-ranks-you-next]").textContent, held: document.querySelector("[data-ranks-you-held]").hidden ? "" : document.querySelector("[data-ranks-you-held]").textContent, mine: (document.querySelector(".ranks-row[aria-current]") || {}).dataset && document.querySelector(".ranks-row[aria-current]").dataset.rank }));
+          chk(r.name === "Field Commander" && /^Level 15 \u00b7 \d+\.\d\d wpm$/.test(r.level) && /^\d+\.\d\d wpm to Commander$/.test(r.next) && r.held === "" && r.mine === "field-commander", `Ranks (${at}): your kept rank, the level and speed on one line, the way to the next rank on the next, and no run count before the pace reaches the next rank's first level`, JSON.stringify(r));
           const back = await k.p.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles") || "[]").map((x) => x.skill && x.skill.kept));
           chk(JSON.stringify(back[0]) === JSON.stringify({ n: 10, held: { 11: 4 } }), `the profile keeps the rank it had (${at})`, JSON.stringify(back));
+          await k.ctx.close();
+        }
+        /* The pace has reached the next rank's first level: the runs counted toward it show. */
+        {
+          const k = await open("/ranks/", { width, theme, level: 26, kept: { n: 10, held: { 11: 4 } } });
+          await k.p.waitForSelector("[data-ranks-you]:not([hidden])", { timeout: 10000 }).catch(() => {});
+          const r = await k.p.evaluate(() => ({ name: document.querySelector("[data-ranks-you-name]").textContent, held: document.querySelector("[data-ranks-you-held]").hidden ? "" : document.querySelector("[data-ranks-you-held]").textContent, info: !!document.querySelector("[data-ranks-you] .info-btn[data-opens=ranks-card-about]") && !!document.getElementById("ranks-card-about"), about: !!document.getElementById("ranks-about") && /Speed/.test(document.getElementById("ranks-about").textContent) && /Reads/.test(document.getElementById("ranks-about").textContent), table: !!document.querySelector(".ranks-how"), foot: !!document.querySelector("#ranks-where .glist__footnote") }));
+          chk(r.name === "Field Commander" && r.held === "4 of 10 runs toward Commander" && r.info && r.about && !r.table && !r.foot, `Ranks (${at}): once the pace reaches the next rank, "4 of 10 runs toward Commander"; the card and the title have their information windows; no What it takes section, no paragraph under Where your rank shows`, JSON.stringify(r));
           await k.ctx.close();
         }
         {
@@ -505,13 +513,12 @@ if (B && built) {
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks F are skipped)");
 
-/* Release 296: What it takes is a real table of two rows (the owner's "plainer pages", December 5, 2026). */
+/* The owner, December 7, 2026: "What it takes" is not on the Ranks page; its rows are in the information window at the title, in full, with the paragraph that was under Where your rank shows. */
 {
   const njk = read("src/ranks.njk");
-  const tbl = (njk.match(/<table class="fact-table ranks-how">[\s\S]*?<\/table>/) || [""])[0];
-  const rows = tbl.split("<tr>").slice(2);
-  chk(/<caption class="visually-hidden">What it takes/.test(tbl) && /<th scope="col">Part<\/th><th scope="col">How it works<\/th>/.test(tbl) && rows.length === 2 && rows.every((r) => /^<th scope="row">[^<]+<\/th><td>/.test(r)), "What it takes is a table with a caption, column headers and a row header in each of its two rows", `${rows.length} rows`);
-  chk(!/ranks-how">\s*<li>/.test(njk) && /Level<\/th><td>Each level is/.test(tbl) && /Rank<\/th><td>A rank is yours for good/.test(tbl), "and no longer four paragraphs in a list");
+  chk(!/ranks-how|ranks-how-title/.test(njk) && /opens: "ranks-about"/.test(njk) && /you\.help\("ranks-about"/.test(njk) && ["Level", "Speed", "Reads", "Rank"].every((t) => njk.includes(`["${t}", `)) && njk.includes('["Where your rank shows", whereMore]') && !/glist__footnote/.test(njk),
+    "the Ranks page has no What it takes section: Level, Speed, Reads and Rank are in the title's information window, with where the rank shows");
+  chk(/data-opens="ranks-card-about"/.test(njk) && /you\.help\("ranks-card-about"/.test(njk), "the Your rank card has its own information window, for what the runs toward the next rank are");
 }
 
 console.log(`\n${fails ? `${fails} FAILED` : "all passed"}`);

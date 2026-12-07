@@ -57,8 +57,9 @@ export function paintCard(root = document) {
       a.href = "/ranks/";
       /* Styled here, not in navigation.css: global.css is at its cap
          (check-theme-grid, H). A 24 px target in its line, in the
-         card's own ink. */
-      a.style.cssText = "display:inline-block;min-height:24px;color:inherit;text-underline-offset:3px";
+         card's own ink, on its own line above the codename
+         (the owner, December 7, 2026). */
+      a.style.cssText = "display:block;min-height:24px;color:inherit;text-underline-offset:3px;font-size:var(--fs-200);font-weight:var(--fw-regular)";
       a.setAttribute("aria-label", `${tag.textContent.trim()}, all the ranks`);
       tag.replaceWith(a);
       a.append(tag);
