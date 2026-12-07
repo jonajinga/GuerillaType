@@ -107,6 +107,8 @@ const caretState = (p = page) => p.evaluate(() => {
   const marked = t.querySelector(".tt-char--cursor");
   return {
     cls: c.className, fs,
+    /* The letters' own box in em, which the font's measures give the page (engine/cursor-fit.js). */
+    gh: parseFloat(t.style.getPropertyValue("--tt-gh")) || 1.2, gcap: parseFloat(t.style.getPropertyValue("--tt-gcap")) || 0.76, gct: parseFloat(t.style.getPropertyValue("--tt-gct")) || 0.27, gt: parseFloat(t.style.getPropertyValue("--tt-gt")) || 0,
     w: rc.width, h: rc.height, dx: rc.left - rch.left, dy: rc.top - rch.top, chW: rch.width, chH: rch.height, chBottom: rch.bottom - rch.top,
     bg: rgba(cs.backgroundColor), bgImage: cs.backgroundImage, border: cs.borderTopWidth + " " + cs.borderTopStyle + " " + cs.borderTopColor, borderBottom: cs.borderBottomWidth,
     clip: cs.clipPath, mask: cs.maskImage || cs.webkitMaskImage, vis: cs.visibility, radius: cs.borderTopLeftRadius,
@@ -136,18 +138,18 @@ console.log("A. Shapes");
     let ok = cls, why = "";
     const near = (a, b, tol = 2) => Math.abs(a - b) <= tol;
     switch (shape) {
-      case "line": ok = ok && near(s.w, 2, 0.5) && near(s.h, 1.2 * em, 2) && near(s.dx, 0, 1); why = "a 2px bar, 1.2em, at the character's left edge"; break;
-      case "thin": ok = ok && near(s.w, 1, 0.5) && near(s.h, 1.2 * em, 2); why = "a 1px bar"; break;
-      case "thick": ok = ok && near(s.w, 4, 0.5) && near(s.h, 1.2 * em, 2); why = "a 4px bar"; break;
+      case "line": ok = ok && near(s.w, 2, 0.5) && near(s.h, s.gh * em, 2) && near(s.dx, 0, 1); why = "a 2px bar, as tall as the letters, at the character's left edge"; break;
+      case "thin": ok = ok && near(s.w, 1, 0.5) && near(s.h, s.gh * em, 2); why = "a 1px bar"; break;
+      case "thick": ok = ok && near(s.w, 4, 0.5) && near(s.h, s.gh * em, 2); why = "a 4px bar"; break;
       case "ibeam": ok = ok && near(s.w, 0.4 * em, 2) && near(s.dx, -0.2 * em, 2) && /linear-gradient/.test(s.bgImage) && (s.bgImage.match(/linear-gradient/g) || []).length === 3; why = "a .4em I-beam of three strokes, centred on the gap"; break;
       case "double": ok = ok && (s.bgImage.match(/linear-gradient/g) || []).length === 2 && near(s.w, 4 + 0.1 * em, 2) && s.dx < 0; why = "two bars, centred on the gap"; break;
       case "block": ok = ok && near(s.w, s.chW + 0.1 * em, 2) && rgb(s.bg)[3] > 0.3 && rgb(s.bg)[3] < 0.7; why = "one cell, half see-through"; break;
-      case "half": ok = ok && near(s.w, s.chW + 0.1 * em, 2) && near(s.h, 0.625 * em, 2) && near(s.dy, 0.625 * em, 2); why = "the lower half of the cell"; break;
+      case "half": ok = ok && near(s.w, s.chW + 0.1 * em, 2) && near(s.h, s.gh * em / 2, 2) && near(s.dy, (s.gt + s.gh / 2) * em, 2); why = "the lower half of the cell"; break;
       case "outline": ok = ok && near(s.w, s.chW + 0.1 * em, 2) && /^2px solid/.test(s.border) && rgb(s.bg)[3] === 0; why = "a hollow cell with a 2px edge"; break;
       case "box": ok = ok && s.borderBottom === "2px" && rgb(s.bg)[3] > 0.1 && rgb(s.bg)[3] < 0.4; why = "a tinted cell with a 2px underline"; break;
       case "bracket": ok = ok && /^2px solid/.test(s.border) && /linear-gradient/.test(s.mask) && near(s.w, s.chW + 0.2 * em, 2); why = "an outline masked into two brackets"; break;
       case "glow": ok = ok && /radial-gradient/.test(s.bgImage) && s.w > s.chW + 0.3 * em && s.dx < 0; why = "a soft radial pool wider than the cell"; break;
-      case "underline": ok = ok && near(s.h, 2, 0.5) && s.dy > s.chH * 0.85; why = "a 2px bar under the character"; break;
+      case "underline": ok = ok && near(s.h, 2, 0.5) && s.dy > s.chH * 0.7; why = "a 2px bar on the baseline, under the character"; break;
       case "dot": ok = ok && near(s.w, 0.35 * em, 1.5) && s.radius === "50%" && s.dy > s.chH * 0.8; why = "a round dot under it"; break;
       case "wedge": ok = ok && /polygon/.test(s.clip) && s.dy > s.chH * 0.75 && near(s.w, 0.5 * em, 1.5); why = "a triangle under it"; break;
       case "spark": ok = ok && /^polygon/.test(s.clip) && (s.clip.match(/,/g) || []).length === 7 && s.dy > s.chH * 0.7; why = "a four-pointed star (eight points) under it"; break;
@@ -282,11 +284,11 @@ console.log("D. Thickness and height");
     ["block", "6", "text", (s) => Math.abs(s.w - (s.chW + 0.1 * s.fs)) < 2, "a block keeps its width"],
     ["dot", "6", "text", (s) => Math.abs(s.w - 0.35 * s.fs) < 1.5, "a dot keeps its size"],
     ["line", "shape", "line", (s) => Math.abs(s.h - 1.55 * s.fs) < 2 && s.dy < 0, "full line: 1.55em, from above the text"],
-    ["line", "shape", "letter", (s) => Math.abs(s.h - 0.76 * s.fs) < 2 && s.dy > 0.2 * s.fs, "letter: .76em, resting low"],
+    ["line", "shape", "letter", (s) => Math.abs(s.h - s.gcap * s.fs) < 2 && s.dy > 0.2 * s.fs, "letter: a capital's height, resting low"],
     ["block", "shape", "line", (s) => Math.abs(s.h - 1.55 * s.fs) < 2, "a full-line block"],
-    ["outline", "shape", "letter", (s) => Math.abs(s.h - 0.76 * s.fs) < 2, "a letter-high outline"],
+    ["outline", "shape", "letter", (s) => Math.abs(s.h - s.gcap * s.fs) < 2, "a letter-high outline"],
     ["half", "shape", "line", (s) => Math.abs(s.h - 0.775 * s.fs) < 2, "a half block of the full line"],
-    ["underline", "shape", "line", (s) => Math.abs(s.h - 2) < 0.5 && s.dy > s.chH * 0.85, "the underline ignores the height"],
+    ["underline", "shape", "line", (s) => Math.abs(s.h - 2) < 0.5 && s.dy > s.chH * 0.7, "the underline ignores the height"],
   ];
   for (const [shape, w, h, test, name] of cases) {
     await setPrefs({ cursorThickness: w, cursorHeight: h, cursorBlink: "off" }, { caret: shape });

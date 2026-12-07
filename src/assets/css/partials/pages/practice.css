@@ -475,12 +475,10 @@ html[data-quiz] .tt-quiz[hidden]{display:block;visibility:hidden}
    brass cursor was not tall enough), so the page measures the drawing
    once and sets --dc-k (the cell over the drawing) and
    --dc-t (the drawing's top in the cell), and the drawing spans
-   the plain line cursor's height (--dc-s) from its top
-   (--dc-y). Three classes, so a phone's own margin for the bar
-   cursors (components/typing-surface.css) never takes this one's place. */
-/* On a phone the plain bar cursor is 1.05em tall, and under 480 px it
-   sits .22em lower in a short text (components/typing-surface.css). */
-@media (max-width:479.98px){.tt-text:not(.tt-text--full):not(.tt-text--reader){--dc-y:.22em}}
+   the plain line cursor's height (--dc-s) from its top (--dc-y): both
+   are the letters' own box, from the typing font's measures
+   (--tt-gh and --tt-gt, engine/cursor-fit.js). Three classes, so no
+   shape's own margin takes this one's place. */
 
 /* The results card's letters block (release 201), drawn only by the
    typing test on / and /practice/: here rather than in global.css,

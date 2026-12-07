@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 257 new posts, one feature each, oldest first.
+-- 259 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1579,3 +1579,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-333' AND title = 'Typing without lag' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The cursor rides higher, and Type this page finds your place', 'In a book, your own texts, and the other modes that fill the page, the page now scrolls to keep the cursor''s line just above the middle of the screen, where it used to ride near the bottom. Your eyes stay level, and more of the coming text shows below. On a book''s page, Type this page now starts at the very character where you stopped on that page, as Continue does, even when you were typing a paragraph on its own.', 'live', '["typing-test","library"]', NULL, NULL, 'release-334', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-334' AND title = 'The cursor rides higher, and Type this page finds your place');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-334' AND title = 'The cursor rides higher, and Type this page finds your place' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Cursors that fit every font', 'Every cursor now stands as tall as the letters and lines up with them in every typing font, at every text size and on a phone. The Supply Depot''s drawn cursors, such as the pencil, and the ghost cursor follow the same fit.', 'live', '["typing-test","look-and-sound"]', NULL, NULL, 'release-335', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-335' AND title = 'Cursors that fit every font');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-335' AND title = 'Cursors that fit every font' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

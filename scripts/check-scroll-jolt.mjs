@@ -124,10 +124,11 @@ async function typeAndSample() {
          only; the idle blink is infinite and finish() throws on it. */
       const caretEl = document.querySelector(".tt-caret");
       caretEl.getAnimations().forEach((a) => { if ("transitionProperty" in a) a.finish(); });
+      /* Where the cursor was put: its top less the margin that stands it on the letters (engine/cursor-fit.js). */
       const caret = caretEl.getBoundingClientRect();
       const chars = document.querySelectorAll(".tt-char");
       const prev = chars[idx] ? chars[idx].getBoundingClientRect() : null;
-      return { i: idx + 1, scrollY: window.scrollY, caretTop: caret.top, caretLeft: caret.left,
+      return { i: idx + 1, scrollY: window.scrollY, caretTop: caret.top - (parseFloat(getComputedStyle(caretEl).marginTop) || 0), caretLeft: caret.left,
                prevRight: prev ? prev.right : null, prevTop: prev ? prev.top : null, vh: window.innerHeight };
     }, i));
   }
