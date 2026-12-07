@@ -29,6 +29,15 @@ The papercut sweep's second fix (`plans/quality-wave.md`, 13f, item 2): one name
 - Two faults left by release 323, found by this run: the Stats page's Service section took the id `service-points` (it shared `service` with the guide's Service heading, which `overlay-panels` forbids, since the guide opens over Stats), with the You page's head, the picture menu and `check-service` following it; and `check-xp` now expects the public profile's `service` part, which starts on.
 - The Worker test that credits a week's milestones (`test/service.test.ts`) dated its runs up to 93 minutes back but claimed them for the current week, so it failed in the first hour and a half of every week (first seen Monday, December 7, just after midnight UTC). The clock is now held in the middle of a week for that test.
 - Faults left by my own releases 319 and 323, which this run found: the tour's Leaderboards step pointed at `#lb-controls`, which 319 moved into the board's sheet, and now points at the board's name and Change board (`#lb-boardhead`); and `skyline-guard`, `star-shooter` and `typing-golf` expected the end screen's best line alone, where 323 adds the service sentence after it.
+## Release 328: A door to the workbench (2026-12-07)
+
+The bench of `plans/keyboards.md` ("The workbench": reached "in Your quarters from the bench"). The quarters have no Workshop room yet, so the bench is the desk's Keyboard place.
+
+- The Keyboard place's sheet (`pages/quarters-page.js` `paintSheet`) ends with one link, Build your keyboard, to `/keyboard/`, as the trophy shelf links to the achievements and the library to the book in progress. It shows whether or not the person owns a keyboard, since the workbench is free.
+- The Supply Depot's Keyboards part ends with a quiet row, Build your keyboard, Free, to `/keyboard/` (`src/you-depot.njk`, `#depot-workbench`), as decision 1 of D25 in `plans/wave-quarters.md` asks.
+- The guide's quarters paragraph (`partials/guide/supply-depot.md`) says so.
+- Gates: `quarters` (the sheet's one link), `depot` (the row), `voice`, `no-cut`, `calm`, `changelog`, `public-clean`.
+
 ## Release 327: Partner builds (2026-12-07)
 
 Release K9 of the keyboards plan (`plans/keyboards.md`).
