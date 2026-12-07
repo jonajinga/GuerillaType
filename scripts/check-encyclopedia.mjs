@@ -300,7 +300,7 @@ if (B) {
   chk(new URLSearchParams(await p.evaluate(() => location.search)).get("ch") === "1", "with the first section typed, the whole article opens at the second", await p.evaluate(() => location.search));
   await p.goto(`${B}/read/?eb=${target.id}`, { waitUntil: "load" });
   await p.waitForSelector(".reader__eb", { timeout: 15000 }).catch(() => {});
-  chk(/\d+% typed: .* left at 40 wpm\./.test(await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || "")) && /\d+% typed\./.test(await p.evaluate(() => (document.querySelector("[data-eb-place]") || {}).textContent || "")) && /Go on typing the article/.test(await p.evaluate(() => (document.querySelector("[data-eb-whole]") || {}).textContent || "")), "the article's page shows the progress and goes on from the place", await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || ""));
+  chk(/\d+% typed: .* left at 40 wpm\./.test(await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || "")) && /\d+% typed\./.test(await p.evaluate(() => (document.querySelector("[data-eb-place]") || {}).textContent || "")) && /^Continue$/.test(await p.evaluate(() => (document.querySelector("[data-eb-whole]") || {}).textContent || "")), "the article's page shows the progress, and Continue goes on from the place", await p.evaluate(() => (document.querySelector("[data-eb-progress]") || {}).textContent || ""));
   chk(errors.length === 0, "no script error on these pages", errors.slice(0, 3).join(" | "));
   await browser.close();
 } else console.log("  SKIP  H to J: no BASE_URL (serve _site and set BASE_URL to run the browser half)");

@@ -1,7 +1,7 @@
 ---
-release: 999
+release: 329
 date: 2026-12-07
-order: 1027
+order: 357
 title: "One name for one action"
 labels: [typing-test, lessons, library, compete]
 ---

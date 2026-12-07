@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 170 new posts, one feature each, oldest first.
+-- 171 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1052,8 +1052,14 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-06T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-325' AND title = 'Your rank, sent once' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'One name for one action', 'A button that begins a fresh test now says Start typing everywhere, and a button on a row says Type. A book you have not begun says Start typing, not Continue. Continue shows once you have typed some of it, and on an encyclopedia article as well. A duel or race in your Inbox, and an open duel''s page, say Type, as every other row does.', 'live', '["typing-test","lessons","library","compete"]', NULL, NULL, 'release-999', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-999' AND title = 'One name for one action');
+  SELECT 'ideas', 'Partner keyboards bring their own sound and light', 'A keyboard made with a keyboard maker can come with its own voice and lights, chosen from the ones the site already has. Put it on your desk and your builds use them wherever a build has not chosen its own. The workbench says so in one line, under the build''s name, when the keyboard on your desk is lending its voice or lights. A voice or a light that comes with a keyboard plays with it, so you do not need to buy it separately. The keyboard''s sheet in the Supply Depot says this. What you choose in a build still wins over the keyboard on your desk. Lights follow Lights while you type, and rest when your device asks for less motion.', 'live', '["look-and-sound","profiles"]', NULL, NULL, 'release-327', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-327' AND title = 'Partner keyboards bring their own sound and light');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-999' AND title = 'One name for one action' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-327' AND title = 'Partner keyboards bring their own sound and light' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'One name for one action', 'A button that begins a fresh test now says Start typing everywhere, and a button on a row, or on a card for one lesson or challenge, says Type. A book you have not begun says Type, not Continue. Continue shows once you have typed some of it, and on an encyclopedia article as well. A duel or race in your Inbox, and an open duel''s page, say Type, as every other row does.', 'live', '["typing-test","lessons","library","compete"]', NULL, NULL, 'release-329', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-329' AND title = 'One name for one action');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-329' AND title = 'One name for one action' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
