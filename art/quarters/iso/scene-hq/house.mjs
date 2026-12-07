@@ -24,6 +24,8 @@ import { W, D, S as S0, ROOM_IDS, HOUSE_IDS, ROOM_INFO, ROOMS, roomAt, nearestRo
 import { DECK, deckChair, telescope, lightPost, potPlant, railRun, platformSlab, POST_TOP, CHAIR } from "./deck.mjs";
 import { LAYOUT } from "./layout.mjs";
 import { STAIR, HATCH, treadTop } from "./cellar-plan.mjs";
+import { STEPS } from "./room-hq.mjs";
+import { centerSpec, artSvg, SPOTS as CENTER_SPOTS } from "../centerpiece.mjs";
 import { doorLeaf, leafRects, doorway } from "./doors.mjs";
 import { lantern, LANTERN, switchPost, POST, JAR_SHELF, PEG_BOARD, SIDE_TABLE, SIDE_TOP, GLOBE, GLOBE_H, pedestal, FLAG_STAND, DISPLAY_CASE, clearGlass, CHALK, CHALKBOARD, WALL_CHALK, BOWLS_SPEC } from "./stand-ins.mjs";
 
@@ -89,10 +91,14 @@ const BACK_N = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] };
 export const SWITCH_IDS = ["main", "bunk", "study", "workshop", "hall", "deck", "cellar"];
 export const SWITCH_NAMES = { main: "Main lamp", bunk: "Bunk lantern", study: "Study lamp", workshop: "Workshop lantern", hall: "Hall lights", deck: "Deck lights", cellar: "Cellar lantern" };
 
-export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
+/* Options for the centerpiece design (../centerpiece.mjs; the owner, December 7, 2026), all off by default so the scene
+   is as it was: step, the house at an earlier step (its rooms only, the main room furnished as at headquarters);
+   centerpiece, the art as the main room's centerpiece; art, its frame and pieces ({ frame, pieces: [{ id, href }] }). */
+export function buildHouse({ view = 0, S = S0, pre = "h", step = "hq", centerpiece = false, art = null } = {}) {
   const R = renderer({ view, S, W, D, pre }), pj = proj(view, S);
   const ctx = { view, W, D };
-  const sc = buildRoom("hq", { view, mode: "inside", things: false });
+  const ST_ = STEPS.find((q) => q.id === step), roomIds = step === "hq" ? ROOM_IDS : ST_.rooms.slice();
+  const sc = buildRoom(step, { view, mode: "inside", things: false, centerpiece });
   sc.solids = splitWalls(sc.solids);
 
   /* ---- the shell: finishes, panes, doorway ---- */
@@ -100,6 +106,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const wallKeys = new Set(sc.solids.filter(wallLeaf).map(bbKey));
   const defs = [];
   for (const id of HOUSE_IDS) {
+    if (!roomIds.includes(id)) continue;
     const r = ROOMS[id];
     defs.push(finishScene(sc, { view, S, wall: ROOM_INFO[id].wall, pre: `${pre}${id[0]}${id[1]}`, wallKeys, interior: (x, y) => x > r.x0 && x < r.x1 && y > r.y0 && y < r.y1, roomAt: () => r }));
   }
@@ -108,7 +115,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   const floors = [];
   // the deck: a platform flush with the house floor (boards and a darker skirt) and a lawn patch below its steps
   const deckTone = ["var(--q-floor-wood-hi)", "var(--q-floor-wood)", "var(--q-floor-wood-lo)"];
-  sc.floor.push(box(DECK.x0, DECK.y0, -0.65, DECK.x1 - DECK.x0, DECK.y1 - DECK.y0 - 0.0, 0.45, "woodDark"), platformSlab(deckTone), box(DECK.x0, DECK.lawn.y0, -0.65, DECK.x1 - DECK.x0, DECK.lawn.y1 - DECK.lawn.y0, 0.2, "grass"));
+  if (roomIds.includes("deck")) sc.floor.push(box(DECK.x0, DECK.y0, -0.65, DECK.x1 - DECK.x0, DECK.y1 - DECK.y0 - 0.0, 0.45, "woodDark"), platformSlab(deckTone), box(DECK.x0, DECK.lawn.y0, -0.65, DECK.x1 - DECK.x0, DECK.lawn.y1 - DECK.lawn.y0, 0.2, "grass"));
   for (const s of sc.floor) {
     if (!s.polys || !s.polys.length || !s.polys.some((p) => p.n[2] === 1 && p.mat != null)) continue;
     const cx = (s.bb[0] + s.bb[3]) / 2, cy = (s.bb[1] + s.bb[4]) / 2, rid = roomAt(cx, cy);
@@ -176,7 +183,8 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
 
   // the bookcase on the north wall, the radio on it
   const bcShown = solid("bookcase", dr(HERO.library, 0.3, 0.02, 0), { back: "N" });
-  if (!cutIds.has("bookcase")) add("radio", dr(PROPS.radio, 0.62, 0.1, 0, { z: 1.2 }), { shadow: "top" });
+  // with the centerpiece the radio stands at the bookcase's west end, clear of the frame's foot
+  if (!cutIds.has("bookcase")) add("radio", dr(PROPS.radio, centerpiece ? 0.32 : 0.62, 0.1, 0, { z: 1.2 }), { shadow: "top" });
   // the stove in the north-east corner, its pipe on up to the roof line
   const stove = floorThing("floor-stove", LAYOUT.stove.x, LAYOUT.stove.y, "S");
   tag(stove, "on-main flame", (p) => p && Array.isArray(p.mat) && /var\(--vb-(marigold|pumpkin|lit)\)/.test(p.mat[0]));
@@ -206,11 +214,19 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   solid("stool", stoolNode, { round: true });
   seat.stool = stoolNode;
   // on the walls: a picture over the bookcase, a clock, curtains at the window
-  add("picture", hang(PROPS.picture, MR, "N", 0.55, 1.75, { z: 1.75 }), { shadow: "wall" });
+  const spot = centerpiece && CENTER_SPOTS[step];
+  if (!spot) add("picture", hang(PROPS.picture, MR, "N", 0.55, 1.75, { z: 1.75 }), { shadow: "wall" });
+  else {
+    // the centerpiece over the desk, where the picture and the back window were; the art laid on the wall behind the frame, the light's wash over it
+    const cs = centerSpec(art && art.frame), node = hang(cs, MR, spot.side, spot.a0, spot.z);
+    if (node) add("centerpiece", node, { shadow: "wall", frame: cs.frame, ...artSvg({ pj, pre, num: R.num, frame: cs.frame, a0: spot.a0, z: spot.z, y0: MR.y0, pieces: (art && art.pieces) || [] }) });
+  }
   if (LAYOUT.chalkTry) { const T = LAYOUT.chalkTry; add("chalkwall", hang(WALL_CHALK, MR, T.side, T.a0, T.z ?? 1.45), { shadow: "wall" }); }
   add("clock", hang(WALL_THINGS.clock, MR, "N", 3.45, 1.7), { shadow: "wall" });
   add("curtains-main", hang(WINDOW_THINGS.curtains, MR, "E", 2.3, 0), { shadow: "wall" });
-  add("curtains-main-n", hang(WINDOW_THINGS.curtains, MR, "N", 1.9, 0), { shadow: "wall" });
+  // the back window's curtains go with it: to the south wall from the Hut to the Lodge, and away at headquarters (room-hq.mjs openingsFor)
+  if (!centerpiece) add("curtains-main-n", hang(WINDOW_THINGS.curtains, MR, "N", 1.9, 0), { shadow: "wall" });
+  else if (step !== "hq") add("curtains-main-s", hang(WINDOW_THINGS.curtains, MR, "S", 3.3, 0), { shadow: "wall" });
 
   /* ===== bunk room ===== */
   const BR = ROOMS.bunk;
@@ -328,6 +344,7 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
   /* ===== the doors: a leaf hinged at one jamb, open, standing square to the wall in the room it swings into ===== */
   const doorInfo = {};
   for (const D of DOORS) {
+    if (!roomIds.includes(D.a) || (D.b && !roomIds.includes(D.b))) continue;
     const w = doorway(D), mid = w.vertical ? [w.mid, (w.a0 + w.a1) / 2] : [(w.a0 + w.a1) / 2, w.mid];
     const stands = doorStands(D), into = roomAt(mid[0] + D.into[0] * 0.6, mid[1] + D.into[1] * 0.6) || "main";
     /* where the wall is cut the leaf is not drawn at all: the gap in the low wall, the stone sill flat in it and the two jamb
@@ -338,12 +355,17 @@ export function buildHouse({ view = 0, S = S0, pre = "h" } = {}) {
 
   // glass is clear: trophies show through
   for (const q of nodes) clearGlass(q.node);
+  // an earlier step has only its own rooms: what stands in the others, and their lights, go
+  if (step !== "hq") {
+    for (let i = nodes.length - 1; i >= 0; i--) if (!roomIds.includes(nodes[i].room)) nodes.splice(i, 1);
+    for (const k of Object.keys(lights)) if (!roomIds.includes(k)) delete lights[k];
+  }
 
   /* ---- the figures' static places: the seated gorilla at the desk and the dog in its bed ---- */
   extras.seat = seat;
   const nav = { obstacles };
   /* where a room's task is done (world), and the spot the dog lies down */
-  return { view, S, R, pj, ctx, pre, sc, doorInfo, cutIds, shell: { defs, floors, standing, low, panes, holes, wallBoxes }, nodes, seat, lights, targets, extras, nav, standingAt };
+  return { view, S, R, pj, ctx, pre, sc, step, roomIds, doorInfo, cutIds, shell: { defs, floors, standing, low, panes, holes, wallBoxes }, nodes, seat, lights, targets, extras, nav, standingAt };
 
   /* ---- the desk's computer and stool for this view ----
      The seated pose puts the fingertips on the keys with the hip a fixed screen distance to the left of the keyboard

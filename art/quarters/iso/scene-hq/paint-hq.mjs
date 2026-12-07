@@ -46,6 +46,8 @@ const BAND = { x0: -3.6, x1: 0.15, y0: 4.0, y1: 7.6 };
 
 export function paintHouse(h, o = {}) {
   const { R, shell, nodes, pre, pj, view, S } = h, n = R.num;
+  // the rooms this house has (an earlier step has fewer: buildHouse's step option)
+  const RIDS = h.roomIds || ROOM_IDS, has = (id) => RIDS.includes(id);
   const defs = [R.filters(), RIM_DEFS, dimFilters(pre)];
   const P = (pts) => pts.map((q) => q.map(n).join(" ")).join("L");
   const poly = (pts) => `M${P(pts)}Z`;
@@ -85,7 +87,7 @@ export function paintHouse(h, o = {}) {
 
   /* 3. the soft dark along the foot of every standing wall, on the floor */
   let ao = "";
-  for (const id of ROOM_IDS) {
+  for (const id of RIDS) {
     const r = ROOMS[id], t = 0.55;
     const sides = [["N", [r.x0, r.y0], [r.x1, r.y0], [0, t], (m) => [(r.x0 + r.x1) / 2, r.y0 - 0.12, m]], ["S", [r.x0, r.y1], [r.x1, r.y1], [0, -t], (m) => [(r.x0 + r.x1) / 2, r.y1 + 0.12, m]],
       ["W", [r.x0, r.y0], [r.x0, r.y1], [t, 0], (m) => [r.x0 - 0.12, (r.y0 + r.y1) / 2, m]], ["E", [r.x1, r.y0], [r.x1, r.y1], [-t, 0], (m) => [r.x1 + 0.12, (r.y0 + r.y1) / 2, m]]];
@@ -120,7 +122,7 @@ export function paintHouse(h, o = {}) {
     const [lx, ly] = dirW(1, 0.62, view), nrm = alongX ? [0, 1] : [1, 0];
     for (const sg of [1, -1]) {
       const px = alongX ? (a0 + a1) / 2 : c + sg * 0.3, py = alongX ? c + sg * 0.3 : (a0 + a1) / 2, rid = roomAt(px, py);
-      if (!rid) continue;
+      if (!rid || !has(rid)) continue;
       // the light travels along (lx, ly); it enters the room when it moves toward the room's side of the wall
       if (!((lx * nrm[0] + ly * nrm[1]) * sg < 0)) continue;
       const q = [[a0, z1], [a1, z1], [a1, z0], [a0, z0]].map(([a, z]) => { const t = z / 0.95, [x, y] = alongX ? [a, c] : [c, a]; return pj(x + lx * t, y + ly * t, 0); });
@@ -142,7 +144,7 @@ export function paintHouse(h, o = {}) {
 
   /* 6. string lights in the trophy hall, along the tops of whichever of its walls stand in this view */
   let strings = "", stringGlow = "", deckString = null;
-  {
+  if (has("hall")) {
     const r = ROOMS.hall, sides = [["N", [r.x0 + 0.1, r.y0 + 0.04], [r.x1 - 0.1, r.y0 + 0.04]], ["S", [r.x0 + 0.1, r.y1 - 0.04], [r.x1 - 0.1, r.y1 - 0.04]], ["W", [r.x0 + 0.04, r.y0 + 0.1], [r.x0 + 0.04, r.y1 - 0.1]], ["E", [r.x1 - 0.04, r.y0 + 0.1], [r.x1 - 0.04, r.y1 - 0.1]]];
     const COLORS = ["sx-bulb", "vb-rose-hi", "vb-water-hi", "vb-marigold-hi", "vb-moss-hi"];
     let bulbN = 0, wire = "", zTop = 2.84, sag = 0.1;
@@ -166,7 +168,7 @@ export function paintHouse(h, o = {}) {
     stringGlow = clipped("hall", "", stringGlow);
   }
   /* the deck's string: one loop of wire from post to post, a bulb every third of a square, and its light on the boards */
-  {
+  if (has("deck")) {
     const { a, b } = h.extras.deckStrings, K = 16, NB = 8, sag = 0.2, zAt = (t) => a[2] - sag * 4 * t * (1 - t);
     const pt = (t) => pj(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, zAt(t));
     const wire = "M" + Array.from({ length: K + 1 }, (_, k) => pt(k / K).map(n).join(" ")).join("L");
@@ -224,7 +226,7 @@ export function paintHouse(h, o = {}) {
     if (q.shadow === "wall") pre2 += R.wallShadow(d.under);
     const idAttr = q.sprite ? "" : ` data-id="${q.id}"`;
     if (q.sprite) things += d.svg.replace(/^<g /, `<g data-room="${q.room}" data-bb="${bbAttr(q.bb)}" `);
-    else { const fb = fadeBoxes(q.node, q.bb); things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}"${fb ? ` data-fb="${fb}"` : ""}>${pre2}${d.svg}${q.id === "chalkboard" ? chalkText(h) : ""}</g>`; }
+    else { const fb = fadeBoxes(q.node, q.bb); things += `<g class="${rmc(q.room)}"${idAttr} data-room="${q.room}" data-bb="${bbAttr(q.bb)}"${fb ? ` data-fb="${fb}"` : ""}>${pre2}${q.under || ""}${d.svg}${q.over || ""}${q.id === "chalkboard" ? chalkText(h) : ""}</g>`; }
   }
   flushWalls();
 

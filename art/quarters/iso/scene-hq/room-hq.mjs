@@ -63,6 +63,17 @@ const OPENINGS = [
   D_(1.75, 3, 4, 4.25, 4), W_(5, 5.25, 5.1, 6.3, 4), W_(1.9, 3.1, 7.25, 7.5, 4), // trophy hall
   D_(-0.25, 0, 5, 6.25, 4, { glazed: true }), // the glazed door from the trophy hall onto the deck
 ];
+/* The centerpiece (../centerpiece.mjs): the art on the main room's north wall is centered over the desk, where the
+   back window was. With it the back window leaves the north wall: from the Hut to the Lodge it moves to the south
+   wall, over the dog's bed; at headquarters the south wall is the trophy hall's, so the main room keeps its east
+   window only. Without the option the openings are as they were. */
+export const BACK_WINDOW = 2, SOUTH_WINDOW = W_(3.3, 4.5, 4, 4.25);
+export function openingsFor(st, { centerpiece = false } = {}) {
+  if (!centerpiece) return OPENINGS;
+  const out = OPENINGS.filter((o, k) => k !== BACK_WINDOW);
+  if (st.id !== "hq") out.splice(BACK_WINDOW, 0, SOUTH_WINDOW);
+  return out;
+}
 
 /* ---- floors ---------------------------------------------------------- */
 const floorMat = (k) => FLOOR_MAT[k];
@@ -117,8 +128,8 @@ function nearCell(p, i, j, view) {
 }
 const isInner = (p, i, j) => (p.at(i + 1, j) >= 0 && p.at(i - 1, j) >= 0) || (p.at(i, j + 1) >= 0 && p.at(i, j - 1) >= 0);
 
-function houseWalls(st, p, view, mode) {
-  const out = [], open = OPENINGS.map((o, k) => ({ ...o, id: k })).filter((o) => o.from <= STEPS.indexOf(st));
+function houseWalls(st, p, view, mode, opts = {}) {
+  const out = [], open = openingsFor(st, opts).map((o, k) => ({ ...o, id: k })).filter((o) => o.from <= STEPS.indexOf(st));
   const key = new Array(p.nx * p.ny).fill(null), meta = new Map();
   const oAt = (i, j) => open.find((o) => { const x = p.minX + (i + 0.5) * G, y = p.minY + (j + 0.5) * G; return x > o.x0 && x < o.x1 && y > o.y0 && y < o.y1; });
   for (let j = 0; j < p.ny; j++) for (let i = 0; i < p.nx; i++) {
@@ -285,7 +296,7 @@ function tentShell(rm, view, mode, mat) {
 }
 
 /* ---- put it together ----------------------------------------------- */
-export function buildRoom(stepId, { view = 0, mode = "inside", things = true } = {}) {
+export function buildRoom(stepId, { view = 0, mode = "inside", things = true, centerpiece = false } = {}) {
   const st = STEPS.find((s) => s.id === stepId), { W, D } = st, rm = { W, D };
   const sc = { W, D, name: st.name, floor: [], back: [], ground: [], solids: [] };
   if (st.tent) {
@@ -303,7 +314,7 @@ export function buildRoom(stepId, { view = 0, mode = "inside", things = true } =
   sc.plan = st.rooms.map((id) => ROOMS[id]);
   if (st.id === "hq" && mode === "outside") sc.floor.push(box(-3.25, 4.25, -0.2, 3, 3.25, 0.2, "grass")); // the courtyard (inside, the deck is laid there: house.mjs)
   for (const r of p.rooms) sc.floor.push(roomFloor(r));
-  sc.solids.push(...houseWalls(st, p, view, mode));
+  sc.solids.push(...houseWalls(st, p, view, mode, { centerpiece }));
   if (mode === "outside") { sc.solids.push(...houseRoofs(st, p)); sc.autoGround = true; }
   else {
     // the occlusion where a standing (far) wall meets the floor: a band on the floor and one up the wall

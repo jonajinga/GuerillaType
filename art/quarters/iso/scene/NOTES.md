@@ -125,3 +125,9 @@ An inner line is therefore never as heavy as an outline. The audit's "grey web" 
 
 13. **Desk height. Closed (round 6, December 5, 2026).** The furniture is now built to the gorilla's scale. `kit.mjs` exports `DESK_TOP` (0.60), `TABLE_TOP` (0.62), `SEAT_TOP` (0.30) and `DESK_SURFACE` (0.606, where things on the desk stand); the desk, the old `things.mjs` desk, the workbench, the armchair, the desk things and the scene all read them. The body and its seat were not changed.
 14. **Seated pose. Closed for the scene (round 6).** `deskPose(dz, raise)` still lives in `figures.mjs`, but both numbers now come from the furniture: `dz` from the stool's seat (`STOOL.seat`, which is `SEAT_TOP`) and `raise` from the key height (`KEY_TOP` in `inside.mjs`). The body does not need a `seatHeight` option for this scene.
+
+## The art as the centerpiece (December 7, 2026)
+
+A design for the main room's Art place at twice today's size, centered over the desk with a picture light, is in
+`../scene-hq/NOTES.md` (section "The art as the main room's centerpiece"), with its board (`../centerpiece-board.png`) and
+check (`../centerpiece-check.mjs`). This scene (the Bungalow's stills) is unchanged.

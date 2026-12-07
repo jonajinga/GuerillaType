@@ -370,3 +370,76 @@ a dim filter. Fixes tried (a cached fade sample, `feColorMatrix` for the filter)
 The plank slab is gone: a strip 0.1 high and 0.14 deep (about a wall's cut top) runs along each far wall at the beams' height, with the joist ends under it and the stairwell left open. The tops of
 the jar shelves and the shelf on the wall show in full in all four views, by day and at night. Cellar 404 / 409 / 364 / 356 elements; house 1,539 / 1,503 / 1,454 / 1,512. Check 13 does not measure the ceiling.
 The doorway step check now judges a step by the time since the position last changed (at most 1.25 times the walking speed plus 0.02) and fails a planted jump of 0.15.
+
+## The art as the main room's centerpiece (design, December 7, 2026)
+
+The owner, December 7, 2026: "I'd like the art frame/piece to be a main centerpiece." A design only: the site is not changed.
+Every option below is off by default, so the scene, its stills and its page are as they were (the four views' drawings are
+byte for byte the same).
+
+    node art/quarters/iso/centerpiece-board.mjs   # centerpiece-board.html and .png (stills in centerpiece-stills/, kept out of git)
+    node art/quarters/iso/centerpiece-check.mjs   # PASS or the failures
+
+| file | what it is |
+| --- | --- |
+| `../centerpiece.mjs` | the size and place, the six frames at the new size, the picture light, and the art laid on the wall's plane |
+| `../centerpiece-scene.mjs` | the house at a step with or without it, and one standalone SVG for a page and a time |
+| `house.mjs` | `buildHouse({ step, centerpiece, art })`: an earlier step (its rooms only), and the centerpiece in place of the picture |
+| `room-hq.mjs` | `buildRoom(step, { centerpiece })` and `openingsFor`: the back window moves |
+| `paint-hq.mjs` | a thing may carry SVG drawn under and over it (`under`, `over`); the hall's and the deck's lights only where the house has them |
+
+**Size.** 2.0 by 1.4 floor squares, with the frame. Today's picture is 1.0 by 0.74 (and the flat Art place 46 by 35 in a
+400-wide room): twice as wide and twice as tall, four times the face. A picture light hangs above it: a wall plate, an arm
+and a brass shade 0.92 wide, standing 0.22 out, its foot 0.11 over the frame. Seen from above, the shade's front edge falls
+on the frame's top rail and never over the art.
+
+**Position.** On the main room's north wall, the wall that stands in view 0, centered over the desk (the room's focus: the
+desk stands free in the middle; the stove is in a corner). x 1.05 to 3.05, the desk's middle at 2.05; foot at 1.35, top at
+2.75; the light's top at 2.94, under the wall's top at 3.0. The same at every step from the Hut (2) to headquarters (5),
+since the main room is the same room at each. The Tent (1) has no wall for it, its sides being sloped canvas: it keeps
+today's behavior, with no Art place.
+
+**The four views.** The north wall stands in views 0 and 3. In views 1 and 2 it is the near wall, cut to a sill, and a cut
+wall carries nothing (the scene's rule for every wall thing), so the centerpiece is not drawn there. It sorts with the
+things like any wall thing, one box from the wall to the shade's front.
+
+**What moved.**
+
+- The back window (north wall, x 1.9 to 3.1) leaves the north wall. From the Hut to the Lodge it moves to the south wall,
+  x 3.3 to 4.5, over the dog's bed. At headquarters the south wall is the trophy hall's, so it goes: the main room keeps its
+  east window only.
+- Its curtains go with it (to the south wall, and away at headquarters). The scene draws no curtains today in any case: the
+  test for a standing wall meets the window's own opening (`hang`, spec.window); that is unchanged.
+- The radio on the bookcase moves 0.3 west (x 0.62 to 0.32), clear of the frame's foot.
+- Today's picture over the bookcase is replaced by the centerpiece. The clock (x 3.45 to 4.35) and the stove and its pipe
+  (from x 3.84) are clear of it and stay.
+
+**The frames.** The six of the site's list (Q.FRAMES), each with the flat drawing's widths scaled from 46 wide to 2.0
+squares: an outer rail at full depth and an inner step a little lower, so the one light gives a lit top and shaded inner
+sides. Bamboo has its nodes and a cord at each corner; dark oak two marks of grain; black lacquer a red line round the
+opening and a gloss on the top rail; the museum frame a cream mat; the gilt frame a third, finer step and a gold boss at each
+corner. The art fills the opening (1.44 by 0.84 in the museum frame, up to 1.72 by 1.12 in the plain wood one).
+
+**The art.** One of the site's background pictures as an `<image>` laid on the wall's plane by a matrix from the view,
+cut to fill the opening (`preserveAspectRatio` slice), so a piece of any shape fits. With several pieces each is a layer, the
+last on top, the others hidden; the page shows one at a time and the art takes turns without a fade, as today.
+
+**Light.** By day the shade is plain brass and nothing glows. At dusk and night (`not-day`) its lip is lit, a soft warm wash
+falls down the wall and over the art (blurred, screen-blended, drawn on the wall's plane), and the art falls into a little
+shade toward its foot.
+
+**Element counts** (the house with the gorilla and the dog):
+
+| | view 0 today | view 0 with it | views 0 to 3 with it, the most of the six frames |
+| --- | --- | --- | --- |
+| Hut | 652 | 662 | |
+| Bungalow | 878 | 888 | |
+| Lodge | 1,109 | 1,117 | |
+| Field headquarters | 1,539 | 1,540 (wood) | 1,545 / 1,493 / 1,446 / 1,526 (budget 1,600) |
+
+**Open questions, with a recommendation.**
+
+1. Views 1 and 2 show no art, because the north wall is cut there. Recommended: keep the scene's rule (a cut wall carries
+   nothing). A copy on another wall would make two pictures of one piece.
+2. Headquarters loses the main room's back window. Recommended: accept it; the east window and the lamp light the room, and
+   the outside drawing (outside-hq.mjs) should drop that window too when this is wired.
