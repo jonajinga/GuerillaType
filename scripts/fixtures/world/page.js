@@ -16,6 +16,8 @@ performance.mark("world:start");
 const scene = await openScene({
   canvas, tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: cfg.view, layout: cfg.layout,
   walker: cfg.walker, box: [innerWidth - 16, innerHeight - 16], mode, lazy: q.get("lazy") !== "0",
+  /* under 700 px the walker's room fills the screen and the camera follows (?camera= sets it) */
+  camera: q.get("camera") || (innerWidth < 700 ? "room" : "house"),
 });
 performance.mark("world:painted");
 
@@ -47,6 +49,7 @@ function frame(now) {
     if (auto) { auto.frames.push(now); auto.dist += moved ? 1 : 0; auto.seen.add(scene.walker.gait.pose); auto.seen.add(scene.walker.gait.facing); }
   }
   else scene.rest();
+  if (scene.follow(dt, { reduced: reduced() })) W.camMoves = (W.camMoves || 0) + 1;
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -59,9 +62,13 @@ W.walk = (ms, dir = [1, 0]) => new Promise((ok) => {
     const f = auto.frames, gaps = f.slice(1).map((v, i) => v - f[i]);
     ok({ frames: f.length, worst: Math.max(0, ...gaps), over50: gaps.filter((g) => g > 50).length, layerPaints: (scene.t.layerPaints || 0) - paints, from, to: [w.x, w.y], movedFrames: auto.dist, seen: [...auto.seen].sort() });
     auto = null;
+    scene.rest(); // at once, not on the next frame, so the gate reads the gorilla standing
   }, ms);
 });
 W.where = () => [w.x, w.y];
+/* the walker put down somewhere at once, as a tap on a far square will */
+W.jumpTo = (x, y) => { w.x = x; w.y = y; scene.moveWalker(x, y); };
+W.camera = () => ({ follows: scene.follows, at: scene.camera(), size: scene.size, frame: scene.frame.slice(), S: scene.S });
 W.gait = () => ({ ...scene.walker.gait });
 W.walkerRoom = () => scene.walkerRoom();
 
@@ -76,7 +83,7 @@ W.middles = () => {
   return scene.items.map((it) => {
     const [x, y] = scene.screenOf((it.bb[0] + it.bb[3]) / 2, (it.bb[1] + it.bb[4]) / 2, (it.bb[2] + it.bb[5]) / 2);
     const h = scene.hitAt(x, y);
-    return { key: it.key, id: it.id, x: x + r.left, y: y + r.top, found: !!(h.thing && h.thing.key === it.key) };
+    return { key: it.key, id: it.id, x: x + r.left, y: y + r.top, on: x >= 0 && y >= 0 && x < r.width && y < r.height, found: !!(h.thing && h.thing.key === it.key) };
   });
 };
 W.squarePoint = (room, i, j) => { const r = canvas.getBoundingClientRect(), rm = scene.grid.rooms.find((x) => x.id === room), [x, y] = scene.screenOf(rm.x0 + (i + 0.5) * 0.5, rm.y0 + (j + 0.5) * 0.5, 0); return { x: x + r.left, y: y + r.top }; };

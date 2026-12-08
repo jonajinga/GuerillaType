@@ -357,16 +357,27 @@ try {
     const walk = await page.evaluate(() => window.__world.walk(3000));
     if (SHOTS) { await page.evaluate(() => window.__world.walk(700, [0, 1])); await page.screenshot({ path: join(SHOTS, `world-${vw}-walking.png`) }); }
     chk(["walk1", "walk2", "front", "backTurned"].every((x) => walk.seen.includes(x)) && (await page.evaluate(() => window.__world.gait().pose)) === "idle", "the gorilla steps, turns with the way it goes, and stands when it stops", walk.seen.join(" "));
+    if (vw < 700) {
+      /* a narrow screen: the walker's room fills it, and the camera keeps the gorilla in sight */
+      const cam = await page.evaluate(() => window.__world.camera()), wp = await page.evaluate(() => window.__world.walkerPoint());
+      const cv = await page.evaluate(() => { const r = document.getElementById("world").getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; });
+      const house = await open(ctx, "/world-gate/?lazy=0&camera=house", false), hs = await house.evaluate(() => window.__world.S);
+      await house.close();
+      const moves = await page.evaluate(() => window.__world.camMoves || 0);
+      chk(cam.follows && cam.S >= 1.8 * hs && moves > 5 && wp.x > cv[0] && wp.x < cv[0] + cv[2] && wp.y > cv[1] && wp.y < cv[1] + cv[3], "under 700 px the walker's room fills the screen, and the camera follows the gorilla as it walks", `S ${cam.S} against ${hs} for the whole house; it moved on ${moves} frames; the canvas ${cam.size.map(Math.round).join(" by ")}`);
+    }
     chk(walk.frames > 60 && walk.worst <= LIMIT.frame && walk.movedFrames > 30, `walking 3 s: no frame more than ${LIMIT.frame} ms after the last`, `${walk.frames} frames, worst ${r1(walk.worst)} ms, the layers painted again ${walk.layerPaints} times`);
     /* a press */
     const mids = await page.evaluate(() => window.__world.middles());
     const found = mids.filter((m) => m.found);
     chk(found.length >= 0.6 * mids.length, "a press at a thing's middle finds that thing, unless another stands in front", `${found.length} of ${mids.length}`);
-    const pick = found[Math.floor(found.length / 2)];
+    const seen = found.filter((m) => m.on), pick = seen[Math.floor(seen.length / 2)];
     await page.mouse.click(pick.x, pick.y);
     let press = await page.evaluate(() => window.__world.press);
     chk(press && press.thing && press.thing.key === pick.key, "a real press on the canvas finds the thing under it", press && press.thing ? press.thing.id : "nothing");
-    const hall = cat.grids[STEP].rooms[4], sp = await page.evaluate(([room, i, j]) => window.__world.squarePoint(room, i, j), [hall.id, 2, Math.floor(hall.ny / 2)]);
+    /* a square of the hall, or with the camera on one room, a square of the walker's room two from the walker's */
+    const cam0 = await page.evaluate(() => window.__world.camera());
+    const hall = cam0.follows ? cat.grids[STEP].rooms.find((r) => r.id === "main") : cat.grids[STEP].rooms[4], sp = await page.evaluate(([room, i, j]) => window.__world.squarePoint(room, i, j), [hall.id, 2, Math.floor(hall.ny / 2)]);
     await page.mouse.click(sp.x, sp.y);
     press = await page.evaluate(() => window.__world.press);
     chk(press && press.square && press.square.room === hall.id && press.square.i === 2 && press.square.j === Math.floor(hall.ny / 2), "a press on the floor finds the square under it", JSON.stringify(press && press.square));
@@ -427,6 +438,18 @@ try {
     const b = await page.evaluate(() => window.__world.where());
     chk(near(b[0] - a[0], 0.5, 1e-6) && near(b[1], a[1]), "with reduced motion, a press moves the walker one square", `${a.map(r1)} to ${b.map(r1)}`);
     await ctx.close();
+    /* on a narrow screen the camera jumps, never glides: still while the gorilla is well inside, then at once to center it */
+    const nctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "reduce" });
+    const np = await open(nctx, "/world-gate/?lazy=0", false), c0 = await np.evaluate(() => window.__world.camera().at);
+    const hops = [];
+    for (let n = 0; n < 8; n++) { await np.keyboard.press("ArrowRight"); await np.waitForTimeout(120); hops.push(await np.evaluate(() => window.__world.camMoves || 0)); }
+    const far = cat.grids[STEP].rooms.find((r) => r.id === "hall"), before = hops[hops.length - 1];
+    await np.evaluate(([x, y]) => window.__world.jumpTo(x, y), [(far.x0 + far.x1) / 2, (far.y0 + far.y1) / 2]);
+    await np.waitForTimeout(300);
+    const c1 = await np.evaluate(() => window.__world.camera().at), wp = await np.evaluate(() => window.__world.walkerPoint()), after = await np.evaluate(() => window.__world.camMoves || 0);
+    const box = await np.evaluate(() => window.__world.camera().size);
+    chk(before <= 2 && after - before === 1 && Math.abs(wp.x - 8 - box[0] / 2) < box[0] * 0.2, "with reduced motion the camera jumps, never glides: one move to the gorilla when it leaves the middle", `${c0.map(r1)} to ${c1.map(r1)}: ${before} moves walking, ${after - before} for the hall`);
+    await nctx.close();
   }
   chk(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));
 } finally {

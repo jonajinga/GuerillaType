@@ -17,12 +17,14 @@ import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./p
 import { SQ, squareAt, roomOf } from "./grid.js";
 import { spotOf } from "./layout.js";
 import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
-import { project, unproject, houseFrame, originOf } from "../quarters/iso/camera.js";
+import { project, unproject, houseFrame, roomFrames, originOf } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
 import { makeGorilla, createGait, stepGait, restGait, sitGait } from "./gorilla.js";
 
 /* how strongly the gorilla shows through what stands in front of it */
 const THROUGH = 0.35;
+/* the camera on a room: the closest it comes (pixels a unit), and how fast it catches up with the gorilla (a second) */
+const S_MAX = 72, FOLLOW = 5;
 const now = () => performance.now();
 const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r; });
 const getJson = (url) => get(url).then((r) => r.json());
@@ -70,6 +72,8 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      box              [width, height] in CSS pixels the scene is fitted into
      mode, time       "light" or "dark" (the theme's), and "day", "dusk", "night" or a Date
      lazy             paint the walker's room first (true)
+     camera           "house" (the whole house fits the box, the default), "room" (the walker's room fills it, and the
+                      camera follows the walker: on a narrow screen), or a room's id (that room fills it)
      early            what fetchBaked returned, when the page asked early */
 export async function openScene(o) {
   const t = { start: now() };
@@ -81,15 +85,26 @@ export async function openScene(o) {
   const cat = await early.catalog;
   t.catalog = now() - t.start;
   const grid = cat.grids[step], { W, D } = originOf(step);
-  const f0 = houseFrame(step, view, BAKE_S), fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
+  const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
+  /* the camera: the whole house fitted, or one room filling the box with the rest of the house past its edges */
+  const camRoom = !o.camera || o.camera === "house" ? null : o.camera === "room" ? (squareAt(grid, wpos.x, wpos.y) || { room: grid.rooms[0].id }).room : o.camera;
+  const f0 = houseFrame(step, view, BAKE_S);
+  let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
+  const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
+  if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
   const S = Math.round(BAKE_S * fit * 100) / 100, k = S / BAKE_S, frame = houseFrame(step, view, S);
   const pj = project(step, view, S), unpj = unproject(step, view, S);
   const at = (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0], p[1] - frame[1]]; };
   const streaks = S >= STREAK_S;
-  canvas.width = Math.round(frame[2] * dpr); canvas.height = Math.round(frame[3] * dpr);
-  canvas.style.width = `${frame[2]}px`; canvas.style.height = `${frame[3]}px`;
+  /* what shows: the whole frame, or the box over part of it, moved by cam (the frame's point at the box's corner) */
+  const vw = rf0 ? Math.min(box[0], frame[2]) : frame[2], vh = rf0 ? Math.min(box[1], frame[3]) : frame[3];
+  const cam = [0, 0], camMax = [Math.max(0, frame[2] - vw), Math.max(0, frame[3] - vh)];
+  const clampCam = (x, y) => [Math.round(Math.max(0, Math.min(camMax[0], x)) * dpr) / dpr, Math.round(Math.max(0, Math.min(camMax[1], y)) * dpr) / dpr];
+  if (rf0) { const rf = roomFrames(step, view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
+  canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
+  canvas.style.width = `${vw}px`; canvas.style.height = `${vh}px`;
   const ctx = canvas.getContext("2d");
-  const layer = () => { const c = new OffscreenCanvas(canvas.width, canvas.height); return { c, x: c.getContext("2d") }; };
+  const layer = () => { const c = new OffscreenCanvas(Math.round(frame[2] * dpr), Math.round(frame[3] * dpr)); return { c, x: c.getContext("2d") }; };
   const backL = layer(), frontL = layer();
   for (const x of [ctx, backL.x, frontL.x]) x.setTransform(dpr, 0, 0, dpr, 0, 0);
 
@@ -131,7 +146,6 @@ export async function openScene(o) {
     const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
     items.push({ key: e.key ?? `${e.id}@${items.length}`, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, sprite: null });
   }
-  const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
   const walker = { key: "walker", id: "gorilla", r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null, gait: createGait() };
   /* the gorilla's pictures, in the theme's ink and paper (made again for a new theme) */
   let gorilla = null;
@@ -184,7 +198,8 @@ export async function openScene(o) {
   function paintShell() {
     patterns = patternsOf(shell, { color: tileColor, k, dpr });
     boxes = new Map([["hsky", shell.sky.map((v) => color(v) || "#cfe6ee")]]);
-    const b = shell.b, c = new OffscreenCanvas(canvas.width, canvas.height);
+    const b = shell.b;
+    const c = new OffscreenCanvas(backL.c.width, backL.c.height);
     paint(b, { ...optsOf(), into: { canvas: c, x: c.getContext("2d"), dx: (b.vx - frame[0]) * dpr, dy: (b.vy - frame[1]) * dpr } });
     if (shellBmp) shellBmp.close();
     shellBmp = c.transferToImageBitmap();
@@ -231,12 +246,14 @@ export async function openScene(o) {
     return true;
   }
   function draw() {
-    ctx.clearRect(0, 0, frame[2], frame[3]);
-    ctx.drawImage(backL.c, 0, 0, frame[2], frame[3]);
+    ctx.setTransform(dpr, 0, 0, dpr, -cam[0] * dpr, -cam[1] * dpr);
+    ctx.clearRect(cam[0], cam[1], vw, vh);
+    const shown = (l) => ctx.drawImage(l.c, cam[0] * dpr, cam[1] * dpr, vw * dpr, vh * dpr, cam[0], cam[1], vw, vh);
+    shown(backL);
     dress();
-    if (!walker.sprite) { ctx.drawImage(frontL.c, 0, 0, frame[2], frame[3]); return; }
+    if (!walker.sprite) { shown(frontL); return; }
     place(walker); blit(ctx, walker);
-    ctx.drawImage(frontL.c, 0, 0, frame[2], frame[3]);
+    shown(frontL);
     /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
     const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
     const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
@@ -291,7 +308,8 @@ export async function openScene(o) {
     const ix = Math.floor(px * dpr), iy = Math.floor(py * dpr);
     return ix < 0 || iy < 0 || ix >= m.width || iy >= m.height ? 0 : m.data[(iy * m.width + ix) * 4 + 3];
   }
-  function hitAt(mx, my) {
+  function hitAt(vx, vy) {
+    const mx = vx + cam[0], my = vy + cam[1];
     const [wx, wy] = unpj(mx + frame[0], my + frame[1], 0), sq = squareAt(grid, wx, wy);
     const stack = [...split.front].reverse().concat([walker], [...split.back].reverse(), [...grounds].reverse());
     let hit = null;
@@ -306,14 +324,34 @@ export async function openScene(o) {
   }
 
   return {
-    t, S, frame, grid, catalog: cat, items, walker, done,
+    t, S, frame, grid, size: [vw, vh], catalog: cat, items, walker, done,
     /* the walker moved: the layers are painted again only when what is in front of it changed */
     moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
     /* the gorilla stopped: it stands; or it sits to type at the desk */
     rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); draw(); },
     sit() { sitGait(walker.gait); draw(); },
     /* the screen point (CSS pixels on the canvas) of a world point */
-    screenOf: (x, y, z = 0) => at(x, y, z),
+    screenOf: (x, y, z = 0) => { const p = at(x, y, z); return [p[0] - cam[0], p[1] - cam[1]]; },
+    /* the camera: whether it moves at all (a room fills the box), and a step toward the gorilla, dt seconds after the last.
+       It glides, or with reduced motion jumps once the gorilla nears the box's edge. Returns whether it moved. */
+    follows: !!rf0,
+    follow(dt, { reduced = false } = {}) {
+      if (!rf0) return false;
+      const [px, py] = at(walker.x, walker.y, 0.6), want = clampCam(px - vw / 2, py - vh / 2);
+      let next;
+      if (reduced) {
+        const ex = px - cam[0], ey = py - cam[1], mx = vw * 0.2, my = vh * 0.2;
+        next = ex < mx || ex > vw - mx || ey < my || ey > vh - my ? want : cam;
+      } else {
+        const a = 1 - Math.exp(-dt * FOLLOW);
+        next = clampCam(cam[0] + (want[0] - cam[0]) * a, cam[1] + (want[1] - cam[1]) * a);
+      }
+      if (next[0] === cam[0] && next[1] === cam[1]) return false;
+      cam[0] = next[0]; cam[1] = next[1];
+      draw();
+      return true;
+    },
+    camera: () => cam.slice(),
     hitAt,
     /* the theme or the time of day changed: every picture is painted again in the new colors */
     async repaint(next = {}) {
