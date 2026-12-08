@@ -221,8 +221,8 @@ function placesOf(step) {
     { enter: at(8.62, 5.1, 0.15), door: at(6.3, 7.6, 0.3), roof: at(6.9, 5.1, 1.9), yard: at(2.4, 6.6, 0.3) },
     { enter: at(2.3, 5.3, 0.6), door: at(1.3, 7.3, 0.3), roof: at(7.0, 5.1, 1.9), yard: at(4.9, 7.3, 0.3) },
     { enter: at(5.9, 3.0, 0.8), door: at(8.9, 2.9, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.9, 6.5, 0.3) },
-    { enter: at(5.9, 3.0, 0.8), door: at(9.7, 4.9, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.9, 6.5, 0.3) },
-    { enter: at(5.9, 3.0, 0.8), door: at(9.7, 6.1, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.9, 6.5, 0.3) },
+    { enter: at(5.9, 3.0, 0.8), door: at(9.7, 4.9, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.2, 5.75, 0.3) },
+    { enter: at(5.9, 3.0, 0.8), door: at(9.7, 6.1, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.2, 5.75, 0.3) },
   ][step - 1];
   return { ...PL, flag: CTX.flagSpot, flagAt: CTX.flagAt };
 }
@@ -234,7 +234,7 @@ export function buildDesert(step, view = 0, o = {}) {
   ground(sc);
   tent(sc, has, step);
   /* The flag stands on its own pole in the sand, where its spot clears every other spot. */
-  const [fx, fy] = [[10.0, 3.6], [2.5, 0.9], [7.3, 7.3], [10.5, 3.3], [10.1, 3.3]][step - 1];
+  const [fx, fy] = [[5.0, 0.9], [2.5, 0.9], [7.3, 7.3], [4.2, 4.6], [1.6, 2.0]][step - 1];
   sc.solids.push(...flagOn(fx, fy, 0, 0.5, "red", 1.6));
   sc.solids.push(palm(10.6, 2.2, 3.3, view, { W, D, seed: 1 }));
   if (step >= 2) dome(sc, view, has);

@@ -127,7 +127,7 @@ function leanTo(sc, step, has) {
   ], { id: "tarp-g" }));
   for (const px of [x0 - 0.02, x1 - 0.1]) sc.solids.push(box(px, y1 + 0.1, 0, 0.12, 0.12, zS + 0.1, "woodDark", { id: "post" + px }));
   sc.solids.push(group([box(x0 + 0.45, y0 + 0.5, 0.0, 1.4, 0.55, 0.18, "cloth"), box(x0 + 0.45, y0 + 0.5, 0.18, 1.4, 0.18, 0.14, "red"), box(x1 - 0.7, y0 + 0.4, 0, 0.3, 0.3, 0.3, "iron"), ...lantern(x1 - 0.55, y0 + 0.55, 0.3, 0, 1.3)], { id: "lean-in" }));
-  if (has.door) sc.solids.push(group([box(8.44, 5.24, 0, 0.12, 0.12, 1.72, "woodDark"), box(9.5, 5.24, 0, 0.12, 0.12, 1.72, "woodDark"), box(8.38, 5.22, 1.6, 1.3, 0.16, 0.12, "woodDark")], { id: "gate" }));
+  if (has.door && step !== 2) sc.solids.push(group([box(8.44, 5.24, 0, 0.12, 0.12, 1.72, "woodDark"), box(9.5, 5.24, 0, 0.12, 0.12, 1.72, "woodDark"), box(8.38, 5.22, 1.6, 1.3, 0.16, 0.12, "woodDark")], { id: "gate" }));
 }
 export function buildMountain(step, view = 0, o = {}) {
   begin({ sx: 0, sy: 0, W, D, view, night: !!o.night, season: o.season || "summer", flag: !!o.flag });
@@ -148,7 +148,7 @@ export function buildMountain(step, view = 0, o = {}) {
   const lowEnd = step >= 3 ? "low" : "open";
   S.push(group(logBlock(x0, y0, x1, y1, 0, WH, { shadow: [x0, y0, x1, y1] }), { id: "hut" }));
   S.push(snowRoof(step >= 3 ? x0 : x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, WH, 1.15, { axis: "x", ends: [step >= 4 ? "flat" : lowEnd, "open"], ovr: [0, 0.3], id: "hut-roof" }));
-  S.push(...(has.door ? doorGap("S", y1, 5.1, 6.1, 1.6) : doorAt("S", y1, 5.1, 6.1, 1.6, { leaf: "red" })), ...lightWindow("S", y1, 6.8, 7.6, 0.85, 1.5, { shut: "pine" }));
+  S.push(...(has.door && step === 2 ? doorGap("S", y1, 5.1, 6.1, 1.6) : doorAt("S", y1, 5.1, 6.1, 1.6, { leaf: "red" })), ...lightWindow("S", y1, 6.8, 7.6, 0.85, 1.5, { shut: "pine" }));
   S.push(...flagOn(7.75, 4.0, WH + 1.05, 0.55, "blue", 1.3));
   for (const z of [WH + 0.3, WH + 0.65]) S.push(fb("E", x1, 3.1, 5.1, z, z + 0.1, 0, 0.45, "woodDark"));
   S.push(woodpile(8.35, 3.4, 1.1));
@@ -204,6 +204,6 @@ export function buildMountain(step, view = 0, o = {}) {
   S.push(snowRoof(tx - 0.35, ty - 0.35, tx + tw + 0.35, ty + tw + 0.35, 3.4, 0.95, { axis: "y", ends: ["open", "open"], ovr: [0.1, 0.1], shrink: [0.1, 0.1], id: "tower-roof", e: 0.2 }));
   S.push(group([box(tx + 0.75, ty + 0.75, 4.3, 0.1, 0.1, 1.5, "steel"), box(tx + 0.5, ty + 0.78, 4.9, 0.6, 0.04, 0.04, "steel"), box(tx + 0.55, ty + 0.78, 5.3, 0.5, 0.04, 0.04, "steel"), box(tx + 0.6, ty + 0.6, 5.6, 0.4, 0.4, 0.1, "steel"), box(tx + 0.78, ty + 0.78, 5.8, 0.04, 0.04, 0.5, "red")], { id: "mast" }));
   S.push(group([box(8.0, 6.3, 0, 0.08, 0.08, 0.6, "iron"), box(8.55, 6.3, 0, 0.08, 0.08, 0.6, "iron"), box(8.0, 6.3, 0.6, 0.63, 0.5, 0.45, "cream", { courses: [0.7, 0.8, 0.9, 1.0], lineMat: "stone" }), box(7.97, 6.27, 1.05, 0.69, 0.56, 0.07, "snow")], { id: "screen" }));
-  S.push(group([box(9.7, 5.9, 0, 0.1, 0.1, 0.85, "iron"), box(9.5, 5.85, 0.85, 0.5, 0.2, 0.4, "red"), box(9.55, 5.9, 0.95, 0.15, 0.04, 0.12, "glass")], { id: "red-box" }));
+  S.push(group([box(10.7, 4.3, 0, 0.1, 0.1, 0.85, "iron"), box(10.5, 4.25, 0.85, 0.5, 0.2, 0.4, "red"), box(10.55, 4.3, 0.95, 0.15, 0.04, 0.12, "glass")], { id: "red-box" }));
   return fin();
 }

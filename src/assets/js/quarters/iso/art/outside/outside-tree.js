@@ -120,11 +120,11 @@ export function buildTree(step, view = 0, o = {}) {
   if (step >= 5) {
     const D5 = [-5.0, 3.4, 1.0, 8.6];
     solids.push(...tree(...T3, 9.3, { noMush: true }), ...canopy(T3[0], T3[1] - 0.6, 9.3, 2.3, { noLeft: true }));
-    solids.push(...deck(D5, hole(...T3)), ...rails(D5, { E: [[5.8, 7.0]] }, hole(...T3)).flat(), ladder(-2.6, D5[3]));
+    solids.push(...deck(D5, hole(...T3)), ...rails(D5, { E: [[5.8, 7.0]], S: [[-2.7, -1.9]] }, hole(...T3)).flat(), ladder(-2.6, D5[3]));
     ground.push(bx(-3.1, D5[3] + 0.3, 0, 1.6, 2.0, 0.04, "dirt", { layer: "ground" }));
     const L = [-4.7, 5.0, -2.5, 7.6], U = [-4.4, 5.3, -2.8, 7.3], BZ = TZ + 2.0;
     solids.push(G([bx(L[0], L[1], TZ, 2.2, 2.6, 2.0, "wood", { boards: 0.5 }), bx(L[0] - 0.06, L[1] - 0.06, BZ - 0.14, 2.32, 2.72, 0.14, "woodDark"),
-      ...(has.door ? doorHole("S", L, -3.6, 1.0, 1.75, TZ) : doorOn("S", L, -3.6, 0.85, 1.75, TZ, { lite: true })), ...windowOn("E", L, 6.3, TZ + 0.9, 0.7, 0.7, { shutters: "pine", lit: true }), ...windowOn("N", L, -3.6, TZ + 0.9, 0.7, 0.7, { lite: true }), ...windowOn("W", L, 6.3, TZ + 0.9, 0.7, 0.7, { lite: true })], "tower1"));
+      ...(has.door ? doorHole("S", L, -3.3, 0.8, 1.75, TZ) : doorOn("S", L, -3.3, 0.85, 1.75, TZ, { lite: true })), ...windowOn("E", L, 6.3, TZ + 0.9, 0.7, 0.7, { shutters: "pine", lit: true }), ...windowOn("N", L, -3.6, TZ + 0.9, 0.7, 0.7, { lite: true }), ...windowOn("W", L, 6.3, TZ + 0.9, 0.7, 0.7, { lite: true })], "tower1"));
     solids.push(G([bx(-4.85, 4.9, BZ, 2.55, 3.0, 0.1, "wood"), ...railRun("x", 7.85, -4.8, -2.35).map((s) => move(s, BZ + 0.1 - TZ)), ...railRun("y", -2.35, 4.95, 7.85, [], true).map((s) => move(s, BZ + 0.1 - TZ))], "balcony"));
     solids.push(G([...hut(U, { z: BZ + 0.1, wall: "bamboo", roof: thatch(), axis: "x", h: 1.5, roofH: 1.1, lite: true, ov: 0.35 }),
       ...doorOn("S", U, -3.6, 0.8, 1.35, BZ + 0.1, { mat: "leather", lite: true }), ...windowOn("E", U, 6.3, BZ + 0.7, 0.6, 0.6, { shutters: "red", lit: true, lite: true }), ...windowOn("W", U, 6.3, BZ + 0.7, 0.6, 0.6, { lite: true }), ...windowOn("N", U, -3.6, BZ + 0.7, 0.6, 0.6, { lite: true })], "tower2"));

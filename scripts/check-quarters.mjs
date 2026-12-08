@@ -2036,7 +2036,7 @@ if (B && built) {
         await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
         await p.waitForTimeout(1200);
         const o = await info(p), a = await asks(p);
-        chk(o.mode === "today" && !a.length && /Summit station/.test(o.label) && !/^ox/.test(o.cls), "the Mountain cabin kind at its fifth step keeps today's outside, and requests nothing under /quarters/iso/", JSON.stringify({ mode: o.mode, a, label: o.label.slice(0, 60) }));
+        chk(o.mode === "today" && !a.length && /Light station/.test(o.label) && !/^ox/.test(o.cls), "the Lighthouse kind at its fifth step keeps today's outside, and requests nothing under /quarters/iso/", JSON.stringify({ mode: o.mode, a, label: o.label.slice(0, 60) }));
         await ctx.close();
       }
       const sty = Q.STYLES.find((s) => s.id === "style-beach");
