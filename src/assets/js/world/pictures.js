@@ -1,9 +1,10 @@
 /* The pictures the bake cannot hold, drawn in the page (plans/world.md, phase 2, part 3): the pet, from the person's own looks
-   and the clock. The art draws it as the house did (quarters/iso/pets.js: the home from the kit's solids, the pet a flat
+   and the clock; the things drawn from the person's record (the trophies on a shelf, the books, the desk lamp lit, the desk
+   with its keyboard, the drawings of practice on the walls); and the art's centerpiece with the piece the clock chose. The art draws it as the house did (quarters/iso/pets.js: the home from the kit's solids, the pet a flat
    figure in it); the kit's render() makes it SVG, and its colors are written into the picture, since a picture made into a
    bitmap cannot read the page's custom properties. The scene (scene.js, opts.pictures) makes the bitmap.
 
-   Loaded only when a pet is placed: its art is a chunk of its own. Written fresh for the site. */
+   Loaded with the room; each drawing's art is a chunk of its own, fetched when it is first wanted. Written fresh for the site. */
 
 import { render } from "../quarters/iso/art/kit.js";
 import { originOf, project } from "../quarters/iso/camera.js";
@@ -29,10 +30,13 @@ function withColors(svg, tokens, own = "") {
 }
 
 /* a node of the kit's solids drawn alone, with its flat sprite (a pet) put in its place in the depth order, as house.js does */
-function nodeSvg(node, { step, view, S, tokens }) {
+function nodeSvg(node, { step, view, S, tokens, under = "", over = "" }) {
   const { W, D } = originOf(step);
   const rn = render({ W, D, floor: [], back: [], ground: [], solids: [node] }, { view, S });
   let svg = rn.svg;
+  /* what lies under the node's drawing and over it, in the same projection (the art's picture and its light's wash) */
+  if (under) svg = svg.replace(/(<svg [^>]*><g[^>]*>)/, `$1${under}`);
+  if (over) svg = svg.replace(/<\/g><\/svg>$/, `${over}</g></svg>`);
   const sp = node.sprite;
   if (sp) {
     const mark = new RegExp(`<path d="[^"]*" fill="var\\(--${sp.mark}\\)" stroke="none"/>`), m = mark.exec(svg);
@@ -49,10 +53,51 @@ function nodeSvg(node, { step, view, S, tokens }) {
 const KINDS_ROW = ["cup", "plaque", "medal", "cup", "medal", "plaque", "cup", "medal"];
 const SHELVES = { "shelf-bamboo": "shelfBamboo", "shelf-crate": "shelfCrate", "shelf-brass": "shelfBrass", "shelf-glass": "shelfGlass" };
 let specs = null;
-const loadSpecs = () => (specs ||= Promise.all([import("../quarters/iso/art/hero.js"), import("../quarters/iso/art/things.js"), import("../quarters/iso/art/things-switch.js")])
-  .then(([H, T, W]) => ({ H, T, W })));
+const loadSpecs = () => (specs ||= Promise.all([import("../quarters/iso/art/hero.js"), import("../quarters/iso/art/things.js"), import("../quarters/iso/art/things-switch.js"), import("../quarters/iso/art/kit.js")])
+  .then(([H, T, W, K]) => ({ H, T, W, K })));
+let keyboards = null;
+/* the desk as the house draws it (house.js: bare, from the Hut with the keyboard chosen for it, in the Tent with a cup when
+   a trophy is won), its parts in the desk's own frame, then turned and set where it stands */
+async function deskNode(it, state, ctx, step) {
+  const { H, K } = await loadSpecs(), spec = H.HERO.desk, parts = [spec.build({ lamp: false, keyboard: false, thing: false })];
+  let vars = "";
+  if (step >= 3 && state.keyboard) {
+    keyboards ||= import("../quarters/iso/keyboards.js");
+    const KB = await keyboards, ks = H.DESK_SPOTS.keyboard;
+    const items = KB.draw({ x: ks[0], y: ks[1], z: K.DESK_SURFACE, view: ctx.view, W: ctx.W, D: ctx.D, S: ctx.S, mode: ctx.mode, time: state.time || "day", keyboard: state.keyboard });
+    if (items && items.length) { parts.push(...items); vars = items.vars || ""; }
+  }
+  if (step === 1 && state.trophies > 0) { const cup = H.cupSolid(1.75, 0.95, K.DESK_SURFACE, 0.9, {}); cup.shadow = true; parts.push(cup); }
+  if (parts.length === 1) return null; // the baked desk is this one
+  const g = K.group(parts, { id: "desk", shadow: [0, 0, spec.w, spec.d] });
+  g.shadow = true;
+  const node = K.place(g, it.r, spec.w, spec.d, it.x, it.y);
+  if (vars) node.vars = vars;
+  return node;
+}
+
+/* the art's picture as a data address: a picture drawn into a bitmap cannot fetch one of its own */
+const hrefs = new Map();
+const dataHref = (href) => {
+  if (!hrefs.has(href)) hrefs.set(href, fetch(href).then((r) => (r.ok ? r.blob() : null)).then((b) => b && new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => ok(null); fr.readAsDataURL(b); })).catch(() => null));
+  return hrefs.get(href);
+};
+let center = null;
+/* the art's centerpiece: its frame and light, with the piece the clock chose laid in the opening (house.js, the Art place) */
+async function artPicture(it, state, { step, view, S, tokens }) {
+  const a = state.art;
+  if (!a || !a.href) return null;
+  center ||= import("../quarters/iso/art/centerpiece.js");
+  const C = await center, spec = C.centerSpec(a.frame), night = !!a.night, href = await dataHref(a.href);
+  if (!href) return null;
+  const { W, D } = originOf(step), node = spec.draw(it.x, it.y, 0, { z: it.z, on: night, view, W, D });
+  const cp = C.artSvg({ pj: project(step, view, S), pre: "wa", frame: spec.frame, a0: it.x, z: it.z, y0: it.y, pieces: [{ id: a.piece, href }], night });
+  const blur = night && cp.over ? `<defs><filter id="wab2" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="${Math.round(0.07 * S * 10) / 10}"/></filter></defs>` : "";
+  return nodeSvg(node, { step, view, S, tokens, under: cp.under, over: blur + (cp.over || "") });
+}
 /* a thing the bake drew bare, drawn with the person's record: what the house's drawing asks of it (house.js) */
-async function stateNode(it, state, ctx) {
+async function stateNode(it, state, ctx, step) {
+  if (it.id === "hero-desk") return deskNode(it, state, ctx, step);
   const { H, T, W } = await loadSpecs(), at = [it.x, it.y, it.r, { ...ctx, z: it.z }];
   if (SHELVES[it.id]) return H.HERO[SHELVES[it.id]].draw(...at.slice(0, 3), { ...at[3], set: KINDS_ROW.slice(0, Math.min(3, Math.max(0, Math.round(state.trophies || 0)))) });
   if (it.id === "bookcase") { const shelves = Math.max(1, Math.min(4, Math.ceil(Math.max(0, Math.round(state.books || 0)) / 7))); return T.THINGS.bookcase.draw(...at.slice(0, 3), { ...at[3], shelves, h: Math.round((0.22 + 0.62 * shelves) * 100) / 100 }); }
@@ -68,11 +113,12 @@ let tiles = null;
 const loadTiles = () => (tiles ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/iso/art/finishes.js"), import("../quarters/iso/art/things-lib.js")])
   .then(([I, K, F, L]) => ({ I, K, F, L })));
 
-/* the ids of the tiles a record has nothing for (all of them with no record): no mission today, the bests past what the shelf leaves room for. The page
-   leaves these out of the room (room-page.js, o.without). */
-export function tilesWithout(state, step) {
-  if (!state) return ["tile-picture", "tile-calendar", "tile-mission", ...Array.from({ length: 8 }, (_, i) => `tile-best-${i}`)];
+/* the ids of the room's things a record has nothing for (all of them with no record): no piece of art chosen, no mission
+   today, the bests past what the shelf leaves room for. The page leaves these out of the room (room-page.js). */
+export function leftOut(state, step) {
+  if (!state) return ["art-center", "tile-picture", "tile-calendar", "tile-mission", ...Array.from({ length: 8 }, (_, i) => `tile-best-${i}`)];
   const out = [];
+  if (!state.art || !state.art.href) out.push("art-center");
   if (!state.mission) out.push("tile-mission");
   const free = Math.max(0, (BEST_CAP[step] || 0) - Math.round(state.trophies || 0)), n = Math.min(free, (state.bests || []).length);
   for (let i = n; i < 8; i++) out.push(`tile-best-${i}`);
@@ -105,16 +151,17 @@ async function tileNode(it, state, { view, W, D, S, step }) {
 }
 
 /* opts.pictures for openScene: the pet placed, in its home, drawn at the thing's spot, and the things drawn from the person's
-   record (state: { trophies, books, lampOn }). pet: { animal, look, asleep } from the person's profile (engine/quarters.js
+   record (state: room-page.js o.state). pet: { animal, look, asleep } from the person's profile (engine/quarters.js
    petInPlace, petAsleep), or a function of the id giving it. */
 export function makePictures({ tokens, step, petOf, state = null }) {
   let pets = null;
   return async (it, { view, S, mode, grid }) => {
     if (it.state) {
       if (!state) return null;
-      const { W, D } = originOf(step), node = await stateNode(it, state, { view, W, D });
+      const { W, D } = originOf(step), node = await stateNode(it, state, { view, W, D, S, mode }, step);
       return node ? nodeSvg(node, { step, view, S, tokens }) : null;
     }
+    if (it.id === "art-center") return state ? artPicture(it, state, { step, view, S, tokens }) : null;
     if (/^tile-/.test(it.id)) {
       if (!state) return null;
       const { W, D } = originOf(step), node = await tileNode(it, state, { view, W, D, S, step });

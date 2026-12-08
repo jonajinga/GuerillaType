@@ -335,12 +335,14 @@ function turnBy(dir) {
 }
 /* the room's data from the profile: what is owned, where it stands, and each pet's looks by the clock */
 function roomData(a) {
-  const { p, kind, step, places } = a, n = Math.max(1, step), q0 = (p.preferences && p.preferences.quarters) || {};
+  const { p, kind, step, places } = a, n = Math.max(1, step), q0 = (p.preferences && p.preferences.quarters) || {}, phase = skyAt(artClock()).phase;
   return {
     base: "/assets/world/baked/", kind: kind.id, step: n, name: stepName(kind, n), owned: ownedThings(p), places, layout: q0.layout || null,
     petOf: (id) => { const pa = petOfThing(id); return pa ? { animal: pa.id, look: petLookOf(p, pa.id), asleep: petAsleep(pa, artClock()) } : null; },
-    band: undefined, mode: isoMode(),
-    state: { trophies: a.o.trophies || 0, books: (a.rs && a.rs.books) || 0, lampOn: !!a.o.lamp && skyAt(artClock()).phase === "night", picture: a.o.picture, calendar: a.o.calendar, mission: a.o.mission || null, bests: a.o.bests || [] },
+    band: undefined, mode: isoMode(), time: phase === "dusk" || phase === "night" ? phase : "day",
+    state: { trophies: a.o.trophies || 0, books: (a.rs && a.rs.books) || 0, lampOn: !!a.o.lamp && phase === "night", picture: a.o.picture, calendar: a.o.calendar, mission: a.o.mission || null, bests: a.o.bests || [],
+      keyboard: a.kb || null, time: phase === "dusk" || phase === "night" ? phase : "day",
+      art: artShown && n >= (PLACE_FROM[ART_PLACE] || 2) ? { frame: a.art.frame, piece: artShown, href: pieceThumb(artShown), night: phase === "dusk" || phase === "night" } : null },
   };
 }
 function drawHouse(a) {

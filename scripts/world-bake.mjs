@@ -93,7 +93,10 @@ export async function bake(dir) {
   const ON = [["window", ids(WINDOW_THINGS)], ["wall", ids(WALL_THINGS)], ["desk", ids(DESK_THINGS)]];
   const onOf = (id, s) => (ON.find(([, set]) => set.has(id)) || [s.hung ? "wall" : "floor"])[0];
 
-  const STATEFUL = new Set(["shelf-bamboo", "shelf-crate", "shelf-brass", "shelf-glass", "bookcase", "desk-lamp"]);
+  const STATEFUL = new Set(["shelf-bamboo", "shelf-crate", "shelf-brass", "shelf-glass", "bookcase", "desk-lamp", "hero-desk"]);
+  /* what a thing is baked with: the desk bare, as the house draws it (its lamp, keyboard and thing are things of their own,
+     or the page's), and a shelf with no trophies, which are the person's */
+  const BAKE_OPTS = { "hero-desk": { lamp: false, keyboard: false, thing: false } };
   const things = {}, failed = [];
   const { W: W5, D: D5 } = originOf(5);
   for (const [id, spec] of Object.entries(SPECS)) {
@@ -104,8 +107,7 @@ export async function bake(dir) {
       for (const view of [0, 1, 2, 3]) {
         const tb = table(), p = {};
         for (const r of [0, 1, 2, 3]) {
-          /* a shelf is baked bare: its trophies are the person's, drawn by the page */
-          let node = spec.draw(0, 0, r, { view, W: W5, D: D5, ...(/^shelf-/.test(id) && STATEFUL.has(id) ? { set: [] } : {}) });
+          let node = spec.draw(0, 0, r, { view, W: W5, D: D5, ...(/^shelf-/.test(id) && STATEFUL.has(id) ? { set: [] } : {}), ...(BAKE_OPTS[id] || {}) });
           if (FLOOR_THINGS[spec.id] === spec || spec.id === "floor-stove") node = resolveFloor(node, view, W5, D5);
           const flat = node.layer === "ground";
           if (view === 0) { under = under || flat; if (r === 0) drawn = node.bb.map((v) => Math.round(v * 1000) / 1000); }
@@ -241,7 +243,17 @@ export async function bake(dir) {
     const e = { name, w, d: 0.03, h: Math.round(h * 1000) / 1000, on: "wall", size: G.footprint({ w, d: 0.03 }, 0), page: true, span: Math.ceil(w / SQ - 1e-6), band: [1.5, Math.round((1.5 + h) * 1000) / 1000] };
     things[id] = e;
   }
+  /* the art's centerpiece (house.js, the Art place, from the Hut): a frame on the main room's north wall over the desk, where
+     the house claims its span before anything else. It stays where it is (fixed), and the page draws it with the piece the
+     person's clock chooses (world/pictures.js). */
+  const { CENTER, A0, centerSpec } = await A("iso/art/centerpiece.js");
+  const cs = centerSpec();
+  things["art-center"] = { name: "art", w: cs.w, d: Math.round(cs.d * 1000) / 1000, h: Math.round(cs.h * 1000) / 1000, on: "wall", size: G.footprint({ w: cs.w, d: cs.d }, 0), page: true, fixed: true, span: Math.ceil(cs.w / SQ - 1e-6), band: [CENTER.z, Math.round((CENTER.z + cs.h) * 1000) / 1000] };
   const laid = defaultsOf({ H, Q, grids, things, SQ, footprint: G.footprint, deskSurface: DESK_SURFACE });
+  for (const step of [2, 3, 4, 5]) {
+    const rm = grids[step].rooms.find((r) => r.id === "main");
+    if (rm) laid.room[step].unshift({ id: "art-center", room: "main", wall: "N", k: Math.round((A0 - rm.x0) / SQ), z: CENTER.z });
+  }
   settleDefaults({ grids, things, ...laid }, await import(new URL("../src/assets/js/world/layout.js", import.meta.url).href));
 
   /* ---- the theme's own values: the desk things' local colors, and the light and dark tones of every token, which the page

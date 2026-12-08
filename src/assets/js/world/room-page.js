@@ -10,8 +10,8 @@
      places, layout           their places map and their saved layout (preferences.quarters), or null
      petOf(id)                { animal, look, asleep } for a pet, from their profile
      state                    what their record shows in the room: { trophies, books, lampOn, picture, calendar, mission,
-                              bests } (quarters-page.js roomData)
-     band, mode               the bandana's color; "light" or "dark"
+                              bests, keyboard, time, art: { frame, piece, href, night } } (quarters-page.js roomData)
+     band, mode, time         the bandana's color; "light" or "dark"; "day", "dusk" or "night" by the person's clock
      save(layout)             keep a new layout (social/my-quarters.js saveLayout); true when kept
      say(text)                speak in the live region
      tools                    an element for the Arrange and Cache buttons
@@ -24,7 +24,7 @@ import { openScene, fetchBaked } from "./scene.js";
 import { occupancy } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
-import { makePictures, tilesWithout } from "./pictures.js";
+import { makePictures, leftOut } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
 const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -70,8 +70,8 @@ export async function mountRoom(host, o0) {
   document.body.append(dlg);
 
   const st = { view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
-  /* the room's drawings of practice the record has nothing for are left out of it (pictures.js tilesWithout) */
-  const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog, without = new Set(tilesWithout(o.state || null, o.step));
+  /* what the room has that the record has nothing for is left out of it (pictures.js leftOut) */
+  const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog, without = new Set(leftOut(o.state || null, o.step));
   const cat = { ...baked, room: { ...baked.room, [o.step]: (baked.room[o.step] || []).filter((e) => !without.has(e.id)) } };
   const nameOf = (id) => ((cat.things[id] || {}).name || "thing").replace(/^./, (c) => c.toLowerCase());
   const deskOf = (list) => list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
@@ -100,7 +100,7 @@ export async function mountRoom(host, o0) {
     const old = st.scene;
     st.scene = await openScene({
       canvas, tokens, base: o.base, kind: o.kind, step: o.step, view: st.view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
-      box, mode: o.mode, band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
+      box, mode: o.mode, time: o.time || "day", band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
     });
     if (old && old !== st.scene) old.done.catch(() => {});
     el.setAttribute("aria-label", `Inside the ${o.name}`);
@@ -118,7 +118,7 @@ export async function mountRoom(host, o0) {
   /* ---- words ---- */
   const say = (t) => { if (t) { live.textContent = ""; live.textContent = t; } };
   function lookAround() {
-    const b = besideOf(cat, cat.grids[o.step], st.room.entries(), st.w);
+    const b = besideOf(cat, cat.grids[o.step], st.room.entries().filter((e) => !(cat.things[e.id] || {}).fixed), st.w);
     const same = b.join() === st.beside.join();
     st.beside = b;
     if (!same) st.pick = 0;
@@ -143,7 +143,7 @@ export async function mountRoom(host, o0) {
     st.scene.setMarks(c.at ? { ...marksOf(cat, g, c.at, deskE), ok: !c.why } : null);
   }
   function pickUp(id) {
-    if (st.carry || o.readOnly) return;
+    if (st.carry || o.readOnly || (cat.things[id] && cat.things[id].fixed)) return;
     const from = st.room.take(id);
     if (!from) return;
     st.carry = { id, from, base: from, turned: from.desk || from.wall ? null : from.r || 0 };

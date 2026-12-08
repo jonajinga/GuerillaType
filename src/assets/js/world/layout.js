@@ -235,7 +235,8 @@ export function readLayout(raw, { cat, step, kind = "field", owned = [], places 
   want.sort((a, b) => rank(b) - rank(a));
   for (const w of want) {
     const id = w.raw ? w.raw.id : w.id;
-    const first = w.e && (sameStep || !room.whyNot(w.e)) ? w.e : null;
+    /* a fixed thing (the art's frame) is always where the room has it */
+    const first = w.e && !(cat.things[id] || {}).fixed && (sameStep || !room.whyNot(w.e)) ? w.e : null;
     const d = def(id), wantE = first || (d ? { id, ...d } : null);
     if (!wantE) continue;
     const e = nearestFree(room, cat, grid, wantE);
