@@ -38,10 +38,10 @@ function ladder(x0, y) {
   return G(p, "ladder");
 }
 /* A hammock slung between two posts along x at y, from x0 to x1. */
-function hammock(x0, x1, y, zTop, mat = "cloth", stripe = "rose") {
+function hammock(x0, x1, y, zTop, mat = "cloth", trim = "rose") {
   const n = 10, top = [], bot = [], sag = 0.5;
   for (let i = 0; i <= n; i++) { const u = i / n, x = x0 + 0.1 + (x1 - x0 - 0.2) * u, s = Math.sin(Math.PI * u); top.push([x, zTop - 0.1 - sag * s]); bot.push([x, zTop - 0.3 - sag * s - 0.12 * s]); }
-  const cloth = sheetXZ([...top, ...bot.reverse()], y, mat), band = sheetXZ([...top.slice(3, 8), ...top.slice(3, 8).reverse().map(([x, z]) => [x, z - 0.09])], y + 0.002, stripe);
+  const cloth = sheetXZ([...top, ...bot.reverse()], y, mat), band = sheetXZ([...top.slice(3, 8), ...top.slice(3, 8).reverse().map(([x, z]) => [x, z - 0.09])], y + 0.002, trim);
   return G([post(x0, y, TZ, zTop - TZ + 0.1), post(x1, y, TZ, zTop - TZ + 0.1), cloth, band, rope([[x0, y, zTop], [x0 + 0.1, y, zTop - 0.12]], 0.05), rope([[x1, y, zTop], [x1 - 0.1, y, zTop - 0.12]], 0.05)], "hammock");
 }
 
