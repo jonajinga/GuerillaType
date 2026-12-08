@@ -93,6 +93,7 @@ export async function bake(dir) {
   const ON = [["window", ids(WINDOW_THINGS)], ["wall", ids(WALL_THINGS)], ["desk", ids(DESK_THINGS)]];
   const onOf = (id, s) => (ON.find(([, set]) => set.has(id)) || [s.hung ? "wall" : "floor"])[0];
 
+  const STATEFUL = new Set(["shelf-bamboo", "shelf-crate", "shelf-brass", "shelf-glass", "bookcase", "desk-lamp"]);
   const things = {}, failed = [];
   const { W: W5, D: D5 } = originOf(5);
   for (const [id, spec] of Object.entries(SPECS)) {
@@ -118,6 +119,9 @@ export async function bake(dir) {
       const on = onOf(id, spec), wd = [spec.w, spec.d].map((v) => Math.round(v * 1000) / 1000);
       const e = { name: spec.name || id, w: wd[0], d: wd[1], h: Math.round((spec.h || 1) * 1000) / 1000, on, size: G.footprint({ w: wd[0], d: wd[1] }, 0), box: drawn };
       if (under) e.under = true;
+      /* drawn again by the page from the person's own record when it shows one: the trophies on a shelf, the books in the
+         bookcase, the desk lamp lit (world/pictures.js); the baked drawing stands until then */
+      if (STATEFUL.has(id)) e.state = true;
       if (on === "wall" || on === "window") { e.span = Math.ceil(wd[0] / SQ - 1e-6); e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000]; }
       things[id] = e;
     } catch (err) { failed.push([id, String(err && err.message || err).slice(0, 160)]); }

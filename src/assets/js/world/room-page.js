@@ -9,6 +9,7 @@
      owned                    the ids of the things the person owns (engine/quarters.js ownedThings)
      places, layout           their places map and their saved layout (preferences.quarters), or null
      petOf(id)                { animal, look, asleep } for a pet, from their profile
+     state                    what their record shows in the room: { trophies, books, lampOn }
      band, mode               the bandana's color; "light" or "dark"
      save(layout)             keep a new layout (social/my-quarters.js saveLayout); true when kept
      say(text)                speak in the live region
@@ -96,7 +97,7 @@ export async function mountRoom(host, o0) {
     const old = st.scene;
     st.scene = await openScene({
       canvas, tokens, base: o.base, kind: o.kind, step: o.step, view: st.view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
-      box, mode: o.mode, band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf }), catalog: cat,
+      box, mode: o.mode, band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
     });
     if (old && old !== st.scene) old.done.catch(() => {});
     el.setAttribute("aria-label", `Inside the ${o.name}`);

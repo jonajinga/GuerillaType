@@ -340,6 +340,7 @@ function roomData(a) {
     base: "/assets/world/baked/", kind: kind.id, step: n, name: stepName(kind, n), owned: ownedThings(p), places, layout: q0.layout || null,
     petOf: (id) => { const pa = petOfThing(id); return pa ? { animal: pa.id, look: petLookOf(p, pa.id), asleep: petAsleep(pa, artClock()) } : null; },
     band: undefined, mode: isoMode(),
+    state: { trophies: a.o.trophies || 0, books: (a.rs && a.rs.books) || 0, lampOn: !!a.o.lamp && skyAt(artClock()).phase === "night" },
   };
 }
 function drawHouse(a) {

@@ -44,11 +44,32 @@ function nodeSvg(node, { step, view, S, tokens }) {
   return { svg: withColors(svg, tokens, node.vars || ""), left: Number(vb[1]), top: Number(vb[2]) };
 }
 
-/* opts.pictures for openScene: the pet placed, in its home, drawn at the thing's spot. pet: { animal, look, asleep } from
-   the person's profile (engine/quarters.js petInPlace, petAsleep), or a function of the id giving it. */
-export function makePictures({ tokens, step, petOf }) {
+/* the house's order of trophies on a shelf (house.js KINDS_ROW): a shelf holds the first three */
+const KINDS_ROW = ["cup", "plaque", "medal", "cup", "medal", "plaque", "cup", "medal"];
+const SHELVES = { "shelf-bamboo": "shelfBamboo", "shelf-crate": "shelfCrate", "shelf-brass": "shelfBrass", "shelf-glass": "shelfGlass" };
+let specs = null;
+const loadSpecs = () => (specs ||= Promise.all([import("../quarters/iso/art/hero.js"), import("../quarters/iso/art/things.js"), import("../quarters/iso/art/things-switch.js")])
+  .then(([H, T, W]) => ({ H, T, W })));
+/* a thing the bake drew bare, drawn with the person's record: what the house's drawing asks of it (house.js) */
+async function stateNode(it, state, ctx) {
+  const { H, T, W } = await loadSpecs(), at = [it.x, it.y, it.r, { ...ctx, z: it.z }];
+  if (SHELVES[it.id]) return H.HERO[SHELVES[it.id]].draw(...at.slice(0, 3), { ...at[3], set: KINDS_ROW.slice(0, Math.min(3, Math.max(0, Math.round(state.trophies || 0)))) });
+  if (it.id === "bookcase") { const shelves = Math.max(1, Math.min(4, Math.ceil(Math.max(0, Math.round(state.books || 0)) / 7))); return T.THINGS.bookcase.draw(...at.slice(0, 3), { ...at[3], shelves, h: Math.round((0.22 + 0.62 * shelves) * 100) / 100 }); }
+  if (it.id === "desk-lamp") return W.SWITCH_THINGS["desk-lamp"].draw(...at.slice(0, 3), { ...at[3], on: !!state.lampOn });
+  return null;
+}
+
+/* opts.pictures for openScene: the pet placed, in its home, drawn at the thing's spot, and the things drawn from the person's
+   record (state: { trophies, books, lampOn }). pet: { animal, look, asleep } from the person's profile (engine/quarters.js
+   petInPlace, petAsleep), or a function of the id giving it. */
+export function makePictures({ tokens, step, petOf, state = null }) {
   let pets = null;
   return async (it, { view, S, mode, grid }) => {
+    if (it.state) {
+      if (!state) return null;
+      const { W, D } = originOf(step), node = await stateNode(it, state, { view, W, D });
+      return node ? nodeSvg(node, { step, view, S, tokens }) : null;
+    }
     if (!/^animal-/.test(it.id)) return null;
     const pet = typeof petOf === "function" ? petOf(it.id) : petOf;
     if (!pet) return null;

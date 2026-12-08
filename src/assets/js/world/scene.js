@@ -151,7 +151,7 @@ export async function openScene(o) {
       const th = cat.things[e.id];
       if (!th || (e.desk && !deskE)) continue;
       const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
-      out.push({ key: e.key ?? e.id, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, page: !!th.page, sprite: null });
+      out.push({ key: e.key ?? e.id, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, page: !!th.page, state: !!th.state && !!o.pictures, sprite: null });
     }
     return out;
   };
@@ -298,7 +298,9 @@ export async function openScene(o) {
   const drawnPics = new Map();
   const pageKey = (it) => `${it.id}|${it.r}|${it.x},${it.y},${it.z}`;
   async function drawPage(list) {
-    const want = list.filter((it) => it.page && !it.sprite && o.pictures);
+    /* a thing drawn from the person's record (catalog state) is drawn here too, and keeps its baked picture when the page has
+       none for it */
+    const want = list.filter((it) => (it.page || it.state) && !it.drawn && o.pictures);
     await Promise.all(want.map(async (it) => {
       const key = pageKey(it);
       let sp = drawnPics.get(key);
@@ -318,7 +320,8 @@ export async function openScene(o) {
         } catch { sp = null; }
         drawnPics.set(key, sp);
       }
-      it.sprite = sp;
+      it.drawn = true;
+      if (sp) it.sprite = sp;
     }));
   }
   attach(items.filter(first));
@@ -330,7 +333,7 @@ export async function openScene(o) {
 
   /* ---- the rest, while the page is idle ---- */
   const idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(f, 0));
-  const drawnAll = items.every((it) => it.sprite || (it.page && !o.pictures)) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
+  const drawnAll = items.every((it) => (it.sprite || (it.page && !o.pictures)) && !(o.pictures && (it.page || it.state))) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
     try {
       const rest = [...new Set(items.filter((it) => !it.sprite).map((it) => it.id))];
       await Promise.all(rest.map(async (id) => loaded.set(id, await files.get(id))));
@@ -429,7 +432,7 @@ export async function openScene(o) {
       paintSheet(list);
       for (const e of list) if (e.old) { e.old.close(); delete e.old; }
       for (const e of list) masks.delete(e);
-      if (o.pictures) { for (const sp of drawnPics.values()) if (sp) sp.bmp.close(); drawnPics.clear(); for (const it of items) if (it.page) it.sprite = null; await drawPage(items); for (const it of items) if (it.sprite) place(it); reorder(); }
+      if (o.pictures) { for (const sp of drawnPics.values()) if (sp) sp.bmp.close(); drawnPics.clear(); for (const it of items) if (it.page || it.state) { it.drawn = false; if (it.page) it.sprite = null; else it.sprite = picOf(it.id, it.r); } await drawPage(items); for (const it of items) if (it.sprite) place(it); reorder(); }
       splitAround(true); draw();
     },
     /* the room the walker is in now */
