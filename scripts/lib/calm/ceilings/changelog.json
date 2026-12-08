@@ -2,11 +2,11 @@
   "page": "/changelog/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 11, "screens": 59.4, "pace": 5.401, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 96, "first": 11, "screens": 40.8, "pace": 3.709 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 71, "first": 11, "screens": 59.4, "pace": 5.076, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 96, "first": 11, "screens": 40.8, "pace": 3.401 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 77, "first": 12, "screens": 94.5, "pace": 5.257, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 107, "first": 12, "screens": 63.6, "pace": 3.563 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 77, "first": 12, "screens": 94.5, "pace": 5.024, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 107, "first": 12, "screens": 63.6, "pace": 3.343 }
   }
 }

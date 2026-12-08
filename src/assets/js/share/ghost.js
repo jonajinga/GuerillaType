@@ -32,7 +32,7 @@
 
 import { readLog } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
-import { reportService, reportTime, preloadTotals } from "../service-report.js";
+import { reportService, reportTime, preloadTotals, markRunPoints } from "../service-report.js";
 import { TypingEngine, isMobileLike } from "../engine/typing-engine.js";
 import { loadReference } from "../engine/skill-ref.js";
 import { listLanguage, trackId } from "../engine/skill.js";
@@ -528,6 +528,7 @@ export class GhostTest {
          not reported again, nor is a finished race. */
       if (this.engine) this.engine._svcDone = true;
       const got = reportService({ activeMs: act.ms, acc: res.accuracy, keys: res.chars, suspect: !!res.suspect, even: act.even, run: true, profileId: this.profileId || undefined });
+      res._servicePts = got.b && !got.b.why ? got.b.points : 0;
       res._serviceLine = got.line;
       res._serviceText = got.text;
       reportTime(act.ms, { suspect: !!res.suspect, even: act.even });
@@ -557,6 +558,8 @@ export class GhostTest {
     res._notSaved = !rec || rec.saved === false;
     res._meta = (rec && rec.meta) || {};
     this.saved = res._notSaved ? null : { id: rec.id };
+    /* The race's points, kept with the run it saved (release 349). */
+    if (!res._notSaved && res._servicePts != null) markRunPoints(rec.id, res._servicePts, this.profileId || undefined);
     if (!res._notSaved) saveRunReplay({ id: rec.id, state, result: res, prefs: this.viewerPrefs });
     this.compare = this._compare(res);
     this._paintResult(res, state);

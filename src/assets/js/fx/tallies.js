@@ -40,7 +40,9 @@ function markHtml(node, kind) {
 }
 
 /* One row. `t` is { id, kind, mark, from, to, gain, tip, said, unit,
-   lead, bar, under, attrs }: `lead` a figure shown before the total (the
+   lead, bar, under, attrs, href }: `href` makes the total a link (the
+   coins open the Pay book and the service points the Service book,
+   release 349); `lead` a figure shown before the total (the
    service's all time), `bar` the level bar's two places in percent,
    `under` a line under the row (the new achievements' names). */
 function rowHtml(t) {
@@ -48,9 +50,9 @@ function rowHtml(t) {
   const bar = t.bar ? `<span class="results__tally-bar xp-meter" aria-hidden="true"><span class="xp-meter__fill" data-from="${t.bar.from.toFixed(1)}" style="width:${t.bar.to.toFixed(1)}%"></span></span>` : "";
   return `<div class="results__row results__tally" id="${t.id}" data-tally="${t.kind}"${t.attrs ? " " + t.attrs : ""}>`
     + markHtml(t.mark, t.kind)
-    + `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`
+    + (t.href ? `<a class="results__tally-main" href="${esc(t.href)}" data-tip="${esc(t.tip)}">` : `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`)
     + `<span class="results__tally-fig" aria-hidden="true">${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
-    + `<span class="visually-hidden">${esc(t.said)}</span></span>`
+    + `<span class="visually-hidden">${esc(t.said)}</span>${t.href ? "</a>" : "</span>"}`
     + `<span class="results__tally-gain" aria-hidden="true">+${fmt(t.gain)}</span>`
     + bar
     + (t.under || "")
@@ -68,14 +70,14 @@ export function talliesHtml({ coins, xp, service, honor }) {
   if (coins && coins.after > coins.before) {
     const reasons = (coins.reasons || []).filter(Boolean).map((t) => `${t}.`).join(" ");
     const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${reasons ? " " + reasons : ""}`;
-    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", mark: coinMark(), from: coins.before, to: coins.after, gain: coins.after - coins.before, tip, said: tip }));
+    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", href: "/you/pay/", mark: coinMark(), from: coins.before, to: coins.after, gain: coins.after - coins.before, tip, said: tip }));
   }
   if (xp && xp.after > xp.before) {
     rows.push(rowHtml({ id: "results-xp-row", kind: "compass", mark: compassMark(), from: xp.before, to: xp.after, gain: xp.after - xp.before, tip: xp.tip, said: xp.tip, bar: xp.bar }));
   }
   if (service && service.gain > 0) {
     const tip = `Service points: ${fmt(service.allBefore)} before this run, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;
-    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", mark: logbookMark(), lead: { from: service.allBefore, to: service.all }, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
+    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", href: "/you/service/", mark: logbookMark(), lead: { from: service.allBefore, to: service.all }, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
   }
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;

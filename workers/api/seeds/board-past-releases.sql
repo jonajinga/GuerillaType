@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 265 new posts, one feature each, oldest first.
+-- 266 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1621,6 +1621,12 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-343' AND title = 'A chart in Chart, and more to compare' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Field quarters, outside at every step', 'In Field quarters, the Tent, the Hut, and the Lodge have their new outside, as the Bungalow and Field headquarters do: the Tent a camp in a clearing, the Hut a small fenced yard, and the Lodge a fuller yard with a woodpile and a split-rail fence. What you place outside, from a door to a swing, now shows at every Field step.', 'live', '["profiles"]', NULL, NULL, 'release-345', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-345' AND title = 'Field quarters, outside at every step');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-345' AND title = 'Field quarters, outside at every step' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Totals that count up', 'Achievements have a mark of their own, a brass medal on a short olive ribbon. It stands beside the count of achievements a run earned, in place of the award. Earned, in More about this run, shows each total the run added to: your coins, your XP with your level''s bar, your service points for all time and this week, and your achievements, with the new ones named. Each total in Earned counts up to its new figure once, with what the run added beside it. Point at a total for its words, such as where your coins came from. The time you typed today shows in small type under the run''s time, in every layout of the card. The card is tidier. The Daily''s picture is no longer on it, and Share still makes it and sends it. This run no longer has a Time row. A run''s speed is the same everywhere: the card, the Daily''s picture, the run''s video, your personal bests, and Stats. A run now keeps its speed to two decimals, so 82.16 wpm no longer reads 82.20 in one place.', 'live', '["typing-test","stats","sharing"]', NULL, NULL, 'release-346', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-346' AND title = 'Totals that count up');

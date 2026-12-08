@@ -1,0 +1,12 @@
+{
+  "page": "/you/pay/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 53, "first": 9, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 78, "first": 9, "screens": 1.6 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 59, "first": 10, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 10, "screens": 1.7 }
+  }
+}

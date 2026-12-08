@@ -48,14 +48,14 @@
   {#- Your coins and your service points (release 344; plans/service-mark-and-books.md):
       the coin and its count, and the logbook and this week's points
       beside it, on one line, centered under your picture and codename. The
-      logbook is a link to Stats' Service section, and the coin stays a
-      picture, until the Pay book and the Service book are built.
+      coin opens the Pay book and the logbook the Service book (release
+      348).
       The logbook's words are its accessible name and its tooltip ("5,400
       service points this week, 9,050 all time"). The pair's room is held
       with the numbers (data-runs), so it moves nothing. -#}
   <div class="you-head__pair">
-    <p class="you-head__money"><span class="you-head__coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-you-coins>0</span></p>
-    <p class="you-head__service" data-you-service-row><a href="/stats/#service-points" data-you-service data-tip="Service points this week" data-tip-quiet aria-label="Service points this week"><span class="you-head__logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-you-service-n>0</span></a></p>
+    <p class="you-head__money"><a href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet><span class="you-head__coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-you-coins>0</span></a></p>
+    <p class="you-head__service" data-you-service-row><a href="/you/service/" data-you-service data-tip="Service points this week" data-tip-quiet aria-label="Service points this week"><span class="you-head__logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-you-service-n>0</span></a></p>
   </div>
   {% call apple.tiles({ cls: "you-tiles" }) %}
     {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", '<span data-you-speed-sub>Last 30 days</span>') }}

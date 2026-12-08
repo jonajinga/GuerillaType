@@ -72,7 +72,7 @@ Design board first, for the owner's approval, then build.
 
 ### The board, approved
 
-The owner approved the board on December 8, 2026, with these answers. Release 348 builds it.
+The owner approved the board on December 8, 2026, with these answers. Release 349 builds it.
 
 - **The paths** are `/you/pay/` and `/you/service/`, not "books": `/you/books/` is Books together.
 - **The download button** says "Export CSV", as the runs list does.

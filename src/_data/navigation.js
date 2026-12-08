@@ -650,6 +650,16 @@ const sections = [
         items: [
           { label: "Stats", href: "/stats/", note: "you", panel: "Yours", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
           { label: "Personal bests", href: "/stats/#mode-bests", panel: "Yours", at: 2, icon: "trophy", keywords: "best scores records personal best" },
+          /* The Pay book and the Service book (release 349; plans/service-
+             mark-and-books.md): every coin earned and spent, and every
+             run's service points. With accounts your picture's menu opens
+             them from its coin and its logbook, and You's head from its
+             own; without, they are rows of the Yours group, together,
+             after Personal bests (the owner, December 8, 2026). */
+          ...(ACCOUNTS ? [] : [
+            { label: "Pay book", href: "/you/pay/", panel: "Yours", at: 2.1, icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
+            { label: "Service book", href: "/you/service/", panel: "Yours", at: 2.2, icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
+          ]),
           { label: "Achievements", href: "/stats/#achievements-grid", panel: "Yours", at: 3, icon: "medal", keywords: "badges achievements" },
           /* The ranks (release 211): every rank, what it takes, and your
              own, beside Stats, where your level shows. */

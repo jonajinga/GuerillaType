@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 349: The Pay book and the Service book (2026-12-08)
+
+The owner's board for the two books, approved on December 8, 2026 (plans/service-mark-and-books.md, "The board, approved").
+
+- Two pages under You, in both builds: the Pay book, `/you/pay/` (src/you-pay.njk), and the Service book, `/you/service/` (src/you-service.njk), drawn by `pages/books-page.js` from `engine/books.js`, which is pure and tested in node. Their CSS is `pages/books.css`, in a bundle of its own (`books`), with a 44rem column so the four figures sit in one row on a computer.
+- The Pay book: balance, earned, spent, and traded or sold (sold back without accounts), from `ledgerOf`; every entry newest first, by day, with the balance after it, counting back from the ledger's balance; All, Earned and Spent and a kind pop-up; Export CSV of what the filter shows; each row a link to its source, with the kind's mark (the medal, the logbook, and Lucide `target`, `package`, `store`, `house`, `arrow-left-right`).
+- The Service book: this week, last week, all time and the next milestone; the last twelve weeks as an SVG chart with a tick at each milestone, the weekly cap's line, a tooltip on each week and a table behind "Show as a table"; every run's points with the week's after each, the rest of a week in one row, earlier weeks one row each, and the line "Runs before <date> show by the week."
+- Data, from this release: `depot.banked` keeps the time each mission, milestone and achievement was first banked (the earlier of two wins in a merge, and an old `1` wins over any time); a trade keeps the other trader's `handle`; a purchase lists at its stored price (`paidOf`); each saved run keeps its service points as `svc` (`service-report.js` `withRunPoints`, `markRunPoints`, from the test and from a race against a shared run).
+- Links: the picture menu's coin opens the Pay book and its logbook the Service book; the You head's coin and logbook do the same; without accounts, You's Yours group lists both after Personal bests. On the results card, Earned's coin total and service total link to the books. `/stats/?run=<id>` opens that run's row in Stats, with its replay when kept, or one line saying it is no longer kept. The Depot's `#item-<id>` opens a gear item's shelf too.
+- Gates: new `books` (both builds); check-service's pins move to `/you/service/`; check-depot pins the banked time and the merge; calm pages for both books and their help sheets.
+
 ## Release 346: Totals that count up (2026-12-08)
 
 The owner's board for earned tallies, approved on December 8, 2026 (plans/earned-tallies.md, "The board, approved"), with the changes folded into it.

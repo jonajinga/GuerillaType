@@ -58,16 +58,15 @@
     </div>
     {#- The right column, right-aligned on one edge: the coin and its
         count, and under it the logbook and this week's service points
-        (release 344; plans/service-mark-and-books.md). The logbook is a
-        link to Stats' Service section, and the coin stays a picture,
-        until the Pay book and the Service book are built and take both. The
+        (release 344; plans/service-mark-and-books.md). The coin opens
+        the Pay book and the logbook the Service book (release 349). The
         logbook's words, "service points this week", are its accessible
         name and its tooltip; the count is written by
         picture-menu-card.js, and the line is hidden until there are
         some points. -#}
     <div class="pm-card__side">
-      <div><span class="pm-card__coins"><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-pm-coins>0</span></span></div>
-      <div data-pm-service-row hidden><a class="pm-card__coins" href="/stats/#service-points" data-pm-service data-tip="Service points this week" data-tip-quiet><span class="pm-logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-pm-service-n></span></a></div>
+      <div><a class="pm-card__coins" href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet{% if page.url == "/you/pay/" %} aria-current="page"{% endif %}><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-pm-coins>0</span></a></div>
+      <div data-pm-service-row hidden><a class="pm-card__coins" href="/you/service/" data-pm-service data-tip="Service points this week" data-tip-quiet{% if page.url == "/you/service/" %} aria-current="page"{% endif %}><span class="pm-logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-pm-service-n></span></a></div>
     </div>
   </div>
   {%- endif %}

@@ -13,7 +13,7 @@ import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
-import { reportService } from "../service-report.js";
+import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
 import { sendEvent, makeEvent, stageJustPassed } from "../engine/ticker.js";
@@ -433,7 +433,7 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
-import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
+import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
@@ -1835,7 +1835,9 @@ function meterTick() {
   if (r.ms < PIECE_MS) return;
   const sp = meterSpan(e, m);
   if (!sp.suspect) sendRecord({ outcome: "piece", ...meterInfo(), chars: sp.chars, keys: sp.keys, seconds: sp.secs, active: r.ms / 1000 });
-  reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: false, profileId: runProfileId || undefined });
+  const piece = reportService({ activeMs: r.ms, acc: sp.acc, keys: sp.keys, suspect: sp.suspect, even: r.even, run: false, profileId: runProfileId || undefined });
+  /* The points the pieces earned, kept with the run when it is saved (release 349). */
+  m.pts = (m.pts || 0) + (piece && piece.b && !piece.b.why ? Math.max(0, Math.round(Number(piece.b.points) || 0)) : 0);
   Object.assign(m, { next: r.next, ms: m.ms + r.ms, chars: Number(e.correctChars) || 0, keys: Number(e.totalKeystrokes) || 0, ok: sp.okNow, secs: sp.secsNow });
 }
 setInterval(meterTick, 60000);
@@ -1879,8 +1881,9 @@ function reportRunTime(result, { failed = false } = {}) {
      otherwise, as the card shows it. */
   const acc = sent.keys > 0 ? (keys > 0 ? (ok / keys) * 100 : 0) : Number(result.accuracy) || 0;
   if (failed && !result.suspect && rest.ms > 0) sendRecord({ outcome: "time", active: rest.ms / 1000 });
-  if (!(rest.ms > 0)) return;
-  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined });
+  if (!(rest.ms > 0)) { if (!failed && result._runId) markRunPoints(result._runId, sent.pts || 0, runProfileId || undefined); return; }
+  /* A saved run keeps its points with it (release 349): this part's and its pieces'. */
+  const got = reportService({ activeMs: rest.ms, acc, keys, suspect: !!result.suspect, even: !!rest.even, run: true, profileId: runProfileId || undefined, runId: failed ? "" : result._runId || "", sentPts: sent.pts || 0 });
   result._service = got.b;
   result._serviceLine = failed ? null : got.line;
   result._serviceText = failed ? null : got.text;
@@ -4646,6 +4649,7 @@ function handleFinish(result) {
   const rec = recordSession(result, model.serializeForSave(), linkRecordFor(result, challengeOutcome), { before: achBefore, profileId: runProfileId || undefined, modelOwner: profile && profile.id });
   /* Service (release 311; service-report.js): the run's points, and the
      card's quiet line when they land a milestone. */
+  result._runId = rec && rec.saved !== false ? rec.id || "" : "";
   reportRunTime(result);
   const { meta, id: sessionId } = rec;
   result._meta = meta || {};
@@ -4679,7 +4683,7 @@ function handleFinish(result) {
       /* Bank what this run completed (engine/depot.js, banked), so a
          mission done today stays done when a later run changes what it
          was counted from (a personal best beaten again, say). */
-      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); for (const f of purseAfter.fresh) dep.banked[f] = 1; p.depot = dep; return p; });
+      if (purseAfter.fresh.length) updateActive((p) => { const dep = depotOf(p); const at = bankStamp(); for (const f of purseAfter.fresh) if (!dep.banked[f]) dep.banked[f] = at; p.depot = dep; return p; });
     }
   } catch { result._coins = null; }
   /* Site totals (engine/site-totals.js): an anonymous record, without
