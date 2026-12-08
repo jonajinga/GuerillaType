@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* check-service-mark: the service mark, the field logbook with the coin's
+/* check-service-mark: the service mark (and, the same way, the XP compass of
+   the earned row), the field logbook with the coin's
    gorilla on its cover (release 344; the owner's approval of the board,
    plans/service-mark-and-books.md, "The mark"). A picture, not an icon,
    in its own colors, like the GuerillaCoin.
@@ -28,6 +29,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build, OUT, SIZES } from "./service-art.mjs";
+import * as xp from "./xp-art.mjs";
 import { contrast, GROUNDS } from "../art/tokens.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -35,25 +37,30 @@ const SITE = process.env.SITE_DIR ? resolve(process.env.SITE_DIR) : join(ROOT, "
 let fails = 0;
 const chk = (ok, label, detail = "") => { if (!ok) fails++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${label}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); };
 
-/* A. fresh */
-chk(readFileSync(OUT, "utf8") === build(), "lib/og/service-art.js is what scripts/service-art.mjs writes from art/service/ (run both again if not)");
-const { LOGBOOK_SVG } = await import("../lib/og/service-art.js");
-chk(SIZES.every((s) => typeof LOGBOOK_SVG[s] === "string" && LOGBOOK_SVG[s].length > 100), "one drawing for each of 16, 24, 48 and 96 px");
-
-/* B. budget and fixed colors */
-for (const s of SIZES) {
-  const file = join(ROOT, `art/service/logbook-face-${s}.svg`), bytes = statSync(file).size, d = LOGBOOK_SVG[s];
-  chk(bytes < 6 * 1024, `the ${s} px drawing is under the item budget of 6 KB`, `${bytes} bytes`);
-  chk(!/<title|currentColor|var\(|class=/.test(d), `the ${s} px drawing has no title and no color a theme could change`);
+/* The two marks, each drawn in its own colors: the logbook (service points)
+   and the compass (XP). */
+const MARKS = [
+  { name: "logbook", out: OUT, build, file: (s) => `art/service/logbook-face-${s}.svg`, mod: "../lib/og/service-art.js", key: "LOGBOOK_SVG", gen: "scripts/service-art.mjs", body: "#68763F", edge: "#3A2E12" },
+  { name: "compass", out: xp.OUT, build: xp.build, file: (s) => `art/xp/xp-compass-${s}.svg`, mod: "../lib/og/xp-art.js", key: "COMPASS_SVG", gen: "scripts/xp-art.mjs", body: "#CFA032", edge: "#3A2E12" },
+];
+for (const m of MARKS) {
+  /* A. fresh */
+  chk(readFileSync(m.out, "utf8") === m.build(), `the ${m.name}: its generated file is what ${m.gen} writes from the approved drawings (run it again if not)`);
+  const art = (await import(m.mod))[m.key];
+  chk(SIZES.every((s) => typeof art[s] === "string" && art[s].length > 100), `the ${m.name}: one drawing for each of 16, 24, 48 and 96 px`);
+  /* B. budget and fixed colors */
+  for (const s of SIZES) {
+    const bytes = statSync(join(ROOT, m.file(s))).size;
+    chk(bytes < 6 * 1024, `the ${m.name}, ${s} px, is under the item budget of 6 KB`, `${bytes} bytes`);
+    chk(!/<title|currentColor|var\(|class=/.test(art[s]), `the ${m.name}, ${s} px, has no title and no color a theme could change`);
+  }
+  /* C. both themes */
+  for (const theme of ["light", "dark"]) for (const [name, ground] of [["page", GROUNDS[theme].page], ["card", GROUNDS[theme].card]]) {
+    const body = contrast(m.body, ground), edge = contrast(m.edge, ground);
+    chk(Math.max(body, edge) >= 3, `the ${m.name}, ${theme}, on the ${name}, is told apart (body ${body.toFixed(1)}:1, outline ${edge.toFixed(1)}:1)`);
+  }
+  chk(Object.values(art).every((d) => d.includes(m.body)) && art[48].includes(m.edge), `the ${m.name}: the body and the outline are the colors checked above`);
 }
-
-/* C. both themes */
-const COVER = "#68763F", OUTLINE = "#3A2E12";
-for (const theme of ["light", "dark"]) for (const [name, ground] of [["page", GROUNDS[theme].page], ["card", GROUNDS[theme].card]]) {
-  const cover = contrast(COVER, ground), edge = contrast(OUTLINE, ground);
-  chk(Math.max(cover, edge) >= 3, `${theme}, on the ${name}: the logbook is told apart (cover ${cover.toFixed(1)}:1, outline ${edge.toFixed(1)}:1)`);
-}
-chk(Object.values(LOGBOOK_SVG).every((d) => d.includes("#68763F")) && /#3A2E12/.test(LOGBOOK_SVG[48]), "the cover and the outline are the colors checked above");
 
 /* D. the build */
 if (!existsSync(join(SITE, "index.html"))) console.log("\n(no built site: the build checks are skipped)");

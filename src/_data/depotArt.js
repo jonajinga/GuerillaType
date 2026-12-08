@@ -7,6 +7,7 @@
    (engine/countries.js), never written by hand. */
 import { COIN_SVG, GRADE_SVG } from "../../lib/og/depot-art.js";
 import { LOGBOOK_SVG } from "../../lib/og/service-art.js";
+import { COMPASS_SVG } from "../../lib/og/xp-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
 
 const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
@@ -31,6 +32,9 @@ export default {
      it is an image named for a screen reader; without, it is hidden from
      one, because words beside it say what it is. */
   logbook: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${LOGBOOK_SVG[d].split("§").join(`lb${++books}`)}</svg>`; },
+  /* The XP mark, the brass compass with a red needle (release 344): a
+     picture in its own colors, drawn as the logbook is. */
+  compass: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook compass" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COMPASS_SVG[d]}</svg>`; },
   grade: (g, size = 16) => `<svg class="grade-mark" viewBox="0 0 16 16" width="${size}" height="${size}" style="${style}" aria-hidden="true" focusable="false">${GRADE_SVG[g] || ""}</svg>`,
   flags: COUNTRIES.length,
 };

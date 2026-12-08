@@ -495,7 +495,8 @@ if (B && built) {
         }
         x.sessions.sort((a, b) => (a.at < b.at ? 1 : -1));
         x.preferences = { ...(x.preferences || {}), picture: who === "gorilla" ? "m:head:grin:teal" : `m:head:grin:teal:${who}`, outfit: worn };
-        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+        x.depot = { bought: Object.fromEntries(own.map((id) => [id, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {}, trades: { tr0000: { at: "2026-11-01T00:00:00Z", in: [], out: [], coins: 1000 } } };
+        /* A fixed 1,000 coins, so the balance never depends on the date: the coins daily missions pay change from day to day, and on some days fell short of a 150-coin price. */
         return x;
       });
     }, { own, worn, who, runsToday });
@@ -914,11 +915,12 @@ if (B && built) {
       const coin = await p.evaluate(() => {
         const el = document.getElementById("tt-coins");
         if (!el) return null;
-        const img = el.querySelector('svg[role="img"]');
-        return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins) };
+        const b = el.querySelector(".results__earned-link");
+        const figs = [...el.querySelectorAll(".results__fig")].map((f) => ({ tip: f.getAttribute("data-tip"), said: f.textContent.replace(/\s+/g, " ").trim(), marks: f.querySelectorAll("svg[role]").length }));
+        return { text: b && b.getAttribute("aria-label"), figs, animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins), whole: el.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.opacity === "" && !/from a drop/.test(coin.text),
-        "the one earned line counts the drop's coins with the rest, in words that say what was earned (December 7, 2026)", JSON.stringify(coin));
+      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && coin.figs.length >= 1 && /^[\d,]+ GuerillaCoin$/.test(coin.figs[0].tip) && coin.figs.every((f) => f.said === f.tip && f.marks === 0) && !/^Earned/.test(coin.whole) && coin.opacity === "" && !/from a drop/.test(coin.text),
+        "the earned row counts the drop's coins with the rest: each figure says its words (\"34 GuerillaCoin\") to a screen reader and in its tooltip, the button is named by the whole sentence (December 8, 2026)", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {
         /* A second good run the same day brings none. */

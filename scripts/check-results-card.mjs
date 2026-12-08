@@ -148,7 +148,7 @@ const firstScreen = (p) => p.evaluate(() => {
     sizes: { speed: parseFloat(getComputedStyle(document.querySelector("#tt-results .results__title") || document.body).fontSize), number: parseFloat(getComputedStyle(metric("accuracy")?.querySelector(".results__value") || document.body).fontSize) },
     above: [...document.querySelectorAll("#tt-results .results__intro > *")].filter((e) => e.checkVisibility() && e.getBoundingClientRect().height > 2).map((e) => e.textContent.trim()),
     heading: (document.querySelector("#tt-results .results__heading") || {}).textContent,
-    tips: [...document.querySelectorAll("#tt-results .results__actions [data-tip], #tt-results .results__head [data-tip]")].map((e) => e.id || e.className),
+    tips: [...document.querySelectorAll("#tt-results .results__actions [data-tip], #tt-results .results__head [data-tip]")].filter((e) => !e.classList.contains("results__fig")).map((e) => e.id || e.className),
     ticks: [...document.querySelectorAll("#results-speed .chart__tick")].map((t) => t.getBoundingClientRect().height),
     saved: /Saved to this profile/.test(document.getElementById("tt-results").textContent),
     labels: buttons.map((b) => b.getAttribute("aria-label")),
@@ -208,7 +208,7 @@ for (const size of [
   chk(s.sizes.speed >= 2.4 * s.sizes.number && s.sizes.speed >= (size.phone ? 52 : 96), `A. ${size.name}: the speed is very large, many times the numbers under it`, JSON.stringify(s.sizes));
   chk(s.summaryText === "More about this run", `A. ${size.name}: More about this run is under the buttons`, s.summaryText);
   chk(s.above.length === 0 && s.heading === "Here's how you did" && !s.saved, `A. ${size.name}: no words above the numbers (the heading is for a screen reader), and no "Saved to this profile"`, JSON.stringify([s.above, s.heading, s.saved]));
-  chk(s.tips.length === 0, `A. ${size.name}: no button or number on the first screen has a tooltip`, s.tips.join(", "));
+  chk(s.tips.length === 0, `A. ${size.name}: no button or number on the first screen has a tooltip, except the earned row's figures, which name themselves`, s.tips.join(", "));
   chk(s.ticks.length >= 4 && Math.min(...s.ticks) >= 12, `A. ${size.name}: the chart's tick text is drawn at 12 px or more`, String(Math.min(...s.ticks)));
   {
     await openCardMore(p);
@@ -273,7 +273,8 @@ for (const size of [
       present: !!d,
       inSection: !!(d && d.closest('#tt-results-details .results__section[data-section="earned"]')),
       onFace: !!(d && d.closest(".results__head, .results__parts > :not(#tt-results-details)")),
-      line: line ? line.textContent.replace(/\s+/g, " ").trim() : null,
+      line: line ? line.querySelector(".results__earned-link").getAttribute("aria-label") : null,
+      figs: line ? [...line.querySelectorAll(".results__fig")].map((f) => [f.getAttribute("data-tip"), f.textContent.replace(/\s+/g, " ").trim()]) : [],
       names: d ? [...d.querySelectorAll(".results__achievement-name")].map((e) => e.textContent.trim()) : [],
       catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
       /* The first entry for an id, as the card's byId() reads it: a few
@@ -283,6 +284,7 @@ for (const size of [
   });
   const held1 = await achievementsHeld(p);
   chk(ach.present && ach.inSection && !ach.onFace, `C. ${size.name}: a first run's new achievements are listed in the Earned section, not on the card's face`, JSON.stringify([ach.present, ach.inSection, ach.onFace]));
+  chk(ach.figs.length > 0 && ach.figs.every(([tip, said]) => tip === said) && /^[\d,]+ achievements?$/.test(ach.figs[ach.figs.length - 1][0]), `C. ${size.name}: each figure of the earned row says its words to a screen reader and in its tooltip, the achievements last`, JSON.stringify(ach.figs));
   const n = Number((ach.line || "").match(/(\d+) achievements?\.$/)?.[1]);
   chk(n > 0 && n === ach.names.length, `C. ${size.name}: the earned line reads "N achievements" and the section lists N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
   chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
@@ -294,8 +296,8 @@ for (const size of [
      to its heading. */
   const closedAtFirst = await p.evaluate(() => [...document.querySelectorAll(".results__section")].every((s) => !s.open));
   chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed`, closedAtFirst);
-  const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.textContent.trim(), line: document.getElementById("tt-coins").textContent.trim(), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
-  chk(control.tag === "BUTTON" && control.text === control.line.replace(/\s+/g, " ") && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
+  const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.getAttribute("aria-label"), line: [...b.querySelectorAll(".results__fig")].map((f) => f.getAttribute("data-tip")).join(" | "), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
+  chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
   await p.click(".results__earned-link");
   const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement")].filter((e) => e.checkVisibility()).length }));
   chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === n, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and the ${n} show`, JSON.stringify(linked));

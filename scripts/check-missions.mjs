@@ -953,11 +953,13 @@ if (B && built) {
         const el = document.getElementById("tt-coins");
         /* A supply drop's crate holds its own coins (release 229). */
         if (!el) return document.getElementById("tt-drop") ? { drop: true } : null;
-        const img = el.querySelector('svg[role="img"]');
-        return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), word: /GuerillaCoin/.test(el.textContent), one: el.getBoundingClientRect().height < 40 };
+        const b = el.querySelector(".results__earned-link");
+        const figs = [...el.querySelectorAll(".results__fig")].map((f) => ({ tip: f.getAttribute("data-tip"), said: f.textContent.replace(/\s+/g, " ").trim() }));
+        const c = el.cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((e) => e.remove());
+        return { text: b && b.getAttribute("aria-label"), figs, shown: c.textContent.replace(/\s+/g, " ").trim() };
       });
-      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && coin.name === "GuerillaCoin" && !coin.word,
-        `the card (task ${t.t} ${n}): the earned line, with the drawing named GuerillaCoin and no word`, JSON.stringify(coin));
+      chk(coin && coin.drop || coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && /^[\d,]+ GuerillaCoin$/.test((coin.figs[0] || {}).tip || "") && coin.figs.every((f) => f.said === f.tip) && !/Earned|GuerillaCoin/.test(coin.shown),
+        `the card (task ${t.t} ${n}): the earned row, the coin's figure named "N GuerillaCoin" for a screen reader and a tooltip, and no word written`, JSON.stringify(coin));
       await shot(p, `results-card-390-light${API ? "" : "-no-accounts"}`);
       if (SHOTS) {
         /* The same card at 1440 px, and both in the dark theme. */
@@ -985,7 +987,7 @@ if (B && built) {
       /* Since release 206 an achievement pays too, so the second run may
          earn one (a count of runs, a kind of practice); then its line names
          the achievement and never a mission. */
-      const coin2 = await p.evaluate(() => { const el = document.getElementById("tt-coins"); return el ? el.textContent.replace(/\s+/g, " ").trim() : null; });
+      const coin2 = await p.evaluate(() => { const el = document.getElementById("tt-coins"); const b = el && el.querySelector(".results__earned-link"); return b ? b.getAttribute("aria-label") : null; });
       chk(coin2 === null || /^Earned ((1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*|[\d,]+ (XP|service points?|achievements?)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*)\.$/.test(coin2), "and a run that completes no mission still has a well-formed earned line, or none", JSON.stringify(coin2));
     }
     await ctx.close();

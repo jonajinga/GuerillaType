@@ -12,6 +12,7 @@
    (window.__ttCoin), as the supply drop does. */
 
 import { ANIME_URL } from "./count-up.js";
+import { icon } from "../util/icons.js";
 
 const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -48,55 +49,81 @@ export function logbookMark() {
   return holder;
 }
 
-/* What the run earned, in one line (December 7, 2026; the owner's
-   decision: coins, XP, service points and achievements meet in one
-   place on the card's face):
+/* The XP mark, the brass compass with a red needle (the same way). */
+export function compassMark() {
+  const t = document.getElementById("tt-compass-mark");
+  const src = t && t.content && t.content.firstElementChild;
+  if (!src) return null;
+  const holder = document.createElement("span");
+  holder.className = "results__logbook";
+  holder.innerHTML = src.outerHTML;
+  return holder;
+}
 
-     "Earned 34 coins, 48 XP, 12 service points, and 2 achievements."
+/* What the run earned, as a row of figures (release 344; the owner,
+   December 8, 2026: no "Earned" and no nouns):
 
-   Each part only when it is more than none, the serial comma from three
-   parts, "and" between two, one in the singular ("1 coin"). The coin
-   drawing leads the line when coins were earned, and the number of
-   coins is the one that counts up. `p` is { coins, xp, service,
-   achievements }, each a count.
+     [coin] 34   48 XP   [logbook] 12   [award] 2
 
-   The service points show as the logbook mark after their number in
-   place of the words (release 344): "Earned 34 coins, 48 XP, 12 [logbook],
-   and 2 achievements." The words stay in the line for a screen reader. */
+   Each figure is a number beside its mark, the coin for GuerillaCoin, the
+   logbook for service points, the compass for XP and the award icon
+   (Lucide) for achievements.
+   A figure with none is left out, and one alone shows alone. Every
+   figure carries its words for a screen reader and for a tooltip
+   ("34 GuerillaCoin", "48 XP", "12 service points", "2 achievements"),
+   and the whole row is one button that opens the Earned section, named
+   by the whole sentence ("Earned 34 coins, 48 XP, 12 service points,
+   and 2 achievements."). The row wraps between figures, never inside
+   one. `p` is { coins, xp, service, achievements }, each a count. */
 const num = (v) => Math.max(0, Math.round(Number(v) || 0));
 const said = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-/* The parts after the coins (or all of them, with no coins). A part is
-   its words, or { n, one, many } for the service points, drawn with the
-   mark. */
+const fmt = (n) => n.toLocaleString("en-US");
+/* The figures after the coins, in order. */
 function others(p) {
-  return [
-    num(p.xp) > 0 ? `${num(p.xp).toLocaleString("en-US")} XP` : "",
-    num(p.service) > 0 ? { n: num(p.service), one: "service point", many: "service points" } : "",
-    num(p.achievements) > 0 ? said(num(p.achievements), "achievement", "achievements") : "",
-  ].filter(Boolean);
+  const out = [];
+  if (num(p.xp) > 0) out.push({ n: num(p.xp), words: `${fmt(num(p.xp))} XP`, mark: "compass" });
+  if (num(p.service) > 0) out.push({ n: num(p.service), words: said(num(p.service), "service point", "service points"), mark: "logbook" });
+  if (num(p.achievements) > 0) out.push({ n: num(p.achievements), words: said(num(p.achievements), "achievement", "achievements"), mark: "award" });
+  return out;
 }
-/* The sentence's tail, after "Earned " (and after the coins, when they
-   lead it): the joins depend on how many parts the whole line has.
-   Written into `el`: words, and the service points as number, hidden
-   words and the mark. */
-function writeTail(el, p) {
-  const coins = num(p.coins) > 0, rest = others(p);
-  const all = (coins ? 1 : 0) + rest.length;
+/* The sentence the button is named by: "Earned 34 coins, 48 XP, and 2
+   achievements." (the serial comma, "and" between two). */
+function sentence(p) {
+  const parts = [];
+  if (num(p.coins) > 0) parts.push(said(num(p.coins), "coin", "coins"));
+  for (const o of others(p)) parts.push(o.words);
+  const all = parts.length;
+  const body = all <= 2 ? parts.join(" and ") : `${parts.slice(0, -1).join(", ")}, and ${parts[all - 1]}`;
+  return `Earned ${body}.`;
+}
+function fig(words, mark) {
+  const f = document.createElement("span");
+  f.className = "results__fig";
+  f.setAttribute("data-tip", words);
+  f.setAttribute("data-tip-quiet", "");
+  if (mark) f.append(mark);
+  return f;
+}
+function hiddenWords(words) {
+  const w = document.createElement("span");
+  w.className = "visually-hidden";
+  w.textContent = ` ${words}`;
+  return w;
+}
+function writeFigures(el, p) {
   const nodes = [];
-  rest.forEach((t, i) => {
-    const at = (coins ? 1 : 0) + i;
-    nodes.push(at === 0 ? "" : all === 2 ? " and " : at === all - 1 ? ", and " : ", ");
-    if (typeof t === "string") { nodes.push(t); return; }
-    nodes.push(t.n.toLocaleString("en-US"));
-    const words = document.createElement("span");
-    words.className = "visually-hidden";
-    words.textContent = ` ${t.n === 1 ? t.one : t.many}`;
-    nodes.push(words);
-    const mark = logbookMark();
-    if (mark) nodes.push(mark);
-    else words.className = "";
-  });
-  nodes.push(".");
+  for (const o of others(p)) {
+    const f = fig(o.words);
+    if (o.mark === "logbook") { const m = logbookMark(); if (m) f.append(m); }
+    else if (o.mark === "compass") { const m = compassMark(); if (m) f.append(m); }
+    else if (o.mark === "award") { const m = document.createElement("span"); m.className = "results__medal"; m.innerHTML = icon("award"); f.append(m); }
+    const n = document.createElement("b");
+    n.className = "results__fig-n";
+    n.textContent = fmt(o.n);
+    f.append(n);
+    f.append(hiddenWords(o.words.replace(/^[\d,]+ /, "")));
+    nodes.push(f);
+  }
   el.replaceChildren(...nodes);
 }
 export function earnedLine(p) {
@@ -108,34 +135,32 @@ export function earnedLine(p) {
   line.className = "results__earned results__earned-line";
   line.id = "tt-coins";
   line.dataset.coins = String(coins);
-  const text = document.createElement("span");
-  text.className = "results__earned-text";
-  text.append("Earned ");
-  if (coins > 0) {
-    const mark = coinMark();
-    if (mark) line.append(mark);
-    const c = document.createElement("span");
-    c.className = "results__earned-coins";
-    const n = document.createElement("b");
-    n.className = "results__earned-n";
-    const digits = document.createElement("span");
-    digits.textContent = coins.toLocaleString("en-US");
-    n.append(digits);
-    c.append(n, coins === 1 ? " coin" : " coins");
-    text.append(c);
-  }
-  const more = document.createElement("span");
-  more.className = "results__earned-more";
-  writeTail(more, p);
-  text.append(more);
   /* The line is the control: pressing it opens the Earned section of
-     More about this run (pages/practice-boot.js). Its name is the line;
-     a hidden sentence says what it does. */
+     More about this run (pages/practice-boot.js). A hidden sentence says
+     what it does. */
   const link = document.createElement("button");
   link.type = "button";
   link.className = "results__earned-link";
   link.setAttribute("aria-describedby", "tt-earned-hint");
-  link.append(text);
+  link.setAttribute("aria-label", sentence(p));
+  if (coins > 0) {
+    const mark = coinMark();
+    const svg = mark && mark.firstElementChild;
+    if (svg) { svg.removeAttribute("role"); svg.removeAttribute("aria-label"); svg.setAttribute("aria-hidden", "true"); }
+    const f = fig(`${fmt(coins)} GuerillaCoin`, mark);
+    f.classList.add("results__fig--coins");
+    const n = document.createElement("b");
+    n.className = "results__fig-n results__earned-n";
+    const digits = document.createElement("span");
+    digits.textContent = fmt(coins);
+    n.append(digits);
+    f.append(n, hiddenWords("GuerillaCoin"));
+    link.append(f);
+  }
+  const more = document.createElement("span");
+  more.className = "results__earned-more";
+  writeFigures(more, p);
+  link.append(more);
   line.append(link);
   const hint = document.createElement("span");
   hint.className = "visually-hidden";
@@ -158,6 +183,7 @@ export function updateEarned(box, p) {
     return true;
   }
   was.querySelector(".results__earned-more").replaceChildren(...now.querySelector(".results__earned-more").childNodes);
+  was.querySelector(".results__earned-link").setAttribute("aria-label", now.querySelector(".results__earned-link").getAttribute("aria-label"));
   return true;
 }
 
