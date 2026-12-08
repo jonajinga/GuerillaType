@@ -119,8 +119,8 @@ import { paintView, startMemory, needsWordMarks, mountModsDialog, paintModsButto
    handleFinish waits for them in the rare case that a run ends first.
    The custom-text store (engine/custom-text.js) loads with them, and at
    once for a text of your own, which needs it to draw anything. */
-let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpResultHtml, mountRunTags, mountQuoteMarks,
-  achievementById, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
+let recordSession, recheckAchievements, achievementsPassing, achievementsQuietHtml, mountRunDetail, xpResultHtml, xpTallyTip, levelPercent, mountRunTags, mountQuoteMarks,
+  achievementById, achievementsCount, wireResultShare, setRunCard, isOwnTextOf, textHash, saveRunReplay, skillMod, skillRef;
 let lateLoaded = false;
 let lateLoading = null;
 function loadLate() {
@@ -144,11 +144,12 @@ function loadLate() {
       for (const l of skillLangs()) skillRef.loadReference(l);
       ({ recordSession, recheckAchievements } = rec);
       ({ mountRunDetail } = detail);
-      ({ xpResultHtml } = xp);
+      ({ xpResultHtml, xpTallyTip, levelPercent } = xp);
       ({ mountRunTags, mountQuoteMarks } = marks);
       achievementById = ach.byId;
       achievementsPassing = ach.passing;
       achievementsQuietHtml = ach.quietHtml;
+      achievementsCount = (p) => ach.earnedCount(ach.ACHIEVEMENTS, p);
       ({ wireResultShare, setRunCard } = link);
       isOwnTextOf = link.isOwnText;
       ({ textHash } = replay);
@@ -434,7 +435,8 @@ import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
-import { earnedLine, updateEarned, coinMark, logbookMark, playCoinLine } from "../fx/coin-line.js";
+import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
+import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
@@ -543,7 +545,7 @@ const ruleSp = (wpm) => ruleText(wpm, unitNow);
    one decimal the record keeps (Show decimals, util/number-look.js). */
 const cardNumber = (n) => shownNumber(n, showDecimals(prefs));
 /* A finished run's exact speed and raw speed, unrounded (roundRun keeps
-   them beside the tenths the record keeps): every speed the card and
+   them beside the two decimals the record keeps): every speed the card and
    its lines show is rounded once from these (release 257), so 39.47
    wpm reads 39.47, and history, worked out from the run's characters
    and time, agrees. */
@@ -1885,6 +1887,10 @@ function reportRunTime(result, { failed = false } = {}) {
   /* The numbers behind them, for the card's one earned line. */
   result._servicePoints = failed || !got.text || !got.b || got.b.why ? 0 : Math.max(0, Math.round(Number(got.b.points) || 0));
   result._milestoneCoins = failed ? 0 : got.coins || 0;
+  /* The week's and all time's points after the run, for the Earned
+     section's service tally (release 346). */
+  result._serviceWeek = failed ? null : got.week;
+  result._serviceAll = failed ? null : got.all;
 }
 
 function sameTarget(a, b) {
@@ -4177,19 +4183,21 @@ function handleFailed(result) {
   renderResults(result);
 }
 
-/* A finished run's speed, raw speed, accuracy and consistency, to the
-   one decimal the record keeps (session-recorder.js), before anything
-   reads them: the card, the share picture and link, the video, the
-   pace and the bests then all see the same figure, so a run of 158.46
-   wpm cannot show 158 in one place and 159 in another. */
+/* A finished run's speed and raw speed to the two decimals the record
+   keeps (release 346; session-recorder.js), and its accuracy and
+   consistency to one, before anything reads them: the card, the share
+   picture and link, the video, the pace and the bests then all see the
+   figure the card shows, so a run of 82.16 wpm cannot read 82.20 on its
+   daily picture. */
 function roundRun(result) {
   /* The unrounded speeds stay beside them, for a unit other than wpm,
      which is converted before it is rounded (cardSpeed). */
   if (result._wpmExact === undefined && Number.isFinite(result.wpm)) result._wpmExact = result.wpm;
   if (result._rawExact === undefined && Number.isFinite(result.raw)) result._rawExact = result.raw;
-  for (const k of ["wpm", "raw", "consistency"]) {
-    if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 10) / 10;
+  for (const k of ["wpm", "raw"]) {
+    if (Number.isFinite(result[k])) result[k] = Math.round(result[k] * 100) / 100;
   }
+  if (Number.isFinite(result.consistency)) result.consistency = Math.round(result.consistency * 10) / 10;
   /* Accuracy is rounded down, never to the nearest (release 241,
      number-look.js shownAccuracy): 96.97% is 96.9, not 97.0, so the card
      and the link never say more than the keys were, and the replay of the
@@ -6276,7 +6284,8 @@ function renderResults(r) {
      with the rules when they are not standard. */
   const testLine = [setupLineFor(r), r.suspect ? "flagged" : ""].filter(Boolean).join(" · ");
   /* Time typed today (release 91), once the run is saved and so
-     counted in it: under the time, on the card or in Details. It reads
+     counted in it: under the time on the card, in every layout that
+     shows the time (release 346). It reads
      the profile's day, which with accounts adds up every device in the
      account (sync/merge.js, daily, a sum), so after a pull it counts
      the desktop's typing on the phone too. */
@@ -6619,26 +6628,30 @@ function renderResults(r) {
      rows for this run is left out; each opens and closes on its own,
      and the choice is kept per section (resultSections). */
   const earnedOk = !r.failed && !r._notSaved;
-  const coinRows = [];
+  /* The Earned section (release 346; fx/tallies.js): each total the run
+     added to, its mark, the new total and the gain, rolling up once when
+     the section first shows. The words are in each total's tooltip: the
+     coins' reasons, the level, the week. A total the run added nothing
+     to is left out. */
+  const coinReasons = [];
   if (earnedOk) {
-    if (r._drop) coinRows.push(`${coinFigure(r._drop.n)} from a supply drop`);
-    if (r._coins && r._coins.rest) coinRows.push(`${coinFigure(r._coins.rest.n)} ${htmlEscape(r._coins.rest.reason)}`);
-    if (r._milestoneCoins > 0) coinRows.push(`${coinFigure(r._milestoneCoins)} for a service milestone`);
+    if (r._drop) coinReasons.push(`${r._drop.n.toLocaleString("en-US")} from a supply drop`);
+    if (r._coins && r._coins.rest) coinReasons.push(`${r._coins.rest.n.toLocaleString("en-US")} ${r._coins.rest.reason}`);
+    if (r._milestoneCoins > 0) coinReasons.push(`${r._milestoneCoins.toLocaleString("en-US")} for a service milestone`);
   }
-  const purse = earnedOk && r._purse && r._purse.after > r._purse.before ? r._purse : null;
-  const coinsRow = coinRows.length ? detailRow("Coins", `
-          <ul class="results__earned-list">${coinRows.map((t) => `<li>${t}</li>`).join("")}</ul>
-          ${purse ? `<p class="results__note" id="tt-balance">Your balance went from ${coinFigure(purse.before)} to ${coinFigure(purse.after)}.</p>` : ""}`, `id="results-coins-row"`) : "";
-  const achRow = earned.length ? detailRow("Achievements", `
-          <div id="tt-achievements">
-            <ul class="results__achievements-list">
-              ${earned.map((a) => `
-              <li class="results__achievement">
-                <span class="results__achievement-name">${htmlEscape(inUnit(a.name, unitNow))}</span>
-                <span class="results__achievement-desc">${htmlEscape(inUnit(a.desc || "", unitNow))}</span>
-              </li>`).join("")}
-            </ul>
-          </div>`, `id="results-achievements-row"`) : "";
+  const xpMeta = meta.xp;
+  const xpUp = earnedOk && xpMeta && !xpMeta.skipped && !xpMeta.pending && !xpMeta.provisional && Number(xpMeta.change) > 0 && xpTallyTip;
+  /* The achievements held, as Stats counts them, once for the run. */
+  if (r._achTotal === undefined) { try { r._achTotal = earnedOk && earned.length && achievementsCount ? achievementsCount(getActive()) : null; } catch { r._achTotal = null; } }
+  const tallies = earnedOk ? talliesHtml({
+    coins: r._purse ? { before: r._purse.before, after: r._purse.after, reasons: coinReasons } : null,
+    xp: xpUp ? {
+      before: Math.round(xpMeta.xp - xpMeta.change), after: Math.round(xpMeta.xp), tip: xpTallyTip(xpMeta),
+      bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
+    } : null,
+    service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
+    honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, names: earned.map((a) => ({ name: inUnit(a.name, unitNow), desc: inUnit(a.desc || "", unitNow) })) } : null,
+  }) : "";
   const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
           const name = htmlEscape(keyLabel(k.ch));
           /* Its numbers, in a few words (plans/quiet.md, decision 3);
@@ -6647,12 +6660,7 @@ function renderResults(r) {
           return `<span class="results__weakkey" data-tip="'${name}': ${tip}" aria-label="${name}: ${k.ms ? `${k.ms} ms` : ""}${k.missed ? `, ${k.missed} missed` : ""}"><span class="results__weakkey-key" aria-hidden="true">${name}</span><span class="results__weakkey-ms" aria-hidden="true">${k.ms ? `${k.ms} ms` : "&nbsp;"}</span>${k.missed ? `<span class="results__weakkey-miss" aria-hidden="true">${k.missed} missed</span>` : ""}</span>`;
         }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
   const sectionRows = {
-    earned: [
-      coinsRow,
-      xpHtml ? detailRow("XP", xpHtml) : "",
-      r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${(() => { const m = logbookMark(); return m ? m.outerHTML : ""; })()}${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : "",
-      achRow,
-    ],
+    earned: [tallies],
     words: [
       detailRow("Mistakes", `
           <div class="results__metrics">
@@ -6679,10 +6687,6 @@ function renderResults(r) {
     compared: comparedRows(r, meta, detailRow),
     run: [
       detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`),
-      detailRow("Time", `
-          <div class="results__metrics">
-            <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
-          </div>`, `id="results-time-row" data-time-row`),
       r.failed || r._notSaved || !r._sessionId ? "" : `<div id="tt-run-tags" class="results__row results__row--tags"></div>`,
       resultQuoteId() ? detailRow("This quote", `<div id="tt-quote-marks"></div>`) : "",
       credits.length ? detailRow("Source", credits.join(""), `id="results-source-row"`) : "",
@@ -6805,6 +6809,8 @@ function renderResults(r) {
     if (r._coinNode) resultsEl._card.coins = r._coinNode;
   }
   layoutCard();
+  /* The Earned section's tallies roll once, when it first shows. */
+  rollWhenShown(resultsEl.querySelector("#tt-results-details"), resultsEl.querySelector("#results-sec-earned"));
   if (meta.newBest) paintBestEffect(r);
   if (ranked) ranked.decorateResults(resultsEl, r, { stopped: !!(engine && engine._stopped) });
   else if (qualify) qualify.decorate(resultsEl, r, { stopped: !!(engine && engine._stopped), setup: qualifySetup() });

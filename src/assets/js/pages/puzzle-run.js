@@ -343,7 +343,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
         prevBest = p.puzzleBests[key] || null;
         if (!prevBest || ppm > (Number(prevBest.ppm) || 0)) {
-          best = { ppm, right: score.right, answered: score.answered, ms: Math.round(ms), wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+          best = { ppm, right: score.right, answered: score.answered, ms: Math.round(ms), wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
           p.puzzleBests[key] = best;
         }
         return p;
@@ -415,7 +415,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
         p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
         prevBest = p.puzzleBests[key] || null;
         if (!prevBest || rate > (Number(prevBest.kph) || 0)) {
-          best = { kph: rate, wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, figures: entered, ms: Math.round(ms), at: new Date().toISOString() };
+          best = { kph: rate, wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 10) / 10, figures: entered, ms: Math.round(ms), at: new Date().toISOString() };
           p.puzzleBests[key] = best;
         }
         return p;
@@ -591,7 +591,7 @@ export function createPuzzle({ params, state, blocked, esc, speed, onMissing, re
           p.puzzleBests = p.puzzleBests && typeof p.puzzleBests === "object" ? p.puzzleBests : {};
           prevBest = p.puzzleBests[key] || null;
           if (!prevBest || result.wpm > (Number(prevBest.wpm) || 0)) {
-            best = { wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+            best = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
             p.puzzleBests[key] = best;
           }
           return p;

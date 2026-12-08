@@ -1,0 +1,136 @@
+/* The Earned section's tallies (release 346; plans/earned-tallies.md, "The
+   board, approved"): each total the run added to, as a row of its mark,
+   the new total and the gain.
+
+     [coin]    1,666                       +5
+     [compass] 10,007                      +107
+               (the level bar, sliding from the speed before the run)
+     [logbook] 52,340 · 2,196 this week    +28
+     [medal]   214 achievements            +2
+               Night owl, Speed demon
+
+   A row with no gain is left out. Each total carries its words in a
+   tooltip (the site's Tippy, data-tip): "GuerillaCoin balance: 1,661
+   before this run, 1,666 now." A screen reader reads the same words, once,
+   from a hidden sentence with the final numbers; the figures that move
+   are hidden from it.
+
+   The roll runs once, when the section first shows (rollWhenShown): about
+   0.9 s, the rows 0.12 s apart, each total counting up from the one
+   before the run, the gains fading in, the level bar sliding from where
+   it was, and one glint across the medal near 0.6 s. Never with reduced
+   motion, and never under automation unless a gate asks
+   (window.__ttTallies), as fx/count-up.js does; then the rows are drawn
+   at once in their final state, which is how they are written. */
+
+import { loadAnime } from "./count-up.js";
+import { coinMark, compassMark, logbookMark, honorMark } from "./coin-line.js";
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
+const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+/* A mark, drawn for a screen reader as nothing: the words beside it say
+   what it is. */
+function markHtml(node, kind) {
+  if (!node) return `<span class="results__tally-mark" aria-hidden="true"></span>`;
+  const svg = node.querySelector("svg");
+  if (svg) { svg.removeAttribute("role"); svg.removeAttribute("aria-label"); svg.setAttribute("aria-hidden", "true"); }
+  return `<span class="results__tally-mark results__tally-mark--${kind}" aria-hidden="true">${node.innerHTML}${kind === "honor" ? `<span class="results__glint"></span>` : ""}</span>`;
+}
+
+/* One row. `t` is { id, kind, mark, from, to, gain, tip, said, unit,
+   lead, bar, under, attrs }: `lead` a figure shown before the total (the
+   service's all time), `bar` the level bar's two places in percent,
+   `under` a line under the row (the new achievements' names). */
+function rowHtml(t) {
+  const lead = t.lead ? `<span class="results__tally-lead" data-from="${t.lead.from}" data-to="${t.lead.to}">${fmt(t.lead.to)}</span><span class="results__tally-sep"> · </span>` : "";
+  const bar = t.bar ? `<span class="results__tally-bar xp-meter" aria-hidden="true"><span class="xp-meter__fill" data-from="${t.bar.from.toFixed(1)}" style="width:${t.bar.to.toFixed(1)}%"></span></span>` : "";
+  return `<div class="results__row results__tally" id="${t.id}" data-tally="${t.kind}"${t.attrs ? " " + t.attrs : ""}>`
+    + markHtml(t.mark, t.kind)
+    + `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`
+    + `<span class="results__tally-fig" aria-hidden="true">${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
+    + `<span class="visually-hidden">${esc(t.said)}</span></span>`
+    + `<span class="results__tally-gain" aria-hidden="true">+${fmt(t.gain)}</span>`
+    + bar
+    + (t.under || "")
+    + `</div>`;
+}
+
+/* The rows, as HTML, from what the run added:
+     coins:   { before, after, reasons: ["5 from a supply drop", ...] }
+     xp:      { before, after, tip, bar: { from, to } }
+     service: { allBefore, all, week, gain }
+     honor:   { before, after, names: [{ name, desc }] }
+   each null when the run added nothing to it. */
+export function talliesHtml({ coins, xp, service, honor }) {
+  const rows = [];
+  if (coins && coins.after > coins.before) {
+    const reasons = (coins.reasons || []).filter(Boolean).map((t) => `${t}.`).join(" ");
+    const tip = `GuerillaCoin balance: ${fmt(coins.before)} before this run, ${fmt(coins.after)} now.${reasons ? " " + reasons : ""}`;
+    rows.push(rowHtml({ id: "results-coins-row", kind: "coin", mark: coinMark(), from: coins.before, to: coins.after, gain: coins.after - coins.before, tip, said: tip }));
+  }
+  if (xp && xp.after > xp.before) {
+    rows.push(rowHtml({ id: "results-xp-row", kind: "compass", mark: compassMark(), from: xp.before, to: xp.after, gain: xp.after - xp.before, tip: xp.tip, said: xp.tip, bar: xp.bar }));
+  }
+  if (service && service.gain > 0) {
+    const tip = `Service points: ${fmt(service.allBefore)} before this run, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;
+    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", mark: logbookMark(), lead: { from: service.allBefore, to: service.all }, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
+  }
+  if (honor && honor.after > honor.before) {
+    const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
+    const names = (honor.names || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.name)}">${esc(a.name)}</span>`).join(", ");
+    rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), from: honor.before, to: honor.after, gain: honor.after - honor.before, unit: honor.after === 1 ? "achievement" : "achievements", tip, said: tip,
+      under: names ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${names}</p>` : "" }));
+  }
+  return rows.join("");
+}
+
+/* Play the rows of a section once. */
+export async function playTallies(sec) {
+  if (!sec || reduced() || (navigator.webdriver && !window.__ttTallies)) return;
+  const rows = [...sec.querySelectorAll(".results__tally")];
+  if (!rows.length) return;
+  const A = await loadAnime();
+  if (!A || !A.animate || !sec.isConnected) return;
+  window.__ttTalliesPlayed = true;
+  const DUR = 900, STEP = 120;
+  rows.forEach((row, i) => {
+    const delay = i * STEP;
+    for (const el of row.querySelectorAll("[data-from][data-to]")) {
+      const from = Number(el.dataset.from) || 0, to = Number(el.dataset.to) || 0;
+      if (from === to) continue;
+      const v = { n: from };
+      const show = () => { el.textContent = fmt(v.n); };
+      show();
+      A.animate(v, { n: to, duration: DUR, delay, ease: "outExpo", onUpdate: show, onComplete: () => { v.n = to; show(); } });
+    }
+    const gain = row.querySelector(".results__tally-gain");
+    if (gain) { gain.style.opacity = "0"; A.animate(gain, { opacity: [0, 1], duration: 360, delay: delay + 300, ease: "outQuad", onComplete: () => { gain.style.opacity = ""; } }); }
+    const fill = row.querySelector(".xp-meter__fill[data-from]");
+    if (fill) {
+      const to = fill.style.width;
+      fill.style.width = `${fill.dataset.from}%`;
+      A.animate(fill, { width: [`${fill.dataset.from}%`, to], duration: DUR, delay, ease: "outExpo" });
+    }
+    const glint = row.querySelector(".results__glint");
+    if (glint) A.animate(glint, { translateX: ["-130%", "130%"], opacity: [0, 0.9, 0], duration: 420, delay: 600, ease: "inOutQuad" });
+  });
+}
+
+/* Roll the section's tallies the first time it shows: More about this
+   run and the section both open, the section not hidden. */
+export function rollWhenShown(details, sec) {
+  if (!details || !sec || !sec.querySelector(".results__tally")) return;
+  let done = false;
+  const go = () => {
+    if (done || !details.open || !sec.open || sec.hidden || !sec.isConnected) return;
+    done = true;
+    details.removeEventListener("toggle", go);
+    sec.removeEventListener("toggle", go);
+    playTallies(sec);
+  };
+  details.addEventListener("toggle", go);
+  sec.addEventListener("toggle", go);
+  go();
+}

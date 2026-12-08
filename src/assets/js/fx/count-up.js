@@ -16,7 +16,9 @@ const NUM = /(\d{1,3}(?:,\d{3})+|\d+)(\.\d+)?/;
 
 const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 let animeP = null;
-const loadAnime = () => (animeP ||= import(ANIME_URL).catch(() => { animeP = null; return null; }));
+/* anime.js, loaded once for every page part that moves with it (the
+   Earned section's tallies too, fx/tallies.js); null if it will not load. */
+export const loadAnime = () => (animeP ||= import(ANIME_URL).catch(() => { animeP = null; return null; }));
 
 export async function countUp(els, { duration = 900 } = {}) {
   if (reduced()) return;

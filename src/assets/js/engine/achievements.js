@@ -1518,6 +1518,18 @@ export function shownTo(list, profile) {
   const have = new Set((profile && profile.achievements) || []);
   return list.filter((a) => !a.retired || have.has(a.id));
 }
+/* How many achievements a profile has earned, as Stats counts them
+   ("214 of 300 earned", stats/achievements-view.js) and the results
+   card's Earned section with it (release 346): each id of the catalog
+   once, among those shown to the profile, that it holds. Ids the catalog
+   has dropped are kept in a profile but not counted. */
+export function earnedCount(list, profile) {
+  const have = new Set((profile && profile.achievements) || []);
+  const ids = new Set(shownTo(list, profile).map((a) => a.id));
+  let n = 0;
+  for (const id of ids) if (have.has(id)) n++;
+  return n;
+}
 
 /* Evaluate a profile snapshot. Returns { unlocked, earned }.
    `unlocked` reflects every achievement whose state predicate passes

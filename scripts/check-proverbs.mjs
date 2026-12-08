@@ -95,7 +95,7 @@ if (B) {
   chk(c.notes.some((t) => /^Your first best for proverbs: \d+\.\d{2} wpm\.$/.test(t)), "the first run sets a best", c.notes.join(" | "));
   chk(/Next proverb/.test(c.next), "Next brings another proverb", c.next);
   const s1 = await session(p);
-  chk(s1.mode === "proverb" && s1.errors === 0 && s1.bests["proverb:standard"] && s1.bests["proverb:standard"].wpm === Math.round(s1.wpm * 10) / 10, "the run is kept as a proverb, and its speed is the best for proverbs under standard rules", JSON.stringify(s1));
+  chk(s1.mode === "proverb" && s1.errors === 0 && s1.bests["proverb:standard"] && s1.bests["proverb:standard"].wpm === s1.wpm && /^\d+(\.\d{1,2})?$/.test(String(s1.wpm)), "the run is kept as a proverb, and its speed is the best for proverbs under standard rules", JSON.stringify(s1));
 
   console.log("\n## D. A wrong key, and a slower run");
   await p.evaluate(() => window.ttRestart && window.ttRestart());

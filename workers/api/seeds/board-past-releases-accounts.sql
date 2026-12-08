@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 175 new posts, one feature each, oldest first.
+-- 176 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1087,3 +1087,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-342' AND title = 'One line for what a run earned' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A mark for service points', 'Service points have a mark of their own, a small field logbook with the gorilla pressed into its cover. It reads in the light and dark themes and at every size. On You, your coins and your service points sit on one line under your picture and codename, each number beside its mark. Press the logbook to open your Service in Stats. What a run earned is a row of figures on the results card, with no words: a mark and a number for each thing. The coin is GuerillaCoin, the compass is XP, and the award is achievements. A tooltip gives each figure''s words. Stats shows the logbook beside its Service heading. The words stay beside it. In your picture''s menu, the coin and the logbook stand together at the right, each with its number. Your rank, codename, and level stay at the left. The logbook stands in that row for your service points, and the Service row in More about this run wears it too. The Service board''s column of points and a public page''s Service part show the logbook beside their titles.', 'live', '["profiles","stats","look-and-sound"]', NULL, NULL, 'release-344', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-344' AND title = 'A mark for service points');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-344' AND title = 'A mark for service points' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

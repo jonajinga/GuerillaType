@@ -15,6 +15,7 @@ import { htmlEscape } from "../util/dom.js";
 import { inUnit, floorValue, ruleText } from "../util/speed-unit.js";
 import { statsIcon } from "./icons.js";
 import { longestStreak } from "./summary-view.js";
+import { earnedCount } from "../engine/achievements.js";
 
 const GLYPH = {
   "First steps": "footprints", Speed: "gauge", Accuracy: "crosshair", Volume: "layers",
@@ -113,7 +114,9 @@ const total = (n, unit, UNIT) => (unit === "wpm" ? ruleText(n, UNIT) : `${n.toLo
 export function renderAchievements(els, all, profile, UNIT) {
   const catalog = shownTo(all, profile);
   const groups = groupsOf(catalog, profile);
-  const earned = groups.reduce((t, g) => t + g.earned, 0);
+  /* The count the results card's Earned section shows too (release 346;
+     engine/achievements.js, earnedCount). */
+  const earned = earnedCount(catalog, profile);
   if (els.count) els.count.innerHTML = `<strong>${earned}</strong> of ${catalog.length} earned`;
   if (els.bar) els.bar.style.width = `${catalog.length ? (earned / catalog.length) * 100 : 0}%`;
   if (els.groups) els.groups.textContent = `${groups.length} groups`;

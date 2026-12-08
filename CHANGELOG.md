@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 346: Totals that count up (2026-12-08)
+
+The owner's board for earned tallies, approved on December 8, 2026 (plans/earned-tallies.md, "The board, approved"), with the changes folded into it.
+
+- The achievements mark: the brass medal from `art/honor-mark/` (merged from art/honor-mark), the plain enamel face at 16 and 24 px (`honor-gorilla-plain-small`) and the gorilla head in brass with a red bandana at 48 and 96 (`honor-gorilla-enamel-red-15`). `scripts/honor-art.mjs` writes `lib/og/honor-art.js`, `depotArt.honor(size, label)` draws it, and `scripts/check-service-mark.mjs` holds it fresh and in budget (24 px under 3 KB, 48 under 6, 96 under 8). It replaces the Lucide award in the earned line (`fx/coin-line.js`, `honorMark`).
+- The Earned section is four tallies (`fx/tallies.js`): coin balance, XP with the level bar sliding from the speed before the run (`wpmBefore`, new in the XP meta of `session-recorder.js` `skillStep`), service points all time and this week (`reportService` now answers `week` and `all`, the totals Stats' Service section shows), and achievements as Stats counts them (`earnedCount` in `engine/achievements.js`, which Stats now uses too), with the new names in one line under the medal row. The coins' reasons are in the coin total's tooltip. A total the run added nothing to is left out. The roll runs once when the section first shows, about 0.9 s, the rows 0.12 s apart, with one glint across the medal; never with reduced motion or under automation unless `window.__ttTallies` is set. A screen reader reads each row's final sentence, the same words as its tooltip.
+- The face: time typed today is under the run's time in every layout (`results-layout.js` no longer blanks it in Standard). This run loses its Time row.
+- The Daily's tile picture leaves the card; Share still makes it, and the share sheet shows it with its words.
+- One speed: `roundRun` and the recorder keep speed and raw speed to two decimals (accuracy and consistency stay at one), and the Daily's picture reads the run's exact speed, so it shows the card's figure. Puzzle and endurance bests keep two decimals too. Runs saved before keep their tenth. The account service's own figures (groups, discover, leagues) still round to tenths on the server.
+- Gates updated with the change: results-card (A to N), daily-result (H, I), service (I), engine-math (5b) and proverbs.
+
 ## Release 344: A mark for service points (2026-12-08)
 
 The owner approved the field logbook with the coin's gorilla on its cover as the mark for service points (plans/service-mark-and-books.md, "The mark"). This is Release A of that plan, the mark and the layout; the Pay book and the Service book (release B) are not built yet.

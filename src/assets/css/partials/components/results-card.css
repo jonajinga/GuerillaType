@@ -271,10 +271,6 @@
 .results__details > summary > .results__icon:last-child{width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) ease-out}
 .results__achievements[open] > summary > .results__icon:last-child,
 .results__details[open] > summary > .results__icon:last-child{transform:rotate(180deg)}
-.results__achievements-list{list-style:none;margin:var(--space-2) 0 var(--space-1);padding:0;display:grid;gap:var(--space-2);grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}
-.results__achievement{display:flex;flex-direction:column;gap:.1rem;padding:.55rem .75rem;background:var(--bg-0);border-radius:var(--radius-sm)}
-.results__achievement-name{font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0)}
-.results__achievement-desc{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
 
 .results__details{margin:var(--space-3) 0 0;padding-top:var(--space-2);border-top:1px solid var(--rule-soft);scroll-margin-top:calc(var(--header-h, 58px) + var(--space-3))}
 .results__achievements + .results__details{margin-top:0;padding-top:0;border-top:0}
@@ -293,8 +289,22 @@
 .results__section > summary > .results__icon:last-child{flex:none;width:16px;height:16px;color:var(--fg-2);transition:transform var(--t-fast) ease-out}
 .results__section[open] > summary > .results__icon:last-child{transform:rotate(180deg)}
 .results__section-body{display:grid;gap:var(--space-4);padding:var(--space-2) 0 var(--space-3)}
-.results__earned-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1)}
-.results__section-body,.results__section-body :is(.results__note,.results__earned-list){text-align:left}
+.results__section-body,.results__section-body .results__note{text-align:left}
+/* The Earned section's tallies (release 346; fx/tallies.js): the mark at
+   24 px, the new total, the gain at the end of the line, and under them
+   the level bar or the new achievements' names. */
+.results__row.results__tally{grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:.4rem var(--space-4)}
+.results__tally-mark{position:relative;display:inline-flex;width:24px;height:24px;line-height:0;overflow:hidden}
+.results__tally-mark svg{display:block;width:24px;height:24px}
+.results__tally-main{min-width:0;font-family:var(--font-sans);font-size:var(--fs-400);line-height:1.3;color:var(--fg-0);border-radius:var(--radius-sm)}
+.results__tally-main:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.results__tally-n,.results__tally-lead{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.results__tally-n{text-decoration:underline dotted var(--fg-2);text-underline-offset:.25em}
+.results__tally-unit,.results__tally-sep{font-size:var(--fs-300);color:var(--fg-1)}
+.results__tally-gain{font-family:var(--font-sans);font-size:var(--fs-400);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap}
+.results__tally > :is(.results__tally-bar,.results__tally-names){grid-column:2 / -1}
+.results__tally-names{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+.results__glint{position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255 / .85) 50%,transparent 65%);opacity:0;pointer-events:none}
 
 @media (prefers-reduced-motion:reduce){.results__section > summary > .results__icon:last-child{transition:none}}
 
@@ -470,7 +480,7 @@
 .results--run .results__section-body .results__note{max-width:none;margin-inline:0}
 .results--run .results__challenge{justify-content:center;padding:0;background:transparent}
 .results--run .results__break{justify-content:center}
-.results--run :is(.results__chart, .results__details-body, .results__achievements-list, .results__letters, .results__xp-part){text-align:left}
+.results--run :is(.results__chart, .results__details-body, .results__letters, .results__xp-part){text-align:left}
 .results--run .results__missed-words{justify-content:center}
 
 /* The actions: the two main buttons on the first line, equal; the rest
@@ -564,9 +574,6 @@
    line, as every other line of it is. */
 .results--run .ranked-result{text-align:center;background:transparent;padding-inline:0}
 .results--run :is(.ranked-result__eyebrow, .ranked-result__verdict){margin-inline:auto}
-/* The daily run's picture (share/daily-share.js) on that line too (the
-   owner, 24 November 2026: "fix these alignment issues"). */
-.results--run .daily-result__picture{margin-inline:auto}
 /* A duel's and a race's lines over the card too (pages/duel-run.js): the
    score, the rounds, the friend row and its button, and the actions all
    sit on the card's center line (the owner, 23 November 2026). */

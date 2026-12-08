@@ -18,15 +18,18 @@
         was.
      E. Square (56.4), dated (56.5), every block inside it.
      F. The link is today's Daily and carries nothing else.
-     G. The rules in the code: only a finished Daily gets the picture,
+     G. The rules in the code: only a finished Daily gets Share and its
+        picture,
         nothing about it is sent to this site, and Share is the device's
         own share first, then the sheet (56.2).
    Browser (BASE_URL; either build, since the files are the same; a
    real Daily needs an account and a ticket, so the card is a stand-in):
      H. The picture is drawn as a 1080 square, filled and hollow where
-        the model says; the card gains it and Share; with no share of
-        the device's own, Share opens the sheet of three, whose Save
-        picture is the picture and whose Copy link only copies the link.
+        the model says; the card gains Share and not the picture (release
+        346: the picture left the card); with no share of the device's
+        own, Share opens the sheet of three, which shows the picture with
+        its words, whose Save picture is the picture and whose Copy link
+        only copies the link.
      I. Accounts off: the Daily is not in the build, so nothing is shown.
 
    Usage: node scripts/check-daily-result.mjs
@@ -139,7 +142,7 @@ console.log("\n## F. The link");
 console.log("\n## G. The rules in the code");
 {
   const boot = read("src/assets/js/pages/ranked-run.js");
-  chk(/if \(spec\.daily && !stopped && r && !r\.failed\) \{/.test(boot) && /import\("\.\.\/share\/daily-share\.js"\)/.test(boot), "only a finished Daily gets the picture, and only it loads the code");
+  chk(/if \(spec\.daily && !stopped && r && !r\.failed\) \{/.test(boot) && /import\("\.\.\/share\/daily-share\.js"\)/.test(boot), "only a finished Daily gets Share and its picture, and only it loads the code");
   const share = read("src/assets/js/share/daily-share.js");
   const pic = read("src/assets/js/share/daily-picture.js");
   chk(!/\bfetch\(|sendBeacon|XMLHttpRequest|gt-api/.test(share + pic.replace(/fetch[^\n]*\n/g, (s) => (/url\(\/assets\/fonts\/og\//.test(s) ? "" : s))), "nothing about the picture is sent to this site");
@@ -171,8 +174,9 @@ if (B) {
     document.body.append(host);
     const target = "the cat sat on the mat";
     const typed = target.split(""); typed[5] = "x";
-    const out = m.paintDaily({ resultsEl: host, after: host.querySelector("#standin-box"), result: { target, typed, skippedSpans: [], accuracy: 95.5, wpm: 61 }, board: "daily", day: "2026-11-15", speed: "61 wpm" });
-    const img = document.getElementById("tt-daily-picture");
+    const out = m.paintDaily({ resultsEl: host, result: { target, typed, skippedSpans: [], accuracy: 95.5, wpm: 61 }, board: "daily", day: "2026-11-15", speed: "61 wpm" });
+    const img = out && out.picture;
+    const onCard = host.querySelectorAll("img, figure, #tt-daily-picture").length;
     await new Promise((ok) => { if (img.complete && img.naturalWidth) ok(); else { img.onload = ok; img.onerror = ok; setTimeout(ok, 8000); } });
     /* Sample the first two blocks: filled ink, then hollow paper. */
     const c = document.createElement("canvas"); c.width = 1080; c.height = 1080;
@@ -184,13 +188,15 @@ if (B) {
     await new Promise((ok) => setTimeout(ok, 800));
     const sheet = document.getElementById("daily-share");
     const rows = sheet ? [...sheet.querySelectorAll(".glist__row")].map((r) => r.textContent.trim()) : [];
+    const shown = sheet ? sheet.querySelector("#tt-daily-picture") : null;
+    const inSheet = !!shown && shown === img && shown.checkVisibility() && shown.getBoundingClientRect().width > 0;
     const save = sheet && sheet.querySelector("#daily-share-save");
     sheet && sheet.querySelector("#daily-share-link").click();
     await new Promise((ok) => setTimeout(ok, 500));
     let clip = "";
     try { clip = await navigator.clipboard.readText(); } catch {}
     return {
-      link: out && out.link, w: img.naturalWidth, h: img.naturalHeight, alt: img.alt, first: px(cells[0]), second: px(cells[1]),
+      link: out && out.link, onCard, inSheet, w: img.naturalWidth, h: img.naturalHeight, alt: img.alt, first: px(cells[0]), second: px(cells[1]),
       button: btn && btn.textContent.trim(), label: btn && btn.getAttribute("aria-label"), open: !!(sheet && sheet.open), rows,
       save: save ? [save.getAttribute("href").slice(0, 5), save.getAttribute("download")] : null,
       status: sheet ? sheet.querySelector("#daily-share-status").textContent : "", clip,
@@ -202,6 +208,8 @@ if (B) {
   chk(ink(got.first) && paper(got.second), "the first word's block is filled, the missed second word's hollow", JSON.stringify([got.first, got.second]));
   chk(got.alt === "Your daily run, November 15, 2026: 61 wpm, 95% accuracy, 5 of 6 words clean.", "its words for a reader", got.alt);
   chk(got.button === "Share" && got.label === "Share the daily picture", "the card gains Share", JSON.stringify([got.button, got.label]));
+  chk(got.onCard === 0, "and not the picture: the card shows none (release 346)", String(got.onCard));
+  chk(got.inSheet, "the sheet shows the picture being shared, with its words", JSON.stringify(got.inSheet));
   chk(got.open && JSON.stringify(got.rows) === JSON.stringify(["Copy picture and link", "Save picture", "Copy link only"]), "with no share of the device's own, Share opens the sheet of three", JSON.stringify(got.rows));
   chk(got.save && got.save[0] === "blob:" && got.save[1] === "guerillatype-daily-2026-11-15.png", "Save picture is the picture, named by its day", JSON.stringify(got.save));
   chk(got.link === `${B}/practice/?ranked=daily` && (got.clip === got.link || /could not be copied/.test(got.status)), "Copy link only copies today's Daily", JSON.stringify([got.link, got.clip, got.status]));
@@ -211,8 +219,8 @@ if (B) {
     console.log("\n## I. Accounts off");
     await p.goto(`${B}/practice/?ranked=daily`, { waitUntil: "load" });
     await p.waitForTimeout(1200);
-    const off = await p.evaluate(() => ({ panel: (document.getElementById("tt-ranked-title") || {}).textContent || "", pic: !!document.getElementById("tt-daily-result") }));
-    chk(/not available here/.test(off.panel) && !off.pic, "the Daily is not in this build, and no picture shows", JSON.stringify(off));
+    const off = await p.evaluate(() => ({ panel: (document.getElementById("tt-ranked-title") || {}).textContent || "", pic: !!document.getElementById("tt-daily-picture") || !!document.getElementById("tt-daily-share") }));
+    chk(/not available here/.test(off.panel) && !off.pic, "the Daily is not in this build, and no picture or its Share shows", JSON.stringify(off));
   }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();

@@ -345,17 +345,18 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   const P = await import(pathToFileURL(join(ROOT, "src/assets/js/profiles.js")).href);
   const U = await import(pathToFileURL(join(ROOT, "src/assets/js/util/speed-unit.js")).href);
   const H = await import(pathToFileURL(join(ROOT, "src/assets/js/stats/history.js")).href);
-  /* 299 characters in 61 seconds: 58.8197 wpm, kept as 58.8, which in
-     wph is 3528 where the run's own speed is 3529. */
+  /* 299 characters in 61 seconds: 58.8197 wpm, kept as 58.82 since
+     release 346 (58.8 before, which in wph is 3528 where the run's own
+     speed is 3529). */
   const ms = 61000, nc = 299, rk = 310;
   const res = { mode: "time", duration: 60, wpm: nc / 5 / (ms / 60000), raw: rk / 5 / (ms / 60000), accuracy: 97, consistency: 80, chars: 305, correctChars: nc, errors: 2, ms, target: "a b", lang: "english" };
   recordSession(res, null);
   const e = (P.getActive().sessions || []).slice(-1)[0] || {};
-  chk(e.nc === nc && e.rk === rk && e.ms === ms && e.wpm === 58.8, "a new run keeps its net and raw characters and its time beside the tenth", JSON.stringify({ nc: e.nc, rk: e.rk, ms: e.ms, wpm: e.wpm }));
-  /* Release 257: the practice page hands over the tenths with the exact speeds beside them; the characters still come back. */
-  const viaCard = recordSession({ ...res, wpm: 58.8, raw: 61, _wpmExact: res.wpm, _rawExact: res.raw }, null);
+  chk(e.nc === nc && e.rk === rk && e.ms === ms && e.wpm === 58.82 && e.raw === 60.98, "a new run keeps its net and raw characters and its time beside its speeds to two decimals (release 346), the card's figure", JSON.stringify({ nc: e.nc, rk: e.rk, ms: e.ms, wpm: e.wpm, raw: e.raw }));
+  /* Release 257: the practice page hands over its rounded speeds (two decimals since release 346, practice-boot.js roundRun) with the exact speeds beside them; the characters still come back. */
+  const viaCard = recordSession({ ...res, wpm: 58.82, raw: 60.98, _wpmExact: res.wpm, _rawExact: res.raw }, null);
   const vc = (P.getActive().sessions || []).find((x) => x.id === viaCard.id) || {};
-  chk(vc.nc === nc && vc.rk === rk && vc.wpm === 58.8, "a run from the practice page, its speeds already a tenth, keeps its characters from the exact speeds", JSON.stringify({ nc: vc.nc, rk: vc.rk, wpm: vc.wpm }));
+  chk(vc.nc === nc && vc.rk === rk && vc.wpm === 58.82, "a run from the practice page, its speeds already rounded, keeps its characters from the exact speeds", JSON.stringify({ nc: vc.nc, rk: vc.rk, wpm: vc.wpm }));
   /* Release 257: its best keeps the characters too, so Stats' best tile and Personal bests show the exact speed the card showed, not the tenth (144.5 kept, 12.04 cps, beside a card's 12.05). */
   const bestRec = Object.values(P.getActive().testBests || {}).find((b) => b && b.id === e.id) || {};
   chk(bestRec.nc === nc && U.speedValue(U.runWpm(bestRec), "cps") === U.speedValue(res.wpm, "cps") && U.speedValue(U.runWpm(bestRec), "wpm") === "58.82", "a personal best keeps its characters, so it shows the card's exact speed", JSON.stringify(bestRec));
@@ -369,7 +370,8 @@ console.log("\n## 5b. History works out every unit from the run's characters and
   chk(U.speedValue(U.runWpm(row, "wph"), "wph") === card && card === "3,529.18", "history's wph is the card's, from the characters", `${U.speedValue(U.runWpm(row, "wph"), "wph")} vs ${card}`);
   chk(U.speedValue(U.runRaw(row, "cpm"), "cpm") === cardRaw, "and raw in cpm", `${U.speedValue(U.runRaw(row, "cpm"), "cpm")} vs ${cardRaw}`);
   chk(U.speedValue(U.runWpm(row, "wpm"), "wpm") === U.speedValue(res.wpm, "wpm") && U.speedValue(res.wpm, "wpm") === "58.82", "wpm too is the run's exact speed, as the card shows it (58.82, not the record's 58.8)", U.speedValue(U.runWpm(row, "wpm"), "wpm"));
-  const old = H.buildRows([{ ...e, nc: undefined, rk: undefined }])[0];
+  /* A run saved before release 346 kept its tenth, and keeps what it saved. */
+  const old = H.buildRows([{ ...e, wpm: 58.8, raw: 61, nc: undefined, rk: undefined }])[0];
   chk(U.speedValue(U.runWpm(old, "wph"), "wph") === "3,528.00" && U.speedValue(U.runWpm(old, "wpm"), "wpm") === "58.80", "a run from before uses the tenth it holds, to two places: 58.80", U.speedValue(U.runWpm(old, "wph"), "wph"));
   const csv = H.toCsv([row], "wph").split("\r\n")[1].split(",");
   chk(Number(csv[8]) === Math.round(res.wpm * 60), "the CSV in wph works it out from the characters too", csv[8]);
