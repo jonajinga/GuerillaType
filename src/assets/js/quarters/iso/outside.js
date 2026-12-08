@@ -148,7 +148,8 @@ function drawKit(h, { time, mode, season, label, nx, fill, flag, things }) {
   }
   const list = c.spots.map((s) => ({ ...s, cx: r1(s.cx - vx), cy: r1(s.cy - vy) })), { sc, scaf } = scaffoldIn(vx, vy, vw, vh, nx, fill);
   const svg = `<svg class="quarters-outside__svg quarters-outside__svg--iso" xmlns="http://www.w3.org/2000/svg" viewBox="${c.vb.join(" ")}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${label}"${placed.length ? ` data-things="${placed.join(" ")}"` : ""}><style>${ISO_CSS}</style>`
-    + `<g class="${c.cls}" style="${c.vars}">${body}</g>${scaf}</svg>`;
+    /* the empty mark tells the page's living sky (quarters/sky.js) to lay its sky, sun, moon and stars behind this drawing, as it does behind today's outside */
+    + `<g data-sky></g><g class="${c.cls}" style="${c.vars}">${body}</g>${scaf}</svg>`;
   return { svg, of: { w: vw, h: vh }, geo: { spots: list, scaffold: sc } };
 }
 
