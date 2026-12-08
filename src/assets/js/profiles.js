@@ -6,7 +6,7 @@ import { PROFILES_SOFT_LIMIT, SESSIONS_SHRINK_STEPS } from "./engine/limits.js";
 import { localDayIso } from "./util/format.js";
 import { failRulesAlso, RULE_GROUP_IDS } from "./engine/test-rules.js";
 import { cursorLook } from "./util/cursor-look.js";
-import { DEEP_PREFERENCES } from "./engine/pref-depth.js";
+import { DEEP_PREFERENCES, WHOLE_PARTS } from "./engine/pref-depth.js";
 
 const SHRINK_STEPS = SESSIONS_SHRINK_STEPS.length;
 
@@ -781,7 +781,7 @@ function stampChanges(next, before) {
              before these stamps existed is given the time its map last
              changed, before this write moves that time on; otherwise
              it would look as new as this change. */
-          if (field !== "preferences" || !DEEP_PREFERENCES.includes(k)) continue;
+          if (field !== "preferences" || !DEEP_PREFERENCES.includes(k) || WHOLE_PARTS.includes(k + "." + sub)) continue;
           const ma = isPlainMap(sa) ? sa : null, mb = isPlainMap(sb) ? sb : null;
           if (!ma && !mb) continue;
           const old = str0(was[k + "." + sub]) || str0(was[k]);

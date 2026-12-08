@@ -23,6 +23,7 @@ import { occupancy } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
 import { makePictures } from "./pictures.js";
+import { icon } from "../util/icons.js";
 
 const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NARROW = 700;
@@ -63,7 +64,7 @@ export async function mountRoom(host, o0) {
   const dlg = document.createElement("dialog");
   dlg.className = "sheet dialog qcache";
   dlg.setAttribute("aria-labelledby", "qcache-title");
-  dlg.innerHTML = `<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head dialog__head"><h2 class="sheet__title dialog__title" id="qcache-title" tabindex="-1">Cache</h2><button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>Close</button></div><div class="sheet__body"><p class="qcache__lead">Things you own and have not placed. Take one out to place it.</p><ul class="qcache__rows" data-cache-rows></ul></div>`;
+  dlg.innerHTML = `<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head dialog__head"><h2 class="sheet__title dialog__title" id="qcache-title" tabindex="-1">Cache</h2><button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>${icon("x")}</button></div><div class="sheet__body"><p class="qcache__lead">Things you own and have not placed. Take one out to place it.</p><ul class="qcache__rows" data-cache-rows></ul></div>`;
   document.body.append(dlg);
 
   const st = { view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };

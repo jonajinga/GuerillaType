@@ -63,7 +63,7 @@ import { mergeLetters } from "../engine/letters.js";
 import { mergeDepot, emptyDepot, KITS_MAX } from "../engine/depot.js";
 import { GAME_FIELDS } from "../engine/missions.js";
 import { TALLY_FIELDS } from "../engine/run-counts.js";
-import { DEEP_PREFERENCES } from "../engine/pref-depth.js";
+import { DEEP_PREFERENCES, WHOLE_PARTS } from "../engine/pref-depth.js";
 import { cleanKeyboard } from "../keyboards/build.js";
 import { capWorks, mergePast, isWorkKey, parseChapterKey } from "../engine/work-stats.js";
 import { KEYED_LISTS, listOf, wholeOf, mergeKeyedList } from "../engine/keyed-lists.js";
@@ -507,7 +507,8 @@ export function mergeDeep(k, va, vb, tsA, tsB, ts) {
     const sa = sub in A, sb = sub in B;
     const ea = str(SA[p1]), eb = str(SB[p1]);
     const fa = ea || (sa ? ta : ""), fb = eb || (sb ? tb : "");
-    const deep = (isMap(A[sub]) || !sa) && (isMap(B[sub]) || !sb);
+    /* a part settled whole (engine/pref-depth.js WHOLE_PARTS, the layout inside) is one value with one stamp */
+    const deep = !WHOLE_PARTS.includes(p1) && (isMap(A[sub]) || !sa) && (isMap(B[sub]) || !sb);
     if (deep) {
       const la = isMap(A[sub]) ? A[sub] : {}, lb = isMap(B[sub]) ? B[sub] : {};
       const m = {};

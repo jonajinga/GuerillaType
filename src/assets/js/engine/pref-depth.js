@@ -8,3 +8,7 @@
    stampChanges and read by sync/merge.js mergeDeep. Pure, no imports,
    so profiles.js and merge.js can both read it. */
 export const DEEP_PREFERENCES = ["quarters"];
+/* Parts of those maps settled whole, with one stamp (plans/world.md, phase 2, part 5): where things stand inside,
+   "quarters.layout", is one arrangement, and the arrangement made last wins as a whole. Arranging on two devices while they
+   are apart is rare, and its kind, step and things belong together. */
+export const WHOLE_PARTS = ["quarters.layout"];

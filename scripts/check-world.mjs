@@ -172,6 +172,19 @@ for (const step of [2, 3, 4, 5]) {
   chk(all.every((id) => reach.has(id)) && g.doors.some((d) => d.sides.some((s) => s.room === null)), `${STEPS[step - 1].id}: every room is reached through its doors, and one door leads outside`, `${g.rooms.length} rooms, ${g.doors.length} doors`);
 }
 
+console.log("\nTwo devices' layouts (sync/merge.js mergeDeep)");
+{
+  const { mergeDeep } = await import("../src/assets/js/sync/merge.js");
+  const la = { v: 1, kind: "field", step: 3, things: [{ id: "hero-desk", room: "main", at: [3, 0], r: 0 }] };
+  const lb = { v: 1, kind: "field", step: 4, things: [{ id: "hero-desk", room: "main", at: [5, 4], r: 1 }, { id: "floor-stove", room: "main", at: [0, 0], r: 0 }] };
+  const A = { layout: la, places: { desk: "desk-mug" } }, B = { layout: lb, places: { floor: "floor-stove" } };
+  const tsA = { quarters: "2026-12-08T10:00:00Z", "quarters.layout": "2026-12-08T10:00:00Z", "quarters.places.desk": "2026-12-08T10:00:00Z" };
+  const tsB = { quarters: "2026-12-08T11:00:00Z", "quarters.layout": "2026-12-08T09:00:00Z", "quarters.places.floor": "2026-12-08T11:00:00Z" };
+  const ts = {}, m = mergeDeep("quarters", A, B, tsA, tsB, ts), back = mergeDeep("quarters", B, A, tsB, tsA, {});
+  chk(same(m.layout, la) && same(back.layout, la) && m.places.desk === "desk-mug" && m.places.floor === "floor-stove" && !Object.keys(ts).some((k) => k.startsWith("quarters.layout.")),
+    "the arrangement made last wins whole, in either order, and places still merge one by one", JSON.stringify(m.layout).slice(0, 80));
+}
+
 /* ================= the browser half ================= */
 const CAT = join(SITE, "assets", "world", "baked", "catalog.json");
 if (!existsSync(CAT) || !existsSync(join(SITE, "assets", "js", "world", "scene.js"))) {
