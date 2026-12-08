@@ -206,11 +206,13 @@ export async function bake(dir) {
   /* ---- the gorilla who walks (art/avatars/body.mjs, design batch D2): each pose it walks in, seen from the side with its
      face (the facings toward the viewer) and from behind (the facings away), as SVG with its colors left to the page: ink and
      paper follow the theme, the bandana keeps the person's color. The page makes each a picture at its own scale and turns
-     it about the ground point for the other two facings. One unit of the room is GORILLA_UNITS of the mark's grid: the
-     gorilla on all fours stands about a unit tall, as in the headquarters scene. ---- */
+     it about the ground point for the other two facings. One unit of the room is GORILLA_UNITS of the mark's grid, so the
+     gorilla reads as the room's owner (the coordinator, December 8, 2026): on all fours its shoulders (182 of the grid above
+     the ground) stand at 0.73, a little above the desk's top at 0.61, and it is 1.45 long (362 of the grid). ---- */
+  const GORILLA_UNITS = 250;
   const B = await import(new URL("../art/avatars/body.mjs", import.meta.url).href);
   const GORILLA_POSES = { idle: B.POSES.idle, walk1: B.POSES.walk1, walk2: B.POSES.walk2, type: { ...B.POSES.type, prop: null } };
-  const gorilla = { units: 388, ground: [270, 450], poses: {} };
+  const gorilla = { units: GORILLA_UNITS, ground: [270, 450], poses: {} };
   for (const [name, pose] of Object.entries(GORILLA_POSES)) {
     const view = B.fit(name), o = { pose, view, size: 100, ink: "__INK__", paper: "__PAPER__", band: "__BAND__" };
     gorilla.poses[name] = { view, front: B.svg(name, o), back: B.svg(name, { ...o, back: true }) };

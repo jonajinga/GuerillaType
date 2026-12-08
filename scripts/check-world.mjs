@@ -310,7 +310,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const server = createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x"), p = decodeURIComponent(u.pathname);
-    if (p === "/world-gate/" || p === "/world-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageOf(u.searchParams.get("theme") === "dark" ? "dark" : "light", u.searchParams.get("room") === "default" ? defaultRoom(Number(u.searchParams.get("step")) || 5) : undefined)); }
+    if (p === "/world-gate/" || p === "/world-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageOf(u.searchParams.get("theme") === "dark" ? "dark" : "light", u.searchParams.get("room") === "default" ? { ...defaultRoom(Number(u.searchParams.get("step")) || 5), ...(u.searchParams.get("at") ? { walker: Object.fromEntries(u.searchParams.get("at").split(",").map(Number).map((v, i) => [["x", "y"][i], v])) } : {}) } : undefined)); }
     let file = p === "/world-gate/page.js" ? join(FIXTURE, "page.js") : join(SITE, normalize(p).replace(/^(\.\.[/\\])+/, ""));
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
     const body = await readFile(file);
@@ -409,6 +409,12 @@ try {
       await page.close();
     }
     chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it, the desk's own included", counts.join(" "));
+    /* the gorilla beside the desk, in front of it, before the study's bookcase, and behind a front wall, to see its size against the room's */
+    if (SHOTS) for (const [name, at] of [["beside", "1.25,0.75"], ["front", "2.75,1.75"], ["bookcase", "-6.5,1.0"], ["wall", "2.5,3.75"]]) {
+      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=5&at=${at}`, false);
+      await page.screenshot({ path: join(SHOTS, `world-gorilla-${name}.png`) });
+      await page.close();
+    }
     await ctx.close();
   }
   console.log("\nReduced motion");

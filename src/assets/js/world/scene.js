@@ -201,7 +201,9 @@ export async function openScene(o) {
     const stand = shown.filter((it) => !(it.under || it.sprite.flat)).concat(walls);
     ordered = order(stand, view, W, D).map((i) => stand[i]);
   }
-  const walkerBb = () => [walker.x - 0.23, walker.y - 0.23, 0, walker.x + 0.23, walker.y + 0.23, 1];
+  /* the gorilla's box for the order of drawing: its square, and up to its shoulders' height and a little more (gorilla.json
+     sizes it so its shoulders stand at about 0.73) */
+  const walkerBb = () => [walker.x - 0.25, walker.y - 0.25, 0, walker.x + 0.25, walker.y + 0.25, 1.2];
   const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
   const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], it.sx, it.sy, r[2] / dpr, r[3] / dpr); };
   function splitAround(force = false) {
