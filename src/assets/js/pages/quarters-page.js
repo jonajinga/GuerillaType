@@ -25,7 +25,7 @@ import { THINGS, STEPS, PLACES, OUTSIDE, KINDS as KIND_LIST, STYLES as STYLE_LIS
 import { roomState } from "../engine/quarters-state.js";
 import { myArt, isPiece, pieceThumb, pieceName, pieceBy, pieceLabel, pieceMatches, ART_PIECES, ART_GROUPS } from "../engine/quarters-art.js";
 import { myLedger, myWorn } from "../social/my-outfit.js";
-import { buildNext, placeThing, myKeyboards, chooseKind, chooseStyle, chooseArt, chooseFirstPetNow, choosePetLook, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { buildNext, placeThing, saveLayout, myKeyboards, chooseKind, chooseStyle, chooseArt, chooseFirstPetNow, choosePetLook, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { loadPetArt, petArtLoaded, roomPet, petThumb, homeThumb } from "../pets/draw.js";
 import { deskDef, fillKeyboards, knowPartnerKeyboards, PLAIN_ID } from "../keyboards/draw.js";
 import { wornFor } from "../keyboards/parts.js";
@@ -245,9 +245,11 @@ const glowHex = (id) => {
   const v = getComputedStyle(document.documentElement).getPropertyValue(id === "accent" ? "--accent" : "--fg-0").trim();
   return /^#[0-9a-f]{6}$/i.test(v) ? v : "";
 };
-const iso = { mods: {}, failed: {}, loading: {}, view: 0, framed: undefined, key: "", base: "", prep: "", cache: new Map(), stop: null, house: null, grid: null, tween: null, args: null, ui: null };
-const loadIso = () => (isoLoading ||= Promise.all([import("../quarters/iso/house.js"), import("../quarters/iso/grid.js"), import("../quarters/iso/camera.js"), import("../util/menu-button.js")]).then(([H, G, C, M]) => {
-  isoM = { H, G, C, M };
+/* The inside is a room you walk in (plans/world.md, phase 2): world/room-page.js puts it on a canvas, with Arrange and the
+   Cache. Its code comes in through import() alone, when the inside is first opened. The turns and the Room menu stay here. */
+const iso = { view: 0, framed: undefined, ui: null, room: null, mounting: null, args: null, tools: null };
+const loadIso = () => (isoLoading ||= Promise.all([import("../world/room-page.js"), import("../util/menu-button.js")]).then(([R, M]) => {
+  isoM = { R, M };
   buildIsoUi();
 }));
 const ISO_CSS = ".qiso{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.qiso[hidden]{display:none}.qiso .btn{min-height:44px;white-space:normal;text-align:left}.qiso .btn .icon{width:18px;height:18px;flex:none}.qiso__turn{display:flex;flex-wrap:wrap;gap:var(--space-2)}"
@@ -259,7 +261,7 @@ const ISO_CSS = ".qiso{display:flex;flex-wrap:wrap;align-items:center;gap:var(--
   + ".qiso__turn{flex-wrap:nowrap}.qiso__word{display:none}.qiso__dir{text-transform:capitalize}}";
 /* light or dark, by the paper of the drawings (the test sky.js makes) */
 const isoMode = () => { const v = getComputedStyle(inView).getPropertyValue("--vb-paper").trim(); return /^#[0-9a-f]{6}$/i.test(v) && [1, 3, 5].reduce((a, i) => a + parseInt(v.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light"; };
-const roomNameNow = () => { const r = iso.framed && iso.house && iso.house.rooms.find((x) => x.id === iso.framed); return r ? r.name : "Whole house"; };
+const roomNameNow = () => { const id = iso.room ? iso.room.cameraRoom() : "", r = id && iso.room.roomList().find((x) => x.id === id); return r ? r.name : "Whole house"; };
 function buildIsoUi() {
   if (iso.ui) return;
   const style = document.createElement("style");
@@ -283,6 +285,8 @@ function buildIsoUi() {
   bar.after(text);
   const btn = box.querySelector("[data-quarters-room-btn]"), menu = box.querySelector("[data-quarters-room-menu]");
   isoM.M.menuButton(btn, menu);
+  /* the room's Arrange and Cache buttons sit with the turns and the Room menu */
+  iso.tools = box;
   const turns = [...box.querySelectorAll("[data-quarters-turn]")];
   const rove = (to) => { for (const t of turns) t.tabIndex = t === to ? 0 : -1; };
   box.querySelector(".qiso__turn").addEventListener("keydown", (e) => {
@@ -308,104 +312,51 @@ function buildIsoUi() {
 }
 /* the room menu, Whole house first, and its button's name */
 function isoRooms() {
-  const u = iso.ui, h = iso.house;
-  if (!u || !h) return;
+  const u = iso.ui;
+  if (!u || !iso.room) return;
   u.btn.querySelector("[data-quarters-room-name]").textContent = `Room: ${roomNameNow()}`;
-  const rows = [["", "Whole house"], ...h.rooms.map((r) => [r.id, r.name])];
+  const rows = [["", "Whole house"], ...iso.room.roomList().map((r) => [r.id, r.name])];
   /* Describe the room is the last row: it shows the paragraph under the bar, and stays one row of the menu, so the first screen holds one control less */
   u.menu.innerHTML = rows.map(([id, nm]) => `<button type="button" class="more-menu__item" data-room-id="${htmlEscape(id)}"${(iso.framed || "") === id ? ' aria-current="true"' : ""}>${htmlEscape(nm)}</button>`).join("")
     + `<button type="button" class="more-menu__item" aria-expanded="${u.text.hidden ? "false" : "true"}" aria-controls="quarters-describe" data-quarters-describe-btn>Describe the room</button>`;
 }
-/* the camera: the frame of a room, or of the whole house (""), reached in a tween; the stop goes to the room's first place */
-function frameRoom(id, fromMenu = false) {
-  const g = iso.grid, h = iso.house;
-  if (!g || !h) return;
-  const to = id ? (h.rooms.find((r) => r.id === id) || {}).frame : h.viewBox;
-  if (!to) return;
+/* the camera on a room, or the whole house (""); on a narrow screen the walker's room is shown until one is chosen */
+function frameRoom(id) {
+  if (!iso.room) return;
   iso.framed = id;
-  if (iso.tween) iso.tween.cancel();
-  g.focus(id);
-  iso.tween = g.glide(to, { reduced: reduced() });
-  if (fromMenu && id) { const first = h.hits.find((x) => x.room === id); if (first) g.focusPlace(first.place, { focus: false }); }
-  isoRooms();
+  iso.room.frame(id).then(isoRooms);
 }
-/* a quarter turn: the house drawn again in the next view, the place and the room kept, the focus left on the button */
+/* a quarter turn: the room painted again in the next view, the walker and the camera kept */
 function turnBy(dir) {
-  if (!iso.args) return;
+  if (!iso.room) return;
   performance.mark("q-turn:start");
-  iso.view = isoM.C.turn(iso.view, dir);
-  iso.key = "";
-  drawHouse(iso.args);
-  if (sky) sky.redraw();
-  requestAnimationFrame(() => setTimeout(() => performance.mark("q-turn:painted"), 0));
+  iso.view = (((iso.view + (dir < 0 ? -1 : 1)) % 4) + 4) % 4;
+  iso.room.turn(dir).then(() => { if (sky) sky.redraw(); requestAnimationFrame(() => setTimeout(() => performance.mark("q-turn:painted"), 0)); });
 }
-/* The keyboards and the pets are chunks of their own (iso/keyboards.js, iso/pets.js with their art), fetched only when the house
-   shows one: the keyboards when the step opens the keyboard place and the person has a desk keyboard or a build, the pets when
-   one is placed. The house is drawn at once without them and again when one arrives; one that fails to load leaves its place
-   as a hit area, with nothing said. */
-function wantChunk(name, want) {
-  if (!want || iso.mods[name] || iso.failed[name] || iso.loading[name]) return;
-  iso.loading[name] = true;
-  (name === "keyboards" ? import("../quarters/iso/keyboards.js") : import("../quarters/iso/pets.js"))
-    .then((m) => { iso.mods[name] = m; iso.fresh = true; }, () => { iso.failed[name] = true; })
-    .then(() => {
-      iso.loading[name] = false;
-      /* one drawing for the chunks that arrive together, and none when every one failed */
-      if (Object.values(iso.loading).some(Boolean) || !iso.fresh || !iso.args) return;
-      iso.fresh = false; iso.cache.clear(); iso.key = "";
-      drawHouse(iso.args);
-    });
+/* the room's data from the profile: what is owned, where it stands, and each pet's looks by the clock */
+function roomData(a) {
+  const { p, kind, step, places } = a, n = Math.max(1, step), q0 = (p.preferences && p.preferences.quarters) || {};
+  return {
+    base: "/assets/world/baked/", kind: kind.id, step: n, name: stepName(kind, n), owned: ownedThings(p), places, layout: q0.layout || null,
+    petOf: (id) => { const pa = petOfThing(id); return pa ? { animal: pa.id, look: petLookOf(p, pa.id), asleep: petAsleep(pa, artClock()) } : null; },
+    band: undefined, mode: isoMode(),
+  };
 }
-/* the first drawing is made and painted without them, so the first paint never waits for their code; they are asked for once it is on screen */
-const wantChunks = (a) => { if (!iso.painted) return; wantChunk("keyboards", !!a.kb && Math.max(1, a.step) >= (PLACE_FROM.keyboard || 3)); wantChunk("pets", !!a.pet); };
 function drawHouse(a) {
-  const { kind, step, places, values, art, rs, o, kb, pet } = a;
   iso.args = a;
-  redraw(q("[data-quarters-spots]"), "");
-  wantChunks(a);
-  /* the house's code is fetched when the inside is opened (setView), not while the outside shows */
+  /* the room's code is fetched when the inside is opened (setView), not while the outside shows */
   if (!isoM) { if (!inView.hidden) wantHouse(); return; }
-  const { H, G, C } = isoM, n = Math.max(1, step), clock = artClock(), sk = skyAt(clock), mode = isoMode();
-  const name = stepName(kind, n);
-  inView.setAttribute("aria-label", `Inside the ${name}`);
-  /* what the house shows, without the view: the drawings of the four views are kept while this holds */
-  const base = JSON.stringify([kind.id, n, places, mode, sk.phase, sk.top, sk.low, o.lamp, o.trophies, o.band, o.picture, o.calendar, o.mission, o.bests, rs.reading, artShown, artTarget, art.frame, values, name, kb, pet, !!iso.mods.keyboards, !!iso.mods.pets]);
-  const key = `${iso.view}${base}`;
-  const labelOf = (h) => { const pl = PLACES.find((x) => x.id === h.place); return `${pl ? pl.name : h.place}: ${values[h.place]}`; };
-  if (key === iso.key && iso.grid) { iso.grid.frame(iso.grid.frame()); return; }
-  if (base !== iso.base) { iso.base = base; iso.cache.clear(); }
-  const inputs = { kind: kind.id, step: n, places, time: clock, mode, art: artShown ? { frame: art.frame, pieces: [{ id: artShown, href: pieceThumb(artShown) }] } : null,
-    keyboard: kb, pet,
-    state: { lamp: o.lamp, trophies: o.trophies, books: rs.books, band: o.band, picture: o.picture, calendar: o.calendar, mission: o.mission, bests: o.bests } };
-  performance.mark("q-house:start");
-  let house = iso.cache.get(iso.view);
-  if (!house) { house = H.buildHouse({ ...inputs, view: iso.view }, iso.mods); iso.cache.set(iso.view, house); }
-  performance.mark("q-house:built");
-  const box = q("[data-quarters-art]"), had = box.contains(document.activeElement) ? document.activeElement.dataset.place : null;
-  if (iso.grid) { iso.stop = iso.grid.at(); iso.grid.destroy(); }
-  if (iso.tween) iso.tween.cancel();
-  if (iso.framed === undefined) { const d = house.hits.find((h) => h.place === "desk"); iso.framed = d ? d.room : ""; }
-  if (iso.framed && !house.rooms.some((r) => r.id === iso.framed)) iso.framed = "";
-  iso.house = house;
-  iso.grid = G.mountGrid(box, house, { labelOf, opensOf: sheetOf, name, mode, stop: iso.stop, framed: iso.framed, onRoom: (id) => { if (iso.framed && iso.framed !== id) frameRoom(id); } });
+  const data = roomData(a), key = JSON.stringify({ ...data, petOf: null, pets: data.owned.filter((id) => /^animal-/.test(id)).map((id) => data.petOf(id)) });
+  inView.setAttribute("aria-label", `Inside the ${data.name}`);
+  if (iso.ui) iso.ui.text.textContent = roomLabel(a.kind, a.step, a.places, { piece: artTarget, frame: a.art.frame }, a.rs);
+  if (key === iso.key) return;
   iso.key = key;
-  if (had) iso.grid.focusPlace(had);
-  if (iso.ui) iso.ui.text.textContent = G.describeHouse(house, { lead: roomLabel(kind, step, places, { piece: artTarget, frame: art.frame }, rs), labelOf });
-  isoRooms();
-  requestAnimationFrame(() => setTimeout(() => { performance.mark("q-house:painted"); iso.painted = true; if (iso.args) wantChunks(iso.args); }, 0));
-  /* the other three views are drawn while the page is idle, so a turn finds its house ready and only has to show it */
-  const todo = [0, 1, 2, 3].filter((v) => !iso.cache.has(v)), idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 3000 }) : setTimeout(f, 300));
-  if (todo.length && iso.prep !== base) {
-    iso.prep = base;
-    const next = () => {
-      if (iso.base !== base) return;
-      const v = todo.shift();
-      if (v === undefined) return;
-      if (!iso.cache.has(v)) iso.cache.set(v, H.buildHouse({ ...inputs, view: v }, iso.mods));
-      idle(next);
-    };
-    idle(next);
-  }
+  performance.mark("q-house:start");
+  const box = q("[data-quarters-art]");
+  const done = () => { isoRooms(); requestAnimationFrame(() => setTimeout(() => { performance.mark("q-house:painted"); iso.painted = true; }, 0)); };
+  if (iso.room) { iso.room.update(data).then(done); return; }
+  if (iso.mounting) return;
+  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, tools: iso.tools, helpAfter: q(".qscene__bar") }).then((r) => { iso.room = r; iso.mounting = null; done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
 }
 
 /* ---- the Art place's changes (release 253) ----
@@ -685,6 +636,8 @@ function setView(v, { animate = true, focus = true } = {}) {
   if (toIn) wantHouse();
   outBtn.hidden = !toIn;
   if (iso.ui) iso.ui.box.hidden = !toIn;
+  /* the room has no spots to hide: the button is the outside's */
+  { const sb = document.querySelector("[data-quarters-spots-toggle]"); if (sb) sb.hidden = toIn; }
   q("[data-quarters-tools]").hidden = toIn;
   const done = () => {
     from.hidden = true;

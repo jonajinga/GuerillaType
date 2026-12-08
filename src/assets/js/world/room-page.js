@@ -1,0 +1,338 @@
+/* The inside of your quarters as a room you walk in (plans/world.md, phase 2, part 4). pages/quarters-page.js loads this when
+   the inside opens and hands it the person's data; this puts the canvas in one focusable element, walks the gorilla with
+   the keys or a tap, and arranges the things: E picks up what the gorilla stands beside, walking carries it, R turns it,
+   Enter sets it down, Escape puts it back. Things not placed are in the Cache, a sheet opened from its button. Every save
+   and every refusal is said in the page's polite live region.
+
+   mountRoom(host, o) returns { update(o), turn(dir), frame(id), roomList(), focus(), destroy() }. o:
+     base, kind, step, name   the baked files, and the house shown and its step's name ("Lodge")
+     owned                    the ids of the things the person owns (engine/quarters.js ownedThings)
+     places, layout           their places map and their saved layout (preferences.quarters), or null
+     petOf(id)                { animal, look, asleep } for a pet, from their profile
+     band, mode               the bandana's color; "light" or "dark"
+     save(layout)             keep a new layout (social/my-quarters.js saveLayout); true when kept
+     say(text)                speak in the live region
+     tools                    an element for the Arrange and Cache buttons
+     helpAfter                the element the help line follows (the page's bar)
+     readOnly                 a visit: walking only, no Arrange and no Cache
+
+   Written fresh for the site. */
+
+import { openScene, fetchBaked } from "./scene.js";
+import { occupancy } from "./grid.js";
+import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
+import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
+import { makePictures } from "./pictures.js";
+
+const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const NARROW = 700;
+const HELP = "Arrow keys or WASD walk. E picks up the thing beside you and N chooses the next one; walk to carry it, R turns it, Enter sets it down, Escape puts it back. Escape leaves the room.";
+const HELP_VISIT = "Arrow keys or WASD walk. Escape leaves the room.";
+const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:center;justify-content:center;outline:none;touch-action:none}.qworld:focus-visible{outline:3px solid var(--focus, var(--accent));outline-offset:-3px}"
+  + ".qworld canvas{display:block;max-width:100%}.qworld__help{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}"
+  + ".qworld-tools{display:flex;flex-wrap:wrap;gap:var(--space-2)}.qworld-tools .btn{min-height:44px;white-space:normal;text-align:left}.qworld-tools .btn .icon{width:18px;height:18px;flex:none}"
+  + ".qcache__rows{list-style:none;margin:0;padding:0}.qcache__row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}.qcache__name{overflow-wrap:anywhere}";
+
+export async function mountRoom(host, o0) {
+  let o = { ...o0 };
+  if (!document.getElementById("qworld-css")) { const st = document.createElement("style"); st.id = "qworld-css"; st.textContent = CSS; document.head.append(st); }
+  const el = document.createElement("div");
+  el.className = "qworld";
+  el.tabIndex = 0;
+  el.setAttribute("role", "application");
+  el.setAttribute("aria-describedby", "qworld-help");
+  const canvas = document.createElement("canvas"), tokens = document.createElement("div");
+  canvas.setAttribute("aria-hidden", "true");
+  tokens.className = "qart"; tokens.hidden = true;
+  el.append(canvas, tokens);
+  const help = document.createElement("p");
+  help.className = "qworld__help"; help.id = "qworld-help";
+  /* the room's own words, said politely as the gorilla walks; a save is said by the page (o.say), with its note */
+  const live = document.createElement("p");
+  live.className = "visually-hidden"; live.setAttribute("aria-live", "polite");
+  host.replaceChildren(el, live);
+  /* the help line sits under the page's bar (o.helpAfter), never inside the picture's box, so it is never cut off */
+  (o.helpAfter || host).after(help);
+
+  /* the Arrange and Cache buttons, with the page's own tools */
+  const tools = document.createElement("div");
+  tools.className = "qworld-tools";
+  tools.innerHTML = `<button type="button" class="btn btn--small" aria-pressed="false" data-world-arrange>Arrange</button><button type="button" class="btn btn--small" aria-haspopup="dialog" data-world-cache>Cache</button>`;
+  const arrangeBtn = tools.querySelector("[data-world-arrange]"), cacheBtn = tools.querySelector("[data-world-cache]");
+  if (o.tools) o.tools.append(tools);
+  const dlg = document.createElement("dialog");
+  dlg.className = "sheet dialog qcache";
+  dlg.setAttribute("aria-labelledby", "qcache-title");
+  dlg.innerHTML = `<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head dialog__head"><h2 class="sheet__title dialog__title" id="qcache-title" tabindex="-1">Cache</h2><button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>Close</button></div><div class="sheet__body"><p class="qcache__lead">Things you own and have not placed. Take one out to place it.</p><ul class="qcache__rows" data-cache-rows></ul></div>`;
+  document.body.append(dlg);
+
+  const st = { view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
+  const cat = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog;
+  const nameOf = (id) => ((cat.things[id] || {}).name || "thing").replace(/^./, (c) => c.toLowerCase());
+  const deskOf = (list) => list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
+
+  /* ---- the layout, from what the person owns ---- */
+  function readMine() {
+    const r = readLayout(o.layout, { cat, step: o.step, kind: o.kind, owned: o.owned, places: o.places || {} });
+    st.layout = r.layout; st.room = r.room; st.cache = r.cache;
+  }
+  function freeNow() {
+    const occ = occupancy(cat.grids[o.step]);
+    for (const e of st.layout.things) if (!e.wall && !e.desk) occ.place(e.id, cat.things[e.id], e);
+    st.free = walkable(cat.grids[o.step], occ);
+  }
+  const shownLayout = () => {
+    const list = st.room.entries();
+    return st.carry && st.carry.at ? [...list, st.carry.at] : list;
+  };
+
+  /* ---- the scene: opened again for a turn, a camera or a new step ---- */
+  async function open() {
+    /* the box the picture fills: the page's stage (taller than wide on a narrow screen, quarters.css) */
+    const box = [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || Math.min(innerHeight * 0.6, 760))];
+    const camera = st.camera ?? (box[0] < NARROW ? "room" : "house");
+    if (!st.w) { const d = deskOf(st.layout.things), s = d ? spotOf(cat, cat.grids[o.step], d) : null; st.w = createWalker(s ? s.bb[0] + 0.25 : 1, s ? s.bb[4] + 0.3 : 1); if (!st.free(st.w.x, st.w.y)) placeWalker(); }
+    const old = st.scene;
+    st.scene = await openScene({
+      canvas, tokens, base: o.base, kind: o.kind, step: o.step, view: st.view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
+      box, mode: o.mode, band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf }), catalog: cat,
+    });
+    if (old && old !== st.scene) old.done.catch(() => {});
+    el.setAttribute("aria-label", `Inside the ${o.name}`);
+    return st.scene;
+  }
+  /* the walker on the free square nearest the room's middle */
+  function placeWalker() {
+    const g = cat.grids[o.step];
+    for (const r of g.rooms) for (let j = 0; j < r.ny; j++) for (let i = 0; i < r.nx; i++) {
+      const x = r.x0 + (i + 0.5) * 0.5, y = r.y0 + (j + 0.5) * 0.5;
+      if (st.free(x, y)) { st.w.x = x; st.w.y = y; return; }
+    }
+  }
+
+  /* ---- words ---- */
+  const say = (t) => { if (t) { live.textContent = ""; live.textContent = t; } };
+  function lookAround() {
+    const b = besideOf(cat, cat.grids[o.step], st.room.entries(), st.w);
+    const same = b.join() === st.beside.join();
+    st.beside = b;
+    if (!same) st.pick = 0;
+    const room = st.scene.walkerRoom(), rn = room ? st.scene.roomName(room) : "";
+    let words = "";
+    if (st.carry) return;
+    if (b.length) words = `Beside the ${nameOf(b[st.pick])}${b.length > 1 ? `, and ${b.length - 1} more` : ""}.`;
+    else if (rn) words = `In the ${rn.toLowerCase()}.`;
+    if (words !== st.said) { st.said = words; say(words); }
+  }
+
+  /* ---- Arrange ----
+     carry: { id, from, base, turned, at, why }: from is the entry it was picked up from (null from the Cache), base the entry
+     whose surface it goes on (from, or the thing's default), at where it would go now, and why not, or "". */
+  function showCarry(holder = st.w) {
+    const c = st.carry, g = cat.grids[o.step], deskE = deskOf(st.room.entries());
+    if (!c) { st.scene.setMarks(null); return; }
+    const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
+    c.at = carriedSpot(cat, g, shape, holder, deskE);
+    c.why = c.at ? st.room.whyNot(c.at) : "desk";
+    st.scene.relayout(shownLayout());
+    st.scene.setMarks(c.at ? { ...marksOf(cat, g, c.at, deskE), ok: !c.why } : null);
+  }
+  function pickUp(id) {
+    if (st.carry || o.readOnly) return;
+    const from = st.room.take(id);
+    if (!from) return;
+    st.carry = { id, from, base: from, turned: from.desk || from.wall ? null : from.r || 0 };
+    showCarry();
+    say(`Picked up the ${nameOf(id)}. Walk to carry it, R turns it, Enter sets it down, Escape puts it back.`);
+  }
+  function takeOut(id) {
+    if (st.carry || o.readOnly) return;
+    const d = cat.defaults[o.step][id], base = d ? { id, ...d } : { id, room: cat.grids[o.step].rooms[0].id, at: [0, 0], r: 0 };
+    st.carry = { id, from: null, base, turned: base.desk || base.wall ? null : base.r || 0 };
+    showCarry();
+    say(`Took the ${nameOf(id)} out of the Cache. Walk to where it goes, R turns it, Enter sets it down, Escape puts it back.`);
+  }
+  function turnCarried() {
+    const c = st.carry;
+    if (!c) return;
+    if (c.base.desk) { say(`The ${nameOf(c.id)} turns with the desk.`); return; }
+    if (c.base.wall) c.base = { ...c.base, wall: turnOf(c.at || c.base).wall };
+    else c.turned = ((c.turned || 0) + 1) & 3;
+    showCarry();
+    say(`Turned the ${nameOf(c.id)}.`);
+  }
+  function setDown() {
+    const c = st.carry;
+    if (!c) return;
+    if (!c.at) { say(`Take the ${nameOf(c.id)} to the desk.`); return; }
+    const why = st.room.whyNot(c.at);
+    if (why) { say(whyWords(why, nameOf(c.id))); return; }
+    st.room.put(c.at);
+    st.carry = null;
+    commit(`Set down the ${nameOf(c.id)}.`);
+  }
+  function putBack() {
+    const c = st.carry;
+    if (!c) return false;
+    st.carry = null;
+    if (c.from) st.room.put(c.from);
+    st.scene.setMarks(null);
+    st.scene.relayout(shownLayout());
+    say(c.from ? `Put the ${nameOf(c.id)} back.` : `The ${nameOf(c.id)} is back in the Cache.`);
+    return true;
+  }
+  function commit(words) {
+    st.layout = { ...st.layout, things: st.room.entries() };
+    const placed = new Set(st.layout.things.map((e) => e.id));
+    st.cache = st.cache.filter((id) => !placed.has(id));
+    freeNow();
+    if (!st.free(st.w.x, st.w.y)) placeWalker();
+    st.scene.setMarks(null);
+    st.scene.relayout(shownLayout());
+    const ok = o.save(st.layout);
+    o.say(ok ? `${words} Saved.` : `${words} It could not be saved on this device.`);
+    paintCache();
+  }
+
+  /* ---- the Cache ---- */
+  function paintCache() {
+    const rows = dlg.querySelector("[data-cache-rows]");
+    rows.innerHTML = st.cache.length ? st.cache.map((id) => `<li class="qcache__row"><span class="qcache__name">${(cat.things[id] || {}).name || id}</span><button type="button" class="btn btn--small" data-take="${id}">Take out</button></li>`).join("")
+      : `<li class="qcache__row"><span class="qcache__name">Everything you own is placed.</span></li>`;
+    cacheBtn.textContent = st.cache.length ? `Cache (${st.cache.length})` : "Cache";
+  }
+  dlg.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-take]");
+    if (b) { dlg.close(); el.focus(); takeOut(b.dataset.take); return; }
+    if (e.target.closest("[data-closes]")) dlg.close();
+  });
+  cacheBtn.addEventListener("click", () => { paintCache(); dlg.showModal(); });
+  arrangeBtn.addEventListener("click", () => {
+    st.arranging = !st.arranging;
+    arrangeBtn.setAttribute("aria-pressed", String(st.arranging));
+    say(st.arranging ? "Arrange is on: press a thing to pick it up, and drag it to where it goes." : "Arrange is off.");
+  });
+
+  /* ---- walking: the keys while the room has focus, and a tap on the floor ---- */
+  st.keys = bindKeys(el, {
+    view: () => st.view, reduced: reducedNow,
+    onStep: (d) => { if (stepSquare(st.w, cat.grids[o.step], st.free, d[0], d[1])) moved(); },
+  });
+  el.addEventListener("keydown", (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key.toLowerCase();
+    if (k === "escape") { e.preventDefault(); if (!putBack()) { (o.tools ? arrangeBtn : el).focus(); } return; }
+    if (o.readOnly) return;
+    if (k === "e") { e.preventDefault(); if (st.carry) setDown(); else if (st.beside.length) pickUp(st.beside[st.pick]); else say("Nothing is beside you to pick up."); }
+    else if (k === "n" && !st.carry && st.beside.length > 1) { e.preventDefault(); st.pick = (st.pick + 1) % st.beside.length; st.said = ""; lookAround(); }
+    else if (k === "r" && st.carry) { e.preventDefault(); turnCarried(); }
+    else if (k === "enter" && st.carry) { e.preventDefault(); setDown(); }
+  });
+  function moved() {
+    st.scene.moveWalker(st.w.x, st.w.y);
+    if (st.carry) showCarry();
+    lookAround();
+    wake();
+  }
+  /* a tap: with Arrange on, a thing is picked up and dragged; otherwise the gorilla walks there over free squares */
+  let drag = null;
+  canvas.addEventListener("pointerdown", (e) => {
+    const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
+    el.focus({ preventScroll: true });
+    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id); drag = { id: h.thing.id }; canvas.setPointerCapture(e.pointerId); return; }
+    if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
+    if (h.square) walkTo(h.square);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag || !st.carry) return;
+    const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
+    if (!h.square) return;
+    const rm = cat.grids[o.step].rooms.find((x) => x.id === h.square.room);
+    /* the thing goes where the pointer is, held from the square under it */
+    showCarry({ x: rm.x0 + (h.square.i + 0.5) * 0.5, y: rm.y0 + (h.square.j + 0.5) * 0.5, facing: [0, 1], here: true });
+  });
+  canvas.addEventListener("pointerup", () => { if (drag) { drag = null; if (st.carry && st.carry.why) { say(whyWords(st.carry.why === "desk" ? "" : st.carry.why, nameOf(st.carry.id)) || `Take the ${nameOf(st.carry.id)} to the desk.`); putBack(); } else setDown(); } });
+  /* the way over free squares to a square, square by square (a breadth-first walk) */
+  function walkTo(sq) {
+    const g = cat.grids[o.step], rm = g.rooms.find((x) => x.id === sq.room), goal = [rm.x0 + (sq.i + 0.5) * 0.5, rm.y0 + (sq.j + 0.5) * 0.5];
+    if (!st.free(goal[0], goal[1])) return;
+    const key = (x, y) => `${Math.round(x * 4)},${Math.round(y * 4)}`, start = [Math.round((st.w.x - 0.25) * 2) / 2 + 0.25, Math.round((st.w.y - 0.25) * 2) / 2 + 0.25];
+    const prev = new Map([[key(...start), null]]), todo = [start];
+    const steps = [[0.5, 0], [-0.5, 0], [0, 0.5], [0, -0.5], [0.75, 0], [-0.75, 0], [0, 0.75], [0, -0.75]];
+    let found = null;
+    while (todo.length && !found && prev.size < 4000) {
+      const p = todo.shift();
+      for (const [dx, dy] of steps) {
+        const q = [p[0] + dx, p[1] + dy], k = key(...q);
+        if (prev.has(k) || !st.free(q[0], q[1])) continue;
+        prev.set(k, p); todo.push(q);
+        if (Math.hypot(q[0] - goal[0], q[1] - goal[1]) < 0.3) { found = q; break; }
+      }
+    }
+    if (!found) return;
+    const path = [];
+    for (let p = found; p; p = prev.get(key(...p))) path.unshift(p);
+    st.path = path.slice(1);
+    if (reducedNow()) { const end = st.path[st.path.length - 1]; st.w.x = end[0]; st.w.y = end[1]; st.path = null; moved(); return; }
+    wake();
+  }
+
+  /* ---- the frames: only while something moves ---- */
+  function frame(now) {
+    st.raf = 0;
+    if (!st.alive || !st.scene) return;
+    const dt = Math.min(0.1, (now - (st.last || now)) / 1000);
+    st.last = now;
+    let busy = false;
+    const d = st.keys.dir();
+    if (d) { if (move(st.w, st.free, d[0], d[1], dt)) moved(); busy = true; }
+    else if (st.path && st.path.length) {
+      const [tx, ty] = st.path[0], dx = tx - st.w.x, dy = ty - st.w.y, len = Math.hypot(dx, dy);
+      if (len < 0.05) st.path.shift();
+      else if (!move(st.w, st.free, dx / len, dy / len, Math.min(dt, len / 2.2))) st.path = null;
+      else moved();
+      busy = true;
+    } else st.scene.rest();
+    if (st.scene.follow(dt, { reduced: reducedNow() })) busy = true;
+    if (busy) wake();
+    else st.last = 0;
+  }
+  function wake() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
+  el.addEventListener("keydown", () => wake());
+  el.addEventListener("focus", () => { lookAround(); });
+
+  readMine(); freeNow();
+  help.textContent = o.readOnly ? HELP_VISIT : HELP;
+  tools.hidden = !!o.readOnly;
+  await open();
+  lookAround(); st.said = "";
+  paintCache();
+
+  return {
+    get scene() { return st.scene; },
+    get layout() { return st.layout; },
+    get cache() { return st.cache; },
+    walker: () => ({ x: st.w.x, y: st.w.y, facing: st.w.facing }),
+    carrying: () => (st.carry ? { id: st.carry.id, at: st.carry.at, why: st.carry.why } : null),
+    /* the person's data changed (a purchase, a new step, the theme) */
+    async update(next) {
+      const stepChanged = next.step !== o.step || next.kind !== o.kind;
+      o = { ...o, ...next };
+      if (st.carry) putBack();
+      readMine(); freeNow();
+      if (stepChanged) { st.w = null; st.camera = null; }
+      await open();
+      paintCache();
+    },
+    async turn(dir) { st.view = (((st.view + (dir < 0 ? -1 : 1)) % 4) + 4) % 4; await open(); },
+    /* the camera: a room's id fills the box with that room, "" shows the whole house, null the default for the width */
+    async frame(id) { st.camera = id === "" ? "house" : id; await open(); },
+    roomList: () => cat.grids[o.step].rooms.map((r) => ({ id: r.id, name: r.name })),
+    /* the room the camera shows: one chosen, or on a narrow screen the walker's; "" for the whole house */
+    cameraRoom: () => (st.camera === "house" ? "" : st.camera || (st.scene && st.scene.follows ? st.scene.walkerRoom() || "" : "")),
+    focus: () => el.focus(),
+    destroy() { st.alive = false; st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
+    said: () => live.textContent,
+    nearestFree: (id) => nearestFree(st.room, cat, cat.grids[o.step], { id, ...(cat.defaults[o.step][id] || {}) }),
+  };
+}

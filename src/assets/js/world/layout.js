@@ -259,3 +259,73 @@ export function spotOf(cat, grid, e, deskEntry = null) {
   const s = standAt(grid, t, e);
   return { x: s.x, y: s.y, z: 0, r: e.r || 0, bb: s.bb };
 }
+
+/* ---- Arrange: where a thing carried goes, and what the walker stands beside ---- */
+const clampI = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+/* the spot a thing would take, carried by the walker w ({ x, y, facing: [fx, fy] }): on the floor, the squares just ahead of
+   it (or with w.here, over the square it is on); on a wall, the wall of its room it faces or stands nearest, at its middle; on the desk, the place nearest it when it
+   stands beside the desk (null when it does not). deskE is the desk's entry. */
+export function carriedSpot(cat, grid, e, w, deskE = null) {
+  const t = cat.things[e.id], kind = kindOf(e, cat), s = squareOf(grid, w.x, w.y);
+  if (!t || !s) return null;
+  const rm = roomOf(grid, s.room), [fx, fy] = w.facing && (w.facing[0] || w.facing[1]) ? w.facing : [0, 1];
+  if (kind === "floor") {
+    const r = e.r || 0, [w0, d0] = sizeAt(t, r), cw = Math.max(1, Math.ceil(w0 / 0.5 - E)), cd = Math.max(1, Math.ceil(d0 / 0.5 - E));
+    /* held from a square (w.here, a drag), the thing covers it; carried, it stands just ahead */
+    const mid = (c) => Math.floor((c - 1) / 2), hx = w.here ? 0 : fx, hy = w.here ? 0 : fy;
+    const i = hx > 0 ? s.i + 1 : hx < 0 ? s.i - cw : s.i - mid(cw), j = hy > 0 ? s.j + 1 : hy < 0 ? s.j - cd : s.j - mid(cd);
+    return { id: e.id, room: rm.id, at: [i, j], r };
+  }
+  if (kind === "wall" || kind === "window") {
+    const gap = { N: w.y - rm.y0, S: rm.y1 - w.y, W: w.x - rm.x0, E: rm.x1 - w.x };
+    const ahead = fy < 0 ? "N" : fy > 0 ? "S" : fx < 0 ? "W" : "E";
+    const side = gap[ahead] <= 1.5 ? ahead : Object.keys(gap).sort((a, b) => gap[a] - gap[b])[0];
+    const along = side === "N" || side === "S" ? w.x - rm.x0 : w.y - rm.y0;
+    return { id: e.id, room: rm.id, wall: side, k: Math.max(0, Math.round(along / 0.5 - t.span / 2)), z: e.wall ? e.z : 1.2 };
+  }
+  if (!deskE || deskE.desk || deskE.wall) return null;
+  const dt = cat.things["hero-desk"], bb = standAt(grid, dt, deskE).bb, r = deskE.r || 0;
+  if (Math.hypot(Math.max(bb[0] - w.x, 0, w.x - bb[3]), Math.max(bb[1] - w.y, 0, w.y - bb[4])) > 0.8) return null;
+  /* the walker's point in the desk's own frame, from its middle */
+  const [lx, ly] = rotVec(w.x - (bb[0] + bb[3]) / 2, w.y - (bb[1] + bb[4]) / 2, (4 - r) & 3), d = cat.desk;
+  return { id: e.id, desk: [clampI(Math.floor((lx + dt.w / 2) / (d.w / d.nx)), 0, d.nx - 1), clampI(Math.floor((ly + dt.d / 2) / (d.d / d.ny)), 0, d.ny - 1)] };
+}
+function squareOf(grid, x, y) {
+  for (const r of grid.rooms) if (x >= r.x0 - E && x < r.x1 + E && y >= r.y0 - E && y < r.y1 + E) return { room: r.id, i: clampI(Math.floor((x - r.x0) / 0.5), 0, r.nx - 1), j: clampI(Math.floor((y - r.y0) / 0.5), 0, r.ny - 1) };
+  return null;
+}
+/* the things the walker stands beside, nearest the point just ahead of it first: within reach (0.75 units) of its box on
+   the plan. A thing on the desk comes before the desk when both are as near. */
+export function besideOf(cat, grid, entries, w) {
+  const deskE = entries.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null, [fx, fy] = w.facing || [0, 1];
+  const px = w.x + fx * 0.35, py = w.y + fy * 0.35, out = [];
+  for (const e of entries) {
+    if (e.desk && !deskE) continue;
+    const bb = spotOf(cat, grid, e, deskE).bb, d = Math.hypot(Math.max(bb[0] - px, 0, px - bb[3]), Math.max(bb[1] - py, 0, py - bb[4]));
+    if (d <= 0.75) out.push({ id: e.id, d: d + (e.desk ? 0 : 0.01), area: (bb[3] - bb[0]) * (bb[4] - bb[1]) });
+  }
+  return out.sort((a, b) => a.d - b.d || a.area - b.area).map((x) => x.id);
+}
+/* the squares a spot shows under a thing carried, as world rectangles, and the height they are drawn at */
+export function marksOf(cat, grid, e, deskE = null) {
+  const t = cat.things[e.id];
+  if (e.desk) { const s = spotOf(cat, grid, e, deskE); return { cells: [[s.bb[0], s.bb[1], s.bb[3], s.bb[4]]], z: cat.desk.z }; }
+  if (e.wall) { const s = hangAt(grid, t, { room: e.room, side: e.wall, k: e.k, z: e.z }); return { cells: [[s.bb[0], s.bb[1], s.bb[3], s.bb[4]]], z: 0.01 }; }
+  const rm = roomOf(grid, e.room), { squares } = standAt(grid, t, e);
+  return { cells: squares.map(([i, j]) => [rm.x0 + i * 0.5, rm.y0 + j * 0.5, rm.x0 + (i + 1) * 0.5, rm.y0 + (j + 1) * 0.5]), z: 0.01 };
+}
+/* what a refusal says to a person (plans/world.md: "That would block the way") */
+export function whyWords(why, name) {
+  if (!why) return "";
+  if (why === "in the way") return "That would block the way.";
+  if (why === "taken") return "Something is already there.";
+  if (why === "in a doorway") return "That is a doorway.";
+  if (why === "not on a window") return `The ${name} goes on a window.`;
+  if (why.startsWith("it does not go on the ")) return `The ${name} does not go on the ${why.slice(22)}.`;
+  if (why === "off the floor" || why === "blocked") return "That is off the floor.";
+  if (why === "off the wall") return "That is past the end of the wall.";
+  if (why === "over an opening") return "A door or a window is there.";
+  if (why === "off the desk") return "That is off the desk.";
+  if (why === "no wall there") return "There is no wall there.";
+  return "It does not fit there.";
+}
