@@ -9,6 +9,7 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 - **Live:** 343, the results card's chart, Compared with you and Replay in their sections (a6c07f6ce).
 - **Shipping:** 344, the service mark and the XP compass (task/service-mark, merged with main; gates running). The Quarters session ships 345 (order 373) only after this session says 344 is live.
 - **Achievements mark:** the owner wants a custom mark in place of the stock award icon in the earned row. A board of five candidates is being drawn on art/honor-mark (worktree gt-art-honor): a medal with a star, with a G, with the gorilla face (the owner's request), a star medal, and a brass rosette, all from the honors board's medals (origin/art/ranks-board, art/ranks/board). It ships with the earned tallies.
+- **For later (the owner, December 8):** take the daily run's tile picture (the white card of filled and hollow squares, `share/daily-picture.js`) off the results card altogether. While there: on the owner's screenshot the tile card read 82.20 wpm and the face 82.16 wpm for the same run; one run must show one speed everywhere (release 321's rule), so find which count the card uses.
 - **The order of the work, as the owner set it on December 8:**
   1. The earned tallies (plans/earned-tallies.md) with the achievements mark.
   2. The Pay book and the Service book (board first).
