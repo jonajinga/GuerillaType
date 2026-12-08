@@ -55,18 +55,22 @@ export function addTypedTime(p, activeMs, at = new Date()) {
    the card's points line ("+120 service points, 1,840 this week",
    util/service-line.js), null when nothing was counted; and `coins`,
    what a milestone landed paid (0 with none), which the results card's
-   earned line counts with the run's other coins. */
+   earned line counts with the run's other coins; and `week` and `all`,
+   the profile's points this week and all time after it (the results
+   card's Earned section, release 346), null when nothing was counted. */
 export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId } = {}) {
   const ms = Math.max(0, Math.round(Number(activeMs) || 0));
   const b = pointsOf({ activeMs: ms, acc, suspect, even });
-  if (!(ms > 0)) return { b, line: null, text: null, coins: 0 };
-  let before = 0, after = 0, counted = false;
+  if (!(ms > 0)) return { b, line: null, text: null, coins: 0, week: null, all: null };
+  let before = 0, after = 0, all = 0, counted = false;
   try {
     updateActive((p) => {
       before = totalsOf(p).week.pts;
       addTo(p, b, { activeMs: ms, run });
       if (stats && b.why !== "timing") addTypedTime(p, ms);
-      after = totalsOf(p).week.pts;
+      const t = totalsOf(p);
+      after = t.week.pts;
+      all = t.all.pts;
       counted = true;
       return p;
     }, profileId ? { id: profileId } : {});
@@ -77,7 +81,7 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     const body = { ms, acc: Math.max(0, Math.min(100, Number(acc) || 0)), keys: Math.max(1, Math.round(Number(keys) || 0)), even: !!even, at: new Date().toISOString(), ...(run ? {} : { piece: true }) };
     import("./net/service-api.js").then((m) => m.postService(body)).catch(() => {});
   }
-  return { b, line: milestoneLine(before, after), text: counted ? serviceText(b, after) : null, coins: Math.max(0, milestonesOf(after) - milestonesOf(before)) * MILESTONE_COINS };
+  return { b, line: milestoneLine(before, after), text: counted ? serviceText(b, after) : null, coins: Math.max(0, milestonesOf(after) - milestonesOf(before)) * MILESTONE_COINS, week: counted ? after : null, all: counted ? all : null };
 }
 
 /* Time typed to site totals (release 311) for a page with no run record

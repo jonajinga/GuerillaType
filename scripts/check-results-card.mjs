@@ -30,9 +30,9 @@
         it. Never the whole catalog.
      D. A new personal best is said once, in the line over the speed.
      E. Details is closed for a new visitor, one line, More about this
-        run; opened, it holds the time and the time typed today, the
-        characters, raw speed and consistency, XP (what the run did to
-        the level, engine/skill.js), each word, the keys
+        run; opened, it holds the characters, raw speed and consistency,
+        the XP tally when the run raised XP (release 346, with the level
+        and its band in its words), each word, the keys
         that slowed you down, the tags, a replay and every other action
         (View stats, Send feedback, Leave a review, Practice weak keys);
         and it is remembered, open on the next run and closed on the one
@@ -59,12 +59,14 @@
      M. Under the run's time, smaller, the time typed today on this
         device (release 91): "Under a minute today", "18 min today",
         "1 h 5 min today", the tests' time only, as Stats counts it.
-        Standard keeps the time in Details, with the line under it; a
-        layout with the time on the card has it there, and the card
-        still fits at 360x640.
-     N. (release 323) A Service row in More about this run says what the
-        run earned in service points and the week's total, "+120 service
-        points, 1,840 this week", drawn with the card, not added after.
+        Since release 346 the line is under the time on the card in every
+        layout, Standard too, and This run has no Time row; the card still
+        fits at 360x640.
+     N. (release 323; a tally since release 346) A Service row in the
+        Earned section of More about this run shows the service points
+        all time and this week, as the profile counts them, and the run's
+        gain, with the words in its tooltip, drawn with the card, not
+        added after; a run that earned none has no row.
      L. The layout (util/results-layout.js; the owner's request of 8
         November 2026): Standard is the board's card above; Minimal and
         Everything; a custom layout's order, hidden parts, top row and
@@ -269,17 +271,33 @@ for (const size of [
      (it is in the page at once and stays where it was). The first
      screen holds no more lines than it did. */
   {
-    const at = () => p.evaluate(() => { const el = document.getElementById("tt-service-points"); if (!el) return null; const r = el.getBoundingClientRect(); return { text: el.textContent.trim(), top: Math.round(r.top - document.querySelector("#tt-results-details > summary").getBoundingClientRect().top), inRow: !!el.closest("#results-service-row"), inDetails: !!el.closest("#tt-results-details"), title: (el.closest(".results__row") || document).querySelector(".results__row-title")?.textContent.trim() }; });
+    const at = () => p.evaluate(() => {
+      const row = document.getElementById("results-service-row");
+      if (!row) return null;
+      const main = row.querySelector(".results__tally-main");
+      return { tip: main && main.getAttribute("data-tip"), said: (main && main.querySelector(".visually-hidden") || {}).textContent || "", quiet: !!main && main.hasAttribute("data-tip-quiet"),
+        fig: (row.querySelector(".results__tally-fig") || {}).textContent?.replace(/\s+/g, " ").trim() || "", gain: (row.querySelector(".results__tally-gain") || {}).textContent?.trim() || "",
+        mark: !!row.querySelector(".results__tally-mark svg.logbook"), inSection: !!row.closest('#tt-results-details .results__section[data-section="earned"]') };
+    });
     const one = await at();
     await p.waitForTimeout(400);
     const two = await at();
     /* What the run earned, from the profile: a run the gate types may earn
        none (how fast a machine types it decides), and the row must say
-       which, exactly. */
-    const earned = await p.evaluate(async () => { const m = await import("/assets/js/profiles.js?v=" + (window.__cssVersion || "")); const last = (m.getActive() || {}).serviceLast; return last ? (last.why ? -1 : Number(last.points) || 0) : null; }).catch(() => null);
-    const shape = earned < 0 ? /^No service points: / : earned > 0 ? /^\+\d[\d,]* service points?, \d[\d,]* this week$/ : /^No service points this run, \d[\d,]* this week$/;
-    chk(!!one && earned !== null && shape.test(one.text) && (!(earned > 0) || one.text.startsWith(`+${earned.toLocaleString("en-US")} `)) && one.inRow && one.inDetails && one.title === "Service", `N. ${size.name}: More about this run has a Service row: the run's service points, as the profile counted them, and the week's`, JSON.stringify({ ...one, earned }));
-    chk(!!one && !!two && one.text === two.text, `N. ${size.name}: and it is the same a moment later (it is in the card as drawn, not added after: check-service, I)`, JSON.stringify([one, two]));
+       which, exactly; and the totals, as Stats' Service section counts them. */
+    const earned = await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js?v=" + (window.__cssVersion || ""));
+      const { totalsOf } = await import("/assets/js/engine/service.js?v=" + (window.__cssVersion || ""));
+      const pr = m.getActive() || {}, last = pr.serviceLast, t = totalsOf(pr);
+      return { pts: last ? (last.why ? -1 : Number(last.points) || 0) : null, all: t.all.pts, week: t.week.pts };
+    }).catch(() => null);
+    const f = (n) => Number(n).toLocaleString("en-US");
+    const ok = !!earned && earned.pts !== null && (earned.pts > 0
+      ? !!one && one.inSection && one.mark && one.gain === `+${f(earned.pts)}` && one.fig === `${f(earned.all)} · ${f(earned.week)} this week`
+        && one.tip === `Service points: ${f(earned.all - earned.pts)} before this run, ${f(earned.all)} now, all time. ${f(earned.week)} this week.` && one.said === one.tip && !one.quiet
+      : one === null);
+    chk(ok, `N. ${size.name}: the Earned section's Service tally: all time and this week, as the profile counts them, the run's gain, and the words in its tooltip (none for a run that earned none)`, JSON.stringify({ one, earned }));
+    chk(JSON.stringify(one) === JSON.stringify(two), `N. ${size.name}: and it is the same a moment later (it is in the card as drawn, not added after: check-service, I)`, JSON.stringify([one, two]));
   }
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
   chk(kept.rule === "standard" && kept.extras === null && kept.lang === "en-1k" && !!kept.layout, `A. ${size.name}: and the run keeps its setup: standard rules, no extras, its list and layout`, JSON.stringify(kept));
@@ -298,9 +316,15 @@ for (const size of [
      and the list is under it, in the section. */
   const ach = await p.evaluate(async () => {
     const d = document.getElementById("tt-achievements");
-    const { ACHIEVEMENTS } = await import("/assets/js/engine/achievements.js");
+    const { ACHIEVEMENTS, earnedCount } = await import("/assets/js/engine/achievements.js");
     const line = document.getElementById("tt-coins");
+    const row = document.getElementById("results-achievements-row");
+    const prof = (await import("/assets/js/profiles.js")).getActive();
     return {
+      /* The medal row (release 346): the count Stats shows, and the gain. */
+      tally: row ? { fig: row.querySelector(".results__tally-fig").textContent.replace(/\s+/g, " ").trim(), gain: row.querySelector(".results__tally-gain").textContent.trim(), tip: row.querySelector(".results__tally-main").getAttribute("data-tip"), medal: !!row.querySelector(".results__tally-mark svg.honor"), glint: !!row.querySelector(".results__glint") } : null,
+      stats: earnedCount(ACHIEVEMENTS, prof),
+      faceMedal: line ? !!line.querySelector(".results__fig svg.honor") && !line.querySelector(".results__fig svg.lucide, .results__medal") : false,
       present: !!d,
       inSection: !!(d && d.closest('#tt-results-details .results__section[data-section="earned"]')),
       onFace: !!(d && d.closest(".results__head, .results__parts > :not(#tt-results-details)")),
@@ -308,6 +332,8 @@ for (const size of [
       figs: line ? [...line.querySelectorAll(".results__fig")].map((f) => [f.getAttribute("data-tip"), f.textContent.replace(/\s+/g, " ").trim()]) : [],
       names: d ? [...d.querySelectorAll(".results__achievement-name")].map((e) => e.textContent.trim()) : [],
       catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
+      /* The names are one line under the medal row. */
+      namesUnder: !!(d && d.closest("#results-achievements-row")),
       /* The first entry for an id, as the card's byId() reads it: a few
          ids are defined twice in the catalog. */
       nameOf: ACHIEVEMENTS.reduce((m, a) => { if (!(a.id in m)) m[a.id] = a.name; return m; }, {}),
@@ -318,6 +344,10 @@ for (const size of [
   chk(ach.figs.length > 0 && ach.figs.every(([tip, said]) => tip === said) && /^[\d,]+ achievements?$/.test(ach.figs[ach.figs.length - 1][0]), `C. ${size.name}: each figure of the earned row says its words to a screen reader and in its tooltip, the achievements last`, JSON.stringify(ach.figs));
   const n = Number((ach.line || "").match(/(\d+) achievements?\.$/)?.[1]);
   chk(n > 0 && n === ach.names.length, `C. ${size.name}: the earned line reads "N achievements" and the section lists N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
+  chk(ach.faceMedal, `C. ${size.name}: the earned line's achievements figure has the brass medal, not the award icon`, JSON.stringify(ach.faceMedal));
+  chk(!!ach.tally && ach.tally.medal && ach.tally.glint && ach.tally.gain === `+${n}` && ach.tally.fig === `${ach.stats.toLocaleString("en-US")} ${ach.stats === 1 ? "achievement" : "achievements"}`
+    && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder,
+    `C. ${size.name}: the medal row shows the count Stats shows and the gain, the new names in one line under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder]));
   chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
   const names = (ids) => new Set(ids.map((id) => ach.nameOf[id]).filter(Boolean));
   const held1Names = names(held1);
@@ -330,7 +360,7 @@ for (const size of [
   const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.getAttribute("aria-label"), line: [...b.querySelectorAll(".results__fig")].map((f) => f.getAttribute("data-tip")).join(" | "), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
   chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
   await p.click(".results__earned-link");
-  const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement")].filter((e) => e.checkVisibility()).length }));
+  const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].filter((e) => e.checkVisibility()).length }));
   chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === n, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and the ${n} show`, JSON.stringify(linked));
   await p.evaluate(() => { document.getElementById("tt-results-details").open = false; });
 
@@ -376,8 +406,13 @@ for (const size of [
       open: d.open,
       chars: (d.querySelector("[data-run-chars]") || {}).textContent?.replace(/\s+/g, " ").trim() || "",
       raw: drawn(".results__metric"),
-      xp: drawn("#tt-xp"),
-      xpText: ((d.querySelector("#tt-xp") || {}).textContent || "").replace(/\s+/g, " ").trim(),
+      /* The XP tally (release 346), and the earned line's XP figure, which
+         is there when the run raised XP. */
+      xp: drawn("#results-xp-row"),
+      xpTip: ((d.querySelector("#results-xp-row .results__tally-main") || { getAttribute: () => "" }).getAttribute("data-tip") || ""),
+      xpGain: ((d.querySelector("#results-xp-row .results__tally-gain") || {}).textContent || "").trim(),
+      xpBar: !!d.querySelector("#results-xp-row .xp-meter__fill"),
+      xpFace: [...document.querySelectorAll("#tt-coins .results__fig")].map((e) => e.getAttribute("data-tip")).find((t) => / XP$/.test(t || "")) || "",
       words: d.querySelectorAll(".run-words__word").length,
       weak: [...d.querySelectorAll(".results__weaklabel")].some((e) => e.textContent.trim() === "Keys that slowed you down" && e.checkVisibility()),
       tags: d.querySelectorAll("#tt-run-tags .tag-chip").length,
@@ -386,19 +421,21 @@ for (const size of [
       remembered: !!(prof.preferences && prof.preferences.resultDetailsOpen === true),
       share: document.querySelectorAll("#tt-share").length,
       shareInDetails: !!d.querySelector("#tt-share"),
-      time: (d.querySelector("#results-time-row:not([hidden]) .results__value") || {}).textContent || "",
-      today: (d.querySelector("#results-time-row:not([hidden]) .results__today") || {}).textContent || "",
+      timeRow: d.querySelectorAll("#results-time-row, [data-time-row]").length,
+      today: (document.querySelector("#tt-results .results__head .results__today") || {}).textContent || "",
     };
   });
   chk(det.open, `E. ${size.name}: Details opens`);
   chk(/correct.*incorrect.*extra.*missed/.test(det.chars), `E. ${size.name}: it holds the four character counts`, det.chars);
-  chk(det.raw && det.xp, `E. ${size.name}: raw speed, consistency and XP`, JSON.stringify([det.raw, det.xp]));
-  chk(/^[\d.:]+s?$/.test(det.time) && /today$/.test(det.today), `E. ${size.name}: the run's time, and the time typed today under it`, JSON.stringify([det.time, det.today]));
-  /* XP measures skill (engine/skill.js): the line is a level still to
-     come, a run that does not count and why, or the XP with its change.
-     Never the old "+37 XP" for showing up. */
-  chk(/^(XP and level soon\. Your level on .+ shows after a few more runs of 30 seconds or more\.|No change to XP\. .+|XP [\d,]+(, (up|down) [\d,]+|, no change)?\. .*Level \d+ on .+: \d+ up to \d+ wpm.*)$/.test(det.xpText) && !/\+\d+ XP/.test(det.xpText),
-    `E. ${size.name}: the XP line says what the run did to the level`, det.xpText);
+  chk(det.raw, `E. ${size.name}: raw speed and consistency`, JSON.stringify(det.raw));
+  chk(det.timeRow === 0 && /today$/.test(det.today), `E. ${size.name}: This run has no Time row; the time typed today is under the time on the card (release 346)`, JSON.stringify([det.timeRow, det.today]));
+  /* XP measures skill (engine/skill.js): a run that raised it has the XP
+     tally, its gain the earned line's, and its words the level and band;
+     a run that did not has none. */
+  const xpN = Number((det.xpFace.match(/^([\d,]+) XP$/) || [])[1]?.replace(/,/g, "")) || 0;
+  chk(xpN > 0
+    ? det.xp && det.xpGain === `+${xpN.toLocaleString("en-US")}` && det.xpBar && /^XP on .+: [\d,]+ before this run, [\d,]+ now\.( New level\.)? Level \d+ on .+: \d+ up to \d+ wpm\./.test(det.xpTip)
+    : !det.xp, `E. ${size.name}: the XP tally, with its level bar and its words, when the run raised XP, and none when it did not`, JSON.stringify([det.xp, det.xpGain, det.xpTip, det.xpFace]));
   chk(det.words === 10 && (det.weak || !firstRun.keysShown), `E. ${size.name}: each word and the keys that slowed you down (once three keys have five presses, release 247)`, JSON.stringify([det.words, det.weak, firstRun.keysShown]));
   chk(det.tags > 0, `E. ${size.name}: the run's tags`, String(det.tags));
   chk(det.replay, `E. ${size.name}: and a replay of the run`);
@@ -750,7 +787,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     const shown = (el) => !!el && !el.closest("[hidden]");
     const metrics = [...document.querySelectorAll("#tt-results .results__metric")].filter(shown);
     const timeOnes = metrics.filter((x) => x.querySelector(".results__label")?.textContent.trim() === "time");
-    /* Release 201: Standard shows the time under the speed with no line under it, and keeps the time typed today in Details. */
+    /* Release 346: the line is under the time on the card in every layout, Standard too. */
     const m = timeOnes.find((x) => x.querySelector(".results__today")) || timeOnes[0];
     const acc = metrics.find((x) => x.querySelector(".results__label")?.textContent.trim() === "accuracy");
     const sub = m && m.querySelector(".results__today");
@@ -762,6 +799,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       fs: sub ? parseFloat(getComputedStyle(sub).fontSize) : null,
       tops: [top(acc && acc.querySelector(".results__value")), top(m && m.querySelector(".results__value"))],
       cardH: document.getElementById("tt-results").getBoundingClientRect().height, vh: innerHeight,
+      /* Above any offer of an account, as B measures it. */
+      cardAbove: (() => { const card = document.getElementById("tt-results"), inv = card.querySelector(".account-invite"); if (!inv) return card.getBoundingClientRect().height; const st = getComputedStyle(inv); return card.getBoundingClientRect().height - inv.getBoundingClientRect().height - parseFloat(st.marginTop) - parseFloat(st.marginBottom); })(),
     };
   });
   const addToday = (mins) => p.evaluate(async (mins) => {
@@ -776,7 +815,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
 
   await typeRun(p);
   let t = await today();
-  chk(t.ms > 0 && t.ms < 60000 && t.sub === "Under a minute today" && t.where === "details" && t.subs === 1, "M. Standard, after one short run: \"Under a minute today\", under the time, in Details; today holds the run", JSON.stringify(t));
+  chk(t.ms > 0 && t.ms < 60000 && t.sub === "Under a minute today" && t.where === "head" && t.subs === 1, "M. Standard, after one short run: \"Under a minute today\", under the time on the card (release 346); today holds the run", JSON.stringify(t));
+  chk(t.fs >= 12 && t.tops[0] !== null && t.tops[0] === t.tops[1] && t.cardAbove <= t.vh, "M. Standard: the line is 12 px or more, accuracy and time still read along one line, and the card (above any offer of an account, as in B) is no taller than the window", JSON.stringify(t));
 
   /* The time on the card: the top row as it was before the board's card. */
   await layout(["pb", "speed", "accuracy", "time", "chart", "actions", "raw:off", "consistency:off", "xp:off", "missed:off", "details"], ["speed", "accuracy", "time", ""]);
@@ -800,7 +840,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   await layout(["chart", "pb", "speed", "accuracy", "time:off", "raw:off", "consistency:off", "xp:off", "missed:off", "actions", "details"], ["speed", "accuracy"]);
   await typeRun(p);
   t = await today();
-  chk(t.subs === 1 && t.where === "details", "M. a card that does not show Time keeps the time and the line in Details", JSON.stringify(t));
+  chk(t.subs === 0 && t.where === null, "M. a card that does not show Time has no line for today either: This run has no Time row (release 346)", JSON.stringify(t));
   chk(errs.length === 0, "M. no page errors", errs.join(" | "));
   await ctx.close();
 }

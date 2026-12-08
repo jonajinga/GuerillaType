@@ -305,7 +305,7 @@ export function createEndurance({ params, state, restart, updateActive, getActiv
         p.enduranceBests = p.enduranceBests && typeof p.enduranceBests === "object" ? p.enduranceBests : {};
         prevBest = p.enduranceBests[k] || null;
         if (!prevBest || result.wpm > (Number(prevBest.wpm) || 0)) {
-          best = { wpm: Math.round(result.wpm * 10) / 10, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
+          best = { wpm: Math.round(result.wpm * 100) / 100, acc: Math.round(result.accuracy * 10) / 10, at: new Date().toISOString() };
           p.enduranceBests[k] = best;
         }
         return p;

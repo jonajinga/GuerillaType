@@ -234,8 +234,8 @@
    colors, set in a line beside its number or its words. */
 .logbook{display:inline-block;flex:none;vertical-align:-.28em}
 .stats-section__title .logbook,.lb__mark .logbook,.u-mark .logbook{margin-right:.4em;vertical-align:-.3em}
-.results__logbook,.results__medal{display:inline-flex;flex:none;line-height:0}
-.results__logbook .logbook,.results__medal .icon{display:block;width:20px;height:20px}
+.results__logbook{display:inline-flex;flex:none;line-height:0}
+.results__logbook .logbook{display:block;width:20px;height:20px}
 .results__note .results__logbook{margin:0 .4em 0 0}
 .results__earned-link{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em 1.5em;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .results__earned-more{display:contents}
@@ -305,7 +305,7 @@
   .results--run .results__earned-box{font-size:var(--fs-150);line-height:1.4}
   .results--run .results__earned-stack{gap:0}
   .results--run .drop__stage{height:84px}
-  .results--run .results__earned .coin,.results--run .results__coin .coin,.results--run .results__logbook .logbook,.results--run .results__medal .icon{width:16px;height:16px}
+  .results--run .results__earned .coin,.results--run .results__coin .coin,.results--run .results__logbook .logbook{width:16px;height:16px}
 }
 
 /* A small table of plain facts (release 294): a header row, a name in each

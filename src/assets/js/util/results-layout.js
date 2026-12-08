@@ -62,8 +62,9 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    speed and time), the chart, the actions, and More about this run
    (Details). Release 201 (the owner's approval of 28 November 2026):
    time takes mistakes' place under the speed, and Mistakes is the first
-   row of Details. The time typed today stays in Details (practice-boot.js,
-   its Time row); consistency and XP stay there, as they were. */
+   row of Details. The time typed today shows in small text under the
+   time, in every layout (release 346); consistency and XP stay in
+   Details, as they were. */
 const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "xp", "missed", "details"];
 const LAYOUTS = {
   standard: {
@@ -273,10 +274,9 @@ function headHtml(layout, data, pbInHead) {
      owner, November 29, 2026); with none, the name stands alone. */
   const lead = data.leadHtml || "";
   const best = pbInHead && data.pbHtml ? data.pbHtml : "";
-  /* Standard keeps the time typed today in Details, under the time
-     there, so the three numbers stay one line tall. */
-  /* Mistakes fixed (release 256) likewise stays in Details there. */
-  const measureOf = (id) => ((id === "time" || id === "errors") && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
+  /* The time typed today shows under the time in every layout (release
+     346). Mistakes fixed (release 256) stays in Details in Standard. */
+  const measureOf = (id) => (id === "errors" && layout.preset === "standard" ? { ...data.measures[id], sub: "" } : data.measures[id]);
   return (data.who ? `<div class="results__who" data-who></div>` : "")
     + (best ? `<div class="results__lead results__lead--best">${best}</div>` : "")
     + (lead ? `<div class="results__lead">${lead}</div>` : "")
@@ -383,11 +383,6 @@ export function arrangeCard(card, layout, data) {
      of More about this run (practice-boot.js), no longer on the card's
      face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
-  /* The run's time, and the time typed today, have a row in Details for
-     a layout that does not show the time on the card (Standard). */
-  const timeShown = !!data.measures.time && (inHead.has("time") || partOn(layout, "time"));
-  const timeInCard = timeShown && layout.preset !== "standard";
-  card.querySelectorAll("[data-time-row]").forEach((el) => { el.hidden = timeInCard; });
   /* Mistakes is the first row of Details, unless the top row shows it. */
   card.querySelectorAll("[data-errors-row]").forEach((el) => { el.hidden = inHead.has("errors"); });
   card.dataset.layout = layout.preset;

@@ -356,15 +356,17 @@ export function createRankedRun({ board, stage, hintEl, quiet = false } = {}) {
     else resultsEl.prepend(box);
 
     /* A daily result to share (release 56; share/daily-share.js): a
-       finished Daily, posted or not, gets its picture and Share. The
-       day is the one whose text was typed, found from the ticket's seed
-       (a run begun before midnight UTC ends after it), else today. */
+       finished Daily, posted or not, gets Share, which makes its picture
+       (since release 346 the picture is not shown on the card). The day
+       is the one whose text was typed, found from the ticket's seed (a
+       run begun before midnight UTC ends after it), else today. The
+       speed is the one the card shows, from the run's exact speed. */
     if (spec.daily && !stopped && r && !r.failed) {
       const now = Date.now();
       const day = (ticket && [todayUtc(now), todayUtc(now - 86400000)].find((d) => dailySeed(d) === ticket.seed)) || todayUtc(now);
       const shown = ticket;
       import("../share/daily-share.js")
-        .then((m) => { if (ticket === shown && !resultsEl.hidden) m.paintDaily({ resultsEl, after: box, result: r, board, day, lang: spec.lang ? dailyLanguage(board) : null, speed: speedText(r.wpm, speedUnit()) }); })
+        .then((m) => { if (ticket === shown && !resultsEl.hidden) m.paintDaily({ resultsEl, after: box, result: r, board, day, lang: spec.lang ? dailyLanguage(board) : null, speed: speedText(Number.isFinite(r._wpmExact) ? r._wpmExact : r.wpm, speedUnit()) }); })
         .catch(() => {});
     }
 

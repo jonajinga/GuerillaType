@@ -46,10 +46,12 @@
         finished race once, never again when left or the page closes after,
         and its card has the milestone line when it lands one.
      I. Where people look (release 323): the one line, "+120 service points,
-        1,840 this week", or why a run earned none; on the results card, a
-        game's last screen, a race and a dispatcher call; the You page's
+        1,840 this week", or why a run earned none; on a game's last
+        screen, a race and a dispatcher call; the You page's
         link, your picture's menu and the public page's switch; the
-        generator tag in every page's head.
+        generator tag in every page's head. The results card has the
+        Earned section's tally instead (release 346): all time, this week
+        and the run's gain.
    SHOTS=<dir> saves the board and Stats' section at 390 and 1440 px.
 
    Usage: node scripts/check-service.mjs
@@ -259,7 +261,10 @@ console.log("\n## H. Loose ends of release 311: a race left, the dispatcher's ti
   chk(sentences("+120 service points, 1,840 this week", "Service milestone: +20 coins") === "+120 service points, 1,840 this week. Service milestone: +20 coins." && sentences("No service points: under a second of typing.", null) === "No service points: under a second of typing.", "one paragraph runs the lines as sentences, each with one period");
   /* The report hands each page the same text. */
   chk(/text: counted \? serviceText\(b, after\) : null/.test(read("src/assets/js/service-report.js")), "reportService answers the line from the profile it just changed, and none when nothing was counted");
-  chk(/_serviceText = failed \? null : got\.text/.test(read("src/assets/js/pages/practice-boot.js")) && /id="tt-service-points"/.test(read("src/assets/js/pages/practice-boot.js")) && /id="results-service-row"/.test(read("src/assets/js/pages/practice-boot.js")), "the results card has the points line, in More about this run, drawn with the card");
+  /* Release 346: the card's Service row is a tally (fx/tallies.js), all
+     time and this week from the profile the report just changed, and the
+     run's gain. */
+  chk(/_serviceText = failed \? null : got\.text/.test(read("src/assets/js/pages/practice-boot.js")) && /_serviceAll = failed \? null : got\.all/.test(read("src/assets/js/pages/practice-boot.js")) && /id: "results-service-row"/.test(read("src/assets/js/fx/tallies.js")) && /week: counted \? after : null, all: counted \? all : null/.test(read("src/assets/js/service-report.js")), "the results card has the points tally, all time, this week and the run's gain, in More about this run, drawn with the card");
   chk(/sentences\(service\.text, service\.line\)/.test(read("src/assets/js/games/shell.js")), "a game's last screen says it");
   chk(/res\._serviceText = got\.text/.test(read("src/assets/js/share/ghost.js")) && /id="tt-service-points"/.test(read("src/assets/js/share/ghost.js")), "a race says it");
   chk(/sentences\(svc\.text, svc\.line\)/.test(read("src/assets/js/pages/dispatcher.js")) && /id="dispatcher-service"/.test(read("src/dispatcher.njk")), "a dispatcher call says it");

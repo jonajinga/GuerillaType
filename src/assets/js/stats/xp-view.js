@@ -68,6 +68,25 @@ export function levelMeterHtml(level, wpm) {
   return `<span class="xp-meter" aria-hidden="true"><span class="xp-meter__fill" style="width:${pct.toFixed(1)}%"></span></span>`;
 }
 
+/* The Earned section's XP tally (release 346; fx/tallies.js), in words,
+   for its tooltip and a screen reader: "XP on QWERTY (US): 9,900 before
+   this run, 10,007 now. Level 12 on QWERTY (US): 55 up to 60 wpm." Plain
+   text; the tally escapes it. For a run whose XP went up. */
+export function xpTallyTip(xp) {
+  const now = Number(xp.xp) || 0, before = now - (Number(xp.change) || 0);
+  const up = xp.levelBefore >= 1 && xp.level > xp.levelBefore;
+  const level = xp.level >= 1 ? ` ${up ? "New level. " : ""}${levelOn(xp.level, xp.track)}: ${bandWords(xp.level)}.` : "";
+  const why = xp.reason ? ` ${String(xp.reason).replace(/\.?$/, ".")}` : "";
+  return `XP on ${trackLabel(xp.track)}: ${fmt(before)} before this run, ${fmt(now)} now.${level}${why}`;
+}
+/* How far a speed is into a level's band, in percent, for the tally's
+   bar: the speed before the run is read in the band of the level after
+   it, so the bar slides from where it was (from 0 after a new level). */
+export function levelPercent(level, wpm) {
+  const [lo, hi] = levelBand(level);
+  return Math.max(0, Math.min(100, ((Number(wpm) - lo) / (hi - lo)) * 100));
+}
+
 /* Why a run did not count toward XP, in a sentence. */
 const SKIPPED = {
   flagged: "This run was flagged as unusual, so it counts toward nothing.",

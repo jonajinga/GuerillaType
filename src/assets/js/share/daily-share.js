@@ -1,6 +1,9 @@
 /* The daily result to share (release 56; plans/social.md, section 6;
    plans/boards.md, "Release 56"): on the card of a finished Daily run,
-   the picture of the run (share/daily-picture.js) and one Share button.
+   one Share button, which shares the picture of the run
+   (share/daily-picture.js). Since release 346 the picture is not shown
+   on the card (plans/earned-tallies.md); the sheet shows it, with its
+   words for a screen reader, beside the ways to share it.
 
    The board's answers: the Daily, the existing daily ranked run, is the
    one daily thing (56.1); Share uses the device's own share, with the
@@ -21,30 +24,25 @@ import { icon } from "../util/icons.js";
 export const dailyLink = (board, origin) => `${origin}/practice/?ranked=${encodeURIComponent(board)}`;
 export const fileName = (day) => `guerillatype-daily-${day}.png`;
 
-/* paintDaily({ resultsEl, after, result, board, day, lang, speed })
-   `after` is the element the picture follows on the card, `speed` the
-   run's speed as the person reads it ("61 wpm"), `lang` the name of the
-   Daily's language or null for English. Does nothing for a model that
-   does not hold. */
-export function paintDaily({ resultsEl, after, result, board, day, lang = null, speed }) {
+/* paintDaily({ resultsEl, result, board, day, lang, speed })
+   `speed` is the run's speed as the card shows it ("61.25 wpm"), `lang`
+   the name of the Daily's language or null for English. Adds Share to
+   the card's actions; returns { model, link, picture, button }, the
+   picture an image kept off the card. Does nothing for a model that does
+   not hold. */
+export function paintDaily({ resultsEl, result, board, day, lang = null, speed }) {
   if (!resultsEl || !result) return null;
   const model = dailyModel({ speed, acc: result.accuracy, blocks: wordBlocks(result.target, result.typed, result.skippedSpans), day, lang });
   if (!model) return null;
   const link = dailyLink(board, location.origin);
   const png = dailyPng(model);
 
-  const fig = document.createElement("figure");
-  fig.className = "daily-result";
-  fig.id = "tt-daily-result";
   const img = document.createElement("img");
   img.className = "daily-result__picture";
   img.id = "tt-daily-picture";
   img.width = 1080;
   img.height = 1080;
   img.alt = pictureAlt(model);
-  fig.append(img);
-  if (after && after.parentNode) after.after(fig);
-  else resultsEl.prepend(fig);
   const actions = resultsEl.querySelector(".results__actions");
   const share = document.createElement("button");
   share.type = "button";
@@ -56,7 +54,7 @@ export function paintDaily({ resultsEl, after, result, board, day, lang = null, 
   if (actions) actions.append(share);
   /* A picture that cannot be made takes its Share with it. */
   let url = null;
-  png.then((blob) => { url = URL.createObjectURL(blob); img.src = url; }).catch(() => { fig.remove(); share.remove(); });
+  png.then((blob) => { url = URL.createObjectURL(blob); img.src = url; }).catch(() => { share.remove(); });
   share.addEventListener("click", async () => {
     let blob;
     try { blob = await png; } catch { return; }
@@ -70,9 +68,9 @@ export function paintDaily({ resultsEl, after, result, board, day, lang = null, 
         if (e && e.name === "AbortError") return;
       }
     }
-    openSheet({ blob, url, link, day, returnTo: share });
+    openSheet({ blob, url, link, day, returnTo: share, picture: img });
   });
-  return { model, link, figure: fig, button: share };
+  return { model, link, picture: img, button: share };
 }
 
 /* ── the sheet, where the device has no share of its own ───────────── */
@@ -88,6 +86,7 @@ function build() {
       <button type="button" class="dialog__close" aria-label="Close" data-closes>${icon("x")}</button>
     </div>
     <div class="dialog__body">
+      <div class="daily-result" id="daily-share-picture"></div>
       <p class="glist__footnote" id="daily-share-about">The picture shows your speed, your accuracy and the blocks. It has no name and none of the words.</p>
       <div class="glist glist--inset">
         <ul class="glist__rows" aria-labelledby="daily-share-title">
@@ -104,8 +103,12 @@ function build() {
   return d;
 }
 
-export function openSheet({ blob, url, link, day, returnTo }) {
+export function openSheet({ blob, url, link, day, returnTo, picture = null }) {
   sheet ||= build();
+  /* The picture being shared, with its words for a screen reader. */
+  const room = sheet.querySelector("#daily-share-picture");
+  room.replaceChildren(...(picture ? [picture] : []));
+  room.hidden = !picture;
   const status = sheet.querySelector("#daily-share-status");
   const say = (msg) => { status.textContent = msg || ""; };
   say("");

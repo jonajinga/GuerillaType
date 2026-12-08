@@ -129,8 +129,10 @@ function intOrNull(n) {
 
 /* One run into its track, and what the results card says about it:
    { track, layout, input, script, lang, fed, skipped, pending,
-   provisional, xp, change, level, levelBefore, langChanged, band, wpm,
-   reason }. `change` is null for a first reading. Mutates `p.skill`,
+   provisional, xp, change, level, levelBefore, wpmBefore, langChanged,
+   band, wpm, reason }. `wpmBefore` is the effective speed before the run,
+   read as `levelBefore` is (release 346: the card's level bar slides from
+   it). `change` is null for a first reading. Mutates `p.skill`,
    and marks the entry with its alphabet when that is not the Latin one;
    called inside the recorder's save.
 
@@ -152,7 +154,7 @@ function skillStep(p, entry, result, now) {
     cons: result.consistency == null ? null : Number(result.consistency), lang: "skillList" in result ? result.skillList : result.lang, script,
     suspect: !!result.suspect, failed: result.failed, rule: result.rule, mods: result.mods,
   };
-  const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
+  const base = { track: tid, layout, input, script, fed: false, skipped: null, provisional: !(before && before.cur), xp: before && before.cur ? before.cur.x : null, change: null, level: before && before.cur ? before.cur.l : 0, levelBefore: before && before.cur ? before.cur.l : 0, wpmBefore: before && before.cur ? before.cur.w : null, langChanged: false, band: null, wpm: before && before.cur ? before.cur.w : null, reason: "" };
   /* A run recorded without its keys (a shared run typed again, from a
      page that does not collect them) is said as what it is when it
      would not have counted anyway, and otherwise as nothing at all. */
@@ -175,10 +177,10 @@ function skillStep(p, entry, result, now) {
        is now typed most on it), the level before is read in the new one
        too, and the card says so. */
     const langChanged = !!(before && before.cur && trackLang(tid, before) !== lang);
-    let xpBefore = base.xp, levelBefore = base.levelBefore;
+    let xpBefore = base.xp, levelBefore = base.levelBefore, wpmBefore = base.wpmBefore;
     if (before && before.cur) {
       const rb = reading(before, ref, undefined, { prevLevel: langChanged ? 0 : base.levelBefore });
-      if (!rb.provisional) { xpBefore = rb.xp; if (langChanged) levelBefore = rb.level; }
+      if (!rb.provisional) { xpBefore = rb.xp; if (langChanged) { levelBefore = rb.level; wpmBefore = curOf(rb, before.at).w; } }
     }
     const r = reading(t, ref, undefined, { prevLevel: levelBefore });
     if (!r.provisional) {
@@ -186,7 +188,7 @@ function skillStep(p, entry, result, now) {
       const report = before ? runReport(before, run.keys, cellFor) : null;
       const change = xpBefore == null ? null : t.cur.x - xpBefore;
       Object.assign(out, {
-        provisional: false, xp: t.cur.x, change, level: t.cur.l, levelBefore, langChanged, band: levelBand(t.cur.l), wpm: t.cur.w, parts: t.cur.p,
+        provisional: false, xp: t.cur.x, change, level: t.cur.l, levelBefore, wpmBefore, langChanged, band: levelBand(t.cur.l), wpm: t.cur.w, parts: t.cur.p,
         reason: change ? reasonLine(report, change > 0) : "",
       });
       p.skill.peak = Math.max(Number(p.skill.peak) || 0, t.cur.l);
@@ -235,8 +237,12 @@ export function recordSession(result, modelSerialized, link, opts = {}) {
     at: new Date().toISOString(),
     mode: result.mode,
     duration: result.duration,
-    wpm: round1(result.wpm),
-    raw: round1(result.raw),
+    /* The speeds to two decimals (release 346: the card shows 82.16, and
+       the record kept 82.2, which a picture of the run then read as
+       82.20); accuracy and consistency to one. A run saved before keeps
+       its tenth. */
+    wpm: round2(result.wpm),
+    raw: round2(result.raw),
     acc: round1(result.accuracy),
     /* null for a run with fewer than two finished words (release 241). */
     cons: result.consistency == null ? null : round1(result.consistency),
@@ -986,6 +992,7 @@ function capTrigrams(map) {
 }
 
 function round1(n) { return Math.round((Number(n) || 0) * 10) / 10; }
+function round2(n) { return Math.round((Number(n) || 0) * 100) / 100; }
 function isoOffset(iso, days) {
   const d = new Date(iso + "T00:00:00Z");
   d.setUTCDate(d.getUTCDate() + days);

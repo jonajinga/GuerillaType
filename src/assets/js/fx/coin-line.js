@@ -12,7 +12,6 @@
    (window.__ttCoin), as the supply drop does. */
 
 import { ANIME_URL } from "./count-up.js";
-import { icon } from "../util/icons.js";
 
 const reduced = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
@@ -60,14 +59,28 @@ export function compassMark() {
   return holder;
 }
 
+/* The achievements mark, the brass medal on its olive drape (release 346;
+   plans/earned-tallies.md), the same way, its gradient ids made new for
+   each copy. */
+let medals = 0;
+export function honorMark() {
+  const t = document.getElementById("tt-honor-mark");
+  const src = t && t.content && t.content.firstElementChild;
+  if (!src) return null;
+  const holder = document.createElement("span");
+  holder.className = "results__logbook results__honor";
+  holder.innerHTML = src.outerHTML.replace(/\b(hg\d+[a-z])-h\d+\b/g, `$1-rh${++medals}`);
+  return holder;
+}
+
 /* What the run earned, as a row of figures (release 344; the owner,
    December 8, 2026: no "Earned" and no nouns):
 
-     [coin] 34   48 XP   [logbook] 12   [award] 2
+     [coin] 34   [compass] 48   [logbook] 12   [medal] 2
 
    Each figure is a number beside its mark, the coin for GuerillaCoin, the
-   logbook for service points, the compass for XP and the award icon
-   (Lucide) for achievements.
+   logbook for service points, the compass for XP and the brass medal
+   (release 346) for achievements.
    A figure with none is left out, and one alone shows alone. Every
    figure carries its words for a screen reader and for a tooltip
    ("34 GuerillaCoin", "48 XP", "12 service points", "2 achievements"),
@@ -83,7 +96,7 @@ function others(p) {
   const out = [];
   if (num(p.xp) > 0) out.push({ n: num(p.xp), words: `${fmt(num(p.xp))} XP`, mark: "compass" });
   if (num(p.service) > 0) out.push({ n: num(p.service), words: said(num(p.service), "service point", "service points"), mark: "logbook" });
-  if (num(p.achievements) > 0) out.push({ n: num(p.achievements), words: said(num(p.achievements), "achievement", "achievements"), mark: "award" });
+  if (num(p.achievements) > 0) out.push({ n: num(p.achievements), words: said(num(p.achievements), "achievement", "achievements"), mark: "medal" });
   return out;
 }
 /* The sentence the button is named by: "Earned 34 coins, 48 XP, and 2
@@ -116,7 +129,7 @@ function writeFigures(el, p) {
     const f = fig(o.words);
     if (o.mark === "logbook") { const m = logbookMark(); if (m) f.append(m); }
     else if (o.mark === "compass") { const m = compassMark(); if (m) f.append(m); }
-    else if (o.mark === "award") { const m = document.createElement("span"); m.className = "results__medal"; m.innerHTML = icon("award"); f.append(m); }
+    else if (o.mark === "medal") { const m = honorMark(); if (m) f.append(m); }
     const n = document.createElement("b");
     n.className = "results__fig-n";
     n.textContent = fmt(o.n);
