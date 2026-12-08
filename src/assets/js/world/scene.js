@@ -1,0 +1,288 @@
+/* A room of the world on one canvas (plans/world.md, "Layers" and "The walker's room first"). The shell (floor, walls,
+   windows, the kind's wallpaper and flooring) is painted once into a picture of its own; a wall that a square of a room lies
+   behind is a picture of its own, drawn in depth with the things. Each thing is painted once for its facing, all of them on
+   one sheet, and laid in the kit's topological order. The walker is drawn between two layers, what is behind it and what is
+   in front, and only those layers are painted again when it passes something.
+
+   Everything comes baked by the build (scripts/world-bake.mjs): the catalog, the shell of the step in the view, one file for
+   each thing in the view. The page paints them (paint.js) and runs none of the art's geometry. The room the walker stands in
+   is painted first; the rest follows while the page is idle.
+
+   openScene(opts) returns the scene: ready (the first paint), done (every thing painted), hitAt (a press, front to back by
+   each picture's own pixels), moveWalker, repaint (a new theme or time of day), and timings for the gates.
+
+   Written fresh for the site. */
+
+import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./paint.js";
+import { SQ, standAt, hangAt, squareAt, roomOf } from "./grid.js";
+import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
+import { project, unproject, houseFrame, originOf } from "../quarters/iso/camera.js";
+import { skyAt, sunTimes } from "../quarters/sky.js";
+
+export const WALKER_ID = "world-walker";
+const now = () => performance.now();
+const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r.json(); });
+
+/* The files a scene needs, asked for at once; a page that knows its room early can call this before its modules load are
+   done, and pass the result to openScene as early. */
+export function fetchBaked(base, { kind, step, view, ids = [], catalog = null }) {
+  const cat = catalog || getJson(`${base}catalog.json`);
+  const shell = Promise.resolve(cat).then((c) => getJson(`${base}shell/${c.shells[kind][step]}-v${view}.json`));
+  const things = new Map(ids.map((id) => [id, getJson(`${base}things/v${view}/${id}.json`)]));
+  return { catalog: cat, shell, things };
+}
+
+/* the time of day as the house names it, and the date its sky is drawn for (house.js nameTime and dateOf) */
+function dateOf(time) {
+  if (time instanceof Date) return time;
+  const d = new Date(2026, 5, 21, 12, 0);
+  if (time === "dusk") { const { set } = sunTimes(d); d.setHours(0, Math.round(set) - 10, 0, 0); } else if (time === "night") d.setHours(23, 30, 0, 0);
+  return d;
+}
+const timeName = (t) => (t instanceof Date ? ({ dawn: "day", day: "day", dusk: "dusk", night: "night" })[skyAt(t).phase] : t === "dusk" || t === "night" ? t : "day");
+const hex6 = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null);
+const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}` : b; };
+
+/* Open a scene. opts:
+     canvas, tokens   the canvas, and an element with the class qart whose custom properties are the art's colors
+     base             where the baked files are ("/assets/world/baked/")
+     kind, step, view the house and the turn shown
+     layout           [{ key, id, room, at: [i, j], r }] for floor things, [{ key, id, room, wall: side, k, z }] for wall things
+     walker           { x, y }: where the walker stands (world units)
+     box              [width, height] in CSS pixels the scene is fitted into
+     mode, time       "light" or "dark" (the theme's), and "day", "dusk", "night" or a Date
+     lazy             paint the walker's room first (true)
+     early            what fetchBaked returned, when the page asked early */
+export async function openScene(o) {
+  const t = { start: now() };
+  const { canvas, tokens, base = "/assets/world/baked/", kind = "field", step = 5, view = 0, layout = [], box, lazy = true } = o;
+  let mode = o.mode === "dark" ? "dark" : "light", time = o.time || "day";
+  const dpr = window.devicePixelRatio || 1;
+  const ids = [...new Set(layout.map((e) => e.id).concat(WALKER_ID))];
+  const early = o.early || fetchBaked(base, { kind, step, view, ids });
+  const cat = await early.catalog;
+  t.catalog = now() - t.start;
+  const grid = cat.grids[step], { W, D } = originOf(step);
+  const f0 = houseFrame(step, view, BAKE_S), fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
+  const S = Math.round(BAKE_S * fit * 100) / 100, k = S / BAKE_S, frame = houseFrame(step, view, S);
+  const pj = project(step, view, S), unpj = unproject(step, view, S);
+  const at = (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0], p[1] - frame[1]]; };
+  const streaks = S >= STREAK_S;
+  canvas.width = Math.round(frame[2] * dpr); canvas.height = Math.round(frame[3] * dpr);
+  canvas.style.width = `${frame[2]}px`; canvas.style.height = `${frame[3]}px`;
+  const ctx = canvas.getContext("2d");
+  const layer = () => { const c = new OffscreenCanvas(canvas.width, canvas.height); return { c, x: c.getContext("2d") }; };
+  const backL = layer(), frontL = layer();
+  for (const x of [ctx, backL.x, frontL.x]) x.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+  /* ---- the colors: the art's tokens as the page has them, the sky, and the night tones a light theme wears after dusk ---- */
+  let cs = null, colorCache = new Map(), sinkT = 0;
+  function setTokens() {
+    const tn = timeName(time), sky = skyAt(dateOf(time));
+    sinkT = mode === "dark" ? 0 : tn === "night" ? 1 : tn === "dusk" ? 0.5 : 0;
+    const sink = sinkT ? cat.roomTokens.map((n) => `--${n}:${mixTone(cat.tones.light[n], cat.tones.dark[n], sinkT)}`).join(";") : "";
+    const local = Object.entries(cat.vars[mode] || {}).map(([n, v]) => `--${n}:${v}`).join(";");
+    tokens.setAttribute("style", [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, sink, local].filter(Boolean).join(";"));
+    cs = getComputedStyle(tokens); colorCache = new Map(); clearGradients();
+  }
+  const VAR = /var\(--([a-zA-Z0-9_-]+)\s*(?:,\s*([^()]*))?\)/g;
+  const color = (c) => {
+    if (c == null) return null;
+    let v = colorCache.get(c);
+    if (v !== undefined) return v;
+    v = c;
+    for (let n = 0; n < 6 && v.includes("var("); n++) v = v.replace(VAR, (m, name, fb) => cs.getPropertyValue(`--${name}`).trim() || (fb != null ? fb.trim() : ""));
+    if (!v || v.includes("var(")) v = null;
+    colorCache.set(c, v);
+    return v;
+  };
+  /* the wallpaper's and flooring's own colors sink with the room's at dusk and night (house.js sunk) */
+  const tileColor = (c) => { const m = /^var\(--([a-zA-Z0-9_-]+)\)$/.exec(c || ""); return sinkT && m && cat.tones.light[m[1]] ? mixTone(cat.tones.light[m[1]], cat.tones.dark[m[1]], sinkT) : color(c); };
+  setTokens();
+
+  /* ---- where each thing stands, and its picture's file ---- */
+  const files = new Map();
+  for (const [id, p] of early.things || []) files.set(id, p);
+  for (const id of ids) if (!files.has(id)) files.set(id, getJson(`${base}things/v${view}/${id}.json`));
+  const items = [];
+  for (const e of layout) {
+    const th = cat.things[e.id];
+    if (!th) continue;
+    const spot = e.wall ? hangAt(grid, th, { room: e.room, side: e.wall, k: e.k, z: e.z }) : standAt(grid, th, e);
+    items.push({ key: e.key ?? `${e.id}@${items.length}`, id: e.id, r: e.wall ? spot.r : e.r || 0, room: e.room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, sprite: null });
+  }
+  const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
+  const walker = { key: "walker", id: WALKER_ID, r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null };
+  const walkerRoom = () => { const s = squareAt(grid, walker.x, walker.y); return s ? s.room : null; };
+  const firstRoom = walkerRoom();
+  const first = (it) => !lazy || it.room === firstRoom;
+
+  /* ---- the pictures: one for each thing and facing, painted onto sheets ---- */
+  const pics = new Map(), loaded = new Map();
+  let shell = null, walls = [], shellBmp = null, patterns = null, boxes = null;
+  const picOf = (id, r) => {
+    const key = `${id}|${r}`;
+    let e = pics.get(key);
+    if (!e) {
+      const f = loaded.get(id), p = f && f.p[r];
+      if (!p) return null;
+      const b = decode(p, f.t, { k, weights: cat.weights, ns: "t:" });
+      e = { key, b, ox: b.vx, oy: b.vy, flat: !!p.f, bmp: null, src: null };
+      pics.set(key, e);
+    }
+    return e;
+  };
+  const optsOf = () => ({ color, dpr, streaks, patterns, boxes });
+  /* paint a list of pictures onto one sheet, made one bitmap: one flush for them all */
+  function paintSheet(list) {
+    if (!list.length) return;
+    const PAD = 2 * dpr, MAXW = 2048;
+    let x = 0, y = 0, rowH = 0, aw = 0;
+    const sorted = [...list].sort((p, q) => q.b.h - p.b.h);
+    for (const e of sorted) {
+      const w = Math.ceil(e.b.w * dpr) + PAD, h = Math.ceil(e.b.h * dpr) + PAD;
+      if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
+      e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
+    }
+    const c = new OffscreenCanvas(Math.max(1, aw), Math.max(1, y + rowH)), cx = c.getContext("2d");
+    for (const e of sorted) paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+    const bmp = c.transferToImageBitmap();
+    for (const e of sorted) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
+  }
+  function paintShell() {
+    patterns = patternsOf(shell, { color: tileColor, k, dpr });
+    boxes = new Map([["hsky", shell.sky.map((v) => color(v) || "#cfe6ee")]]);
+    const b = shell.b, c = new OffscreenCanvas(canvas.width, canvas.height);
+    paint(b, { ...optsOf(), into: { canvas: c, x: c.getContext("2d"), dx: (b.vx - frame[0]) * dpr, dy: (b.vy - frame[1]) * dpr } });
+    if (shellBmp) shellBmp.close();
+    shellBmp = c.transferToImageBitmap();
+  }
+  /* a picture is drawn from the thing's corner; the walker's point is its middle */
+  const place = (it) => { const s = it.sprite, h = it === walker ? cat.things[WALKER_ID].w / 2 : 0, [px, py] = at(it.x - h, it.y - h, it.z); it.sx = px + s.ox; it.sy = py + s.oy; };
+
+  /* ---- the order of drawing, and the two layers about the walker ---- */
+  let ordered = [], grounds = [], split = null;
+  const rb = (bb) => rbb({ bb }, view, W, D);
+  function reorder() {
+    const shown = items.filter((it) => it.sprite && it.sprite.bmp);
+    grounds = shown.filter((it) => it.under || it.sprite.flat);
+    const stand = shown.filter((it) => !(it.under || it.sprite.flat)).concat(walls);
+    ordered = order(stand, view, W, D).map((i) => stand[i]);
+  }
+  const walkerBb = () => [walker.x - 0.23, walker.y - 0.23, 0, walker.x + 0.23, walker.y + 0.23, 1.3];
+  const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
+  const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], it.sx, it.sy, r[2] / dpr, r[3] / dpr); };
+  function splitAround(force = false) {
+    const wb = rb(walkerBb());
+    let pos = 0, minFront = Infinity;
+    for (let n = 0; n < ordered.length; n++) {
+      const b = rb(ordered[n].bb);
+      if (!screenOverlap(b, wb)) continue;
+      if (sep(b, wb) && !sep(wb, b)) pos = Math.max(pos, n + 1);
+      if (sep(wb, b) && !sep(b, wb)) minFront = Math.min(minFront, n);
+    }
+    let back, front, sig;
+    if (minFront < pos) { // the walker cannot go between two neighbors in this order: order everything again with it
+      const all = [...ordered, { key: "walker", bb: walkerBb() }], ord = order(all, view, W, D).map((i) => all[i]), w = ord.findIndex((x) => x.key === "walker");
+      back = ord.slice(0, w); front = ord.slice(w + 1); sig = "f" + back.map((x) => x.key).join();
+    } else { back = ordered.slice(0, pos); front = ordered.slice(pos); sig = "p" + pos; }
+    if (!force && split && split.sig === sig) return false;
+    for (const x of [backL.x, frontL.x]) x.clearRect(0, 0, frame[2], frame[3]);
+    backL.x.drawImage(shellBmp, 0, 0, frame[2], frame[3]);
+    for (const it of grounds) blit(backL.x, it);
+    for (const it of back) blit(backL.x, it);
+    for (const it of front) blit(frontL.x, it);
+    split = { sig, back, front };
+    t.layerPaints = (t.layerPaints || 0) + 1;
+    return true;
+  }
+  function draw() {
+    ctx.clearRect(0, 0, frame[2], frame[3]);
+    ctx.drawImage(backL.c, 0, 0, frame[2], frame[3]);
+    if (walker.sprite && walker.sprite.bmp) { place(walker); blit(ctx, walker); }
+    ctx.drawImage(frontL.c, 0, 0, frame[2], frame[3]);
+  }
+
+  /* ---- the first paint: the shell, its front walls, the walker's room ---- */
+  const firstIds = [...new Set(items.filter(first).map((it) => it.id).concat(WALKER_ID))];
+  const [sh] = await Promise.all([early.shell, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
+  t.fetched = now() - t.start;
+  shell = { ...sh, b: decode(sh.shell, sh.t, { k, weights: cat.weights, ns: "s:" }) };
+  paintShell();
+  walls = sh.walls.map((wl, n) => {
+    const b = decode(wl.p, sh.t, { k, weights: cat.weights, ns: "s:" });
+    return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite: { b, ox: 0, oy: 0, bmp: null }, sx: b.vx - frame[0], sy: b.vy - frame[1] };
+  });
+  const attach = (list) => { for (const it of list) if (!it.sprite) it.sprite = picOf(it.id, it.r); };
+  attach(items.filter(first)); walker.sprite = picOf(WALKER_ID, 0);
+  paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), walker.sprite, ...walls.map((w) => w.sprite)])].filter(Boolean));
+  for (const it of items) if (it.sprite) place(it);
+  reorder(); splitAround(true); draw();
+  t.firstThings = items.filter((it) => it.sprite).length; t.things = items.length; t.walls = walls.length; t.S = S;
+  t.built = now() - t.start;
+
+  /* ---- the rest, while the page is idle ---- */
+  const idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(f, 0));
+  const done = items.every((it) => it.sprite) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
+    try {
+      const rest = [...new Set(items.filter((it) => !it.sprite).map((it) => it.id))];
+      await Promise.all(rest.map(async (id) => loaded.set(id, await files.get(id))));
+      const before = new Set(pics.values());
+      attach(items);
+      paintSheet([...pics.values()].filter((e) => !before.has(e)));
+      for (const it of items) if (it.sprite) place(it);
+      reorder(); splitAround(true); draw();
+      t.allDrawn = now() - t.start;
+      ok();
+    } catch (e) { fail(e); }
+  }));
+
+  /* ---- a press: the floor square under it, and the thing whose own pixels are there, front to back ---- */
+  const masks = new WeakMap();
+  function alphaAt(s, px, py) {
+    let m = masks.get(s);
+    if (!m) {
+      const r = srcOf(s), c = new OffscreenCanvas(r[2], r[3]), x = c.getContext("2d", { willReadFrequently: true });
+      x.drawImage(s.bmp, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); m = x.getImageData(0, 0, c.width, c.height); masks.set(s, m);
+    }
+    const ix = Math.floor(px * dpr), iy = Math.floor(py * dpr);
+    return ix < 0 || iy < 0 || ix >= m.width || iy >= m.height ? 0 : m.data[(iy * m.width + ix) * 4 + 3];
+  }
+  function hitAt(mx, my) {
+    const [wx, wy] = unpj(mx + frame[0], my + frame[1], 0), sq = squareAt(grid, wx, wy);
+    const stack = [...split.front].reverse().concat([walker], [...split.back].reverse(), [...grounds].reverse());
+    let hit = null;
+    for (const it of stack) {
+      const s = it.sprite;
+      if (!s || !s.bmp) continue;
+      const r = srcOf(s), w = r[2] / dpr, h = r[3] / dpr;
+      if (mx < it.sx || my < it.sy || mx >= it.sx + w || my >= it.sy + h) continue;
+      if (alphaAt(s, mx - it.sx, my - it.sy) > 120) { hit = it; break; }
+    }
+    return { square: sq, thing: hit && !hit.wall && hit !== walker ? { key: hit.key, id: hit.id, room: hit.room } : null, walker: hit === walker, wall: !!(hit && hit.wall) };
+  }
+
+  return {
+    t, S, frame, grid, catalog: cat, items, walker, done,
+    /* the walker moved: the layers are painted again only when what is in front of it changed */
+    moveWalker(x, y) { walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
+    /* the screen point (CSS pixels on the canvas) of a world point */
+    screenOf: (x, y, z = 0) => at(x, y, z),
+    hitAt,
+    /* the theme or the time of day changed: every picture is painted again in the new colors */
+    async repaint(next = {}) {
+      if (next.mode) mode = next.mode === "dark" ? "dark" : "light";
+      if (next.time) time = next.time;
+      setTokens();
+      paintShell();
+      const list = [...new Set([...pics.values(), ...walls.map((w) => w.sprite)])];
+      paintSheet(list);
+      for (const e of list) if (e.old) { e.old.close(); delete e.old; }
+      for (const e of list) masks.delete(e);
+      splitAround(true); draw();
+    },
+    /* the room the walker is in now */
+    walkerRoom,
+    roomName: (id) => (roomOf(grid, id) || {}).name || "",
+  };
+}
