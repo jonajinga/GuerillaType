@@ -61,3 +61,15 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 - Nothing changes until the person presses Change. Every change can be undone, and the answer links to the setting itself in Settings.
 - It changes settings only, from a fixed list the site defines, never anything else: no purchases, trades, account changes or deletions.
 - The change is made in the person's own browser, as Settings makes it, so it works without an account.
+
+## Ideas raised by the owner on December 8, 2026, to be decided
+
+**Questions about a person's own stats.**
+- A person's stats live in their browser (and in their account, if they have one). The page works out a short summary on the person's device, such as recent speed, accuracy, the keys that slow them, and their best for a test. It sends that summary only with a question that needs it.
+- The first time, the guide asks before it sends anything, and says what the summary holds. The privacy page says so too.
+- Answers link to the Stats view that shows the same numbers, so the person can check them.
+
+**Questions about the books on the site.**
+- The books are public-domain texts the site already holds, so the guide answers from the text itself: the passages that match the question, with links to the chapter.
+- "What is this book about" needs a short summary of each book. It is written once, kept with the book, and read before it goes live, rather than made up for each question.
+- No spoilers by default. The site knows how far a person has typed in a book, so the guide answers up to that point and asks before telling what comes later.
