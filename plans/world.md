@@ -61,7 +61,7 @@ The old pages for these places stay at their addresses and lead into the world, 
 
 | Phase | What | Rough time |
 |---|---|---|
-| 1 | The grid contract, the canvas renderer, and `quarters-quick`, proved on one room | 3 to 4 days |
+| 1 | The grid contract, the canvas renderer, and `quarters-quick`, proved on one room (done, December 8, 2026) | 3 to 4 days |
 | 2 | Walking and free placement in the quarters, with saving, sync, profile, and visits | 3 to 4 days |
 | 3 | GuerillaTown outside the quarters: streets, paths, and the doors of each place | 2 to 3 days |
 | 4 | The Supply Depot as a shop | 2 to 3 days |
@@ -75,15 +75,48 @@ Releases ship along the way. The canvas comes first because every later phase re
 The decisions, so the agents' briefs follow from them:
 
 - **Squares.** The grid square is half a world unit (a room of 4 by 4 units is 8 by 8 squares). A thing's footprint is its drawn width and depth rounded up to squares. A wall thing takes a span of half-unit steps along a wall edge and a height band.
-- **Layout data.** A room's layout is a list of `{ id, at: [i, j], r }` for floor things and `{ id, wall: side, a, z }` for wall things, with the room's id and the kind and step it was laid in. The old `places` map is not read; a room with no layout starts from a default layout drawn from today's anchors.
-- **Drawing.** Each thing is drawn by its existing art (its `draw()` and the kit's `render()`), alone, to an SVG string. The colors in it are resolved from the page's custom properties before it is drawn, since a picture made from an SVG cannot read the page's CSS, and the pictures are drawn again when the theme or the time of day changes. The string becomes an `ImageBitmap` at the device's pixel ratio and is kept in a cache by thing, view, facing, zoom, theme, and time.
+- **Layout data.** A room's layout is a list of `{ id, at: [i, j], r }` for floor things and `{ id, wall: side, k, z }` for wall things (k half-unit steps along the wall), with the room's id and the kind and step it was laid in. The old `places` map is not read; a room with no layout starts from a default layout drawn from today's anchors.
+- **Drawing.** The build draws each thing by its existing art (its `draw()` and the kit's shading walk), alone, once for each view and facing, and keeps the result as a packed list of paths with the colors left as the art's tokens (`scripts/world-bake.mjs`). The page resolves the tokens from its own custom properties, so a new theme or time of day paints the same lists again in new colors and computes no geometry.
 - **Layers.** The shell (floor, walls, windows) is one picture per view and zoom; the low sills and any wall that stands in front of a floor square are drawn as pictures of their own. The things are laid over it in the kit's topological `order()`, which the spike found exact and quick (1 to 3 ms for 150 things); a sort by the far corner of the footprint drew long things wrongly against small ones beside them. Walls nearer the viewer than the gorilla are cut down as the camera does today.
-- **Painting.** The kit's polygons are painted straight to canvas with Path2D (the spike's `canvas-kit.js`), all pictures on one shared sheet turned into one bitmap. A drawing that needs a pattern falls back to SVG for that picture alone.
+- **Painting.** The packed lists are painted straight to canvas with Path2D (`src/assets/js/world/paint.js`), all pictures on one shared sheet turned into one bitmap. The wallpaper and flooring are canvas patterns made from their tiles, which the build keeps as paths too, so nothing falls back to SVG.
 - **Geometry in the build.** The spike showed that most of the first draw is the art's own geometry (each thing's `draw()` and the shading walk), which no renderer avoids. So the build computes each thing's drawing list once, per view and facing, and the page paints from it.
 - **The walker's room first.** The shell and the room the gorilla stands in are drawn first; the rest follows while the page is idle.
 - **Pressing.** A press is turned into a floor square with the camera's `unproject`, then checked against each thing's picture by its alpha, front to back, so a press on a tall thing finds it.
 - **Speed.** The spike must show a room of 8 by 8 squares holding 60 things drawn in under 500 ms on the gate's slowed browser, and walking at 60 frames a second with no slow frames, before phase 2 starts.
 - **Words.** The canvas has a label naming the room. A polite live region says what the gorilla stands beside, and the keyboard reaches everything.
+
+### The owner's decisions on the spike (December 8, 2026)
+
+1. **One file per thing per view, not a bundle per person.** The site is static on Cloudflare over HTTP/2, so many small files cost little, and a bundle made for each person would need the server. A page lists the person's own things and the shell with `<link rel="preload">`, so they are asked for at once.
+2. **The ring is not baked as geometry now.** The outline ring is stroked when a picture is painted. The lazy draw covers 150 things, so baking the ring as geometry is kept as a later option, for a room that holds many more.
+3. **The streaks are baked as a rank of their own.** A wall's or a floor's light streaks are kept below the zoom that shows them, sized for it, and the painter shows them only when S is 40 or more.
+
+### What phase 1 built
+
+- `scripts/world-bake.mjs` runs in every build after the pages are written (`eleventy.config.js`), and writes `_site/assets/world/baked/`: `catalog.json` (each thing's size, footprint in half-unit squares, whether it stands on the floor, a wall, a window, or the desk, each step's grid, which shell each kind's step uses, and the theme's own values light and dark), one file for each thing in each view (all four facings in it), and the shell of each kind's step in each view. The bake is kept in `.cache/world-bake/` under a hash of the art's sources, so a build with no change to the art copies it. It is never committed.
+- `src/assets/js/world/`: `grid.js` (rooms, squares, doors, wall spans, footprints, occupancy, and the reasons a thing cannot go somewhere), `paint.js` (the packed lists painted, with the streak rank), `scene.js` (the shell, the front walls, the things in the kit's order, the walker's room first, a press by each picture's own pixels, and a new theme or time of day painted again), and `walker.js` (free walking over floor squares and through doors with the arrow keys or WASD, and a square at a time with reduced motion).
+- `npm run quarters-quick` (node only, under a second): every square lies on the drawing's floor, the doors join every room and sit in the drawing's walls, the catalog's grid is the art's, no thing's picture reaches past its footprint's box by more than a quarter unit and a tenth of its height (its cast shadow), and the path counts stay under their ceilings.
+- `npm run world`: the grid and the walking tested in node (48 checks), and a test page that is not part of the site, which the gate serves itself while it runs (`scripts/fixtures/world/page.js`). It runs alone in the release run, since it slows the CPU.
+
+### The numbers (December 8, 2026, this container, the CPU slowed four times)
+
+| Measure | 1280 px | 390 px | Limit |
+|---|---|---|---|
+| First full draw of 60 things, Field headquarters | 420 ms | 270 ms | 500 ms |
+| Lazy first paint, the walker's room (14 of 60 things) | 218 ms | 146 ms | 500 ms |
+| Every thing painted, lazily | 441 ms | 305 ms | |
+| Worst frame in 3 s of walking | 16.8 ms | 16.8 ms | 50 ms |
+| Night painted again, every picture | 274 ms | 187 ms | |
+
+A press at a thing's middle finds that thing for 41 of the 60 (the rest stand behind another thing at that point). The bake is 721 files and 8.3 MB (2.0 MB compressed): 115 things in four views, and 65 shells (13 kinds, 5 steps) in four views. A thing's file is about 9 KB (at most 35 KB), a shell's about 17 KB, the catalog 37 KB. Baking takes about 1.5 seconds, and a build with no change to the art spends about 0.1 seconds copying it.
+
+### Left for later
+
+- The ring as geometry (decision 2), if a room ever holds far more than 150 things.
+- Wallpaper and flooring a person chooses: the bake has each kind's own. Each choice is a tile set, so it can be baked as a shell of its own or painted as a pattern over the plain shell.
+- Wall things are baked away from a wall, so they have no shadow on it yet.
+- The art draws the walls between rooms as low sills with no doorway in them; the grid has the doors, and the drawing should show them before phase 2.
+- The walker is a stand-in, a body and a head, until the gorilla is drawn for the world (phase 2).
 
 ## Open questions
 
