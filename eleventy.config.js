@@ -1015,6 +1015,17 @@ export default function (eleventyConfig) {
       const { writeFile } = await import("node:fs/promises");
       await writeFile("_site/.build-version", BUILD_VERSION);
     } catch {}
+    /* The world's baked drawings (scripts/world-bake.mjs; plans/world.md,
+       "Geometry in the build") are written into _site/assets/world/baked
+       here, for the reason the cards below are: Cloudflare Pages runs
+       Eleventy directly. A build with no change to the art copies them
+       from .cache/world-bake and computes nothing. A failure stops the
+       build: the world cannot be drawn without them. */
+    {
+      const { spawnSync } = await import("node:child_process");
+      const r = spawnSync(process.execPath, ["scripts/world-bake.mjs"], { stdio: "inherit", env: process.env });
+      if (r.status !== 0) throw new Error(`[11ty:world-bake] exited ${r.status}; the world's drawings were not baked`);
+    }
     /* Share-preview cards (scripts/gen-og-images.mjs) run HERE, inside
        the build, for the same reason the import versioner below does:
        Cloudflare Pages invokes Eleventy directly rather than `npm run

@@ -49,7 +49,8 @@ const FLOOR_MAT = { planks: "floor", boards: "wood", stone: "stone", tile: "clay
 const WINZ = [1.0, 2.2], DOORZ = [0, 2.2];
 const W_ = (x0, x1, y0, y1, from = 1, to = 4) => ({ x0, x1, y0, y1, z0: WINZ[0], z1: WINZ[1], kind: "win", from, to });
 const D_ = (x0, x1, y0, y1, from = 1) => ({ x0, x1, y0, y1, z0: DOORZ[0], z1: DOORZ[1], kind: "door", from });
-const OPENINGS = [
+/* exported for the world's grid (src/assets/js/world/grid.js): its doors join the rooms, its windows and doors break the wall spans */
+export const OPENINGS = [
   D_(5, 5.25, 0.7, 1.7), W_(5, 5.25, 2.3, 3.5), W_(3.3, 4.5, 4, 4.25, 1, 3), // the main room: the way in, a front window, a back window on the south wall (the north wall is the art's, ./centerpiece.mjs; headquarters' south wall is the trophy hall's, so it has none)
   D_(-0.25, 0, 1.5, 2.5), W_(-2.35, -1.15, -0.25, 0), W_(-2.35, -1.15, 4, 4.25), // bunk room: doorway from the main room, two windows
   D_(-3.5, -3.25, 1, 2, 2), W_(-5, -3.8, -0.25, 0, 2), W_(-7.75, -7.5, 1.4, 2.6, 2), // study
