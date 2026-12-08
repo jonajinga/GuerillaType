@@ -6019,14 +6019,9 @@ document.addEventListener("keydown", (e) => {
    after the run, with a link to the page that carries the full
    statement.
 
-   A word list: one line for each list the words were drawn from (two to
-   four with Mixed languages) whose picker option carries data-credit,
-   which typing-shell.njk sets from the registry for the lists derived
-   from Tatoeba, wordfreq, FrequencyWords and Wikipedia. The words are
-   those of #tt-list-credits there, chosen by data-credit-kind. Keyed on
-   the mode and the list, not on the picker: a challenge hides the
-   picker but still draws its words from state.language. Zen draws no
-   words.
+   A word list has no line here (the owner, December 8, 2026: each list
+   is credited on its own page under Word lists and on the License
+   page). #tt-list-credits in typing-shell.njk is kept for the quiz.
 
    A poem or a parable whose source carries a credit after the work's
    name (a translator, "public domain"): the full source, which the
@@ -6035,22 +6030,9 @@ document.addEventListener("keydown", (e) => {
    whose it is, which the typing screen does not say. */
 function sourceCreditLines() {
   const out = [];
-  const line = (html) => `<p class="results__credit">${html}</p>`;
-  if (WORD_STREAM_MODES.has(state.mode) && state.mode !== "zen") {
-    const sel = document.getElementById("tt-wordlist");
-    const tpl = document.getElementById("tt-list-credits");
-    const mixed = (state._mods || []).includes("mixed") && state._modSet && Array.isArray(state._modSet.lists) && state._modSet.lists.length > 1;
-    const ids = [...new Set(mixed ? state._modSet.lists : [state.mode === "letters" ? lettersListId() : state.language])];
-    for (const id of sel && tpl ? ids : []) {
-      let opt = null;
-      try { opt = sel.querySelector(`option[value="${CSS.escape(id || "")}"]`); } catch {}
-      if (!opt || !opt.dataset.credit) continue;
-      const words = tpl.content.querySelector(`[data-credit-kind="${opt.dataset.creditKind || "tatoeba"}"]`);
-      if (!words) continue;
-      const name = ids.length > 1 ? `${htmlEscape(opt.textContent.trim())}: ` : "";
-      out.push(line(`${name}${words.innerHTML} <a href="${htmlEscape(opt.dataset.credit)}" data-credit-more>About this list</a>`));
-    }
-  }
+  /* A mark after a short link (a semicolon, a comma, a period) stays on
+     the line with the link and its external-link icon. */
+  const line = (html) => `<p class="results__credit">${html.replace(/(<a [^>]*>[^<]{1,28}<\/a>)([;,.:)!?])/g, '<span class="results__nowrap">$1$2</span>')}</p>`;
   const meta = state._customMeta;
   const pages = { poem: ["poetry", "poem"], parable: ["parables", "parable"] };
   if (meta && pages[meta.kind] && state.mode === meta.kind && meta.source && (meta.credit || workName(meta.source) !== meta.source)) {
@@ -6683,6 +6665,10 @@ function renderResults(r) {
           <div id="results-words"></div>`, `id="results-words-row"`),
     ],
     chart: [
+      /* The run second by second, as wide as the section (the owner,
+         December 8, 2026: the chart belongs in Chart, not on the card's
+         face). Drawn once the section has a width (see chartWatch). */
+      `<div class="results__row results__row--wide" id="results-chart-row"><div class="results__row-body"><div class="results__chart" id="results-speed"></div></div></div>`,
       detailRow("Speed", `
           <div class="results__metrics">
             <div class="results__metric"><span class="results__value">${cardSpeed(r.raw, r._rawExact)}</span><span class="results__label">raw</span></div>
@@ -6690,8 +6676,9 @@ function renderResults(r) {
           </div>`),
     ],
     keys: [weak.length ? weakRow : ""],
-    compared: [detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`)],
+    compared: comparedRows(r, meta, detailRow),
     run: [
+      detailRow("Replay", `<div class="results__replay" id="tt-results-replay"></div>`, `id="results-replay-row" hidden`),
       detailRow("Time", `
           <div class="results__metrics">
             <div class="results__metric" data-measure="time"><span class="results__value">${htmlEscape(timeText)}</span><span class="results__label">time</span>${todayText ? `<span class="results__today">${htmlEscape(todayText)}</span>` : ""}</div>
@@ -6704,7 +6691,10 @@ function renderResults(r) {
   };
   const sectionsHtml = RESULT_SECTIONS.map(([id, title]) => {
     const rows = sectionRows[id].filter(Boolean);
-    if (!rows.length) return "";
+    /* Compared with you stays, empty and hidden, in the build with
+       accounts: the lines that arrive after the card is drawn (the
+       rank, the crowd) are added to it (toCompared). */
+    if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
     return `<details class="results__section" id="results-sec-${id}" data-section="${id}"${sectionOpen(id) ? " open" : ""}${cardSectionHidden(id) ? " hidden" : ""}>
           <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${ICONS.chevron}</summary>
           <div class="results__section-body">${rows.join("")}</div>
@@ -6740,7 +6730,6 @@ function renderResults(r) {
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
     <div class="results__parts">
-    <div class="results__chart" id="results-speed" data-part="chart"></div>
     <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
     <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
     <div class="results__actions" data-part="actions">${row.join("")}</div>
@@ -6935,8 +6924,26 @@ function renderResults(r) {
   resultsEl._card.redrawChart = (opts) => {
     const slot = document.getElementById("results-speed");
     if (!detail || !slot || !slot.querySelector("[data-run-chart]")) return;
+    chartWidth = Math.round(slot.getBoundingClientRect().width);
     try { mountRunDetail(null, { ...runInput, ...opts, slots: { chart: slot } }); } catch (e) { console.warn("[results] chart", e); }
   };
+  /* The chart is drawn at the width its box has, and a closed section
+     has none. It is drawn again, before the next paint, whenever its box
+     gains or changes its width: when the section opens, when the card is
+     shown, when the window resizes. Its height is fixed by the style
+     sheet, so nothing around it moves. */
+  let chartWidth = 0;
+  {
+    const slot = document.getElementById("results-speed");
+    if (slot && typeof ResizeObserver === "function") {
+      const watch = new ResizeObserver(() => {
+        if (!slot.isConnected) { watch.disconnect(); return; }
+        const w = Math.round(slot.getBoundingClientRect().width);
+        if (w > 0 && w !== chartWidth && resultsEl._card && resultsEl._card.redrawChart) resultsEl._card.redrawChart(chartNow());
+      });
+      watch.observe(slot);
+    }
+  }
   /* Missed words: each word this run had a wrong key in, once, in the
      order typed (engine/metrics.js, analyseRun). */
   const missedBox = document.getElementById("tt-missed-words");
@@ -6974,6 +6981,7 @@ function renderResults(r) {
   if (detail && detail.series && detail.series.seconds < 2 && speedSlot) speedSlot.textContent = "";
   if (!detail && speedSlot && perWordChart) speedSlot.appendChild(perWordChart);
   if (speedSlot && !speedSlot.children.length) speedSlot.hidden = true;
+  syncChartRow();
   if (hasPerWord) drawSessionChart(document.getElementById("results-wpm-chart"), r.perWordWpm);
   /* Laid out again now the chart and the missed words are drawn: an
      empty chart takes no room, so the personal best can sit by the
@@ -6992,10 +7000,10 @@ function renderResults(r) {
   if (replayRow) replayRow.hidden = !canReplay;
   syncSections();
   const details = document.getElementById("tt-results-details");
-  const comparedSec = document.getElementById("results-sec-compared");
+  const runSec = document.getElementById("results-sec-run");
   let replayAsked = false;
   const mountReplayHere = async () => {
-    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (comparedSec && !comparedSec.open)) return;
+    if (!canReplay || replayAsked || !details || !details.open || !details.isConnected || (runSec && !runSec.open)) return;
     replayAsked = true;
     try {
       const { mountReplay } = await import("../share/replay.js");
@@ -7332,6 +7340,18 @@ function paintQuoteBoard(r) {
     .catch(() => {});
 }
 
+/* The chart's row in the Chart section is left out when the chart has
+   nothing to show: a run of a second or so, or every line turned off in
+   Settings, under After a run, Results card. */
+function syncChartRow() {
+  const row = resultsEl.querySelector("#results-chart-row");
+  const slot = resultsEl.querySelector("#results-speed");
+  if (!row || !slot) return;
+  const c = cardLayout((getActive() || profile).preferences).chart;
+  row.hidden = slot.hidden || !slot.children.length || !(c.speed || c.raw || c.errors);
+  syncSections();
+}
+
 function layoutCard() {
   const data = resultsEl._card;
   if (!data || !resultsEl.querySelector(".results__parts")) return;
@@ -7340,6 +7360,7 @@ function layoutCard() {
   arrangeCard(resultsEl, layout, data);
   syncSections();
   if (data.who && !resultsEl.hidden) import("../social/run-who.js").then((m) => m.fitWho(resultsEl)).catch(() => {});
+  syncChartRow();
   const want = chartInput(layout);
   const key = JSON.stringify(want);
   if (data.redrawChart && (key !== data.chart || had !== layout.chart.height)) {
@@ -7502,24 +7523,81 @@ function bestGainText(r, meta) {
    the last USUAL_RUNS counted runs of the same setup before this one,
    once there are USUAL_MIN of them. */
 const USUAL_RUNS = 10, USUAL_MIN = 3;
-function bestUsualLine(r, meta) {
-  const prev = Number(meta.prevBest);
-  if (!meta.bestKey || meta.newBest || !(prev > 0)) return "";
+/* The last USUAL_RUNS counted runs of the same test before this one. */
+function recentRunsOfTest(r, meta) {
   const p = getActive() || profile;
-  const speeds = [];
+  const runs = [];
+  if (!meta.bestKey) return runs;
   for (const s of (p && Array.isArray(p.sessions) ? p.sessions : [])) {
     if (!s || s.id === r._sessionId || s.suspect || s.noBest) continue;
     let key = null;
     try { key = testKey(setupOfRun(s)); } catch {}
     if (key !== meta.bestKey) continue;
-    speeds.push(runWpm(s, unitNow));
-    if (speeds.length >= USUAL_RUNS) break;
+    runs.push(s);
+    if (runs.length >= USUAL_RUNS) break;
   }
+  return runs;
+}
+function bestUsualLine(r, meta) {
+  const prev = Number(meta.prevBest);
+  if (!meta.bestKey || meta.newBest || !(prev > 0)) return "";
+  const speeds = recentRunsOfTest(r, meta).map((s) => runWpm(s, unitNow));
   const best = `Your best here: ${spv(prev)}.`;
   if (speeds.length < USUAL_MIN) return best;
   const a = speeds.sort((x, y) => x - y), m = a.length >> 1;
   const usual = a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
   return `${best} Usual: ${spv(usual)}.`;
+}
+
+/* Compared with you (December 8, 2026): this run against your own runs
+   of the same test. Each row is there only when there is something to
+   compare, and none for a run that failed or was not saved. The lines
+   about other typists arrive later (addLate, toCompared). Returns the
+   section's rows as markup, made with the card's own detailRow. */
+function comparedRows(r, meta, detailRow) {
+  if (r.failed || r._notSaved) return [];
+  const rows = [];
+  const prev = Number(meta.prevBest);
+  if (meta.bestKey && prev > 0 && !meta.noBest) {
+    let line = "";
+    if (meta.newBest) line = bestGainText(r, meta);
+    else {
+      const gap = prev - exactWpm(r);
+      if (gap > 0) line = `${sp(gap)} under your best of ${spv(prev)}`;
+    }
+    if (line) rows.push(detailRow("Personal best", `<p class="results__note" id="tt-compare-best">${htmlEscape(line)}</p>`, `id="results-best-row"`));
+  }
+  const recent = recentRunsOfTest(r, meta);
+  if (recent.length >= USUAL_MIN) {
+    const decimals = showDecimals(resultPrefs());
+    const speeds = recent.map((s) => runWpm(s, unitNow));
+    const accs = recent.map((s) => Number(s.acc)).filter((v) => Number.isFinite(v));
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    const parts = [];
+    const bar = (what, vals, now, fmt) => {
+      const lo = Math.min(...vals, now), hi = Math.max(...vals, now);
+      const at = (v) => (hi > lo ? (v - lo) / (hi - lo) : 0.5).toFixed(4);
+      const avg = mean(vals);
+      const label = `${what} of your last ${vals.length} runs, from ${fmt(Math.min(...vals))} to ${fmt(Math.max(...vals))}, averaging ${fmt(avg)}. This run: ${fmt(now)}.`;
+      return `<span class="results__range"><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(lo))}</span><span class="results__range-bar" role="img" aria-label="${htmlEscape(label)}"><span class="results__range-span" style="--from:${at(Math.min(...vals))};--to:${at(Math.max(...vals))}"></span><span class="results__range-avg" style="--at:${at(avg)}"></span><span class="results__range-now" style="--at:${at(now)}"></span></span><span class="results__range-end" aria-hidden="true">${htmlEscape(fmt(hi))}</span></span>`;
+    };
+    {
+      const now = exactWpm(r), avg = mean(speeds), d = now - avg;
+      const flat = sp(Math.abs(d)) === sp(0);
+      const text = flat ? `Speed: level with your recent average of ${spv(avg)}.` : `Speed: ${sp(Math.abs(d))} ${d > 0 ? "above" : "below"} your recent average of ${spv(avg)}.`;
+      parts.push(`<div class="results__compare" id="tt-compare-speed"><p class="results__note">${htmlEscape(text)}</p>${bar("Speed", speeds, now, sp)}</div>`);
+    }
+    if (accs.length >= USUAL_MIN) {
+      const now = Number(r.accuracy) || 0, avg = mean(accs), d = now - avg;
+      const shown = (v) => `${shownAccuracy(v, decimals)}%`;
+      const gap = decimals ? Math.abs(d).toFixed(1) : String(Math.round(Math.abs(d)));
+      const flat = Number(gap) === 0;
+      const text = flat ? `Accuracy: level with your recent average of ${shown(avg)}.` : `Accuracy: ${gap} ${gap === "1" ? "point" : "points"} ${d > 0 ? "above" : "below"} your recent average of ${shown(avg)}.`;
+      parts.push(`<div class="results__compare" id="tt-compare-accuracy"><p class="results__note">${htmlEscape(text)}</p>${bar("Accuracy", accs, now, shown)}</div>`);
+    }
+    rows.push(detailRow("Recent average", `${parts.join("")}<p class="results__note results__note--quiet">Your last ${recent.length} runs of this test.</p>`, `id="results-recent-row"`));
+  }
+  return rows;
 }
 
 function startWordPractice(list) {

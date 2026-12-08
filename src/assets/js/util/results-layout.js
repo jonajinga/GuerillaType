@@ -379,9 +379,9 @@ export function arrangeCard(card, layout, data) {
     want.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
   }
   /* The chart's height (results-card.css); its lines and smoothing are
-     the chart's own (chartInput). Every line off is a chart with
-     nothing in it: the chart goes. */
-  if (CHART_LINES.every((k) => !layout.chart[k])) { const c = box.querySelector(':scope > [data-part="chart"]'); if (c) c.setAttribute("data-off", ""); }
+     the chart's own (chartInput). The chart is drawn in the Chart section
+     of More about this run (practice-boot.js), no longer on the card's
+     face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
   /* The run's time, and the time typed today, have a row in Details for
      a layout that does not show the time on the card (Standard). */

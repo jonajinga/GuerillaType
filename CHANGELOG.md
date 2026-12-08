@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 343: A chart in Chart, and more to compare (2026-12-08)
+
+The owner found that More about this run, Chart, held no chart (it sat on the card's face) and that Compared with you was nearly empty.
+
+- The chart moved off the face into the Chart section (`#results-speed`, in `#results-chart-row`, a full-width row). It is 220 px tall (170 on a phone), taller than the face's 136, and keeps its three marks, the legend and the slider. Raw and consistency stay under it. The section is closed at first, so the chart is drawn again by a `ResizeObserver` the moment its box gains a width (opening the section, showing the card, resizing); its height is fixed by CSS, so nothing moves. The row is left out for a run of a second or so and when every line is off.
+- `data-part="chart"` is gone from the face, from `arrangeCard` and from the Settings preview. Settings, After a run: the chart's lines, smoothing and height still apply, now to the Chart section. The Chart part switch (`pref-cardShow-chart`) can no longer do anything; it is kept, with a hint that says so, until the owner decides.
+- Compared with you: Personal best (this run against the best for the same test, or `bestGainText` on a new best) and Recent average (speed and accuracy against the last 10 counted runs of the same test, three needed, each with a bar: range, average, this run; `comparedRows`). The late lines for other typists land in the same section, which now exists empty and hidden in the accounts build.
+- Replay moved from Compared with you to This run (`#results-replay-row`).
+- Notes inside a section start at the left edge (`.results__section-body .results__note`); the coin in the Earned list is inline on the text's baseline. The word-list credit is gone from the card's Source row (each list's page and the License page credit it; `#tt-list-credits` stays for the quiz); a word joiner keeps a mark after a link with the external-link icon on the link's line.
+- Calm: see the commit message for the ceilings.
+
 ## Release 342: One line for what a run earned (2026-12-07)
 
 The results card showed what a run earned in four places: the coin line and the supply drop's own figure, the XP row, the Service row, and a closed list of new achievements. The owner asked for them to meet. A placeholder number, renumbered when it ships.

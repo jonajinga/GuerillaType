@@ -16,8 +16,7 @@
    Each move is said in the status line: "Chart, 3 of 11." */
 
 import { getActive } from "../profiles.js";
-import { cardLayout, arrangeCard, chartInput, partOn, writeCardPreset, writeCardPart, writeCardOrder, writeCardHead, writeCardChart, writeCardSection, hiddenSections, SECTIONS, PART_NAMES, PRESET_NAMES } from "../util/results-layout.js";
-import { mountRunDetail } from "../stats/run-detail.js";
+import { cardLayout, arrangeCard, partOn, writeCardPreset, writeCardPart, writeCardOrder, writeCardHead, writeCardChart, writeCardSection, hiddenSections, SECTIONS, PART_NAMES, PRESET_NAMES } from "../util/results-layout.js";
 import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
@@ -97,7 +96,6 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
   const live = typeof window.ttCardPreview === "function" && !!document.querySelector(".gt-panel[open] #results-card") ? window.ttCardPreview() : null;
   const data = live && live.run ? live : sampleCard();
   if (caption) caption.textContent = live && live.run ? "Preview, with the run you just typed" : "Preview, with a sample run";
-  let drawnChart = "";
   function buildPreview() {
     if (!stage) return;
     const missed = Array.isArray(data.missed) ? data.missed : [];
@@ -105,7 +103,6 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
       <div class="results results--run results--preview">
         <div class="results__head"></div>
         <div class="results__parts">
-          <div class="results__chart" data-part="chart"></div>
           <div class="results__xp-part" data-part="xp">${data.xpHtml || ""}</div>
           <div class="results__missed" data-part="missed"><p class="results__missed-title">Missed words</p>${missed.length
             ? `<p class="results__missed-words">${missed.slice(0, 12).map((w) => `<span class="results__missed-word">${w.replace(/[&<>"]/g, "")}</span>`).join(" ")}</p>`
@@ -120,24 +117,14 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
           <div class="results__details" data-part="details"><p class="results__details-summary"><span>More about this run</span>${ICON.chevron}</p></div>
         </div>
       </div>`;
-    drawnChart = "";
   }
   function drawPreview(layout) {
     if (!stage) return;
     const card = stage.querySelector(".results--preview");
     if (!card) return;
-    const want = chartInput(layout);
-    const key = JSON.stringify(want) + layout.chart.height;
+    /* The chart is no longer on the card's face: it is drawn in the
+       Chart section of More about this run, so the preview has none. */
     arrangeCard(card, layout, data);
-    if (key !== drawnChart) {
-      drawnChart = key;
-      const slot = card.querySelector('[data-part="chart"]');
-      try { mountRunDetail(null, { ...data.run, unit: speedUnit(), d3: false, ...want, slots: { chart: slot } }); } catch (e) { console.warn("[settings] preview chart", e); }
-      /* A picture only: nothing in it is reached or named twice. */
-      card.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));
-      card.querySelectorAll("[aria-describedby]").forEach((el) => el.removeAttribute("aria-describedby"));
-      card.querySelectorAll("[tabindex]").forEach((el) => el.setAttribute("tabindex", "-1"));
-    }
   }
 
   /* ---- the controls show the layout ---- */

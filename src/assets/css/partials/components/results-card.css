@@ -151,13 +151,13 @@
 .results__missed-more,
 .results__missed-none{margin:0;align-self:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
 /* The chart's height, when the layout asks for another. */
-.results[data-chart-height="short"] .results__chart .run-detail__chart{height:120px}
-.results[data-chart-height="tall"] .results__chart .run-detail__chart{height:260px}
+.results[data-chart-height="short"] .results__chart .run-detail__chart{height:150px}
+.results[data-chart-height="tall"] .results__chart .run-detail__chart{height:320px}
 @media (max-width:639.98px){
   .results__numbers{margin-bottom:var(--space-3)}
   .results__numbers .results__value{font-size:var(--fs-500)}
-  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:96px}
-  .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:160px}
+  .results[data-chart-height="short"] .results__chart .run-detail__chart{height:120px}
+  .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:220px}
 }
 
 /* /r/ draws a shared run with its own four numbers in a row. */
@@ -197,18 +197,20 @@
 
 /* ---- The chart: the run second by second (stats/run-detail.js),
    drawn on the card itself, with no box of its own ---- */
-.results__chart{margin:0 0 var(--space-4)}
+.results__chart{margin:0}
 .results__chart[hidden]{display:none}
 .results__chart .run-detail__figure{margin:0}
-.results__chart .run-detail__chart{height:180px;padding:0;border:0;background:transparent}
+.results__chart .run-detail__chart{height:220px;padding:0;border:0;background:transparent}
+/* The chart has the whole width of its section (Chart, in More about
+   this run), so its row has no title column. */
+.results__row.results__row--wide{grid-template-columns:minmax(0,1fr)}
 .results__chart .run-detail__legend{margin-top:.2rem}
 .results__words-chart{height:140px}
 .results__words-chart svg{width:100%;height:100%;display:block}
 @media (max-width:639.98px){
-  .results__chart{margin-bottom:var(--space-3)}
   /* 120 px is the least the chart is drawn at (stats/run-detail.js), so
      its tick text is shown at its own 12 px. */
-  .results__chart .run-detail__chart{height:120px}
+  .results__chart .run-detail__chart{height:170px}
   .results__chart .results__words-chart{height:120px}
   .results__chart .run-detail__legend{margin-top:0}
 }
@@ -293,7 +295,10 @@
 .results__section-body{display:grid;gap:var(--space-4);padding:var(--space-2) 0 var(--space-3)}
 .results__earned-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-1)}
 .results__section-body,.results__section-body :is(.results__note,.results__earned-list){text-align:left}
-.results__earned-list .results__coins{vertical-align:baseline}
+/* The coin sits on the text's baseline and its number with the words
+   (inline, not a centered flex box, whose baseline is the picture's foot). */
+.results__earned-list .results__coins{display:inline;vertical-align:baseline}
+.results__earned-list .results__coins .coin{display:inline-block;vertical-align:-.28em;margin-right:.3em}
 @media (prefers-reduced-motion:reduce){.results__section > summary > .results__icon:last-child{transition:none}}
 
 /* Each part of Details: a title, and what it holds. */
@@ -345,6 +350,7 @@
 /* Where the text came from (practice-boot.js, sourceCreditLines): the
    word list's credit, quiet, in Details rather than under the text. */
 .results__credit{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.9;color:var(--fg-2)}
+.results__nowrap{white-space:nowrap}
 .results__credit + .results__credit{margin-top:var(--space-2)}
 /* A link in the line: 24 px tall to press, with the line's own space around it. */
 .results__credit a{color:inherit;padding-block:4px}
@@ -454,14 +460,17 @@
    rank, the crowd, the site's book): one line tall from the first paint,
    so the card holds still when it comes. A longer line goes under
    Compared with you instead (pages/practice-boot.js, addLate). */
-.results--run .results__late{position:relative;align-self:stretch;width:100%;margin:var(--space-3) 0 0;min-height:1lh;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2)}
-.results--run .results__late .results__meta{margin:0}
+.results--run .results__late{position:relative;align-self:stretch;width:100%;margin:var(--space-3) 0 0;min-height:1lh;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);text-align:center}
+.results--run .results__late .results__meta{max-width:62ch;margin:0 auto;text-align:center}
 .results__late-probe{position:absolute;inset:0 0 auto 0;visibility:hidden}
 .results__late-probe .results__meta{margin:0}
 .results--run .results__numbers{justify-content:center}
 .results--run .results__pb{display:flex;justify-content:center}
 /* The card's notes: quiet lines under the numbers. */
 .results--run .results__note{max-width:62ch;margin-inline:auto;color:var(--fg-2)}
+/* Inside More about this run every row body starts at its left edge, as
+   the rows' titles do (December 8, 2026). */
+.results--run .results__section-body .results__note{max-width:none;margin-inline:0}
 .results--run .results__challenge{justify-content:center;padding:0;background:transparent}
 .results--run .results__break{justify-content:center}
 .results--run :is(.results__chart, .results__details-body, .results__achievements-list, .results__letters, .results__xp-part){text-align:left}
@@ -492,9 +501,6 @@
 .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]) :is(.results__icon, .results__key),
 .results--run .results__more-toggle .results__icon{display:none}
 .results--run .results__more-wrap{margin-left:0}
-/* A little shorter than a card that is not one screen of its own, so
-   the test bar stays in view over it at 1440 by 900. */
-.results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:136px}
 /* More about this run, and the new achievements: quiet words, centered;
    opened, Details reads from the left under a hairline. */
 .results--run :is(.results__achievements, .results__details){margin:var(--space-1) 0 0;padding-top:0;border-top:0}
@@ -517,7 +523,6 @@
   /* Repeat, Practice my mistakes and More on one line at 360 px. */
   .results--run .results__actions > .results__btn:not(.btn--primary):not([data-main]),
   .results--run .results__more-toggle{padding:.5rem .45rem}
-  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:120px}
   /* More's menu: as wide as the actions, over them. */
   .results--run .results__more-wrap{position:static;display:block}
 }
@@ -591,15 +596,11 @@
   .results--run .results__assembly{margin-top:var(--space-1)}
   .results--run #tt-quote-best{margin-bottom:var(--space-1)}
   .results--run .results__note{margin-bottom:var(--space-2)}
-  .results--run .results__chart{margin-bottom:var(--space-2)}
   .results--run .results__actions{row-gap:6px}
-  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:100px}
 }
 /* Under 600 px tall (320 by 568, release 213): a little less again. */
 @media (max-width:639.98px) and (max-height:600px){
   .results--run .results__side{margin-top:var(--space-1)}
-  .results--run .results__chart{margin-bottom:var(--space-1)}
-  .results--run:not([data-chart-height]) .results__chart .run-detail__chart{height:88px}
 }
 
 /* Who typed it, and what the run earned (release 201; the owner's
@@ -666,3 +667,18 @@
    title, every letter of the alphabet in rows of equal length (the
    column count comes from how many there are: --cols), and one short
    line. The detail it used to hold is a row of More about this run. */
+
+/* Compared with you: this run against your recent runs of the same test.
+   A bar from the lowest to the highest of them, a tick at their average
+   and a dot where this run falls; the numbers at its ends and the
+   sentence above it say the same in words. */
+.results__compare + .results__compare{margin-top:var(--space-3)}
+.results__compare .results__note{margin:0 0 .35rem}
+.results__note--quiet{margin:var(--space-2) 0 0;color:var(--fg-2)}
+.results__range{display:flex;align-items:center;gap:var(--space-2);font-family:var(--font-sans);font-size:var(--fs-100,.75rem);line-height:1.3;color:var(--fg-2)}
+.results__range-end{flex:none;font-variant-numeric:tabular-nums}
+.results__range-bar{position:relative;flex:1 1 auto;min-width:0;height:20px}
+.results__range-bar::before{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:var(--rule-soft)}
+.results__range-span{position:absolute;top:50%;height:6px;margin-top:-3px;left:calc(7px + (100% - 14px) * var(--from));width:calc((100% - 14px) * (var(--to) - var(--from)));min-width:2px;border-radius:3px;background:var(--bg-3, var(--bg-2))}
+.results__range-avg{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;left:calc(7px + (100% - 14px) * var(--at));background:var(--fg-2)}
+.results__range-now{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;left:calc(7px + (100% - 14px) * var(--at));border-radius:50%;background:var(--accent, var(--fg-0));box-shadow:0 0 0 2px var(--bg-1)}

@@ -18,8 +18,8 @@
    the physical key decides, with it off the OS-reported character
    decides, and a Ctrl chord is never swallowed. It also completes a
    Spanish run that contains an accented word, checks that a word
-   list's source credit is on the results card and never on the typing
-   surface, and draws the stats heatmap for an ISO layout and a
+   list's source credit is on its own page and never on the typing
+   surface or the results card, and draws the stats heatmap for an ISO layout and a
    Cyrillic one.
 
    Playwright presses keys as a US keyboard would report them
@@ -415,11 +415,8 @@ try {
   chk(Object.values(surfaces).every((v) => v && v.quiet),
     "no credit shows on the practice page while a list's words are typed (Spanish 1k, English 1k and 20k, a code list)", JSON.stringify(surfaces));
   chk(en.finished && en20.finished && code.finished, "the English 1k, English 20k and code runs complete");
-  chk(!!esCard && /Tatoeba/.test(esCard.text) && esCard.deed && esCard.more === "/wordlists/es-1k/" && esCard.inDetails
-    && en.card && /Tatoeba/.test(en.card.text) && en.card.deed && en.card.more === "/wordlists/en-1k/"
-    && en20.card && /wordfreq/.test(en20.card.text) && en20.card.sa && !/Tatoeba/.test(en20.card.text) && en20.card.more === "/wordlists/en-20k/"
-    && code.card === null,
-    "the card's Details credits each list's source (Tatoeba with its CC BY 2.0 FR deed for Spanish and English 1k, wordfreq with CC BY-SA 4.0 for English 20k, linking the list page), and nothing for a code list",
+  chk(esCard === null && en.card === null && en20.card === null && code.card === null,
+    "the card carries no word-list credit (December 8, 2026: each list's page and /license/ credit it; check-word-lists pins those)",
     JSON.stringify({ es: esCard, en: en.card, en20: en20.card, code: code.card }).slice(0, 600));
 
   /* A parable's moral taken from another edition, or written for the

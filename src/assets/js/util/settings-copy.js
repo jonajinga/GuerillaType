@@ -1761,7 +1761,7 @@ const AFTER_A_RUN = {
         "pref-cardShow-chart": {
           label: "Chart",
           spoken: " on the results card",
-          hint: "Your speed second by second. Its lines, smoothing and height are below.",
+          hint: "The chart is in More about this run, under Chart, so this switch changes nothing. Its lines, smoothing and height are below.",
           guide: "after-a-run-settings",
           oldNames: [],
         },
