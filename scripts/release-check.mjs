@@ -352,8 +352,9 @@ const BOTH_BUILDS = ["workbench", "page-meta", "ranks", "missions", "depot", "se
   /* Nothing moves while a main page loads (release 285): the page of
      You is checked only in the build with accounts. */
   "cls"];
-/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times a turn of the house) */
-const ALONE = ["typing-perf", "quarters-perf"];
+/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times a turn of the house;
+   world slows it four times and times the world's first draw and its walking) */
+const ALONE = ["typing-perf", "quarters-perf", "world"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",
