@@ -1,7 +1,7 @@
 ---
-release: 349
+release: 348
 date: 2026-12-08
-order: 377
+order: 376
 title: "The Mountain cabin and the Desert outpost, outside"
 labels: [profiles]
 ---

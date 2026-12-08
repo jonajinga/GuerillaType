@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 349: The Mountain cabin and the Desert outpost, outside (2026-12-08)
+## Release 348: The Mountain cabin and the Desert outpost, outside (2026-12-08)
 
 - The fourth and fifth kinds on the new isometric outside, in board order after the Treehouse village and the Houseboat. The drawings (`outside-mountain.mjs`, `outside-desert.mjs`, with `outside-18-lib.mjs`) came onto main's kit with anchors for the outside things, spots for the Door, Roof and Yard, and the living sky. Chunks gzipped: shared 3,230 bytes (limit 3,715), mountain 5,577 (6,420), desert 4,896 (5,630), things about 8.2 KB (9,700). At most 1,079 elements on the page.
 - `iso/outside.js` load() cached one answer per kind with the step it was first drawn at, so the Treehouse village and the Houseboat showed their first step after a build until the page was loaded again. One chunk now serves every step and the step is set on each answer.
