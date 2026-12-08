@@ -14,7 +14,8 @@
    Written fresh for the site. */
 
 import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./paint.js";
-import { SQ, standAt, hangAt, squareAt, roomOf } from "./grid.js";
+import { SQ, squareAt, roomOf } from "./grid.js";
+import { spotOf } from "./layout.js";
 import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
 import { project, unproject, houseFrame, originOf } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
@@ -62,7 +63,8 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      canvas, tokens   the canvas, and an element with the class qart whose custom properties are the art's colors
      base             where the baked files are ("/assets/world/baked/")
      kind, step, view the house and the turn shown
-     layout           [{ key, id, room, at: [i, j], r }] for floor things, [{ key, id, room, wall: side, k, z }] for wall things
+     layout           [{ key, id, room, at: [i, j], r }] for floor things, [{ key, id, room, wall: side, k, z }] for wall things,
+                      [{ key, id, desk: [i, j] }] for things on the desk (layout.js has the shape)
      walker           { x, y }: where the gorilla stands (world units)
      band             the color of the gorilla's bandana (the mark's red when none)
      box              [width, height] in CSS pixels the scene is fitted into
@@ -121,11 +123,13 @@ export async function openScene(o) {
   for (const [id, p] of early.things || []) files.set(id, p);
   for (const id of ids) if (!files.has(id)) files.set(id, getViews(`${base}things/${id}.txt`));
   const items = [];
+  /* a thing on the desk stands on its top and turns with it (layout.js spotOf) */
+  const deskE = layout.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
   for (const e of layout) {
     const th = cat.things[e.id];
-    if (!th) continue;
-    const spot = e.wall ? hangAt(grid, th, { room: e.room, side: e.wall, k: e.k, z: e.z }) : standAt(grid, th, e);
-    items.push({ key: e.key ?? `${e.id}@${items.length}`, id: e.id, r: e.wall ? spot.r : e.r || 0, room: e.room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, sprite: null });
+    if (!th || (e.desk && !deskE)) continue;
+    const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
+    items.push({ key: e.key ?? `${e.id}@${items.length}`, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, sprite: null });
   }
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
   const walker = { key: "walker", id: "gorilla", r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null, gait: createGait() };

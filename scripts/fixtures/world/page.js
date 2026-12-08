@@ -21,7 +21,7 @@ performance.mark("world:painted");
 
 /* what the walker may stand on: the floor's free squares, less the squares standing things take */
 const occ = occupancy(scene.grid);
-for (const e of cfg.layout) { const t = scene.catalog.things[e.id]; if (!e.wall) occ.place(e.key, t, e); }
+for (const e of cfg.layout) { const t = scene.catalog.things[e.id]; if (!e.wall && !e.desk) occ.place(e.key ?? e.id, t, e); }
 const free = walkable(scene.grid, occ);
 /* the walking is worked out here, and the scene is told where the gorilla went (moveWalker), so it can turn and step */
 const w = createWalker(scene.walker.x, scene.walker.y);

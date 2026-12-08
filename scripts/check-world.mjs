@@ -48,6 +48,7 @@ let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); if (ok) pass++; else fail++; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const near = (a, b, e = 1e-6) => Math.abs(a - b) <= e;
+const r1 = (v) => Math.round(v * 10) / 10;
 
 /* ================= the node half ================= */
 console.log("\nThe grid (a made-up house of two rooms)");
@@ -180,6 +181,73 @@ if (!existsSync(CAT) || !existsSync(join(SITE, "assets", "js", "world", "scene.j
 }
 const cat = JSON.parse(readFileSync(CAT, "utf8"));
 
+console.log("\nThe layout (layout.js, with the bake's defaults)");
+const L = await import("../src/assets/js/world/layout.js");
+const { THINGS: OWNABLE } = await import("../src/assets/js/engine/quarters.js");
+const PLACE_NAMES = ["desk", "wall", "window", "floor", "light", "shelf", "library", "pet"];
+const lists = Object.fromEntries(PLACE_NAMES.map((p) => [p, OWNABLE.filter((t) => t.place === p).map((t) => t.id)]));
+/* a person's places as the house had them: the n-th thing of every list at once */
+const placesAt = (n) => Object.fromEntries(PLACE_NAMES.map((p) => [p, lists[p][n % lists[p].length]]));
+const strip = ({ id, ...e }) => e;
+{
+  let alone = 0, bad = [];
+  for (const step of [1, 2, 3, 4, 5]) for (const [id, d] of Object.entries(cat.defaults[step])) {
+    alone++;
+    const r = L.readLayout(null, { cat, step, owned: [id], places: { floor: id } }), e = r.layout.things.find((x) => x.id === id);
+    if (!e || !same(strip(e), d)) bad.push(`${step} ${id}`);
+  }
+  chk(alone > 200 && !bad.length, "with no layout, each thing a person can own stands at its default, beside the room's own things", `${alone} defaults; ${bad.slice(0, 4).join(", ")}`);
+  let sets = 0, moved = 0, lost = [];
+  for (const step of [1, 2, 3, 4, 5]) for (let n = 0; n < 16; n++) {
+    const places = placesAt(n), r = L.readLayout(null, { cat, step, owned: Object.values(places), places });
+    sets++;
+    const ids = new Set(r.layout.things.map((e) => e.id));
+    for (const id of Object.values(places)) if (cat.defaults[step][id] && !ids.has(id)) lost.push(`${step} ${id}`);
+    moved += r.layout.things.filter((e) => cat.defaults[step][e.id] && !same(strip(e), cat.defaults[step][e.id])).length;
+    if (r.layout.things.length !== ids.size) lost.push(`${step}: one placed twice`);
+  }
+  chk(lost.length <= 2, "a room of one thing in every place keeps them all, each placed once (a crowded tent may send one to the Cache)", `${sets} rooms, ${moved} moved off their defaults to a free spot, lost: ${lost.join(", ") || "none"}`);
+  const step = 5, places = placesAt(0), owned = [...Object.values(places), "floor-hammock", "desk-radio"];
+  const a = L.readLayout(null, { cat, step, owned, places });
+  chk(a.cache.includes("floor-hammock") && a.cache.includes("desk-radio") && !a.cache.includes(places.floor) && !a.cache.includes("hero-desk"), "what a person owns and has not placed is in the Cache; the room's own things never are", a.cache.join(" "));
+  const again = L.readLayout(JSON.parse(JSON.stringify(a.layout)), { cat, step, owned, places: {} });
+  chk(same(again.layout.things, a.layout.things), "a layout read again is the same layout");
+  const messy = { v: 1, kind: "field", step, things: [...a.layout.things, a.layout.things[0], { id: "no-such-thing", room: "main", at: [0, 0], r: 0 }, { id: "floor-hammock", room: "main", at: [99, 0], r: 0 }, { id: "desk-radio", desk: [9, 9] }, { id: "pet-cat", room: "main", at: [0, 0], r: 0 }] };
+  const m = L.readLayout(messy, { cat, step, owned, places: {} });
+  const ids = m.layout.things.map((e) => e.id);
+  chk(ids.length === new Set(ids).size && !ids.includes("no-such-thing") && !ids.includes("pet-cat") && ids.includes("floor-hammock") && ids.includes("desk-radio"), "a broken layout is set right: no thing twice, none unknown or not owned, a spot off the room moved to a free one", ids.length);
+  const room = a.room, hall = cat.grids[step].rooms.find((r) => r.id !== "main") || cat.grids[step].rooms[0];
+  const take = (e) => !room.whyNot(e);
+  const desk = room.entry("hero-desk"), lamp = room.entry("desk-lamp");
+  chk(desk && lamp && room.whyNot({ ...lamp, id: "desk-radio" }) === "taken" && take({ id: "desk-radio", desk: [2, 1] }), "two things cannot share a place on the desk", room.whyNot({ ...lamp, id: "desk-radio" }));
+  chk(room.whyNot({ id: "desk-radio", room: "main", at: [0, 0], r: 0 }).startsWith("it does not go") && room.whyNot({ id: "floor-hammock", room: "main", wall: "N", k: 1, z: 1 }).startsWith("it does not go"), "a desk thing cannot go on the floor, nor a floor thing on a wall");
+  const winId = Object.keys(cat.defaults[step]).find((id) => cat.things[id].on === "window"), win = winId && cat.defaults[step][winId];
+  chk(win && take({ id: winId, ...win }) && room.whyNot({ id: winId, ...win, k: win.k + 12 }) === "not on a window", "a window thing dresses a window and nothing else", winId);
+  /* the way through: a row of lockers across the room behind a door, short of one; the last would shut it */
+  const g = cat.grids[step], door = g.doors.find((d) => d.sides.every((x) => x.room));
+  const side = door.sides[0], rm = G.roomOf(g, side.room), [di, dj] = side.squares[0];
+  /* a line of things one square each, across the room in the line next to the door */
+  const wallRoom = L.arrange(cat, g, []), small = Object.keys(cat.things).find((id) => L.placeable(cat, id) && !cat.things[id].under && cat.things[id].on === "floor" && same(G.footprint(cat.things[id], 0), [1, 1]));
+  const lockers = [], t = cat.things[small], ci = di + (di === 0 ? 1 : -1), cj = dj + (dj === 0 ? 1 : -1);
+  for (let n = 0; n < (door.axis === 0 ? rm.ny : rm.nx); n++) {
+    const at = door.axis === 0 ? [ci, n] : [n, cj];
+    if (!G.isBlocked(rm, at[0], at[1])) lockers.push({ id: small, room: rm.id, at, r: 0 });
+  }
+  for (const [k, e] of lockers.slice(0, -1).entries()) wallRoom.occ.place(`l${k}`, t, e);
+  const last = lockers[lockers.length - 1];
+  chk(wallRoom.whyNot(last) === "in the way", "a thing that would shut the way to a room is refused", `${lockers.length} of ${small} across ${rm.id}: ${wallRoom.whyNot(last) || "allowed"}`);
+  /* a step changes: what still fits keeps its spot */
+  const four = L.readLayout(a.layout, { cat, step: 4, owned, places: {} });
+  const kept = four.layout.things.filter((e) => { const o = a.layout.things.find((x) => x.id === e.id); return o && same(e, o); }).length;
+  chk(four.layout.step === 4 && kept >= four.layout.things.length / 2, "at another step, what still fits keeps its spot", `${kept} of ${four.layout.things.length}`);
+  /* a thing on the desk turns with it */
+  const onDesk = { id: "desk-radio", desk: [0, 0] }, d0 = { ...desk, r: 0 }, d2 = { ...desk, r: 2 };
+  const s0 = L.spotOf(cat, g, onDesk, d0), s2 = L.spotOf(cat, g, onDesk, d2), db = G.standAt(g, cat.things["hero-desk"], d0).bb;
+  const mid = (s) => [(s.bb[0] + s.bb[3]) / 2, (s.bb[1] + s.bb[4]) / 2];
+  const [ax, ay] = mid(s0), [bx, by] = mid(s2), cx = (db[0] + db[3]) / 2, cy = (db[1] + db[4]) / 2;
+  chk(near(ax + bx, 2 * cx, 1e-6) && near(ay + by, 2 * cy, 1e-6) && near(s0.z, cat.desk.z) && s0.bb[0] >= db[0] - 1e-6 && s0.bb[3] <= db[3] + 1e-6, "a thing on the desk stands on its top, and turns with it", `${[ax, ay].map(r1)} and ${[bx, by].map(r1)} about ${[cx, cy].map(r1)}`);
+}
+
 /* ---- the layout: 60 things over the five rooms of Field headquarters, a lane across each room kept free for the walker ---- */
 const KIND = "field", STEP = 5, VIEW = 0, COUNT = 60, HUNG = 8;
 function layoutOf() {
@@ -216,11 +284,19 @@ const { layout, walker } = layoutOf();
 chk(layout.length === COUNT, `the gate's layout holds ${COUNT} things`, `${layout.length} (${layout.filter((e) => e.wall).length} on walls)`);
 
 /* ---- the test page, served with the site behind it ---- */
-const pageOf = (theme) => {
-  const ids = [...new Set(layout.map((e) => e.id))];
-  const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/gorilla.json`, `/assets/world/baked/shell/${cat.shells[KIND][STEP]}.txt`, ...ids.map((id) => `/assets/world/baked/things/${id}.txt`)];
-  const mods = ["scene.js", "paint.js", "grid.js", "walker.js", "gorilla.js"].map((f) => `<link rel="modulepreload" href="/assets/js/world/${f}">`);
-  const cfg = JSON.stringify({ kind: KIND, step: STEP, view: VIEW, layout, walker }).replace(/</g, "\\u003c");
+/* a person's first room at a step: one thing in every place, where the house had them (?room=default&step=N) */
+const defaultRoom = (step) => {
+  const places = placesAt(0), r = L.readLayout(null, { cat, step, owned: Object.values(places), places });
+  const g = cat.grids[step], rm = g.rooms[0];
+  let w = null;
+  for (let j = rm.ny - 1; j >= 0 && !w; j--) for (let i = rm.nx - 1; i >= 0 && !w; i--) if (!G.isBlocked(rm, i, j) && !r.room.occ.standing(rm.id, i, j)) w = { x: rm.x0 + (i + 0.5) * G.SQ, y: rm.y0 + (j + 0.5) * G.SQ };
+  return { step, layout: r.layout.things, walker: w };
+};
+const pageOf = (theme, room = { step: STEP, layout, walker }) => {
+  const ids = [...new Set(room.layout.map((e) => e.id))];
+  const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/gorilla.json`, `/assets/world/baked/shell/${cat.shells[KIND][room.step]}.txt`, ...ids.map((id) => `/assets/world/baked/things/${id}.txt`)];
+  const mods = ["scene.js", "paint.js", "grid.js", "layout.js", "walker.js", "gorilla.js"].map((f) => `<link rel="modulepreload" href="/assets/js/world/${f}">`);
+  const cfg = JSON.stringify({ kind: KIND, step: room.step, view: VIEW, layout: room.layout, walker: room.walker }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>World test page</title>
 <link rel="stylesheet" href="/assets/css/global.css"><link rel="stylesheet" href="/assets/css/page-profile.css">
 ${pre.map((u) => `<link rel="preload" as="fetch" crossorigin href="${u}">`).join("\n")}
@@ -234,7 +310,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const server = createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x"), p = decodeURIComponent(u.pathname);
-    if (p === "/world-gate/" || p === "/world-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageOf(u.searchParams.get("theme") === "dark" ? "dark" : "light")); }
+    if (p === "/world-gate/" || p === "/world-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageOf(u.searchParams.get("theme") === "dark" ? "dark" : "light", u.searchParams.get("room") === "default" ? defaultRoom(Number(u.searchParams.get("step")) || 5) : undefined)); }
     let file = p === "/world-gate/page.js" ? join(FIXTURE, "page.js") : join(SITE, normalize(p).replace(/^(\.\.[/\\])+/, ""));
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
     const body = await readFile(file);
@@ -260,7 +336,6 @@ async function open(ctx, url, slow = true) {
   await page.waitForFunction(() => window.__world && window.__world.ready, null, { timeout: 30000 });
   return page;
 }
-const r1 = (v) => Math.round(v * 10) / 10;
 const sums = {};
 try {
   for (const [vw, vh] of [[1280, 800], [390, 844]]) {
@@ -320,6 +395,20 @@ try {
     }
     const l = sums[`${vw}-light`], d = sums[`${vw}-dark`];
     chk(l.shown > 1000 && d.shown > 1000 && l.sum !== d.sum, "the light and dark themes both paint, each in its own colors");
+    await ctx.close();
+  }
+  console.log("\nA person's first room, at each step");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: "block" });
+    const counts = [];
+    for (const step of [1, 2, 3, 4, 5]) {
+      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=${step}`, false);
+      const n = await page.evaluate(() => window.__world.things);
+      counts.push(`${n}/${defaultRoom(step).layout.length}`);
+      if (SHOTS) await page.screenshot({ path: join(SHOTS, `world-default-step${step}.png`) });
+      await page.close();
+    }
+    chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it, the desk's own included", counts.join(" "));
     await ctx.close();
   }
   console.log("\nReduced motion");
