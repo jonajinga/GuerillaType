@@ -214,6 +214,8 @@ function parseChunks(src) {
 /* The code of a chunk without the text of its strings and templates (the expressions inside a template's ${} stay), so
    a word in a string is not taken for a name. Regular expressions are not looked for: none in these modules holds a quote. */
 function codeOnly(src) {
+  /* a comment is not code, and an apostrophe in one ("the shelter's") must not be taken for the start of a string */
+  src = src.replace(/\/\*[\s\S]*?\*\//g, " ").replace(/(^|\s)\/\/[^\n]*/g, "$1");
   let out = "", i = 0;
   const stack = [];                       // "`" while in a template's text, "{" in code inside ${}
   let mode = "code";

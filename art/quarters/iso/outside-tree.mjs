@@ -82,7 +82,7 @@ const fern = (x, y, R, mat = "leaf") => lathe(x, y, 0, sphere(R, 0.55, 4), snowy
 function placesOf(step) {
   const at = (x, y, z) => [X(x), Y(y), z];
   const P = [
-    { enter: at(8.9, 8.9, 0.6), door: at(9.4, 8.5, 4.0), roof: at(5.6, 7.3, 5.0), yard: at(3.4, 9.8, 0.3) },
+    { enter: at(8.9, 8.9, 0.6), door: at(9.4, 8.5, 4.0), roof: at(4.2, 5.8, 5.0), yard: at(3.4, 9.8, 0.3) },
     { enter: at(8.9, 8.9, 0.6), door: at(3.9, 6.2, TZ), roof: at(2.95, 5.0, 6.8), yard: at(2.6, 10.6, 0.3) },
     { enter: at(8.9, 9.3, 0.6), door: at(3.3, 6.2, TZ), roof: at(2.95, 5.0, 6.8), yard: at(3.4, 10.6, 0.3) },
     { enter: at(17.5, 9.2, 0.6), door: at(3.9, 6.2, TZ), roof: at(2.95, 5.0, 6.8), yard: at(7.2, 9.8, 0.3) },
@@ -181,7 +181,7 @@ export function buildTree(step, view = 0, o = {}) {
   }
   /* the Platform has no hut: a door thing stands in a gate at the head of the ladder, and the roof things on a post */
   if (step === 1 && has.door) solids.push(G([post(8.4, 8.5, TZ, 2.1, "woodDark", 0.14), post(9.4, 8.5, TZ, 2.1, "woodDark", 0.14), bx(8.33, 8.43, TZ + 2.05, 1.14, 0.14, 0.12, "woodDark")], "gate"));
-  if (step === 1 && has.roof) solids.push(post(5.6, 7.3, TZ, 1.3, "wood", 0.16));
+  if (step === 1 && has.roof) solids.push(post(4.2, 5.8, TZ, 1.3, "wood", 0.16));
   for (const s of things.sprites) solids.push(addMark(s.bb, s.make));
   // the jungle floor: ferns, a rock or two
   const decor = [[T1[0] - 3.4, 9.4, 0.6], [T1[0] + 3.0, 9.6, 0.5, "moss"], [gx[0] + 0.9, gy0 + 1.2, 0.7, "pine"], [gx[1] - 0.8, gy0 + 1.0, 0.6], [gx[1] - 0.9, 10.4, 0.6, "pine"]];

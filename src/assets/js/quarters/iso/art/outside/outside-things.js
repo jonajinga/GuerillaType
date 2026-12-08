@@ -279,8 +279,10 @@ const TREE_HUT = (yx, yy) => ({
   door: doorAt(3.6, "S", 6.2, 3, 1.75, [0, -1], { x: 4.45, y: 6.2, z: 3.9, r: 0 }),
   yard: { things: TREE_YARD(yx, yy), z: 0, sort: "box" },
 });
+const BOAT_YARD = (x, y, px0) => ({ "yard-firering": { x, y, r: 0 }, "yard-mailbox": { x: x + 0.8, y, r: 0 }, "yard-bike": { x, y, r: 0 }, "yard-barrel": { x, y, r: 0, pipe: [x - 0.2, y - 0.25], elbow: [0, 1], eave: 1.4 }, "yard-swing": { x: Math.max(x - 0.8, px0 + 0.7), y, r: 0 }, "yard-sign": { x: Math.max(x - 0.8, px0 + 0.5), y, r: 0 } });
+const boatYard = (x, y, pier) => ({ things: BOAT_YARD(x, y, pier[0]), z: 0.3, pier, sort: "box" });
 export const ISO_ANCHORS = {
-  tree1: { roof: { ...flatRoof(5.6, 7.3, 3), pole: [5.6, 7.3, 3, 1.3], things: {}, sort: "house" }, door: { ...doorAt(8.9, "S", 8.5, 3, 1.9, [0, -1], { x: 9.5, y: 8.5, z: 4.1, r: 0 }), gate: [8.4, 9.4, 8.5, 2.05] }, yard: { things: TREE_YARD(3.4, 9.8), z: 0, sort: "box" } },
+  tree1: { roof: { ...flatRoof(4.2, 5.8, 4.3), pole: [4.2, 5.8, 3, 1.3], things: {}, sort: "house" }, door: { ...doorAt(8.9, "S", 8.5, 3, 1.9, [0, -1], { x: 9.5, y: 8.5, z: 4.1, r: 0 }), gate: [8.4, 9.4, 8.5, 2.05] }, yard: { things: TREE_YARD(3.4, 9.8), z: 0, sort: "box" } },
   tree2: TREE_HUT(2.6, 10.6), tree3: TREE_HUT(3.4, 10.6), tree4: TREE_HUT(7.2, 9.8), /* the Treetop village: the door things hang on the lookout's door, at the west end; the roof things stay on the first hut */
   tree5: { ...TREE_HUT(3.0, 10.6), door: doorAt(-3.6, "S", 7.6, 3, 1.75, [0, -1], { x: -2.75, y: 7.6, z: 3.9, r: 0 }) },
   boat1: {
