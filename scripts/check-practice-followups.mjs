@@ -415,11 +415,18 @@ const readSession = (pg) => pg.evaluate(() => {
   await page.waitForTimeout(300);
   chk(await page.evaluate(() => document.getElementById("tt-results-details").open), "B. Enter on More about this run opens Details");
   chk((await active()).key === "card/SUMMARY:More about this run", "B. and focus is on its heading", JSON.stringify((await active()).key));
-  chk(await page.isVisible(fbSel), "B. and the card's Send feedback button is there");
+  /* Its sections start closed: Send feedback is in This run, which Tab
+     reaches and Enter opens. */
+  cardOrder = await tabStops();
+  at = cardOrder.indexOf("card/SUMMARY:More about this run");
+  await tabTo("card/SUMMARY:This run");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  chk(await page.isVisible(fbSel), "B. and the card's Send feedback button is there, in the This run section");
   /* The replay in Details is built as it opens; count after it is in. */
   await page.waitForSelector("#tt-results-replay [data-replay]", { timeout: 5000 }).catch(() => {});
   cardOrder = await tabStops();
-  at = cardOrder.indexOf("card/SUMMARY:More about this run");
+  at = cardOrder.indexOf("card/SUMMARY:This run");
   await tabTo("Send feedback");
   chk(/^card\/.*Send feedback/.test((await active()).key), "B. Tab reaches the card's Send feedback (not the toolbar's)", JSON.stringify({ at: (await active()).key, order: cardOrder }));
   await page.keyboard.press("Enter");

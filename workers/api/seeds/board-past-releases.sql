@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 261 new posts, one feature each, oldest first.
+-- 263 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1603,3 +1603,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-339' AND title = 'Cursors that fit every font' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your art takes the main room''s wall', 'Your art now hangs over the desk in the main room, twice as wide and twice as tall as before, from the Hut to Field headquarters. A picture light above it glows at dusk and at night. Every frame is drawn at the new size, and the art still changes without a fade. The main room''s back window moves to the south wall, and Field headquarters has no back window, inside or out. The shelf, the lamp, and the things on the wall move along the wall to make room.', 'live', '["profiles"]', NULL, NULL, 'release-340', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-340' AND title = 'Your art takes the main room''s wall');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-340' AND title = 'Your art takes the main room''s wall' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Quieter library pages', 'The library''s lists, a book''s page, Drills, Lessons, Training and the workbench say less around the texts. What explained a page now sits behind its information button. A book''s description is behind About this book in its details, so its page opens on the title, the bar, Type and Read. A book''s chapter list folds away until you have a place kept in it. A drill''s row shows its name, its kind and its keys, with a line under it only where the line tells you something more. Typing times are explained once, in each page''s information window, and not above every list. The workbench no longer prints a line after every change. A screen reader still hears each one, and an error still shows.', 'live', '["library","lessons","typing-test","accessibility"]', NULL, NULL, 'release-341', 0, NULL, NULL, '2026-12-07T12:00:00.000Z', '2026-12-07T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-341' AND title = 'Quieter library pages');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-341' AND title = 'Quieter library pages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

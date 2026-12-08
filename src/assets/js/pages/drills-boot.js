@@ -129,7 +129,7 @@ if (root) {
       const name = lang === "en" ? "English" : RANKED_LANG_NAMES[lang];
       if (!got || !name) return;
       const line = everyoneRow.querySelector("[data-everyone-line]");
-      if (line) line.textContent = `The words people mistype most on this site, in ${name}. A new set comes every Monday.`;
+      if (line) line.textContent = `This week's most mistyped words, in ${name}.`;
       everyone = true;
       list.redraw();
     }).catch(() => {});

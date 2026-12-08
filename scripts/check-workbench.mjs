@@ -389,7 +389,7 @@ for (let i = 0; i < 4; i++) { await p.locator("#wb-name").click(); await p.locat
 k2 = await kbOf(p);
 chk(k2.builds.length === 6 && new Set(k2.builds.map((b) => b.name)).size === 6, "I. six builds, each with its own name");
 await p.locator("#wb-name").click();
-chk(await p.locator("#wb-new").isDisabled() && /six builds/.test(await p.locator("#wb-builds-note").textContent()), "I. at six, New build is off and says why");
+chk(await p.locator("#wb-new").isDisabled() && /six builds/i.test(await p.locator("#wb-builds-note").textContent()), "I. at six, New build is off and says why");
 await p.locator("#wb-builds-list .wb-build-row").first().locator("button.glist__row").click();
 await p.waitForTimeout(80);
 chk((await p.locator("#wb-name-text").textContent()) === k2.builds[0].name && (await attr(p, "#tt-live-keyboard", "data-feel")) === "linear", "I. picking a build works on it and draws it (the first is linear, the copies clicky)");
@@ -872,7 +872,7 @@ console.log("\nK9. A partner keyboard on the desk lends its voice and lights (re
   } else {
     await q.waitForSelector("#wb-desk-note:not([hidden])", { timeout: 10000 }).catch(() => {});
     const note = await q.locator("#wb-desk-note").textContent();
-    chk(asked.length >= 1 && note === "The voice, lights, underglow, and legends this build leaves unset come from the Basecamp tenkeyless on your desk.", "K9. the workbench says in one line that the voice, lights, underglow and legends come from the keyboard on the desk", note);
+    chk(asked.length >= 1 && note === "Unset parts follow the Basecamp tenkeyless on your desk.", "K9. the workbench says in one short line that what the build leaves unset follows the keyboard on the desk (which parts is lentWords, in check-keyboards)", note);
     const lit = await q.evaluate(() => ({ value: document.querySelector('#wb-part-lights [data-value]').textContent.trim(), voice: document.querySelector('#wb-part-voice [data-value]').textContent.trim(), describe: document.getElementById("wb-describe").textContent }));
     chk(lit.value === "Wave" && /^Deep, from your desk$/.test(lit.voice) && /lights: wave, blue and violet, bright, fast/.test(lit.describe) && /underglow: violet/.test(lit.describe), "K9. Wave plays though it is not bought, the voice shows as the desk's, and the text equivalent says so", JSON.stringify(lit));
     await open(q, "lights");
@@ -881,7 +881,7 @@ console.log("\nK9. A partner keyboard on the desk lends its voice and lights (re
     await q.locator('#wb-part-lights [data-v="steady"]').click();
     const own = await q.evaluate(async () => { const m = await import("/assets/js/keyboards/build.js"); const pr = JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences; return { mode: pr.keyboard.builds[0].settings.light.mode, r: m.resolveBuild(pr).light.mode }; });
     chk(own.mode === "steady", "K9. a light the build chooses wins over the desk's", JSON.stringify(own));
-    chk(await q.locator("#wb-desk-note").textContent().then((t) => /^The voice, underglow, and legends this build/.test(t) && !/lights/.test(t)), "K9. and the line then names only what the build still leaves unset");
+    chk(await q.locator("#wb-desk-note").textContent().then((t) => t === "Unset parts follow the Basecamp tenkeyless on your desk.") && !(await q.locator("#wb-desk-note").isHidden()), "K9. and the line stays while the build still leaves something unset");
     await q.locator('#wb-part-lights [data-v="wave"]').click().catch(() => {});
     const back = await q.evaluate(() => JSON.parse(localStorage.getItem("tt:profiles"))[0].preferences.keyboard.builds[0].settings.light || {});
     chk(back.mode === undefined, "K9. choosing the desk keyboard's light again hands the choice back to the desk", JSON.stringify(back));

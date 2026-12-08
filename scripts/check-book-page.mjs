@@ -38,8 +38,9 @@
         line with a named i button, its rights and release date only in
         the i box, no ellipsis anywhere, and nothing spilling sideways. A
         story, a speech and a play show their words and parts the same way.
-        The description's credit is a small "Description: Standard Ebooks"
-        beside More.
+        The description is not in the header: a button in the details,
+        About this book, opens it in a dialog with its credit. The chapter
+        list is folded until the person has a place in the book.
 
    Run: BASE_URL=http://127.0.0.1:8910 node scripts/check-book-page.mjs */
 
@@ -92,17 +93,20 @@ console.log("\nA. a book on a computer");
   const fs = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".book-header__title")).fontSize));
   chk(fs >= 48, "the title very large", `${fs}px`);
   chk(by && /Charles Dickens, 1843/.test(await page.textContent(".book-header__byline")) && by.t > title.b - 2, "the author and the year on one line under it", await page.textContent(".book-header__byline"));
-  const about = await page.evaluate(() => { const d = document.querySelector(".book-header__about"); return d && { shown: d.getClientRects().length > 0, text: d.textContent, paras: d.querySelectorAll("p:not(.book-header__credit)").length, info: document.querySelectorAll(".book-header .info-btn").length }; });
-  chk(about && about.shown && /Ebenezer Scrooge/.test(about.text) && about.paras >= 1 && about.info === 0, "the description is prose on the page, with no information button", JSON.stringify(about && { paras: about.paras, info: about.info }));
+  const about = await page.evaluate(() => ({ header: !!document.querySelector(".book-header__about, .book-header__credit, .book-header__more"), info: document.querySelectorAll(".book-header .info-btn").length, btn: (document.querySelector("#book-details #book-about-open") || {}).textContent || "", dlg: (document.querySelector("dialog#book-about") || {}).textContent || "" }));
+  chk(!about.header && about.info === 0 && /^About this book$/.test(about.btn.trim()) && /Ebenezer Scrooge/.test(about.dlg) && /Standard Ebooks edition/.test(about.dlg), "the description is in a dialog the details open, with its credit, and not in the header", JSON.stringify({ header: about.header, info: about.info, btn: about.btn.trim() }));
   const bar = await box(page, "#book-bar");
   const place = await page.textContent("#book-place");
-  chk(bar && bar.h <= 6 && bar.w > 200 && place.trim() === "Not typed yet.", "a thin progress line, and words under it", JSON.stringify({ bar, place }));
+  chk(bar && bar.h <= 6 && bar.w > 200 && place.trim() === "", "a thin progress line, with nothing under it until something is typed", JSON.stringify({ bar, place }));
   const go = await page.evaluate(() => ["#book-resume", "#book-read-link"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; }));
   chk(Math.abs(go[0][2] - go[1][2]) <= 1 && Math.abs(go[0][3] - go[1][3]) <= 1 && go[0][1] === go[1][1] && go[0][0] < go[1][0] && go[0][3] >= 44, "Continue and Read: two buttons of one width and height, side by side", JSON.stringify(go));
-  const order = await page.evaluate(() => [".book-header__about", ".book-header__progress", ".book-header__go"].map((s) => document.querySelector(s).getBoundingClientRect().top));
-  chk(order[0] < order[1] && order[1] < order[2], "the description, then the progress line, then the buttons", JSON.stringify(order));
+  const order = await page.evaluate(() => [".book-header__byline", ".book-header__progress", ".book-header__go"].map((s) => document.querySelector(s).getBoundingClientRect().top));
+  chk(order[0] < order[1] && order[1] < order[2], "the author, then the progress line, then the buttons", JSON.stringify(order));
+  chk(await page.evaluate(() => { const d = document.getElementById("book-chapters"); return d && d.tagName === "DETAILS" && !d.open; }), "the chapters are folded until there is a place in the book");
+  chk(await page.evaluate(() => document.getElementById("book-reset").closest("li").hidden), "Reset progress is hidden while nothing is typed");
+  await page.evaluate(() => { document.getElementById("book-chapters").open = true; });
   const ch = await page.evaluate(() => { const s = document.querySelector(".book-chapters"); const h = document.querySelector(".book-header"); return s && { below: s.getBoundingClientRect().top > h.getBoundingClientRect().bottom, rows: s.querySelectorAll(".book-chapters__list a").length, head: s.querySelector("h2").textContent }; });
-  chk(ch && ch.below && ch.rows >= 2 && ch.head === "Chapters", "then the chapters as a list, under the head", JSON.stringify(ch));
+  chk(ch && ch.below && ch.rows >= 2 && /^Chapters/.test(ch.head), "then the chapters as a list, under the head", JSON.stringify(ch));
   chk(await sideways(page) <= 0, "no sideways scroll");
   await ctx.close();
 }
@@ -130,6 +134,8 @@ console.log("\nB. a book with some of it typed");
     place: document.getElementById("book-place").textContent,
     reading: [...document.querySelectorAll(".book-chapters__list a")].filter((a) => /Reading/.test(a.textContent)).map((a) => [a.dataset.ch, a.getAttribute("aria-current")]),
   }));
+  chk(await page.evaluate(() => document.getElementById("book-chapters").open), "the chapters open once there is a place");
+  chk(await page.evaluate(() => !document.getElementById("book-reset").closest("li").hidden), "Reset progress is there once something is typed");
   chk(got.now >= 1 && got.fill > 0, "the bar fills to the share typed", JSON.stringify(got));
   chk(/^You stopped on page \d+ of chapter 2\.$/.test(got.place), "the words say where typing stopped", got.place);
   chk(got.reading.length === 1 && got.reading[0][0] === "1" && got.reading[0][1] === "true", "the chapter being read says Reading", JSON.stringify(got.reading));
@@ -149,17 +155,17 @@ console.log("\nB. a book with some of it typed");
   await page.goBack({ waitUntil: "load" });
   await page.waitForTimeout(700);
   const back = await page.evaluate(() => document.getElementById("book-place").textContent);
-  chk(back === "Not typed yet.", "shown again from the back and forward cache, it reads the profile again", back);
+  chk(back === "", "shown again from the back and forward cache, it reads the profile again", back);
   await ctx.close();
 }
 
 console.log("\nC. a book on a phone");
 for (const w of [390, 320]) {
   const { ctx, page } = await open("/library/a-christmas-carol/", w);
-  const parts = await page.evaluate(() => ["#book-details-open", ".book-header__title", ".book-header__byline", ".book-header__progress", ".book-header__go", ".book-header__about"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, t: Math.round(r.top), b: Math.round(r.bottom), x: Math.round(r.left + r.width / 2), w: Math.round(r.width) }; }));
+  const parts = await page.evaluate(() => ["#book-details-open", ".book-header__title", ".book-header__byline", ".book-header__progress", ".book-header__go"].map((s) => { const r = document.querySelector(s).getBoundingClientRect(); return { s, t: Math.round(r.top), b: Math.round(r.bottom), x: Math.round(r.left + r.width / 2), w: Math.round(r.width) }; }));
   const mid = w / 2;
   const inOrder = parts.every((p, i) => i === 0 || p.t >= parts[i - 1].b - 1);
-  chk(inOrder, `${w}: one column, in the board's order (cover, title, author, progress, buttons, description)`, JSON.stringify(parts.map((p) => [p.s, p.t, p.b])));
+  chk(inOrder, `${w}: one column, in the board's order (cover, title, author, progress, buttons)`, JSON.stringify(parts.map((p) => [p.s, p.t, p.b])));
   chk(parts.slice(0, 5).every((p) => Math.abs(p.x - mid) <= 2), `${w}: centered`, JSON.stringify(parts.map((p) => [p.s, p.x])));
   chk(parts[0].w >= 120 && parts[0].w <= 170, `${w}: the cover large for a phone`, `${parts[0].w}px`);
   chk(await sideways(page) <= 0, `${w}: no sideways scroll`, String(await sideways(page)));
@@ -271,20 +277,20 @@ for (const [url, kind] of DETAILS) {
     const { ctx, page } = await open(url, w);
     const miss = await page.$("#book-details-open");
     if (!miss) { chk(false, `${kind} ${url}: the page has its details button`); await ctx.close(); continue; }
-    const head = await page.evaluate(() => { const c = document.querySelector(".book-header__credit"); return c && { text: c.textContent.replace(/\s+/g, " ").trim(), more: !!c.querySelector(".book-header__more") }; });
-    if (head) chk(/Description: Standard Ebooks$/.test(head.text) && !/From the description/.test(head.text), `${kind} ${w}: the description's credit is "Description: Standard Ebooks"${head.more ? ", beside More" : ""}`, head.text);
+    const head = await page.evaluate(() => ({ about: !!document.querySelector(".book-header__about"), more: !!document.querySelector(".book-header__more") }));
+    chk(!head.about && !head.more, `${kind} ${w}: the header holds no description and no More`, JSON.stringify(head));
     await page.click("#book-details-open");
     await page.waitForSelector("#book-details[open]", { timeout: 5000 });
     await page.waitForTimeout(300);
     const v = await page.evaluate(() => {
       const d = document.getElementById("book-details");
       const q = (s) => d.querySelector(s);
-      const bar = q("#book-details-bar");
+      const bar = d.querySelector(".book-details__bar, #book-details-bar");
       const rows = [...d.querySelectorAll("#book-times tbody tr")].filter((r) => !r.hidden && r.getClientRects().length).map((r) => [r.querySelector("th").textContent.trim(), ...[...r.querySelectorAll("td")].map((t) => t.textContent.trim())]);
       const credit = q(".book-details__credit");
       const info = credit && credit.querySelector(".info-btn");
       const sheet = info && document.getElementById(info.getAttribute("data-opens"));
-      const order = ["#book-details-bar", ".book-times", ".book-details__credit", ".book-details__actions"].map((s) => { const e = q(s); return e ? Math.round(e.getBoundingClientRect().top) : -1; });
+      const order = ["#book-progress", ".book-times", ".book-details__credit", ".book-details__actions"].map((s) => { const e = q(s); return e ? Math.round(e.getBoundingClientRect().top) : -1; });
       return {
         bar: bar && { role: bar.getAttribute("role"), name: bar.getAttribute("aria-label"), h: bar.getBoundingClientRect().height },
         typed: q("#book-progress").parentElement.textContent.replace(/\s+/g, " ").trim(),
@@ -292,7 +298,7 @@ for (const [url, kind] of DETAILS) {
         table: !!q("table#book-times") && !!q("#book-times caption") && [...d.querySelectorAll("#book-times thead th")].map((h) => h.getAttribute("scope") + ":" + h.textContent.trim()).join("|"),
         rowHeads: [...d.querySelectorAll("#book-times tbody th")].every((h) => h.getAttribute("scope") === "row"),
         rows,
-        note: q("[data-time-note]").textContent.trim(),
+        note: !!q("[data-time-note]"),
         credit: credit && credit.textContent.replace(/\s+/g, " ").trim(),
         creditHasRights: credit && /public domain|released on|dedicate/.test(credit.textContent),
         info: info && { name: info.getAttribute("aria-label"), h: info.getBoundingClientRect().height, w: info.getBoundingClientRect().width, sheet: !!sheet, sheetText: sheet ? sheet.querySelector(".info-sheet__text").textContent.trim() : "", sheetLink: sheet ? [...sheet.querySelectorAll(".info-sheet__text a")].map((a) => a.textContent) : [], lineLinks: credit ? credit.querySelectorAll("a:not(.info-btn)").length : 0 },
@@ -303,10 +309,10 @@ for (const [url, kind] of DETAILS) {
       };
     });
     const tag = `${kind} ${w}`;
-    chk(v.bar && v.bar.role === "progressbar" && v.bar.name === "Typed" && v.bar.h <= 6 && /^\d+% typed/.test(v.typed), `${tag}: a thin bar with the share typed`, JSON.stringify([v.bar, v.typed]));
+    chk(!v.bar && /^\d+% typed/.test(v.typed), `${tag}: the share typed in words, with no second bar (the header has the bar)`, JSON.stringify([v.bar, v.typed]));
     chk(v.figures.length >= (kind === "book" ? 2 : 1) && v.figures.every((f) => /^[\d,]+ [a-z]+$/.test(f)), `${tag}: the counts as small figures (${v.figures.join(", ")})`, JSON.stringify(v.figures));
     chk(/^col:Part of the [a-z]+\|col:Read\|col:Type$/.test(v.table) && v.rowHeads && v.rows.length >= 1 && v.rows[0][0] === kind[0].toUpperCase() + kind.slice(1) && v.rows.every((r) => r.length === 3 && /^(About|Under) /i.test(r[1]) && /^(About|Under) /i.test(r[2])), `${tag}: the times are a real table, Read and Type, with row headers (${v.rows.map((r) => r[0]).join(", ")})`, JSON.stringify(v));
-    chk(/^Times at (your recent speed, )?[\d.,]+ [a-z]+\.$/.test(v.note), `${tag}: one line under it names the speed`, v.note);
+    chk(v.note === false, `${tag}: no line under the table names the speed (the guide says it)`, String(v.note));
     chk(v.credit && /^Text from /.test(v.credit) && !v.creditHasRights, `${tag}: the source is one line, its rights not in it`, v.credit);
     chk(!!(v.info && v.info.sheet && /^About /.test(v.info.name) && v.info.h >= 44 && v.info.w >= 44 && v.info.sheetText.length > 20) || (kind === "book" && !v.info), `${tag}: the i box beside it has a name and carries the rights`, JSON.stringify(v.info));
     chk(!v.info || (v.info.lineLinks === 0 && v.info.sheetLink.includes("Open the edition")), `${tag}: the edition's link is in the i box, so the line holds one control`, JSON.stringify(v.info && [v.info.lineLinks, v.info.sheetLink]));

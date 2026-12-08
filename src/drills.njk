@@ -8,9 +8,8 @@ description: "Short drills on one part of the keyboard, on your own layout: a ke
     title large, one line under it, the search, and the drills as quiet
     rows; the languages and the way to suggest a drill as plain links
     after them. -#}
-{% call lc.head("Drills", "drills", "the drills") %}
-  <p class="page-title__lede">Short drills, from one key to whole words.</p>
-{% endcall %}
+{% import "partials/apple.njk" as apple %}
+{{ apple.title("Drills", { cls: "lc-head", lede: "Short drills, from one key to whole words.", more: ["A drill of rows or fingers uses QWERTY's places for its keys. A drill made from your own keys follows your keyboard layout.", "The Tongue twisters drill types a few well-known twisters as one run of words. For whole tongue twisters from old books, one at a time, see the <a href=\"/tongue-twisters/\">tongue twisters</a>."], info: { label: "About the drills", guide: "drills", tip: true } }) }}
 
 {# One row per drill (the owner's request of 8 November 2026): its name,
    what it drills, its kind and keys, your best, and Start. The list
@@ -23,7 +22,7 @@ description: "Short drills on one part of the keyboard, on your own layout: a ke
 {% set L = modeLists.drills %}
 {% set cfg = { key: L.key, one: L.one, many: L.many, search: L.search, placeholder: L.placeholder, filters: L.filters, sorts: L.sorts, total: L.rows.length } %}
 {{ lc.bar(cfg) }}
-<p class="lc-note" data-touch-note><span>Drills of rows, hands, fingers and single keys are hidden on a touch screen.</span> <button type="button" class="btn" data-touch-show>Show them</button></p>
+<p class="lc-note" data-touch-note><button type="button" class="btn" data-touch-show>Show hidden drills</button></p>
 <div class="lc-results" data-lc-results>
 {{ lc.wait(cfg) }}
 {{ dl.rows(L, site.accounts.enabled) }}
@@ -32,7 +31,6 @@ description: "Short drills on one part of the keyboard, on your own layout: a ke
 
 {# Below the list (which keeps a screen's height), so its links never
    rewrap above the rows as the page's font arrives. #}
-<p class="lc-note lc-note--after">The Tongue twisters drill types a few well-known twisters as one run of words. For whole tongue twisters from old books, one at a time, see the <a href="/tongue-twisters/">tongue twisters</a>.</p>
-<p class="lc-note lc-note--after">Letter pairs, groups and words by how common they are, in {{ modeLists.drillLanguages.length }} languages: {% for l in modeLists.drillLanguages %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
+<p class="lc-note lc-note--after">Other languages: {% for l in modeLists.drillLanguages %}<a href="/drills/{{ l.code }}/">{{ l.name }}</a>{{ ", " if not loop.last else "." }}{% endfor %}</p>
 
-<p class="lc-note lc-note--after">Got a drill idea? <a href="/contact/?about=type&amp;kind=drill">Suggest a drill</a>: send the words and why they help.</p>
+<p class="lc-note lc-note--after lc-note--solo"><a href="/contact/?about=type&amp;kind=drill">Suggest a drill</a></p>

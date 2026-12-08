@@ -100,7 +100,6 @@ dialog.pv::backdrop{background:rgba(0,0,0,.8)}
    Start typing and Read, two buttons of one width. No box. */
 .kind-feature{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);margin:0 0 var(--space-7);font-family:var(--font-sans)}
 .kind-feature > p,.kind-feature__title{margin:0;max-width:none}
-.kind-feature__label{font-size:var(--fs-200);color:var(--fg-2)}
 .kind-feature__title{font-family:var(--font-display);font-size:var(--fs-700);font-weight:var(--fw-bold);line-height:1.1;letter-spacing:-.02em;text-wrap:balance}
 .kind-feature__title a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-0);text-decoration:none}
 .kind-feature__title a:hover{text-decoration:underline;text-decoration-color:var(--fg-2);text-underline-offset:4px}

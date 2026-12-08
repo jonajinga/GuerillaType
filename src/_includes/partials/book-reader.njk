@@ -16,14 +16,13 @@
 {# The page opens on the book, the Apple way (plans/apple-sitewide.md,
    phase 1; the owner, 22 November 2026, after the board's drawings of a
    book on a computer and on a phone): on a computer the cover large at
-   the left, and at its right the title, the author and the year, the
-   description as prose, a thin line of how much is typed with where
-   typing stopped, and Continue and Read, two buttons of one width; then
-   the chapters as a quiet list, and the page at the reader's place. On
-   a phone the same in one column, the description last. The description
-   is Standard Ebooks' own (CC0, src/_data/bookDescriptions.json, written
-   by scripts/fetch-se-descriptions.mjs): a long one shows its first
-   paragraph, and More opens the rest. The note on the author
+   the left, and at its right the title, the author and the year, a thin
+   line of how much is typed with where typing stopped, and Type and
+   Read, two buttons of one width; then the chapters as a quiet list, and
+   the page at the reader's place. On a phone the same in one column. The
+   description is Standard Ebooks' own (CC0, src/_data/bookDescriptions.json,
+   written by scripts/fetch-se-descriptions.mjs) and is in the details
+   sheet: the head says what to do, not what the book is about. The note on the author
    (src/_data/authorNotes.json) is on the author's page, which their name
    links to, or at the foot of this one for an author with no page.
    Everything else about the text is one press down, in the details
@@ -43,9 +42,6 @@
 {#- The year beside the author: a book's publication year (bookYear), a
     story's, a speech's or a play's own. -#}
 {% if book.kind == "speech" or book.kind == "play" or book.kind == "story" %}{% set shownYear = book.year %}{% else %}{% set shownYear = book | bookYear(bookMeta[book.slug]) %}{% endif %}
-{#- A description of a few short paragraphs is shown whole; a longer one
-    shows its first paragraph, and More opens the rest in a dialog. -#}
-{% set aboutLong = about and ((about.paras | join(" ") | length) > 900) %}
 <header class="book-header ap-head">
   <button type="button" class="book-header__details{% if cv %} book-header__details--cover{% endif %}" id="book-details-open" data-opens="book-details" aria-haspopup="dialog" aria-label="Details" data-tip="Details">{% if cv %}{{ covers.small(cv) }}{% else %}<span class="book-header__blank" aria-hidden="true"><span>{{ book.title }}</span></span>{% endif %}</button>
   <div class="book-header__text">
@@ -56,20 +52,13 @@
     {%- endif %}
     <h1 class="book-header__title">{{ book.title }}</h1>
     <p class="book-header__byline">{{ byline | safe }}{% if shownYear %}<span class="book-header__year">, {{ shownYear }}</span>{% endif %}</p>
-    {%- if about %}
-    <div class="book-header__about">
-      {%- for para in about.paras %}{% if loop.first or not aboutLong %}
-      <p>{{ para | safe }}</p>
-      {%- endif %}{% endfor %}
-      <p class="book-header__credit">{% if aboutLong %}<button type="button" class="book-header__more" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">More<span class="visually-hidden"> about this {{ noun }}</span></button> {% endif %}<a href="{{ book.source.url }}">Description: Standard Ebooks</a></p>
-    </div>
-    {%- endif %}
     {#- How far it is typed, and where typing stopped (the script below
-        writes both from the profile; the bar is empty and the line says
-        nothing is typed until it does, so the head keeps its height). -#}
+        writes both from the profile; the bar is empty and the line blank
+        until something is typed, and keeps its room, so the head keeps
+        its height). -#}
     <div class="book-header__progress">
       <div class="book-header__bar" id="book-bar" role="progressbar" aria-label="Typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="book-bar-fill"></span></div>
-      <p class="book-header__place" id="book-place">Not typed yet.</p>
+      <p class="book-header__place" id="book-place"></p>
     </div>
     <div class="book-header__go ap-pair">
       <button type="button" class="btn btn--primary" id="book-resume">Type</button>
@@ -80,20 +69,6 @@
     </div>
   </div>
 </header>
-{%- if aboutLong %}
-<dialog class="dialog book-about" id="book-about" aria-labelledby="book-about-title">
-  <div class="dialog__head">
-    <h2 class="dialog__title" id="book-about-title">{{ book.title }}</h2>
-    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
-  </div>
-  <div class="dialog__body book-about__body">
-    {%- for para in about.paras %}
-    <p>{{ para | safe }}</p>
-    {%- endfor %}
-    <p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
-  </div>
-</dialog>
-{%- endif %}
 {% if site.accounts.enabled %}
 {#- Typing it with a friend (release 39, F10): one line, written by
     social/together.js once the account service has answered, and only
@@ -175,13 +150,18 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   <p class="book-details__byline">{{ book.author | authorLinks | safe }}{% if shownYear %} · {{ shownYear }}{% endif %}</p>
   {% endif %}
   {% if book.kind == "story" and book.firstPublished %}<p class="book-details__meta">First published in {{ book.firstPublished }}.</p>{% endif %}
+  {%- if about %}
+  {#- The description is Standard Ebooks' own, in a window of its own: it is
+      read once, and in the sheet it would double the sheet's height. The
+      button sits beside the cover, in room the cover leaves. -#}
+  <button type="button" class="book-details__about-btn" id="book-about-open" data-opens="book-about" aria-haspopup="dialog">About this {{ noun }}</button>
+  {%- endif %}
     </div>
     </div>
     {#- How far it is typed: a thin bar with the share typed (and the read
         mark, engine/reading.js, [hidden] until the script below reads the
         profile), and the counts as small figures beside it. -#}
     <div class="book-details__progress">
-      <div class="book-details__bar" id="book-details-bar" role="progressbar" aria-label="Typed" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="book-details-bar-fill"></span></div>
       <div class="book-details__progress-line">
         <p class="book-details__meta book-details__typed"><strong id="book-progress">0%</strong> typed<span class="book-details__read" id="book-read" hidden> · {% inlineSvg "book-open-check" %}<span>Read</span><button type="button" class="btn btn--icon book-details__read-clear" id="book-read-clear" aria-label="Take the read mark off" data-tip="Take the read mark off. The reader starts this {{ noun }} from the top again.">{% inlineSvg "eraser" %}</button></span></p>
         <p class="book-details__figures">
@@ -210,7 +190,6 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
           <tr id="book-time-page" data-time-row data-time-chars="{{ fp.chars }}" data-time-words="{{ fp.words }}"{% if firstPages == 1 %} hidden{% endif %}><th scope="row">Page</th><td data-time-cell="read"></td><td data-time-cell="type"></td></tr>
         </tbody>
       </table>
-      <p class="book-times__note" data-time-note>Times at <span data-speed-wpm="{{ timeDefaultWpm }}">{{ timeDefaultWpm }} wpm</span>.</p>
     </div>
     {%- if site.accounts.enabled %}
     {#- Popular passages (release 74; plans/boards.md, "Release 74"): the
@@ -245,10 +224,26 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
           details before its sheet opens. -#}
       <li data-signed-in-only><button type="button" class="glist__row" id="book-suggest" data-suggest data-suggest-item='{"kind":"book","id":"{{ book.slug }}"}' data-suggest-name="{{ book.title }}"><span class="glist__icon">{% inlineSvg "hand-heart" %}</span><span class="glist__label">Suggest to a friend</span></button></li>
       {%- endif %}
-      <li><button type="button" class="glist__row glist__row--danger" id="book-reset"><span class="glist__icon">{% inlineSvg "eraser" %}</span><span class="glist__label">Reset progress</span></button></li>
+      <li hidden><button type="button" class="glist__row glist__row--danger" id="book-reset"><span class="glist__icon">{% inlineSvg "eraser" %}</span><span class="glist__label">Reset progress</span></button></li>
     </ul>
   </div>
 </dialog>
+{%- if about %}
+{#- The description (Standard Ebooks' own, CC0), opened from the details so that
+    it opens over them, as the i boxes below do. -#}
+<dialog class="dialog book-about" id="book-about" aria-labelledby="book-about-title">
+  <div class="dialog__head">
+    <h2 class="dialog__title" id="book-about-title">{{ book.title }}</h2>
+    <button type="button" class="dialog__close" aria-label="Close" data-closes>{% inlineSvg "x" %}</button>
+  </div>
+  <div class="dialog__body book-about__body">
+    {%- for para in about.paras %}
+    <p>{{ para | safe }}</p>
+    {%- endfor %}
+    <p class="book-about__credit">From the description in the <a href="{{ book.source.url }}">Standard Ebooks edition</a>, which its makers dedicate to the public domain.</p>
+  </div>
+</dialog>
+{%- endif %}
 {#- The i boxes of the details, beside it so that they open over it
     (components/info-button.css; the owner, December 5, 2026). -#}
 {%- if sourceRights | trim %}
@@ -273,8 +268,8 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     budget). A text in one part has none. -#}
 {%- if book.chapters.length > 1 %}
 {%- set chHead = "Scenes" if book.kind == "play" else ("Parts" if oneOrParts else "Chapters") %}
-<section class="book-chapters" aria-labelledby="book-chapters-title">
-  <h2 class="book-chapters__title" id="book-chapters-title">{{ chHead }}</h2>
+<details class="book-chapters" id="book-chapters">
+  <summary class="book-chapters__sum"><h2 class="book-chapters__title" id="book-chapters-title">{{ chHead }}</h2><span class="book-chapters__chev" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
   <ol class="book-chapters__list" id="book-chapters-list">
     {%- for ch in book.chapters %}{% if loop.index0 < 8 %}
     <li><a href="#ch={{ loop.index0 }}&amp;page=0" data-ch="{{ loop.index0 }}">{% if oneOrParts and ch.title %}{{ ch.title | reading }}{% else %}{{ loop.index }}{% if ch.title %}. {{ ch.title | reading }}{% endif %}{% endif %}</a></li>
@@ -283,7 +278,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   {%- if book.chapters.length > 8 %}
   <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
   {%- endif %}
-</section>
+</details>
 {%- endif %}
 
 <div class="book-reader" data-book="{{ book.slug }}">
@@ -501,8 +496,6 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   const resumeBtn = document.getElementById("book-resume");
   const resetBtn = document.getElementById("book-reset");
   const progressEl = document.getElementById("book-progress");
-  const detailsBar = document.getElementById("book-details-bar");
-  const detailsBarFill = document.getElementById("book-details-bar-fill");
 
   let chapterIx = 0;
   let pageIx = 0;
@@ -587,7 +580,9 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;
-    if (detailsBar) { detailsBar.setAttribute("aria-valuenow", String(totalProgress())); detailsBarFill.style.width = `${totalProgress()}%`; }
+    /* Reset progress is there once there is something to reset (a new
+       visitor's sheet holds one control fewer). */
+    if (resetBtn) resetBtn.closest("li").hidden = !(Object.keys(prog.typed || {}).length > 0 || isRead(null, "book", slug));
     paintHead();
     paintTimes();
     {#- A page painted while a dialog is open (its text arriving late)

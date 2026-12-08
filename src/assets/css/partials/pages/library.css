@@ -20,7 +20,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
   gap:0 clamp(2rem,5vw,4rem);margin-bottom:var(--space-8);
 }
 .book-header__text{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-4);min-width:0;padding-top:var(--space-1)}
-.book-header__title,.book-header__byline,.book-header__about p,.book-header__place{margin:0;max-width:none}
+.book-header__title,.book-header__byline,.book-header__place{margin:0;max-width:none}
 .book-header__title{
   font-family:var(--font-display);font-size:clamp(2.25rem,1.2rem + 2.6vw,3.5rem);font-weight:var(--fw-bold);
   line-height:1.05;letter-spacing:-.02em;text-wrap:balance;
@@ -30,22 +30,11 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 /* The author's name is a control of its own: a full 44 px to press. */
 .book-header__byline a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-2)}
 .book-header__byline a:hover{color:var(--fg-0)}
-/* The description, as prose. */
-.book-header__about{display:flex;flex-direction:column;gap:var(--space-3);max-width:40rem;font-family:var(--font-body);font-size:var(--fs-400);line-height:1.6;color:var(--fg-0)}
-.book-header__credit{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
-.book-header__credit{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2)}
-.book-header__credit a{display:inline-flex;align-items:center;min-height:var(--tap-target);color:var(--fg-2)}
-.book-header__more{
-  display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0;padding:0;
-  border:0;background:none;color:var(--fg-0);font:inherit;font-weight:var(--fw-medium);cursor:pointer;
-  text-decoration:underline;text-underline-offset:3px;
-}
-.book-header__more:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
 /* How much is typed: a thin line, and where typing stopped under it. */
 .book-header__progress{display:flex;flex-direction:column;gap:var(--space-2);width:100%;max-width:32.5rem}
 .book-header__bar{display:block;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
 .book-header__bar > span{display:block;width:0;height:100%;border-radius:2px;background:var(--fg-0)}
-.book-header__place{font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.book-header__place{min-height:1.4em;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-2);font-variant-numeric:tabular-nums}
 /* Continue and Read: two buttons of one width, side by side. */
 
 /* The cover is the button that opens the details; a text without one
@@ -71,12 +60,18 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
   .book-header__progress,.book-header__go{max-width:none}
   .book-header__progress{order:1}
   .book-header__go{order:2}
-  .book-header__about{order:3;margin-top:var(--space-2);text-align:left;font-size:var(--fs-300);line-height:1.55}
 }
 
 /* The chapters: a quiet list, a row each, the one being read marked. */
 .book-chapters{margin-bottom:var(--space-8)}
-.book-chapters__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
+/* Folded until the person has a place in the book (book-chapters.js opens it
+   then): the head then holds what to do, and the list is one press away. */
+.book-chapters__sum{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);min-height:var(--tap-target);cursor:pointer;list-style:none}
+.book-chapters__sum::-webkit-details-marker{display:none}
+.book-chapters__sum:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+.book-chapters__chev{display:inline-flex;color:var(--fg-2);transition:transform var(--t-fast) var(--ease)}
+.book-chapters[open] > .book-chapters__sum .book-chapters__chev{transform:rotate(180deg)}
+.book-chapters__title{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
 .book-chapters__list{max-width:47.5rem;margin:0;padding:0;list-style:none}
 /* A row is its link: the chapter's name, then "Reading" at the right
    on the one being read (pages/book-chapters.js). The board draws a
@@ -103,7 +98,7 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-author__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold)}
 .book-author p{max-width:40rem;margin:0;font-size:var(--fs-300);line-height:1.6;color:var(--fg-1)}
 
-/* The description's dialog, for a long one: its paragraphs in full. */
+/* The description's dialog: its paragraphs in full, opened from the details. */
 @media (min-width:640px){.book-about{width:min(32rem,92vw)}}
 .book-about__body p{margin:0 0 var(--space-3);max-width:none}
 .book-about__credit{color:var(--fg-2);font-size:var(--fs-200)}
@@ -124,23 +119,23 @@ body:has(.book-header) .breadcrumbs__link .icon{display:none}
 .book-details__byline{margin:0 0 var(--space-2);font-size:var(--fs-300);color:var(--fg-0)}
 .book-details__meta,.book-details__credit{margin:0 0 var(--space-1);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);font-variant-numeric:tabular-nums}
 .book-details__meta strong{font-weight:var(--fw-medium);color:var(--fg-1)}
-/* How far it is typed: a thin bar, the share and the read mark under it at
+/* About this book: a plain text button, a full 44 px, beside the cover. */
+.book-details__about-btn{display:inline-flex;align-items:center;min-height:var(--tap-target);margin:0;padding:0;border:0;background:none;color:var(--fg-0);font:inherit;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.book-details__about-btn:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
+/* How far it is typed: the share and the read mark at
    the left, and the counts as two small figures at the right. */
 .book-details__progress{display:flex;flex-direction:column;gap:var(--space-1);margin-bottom:var(--space-3)}
-.book-details__bar{display:block;height:4px;border-radius:2px;background:var(--bg-2);overflow:hidden}
-.book-details__bar > span{display:block;width:0;height:100%;border-radius:2px;background:var(--fg-0)}
 .book-details__progress-line{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:var(--space-1) var(--space-4)}
 .book-details__progress-line p{margin:0}
 .book-details__figures{display:flex;flex-wrap:wrap;gap:0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums}
 .book-details__figure strong{font-weight:var(--fw-medium);color:var(--fg-1)}
-/* The times: a small table, Read and Type, and one quiet line under it. */
+/* The times: a small table, Read and Type. */
 .book-times{margin-bottom:var(--space-2)}
 .book-times__table{width:100%;border-collapse:collapse;font-size:var(--fs-300);font-variant-numeric:tabular-nums}
 .book-times__table th,.book-times__table td{padding:2px var(--space-2) 2px 0;line-height:1.35;text-align:left;font-weight:var(--fw-regular);color:var(--fg-0);vertical-align:baseline;overflow-wrap:anywhere}
 .book-times__table thead th{font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
 .book-times__table tbody th{color:var(--fg-2)}
 .book-times__table tr[hidden]{display:none}
-.book-times__note{margin:2px 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
 /* Popular passages: the title with its i button at the right. */
 .book-details__sechead{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
 .book-details__sechead .glist__title{min-width:0}

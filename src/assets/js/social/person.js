@@ -21,6 +21,7 @@ import { parseServedPicture, markSvg, ownerSvg } from "../og/picture.js";
 import { patchNode, rankFor, flagFor } from "./rank-tag.js";
 import { poleNode, pairSoon } from "./name-flags.js";
 import { gearRoom } from "../og/gear-reach.js";
+import { flagCode } from "../og/flags.js";
 
 /* The rank's patch at the lower left (plans/guerrilla-theme.md,
    "Approvals of 22 November 2026"), over the letter or the picture,
@@ -176,6 +177,12 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true } = {}) {
   let cc = "";
   try { cc = handle ? flagFor(handle) : ""; } catch { cc = ""; }
   if (cc) { poleOf.set(el, cc); el.dataset.poleHandle = String(handle); } else { poleOf.delete(el); delete el.dataset.poleHandle; }
+  /* The flag a person wears is the pole beside the picture (the owner,
+     December 7, 2026: it must not be drawn again, on a second pole,
+     inside the dressed picture). Where a pole is drawn, the flag leaves
+     the gear: no drawing of it, no room kept for it. Where none is (the
+     Depot's and Quarters' previews), the flag stays in the gear. */
+  if (cc && Array.isArray(worn)) worn = worn.filter((id) => !flagCode(id));
   el.dataset.tone = String(tone(handle));
   delete el.dataset.rankPatch;
   /* An id the account service sent, or one already checked by

@@ -7,7 +7,13 @@
    The same drawings as You's head and the header: the picture code of
    social/person.js (what the picture wears included), the rank's
    insignia of social/rank-tag.js and the flag of social/name-flags.js.
-   Loaded only when a card is drawn for a signed-in person. */
+   Loaded only when a card is drawn for a signed-in person.
+
+   Dressed as they dressed themselves (December 7, 2026): a nameplate
+   they wear is drawn in place of the codename and the rank tag, as on
+   You's head (pages/you-head.js), the words kept in the line for a
+   screen reader and the picture given its rank patch (release 252: one
+   insignia, never none). */
 
 import { getActive } from "../profiles.js";
 import { readSessionCache } from "../util/session-cache.js";
@@ -32,17 +38,52 @@ export async function whoLine() {
   disc.className = "disc results__who-pic";
   disc.setAttribute("aria-hidden", "true");
   const rank = tag.rankTag(rankNo);
+  const worn = outfit.myWorn(p);
+  /* The nameplate worn, drawn from its own art (lib/og/outfit-lazy.js),
+     or null: with none, or if it will not load, the line is as it was. */
+  const plateId = worn.find((id) => id.startsWith("nameplate-")) || "";
+  let plate = null;
+  if (plateId) {
+    try {
+      const [lazy, views] = await Promise.all([import("../og/outfit-lazy.js"), import("../og/item-views.js")]);
+      await lazy.loadDepotItems([plateId]);
+      const art = lazy.depotItemArt(plateId);
+      if (art) {
+        plate = document.createElement("span");
+        plate.className = "results__who-plate";
+        plate.setAttribute("aria-hidden", "true");
+        plate.innerHTML = views.nameplateSvg(art, { width: 240, rank: rank ? (rank.querySelector(".rank-tag__name") || rank).textContent.trim() : "", handle, seed: "rw" });
+      }
+    } catch { plate = null; }
+  }
   /* The rank and its insignia follow the codename, so the picture has
-     no patch (release 252: one insignia per person). */
-  person.fillDisc(disc, handle, mine.shownPicture(p), rankNo, outfit.myWorn(p), { patch: !rank });
+     no patch (release 252: one insignia per person); the plate writes
+     the rank's name without its insignia, so the picture shows it then. */
+  person.fillDisc(disc, handle, mine.shownPicture(p), rankNo, worn, { patch: !rank || !!plate });
   const name = document.createElement("b");
   name.className = "results__who-name codename";
   name.textContent = handle;
-  line.append(disc, name);
+  line.append(disc);
+  if (plate) line.append(plate);
+  line.append(name);
   if (rank) { rank.classList.add("results__who-rank"); line.append(rank); }
+  /* With the plate shown, the words stay for a screen reader only. */
+  if (plate) { name.classList.add("visually-hidden"); if (rank) rank.classList.add("visually-hidden"); line.dataset.plate = ""; }
   const flag = flags && flags.flagNode ? flags.flagNode(tag.flagFor(handle)) : null;
   /* With the flag on its pole beside the picture (release 229), the
      flag after the name is for a screen reader only. */
   if (flag) { if (disc.dataset.pole === flag.dataset.flag) flag.dataset.onPole = ""; line.append(flag); }
   return line;
+}
+
+/* Make the plate's words exact once the card is on screen, and again
+   when the fonts have loaded (as You's head does). */
+export function fitWho(root) {
+  const svg = root && root.querySelector ? root.querySelector(".results__who-plate svg") : null;
+  if (!svg) return;
+  import("../og/item-views.js").then((views) => {
+    const fit = () => { if (svg.isConnected) views.fitPlateText(svg); };
+    fit();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit).catch(() => {});
+  }).catch(() => {});
 }

@@ -50,8 +50,13 @@ export async function pressShare(page, { tap = false } = {}) {
 
 export async function openDetails(page) {
   const open = await page.evaluate(() => { const d = document.getElementById("tt-results-details"); return !!d && d.open; });
-  if (open) return;
-  await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-results-details > summary", { timeout: 15000 }).catch(() => {});
-  await page.click("#tt-results-details > summary");
-  await page.waitForFunction(() => document.getElementById("tt-results-details").open, null, { timeout: 5000 }).catch(() => {});
+  if (!open) {
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard]) #tt-results-details > summary", { timeout: 15000 }).catch(() => {});
+    await page.click("#tt-results-details > summary");
+    await page.waitForFunction(() => document.getElementById("tt-results-details").open, null, { timeout: 5000 }).catch(() => {});
+  }
+  /* More about this run is six sections (December 7, 2026); a window under
+     720 px starts them closed, so the helper opens each, as a person
+     reading the card would. */
+  await page.evaluate(() => { for (const s of document.querySelectorAll("#tt-results-details .results__section")) if (!s.open) s.open = true; });
 }

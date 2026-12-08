@@ -15,7 +15,8 @@ description: "Scenes from famous plays, and short plays whole, typed a page at a
 {% import "partials/time.njk" as time %}
 {% set nScenes = 0 %}{% for p in plays %}{% if p.scene %}{% set nScenes = nScenes + 1 %}{% endif %}{% endfor %}
 {% import "partials/apple.njk" as apple %}
-{{ apple.title("Plays", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (nScenes | num) + " scenes from longer plays and " + ((plays.length - nScenes) | num) + " short plays whole, typed a page at a time.", info: { label: "About the plays", guide: "plays", tip: true } }) }}
+{% import "partials/time.njk" as time %}
+{{ apple.title("Plays", { cls: "lc-head ap-kind", back: "Library", backHref: "/menu/library/", lede: (nScenes | num) + " scenes from longer plays and " + ((plays.length - nScenes) | num) + " short plays whole, typed a page at a time.", more: [time.basisText(timeDefaultWpm)], info: { label: "About the plays", guide: "plays", tip: true } }) }}
 {% set authors = [] %}
 {% for p in plays | sort(false, false, "author") %}{% if p.author not in authors %}{% set authors = (authors.push(p.author), authors) %}{% endif %}{% endfor %}
 {% set authorOpts = [] %}{% for a in authors %}{% set authorOpts = (authorOpts.push([a | slugify, a]), authorOpts) %}{% endfor %}
@@ -30,7 +31,7 @@ description: "Scenes from famous plays, and short plays whole, typed a page at a
     { key: "status", label: "How far you are", all: "Started or not", options: [["done", "Typed to the end"], ["started", "Started, not finished"], ["todo", "Not finished"], ["read", "Read in the reader"]] }
   ],
   sorts: [["", "Oldest first", 1], ["year", "Newest first", -1], ["name", "Title, A to Z", 1], ["author", "Author, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]] } %}
-{% call lc.bar(cfg) %}{{ time.basis() }}{% endcall %}
+{{ lc.bar(cfg) }}
 {% set kf = { key: cfg.key, filters: ["by", "kind", "whole", "length", "status"], front: kindFronts.plays, all: "Every play" } %}
 {% include "partials/kind-front.njk" %}
 <div class="lc-results" data-lc-results>
@@ -41,7 +42,7 @@ description: "Scenes from famous plays, and short plays whole, typed a page at a
   <li class="lib-item lc-row" data-id="{{ p.slug }}" data-f-by="{{ p.author | slugify }}" data-f-kind="{{ p.playKind }}" data-f-whole="{{ 'scene' if p.scene else 'whole' }}" data-f-length="{{ 'short' if w < 1000 else ('medium' if w <= 2500 else 'long') }}" data-s-length="{{ w }}" data-s-year="{{ p.yearNum }}" data-s-author="{{ p.author }}" data-more="{{ p.play }} {{ playKinds[p.playKind].one }}{% if p.translator %} {{ p.translator }}{% endif %}">
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ p.permalink }}">{{ p.title }}</a>
-      <p class="lib-item__line">{{ p.author }} · {{ p.year }} · {{ w | num }} words · {{ time.type(p.charCount) }}</p>
+      <p class="lib-item__line">{{ p.author }} · {{ p.year }} · {{ time.type(p.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ p.slug }}" data-total="{{ p.paragraphCount }}"></span>
   </li>

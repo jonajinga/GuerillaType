@@ -300,7 +300,7 @@ if (B) {
     {
       const { ctx, p } = await page(ANSWER);
       const d = await drillsPage(p);
-      chk(d.shown && d.line === "The words people mistype most on this site, in English. A new set comes every Monday.", "with an answer, Drills shows the row, in English", JSON.stringify(d));
+      chk(d.shown && d.line === "This week's most mistyped words, in English.", "with an answer, Drills shows the row, in English", JSON.stringify(d));
       const n = (s) => Number((/^([\d,]+)/.exec(s || "") || [0, "0"])[1].replace(/,/g, ""));
       chk(n(d.count) === n(before) + 1, "and counts it", `${before} -> ${d.count}`);
       const t = await todayPage(p);

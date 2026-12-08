@@ -41,11 +41,9 @@ eleventyComputed:
     <h1 class="corpus-page__title corpus-page__title--text">{{ idiom.text | reading }}</h1>
     {% if idiom.meaning %}<p class="corpus-page__meaning"><span class="visually-hidden">Meaning: </span>{{ idiom.meaning }}</p>{% endif %}
     {# The tags as words, not slugs ("near miss", not "near-miss"); a
-       dialect tag names the idiom's English instead of standing in the
-       list. #}
-    {% set dialect = "American English" if "american-english" in idiom.tags else ("British English" if "british-english" in idiom.tags else "English") %}
+       dialect tag is left out: it names the idiom's English, not its topic. #}
     {% set topics = [] %}{% for t in idiom.tags %}{% if t != "american-english" and t != "british-english" %}{% set topics = (topics.push(t | replace("-", " ")), topics) %}{% endif %}{% endfor %}
-    <p class="corpus-page__byline">{{ dialect }} idiom{% if topics | length %} · {{ topics | join(" · ") }}{% endif %}</p>
+    {%- if topics | length %}<p class="corpus-page__byline">{{ topics | join(" · ") }}</p>{% endif %}
   </header>
 
   {% include "partials/corpus/detail-actions.njk" %}

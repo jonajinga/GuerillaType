@@ -4,7 +4,7 @@
    owner's report of 22 November 2026), or how much is typed when no
    place is kept. The chapters: a quiet list, a row each, eight at a
    time from the one before the chapter being read, which says Reading;
-   Show all draws every one. A row opens its chapter on the page below.
+   Show all draws every one. The list is folded until there is a place. A row opens its chapter on the page below.
    Kept out of the page's inline script, which counts toward a book
    page's 200 KB (check-book-reader). */
 import { readingForm } from "../util/typeset.js";
@@ -87,7 +87,12 @@ export function mountHead({ chapters, unit, parts, pick, warm }) {
   const line = document.getElementById("book-place");
   const total = chapters.reduce((n, c) => n + c.n, 0);
   const list = mountChapters({ list: document.getElementById("book-chapters-list"), all: document.getElementById("book-chapters-all"), chapters, parts, pick, warm });
+  const fold = document.getElementById("book-chapters");
+  let opened = false;
   return (done, place, here) => {
+    /* The list is folded for a new visitor; once there is a place in the
+       book it opens, once, and the person's own folding is left alone. */
+    if (fold && !opened && (done || place)) { opened = true; fold.open = true; }
     /* The bar to the paragraph; in numbers, at least 1% once one is typed. */
     const exact = total > 0 ? Math.min(100, (done / total) * 100) : 0;
     const pct = done ? Math.max(1, Math.round(exact)) : 0;
@@ -97,7 +102,7 @@ export function mountHead({ chapters, unit, parts, pick, warm }) {
     line.textContent = place && !place.next ? `You stopped on page ${place.page + 1}${of}.`
       : place ? `You stopped at the end of ${unit} ${place.ch}.`
       : pct >= 100 ? "Typed to the end."
-      : pct > 0 ? `${pct}% typed.` : "Not typed yet.";
+      : pct > 0 ? `${pct}% typed.` : "";
     list(here);
   };
 }

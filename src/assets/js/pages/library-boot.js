@@ -125,7 +125,7 @@ function start() {
          and how to begin, where the filter's own line would only say no
          book matches. The button is Type until a book is begun. */
       emptyText(state) {
-        return state.f.status === "started" && !state.q.trim() ? "Books you begin show here. Open any book and press Type." : "";
+        return state.f.status === "started" && !state.q.trim() ? "No books started yet." : "";
       },
       onRender(matched, shown, { idle }) {
         if (pager) pager.hidden = !(idle && FROM > 0);

@@ -534,7 +534,7 @@ if (!B) {
       start: document.getElementById("train-start").getAttribute("href"),
     }));
     chk(v.addr === "?view=training" && v.training && v.focus.length === 1 && v.open === 7, "Training draws the keyboard: one focus letter and the seven unlocked of en:qwerty", JSON.stringify(v));
-    chk(/^7 of \d+ letters unlocked; the focus letter is .\. . unlocks when the newest unlocked letter reaches 25\.00 wpm and every unlocked letter 95% accuracy\. A lesson lasts about 45 seconds\.$/.test(v.status) && v.start === "/practice/?mode=letters", "it says where the letters stand and how long a lesson lasts, and Start training opens one", v.status);
+    chk(/^7 of \d+ letters unlocked\. Focus letter: .\.( Next letter in about \d+ lessons\.)?$/.test(v.status) && v.start === "/practice/?mode=letters", "it says where the letters stand and which letter is the focus, and Start training opens one", v.status);
     const c390 = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
     await c390.addInitScript(() => { window.__ls = 0; try { new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__ls += e.value; }).observe({ type: "layout-shift", buffered: true }); } catch {} });
     const q = await c390.newPage();

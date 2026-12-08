@@ -286,7 +286,10 @@ if (B && built) {
   {
     const { ctx, p } = await open("/you/cache/", { width: 390, own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
     await p.waitForTimeout(600);
-    chk(await p.evaluate(() => !!document.querySelector('[data-cache-preview] svg image[data-flag="jp"]')), "Your cache: your picture wears the flag");
+    /* With a pole drawn (accounts), the worn flag is the pole and no second
+       flag is drawn inside the picture (December 7, 2026); with none, it is
+       drawn on the picture. */
+    chk(await p.evaluate((acc) => acc ? !!document.querySelector('[data-cache-preview] .disc__pole[data-flag="jp"]') && !document.querySelector('[data-cache-preview] svg image[data-flag]') : !!document.querySelector('[data-cache-preview] svg image[data-flag="jp"]'), ACC), "Your cache: your picture wears the flag (on its pole with accounts, on the picture without)");
     if (ACC) {
       chk(await p.isChecked("#cache-flag-toggle") && await p.isVisible("#cache-flag-toggle").catch(() => true), "Show my flag beside my codename is there, and on");
       const line = await p.evaluate(async (me) => {
@@ -364,6 +367,102 @@ if (B && built) {
       chk(got.filter((g) => g.shown).every((g) => g.left), `its box and its flag lie left of the picture at every size (${where})`, JSON.stringify(got));
       chk(got.filter((g) => g.shown).every((g) => !g.patch && g.room), `clear of the rank's patch, inside the room the picture takes at its left (${where})`, JSON.stringify(got));
       if (SHOTS) await p.screenshot({ path: join(SHOTS, `flags-pole-${width}-${theme}.png`) });
+      await ctx.close();
+    }
+  }
+  /* One standard for the pole's distance (December 7, 2026; the owner:
+     "the flag placement like that should be standard across the site"):
+     wherever a pole shows, the flag's box stands max(3 px, 9.7% of the
+     picture's width) from its edge, as on You's head, whatever the page
+     or the picture's size. Measured on real pages with their own CSS: You
+     (its head's picture, 120 px), the leaderboards, the practice page's
+     results line, and the rest of the picture classes. */
+  if (ACC) {
+    const places = [
+      ["/you/cache/", [["you head", "you-head__pic", "disc disc--you"], ["picture", "", "disc"], ["big", "", "disc disc--big"]]],
+      ["/leaderboards/", [["leaderboard row", "", "lb__disc"], ["big", "", "disc disc--big"]]],
+      ["/practice/", [["results line", "results__who-line", "disc results__who-pic"], ["huge", "", "disc disc--huge"]]],
+    ];
+    for (const width of [320, 390, 1440]) {
+      const seen = [];
+      for (const [path, kinds] of places) {
+        const { ctx, p } = await open(path, { width, theme: "light", own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+        await p.waitForTimeout(300);
+        const got = await p.evaluate(async ({ me, kinds }) => {
+          const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
+          const person = await import(url);
+          const host = document.createElement("div");
+          host.style.cssText = "position:absolute;left:0;top:0;width:100%;padding:60px 20px 20px 70px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:70px;background:var(--bg-0);z-index:9999";
+          document.body.append(host);
+          const discs = kinds.map(([name, wrap, cls]) => {
+            const w = wrap ? document.createElement("span") : host;
+            if (wrap) { w.className = wrap; host.append(w); }
+            const d = document.createElement("span");
+            d.className = cls;
+            w.append(d);
+            person.fillDisc(d, me, "m:head:grin:teal", 3);
+            return [name, d];
+          });
+          await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+          await new Promise((r) => setTimeout(r, 250));
+          return discs.map(([name, d]) => {
+            const pole = d.querySelector(":scope > .disc__pole");
+            const b = d.getBoundingClientRect();
+            if (!pole || getComputedStyle(pole).display === "none") return { name, px: Math.round(b.width), shown: false };
+            const r = pole.getBoundingClientRect();
+            return { name, px: Math.round(b.width), shown: true, gap: +(b.left - r.right).toFixed(1), want: +Math.max(3, b.width * 0.097).toFixed(1), line: +(b.left - r.left).toFixed(1) };
+          });
+        }, { me: ME, kinds });
+        for (const g of got) seen.push({ path, ...g });
+        await ctx.close();
+      }
+      chk(seen.every((g) => g.shown && Math.abs(g.gap - g.want) <= 1), `the flag's pole stands the same share of the picture's width from its edge in every place (${width} px): ${seen.map((g) => `${g.name} ${g.px} px, ${g.gap} px`).join("; ")}`, JSON.stringify(seen));
+    }
+  }
+  /* A flag a person wears is the pole beside the picture, and only that
+     (the owner, December 7, 2026: "something on this page is overriding
+     the flag placement ... it glitches and resets"). Where a pole is
+     drawn, the dressed picture holds no second flag inside its SVG, and
+     the pole's box does not change when the gear arrives. */
+  if (ACC) {
+    for (const [name, path, wrap, cls, px] of [
+      ["You's head", "/you/cache/", "you-head__pic", "disc disc--you", 120],
+      ["the picture page", "/you/cache/", "", "disc cache-wear__pic", 144],
+    ]) {
+      const { ctx, p } = await open(path, { width: 1440, theme: "light", own: ["flag-cc-jp"], worn: ["flag-cc-jp"] });
+      await p.waitForTimeout(300);
+      const got = await p.evaluate(async ({ me, wrap, cls, px }) => {
+        const url = performance.getEntriesByType("resource").map((e) => e.name).find((u) => /\/assets\/js\/social\/person\.js/.test(u)) || "/assets/js/social/person.js";
+        const person = await import(url);
+        const host = document.createElement("div");
+        host.style.cssText = "position:absolute;left:0;top:0;width:100%;padding:60px 20px 20px 120px;display:flex;background:var(--bg-0);z-index:9999";
+        document.body.append(host);
+        const w = wrap ? document.createElement("span") : host;
+        if (wrap) { w.className = wrap; host.append(w); }
+        const d = document.createElement("span");
+        d.className = cls;
+        w.append(d);
+        /* A picture of the size You's head and the picture page draw it at,
+           whichever page's CSS sizes it. */
+        const size = () => { for (const k of ["width", "height"]) d.style.setProperty(k, px + "px", "important"); };
+        const box = () => {
+          const pole = d.querySelector(":scope > .disc__pole");
+          if (!pole || getComputedStyle(pole).display === "none") return null;
+          const r = pole.getBoundingClientRect(), b = d.getBoundingClientRect();
+          return [r.left - b.left, r.top - b.top, r.width, r.height].map((n) => +n.toFixed(1));
+        };
+        person.fillDisc(d, me, "m:head:grin:teal", 3);
+        size();
+        await new Promise((r) => setTimeout(r, 300));
+        const before = box();
+        person.fillDisc(d, me, "m:head:grin:teal", 3, ["flag-cc-jp", "back-antenna-pennant"]);
+        size();
+        const t0 = Date.now();
+        while (d.dataset.pic !== "outfit" && Date.now() - t0 < 5000) await new Promise((r) => setTimeout(r, 50));
+        await new Promise((r) => setTimeout(r, 300));
+        return { size: Math.round(d.getBoundingClientRect().width), before, after: box(), dressed: d.dataset.pic === "outfit", flagsInside: d.querySelectorAll("svg image[data-flag]").length, poles: d.querySelectorAll(":scope > .disc__pole").length };
+      }, { me: ME, wrap, cls, px });
+      chk(got.size >= 96 && got.dressed && got.flagsInside === 0 && got.poles === 1 && !!got.before && JSON.stringify(got.before) === JSON.stringify(got.after), `${name}: a dressed picture that wears a flag shows it on the pole only, and the pole does not move when the gear arrives`, JSON.stringify(got));
       await ctx.close();
     }
   }

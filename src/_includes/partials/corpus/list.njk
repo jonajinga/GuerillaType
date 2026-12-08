@@ -67,7 +67,7 @@
 {%- set cfg = { key: lib.kind, one: one, many: noun, search: lib.label, placeholder: lib.label, searchId: "corpus-search", countId: "corpus-count", total: items.length,
   filters: filters, sorts: [["", "Default order", 1], ["name", "Name, A to Z", 1], ["length", "Shortest first", 1], ["length-desc", "Longest first", -1], ["recent", "Recently typed", -1]],
   random: { id: "corpus-random", label: lib.random, tip: "Type one picked at random from the ones shown" } } %}
-{% call lc.bar(cfg) %}{% if lib.kind == "poem" or lib.kind == "parable" or lib.kind == "correspondence" or lib.kind == "myth" or lib.kind == "recipe" %}{{ time.basis() }}{% endif %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
+{% call lc.bar(cfg) %}<button type="button" class="lib-summary__link" id="corpus-clear-marks" hidden>Clear all marks</button>{% endcall %}
 {#- A shelf of the fables' pictures, or one poem to start with; the
     idioms go straight to their list (src/_data/kindFronts.js). -#}
 {%- set kfFilters = [] %}{% for fl in filters %}{% set kfFilters = (kfFilters.push(fl.key), kfFilters) %}{% endfor %}
@@ -82,7 +82,7 @@
     <ul class="lib-list{% if lib.kind == "parable" or lib.kind == "myth" %} lib-list--covers lib-list--art{% endif %}">
       {%- for it in items %}
       {%- if lib.kind == "idiom" %}{% set title = it.text %}{% set line = it.meaning %}{% set extra = (it.tags or []) | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
-      {%- elif lib.kind == "proverb" %}{% set title = it.text %}{% set line = "Filed under " + (it.subject or "") | lower %}{% set extra = [it.subject or "", (it.gloss.word + " " + it.gloss.means) if it.gloss else ""] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
+      {%- elif lib.kind == "proverb" %}{% set title = it.text %}{% set line = (it.subject or "") | capitalize %}{% set extra = [it.subject or "", (it.gloss.word + " " + it.gloss.means) if it.gloss else ""] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "" %}
       {%- elif lib.kind == "riddle" %}{% set title = it.text %}{% set line = it.book %}{% set extra = "" %}{% set len = it.text | length %}{% set lenKey = "" %}
       {%- elif lib.kind == "recipe" %}{% set title = it.title %}{% set line = it.chapterTitle %}{% set extra = it.ingredients | join(" ") %}{% set len = it.length %}{% set lenKey = "" %}
       {%- elif lib.kind == "parable" %}{% set title = it.title %}{% set line = (it.source or "") | replace(r/\s*\([^)]*\)\s*$/, "") %}{% set extra = [it.moral or "", (it.tags or []) | join(" ")] | join(" ") %}{% set len = it.text | length %}{% set lenKey = "short" if len < 600 else ("medium" if len < 1500 else "long") %}
@@ -120,7 +120,7 @@
             does not read it. Without a script it shows, and the button
             does not (the style below). -#}
         {%- if lib.kind == "riddle" %}
-        <div class="riddle-reveal"><button type="button" class="riddle-show" data-show-answer aria-expanded="false" aria-controls="answer-{{ it.id }}" aria-describedby="t-{{ it.id }}">Show the answer</button><p class="lib-item__line riddle-answer" id="answer-{{ it.id }}" hidden>The answer: {{ it.answer }}</p></div>
+        <div class="riddle-reveal"><button type="button" class="riddle-show" data-show-answer aria-expanded="false" aria-controls="answer-{{ it.id }}" aria-describedby="t-{{ it.id }}">Show the answer</button><p class="lib-item__line riddle-answer" id="answer-{{ it.id }}" hidden>{{ it.answer }}</p></div>
         {%- endif %}
         {#- A myth, a recipe and a letter have no page of their own: Read
             opens them in the reader (release 281), as a song's does. -#}

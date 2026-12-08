@@ -2,11 +2,11 @@
   "page": "/read/?book=pinocchio",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 66, "first": 11, "screens": 4.5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 11, "screens": 3.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 66, "first": 9, "screens": 4.5, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 95, "first": 9, "screens": 3.5 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 74, "first": 13, "screens": 4.6, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 108, "first": 13, "screens": 3.5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 72, "first": 10, "screens": 4.6, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 106, "first": 10, "screens": 3.5 }
   }
 }

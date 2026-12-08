@@ -888,24 +888,25 @@ if (B && built) {
         if (!el) return null;
         const mid = (r) => (r.left + r.right) / 2;
         const card = document.querySelector("#tt-results .results__head").getBoundingClientRect();
-        const stage = el.querySelector(".drop__stage"), crate = el.querySelector(".drop__crate"), pill = el.querySelector(".drop__pill");
+        const stage = el.querySelector(".drop__stage"), crate = el.querySelector(".drop__crate");
         const side = document.querySelector("#tt-results .results__side, #tt-results .results__title");
         const said = el.querySelector(".sr-only");
         return {
           said: said && said.textContent, words: el.textContent.replace(said ? said.textContent : "", "").replace(/\s+/g, " ").trim(),
           open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, hidden: stage.getAttribute("aria-hidden"),
           plane: !!el.querySelector("svg.drop__plane"), links: el.querySelectorAll("a, button").length,
-          axis: [mid(card), mid(crate.getBoundingClientRect()), mid(pill.getBoundingClientRect())].map((x) => Math.round(x)),
+          axis: [mid(card), mid(crate.getBoundingClientRect())].map((x) => Math.round(x)),
+          pill: !!el.querySelector(".drop__pill"), earned: (() => { const l = document.getElementById("tt-coins"); return l ? Number(l.dataset.coins) : 0; })(),
           clear: !side || side.getBoundingClientRect().bottom <= stage.getBoundingClientRect().top + 1,
-          h: Math.round(stage.getBoundingClientRect().height), coinName: (pill.querySelector('svg[role="img"]') || { getAttribute: () => "" }).getAttribute("aria-label"),
+          h: Math.round(stage.getBoundingClientRect().height),
           kept: day.length, n: getActive().depot.drops[day[0]].n, balance: d.ledgerOf(getActive()).drops.length,
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       });
-      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === `+${drop.coins}` && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.hidden === "true" && drop.plane && !drop.links && drop.coinName === "GuerillaCoin",
-        `the card (${theme}, ${width} px): a supply drop shows the coin and "+N", says one sentence to a screen reader, and keeps its coins once`, JSON.stringify(drop));
-      chk(drop && Math.abs(drop.axis[0] - drop.axis[1]) <= 1 && Math.abs(drop.axis[0] - drop.axis[2]) <= 1 && drop.clear && drop.h === stageAt && drop.h > 0 && !drop.wide,
-        `the crate and the coin on the card's axis, under the numbers, the stage's height held from the start`, JSON.stringify(drop));
+      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === "" && !drop.pill && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.earned >= drop.coins && drop.hidden === "true" && drop.plane && !drop.links,
+        `the card (${theme}, ${width} px): a supply drop shows no figure of its own (its coins are in the earned line), says one sentence to a screen reader, and keeps its coins once`, JSON.stringify(drop));
+      chk(drop && Math.abs(drop.axis[0] - drop.axis[1]) <= 1 && drop.clear && drop.h === stageAt && drop.h > 0 && !drop.wide,
+        `the crate on the card's axis, under the numbers, the stage's height held from the start`, JSON.stringify(drop));
       chk(drop && drop.open === "true" && drop.animated === !reduced, reduced ? "with reduced motion the crate is drawn open with the coin, and nothing moves" : "the drop ends open, with the coin out", JSON.stringify(drop));
       /* Release 201: a run that raised the coin balance in other ways too
          shows the coin line, "+N" and why, for the rest; a drop alone
@@ -916,8 +917,8 @@ if (B && built) {
         const img = el.querySelector('svg[role="img"]');
         return { text: el.textContent.replace(/\s+/g, " ").trim(), name: img && img.getAttribute("aria-label"), animated: !!window.__ttCoinAnimated, opacity: el.style.opacity, n: Number(el.dataset.coins) };
       });
-      chk(!coin || (/^\+[\d,]+ for ((today's|this week's|this month's|this year's)( and (this week's|this month's|this year's))? missions?|this week's campaign|an achievement|[\d,]+ achievements)((, | and |, and )(this week's campaign|an achievement|[\d,]+ achievements))*$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.opacity === ""),
-        "no coin line says \"from a drop\": the crate holds those coins, and the line names every other kind that paid (release 243)", JSON.stringify(coin));
+      chk(!!coin && /^Earned (1 coin|[\d,]+ coins)((, | and |, and )[\d,]+ (XP|service points?|achievements?))*\.$/.test(coin.text) && coin.name === "GuerillaCoin" && coin.opacity === "" && !/from a drop/.test(coin.text),
+        "the one earned line counts the drop's coins with the rest, in words that say what was earned (December 7, 2026)", JSON.stringify(coin));
       await shot(p, `drop-${width}-${theme}${reduced ? "-reduced" : ""}`);
       if (reduced && width === 390) {
         /* A second good run the same day brings none. */

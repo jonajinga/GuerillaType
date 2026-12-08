@@ -212,9 +212,11 @@ On the results card a new best says what it beat: "New personal best" and then "
 
 <details class="article-more"><summary>How to read the charts</summary>
 
+What a run earned is one line under the card's numbers: "Earned 34 coins, 48 XP, 12 service points, and 2 achievements." Each part shows only when the run earned some, and a run that earned nothing has no line. Pressing the line opens More about this run at Earned, which lists the coins and where they came from, the XP, the service points and the achievements. More about this run has six sections: **Earned**, **Words**, **Chart**, **Keys**, **Compared with you** and **This run**. Each opens and closes on its own, and they start closed, and the card remembers which you open. Settings, under After a run, can hide any of them.{% if site.accounts.enabled %} When you are signed in, the card's first line is you, as you dressed yourself: your picture with what it wears, your flag, and the nameplate you wear, if any, in place of the plain codename and rank.{% endif %}
+
 The results card draws your speed second by second. The solid line is net speed so far. The dashed line is the raw pace of each second. A cross marks a second with a wrong key. Hover, touch or focus the chart and use the arrow keys to read a second.
 
-Under Details you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct. When you fixed any wrong keys, the line adds how many, so every wrong key in your accuracy is there.
+Under Words, in More about this run, you will find a chart of each word's speed, and then each word tinted by its speed. A wavy underline means a wrong key landed in the word, and the line beneath says what you typed. The character line counts correct, incorrect, extra and missed characters as the text stood when the run ended. A letter you backspaced and fixed counts once, as correct. When you fixed any wrong keys, the line adds how many, so every wrong key in your accuracy is there.
 
 </details>
 

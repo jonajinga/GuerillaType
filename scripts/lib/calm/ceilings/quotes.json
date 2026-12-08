@@ -2,11 +2,11 @@
   "page": "/quotes/",
   "final": true,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 17, "screens": 41.8, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 78, "first": 20, "screens": 20.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 47, "first": 14, "screens": 41.8, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 74, "first": 18, "screens": 20.8 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 54, "first": 19, "screens": 41.8, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 89, "first": 22, "screens": 20.8 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 50, "first": 15, "screens": 41.8, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 85, "first": 19, "screens": 20.8 }
   }
 }

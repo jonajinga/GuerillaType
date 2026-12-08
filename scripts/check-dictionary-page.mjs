@@ -273,7 +273,7 @@ for (const [W, H] of SIZES) {
   await p.keyboard.press("Enter");
   await p.waitForFunction(() => document.querySelector(".dict-row[data-id^='z']"), null, { timeout: 10000 }).catch(() => {});
   await settle(p);
-  const focusZ = await p.evaluate(() => ({ id: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : "", after: document.getElementById("dict-after").hidden, status: document.getElementById("dict-status").textContent }));
+  const focusZ = await p.evaluate(() => ({ id: document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.id : "", after: document.getElementById("dict-after").hidden, status: document.getElementById("dict-live").textContent }));
   chk(focusZ.id === firstOf("z"), "C. Enter on Show more loads Z and moves the focus to its first entry", JSON.stringify(focusZ));
   const zn = await p.evaluate(() => document.querySelectorAll(".dict-row[data-id^='z']").length);
   chk(zn > 0 && zn <= azIds("z", 0).length && new RegExp(`^${zn.toLocaleString("en-US")} more (entries|entry) shown\\.$`).test(focusZ.status), "C. and says how many more show", `${focusZ.status} (${zn} drawn)`);

@@ -28,6 +28,9 @@
                         gives `info` (scripts/check-voice.mjs, L); one
                         whose button opens a sheet of its own (`opens`)
                         writes the lede in that sheet itself.
+      more              a list of lines (markup allowed) that follow the lede
+                        in the same window: a note on how the page works that
+                        would otherwise stand on the page
       id, tag, cls      the heading's id, "h1" (default) or "h2", and more
                         classes for the header
       tabindex          true: the heading takes focus (-1) }
@@ -47,7 +50,7 @@
   {%- endif %}
 </header>
 {%- if o.lede and o.info and not o.info.opens %}
-{% infoSheet "page-about", o.info.label, o.info.guide %}<p class="info-sheet__lede">{{ o.lede }}</p>{% endinfoSheet %}
+{% infoSheet "page-about", o.info.label, o.info.guide %}<p class="info-sheet__lede">{{ o.lede }}</p>{% for m in o.more %}<p>{{ m | safe }}</p>{% endfor %}{% endinfoSheet %}
 {%- endif %}
 {% endmacro %}
 

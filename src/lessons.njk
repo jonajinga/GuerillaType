@@ -27,12 +27,10 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 <script>(function(){try{var v=new URLSearchParams(location.search).get("view")||localStorage.getItem("tt:learn-view");if(v==="training"){document.documentElement.setAttribute("data-learn","training");}}catch(e){}})();</script>
 
 <section class="learn-training" data-learn-view="training" aria-labelledby="train-title">
-  <h2 id="train-title">Training</h2>
-  <p class="learn-training__lede">Training builds each lesson from your own letters. You start with six, and the next unlocks when the newest one reaches your target speed and every unlocked letter your target accuracy. The letter you are least sure of, the focus letter, is in every word.</p>
-  <p class="learn-training__status" id="train-status" role="status">Your letters show here.</p>
+  <h2 id="train-title" class="visually-hidden">Training</h2>
+  <p class="learn-training__status" id="train-status" role="status"></p>
   <div class="train-map" id="train-map" aria-hidden="true"></div>
-  <p class="train-map__key" aria-hidden="true"><span class="train-map__sample train-map__sample--focus">a</span> focus letter <span class="train-map__sample">a</span> unlocked, with its confidence <span class="train-map__sample train-map__sample--locked">a</span> still locked</p>
-  <p class="learn-training__actions"><a class="btn btn--primary" id="train-start" href="/practice/?mode=letters">Start training</a> <a class="btn" href="/settings/#letters">Target and lesson length</a></p>
+  <p class="learn-training__actions"><a class="btn btn--primary" id="train-start" href="/practice/?mode=letters">Start training</a></p>
 </section>
 <div data-learn-view="course">
 {# On a layout in another script (Arabic, Hebrew, Cyrillic, Greek), the
@@ -41,7 +39,7 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
    14 November 2026; pages/learn-training.js, engine/letters.js
    courseTypes). #}
 <div class="course-latin" id="course-latin" hidden>
-  <p id="course-latin-line">These lessons are for Latin keyboards, so on your layout, Training is the way to learn.</p>
+  <p id="course-latin-line">The course is for Latin keyboards, so use Training.</p>
   <p><a class="btn btn--primary" href="/practice/?mode=letters">Start training</a></p>
 </div>
 
@@ -59,17 +57,16 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
 {%- set first = L.rows[0] %}
 <div class="learn-front">
   <section class="next-hero" id="next-lesson" aria-labelledby="next-lesson-title">
-    <p class="next-hero__eyebrow" id="next-lesson-label">Start here</p>
+    <p class="next-hero__eyebrow" id="next-lesson-label"></p>
     <h2 class="next-hero__title" id="next-lesson-title">{{ first.name }}</h2>
     <p class="next-hero__line" id="next-lesson-line">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</p>
     <div class="next-hero__bar" aria-hidden="true"><span class="next-hero__fill" id="next-lesson-fill"></span></div>
     <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Type</a>
   </section>
-  <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills</a> <span class="learn-front__line">Short drills, from one key to whole words.</span></p>
+  <p class="learn-front__more"><a class="learn-front__link" href="/drills/">Drills</a></p>
 </div>
 <div class="learn-all-head">
   <h2 class="learn-all" id="every-lesson">The course</h2>
-  <p class="learn-all__count">{{ L.groups.length }} stages, {{ L.rows.length | num }} lessons</p>
 </div>
 
 {# The lessons in course order, stage by stage (src/_data/lessonStages.js,
@@ -138,7 +135,6 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
    The list is drawn from this browser's storage. #}
 <section class="lessons-stage lc-group" id="user-lessons-stage" hidden>
   <h2 class="lc-group__title">Your custom lessons</h2>
-  <p class="lc-group__desc">Pin one of <a href="/custom/">your texts</a> to make it appear here.</p>
   <ul class="lib-list lc-list" id="user-lessons-grid"></ul>
 </section>
 
@@ -151,6 +147,7 @@ if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").t
 {% infoSheet "lessons-about", "About the lessons", "lessons" %}
 <p class="info-sheet__lede">New to touch typing? <a href="/guide/#new-to-touch-typing">Start with the Field Manual</a>.</p>
 <dl class="lessons-about lc-about">
+  <div class="lessons-about__item lc-about__item"><dt>Training</dt><dd>Training builds each lesson from your own letters. You start with six, and the next unlocks when the newest one reaches your target speed and every unlocked letter your target accuracy. The letter you are least sure of, the focus letter, is in every word. A lesson lasts as long as you set. Set the targets and the length in <a href="/settings/#letters">Settings</a>. On the map, the focus letter has a thick outline, an unlocked letter shows how sure you are of it, and a letter still locked is hatched.</dd></div>
   {%- for g in L.groups %}{% if g.desc %}
   <div class="lessons-about__item lc-about__item"><dt>{{ g.label }}</dt><dd>{{ g.desc }}</dd></div>
   {%- endif %}{% endfor %}
