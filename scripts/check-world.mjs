@@ -202,7 +202,7 @@ chk(layout.length === COUNT, `the gate's layout holds ${COUNT} things`, `${layou
 /* ---- the test page, served with the site behind it ---- */
 const pageOf = (theme) => {
   const ids = [...new Set(layout.map((e) => e.id).concat("world-walker"))];
-  const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/shell/${cat.shells[KIND][STEP]}-v${VIEW}.json`, ...ids.map((id) => `/assets/world/baked/things/v${VIEW}/${id}.json`)];
+  const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/shell/${cat.shells[KIND][STEP]}.txt`, ...ids.map((id) => `/assets/world/baked/things/${id}.txt`)];
   const mods = ["scene.js", "paint.js", "grid.js", "walker.js"].map((f) => `<link rel="modulepreload" href="/assets/js/world/${f}">`);
   const cfg = JSON.stringify({ kind: KIND, step: STEP, view: VIEW, layout, walker }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>World test page</title>
@@ -214,7 +214,7 @@ ${mods.join("\n")}
 <script type="application/json" id="world-config">${cfg}</script>
 <script type="module" src="/world-gate/page.js"></script></body></html>`;
 };
-const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon" };
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json; charset=utf-8", ".txt": "text/plain; charset=utf-8", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".ico": "image/x-icon" };
 const server = createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x"), p = decodeURIComponent(u.pathname);

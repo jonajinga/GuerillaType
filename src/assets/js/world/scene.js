@@ -4,8 +4,8 @@
    one sheet, and laid in the kit's topological order. The walker is drawn between two layers, what is behind it and what is
    in front, and only those layers are painted again when it passes something.
 
-   Everything comes baked by the build (scripts/world-bake.mjs): the catalog, the shell of the step in the view, one file for
-   each thing in the view. The page paints them (paint.js) and runs none of the art's geometry. The room the walker stands in
+   Everything comes baked by the build (scripts/world-bake.mjs): the catalog, the shell of the kind's step, and one file for
+   each thing, each with all four views in it. The page paints them (paint.js) and runs none of the art's geometry. The room the walker stands in
    is painted first; the rest follows while the page is idle.
 
    openScene(opts) returns the scene: ready (the first paint), done (every thing painted), hitAt (a press, front to back by
@@ -21,14 +21,27 @@ import { skyAt, sunTimes } from "../quarters/sky.js";
 
 export const WALKER_ID = "world-walker";
 const now = () => performance.now();
-const getJson = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r.json(); });
+const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r; });
+const getJson = (url) => get(url).then((r) => r.json());
+/* a baked thing or shell: four lines, one for each view; only the view shown is parsed, when it is first needed */
+const getViews = (url) => get(url).then((r) => r.text()).then((text) => {
+  const lines = text.split("\n"), parsed = [];
+  return { view: (v) => parsed[v] || (parsed[v] = JSON.parse(lines[v])) };
+});
 
+/* The files of the baked drawings: a page lists them in <link rel="preload" as="fetch" crossorigin> so they are asked for
+   at once (plans/world.md, decision 1). Each holds every view, so a turn fetches nothing. */
+export const bakedUrls = (base, cat, { kind, step, ids = [] }) => ({
+  catalog: `${base}catalog.json`,
+  shell: cat ? `${base}shell/${cat.shells[kind][step]}.txt` : null,
+  things: ids.map((id) => `${base}things/${id}.txt`),
+});
 /* The files a scene needs, asked for at once; a page that knows its room early can call this before its modules load are
    done, and pass the result to openScene as early. */
-export function fetchBaked(base, { kind, step, view, ids = [], catalog = null }) {
+export function fetchBaked(base, { kind, step, ids = [], catalog = null }) {
   const cat = catalog || getJson(`${base}catalog.json`);
-  const shell = Promise.resolve(cat).then((c) => getJson(`${base}shell/${c.shells[kind][step]}-v${view}.json`));
-  const things = new Map(ids.map((id) => [id, getJson(`${base}things/v${view}/${id}.json`)]));
+  const shell = Promise.resolve(cat).then((c) => getViews(bakedUrls(base, c, { kind, step }).shell));
+  const things = new Map(ids.map((id) => [id, getViews(`${base}things/${id}.txt`)]));
   return { catalog: cat, shell, things };
 }
 
@@ -59,7 +72,7 @@ export async function openScene(o) {
   let mode = o.mode === "dark" ? "dark" : "light", time = o.time || "day";
   const dpr = window.devicePixelRatio || 1;
   const ids = [...new Set(layout.map((e) => e.id).concat(WALKER_ID))];
-  const early = o.early || fetchBaked(base, { kind, step, view, ids });
+  const early = o.early || fetchBaked(base, { kind, step, ids });
   const cat = await early.catalog;
   t.catalog = now() - t.start;
   const grid = cat.grids[step], { W, D } = originOf(step);
@@ -103,7 +116,7 @@ export async function openScene(o) {
   /* ---- where each thing stands, and its picture's file ---- */
   const files = new Map();
   for (const [id, p] of early.things || []) files.set(id, p);
-  for (const id of ids) if (!files.has(id)) files.set(id, getJson(`${base}things/v${view}/${id}.json`));
+  for (const id of ids) if (!files.has(id)) files.set(id, getViews(`${base}things/${id}.txt`));
   const items = [];
   for (const e of layout) {
     const th = cat.things[e.id];
@@ -124,7 +137,7 @@ export async function openScene(o) {
     const key = `${id}|${r}`;
     let e = pics.get(key);
     if (!e) {
-      const f = loaded.get(id), p = f && f.p[r];
+      const f = loaded.get(id) && loaded.get(id).view(view), p = f && f.p[r];
       if (!p) return null;
       const b = decode(p, f.t, { k, weights: cat.weights, ns: "t:" });
       e = { key, b, ox: b.vx, oy: b.vy, flat: !!p.f, bmp: null, src: null };
@@ -205,7 +218,8 @@ export async function openScene(o) {
 
   /* ---- the first paint: the shell, its front walls, the walker's room ---- */
   const firstIds = [...new Set(items.filter(first).map((it) => it.id).concat(WALKER_ID))];
-  const [sh] = await Promise.all([early.shell, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
+  const [shAll] = await Promise.all([early.shell, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
+  const sh = shAll.view(view);
   t.fetched = now() - t.start;
   shell = { ...sh, b: decode(sh.shell, sh.t, { k, weights: cat.weights, ns: "s:" }) };
   paintShell();

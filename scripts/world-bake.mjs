@@ -9,8 +9,15 @@
      catalog.json                  the things (sizes, footprints in half-unit squares, floor or wall, the box each draws
                                    in), the grid of each step (src/assets/js/world/grid.js), which shell file each kind's
                                    step uses, the line weights, and the theme's own values (light and dark) the page needs
-     things/v<view>/<id>.json      one file for each thing and view: { t: tokens, p: { <facing>: picture } }
-     shell/<step>-<kind>-v<view>.json   the shell of a step in a view, its front walls, and its wallpaper's and flooring's tiles
+     things/<id>.txt               one file for each thing, all four views in it, so the page turns the view with no fetch:
+                                   four lines, line v the JSON of view v, { t: tokens, p: { <facing>: picture } }
+     shell/<step>-<wall>-<floor>.txt   the shell of a kind's step, four lines in the same way, each { t, frame, shell, walls,
+                                   patterns, tiles, sky }: its front walls, and its wallpaper's and flooring's tiles
+   A view is a line of its own so the page parses only the view it shows, and the others only when it turns.
+
+   Files are packed so for a reason: Cloudflare Pages takes at most 20,000 files in a deployment, and the site is near it
+   (scripts/check-quarters-quick.mjs guards the count). A kind's five steps in one file would be about 80 KB compressed,
+   so a shell file holds one step.
 
    The output depends only on the art and on this bake, so it is kept in .cache/world-bake/<hash of those sources>/ and a
    build with no change to them copies it and computes nothing. The bake is never committed.
@@ -67,7 +74,7 @@ export async function bake(dir) {
 
   const S = 32, SQ = G.SQ, t0 = Date.now();
   mkdirSync(join(dir, "shell"), { recursive: true });
-  for (const v of [0, 1, 2, 3]) mkdirSync(join(dir, "things", `v${v}`), { recursive: true });
+  mkdirSync(join(dir, "things"), { recursive: true });
   const GLOWS = /^var\(--(?:vb-glow|q-lamp-pool|vb-shadow)\)$/;
   /* a glow, a lamp's pool or a soft shadow is painted with no outline, as the house's own SVG has them */
   const unlined = (b) => { for (const e of b.out) if (e.kind === "f" && e.stroke === undefined && !e.op && GLOWS.test(e.fill)) e.stroke = "none"; return b; };
@@ -92,6 +99,7 @@ export async function bake(dir) {
     if (!spec || typeof spec.draw !== "function") { failed.push([id, "no draw()"]); continue; }
     try {
       let under = false, drawn = null;
+      const views = [];
       for (const view of [0, 1, 2, 3]) {
         const tb = table(), p = {};
         for (const r of [0, 1, 2, 3]) {
@@ -104,8 +112,9 @@ export async function bake(dir) {
           const n = W.countPaths(b); paths.things += n; if (n > paths.thingMax) { paths.thingMax = n; paths.thingMaxId = id; }
           p[r] = W.encode(b, P(0, 0, 0, view, S, { W: W5, D: D5, ox: 0, oy: 0 }), tb.tok);
         }
-        writeFileSync(join(dir, "things", `v${view}`, `${id}.json`), JSON.stringify({ t: tb.list, p }));
+        views.push({ t: tb.list, p });
       }
+      writeFileSync(join(dir, "things", `${id}.txt`), views.map((v) => JSON.stringify(v)).join("\n"));
       const on = onOf(id, spec), wd = [spec.w, spec.d].map((v) => Math.round(v * 1000) / 1000);
       const e = { name: spec.name || id, w: wd[0], d: wd[1], h: Math.round((spec.h || 1) * 1000) / 1000, on, size: G.footprint({ w: wd[0], d: wd[1] }, 0), box: drawn };
       if (under) e.under = true;
@@ -156,7 +165,7 @@ export async function bake(dir) {
       shells[kind][step] = name;
       if (shellFiles.has(name)) continue;
       shellFiles.add(name);
-      const { W: Wd, D: Dd } = originOf(step), rooms = roomsOf(step);
+      const { W: Wd, D: Dd } = originOf(step), rooms = roomsOf(step), views = [];
       for (const view of [0, 1, 2, 3]) {
         const sc = buildRoom(st.id, { view, mode: "inside", things: false }), defs = [];
         if (inside.wall && !st.tent) defs.push(finishScene(sc, { view, S, wall: inside.wall, pre: "hw" }));
@@ -189,8 +198,9 @@ export async function bake(dir) {
           for (const g of inner.replace(PAT, "").matchAll(/<g id="([^"]+)">(.*?)<\/g>/g)) tiles[g[1]] = tilePaths(g[2], g[1]);
         }
         const fr = houseFrame(step, view, S).map((v) => Math.round(v * 100) / 100);
-        writeFileSync(join(dir, "shell", `${name}-v${view}.json`), JSON.stringify({ t: tb.list, frame: fr, shell, walls, patterns, tiles, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"] }));
+        views.push({ t: tb.list, frame: fr, shell, walls, patterns, tiles, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"] });
       }
+      writeFileSync(join(dir, "shell", `${name}.txt`), views.map((v) => JSON.stringify(v)).join("\n"));
     }
   }
 
@@ -205,7 +215,7 @@ export async function bake(dir) {
   };
   writeFileSync(join(dir, "catalog.json"), JSON.stringify(catalog));
   if (failed.length) throw new Error(`world-bake: ${failed.length} things failed: ${failed.map(([id, e]) => `${id}: ${e}`).join("; ")}`);
-  return { things: Object.keys(things).length, shells: shellFiles.size * 4, ms: Date.now() - t0, paths };
+  return { things: Object.keys(things).length, shells: shellFiles.size, ms: Date.now() - t0, paths };
 }
 
 /* the size of a folder, raw, in bytes, and how many files */

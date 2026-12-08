@@ -9,17 +9,23 @@
      Grid         the catalog's grid is the grid the art makes now
    For each thing, in each view and facing:
      Footprint    its baked picture stays inside the box of its footprint squares, up to its height, give or take MARGIN
+   Files:
+     The bake     at most BAKED_MAX files
+     The site     fewer than SITE_MAX files in the built site, when there is one: Cloudflare Pages takes at most 20,000 files
+                  in a deployment, and every new building and kind needs room under that
    Shape counts:
      Paths        a thing's picture and a shell's have at most CEILING paths (the measured worst and a fifth more)
 
    Usage: node scripts/check-quarters-quick.mjs [--kind=field] [--step=5] [--report]   (npm run quarters-quick)
           --report prints each measure's worst, to set the ceilings from. */
 
-import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { registerArt } from "./lib/world-node.mjs";
 import { ensureBaked } from "./world-bake.mjs";
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : null; };
 const REPORT = process.argv.includes("--report");
 /* how far, in world units, a picture may reach past its footprint's box: an outline's width and a soft edge, and the shadow a
@@ -27,6 +33,11 @@ const REPORT = process.argv.includes("--report");
 const MARGIN = 0.25, CAST = 0.1;
 /* the most paths a picture may have: the worst measured on December 8, 2026 (a thing 294, a shell 559) and a fifth more */
 const CEILING = { thing: 353, shell: 671 };
+
+/* the bake's files: one for each thing and each kind's step, and the catalog (December 8, 2026: 181), with room to grow */
+const BAKED_MAX = 200;
+/* the built site's files: under Cloudflare Pages' 20,000 a deployment, with a margin */
+const SITE_MAX = 19000;
 
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, REPORT ? 4000 : 400) : ""}`); if (ok) pass++; else fail++; };
@@ -92,10 +103,13 @@ console.log("\nThings");
 const ORIGIN = { W: 5, D: 4, ox: 0, oy: 0 };
 let worstOver = 0, worstOverId = "", worstPast = -Infinity, worstThing = 0, worstThingId = "", pics = 0;
 const over = [];
+/* a baked file: a line of JSON for each view */
+const views = (f) => readFileSync(f, "utf8").split("\n").map((l) => JSON.parse(l));
+const thingFiles = readdirSync(join(dir, "things")).map((f) => [f.replace(/\.txt$/, ""), { v: views(join(dir, "things", f)) }]);
 for (const view of [0, 1, 2, 3]) {
   const anchor = P(0, 0, 0, view, cat.S, ORIGIN);
-  for (const f of readdirSync(join(dir, "things", `v${view}`))) {
-    const id = f.replace(/\.json$/, ""), t = cat.things[id], file = JSON.parse(readFileSync(join(dir, "things", `v${view}`, f), "utf8"));
+  for (const [id, all] of thingFiles) {
+    const t = cat.things[id], file = all.v[view];
     for (const [r, p] of Object.entries(file.p)) {
       pics++;
       const n = pathsOf(p);
@@ -125,12 +139,25 @@ let worstShell = 0, worstShellId = "", shells = 0;
 const names = new Set();
 for (const k of kinds) for (const step of steps) names.add(cat.shells[k][step]);
 for (const name of names) for (const view of [0, 1, 2, 3]) {
-  const sh = JSON.parse(readFileSync(join(dir, "shell", `${name}-v${view}.json`), "utf8"));
+  const sh = views(join(dir, "shell", `${name}.txt`))[view];
   const n = pathsOf(sh.shell) + sh.walls.reduce((m, w) => m + pathsOf(w.p), 0);
   shells++;
   if (n > worstShell) { worstShell = n; worstShellId = `${name} view ${view}`; }
 }
 chk(worstShell <= CEILING.shell, `a shell has at most ${CEILING.shell} paths`, `${shells} shells, the most ${worstShell} (${worstShellId})`);
+/* ---- the bake's files, and the built site's ---- */
+console.log("\nFiles");
+const filesIn = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? filesIn(join(d, e.name)) : 1), 0);
+const baked = filesIn(dir);
+chk(baked <= BAKED_MAX, `the bake is at most ${BAKED_MAX} files`, `${baked} files`);
+/* Cloudflare Pages takes at most 20,000 files in one deployment (scripts/check-standard-ebooks.mjs, FILE_LIMIT). The site is
+   held to SITE_MAX, so every new building and kind has room under it. */
+const SITE = join(ROOT, "_site");
+if (existsSync(join(SITE, "index.html"))) {
+  const n = filesIn(SITE);
+  chk(n < SITE_MAX, `the built site has fewer than ${SITE_MAX.toLocaleString("en-US")} files (Cloudflare Pages takes 20,000 in a deployment)`, `${n.toLocaleString("en-US")} files`);
+} else console.log("  (the built site's file count skipped: there is no _site. Run npm run build to check it.)");
+
 if (REPORT) console.log(`\nworst: footprint ${worstOver.toFixed(3)} (${worstOverId}), thing paths ${worstThing} (${worstThingId}), shell paths ${worstShell} (${worstShellId})`);
 console.log(`\n${pass} passed, ${fail} failed  (${Date.now() - t0} ms)`);
 process.exit(fail ? 1 : 0);
