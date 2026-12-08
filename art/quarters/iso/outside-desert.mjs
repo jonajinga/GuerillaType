@@ -20,7 +20,7 @@ import { leafOf } from "./hero.mjs";
 import { isoThings } from "./outside-things.mjs";
 import { CTX, begin, addMark, lantern } from "./outside-17-lib.mjs";
 import { prism, archPts, lathe, palm, fb, pennant, flagOn, WIN } from "./outside-18-lib.mjs";
-export { render } from "./outside-18-lib.mjs";
+export * from "./outside-18-lib.mjs";
 
 export const W = 12, D = 8.5;
 
@@ -102,7 +102,7 @@ function tent(sc, has, step) {
     box(x0 - 0.35, ym - 0.04, rh - 0.04, x1 - x0 + 0.7, 0.08, 0.08, "wood"),
     box(x0 - 0.1, y1 + 0.35, 0, 0.06, 0.06, 0.12, "woodDark"), box(x1, y1 + 0.35, 0, 0.06, 0.06, 0.12, "woodDark"), box(x0 - 0.1, y0 - 0.4, 0, 0.06, 0.06, 0.12, "woodDark"), box(x1, y0 - 0.4, 0, 0.06, 0.06, 0.12, "woodDark"),
   ], { id: "tent-g" }));
-  S.push(...(step <= 3 ? flagOn : pennant)(x0 - 0.3, ym, rh - 0.04, 0.5, "red", 0.9));
+  S.push(...pennant(x0 - 0.3, ym, rh - 0.04, 0.5, "red", 0.9));
   /* the Door place at the tent: two door poles and a lintel round the flap, drawn only when a door thing is placed */
   if (has.door) S.push(group([box(x1 - 0.02, ym - 0.62, 0, 0.1, 0.1, 1.25, "woodDark"), box(x1 - 0.02, ym + 0.52, 0, 0.1, 0.1, 1.25, "woodDark"), box(x1 - 0.04, ym - 0.66, 1.15, 0.14, 1.42, 0.1, "woodDark")], { id: "door-poles" }));
   /* a lantern on a post beside the rug (lit at night) */
@@ -166,8 +166,8 @@ function court(sc, view, step, has) {
   S.push(group([box(gx0 - 0.4, gy0, 0, gx1 - gx0 + 0.8, gy1 - gy0, gh, "plaster", { shadow: [gx0 - 0.4, gy0, gx1 + 0.4, gy1] }), box(gx0 - 0.5, gy0 - 0.05, gh, gx1 - gx0 + 1.0, gy1 - gy0 + 0.1, 0.14, "clay")], { id: "gatehouse" }));
   S.push(arch("S", gy1, gx0 + 0.15, gx1 - 0.15, 0, 1.45, "clay", 0, 0.07), arch("S", gy1, gx0 + 0.3, gx1 - 0.3, 0, 1.4, "hole", 0.0, 0.1));
   S.push(...vigas("S", gy1, gx0 - 0.3, gx1 + 0.3, gh - 0.35, 0.8));
-  if (step >= 5) { S.push(...merlons(gx0 - 0.5, gy0 - 0.05, gx1 + 0.5, gy1 + 0.05, gh + 0.14, 0.34, 0.8, 0.4)); S.push(...flagOn(gx1 + 0.3, 7.2, gh + 0.14, 0.8, "red", 1.6)); }
-  else S.push(...flagOn(gx1 + 0.3, 7.2, gh + 0.14, 0.6, "blue", 1.0));
+  if (step >= 5) { S.push(...merlons(gx0 - 0.5, gy0 - 0.05, gx1 + 0.5, gy1 + 0.05, gh + 0.14, 0.34, 0.8, 0.4)); S.push(...pennant(gx1 + 0.3, 7.2, gh + 0.14, 0.8, "red", 1.6)); }
+  else S.push(...pennant(gx1 + 0.3, 7.2, gh + 0.14, 0.6, "blue", 1.0));
   /* a lantern on the gatehouse's face, west of the arch (lit at night) */
   S.push(fb("S", gy1, 4.98, 5.16, 1.25, 1.31, 0, 0.18, "iron"), ...lantern(5.07, gy1 + 0.12, 1.0, 0, 1.4));
   // the awning over the house door, a well
@@ -218,11 +218,11 @@ function ground(sc) {
 function placesOf(step) {
   const at = (x, y, z) => [x, y, z];
   const PL = [
-    { enter: at(8.62, 5.1, 0.7), door: at(7.4, 6.8, 0.3), roof: at(7.0, 5.1, 1.9), yard: at(3.0, 6.0, 0.3) },
-    { enter: at(2.3, 5.3, 0.6), door: at(4.0, 5.9, 0.3), roof: at(2.3, 4.95, 1.7), yard: at(4.2, 6.9, 0.3) },
-    { enter: at(5.9, 3.0, 0.8), door: at(7.4, 4.2, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(3.6, 6.4, 0.3) },
-    { enter: at(5.9, 3.0, 0.8), door: at(7.4, 4.2, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(3.0, 6.3, 0.3) },
-    { enter: at(5.9, 3.0, 0.8), door: at(7.4, 4.2, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(3.0, 6.3, 0.3) },
+    { enter: at(8.62, 5.1, 0.15), door: at(6.3, 7.6, 0.3), roof: at(6.9, 5.1, 1.9), yard: at(2.4, 6.6, 0.3) },
+    { enter: at(2.3, 5.3, 0.6), door: at(1.3, 7.3, 0.3), roof: at(7.0, 5.1, 1.9), yard: at(4.9, 7.3, 0.3) },
+    { enter: at(5.9, 3.0, 0.8), door: at(8.9, 2.9, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.9, 6.5, 0.3) },
+    { enter: at(5.9, 3.0, 0.8), door: at(9.7, 4.9, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.9, 6.5, 0.3) },
+    { enter: at(5.9, 3.0, 0.8), door: at(9.7, 6.1, 0.3), roof: at(5.35, 1.95, 3.3), yard: at(2.9, 6.5, 0.3) },
   ][step - 1];
   return { ...PL, flag: CTX.flagSpot, flagAt: CTX.flagAt };
 }
@@ -233,6 +233,9 @@ export function buildDesert(step, view = 0, o = {}) {
   const sc = { W, D, floor: [], back: [], ground: [], solids: [], autoGround: true };
   ground(sc);
   tent(sc, has, step);
+  /* The flag stands on its own pole in the sand, where its spot clears every other spot. */
+  const [fx, fy] = [[10.0, 3.6], [2.5, 0.9], [7.3, 7.3], [10.5, 3.3], [10.1, 3.3]][step - 1];
+  sc.solids.push(...flagOn(fx, fy, 0, 0.5, "red", 1.6));
   sc.solids.push(palm(10.6, 2.2, 3.3, view, { W, D, seed: 1 }));
   if (step >= 2) dome(sc, view, has);
   if (step >= 3) { house(sc, has); sc.solids.push(palm(1.3, 6.1, 2.8, view, { W, D, seed: 4 })); }

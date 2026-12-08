@@ -444,10 +444,10 @@ function fadeArt() {
 }
 
 /* The outside in the new drawing (WQ10 phase 7, plans/wq10-phase7-outside.md): Field's, every step, the Tent to Field
-   headquarters, and the Treehouse village's and the Houseboat's, every step, each with no style chosen for the step. The art and its module (quarters/iso/outside.js) come in through import() alone,
+   headquarters, and the Treehouse village's, the Houseboat's, the Mountain cabin's and the Desert outpost's, every step, each with no style chosen for the step. The art and its module (quarters/iso/outside.js) come in through import() alone,
    only when the outside shows such a step; until they are here, today's outside shows, and it is drawn again once they
    are. A chunk that fails to load leaves today's outside as it is, with no error shown. Every other kind never asks for it. */
-const OUTSIDE_NEW = { field: [1, 2, 3, 4, 5], tree: [1, 2, 3, 4, 5], boat: [1, 2, 3, 4, 5] };
+const OUTSIDE_NEW = { field: [1, 2, 3, 4, 5], tree: [1, 2, 3, 4, 5], boat: [1, 2, 3, 4, 5], mountain: [1, 2, 3, 4, 5], desert: [1, 2, 3, 4, 5] };
 const outIso = { mod: null, handle: {}, loading: {}, failed: {}, pending: false };
 /* The outside is asked for only while it is in view: not from inside the room, not in List view. Where it was held back,
    going out or leaving List view draws it (kickOutside). */
@@ -528,7 +528,7 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   }
   box.dataset.outside = fresh ? "iso" : "today";
   outView.setAttribute("aria-label", `Outside the ${here}`);
-  /* The new drawings of the Treehouse village and the Houseboat are small in the stage, so their spots stand close: each name goes
+  /* The new drawings of the kit's kinds (the Treehouse village, the Houseboat, the Mountain cabin and the Desert outpost) are small in the stage, so their spots stand close: each name goes
      where it covers no other spot's dot (below or above its dot; the way in's beside it, on two lines), by the sizes the stage will have. */
   const plan = fresh && kind.id !== "field" ? tagPlan(geo, of, q(".qscene__stage"), (id) => (id === "enter" ? `Go inside the ${here}` : `${OUTSIDE.find((x) => x.id === id).name}: ${values[id]}`)) : null;
   const sp = geo.spots.map((s) => {

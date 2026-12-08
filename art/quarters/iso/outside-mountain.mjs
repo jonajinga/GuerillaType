@@ -22,8 +22,8 @@ import { box, cyl, revolve, roofWing, group } from "./kit.mjs";
 import { leafOf } from "./hero.mjs";
 import { isoThings } from "./outside-things.mjs";
 import { CTX, begin, addMark, lantern } from "./outside-17-lib.mjs";
-import { V, WIN, prism, archPts, sheet, lathe, render, fb, windowAt, lightWindow, doorAt, pole, pennant, flagOn, palm, hash } from "./outside-18-lib.mjs";
-export { V, WIN, prism, archPts, sheet, lathe, render, fb, windowAt, lightWindow, doorAt, pole, pennant, flagOn, palm, hash };
+import { prism, lathe, fb, lightWindow, doorAt, pennant, flagOn } from "./outside-18-lib.mjs";
+export * from "./outside-18-lib.mjs";
 
 export const W = 12, D = 8;
 
@@ -149,11 +149,11 @@ function doorGap(face, c, a0, a1, z1) {
 function placesOf(step) {
   const at = (x, y, z) => [x, y, z];
   const PL = [
-    { enter: at(9.1, 5.3, 0.7), door: at(7.2, 6.4, 0.3), roof: at(9.1, 4.2, 1.7), yard: at(3.6, 6.8, 0.3) },
-    { enter: at(5.6, 5.6, 0.8), door: at(7.4, 6.2, 0.3), roof: at(5.2, 4.1, 3.2), yard: at(3.0, 6.8, 0.3) },
-    { enter: at(5.6, 5.6, 0.8), door: at(7.4, 6.2, 0.3), roof: at(5.2, 4.1, 3.2), yard: at(3.0, 7.2, 0.3) },
-    { enter: at(5.6, 5.6, 0.8), door: at(7.4, 6.2, 0.3), roof: at(5.2, 4.1, 3.2), yard: at(3.0, 7.2, 0.3) },
-    { enter: at(5.6, 5.6, 0.8), door: at(7.4, 6.2, 0.3), roof: at(5.2, 4.1, 3.2), yard: at(3.4, 7.2, 0.3) },
+    { enter: at(9.1, 5.3, 0.7), door: at(6.2, 5.8, 0.3), roof: at(9.8, 3.2, 1.4), yard: at(2.4, 6.8, 0.3) },
+    { enter: at(5.6, 5.6, 0.8), door: at(8.6, 7.4, 0.3), roof: at(5.0, 4.1, 3.2), yard: at(2.8, 7.2, 0.3) },
+    { enter: at(5.6, 5.6, 0.8), door: at(8.6, 7.4, 0.3), roof: at(5.0, 4.1, 3.2), yard: at(2.8, 7.2, 0.3) },
+    { enter: at(5.6, 5.6, 0.8), door: at(8.6, 7.4, 0.3), roof: at(5.0, 4.1, 3.2), yard: at(2.8, 7.2, 0.3) },
+    { enter: at(5.6, 5.6, 0.8), door: at(8.6, 7.4, 0.3), roof: at(5.0, 4.1, 3.2), yard: at(2.8, 7.2, 0.3) },
   ][step - 1];
   return { ...PL, flag: CTX.flagSpot, flagAt: CTX.flagAt };
 }
@@ -195,7 +195,7 @@ export function buildMountain(step, view = 0, o = {}) {
   S.push(group([cyl(step === 1 ? 5.4 : 7.6, step === 1 ? 5.6 : 6.9, 0, 0.26, 0.38, "cork"), box(step === 1 ? 5.65 : 7.85, step === 1 ? 5.5 : 6.8, 0.38, 0.5, 0.06, 0.05, "iron")], { id: "block" }));
   leanTo(sc, step, has);
   const fin = () => { for (const s of things.sprites) S.push(addMark(s.bb, s.make)); sc.solids = S.filter(Boolean); return { ...sc, lamps: CTX.lamps, wins: CTX.wins, marks: CTX.marks, places: placesOf(step), things }; };
-  if (step === 1) { S.push(...flagOn(7.0, 3.6, 0, 0.5, "blue", 1.6)); return fin(); }
+  if (step === 1) { S.push(...flagOn(4.05, 3.0, 0, 0.5, "blue", 1.6)); return fin(); }
 
   // ---- 2 the hut
   const { x0, y0, x1, y1 } = HUT;
@@ -203,7 +203,7 @@ export function buildMountain(step, view = 0, o = {}) {
   S.push(group(logBlock(x0, y0, x1, y1, 0, WH, { shadow: [x0, y0, x1, y1] }), { id: "hut" }));
   S.push(snowRoof(step >= 3 ? x0 : x0 - 0.3, y0 - 0.3, x1 + 0.3, y1 + 0.3, WH, 1.15, { axis: "x", ends: [step >= 4 ? "flat" : lowEnd, "open"], ovr: [0, 0.3], id: "hut-roof" }));
   S.push(...(has.door ? doorGap("S", y1, 5.1, 6.1, 1.6) : doorAt("S", y1, 5.1, 6.1, 1.6, { leaf: "red" })), ...lightWindow("S", y1, 6.8, 7.6, 0.85, 1.5, { shut: "pine" }));
-  S.push(...flagOn(6.9, 4.0, WH + 1.05, 0.55, "blue", 1.3));
+  S.push(...flagOn(7.75, 4.0, WH + 1.05, 0.55, "blue", 1.3));
   // rafter ends under the east gable
   for (const z of [WH + 0.3, WH + 0.65]) S.push(fb("E", x1, 3.1, 5.1, z, z + 0.1, 0, 0.45, "woodDark"));
   S.push(woodpile(8.35, 3.4, 1.1));
