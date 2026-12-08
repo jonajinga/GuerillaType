@@ -118,6 +118,69 @@ A press at a thing's middle finds that thing for 41 of the 60 (the rest stand be
 - The art draws the walls between rooms as low sills with no doorway in them; the grid has the doors, and the drawing should show them before phase 2.
 - The walker is a stand-in, a body and a head, until the gorilla is drawn for the world (phase 2).
 
+## Phase 2 in detail
+
+Walking and free placement inside your own quarters on /you/quarters/, in place of the inside's drawing and its dots. The outside stays as it is until phase 6. Ships with phase 1, in one full release run.
+
+### The owner's decisions (December 8, 2026)
+
+- **Layout** lives in `profile.preferences.quarters.layout`: `{ v: 1, kind, step, things: [{ id, at: [i, j], r } | { id, wall: side, k, z } | { id, desk: [i, j] }] }`. The places map is no longer read for where things sit. A person with no layout gets a default layout made from their places at today's anchors, so no room empties on the day it ships. Wallpaper, flooring, the desk keyboard, the art centerpiece and the country flag stay chosen, not placed.
+- A thing you own is placed at most once (more than one comes with the Depot, phase 4).
+- The canvas replaces the inside's SVG and its dots.
+- The gorilla walks with the arrow keys or WASD while the room has focus; Escape leaves the room. Typing anywhere else on the page is never taken.
+- **Arrange:** E beside a thing picks it up, walking carries it, R turns it, Enter sets it down, Escape puts it back. The squares under it show free or taken. A press or a drag does the same with a pointer. Things not placed are in the Cache list, and one is taken out from there to place.
+- **Words:** a polite live region names what the gorilla stands beside and what Arrange does; the canvas has a label naming the room. No separate list page.
+- Profiles and visits show the layout as it is, and a visitor may walk.
+
+### The parts
+
+1. **Layout engine** (`src/assets/js/world/layout.js`, pure): read, check and clean a layout against the catalog, the step's grid and what the person owns; drop what they no longer own (it returns to the Cache); `defaultLayout(places, step)` from the anchors; `setDown`, `pickUp`, `turn`, `takeOut` built on grid.js occupancy. A set-down that would shut off a room or the way in is refused ("That would block the way"). When the step changes, each thing keeps its spot if it is still free and valid there, and otherwise goes to the default spot of its place or the first free square near it. The kind does not change the grid, so a new kind keeps the layout.
+2. **Default anchors in the bake.** The bake runs house.js once for each step with each thing in its place, and writes each thing's spot into the catalog (`defaults[step][id]`), as a floor square, a wall side and step, or a desk square. The page then makes a default layout with no house code. The desk (`hero-desk`) is a floor thing every room has: it can be moved, never goes to the Cache, and its keyboard spot stays fixed.
+3. **What the bake cannot hold.** Some things are drawn from the person's own data: the trophy shelf (the trophies earned), the library (the books), the desk's calendar, mission card, bests and picture, the desk keyboard, the pet with its looks, and the art centerpiece. These few are drawn in the page when it loads: the kit's walk moves from `scripts/lib/world-walk.mjs` into `src/assets/js/world/walk.js`, so the bake and the page share it. The pet and the art are SVG pictures today, so they are made into bitmaps. The lights' on and off states, the parts that show only by day or night, and the few desk things that sway or flicker are baked as marked groups. The painter draws each by the time of day, and moves the swaying and flickering parts as small sprites of their own (not with reduced motion).
+4. **The page.** In `quarters-page.js`, the inside (drawHouse, iso/grid.js, the spots, Hide spots) gives way to a world module (`src/assets/js/world/room-page.js`) loaded when the inside opens:
+   - the room in one focusable element, labeled "Inside the Lodge", holding the canvas, with a line of help below it;
+   - the turns and the Room menu kept (a room frames the camera, as now), and Describe the room kept;
+   - Arrange (a button, and E);
+   - a Cache button that opens the list of things not placed;
+   - Wallpaper, Flooring, Keyboard and Art buttons that open today's choice sheets, since those are chosen, not placed.
+   The press, drag, tap-to-walk (a path over free squares) and keys all go through one set of actions. The layout is saved the way places are saved now (`social/my-quarters.js`), and each save is said in the live region.
+5. **Sync.** `quarters.layout` becomes one stamped part (engine/pref-depth.js, sync/merge.js mergeDeep): the arrangement made last wins as a whole.
+6. **Profiles and visits.** The public summary's quarters part carries the layout (ids and small whole numbers only; engine/quarters-public.js, and the account service's cleanSummary in workers/api/src/profile/routes.ts with its test). `public-room.js` opens the same canvas with no Arrange, and a visitor may walk. A summary with no layout gets the default from its places.
+7. **The gorilla.** There is no standing or walking gorilla in the art. The primates are faces, and the gorilla pup (pets) only sits and sleeps, as a flat picture. The stand-in walks until the gorilla is drawn: it needs four facings, standing and a walk of two or three frames, drawn to art/STANDARD.md, in the bandana and the person's colors.
+8. **Retired:** the inside of `iso/grid.js` and its dots, and the part of `house.js` the page used to draw the inside. house.js stays for the bake's anchors and for its own gate.
+
+### Gates
+
+Changed:
+
+| Gate | What changes |
+|---|---|
+| `quarters` | The inside's half moves from the spots and the place sheets to the room, Arrange and the Cache; the node half adds the layout rules |
+| `quarters-items` | Every thing is placed through a layout and found drawn on the canvas in both themes; the animated and time-of-day parts are checked by pixels |
+| `quarters-perf` | Reads the world's marks: the inside first paint at most 500 ms, a turn, 3 s of walking and of carrying with no frame over 50 ms, the worst case of every owned thing placed; the SVG element ceiling goes for the inside |
+| `screen-reader` | The inside's section: the room's label, the live region's words for walking, beside and Arrange, Escape, and no key taken outside the room |
+| `public-profile` | The summary's layout, the public room on the canvas with walking and no Arrange, and the grid and turn counts it reads |
+| `sync-e2e` | The two devices place through the layout, not the places rows; the later arrangement wins |
+| `pets` | The pet's place becomes the pet's spot in the layout |
+| `quarters-house` | Keeps the outside; the inside half shrinks to the anchors the bake reads |
+| `calm` | The inside's page measured again |
+| `voice` | The new words |
+| account service tests | cleanSummary with a layout |
+
+Calm ceilings only go down, and the new controls (Arrange, Cache) could raise the inside's counts. The Cache list therefore opens in a sheet from one button.
+
+New:
+
+- `world`, node half: the layout engine. A default from every place at every step for every thing; the step changed; owning less; at most once; nothing shuts a room; a desk square; a window thing only on a window. The merge of two layouts.
+- `quarters-arrange`, a browser gate in both builds and both themes, with reduced motion: on /you/quarters/#inside, focus the room, walk through a door, E, carry, R, Enter, Escape, a drag with the pointer, take one out of the Cache, the words in the live region, typing elsewhere untaken, saved and read back after a reload.
+- `quarters-quick` adds: every default spot is free and placeable at every step, and every room is reachable with the defaults laid.
+
+### Estimate
+
+7 to 9 days. The layout engine and defaults take 1.5. The things drawn in the page and the time and motion parts take 2. The page, Arrange, the Cache and the words take 2. Sync, the summary and the account service take 1. The gates take 1.5 to 2.5. The gorilla is not counted: its drawing is the owner's to order.
+
 ## Open questions
 
-None yet.
+1. **The room's role.** The arrow keys reach the room only if a screen reader leaves browse mode there. I recommend `role="application"` on the room alone, with a short help line and its words in the live region, since walking is the room's whole use; everything else on the page stays outside it.
+2. **Sync of the layout.** I recommend one stamped part, where the later arrangement wins as a whole: arranging on two devices while they are apart is rare, and a merge thing by thing would need a third level of stamps.
+3. **Moving things.** A candle's flicker and a plant's sway are drawn by CSS today. I recommend keeping them as small sprites on the canvas (part 3), not dropping them; it is about half a day.
