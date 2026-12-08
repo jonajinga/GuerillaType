@@ -1,0 +1,42 @@
+# Ask the guide, and talk with the founder
+
+Decided in principle by the owner on December 8, 2026. Nothing here is built yet, and it comes after the results card (release 343), the service mark (344) and the Pay and Service books.
+
+## The owner's decisions
+
+- A chat box on the site that answers from the site's own pages, using the owner's account on the Claude Console. The owner confirmed the account has monthly credit to cover it.
+- The owner can also chat live with visitors while online.
+- The owner amends the contact rule: the contact form and live chat, while the founder is online, are the only ways to reach the owner. Still no email address on the site, and nothing that invites people to email.
+- In chat, the owner shows their own avatar and a custom handle, marked as the founder. "Founder" is the word on the site, not "owner".
+
+## Rules this touches, and how each holds
+
+- **Handles are generated, never typed.** The founder's handle is the one exception. It is set from the desk and kept in the account service, never in the repository or the built site, as partner names are. It is never the owner's personal name. CLAUDE.md changes in the release that ships it.
+- **The contact rule.** Amended as above; CLAUDE.md changes in the same release.
+- **A visit stores nothing until the first save.** Nothing is stored until a visitor sends a first message. The privacy page says what is kept, for how long, that questions to the guide go to an outside service, and how to turn the chat off.
+- **Every feature starts on, and each can be turned off.** The chat box starts on; Settings turns it off.
+- **The public repository names no business.** The feature's names are plain: "Ask the guide" and "Talk with the founder".
+- **Every sentence true in both builds.** The guide works without an account. Live chat needs the account service, so it shows only in the build with accounts.
+- **Accounts lock nothing.** A visitor without an account can ask the guide and talk with the founder, with lower daily caps.
+
+## Part 1: Ask the guide
+
+1. **The index.** The build writes an index of the site's own words, in passages: the guide, help, privacy, What's new, the course, Settings' help text.
+2. **The Worker** (`workers/api/`) holds the key, finds the passages that best match a question, and sends only those to the small model, with firm instructions: answer from these passages alone, say plainly when they do not hold the answer, never guess, and write in the site's voice (plans/copy.md).
+3. **Citations.** Each answer links to the pages it came from, so a reader can check it.
+4. **Limits.** A daily cap per visitor (lower without an account), an abuse check, short answers, a short memory of the conversation, a ceiling on total daily cost in the Worker, and a hard monthly spending limit on the Console set to the credit.
+5. **Handing over.** When the guide cannot answer, it offers to pass the question to the founder: live if the founder is online, otherwise to the contact-form inbox with the conversation attached.
+
+## Part 2: Talk with the founder
+
+1. **Being online.** The desk gains a chat panel. Opening it marks the founder online; closing it, or a few minutes idle, marks them offline. The chat box says when the founder is here.
+2. **Live conversations** run on a Durable Object in the account Worker, with WebSockets.
+3. **Alerts.** A new conversation can alert the founder's phone.
+4. **The founder's look.** The founder's avatar and handle, with a "Founder" mark beside the handle. The mark is the site's own drawing or a Lucide icon, never an emoji.
+5. **Safety.** The founder can end a conversation and block a visitor from the desk. The same caps and abuse check apply.
+
+## Open questions for the owner
+
+- The founder's handle: what it is. It is entered at the desk, not written here.
+- How long chat records are kept (I recommend 30 days, then deleted).
+- Where the chat box lives at first (I recommend the guide page and the help page, then wider once it proves itself).
