@@ -76,7 +76,10 @@ function spotsOf(o, step) {
      south of it; the Hut's roof is the bunk room's wing, nearer the door than the Bungalow's */
   const door = step === 1 ? boxOf([pj(4.1, 1.5, 0), pj(4.1, 2.5, 0), pj(4.1, 2.5, 2.0), pj(4.1, 1.5, 2.0)]) : boxOf([pj(5.25, 0.7, 0), pj(5.25, 1.7, 0), pj(5.25, 1.7, 2.1), pj(5.25, 0.7, 2.1)]);
   const roof = step === 1 ? pj(1.4, 2.0, 3.0) : step === 2 ? pj(-1.8, 2.0, 4.4) : pj(-3.5, 2.0, 4.4), bed = step === 1 ? pj(2.4, 5.7, 0.3) : pj(7.5, 4.4, 0.3);
-  const at = (id, p, w, h) => ({ id, cx: r1(p[0]), cy: r1(p[1]), w: r1(w * S), h: r1(h * S) });
+  /* a step's own small moves, in units of S, where its plot is smaller or wider than the Bungalow's: the Tent's roof clears
+     the way in and the flag's name, and the Hut's clears the flag's name */
+  const MOVE = { 1: { roof: [-2.8, -2.4] }, 2: { roof: [0, -0.7] } }[step] || {};
+  const at = (id, p, w, h) => { const m = MOVE[id] || [0, 0]; return { id, cx: r1(p[0] + m[0] * S), cy: r1(p[1] + m[1] * S), w: r1(w * S), h: r1(h * S) }; };
   return {
     enter: { id: "enter", ...door },
     door: at("door", [door.cx + APART, door.cy - 1.25 * S + APART], 1.5, 1.2),
@@ -86,11 +89,12 @@ function spotsOf(o, step) {
   };
 }
 
-/* the frame: the drawing's own box, widened to the stage's shape and kept centered */
-function frameOf(vb) {
+/* the frame: the drawing's own box, widened to the stage's shape and kept centered; the Lodge's plot is drawn 100 units
+   left of center, so the scaffolding in the right corner stands clear of the Door and the flag beside the way in */
+function frameOf(vb, west = 0) {
   let [x, y, w, h] = vb;
   if (w / h < STAGE) { const nw = h * STAGE; x -= (nw - w) / 2; w = nw; } else { const nh = w / STAGE; y -= (nh - h) / 2; h = nh; }
-  return [r1(x), r1(y), r1(w), r1(h)];
+  return [r1(x + west), r1(y), r1(w), r1(h)];
 }
 
 const cache = new Map();
@@ -116,7 +120,7 @@ export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag =
     }
     const on = tn === "day" ? [] : ON[tn], cls = ["ox", `t-${tn}`, `m-${mode}`, ...on.map((s) => `s-${s}`)].join(" ");
     const t = L.tokens(mode, tn), vars = L.cssDecl(t, L.usedNames(body + CSS).filter((n) => t[n] != null));
-    const vb = frameOf(p.vb);
+    const vb = frameOf(p.vb, step === 4 ? 100 : 0);
     c = { built, p, body, cls, vars, vb, spots: spotsOf(built, step), flagAt: built.flag };
     cache.set(key, c);
   }

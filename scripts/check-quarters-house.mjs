@@ -430,7 +430,8 @@ export async function checkOutsideThings(chk, { registered = false } = {}) {
   const TIMES = { day: new Date(2026, 5, 21, 12), night: new Date(2026, 5, 21, 23, 30) };
   const opts = (step, season, tn, mode) => ({ time: TIMES[tn], mode, season, label: "x", nx: step < 5 ? { step: { n: step + 1 } } : null, fill: 0.5 });
   const before = {};
-  for (const step of [1, 2, 3, 4, 5]) { const h = await O.load(step); for (const season of ["spring", "autumn"]) before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
+  /* one season for each step, alternating (the page keeps six drawings and builds anew beyond them, which would number its parts afresh) */
+  for (const step of [1, 2, 3, 4, 5]) { const h = await O.load(step), season = step % 2 ? "spring" : "autumn"; before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
   await O.loadThings();
   const changed = [];
   for (const [k, svg] of Object.entries(before)) { const [step, season] = k.split("|"); const h = await O.load(+step); if (O.draw(h, { ...opts(+step, season, "day", "light"), things: [] }).svg !== svg) changed.push(k); }
