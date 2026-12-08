@@ -47,4 +47,17 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 - The mascot rule holds: the head's ink and paper follow the theme. A small dot shows when the founder is online.
 - On phones it sits above the screen's safe area and never covers a page's own buttons.
 - Settings turns it off; the keyboard reaches it; its name is read aloud; it does not move for people who ask for reduced motion.
-- It adds one control to every page, so each page's calm ceiling would rise by one. Ceilings only go down without the owner's approval, so this needs it.
+- It adds one control to every page, so each page's calm ceiling rises by one. Approved by the owner on December 8, 2026, for this button only.
+
+## Decided later on December 8, 2026
+
+- A reply from the contact inbox reaches a signed-in visitor in their notices. A visitor without an account is told plainly that no reply can reach them.
+- While the founder is online, the floating button shows the founder's own avatar, with the dot, and changes at once if the founder changes it. Offline, it is the gorilla head.
+- The panel's two tabs fit on one line: "Guide" and "Founder".
+
+## Part 3 (an idea, to be decided): the guide changes settings
+
+- A person asks in plain words ("turn off the background pictures", "change my cursor"). The guide answers with the setting's real choices as buttons, and a field to type an answer.
+- Nothing changes until the person presses Change. Every change can be undone, and the answer links to the setting itself in Settings.
+- It changes settings only, from a fixed list the site defines, never anything else: no purchases, trades, account changes or deletions.
+- The change is made in the person's own browser, as Settings makes it, so it works without an account.
