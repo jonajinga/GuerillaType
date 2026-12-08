@@ -28,6 +28,13 @@ The owner's board for earned tallies, approved on December 8, 2026 (plans/earned
 - One speed: `roundRun` and the recorder keep speed and raw speed to two decimals (accuracy and consistency stay at one), and the Daily's picture reads the run's exact speed, so it shows the card's figure. Puzzle and endurance bests keep two decimals too. Runs saved before keep their tenth. The account service's own figures (groups, discover, leagues) still round to tenths on the server.
 - Gates updated with the change: results-card (A to N), daily-result (H, I), service (I), engine-math (5b) and proverbs.
 
+## Release 345: Field quarters, outside at every step (2026-12-08)
+
+- Field's outside at steps 1, 2 and 4 is the new drawing (the owner's order of December 7, 2026: Field's steps first, then kind by kind). `art/quarters/iso/scene/outside.mjs` takes a step (tent, hut, bungalow, lodge); the Bungalow's drawing is byte for byte as it was (210 renders compared). The Tent is a camp in a clearing (a kettle on a tripod, log seats, a lantern on a post; the fire ring stays a thing to place), the Hut a small yard with a rail fence and a lantern by the door, the Lodge a fuller yard with a woodpile, a hedge and a split-rail fence. Chimney smoke only where the inside has a stove pipe.
+- `outside-things.mjs` has anchors for the 15 door, roof and yard things at the Tent, the Hut and the Lodge. The Lodge's fallen leaves thin to one in three and its rails come in two-square lengths, which brought it from 1,665 elements (spring) to at most 1,534. Chunks: Field 37.1 KB (limit 40), nature 13.5 KB (16), things 5.5 KB (6,220 bytes).
+- At 390 px the Tent's, the Hut's and the Lodge's spots were moved by hand (`MOVE` and `frameOf` in `iso/outside.js`) so no two touch areas overlap and no dot covers a name; the Lodge is framed 100 units left of center so the scaffolding clears the Door and flag.
+- The new outsides carry their own sky and loop nothing, as the Bungalow's and headquarters' do, so check-quarters' living-sky checks moved to the Treehouse village's outside and the reduced-motion check to the inside.
+
 ## Release 344: A mark for service points (2026-12-08)
 
 The owner approved the field logbook with the coin's gorilla on its cover as the mark for service points (plans/service-mark-and-books.md, "The mark"). This is Release A of that plan, the mark and the layout; the Pay book and the Service book (release B) are not built yet.

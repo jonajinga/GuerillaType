@@ -17,7 +17,7 @@
       and the fullest house, with the largest keyboard and the largest pet, stays under the budget at every step.
 
   10. Field's outside with the things of the Door, the Roof and the Yard (section A5, run here only): every combination
-      of one of each, both outsides, four seasons, day and night, light and dark, drawn with all three at no more than
+      of one of each, all five outsides, four seasons, day and night, light and dark, drawn with all three at no more than
       1,600 elements.
 
    Run: node scripts/check-quarters-house.mjs   (scripts/check-quarters.mjs runs 1 to 9 as section A3) */
@@ -417,9 +417,9 @@ export async function checkHouse(chk, { registered = false, quiet = false } = {}
 }
 
 /* Field's outside with the things of the Door, the Roof and the Yard (art/quarters/iso/outside-things.mjs, release 335's
-   outside): every combination of one door, one roof and one yard thing, both outsides (the Bungalow and Field headquarters),
+   outside): every combination of one door, one roof and one yard thing, all five outsides (the Tent, the Hut, the Bungalow, the Lodge and Field headquarters),
    four seasons, day and night, light and dark, is drawn with all three and stays at or under 1,600 svg elements, as the page
-   draws it (iso/outside.js draw, the scaffolding at the Bungalow). With none placed, the drawing is the same, byte for byte,
+   draws it (iso/outside.js draw, the scaffolding at every step but the last). With none placed, the drawing is the same, byte for byte,
    before and after the things' chunk is loaded. */
 export async function checkOutsideThings(chk, { registered = false } = {}) {
   if (!registered) await registerResolver();
@@ -428,18 +428,19 @@ export async function checkOutsideThings(chk, { registered = false } = {}) {
   const ids = (pl) => O.THING_IDS.filter((id) => id.startsWith(pl + "-"));
   const els = (svg) => (svg.match(/<[a-zA-Z]/g) || []).length - 1;
   const TIMES = { day: new Date(2026, 5, 21, 12), night: new Date(2026, 5, 21, 23, 30) };
-  const opts = (step, season, tn, mode) => ({ time: TIMES[tn], mode, season, label: "x", nx: step === 3 ? { step: { n: 4 } } : null, fill: 0.5 });
+  const opts = (step, season, tn, mode) => ({ time: TIMES[tn], mode, season, label: "x", nx: step < 5 ? { step: { n: step + 1 } } : null, fill: 0.5 });
   const before = {};
-  for (const step of [3, 5]) { const h = await O.load(step); for (const season of ["spring", "autumn"]) before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
+  /* one season for each step, alternating (the page keeps six drawings and builds anew beyond them, which would number its parts afresh) */
+  for (const step of [1, 2, 3, 4, 5]) { const h = await O.load(step), season = step % 2 ? "spring" : "autumn"; before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
   await O.loadThings();
   const changed = [];
   for (const [k, svg] of Object.entries(before)) { const [step, season] = k.split("|"); const h = await O.load(+step); if (O.draw(h, { ...opts(+step, season, "day", "light"), things: [] }).svg !== svg) changed.push(k); }
   chk(!changed.length, "with nothing placed, the outside is the same, byte for byte, before and after the things' chunk is loaded", changed.join(", "));
   const over = [], missing = [], worst = {};
-  for (const step of [3, 5]) {
+  for (const step of [1, 2, 3, 4, 5]) {
     const h = await O.load(step);
     for (const season of ["spring", "summer", "autumn", "winter"]) for (const tn of ["day", "night"]) for (const mode of ["light", "dark"]) {
-      const o = opts(step, season, tn, mode), k = `${step === 3 ? "Bungalow" : "headquarters"} ${season}`;
+      const o = opts(step, season, tn, mode), k = `${["Tent", "Hut", "Bungalow", "Lodge", "headquarters"][step - 1]} ${season}`;
       for (const d of ids("door")) for (const r of ids("roof")) for (const y of ids("yard")) {
         const svg = O.draw(h, { ...o, things: [d, r, y] }).svg, n = els(svg), got = (svg.match(/ data-things="([^"]*)"/) || [, ""])[1].split(" ");
         if (![d, r, y].every((id) => got.includes(id) && svg.includes(`data-q-item="${id}"`))) missing.push(`${k} ${tn} ${mode}: ${d}, ${r}, ${y}`);
@@ -449,7 +450,7 @@ export async function checkOutsideThings(chk, { registered = false } = {}) {
     }
   }
   console.log(`     the fullest of each: ${Object.entries(worst).map(([k, [n, w]]) => `${k} ${n} (${w})`).join("; ")}`);
-  chk(!missing.length, `every one of the ${ids("door").length * ids("roof").length * ids("yard").length} combinations of a door, a roof and a yard thing is drawn, at both steps, in four seasons, by day and at night, in light and dark`, missing.slice(0, 6).join("; "));
+  chk(!missing.length, `every one of the ${ids("door").length * ids("roof").length * ids("yard").length} combinations of a door, a roof and a yard thing is drawn, at all five steps, in four seasons, by day and at night, in light and dark`, missing.slice(0, 6).join("; "));
   chk(!over.length, "and each is at most 1,600 svg elements", over.slice(0, 6).join("; "));
 }
 

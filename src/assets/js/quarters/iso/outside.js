@@ -1,6 +1,6 @@
-/* Field's outside in the new drawing (WQ10, plans/wq10-phase7-outside.md): the Bungalow (step 3) and Field headquarters
-   (step 5) from outside, drawn by the art's own outsides (art/outside/), on a plot of ground cut like a diorama. Every
-   other kind, and Field's other steps, keep today's outside; the page asks this module only for a step that has the
+/* Field's outside in the new drawing (WQ10, plans/wq10-phase7-outside.md): the Tent, the Hut, the Bungalow, the Lodge and
+   Field headquarters (steps 1 to 5) from outside, drawn by the art's own outsides (art/outside/), on a plot of ground cut
+   like a diorama. Every other kind keeps today's outside; the page asks this module only for a step that has the
    drawing, and only through import(), so the chunk is fetched when the outside shows one.
 
    What the page gets from draw(): the svg's markup, the frame it is drawn in (so a spot's place in percent is the same
@@ -13,8 +13,10 @@ import { scaffoldSvg } from "../spots.js";
 import { countryFlag } from "../art/kinds.js";
 import { setOutsideThings } from "./outside-site.js";
 
-/* the Field steps that have the new drawing; the Tent, the Hut and the Lodge keep today's */
-export const NEW_STEPS = [3, 5];
+/* the Field steps that have the new drawing: all five. The first four are one drawing (scene/outside.js) told which step
+   to lay out; headquarters has its own. */
+export const NEW_STEPS = [1, 2, 3, 4, 5];
+const STEP_ID = { 1: "tent", 2: "hut", 3: "bungalow", 4: "lodge" };
 export const hasNew = (kindId, step) => kindId === "field" && NEW_STEPS.includes(step);
 
 /* The outside is drawn in the stage's own shape (8 by 5), so the spots over it sit at the same percent at every width. */
@@ -68,11 +70,16 @@ const boxOf = (pts, pad = 0) => {
    bed. No two spots' hit areas meet at 390 or 1280 px (check-quarters, section M). Sizes in units of S; the page widens
    a spot to 44 px. */
 const S = 40, APART = 4.6 * S;
-function spotsOf(o) {
+function spotsOf(o, step) {
   const pj = o.R.pj;
-  const door = boxOf([pj(5.25, 0.7, 0), pj(5.25, 1.7, 0), pj(5.25, 1.7, 2.1), pj(5.25, 0.7, 2.1)]);
-  const roof = pj(-3.5, 2.0, 4.4), bed = pj(7.5, 4.4, 0.3);
-  const at = (id, p, w, h) => ({ id, cx: r1(p[0]), cy: r1(p[1]), w: r1(w * S), h: r1(h * S) });
+  /* the Tent's way in is its flap (x 4, y 1.5 to 2.5, 2 high), its roof the canvas over the middle, and its yard the lawn
+     south of it; the Hut's roof is the bunk room's wing, nearer the door than the Bungalow's */
+  const door = step === 1 ? boxOf([pj(4.1, 1.5, 0), pj(4.1, 2.5, 0), pj(4.1, 2.5, 2.0), pj(4.1, 1.5, 2.0)]) : boxOf([pj(5.25, 0.7, 0), pj(5.25, 1.7, 0), pj(5.25, 1.7, 2.1), pj(5.25, 0.7, 2.1)]);
+  const roof = step === 1 ? pj(1.4, 2.0, 3.0) : step === 2 ? pj(-1.8, 2.0, 4.4) : pj(-3.5, 2.0, 4.4), bed = step === 1 ? pj(2.4, 5.7, 0.3) : pj(7.5, 4.4, 0.3);
+  /* a step's own small moves, in units of S, where its plot is smaller or wider than the Bungalow's: the Tent's roof clears
+     the way in and the flag's name and its yard drops below the way in's name; the Hut's roof clears the flag's name */
+  const MOVE = { 1: { roof: [-2.8, -2.4], yard: [0, 0.5] }, 2: { roof: [0, -0.7] } }[step] || {};
+  const at = (id, p, w, h) => { const m = MOVE[id] || [0, 0]; return { id, cx: r1(p[0] + m[0] * S), cy: r1(p[1] + m[1] * S), w: r1(w * S), h: r1(h * S) }; };
   return {
     enter: { id: "enter", ...door },
     door: at("door", [door.cx + APART, door.cy - 1.25 * S + APART], 1.5, 1.2),
@@ -82,11 +89,12 @@ function spotsOf(o) {
   };
 }
 
-/* the frame: the drawing's own box, widened to the stage's shape and kept centered */
-function frameOf(vb) {
+/* the frame: the drawing's own box, widened to the stage's shape and kept centered; the Lodge's plot is drawn 100 units
+   left of center, so the scaffolding in the right corner stands clear of the Door and the flag beside the way in */
+function frameOf(vb, west = 0) {
   let [x, y, w, h] = vb;
   if (w / h < STAGE) { const nw = h * STAGE; x -= (nw - w) / 2; w = nw; } else { const nh = w / STAGE; y -= (nh - h) / 2; h = nh; }
-  return [r1(x), r1(y), r1(w), r1(h)];
+  return [r1(x + west), r1(y), r1(w), r1(h)];
 }
 
 const cache = new Map();
@@ -99,7 +107,7 @@ export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag =
   let c = cache.get(key);
   if (!c) {
     if (cache.size > 6) cache.clear();
-    const built = O.buildOutside({ S: 40, season: season2, pre: "o", things: placed }), p = O.paintOutside(built);
+    const built = O.buildOutside({ S: 40, season: season2, pre: "o", things: placed, step: STEP_ID[step] }), p = O.paintOutside(built);
     let body = p.body;
     /* the front door shut: the art draws six leaf frames and the page shows one; the shut one is all this needs */
     if (p.doorFrames) body = body.replace(/(<g class="dfs"[^>]*>)<\/g>/, `$1${p.doorFrames[0]}</g>`);
@@ -112,8 +120,8 @@ export function draw(h, { time, mode, season, label, nx = null, fill = 0, flag =
     }
     const on = tn === "day" ? [] : ON[tn], cls = ["ox", `t-${tn}`, `m-${mode}`, ...on.map((s) => `s-${s}`)].join(" ");
     const t = L.tokens(mode, tn), vars = L.cssDecl(t, L.usedNames(body + CSS).filter((n) => t[n] != null));
-    const vb = frameOf(p.vb);
-    c = { built, p, body, cls, vars, vb, spots: spotsOf(built), flagAt: built.flag };
+    const vb = frameOf(p.vb, step === 4 ? 100 : 0);
+    c = { built, p, body, cls, vars, vb, spots: spotsOf(built, step), flagAt: built.flag };
     cache.set(key, c);
   }
   const [vx, vy, vw, vh] = c.vb;

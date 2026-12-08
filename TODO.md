@@ -89,6 +89,10 @@ The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word list
 
 The owner: Quarters must be a mainstay that brings people back, front and center, entered through its door, with a living night sky ([plans/quarters.md](plans/quarters.md), "World class"; replaces Q3 to Q5). QW1 to QW5 right after the releases in progress, the Word chain fix and the ranks page, ahead of the dictionary page and the quiet pass.
 
+## Later: stars that twinkle on the new outsides (8 December 2026)
+
+The new isometric outsides (Field's five steps from release 345, and each kind's as it comes) carry their own sky, drawn once, so their stars stand still at night; today's flat outsides have the living sky layer, whose stars twinkle and whose shooting stars cross it. The owner, December 8, 2026: "twinkling stars can come later." Give the new outsides' night sky the same life: twinkling stars and the odd shooting star, nothing moving under reduced motion, paused when the page is hidden, and within the 1,600-element limit. check-quarters' living-sky checks then move back from the Treehouse village's outside to a Field one.
+
 ## Next: Word chain knows everyday words (29 November 2026)
 
 The owner, November 29, 2026: Word chain refused "eagle". Its list (src/data/quiz/chain-words.json, scripts/build-chain-words.mjs) holds only the 22,620 headwords that Dictionary mode kept, so "eagle", "giraffe", "went", "children", "mice" and "yes" are missing, and no plural or past tense is in it. Build it from every Webster 1913 headword (99,167, from src/content/dictionary/webster-1913.txt) with the site's English lists up to 50k and en-every (modern words, plurals and past tenses), still through the word filter; no made-up word forms. A gate holds about 500 everyday words (animals, foods, family words, past tenses, plurals, modern words) as accepted and a set of non-words as refused. A refused word offers the contact form with the word filled in. Check the account service's bundle still fits with the larger list (about 1.2 MB, 350 KB compressed). A fix: ahead of the ranks page.
