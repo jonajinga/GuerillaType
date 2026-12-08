@@ -1758,13 +1758,6 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
-        "pref-cardShow-chart": {
-          label: "Chart",
-          spoken: " on the results card",
-          hint: "Your speed second by second. Its lines, smoothing and height are below.",
-          guide: "after-a-run-settings",
-          oldNames: [],
-        },
         "pref-cardShow-xp": {
           label: "XP change",
           spoken: " on the results card",

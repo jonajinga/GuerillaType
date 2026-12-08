@@ -717,10 +717,10 @@ console.log("\n## K. The results card's layout");
   const strip = (l) => ({ parts: l.parts, head: l.head, chart: l.chart });
   chk(L.cardLayout(profiles.getActive().preferences).preset === "standard" && same(strip(L.cardLayout(profiles.getActive().preferences)), std),
     "a profile that never chose a layout has Standard");
-  chk(same(L.headMeasures(std), ["speed", "accuracy", "raw", "time"]) && L.partOn(std, "chart") && L.partOn(std, "details") && L.partOn(std, "raw") && L.partOn(std, "time") && !L.partOn(std, "missed") && !L.partOn(std, "xp") && !L.partOn(std, "consistency"),
-    "Standard is the board's card (plans/apple-sitewide.md, phase 3; release 201): the speed, then accuracy, raw speed and time, the chart, the actions and Details, with mistakes, consistency and XP in Details");
+  chk(same(L.headMeasures(std), ["speed", "accuracy", "raw", "time"]) && L.partOn(std, "details") && L.partOn(std, "raw") && L.partOn(std, "time") && !L.partOn(std, "missed") && !L.partOn(std, "xp") && !L.partOn(std, "consistency"),
+    "Standard is the board's card (plans/apple-sitewide.md, phase 3; release 201): the speed, then accuracy, raw speed and time, the actions and Details, with mistakes, consistency and XP in Details");
   const junk = L.cardLayout({ resultsCard: "custom", cardParts: ["chart:off", "nonsense", 7, "chart", "pb"], cardHead: ["errors", "bogus", "errors", null, "time"], cardChart: { raw: "yes", smooth: "max", height: "tall" } });
-  chk(junk.parts.length === L.PARTS.length && junk.parts[0].id === "chart" && !junk.parts[0].on && same(junk.head, ["errors", "", "", ""]) && junk.chart.raw === true && junk.chart.smooth === "light" && junk.chart.height === "tall",
+  chk(junk.parts.length === L.PARTS.length && junk.parts[0].id === "pb" && junk.parts[0].on && !junk.parts.some((x) => x.id === "chart") && same(junk.head, ["errors", "", "", ""]) && junk.chart.raw === true && junk.chart.smooth === "light" && junk.chart.height === "tall",
     "a value it cannot read is read tolerantly: unknown parts and measures dropped, the rest from Standard", JSON.stringify(junk));
   chk(L.cardLayout({ resultsCard: 42 }).preset === "standard" && L.cardLayout({ resultsCard: "custom" }).preset === "custom" && same(strip(L.cardLayout({ resultsCard: "custom" })), std),
     "an unknown preset is Standard, and Custom with nothing kept is Standard's layout");
@@ -730,7 +730,7 @@ console.log("\n## K. The results card's layout");
   L.writeCardChart("raw", false);
   pr = profiles.getActive();
   const lay = L.cardLayout(pr.preferences);
-  chk(pr.preferences.resultsCard === "custom" && lay.chart.raw === false && same(L.headMeasures(lay), ["speed", "accuracy"]) && !L.partOn(lay, "chart"),
+  chk(pr.preferences.resultsCard === "custom" && lay.chart.raw === false && same(L.headMeasures(lay), ["speed", "accuracy"]),
     "a change after a preset makes it Custom, starting from the preset", JSON.stringify(pr.preferences));
   const speedAt = pr.preferencesAt["cardChart.speed"];
   await new Promise((r) => setTimeout(r, 5));

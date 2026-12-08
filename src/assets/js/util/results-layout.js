@@ -36,11 +36,11 @@ import { Analytics } from "../analytics.js";
 /* The parts, in the order of the owner's list. Five are numbers: each
    is shown in the top row when it is one of the top row's measures, and
    otherwise in a row of smaller numbers at its own place. */
-export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "chart", "xp", "pb", "missed", "details", "actions"];
+export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "xp", "pb", "missed", "details", "actions"];
 export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
 export const PART_NAMES = {
   speed: "Speed", accuracy: "Accuracy", raw: "Raw speed", consistency: "Consistency", time: "Time",
-  chart: "Chart", xp: "XP change", pb: "Personal best", missed: "Missed words", details: "Details", actions: "Actions",
+  xp: "XP change", pb: "Personal best", missed: "Missed words", details: "Details", actions: "Actions",
 };
 /* Every measure the top row can show. */
 export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "errors", "time", "xp"];
@@ -64,7 +64,7 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    time takes mistakes' place under the speed, and Mistakes is the first
    row of Details. The time typed today stays in Details (practice-boot.js,
    its Time row); consistency and XP stay there, as they were. */
-const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "chart", "actions", "consistency", "xp", "missed", "details"];
+const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "xp", "missed", "details"];
 const LAYOUTS = {
   standard: {
     parts: parts(STANDARD_ORDER, ["consistency", "xp", "missed"]),
@@ -72,12 +72,12 @@ const LAYOUTS = {
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
-    parts: parts(STANDARD_ORDER, ["time", "chart", "raw", "consistency", "xp", "missed", "details"]),
+    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "xp", "missed", "details"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
   },
   everything: {
-    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "chart", "xp", "missed", "actions", "details"], []),
+    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "xp", "missed", "actions", "details"], []),
     head: ["speed", "accuracy", "time", "errors"],
     chart: { ...DEFAULT_CHART },
   },
@@ -379,9 +379,9 @@ export function arrangeCard(card, layout, data) {
     want.forEach((el, i) => { if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null); });
   }
   /* The chart's height (results-card.css); its lines and smoothing are
-     the chart's own (chartInput). Every line off is a chart with
-     nothing in it: the chart goes. */
-  if (CHART_LINES.every((k) => !layout.chart[k])) { const c = box.querySelector(':scope > [data-part="chart"]'); if (c) c.setAttribute("data-off", ""); }
+     the chart's own (chartInput). The chart is drawn in the Chart section
+     of More about this run (practice-boot.js), no longer on the card's
+     face, so the Chart part below has no node here to place. */
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
   /* The run's time, and the time typed today, have a row in Details for
      a layout that does not show the time on the card (Standard). */

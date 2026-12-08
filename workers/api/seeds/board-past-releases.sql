@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 263 new posts, one feature each, oldest first.
+-- 264 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1615,3 +1615,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-07T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-341' AND title = 'Quieter library pages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A chart in Chart, and more to compare', 'The run''s chart is in the Chart section of More about this run, where it was missing. It is larger there, and still marks your speed, your raw speed and your mistakes. Raw speed and consistency sit under it. Compared with you puts this run beside your personal best for the same test, such as "3.20 wpm under your best of 101.60", or how far it beat your old best. It also shows your recent average. Speed and accuracy each get a line and a small bar from your lowest to your highest of the last 10 runs of that test, with a mark for the average and one for this run. It needs three earlier runs. Replay moved to This run, with the rest of the run''s details. Lines such as your balance and your service points start at the left edge of their section, as the rest of each row does, and a coin sits level with the words beside it. The card no longer repeats where a word list''s words come from. Each list''s own page names its source and license. The Chart switch under Parts in Settings is gone, since the chart is in More about this run. Its lines, smoothing and height stay under Chart. The sentence in the offer of an account is centered, like the title and the buttons. In a source line, a semicolon or period after a link stays on the line with the link''s icon.', 'live', '["typing-test","stats"]', NULL, NULL, 'release-343', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-343' AND title = 'A chart in Chart, and more to compare');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-343' AND title = 'A chart in Chart, and more to compare' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

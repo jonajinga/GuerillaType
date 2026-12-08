@@ -229,12 +229,21 @@
    (no pill), with the link that opens the section saying what each part
    was for at its end, on the same line when it fits. */
 .results__earned-box{display:block;max-width:100%;min-width:0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-0)}
-.results__earned.results__earned-line{display:inline;margin:0;padding:0;background:none;border-radius:0;white-space:normal;perspective:240px;font-size:inherit}
-.results__earned-line > .results__coin{display:inline-flex;vertical-align:text-bottom;margin-right:.35em}
-.results__earned-text{overflow-wrap:anywhere}
-.results__earned-link{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit;text-decoration:underline dotted;text-decoration-color:var(--fg-3);text-underline-offset:.25em;cursor:pointer}
-.results__earned-link:hover{text-decoration-style:solid}
-.results__earned-link:disabled{text-decoration:none;cursor:default;color:inherit}
+.results__earned.results__earned-line{display:block;margin:0;padding:0;background:none;border-radius:0;white-space:normal;perspective:240px;font-size:inherit}
+/* The service mark, the field logbook (release 344): a picture in its own
+   colors, set in a line beside its number or its words. */
+.logbook{display:inline-block;flex:none;vertical-align:-.28em}
+.stats-section__title .logbook,.lb__mark .logbook,.u-mark .logbook{margin-right:.4em;vertical-align:-.3em}
+.results__logbook,.results__medal{display:inline-flex;flex:none;line-height:0}
+.results__logbook .logbook,.results__medal .icon{display:block;width:20px;height:20px}
+.results__note .results__logbook{margin:0 .4em 0 0}
+.results__earned-link{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em 1.5em;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.results__earned-more{display:contents}
+/* Each mark centered on its number's figures (the owner, December 8, 2026: the marks sat high). */
+.results__fig{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
+.results__fig-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.results__earned-link:hover .results__fig-n{text-decoration:underline}
+.results__earned-link:disabled{cursor:default;color:inherit}
 .results__earned-why{min-width:0;color:var(--fg-1);overflow-wrap:anywhere}
 .results__coin{display:inline-flex;flex:none;line-height:0;transform-style:preserve-3d}
 .results__coin .coin{width:20px;height:20px}
@@ -282,8 +291,12 @@
 .drop__crate{position:absolute;bottom:0;left:0}
 .drop__box{transform-box:fill-box;transform-origin:50% 100%}
 .drop__lid{transform-box:fill-box;transform-origin:50% 50%;transform:translate(-40px,18px) rotate(-12deg)}
-.results__coins{display:inline-flex;align-items:center;gap:.3em;vertical-align:middle;white-space:nowrap}
-.results__coins .coin{width:16px;height:16px;flex:none}
+/* A coin in running text (the Earned list, the balance): inline, about
+   the height of a capital, its center on the middle of the lowercase
+   letters (December 8, 2026). */
+.results__coins{display:inline;white-space:nowrap}
+.results__coins .results__coin{display:inline-block;vertical-align:-.12em;margin-right:.2em;line-height:0}
+.results--run .results__coins .results__coin .coin,.results__coins .coin{display:block;width:.9em;height:.9em}
 @media (max-width:639.98px) and (max-height:700px){
   .results--run .results__who{margin-bottom:var(--space-1)}
   .results--run .results__who-pic{width:28px;height:28px}
@@ -292,7 +305,7 @@
   .results--run .results__earned-box{font-size:var(--fs-150);line-height:1.4}
   .results--run .results__earned-stack{gap:0}
   .results--run .drop__stage{height:84px}
-  .results--run .results__earned .coin,.results--run .results__coin .coin{width:16px;height:16px}
+  .results--run .results__earned .coin,.results--run .results__coin .coin,.results--run .results__logbook .logbook,.results--run .results__medal .icon{width:16px;height:16px}
 }
 
 /* A small table of plain facts (release 294): a header row, a name in each

@@ -24,6 +24,29 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - At 390 px the Tent's, the Hut's and the Lodge's spots were moved by hand (`MOVE` and `frameOf` in `iso/outside.js`) so no two touch areas overlap and no dot covers a name; the Lodge is framed 100 units left of center so the scaffolding clears the Door and flag.
 - The new outsides carry their own sky and loop nothing, as the Bungalow's and headquarters' do, so check-quarters' living-sky checks moved to the Treehouse village's outside and the reduced-motion check to the inside.
 
+## Release 344: A mark for service points (2026-12-08)
+
+The owner approved the field logbook with the coin's gorilla on its cover as the mark for service points (plans/service-mark-and-books.md, "The mark"). This is Release A of that plan, the mark and the layout; the Pay book and the Service book (release B) are not built yet.
+
+- The drawing is `art/service/draw-logbook.mjs`; `scripts/service-art.mjs` writes `lib/og/service-art.js` (one inner SVG for each of 16, 24, 48 and 96 px), and `depotArt.logbook(size, label)` draws it, as `depotArt.coin` draws the coin. `scripts/check-service-mark.mjs` holds it fresh, under the 6 KB item budget, fixed in color, read in both themes (3:1 on the page and the card in each), and hidden-with-words or named wherever the build draws it.
+- Picture menu: the coin and its count, and under it the logbook and this week's points, right-aligned on one edge; the left column keeps the rank, codename and level. The link's name is "1,840 service points this week" and its tooltip "Service points this week". The logbook links to Stats' Service section until the Service book exists; the coin stays a picture (it linked nowhere before, and a link to the Supply Depot made the menu hold that address twice, which `menu-coverage` forbids), until the Pay book exists.
+- You's head: the pair on one line, centered under the picture and codename (the menu keeps coin over logbook), in both builds (the coin was not in the head before; its count is the ledger's, or the account service's purse when signed in). The logbook's name keeps "this week, N all time".
+- Results card: the earned line is a row of figures with no "Earned" and no nouns, `[coin] 34   [compass] 48   [logbook] 12   [award] 2` (`earnedLine` in `fx/coin-line.js`; the compass is the owner's XP mark, `art/xp/`, served like the logbook through `lib/og/xp-art.js` and `depotArt.compass`; the award is Lucide). Each figure has its words for a screen reader and a tooltip, the row is one button named by the sentence ("Earned 34 coins, ..."), and it wraps between figures. The Service row's line has the mark before it. The card's face words go back down: ceilings lowered with `CALM_WRITE=1`.
+- Stats' Service heading, the Service board's points column and the public page's Service part carry the mark beside their words.
+- The guide and the help text keep the words "service points".
+
+## Release 343: A chart in Chart, and more to compare (2026-12-08)
+
+The owner found that More about this run, Chart, held no chart (it sat on the card's face) and that Compared with you was nearly empty.
+
+- The chart moved off the face into the Chart section (`#results-speed`, in `#results-chart-row`, a full-width row). It is 220 px tall (170 on a phone), taller than the face's 136, and keeps its three marks, the legend and the slider. Raw and consistency stay under it. The section is closed at first, so the chart is drawn again by a `ResizeObserver` the moment its box gains a width (opening the section, showing the card, resizing); its height is fixed by CSS, so nothing moves. The row is left out for a run of a second or so and when every line is off.
+- `data-part="chart"` is gone from the face, from `arrangeCard` and from the Settings preview. Settings, After a run: the chart's lines, smoothing and height still apply, now to the Chart section. The Chart part switch (`pref-cardShow-chart`) can no longer do anything; it is kept, with a hint that says so, until the owner decides.
+- Compared with you: Personal best (this run against the best for the same test, or `bestGainText` on a new best) and Recent average (speed and accuracy against the last 10 counted runs of the same test, three needed, each with a bar: range, average, this run; `comparedRows`). The late lines for other typists land in the same section, which now exists empty and hidden in the accounts build.
+- Replay moved from Compared with you to This run (`#results-replay-row`).
+- Notes inside a section start at the left edge (`.results__section-body .results__note`); the coin in the Earned list is inline on the text's baseline. The word-list credit is gone from the card's Source row (each list's page and the License page credit it; `#tt-list-credits` stays for the quiz); a word joiner keeps a mark after a link with the external-link icon on the link's line.
+- The Chart part switch (`pref-cardShow-chart`) is removed (copy, meta, Settings row, `PARTS`); a stored `chart` in `cardParts` is ignored. Its ids alias to `pref-cardChartSpeed` in the anchors list. The account offer's sentence is centered.
+- Calm ceilings raised by hand with the owner's approval (2026-12-08): results-card accounts 1440 first 9 to 10; results-details 390 first 3 to 5 and 1440 first 2 to 5 (the six section headings come into the first screen).
+
 ## Release 342: One line for what a run earned (2026-12-07)
 
 The results card showed what a run earned in four places: the coin line and the supply drop's own figure, the XP row, the Service row, and a closed list of new achievements. The owner asked for them to meet. A placeholder number, renumbered when it ships.

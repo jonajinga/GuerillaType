@@ -6,12 +6,19 @@
    country flags, counted from the ISO 3166-1 list itself
    (engine/countries.js), never written by hand. */
 import { COIN_SVG, GRADE_SVG } from "../../lib/og/depot-art.js";
+import { LOGBOOK_SVG } from "../../lib/og/service-art.js";
+import { COMPASS_SVG } from "../../lib/og/xp-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
 
 const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
 /* Each coin drawn gets its own gradient and clip ids, so a page with
    several coins never has an id twice (check-info-sheets). */
 let coins = 0;
+let books = 0;
+/* The service mark draws at 16, 24, 48 and 96, each its own drawing: a
+   size takes the nearest one drawn at or above it, so no drawing is ever
+   scaled down past its detail. */
+const drawn = (size) => [16, 24, 48, 96].find((d) => size <= d) || 96;
 export default {
   /* Every number of coins shows this drawing, never the word (the owner,
      28 November 2026: "guerillacoin should always use my guerillacoin
@@ -20,6 +27,14 @@ export default {
      the drawing is hidden from one (a heading or a name beside it says
      what it is). */
   coin: (size = 20, label = "") => `<svg class="coin" viewBox="0 0 100 100" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COIN_SVG.split("§").join(`pg${++coins}`)}</svg>`,
+  /* The service mark, the field logbook (plans/service-mark-and-books.md):
+     a picture, not an icon, in its own colors in both themes. With `label`
+     it is an image named for a screen reader; without, it is hidden from
+     one, because words beside it say what it is. */
+  logbook: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${LOGBOOK_SVG[d].split("§").join(`lb${++books}`)}</svg>`; },
+  /* The XP mark, the brass compass with a red needle (release 344): a
+     picture in its own colors, drawn as the logbook is. */
+  compass: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook compass" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COMPASS_SVG[d]}</svg>`; },
   grade: (g, size = 16) => `<svg class="grade-mark" viewBox="0 0 16 16" width="${size}" height="${size}" style="${style}" aria-hidden="true" focusable="false">${GRADE_SVG[g] || ""}</svg>`,
   flags: COUNTRIES.length,
 };

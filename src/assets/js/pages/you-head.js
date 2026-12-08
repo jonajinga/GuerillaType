@@ -35,6 +35,7 @@ import { ownShown } from "../engine/kept-rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
 import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
 import { totalsOf } from "../engine/service.js";
+import { ledgerOf } from "../engine/depot.js";
 import { headLine } from "../util/service-line.js";
 import { daysBack, rangeEnd, speedDays, meanOf } from "../stats/kept-range.js";
 
@@ -159,7 +160,23 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     }
     /* Your service points, this week and all time (util/service-line.js). */
     const svc = head.querySelector("[data-you-service]");
-    if (svc) { const t = p ? totalsOf(p) : null; svc.textContent = t ? headLine(t.week.pts, t.all.pts) : "Service points"; }
+    if (svc) {
+      const t = p ? totalsOf(p) : null;
+      svc.querySelector("[data-you-service-n]").textContent = t ? Number(t.week.pts).toLocaleString("en-US") : "0";
+      svc.setAttribute("aria-label", t ? headLine(t.week.pts, t.all.pts) : "Service points this week");
+    }
+    /* Your coins: this browser's count (engine/depot.js), and the account
+       service's own once it has been seen (social/trade-sync.js, loaded
+       only for a signed-in person, so no account module loads otherwise). */
+    const coins = head.querySelector("[data-you-coins]");
+    if (coins) {
+      let n = 0;
+      try { n = p ? ledgerOf(p).balance : 0; } catch {}
+      coins.textContent = Number(n || 0).toLocaleString("en-US");
+      if (document.documentElement.hasAttribute("data-signed-in")) {
+        import("../social/trade-sync.js").then((m) => { const purse = m.keptPurse(); if (purse) coins.textContent = Number(purse.coins).toLocaleString("en-US"); }).catch(() => {});
+      }
+    }
     if (runs) head.setAttribute("data-runs", ""); else head.removeAttribute("data-runs");
     /* Remembered for the next first paint (partials/you/header.njk):
        "2" a head with its numbers, "1" a head, "0" none. */

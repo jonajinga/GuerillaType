@@ -235,8 +235,8 @@ const SHELL = pageSource("src/_includes/partials/practice/typing-shell.njk");
 const creditLine = (SHELL.match(/<template id="tt-list-credits">[\s\S]*?<\/template>/) || [""])[0];
 const BOOT = src("src/assets/js/pages/practice-boot.js");
 chk(creditLine.includes("https://tatoeba.org") && creditLine.includes("https://creativecommons.org/licenses/by/2.0/fr/") && /data-credit=/.test(SHELL)
-  && /function sourceCreditLines/.test(BOOT) && /detailRow\("Source"/.test(BOOT),
-  "the practice page holds the credit for the results card's Details, and the picker marks the lists that need it");
+  && /function sourceCreditLines/.test(BOOT) && !/getElementById\("tt-list-credits"\)/.test(BOOT.slice(BOOT.indexOf("function sourceCreditLines"), BOOT.indexOf("function sourceCreditLines") + 1500)),
+  "the practice page keeps the credit text for the quiz and marks the lists that need it, and the results card no longer draws it (the list's page and /license/ do)");
 chk(!/id="tt-list-credit"|syncListCredit|\.tt-list-credit/.test(SHELL + BOOT + src("src/assets/css/partials/components/test-bar.css")),
   "and no credit line is drawn under the typing surface");
 chk(["wordfreq", "frequencywords", "wikipedia"].every((k) => creditLine.includes(`data-credit-kind="${k}"`)) && creditLine.includes("https://creativecommons.org/licenses/by-sa/4.0/")
