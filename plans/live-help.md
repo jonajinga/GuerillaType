@@ -4,7 +4,7 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 
 ## The owner's decisions
 
-- A chat box on the site that answers from the site's own pages, using the owner's account on the Claude Console. The owner confirmed the account has monthly credit to cover it.
+- A chat box on the site that answers from the site's own pages, using the owner's own model account, which the owner confirmed covers it.
 - The owner can also chat live with visitors while online.
 - The owner amends the contact rule: the contact form and live chat, while the founder is online, are the only ways to reach the owner. Still no email address on the site, and nothing that invites people to email.
 - In chat, the owner shows their own avatar and a custom handle, marked as the founder. "Founder" is the word on the site, not "owner".
@@ -24,7 +24,7 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 1. **The index.** The build writes an index of the site's own words, in passages: the guide, help, privacy, What's new, the course, Settings' help text.
 2. **The Worker** (`workers/api/`) holds the key, finds the passages that best match a question, and sends only those to the small model, with firm instructions: answer from these passages alone, say plainly when they do not hold the answer, never guess, and write in the site's voice (plans/copy.md).
 3. **Citations.** Each answer links to the pages it came from, so a reader can check it.
-4. **Limits.** A daily cap per visitor (lower without an account), an abuse check, short answers, a short memory of the conversation, a ceiling on total daily cost in the Worker, and a hard monthly spending limit on the Console set to the credit.
+4. **Limits.** A daily cap per visitor (lower without an account), an abuse check, short answers, a short memory of the conversation, a ceiling on the total questions answered each day in the Worker, and a hard monthly limit on the model account.
 5. **Handing over.** When the guide cannot answer, it offers to pass the question to the founder: live if the founder is online, otherwise to the contact-form inbox with the conversation attached.
 
 ## Part 2: Talk with the founder
