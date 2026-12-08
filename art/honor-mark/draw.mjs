@@ -7,7 +7,7 @@ import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
-import { mix } from "../tokens.mjs";
+import { mix, FIXED } from "../tokens.mjs";
 
 const OUT = dirname(fileURLToPath(import.meta.url));
 const f = (n) => +n.toFixed(2);
@@ -50,15 +50,19 @@ const DR = {
 const L = (s) => DR[s === 96 ? 48 : s];
 
 /* A round medal under the drape; the emblem is drawn by `mark` on its face. */
-function medal(s, k, mark) {
-  const l = L(s), G = grads(k);
-  if (s === 16) return drape(s, l) + bar(l, BRASS) + circ(8, 11.1, 4.45, `fill="${BRASS}" ${line(1, DARK)}`) + mark(s, 8, 11.1);
-  if (s === 24) return G.defs + drape(s, l) + bar(l, G.rim) + circ(12, 16.7, 6.6, `fill="${G.rim}" ${line(1.3, DARK)}`) + circ(12, 16.7, 5.1, `fill="${G.face}"`) + mark(s, 12, 16.7);
-  const d = s === 96, cy = 33.6;
+/* With `enamel`, the face inside the rim is olive enamel, its inner edge darker so it sits below the rim; at 48 and
+   96 a ring of raised brass beads runs round the rim. */
+function medal(s, k, mark, o = {}) {
+  const l = L(s), G = grads(k), en = o.enamel;
+  const face = (cx, cy, r, edge) => (en ? circ(cx, cy, r, `fill="${OLIVE}"`) + circ(cx, cy, r - edge / 2, `fill="none" stroke="${OLIVE_LO}" stroke-width="${edge}"`) : circ(cx, cy, r, `fill="${G.face}"`));
+  if (s === 16) return (en ? G.defs : "") + drape(s, l) + bar(l, BRASS) + circ(8, 11.1, 4.45, `fill="${BRASS}" ${line(1, DARK)}`) + (en ? circ(8, 11.1, 3.45, `fill="${OLIVE}"`) : "") + mark(s, 8, 11.1, k);
+  if (s === 24) return G.defs + drape(s, l) + bar(l, G.rim) + circ(12, 16.7, 6.6, `fill="${G.rim}" ${line(1.3, DARK)}`) + face(12, 16.7, 5.1, .8) + mark(s, 12, 16.7, k);
+  const d = s === 96, cy = 33.6, nb = d ? 28 : 20, br = d ? .5 : .62;
+  const beads = en ? Array.from({ length: nb }, (_, i) => { const a = (i / nb) * 2 * Math.PI; return circ(24 + 11.6 * Math.cos(a), cy + 11.6 * Math.sin(a), br, `fill="${BRASS_HI}" stroke="${BRASS_LO}" stroke-width=".25"`); }).join("") : "";
   return G.defs + drape(s, l) + (d ? `<rect x="22" y="19.8" width="4" height="3.4" rx="1.2" fill="${BRASS_LO}"/>` : "") + bar(l, G.rim)
-    + circ(24, cy, 13, `fill="${G.rim}" ${line(2, DARK)}`) + circ(24, cy, 10.2, `fill="${G.face}"`)
-    + (d ? circ(24, cy, 11.6, `fill="none" stroke="${BRASS_LO}" stroke-width=".7" stroke-dasharray="1.1 .9"`) : "")
-    + `<path d="M14.4 27.4A11.4 11.4 0 0 1 20.6 22.6" fill="none" stroke="${SHINE}" stroke-width="${d ? 1.3 : 1.6}" stroke-linecap="round"/>` + mark(s, 24, cy);
+    + circ(24, cy, 13, `fill="${G.rim}" ${line(2, DARK)}`) + face(24, cy, 10.2, 1.3)
+    + (en ? beads : (d ? circ(24, cy, 11.6, `fill="none" stroke="${BRASS_LO}" stroke-width=".7" stroke-dasharray="1.1 .9"`) : "")
+      + `<path d="M14.4 27.4A11.4 11.4 0 0 1 20.6 22.6" fill="none" stroke="${SHINE}" stroke-width="${d ? 1.3 : 1.6}" stroke-linecap="round"/>`) + mark(s, 24, cy, k);
 }
 /* The raised star: a shade cast down and right, the lit star on it. */
 const starMark = (s, cx, cy) => {
@@ -90,17 +94,29 @@ const NOSE = "M389 180L391.5 180L395 190L393 190ZM366 158C362 164 362 172 368 17
 /* Small sizes: one simplified silhouette with the bandana tail, and features drawn bigger than life so they survive. */
 const HEAD_S = "M268 150C268 104 294 62 330 62C366 62 390 98 398 128C406 142 408 162 413 186C418 220 394 243 358 243C318 243 268 208 268 150ZM279 106L232 80L250 112L230 132L279 120Z";
 const DEEP = mix(BRASS, "#000000", 0.5);
-const headMark = (s, cx, cy) => {
-  const box = s === 16 ? 7 : s === 24 ? 7.8 : 15.6, vb = "226 56 196 196";
+const HEAD_SB = "M268 150C268 104 294 62 330 62C366 62 390 98 398 128C406 142 408 162 413 186C418 220 394 243 358 243C318 243 268 208 268 150Z", HEAD_ST = "M279 106L232 80L250 112L230 132L279 120Z";
+const BAND_S = "M278 113L370 99L388 122L282 121Z";
+const RED = FIXED.bandana.red, LIGHT = mix(BRASS, "#FFFFFF", 0.58);
+/* The head, by style: "brass" (dark brass head on the brass face, the chosen candidate) or "enamel" (a bright brass
+   head on olive enamel). `red` puts the bandana, band and knot, in the mascot's red. `box` is the head's size at
+   16, 24 and 48. */
+const makeHead = ({ box: BOX = [7, 7.8, 15.6], style = "brass", red = false } = {}) => (s, cx, cy, k = "") => {
+  const box = s === 16 ? BOX[0] : s === 24 ? BOX[1] : BOX[2], vb = "226 56 196 196", en = style === "enamel";
   const at = (body) => `<svg x="${f(cx - box / 2 - (s === 16 ? 0.2 : 0.3) * box / 9)}" y="${f(cy - box / 2)}" width="${box}" height="${box}" viewBox="${vb}" overflow="visible">${body}</svg>`;
   const sh = s === 16 ? 0 : s === 24 ? 12 : 10;
-  if (s === 16) return at(`<path d="${HEAD_S}M340 152Q372 124 406 138L406 154Q372 142 340 168ZM356 178a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM386 176a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z" fill-rule="evenodd" fill="${DEEP}"/>`);
-  if (s === 24) return at(`<path d="${HEAD_S}" transform="translate(${sh} ${sh})" fill="${DEEP}"/><path d="${HEAD_S}" fill="${BRASS_LO}"/><path d="${MUZZLE}" fill="${SHINE}"/><path d="M336 150C336 136 346 124 360 126L398 134L400 152L360 146Z" fill="${SHINE}"/>`
-    + `<path d="M366 170a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM388 170a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="${DEEP}"/><path d="M346 190Q376 208 408 190" fill="none" stroke="${DEEP}" stroke-width="10" stroke-linecap="round"/>`);
-  return at(`<g transform="translate(${sh} ${sh})" fill="${DEEP}"><path d="${HEAD}"/><path d="${TAILS}"/></g><path d="${HEAD}" fill="${BRASS_LO}"/><path d="${TAILS}" fill="${BRASS_LO}"/><path d="${BAND}" fill="${DEEP}"/>`
-    + (s === 96 ? `<path d="M300 106L373 98L383 121L350 117L310 114.5L345 111.5L330 108.5Z" fill="${BRASS}"/><path d="M315 141C316 135 312 131 306 131C300 131 297 137 297 143C297 149 300 154 305 158C303 151 302 145 304 141C306 137 310 136 315 141Z" fill="${BRASS}"/>` : "")
-    + `<path d="${BROW}" fill="${SHINE}"/><path d="${MUZZLE}" fill="${SHINE}"/><path d="${EYES}${NOSE}${SMILE}" fill="${DEEP}"/>`);
+  const C = en ? { shadow: BRASS_LO, head: s === 16 ? BRASS_HI : `url(#${k}h)`, band: red ? RED : BRASS_LO, tail: red ? RED : (s === 16 ? BRASS_HI : `url(#${k}h)`), light: LIGHT, cut: DEEP }
+    : { shadow: DEEP, head: BRASS_LO, band: DEEP, tail: BRASS_LO, light: SHINE, cut: DEEP };
+  const defs = en && s !== 16 ? `<defs><linearGradient id="${k}h" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${BRASS_HI}"/><stop offset="1" stop-color="${BRASS}"/></linearGradient></defs>` : "";
+  const CUT16 = "M340 152Q372 124 406 138L406 154Q372 142 340 168ZM356 178a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM386 176a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z";
+  if (s === 16) return at(`<path d="${HEAD_SB}${CUT16}" fill-rule="evenodd" fill="${en ? C.head : DEEP}"/><path d="${HEAD_ST}" fill="${en ? C.tail : DEEP}"/>` + (red ? `<path d="${BAND_S}" fill="${RED}"/>` : ""));
+  if (s === 24) return defs + at(`<path d="${HEAD_SB}${HEAD_ST}" transform="translate(${sh} ${sh})" fill="${C.shadow}"/><path d="${HEAD_SB}" fill="${C.head}"/><path d="${HEAD_ST}" fill="${C.tail}"/>` + (en ? `<path d="${BAND_S}" fill="${C.band}"/>` : "")
+    + `<path d="${MUZZLE}" fill="${C.light}"/><path d="M336 150C336 136 346 124 360 126L398 134L400 152L360 146Z" fill="${C.light}"/>`
+    + `<path d="M366 170a9 9 0 1 0 18 0a9 9 0 1 0 -18 0ZM388 170a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z" fill="${C.cut}"/><path d="M346 190Q376 208 408 190" fill="none" stroke="${C.cut}" stroke-width="10" stroke-linecap="round"/>`);
+  return defs + at(`<g transform="translate(${sh} ${sh})" fill="${C.shadow}"><path d="${HEAD}"/><path d="${TAILS}"/></g><path d="${HEAD}" fill="${C.head}"/><path d="${TAILS}" fill="${C.tail}"/><path d="${BAND}" fill="${C.band}"/>`
+    + (s === 96 ? `<path d="M300 106L373 98L383 121L350 117L310 114.5L345 111.5L330 108.5Z" fill="${red ? mix(RED, "#FFFFFF", 0.25) : BRASS}"/><path d="M315 141C316 135 312 131 306 131C300 131 297 137 297 143C297 149 300 154 305 158C303 151 302 145 304 141C306 137 310 136 315 141Z" fill="${en ? LIGHT : BRASS}"/>` : "")
+    + `<path d="${BROW}" fill="${C.light}"/><path d="${MUZZLE}" fill="${C.light}"/><path d="${EYES}${NOSE}${SMILE}" fill="${C.cut}"/>`);
 };
+const headMark = makeHead();
 
 /* 3. A campaign star: a faceted brass star hung from the drape, each point lit on one side and shaded on the other. */
 function starMedal(s, k) {
@@ -148,6 +164,19 @@ const svg = (c, s, k = `hm-${c.id}-${s}-`) => `<svg xmlns="http://www.w3.org/200
 const sizes = [16, 24, 48, 96];
 for (const c of CANDS) for (const s of sizes) writeFileSync(join(OUT, `honor-${c.id}-${s}.svg`), svg(c, s) + "\n");
 
+/* The gorilla medal, chosen by the owner, and its variants. */
+const B15 = [7, 7.8, 15.6], B25 = [6.15, 6.9, 13.8];
+const boss = (s, cx, cy) => (s === 16 ? circ(cx, cy, 1.4, `fill="${BRASS_HI}" ${line(.6, DARK)}`) : circ(cx + .3, cy + .35, 1.9, `fill="${BRASS_LO}"`) + circ(cx, cy, 1.9, `fill="${BRASS_HI}" ${line(.5, BRASS_LO)}`));
+const VARIANTS = [
+  { id: "brass-15", name: "Brass, head 15 percent smaller", note: "The chosen medal as it stands: a dark brass head struck on the brass face.", fn: (s, k) => medal(s, k, makeHead({ box: B15 })) },
+  { id: "enamel-15", name: "Olive enamel, head 15 percent smaller", note: "The face filled with the drape's olive enamel, sunk below the rim; the head struck in bright brass; beads round the rim at 48 and 96.", fn: (s, k) => medal(s, k, makeHead({ box: B15, style: "enamel" }), { enamel: 1 }) },
+  { id: "enamel-25", name: "Olive enamel, head 25 percent smaller", note: "The same, with a smaller head and more enamel round it.", fn: (s, k) => medal(s, k, makeHead({ box: B25, style: "enamel" }), { enamel: 1 }) },
+  { id: "enamel-red-15", name: "Olive enamel with the red bandana, head 15 percent smaller", note: "The enamel medal with the mascot's red on the bandana only.", fn: (s, k) => medal(s, k, makeHead({ box: B15, style: "enamel", red: true }), { enamel: 1 }) },
+  { id: "enamel-red-25", name: "Olive enamel with the red bandana, head 25 percent smaller", note: "The same, with the smaller head.", fn: (s, k) => medal(s, k, makeHead({ box: B25, style: "enamel", red: true }), { enamel: 1 }) },
+  { id: "plain-small", name: "Plain face at small sizes", note: "No head: olive enamel with a small brass boss, at 16 and 24 only, to set beside the headed small versions.", sizes: [16, 24], fn: (s, k) => medal(s, k, boss, { enamel: 1 }) },
+];
+for (const v of VARIANTS) for (const s of v.sizes || sizes) writeFileSync(join(OUT, `honor-gorilla-${v.id}-${s}.svg`), svg(v, s, `hg-${v.id}-${s}-`) + "\n");
+
 /* The board. Inline copies get their own gradient ids. */
 let n = 0;
 const inl = (c, art, px) => svg(c, art, `b${++n}-`).replace(/width="\d+" height="\d+"/, `width="${px}" height="${px}"`);
@@ -158,8 +187,8 @@ const ph = {
 };
 const g = (mark, num, label) => `<span class="g">${label ? `<span class="ph">${mark}<small>${label}</small></span>` : mark}<b>${num}</b></span>`;
 const earned = (c, art, theme) => `<div class="earned ${theme}">${g(ph.coin(18), 34, "coin")}${g(ph.compass(18), 48, "compass")}${g(ph.logbook(18), 12, "logbook")}${g(inl(c, art, 18), 2)}<i>${art} px drawing at 18 px</i></div>`;
-const row = (c, theme) => `<div class="cell ${theme}">${sizes.map((s) => `<figure>${inl(c, s, s)}<figcaption>${s}</figcaption></figure>`).join("")}</div>`;
-const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Achievements mark: five candidates</title><style>
+const row = (c, theme) => `<div class="cell ${theme}">${(c.sizes || sizes).map((s) => `<figure>${inl(c, s, s)}<figcaption>${s}</figcaption></figure>`).join("")}</div>`;
+const page = (title, intro, list) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><style>
 body{margin:0;background:#fff;color:#111;font:16px/1.45 system-ui,sans-serif}main{max-width:1320px;margin:0 auto;padding:28px 36px 48px;box-sizing:border-box}
 h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:26px 0 2px;border-top:2px solid #ddd;padding-top:14px}p{margin:4px 0;color:#555;max-width:900px}
 .light{background:#F7F4EC;color:#1C1B19;--line:#E2DDCF}.dark{background:#1C1B19;color:#F2EFE6;--line:#38352F}
@@ -171,15 +200,19 @@ figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}fi
 .earned .g{display:inline-flex;align-items:center;gap:5px}.earned svg{display:block}.earned b{font-weight:600}
 .ph{position:relative;display:block}.ph small{position:absolute;top:21px;left:50%;transform:translateX(-50%);font-size:9px;opacity:.55;white-space:nowrap}
 .earned i{margin-left:auto;font-size:12px;opacity:.6;font-style:normal}
-</style></head><body><main><h1>Achievements mark: five candidates</h1>
-<p>The earned row on the results card reads coin, compass, logbook, achievements. Each candidate is drawn at 16, 24, 48 and 96 px on light and dark paper, then in a mock earned row at 16 px text with 18 px marks (coin, compass and logbook are placeholders). The row is shown twice: the 16 px drawing and the 24 px drawing, each at 18 px.</p>
-${CANDS.map((c, i) => `<h2>${i + 1}. ${c.name}</h2><p>${c.note}</p><div class="grid">${row(c, "light")}${row(c, "dark")}</div><div class="rows">${[16, 24].map((a) => earned(c, a, "light")).join("")}${[16, 24].map((a) => earned(c, a, "dark")).join("")}</div>`).join("")}
+</style></head><body><main><h1>${title}</h1>
+<p>${intro}</p>
+${list.map((c, i) => `<h2>${i + 1}. ${c.name}</h2><p>${c.note}</p><div class="grid">${row(c, "light")}${row(c, "dark")}</div><div class="rows">${[16, 24].map((a) => earned(c, a, "light")).join("")}${[16, 24].map((a) => earned(c, a, "dark")).join("")}</div>`).join("")}
 </main></body></html>`;
+const html = page("Achievements mark: five candidates", "The earned row on the results card reads coin, compass, logbook, achievements. Each candidate is drawn at 16, 24, 48 and 96 px on light and dark paper, then in a mock earned row at 16 px text with 18 px marks (coin, compass and logbook are placeholders). The row is shown twice: the 16 px drawing and the 24 px drawing, each at 18 px.", CANDS);
 writeFileSync(join(OUT, "board.html"), html);
+writeFileSync(join(OUT, "gorilla-board.html"), page("Gorilla medal: variants", "The owner chose the gorilla medal. These are its variants at 16, 24, 48 and 96 px on light and dark paper, each followed by a mock earned row at 16 px text with 18 px marks (coin, compass and logbook are placeholders), once with the 16 px drawing and once with the 24 px drawing.", VARIANTS));
 
 const { chromium } = createRequire("/home/user/GuerillaType/package.json")("playwright");
 const b = await chromium.launch({ executablePath: "/opt/pw-browsers/chromium" });
 const p = await b.newPage({ viewport: { width: 1320, height: 900 }, deviceScaleFactor: 2 });
 await p.goto("file://" + join(OUT, "board.html"));
 await p.screenshot({ path: join(OUT, "board.png"), fullPage: true });
+await p.goto("file://" + join(OUT, "gorilla-board.html"));
+await p.screenshot({ path: join(OUT, "gorilla-board.png"), fullPage: true });
 await b.close();
