@@ -96,9 +96,9 @@ function fenceRun(x0, y0, x1, y1, mat = "cream") {
 }
 
 /* a low rail fence run for the Hut (a post and two rails to a segment) and a split-rail run for the Lodge (a crossed pair
-   of posts and three rails, the rails set a little in and out), in segments of about one square like the picket fence */
+   of posts and three rails, the rails set a little in and out), in segments of about one square (two for the split rail, whose rails are long) like the picket fence */
 function railRun(x0, y0, x1, y1, kind) {
-  const out = [], ax = x1 !== x0 ? "x" : "y", L = ax === "x" ? x1 - x0 : y1 - y0, n = Math.max(1, Math.round(Math.abs(L) / 1)), split = kind === "split";
+  const out = [], ax = x1 !== x0 ? "x" : "y", L = ax === "x" ? x1 - x0 : y1 - y0, split = kind === "split", n = Math.max(1, Math.round(Math.abs(L) / (split ? 2 : 1)));
   const mat = split ? "woodDark" : "wood", ph = split ? 1.0 : 0.62, zs = split ? [0.26, 0.55, 0.84] : [0.22, 0.46];
   for (let i = 0; i < n; i++) {
     const a = (ax === "x" ? x0 : y0) + (L * i) / n, b = (ax === "x" ? x0 : y0) + (L * (i + 1)) / n, lo = Math.min(a, b), hi = Math.max(a, b), it = [];

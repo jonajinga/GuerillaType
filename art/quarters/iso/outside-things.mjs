@@ -113,17 +113,17 @@ const ROOF_TENT = {
   "roof-dish": { at: "slope", x: 1.0, y: 2.5 },
 };
 /* The Lodge's yard: the swing and the signpost stand on the south lawn, east of the woodpile and in front of the
-   birch, and the barrel on the main room's south wall as at the Bungalow. The Tent's: the barrel stands by the south
-   slope with a short stub of pipe (a tent has no eave), the swing and the signpost on the lawn south-west of it. */
+   birch, and the barrel on the main room's south wall as at the Bungalow. The Tent's: the barrel stands on the lawn south
+   of the camp with a short stub of pipe (a tent has no eave), the swing and the signpost beyond it, to the east. */
 const YARD_LODGE = {
   "yard-swing": { x: -0.3, y: 8.2, r: 0 },
   "yard-sign": { x: -0.3, y: 8.2, r: 0 },
   "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
 };
 const YARD_TENT = {
-  "yard-swing": { x: -1.5, y: 6.1, r: 0 },
-  "yard-sign": { x: -1.5, y: 6.1, r: 0 },
-  "yard-barrel": { x: 3.2, y: 4.8, r: 0, pipe: [3.0, 4.5], elbow: [0, 1], eave: 1.3 },
+  "yard-swing": { x: 7.4, y: 6.2, r: 0 },
+  "yard-sign": { x: 7.4, y: 6.2, r: 0 },
+  "yard-barrel": { x: 5.8, y: 5.7, r: 0, pipe: [5.6, 5.4], elbow: [0, 1], eave: 1.3 },
 };
 const ROOF_HQ = {
   "roof-vane": { at: "ridge", x: 4.3 },

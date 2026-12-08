@@ -16,7 +16,12 @@ await ready();
 /* headquarters' outside imports modules the art folder does not hold (the figures), so it is drawn from the site's copy of it
    (scripts/quarters-art.mjs), which stands in for them */
 let OH = null;
-try { OH = await import("../../../src/assets/js/quarters/iso/art/outside/scene-hq/outside-hq.js"); } catch (e) { console.log("headquarters is not drawn:", e.message.split("\n")[0]); }
+try {
+  OH = await import("../../../src/assets/js/quarters/iso/art/outside/scene-hq/outside-hq.js");
+  /* the site's copy takes the things from a chunk the page hands it (outside-site.js); hand it the site's own copy of that chunk */
+  const site = await import("../../../src/assets/js/quarters/iso/outside-site.js"), th = await import("../../../src/assets/js/quarters/iso/art/outside/outside-things.js");
+  await th.ready(); site.setOutsideThings(th);
+} catch (e) { console.log("headquarters is not drawn:", e.message.split("\n")[0]); }
 const STEPS = [["tent", 1], ["hut", 2], ["bungalow", 3], ["lodge", 4], ["hq", 5]];
 const ON = { day: [], dusk: ["porch", "main", "hall", "deck", "cellar"], night: ["porch", "main", "bunk", "study", "hall", "deck", "cellar"] };
 const ROOMS = ["porch", "main", "bunk", "study", "workshop", "hall", "deck", "cellar"];
