@@ -22,6 +22,16 @@ The owner is away until the morning of December 6 and accepted all recommendatio
   5. Live help (plans/live-help.md, L1 to L5).
   6. The declutter with the tooltip rule (task/declutter-site, task/declutter-lib).
 
+## Where it stands: December 8, 2026
+
+The owner resumed work on December 8 and asked that only the gates a change needs run, and a failed gate run once more alone, no more (passed to the Quarters session).
+
+- **Live:** 344 the logbook and compass marks and the earned row; 346 the tallies (the gorilla medal as the achievements mark, two-decimal records, the 24 px medal row, coin reasons in a tooltip, the service row as all-time, this week, and the run's gain; the daily tile picture off the card and into the share sheet; no Time row in This run, with time typed today under the run's time); 349 the Pay book and the Service book (/you/pay/, /you/service/, gate `books`, and /stats/?run=<id>), with the owner's raise of the calm ceilings for the book rows and of theme-grid's global.css cap to 45 KB. The Quarters session's 345, 347 and 348 are live too.
+- **Now:** release 350 (order 378), missions on the results card (plans/missions-on-card.md). A design board comes first; worktree /home/user/gt-missions, branch task/missions-on-card. The Quarters session's GuerillaTown release is days away and will ask for a number.
+- **After that, in order:** achievement families with ladders (plans/achievements.md, phase 3); ribbons and medals (plans/ranks-and-honors.md, phase 5); live help L1 to L5; the declutter with the tooltip rule.
+- **For the Quarters session's next build:** eleventy.after gains a bake step, and quarters-quick fails if _site passes 19,000 files.
+- **Housekeeping:** a stash "WIP on task/ranks-grades" sits at stash@{0} in the main tree, intact; leave it.
+
 ## Where it stopped: the evening of December 7, 2026
 
 The owner paused all work on the evening of December 7 ("I don't want you to work anymore once your active releases are live"). The Quarters session stopped first; its unfinished Field outsides (Tent, Hut, Lodge) are on task/field-outsides, untested, with notes/handoff-2026-12-08.md on that branch.
