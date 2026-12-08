@@ -32,3 +32,13 @@ The owner agreed to build these with the tallies, since they touch the same card
 - **The daily tile picture leaves the results card** (the white card of filled and hollow squares, `share/daily-picture.js`). It stays wherever else it is used, such as sharing, unless the board shows otherwise.
 - **One speed for a run.** On the owner's screen the tile picture read 82.20 wpm and the face 82.16 wpm for the same run. Find which count each uses, and make every place show the face's figure (release 321's rule: one count for a run).
 - **No Time section in This run.** Its one useful line, the time typed today, moves to the face, in smaller text under the run's own time figure.
+
+## The board, approved (the owner, December 8, 2026)
+
+The board (six frames: the face, the Earned section, the roll, reduced motion, a tooltip, This run) is approved with these answers:
+
+- **One speed: records keep two decimals.** From release 346 the saved run keeps its speed and raw speed to two decimals (82.16), so the face, the share picture, the video and the personal bests read the same figure. Runs saved before keep what they saved.
+- **The medal row is 24 px,** the plain enamel medal like the other three marks, so the four rows are even; the glint crosses the small medal. The gorilla medal shows at 48 px and up (Stats, profiles).
+- **Coin reasons go into the coin total's tooltip; new achievement names stay visible,** one short line under the medal row.
+- **The service row shows three figures:** the all-time service total, then this week's total beside it, then the run's gain: [logbook] 52,340 · 2,196 this week +28.
+- Also, as found on the board: time typed today shows on the face in every layout; the level bar slides from the speed before the run (kept by the run); the achievements total is the count Stats shows; tooltips on the totals are read by screen readers; the daily Share still makes the tile picture, which is no longer shown on the card.
