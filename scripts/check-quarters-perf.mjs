@@ -17,7 +17,7 @@
    them, so the limits hold for every draw of the load, the one with both among them.
 
    Each limit is the lower of the brief's figure and one and a half times the first measured value (FIRST below; notes/gate-timings.md).
-   Phase 7 adds Field headquarters from outside (the new drawing, at the heaviest season, at night), at 390 and 1280 px in the same
+   Phase 7 adds the Lodge from outside (the largest of the first four steps) and Field headquarters from outside (the new drawing, at the heaviest season, at night), at 390 and 1280 px in the same
    slowed browser: from the chunk arriving to the outside painted at most OUTSIDE.ms (the page's marks q-outside:loaded and
    q-outside:painted, set whenever the page draws the new outside), and at most OUTSIDE.elements svg elements.
    The fullest outside, the Bungalow in spring at night with a door, a roof and a yard thing placed, is held to the same limits,
@@ -170,7 +170,7 @@ const outs = [];
 /* and the fullest outside: the Bungalow in spring (its petals make it the heaviest), with a door, a roof and a yard thing,
    whose chunk comes after the outside's own; timed from that chunk loaded to the outside painted with them */
 const FULLEST = { door: "door-bell", roof: "roof-gorilla", yard: "yard-bike" };
-for (const [what, step, places] of [["hq", 5, {}], ["fullest", 3, FULLEST]]) for (const width of [390, 1280]) {
+for (const [what, step, places] of [["hq", 5, {}], ["lodge", 4, {}], ["fullest", 3, FULLEST]]) for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
@@ -223,7 +223,7 @@ for (const r of results) {
 }
 for (const o of outs) {
   const ms = o.painted - o.loaded;
-  if (o === outs[0] || o.what !== outs[outs.indexOf(o) - 1].what) console.log(o.what === "hq" ? `\nField headquarters from outside, spring night, CPU slowed ${SLOW} times` : `\nThe Bungalow from outside with a door, a roof and a yard thing (${Object.values(FULLEST).join(", ")}), spring night, CPU slowed ${SLOW} times`);
+  if (o === outs[0] || o.what !== outs[outs.indexOf(o) - 1].what) console.log(o.what === "hq" ? `\nField headquarters from outside, spring night, CPU slowed ${SLOW} times` : o.what === "lodge" ? `\nThe Lodge from outside (the largest of steps 1 to 4), spring night, CPU slowed ${SLOW} times` : `\nThe Bungalow from outside with a door, a roof and a yard thing (${Object.values(FULLEST).join(", ")}), spring night, CPU slowed ${SLOW} times`);
   if (o.what === "fullest") chk(o.things.split(" ").sort().join() === Object.values(FULLEST).sort().join(), `${o.width} px: the outside is drawn with all three things`, o.things);
   console.log(`  ${o.width} px: ${o.what === "fullest" ? "the things' chunk" : "chunk"} loaded to painted ${round(ms)} ms (built ${round(o.built - o.loaded)} ms, set ${round(o.set - o.built)} ms, painted ${round(o.painted - o.set)} ms after), ${o.elements} svg elements`);
   chk(o.mode === "iso" && o.loaded > 0 && o.painted > o.loaded, `${o.width} px: the new outside is drawn`, JSON.stringify(o));

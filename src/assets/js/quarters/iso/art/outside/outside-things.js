@@ -53,9 +53,9 @@ const YARD_LODGE = {
   "yard-barrel": { x: 2.0, y: 4.72, r: 0, pipe: [1.7, 4.33], elbow: [0, 1], eave: 3.03 },
 };
 const YARD_TENT = {
-  "yard-swing": { x: -1.5, y: 6.1, r: 0 },
-  "yard-sign": { x: -1.5, y: 6.1, r: 0 },
-  "yard-barrel": { x: 3.2, y: 4.8, r: 0, pipe: [3.0, 4.5], elbow: [0, 1], eave: 1.3 },
+  "yard-swing": { x: 7.4, y: 6.2, r: 0 },
+  "yard-sign": { x: 7.4, y: 6.2, r: 0 },
+  "yard-barrel": { x: 5.8, y: 5.7, r: 0, pipe: [5.6, 5.4], elbow: [0, 1], eave: 1.3 },
 };
 const ROOF_HQ = {
   "roof-vane": { at: "ridge", x: 4.3 },

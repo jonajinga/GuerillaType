@@ -231,10 +231,10 @@ if (!B || !built) {
       requestAnimationFrame(() => requestAnimationFrame(() => { t = setTimeout(done, 120); }));
     }));
   }
-  /* Field's new outside (steps 3 and 5 with no style) draws the things of the Door, the Roof and the Yard from a chunk of its
+  /* Field's new outside (every step, with no style) draws the things of the Door, the Roof and the Yard from a chunk of its
      own, fetched once the outside is drawn: wait until each placed thing is named in the drawing */
   async function thingsDrawn(p, s, places) {
-    if (s.kind && s.kind !== "field" || s.style || ![3, 5].includes(s.step)) return;
+    if (s.kind && s.kind !== "field" || s.style || ![1, 2, 3, 4, 5].includes(s.step)) return;
     const ids = Object.values(places || {}).filter((id) => /^(door|roof|yard)-/.test(id) && id !== "yard-garden");
     if (!ids.length) return;
     await p.waitForFunction((ids) => { const g = document.querySelector("[data-quarters-outside-art] svg"); return !!g && ids.every((id) => g.querySelector(`[data-q-item="${id}"]`)); }, ids, { timeout: 15000 }).catch(() => {});

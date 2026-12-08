@@ -1,5 +1,5 @@
-/* The fifteen things a person can place outside Field quarters, drawn for the isometric outside (the Bungalow,
-   scene/outside.mjs, step 3, and Field headquarters, scene-hq/outside-hq.mjs, step 5). Owner's go-ahead: December 7, 2026.
+/* The fifteen things a person can place outside Field quarters, drawn for the isometric outside (the Tent, the Hut, the
+   Bungalow and the Lodge, scene/outside.mjs, steps 1 to 4, and Field headquarters, scene-hq/outside-hq.mjs, step 5). Owner's go-ahead: December 7, 2026.
 
      Door   door-plank, door-arch, door-beads, door-bell
      Roof   roof-vane, roof-gorilla, roof-solar, roof-dish, roof-birdhouse
@@ -364,8 +364,8 @@ function yardThing(id, a, o) {
 const elbow = (px, py, top, w, e) => box(px - w / 2 + Math.min(0, e[0]) * 0.16, py - w / 2 + Math.min(0, e[1]) * 0.16, top - 0.08, w + Math.abs(e[0]) * 0.16, w + Math.abs(e[1]) * 0.16, 0.06, "steel");
 
 /* ---- placing them on an outside ------------------------------------------------------------------------
-   things: the ids placed (any order; the last one of a place wins, as one thing fills a place). kind: "bungalow"
-   or "hq". ctx: { R, season, pre }. Returns { nodes: [{ node, opt }] for the outside's add(), flats: svg laid on
+   things: the ids placed (any order; the last one of a place wins, as one thing fills a place). kind: "tent",
+   "hut", "bungalow", "lodge" or "hq". ctx: { R, season, pre }. Returns { nodes: [{ node, opt }] for the outside's add(), flats: svg laid on
    the ground, door: for headquarters, the frames' leaf builder (theta) or null, placed: the ids drawn }. */
 export function outsideThings(kind, things, ctx) {
   const A = ANCHORS[kind], { R, season, pre = "o" } = ctx, view = R.view, chosen = {};

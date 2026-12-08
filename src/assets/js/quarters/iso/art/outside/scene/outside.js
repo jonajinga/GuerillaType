@@ -32,7 +32,7 @@ const PLANS = {
     rocks: [4.3, 6.9], stump: [-6.2, 6.9], grassY: 4.6, leaves: [[7.9, 5.6, 1.7, 60], [-4.2, 5.9, 2.0, 70], [1.9, 6.6, 1.0, 24], [7.2, 1.6, 1.2, 12]],
   },
   lodge: {
-    ground: { ...GROUND, y1: 9.6 }, shade: [[-7.75, -0.25, 5.25, 4.25], [-7.75, 4.25, -3.25, 7.5]], chim: { x: 0.62, y: 4.6, mat: "stone" }, lamps: [0.46, 1.94],
+    thin: true, ground: { ...GROUND, y1: 9.6 }, shade: [[-7.75, -0.25, 5.25, 4.25], [-7.75, 4.25, -3.25, 7.5]], chim: { x: 0.62, y: 4.6, mat: "stone" }, lamps: [0.46, 1.94],
     wins: [...WINS_MAIN, { face: "y", c: 7.505, a0: -6.1, a1: -4.9 }, { face: "x", c: -3.245, a0: 5, a1: 6.2 }], glows: [...GLOWS_MAIN, [-5.5, 8.3, 0.8, 0.7], [-2.5, 5.6, 0.6, 0.8]],
     fence: "split", runs: [[9.7, -1.3, 9.7, 0.55], [9.7, 1.85, 9.7, 9.3], [5.4, 9.3, 9.7, 9.3]], hedge: { x0: -8.4, x1: 4.6, y: 9.15 }, path: "stone",
     fruit: [7.9, 5.6], broad: [-8.2, 8.4], birch: [1.9, 6.6], woodpile: [-3.2, 5.3], block: [-2.1, 7.7],
@@ -64,7 +64,7 @@ function fenceRun(x0, y0, x1, y1, mat = "cream") {
   return out;
 }
 function railRun(x0, y0, x1, y1, kind) {
-  const out = [], ax = x1 !== x0 ? "x" : "y", L = ax === "x" ? x1 - x0 : y1 - y0, n = Math.max(1, Math.round(Math.abs(L) / 1)), split = kind === "split";
+  const out = [], ax = x1 !== x0 ? "x" : "y", L = ax === "x" ? x1 - x0 : y1 - y0, split = kind === "split", n = Math.max(1, Math.round(Math.abs(L) / (split ? 2 : 1)));
   const mat = split ? "woodDark" : "wood", ph = split ? 1.0 : 0.62, zs = split ? [0.26, 0.55, 0.84] : [0.22, 0.46];
   for (let i = 0; i < n; i++) {
     const a = (ax === "x" ? x0 : y0) + (L * i) / n, b = (ax === "x" ? x0 : y0) + (L * (i + 1)) / n, lo = Math.min(a, b), hi = Math.max(a, b), it = [];
@@ -268,7 +268,7 @@ export function paintOutside(o) {
     lit += `<g class="not-day"><path d="${d}" fill="url(#${pre}win)"/><path d="${cur}" fill="var(--sx-fire3)" fill-opacity=".8"/><path d="${bars}" fill="none" stroke="var(--vb-woodDark-lo)" stroke-width="${n(0.05 * S)}"/><path d="${d}" fill="none" stroke="var(--vb-woodDark-lo)" stroke-width="${n(0.03 * S)}"/></g>`;
   }
   for (const [cx, cy, rx, ry] of plan.glows) lit += `<ellipse class="only-night pool" transform="matrix(${mF.join(" ")})" cx="${f1(cx)}" cy="${f1(cy)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="url(#${pre}gw)"/>`;
-  const keep = (i) => !o.thin || i % 3 === 0;
+  const keep = (i) => !(o.thin || plan.thin) || i % 3 === 0;
   let fallen = "";
   if (season === "autumn") {
     const cols = ["sx-leafA", "sx-leafB", "sx-leafC"];
