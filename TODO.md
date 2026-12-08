@@ -91,7 +91,7 @@ The owner: Quarters must be a mainstay that brings people back, front and center
 
 ## Later: stars that twinkle on the new outsides (8 December 2026)
 
-The new isometric outsides (Field's five steps from release 345, and each kind's as it comes) carry their own sky, drawn once, so their stars stand still at night; today's flat outsides have the living sky layer, whose stars twinkle and whose shooting stars cross it. The owner, December 8, 2026: "twinkling stars can come later." Give the new outsides' night sky the same life: twinkling stars and the odd shooting star, nothing moving under reduced motion, paused when the page is hidden, and within the 1,600-element limit. check-quarters' living-sky checks then move back from the Treehouse village's outside to a Field one.
+Field's new isometric outsides (its five steps, from release 345) carry their own sky, drawn once, so their stars stand still at night; the Treehouse village's and the Houseboat's (release 347) lay the page's living sky behind them instead, so theirs already twinkle, and the kinds still to come can do the same; today's flat outsides have the living sky layer, whose stars twinkle and whose shooting stars cross it. The owner, December 8, 2026: "twinkling stars can come later." Give the new outsides' night sky the same life: twinkling stars and the odd shooting star, nothing moving under reduced motion, paused when the page is hidden, and within the 1,600-element limit. check-quarters' living-sky checks then move back from the Treehouse village's outside to a Field one.
 
 ## Next: Word chain knows everyday words (29 November 2026)
 
