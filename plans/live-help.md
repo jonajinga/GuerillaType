@@ -1,5 +1,7 @@
 # Ask the guide, and talk with the founder
 
+The design board was approved by the owner as drawn on December 8, 2026.
+
 Decided in principle by the owner on December 8, 2026. Nothing here is built yet, and it comes after the results card (release 343), the service mark (344) and the Pay and Service books.
 
 ## The owner's decisions
@@ -65,7 +67,7 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 ## Ideas raised by the owner on December 8, 2026, to be decided
 
 **Questions about a person's own stats.**
-- A person's stats live in their browser (and in their account, if they have one). The page works out a short summary on the person's device, such as recent speed, accuracy, the keys that slow them, and their best for a test. It sends that summary only with a question that needs it.
+- Signed in, a person's runs and stats are saved in the browser first and then synced to their account, so they are the same on every device; signed out, they live in the browser only. Either way the page already holds them, so the page works out a short summary on the person's device, such as recent speed, accuracy, the keys that slow them, and their best for a test. It sends that summary only with a question that needs it.
 - The first time, the guide asks before it sends anything, and says what the summary holds. The privacy page says so too.
 - Answers link to the Stats view that shows the same numbers, so the person can check them.
 
