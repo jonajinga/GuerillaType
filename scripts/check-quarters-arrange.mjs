@@ -76,6 +76,44 @@ async function run({ theme, reduced }) {
     if (reduced) { for (let i = 0; i < Math.max(1, Math.round(ms / 120)); i++) { await p.keyboard.press(k); await p.waitForTimeout(60); } await p.waitForTimeout(150); return; }
     await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150);
   };
+  /* the Cache, first, while the room is as the house set it, so a hammock has somewhere to go; then a reload puts the gorilla back at the door */
+  await p.click("[data-world-cache]"); await p.waitForTimeout(300);
+  const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
+  const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);
+  const had = countOf(await p.evaluate(() => document.querySelector("[data-world-cache]").textContent));
+  chk(rows.includes("floor-hammock"), "cache: what is owned and not placed is listed", rows.join(" "));
+  if (rows.includes("floor-hammock")) {
+    await p.click('[data-take="floor-hammock"]'); await p.waitForTimeout(300);
+    const took = await said(p);
+    chk(/Took the .* out of the Cache/.test(took), "cache: Take out carries it", took);
+    await p.focus(".qworld");
+    let down = "", last = ""; const seen = new Set();
+    /* a hammock is long: sweep the floor in rows, trying both turns at each stop */
+    const SWEEP = ["ArrowUp", "ArrowUp", "ArrowUp", "ArrowLeft", "ArrowLeft", "ArrowLeft"];
+    for (let row = 0; row < 5; row++) {
+      for (let i = 0; i < 6; i++) SWEEP.push(row % 2 ? "ArrowLeft" : "ArrowRight");
+      SWEEP.push("ArrowDown");
+    }
+    for (const k of SWEEP) {
+      for (const turn of [false, true]) {
+        if (turn) await p.keyboard.press("r");
+        await p.keyboard.press("Enter"); await p.waitForTimeout(300);
+        const st = await said(p); last = st; seen.add(st.split("|")[0].trim());
+        if (/Set down the [^.|]*hammock[^|]*Saved/i.test(st)) { down = st; break; }
+      }
+      if (down) break;
+      await walk(k, 250);
+    }
+    chk(/Saved/.test(down), "cache: Enter sets it down, saved", down || `seen: ${[...seen].join(" / ")}`);
+    const left = await p.evaluate(() => { const b = document.querySelector("[data-world-cache]"); return b ? b.textContent : ""; });
+    chk(countOf(left) === had - 1, "cache: the list is one shorter", `${had} then ${left}`);
+  }
+
+  await p.reload();
+  await p.waitForSelector(".qworld canvas", { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(1500);
+  await p.focus(".qworld"); await p.waitForTimeout(250);
+
   let n = 0;
   for (; n < 16 && !/stove/i.test(await said(p)); n++) await walk(["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"][n % 4], 250 + 60 * n);
   const beside = await said(p);
@@ -87,12 +125,17 @@ async function run({ theme, reduced }) {
   const before = JSON.stringify(await layoutNow(p));
   let saved = "";
   /* the page's status keeps its last words, so a save is known by the thing it names */
-  const DIRS = ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowLeft"];
-  for (const k of DIRS) {
-    await walk(k, 300);
-    await p.keyboard.press("r"); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
-    const st = await said(p);
-    if (/Set down the [^.|]*stove[^|]*Saved/i.test(st)) { saved = st; break; }
+  const SWEEP2 = ["ArrowDown", "ArrowLeft", "ArrowLeft"];
+  for (let row = 0; row < 6; row++) { for (let i = 0; i < 6; i++) SWEEP2.push(row % 2 ? "ArrowLeft" : "ArrowRight"); SWEEP2.push(row < 3 ? "ArrowUp" : "ArrowDown"); }
+  for (const k of SWEEP2) {
+    await walk(k, 250);
+    for (const turn of [true, true]) {
+      if (turn) await p.keyboard.press("r");
+      await p.keyboard.press("Enter"); await p.waitForTimeout(350);
+      const st = await said(p);
+      if (/Set down the [^.|]*stove[^|]*Saved/i.test(st)) { saved = st; break; }
+    }
+    if (saved) break;
   }
   chk(/Set down the [^.|]*stove[^|]*Saved/i.test(saved), "carry: R turns it, Enter sets it down, and it is saved", saved);
   chk(JSON.stringify(await layoutNow(p)) !== before, "the saved layout changed");
@@ -121,33 +164,6 @@ async function run({ theme, reduced }) {
   }
   chk(/Picked up the/.test(got) && /(Set down|Put back|back in the Cache|cannot|can't|not)/i.test(got.split(" then ")[1] || ""), "drag: a press picks a thing up and the pointer carries it to where it is let go", got);
   await p.keyboard.press("Escape");
-
-  /* the Cache */
-  await p.click("[data-world-cache]"); await p.waitForTimeout(300);
-  const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
-  const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);
-  const had = countOf(await p.evaluate(() => document.querySelector("[data-world-cache]").textContent));
-  chk(rows.includes("floor-hammock"), "cache: what is owned and not placed is listed", rows.join(" "));
-  if (rows.includes("floor-hammock")) {
-    await p.click('[data-take="floor-hammock"]'); await p.waitForTimeout(300);
-    const took = await said(p);
-    chk(/Took the .* out of the Cache/.test(took), "cache: Take out carries it", took);
-    await p.focus(".qworld");
-    let down = "";
-    for (const k of DIRS) {
-      for (const turn of [false, true]) {
-        if (turn) await p.keyboard.press("r");
-        await p.keyboard.press("Enter"); await p.waitForTimeout(300);
-        const st = await said(p);
-        if (/Set down the [^.|]*hammock[^|]*Saved/i.test(st)) { down = st; break; }
-      }
-      if (down) break;
-      await walk(k, 350);
-    }
-    chk(/Saved/.test(down), "cache: Enter sets it down, saved", down);
-    const left = await p.evaluate(() => { const b = document.querySelector("[data-world-cache]"); return b ? b.textContent : ""; });
-    chk(countOf(left) === had - 1, "cache: the list is one shorter", `${had} then ${left}`);
-  }
 
   /* keys typed elsewhere are the field's */
   const typed = await p.evaluate(() => { const i = document.createElement("input"); i.id = "gate-field"; document.querySelector("main").append(i); return true; });
