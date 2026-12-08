@@ -456,3 +456,11 @@ Written December 8, 2026, from the code as it stands. The order is the owner's: 
 6. **The first caps.** Proposed: guide 40 a day signed in and 15 signed out; chat messages 100 and 40; a daily total of 2,000 questions; 6 a minute by address. These are guesses and are vars, so they move without a release. The owner may want different numbers.
 7. **Which books get a summary first.** Recommended: the 50 most typed, then growing as the owner reviews.
 8. **A separate book shard for every book, or packs of about eight.** Recommended: measure in L5 and decide there, since it depends on the file count that the build has then.
+
+### The owner's answers, December 8, 2026
+
+1. The help button exists only in the build with accounts, where it serves every visitor, signed in or not.
+2. A visitor without an account keeps the contact form's private link: before sending, they are told the reply can be read only in this browser, at that link. This replaces "no reply can reach them".
+3. The founder's picture on the button: closed, it checks once a minute while the tab is visible; with the panel open, a live connection changes it at once.
+4. The privacy page names the model provider, and only that page; the public-clean check gains one allowed exception for it.
+5. The rest follow the plan's recommendations: the switch under Look, the proposed caps, the 50 most-typed books first, and packing book files decided in L5.
