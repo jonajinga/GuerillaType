@@ -41,6 +41,8 @@ const PORT = Number(process.env.PORT) || 8893;
    looser since it measured 420 to 490 ms at 1280 px on the slowed browser and would fail on noise at 500 */
 const LIMIT = { first: 500, full: 650, frame: 50 };
 const SLOW = 4;
+/* WORLD_SHOTS=<folder> keeps a picture of each theme at each width, and of the gorilla mid-walk, for a person to look at */
+const SHOTS = process.env.WORLD_SHOTS || "";
 
 let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); if (ok) pass++; else fail++; };
@@ -147,8 +149,20 @@ chk(same(turns, [[1, 0], [0, -1], [-1, 0], [0, 1]]), "each view turns the keys w
   chk(same(steps, [[0, -1]]) && keys.dir() === null, "with reduced motion a press is one step, in the view's plan; stopped, the keys do nothing", JSON.stringify(steps));
 }
 
+console.log("\nThe gorilla's gait");
+{
+  await registerArt();
+  const Go = await import("../src/assets/js/world/gorilla.js");
+  const faces = [[1, 0], [0, 1], [-1, 0], [0, -1]].map((d) => Go.facingOf(d, 0));
+  chk(same(faces, ["front", "frontTurned", "backTurned", "back"]), "it faces the viewer going down the screen and turns its back going up, each way round", JSON.stringify(faces));
+  chk(same([0, 1, 2, 3].map((v) => Go.facingOf([1, 0], v)), ["front", "frontTurned", "backTurned", "back"]), "the same step in the plan faces another way in each view");
+  const g = Go.createGait(), poses = [];
+  for (let n = 0; n < 8; n++) { Go.stepGait(g, 0.1, 0, 0); poses.push(g.pose); }
+  chk(poses[0] === "walk1" && poses.includes("walk2") && poses.filter((p, i) => i && p !== poses[i - 1]).length === 2, "walking steps between its two poses every stride", poses.join(" "));
+  chk(Go.restGait(g).pose === "idle" && Go.sitGait(g).pose === "type", "stopped it stands; at the desk it sits to type");
+}
+
 console.log("\nThe art's own steps");
-await registerArt();
 const { roomsOf } = await import("../src/assets/js/quarters/iso/camera.js");
 const { OPENINGS, STEPS } = await import("../src/assets/js/quarters/iso/art/room.js");
 for (const step of [2, 3, 4, 5]) {
@@ -203,9 +217,9 @@ chk(layout.length === COUNT, `the gate's layout holds ${COUNT} things`, `${layou
 
 /* ---- the test page, served with the site behind it ---- */
 const pageOf = (theme) => {
-  const ids = [...new Set(layout.map((e) => e.id).concat("world-walker"))];
-  const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/shell/${cat.shells[KIND][STEP]}.txt`, ...ids.map((id) => `/assets/world/baked/things/${id}.txt`)];
-  const mods = ["scene.js", "paint.js", "grid.js", "walker.js"].map((f) => `<link rel="modulepreload" href="/assets/js/world/${f}">`);
+  const ids = [...new Set(layout.map((e) => e.id))];
+  const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/gorilla.json`, `/assets/world/baked/shell/${cat.shells[KIND][STEP]}.txt`, ...ids.map((id) => `/assets/world/baked/things/${id}.txt`)];
+  const mods = ["scene.js", "paint.js", "grid.js", "walker.js", "gorilla.js"].map((f) => `<link rel="modulepreload" href="/assets/js/world/${f}">`);
   const cfg = JSON.stringify({ kind: KIND, step: STEP, view: VIEW, layout, walker }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>World test page</title>
 <link rel="stylesheet" href="/assets/css/global.css"><link rel="stylesheet" href="/assets/css/page-profile.css">
@@ -266,6 +280,8 @@ try {
     chk(t.allDrawn > t.built, "the rest are painted after, while the page is idle", `every thing by ${r1(t.allDrawn)} ms`);
     /* three seconds of walking */
     const walk = await page.evaluate(() => window.__world.walk(3000));
+    if (SHOTS) { await page.evaluate(() => window.__world.walk(700, [0, 1])); await page.screenshot({ path: join(SHOTS, `world-${vw}-walking.png`) }); }
+    chk(["walk1", "walk2", "front", "backTurned"].every((x) => walk.seen.includes(x)) && (await page.evaluate(() => window.__world.gait().pose)) === "idle", "the gorilla steps, turns with the way it goes, and stands when it stops", walk.seen.join(" "));
     chk(walk.frames > 60 && walk.worst <= LIMIT.frame && walk.movedFrames > 30, `walking 3 s: no frame more than ${LIMIT.frame} ms after the last`, `${walk.frames} frames, worst ${r1(walk.worst)} ms, the layers painted again ${walk.layerPaints} times`);
     /* a press */
     const mids = await page.evaluate(() => window.__world.middles());
@@ -299,6 +315,7 @@ try {
     for (const theme of ["light", "dark"]) {
       page = await open(ctx, `/world-gate/?lazy=0&theme=${theme}`, false);
       sums[`${vw}-${theme}`] = await page.evaluate(() => window.__world.pixels());
+      if (SHOTS) await page.screenshot({ path: join(SHOTS, `world-${vw}-${theme}.png`) });
       await page.close();
     }
     const l = sums[`${vw}-light`], d = sums[`${vw}-dark`];

@@ -6,6 +6,8 @@
    step, in each view. The page paints from these and never runs the art's geometry.
 
    Written to _site/assets/world/baked/ during the build (eleventy.config.js runs it after the pages are written):
+     gorilla.json                  the gorilla who walks: each pose as SVG from the side and from behind, its colors left to
+                                   the page (src/assets/js/world/gorilla.js)
      catalog.json                  the things (sizes, footprints in half-unit squares, floor or wall, the box each draws
                                    in), the grid of each step (src/assets/js/world/grid.js), which shell file each kind's
                                    step uses, the line weights, and the theme's own values (light and dark) the page needs
@@ -37,7 +39,7 @@ const FORCE = process.argv.includes("--force");
 const CACHE = join(ROOT, ".cache", "world-bake");
 
 /* ---- the sources the output depends on, hashed ---- */
-const SOURCES = ["src/assets/js/quarters", "src/assets/js/world/grid.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "lib/og"];
+const SOURCES = ["art/avatars/body.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "lib/og"];
 function filesOf(p) {
   const abs = join(ROOT, p);
   if (!existsSync(abs)) return [];
@@ -85,9 +87,7 @@ export async function bake(dir) {
      furniture the art has besides ---- */
   const by = (o) => Object.fromEntries(Object.entries(o).map(([k, s]) => [s.id || k, s]));
   const HERO_BY = { "shelf-bamboo": HERO.shelfBamboo, "shelf-crate": HERO.shelfCrate, "shelf-brass": HERO.shelfBrass, "shelf-glass": HERO.shelfGlass, "lib-crate": HERO.library, "pet-dog": HERO.petDog, "pet-cat": HERO.petCat, "pet-parrot": HERO.petParrot, "pet-bowl": HERO.petBowl, "hero-desk": HERO.desk };
-  /* the stand-in that walks until the gorilla is drawn for the world (phase 2): a body and a head */
-  const WALKER = { id: "world-walker", w: 0.5, d: 0.5, h: 1.3, draw: (x, y) => group([box(x + 0.07, y + 0.07, 0, 0.36, 0.36, 0.9, "leather"), box(x + 0.12, y + 0.12, 0.9, 0.26, 0.26, 0.32, "woodDark")], { id: "walker", shadow: true }) };
-  const SPECS = { ...by(NEW_THINGS), ...by(MORE), ...by(THINGS), ...by(DESK_THINGS), ...by(WALL_THINGS), ...by(WINDOW_THINGS), ...FLOOR_THINGS, ...GAP_THINGS, ...HERO_BY, ...SWITCH_THINGS, "world-walker": WALKER };
+  const SPECS = { ...by(NEW_THINGS), ...by(MORE), ...by(THINGS), ...by(DESK_THINGS), ...by(WALL_THINGS), ...by(WINDOW_THINGS), ...FLOOR_THINGS, ...GAP_THINGS, ...HERO_BY, ...SWITCH_THINGS };
   /* where a thing goes: on a window, on a wall, on the desk, or on the floor, by the art's own list that holds it */
   const ids = (o) => new Set(Object.keys(by(o)));
   const ON = [["window", ids(WINDOW_THINGS)], ["wall", ids(WALL_THINGS)], ["desk", ids(DESK_THINGS)]];
@@ -119,7 +119,6 @@ export async function bake(dir) {
       const e = { name: spec.name || id, w: wd[0], d: wd[1], h: Math.round((spec.h || 1) * 1000) / 1000, on, size: G.footprint({ w: wd[0], d: wd[1] }, 0), box: drawn };
       if (under) e.under = true;
       if (on === "wall" || on === "window") { e.span = Math.ceil(wd[0] / SQ - 1e-6); e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000]; }
-      if (id === "world-walker") e.standIn = true;
       things[id] = e;
     } catch (err) { failed.push([id, String(err && err.message || err).slice(0, 160)]); }
   }
@@ -203,6 +202,20 @@ export async function bake(dir) {
       writeFileSync(join(dir, "shell", `${name}.txt`), views.map((v) => JSON.stringify(v)).join("\n"));
     }
   }
+
+  /* ---- the gorilla who walks (art/avatars/body.mjs, design batch D2): each pose it walks in, seen from the side with its
+     face (the facings toward the viewer) and from behind (the facings away), as SVG with its colors left to the page: ink and
+     paper follow the theme, the bandana keeps the person's color. The page makes each a picture at its own scale and turns
+     it about the ground point for the other two facings. One unit of the room is GORILLA_UNITS of the mark's grid: the
+     gorilla on all fours stands about a unit tall, as in the headquarters scene. ---- */
+  const B = await import(new URL("../art/avatars/body.mjs", import.meta.url).href);
+  const GORILLA_POSES = { idle: B.POSES.idle, walk1: B.POSES.walk1, walk2: B.POSES.walk2, type: { ...B.POSES.type, prop: null } };
+  const gorilla = { units: 388, ground: [270, 450], poses: {} };
+  for (const [name, pose] of Object.entries(GORILLA_POSES)) {
+    const view = B.fit(name), o = { pose, view, size: 100, ink: "__INK__", paper: "__PAPER__", band: "__BAND__" };
+    gorilla.poses[name] = { view, front: B.svg(name, o), back: B.svg(name, { ...o, back: true }) };
+  }
+  writeFileSync(join(dir, "gorilla.json"), JSON.stringify(gorilla));
 
   /* ---- the theme's own values: the desk things' local colors, and the light and dark tones of every token, which the page
      mixes for dusk and night under a light theme, as the house does (house.js sinkVars) ---- */

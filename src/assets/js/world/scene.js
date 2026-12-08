@@ -18,8 +18,10 @@ import { SQ, standAt, hangAt, squareAt, roomOf } from "./grid.js";
 import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
 import { project, unproject, houseFrame, originOf } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
+import { makeGorilla, createGait, stepGait, restGait, sitGait } from "./gorilla.js";
 
-export const WALKER_ID = "world-walker";
+/* how strongly the gorilla shows through what stands in front of it */
+const THROUGH = 0.35;
 const now = () => performance.now();
 const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r; });
 const getJson = (url) => get(url).then((r) => r.json());
@@ -42,7 +44,7 @@ export function fetchBaked(base, { kind, step, ids = [], catalog = null }) {
   const cat = catalog || getJson(`${base}catalog.json`);
   const shell = Promise.resolve(cat).then((c) => getViews(bakedUrls(base, c, { kind, step }).shell));
   const things = new Map(ids.map((id) => [id, getViews(`${base}things/${id}.txt`)]));
-  return { catalog: cat, shell, things };
+  return { catalog: cat, shell, things, gorilla: getJson(`${base}gorilla.json`) };
 }
 
 /* the time of day as the house names it, and the date its sky is drawn for (house.js nameTime and dateOf) */
@@ -61,7 +63,8 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      base             where the baked files are ("/assets/world/baked/")
      kind, step, view the house and the turn shown
      layout           [{ key, id, room, at: [i, j], r }] for floor things, [{ key, id, room, wall: side, k, z }] for wall things
-     walker           { x, y }: where the walker stands (world units)
+     walker           { x, y }: where the gorilla stands (world units)
+     band             the color of the gorilla's bandana (the mark's red when none)
      box              [width, height] in CSS pixels the scene is fitted into
      mode, time       "light" or "dark" (the theme's), and "day", "dusk", "night" or a Date
      lazy             paint the walker's room first (true)
@@ -71,7 +74,7 @@ export async function openScene(o) {
   const { canvas, tokens, base = "/assets/world/baked/", kind = "field", step = 5, view = 0, layout = [], box, lazy = true } = o;
   let mode = o.mode === "dark" ? "dark" : "light", time = o.time || "day";
   const dpr = window.devicePixelRatio || 1;
-  const ids = [...new Set(layout.map((e) => e.id).concat(WALKER_ID))];
+  const ids = [...new Set(layout.map((e) => e.id))];
   const early = o.early || fetchBaked(base, { kind, step, ids });
   const cat = await early.catalog;
   t.catalog = now() - t.start;
@@ -125,7 +128,19 @@ export async function openScene(o) {
     items.push({ key: e.key ?? `${e.id}@${items.length}`, id: e.id, r: e.wall ? spot.r : e.r || 0, room: e.room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, sprite: null });
   }
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
-  const walker = { key: "walker", id: WALKER_ID, r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null };
+  const walker = { key: "walker", id: "gorilla", r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null, gait: createGait() };
+  /* the gorilla's pictures, in the theme's ink and paper (made again for a new theme) */
+  let gorilla = null;
+  const gorillaData = early.gorilla || getJson(`${base}gorilla.json`);
+  /* the standing pose first, for the first paint; the others when the page is idle (until then the gorilla stands) */
+  const makeG = async (poses = null) => {
+    const root = getComputedStyle(tokens), ink = root.getPropertyValue("--fg-0").trim() || "#111", paper = root.getPropertyValue("--bg-0").trim() || "#fff";
+    const out = poses ? gorilla || {} : {};
+    await makeGorilla(await gorillaData, { S, dpr, ink, paper, band: o.band, poses, out });
+    gorilla = out;
+  };
+  const gorillaReady = makeG(["idle"]);
+  const dress = () => { walker.sprite = gorilla ? (gorilla[walker.gait.pose] || gorilla.idle)[walker.gait.facing] : null; };
   const walkerRoom = () => { const s = squareAt(grid, walker.x, walker.y); return s ? s.room : null; };
   const firstRoom = walkerRoom();
   const first = (it) => !lazy || it.room === firstRoom;
@@ -170,8 +185,8 @@ export async function openScene(o) {
     if (shellBmp) shellBmp.close();
     shellBmp = c.transferToImageBitmap();
   }
-  /* a picture is drawn from the thing's corner; the walker's point is its middle */
-  const place = (it) => { const s = it.sprite, h = it === walker ? cat.things[WALKER_ID].w / 2 : 0, [px, py] = at(it.x - h, it.y - h, it.z); it.sx = px + s.ox; it.sy = py + s.oy; };
+  /* a thing's picture is drawn from its corner; the gorilla's from its ground point, under its middle */
+  const place = (it) => { const s = it.sprite, [px, py] = at(it.x, it.y, it.z); it.sx = px + s.ox; it.sy = py + s.oy; };
 
   /* ---- the order of drawing, and the two layers about the walker ---- */
   let ordered = [], grounds = [], split = null;
@@ -182,7 +197,7 @@ export async function openScene(o) {
     const stand = shown.filter((it) => !(it.under || it.sprite.flat)).concat(walls);
     ordered = order(stand, view, W, D).map((i) => stand[i]);
   }
-  const walkerBb = () => [walker.x - 0.23, walker.y - 0.23, 0, walker.x + 0.23, walker.y + 0.23, 1.3];
+  const walkerBb = () => [walker.x - 0.23, walker.y - 0.23, 0, walker.x + 0.23, walker.y + 0.23, 1];
   const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
   const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], it.sx, it.sy, r[2] / dpr, r[3] / dpr); };
   function splitAround(force = false) {
@@ -212,13 +227,19 @@ export async function openScene(o) {
   function draw() {
     ctx.clearRect(0, 0, frame[2], frame[3]);
     ctx.drawImage(backL.c, 0, 0, frame[2], frame[3]);
-    if (walker.sprite && walker.sprite.bmp) { place(walker); blit(ctx, walker); }
+    dress();
+    if (!walker.sprite) { ctx.drawImage(frontL.c, 0, 0, frame[2], frame[3]); return; }
+    place(walker); blit(ctx, walker);
     ctx.drawImage(frontL.c, 0, 0, frame[2], frame[3]);
+    /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
+    const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
+    const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
+    if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
   }
 
   /* ---- the first paint: the shell, its front walls, the walker's room ---- */
-  const firstIds = [...new Set(items.filter(first).map((it) => it.id).concat(WALKER_ID))];
-  const [shAll] = await Promise.all([early.shell, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
+  const firstIds = [...new Set(items.filter(first).map((it) => it.id))];
+  const [shAll] = await Promise.all([early.shell, gorillaReady, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
   const sh = shAll.view(view);
   t.fetched = now() - t.start;
   shell = { ...sh, b: decode(sh.shell, sh.t, { k, weights: cat.weights, ns: "s:" }) };
@@ -228,8 +249,8 @@ export async function openScene(o) {
     return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite: { b, ox: 0, oy: 0, bmp: null }, sx: b.vx - frame[0], sy: b.vy - frame[1] };
   });
   const attach = (list) => { for (const it of list) if (!it.sprite) it.sprite = picOf(it.id, it.r); };
-  attach(items.filter(first)); walker.sprite = picOf(WALKER_ID, 0);
-  paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), walker.sprite, ...walls.map((w) => w.sprite)])].filter(Boolean));
+  attach(items.filter(first));
+  paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean));
   for (const it of items) if (it.sprite) place(it);
   reorder(); splitAround(true); draw();
   t.firstThings = items.filter((it) => it.sprite).length; t.things = items.length; t.walls = walls.length; t.S = S;
@@ -237,7 +258,7 @@ export async function openScene(o) {
 
   /* ---- the rest, while the page is idle ---- */
   const idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(f, 0));
-  const done = items.every((it) => it.sprite) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
+  const drawnAll = items.every((it) => it.sprite) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
     try {
       const rest = [...new Set(items.filter((it) => !it.sprite).map((it) => it.id))];
       await Promise.all(rest.map(async (id) => loaded.set(id, await files.get(id))));
@@ -250,6 +271,8 @@ export async function openScene(o) {
       ok();
     } catch (e) { fail(e); }
   }));
+  /* then the gorilla's other poses */
+  const done = drawnAll.then(() => new Promise((ok) => idle(ok))).then(() => makeG(["walk1", "walk2", "type"]));
 
   /* ---- a press: the floor square under it, and the thing whose own pixels are there, front to back ---- */
   const masks = new WeakMap();
@@ -279,7 +302,10 @@ export async function openScene(o) {
   return {
     t, S, frame, grid, catalog: cat, items, walker, done,
     /* the walker moved: the layers are painted again only when what is in front of it changed */
-    moveWalker(x, y) { walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
+    moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
+    /* the gorilla stopped: it stands; or it sits to type at the desk */
+    rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); draw(); },
+    sit() { sitGait(walker.gait); draw(); },
     /* the screen point (CSS pixels on the canvas) of a world point */
     screenOf: (x, y, z = 0) => at(x, y, z),
     hitAt,
@@ -288,6 +314,7 @@ export async function openScene(o) {
       if (next.mode) mode = next.mode === "dark" ? "dark" : "light";
       if (next.time) time = next.time;
       setTokens();
+      if (next.mode) await makeG();
       paintShell();
       const list = [...new Set([...pics.values(), ...walls.map((w) => w.sprite)])];
       paintSheet(list);

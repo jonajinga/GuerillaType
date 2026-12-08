@@ -4,7 +4,7 @@
 
 import { openScene } from "/assets/js/world/scene.js";
 import { occupancy } from "/assets/js/world/grid.js";
-import { walkable, move, stepSquare, bindKeys } from "/assets/js/world/walker.js";
+import { walkable, move, stepSquare, bindKeys, createWalker } from "/assets/js/world/walker.js";
 
 const cfg = JSON.parse(document.getElementById("world-config").textContent);
 const q = new URLSearchParams(location.search);
@@ -23,7 +23,8 @@ performance.mark("world:painted");
 const occ = occupancy(scene.grid);
 for (const e of cfg.layout) { const t = scene.catalog.things[e.id]; if (!e.wall) occ.place(e.key, t, e); }
 const free = walkable(scene.grid, occ);
-const w = scene.walker;
+/* the walking is worked out here, and the scene is told where the gorilla went (moveWalker), so it can turn and step */
+const w = createWalker(scene.walker.x, scene.walker.y);
 
 const W = (window.__world = { t: scene.t, S: scene.S, things: scene.items.length, done: false, press: null, frames: null });
 scene.done.then(() => { performance.mark("world:done"); W.done = true; W.t = scene.t; });
@@ -42,8 +43,10 @@ function frame(now) {
     const moved = move(w, free, d[0], d[1], dt);
     if (moved) scene.moveWalker(w.x, w.y);
     else if (auto) auto.dir = [-auto.dir[0], -auto.dir[1]];
-    if (auto) { auto.frames.push(now); auto.dist += moved ? 1 : 0; }
+    else scene.rest();
+    if (auto) { auto.frames.push(now); auto.dist += moved ? 1 : 0; auto.seen.add(scene.walker.gait.pose); auto.seen.add(scene.walker.gait.facing); }
   }
+  else scene.rest();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -51,14 +54,15 @@ requestAnimationFrame(frame);
 /* the walker walks by itself for ms, back and forth; the time between frames is measured */
 W.walk = (ms, dir = [1, 0]) => new Promise((ok) => {
   const paints = scene.t.layerPaints || 0, from = [w.x, w.y];
-  auto = { dir, frames: [], dist: 0 };
+  auto = { dir, frames: [], dist: 0, seen: new Set() };
   setTimeout(() => {
     const f = auto.frames, gaps = f.slice(1).map((v, i) => v - f[i]);
-    ok({ frames: f.length, worst: Math.max(0, ...gaps), over50: gaps.filter((g) => g > 50).length, layerPaints: (scene.t.layerPaints || 0) - paints, from, to: [w.x, w.y], movedFrames: auto.dist });
+    ok({ frames: f.length, worst: Math.max(0, ...gaps), over50: gaps.filter((g) => g > 50).length, layerPaints: (scene.t.layerPaints || 0) - paints, from, to: [w.x, w.y], movedFrames: auto.dist, seen: [...auto.seen].sort() });
     auto = null;
   }, ms);
 });
 W.where = () => [w.x, w.y];
+W.gait = () => ({ ...scene.walker.gait });
 W.walkerRoom = () => scene.walkerRoom();
 
 /* a press on the canvas: what is under it */
