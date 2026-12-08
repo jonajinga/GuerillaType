@@ -12,22 +12,23 @@
    render() ported), all onto one sheet that becomes one bitmap; a picture whose paints the canvas cannot read (a wall carrying
    the wallpaper's pattern) is drawn as SVG and counted. Depth is the kit's own topological order().
 
-   Query: ?n=60 (things), seed=1, view=0, draw=path|svg, lazy=1, diff=1, check=1. window.__spike holds the timings for measure.mjs. */
+   Since the third round the geometry can come from the build: draw=baked fetches the paint lists bake.mjs wrote (each thing's
+   draw() and the kit's walk run once, at S = 32; baked.js says the format) and paints them at this zoom with canvas-kit's
+   painting alone, loading none of the drawing code. A thing that can be switched on and off is drawn by its switch's spec in
+   every mode, as house.js draws it.
+
+   Query: ?n=60 (things), seed=1, view=0, draw=path|svg|baked, bundle=1 (baked: one bundle for the view, not one file a thing),
+   lazy=1, diff=1 (baked: against path; else path against SVG), check=1. window.__spike holds the timings for measure.mjs. */
 
 const T0 = performance.now();
-import { render, order as kitOrder, rbb, sep, screenOverlap, box, group } from "/src/assets/js/quarters/iso/art/kit.js";
-import { buildRoom, STEPS } from "/src/assets/js/quarters/iso/art/room.js";
-import { finisher, finishScene } from "/src/assets/js/quarters/iso/art/finishes.js";
-import { FLOOR_THINGS, resolve, RUG_CSS } from "/src/assets/js/quarters/iso/art/floor-things.js";
-import { NEW_THINGS } from "/src/assets/js/quarters/iso/art/things-new.js";
-import { GAP_THINGS } from "/src/assets/js/quarters/iso/art/things-gap.js";
-import { MORE } from "/src/assets/js/quarters/iso/art/things-more.js";
-import { DESK_THINGS, localVars } from "/src/assets/js/quarters/iso/art/desk-things.js";
-import { KIND_INSIDE, sinkVars, ROOM_TOKENS } from "/src/assets/js/quarters/iso/house.js";
+import { render, order as kitOrder, rbb, sep, screenOverlap } from "/src/assets/js/quarters/iso/art/kit.js";
 import { project, unproject, houseFrame, roomsOf, originOf } from "/src/assets/js/quarters/iso/camera.js";
 import { skyAt } from "/src/assets/js/quarters/sky.js";
 import * as CK from "./canvas-kit.js";
+import { WALKER } from "./walker.js";
+import { decode } from "./baked.js";
 const T_IMPORTED = performance.now();
+let t0Art = 0;
 
 const qs = new URLSearchParams(location.search);
 const N = Math.max(0, +(qs.get("n") || 60)), SEED = +(qs.get("seed") || 1), VIEW = (+(qs.get("view") || 0)) & 3;
@@ -35,11 +36,28 @@ const N = Math.max(0, +(qs.get("n") || 60)), SEED = +(qs.get("seed") || 1), VIEW
 const ATLAS = qs.get("atlas") !== "0", NOFILTER = qs.get("nofilter") === "1";
 /* draw=path (the default) paints the kit's polygons straight onto canvas (canvas-kit.js); draw=svg makes SVG and rasterizes it.
    lazy=1 draws the walker's room first and the rest while the page is idle. diff=1 draws both and compares them. */
-const DRAW = qs.get("draw") === "svg" ? "svg" : "path", LAZY = qs.get("lazy") === "1", DIFF = qs.get("diff") === "1";
+const DRAW = ["svg", "baked"].includes(qs.get("draw")) ? qs.get("draw") : "path", LAZY = qs.get("lazy") === "1", DIFF = qs.get("diff") === "1";
 /* the outline ring: grown by twice its width in device pixels, in eight directions, matched to the SVG filter by the diffs */
 const SHELL_SHEET = qs.get("shellsheet") === "1"; // measured slower than two images (one large decode waits on all of the work)
+const SHEET_SOFT = qs.get("sheetsoft") === "1"; // the sheet on a canvas kept in memory (painted by the CPU)
+const TRANSFER = qs.get("transfer") !== "0"; // transfer=0: the sheet is drawn from as a canvas, never made a bitmap
+const BUNDLE = qs.get("bundle") === "1"; // draw=baked: one bundle for the view, not one file a thing
 const SOFT = qs.get("soft") !== "0", SHEET = qs.get("sheet") !== "0"; // sheet=0: one canvas for each picture
 const RING = { k: +(qs.get("ringk") ?? 2), dirs: +(qs.get("ringdirs") ?? 8), mode: qs.get("ring") === "layer" ? "layer" : "stroke" };
+/* draw=baked loads none of the drawing code (the house, the rooms, the things): the layout's sizes and the theme's vars come
+   from the bake's catalog, fetched with the shell. The other modes, and the diff, import the drawing code here. */
+const LIGHT = DRAW === "baked" && !DIFF;
+const BASE = new URL("./baked/", import.meta.url);
+const getJson = (name) => fetch(new URL(name, BASE)).then((r) => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
+const EARLY = window.__early || {};
+const bakedShell = DRAW === "baked" ? EARLY.shell || getJson(`shell-v${(+(qs.get("view") || 0)) & 3}.json`) : null;
+const bakedWeights = DRAW === "baked" ? EARLY.weights || getJson("weights.json") : null;
+const ART = LIGHT ? null : Object.assign({}, ...(await Promise.all([
+  "/src/assets/js/quarters/iso/art/room.js", "/src/assets/js/quarters/iso/art/finishes.js", "/src/assets/js/quarters/iso/art/floor-things.js",
+  "/src/assets/js/quarters/iso/art/things-new.js", "/src/assets/js/quarters/iso/art/things-gap.js", "/src/assets/js/quarters/iso/art/things-more.js",
+  "/src/assets/js/quarters/iso/art/desk-things.js", "/src/assets/js/quarters/iso/art/things-switch.js", "/src/assets/js/quarters/iso/house.js"].map((m) => import(m)))));
+const CAT = LIGHT ? await (EARLY.catalog || getJson("catalog.json")) : null;
+t0Art = performance.now();
 const STEP = 5, THEME = "light", SQ = 0.5, E = 1e-6;
 const { W, D } = originOf(STEP);
 const dpr = window.devicePixelRatio || 1;
@@ -50,15 +68,15 @@ const fit = Math.min(innerWidth / f0[2], (innerHeight - barH) / f0[3]);
 const S = Math.round(S0 * fit * 100) / 100;
 const frame = houseFrame(STEP, VIEW, S); // [x, y, w, h] in screen units, which are CSS pixels at this S
 const pj = project(STEP, VIEW, S), unpj = unproject(STEP, VIEW, S);
-const t = { moduleStart: T0, imports: T_IMPORTED - T0 }; // imports are hoisted: T0 is when the module began to run, its imports done
+const t = { moduleStart: T0, imports: T_IMPORTED - T0, art: t0Art - T_IMPORTED, light: LIGHT }; // imports are hoisted: T0 is when the module began to run, its imports done
 const lap = (k, a) => { t[k] = (t[k] || 0) + performance.now() - a; };
 
 /* ---- the page's tokens, resolved: a picture made from an SVG cannot read the page's CSS ---- */
 const tokensEl = document.querySelector("[data-tokens]");
-{ const st = document.createElement("style"); st.textContent = RUG_CSS; document.head.append(st); }
+{ const st = document.createElement("style"); st.textContent = LIGHT ? CAT.rugCss : ART.RUG_CSS; document.head.append(st); }
 const sky = skyAt(new Date(2026, 5, 21, 12, 0));
 /* the house's own vars (the sky in the panes, the night tones) and the desk things' local colors, as the page sets them */
-tokensEl.setAttribute("style", [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, sinkVars(ROOM_TOKENS, "day", THEME), Object.entries(localVars(THEME)).map(([k, v]) => `--${k}:${v}`).join(";")].filter(Boolean).join(";"));
+tokensEl.setAttribute("style", [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, ...(LIGHT ? [CAT.vars[THEME]] : [ART.sinkVars(ART.ROOM_TOKENS, "day", THEME), Object.entries(ART.localVars(THEME)).map(([k, v]) => `--${k}:${v}`).join(";")])].filter(Boolean).join(";"));
 const cs = getComputedStyle(tokensEl), tokenCache = new Map(), missing = new Set();
 const token = (name) => {
   let v = tokenCache.get(name);
@@ -95,7 +113,7 @@ const squareAt = (x, y) => { const r = roomAt(x, y); return r ? { room: r, i: Ma
 
 /* ---- the shell: the house's own art with no things (as house.js draws it: the kind's wallpaper and flooring, the sky in the panes) ---- */
 function buildShell() {
-  const a = performance.now();
+  const a = performance.now(), { STEPS, buildRoom, KIND_INSIDE, finishScene, finisher } = ART;
   const st = STEPS[STEP - 1], sc = buildRoom(st.id, { view: VIEW, mode: "inside", things: false });
   const inside = KIND_INSIDE.field, defs = [];
   defs.push(finishScene(sc, { view: VIEW, S, wall: inside.wall, pre: "hw" }));
@@ -127,10 +145,15 @@ function buildShell() {
 
 /* ---- the things ---- */
 const by = (o) => Object.fromEntries(Object.values(o).map((s) => [s.id, s]));
-const BIG = { ...FLOOR_THINGS, ...NEW_THINGS, ...GAP_THINGS, ...by(MORE) };
-const BIG_IDS = Object.keys(BIG).filter((id) => { const s = BIG[id]; return s && s.draw && (!s.kind || ["floor", "yard"].includes(s.kind)) && !/rug|mat$|runner|blanket/.test(id); });
-const SMALL = by(DESK_THINGS), SMALL_IDS = Object.keys(SMALL);
-const SPEC = { ...BIG, ...SMALL };
+let BIG_IDS, SMALL_IDS, SPEC;
+if (LIGHT) { BIG_IDS = CAT.big; SMALL_IDS = CAT.small; SPEC = { ...CAT.sizes }; } else {
+  const BIG = { ...ART.FLOOR_THINGS, ...ART.NEW_THINGS, ...ART.GAP_THINGS, ...by(ART.MORE) };
+  BIG_IDS = Object.keys(BIG).filter((id) => { const s = BIG[id]; return s && s.draw && (!s.kind || ["floor", "yard"].includes(s.kind)) && !/rug|mat$|runner|blanket/.test(id); });
+  const SMALL = by(ART.DESK_THINGS); SMALL_IDS = Object.keys(SMALL);
+  SPEC = { ...BIG, ...SMALL };
+  /* as house.js has it: a thing that can be switched on and off is drawn by its switch's spec */
+  for (const id of Object.keys(ART.SWITCH_THINGS)) if (SPEC[id]) SPEC[id] = ART.SWITCH_THINGS[id];
+}
 function rng(seed) { let s = seed >>> 0 || 1; return () => { s = (Math.imul(s ^ (s >>> 15), 2246822507) + 0x9e3779b9) >>> 0; s ^= s >>> 13; return (s >>> 0) / 4294967296; }; }
 
 /* a cross of squares through the main room is kept free, so the walker has a way even when the rooms are full */
@@ -166,12 +189,78 @@ function layOut(n, seed) {
 }
 
 /* one picture for each (id, view, facing, zoom, theme), drawn at the origin; a thing is laid at pj(x, y, 0) - pj(0, 0, 0) from it */
+/* ---- draw=baked: the paint lists bake.mjs made, fetched, decoded at this zoom and painted; no draw() and no walk ---- */
+const BK = S / 32;
+const bakedFiles = new Map(); // id -> promise of { t, p }
+let bakedBundle = null;
+function fetchBaked(ids) {
+  const a = performance.now();
+  if (BUNDLE) {
+    bakedBundle = bakedBundle || getJson(`bundle-v${VIEW}.json`).then((j) => { lap("bakedFetch", a); return j; });
+    for (const id of ids) if (!bakedFiles.has(id)) bakedFiles.set(id, bakedBundle.then((j) => ({ t: j.t, p: j.p[id] })));
+  } else for (const id of ids) if (!bakedFiles.has(id)) bakedFiles.set(id, getJson(`v${VIEW}/${id}.json`));
+  return Promise.all(ids.map((id) => bakedFiles.get(id)));
+}
+const bakedReady = new Map(); // id -> { t, p } once fetched
+let WEIGHTS = null;
+function spriteBakedFor(id, r) {
+  const a = performance.now(), f = bakedReady.get(id), pic = f && f.p[r];
+  if (!pic) throw new Error(`no baked picture for ${id} ${r}`);
+  const b = decode(pic, f.t, BK, WEIGHTS, "bk:");
+  lap("bakedDecode", a);
+  return { ox: b.vx, oy: b.vy, w: b.w, h: b.h, flat: !!pic.f, elements: b.out.length, b, bmp: null, ready: null, how: "baked" };
+}
+/* the shell's wallpaper and flooring: each tile painted once from its baked paths onto a small canvas, at about the size it is
+   painted at, and made a pattern with the tile's matrix */
+function bakedPatterns(sh) {
+  const a = performance.now(), out = new Map(), canv = new Map(), c = new OffscreenCanvas(1, 1).getContext("2d");
+  for (const [id, [code, tw, th, m, over]] of Object.entries(sh.patterns)) {
+    const key = `${code}|${tw}|${th}|${over ? over.join() : ""}`;
+    let tc = canv.get(key);
+    if (!tc) {
+      const R = 5 * Math.ceil((Math.hypot(m[0], m[1]) * BK * dpr) / 5); // device pixels in one unit of the tile, a multiple of 5: the tiles are 1.8 and 3 units wide
+      tc = new OffscreenCanvas(Math.round(tw * R), Math.round(th * R));
+      const x = tc.getContext("2d");
+      x.setTransform(tc.width / tw, 0, 0, tc.height / th, 0, 0);
+      for (const [d, paint, op] of sh.tiles[code]) { x.globalAlpha = op; x.fillStyle = color(paint) || "transparent"; x.fill(new Path2D(d)); }
+      if (over) { x.globalAlpha = over[1]; x.fillStyle = color(over[0]) || "transparent"; x.fillRect(0, 0, tw, th); }
+      canv.set(key, tc);
+    }
+    const pat = c.createPattern(tc, "repeat");
+    pat.setTransform(new DOMMatrix(m).scale(tw / tc.width, th / tc.height));
+    out.set(id, pat);
+  }
+  lap("bakedPatterns", a);
+  return out;
+}
+async function buildBakedShell() {
+  const a = performance.now();
+  const [sh, wts] = await Promise.all([bakedShell, bakedWeights]);
+  WEIGHTS = wts;
+  t.shellFetched = performance.now() - a;
+  const patterns = bakedPatterns(sh), bbox = new Map([["hsky", sh.sky.map((v) => color(v))]]);
+  const a1 = performance.now();
+  const b = Object.assign(decode(sh.shell, sh.t, BK, WEIGHTS, "bks:"), { patterns, bbox });
+  /* the shell is painted into a canvas the size of the frame */
+  const c = new OffscreenCanvas(Math.round(frame[2] * dpr), Math.round(frame[3] * dpr)), x = c.getContext("2d");
+  CK.paint(b, { dpr, color, ring: RING, into: { canvas: c, x, dx: (b.vx - frame[0]) * dpr, dy: (b.vy - frame[1]) * dpr } });
+  shellBmp = TRANSFER ? c.transferToImageBitmap() : c;
+  rasterBytes += shellBmp.width * shellBmp.height * 4;
+  const walls = sh.walls.map((wl, k) => {
+    const wb = Object.assign(decode(wl.p, sh.t, BK, WEIGHTS, "bks:"), { patterns, bbox });
+    const sp = { key: `wall${k}`, w: wb.w, h: wb.h, ox: 0, oy: 0, b: wb, bmp: null, ready: null, how: "baked" };
+    return { id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite: sp, sx: wb.vx - frame[0], sy: wb.vy - frame[1] };
+  });
+  lap("bakedShellPaint", a1);
+  return { walls, elements: b.out.length };
+}
+
 const cache = new Map();
 const pj0 = pj(0, 0, 0);
 function spriteSvgFor(spec, r) {
   const a = performance.now();
   let node = spec.draw(0, 0, r, { view: VIEW, W, D });
-  node = resolve(node, VIEW, W, D);
+  node = ART.resolve(node, VIEW, W, D);
   const flat = node.layer === "ground";
   const rn = render({ W, D, floor: [], ground: flat ? [node] : [], solids: flat ? [] : [node] }, { view: VIEW, S });
   const [vx, vy, w, h] = rn.svg.match(/viewBox="([^"]+)"/)[1].split(" ").map(Number);
@@ -213,11 +302,11 @@ function paintSheet(list) {
     if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
     e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
   }
-  const c = new OffscreenCanvas(aw, y + rowH), cx = c.getContext("2d");
+  const c = new OffscreenCanvas(aw, y + rowH), cx = c.getContext("2d", { willReadFrequently: SHEET_SOFT });
   for (const e of sorted) CK.paint(e.b, { dpr, color, ring: RING, into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
   lap("pathPaint", a);
   const a2 = performance.now();
-  const bmp = c.transferToImageBitmap();
+  const bmp = TRANSFER ? c.transferToImageBitmap() : c;
   lap("pathTransfer", a2);
   rasterBytes += bmp.width * bmp.height * 4;
   for (const e of sorted) { e.bmp = bmp; e.ready = Promise.resolve(); delete e.b; }
@@ -233,7 +322,7 @@ function pathPicture(scene) {
   lap("pathPaint", a1);
   if (unknown) return null;
   const a2 = performance.now();
-  const bmp = c.transferToImageBitmap();
+  const bmp = TRANSFER ? c.transferToImageBitmap() : c;
   lap("pathTransfer", a2);
   rasterBytes += bmp.width * bmp.height * 4;
   return { b, bmp };
@@ -242,7 +331,7 @@ const svgFallbacks = [];
 function spritePathFor(spec, r) {
   const a = performance.now();
   let node = spec.draw(0, 0, r, { view: VIEW, W, D });
-  node = resolve(node, VIEW, W, D);
+  node = ART.resolve(node, VIEW, W, D);
   lap("specDraw", a);
   const flat = node.layer === "ground";
   const scene = { W, D, floor: [], ground: flat ? [node] : [], solids: flat ? [] : [node] };
@@ -267,6 +356,7 @@ function sprite(id, r, defer = false) {
 }
 function makeSprite(e) {
   e.todo = false;
+  if (DRAW === "baked") { Object.assign(e, spriteBakedFor(e.id, e.r)); return e; }
   const s = DRAW === "path" ? spritePathFor(SPEC[e.id], e.r) : null;
   if (s) { Object.assign(e, s); return e; }
   if (DRAW === "path") svgFallbacks.push(e.id);
@@ -306,7 +396,46 @@ let shellBmp = null, items = [], grounds = [], ordered = [], walker = null, spli
 
 function placeSprite(it) { const [px, py] = at(it.x, it.y); it.sx = px + it.sprite.ox; it.sy = py + it.sprite.oy; }
 
+/* draw=baked: the layout first (it needs only the things' sizes), then every file asked for at once with the shell's */
+async function buildBaked() {
+  const a0 = performance.now();
+  const laid = layOut(N, SEED);
+  lap("layout", a0);
+  /* with lazy=1 the first draw waits only for the walker's room */
+  const ids = [...new Set(laid.map((it) => it.id)), "__walker"], firstIds = LAZY ? [...new Set(laid.filter((it) => it.room === MAIN.id).map((it) => it.id)), "__walker"] : ids;
+  const all = fetchBaked(ids), shellP = buildBakedShell();
+  const got = await fetchBaked(firstIds);
+  firstIds.forEach((id, k) => bakedReady.set(id, got[k]));
+  bakedAll = all.then((r) => ids.forEach((id, k) => bakedReady.set(id, r[k])));
+  t.thingsFetched = performance.now() - a0;
+  const { walls, elements } = await shellP;
+  t.fetchWait = performance.now() - a0;
+  for (const it of laid) { it.sprite = sprite(it.id, it.r, LAZY && it.room !== MAIN.id); }
+  sprite("__walker", 0);
+  paintSheet([...cache.values(), ...walls.map((w) => w.sprite)].filter((e) => e.b));
+  for (const it of laid) if (!it.sprite.todo) placeSprite(it);
+  grounds = laid.filter((it) => it.sprite.flat);
+  items = [...laid.filter((it) => !it.sprite.flat), ...walls];
+  const a5 = performance.now();
+  ordered = kitOrder(items, VIEW, W, D).map((i) => items[i]);
+  t.kitOrder = performance.now() - a5;
+  depthCheck.kitWrong = wrongPairs(ordered);
+  walker = { x: MAIN.x0 + LANE_I * SQ, y: MAIN.y0 + LANE_J * SQ, sprite: sprite("__walker", 0), id: "walker" };
+  const a6 = performance.now();
+  splitAround(true);
+  draw();
+  t.composite = performance.now() - a6;
+  t.cacheEntries = cache.size + walls.length; t.bitmapBytes = rasterBytes; t.draw = DRAW; t.svgFallbacks = [];
+  t.deferred = [...cache.values()].filter((e) => e.todo).length; t.firstThings = LAZY ? laid.filter((it) => !it.sprite.todo).length : laid.length;
+  t.things = laid.length; t.walls = walls.length; t.shellElements = elements; t.bundle = BUNDLE;
+  t.spriteElements = [...cache.values()].reduce((s, e) => s + (e.elements || 0), 0);
+  t.built = performance.now() - a0;
+  return laid;
+}
+let bakedAll = null;
+
 async function build() {
+  if (DRAW === "baked") return buildBaked();
   const a0 = performance.now();
   const shell = buildShell();
   const a1 = performance.now();
@@ -413,7 +542,7 @@ async function atlas(list, name = "atlas") {
 }
 
 /* the walker's own picture, registered like a thing */
-SPEC.__walker = { id: "__walker", w: 0.5, d: 0.5, h: 1.3, draw: (x, y) => group([box(x + 0.07, y + 0.07, 0, 0.36, 0.36, 0.9, "leather"), box(x + 0.12, y + 0.12, 0.9, 0.26, 0.26, 0.32, "woodDark")], { id: "walker", shadow: true }) };
+SPEC.__walker = WALKER;
 
 /* ---- the walker in depth: the things behind it go on one layer, those in front on another, and both are drawn again only when that changes ---- */
 function walkerBb() { return [walker.x + 0.02, walker.y + 0.02, 0, walker.x + SQ - 0.02, walker.y + SQ - 0.02, 1.3]; }
@@ -578,6 +707,7 @@ function finishLazy(laid) {
   return new Promise((done) => {
     const idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(() => f({ timeRemaining: () => 8 }), 0));
     const step = async (dl) => {
+      if (bakedAll) await bakedAll;
       const todo = [...cache.values()].filter((e) => e.todo);
       for (const e of todo) {
         if (dl.timeRemaining() < 2 && e !== todo[0]) break;
@@ -635,13 +765,50 @@ async function diffPictures() {
   return { worst: res.map(({ v, mask, ...rest }) => rest), crops };
 }
 
+/* diff for draw=baked: every picture painted again from its draw() and the walk (draw=path) and compared with the baked one,
+   each drawn where the page draws it (at its own offset from the thing's place, a fraction of a pixel included) on one frame;
+   the worst three kept side by side (baked, path, the pixels that differ in red), three times as large */
+async function diffBaked() {
+  const list = [...cache.values()].filter((e) => e.how === "baked" && e.bmp);
+  const paths = list.map((e) => ({ e, ...spritePathFor(SPEC[e.id], e.r) })).filter((v) => v.b);
+  paintSheet(paths);
+  const res = [];
+  for (const v of paths) {
+    const x0 = Math.floor(Math.min(v.e.ox, v.ox)), y0 = Math.floor(Math.min(v.e.oy, v.oy));
+    const fw = Math.ceil(Math.max(v.e.ox + v.e.w, v.ox + v.w) - x0) + 1, fh = Math.ceil(Math.max(v.e.oy + v.e.h, v.oy + v.h) - y0) + 1;
+    const lay = (sp) => { const c = new OffscreenCanvas(Math.ceil(fw * dpr), Math.ceil(fh * dpr)), x = c.getContext("2d", { willReadFrequently: true }); x.setTransform(dpr, 0, 0, dpr, 0, 0); drawSprite(x, sp, sp.ox - x0, sp.oy - y0); return { c, d: x.getImageData(0, 0, c.width, c.height) }; };
+    const A = lay(v.e), B = lay(v), a = A.d.data, q = B.d.data, mask = new Uint8Array(A.d.width * A.d.height);
+    let n = 0, opaque = 0;
+    for (let i = 0, k = 0; i < a.length; i += 4, k++) {
+      if (a[i + 3] > 0 || q[i + 3] > 0) opaque++;
+      const d = Math.abs(a[i] - q[i]) + Math.abs(a[i + 1] - q[i + 1]) + Math.abs(a[i + 2] - q[i + 2]) + Math.abs(a[i + 3] - q[i + 3]);
+      if (d > 48) { n++; mask[k] = 1; }
+    }
+    res.push({ id: v.e.id, r: v.e.r, size: [v.e.src[2], v.e.src[3], v.src[2], v.src[3]], differ: n, of: opaque, share: +(n / Math.max(1, opaque)).toFixed(4), A, B, mask });
+  }
+  res.sort((p, q) => q.share - p.share);
+  const crops = [];
+  for (const d of res.slice(0, 3)) {
+    const w = d.A.c.width, h = d.A.c.height, K = 3, c = new OffscreenCanvas(w * 3 * K + 8 * K, h * K), x = c.getContext("2d");
+    x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.imageSmoothingEnabled = false;
+    x.drawImage(d.A.c, 0, 0, w * K, h * K); x.drawImage(d.B.c, w * K + 4 * K, 0, w * K, h * K);
+    const m = new ImageData(w, h); for (let k = 0; k < d.mask.length; k++) if (d.mask[k]) { m.data[k * 4] = 220; m.data[k * 4 + 3] = 255; }
+    const mc = new OffscreenCanvas(w, h); mc.getContext("2d").putImageData(m, 0, 0);
+    x.globalAlpha = 0.25; x.drawImage(d.A.c, 2 * w * K + 8 * K, 0, w * K, h * K); x.globalAlpha = 1; x.drawImage(mc, 2 * w * K + 8 * K, 0, w * K, h * K);
+    const blob = await c.convertToBlob({ type: "image/png" });
+    crops.push({ id: d.id, url: await new Promise((ok) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(blob); }) });
+  }
+  const total = res.reduce((s, d) => s + d.differ, 0), of = res.reduce((s, d) => s + d.of, 0);
+  return { against: "path", pictures: res.length, total, of, share: +(total / Math.max(1, of)).toFixed(4), worst: res.map(({ A, B, mask, ...rest }) => rest), crops };
+}
+
 build().then((laid) => {
   requestAnimationFrame(() => setTimeout(async () => {
     t.painted = performance.now(); // from the start of the navigation: with lazy=1, the shell and the walker's room only
     out.textContent = `${laid.length} things, first draw ${Math.round(t.painted)} ms`;
     if (LAZY) { await finishLazy(laid); out.textContent += `, all drawn ${Math.round(t.fullPainted)} ms`; }
     if (qs.get("check") === "1") compareOrders();
-    if (DIFF) window.__spike.diff = await diffPictures();
+    if (DIFF) window.__spike.diff = DRAW === "baked" ? await diffBaked() : await diffPictures();
     window.__spike.ready = true;
     requestAnimationFrame(tick);
   }, 0));

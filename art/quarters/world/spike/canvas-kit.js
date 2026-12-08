@@ -311,7 +311,7 @@ export function build(scene, cam, o = {}) {
   const pad = 3;
   const w = Math.ceil(maxX - minX + 2 * pad), h = Math.ceil(maxY - minY + 2 * pad), vx = r1(minX - pad), vy = r1(minY - pad);
   const L = lineWeights(o.sw ?? 1, (o.minShow ?? h) / h), lw = (v) => Number(String(Math.round(v * 100) / 100));
-  return { out, w, h, vx, vy, grads, weights: { inner: lw(L.inner), fine: L.fine ? lw(L.fine) : 0, ring: lw(L.ring), rim: lw(Math.max(1, L.inner * 1.2)) } };
+  return { out, w, h, vx, vy, grads, bounds: [minX, minY, maxX, maxY], weights: { inner: lw(L.inner), fine: L.fine ? lw(L.fine) : 0, ring: lw(L.ring), rim: lw(Math.max(1, L.inner * 1.2)) } };
 }
 
 /* ---- paint: the operations onto an OffscreenCanvas of the picture's size at the device's pixel ratio ---- */
@@ -333,15 +333,23 @@ export function paint(b, { dpr = 1, color, ring = { k: 2, dirs: 8, mode: "stroke
   const line = color("var(--vb-line)"), rimColor = color("var(--q-rim)");
   const rimShows = rimColor && !/,\s*0\)\s*$/.test(rimColor.replace(/\s/g, "")) && rimColor !== "transparent";
   const stack = [{ c: target, x: tx, rim: false }];
-  const setT = (x) => { x.setTransform(dpr, 0, 0, dpr, -b.vx * dpr + odx, -b.vy * dpr + ody); x.lineJoin = "round"; };
+  /* k: the picture's points are in units k times smaller than CSS pixels (a baked list, drawn at S = 32, painted at another
+     zoom); the line weights stay in CSS pixels, as render()'s do */
+  const k = b.k || 1;
+  const setT = (x) => { x.setTransform(dpr * k, 0, 0, dpr * k, -b.vx * dpr + odx, -b.vy * dpr + ody); x.lineJoin = "round"; };
   setT(tx);
   let unknown = 0;
-  const paintOf = (s) => {
+  const paintOf = (s, e = null) => {
     const m = /^url\(#([^)]+)\)$/.exec(s);
     if (m) {
+      if (b.patterns && b.patterns.has(m[1])) return b.patterns.get(m[1]);
+      if (b.bbox && b.bbox.has(m[1]) && e) { // a gradient over the path's own box (objectBoundingBox), top to bottom
+        let y0 = Infinity, y1 = -Infinity; for (const q of e.subs) for (const pt of q.pts || []) { y0 = Math.min(y0, pt[1]); y1 = Math.max(y1, pt[1]); }
+        const [c0, c1] = b.bbox.get(m[1]), g = tx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, c0); g.addColorStop(1, c1); return g;
+      }
       const g = b.grads.get(m[1]);
       if (!g) { unknown++; return "transparent"; }
-      const key = `${m[1]}|${dpr}`;
+      const key = `${b.gns || ""}${m[1]}|${dpr}`;
       let cg = gradCache.get(key);
       if (!cg) { const c = color(`var(--${g.color})`); cg = tx.createLinearGradient(g.x1, g.y1, g.x2, g.y2); cg.addColorStop(0, c); cg.addColorStop(1, transparentOf(c)); gradCache.set(key, cg); }
       return cg;
@@ -353,7 +361,7 @@ export function paint(b, { dpr = 1, color, ring = { k: 2, dirs: 8, mode: "stroke
   const pathOf = (subs) => {
     const p = new Path2D();
     for (const s of subs) {
-      if (s.d) { p.addPath(new Path2D(s.d)); continue; }
+      if (s.d) { p.addPath(new Path2D(s.d), s.m); continue; }
       const q = s.pts; p.moveTo(q[0][0], q[0][1]);
       for (let i = 1; i < q.length; i++) p.lineTo(q[i][0], q[i][1]);
       if (s.close) p.closePath();
@@ -370,6 +378,7 @@ export function paint(b, { dpr = 1, color, ring = { k: 2, dirs: 8, mode: "stroke
   const strokeRing = ring.mode === "stroke" || !!into;
   if (strokeRing) {
     const opaque = (c) => typeof c === "string" && c !== "transparent" && !/^rgba\([^)]*,\s*(0?\.\d+|0)\s*\)$/.test(c) && !/^url/.test(c);
+    const solidUrl = (c) => { const m = /^url\(#([^)]+)\)$/.exec(c || ""); return !!m && (!!(b.patterns && b.patterns.has(m[1])) || !!(b.bbox && b.bbox.has(m[1]))); };
     const depth = []; let d = 0;
     for (const e of b.out) { if (e.kind === "open") d++; depth.push(d); if (e.kind === "close") d--; }
     for (let i = 0; i < b.out.length; i++) {
@@ -384,7 +393,7 @@ export function paint(b, { dpr = 1, color, ring = { k: 2, dirs: 8, mode: "stroke
         const k = depth[j] - g + 1, grow = 2 * ring.k * b.weights.ring * k;
         if (f.kind === "l") { if (f.rank === "fine" && !b.weights.fine) continue; pre.push([f, null, (f.rank === "fine" ? b.weights.fine : b.weights.inner) + grow]); continue; }
         const fc = color(f.fill), st = f.kind === "f" ? (f.stroke === undefined ? "line" : f.stroke) : "none";
-        const fillOpaque = !f.op && opaque(fc), strokeW = st !== "none" && (st === "line" || opaque(color(st))) ? b.weights.inner : 0;
+        const fillOpaque = !f.op && (opaque(fc) || solidUrl(f.fill)), strokeW = st !== "none" && (st === "line" || opaque(color(st))) ? b.weights.inner : 0;
         if (fillOpaque) pre.push([f, true, strokeW + grow]); else if (strokeW) pre.push([f, null, strokeW + grow]);
       }
       e.pre = pre;
@@ -397,7 +406,7 @@ export function paint(b, { dpr = 1, color, ring = { k: 2, dirs: 8, mode: "stroke
     if (strokeRing && (e.kind === "open" || e.kind === "close")) {
       if (e.kind === "open" && e.pre && e.pre.length) {
         x.fillStyle = line; x.strokeStyle = line;
-        for (const [f, fill, wdt] of e.pre) { const p = pathOfE(f); if (fill) x.fill(p); x.lineWidth = wdt; x.stroke(p); }
+        for (const [f, fill, wdt] of e.pre) { const p = pathOfE(f); if (fill) x.fill(p); x.lineWidth = wdt / k; x.stroke(p); }
       }
       continue;
     }
@@ -429,13 +438,13 @@ export function paint(b, { dpr = 1, color, ring = { k: 2, dirs: 8, mode: "stroke
     }
     const p = pathOfE(e);
     if (e.kind === "f") {
-      x.fillStyle = paintOf(e.fill); if (e.op) x.globalAlpha = e.op; x.fill(p); x.globalAlpha = 1;
+      x.fillStyle = paintOf(e.fill, e); if (e.op) x.globalAlpha = e.op; x.fill(p); x.globalAlpha = 1;
       const st = e.stroke === undefined ? line : e.stroke;
-      if (st !== "none") { x.strokeStyle = paintOf(st); x.lineWidth = b.weights.inner; x.stroke(p); }
-    } else if (e.kind === "s") { x.fillStyle = paintOf(e.fill); x.fill(p); }
+      if (st !== "none") { x.strokeStyle = paintOf(st); x.lineWidth = b.weights.inner / k; x.stroke(p); }
+    } else if (e.kind === "s") { x.fillStyle = paintOf(e.fill, e); x.fill(p); }
     else if (e.kind === "l") {
       if (e.rank === "fine" && !b.weights.fine) continue;
-      x.strokeStyle = paintOf(e.stroke); x.lineWidth = e.rank === "fine" ? b.weights.fine : b.weights.inner; x.stroke(p);
+      x.strokeStyle = paintOf(e.stroke); x.lineWidth = (e.rank === "fine" ? b.weights.fine : b.weights.inner) / k; x.stroke(p);
     }
   }
   return { canvas: target, unknown };
