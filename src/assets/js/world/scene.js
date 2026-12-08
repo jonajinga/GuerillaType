@@ -176,11 +176,13 @@ export async function openScene(o) {
   /* ---- the pictures: one for each thing and facing, painted onto sheets ---- */
   const pics = new Map(), loaded = new Map();
   let shell = null, walls = [], shellBmp = null, patterns = null, boxes = null;
+  /* a light is lit from dusk to dawn (catalog lit: its file's second four views) */
+  const litNow = (id) => !!(cat.things[id] && cat.things[id].lit) && timeName(time) !== "day";
   const picOf = (id, r) => {
-    const key = `${id}|${r}`;
+    const on = litNow(id), key = `${id}|${r}${on ? "|on" : ""}`;
     let e = pics.get(key);
     if (!e) {
-      const f = loaded.get(id) && loaded.get(id).view(view), p = f && f.p[r];
+      const f = loaded.get(id) && loaded.get(id).view(view + (on ? 4 : 0)), p = f && f.p[r];
       if (!p) return null;
       const b = decode(p, f.t, { k, weights: cat.weights, ns: "t:" });
       e = { key, b, ox: b.vx, oy: b.vy, flat: !!p.f, bmp: null, src: null };
@@ -426,6 +428,8 @@ export async function openScene(o) {
       if (next.mode) mode = next.mode === "dark" ? "dark" : "light";
       if (next.time) time = next.time;
       setTokens();
+      /* a light turned on or off by the clock takes its other picture */
+      for (const it of items) if (!it.page && !it.state && cat.things[it.id] && cat.things[it.id].lit) { const e = picOf(it.id, it.r); if (e) { it.sprite = e; place(it); } }
       if (next.mode) await makeG();
       paintShell();
       const list = [...new Set([...pics.values(), ...walls.map((w) => w.sprite)])];

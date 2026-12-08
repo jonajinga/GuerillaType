@@ -11,7 +11,8 @@
      catalog.json                  the things (sizes, footprints in half-unit squares, floor or wall, the box each draws
                                    in), the grid of each step (src/assets/js/world/grid.js), which shell file each kind's
                                    step uses, the line weights, and the theme's own values (light and dark) the page needs
-     things/<id>.txt               one file for each thing, all four views in it, so the page turns the view with no fetch:
+     things/<id>.txt               one file for each thing, all four views in it, so the page turns the view with no fetch
+                                   (a light has eight: its four views off, then its four views lit):
                                    four lines, line v the JSON of view v, { t: tokens, p: { <facing>: picture } }
      shell/<step>-<wall>-<floor>.txt   the shell of a kind's step, four lines in the same way, each { t, frame, shell, walls,
                                    patterns, tiles, sky }: its front walls, and its wallpaper's and flooring's tiles
@@ -99,18 +100,21 @@ export async function bake(dir) {
   const BAKE_OPTS = { "hero-desk": { lamp: false, keyboard: false, thing: false } };
   const things = {}, failed = [];
   const { W: W5, D: D5 } = originOf(5);
+  /* the lights a person places: lit from dusk to dawn, as the house lights them (house.js: on, night). Each is baked twice,
+     its four views off and then its four views on, in the one file; the page takes the second four at dusk and night. */
+  const LIGHTS = new Set((await import(new URL("../src/assets/js/engine/quarters.js", import.meta.url).href)).THINGS.filter((t) => t.place === "light" && !STATEFUL.has(t.id)).map((t) => t.id));
   for (const [id, spec] of Object.entries(SPECS)) {
     if (!spec || typeof spec.draw !== "function") { failed.push([id, "no draw()"]); continue; }
     try {
       let under = false, drawn = null;
       const views = [];
-      for (const view of [0, 1, 2, 3]) {
+      for (const lit of LIGHTS.has(id) ? [false, true] : [false]) for (const view of [0, 1, 2, 3]) {
         const tb = table(), p = {};
         for (const r of [0, 1, 2, 3]) {
-          let node = spec.draw(0, 0, r, { view, W: W5, D: D5, ...(/^shelf-/.test(id) && STATEFUL.has(id) ? { set: [] } : {}), ...(BAKE_OPTS[id] || {}) });
+          let node = spec.draw(0, 0, r, { view, W: W5, D: D5, ...(/^shelf-/.test(id) && STATEFUL.has(id) ? { set: [] } : {}), ...(BAKE_OPTS[id] || {}), ...(lit ? { on: true } : {}) });
           if (FLOOR_THINGS[spec.id] === spec || spec.id === "floor-stove") node = resolveFloor(node, view, W5, D5);
           const flat = node.layer === "ground";
-          if (view === 0) { under = under || flat; if (r === 0) drawn = node.bb.map((v) => Math.round(v * 1000) / 1000); }
+          if (view === 0 && !lit) { under = under || flat; if (r === 0) drawn = node.bb.map((v) => Math.round(v * 1000) / 1000); }
           const b = unlined(W.build({ W: W5, D: D5, floor: [], ground: flat ? [node] : [], solids: flat ? [] : [node] }, { view, S }, { streaks: true }));
           weights = weights || b.weights;
           const n = W.countPaths(b); paths.things += n; if (n > paths.thingMax) { paths.thingMax = n; paths.thingMaxId = id; }
@@ -125,6 +129,7 @@ export async function bake(dir) {
       /* drawn again by the page from the person's own record when it shows one: the trophies on a shelf, the books in the
          bookcase, the desk lamp lit (world/pictures.js); the baked drawing stands until then */
       if (STATEFUL.has(id)) e.state = true;
+      if (LIGHTS.has(id)) e.lit = true;
       if (on === "wall" || on === "window") { e.span = Math.ceil(wd[0] / SQ - 1e-6); e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000]; }
       things[id] = e;
     } catch (err) { failed.push([id, String(err && err.message || err).slice(0, 160)]); }
