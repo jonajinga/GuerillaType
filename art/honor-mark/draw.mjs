@@ -91,7 +91,7 @@ const NOSE = "M389 180L391.5 180L395 190L393 190ZM366 158C362 164 362 172 368 17
 const HEAD_S = "M268 150C268 104 294 62 330 62C366 62 390 98 398 128C406 142 408 162 413 186C418 220 394 243 358 243C318 243 268 208 268 150ZM279 106L232 80L250 112L230 132L279 120Z";
 const DEEP = mix(BRASS, "#000000", 0.5);
 const headMark = (s, cx, cy) => {
-  const box = s === 16 ? 8.2 : s === 24 ? 9.2 : 18.4, vb = "226 56 196 196";
+  const box = s === 16 ? 7 : s === 24 ? 7.8 : 15.6, vb = "226 56 196 196";
   const at = (body) => `<svg x="${f(cx - box / 2 - (s === 16 ? 0.2 : 0.3) * box / 9)}" y="${f(cy - box / 2)}" width="${box}" height="${box}" viewBox="${vb}" overflow="visible">${body}</svg>`;
   const sh = s === 16 ? 0 : s === 24 ? 12 : 10;
   if (s === 16) return at(`<path d="${HEAD_S}M340 152Q372 124 406 138L406 154Q372 142 340 168ZM356 178a12 12 0 1 0 24 0a12 12 0 1 0 -24 0ZM386 176a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z" fill-rule="evenodd" fill="${DEEP}"/>`);
