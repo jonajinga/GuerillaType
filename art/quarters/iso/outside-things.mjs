@@ -449,6 +449,16 @@ const TREE_HUT = (yx, yy) => ({
 /* the yard things round a centre (x, y) on the pier: the swing and the sign stand west of it, kept on the pier's boards (px0 is the pier's west edge) */
 const BOAT_YARD = (x, y, px0) => ({ "yard-firering": { x, y, r: 0 }, "yard-mailbox": { x: x + 0.8, y, r: 0 }, "yard-bike": { x, y, r: 0 }, "yard-barrel": { x, y, r: 0, pipe: [x - 0.2, y - 0.25], elbow: [0, 1], eave: 1.4 }, "yard-swing": { x: Math.max(x - 0.8, px0 + 0.7), y, r: 0 }, "yard-sign": { x: Math.max(x - 0.8, px0 + 0.5), y, r: 0 } });
 const boatYard = (x, y, pier) => ({ things: BOAT_YARD(x, y, pier[0]), z: 0.3, pier, sort: "box" });
+/* the Mountain cabin and the Desert outpost (the third release of outsides; the scene is the drawing's own, x east, y south). The yard
+   things stand on the ground round one place, as the tree's do. */
+const MTN_ROOF = { ridgeY: 4.1, zr: 3.22, k: 1.15 / 1.8, eave: 5.9, things: { "roof-vane": { at: "ridge", x: 5.0 }, "roof-gorilla": { at: "ridge", x: 5.0 }, "roof-birdhouse": { at: "ridge", x: 5.2 },
+  "roof-solar": { at: "slope", x: 5.0, y: 4.6, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 7.0, y: 4.8 } }, sort: "house" };
+const mtnHut = (yx, yy) => ({ roof: MTN_ROOF, door: doorAt(5.6, "S", 5.6, 0, 1.6, [0, -1], { x: 6.5, y: 5.6, z: 1.35, r: 0 }), yard: { things: TREE_YARD(yx, yy), z: 0, sort: "box" } });
+/* a door of its own width: the opening is narrower than the 1.0 of the others */
+const narrow = (d, w) => { const o = d.opening, c = (o.x0 + o.x1) / 2, m = (o.y0 + o.y1) / 2; return { ...d, opening: o.x1 - o.x0 > o.y1 - o.y0 ? { ...o, x0: c - w / 2, x1: c + w / 2 } : { ...o, y0: m - w / 2, y1: m + w / 2 } }; };
+const DS_TENT_ROOF = { ridgeY: 5.1, zr: 1.85, k: 1.1, eave: 6.1, things: { "roof-vane": { at: "ridge", x: 7.0 }, "roof-gorilla": { at: "ridge", x: 7.0 }, "roof-birdhouse": { at: "ridge", x: 7.3 },
+  "roof-solar": { at: "slope", x: 6.6, y: 5.2, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 7.9, y: 5.4 } }, sort: "house" };
+const dsHouse = (yx, yy) => ({ roof: { ...flatRoof(5.35, 1.95, 3.27), things: {}, sort: "house" }, door: doorAt(5.9, "S", 3.0, 0, 1.45, [0, -1], { x: 6.75, y: 3.0, z: 1.2, r: 0 }), yard: { things: TREE_YARD(yx, yy), z: 0, sort: "box" } });
 export const ISO_ANCHORS = {
   /* the Platform: the deck round the trunk, with no hut. The way in is the gate at the head of the ladder (two posts and a
      lintel in the south rail's gap); the roof things stand on a post at the deck's south-west corner */
@@ -479,6 +489,14 @@ export const ISO_ANCHORS = {
       "roof-solar": { at: "slope", x: 7.2, y: 4.85, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 8.8, y: 5.0 } }, sort: "house" },
     door: doorAt(11.0, "S", 5.75, 0.85, 1.35, [0, -1], { x: 10.2, y: 5.75, z: 1.6, r: 0 }), yard: boatYard(4.8, 6.8, [3.5, 6.15, 6.6, 7.55]),
   },
+  /* the Lean-to: the open front is the way in (the Door's gate of two posts and a lintel, drawn when a door thing is placed); the roof things stand on the tarp */
+  mountain1: { roof: { ...flatRoof(9.1, 4.1, 1.6), things: {}, sort: "house" }, door: doorAt(9.05, "S", 5.3, 0, 1.6, [0, -1], { x: 9.9, y: 5.3, z: 1.3, r: 0 }), yard: { things: TREE_YARD(3.6, 6.8), z: 0, sort: "box" } },
+  mountain2: mtnHut(3.0, 6.8), mountain3: mtnHut(3.0, 7.2), mountain4: mtnHut(3.0, 7.2), mountain5: mtnHut(3.4, 7.2),
+  /* the Desert tent: its flap in the east gable is the way in (two door poles and a lintel round it when a door thing is placed); the roof things stand on the canvas */
+  desert1: { roof: DS_TENT_ROOF, door: doorAt(5.1, "E", 8.6, 0, 1.1, [-1, 0], { x: 8.62, y: 5.75, z: 0.9, r: 0 }), yard: { things: TREE_YARD(3.0, 6.0), z: 0, sort: "box" } },
+  /* the Mud hut: the porch's door (a little wider than the arched one) and its flat roof */
+  desert2: { roof: { ...flatRoof(2.3, 4.95, 1.64), things: {}, sort: "house" }, door: narrow(doorAt(2.3, "S", 5.3, 0, 1.2, [0, -1], { x: 3.0, y: 5.3, z: 1.0, r: 0 }), 0.8), yard: { things: TREE_YARD(4.2, 6.4), z: 0, sort: "box" } },
+  desert3: dsHouse(3.6, 6.4), desert4: dsHouse(3.0, 6.3), desert5: dsHouse(3.0, 6.3),
 };
 const shiftYards = (m, dx, dy) => Object.fromEntries(Object.entries(m).map(([id, a]) => [id, { ...a, x: a.x + dx, y: a.y + dy, ...(a.pipe ? { pipe: [a.pipe[0] + dx, a.pipe[1] + dy] } : {}) }]));
 /* the anchors of a kind and step, moved by (dx, dy) into the scene's frame */
