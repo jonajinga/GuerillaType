@@ -77,8 +77,8 @@ function spotsOf(o, step) {
   const door = step === 1 ? boxOf([pj(4.1, 1.5, 0), pj(4.1, 2.5, 0), pj(4.1, 2.5, 2.0), pj(4.1, 1.5, 2.0)]) : boxOf([pj(5.25, 0.7, 0), pj(5.25, 1.7, 0), pj(5.25, 1.7, 2.1), pj(5.25, 0.7, 2.1)]);
   const roof = step === 1 ? pj(1.4, 2.0, 3.0) : step === 2 ? pj(-1.8, 2.0, 4.4) : pj(-3.5, 2.0, 4.4), bed = step === 1 ? pj(2.4, 5.7, 0.3) : pj(7.5, 4.4, 0.3);
   /* a step's own small moves, in units of S, where its plot is smaller or wider than the Bungalow's: the Tent's roof clears
-     the way in and the flag's name, and the Hut's clears the flag's name */
-  const MOVE = { 1: { roof: [-2.8, -2.4] }, 2: { roof: [0, -0.7] } }[step] || {};
+     the way in and the flag's name and its yard drops below the way in's name; the Hut's roof clears the flag's name */
+  const MOVE = { 1: { roof: [-2.8, -2.4], yard: [0, 0.5] }, 2: { roof: [0, -0.7] } }[step] || {};
   const at = (id, p, w, h) => { const m = MOVE[id] || [0, 0]; return { id, cx: r1(p[0] + m[0] * S), cy: r1(p[1] + m[1] * S), w: r1(w * S), h: r1(h * S) }; };
   return {
     enter: { id: "enter", ...door },

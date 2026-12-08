@@ -857,9 +857,10 @@ if (B && built) {
 
   /* F. Reduced motion. */
   {
-    const { ctx, p } = await open("/you/quarters/", { width: 1280, reduced: true, seedWith: { own: ["q:wall-pennants", "q:floor-stove"] } });
+    /* the Tent's outside is the new drawing, which moves nothing; the looping parts are the inside's, so look there */
+    const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, reduced: true, seedWith: { own: ["q:wall-pennants", "q:floor-stove"] } });
     await p.evaluate(async () => { const m = await import("/assets/js/social/my-quarters.js"); m.placeThing("wall", "wall-pennants"); m.placeThing("floor", "floor-stove"); });
-    await p.waitForTimeout(200);
+    await p.waitForTimeout(400);
     const moving = await p.evaluate(() => [...document.querySelectorAll(".qart *")].filter((e) => getComputedStyle(e).animationName !== "none").length);
     const loops = await p.evaluate(() => document.querySelectorAll(".qart .sway, .qart .flicker").length);
     chk(loops > 0 && moving === 0, `with reduced motion nothing moves (${loops} looping parts drawn, ${moving} moving)`);
@@ -1054,7 +1055,8 @@ if (B && built) {
   });
   const NY = "America/New_York";
   for (const theme of ["light", "dark"]) for (const [want, t] of HOURS) {
-    const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: theme === "light" ? 390 : 1280, theme, tz: NY });
+    /* the living sky shows behind an outside that has a sky of its own to hide, which the Treehouse village's does; the Field steps' new drawing carries its own, so this part of the page is seen at a kind that still has today's */
+    const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: theme === "light" ? 390 : 1280, theme, tz: NY, seedWith: { own: ["q:kind-tree"], quarters: { kind: "tree" } } });
     await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(150);
     const s2 = await skyState(p), n2 = nodeSky[want];
