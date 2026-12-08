@@ -186,7 +186,9 @@ chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024
     return { n: all.length, bad: bad.map((m) => m.text) };
   };
   const pageR = reach("src/assets/js/pages/quarters-page.js"), roomR = reach("src/assets/js/quarters/public-room.js");
-  chk(pageR.n >= 3 && !pageR.bad.length && !/^\s*import[^\n]*\/iso\//m.test(readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8")), "quarters-page.js reaches iso/ only through import(): the default page fetches none of it", pageR.bad.join(", "));
+  /* the inside is the room (plans/world.md, phase 2): the page reaches it, world/room-page.js, only through import() as well */
+  const pageSrc = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
+  chk(!pageR.bad.length && !/^\s*import[^\n]*\/(iso|world)\//m.test(pageSrc) && /import\(\s*["'`]\.\.\/world\/room-page\.js/.test(pageSrc), "quarters-page.js reaches iso/ and the room (world/) only through import(): the default page fetches none of it", pageR.bad.join(", "));
   chk(roomR.n === 3 && !roomR.bad.length, "public-room.js reaches iso/ (the house, its keyboards and its pets) only through import(), and u-boot.js only through public-room.js", roomR.bad.join(", "));
   chk(!/\/iso\//.test(readFileSync(join(ROOT, "src/assets/js/pages/u-boot.js"), "utf8")), "u-boot.js names no file under iso/");
 }
@@ -594,10 +596,13 @@ if (B && built) {
   const stepText = (p) => p.locator("[data-quarters-step]").textContent();
   /* The inside is the house (WQ10, phase 7): a grid of places, drawn when the door is pressed or the address says #inside, and
      said in words by its description, whose first sentence is the room's name (pages/quarters-page.js roomLabel). */
-  const HOUSE = "[data-quarters-room] svg[data-quarters-grid]";
-  const inHouse = (p, ms = 15000) => p.waitForSelector(`${HOUSE} .hgrid__hit`, { timeout: ms }).catch(() => {});
+  /* the inside is the room on its canvas (plans/world.md, phase 2), its words the Describe the room paragraph; what it has
+     painted is listed on it (data-world-drawn) */
+  const HOUSE = "[data-quarters-room] .qworld";
+  const inHouse = (p, ms = 15000) => p.waitForSelector(`${HOUSE} canvas`, { timeout: ms }).catch(() => {});
   const goIn = async (p) => { await p.locator("[data-quarters-in]").click(); await inHouse(p); };
-  const said = (p) => p.evaluate(() => { const s = document.querySelector("svg[data-quarters-grid]"), d = s && document.getElementById(s.getAttribute("aria-describedby")); return d ? d.textContent : ""; });
+  const said = (p) => p.evaluate(() => (document.getElementById("quarters-describe") || {}).textContent || "");
+  const drawnIn = (p, id, ms = 15000) => p.waitForFunction((id) => new RegExp(`(^| )${id}( |$)`).test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || ""), id, { timeout: ms }).then(() => true, () => false);
   const hit = (place) => `.hgrid__hit[data-place="${place}"]`;
 
   /* D. The page, light and dark, phone and computer. */
@@ -629,7 +634,7 @@ if (B && built) {
       await p.waitForSelector(".quarters-outside__svg", { state: "attached" });
       chk((await stepText(p)) === "Step 2 of 5: Hut", "the Hut stays after a reload");
       await goIn(p);
-      chk(await p.locator(`${HOUSE} svg`).count() >= 1, "your own picture hangs on the wall from the Hut up");
+      chk(await drawnIn(p, "tile-picture"), "your own picture hangs on the wall from the Hut up");
       await p.locator("[data-quarters-out]").click();
       await p.waitForTimeout(700);
       /* Q2: buy a kind and live in it. */

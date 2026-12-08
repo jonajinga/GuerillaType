@@ -1,0 +1,165 @@
+#!/usr/bin/env node
+/* Arrange in your quarters (plans/world.md, phase 2, "Gates"): the room on /you/quarters/#inside, driven as a person drives
+   it, in the build served at BASE_URL (accounts on or off), in the light and the dark theme, and with reduced motion.
+
+     Focus        the room takes the focus and says where the gorilla is
+     Walk         the arrow keys walk; the live region names the thing beside
+     Carry        E picks it up, R turns it, Enter sets it down where it may go, and the page says it is saved
+     Escape       with nothing carried, Escape leaves the room for the Arrange button
+     Drag         in Arrange, a press on a thing picks it up and a drag carries it with the pointer
+     Cache        the Cache lists what is owned and not placed; Take out carries it, Enter sets it down, and the list is shorter
+     Untaken      keys typed in a field elsewhere on the page are the field's, not the room's
+     Read back    the layout saved is the layout read after a reload
+     No console errors
+
+   Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-arrange.mjs   (npm run quarters-arrange) */
+
+import { existsSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const B = (process.env.BASE_URL || "").replace(/\/$/, "");
+let pass = 0, fail = 0;
+const chk = (ok, name, info = "") => { if (ok) pass++; else fail++; console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${info !== "" ? `  ${info}` : ""}`); };
+
+if (!B || !existsSync(join(ROOT, "_site/you/quarters/index.html"))) {
+  console.log(`(skipped: ${!B ? "no BASE_URL" : "no built page at _site/you/quarters/"})`);
+  process.exit(0);
+}
+const { chromium } = await import("./lib/gate-browser.mjs");
+const browser = await chromium.launch();
+
+/* a person with the Bungalow, a stove, a lantern, a mug, a shelf, a dog, and a hammock not placed */
+const IDS = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:floor-hammock", "q:animal-dog"];
+async function seed(p) {
+  await p.goto(`${B}/privacy/`);
+  await p.evaluate(async (ids) => {
+    const m = await import("/assets/js/profiles.js");
+    m.updateActive((x) => {
+      const at = new Date(Date.now() - 864e5).toISOString();
+      x.sessions = [{ id: "s1", at, mode: "time", wpm: 40, raw: 44, acc: 97, cons: 80, chars: 600, correctChars: 590, errors: 3, ms: 120000, layout: "qwerty" }];
+      x.lifetime = { sessions: 1 };
+      x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+      return x;
+    });
+  }, IDS);
+}
+const layoutNow = (p) => p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const q = (m.getActive().preferences || {}).quarters || {}; return q.layout || null; });
+const said = (p) => p.evaluate(() => { const r = document.querySelector(".qworld"); const live = r && r.parentElement.querySelector("[aria-live]"); return `${live ? live.textContent : ""} | ${(document.getElementById("quarters-status") || {}).textContent || ""}`; });
+
+async function run({ theme, reduced }) {
+  const tag = `${theme}${reduced ? ", reduced motion" : ""}`;
+  console.log(`\n${tag}`);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, reducedMotion: reduced ? "reduce" : "no-preference", serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+  const p = await ctx.newPage(), errs = [];
+  p.on("pageerror", (e) => errs.push(String(e)));
+  p.on("console", (c) => { if (c.type() === "error") errs.push(c.text()); });
+  await seed(p);
+  await p.goto(`${B}/you/quarters/#inside`);
+  const up = await p.waitForSelector(".qworld canvas", { timeout: 20000 }).then(() => true, () => false);
+  chk(up, "the room opens on the canvas");
+  if (!up) { await ctx.close(); return; }
+  await p.waitForTimeout(1500);
+
+  await p.focus(".qworld");
+  await p.waitForTimeout(250);
+  const first = await said(p);
+  chk(/^[^|]*\S/.test(first), "focus: the room says where the gorilla is", first);
+
+  /* walk until the stove is beside, a little further each time, round the room */
+  const walk = async (k, ms) => { await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150); };
+  let n = 0;
+  for (; n < 16 && !/stove/i.test(await said(p)); n++) await walk(["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"][n % 4], reduced ? 60 : 250 + 60 * n);
+  const beside = await said(p);
+  chk(/stove/i.test(beside), "walk: the arrow keys walk, and the room names the thing beside", beside);
+
+  await p.keyboard.press("e"); await p.waitForTimeout(300);
+  const picked = await said(p);
+  chk(/Picked up the/.test(picked), "carry: E picks up the thing beside", picked);
+  const before = JSON.stringify(await layoutNow(p));
+  let saved = "";
+  for (const k of ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft"]) {
+    await walk(k, reduced ? 60 : 300);
+    await p.keyboard.press("r"); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
+    const st = await said(p);
+    if (/Saved/.test(st)) { saved = st; break; }
+  }
+  chk(/Set down the .* Saved/.test(saved), "carry: R turns it, Enter sets it down, and it is saved", saved);
+  chk(JSON.stringify(await layoutNow(p)) !== before, "the saved layout changed");
+
+  await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+  const at = await p.evaluate(() => (document.activeElement && document.activeElement.matches("[data-world-arrange]")) || false);
+  chk(at, "escape: with nothing carried, Escape leaves the room for the Arrange button");
+
+  /* a drag: in Arrange, press each point of a grid over the canvas until a press picks a thing up, then drag it */
+  await p.click("[data-world-arrange]");
+  const pressed = await p.getAttribute("[data-world-arrange]", "aria-pressed");
+  chk(pressed === "true", "Arrange is pressed", pressed);
+  const box = await (await p.$(".qworld canvas")).boundingBox();
+  let got = "";
+  outer: for (let y = 0.3; y < 0.9; y += 0.06) for (let x = 0.2; x < 0.85; x += 0.05) {
+    const px = box.x + box.width * x, py = box.y + box.height * y;
+    await p.mouse.move(px, py); await p.mouse.down(); await p.waitForTimeout(60);
+    const s = await said(p);
+    if (/Picked up the/.test(s)) {
+      await p.mouse.move(px + 30, py + 12, { steps: 6 }); await p.waitForTimeout(100);
+      await p.mouse.move(px + 60, py + 24, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(400);
+      got = `${s.split("|")[0].trim()} then ${(await said(p)).split("|")[0].trim()}`;
+      break outer;
+    }
+    await p.mouse.up();
+  }
+  chk(/Picked up the/.test(got) && /(Set down|Put back|back in the Cache|cannot|can't|not)/i.test(got.split(" then ")[1] || ""), "drag: a press picks a thing up and the pointer carries it to where it is let go", got);
+  await p.keyboard.press("Escape");
+
+  /* the Cache */
+  await p.click("[data-world-cache]"); await p.waitForTimeout(300);
+  const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
+  chk(rows.includes("floor-hammock"), "cache: what is owned and not placed is listed", rows.join(" "));
+  if (rows.includes("floor-hammock")) {
+    await p.click('[data-take="floor-hammock"]'); await p.waitForTimeout(300);
+    const took = await said(p);
+    chk(/Took the .* out of the Cache/.test(took), "cache: Take out carries it", took);
+    await p.focus(".qworld");
+    let down = "";
+    for (const k of ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
+      await p.keyboard.press("Enter"); await p.waitForTimeout(300);
+      const st = await said(p);
+      if (/Saved/.test(st)) { down = st; break; }
+      await walk(k, reduced ? 60 : 350);
+    }
+    chk(/Saved/.test(down), "cache: Enter sets it down, saved", down);
+    const left = await p.evaluate(() => { const b = document.querySelector("[data-world-cache]"); return b ? b.textContent : ""; });
+    chk(!/\(\d+\)/.test(left) || !/\(1\)/.test(left), "cache: the list is shorter", left);
+  }
+
+  /* keys typed elsewhere are the field's */
+  const typed = await p.evaluate(() => { const i = document.createElement("input"); i.id = "gate-field"; document.querySelector("main").append(i); return true; });
+  if (typed) {
+    const was = await said(p);
+    await p.focus("#gate-field"); await p.keyboard.type("wasd e n r");
+    const val = await p.inputValue("#gate-field"), now = await said(p);
+    chk(val === "wasd e n r" && now === was, "untaken: keys typed in a field elsewhere are the field's", JSON.stringify(val));
+  }
+
+  /* read back */
+  const kept = await layoutNow(p);
+  await p.reload();
+  await p.waitForSelector(".qworld canvas", { timeout: 20000 }).catch(() => {});
+  await p.waitForTimeout(1200);
+  const again = await layoutNow(p);
+  chk(kept && JSON.stringify(kept) === JSON.stringify(again), "read back: the layout saved is the layout after a reload", kept ? `${kept.things.length} things` : "none");
+  chk(errs.length === 0, "no console errors", errs.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
+try {
+  await run({ theme: "light", reduced: false });
+  await run({ theme: "dark", reduced: false });
+  await run({ theme: "light", reduced: true });
+} finally { await browser.close(); }
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

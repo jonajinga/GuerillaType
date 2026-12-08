@@ -121,6 +121,7 @@
     "quarters-items": "node scripts/check-quarters-items.mjs",
     "quarters-perf": "node scripts/check-quarters-perf.mjs",
     "quarters-quick": "node scripts/check-quarters-quick.mjs",
+    "quarters-arrange": "node scripts/check-quarters-arrange.mjs",
     "world": "node scripts/check-world.mjs",
     "world-bake": "node scripts/world-bake.mjs",
     "keyboards": "node scripts/check-keyboards.mjs",

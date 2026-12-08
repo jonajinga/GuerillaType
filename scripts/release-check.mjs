@@ -330,6 +330,9 @@ const BOTH_BUILDS = ["workbench", "page-meta", "ranks", "missions", "depot", "se
   /* Every thing quarters can hold, drawn, in its place and moving
      (release 240): the page and its stand-in service differ by build. */
   "quarters-items",
+  /* Arrange in your quarters (plans/world.md, phase 2): the room, the
+     Cache and the saved layout, in both builds, as the plan asks. */
+  "quarters-arrange",
   /* The arithmetic of Stats (release 242): the page it reads is built
      in both, with People like you only in the one with accounts. */
   "stats-math",

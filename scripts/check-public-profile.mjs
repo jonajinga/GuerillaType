@@ -732,15 +732,16 @@ try {
   await vp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
   await vp.waitForSelector('[data-u-part="achievements"]:not([hidden]) .u-badge', { timeout: 15000 }).catch(() => {});
   /* the room and the trophy shelf are painted after the figures, once the room's own parts have loaded */
-  await vp.waitForSelector("#u-quarters-art svg, #u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
+  await vp.waitForSelector("#u-quarters-art .qworld canvas, #u-quarters-art svg, #u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
+  await vp.waitForSelector("#u-quarters-art .qworld canvas", { state: "attached", timeout: 15000 }).catch(() => {});
   await vp.waitForSelector("#u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
   const seen = await vp.evaluate(() => ({
     parts: Object.fromEntries([...document.querySelectorAll("[data-u-part]")].map((s) => [s.dataset.uPart, !s.hidden])),
     pinned: [...document.querySelectorAll("#u-pinned .u-badge__name")].map((x) => x.textContent),
     badges: document.querySelectorAll("#u-ach .u-badge").length,
     fav: document.getElementById("u-fav").textContent,
-    room: !!document.querySelector("#u-quarters-art svg.quarters-room__svg"),
-    roomLabel: (document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
+    room: !!document.querySelector("#u-quarters-art .qworld canvas"),
+    roomLabel: (document.querySelector("#u-quarters-art .qworld") || { getAttribute: () => "" }).getAttribute("aria-label"),
     step: document.getElementById("u-quarters-step").textContent,
     trophies: [...document.querySelectorAll("#u-trophy-list .u-badge__name")].map((x) => x.textContent),
     trophiesShown: !document.getElementById("u-trophies").hidden,
@@ -775,63 +776,58 @@ try {
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */
   chk(seen.room && /quarters, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
-  /* WQ10 (plans/wq10-phase45.md, phase 7): the room is the isometric house, one picture with the same label
-     and nothing to press, and a visitor gets no turn buttons. ?iso=1 changes nothing. If the house will not load, the
-     flat picture is drawn in its place, with the same label. */
+  /* The room (plans/world.md, phase 2): the room on the world's canvas, one control a visitor may walk in, named in words
+     of what stands in it, with its help line for walking alone: no Arrange, no Cache and no turn buttons. If the room will
+     not load, the house's picture stands in, with the same words. */
   {
     const look = () => {
-      const art = document.getElementById("u-quarters-art"), svg = art.querySelector("svg.quarters-room__svg");
+      const art = document.getElementById("u-quarters-art"), r = art.querySelector(".qworld"), svg = art.querySelector("svg.quarters-room__svg");
+      const tools = [...document.querySelectorAll("[data-world-arrange], [data-world-cache]")].filter((b) => !b.closest("[hidden]") && !b.hidden).length;
       return {
-        role: svg && svg.getAttribute("role"), label: svg && svg.getAttribute("aria-label"), drawn: !!svg && svg.classList.contains("hs"),
-        focusable: art.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [role="button"]').length,
-        grid: art.querySelectorAll("[data-quarters-grid], .hgrid__hit").length,
+        role: r ? r.getAttribute("role") : svg && svg.getAttribute("role"), label: r ? r.getAttribute("aria-label") : svg && svg.getAttribute("aria-label"),
+        canvas: !!(r && r.querySelector("canvas")), house: !!svg && svg.classList.contains("hs"), tools,
+        help: (document.getElementById("qworld-help") || {}).textContent || "",
         turns: document.querySelectorAll("[data-quarters-turn], [data-quarters-turn-box]").length,
       };
     };
-    const house = await vp.evaluate(look);
-    chk(house.drawn && house.role === "img" && house.label === seen.roomLabel && house.focusable === 0 && house.grid === 0 && house.turns === 0,
-      "a visitor sees the house as one picture, an img with the same label, nothing in it to focus, no grid and no turn buttons", JSON.stringify(house));
-    const asked = await vp.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\//.test(n)).length);
-    chk(asked > 0, "the profile loads the house from /quarters/iso/", asked);
-    for (const [name, query] of [["with ?iso=1 in the address the page is the same", "?iso=1"], ["when the house will not load, the flat picture is drawn instead, with the same label", "?nohouse=1"]]) {
+    const room = await vp.evaluate(look);
+    chk(room.canvas && room.role === "application" && room.label === seen.roomLabel && room.tools === 0 && room.turns === 0 && room.help === "Arrow keys or WASD walk. Escape leaves the room.",
+      "a visitor sees the room on its canvas, one control to walk in with the same words, its help for walking alone, and no Arrange, Cache or turn buttons", JSON.stringify(room));
+    const asked = await vp.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/world\/room-page\.js/.test(n)).length);
+    chk(asked > 0, "the profile loads the room from /world/", asked);
+    /* a visitor walks: the arrow keys move the gorilla, and the room's words change with where it is */
+    await vp.focus("#u-quarters-art .qworld").catch(() => {});
+    const before = await vp.evaluate(() => (document.querySelector("#u-quarters-art .qworld").parentElement.querySelector("[aria-live]") || {}).textContent || "");
+    for (const k of ["ArrowRight", "ArrowDown", "ArrowLeft"]) { await vp.keyboard.down(k); await vp.waitForTimeout(500); await vp.keyboard.up(k); }
+    await vp.keyboard.press("e");
+    await vp.waitForTimeout(300);
+    const after = await vp.evaluate(() => (document.querySelector("#u-quarters-art .qworld").parentElement.querySelector("[aria-live]") || {}).textContent || "");
+    chk(!/Picked up/.test(after), "a visitor may walk, and E picks nothing up", JSON.stringify([before, after]));
+    for (const [name, query] of [["with ?iso=1 in the address the page is the same", "?iso=1"], ["when the room will not load, the house's picture is drawn instead, with the same words", "?noroom=1"]]) {
       const iv = await v2.newPage();
       await iv.route((u) => u.pathname === `/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
-      if (query === "?nohouse=1") await iv.route((u) => /\/quarters\/iso\/house\.js/.test(u.pathname), (route) => route.abort());
+      if (query === "?noroom=1") await iv.route((u) => /\/world\/room-page\.js/.test(u.pathname), (route) => route.abort());
       await iv.goto(`${B}/u/${handle}${query}`, { waitUntil: "load" });
-      await iv.waitForSelector("#u-quarters-art svg.quarters-room__svg", { timeout: 15000 }).catch(() => {});
+      await iv.waitForSelector("#u-quarters-art .qworld canvas, #u-quarters-art svg.quarters-room__svg", { timeout: 15000 }).catch(() => {});
       const got = await iv.evaluate(look);
-      chk(got.role === "img" && got.label === seen.roomLabel && got.focusable === 0 && got.drawn === (query === "?iso=1"), name, JSON.stringify(got));
+      chk(got.label === seen.roomLabel && (query === "?iso=1" ? got.canvas : got.house && got.role === "img"), name, JSON.stringify(got));
       await iv.close();
     }
   }
-  /* A profile with a pet and a desk keyboard (phase 7): the house draws both once their chunks have come, and the label names
-     what is drawn. With the chunks blocked, the house is left as drawn and the label names neither. */
+  /* A profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard. */
   {
     const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
     const data = JSON.parse(m[1]);
-    data.summary = { ...(data.summary || {}), show: { ...((data.summary || {}).show || {}), quarters: true, keyboard: true }, quarters: { kind: "field", step: 3, since: "2026-12-01", places: { pet: "animal-cat", keyboard: "keyboard-form-full" } } };
+    data.summary = { ...(data.summary || {}), show: { ...((data.summary || {}).show || {}), quarters: true, keyboard: true }, quarters: { kind: "field", step: 3, since: "2026-12-01", places: { pet: "animal-cat", keyboard: "keyboard-form-full" },
+      layout: { v: 1, step: 3, things: [{ id: "hero-desk", room: "main", at: [3, 0], r: 0 }, { id: "animal-cat", room: "main", at: [1, 5], r: 0 }] } } };
     const html = fn2.html.replace(m[0], () => `<script type="application/json" id="gt-u-data">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`);
-    let bare = 0;
-    for (const blocked of [true, false]) {
-      const pv = await v2.newPage();
-      await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
-      if (blocked) await pv.route((u) => /\/quarters\/iso\/(keyboards|pets)\.js/.test(u.pathname), (route) => route.abort());
-      await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
-      await pv.waitForSelector("#u-quarters-art svg.hs", { state: "attached", timeout: 15000 }).catch(() => {});
-      if (!blocked) await pv.waitForFunction(() => / is (asleep|awake)\./.test((document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label") || ""), null, { timeout: 8000 }).catch(() => {});
-      await pv.waitForTimeout(500);
-      const got = await pv.evaluate(() => {
-        const svg = document.querySelector("#u-quarters-art svg"), label = svg ? svg.getAttribute("aria-label") : "";
-        return { label, drawn: !!svg && svg.classList.contains("hs"), pet: !!svg && svg.querySelectorAll('[data-place="pet"], [data-thing="pet"]').length, size: svg ? svg.innerHTML.length : 0 };
-      });
-      got.petInLabel = / is (asleep|awake)\./.test(got.label);
-      got.kbInLabel = /On the desk:/.test(got.label);
-      got.chunks = await pv.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\/(keyboards|pets)\.js/.test(n)).length);
-      if (blocked) bare = got.size;
-      if (!blocked) chk(got.size > bare + 500 && got.drawn && got.petInLabel && got.kbInLabel && got.chunks === 2, "a profile with a pet and a desk keyboard: the house loads both chunks, draws more than without them, and the label names the pet and the keyboard it draws", JSON.stringify(got));
-      else chk(got.drawn && !got.petInLabel && !got.kbInLabel, "with the keyboards and pets chunks blocked, the house stays as drawn and its label names neither the pet nor the keyboard", JSON.stringify(got));
-      await pv.close();
-    }
+    const pv = await v2.newPage();
+    await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
+    await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+    await pv.waitForFunction(() => /(^| )animal-cat( |$)/.test(((document.querySelector("#u-quarters-art .qworld") || {}).dataset || {}).worldDrawn || ""), null, { timeout: 15000 }).catch(() => {});
+    const got = await pv.evaluate(() => { const r = document.querySelector("#u-quarters-art .qworld"); return { label: r ? r.getAttribute("aria-label") : "", drawn: r ? r.dataset.worldDrawn || "" : "" }; });
+    chk(/(^| )animal-cat( |$)/.test(got.drawn) && / is (asleep|awake)\./.test(got.label) && /On the desk:/.test(got.label), "a profile with a pet and a desk keyboard: the room draws the pet where the layout sets it, and its words name the pet and the keyboard", JSON.stringify(got));
+    await pv.close();
   }
   chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off", JSON.stringify(seen.trophies));
   /* The sample profile holds "ten-sessions", which is no achievement of

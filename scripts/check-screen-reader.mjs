@@ -450,25 +450,48 @@ if (!B) {
   {
     await page.goto(B + "/privacy/", { waitUntil: "load" });
     await page.goto(B + "/you/quarters/#inside", { waitUntil: "load" });
-    await page.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 15000 }).catch(() => {});
+    /* the room (plans/world.md, phase 2): one control a reader enters, role application, named for the house and
+       described by its help line; its own live region says where the gorilla is, what is beside, and what Arrange does;
+       Escape leaves it; a key pressed outside it is not taken */
+    await page.waitForSelector(".qworld canvas", { timeout: 15000 }).catch(() => {});
     await page.waitForSelector("[data-quarters-describe-btn]", { state: "attached", timeout: 15000 }).catch(() => {});
-    const grid = page.locator("svg[data-quarters-grid]");
-    const info = await grid.evaluate((svg) => {
-      const d = document.getElementById(svg.getAttribute("aria-describedby"));
-      const hits = [...svg.querySelectorAll(".hgrid__hit")];
-      const art = svg.querySelector(".hgrid__art");
-      return {
-        role: svg.getAttribute("role"), name: svg.getAttribute("aria-label"), described: !!d && d.textContent.trim().length > 20,
-        hits: hits.length, named: hits.every((h) => h.getAttribute("role") === "button" && /^[A-Z][^:]*: .+/.test(h.getAttribute("aria-label") || "")),
-        popups: hits.every((h) => h.getAttribute("aria-haspopup") === "dialog"), artHidden: !!art && art.getAttribute("aria-hidden") === "true",
-        stops: hits.filter((h) => h.tabIndex === 0).length,
-      };
+    await page.waitForTimeout(800);
+    const info = await page.evaluate(() => {
+      const r = document.querySelector(".qworld"), help = r && document.getElementById(r.getAttribute("aria-describedby"));
+      const live = r && r.parentElement.querySelector("[aria-live]");
+      return { role: r && r.getAttribute("role"), name: r && r.getAttribute("aria-label"), tab: r && r.tabIndex, help: help ? help.textContent : "", live: live ? live.getAttribute("aria-live") : "",
+        canvasHidden: !!r && r.querySelector("canvas").getAttribute("aria-hidden") === "true" };
     });
-    chk(info.role === "group" && /^Inside the .+/.test(info.name || "") && info.described, "the grid is a group named \"Inside the ...\" with a description", JSON.stringify([info.role, info.name, info.described]));
-    chk(info.hits >= 5 && info.named && info.popups && info.stops === 1, "every place is a named button that opens a dialog, and only one is in the Tab order", JSON.stringify(info));
-    chk(info.artHidden && await grid.getByRole("button").count() === info.hits, "the drawing is hidden from a screen reader: the buttons are all it offers", info.artHidden);
-    const desk = grid.getByRole("button", { name: /^Desk: / });
-    chk(await desk.count() === 1 && await desk.getAttribute("aria-haspopup") === "dialog", "the Desk is a button that says it opens a dialog", await desk.count());
+    chk(info.role === "application" && /^Inside the .+/.test(info.name || "") && info.tab === 0, "the room is one control in the Tab order, an application named \"Inside the ...\"", JSON.stringify([info.role, info.name, info.tab]));
+    chk(/Arrow keys or WASD walk/.test(info.help) && /Escape leaves the room/.test(info.help), "the room is described by its help line: how to walk, pick up and leave", info.help);
+    chk(info.live === "polite" && info.canvasHidden, "the room has a polite live region of its own, and its picture is hidden from a screen reader", JSON.stringify(info));
+    const said = () => page.evaluate(() => { const r = document.querySelector(".qworld"), l = r && r.parentElement.querySelector("[aria-live]"); return l ? l.textContent : ""; });
+    await page.focus(".qworld");
+    await page.waitForTimeout(300);
+    const at = await said();
+    chk(/\S/.test(at), "entering the room says where the gorilla is", at);
+    let beside = "";
+    for (let n = 0; n < 12 && !/Beside/i.test(beside); n++) {
+      const k = ["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"][n % 4];
+      await page.keyboard.down(k); await page.waitForTimeout(220 + 50 * n); await page.keyboard.up(k); await page.waitForTimeout(200);
+      beside = await said();
+    }
+    chk(/Beside/i.test(beside), "walking, the room says what is beside", beside);
+    await page.keyboard.press("Escape");
+    await page.waitForTimeout(150);
+    chk(await page.evaluate(() => !document.activeElement.closest(".qworld")), "Escape leaves the room");
+    const arrange = page.locator("[data-world-arrange]");
+    chk(await arrange.count() === 1 && await arrange.getAttribute("aria-pressed") === "false", "Arrange is a toggle button, off");
+    await arrange.click();
+    chk(await arrange.getAttribute("aria-pressed") === "true", "and on, once pressed");
+    await arrange.click();
+    const cache = page.locator("[data-world-cache]");
+    chk(await cache.count() === 1 && await cache.getAttribute("aria-haspopup") === "dialog", "the Cache is a button that says it opens a dialog");
+    const before = await said();
+    await page.evaluate(() => document.querySelector(".qworld").blur());
+    await page.keyboard.press("e"); await page.keyboard.press("ArrowRight");
+    await page.waitForTimeout(200);
+    chk(await said() === before, "a key pressed outside the room is not taken by it");
     /* Describe the room is the last row of the Room menu (the first screen holds one control less): a button a reader finds by name in the open
        menu, saying whether the description is shown, and pointing at it. */
     const roomBtn = page.locator("[data-quarters-room-btn]"), menuEl = page.locator("[data-quarters-room-menu]");

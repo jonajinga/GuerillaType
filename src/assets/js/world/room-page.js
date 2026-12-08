@@ -105,6 +105,9 @@ export async function mountRoom(host, o0) {
       box, mode: o.mode, time: o.time || "day", band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
     });
     if (old && old !== st.scene) old.done.catch(() => {});
+    /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn) */
+    const sc = st.scene;
+    sc.done.then(() => { if (st.scene === sc) el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); }, () => {});
     el.setAttribute("aria-label", (typeof o.label === "function" ? o.label(st.layout.things.map((e) => e.id)) : o.label) || `Inside the ${o.name}`);
     return st.scene;
   }

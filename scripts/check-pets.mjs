@@ -267,13 +267,14 @@ if (B && built) {
     const st = await stored(p);
     chk(st.q.firstPet === "cat" && st.q.places && st.q.places.pet === "animal-cat" && st.q.pets && st.q.pets.cat && st.q.pets.cat.name === "Pepper" && !st.bought.some((k) => /animal-/.test(k)), `${theme}: kept as the first pet, in the Pet's bed place, and no purchase is stored`, JSON.stringify(st));
     chk(await p.locator("[data-quarters-first-open]").count() === 0, `${theme}: once chosen, the choice is not offered again`);
-    /* Inside, the house (release 335): its words name the pet, and the
-       pet is drawn once the pets chunk arrives (a figure carries --pf). */
+    /* Inside, the room (plans/world.md, phase 2): its words name the pet,
+       and the pet stands in the layout, painted on the canvas once its
+       picture is drawn (the room's data-world-drawn lists what is painted). */
     await p.locator("[data-quarters-in]").click();
-    await p.waitForFunction(() => { const s = document.querySelector("svg[data-quarters-grid]"); return s && s.querySelectorAll('g[style*="--pf:"]').length > 0; }, null, { timeout: 15000 }).catch(() => {});
-    const label = await p.evaluate(() => { const s = document.querySelector("svg[data-quarters-grid]"), d = s && document.getElementById(s.getAttribute("aria-describedby")); return d ? d.textContent : ""; });
+    await p.waitForFunction(() => /(^| )animal-cat( |$)/.test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || ""), null, { timeout: 15000 }).catch(() => {});
+    const label = await p.evaluate(() => (document.getElementById("quarters-describe") || {}).textContent || "");
     chk(/Pepper, the (camp )?cat/i.test(label || ""), `${theme}: the room's words name the pet`, label);
-    chk(await p.locator('svg[data-quarters-grid] g[style*="--pf:"]').count() > 0, `${theme}: the pet is drawn in the room`);
+    chk(await p.evaluate(() => /(^| )animal-cat( |$)/.test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || "")), `${theme}: the pet is drawn in the room`);
     /* Your pet */
     await p.waitForSelector('.hgrid__hit[data-place="pet"]', { state: "attached", timeout: 5000 });
     await p.locator('.hgrid__hit[data-place="pet"]').click();

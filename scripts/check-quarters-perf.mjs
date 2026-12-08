@@ -10,7 +10,8 @@
      A turn                  median at most LIMIT.turnMedian ms, worst at most LIMIT.turnWorst ms
                              q-turn:start (the click) to q-turn:painted
      A reframe               at most LIMIT.slowFrames of its frames over 33 ms
-     SVG elements            at most LIMIT.elements, in the house's own svg
+     A canvas                the room (plans/world.md, phase 2) is a canvas with no svg of its own, and three seconds of
+                             walking have no frame over WALK_FRAME ms
 
    Since phase 6 the worst case also holds the largest keyboard (full size, with the build's underglow, mat, cable and rest) on
    the desk and the largest pet (the panther in a crate). Their chunks arrive after the first draw, which is drawn at once without
@@ -107,6 +108,7 @@ async function fillAll(page) {
 }
 
 const URL_Q = "/you/quarters/?qtime=23:30&qdate=2026-12-25#inside";
+const WALK_FRAME = 50; // plans/world.md: no frame over 50 ms while walking
 const results = [];
 for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
@@ -121,21 +123,22 @@ for (const width of [390, 1280]) {
   const cdp = await ctx.newCDPSession(cold);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
   await cold.goto(B + URL_Q, { waitUntil: "load" });
-  await cold.waitForSelector("svg[data-quarters-grid] .hgrid__hit", { timeout: 60000 });
+  await cold.waitForSelector(".qworld canvas", { timeout: 60000 });
   await cold.waitForFunction(() => performance.getEntriesByName("q-house:painted").length > 0, null, { timeout: 60000 });
-  /* the chunks arrive after the first draw, and the house is drawn again with them */
-  await cold.waitForFunction(() => { const s = document.querySelector("svg[data-quarters-grid]"); return s && /--kb-a:/.test(s.getAttribute("style") || "") && s.querySelector('g[style*="--pf:"]'); }, null, { timeout: 60000 });
-  await cold.waitForTimeout(3000); // the page draws the other three views while it is idle
-  const load = await cold.evaluate(() => {
+  /* the room (plans/world.md, phase 2) paints the walker's room first and the rest while the page is idle; the pet and the
+     desk with its keyboard are drawn by the page, and the room lists what it has painted (data-world-drawn) */
+  await cold.waitForFunction(() => /(^| )animal-panther( |$)/.test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || ""), null, { timeout: 60000 });
+  await cold.waitForTimeout(1000);
+  const load = await cold.evaluate((picks) => {
     const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
     const start = at("q-house:start"), built = at("q-house:built"), painted = at("q-house:painted");
     const firstPainted = painted.find((t) => t >= start[0]);
     /* every draw of the load: its start to its first painted after it; the last one holds the keyboard and the pet */
     const draws = start.map((t) => (painted.find((q) => q >= t) ?? Infinity) - t), lastPainted = painted.at(-1);
-    const svg = document.querySelector("svg[data-quarters-grid]");
-    return { start: start[0], built: built[0], painted: firstPainted, buildEach: draws, lastPainted, draws: start.length, elements: svg ? svg.querySelectorAll("*").length : -1,
-      hits: document.querySelectorAll(".hgrid__hit").length, label: (document.querySelector("[data-quarters-step]") || {}).textContent };
-  });
+    const drawn = new Set((document.querySelector(".qworld").dataset.worldDrawn || "").split(" "));
+    return { start: start[0], built: built[0], painted: firstPainted, buildEach: draws, lastPainted, draws: start.length, elements: document.querySelectorAll(".qworld svg").length,
+      hits: Object.values(picks).filter((id) => drawn.has(id)).length, label: (document.querySelector("[data-quarters-step]") || {}).textContent };
+  }, picks);
   /* five turns */
   const turns = [];
   let maxEls = load.elements;
@@ -145,7 +148,7 @@ for (const width of [390, 1280]) {
     await cold.waitForFunction((n) => performance.getEntriesByName("q-turn:painted").length > n, before, { timeout: 30000 });
     const t = await cold.evaluate(() => {
       const s = performance.getEntriesByName("q-turn:start").at(-1), p = performance.getEntriesByName("q-turn:painted").at(-1);
-      return { ms: p.startTime - s.startTime, els: document.querySelector("svg[data-quarters-grid]").querySelectorAll("*").length };
+      return { ms: p.startTime - s.startTime, els: document.querySelectorAll(".qworld svg").length };
     });
     turns.push(t.ms); maxEls = Math.max(maxEls, t.els);
   }
@@ -162,7 +165,12 @@ for (const width of [390, 1280]) {
     frames.push(...await cold.evaluate(() => { window.__go = false; return window.__f; }));
   }
   const slow = frames.filter((d) => d > 33).length / Math.max(1, frames.length);
-  results.push({ width, load, turns, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length });
+  /* three seconds of walking, back and forth, and its frames */
+  await cold.focus(".qworld");
+  await cold.evaluate(() => { window.__f = []; let last = 0; const on = (t) => { if (last) window.__f.push(t - last); last = t; if (window.__go) requestAnimationFrame(on); }; window.__go = true; requestAnimationFrame(on); });
+  for (const k of ["ArrowRight", "ArrowLeft"]) { await cold.keyboard.down(k); await cold.waitForTimeout(1500); await cold.keyboard.up(k); }
+  const walkFrames = await cold.evaluate(() => { window.__go = false; return window.__f; });
+  results.push({ width, load, turns, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length });
   await ctx.close();
 }
 /* Field headquarters from outside, cold, in the slowed browser: the page opens on the outside, which shows today's drawing until the chunk is here */
@@ -214,7 +222,7 @@ for (const r of results) {
   const w = `${r.width} px`;
   const build = r.load.painted - r.load.start, redraw = Math.max(...r.load.buildEach), med = median(r.turns), worst = Math.max(...r.turns);
   console.log(`  ${w}: build to painted ${round(build)} ms (built in ${round(r.load.built - r.load.start)} ms), painted ${round(r.load.painted)} ms after the navigation started, turns ${r.turns.map(round).join(", ")} ms, ${round(r.slow * 100)} percent of ${r.frames} reframe frames over 33 ms, ${r.maxEls} svg elements, ${r.load.hits} places, ${r.load.draws} draws at load`);
-  chk(r.load.hits === 12 && r.picks >= 8, `${w}: every place is filled and every place is in the grid`, `${r.load.hits} places, ${r.picks} things`);
+  chk(r.load.hits >= r.picks - 4 && r.picks >= 8, `${w}: every place is filled, and its thing painted in the room (wallpaper, flooring, the keyboard and the flag are chosen, not placed)`, `${r.load.hits} painted of ${r.picks} picked`);
   chk(redraw <= REDRAW, `${w}: the draw that adds the keyboard and the pet is at most ${REDRAW} ms`, round(redraw));
   chk(r.load.painted > 0 && build <= LIMIT.build, `${w}: build to painted is at most ${LIMIT.build} ms`, round(build));
   chk(r.load.painted <= LIMIT.painted, `${w}: the house is painted at most ${LIMIT.painted} ms after the navigation started`, round(r.load.painted));
@@ -222,7 +230,8 @@ for (const r of results) {
   chk(med <= LIMIT.turnMedian, `${w}: a turn, click to painted, has a median of at most ${LIMIT.turnMedian} ms`, round(med));
   chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
-  chk(r.maxEls <= LIMIT.elements, `${w}: the house is at most ${LIMIT.elements} svg elements, on load and after every turn`, r.maxEls);
+  chk(r.maxEls === 0, `${w}: the room is a canvas, with no svg of its own, on load and after every turn`, r.maxEls);
+  chk(r.walkFrames >= 20 && r.walkWorst <= WALK_FRAME, `${w}: three seconds of walking, no frame more than ${WALK_FRAME} ms after the last`, `${round(r.walkWorst)} ms worst of ${r.walkFrames}`);
 }
 for (const o of outs) {
   const ms = o.painted - o.loaded;
