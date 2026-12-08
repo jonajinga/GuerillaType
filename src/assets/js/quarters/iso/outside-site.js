@@ -22,3 +22,5 @@ export function mergeShadows(list) {
 let THINGS = null;
 export const setOutsideThings = (m) => { THINGS = m; };
 export const outsideThings = (kind, things, ctx) => THINGS ? THINGS.outsideThings(kind, things, ctx) : { nodes: [], flats: [], door: null, placed: [] };
+/* the same for the Treehouse village and the Houseboat, whose things come back as marks for the kit's own render */
+export const isoThings = (key, ids, ctx) => THINGS ? THINGS.isoThings(key, ids, ctx) : { sprites: [], placed: [], has: {}, A: null };

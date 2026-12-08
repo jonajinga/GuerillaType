@@ -28,6 +28,20 @@ The owner's board for the two books, approved on December 8, 2026 (plans/service
 - Links: the picture menu's coin opens the Pay book and its logbook the Service book; the You head's coin and logbook do the same; without accounts, You's Yours group lists both after Personal bests. On the results card, Earned's coin total and service total link to the books. `/stats/?run=<id>` opens that run's row in Stats, with its replay when kept, or one line saying it is no longer kept. The Depot's `#item-<id>` opens a gear item's shelf too.
 - Gates: new `books` (both builds); check-service's pins move to `/you/service/`; check-depot pins the banked time and the merge; calm pages for both books and their help sheets.
 
+## Release 348: The Mountain cabin and the Desert outpost, outside (2026-12-08)
+
+- The fourth and fifth kinds on the new isometric outside, in board order after the Treehouse village and the Houseboat. The drawings (`outside-mountain.mjs`, `outside-desert.mjs`, with `outside-18-lib.mjs`) came onto main's kit with anchors for the outside things, spots for the Door, Roof and Yard, and the living sky. Chunks gzipped: shared 3,230 bytes (limit 3,715), mountain 5,577 (6,420), desert 4,896 (5,630), things about 8.2 KB (9,700). At most 1,079 elements on the page.
+- `iso/outside.js` load() cached one answer per kind with the step it was first drawn at, so the Treehouse village and the Houseboat showed their first step after a build until the page was loaded again. One chunk now serves every step and the step is set on each answer.
+- With the real steps drawn, the gates found roof and door things covered on the Treehouse village (steps 2 to 5), the Houseboat (step 5) and the new Mountain cabin. A roof thing's sort box now starts at the roof's top, so the roof is painted first; the tree huts' ridge height moved to the top of the cap; the mountain's door things hang in the woodshed gate from the Log cabin on; the Treetop village's deck rail has a gap at the lookout's ladder and door.
+- check-quarters: the desert flags moved so their names stay on a 390 px screen; the test of a kind that keeps today's outside now uses the Lighthouse.
+
+## Release 347: The Treehouse village and the Houseboat, outside (2026-12-08)
+
+- The second and third kinds on the new isometric outside, after Field (the owner's order of December 7, 2026: kind by kind, in the order the boards were drawn). The drawings of design batch D17 (`outside-tree.mjs`, `outside-boat.mjs`, with `outside-17-lib.mjs`) came onto main's kit with lit windows and lanterns and their pools at night, leaves by season on the trees, spots for the Door, Roof and Yard places and the scaffolding, and anchors for the 15 outside things (the boat's yard things on a pier). `iso/outside.js` maps each kind to its chunk, loaded only when that kind's outside shows: tree 4,601 bytes gzipped (limit 5,101), boat 5,069 (5,828), the shared part 5,561 (6,400), things 7.8 KB (8.8). At most 1,023 elements on the page (the Treetop village at night with things placed), 534 for the boat.
+- They lay the page's living sky behind them (one empty `[data-sky]` group), so their stars twinkle; Field's outside still paints its own still sky (TODO.md, later).
+- `scripts/quarters-art.mjs` dropped comments wrongly: an apostrophe in a comment read as the start of a string, so the shaker cut code it should have kept. It cut the boat's yard helpers (the things' chunk threw and drew nothing) and, on the live site, two names in Field headquarters' `room-hq.js` on lines the page never reaches. It now strips comments before reading names.
+- check-quarters section M2 checks both kinds' spots at 390 and 1280 px; its living-sky checks moved from the Treehouse village to the mountain cabin, which still has today's drawing.
+
 ## Release 346: Totals that count up (2026-12-08)
 
 The owner's board for earned tallies, approved on December 8, 2026 (plans/earned-tallies.md, "The board, approved"), with the changes folded into it.

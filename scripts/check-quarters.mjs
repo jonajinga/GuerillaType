@@ -46,7 +46,7 @@ import { fileURLToPath } from "node:url";
 import * as Q from "../src/assets/js/engine/quarters.js";
 import * as D from "../src/assets/js/engine/depot.js";
 import { mergeDepot } from "../src/assets/js/engine/depot.js";
-import { expected, isoSizes, isoChunkFiles, isoOutsideFiles, ISO_GZIP_MAX, ISO_KEYBOARDS_MAX, ISO_PETS_MAX, ISO_OUTSIDE_NATURE_MAX, ISO_OUTSIDE_FIELD_MAX, ISO_OUTSIDE_THINGS_MAX, outsideGroups } from "./quarters-art.mjs";
+import { expected, isoSizes, isoChunkFiles, isoOutsideFiles, ISO_GZIP_MAX, ISO_KEYBOARDS_MAX, ISO_PETS_MAX, ISO_OUTSIDE_NATURE_MAX, ISO_OUTSIDE_FIELD_MAX, ISO_OUTSIDE_THINGS_MAX, ISO_OUTSIDE_SHARED_MAX, ISO_OUTSIDE_TREE_MAX, ISO_OUTSIDE_BOAT_MAX, ISO_OUTSIDE_SHARED18_MAX, ISO_OUTSIDE_MOUNTAIN_MAX, ISO_OUTSIDE_DESERT_MAX, outsideGroups } from "./quarters-art.mjs";
 import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
 const QP0 = await import("../src/assets/js/engine/quarters-public.js");
 
@@ -89,11 +89,23 @@ chk(isoSize.total <= ISO_GZIP_MAX, `the inside's code is ${(isoSize.total / 1024
   const oAll = isoOutsideFiles(), oG = outsideGroups(oAll), oNat = isoSizes(oG.nature), oRest = isoSizes(oG.rest), oThings = isoSizes(oG.things);
   chk(oRest.total <= ISO_OUTSIDE_FIELD_MAX && oNat.total <= ISO_OUTSIDE_NATURE_MAX, `Field's outside is ${(oRest.total / 1024).toFixed(1)} KB gzipped, at most ${ISO_OUTSIDE_FIELD_MAX / 1024} KB, and its nature kit ${(oNat.total / 1024).toFixed(1)} KB, at most ${ISO_OUTSIDE_NATURE_MAX / 1024} KB`, oRest.per.map(([n, b]) => `${n} ${b}`).join(", "));
   chk(oThings.per.length === 1 && oThings.total <= ISO_OUTSIDE_THINGS_MAX && ISO_OUTSIDE_THINGS_MAX <= 12 * 1024, `the outside's things are a chunk of their own, ${(oThings.total / 1024).toFixed(1)} KB gzipped, at most ${(ISO_OUTSIDE_THINGS_MAX / 1024).toFixed(1)} KB`, oThings.per.map(([n, b]) => `${n} ${b}`).join(", "));
+  {
+    /* the Treehouse village's and the Houseboat's outsides: a small shared part and one chunk each, each held to its own size, and
+       each module imports only the shared part (never the other kind's, never the things' chunk) */
+    const sz = isoSizes(oG.shared), tz = isoSizes(oG.tree), bz = isoSizes(oG.boat), imp = (g) => Object.values(g).map((t) => (t.match(/^import [^\n]*/gm) || []).join("\n")).join("\n");
+    chk(sz.per.length === 1 && sz.total <= ISO_OUTSIDE_SHARED_MAX && tz.per.length === 1 && tz.total <= ISO_OUTSIDE_TREE_MAX && bz.per.length === 1 && bz.total <= ISO_OUTSIDE_BOAT_MAX && ISO_OUTSIDE_TREE_MAX <= 40 * 1024 && ISO_OUTSIDE_BOAT_MAX <= 40 * 1024,
+      `the Treehouse village's outside is ${tz.total} bytes gzipped (at most ${ISO_OUTSIDE_TREE_MAX}), the Houseboat's ${bz.total} (at most ${ISO_OUTSIDE_BOAT_MAX}), over a shared part of ${sz.total} (at most ${ISO_OUTSIDE_SHARED_MAX}), each a chunk of its own`, "");
+    const s18 = isoSizes(oG.shared18), mz = isoSizes(oG.mountain), dz = isoSizes(oG.desert);
+    chk(s18.per.length === 1 && s18.total <= ISO_OUTSIDE_SHARED18_MAX && mz.per.length === 1 && mz.total <= ISO_OUTSIDE_MOUNTAIN_MAX && dz.per.length === 1 && dz.total <= ISO_OUTSIDE_DESERT_MAX && ISO_OUTSIDE_MOUNTAIN_MAX <= 40 * 1024 && ISO_OUTSIDE_DESERT_MAX <= 40 * 1024,
+      `the Mountain cabin's outside is ${mz.total} bytes gzipped (at most ${ISO_OUTSIDE_MOUNTAIN_MAX}), the Desert outpost's ${dz.total} (at most ${ISO_OUTSIDE_DESERT_MAX}), over a shared part of ${s18.total} (at most ${ISO_OUTSIDE_SHARED18_MAX}), each a chunk of its own`, "");
+    chk(!/outside-(boat|tree|desert)/.test(imp(oG.mountain)) && !/outside-(boat|tree|mountain)/.test(imp(oG.desert)) && !/outside-(things|tree|boat|mountain|desert)/.test(imp(oG.shared18)), "the Mountain cabin's and the Desert outpost's outsides import only the shared parts, never each other, the Treehouse or Houseboat, or the things' chunk");
+    chk(!/outside-boat/.test(imp(oG.tree)) && !/outside-tree/.test(imp(oG.boat)) && !/outside-(things|tree|boat)/.test(imp(oG.shared)), "the two kinds' outsides never import each other, and the shared part imports neither");
+  }
   chk(!/outside-things/.test(Object.entries(oG.rest).map(([, t]) => (t.match(/^import [^\n]*/gm) || []).join("\n")).join("\n")), "the outside's own modules never import the things' chunk (the page fetches it only when one is placed)");
   {
     const mod = readFileSync(join(ROOT, "src/assets/js/quarters/iso/outside.js"), "utf8"), page = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
     const steps = (t, re) => ((t.match(re) || [])[1] || "").replace(/\s/g, "");
-    chk(steps(mod, /NEW_STEPS = \[([^\]]*)\]/) === "1,2,3,4,5" && steps(page, /FIELD_NEW_STEPS = \[([^\]]*)\]/) === "1,2,3,4,5", "the field steps with the new outside are 1 to 5, in the module and in the page that asks for it");
+    chk(steps(mod, /NEW_STEPS = \[([^\]]*)\]/) === "1,2,3,4,5" && steps(page, /OUTSIDE_NEW = \{[^}]*field: \[([^\]]*)\]/) === "1,2,3,4,5" && steps(page, /OUTSIDE_NEW = \{[^}]*tree: \[([^\]]*)\]/) === "1,2,3,4,5" && steps(page, /OUTSIDE_NEW = \{[^}]*boat: \[([^\]]*)\]/) === "1,2,3,4,5" && steps(page, /OUTSIDE_NEW = \{[^}]*mountain: \[([^\]]*)\]/) === "1,2,3,4,5" && steps(page, /OUTSIDE_NEW = \{[^}]*desert: \[([^\]]*)\]/) === "1,2,3,4,5", "the steps with the new outside are 1 to 5 for Field, the Treehouse village, the Houseboat, the Mountain cabin and the Desert outpost, in the module and in the page that asks for it");
     const imports = [...Object.values(oAll)].join("\n").match(/(?:from|import\()\s*"[^"]+"/g) || [];
     chk(!imports.some((m) => /figures|inside\.js|paint-hq|house\.js|\.mjs"/.test(m)), "Field's outside imports neither the figures, the inside house nor any .mjs file");
   }
@@ -1057,8 +1069,8 @@ if (B && built) {
   });
   const NY = "America/New_York";
   for (const theme of ["light", "dark"]) for (const [want, t] of HOURS) {
-    /* the living sky shows behind an outside that has a sky of its own to hide, which the Treehouse village's does; the Field steps' new drawing carries its own, so this part of the page is seen at a kind that still has today's */
-    const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: theme === "light" ? 390 : 1280, theme, tz: NY, seedWith: { own: ["q:kind-tree"], quarters: { kind: "tree" } } });
+    /* the living sky shows behind an outside that has a sky of its own to hide, which the Lighthouse does; the new drawings (Field, the Treehouse village, the Houseboat, the Mountain cabin and the Desert outpost) carry their own, so this part of the page is seen at a kind that still has today's */
+    const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: theme === "light" ? 390 : 1280, theme, tz: NY, seedWith: { own: ["q:kind-lighthouse"], quarters: { kind: "lighthouse" } } });
     await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
     await p.waitForTimeout(150);
     const s2 = await skyState(p), n2 = nodeSky[want];
@@ -1066,7 +1078,7 @@ if (B && built) {
     chk(s2.layer && s2.artSkyHidden && s2.sky === want && /color-mix/.test(s2.bg), `${where}: the sky is ${want}, drawn behind the scene from the theme's paper`, JSON.stringify(s2));
     const lightOk = want === "day" ? s2.stars < 0.02 && s2.sun > 0.9 && s2.moonOp === 0 : want === "night" ? s2.stars > 0.98 && s2.sun === 0 : s2.stars < 0.9;
     chk(lightOk && s2.moon === n2.moon.name && Math.abs(s2.lit - n2.moon.lit) < 0.002 && (want !== "night" || (n2.moon.up && s2.moonOp > 0.9)), `${where}: stars ${s2.stars.toFixed(2)}, sun ${s2.sun.toFixed(2)}, the ${s2.moon} ${s2.moonOp > 0 ? "up" : "not shown"}`, JSON.stringify(s2));
-    chk(new RegExp(`, ${({ dawn: "at dawn", day: "by day", dusk: "at dusk", night: "at night" })[want]}`).test(s2.label) && /snow on the ground/.test(s2.label), `${where}: the outside's name says the hour and the snow`, s2.label);
+    chk(new RegExp(`, ${({ dawn: "at dawn", day: "by day", dusk: "at dusk", night: "at night" })[want]}`).test(s2.label) && /Beacon|Day mark|Harbor|Lighthouse|Light station/.test(s2.label), `${where}: the outside's name says the hour and the step`, s2.label);
     if (want === "night" && theme === "light") {
       chk(s2.running > 20, `${where}: the stars twinkle (${s2.running} running)`);
       /* Hidden: everything in the scene stops, and starts again. */
@@ -1616,8 +1628,8 @@ if (B && built) {
     }
     /* the outside view alone fetches nothing from iso/; opening Inside loads the house, and ?iso=1 in the address changes nothing */
     {
-      const { ctx, p } = await open("/you/quarters/", { width: 1280, seedWith: { own: ["q:kind-tree", "q:step-2"] } }); // another kind keeps today's outside; Field's steps draw their own (section M)
-      await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), kind: "tree" } }; return x; }); });
+      const { ctx, p } = await open("/you/quarters/", { width: 1280, seedWith: { own: ["q:kind-lighthouse", "q:step-2"] } }); // another kind keeps today's outside; Field's steps draw their own (section M)
+      await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), kind: "lighthouse" } }; return x; }); });
       await p.goto(B + "/you/quarters/", { waitUntil: "load" });
       await p.waitForSelector("[data-quarters-in]", { state: "attached", timeout: 10000 }).catch(() => {});
       await p.waitForTimeout(800);
@@ -1837,6 +1849,169 @@ if (B && built) {
       chk(!covered.length, `${where}: no spot's dot is over any spot's name`, covered.join(" | "));
       await ctx.close();
     }
+    /* M2. The Treehouse village's, the Houseboat's, the Mountain cabin's and the Desert outpost's outsides in the new drawing (plans/wq10-phase7-outside.md, the second release).
+       Each kind at each of its five steps, at 390 and 1280 px: the drawing is named, the way in, Door, Roof, Yard and the Country
+       flag are spots (and the scaffolding while there is a next step), each at least 44 px, over the drawing, no two hit areas
+       meeting and no dot over any name; under the element budget with nothing placed, with the fullest placed, at night, in the dark
+       theme and in every season; each of the fifteen things drawn; the kind's own chunk fetched and not the other's;
+       and a failed load keeps today's outside. */
+    console.log("\n## M2. The Treehouse village, the Houseboat, the Mountain cabin and the Desert outpost in the new drawing, in a browser");
+    const K2 = {
+      tree: { name: "Treehouse village", steps: ["Platform", "Tree hut", "Treehouse", "Two trees", "Treetop village"], chunk: "art/outside/outside-tree.js" },
+      boat: { name: "Houseboat", steps: ["Raft", "Shanty raft", "Riverboat", "Houseboat", "Paddle steamer"], chunk: "art/outside/outside-boat.js" },
+      mountain: { name: "Mountain cabin", steps: ["Lean-to", "Trapper's hut", "Log cabin", "Chalet", "Summit station"], chunk: "art/outside/outside-mountain.js", shared18: true },
+      desert: { name: "Desert outpost", steps: ["Desert tent", "Mud hut", "Adobe house", "Courtyard house", "Oasis fort"], chunk: "art/outside/outside-desert.js", shared18: true },
+    };
+    for (const k of Object.keys(K2)) K2[k].others = Object.values(K2).filter((o) => o !== K2[k]).map((o) => o.chunk);
+    const seed2 = (kind, step, more = {}) => ({ own: [`q:kind-${kind}`, ...OWN(step), ...(more.own || [])], quarters: { kind }, places: more.places || {} });
+    const meets = (p) => p.evaluate(() => {
+      const r = [...document.querySelectorAll("[data-quarters-outside-spots] .qspot")].map((b) => ({ id: b.dataset.spot, ...b.getBoundingClientRect().toJSON() })), bad = [];
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const ox = Math.min(r[i].right, r[j].right) - Math.max(r[i].left, r[j].left), oy = Math.min(r[i].bottom, r[j].bottom) - Math.max(r[i].top, r[j].top);
+        if (ox > 0.5 && oy > 0.5) bad.push(`${r[i].id} and ${r[j].id} (${Math.round(ox)} by ${Math.round(oy)} px)`);
+      }
+      return bad;
+    });
+    const dotsOver = (p) => p.evaluate(() => {
+      const spots = [...document.querySelectorAll("[data-quarters-outside-spots] .qspot")], dots = spots.map((b) => { const r = b.getBoundingClientRect(); return { id: b.dataset.spot, x: r.left + r.width / 2, y: r.top + r.height / 2 }; }), bad = [];
+      for (const b of spots) {
+        b.focus();
+        const t = b.querySelector(".qspot__tag"), r = t.getBoundingClientRect();
+        for (const d of dots) if (d.x + 6 > r.left && d.x - 6 < r.right && d.y + 6 > r.top && d.y - 6 < r.bottom) bad.push(`${d.id} over the name of ${b.dataset.spot}`);
+      }
+      return bad;
+    });
+    const pools = (p) => p.evaluate(() => document.querySelectorAll("[data-quarters-outside-art] svg .pool").length);
+    for (const kind of Object.keys(K2)) {
+      const K = K2[kind];
+      for (const width of [390, 1280]) for (const step of STEPS5) {
+        const where = `${K.name}, step ${step}, ${width} px`;
+        const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width, seedWith: seed2(kind, step) });
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await iso(p);
+        const o = await info(p), a = await asks(p);
+        const ids = o.spots.map((x) => x.id).sort().join(), want = (step < 5 ? ["door", "enter", "flag", "next", "roof", "yard"] : ["door", "enter", "flag", "roof", "yard"]).join();
+        chk(o.mode === "iso" && /^ox t-day m-light( |$)/.test(o.cls) && o.label.startsWith(`Your quarters from outside: the ${K.steps[step - 1]}`) && a.includes("outside.js") && a.includes(K.chunk) && !K.others.some((c) => a.includes(c)) && o.sky, `${where}: the outside is the new drawing, named, by day, with its own chunk only and the living sky behind it`, JSON.stringify({ mode: o.mode, cls: o.cls, label: o.label.slice(0, 60), a }));
+        chk(ids === want, `${where}: the way in, Door, Roof, Yard and the Country flag are spots${step < 5 ? ", and the scaffolding" : ", and no scaffolding at the last step"}`, ids);
+        chk(o.spots.every((x) => x.w >= 43.5 && x.h >= 43.5 && x.cx >= o.stage.l && x.cx <= o.stage.r && x.cy >= o.stage.t && x.cy <= o.stage.b), `${where}: every spot is 44 px at least and inside the stage`, o.spots.map((x) => `${x.id} ${Math.round(x.w)}x${Math.round(x.h)}`).join(" "));
+        chk(o.spots.filter((x) => !x.scaffold).every((x) => x.cx > o.over.l && x.cx < o.over.r && x.cy > o.over.t && x.cy < o.over.b), `${where}: each place's spot is over the drawing, from its own geometry`, JSON.stringify(o.over));
+        chk(o.spots.find((x) => x.id === "enter").name === `Go inside the ${K.steps[step - 1]}` && ["Door", "Roof", "Yard", "Country flag"].every((k2) => o.spots.some((x) => x.name.startsWith(`${k2}: `))), `${where}: the spots are named buttons`, o.spots.map((x) => x.name).join(" | "));
+        chk(o.scaffold === (step < 5 ? 1 : 0) && o.texts === 0, `${where}: the scaffolding is drawn when there is a next step, and the drawing holds no text to cut off`, `${o.scaffold} ${o.texts}`);
+        chk(o.els > 0 && o.els <= 1600, `${where}: the outside is at most 1,600 svg elements`, o.els);
+        chk(!a.includes("art/outside/outside-things.js") && await pools(p) === 0, `${where}: with nothing placed, the things' chunk is not fetched, and by day no lamp throws a pool`, a.join());
+        const meet = await meets(p);
+        chk(!meet.length, `${where}: no two spots' hit areas overlap`, meet.join(" | "));
+        const cut = await p.evaluate(async () => {
+          const bad = [];
+          for (const b of document.querySelectorAll("[data-quarters-outside-spots] .qspot")) {
+            b.focus();
+            const t = b.querySelector(".qspot__tag"), r = t.getBoundingClientRect(), cs = getComputedStyle(t);
+            if (cs.textOverflow === "ellipsis" || t.scrollWidth > t.clientWidth + 1 || r.left < -0.5 || r.right > innerWidth + 0.5) bad.push(`${b.dataset.spot}: ${Math.round(r.left)}..${Math.round(r.right)} of ${innerWidth}`);
+          }
+          return bad;
+        });
+        const covered = await dotsOver(p);
+        chk(!cut.length && !covered.length, `${where}: every spot's name wraps and stays in the window, and no dot is over any name`, [...cut, ...covered].join(" | "));
+        if (width === 1280) {
+          const opened = [];
+          for (const place of ["door", "roof", "yard", "flag"]) {
+            await p.locator(`.qspot[data-place="${place}"]`).click({ timeout: 5000 });
+            await p.waitForTimeout(200);
+            opened.push(await p.evaluate(() => document.getElementById("quarters-sheet").open) ? place : `${place} (not opened)`);
+            await p.keyboard.press("Escape");
+            await p.waitForTimeout(100);
+          }
+          chk(opened.every((x) => !/not/.test(x)), `${where}: the Door, Roof, Yard and Country flag spots open their sheets`, opened.join(", "));
+          if (step < 5) {
+            await p.locator("[data-quarters-scaffold]").click();
+            await p.waitForTimeout(250);
+            chk(await p.evaluate(() => document.getElementById("quarters-next-sheet").open), `${where}: the scaffolding opens the next step's sheet`);
+            await p.keyboard.press("Escape");
+            await p.waitForTimeout(100);
+          }
+          await p.locator("[data-quarters-in]").click();
+          await p.waitForTimeout(800);
+          chk(await p.evaluate(() => location.hash === "#inside" && document.querySelector("[data-quarters-outside]").hidden), `${where}: the way in takes the view inside`);
+        }
+        await ctx.close();
+      }
+      /* night: the windows and lanterns are lit and each lamp throws a pool; dusk and day follow the art clock; both themes */
+      for (const step of [1, 3, 5]) for (const [word, qs, cls, lit, theme] of [["night", "?qdate=2026-06-21&qtime=23:30", "t-night", true, "light"], ["night in the dark theme", "?qdate=2026-06-21&qtime=23:30", "t-night", true, "dark"], ["dusk", "?qdate=2026-12-25&qtime=16:40", "t-dusk", true, "light"]]) {
+        const { ctx, p } = await open(`/you/quarters/${qs}`, { width: 1280, theme, tz: "America/New_York", reduced: true, seedWith: seed2(kind, step) });
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await iso(p);
+        const o = await info(p), n = await pools(p);
+        chk(o.mode === "iso" && o.cls.split(" ").includes(cls) && o.cls.split(" ").includes(theme === "dark" ? "m-dark" : "m-light") && (n > 0) === lit && o.els <= 1600 && o.moving === 0, `${K.name}, step ${step}: at ${word} the art clock gives ${cls}, the lamps throw pools, nothing moves and it is at most 1,600 elements`, `${o.cls} pools ${n} els ${o.els} moving ${o.moving}`);
+        await ctx.close();
+      }
+      /* the seasons: the trees' leaves change; the boat, the cabin and the outpost have the one; under the budget at every season and step */
+      for (const [season, date] of [["spring", "2026-04-10"], ["summer", "2026-07-10"], ["autumn", "2026-10-10"], ["winter", "2026-01-10"]]) {
+        const worst = [];
+        for (const step of STEPS5) {
+          const { ctx, p } = await open(`/you/quarters/?qdate=${date}&qtime=12:00`, { width: 1280, tz: "America/New_York", seedWith: seed2(kind, step, { own: ["q:door-bell", "q:roof-gorilla", "q:yard-swing"], places: { door: "door-bell", roof: "roof-gorilla", yard: "yard-swing" } }) });
+          await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+          await iso(p);
+          await drawnWith(p, ["door-bell", "roof-gorilla", "yard-swing"]);
+          const o = await info(p);
+          worst.push(`${step}: ${o.els}${o.mode === "iso" ? "" : " (not drawn)"}`);
+          await ctx.close();
+        }
+        chk(worst.every((w) => !/not drawn/.test(w) && +w.split(": ")[1] <= 1600), `${K.name}, ${season}: every outside, a door, a roof and a yard thing placed, is drawn and at most 1,600 svg elements`, worst.join(", "));
+      }
+      /* each of the fifteen things, alone, at every step: drawn, its marker found, under the budget, the chunk fetched once */
+      for (const step of STEPS5) {
+        const bad = [];
+        for (const [place, ids] of Object.entries(THINGS15)) for (const id of ids) {
+          const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width: 1280, seedWith: seed2(kind, step, { own: [`q:${id}`], places: { [place]: id } }) });
+          await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+          await iso(p);
+          const ok = await drawnWith(p, [id]);
+          await p.waitForTimeout(250);
+          const r = await marks(p, [id]), n = (await asks(p)).filter((x) => x === CHUNK).length, here = await p.evaluate((id) => !!document.querySelector(`[data-quarters-outside-art] svg [data-q-item="${id}"]`), id);
+          if (!(ok && r.mode === "iso" && r.things === id && here && r.els <= 1600 && n === 1)) bad.push(`${id}: ${JSON.stringify(r)} chunk ${n}`);
+          await ctx.close();
+        }
+        chk(!bad.length, `${K.name}, step ${step}: each of the fifteen things placed alone is drawn on the new outside, at most 1,600 svg elements, the things' chunk fetched exactly once`, bad.join(" | "));
+      }
+      /* the fullest outside at every step and both widths: all three drawn, each spot opens its sheet, no overlap, no dot over a name */
+      for (const width of [390, 1280]) for (const step of STEPS5) {
+        const where = `${K.name}, step ${step}, ${width} px, a door, a roof and a yard thing`, set = { door: "door-bell", roof: "roof-gorilla", yard: "yard-swing" };
+        const { ctx, p } = await open("/you/quarters/?qdate=2026-04-10&qtime=12:00", { width, tz: "America/New_York", seedWith: seed2(kind, step, { own: Object.values(set).map((id) => `q:${id}`), places: set }) });
+        await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await iso(p);
+        const ok = await drawnWith(p, Object.values(set));
+        await p.waitForTimeout(300);
+        const r = await marks(p, Object.values(set)), found = await p.evaluate((ids) => ids.every((id) => !!document.querySelector(`[data-quarters-outside-art] svg [data-q-item="${id}"]`)), Object.values(set));
+        const sheets = [];
+        for (const [place, title] of [["door", "Door"], ["roof", "Roof"], ["yard", "Yard"]]) {
+          await p.locator(`.qspot[data-place="${place}"]`).click({ timeout: 5000 });
+          await p.waitForTimeout(250);
+          sheets.push(await p.evaluate((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title) ? place : `${place} (not opened)`);
+          await p.keyboard.press("Escape");
+          await p.waitForTimeout(150);
+        }
+        const meet = await meets(p), covered = await dotsOver(p);
+        chk(ok && r.mode === "iso" && found && r.els <= 1600 && sheets.every((x) => !/not/.test(x)) && !meet.length && !covered.length, `${where}: all three are drawn (at most 1,600 svg elements), the Door, Roof and Yard spots open their sheets with a real press, no hit areas meet, no dot over a name`, JSON.stringify({ ...r, sheets, meet, covered }));
+        await ctx.close();
+      }
+    }
+    /* a failed load leaves today's outside, with no error (a style is Field's alone, so none is chosen for these kinds) */
+    {
+      for (const kind of Object.keys(K2)) for (const [what, re] of [["its chunk", new RegExp(`/outside/outside-${kind}\\.js`)], ["the shared part", /\/outside\/outside-17-lib\.js/], ...(K2[kind].shared18 ? [["the part Mountain and Desert share", /\/outside\/outside-18-lib\.js/]] : [])]) {
+        const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1, serviceWorkers: "block" });
+        await ctx.route(re, (r) => r.abort());
+        const q2 = await ctx.newPage(), errs = [];
+        q2.on("pageerror", (e) => errs.push(String(e)));
+        await q2.goto(`${B}/privacy/`, { waitUntil: "load" });
+        await seed(q2, seed2(kind, 3));
+        await q2.goto(`${B}/you/quarters/?qdate=2026-06-21&qtime=12:00`, { waitUntil: "load" });
+        await q2.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
+        await q2.waitForTimeout(1800);
+        const o = await info(q2);
+        chk(o.mode === "today" && o.spots.length >= 5 && !errs.length, `the ${K2[kind].name} when ${what} fails to load: today's outside, with its spots, and no error`, JSON.stringify({ mode: o.mode, spots: o.spots.length, errs }));
+        await ctx.close();
+      }
+    }
     /* today's outside where there is no new drawing: another kind, the earlier steps, a style, and a failed load */
     {
       const ask0 = async (path, seedWith, name, kind) => {
@@ -1851,17 +2026,17 @@ if (B && built) {
         chk(o.mode === "today" && !a.length && o.spots.length >= 5, `${name}: today's outside, and nothing requested under /quarters/iso/`, JSON.stringify({ mode: o.mode, a }));
         await ctx.close();
       };
-      await ask0("/you/quarters/?qdate=2026-06-21&qtime=12:00", { own: ["q:kind-tree"].concat(OWN(2)), places: {} }, "another kind at step 2", "tree");
-      await ask0("/you/quarters/?qdate=2026-06-21&qtime=12:00", { own: ["q:kind-tree"].concat(OWN(3)), places: {} }, "another kind at step 3", "tree");
+      await ask0("/you/quarters/?qdate=2026-06-21&qtime=12:00", { own: ["q:kind-lighthouse"].concat(OWN(2)), places: {} }, "another kind at step 2", "lighthouse");
+      await ask0("/you/quarters/?qdate=2026-06-21&qtime=12:00", { own: ["q:kind-lighthouse"].concat(OWN(3)), places: {} }, "another kind at step 3", "lighthouse");
       const kindPath = "/you/quarters/?qdate=2026-06-21&qtime=12:00";
       {
-        const { ctx, p } = await open(kindPath, { width: 1280, seedWith: { own: ["q:kind-tree", ...OWN(5)] } });
-        await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), kind: "tree" } }; return x; }); });
+        const { ctx, p } = await open(kindPath, { width: 1280, seedWith: { own: ["q:kind-lighthouse", ...OWN(5)] } });
+        await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...x.preferences, quarters: { ...(x.preferences.quarters || {}), kind: "lighthouse" } }; return x; }); });
         await p.goto(B + kindPath, { waitUntil: "load" });
         await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
         await p.waitForTimeout(1200);
         const o = await info(p), a = await asks(p);
-        chk(o.mode === "today" && !a.length && /Treetop village/.test(o.label) && !/^ox/.test(o.cls), "the Treetop village kind at Field headquarters' step keeps today's outside, and requests nothing under /quarters/iso/", JSON.stringify({ mode: o.mode, a, label: o.label.slice(0, 60) }));
+        chk(o.mode === "today" && !a.length && /Light station/.test(o.label) && !/^ox/.test(o.cls), "the Lighthouse kind at its fifth step keeps today's outside, and requests nothing under /quarters/iso/", JSON.stringify({ mode: o.mode, a, label: o.label.slice(0, 60) }));
         await ctx.close();
       }
       const sty = Q.STYLES.find((s) => s.id === "style-beach");

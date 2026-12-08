@@ -21,6 +21,7 @@ export const STEPS = [
   { id: "hq", name: "Field headquarters", W: 5, D: 4, layers: [[0, 0.8, "stone", {}], [0.8, 3, "plaster", {}]], roof: "iron", rooms: ["main", "bunk", "study", "workshop", "hall"] },
 ];
 const WIN = ["var(--q-win-hi)", "var(--q-win)", "var(--q-win-lo)"], PANE = ["var(--q-pane-hi)", "var(--q-pane)", "var(--q-pane-lo)"];
+const DARK = ["var(--vb-hole)", "var(--vb-hole)", "var(--vb-hole)"];
 const TRIM = "woodDark", OV = 0.3;
 const FLOOR_MAT = { planks: "floor", boards: "wood", stone: "stone", tile: "clay" };
 const WINZ = [1.0, 2.2], DOORZ = [0, 2.2];
@@ -180,6 +181,7 @@ function furnish(st, sc) {
   if (has("workshop")) sc.solids.push(MORE.workbench.draw(-7.3, 4.4, 3));
   if (has("hall")) sc.solids.push(MORE.cabinet.draw(0.02, 4.4, 3), MORE.cabinet.draw(0.02, 6.0, 3));
 }
+const off = (pts, n, e) => { const l = Math.hypot(...n); return pts.map((p) => p.map((v, i) => v + (n[i] / l) * e)); };
 function tentShell(rm, view, mode, mat) {
   const { W, D } = rm, H = WALL_H, hs = D / 2, cy = D / 2;
   const slopeY = (z) => D - z * (hs / H); // the south slope's y at height z
