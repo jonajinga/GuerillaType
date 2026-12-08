@@ -9,7 +9,8 @@
      owned                    the ids of the things the person owns (engine/quarters.js ownedThings)
      places, layout           their places map and their saved layout (preferences.quarters), or null
      petOf(id)                { animal, look, asleep } for a pet, from their profile
-     state                    what their record shows in the room: { trophies, books, lampOn }
+     state                    what their record shows in the room: { trophies, books, lampOn, picture, calendar, mission,
+                              bests } (quarters-page.js roomData)
      band, mode               the bandana's color; "light" or "dark"
      save(layout)             keep a new layout (social/my-quarters.js saveLayout); true when kept
      say(text)                speak in the live region
@@ -23,7 +24,7 @@ import { openScene, fetchBaked } from "./scene.js";
 import { occupancy } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
-import { makePictures } from "./pictures.js";
+import { makePictures, tilesWithout } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
 const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -69,7 +70,9 @@ export async function mountRoom(host, o0) {
   document.body.append(dlg);
 
   const st = { view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
-  const cat = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog;
+  /* the room's drawings of practice the record has nothing for are left out of it (pictures.js tilesWithout) */
+  const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog, without = new Set(tilesWithout(o.state || null, o.step));
+  const cat = { ...baked, room: { ...baked.room, [o.step]: (baked.room[o.step] || []).filter((e) => !without.has(e.id)) } };
   const nameOf = (id) => ((cat.things[id] || {}).name || "thing").replace(/^./, (c) => c.toLowerCase());
   const deskOf = (list) => list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
 

@@ -190,8 +190,11 @@ export function nearestFree(room, cat, grid, want) {
     return null;
   } else {
     const rooms = [want.room, ...grid.rooms.map((r) => r.id).filter((id) => id !== want.room)];
-    for (const rid of rooms) for (const side of [want.wall, ...SIDES.filter((s) => s !== want.wall)]) for (let k = 0; k < 24; k++) for (const z of [want.z, 1.2, 1.5, 0.8]) {
-      cands.push({ id: want.id, room: rid, wall: side, k, z });
+    /* along the wall it wants, the steps nearest its own first, at its own height before another */
+    const ks = Array.from({ length: 24 }, (_, k) => k), k0 = Number.isFinite(want.k) ? want.k : 0;
+    for (const rid of rooms) for (const side of [want.wall, ...SIDES.filter((s) => s !== want.wall)]) {
+      const near = rid === want.room && side === want.wall ? [...ks].sort((a, b) => Math.abs(a - k0) - Math.abs(b - k0) || a - b) : ks;
+      for (const z of [want.z, 1.2, 1.5, 0.8]) for (const k of near) cands.push({ id: want.id, room: rid, wall: side, k, z });
     }
   }
   for (const c of cands) if (!room.whyNot(c)) return c;
@@ -226,8 +229,10 @@ export function readLayout(raw, { cat, step, kind = "field", owned = [], places 
   for (const e of own) if (!want.some((w) => (w.raw ? w.raw.id : w.id) === e.id)) want.push({ raw: null, e: null, id: e.id });
   const room = arrange(cat, grid, []);
   const def = (id) => (ownIds.has(id) ? own.find((e) => e.id === id) : cat.defaults[step][id]) || null;
-  /* the room's own things first, so the desk is down before what stands on it and around it */
-  want.sort((a, b) => Number(ownIds.has(b.raw ? b.raw.id : b.id)) - Number(ownIds.has(a.raw ? a.raw.id : a.id)));
+  /* the room's own things first, so the desk is down before what stands on it and around it; its drawings of practice
+     (tile-*) last, so they take the wall the person's things leave, as the house laid them */
+  const rank = (w) => { const id = w.raw ? w.raw.id : w.id; return /^tile-/.test(id) ? 0 : ownIds.has(id) ? 2 : 1; };
+  want.sort((a, b) => rank(b) - rank(a));
   for (const w of want) {
     const id = w.raw ? w.raw.id : w.id;
     const first = w.e && (sameStep || !room.whyNot(w.e)) ? w.e : null;

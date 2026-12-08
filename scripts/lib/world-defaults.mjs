@@ -6,7 +6,7 @@
      defaults[step][id]   the entry of a thing a person may own: { room, at: [i, j], r } on the floor, { room, wall, k, z } on
                           a wall or a window, { desk: [i, j] } on the desk
      room[step]           the things every room has at that step, with their entries: the desk, and what the house draws
-                          with it (its lamp, the bookcase, the rug under the desk, the picture on the wall)
+                          with it (its lamp, the bookcase, the rug under the desk) and the drawings of practice on its walls (tile-*)
      desk                 the desk's top as squares: { w, d, nx, ny, z }
 
    The house is asked once for each step and each turn of the lists, with one thing in every place at once, as a person's
@@ -45,7 +45,8 @@ export function defaultsOf({ H, Q, grids, things, SQ, footprint, deskSurface }) 
     };
     for (let n = 0; n < turns; n++) {
       const places = Object.fromEntries(PLACES.map((pl) => [pl, lists[pl][n % lists[pl].length]]));
-      const h = H.buildHouse({ step, view: 0, places, state: {} });
+      /* a record with every practice drawing the house lays on a wall: no trophies, so every best the step has room for */
+      const h = H.buildHouse({ step, view: 0, places, state: { trophies: 0, calendar: { length: 30 }, mission: { tasks: [false] }, bests: Array.from({ length: 8 }, () => ({ mode: "time" })) } });
       const deskT = h.things.find((t) => t.place === "desk" && t.role === "fixed");
       const deskBb = deskT ? deskT.bb : null;
       if (deskBb && !desk) {
@@ -55,8 +56,8 @@ export function defaultsOf({ H, Q, grids, things, SQ, footprint, deskSurface }) 
       }
       if (n === 0) {
         room[step] = [];
-        for (const t of h.things) if (t.role === "fixed" && t.id !== null || (t.place === "desk" && t.role === "fixed")) {
-          const id = t.place === "desk" && t.role === "fixed" ? "hero-desk" : t.id, c = things[id];
+        for (const t of h.things) if (t.role === "fixed" && t.id !== null || (t.place === "desk" && t.role === "fixed") || (t.role === "practice" && things[`tile-${t.id}`])) {
+          const id = t.place === "desk" && t.role === "fixed" ? "hero-desk" : t.role === "practice" ? `tile-${t.id}` : t.id, c = things[id];
           const e = entryOf(t, t === deskT ? null : deskBb, c ? [c.w, c.d] : null);
           if (e) room[step].push({ id, ...e });
         }
@@ -77,14 +78,16 @@ export function defaultsOf({ H, Q, grids, things, SQ, footprint, deskSurface }) 
 export function settleDefaults(cat, L) {
   const moved = [];
   for (const step of Object.keys(cat.defaults)) {
-    /* the room's own things first: the house set the tent's desk against its door flap, which layout.js keeps clear */
-    const room = L.arrange(cat, cat.grids[step], []);
-    cat.room[step] = cat.room[step].map((e) => {
+    /* the room's own things first: the house set the tent's desk against its door flap, which layout.js keeps clear. The
+       drawings of practice (tile-*) come last, as the house laid them after everything else (house.js onWall2D). */
+    const room = L.arrange(cat, cat.grids[step], []), tile = (e) => /^tile-/.test(e.id);
+    const settle = (e) => {
       const f = L.nearestFree(room, cat, cat.grids[step], e) || e;
       if (JSON.stringify(f) !== JSON.stringify(e)) moved.push(`${step} ${e.id} (the room's)`);
       room.put(f);
       return f;
-    });
+    };
+    const own = cat.room[step].filter((e) => !tile(e)).map(settle);
     for (const [id, d] of Object.entries(cat.defaults[step])) {
       if (cat.room[step].some((e) => e.id === id)) { delete cat.defaults[step][id]; continue; } // the room has it (the teal rug)
       const e = L.nearestFree(room, cat, cat.grids[step], { id, ...d });
@@ -93,6 +96,7 @@ export function settleDefaults(cat, L) {
       if (JSON.stringify(spot) !== JSON.stringify(d)) moved.push(`${step} ${id}`);
       cat.defaults[step][id] = spot;
     }
+    cat.room[step] = [...own, ...cat.room[step].filter(tile).map(settle)];
   }
   return moved;
 }

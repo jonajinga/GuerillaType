@@ -104,7 +104,8 @@ export async function bake(dir) {
       for (const view of [0, 1, 2, 3]) {
         const tb = table(), p = {};
         for (const r of [0, 1, 2, 3]) {
-          let node = spec.draw(0, 0, r, { view, W: W5, D: D5 });
+          /* a shelf is baked bare: its trophies are the person's, drawn by the page */
+          let node = spec.draw(0, 0, r, { view, W: W5, D: D5, ...(/^shelf-/.test(id) && STATEFUL.has(id) ? { set: [] } : {}) });
           if (FLOOR_THINGS[spec.id] === spec || spec.id === "floor-stove") node = resolveFloor(node, view, W5, D5);
           const flat = node.layer === "ground";
           if (view === 0) { under = under || flat; if (r === 0) drawn = node.bb.map((v) => Math.round(v * 1000) / 1000); }
@@ -230,6 +231,16 @@ export async function bake(dir) {
   /* the pets: drawn by the page from the person's own looks (the art's pet and home, quarters/iso/pets.js), so the catalog
      holds only where one stands, a square unit of floor as the house gives it (house.js ghostFloor), and no baked file */
   for (const t of Q.THINGS.filter((x) => x.kind === "pet")) things[t.id] = { name: t.name, w: 1, d: 1, h: 0.6, on: "floor", size: [2, 2], page: true };
+  /* the drawings of a person's practice laid on a wall (house.js onWall2D): the picture, the month's calendar, the mission
+     card and the bests. Each room has them as its own things; the page draws them from the record (world/pictures.js), so
+     they have no baked file. w and h as the house lays them: the picture 42 by 46 units at 0.62 across, the calendar and the
+     card 0.7 square, a best 0.5 square. */
+  const TILES = { "tile-picture": ["picture", 0.62, 0.62 * 46 / 42], "tile-calendar": ["calendar", 0.7, 0.7], "tile-mission": ["mission card", 0.7, 0.7] };
+  for (let i = 0; i < 8; i++) TILES[`tile-best-${i}`] = ["personal best", 0.5, 0.5];
+  for (const [id, [name, w, h]] of Object.entries(TILES)) {
+    const e = { name, w, d: 0.03, h: Math.round(h * 1000) / 1000, on: "wall", size: G.footprint({ w, d: 0.03 }, 0), page: true, span: Math.ceil(w / SQ - 1e-6), band: [1.5, Math.round((1.5 + h) * 1000) / 1000] };
+    things[id] = e;
+  }
   const laid = defaultsOf({ H, Q, grids, things, SQ, footprint: G.footprint, deskSurface: DESK_SURFACE });
   settleDefaults({ grids, things, ...laid }, await import(new URL("../src/assets/js/world/layout.js", import.meta.url).href));
 

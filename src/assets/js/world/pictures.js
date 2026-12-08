@@ -41,6 +41,7 @@ function nodeSvg(node, { step, view, S, tokens }) {
   }
   if (node.defs) svg = svg.replace(/(<svg [^>]*>)/, `$1${node.defs}`);
   const vb = /viewBox="([-\d.]+) ([-\d.]+) ([\d.]+) ([\d.]+)"/.exec(svg);
+  if (!vb) return null; // nothing of it faces this view (a drawing on the far side of a wall)
   return { svg: withColors(svg, tokens, node.vars || ""), left: Number(vb[1]), top: Number(vb[2]) };
 }
 
@@ -59,6 +60,50 @@ async function stateNode(it, state, ctx) {
   return null;
 }
 
+/* ---- the drawings of practice on a wall (catalog things tile-*): the house's onWall2D, laid on the wall at the thing's spot ---- */
+const HEX = { "#fff": "var(--q-paper)", "#ffffff": "var(--q-paper)", "#000": "var(--q-ink)", "#111111": "var(--q-ink)" };
+const noHex = (s) => s.replace(/(fill|stroke)="(#[0-9a-fA-F]{3,8})"/g, (m, a, c) => `${a}="${HEX[c.toLowerCase()] || "var(--q-ink)"}"`);
+const BEST_CAP = { 1: 1, 2: 3, 3: 4, 4: 6, 5: 8 };   // house.js: the bests a step has room for, less its trophies
+let tiles = null;
+const loadTiles = () => (tiles ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/iso/art/finishes.js"), import("../quarters/iso/art/things-lib.js")])
+  .then(([I, K, F, L]) => ({ I, K, F, L })));
+
+/* the ids of the tiles a record has nothing for (all of them with no record): no mission today, the bests past what the shelf leaves room for. The page
+   leaves these out of the room (room-page.js, o.without). */
+export function tilesWithout(state, step) {
+  if (!state) return ["tile-picture", "tile-calendar", "tile-mission", ...Array.from({ length: 8 }, (_, i) => `tile-best-${i}`)];
+  const out = [];
+  if (!state.mission) out.push("tile-mission");
+  const free = Math.max(0, (BEST_CAP[step] || 0) - Math.round(state.trophies || 0)), n = Math.min(free, (state.bests || []).length);
+  for (let i = n; i < 8; i++) out.push(`tile-best-${i}`);
+  return out;
+}
+
+async function tileNode(it, state, { view, W, D, S, step }) {
+  const { I, K, F, L } = await loadTiles(), id = it.id.slice(5);
+  let content = null, tw = 48, th = 48;
+  if (id === "picture") {
+    tw = 42; th = 46;
+    const inner = `<g transform="translate(-128.5 -62)">${state.picture != null ? state.picture : K.markAt(133, 66, 32)}</g>`;
+    content = `<g>${K.sh(K.rect(0, 0, 42, 46, 2), "woodDark", { lo: [2, 2], hi: [1.2, 1.2] })}<path d="${K.rect(4.5, 4.5, 33, 37)}" fill="var(--q-paper)"/>${inner}</g>`;
+  } else if (id === "calendar") content = I.calendarArt(state.calendar || {});
+  else if (id === "mission") content = state.mission ? I.missionArt(state.mission) : null;
+  else if (/^best-\d$/.test(id)) { const b = (state.bests || [])[Number(id.slice(5))]; content = b ? I.bestArt(b) : null; }
+  if (!content) return null;
+  const side = ["N", "E", "S", "W"][it.r], bb = it.bb, axis = side === "N" || side === "S" ? "x" : "y";
+  const a0 = axis === "x" ? bb[0] : bb[1], wdt = axis === "x" ? bb[3] - bb[0] : bb[4] - bb[1], z0 = bb[2], hgt = wdt * th / tw, z1 = z0 + hgt;
+  const cw = side === "N" ? bb[1] + 0.012 : side === "S" ? bb[4] - 0.012 : side === "W" ? bb[0] + 0.012 : bb[3] - 0.012;
+  const pj = project(step, view, S), P0 = axis === "x" ? [a0, cw] : [cw, a0], P1 = axis === "x" ? [a0 + wdt, cw] : [cw, a0 + wdt];
+  const left = pj(P0[0], P0[1], 3)[0] <= pj(P1[0], P1[1], 3)[0] ? P0 : P1;
+  const M = F.planeMatrix(axis, view, S, W, D, left), k = wdt / tw, pid = `wt${it.id}`;
+  const defs = `<defs><pattern id="${pid}" width="${tw}" height="${th}" patternUnits="userSpaceOnUse" patternTransform="matrix(${[M[0] * k, M[1] * k, 0, S * k, M[4], M[5] + S * (3 - z1)].map((v) => Math.round(v * 1000) / 1000).join(" ")})"><g>${noHex(content)}</g></pattern></defs>`;
+  const pts = axis === "x" ? [[a0, cw, z0], [a0 + wdt, cw, z0], [a0 + wdt, cw, z1], [a0, cw, z1]] : [[cw, a0, z0], [cw, a0 + wdt, z0], [cw, a0 + wdt, z1], [cw, a0, z1]];
+  const n = side === "N" ? [0, 1, 0] : side === "S" ? [0, -1, 0] : side === "W" ? [1, 0, 0] : [-1, 0, 0], mat = `url(#${pid})`;
+  const node = L.leaf([{ pts, n, mat: [mat, mat, mat] }], { id: it.id });
+  node.defs = (node.defs || "") + defs;
+  return node;
+}
+
 /* opts.pictures for openScene: the pet placed, in its home, drawn at the thing's spot, and the things drawn from the person's
    record (state: { trophies, books, lampOn }). pet: { animal, look, asleep } from the person's profile (engine/quarters.js
    petInPlace, petAsleep), or a function of the id giving it. */
@@ -68,6 +113,11 @@ export function makePictures({ tokens, step, petOf, state = null }) {
     if (it.state) {
       if (!state) return null;
       const { W, D } = originOf(step), node = await stateNode(it, state, { view, W, D });
+      return node ? nodeSvg(node, { step, view, S, tokens }) : null;
+    }
+    if (/^tile-/.test(it.id)) {
+      if (!state) return null;
+      const { W, D } = originOf(step), node = await tileNode(it, state, { view, W, D, S, step });
       return node ? nodeSvg(node, { step, view, S, tokens }) : null;
     }
     if (!/^animal-/.test(it.id)) return null;
