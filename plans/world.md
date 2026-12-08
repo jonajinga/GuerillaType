@@ -1,6 +1,6 @@
 # The world around the quarters
 
-Started December 8, 2026. The working name is "the world" until the owner picks one (see Open questions).
+Started December 8, 2026. The world is **GuerillaTown**, and its headquarters building is **Guerilla Central** (owner, December 8, 2026). The owner approved the whole plan the same day.
 
 ## What the owner asked for
 
@@ -53,7 +53,7 @@ In your own quarters, press E (or the Arrange button) beside a thing to pick it 
 - **The Supply Depot** is a shop you walk into. Its stock stands on shelves and tables; walk up to a thing to see its name and price, and buy it with GuerillaCoin.
 - **The Cache** is a storeroom beside your quarters, holding everything you own that is not placed.
 - **The Trading Post** is a market stall. Signed in, it trades. Signed out, it says to sign in. In the build without accounts it is closed, and its sign says trading needs an account, which this site does not offer.
-- **Headquarters** holds the mission board in a briefing room, a wall of ranks and insignia, and room for more, such as a map room for challenges.
+- **Guerilla Central**, the headquarters, holds the mission board in a briefing room, a wall of ranks and insignia, and room for more, such as a map room for challenges.
 
 The old pages for these places stay at their addresses and lead into the world, so links keep working.
 
@@ -63,13 +63,25 @@ The old pages for these places stay at their addresses and lead into the world, 
 |---|---|---|
 | 1 | The grid contract, the canvas renderer, and `quarters-quick`, proved on one room | 3 to 4 days |
 | 2 | Walking and free placement in the quarters, with saving, sync, profile, and visits | 3 to 4 days |
-| 3 | The world outside the quarters: streets, paths, and the doors of each place | 2 to 3 days |
+| 3 | GuerillaTown outside the quarters: streets, paths, and the doors of each place | 2 to 3 days |
 | 4 | The Supply Depot as a shop | 2 to 3 days |
-| 5 | Headquarters, the Cache, and the Trading Post | 3 to 4 days |
+| 5 | Guerilla Central, the Cache, and the Trading Post | 3 to 4 days |
 | 6 | The remaining kinds' outsides on the grid | 1 to 2 days |
 
 Releases ship along the way. The canvas comes first because every later phase rests on it and it decides the limit.
 
+## Phase 1 in detail
+
+The decisions, so the agents' briefs follow from them:
+
+- **Squares.** The grid square is half a world unit (a room of 4 by 4 units is 8 by 8 squares). A thing's footprint is its drawn width and depth rounded up to squares. A wall thing takes a span of half-unit steps along a wall edge and a height band.
+- **Layout data.** A room's layout is a list of `{ id, at: [i, j], r }` for floor things and `{ id, wall: side, a, z }` for wall things, with the room's id and the kind and step it was laid in. The old `places` map is not read; a room with no layout starts from a default layout drawn from today's anchors.
+- **Drawing.** Each thing is drawn by its existing art (its `draw()` and the kit's `render()`), alone, to an SVG string. The colors in it are resolved from the page's custom properties before it is drawn, since a picture made from an SVG cannot read the page's CSS, and the pictures are drawn again when the theme or the time of day changes. The string becomes an `ImageBitmap` at the device's pixel ratio and is kept in a cache by thing, view, facing, zoom, theme, and time.
+- **Layers.** The shell (floor, walls, windows) is one picture per view and zoom. The things are laid over it in depth order: for things on the grid, by the far corner of the footprint in the view, which is exact for boxes that do not overlap. Walls nearer the viewer than the gorilla are cut down as the camera does today.
+- **Pressing.** A press is turned into a floor square with the camera's `unproject`, then checked against each thing's picture by its alpha, front to back, so a press on a tall thing finds it.
+- **Speed.** The spike must show a room of 8 by 8 squares holding 60 things drawn in under 500 ms on the gate's slowed browser, and walking at 60 frames a second with no slow frames, before phase 2 starts.
+- **Words.** The canvas has a label naming the room. A polite live region says what the gorilla stands beside, and the keyboard reaches everything.
+
 ## Open questions
 
-- The world's name. The owner suggested GuerillaTown and Guerilla Central.
+None yet.
