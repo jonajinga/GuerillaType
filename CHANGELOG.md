@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 345: Field quarters, outside at every step (2026-12-08)
+
+- Field's outside at steps 1, 2 and 4 is the new drawing (the owner's order of December 7, 2026: Field's steps first, then kind by kind). `art/quarters/iso/scene/outside.mjs` takes a step (tent, hut, bungalow, lodge); the Bungalow's drawing is byte for byte as it was (210 renders compared). The Tent is a camp in a clearing (a kettle on a tripod, log seats, a lantern on a post; the fire ring stays a thing to place), the Hut a small yard with a rail fence and a lantern by the door, the Lodge a fuller yard with a woodpile, a hedge and a split-rail fence. Chimney smoke only where the inside has a stove pipe.
+- `outside-things.mjs` has anchors for the 15 door, roof and yard things at the Tent, the Hut and the Lodge. The Lodge's fallen leaves thin to one in three and its rails come in two-square lengths, which brought it from 1,665 elements (spring) to at most 1,534. Chunks: Field 37.1 KB (limit 40), nature 13.5 KB (16), things 5.5 KB (6,220 bytes).
+- At 390 px the Tent's, the Hut's and the Lodge's spots were moved by hand (`MOVE` and `frameOf` in `iso/outside.js`) so no two touch areas overlap and no dot covers a name; the Lodge is framed 100 units left of center so the scaffolding clears the Door and flag.
+- The new outsides carry their own sky and loop nothing, as the Bungalow's and headquarters' do, so check-quarters' living-sky checks moved to the Treehouse village's outside and the reduced-motion check to the inside.
+
 ## Release 342: One line for what a run earned (2026-12-07)
 
 The results card showed what a run earned in four places: the coin line and the supply drop's own figure, the XP row, the Service row, and a closed list of new achievements. The owner asked for them to meet. A placeholder number, renumbered when it ships.
