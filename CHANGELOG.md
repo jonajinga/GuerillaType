@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 344: A mark for service points (2026-12-08)
+
+The owner approved the field logbook with the coin's gorilla on its cover as the mark for service points (plans/service-mark-and-books.md, "The mark"). This is Release A of that plan, the mark and the layout; the Pay book and the Service book (release B) are not built yet. A placeholder number, renumbered when it ships (343 is the other branch's).
+
+- The drawing is `art/service/draw-logbook.mjs`; `scripts/service-art.mjs` writes `lib/og/service-art.js` (one inner SVG for each of 16, 24, 48 and 96 px), and `depotArt.logbook(size, label)` draws it, as `depotArt.coin` draws the coin. `scripts/check-service-mark.mjs` holds it fresh, under the 6 KB item budget, fixed in color, read in both themes (3:1 on the page and the card in each), and hidden-with-words or named wherever the build draws it.
+- Picture menu: the coin and its count, and under it the logbook and this week's points, right-aligned on one edge; the left column keeps the rank, codename and level. The link's name is "1,840 service points this week" and its tooltip "Service points this week". The logbook links to Stats' Service section until the Service book exists; the coin stays a picture (it linked nowhere before, and a link to the Supply Depot made the menu hold that address twice, which `menu-coverage` forbids), until the Pay book exists.
+- You's head: the same pair, coin over logbook, in both builds (the coin was not in the head before; its count is the ledger's, or the account service's purse when signed in). The logbook's name keeps "this week, N all time".
+- Results card: the earned line says the points as the number, the mark and hidden words ("12 [logbook]"); the Service row's line has the mark before it. The card's face words go back down: ceilings lowered with `CALM_WRITE=1`.
+- Stats' Service heading, the Service board's points column and the public page's Service part carry the mark beside their words.
+- The guide and the help text keep the words "service points".
+
 ## Release 342: One line for what a run earned (2026-12-07)
 
 The results card showed what a run earned in four places: the coin line and the supply drop's own figure, the XP row, the Service row, and a closed list of new achievements. The owner asked for them to meet. A placeholder number, renumbered when it ships.

@@ -147,9 +147,12 @@
 .section-page .you-head[data-runs] .you-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 /* Your service points, a line under the numbers (release 323): shown
    with them, its one line's room held, and a 44 px target. */
-.section-page .you-head__service{display:none;margin:0;min-height:44px;align-items:center;justify-content:center}
-.section-page .you-head[data-runs] .you-head__service{display:flex}
-.section-page .you-head__service a{display:inline-block;padding:var(--space-2) 0}
+.section-page .you-head__pair{display:none;flex-direction:column;align-items:center}
+.section-page .you-head[data-runs] .you-head__pair{display:flex}
+.section-page .you-head__pair p,.section-page .you-head__pair a{display:flex;align-items:center;gap:var(--space-2);margin:0;min-height:44px;color:var(--fg-0);text-decoration:none;font-size:var(--fs-300);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.section-page .you-head__pair a{min-height:44px;padding:0 var(--space-2)}
+.section-page .you-head__pair a:hover span:last-child{text-decoration:underline;text-underline-offset:3px}
+.you-head__coin .coin,.you-head__logbook .logbook{display:block}
 /* The link under your rank to the ranks page (partials/you/rank.njk;
    release 211), a 44 px target. */
 .section-page .rank-own__link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-200)}

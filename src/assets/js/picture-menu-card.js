@@ -72,13 +72,18 @@ export function paintCard(root = document) {
   } else name.textContent = "Signed out";
   sub.textContent = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString("en-US")}` : "";
   sub.hidden = !sub.textContent;
-  /* This week's service points, once there are any (release 323). */
+  /* This week's service points, once there are any (release 323): the
+     logbook mark and the number at the right, under the coins. The words
+     are the link's name, "1,840 service points this week" (release 344). */
   const svc = card.querySelector("[data-pm-service]");
   if (svc) {
     let t = null;
     try { t = p ? totalsOf(p) : null; } catch {}
-    svc.textContent = t && t.all.pts > 0 ? weekLine(t.week.pts) : "";
-    svc.closest("[data-pm-service-row]").hidden = !svc.textContent;
+    const has = !!(t && t.all.pts > 0);
+    const out = svc.querySelector("[data-pm-service-n]");
+    out.textContent = has ? Number(t.week.pts).toLocaleString("en-US") : "";
+    if (has) svc.setAttribute("aria-label", weekLine(t.week.pts)); else svc.removeAttribute("aria-label");
+    svc.closest("[data-pm-service-row]").hidden = !has;
   }
   let n = 0;
   try {

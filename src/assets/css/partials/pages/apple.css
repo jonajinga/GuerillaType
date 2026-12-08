@@ -230,7 +230,14 @@
    was for at its end, on the same line when it fits. */
 .results__earned-box{display:block;max-width:100%;min-width:0;text-align:center;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.5;color:var(--fg-0)}
 .results__earned.results__earned-line{display:inline;margin:0;padding:0;background:none;border-radius:0;white-space:normal;perspective:240px;font-size:inherit}
-.results__earned-line > .results__coin{display:inline-flex;vertical-align:text-bottom;margin-right:.35em}
+.results__earned-line > /* The service mark, the field logbook (release 344): a picture in its own
+   colors, set in a line beside its number or its words. */
+.logbook{display:inline-block;flex:none;vertical-align:-.28em}
+.stats-section__title .logbook,.lb__mark .logbook,.u-mark .logbook{margin-right:.4em;vertical-align:-.3em}
+.results__logbook{display:inline-block;margin:0 -.2em 0 -.05em;line-height:0}
+.results__logbook .logbook{width:20px;height:20px}
+.results__note .results__logbook{margin:0 .4em 0 0}
+.results__coin{display:inline-flex;vertical-align:text-bottom;margin-right:.35em}
 .results__earned-text{overflow-wrap:anywhere}
 .results__earned-link{display:inline;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:inherit;text-decoration:underline dotted;text-decoration-color:var(--fg-3);text-underline-offset:.25em;cursor:pointer}
 .results__earned-link:hover{text-decoration-style:solid}
@@ -292,7 +299,7 @@
   .results--run .results__earned-box{font-size:var(--fs-150);line-height:1.4}
   .results--run .results__earned-stack{gap:0}
   .results--run .drop__stage{height:84px}
-  .results--run .results__earned .coin,.results--run .results__coin .coin{width:16px;height:16px}
+  .results--run .results__earned .coin,.results--run .results__coin .coin,.results--run .results__logbook .logbook{width:16px;height:16px}
 }
 
 /* A small table of plain facts (release 294): a header row, a name in each

@@ -32,6 +32,22 @@ export function coinMark() {
   return holder;
 }
 
+/* The service mark (the field logbook, plans/service-mark-and-books.md):
+   the page's own copy of the drawing (the template in
+   partials/practice/shell/results-card.njk), its ids made new for each
+   copy. A picture: the words it stands for stay beside it for a screen
+   reader. */
+let books = 0;
+export function logbookMark() {
+  const t = document.getElementById("tt-logbook-mark");
+  const src = t && t.content && t.content.firstElementChild;
+  if (!src) return null;
+  const holder = document.createElement("span");
+  holder.className = "results__logbook";
+  holder.innerHTML = src.outerHTML.replace(/\b(fc\d+)-lb\d+\b/g, `$1-rl${++books}`);
+  return holder;
+}
+
 /* What the run earned, in one line (December 7, 2026; the owner's
    decision: coins, XP, service points and achievements meet in one
    place on the card's face):
@@ -42,29 +58,46 @@ export function coinMark() {
    parts, "and" between two, one in the singular ("1 coin"). The coin
    drawing leads the line when coins were earned, and the number of
    coins is the one that counts up. `p` is { coins, xp, service,
-   achievements }, each a count. */
+   achievements }, each a count.
+
+   The service points show as the logbook mark after their number in
+   place of the words (release 344): "Earned 34 coins, 48 XP, 12 [logbook],
+   and 2 achievements." The words stay in the line for a screen reader. */
 const num = (v) => Math.max(0, Math.round(Number(v) || 0));
 const said = (n, one, many) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-/* The parts after the coins (or all of them, with no coins), each with
-   the words that join it to the one before. */
+/* The parts after the coins (or all of them, with no coins). A part is
+   its words, or { n, one, many } for the service points, drawn with the
+   mark. */
 function others(p) {
   return [
     num(p.xp) > 0 ? `${num(p.xp).toLocaleString("en-US")} XP` : "",
-    num(p.service) > 0 ? said(num(p.service), "service point", "service points") : "",
+    num(p.service) > 0 ? { n: num(p.service), one: "service point", many: "service points" } : "",
     num(p.achievements) > 0 ? said(num(p.achievements), "achievement", "achievements") : "",
   ].filter(Boolean);
 }
 /* The sentence's tail, after "Earned " (and after the coins, when they
-   lead it): the joins depend on how many parts the whole line has. */
-function tailText(p) {
+   lead it): the joins depend on how many parts the whole line has.
+   Written into `el`: words, and the service points as number, hidden
+   words and the mark. */
+function writeTail(el, p) {
   const coins = num(p.coins) > 0, rest = others(p);
   const all = (coins ? 1 : 0) + rest.length;
-  let out = "";
+  const nodes = [];
   rest.forEach((t, i) => {
     const at = (coins ? 1 : 0) + i;
-    out += at === 0 ? t : all === 2 ? ` and ${t}` : at === all - 1 ? `, and ${t}` : `, ${t}`;
+    nodes.push(at === 0 ? "" : all === 2 ? " and " : at === all - 1 ? ", and " : ", ");
+    if (typeof t === "string") { nodes.push(t); return; }
+    nodes.push(t.n.toLocaleString("en-US"));
+    const words = document.createElement("span");
+    words.className = "visually-hidden";
+    words.textContent = ` ${t.n === 1 ? t.one : t.many}`;
+    nodes.push(words);
+    const mark = logbookMark();
+    if (mark) nodes.push(mark);
+    else words.className = "";
   });
-  return `${out}.`;
+  nodes.push(".");
+  el.replaceChildren(...nodes);
 }
 export function earnedLine(p) {
   if (!p || !(num(p.coins) > 0 || others(p).length)) return null;
@@ -93,7 +126,7 @@ export function earnedLine(p) {
   }
   const more = document.createElement("span");
   more.className = "results__earned-more";
-  more.textContent = tailText(p);
+  writeTail(more, p);
   text.append(more);
   /* The line is the control: pressing it opens the Earned section of
      More about this run (pages/practice-boot.js). Its name is the line;
@@ -124,7 +157,7 @@ export function updateEarned(box, p) {
     if (wasOff) box.querySelector(".results__earned-link").disabled = true;
     return true;
   }
-  was.querySelector(".results__earned-more").textContent = now.querySelector(".results__earned-more").textContent;
+  was.querySelector(".results__earned-more").replaceChildren(...now.querySelector(".results__earned-more").childNodes);
   return true;
 }
 

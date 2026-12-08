@@ -49,10 +49,18 @@
     {{ apple.tile("Average speed", '<span class="ap-tile__pair"><span data-you-speed>0</span> <span class="ap-tile__unit" data-you-speed-unit>wpm</span></span>', "", '<span data-you-speed-sub>Last 30 days</span>') }}
     {{ apple.tile("Streak", '<span class="ap-tile__pair"><span data-you-streak>0</span> <span class="ap-tile__unit" data-you-streak-unit>days</span></span>', "", "") }}
   {% endcall %}
-  {#- Your service points (release 323; engine/service.js), one quiet
-      link to Stats' Service section: this week's and all time's. Its
-      room is held with the numbers (data-runs), so it moves nothing. -#}
-  <p class="you-head__service" data-you-service-row><a href="/stats/#service-points" data-you-service>Service points</a></p>
+  {#- Your coins and your service points (release 344; plans/service-mark-and-books.md):
+      the coin and its count, and the logbook and this week's points
+      under it, one over the other, as in your picture's menu. The
+      logbook is a link to Stats' Service section, and the coin stays a
+      picture, until the Pay book and the Service book are built.
+      The logbook's words are its accessible name and its tooltip ("5,400
+      service points this week, 9,050 all time"). The pair's room is held
+      with the numbers (data-runs), so it moves nothing. -#}
+  <div class="you-head__pair">
+    <p class="you-head__money"><span class="you-head__coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-you-coins>0</span></p>
+    <p class="you-head__service" data-you-service-row><a href="/stats/#service-points" data-you-service data-tip="Service points this week" data-tip-quiet aria-label="Service points this week"><span class="you-head__logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-you-service-n>0</span></a></p>
+  </div>
 </div>
 {#- Decided before the first paint (TODO.md, "The You head should not
     jump"): signed out, with no picture on this browser or only the

@@ -434,7 +434,7 @@ import { reviewStore } from "../dictionary-review.js";
 import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
-import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
+import { earnedLine, updateEarned, coinMark, logbookMark, playCoinLine } from "../fx/coin-line.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
@@ -6668,7 +6668,7 @@ function renderResults(r) {
     earned: [
       coinsRow,
       xpHtml ? detailRow("XP", xpHtml) : "",
-      r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : "",
+      r._serviceText && !r.failed ? detailRow("Service", `<p class="results__note" id="tt-service-points">${(() => { const m = logbookMark(); return m ? m.outerHTML : ""; })()}${htmlEscape(r._serviceText)}</p>`, `id="results-service-row"`) : "",
       achRow,
     ],
     words: [

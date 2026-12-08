@@ -25,8 +25,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {%- macro fig(label, attr, key, init, sub, subInit) -%}
 <div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
 {%- endmacro -%}
-{%- macro head(id, title, guide, about, extra) -%}
-<div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="/guide/#{{ guide }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
+{%- macro head(id, title, guide, about, extra, lead) -%}
+<div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="/guide/#{{ guide }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
 {%- endmacro -%}
 {%- macro top(id, title) -%}
 <header class="page-title stats-view__head">
@@ -335,7 +335,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
      Your weeks, your last run in plain words, and the next milestone.
      stats/service-view.js fills it from the profile, in both builds. #}
   <section class="stats-section" id="service-points">
-    {{ head("service-title", "Service", "service", "Service") }}
+    {#- The logbook beside the heading is a picture; the word stays (release 344). -#}
+    {{ head("service-title", "Service", "service", "Service", "", depotArt.logbook(20)) }}
     <div class="glist"><div class="glist__rows" id="service-tiles">
       {{ fig("This week", "svc", "week", "0 service points", "weekSub", "") }}
       {{ fig("Last week", "svc", "last", "0 service points") }}
