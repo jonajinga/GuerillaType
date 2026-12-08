@@ -276,8 +276,9 @@ if (B && built) {
     chk(/Pepper, the (camp )?cat/i.test(label || ""), `${theme}: the room's words name the pet`, label);
     chk(await p.evaluate(() => /(^| )animal-cat( |$)/.test(((document.querySelector(".qworld") || {}).dataset || {}).worldDrawn || "")), `${theme}: the pet is drawn in the room`);
     /* Your pet */
-    await p.waitForSelector('.hgrid__hit[data-place="pet"]', { state: "attached", timeout: 5000 });
-    await p.locator('.hgrid__hit[data-place="pet"]').click();
+    /* the place's sheet opens from its row of the page's list (the room has no place buttons of its own) */
+    await p.waitForSelector('button.glist__row[data-place="pet"]', { state: "attached", timeout: 5000 });
+    await p.evaluate(() => document.querySelector('button.glist__row[data-place="pet"]').click());
     await p.locator("#quarters-sheet [data-quarters-pet-open]").click();
     await p.waitForTimeout(400);
     const fields = await p.locator("[data-pet-field]").evaluateAll((l) => l.map((e) => e.dataset.petField));

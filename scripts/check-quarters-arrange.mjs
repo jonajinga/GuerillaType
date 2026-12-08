@@ -56,7 +56,8 @@ async function run({ theme, reduced }) {
   await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
   const p = await ctx.newPage(), errs = [];
   p.on("pageerror", (e) => errs.push(String(e)));
-  p.on("console", (c) => { if (c.type() === "error") errs.push(c.text()); });
+  /* the build with accounts asks the account service, which no gate serves here */
+  p.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errs.push(c.text()); });
   await seed(p);
   await p.goto(`${B}/you/quarters/#inside`);
   const up = await p.waitForSelector(".qworld canvas", { timeout: 20000 }).then(() => true, () => false);
@@ -70,9 +71,13 @@ async function run({ theme, reduced }) {
   chk(/^[^|]*\S/.test(first), "focus: the room says where the gorilla is", first);
 
   /* walk until the stove is beside, a little further each time, round the room */
-  const walk = async (k, ms) => { await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150); };
+  /* a held key glides; with reduced motion one press is one square, so the presses stand for the time held */
+  const walk = async (k, ms) => {
+    if (reduced) { for (let i = 0; i < Math.max(1, Math.round(ms / 120)); i++) { await p.keyboard.press(k); await p.waitForTimeout(60); } await p.waitForTimeout(150); return; }
+    await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150);
+  };
   let n = 0;
-  for (; n < 16 && !/stove/i.test(await said(p)); n++) await walk(["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"][n % 4], reduced ? 60 : 250 + 60 * n);
+  for (; n < 16 && !/stove/i.test(await said(p)); n++) await walk(["ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp"][n % 4], 250 + 60 * n);
   const beside = await said(p);
   chk(/stove/i.test(beside), "walk: the arrow keys walk, and the room names the thing beside", beside);
 
@@ -81,13 +86,15 @@ async function run({ theme, reduced }) {
   chk(/Picked up the/.test(picked), "carry: E picks up the thing beside", picked);
   const before = JSON.stringify(await layoutNow(p));
   let saved = "";
-  for (const k of ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft"]) {
-    await walk(k, reduced ? 60 : 300);
+  /* the page's status keeps its last words, so a save is known by the thing it names */
+  const DIRS = ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowLeft"];
+  for (const k of DIRS) {
+    await walk(k, 300);
     await p.keyboard.press("r"); await p.keyboard.press("Enter"); await p.waitForTimeout(400);
     const st = await said(p);
-    if (/Saved/.test(st)) { saved = st; break; }
+    if (/Set down the [^.|]*stove[^|]*Saved/i.test(st)) { saved = st; break; }
   }
-  chk(/Set down the .* Saved/.test(saved), "carry: R turns it, Enter sets it down, and it is saved", saved);
+  chk(/Set down the [^.|]*stove[^|]*Saved/i.test(saved), "carry: R turns it, Enter sets it down, and it is saved", saved);
   chk(JSON.stringify(await layoutNow(p)) !== before, "the saved layout changed");
 
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
@@ -107,7 +114,7 @@ async function run({ theme, reduced }) {
     if (/Picked up the/.test(s)) {
       await p.mouse.move(px + 30, py + 12, { steps: 6 }); await p.waitForTimeout(100);
       await p.mouse.move(px + 60, py + 24, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(400);
-      got = `${s.split("|")[0].trim()} then ${(await said(p)).split("|")[0].trim()}`;
+      got = `${s.split("|")[0].trim()} then ${await said(p)}`;
       break outer;
     }
     await p.mouse.up();
@@ -118,6 +125,8 @@ async function run({ theme, reduced }) {
   /* the Cache */
   await p.click("[data-world-cache]"); await p.waitForTimeout(300);
   const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
+  const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);
+  const had = countOf(await p.evaluate(() => document.querySelector("[data-world-cache]").textContent));
   chk(rows.includes("floor-hammock"), "cache: what is owned and not placed is listed", rows.join(" "));
   if (rows.includes("floor-hammock")) {
     await p.click('[data-take="floor-hammock"]'); await p.waitForTimeout(300);
@@ -125,15 +134,19 @@ async function run({ theme, reduced }) {
     chk(/Took the .* out of the Cache/.test(took), "cache: Take out carries it", took);
     await p.focus(".qworld");
     let down = "";
-    for (const k of ["ArrowDown", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]) {
-      await p.keyboard.press("Enter"); await p.waitForTimeout(300);
-      const st = await said(p);
-      if (/Saved/.test(st)) { down = st; break; }
-      await walk(k, reduced ? 60 : 350);
+    for (const k of DIRS) {
+      for (const turn of [false, true]) {
+        if (turn) await p.keyboard.press("r");
+        await p.keyboard.press("Enter"); await p.waitForTimeout(300);
+        const st = await said(p);
+        if (/Set down the [^.|]*hammock[^|]*Saved/i.test(st)) { down = st; break; }
+      }
+      if (down) break;
+      await walk(k, 350);
     }
     chk(/Saved/.test(down), "cache: Enter sets it down, saved", down);
     const left = await p.evaluate(() => { const b = document.querySelector("[data-world-cache]"); return b ? b.textContent : ""; });
-    chk(!/\(\d+\)/.test(left) || !/\(1\)/.test(left), "cache: the list is shorter", left);
+    chk(countOf(left) === had - 1, "cache: the list is one shorter", `${had} then ${left}`);
   }
 
   /* keys typed elsewhere are the field's */

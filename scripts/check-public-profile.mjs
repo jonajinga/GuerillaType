@@ -877,7 +877,7 @@ try {
   await vp.waitForTimeout(600);
   chk((await qview(vp)).view === "inside", "pressing the door goes inside");
   const edit = await vp.evaluate(() => { const sec = document.querySelector(".u-quarters").closest("section"); return { buttons: [...sec.querySelectorAll("button, a, input, select, [tabindex]")].map((e) => e.id || e.className), spots: document.querySelectorAll(".qspot, [data-quarters-spots-toggle], [data-quarters-build], #quarters-sheet, #quarters-look").length }; });
-  chk(JSON.stringify(edit.buttons) === '["u-quarters-toggle"]' && edit.spots === 0, "to look at only: one button, no spots, no sheets, no Build", JSON.stringify(edit));
+  chk(JSON.stringify(edit.buttons) === '["qworld","u-quarters-toggle"]' && edit.spots === 0, "to look at only: the room to walk in and one button, no spots, no sheets, no Build", JSON.stringify(edit));
   await vp.emulateMedia({ reducedMotion: "reduce" });
   await vp.locator("#u-quarters-toggle").click();
   /* The site's reduced-motion rule (reset.css) leaves every transition
