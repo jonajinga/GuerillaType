@@ -1,4 +1,5 @@
-/* The Supply Depot's coin and grade marks, for the pages to draw at
+/* The Supply Depot's coin and grade marks, and the earned marks (the
+   logbook, the compass and the medal), for the pages to draw at
    build time (src/you-depot.njk, src/you-cache.njk). From
    lib/og/depot-art.js, which scripts/depot-art.mjs writes from the
    approved board. The coin is brass in both themes, a fixed color; a
@@ -8,6 +9,7 @@
 import { COIN_SVG, GRADE_SVG } from "../../lib/og/depot-art.js";
 import { LOGBOOK_SVG } from "../../lib/og/service-art.js";
 import { COMPASS_SVG } from "../../lib/og/xp-art.js";
+import { HONOR_SVG } from "../../lib/og/honor-art.js";
 import { COUNTRIES } from "../assets/js/engine/countries.js";
 
 const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
@@ -15,6 +17,7 @@ const style = "--ink-c:var(--fg-0);--paper-c:var(--bg-0)";
    several coins never has an id twice (check-info-sheets). */
 let coins = 0;
 let books = 0;
+let honors = 0;
 /* The service mark draws at 16, 24, 48 and 96, each its own drawing: a
    size takes the nearest one drawn at or above it, so no drawing is ever
    scaled down past its detail. */
@@ -35,6 +38,11 @@ export default {
   /* The XP mark, the brass compass with a red needle (release 344): a
      picture in its own colors, drawn as the logbook is. */
   compass: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook compass" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${COMPASS_SVG[d]}</svg>`; },
+  /* The achievements mark, the brass medal on its olive drape (release
+     346, plans/earned-tallies.md): the plain enamel face at 16 and 24 px,
+     the gorilla head struck in brass at 48 and up. Drawn as the logbook
+     is, its ids new for each copy. */
+  honor: (size = 20, label = "") => { const d = drawn(size), g = d === 96 ? 48 : d; return `<svg class="logbook honor" viewBox="0 0 ${g} ${g}" width="${size}" height="${size}" ${label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`} focusable="false">${HONOR_SVG[d].split("§").join(`h${++honors}`)}</svg>`; },
   grade: (g, size = 16) => `<svg class="grade-mark" viewBox="0 0 16 16" width="${size}" height="${size}" style="${style}" aria-hidden="true" focusable="false">${GRADE_SVG[g] || ""}</svg>`,
   flags: COUNTRIES.length,
 };
