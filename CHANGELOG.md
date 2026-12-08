@@ -26,7 +26,8 @@ The owner found that More about this run, Chart, held no chart (it sat on the ca
 - Compared with you: Personal best (this run against the best for the same test, or `bestGainText` on a new best) and Recent average (speed and accuracy against the last 10 counted runs of the same test, three needed, each with a bar: range, average, this run; `comparedRows`). The late lines for other typists land in the same section, which now exists empty and hidden in the accounts build.
 - Replay moved from Compared with you to This run (`#results-replay-row`).
 - Notes inside a section start at the left edge (`.results__section-body .results__note`); the coin in the Earned list is inline on the text's baseline. The word-list credit is gone from the card's Source row (each list's page and the License page credit it; `#tt-list-credits` stays for the quiz); a word joiner keeps a mark after a link with the external-link icon on the link's line.
-- Calm: see the commit message for the ceilings.
+- The Chart part switch (`pref-cardShow-chart`) is removed (copy, meta, Settings row, `PARTS`); a stored `chart` in `cardParts` is ignored. Its ids alias to `pref-cardChartSpeed` in the anchors list. The account offer's sentence is centered.
+- Calm ceilings raised by hand with the owner's approval (2026-12-08): results-card accounts 1440 first 9 to 10; results-details 390 first 3 to 5 and 1440 first 2 to 5 (the six section headings come into the first screen).
 
 ## Release 342: One line for what a run earned (2026-12-07)
 

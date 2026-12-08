@@ -695,9 +695,9 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
     await p.waitForTimeout(200);
     const live = await p.evaluate(() => ({ card: document.getElementById("tt-results").dataset.layout, preview: document.querySelector("#card-preview .results--preview").dataset.layout }));
     chk(live.card === "minimal" && live.preview === "minimal", "L. choosing Minimal changes the preview and the card under it at once", JSON.stringify(live));
-    await p.click('label.toggle:has(#pref-cardShow-chart)');
+    await p.click('label.toggle:has(#pref-cardShow-missed)');
     await p.waitForTimeout(200);
-    const cust = await p.evaluate(() => ({ preset: document.getElementById("pref-resultsCard").value, chart: !!document.querySelector('#tt-results [data-part="chart"]') }));
+    const cust = await p.evaluate(() => ({ preset: document.getElementById("pref-resultsCard").value, chart: !!document.querySelector('#tt-results [data-part="chart"], #pref-cardShow-chart') }));
     chk(cust.preset === "custom" && cust.chart === false, "L. a change after a preset makes the layout Custom", JSON.stringify(cust));
     const upName = await p.evaluate(() => document.querySelector('#card-parts .card-part[data-part="details"] [data-move="-1"]').getAttribute("aria-label"));
     const idx0 = await p.evaluate(() => [...document.querySelectorAll("#card-parts .card-part")].findIndex((r) => r.dataset.part === "details"));
@@ -710,7 +710,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
       status: document.getElementById("card-editor-status").textContent,
       saved: (await import("/assets/js/profiles.js")).getActive().preferences.cardParts,
     }));
-    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 11(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
+    chk(upName === "Move Details up" && moved.at === idx0 - 1 && moved.focus === "Move Details up" && /^Details, \d+ of 10(, hidden)?\.$/.test(moved.status) && moved.saved.findIndex((x) => x.split(":")[0] === "details") === idx0 - 1,
       "L. Move Details up, from the keyboard: it moves, keeps focus, is said and is saved", JSON.stringify({ upName, idx0, ...moved }));
     await p.keyboard.press("Escape");
     await p.waitForFunction(() => !document.querySelector(".gt-panel[open]"), null, { timeout: 5000 }).catch(() => {});

@@ -36,11 +36,11 @@ import { Analytics } from "../analytics.js";
 /* The parts, in the order of the owner's list. Five are numbers: each
    is shown in the top row when it is one of the top row's measures, and
    otherwise in a row of smaller numbers at its own place. */
-export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "chart", "xp", "pb", "missed", "details", "actions"];
+export const PARTS = ["speed", "accuracy", "raw", "consistency", "time", "xp", "pb", "missed", "details", "actions"];
 export const NUMBER_PARTS = new Set(["speed", "accuracy", "raw", "consistency", "time"]);
 export const PART_NAMES = {
   speed: "Speed", accuracy: "Accuracy", raw: "Raw speed", consistency: "Consistency", time: "Time",
-  chart: "Chart", xp: "XP change", pb: "Personal best", missed: "Missed words", details: "Details", actions: "Actions",
+  xp: "XP change", pb: "Personal best", missed: "Missed words", details: "Details", actions: "Actions",
 };
 /* Every measure the top row can show. */
 export const MEASURES = ["speed", "cpm", "accuracy", "raw", "consistency", "errors", "time", "xp"];
@@ -64,7 +64,7 @@ const parts = (order, off) => order.map((id) => ({ id, on: !off.includes(id) }))
    time takes mistakes' place under the speed, and Mistakes is the first
    row of Details. The time typed today stays in Details (practice-boot.js,
    its Time row); consistency and XP stay there, as they were. */
-const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "chart", "actions", "consistency", "xp", "missed", "details"];
+const STANDARD_ORDER = ["pb", "speed", "accuracy", "raw", "time", "actions", "consistency", "xp", "missed", "details"];
 const LAYOUTS = {
   standard: {
     parts: parts(STANDARD_ORDER, ["consistency", "xp", "missed"]),
@@ -72,12 +72,12 @@ const LAYOUTS = {
     chart: { ...DEFAULT_CHART },
   },
   minimal: {
-    parts: parts(STANDARD_ORDER, ["time", "chart", "raw", "consistency", "xp", "missed", "details"]),
+    parts: parts(STANDARD_ORDER, ["time", "raw", "consistency", "xp", "missed", "details"]),
     head: ["speed", "accuracy", "", ""],
     chart: { ...DEFAULT_CHART },
   },
   everything: {
-    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "chart", "xp", "missed", "actions", "details"], []),
+    parts: parts(["pb", "speed", "accuracy", "time", "raw", "consistency", "xp", "missed", "actions", "details"], []),
     head: ["speed", "accuracy", "time", "errors"],
     chart: { ...DEFAULT_CHART },
   },
