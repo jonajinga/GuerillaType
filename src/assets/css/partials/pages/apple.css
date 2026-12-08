@@ -239,7 +239,8 @@
 .results__note .results__logbook{margin:0 .4em 0 0}
 .results__earned-link{display:flex;flex-wrap:wrap;justify-content:center;gap:.25em 1.5em;width:100%;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .results__earned-more{display:contents}
-.results__fig{display:inline-flex;align-items:baseline;gap:.4em;white-space:nowrap}
+/* Each mark centered on its number's figures (the owner, December 8, 2026: the marks sat high). */
+.results__fig{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
 .results__fig-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 .results__earned-link:hover .results__fig-n{text-decoration:underline}
 .results__earned-link:disabled{cursor:default;color:inherit}
