@@ -39,7 +39,7 @@ const FORCE = process.argv.includes("--force");
 const CACHE = join(ROOT, ".cache", "world-bake");
 
 /* ---- the sources the output depends on, hashed ---- */
-const SOURCES = ["art/avatars/body.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "lib/og"];
+const SOURCES = ["art/avatars/body.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "lib/og"];
 function filesOf(p) {
   const abs = join(ROOT, p);
   if (!existsSync(abs)) return [];
@@ -217,11 +217,18 @@ export async function bake(dir) {
   }
   writeFileSync(join(dir, "gorilla.json"), JSON.stringify(gorilla));
 
+  /* ---- where each thing stands in a room nobody has arranged: today's anchors (scripts/lib/world-defaults.mjs) ---- */
+  const H = await A("iso/house.js"), Q = await import(new URL("../src/assets/js/engine/quarters.js", import.meta.url).href);
+  const { DESK_SURFACE } = await A("iso/art/kit.js");
+  const { defaultsOf, settleDefaults } = await import("./lib/world-defaults.mjs");
+  const laid = defaultsOf({ H, Q, grids, things, SQ, footprint: G.footprint, deskSurface: DESK_SURFACE });
+  settleDefaults({ grids, things, ...laid }, await import(new URL("../src/assets/js/world/layout.js", import.meta.url).href));
+
   /* ---- the theme's own values: the desk things' local colors, and the light and dark tones of every token, which the page
      mixes for dusk and night under a light theme, as the house does (house.js sinkVars) ---- */
   const differ = Object.keys(VARS.light).filter((n) => VARS.dark[n] != null && VARS.light[n] !== VARS.dark[n] && /^#[0-9a-f]{6}$/i.test(VARS.light[n]) && /^#[0-9a-f]{6}$/i.test(VARS.dark[n]));
   const catalog = {
-    S, weights, sq: SQ, kinds: KIND_IDS, shells, grids, things,
+    S, weights, sq: SQ, kinds: KIND_IDS, shells, grids, things, defaults: laid.defaults, room: laid.room, desk: laid.desk,
     vars: { light: localVars("light"), dark: localVars("dark") },
     tones: { light: Object.fromEntries(differ.map((n) => [n, VARS.light[n]])), dark: Object.fromEntries(differ.map((n) => [n, VARS.dark[n]])) },
     roomTokens: ROOM_TOKENS.filter((n) => differ.includes(n)),

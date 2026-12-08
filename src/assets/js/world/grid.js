@@ -180,12 +180,15 @@ export function occupancy(grid) {
 
 /* ---- the rooms joined ---- */
 /* the rooms a walker can reach from room, through doors and free squares inside each room. free(room, i, j) says whether a
-   square can be walked on (gridOf's blocked squares are never free). */
-export function reachable(grid, from, free = (r, i, j) => !isBlocked(r, i, j)) {
+   square can be walked on (gridOf's blocked squares are never free). at = [i, j] starts from that square of the room rather
+   than its first free one. The set's squares holds every square reached, as "room:i,j". */
+export function reachable(grid, from, free = (r, i, j) => !isBlocked(r, i, j), at = null) {
   const seen = new Set(), rooms = new Set(), todo = [];
   const start = roomOf(grid, from);
   if (!start) return rooms;
-  for (let j = 0; j < start.ny; j++) for (let i = 0; i < start.nx; i++) if (free(start, i, j)) { todo.push([start, i, j]); break; }
+  rooms.squares = seen;
+  if (at) { if (free(start, at[0], at[1])) todo.push([start, at[0], at[1]]); }
+  else for (let j = 0; j < start.ny; j++) for (let i = 0; i < start.nx; i++) if (free(start, i, j)) { todo.push([start, i, j]); break; }
   if (todo.length) todo.length = 1;
   const links = new Map(); // a door square leads to the door squares on its other side
   for (const d of grid.doors) {

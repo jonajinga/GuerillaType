@@ -49,6 +49,7 @@ const G = await import("../src/assets/js/world/grid.js");
 const { buildRoom, STEPS, OPENINGS, WALL_H } = await import("../src/assets/js/quarters/iso/art/room.js");
 const { roomsOf } = await import("../src/assets/js/quarters/iso/camera.js");
 const { P } = await import("../src/assets/js/quarters/iso/art/kit.js");
+const L = await import("../src/assets/js/world/layout.js");
 const cat = JSON.parse(readFileSync(join(dir, "catalog.json"), "utf8"));
 const kinds = arg("kind") ? [arg("kind")] : cat.kinds, steps = arg("step") ? [Number(arg("step"))] : [1, 2, 3, 4, 5];
 for (const k of kinds) if (!cat.kinds.includes(k)) { console.log(`quarters-quick: no kind ${k}. Kinds: ${cat.kinds.join(", ")}`); process.exit(2); }
@@ -96,6 +97,10 @@ for (const step of steps) {
   const now = G.gridOf({ step, rooms: roomsOf(step), openings: st.tent ? [] : OPENINGS, tent: !!st.tent, wallH: WALL_H });
   const strip = (g) => JSON.stringify({ rooms: g.rooms.map(({ blocked, ...r }) => r), walls: g.walls });
   chk(strip(now) === strip(grid), "the catalog's grid is the grid the art makes now");
+  /* a person's first room: the room's own things, and each default where it can stand beside them (layout.js) */
+  const own = L.arrange(cat, grid, []), ownBad = cat.room[step].filter((e) => !own.put(e)).map((e) => e.id);
+  const defBad = Object.entries(cat.defaults[step]).filter(([id, d]) => own.whyNot({ id, ...d })).map(([id, d]) => `${id}: ${own.whyNot({ id, ...d })}`);
+  chk(cat.room[step].some((e) => e.id === "hero-desk") && !ownBad.length && !defBad.length, "the room's own things and every default stand where the bake put them", [...ownBad, ...defBad].slice(0, 4).join(", ") || `${cat.room[step].length} the room's, ${Object.keys(cat.defaults[step]).length} defaults`);
 }
 
 /* ---- the things: each picture inside its footprint's box ---- */
