@@ -17,6 +17,8 @@
      tools                    an element for the Arrange and Cache buttons
      helpAfter                the element the help line follows (the page's bar)
      readOnly                 a visit: walking only, no Arrange and no Cache
+     label                    the room's name for a screen reader in place of "Inside the <name>": text, or a function of
+                              the ids in the room (a visit's room in words)
 
    Written fresh for the site. */
 
@@ -103,7 +105,7 @@ export async function mountRoom(host, o0) {
       box, mode: o.mode, time: o.time || "day", band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
     });
     if (old && old !== st.scene) old.done.catch(() => {});
-    el.setAttribute("aria-label", `Inside the ${o.name}`);
+    el.setAttribute("aria-label", (typeof o.label === "function" ? o.label(st.layout.things.map((e) => e.id)) : o.label) || `Inside the ${o.name}`);
     return st.scene;
   }
   /* the walker on the free square nearest the room's middle */

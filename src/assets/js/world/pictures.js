@@ -113,12 +113,13 @@ let tiles = null;
 const loadTiles = () => (tiles ||= Promise.all([import("../quarters/art/items.js"), import("../quarters/art/kit.js"), import("../quarters/iso/art/finishes.js"), import("../quarters/iso/art/things-lib.js")])
   .then(([I, K, F, L]) => ({ I, K, F, L })));
 
-/* the ids of the room's things a record has nothing for (all of them with no record): no piece of art chosen, no mission
-   today, the bests past what the shelf leaves room for. The page leaves these out of the room (room-page.js). */
+/* the ids of the room's things a record has nothing for (all of them with no record): no piece of art chosen, no calendar
+   (a visit to a page that hides its activity), no mission today, the bests past what the shelf leaves room for. The page leaves these out of the room (room-page.js). */
 export function leftOut(state, step) {
   if (!state) return ["art-center", "tile-picture", "tile-calendar", "tile-mission", ...Array.from({ length: 8 }, (_, i) => `tile-best-${i}`)];
   const out = [];
   if (!state.art || !state.art.href) out.push("art-center");
+  if (!state.calendar) out.push("tile-calendar");
   if (!state.mission) out.push("tile-mission");
   const free = Math.max(0, (BEST_CAP[step] || 0) - Math.round(state.trophies || 0)), n = Math.min(free, (state.bests || []).length);
   for (let i = n; i < 8; i++) out.push(`tile-best-${i}`);

@@ -321,7 +321,7 @@ async function paintQuarters(s, data, sh) {
   $("u-shelf").hidden = true;
   sec.hidden = true;
   if (!q) return;
-  const { publicRoom, publicOutside, publicHouse, houseChunks } = await import("../quarters/public-room.js");
+  const { publicRoom, publicOutside, publicHouse, publicWorld, houseChunks } = await import("../quarters/public-room.js");
   /* Drawn at the column's width (the part itself is still hidden here). */
   const w = Math.round(sec.parentElement.getBoundingClientRect().width) || 320;
   /* The Art place (release 253): the piece up at this visit, in its
@@ -382,12 +382,21 @@ async function paintQuarters(s, data, sh) {
   const roomOpts = { keyboard, pet, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null };
   /* The quarters on a profile is the isometric house, framed whole. The flat picture is only for a house that would not load. */
   const house = { keyboard: (keyboard && keyboard.house) || null, pet: (pet && pet.house) || null };
-  let room = null;
-  try { room = await publicHouse(q, { ...roomOpts, house }); } catch { room = null; }
-  const drawnHouse = !!room;
+  /* The room on the world's canvas (plans/world.md, phase 2), where a visitor may walk: it is drawn at its box's size, so
+     the part shows first. The house's picture, then the flat picture, stand in for a room that will not load. */
+  const host = $("u-quarters-art"), fig0 = host.closest("figure");
+  let room = null, world = null;
+  sec.hidden = false;
+  try { host.innerHTML = ""; world = await publicWorld(host, q, { ...roomOpts, house, helpAfter: fig0.querySelector(".u-qbar") }); } catch { world = null; }
+  if (world) room = { name: world.name };
+  else {
+    host.innerHTML = "";
+    try { room = await publicHouse(q, { ...roomOpts, house }); } catch { room = null; }
+  }
+  const drawnHouse = !world && !!room;
   if (!room) room = publicRoom(q, roomOpts);
-  if (!room) return;
-  $("u-quarters-art").innerHTML = room.svg;
+  if (!room) { sec.hidden = true; return; }
+  if (!world) host.innerHTML = room.svg;
   /* Outside first (release 234), with the door to press; Go inside and
      Go outside swap the two, the focus staying on the button. */
   const out = publicOutside(q, { pic: data.pic || "", handle: data.handle });
@@ -452,6 +461,9 @@ function setQuartersView(fig, v) {
   if (toggle) toggle.textContent = v === "outside" ? "Go inside" : "Go outside";
   $("u-quarters-out").setAttribute("aria-hidden", v === "outside" ? "false" : "true");
   $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
+  /* the room's help line (world/room-page.js) is for the room alone */
+  const help = document.getElementById("qworld-help");
+  if (help) help.hidden = v !== "inside";
 }
 
 /* The season's rating and tier (release 37): present only when the owner

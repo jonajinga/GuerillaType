@@ -109,6 +109,38 @@ function roomWords({ kind, step, st, o }, { handle = "", art = null, keyboard = 
   return `${handle ? `${handle}'s quarters` : "Quarters"}, the ${name}${kind.id === "field" ? "" : `, ${kind.name}`}.${things.length ? ` In it: ${things.join(", ")}.` : ""}${petNow}${hung}${onDesk}${o.calendar ? ` ${calendarName(o.calendar)}` : ""}${bestsDrawn ? ` ${bestsDrawn}` : ""}`;
 }
 
+/* The same quarters as Your quarters' inside (plans/world.md, phase 2, part 6): the room on the world's canvas
+   (world/room-page.js), where a visitor may walk and arrange nothing, with each thing where the person set it (the
+   summary's layout, engine/layout-public.js) or, with none, where their places put it. host: the element it fills;
+   helpAfter: the element its help line follows. `opts.house` carries the desk keyboard and the pet as for publicHouse.
+   { room, name, label } or null; it throws if the room will not load, and the page then draws publicHouse. */
+export async function publicWorld(host, q, opts = {}) {
+  const made = prepare(q, opts);
+  if (!made) return null;
+  const { kind, step, places, o } = made, now = opts.now || new Date();
+  const [{ mountRoom }, { layoutOfPublic }, { skyAt }, { petLook }] = await Promise.all([import("../world/room-page.js"), import("../engine/layout-public.js"), import("./sky.js"), import("../engine/quarters.js")]);
+  const layout = layoutOfPublic(q.layout), phase = skyAt(now).phase, night = phase === "dusk" || phase === "night";
+  const owned = [...new Set([...Object.values(places), ...((layout && layout.things) || []).map((e) => e.id)])];
+  const paper = getComputedStyle(document.documentElement).getPropertyValue("--vb-paper").trim();
+  const mode = /^#[0-9a-f]{6}$/i.test(paper) && [1, 3, 5].reduce((n, i) => n + parseInt(paper.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light";
+  const house = opts.house || {}, pet = house.pet || null;
+  /* the room in words names what stands in it: with a layout, a place's thing the person has not set out is not there */
+  const CHOSEN = new Set(["wallpaper", "flooring", "keyboard", "flag", "art"]);
+  const words = (ids) => {
+    const inRoom = new Set(ids), kept = Object.fromEntries(Object.entries(places).filter(([pl, id]) => CHOSEN.has(pl) || inRoom.has(id)));
+    return roomWords({ ...made, o: { ...o, places: kept } }, { ...opts, hide: { pet: !pet, keyboard: !house.keyboard } });
+  };
+  const art = o.art && opts.art ? { frame: opts.art.frame, piece: opts.art.piece, href: opts.art.href, night } : null;
+  const room = await mountRoom(host, {
+    base: "/assets/world/baked/", kind: kind.id, step, name: stepName(kind, step), owned, places, layout, mode, label: words, readOnly: true,
+    time: night ? phase : "day", helpAfter: opts.helpAfter || null,
+    petOf: (id) => (pet && pet.animal && `animal-${pet.animal}` === id ? { animal: pet.animal, look: pet.look || petLook(q.pet, pet.animal), asleep: !!pet.asleep } : null),
+    state: { trophies: o.trophies, books: made.st.books || 0, lampOn: !!o.lamp && phase === "night", picture: o.picture, calendar: o.calendar || null, mission: null, bests: o.bests || [], keyboard: house.keyboard || null, time: night ? phase : "day", art },
+    save: () => false, say: () => {},
+  });
+  return { room, name: stepName(kind, step), label: words(room.layout.things.map((e) => e.id)) };
+}
+
 /* The keyboards and the pets of the house are chunks of their own (iso/keyboards.js, iso/pets.js), as on Your quarters. This
    fetches the ones wanted and returns { keyboards, pets } with the ones that loaded; a chunk that fails to load is left out,
    and the house is drawn without it. */

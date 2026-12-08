@@ -4,6 +4,7 @@
 
      quarters: { step, kind, style?, places: { <place>: <id> },
                  pet?: { name, coat, home, cloth, collar },
+                 layout?: { v, step, things } (engine/layout-public.js),
                  since?: "YYYY-MM-DD", day?: "YYYY-MM-DD" }
 
    The step, the kind you live in and the step's style, what stands in
@@ -27,6 +28,7 @@ import { stepOf, kindOf, styleOf, placesOf, artOf, petOfThing, petLookOf, PREFIX
 import { itemById, ownedIds, countryWorn } from "./depot.js";
 import { partOf } from "../keyboards/parts.js";
 import { publicBuildOf } from "../keyboards/public-build.js";
+import { publicLayout } from "./layout-public.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -47,6 +49,9 @@ export function quartersPart(profile) {
      and collar, each an id of the site's own lists */
   const pet = out.places.pet ? petOfThing(out.places.pet) : null;
   if (pet) out.pet = petLookOf(p, pet.id);
+  /* where each thing stands (plans/world.md, phase 2): the layout as ids and small whole numbers (engine/layout-public.js) */
+  const layout = publicLayout(((p.preferences || {}).quarters || {}).layout);
+  if (layout) out.layout = layout;
   const built = step > 1 ? ((p.depot && p.depot.bought) || {})[`${PREFIX}step-${step}`] : null;
   const at = built && typeof built.at === "string" ? built.at.slice(0, 10) : "";
   if (DAY_RE.test(at)) out.since = at;
