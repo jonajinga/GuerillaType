@@ -24,3 +24,11 @@ It ships in this release, served as `depotArt.honor` beside the coin, the logboo
 - A tooltip on each total gives the words: "GuerillaCoin balance: 1,661 before this run, 1,666 now."
 - **The tooltip rule.** A tooltip holds detail a person may want, never something they need to act. It opens by hover, focus and tap, and screen readers read it. Each page keeps at most one short line of explanation visible.
 - **Where the words go.** The site declutter (task/declutter-site) applies this rule page by page: each explainer becomes a label with a tooltip, or goes.
+
+## Folded into this release (the owner, December 8, 2026)
+
+The owner agreed to build these with the tallies, since they touch the same card and its checks:
+
+- **The daily tile picture leaves the results card** (the white card of filled and hollow squares, `share/daily-picture.js`). It stays wherever else it is used, such as sharing, unless the board shows otherwise.
+- **One speed for a run.** On the owner's screen the tile picture read 82.20 wpm and the face 82.16 wpm for the same run. Find which count each uses, and make every place show the face's figure (release 321's rule: one count for a run).
+- **No Time section in This run.** Its one useful line, the time typed today, moves to the face, in smaller text under the run's own time figure.
