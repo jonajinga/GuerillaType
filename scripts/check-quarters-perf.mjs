@@ -170,12 +170,15 @@ const outs = [];
 /* and the fullest outside: the Bungalow in spring (its petals make it the heaviest), with a door, a roof and a yard thing,
    whose chunk comes after the outside's own; timed from that chunk loaded to the outside painted with them */
 const FULLEST = { door: "door-bell", roof: "roof-gorilla", yard: "yard-bike" };
-for (const [what, step, places] of [["hq", 5, {}], ["lodge", 4, {}], ["fullest", 3, FULLEST]]) for (const width of [390, 1280]) {
+/* the Treehouse village's and the Houseboat's outsides (the second release of outsides): the fifth step, the largest, empty and with
+   the same three things placed, at night (the lamps' pools and the lit windows add the most) */
+const KIND_RUNS = [["tree", "Treehouse village"], ["boat", "Houseboat"]].flatMap(([kind, name]) => [[`${kind}-empty`, 5, {}, kind, name], [`${kind}-fullest`, 5, FULLEST, kind, name]]);
+for (const [what, step, places, kind, kindName] of [["hq", 5, {}], ["lodge", 4, {}], ["fullest", 3, FULLEST], ...KIND_RUNS]) for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
   await page.goto(`${B}/privacy/`, { waitUntil: "load" });
-  await page.evaluate(async ({ step, places }) => {
+  await page.evaluate(async ({ step, places, kind }) => {
     const m = await import("/assets/js/profiles.js");
     const f = await import("/assets/js/util/format.js");
     const now = new Date();
@@ -183,17 +186,17 @@ for (const [what, step, places] of [["hq", 5, {}], ["lodge", 4, {}], ["fullest",
       x.daily = {}; x.sessions = [];
       for (let n = 21; n >= 0; n--) { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, 9); x.daily[f.localDayIso(d)] = { sessions: 6, timeMs: 20 * 60000, chars: 6000 }; }
       x.achievements = ["days-10"];
-      x.depot = { bought: Object.fromEntries([...[2, 3, 4, 5].filter((n) => n <= step).map((n) => `q:step-${n}`), ...Object.values(places).map((id) => `q:${id}`)].map((k) => [k, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
-      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places } };
+      x.depot = { bought: Object.fromEntries([...[2, 3, 4, 5].filter((n) => n <= step).map((n) => `q:step-${n}`), ...Object.values(places).map((id) => `q:${id}`), ...(kind ? [`q:kind-${kind}`] : [])].map((k) => [k, { at: new Date(now.getTime() - 86400000).toISOString(), price: 50 }])), banked: {}, drops: {} };
+      x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", quarters: { places, ...(kind ? { kind } : {}) } };
       return x;
     });
-  }, { step, places });
+  }, { step, places, kind });
   const cold = await ctx.newPage();
   cold.on("pageerror", (e) => errors.push(`outside ${width}: ${String(e).slice(0, 200)}`));
   const cdp = await ctx.newCDPSession(cold);
   await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
   await cold.goto(`${B}/you/quarters/?qdate=2026-04-10&qtime=23:30`, { waitUntil: "load" });
-  await cold.waitForFunction((things) => { const t = performance.getEntriesByName("q-outside-things:loaded")[0]; return things ? !!t && performance.getEntriesByName("q-outside:painted").some((e) => e.startTime > t.startTime) : performance.getEntriesByName("q-outside:painted").length > 0; }, what === "fullest", { timeout: 60000 }).catch(() => {});
+  await cold.waitForFunction((things) => { const t = performance.getEntriesByName("q-outside-things:loaded")[0]; return things ? !!t && performance.getEntriesByName("q-outside:painted").some((e) => e.startTime > t.startTime) : performance.getEntriesByName("q-outside:painted").length > 0; }, /fullest$/.test(what), { timeout: 60000 }).catch(() => {});
   await cold.waitForTimeout(500);
   outs.push({ width, what, ...(await cold.evaluate((things) => {
     const at = (n) => performance.getEntriesByName(n).map((e) => e.startTime);
@@ -201,7 +204,7 @@ for (const [what, step, places] of [["hq", 5, {}], ["lodge", 4, {}], ["fullest",
     const from = things ? at("q-outside-things:loaded")[0] : at("q-outside:loaded")[0], after = (n) => at(n).find((t) => t >= from);
     const loaded = from, start = at("q-outside:start")[0], painted = after("q-outside:painted"), built = after("q-outside:built"), set = after("q-outside:set"), svg = document.querySelector("[data-quarters-outside-art] svg");
     return { loaded, start, painted, built, set, mode: document.querySelector("[data-quarters-outside-art]").dataset.outside, things: svg ? svg.getAttribute("data-things") || "" : "", elements: svg ? svg.querySelectorAll("*").length : -1 };
-  }, what === "fullest")) });
+  }, /fullest$/.test(what))), kindName });
   await ctx.close();
 }
 await browser.close();
@@ -223,9 +226,10 @@ for (const r of results) {
 }
 for (const o of outs) {
   const ms = o.painted - o.loaded;
-  if (o === outs[0] || o.what !== outs[outs.indexOf(o) - 1].what) console.log(o.what === "hq" ? `\nField headquarters from outside, spring night, CPU slowed ${SLOW} times` : o.what === "lodge" ? `\nThe Lodge from outside (the largest of steps 1 to 4), spring night, CPU slowed ${SLOW} times` : `\nThe Bungalow from outside with a door, a roof and a yard thing (${Object.values(FULLEST).join(", ")}), spring night, CPU slowed ${SLOW} times`);
-  if (o.what === "fullest") chk(o.things.split(" ").sort().join() === Object.values(FULLEST).sort().join(), `${o.width} px: the outside is drawn with all three things`, o.things);
-  console.log(`  ${o.width} px: ${o.what === "fullest" ? "the things' chunk" : "chunk"} loaded to painted ${round(ms)} ms (built ${round(o.built - o.loaded)} ms, set ${round(o.set - o.built)} ms, painted ${round(o.painted - o.set)} ms after), ${o.elements} svg elements`);
+  if (!o.kindName && (o === outs[0] || o.what !== outs[outs.indexOf(o) - 1].what)) console.log(o.what === "hq" ? `\nField headquarters from outside, spring night, CPU slowed ${SLOW} times` : o.what === "lodge" ? `\nThe Lodge from outside (the largest of steps 1 to 4), spring night, CPU slowed ${SLOW} times` : `\nThe Bungalow from outside with a door, a roof and a yard thing (${Object.values(FULLEST).join(", ")}), spring night, CPU slowed ${SLOW} times`);
+  if (o.kindName && (o === outs[0] || o.what !== outs[outs.indexOf(o) - 1].what)) console.log(`\nThe ${o.kindName} from outside, ${/fullest$/.test(o.what) ? `with a door, a roof and a yard thing (${Object.values(FULLEST).join(", ")})` : "with nothing placed"}, fifth step, spring night, CPU slowed ${SLOW} times`);
+  if (/fullest$/.test(o.what)) chk(o.things.split(" ").sort().join() === Object.values(FULLEST).sort().join(), `${o.width} px: the outside is drawn with all three things`, o.things);
+  console.log(`  ${o.width} px: ${/fullest$/.test(o.what) ? "the things' chunk" : "chunk"} loaded to painted ${round(ms)} ms (built ${round(o.built - o.loaded)} ms, set ${round(o.set - o.built)} ms, painted ${round(o.painted - o.set)} ms after), ${o.elements} svg elements`);
   chk(o.mode === "iso" && o.loaded > 0 && o.painted > o.loaded, `${o.width} px: the new outside is drawn`, JSON.stringify(o));
   chk(ms <= OUTSIDE.ms, `${o.width} px: from the chunk loaded to the outside painted is at most ${OUTSIDE.ms} ms`, round(ms));
   chk(o.elements > 0 && o.elements <= OUTSIDE.elements, `${o.width} px: the outside is at most ${OUTSIDE.elements} svg elements`, o.elements);

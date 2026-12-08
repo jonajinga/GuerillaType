@@ -27,7 +27,7 @@
 
    World: x east, y south, z up; one unit a floor square. The main room is x 0..5, y 0..4 at both steps. */
 
-import { box, cyl, group, place, rotVec, P, toneOf, roofWing } from "./kit.mjs";
+import { box, cyl, group, place, rotVec, P, toneOf, roofWing, render } from "./kit.mjs";
 import { markCut, loadMark } from "../kit.mjs";
 import { GAP_THINGS, VANE_HEADINGS } from "./things-gap.mjs";
 import { HERO } from "./hero.mjs";
@@ -284,11 +284,11 @@ export function draw(id, o = {}) {
   let g, extra = {};
   if (place_ === "door") {
     const d = A.door;
-    if (id === "door-bell") { const b = d.bell; g = HERO.bell.draw(b.x, b.y, 3, { z: b.z, view, W, D }); g.id = id; }
+    if (id === "door-bell") { const b = d.bell; g = HERO.bell.draw(b.x, b.y, b.r ?? 3, { z: b.z, view, W, D }); g.id = id; }
     else g = doorThing(id, d.opening, o.theta || 0, { q: d.q, zTop: d.zTop });
     extra = { solid: null };
   } else if (place_ === "roof") {
-    const r = A.roof, a = r.things[id];
+    const a = A.roof.things[id], r = a.roof || A.roof;
     if (a.at === "ridge") {
       const spec = id === "roof-gorilla" ? { w: 0.8, d: 0.8 } : GAP_THINGS[id], foot = id === "roof-gorilla" ? 0.2 : id === "roof-vane" ? 0.13 : 0.145;
       const sd = saddle(r, a.x - foot - 0.03, a.x + foot + 0.03, foot + 0.03), x = a.x - spec.w / 2, y = r.ridgeY - spec.d / 2;
@@ -297,7 +297,7 @@ export function draw(id, o = {}) {
         const pl = { cx: x + v.plate.c, cy: y + v.plate.c, ang: v.plate.ang, z0: v.plate.z0 + sd.z };
         const u = [Math.cos(pl.ang), Math.sin(pl.ang)], h = PLATE / 2;
         const plate = { id: "mark-plate", raw: markPlate(pl, pj, view, R), bb: [Math.min(pl.cx - u[0] * h, pl.cx + u[0] * h) - 0.01, Math.min(pl.cy - u[1] * h, pl.cy + u[1] * h) - 0.01, pl.z0, Math.max(pl.cx - u[0] * h, pl.cx + u[0] * h) + 0.01, Math.max(pl.cy - u[1] * h, pl.cy + u[1] * h) + 0.01, pl.z0 + PLATE] };
-        g = group([sd.s, ...parts, plate], { id });
+        g = o.sprite ? Object.assign(group([sd.s, ...parts], { id }), { plateRaw: plate.raw, plateBB: plate.bb }) : group([sd.s, ...parts, plate], { id });
       } else g = group([sd.s, GAP_THINGS[id].draw(x, y, 0, { z: sd.z })], { id });
     } else if (id === "roof-solar") g = solarOnSlope(r, a);
     else {
@@ -415,3 +415,124 @@ export function aloneScene(id, { view = 0, season = "summer", renderer, S = 48, 
   solids.push(g);
   return { R, ground, solids, thing: g, W, D };
 }
+
+/* ---- the Treehouse village and the Houseboat (design batch D17) ----------------------------------------
+   Their outsides are drawn by outside-tree.mjs and outside-boat.mjs in the kit's own renderer, which paints a
+   scene in one pass. A placed thing is built here as a solid group, drawn alone by the kit at the camera's own
+   scale (the same projection, so it lands where it belongs) and set into the outside as a drawn mark: the outside
+   sorts a box of the thing's size with the rest, and the thing's drawing replaces the box. Each is wrapped in a
+   group that names the thing and its place, as the Field outsides do.
+
+   Anchors, in the outside's own frame (the build's: x east, y south, z up, before the frame is moved into the
+   scene; isoThings moves them). Each kind and step has a roof, a door and a yard.
+   roof: a hut's gable roof (ridgeY, zr the ridge's top, k the fall per square, as for Field), or flat: [x, y, z],
+     one level place that every roof thing stands on (a post on the deck at the Platform, the cabin's flat roof).
+   door: the opening in the wall (as Field's), z the floor it stands on, zTop the door's height, and the bell.
+   yard: where each thing stands and the surface under it, z (the ground, or a pier's top).
+   pier: the short pier a boat's yard things stand on, drawn when one is placed: [x0, y0, x1, y1]. */
+const P0 = 0.07;
+const doorAt = (a, wall, face, z, zTop, into, bell) => {
+  /* the leaf stands P0 in front of the wall's face; the opening's own width is 1.0 */
+  const t = 0.25, o = wall === "S" ? { x0: a - 0.5, x1: a + 0.5, y0: face + P0 - t / 2, y1: face + P0 + t / 2 } : { x0: face + P0 - t / 2, x1: face + P0 + t / 2, y0: a - 0.5, y1: a + 0.5 };
+  return { opening: { id: "in", ...o, into, hinge: "hi" }, q: 0, z, zTop, bell, sort: "house" };
+};
+const flatRoof = (x, y, z) => ({ flat: [x, y, z], things: {} });
+/* the yard things round a centre (cx, cy): the fire ring, the bicycle and the barrel on it, the mailbox beside it, the swing and the sign behind */
+const TREE_YARD = (cx, cy) => ({ "yard-firering": { x: cx, y: cy, r: 0 }, "yard-mailbox": { x: cx + 1.2, y: cy - 0.2, r: 0 }, "yard-bike": { x: cx, y: cy, r: 0 }, "yard-barrel": { x: cx, y: cy, r: 0, pipe: [cx - 0.2, cy - 0.25], elbow: [0, 1], eave: 1.4 }, "yard-swing": { x: cx - 0.8, y: cy, r: 0 }, "yard-sign": { x: cx - 0.8, y: cy, r: 0 } });
+const TREE_HUT = (yx, yy) => ({
+  roof: { ridgeY: 5.0, zr: 6.22, k: 1.1 / 1.5, eave: 6.5, things: {
+    "roof-vane": { at: "ridge", x: 2.95 }, "roof-gorilla": { at: "ridge", x: 2.9 }, "roof-birdhouse": { at: "ridge", x: 3.0 },
+    "roof-solar": { at: "slope", x: 3.6, y: 5.35, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 5.0, y: 5.55 } }, sort: "house" },
+  door: doorAt(3.6, "S", 6.2, 3, 1.75, [0, -1], { x: 4.45, y: 6.2, z: 3.9, r: 0 }),
+  yard: { things: TREE_YARD(yx, yy), z: 0, sort: "box" },
+});
+const BOAT_YARD = (x, y) => ({ "yard-firering": { x, y, r: 0 }, "yard-mailbox": { x: x + 0.8, y, r: 0 }, "yard-bike": { x, y, r: 0 }, "yard-barrel": { x, y, r: 0, pipe: [x - 0.2, y - 0.25], elbow: [0, 1], eave: 1.4 }, "yard-swing": { x: x - 0.8, y, r: 0 }, "yard-sign": { x: x - 0.8, y, r: 0 } });
+const boatYard = (x, y, pier) => ({ things: BOAT_YARD(x, y), z: 0.3, pier, sort: "box" });
+export const ISO_ANCHORS = {
+  /* the Platform: the deck round the trunk, with no hut. The way in is the gate at the head of the ladder (two posts and a
+     lintel in the south rail's gap); the roof things stand on a post at the deck's south-west corner */
+  tree1: { roof: { ...flatRoof(5.6, 7.3, 3), pole: [5.6, 7.3, 3, 1.3], things: {}, sort: "house" }, door: { ...doorAt(8.9, "S", 8.5, 3, 1.9, [0, -1], { x: 9.5, y: 8.5, z: 4.1, r: 0 }), gate: [8.4, 9.4, 8.5, 2.05] }, yard: { things: TREE_YARD(3.4, 9.8), z: 0, sort: "box" } },
+  tree2: TREE_HUT(2.6, 10.6), tree3: TREE_HUT(3.4, 10.6), tree4: TREE_HUT(7.2, 9.8), /* the Treetop village: the door things hang on the lookout's door, at the west end; the roof things stay on the first hut */
+  tree5: { ...TREE_HUT(3.0, 10.6), door: doorAt(-3.6, "S", 7.6, 3, 1.75, [0, -1], { x: -2.75, y: 7.6, z: 3.9, r: 0 }) },
+  /* the Raft: the shelter's east gable is the way in (a flap, 0.75 high); the roof things stand on the canvas ridge */
+  boat1: {
+    roof: { ridgeY: 4.5, zr: 1.7, k: 1.35 / 1.1, eave: 5.6, things: { "roof-vane": { at: "ridge", x: 2.5 }, "roof-gorilla": { at: "ridge", x: 2.5 }, "roof-birdhouse": { at: "ridge", x: 2.6 },
+      "roof-solar": { at: "slope", x: 2.5, y: 4.7, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 3.6, y: 4.8 } }, sort: "house" },
+    door: { opening: { id: "in", x0: 4.435, x1: 4.685, y0: 3.95, y1: 5.05, into: [-1, 0], hinge: "hi" }, q: 0, z: 0.35, zTop: 0.75, bell: { x: 5.2, y: 4.57, z: 1.5, r: 0 }, sort: "house" },
+    yard: boatYard(2.5, 7.1, [1.8, 6.2, 4.4, 7.6]),
+  },
+  boat2: {
+    roof: { ridgeY: 4.15, zr: 3.12, k: 0.95 / 1.6, eave: 5.75, things: { "roof-vane": { at: "ridge", x: 2.4 }, "roof-gorilla": { at: "ridge", x: 2.4 }, "roof-birdhouse": { at: "ridge", x: 2.7 },
+      "roof-solar": { at: "slope", x: 2.3, y: 4.5, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 3.6, y: 4.6 } }, sort: "house" },
+    door: doorAt(2.9, "S", 5.4, 0.35, 1.45, [0, -1], { x: 3.9, y: 5.4, z: 1.2, r: 0 }),
+    yard: boatYard(6.8, 7.4, [5.2, 6.5, 8.4, 7.9]),
+  },
+  boat3: { roof: { ...flatRoof(5.2, 3.9, 2.67), things: {}, sort: "house" }, door: doorAt(6.3, "S", 5.75, 0.85, 1.35, [0, -1], { x: 5.5, y: 5.75, z: 1.6, r: 0 }), yard: boatYard(3.0, 6.9, [1.8, 6.05, 4.8, 7.6]) },
+  boat4: {
+    roof: { ridgeY: 4.5, zr: 5.14, k: 0.95 / 1.3, eave: 5.8, things: { "roof-vane": { at: "ridge", x: 7.3 }, "roof-gorilla": { at: "ridge", x: 7.3 }, "roof-birdhouse": { at: "ridge", x: 7.4 },
+      "roof-solar": { at: "slope", x: 5.6, y: 4.85, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 6.2, y: 5.0 } }, sort: "house" },
+    door: doorAt(7.8, "S", 5.75, 0.85, 1.35, [0, -1], { x: 7.0, y: 5.75, z: 1.6, r: 0 }), yard: boatYard(3.0, 6.9, [1.8, 6.05, 4.8, 7.6]),
+  },
+  boat5: {
+    roof: { ridgeY: 4.5, zr: 5.14, k: 0.95 / 1.3, eave: 5.8, things: { "roof-vane": { at: "ridge", x: 8.8 }, "roof-gorilla": { at: "ridge", x: 8.8 }, "roof-birdhouse": { at: "ridge", x: 8.9 },
+      "roof-solar": { at: "slope", x: 7.2, y: 4.85, w: 1.3, d: 0.95 }, "roof-dish": { at: "slope", x: 8.8, y: 5.0 } }, sort: "house" },
+    door: doorAt(11.0, "S", 5.75, 0.85, 1.35, [0, -1], { x: 10.2, y: 5.75, z: 1.6, r: 0 }), yard: boatYard(4.8, 6.8, [3.5, 6.15, 6.6, 7.55]),
+  },
+};
+const shiftYards = (m, dx, dy) => Object.fromEntries(Object.entries(m).map(([id, a]) => [id, { ...a, x: a.x + dx, y: a.y + dy, ...(a.pipe ? { pipe: [a.pipe[0] + dx, a.pipe[1] + dy] } : {}) }]));
+/* the anchors of a kind and step, moved by (dx, dy) into the scene's frame */
+function shifted(A, dx, dy) {
+  const r = A.roof, d = A.door, o = d.opening, bl = d.bell;
+  const roof = { ...r, ridgeY: r.ridgeY !== undefined ? r.ridgeY + dy : undefined, things: {} };
+  if (r.flat) { /* every roof thing stands on one level place */ roof.flat = [r.flat[0] + dx, r.flat[1] + dy, r.flat[2]]; }
+  for (const [id, a] of Object.entries(r.things)) roof.things[id] = { ...a, x: a.x + dx, ...(a.y !== undefined ? { y: a.y + dy } : {}) };
+  return { roof, door: { ...d, opening: { ...o, x0: o.x0 + dx, x1: o.x1 + dx, y0: o.y0 + dy, y1: o.y1 + dy }, bell: { ...bl, x: bl.x + dx, y: bl.y + dy } }, yard: { ...A.yard, things: shiftYards(A.yard.things, dx, dy) } };
+}
+/* A flat roof place (a post's top or a cabin's roof): every roof thing stands at its point, as on a ridge that runs along x
+   at y with no fall, so the same saddle, foot and panel serve. */
+function flatAnchors(A, ids) {
+  const [fx, fy, fz] = A.roof.flat, base = { ridgeY: fy, zr: fz, k: 0 }, out = {};
+  for (const id of ids) {
+    const spec = id === "roof-gorilla" ? { w: 0.8, d: 0.8 } : GAP_THINGS[id] || {};
+    out[id] = id === "roof-solar" ? { at: "slope", x: fx - 0.65, y: fy - 0.475, w: 1.3, d: 0.95, roof: base } : id === "roof-dish" ? { at: "slope", x: fx - spec.w / 2, y: fy - spec.d / 2, roof: base } : { at: "ridge", x: fx, roof: base };
+  }
+  return out;
+}
+/* The kit's own render of one placed thing, alone, as a mark: its paths (the ring that the outside's pass lays round a
+   silhouette is the outside's own) in a group that names the thing. base is the height the thing stands on: it is built there,
+   drawn at the floor so its contact shadow lies under it, and set back up by that many pixels. */
+function spriteOf(id, g, { view, W, D, S, base, grounded, plate }) {
+  const dz = grounded ? base : 0, scene = { W, D, floor: [], back: [], ground: [], solids: [g], autoGround: grounded };
+  const r = render(scene, { view, S }), [vx, vy, vw, vh] = r.svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/).slice(1).map(Number);
+  /* the ring filters and the definitions go; the mark's box carries the outside's own ring */
+  let body = r.body.replace(/<defs>[\s\S]*?<\/defs>/g, "").replace(/<g filter="url\(#[^)]*\)">/g, "<g>");
+  const pl = PLACE_OF[id], tag = ` data-q-item="${id}" data-q-place="${pl}"`;
+  return { svg: `<g${tag}${dz ? ` transform="translate(0 ${-dz * S})"` : ""}>${body}${plate || ""}</g>`, bbox: [vx, vy - dz * S, vx + vw, vy + vh - dz * S] };
+}
+/* ids: the things placed (one per place). ctx: { view, season, sx, sy, W, D }. Returns the marks to add to the scene (sprites:
+   { id, place, bb, make }), the ids drawn, which places have one, and the anchors in the build's own frame. */
+export function isoThings(key, ids, ctx) {
+  const A0 = ISO_ANCHORS[key], chosen = {};
+  for (const id of ids || []) { const p = PLACE_OF[id]; if (p) chosen[p] = id; }
+  const placed = Object.values(chosen), has = { door: !!chosen.door, roof: !!chosen.roof, yard: !!chosen.yard };
+  if (!placed.length) return { sprites: [], placed, has, A: A0 };
+  const { view = 0, season = "summer", sx, sy, W, D } = ctx, A = shifted(A0, sx, sy);
+  if (A.roof.flat) A.roof.things = flatAnchors(A, ROOF_IDS);
+  const sprites = [];
+  for (const id of placed) {
+    const pl = PLACE_OF[id], build = (S) => draw(id, { view, season, at: A, W, D, S, sprite: true });
+    let g = build(32), base = pl === "yard" ? A.yard.z : pl === "door" ? A.door.z : 0, grounded = pl === "yard";
+    /* a yard thing is built on the floor and set up on its pier or the ground; a door thing stands on its own floor, built at its height */
+    if (pl === "door" && base && id !== "door-bell") g = xf2(g, 0, 0, base);
+    const bb = g.bb.slice(); if (pl === "yard" && base) { bb[2] += base; bb[5] += base; }
+    if (g.plateBB) for (let i = 0; i < 3; i++) { bb[i] = Math.min(bb[i], g.plateBB[i]); bb[i + 3] = Math.max(bb[i + 3], g.plateBB[i + 3]); }
+    const make = ({ view: v, S }) => {
+      let gg = build(S);
+      if (pl === "door" && base && id !== "door-bell") gg = xf2(gg, 0, 0, base);
+      return spriteOf(id, gg, { view: v, W, D, S, base, grounded, plate: gg.plateRaw });
+    };
+    sprites.push({ id, place: pl, bb, make });
+  }
+  return { sprites, placed, has, A: A0 };
+}
+const ROOF_IDS = PLACES.roof;

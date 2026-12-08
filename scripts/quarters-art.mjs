@@ -56,7 +56,13 @@ export const ISO_OUTSIDE_NATURE_MAX = 16 * 1024, ISO_OUTSIDE_FIELD_MAX = 40 * 10
 /* The fifteen things of the Door, the Roof and the Yard on Field's outside (art/quarters/iso/outside-things.mjs) are a
    chunk of their own, fetched only when one of them is placed, with a limit of its own: 5,409 bytes measured and 15
    percent (at most 12 KB). */
-export const ISO_OUTSIDE_THINGS_MAX = 6220;
+export const ISO_OUTSIDE_THINGS_MAX = 9023;
+/* The Treehouse village's outside and the Houseboat's (plans/wq10-phase7-outside.md, the second release of outsides) are one chunk
+   each, fetched only when that kind's outside shows, over a small one they share (the build context, the lathe, the panels, the
+   render). Each has a limit of its own: the measured size and 15 percent (at most 40 KB). Measured, gzipped: the shared part 5,561 bytes
+   (limit 6,400), the Treehouse village 4,435 (5,101), the Houseboat 5,067 (5,828). The things' chunk grew to 7,846 bytes with the
+   tree's and the boat's anchors, so its limit is 9,023 (still at most 12 KB). */
+export const ISO_OUTSIDE_SHARED_MAX = 6400, ISO_OUTSIDE_TREE_MAX = 5101, ISO_OUTSIDE_BOAT_MAX = 5828;
 export const CATALOG_JS = join(ROOT, "src/assets/js/engine/quarters-catalog.js");
 export const CSS = join(ROOT, "src/assets/css/partials/pages/quarters-art.css");
 
@@ -108,6 +114,8 @@ export const ISO_OUTSIDE_FIELD = ["nature", "scene/lib", "scene/props", "scene/o
    which hands the call on to this module once the page has fetched it (and adds nothing until then), so the outside's
    chunk never pulls the things in. */
 export const ISO_OUTSIDE_THINGS = ["outside-things"];
+export const ISO_OUTSIDE_SHARED = ["outside-17-lib"], ISO_OUTSIDE_TREE = ["outside-tree"], ISO_OUTSIDE_BOAT = ["outside-boat"];
+const ISO_OUTSIDE_KINDS = [...ISO_OUTSIDE_SHARED, ...ISO_OUTSIDE_TREE, ...ISO_OUTSIDE_BOAT];
 export const OUTSIDE_SITE = join(ROOT, "src/assets/js/quarters/iso/outside-site.js");
 const CORE_OF_ISO = new Set(ISO_SOURCES);
 const OUTSIDE_SHIMMED = new Set(["scene-hq/paint-hq", "scene/inside", "floor-things", "desk-things", "outside-things"]);
@@ -185,7 +193,10 @@ const OUTSIDE_ENTRY = {
   "scene/lib": ["tokens", "cssDecl", "usedNames"],
   "scene/outside": ["buildOutside", "paintOutside", "flagAt", "SEASONS"],
   "scene-hq/outside-hq": ["buildOutside", "paintOutside", "flagAt", "SEASONS", "YARD_CSS"],
-  "outside-things": ["outsideThings", "OUTSIDE_THING_IDS", "ready"],
+  "outside-things": ["outsideThings", "isoThings", "OUTSIDE_THING_IDS", "ready"],
+  "outside-17-lib": ["renderQ"],
+  "outside-tree": ["buildTree"],
+  "outside-boat": ["buildBoat"],
 };
 const DECL = /^(export )?(async )?(function|const|let|class) ([\w$]+)/;
 function parseChunks(src) {
@@ -279,7 +290,7 @@ export function outsideModule(rel) {
   src = src.replace(/((?:from|import\()\s*)"(\.[^"]*)"/g, (m, head, spec) => {
     const abs = join(dirname(here), spec), isoRel = abs.startsWith("quarters/iso/") ? abs.slice("quarters/iso/".length).replace(/\.mjs$/, "") : null;
     let target = null;
-    if (isoRel && ISO_OUTSIDE_FIELD.includes(isoRel)) target = join(ISO_OUT_DIR, "outside", isoRel + ".js");
+    if (isoRel && [...ISO_OUTSIDE_FIELD, ...ISO_OUTSIDE_KINDS].includes(isoRel)) target = join(ISO_OUT_DIR, "outside", isoRel + ".js");
     else if (isoRel && OUTSIDE_SHIMMED.has(isoRel)) target = OUTSIDE_SITE;
     else if (isoRel && CORE_OF_ISO.has(isoRel)) target = join(ISO_OUT_DIR, isoRel + ".js");
     else if (abs === "quarters/kit.mjs") target = join(OUT_DIR, "kit.js");
@@ -291,7 +302,7 @@ export function outsideModule(rel) {
 }
 export function isoOutsideFiles() {
   const mods = {};
-  for (const rel of [...ISO_OUTSIDE_FIELD, ...ISO_OUTSIDE_THINGS]) mods[rel] = outsideModule(rel);
+  for (const rel of [...ISO_OUTSIDE_FIELD, ...ISO_OUTSIDE_THINGS, ...ISO_OUTSIDE_KINDS]) mods[rel] = outsideModule(rel);
   const out = {};
   for (const [rel, src0] of Object.entries(shakeOutside(mods))) {
     let src = src0;
@@ -312,8 +323,8 @@ export function isoChunkFiles() {
    gzipped one by one when served, so the sum is the honest measure). */
 /* Field's outside in its three groups: the nature kit, the things, and the rest. */
 export function outsideGroups(all = isoOutsideFiles()) {
-  const g = { nature: {}, things: {}, rest: {} };
-  for (const [n, t] of Object.entries(all)) g[n === "outside/nature.js" ? "nature" : ISO_OUTSIDE_THINGS.some((x) => n === `outside/${x}.js`) ? "things" : "rest"][n] = t;
+  const g = { nature: {}, things: {}, shared: {}, tree: {}, boat: {}, rest: {} }, is = (list, n) => list.some((x) => n === `outside/${x}.js`);
+  for (const [n, t] of Object.entries(all)) g[n === "outside/nature.js" ? "nature" : is(ISO_OUTSIDE_THINGS, n) ? "things" : is(ISO_OUTSIDE_SHARED, n) ? "shared" : is(ISO_OUTSIDE_TREE, n) ? "tree" : is(ISO_OUTSIDE_BOAT, n) ? "boat" : "rest"][n] = t;
   return g;
 }
 export function isoSizes(files = isoFiles()) {
@@ -407,11 +418,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     for (const [what, got, max, rows] of [["keyboards", kz.total, ISO_KEYBOARDS_MAX, kz.per], ["pets", pz.total, ISO_PETS_MAX, pz.per]]) {
       if (got > max) { console.error(`quarters-art: the ${what} chunk is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
     }
-    const og = outsideGroups(), nz = isoSizes(og.nature), oz = isoSizes(og.rest), tz = isoSizes(og.things);
-    for (const [what, got, max, rows] of [["the outside's nature kit", nz.total, ISO_OUTSIDE_NATURE_MAX, nz.per], ["Field's outside", oz.total, ISO_OUTSIDE_FIELD_MAX, oz.per], ["the outside's things", tz.total, ISO_OUTSIDE_THINGS_MAX, tz.per]]) {
+    const og = outsideGroups(), nz = isoSizes(og.nature), oz = isoSizes(og.rest), tz = isoSizes(og.things), sz = isoSizes(og.shared), trz = isoSizes(og.tree), bz = isoSizes(og.boat);
+    for (const [what, got, max, rows] of [["the outside's nature kit", nz.total, ISO_OUTSIDE_NATURE_MAX, nz.per], ["Field's outside", oz.total, ISO_OUTSIDE_FIELD_MAX, oz.per], ["the outside's things", tz.total, ISO_OUTSIDE_THINGS_MAX, tz.per], ["the Treehouse village and Houseboat's shared part", sz.total, ISO_OUTSIDE_SHARED_MAX, sz.per], ["the Treehouse village's outside", trz.total, ISO_OUTSIDE_TREE_MAX, trz.per], ["the Houseboat's outside", bz.total, ISO_OUTSIDE_BOAT_MAX, bz.per]]) {
       if (got > max) { console.error(`quarters-art: ${what} is ${got} bytes gzipped, over ${max}:\n  ${rows.map(([n, b]) => `${n} ${b}`).join("\n  ")}`); process.exit(1); }
     }
-    console.log(`quarters-art: Field's outside is ${(oz.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_OUTSIDE_FIELD_MAX / 1024}), the nature kit ${(nz.total / 1024).toFixed(1)} KB (at most ${ISO_OUTSIDE_NATURE_MAX / 1024}) and the outside's things ${(tz.total / 1024).toFixed(1)} KB (at most ${(ISO_OUTSIDE_THINGS_MAX / 1024).toFixed(1)}, ${ISO_OUTSIDE_THINGS_MAX} bytes)`);
+    console.log(`quarters-art: Field's outside is ${(oz.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_OUTSIDE_FIELD_MAX / 1024}), the nature kit ${(nz.total / 1024).toFixed(1)} KB (at most ${ISO_OUTSIDE_NATURE_MAX / 1024}) the outside's things ${(tz.total / 1024).toFixed(1)} KB (at most ${(ISO_OUTSIDE_THINGS_MAX / 1024).toFixed(1)}, ${ISO_OUTSIDE_THINGS_MAX} bytes), the shared part ${sz.total} bytes (at most ${ISO_OUTSIDE_SHARED_MAX}), the Treehouse village ${trz.total} (${ISO_OUTSIDE_TREE_MAX}) and the Houseboat ${bz.total} (${ISO_OUTSIDE_BOAT_MAX})`);
     console.log(`quarters-art: ${Object.keys(files).length} files current; the inside is ${(z.total / 1024).toFixed(1)} KB gzipped (at most ${ISO_GZIP_MAX / 1024}), the keyboards ${(kz.total / 1024).toFixed(1)} KB (at most ${ISO_KEYBOARDS_MAX / 1024}), the pets ${(pz.total / 1024).toFixed(1)} KB (at most ${ISO_PETS_MAX / 1024})`);
   } else {
     mkdirSync(OUT_DIR, { recursive: true });
