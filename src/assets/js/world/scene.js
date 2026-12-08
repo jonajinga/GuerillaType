@@ -74,15 +74,20 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      lazy             paint the walker's room first (true)
      camera           "house" (the whole house fits the box, the default), "room" (the walker's room fills it, and the
                       camera follows the walker: on a narrow screen), or a room's id (that room fills it)
-     early            what fetchBaked returned, when the page asked early */
+     early            what fetchBaked returned, when the page asked early
+     pictures         for a thing the bake cannot hold (catalog things marked page: the pet, drawn from the person's own
+                      looks): (item, { view, S, mode, grid }) => a promise of { svg, left, top } or null, the picture as
+                      standalone SVG at this scale, with its corner in the projection's points */
 export async function openScene(o) {
   const t = { start: now() };
   const { canvas, tokens, base = "/assets/world/baked/", kind = "field", step = 5, view = 0, layout = [], box, lazy = true } = o;
   let mode = o.mode === "dark" ? "dark" : "light", time = o.time || "day";
   const dpr = window.devicePixelRatio || 1;
-  const ids = [...new Set(layout.map((e) => e.id))];
-  const early = o.early || fetchBaked(base, { kind, step, ids });
-  const cat = await early.catalog;
+  const early0 = o.early;
+  const cat = await (early0 ? early0.catalog : (o.catalog || getJson(`${base}catalog.json`)));
+  const baked = (id) => cat.things[id] && !cat.things[id].page;
+  const ids = [...new Set(layout.map((e) => e.id))].filter(baked);
+  const early = early0 || fetchBaked(base, { kind, step, ids, catalog: cat });
   t.catalog = now() - t.start;
   const grid = cat.grids[step], { W, D } = originOf(step);
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
@@ -136,16 +141,21 @@ export async function openScene(o) {
   /* ---- where each thing stands, and its picture's file ---- */
   const files = new Map();
   for (const [id, p] of early.things || []) files.set(id, p);
-  for (const id of ids) if (!files.has(id)) files.set(id, getViews(`${base}things/${id}.txt`));
-  const items = [];
-  /* a thing on the desk stands on its top and turns with it (layout.js spotOf) */
-  const deskE = layout.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
-  for (const e of layout) {
-    const th = cat.things[e.id];
-    if (!th || (e.desk && !deskE)) continue;
-    const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
-    items.push({ key: e.key ?? `${e.id}@${items.length}`, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, sprite: null });
-  }
+  const fileOf = (id) => { if (!files.has(id)) files.set(id, getViews(`${base}things/${id}.txt`)); return files.get(id); };
+  for (const id of ids) fileOf(id);
+  /* the items: one for each entry of the layout, where it stands. A thing on the desk stands on its top and turns with it
+     (layout.js spotOf). */
+  const itemsOf = (list) => {
+    const out = [], deskE = list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
+    for (const e of list) {
+      const th = cat.things[e.id];
+      if (!th || (e.desk && !deskE)) continue;
+      const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
+      out.push({ key: e.key ?? e.id, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, page: !!th.page, sprite: null });
+    }
+    return out;
+  };
+  let items = itemsOf(layout);
   const walker = { key: "walker", id: "gorilla", r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null, gait: createGait() };
   /* the gorilla's pictures, in the theme's ink and paper (made again for a new theme) */
   let gorilla = null;
@@ -245,6 +255,17 @@ export async function openScene(o) {
     t.layerPaints = (t.layerPaints || 0) + 1;
     return true;
   }
+  /* the squares under a thing carried, free or taken, drawn over the room (setMarks) */
+  let marks = null;
+  function drawMarks() {
+    if (!marks) return;
+    for (const m of marks.cells) {
+      const c = [[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]].map(([x, y]) => at(x, y, marks.z));
+      ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) ctx.lineTo(q[0], q[1]); ctx.closePath();
+      ctx.fillStyle = marks.ok ? "rgba(46, 160, 90, 0.35)" : "rgba(200, 55, 45, 0.35)"; ctx.fill();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = marks.ok ? "rgba(30, 110, 60, 0.9)" : "rgba(150, 35, 30, 0.9)"; ctx.stroke();
+    }
+  }
   function draw() {
     ctx.setTransform(dpr, 0, 0, dpr, -cam[0] * dpr, -cam[1] * dpr);
     ctx.clearRect(cam[0], cam[1], vw, vh);
@@ -256,6 +277,7 @@ export async function openScene(o) {
     shown(frontL);
     /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
     const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
+    drawMarks();
     const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
     if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
   }
@@ -271,7 +293,34 @@ export async function openScene(o) {
     const b = decode(wl.p, sh.t, { k, weights: cat.weights, ns: "s:" });
     return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite: { b, ox: 0, oy: 0, bmp: null }, sx: b.vx - frame[0], sy: b.vy - frame[1] };
   });
-  const attach = (list) => { for (const it of list) if (!it.sprite) it.sprite = picOf(it.id, it.r); };
+  const attach = (list) => { for (const it of list) if (!it.sprite && !it.page) it.sprite = picOf(it.id, it.r); };
+  /* the pictures the page draws: made into bitmaps, kept by thing, facing and spot; null when there is none */
+  const drawnPics = new Map();
+  const pageKey = (it) => `${it.id}|${it.r}|${it.x},${it.y},${it.z}`;
+  async function drawPage(list) {
+    const want = list.filter((it) => it.page && !it.sprite && o.pictures);
+    await Promise.all(want.map(async (it) => {
+      const key = pageKey(it);
+      let sp = drawnPics.get(key);
+      if (sp === undefined) {
+        sp = null;
+        try {
+          const pic = await o.pictures(it, { view, S, mode, grid, time });
+          if (pic) {
+            const img = new Image();
+            img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pic.svg.replace(/ width="[\d.]+" height="[\d.]+"/, (m) => m.replace(/[\d.]+/g, (v) => String(Math.round(Number(v) * dpr * 10) / 10))))}`;
+            await img.decode();
+            const c = new OffscreenCanvas(Math.max(1, img.width), Math.max(1, img.height));
+            c.getContext("2d").drawImage(img, 0, 0);
+            const [px, py] = pj(it.x, it.y, it.z), bmp = c.transferToImageBitmap();
+            sp = { bmp, src: [0, 0, bmp.width, bmp.height], ox: pic.left - px, oy: pic.top - py };
+          }
+        } catch { sp = null; }
+        drawnPics.set(key, sp);
+      }
+      it.sprite = sp;
+    }));
+  }
   attach(items.filter(first));
   paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean));
   for (const it of items) if (it.sprite) place(it);
@@ -281,13 +330,14 @@ export async function openScene(o) {
 
   /* ---- the rest, while the page is idle ---- */
   const idle = (f) => (typeof requestIdleCallback === "function" ? requestIdleCallback(f, { timeout: 200 }) : setTimeout(f, 0));
-  const drawnAll = items.every((it) => it.sprite) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
+  const drawnAll = items.every((it) => it.sprite || (it.page && !o.pictures)) ? Promise.resolve() : new Promise((ok, fail) => idle(async () => {
     try {
       const rest = [...new Set(items.filter((it) => !it.sprite).map((it) => it.id))];
       await Promise.all(rest.map(async (id) => loaded.set(id, await files.get(id))));
       const before = new Set(pics.values());
       attach(items);
       paintSheet([...pics.values()].filter((e) => !before.has(e)));
+      await drawPage(items);
       for (const it of items) if (it.sprite) place(it);
       reorder(); splitAround(true); draw();
       t.allDrawn = now() - t.start;
@@ -324,7 +374,7 @@ export async function openScene(o) {
   }
 
   return {
-    t, S, frame, grid, size: [vw, vh], catalog: cat, items, walker, done,
+    t, S, frame, grid, size: [vw, vh], catalog: cat, walker, done, view,
     /* the walker moved: the layers are painted again only when what is in front of it changed */
     moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
     /* the gorilla stopped: it stands; or it sits to type at the desk */
@@ -352,6 +402,21 @@ export async function openScene(o) {
       return true;
     },
     camera: () => cam.slice(),
+    /* the layout changed (a thing picked up, carried, turned or set down): the items again, each picture painted once */
+    async relayout(next) {
+      const list = itemsOf(next), need = [...new Set(list.filter((it) => !it.page && !loaded.has(it.id)).map((it) => it.id))];
+      await Promise.all(need.map(async (id) => loaded.set(id, await fileOf(id))));
+      const before = new Set(pics.values());
+      attach(list);
+      paintSheet([...pics.values()].filter((e) => !before.has(e)));
+      await drawPage(list);
+      items = list;
+      for (const it of items) if (it.sprite) place(it);
+      reorder(); splitAround(true); draw();
+    },
+    /* the squares to show under a thing carried: { cells: [[x0, y0, x1, y1]], z, ok }, or null for none */
+    setMarks(m) { marks = m; draw(); },
+    get items() { return items; },
     hitAt,
     /* the theme or the time of day changed: every picture is painted again in the new colors */
     async repaint(next = {}) {
@@ -364,6 +429,7 @@ export async function openScene(o) {
       paintSheet(list);
       for (const e of list) if (e.old) { e.old.close(); delete e.old; }
       for (const e of list) masks.delete(e);
+      if (o.pictures) { for (const sp of drawnPics.values()) if (sp) sp.bmp.close(); drawnPics.clear(); for (const it of items) if (it.page) it.sprite = null; await drawPage(items); for (const it of items) if (it.sprite) place(it); reorder(); }
       splitAround(true); draw();
     },
     /* the room the walker is in now */

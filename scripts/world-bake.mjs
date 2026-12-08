@@ -223,6 +223,9 @@ export async function bake(dir) {
   const H = await A("iso/house.js"), Q = await import(new URL("../src/assets/js/engine/quarters.js", import.meta.url).href);
   const { DESK_SURFACE } = await A("iso/art/kit.js");
   const { defaultsOf, settleDefaults } = await import("./lib/world-defaults.mjs");
+  /* the pets: drawn by the page from the person's own looks (the art's pet and home, quarters/iso/pets.js), so the catalog
+     holds only where one stands, a square unit of floor as the house gives it (house.js ghostFloor), and no baked file */
+  for (const t of Q.THINGS.filter((x) => x.kind === "pet")) things[t.id] = { name: t.name, w: 1, d: 1, h: 0.6, on: "floor", size: [2, 2], page: true };
   const laid = defaultsOf({ H, Q, grids, things, SQ, footprint: G.footprint, deskSurface: DESK_SURFACE });
   settleDefaults({ grids, things, ...laid }, await import(new URL("../src/assets/js/world/layout.js", import.meta.url).href));
 

@@ -62,7 +62,6 @@ export function defaultsOf({ H, Q, grids, things, SQ, footprint, deskSurface }) 
         }
       }
       for (const t of h.things) {
-        /* a pet is not yet drawn by the world (its art comes with the page, phase 2 part 3), so it has no entry yet */
         if (t.role !== "thing" || !t.id || !things[t.id] || !Object.values(places).includes(t.id) || defaults[step][t.id]) continue;
         const c = things[t.id], e = entryOf(t, deskBb, c ? [c.w, c.d] : null);
         if (e) defaults[step][t.id] = e;

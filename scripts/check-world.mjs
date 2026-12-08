@@ -252,7 +252,7 @@ const strip = ({ id, ...e }) => e;
 const KIND = "field", STEP = 5, VIEW = 0, COUNT = 60, HUNG = 8;
 function layoutOf() {
   const g = cat.grids[STEP], oc = G.occupancy(g), out = [];
-  const ids = Object.keys(cat.things).filter((id) => !cat.things[id].standIn).sort();
+  const ids = Object.keys(cat.things).filter((id) => !cat.things[id].standIn && !cat.things[id].page).sort();
   const floor = ids.filter((id) => cat.things[id].on === "floor"), wall = ids.filter((id) => cat.things[id].on === "wall");
   const lane = (r, j) => j === Math.floor(r.ny / 2);
   let n = 0, tries = 0;
@@ -285,18 +285,18 @@ chk(layout.length === COUNT, `the gate's layout holds ${COUNT} things`, `${layou
 
 /* ---- the test page, served with the site behind it ---- */
 /* a person's first room at a step: one thing in every place, where the house had them (?room=default&step=N) */
-const defaultRoom = (step) => {
-  const places = placesAt(0), r = L.readLayout(null, { cat, step, owned: Object.values(places), places });
+const defaultRoom = (step, pet = "") => {
+  const places = { ...placesAt(0), ...(pet ? { pet: `animal-${pet}` } : {}) }, r = L.readLayout(null, { cat, step, owned: Object.values(places), places });
   const g = cat.grids[step], rm = g.rooms[0];
   let w = null;
   for (let j = rm.ny - 1; j >= 0 && !w; j--) for (let i = rm.nx - 1; i >= 0 && !w; i--) if (!G.isBlocked(rm, i, j) && !r.room.occ.standing(rm.id, i, j)) w = { x: rm.x0 + (i + 0.5) * G.SQ, y: rm.y0 + (j + 0.5) * G.SQ };
-  return { step, layout: r.layout.things, walker: w };
+  return { step, layout: r.layout.things, walker: w, ...(pet ? { pet: { animal: pet, look: {}, asleep: false } } : {}) };
 };
 const pageOf = (theme, room = { step: STEP, layout, walker }) => {
-  const ids = [...new Set(room.layout.map((e) => e.id))];
+  const ids = [...new Set(room.layout.map((e) => e.id))].filter((id) => !cat.things[id].page);
   const pre = [`/assets/world/baked/catalog.json`, `/assets/world/baked/gorilla.json`, `/assets/world/baked/shell/${cat.shells[KIND][room.step]}.txt`, ...ids.map((id) => `/assets/world/baked/things/${id}.txt`)];
   const mods = ["scene.js", "paint.js", "grid.js", "layout.js", "walker.js", "gorilla.js"].map((f) => `<link rel="modulepreload" href="/assets/js/world/${f}">`);
-  const cfg = JSON.stringify({ kind: KIND, step: room.step, view: VIEW, layout: room.layout, walker: room.walker }).replace(/</g, "\\u003c");
+  const cfg = JSON.stringify({ kind: KIND, step: room.step, view: VIEW, layout: room.layout, walker: room.walker, pet: room.pet || null }).replace(/</g, "\\u003c");
   return `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>World test page</title>
 <link rel="stylesheet" href="/assets/css/global.css"><link rel="stylesheet" href="/assets/css/page-profile.css">
 ${pre.map((u) => `<link rel="preload" as="fetch" crossorigin href="${u}">`).join("\n")}
@@ -310,7 +310,7 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; ch
 const server = createServer(async (req, res) => {
   try {
     const u = new URL(req.url, "http://x"), p = decodeURIComponent(u.pathname);
-    if (p === "/world-gate/" || p === "/world-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageOf(u.searchParams.get("theme") === "dark" ? "dark" : "light", u.searchParams.get("room") === "default" ? { ...defaultRoom(Number(u.searchParams.get("step")) || 5), ...(u.searchParams.get("at") ? { walker: Object.fromEntries(u.searchParams.get("at").split(",").map(Number).map((v, i) => [["x", "y"][i], v])) } : {}) } : undefined)); }
+    if (p === "/world-gate/" || p === "/world-gate/index.html") { res.writeHead(200, { "content-type": TYPES[".html"] }); return res.end(pageOf(u.searchParams.get("theme") === "dark" ? "dark" : "light", u.searchParams.get("room") === "default" ? { ...defaultRoom(Number(u.searchParams.get("step")) || 5, u.searchParams.get("pet") || ""), ...(u.searchParams.get("at") ? { walker: Object.fromEntries(u.searchParams.get("at").split(",").map(Number).map((v, i) => [["x", "y"][i], v])) } : {}) } : undefined)); }
     let file = p === "/world-gate/page.js" ? join(FIXTURE, "page.js") : join(SITE, normalize(p).replace(/^(\.\.[/\\])+/, ""));
     if ((await stat(file).catch(() => null))?.isDirectory()) file = join(file, "index.html");
     const body = await readFile(file);
@@ -331,6 +331,7 @@ async function open(ctx, url, slow = true) {
   const page = await ctx.newPage();
   page.on("console", (m) => { if (m.type() === "error") errors.push(`${url}: ${m.text()}`); });
   page.on("pageerror", (e) => errors.push(`${url}: ${e.message}`));
+  page.on("response", (r) => { if (r.status() >= 400) errors.push(`${url}: ${r.status()} for ${r.url()}`); });
   if (slow) { const cdp = await ctx.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW }); }
   await page.goto(BASE + url);
   await page.waitForFunction(() => window.__world && window.__world.ready, null, { timeout: 30000 });
@@ -420,6 +421,15 @@ try {
       await page.close();
     }
     chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it, the desk's own included", counts.join(" "));
+    /* a pet, drawn by the page from its looks, in its spot */
+    {
+      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=3&pet=dog`, false);
+      await page.waitForFunction(() => window.__world.done, null, { timeout: 30000 });
+      const pet = await page.evaluate(() => { const m = window.__world.middles().find((x) => x.id === "animal-dog"); return m || null; });
+      if (SHOTS) await page.screenshot({ path: join(SHOTS, "world-pet.png") });
+      chk(pet && pet.found, "a pet is drawn by the page from its looks, and a press finds it", JSON.stringify(pet));
+      await page.close();
+    }
     /* the gorilla beside the desk, in front of it, before the study's bookcase, and behind a front wall, to see its size against the room's */
     if (SHOTS) for (const [name, at] of [["beside", "1.25,0.75"], ["front", "2.75,1.75"], ["bookcase", "-6.5,1.0"], ["wall", "2.5,3.75"]]) {
       const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=5&at=${at}`, false);

@@ -12,12 +12,14 @@ const mode = document.documentElement.getAttribute("data-theme") === "dark" ? "d
 const canvas = document.getElementById("world"), tokens = document.getElementById("world-tokens");
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+/* a pet in the room is drawn by the page (pictures.js), loaded only when one is there */
+const pictures = cfg.pet ? (await import("/assets/js/world/pictures.js")).makePictures({ tokens, step: cfg.step, petOf: cfg.pet }) : null;
 performance.mark("world:start");
 const scene = await openScene({
   canvas, tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: cfg.view, layout: cfg.layout,
   walker: cfg.walker, box: [innerWidth - 16, innerHeight - 16], mode, lazy: q.get("lazy") !== "0",
   /* under 700 px the walker's room fills the screen and the camera follows (?camera= sets it) */
-  camera: q.get("camera") || (innerWidth < 700 ? "room" : "house"),
+  camera: q.get("camera") || (innerWidth < 700 ? "room" : "house"), pictures,
 });
 performance.mark("world:painted");
 
