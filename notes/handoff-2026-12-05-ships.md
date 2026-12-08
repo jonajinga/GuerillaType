@@ -4,7 +4,20 @@ Where the work stands on the evening of December 5, 2026. It sits beside the Qua
 
 The owner is away until the morning of December 6 and accepted all recommendations in advance ("I will accept all of your recommendations going forward"). Choices made in their place are listed under "Decided while the owner was away".
 
-## Where it stops: the evening of December 7, 2026
+## Where it stands: December 8, 2026
+
+- **Live:** 343, the results card's chart, Compared with you and Replay in their sections (a6c07f6ce).
+- **Shipping:** 344, the service mark and the XP compass (task/service-mark, merged with main; gates running). The Quarters session ships 345 (order 373) only after this session says 344 is live.
+- **Achievements mark:** the owner wants a custom mark in place of the stock award icon in the earned row. A board of five candidates is being drawn on art/honor-mark (worktree gt-art-honor): a medal with a star, with a G, with the gorilla face (the owner's request), a star medal, and a brass rosette, all from the honors board's medals (origin/art/ranks-board, art/ranks/board). It ships with the earned tallies.
+- **The order of the work, as the owner set it on December 8:**
+  1. The earned tallies (plans/earned-tallies.md) with the achievements mark.
+  2. The Pay book and the Service book (board first).
+  3. Missions on the card (plans/missions-on-card.md, board first).
+  4. **Achievement families with ladders** (plans/achievements.md, phase 3), then **ribbons and medals** (plans/ranks-and-honors.md, phase 5), moved ahead of live help by the owner ("yes do that"). The earned row's medal can then open the families and the medals earned.
+  5. Live help (plans/live-help.md, L1 to L5).
+  6. The declutter with the tooltip rule (task/declutter-site, task/declutter-lib).
+
+## Where it stopped: the evening of December 7, 2026
 
 The owner paused all work on the evening of December 7 ("I don't want you to work anymore once your active releases are live"). The Quarters session stopped first; its unfinished Field outsides (Tent, Hut, Lodge) are on task/field-outsides, untested, with notes/handoff-2026-12-08.md on that branch.
 
