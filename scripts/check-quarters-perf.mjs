@@ -172,7 +172,7 @@ const outs = [];
 const FULLEST = { door: "door-bell", roof: "roof-gorilla", yard: "yard-bike" };
 /* the Treehouse village's and the Houseboat's outsides (the second release of outsides): the fifth step, the largest, empty and with
    the same three things placed, at night (the lamps' pools and the lit windows add the most) */
-const KIND_RUNS = [["tree", "Treehouse village"], ["boat", "Houseboat"]].flatMap(([kind, name]) => [[`${kind}-empty`, 5, {}, kind, name], [`${kind}-fullest`, 5, FULLEST, kind, name]]);
+const KIND_RUNS = [["tree", "Treehouse village"], ["boat", "Houseboat"], ["mountain", "Mountain cabin"], ["desert", "Desert outpost"]].flatMap(([kind, name]) => [[`${kind}-empty`, 5, {}, kind, name], [`${kind}-fullest`, 5, FULLEST, kind, name]]);
 for (const [what, step, places, kind, kindName] of [["hq", 5, {}], ["lodge", 4, {}], ["fullest", 3, FULLEST], ...KIND_RUNS]) for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
   const page = await ctx.newPage();

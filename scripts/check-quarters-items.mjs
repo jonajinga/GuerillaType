@@ -234,7 +234,7 @@ if (!B || !built) {
   /* Field's, the Treehouse village's and the Houseboat's new outsides (every step, with no style) draw the things of the Door, the Roof and the Yard from a chunk of its
      own, fetched once the outside is drawn: wait until each placed thing is named in the drawing */
   async function thingsDrawn(p, s, places) {
-    if (!["field", "tree", "boat"].includes(s.kind || "field") || s.style || ![1, 2, 3, 4, 5].includes(s.step)) return;
+    if (!["field", "tree", "boat", "mountain", "desert"].includes(s.kind || "field") || s.style || ![1, 2, 3, 4, 5].includes(s.step)) return;
     const ids = Object.values(places || {}).filter((id) => /^(door|roof|yard)-/.test(id) && id !== "yard-garden");
     if (!ids.length) return;
     await p.waitForFunction((ids) => { const g = document.querySelector("[data-quarters-outside-art] svg"); return !!g && ids.every((id) => g.querySelector(`[data-q-item="${id}"]`)); }, ids, { timeout: 15000 }).catch(() => {});
@@ -407,7 +407,7 @@ if (!B || !built) {
      for the contact sheet. */
   mkdirSync(LOGS, { recursive: true });
   const shots = {};
-  const OTHER_KIND = Q.KINDS.find((k) => k.id === "mountain" && !k.earn).id; // a kind that still has today's outside
+  const OTHER_KIND = Q.KINDS.find((k) => k.id === "lighthouse" && !k.earn).id; // a kind that still has today's outside
   const canon = (id) => {
     const place = BYID[id].place, inside = INSIDE.includes(place);
     /* Outside, Field headquarters (release 335), which draws the things of the Door, the Roof and the Yard itself, standing
