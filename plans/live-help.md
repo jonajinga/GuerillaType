@@ -35,8 +35,16 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 4. **The founder's look.** The founder's avatar and handle, with a "Founder" mark beside the handle. The mark is the site's own drawing or a Lucide icon, never an emoji.
 5. **Safety.** The founder can end a conversation and block a visitor from the desk. The same caps and abuse check apply.
 
-## Open questions for the owner
+## Decided on December 8, 2026
 
-- The founder's handle: what it is. It is entered at the desk, not written here.
-- How long chat records are kept (I recommend 30 days, then deleted).
-- Where the chat box lives at first (I recommend the guide page and the help page, then wider once it proves itself).
+- The founder's handle is entered at the desk and kept in the account service.
+- Chat records are kept 30 days, then deleted.
+- The way in is a subtle floating button at the bottom right of the screen: the gorilla head logo. It opens a small chat panel. A design board comes first: the button at rest, with the founder online, with an unread reply, the open panel (Ask the guide, an answer with its sources, the hand-over, Talk with the founder), on desktop and phone, in both themes.
+
+## Proposed with the design board, for the owner's approval
+
+- The button hides during a run and on the typing page while the typing area has focus, so it never sits over the words or the keyboard.
+- The mascot rule holds: the head's ink and paper follow the theme. A small dot shows when the founder is online.
+- On phones it sits above the screen's safe area and never covers a page's own buttons.
+- Settings turns it off; the keyboard reaches it; its name is read aloud; it does not move for people who ask for reduced motion.
+- It adds one control to every page, so each page's calm ceiling would rise by one. Ceilings only go down without the owner's approval, so this needs it.
