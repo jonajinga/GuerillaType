@@ -33,7 +33,7 @@
 .totals__hist{grid-template-columns:repeat(var(--n, 16),1fr);gap:4px}
 .totals__hist[data-hist="acc"]{--n:11}
 .totals__axis{display:flex;justify-content:space-between;max-width:none;margin:0;padding:0 2px;font-size:var(--fs-200);color:var(--fg-2)}
-.totals__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:var(--space-5)}
+.totals__grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr));gap:var(--space-5)}
 /* Each list keeps room for its most rows: the top six and Other. */
 /* On the page's own paper, so the room kept for a short list does not
    show as an empty card. */
