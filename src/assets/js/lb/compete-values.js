@@ -8,7 +8,7 @@
    rows stays in src/_data/navigation.js and nothing is named twice:
 
    - a row to one board (/leaderboards/?board=<id>): your place on it,
-     "41st", on a daily board "14th of 64", or "Not entered";
+     "41st", on a daily board "14th/64" (spoken "14th of 64"), or "Not entered";
    - the row to the leaderboards as a whole (/leaderboards/): your best
      place and its board, "14th, Daily", or nothing;
    - the row to a daily ranked run (/practice/?ranked=daily): how long
@@ -37,6 +37,7 @@ import { BOARD_ORDER, boardName, isBoard, ordinal, resetText, todayUtc } from ".
 import { boardFor, boardSpec } from "../engine/ranked.js";
 import { rowText } from "./hour.js";
 import { todayIso } from "../util/format.js";
+import { setCount } from "../util/count.js";
 import { SPAR_NAME, practicedToday } from "../social/rival.js";
 import { teamRowText } from "../social/teams.js";
 
@@ -108,8 +109,8 @@ function paintHour(list) {
   for (const slot of list) set(slot, text);
 }
 
-function set(slot, text) {
-  slot.textContent = text || "";
+function set(slot, text, words) {
+  if (text && words) setCount(slot, text, words); else slot.textContent = text || "";
   slot.hidden = !text;
 }
 
@@ -186,7 +187,12 @@ async function paint() {
   for (const { slot, w } of rows) {
     if (w.kind === "place") {
       const p = got[w.board];
-      set(slot, !p ? "" : p.rank == null ? "Not entered" : isDaily(w.board) && p.total ? `${ordinal(p.rank)} of ${p.total.toLocaleString("en-US")}` : ordinal(p.rank));
+      if (p && p.rank != null && isDaily(w.board) && p.total) {
+        const total = p.total.toLocaleString("en-US");
+        set(slot, `${ordinal(p.rank)}/${total}`, `${ordinal(p.rank)} of ${total}`);
+      } else {
+        set(slot, !p ? "" : p.rank == null ? "Not entered" : ordinal(p.rank));
+      }
     } else if (w.kind === "best") {
       let best = null;
       for (const b of BOARD_ORDER.map(resolve)) {

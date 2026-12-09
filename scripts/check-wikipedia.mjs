@@ -551,12 +551,13 @@ async function browserHalf() {
     const rd = await page.evaluate(() => ({
       ch: document.querySelector(".reader__chapter-pick select").value,
       here: (() => { const h = document.querySelector(".reader__here"); if (!h) return ""; const c = h.cloneNode(true); c.querySelectorAll("[data-hl-ui]").forEach((x) => x.remove()); return c.textContent; })(),
-      prog: (document.querySelector("[data-wiki-progress]") || {}).textContent || "",
+      prog: (document.querySelector("[data-wiki-progress] [data-wiki-said]") || {}).textContent || "",
+      progShown: (document.querySelector("[data-wiki-progress] [aria-hidden]") || {}).textContent || "",
       cont: (document.querySelector("[data-wiki-continue]") || {}).getAttribute && document.querySelector("[data-wiki-continue]").getAttribute("href"),
       type: document.querySelector(".reader__type").getAttribute("href"),
     }));
     chk(rd.ch === "1" && rd.here && want.startsWith(rd.here), "the reader, from Recent articles: at that page, the word where typing stopped marked", JSON.stringify(rd));
-    chk(/^Typing: page 2 of \d+, \d+% typed\.$/.test(rd.prog) && rd.cont === `/practice/?book=${enc}`, "it says how far typing has come, with Continue typing", rd.prog);
+    chk(/^Typing: page 2 of \d+, \d+% typed\.$/.test(rd.prog) && /^Page 2\/\d+ · \d+% typed$/.test(rd.progShown) && rd.cont === `/practice/?book=${enc}`, "it says how far typing has come, with Continue typing", rd.prog);
     const tu = new URL(rd.type, BASE);
     chk(tu.searchParams.get("ch") === "1" && tu.searchParams.get("page") === "0" && tu.searchParams.get("at") === String(lead), "Type this article types from that very character", rd.type);
     /* Type this article is a row of More (the owner's request of 22 November 2026). */

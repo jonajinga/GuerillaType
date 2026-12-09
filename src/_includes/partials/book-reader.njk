@@ -279,6 +279,11 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
   {%- endif %}
 </details>
+<script>{#- A book with a place kept shows its chapters open from the first paint:
+   opened later, by the script below, the list pushed the reading column down
+   the page (the alignment gate's shift on a book already begun). This reads
+   the saved place the same way, in a few lines, and nothing else. #}
+(function(){try{var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=Array.isArray(ps)&&(ps.find(function(x){return x&&x.id===id})||ps[0]);if(!p)return;var s="{{ book.slug }}",r=p.resume||{},k,go=false;for(k in r)if(k.indexOf("b:"+s+":")===0)go=true;var b=p.bookProgress&&p.bookProgress[s];if(b&&b.typed&&Object.keys(b.typed).length)go=true;if(go)document.getElementById("book-chapters").open=true}catch(e){}})();</script>
 {%- endif %}
 
 <div class="book-reader" data-book="{{ book.slug }}">
@@ -317,7 +322,8 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       {%- set firstPages = book | bookFirstPageCount %}
       <div class="book-reader__pager">
         <button type="button" class="btn btn--icon" id="book-prev-page" aria-label="Previous page" data-tip="Previous page" disabled>{% inlineSvg "chevron-left" %}</button>
-        <span class="book-reader__page" id="book-page-label">Page 1 of {{ firstPages }}</span>
+        {#- "1/18" to see, "Page 1 of 18" for a screen reader (the card rules of 9 December 2026). -#}
+        <span class="book-reader__page"><span aria-hidden="true" id="book-page-short">1/{{ firstPages }}</span><span class="visually-hidden" id="book-page-label">Page 1 of {{ firstPages }}</span></span>
         <button type="button" class="btn btn--icon" id="book-next-page" aria-label="Next page" data-tip="Next page"{% if book.chapters.length == 1 and firstPages == 1 %} disabled{% endif %}>{% inlineSvg "chevron-right" %}</button>
       </div>
     </nav>
@@ -344,7 +350,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
 {# Similar books, stories or speeches (scripts/lib/similar.mjs): picked
    when the site is built, from what the site knows of each text (its
    author, subjects, genre, years and length), never from what anyone
-   reads. Each row says the reason that counted most. A cover opens
+   reads. Each row's tooltip says the reason that counted most. A cover opens
    larger on a click (util/picture-viewer.js). #}
 {% if held.similar and book.similar and book.similar.length %}
 {%- set simList = "stories" if book.kind == "story" else ("" if book.kind == "speech" else "library") %}
@@ -360,7 +366,12 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
       {%- if simList %}{% set ocv = o | cover %}{% if ocv %}<span class="lib-item__cover similar__cover" data-cover="{{ ("book:" if simList == "library" else "story:") + o.slug }}"><img src="{{ ocv.avif }}" alt="" width="32" height="48" loading="lazy" decoding="async"></span>{% else %}<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>{% endif %}{% endif %}
       <div class="lib-item__main">
         <a class="lib-item__title" href="{{ o.permalink }}">{{ o.title }}</a>
-        <p class="lib-item__line">{{ o.author }}{% if oy %} · {% if oy < 0 %}{{ -oy }} BC{% else %}{{ oy }}{% endif %}{% endif %}{% if o.why %} · {{ o.why }}{% endif %}</p>
+        {#- The author and the year, the author left out when it is this
+            text's own; the reason it was picked is a tooltip, and words
+            for a screen reader (the card rules of 9 December 2026: it
+            was the same words on every row). -#}
+        {%- set oyText %}{% if oy %}{% if oy < 0 %}{{ -oy }} BC{% else %}{{ oy }}{% endif %}{% endif %}{% endset %}
+        <p class="lib-item__line"{% if o.why %} data-tip="{{ o.why }}" data-tip-touch data-tip-quiet{% endif %}>{% if o.author != book.author %}{{ o.author }}{% if oyText %} · {% endif %}{% endif %}{{ oyText }}{% if o.why %}<span class="visually-hidden">. {{ o.why }}</span>{% endif %}</p>
       </div>
     </li>
     {%- endfor %}
@@ -488,6 +499,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   const chSel = document.getElementById("book-chapter-select");
   fillChapterSelect(chSel, CHAPTERS, {{ "true" if oneOrParts else "false" }});
   const pageLabel = document.getElementById("book-page-label");
+  const pageShort = document.getElementById("book-page-short");
   const content = document.getElementById("book-page-content");
   const prevBtn = document.getElementById("book-prev-page");
   const nextBtn = document.getElementById("book-next-page");
@@ -577,6 +589,7 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
     if (pageIx >= pages) pageIx = pages - 1;
     if (pageIx < 0) pageIx = 0;
     pageLabel.textContent = `Page ${pageIx + 1} of ${pages}`;
+    if (pageShort) pageShort.textContent = `${pageIx + 1}/${pages}`;
     prevBtn.disabled = (chapterIx === 0 && pageIx === 0);
     nextBtn.disabled = (chapterIx === CHAPTERS.length - 1 && pageIx === pages - 1);
     progressEl.textContent = `${totalProgress()}%`;

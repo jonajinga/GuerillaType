@@ -1,64 +1,29 @@
-/* The achievements report (plans/quiet.md, T3 and T4): how many are
-   earned, the three nearest goals with a bar each, then the groups, one
-   row each, which open their badges. An earned badge is drawn in the one
-   medal color (--warn, the brass of the palette).
+/* The achievements report (plans/quiet.md, T3 and T4; plans/achievements.md,
+   phase 3; the owner's decisions of December 9, 2026): how many are
+   earned, the three nearest goals with a bar each, then eleven families,
+   one row each, closed until opened. A family holds ladder cards (one
+   card for the tiers of one measure, with the highest tier reached, the
+   next named and a bar) and its single achievements as compact rows.
+   An earned mark is drawn in the one medal color (--warn, the brass of
+   the palette). The page is quiet (the owner, December 9, 2026): a ladder
+   card is three lines, a single is one, a count is written "4/15", and
+   the date and the full condition are in a tooltip; a screen reader
+   reads the same in words ("4 of 15 tiers earned", "Not earned yet").
 
    The catalog is engine/achievements.js: names, conditions and groups
-   are its data, and nothing here decides what is earned. What this file
-   adds is how far along a countable badge is (a ladder: speed, runs,
-   streak, level, characters, hours), read from the same figures the
-   catalog's own tests read, and the drawing each group's badges carry.
+   are its data, and nothing here decides what is earned. Which family a
+   group is in, and which ids are the tiers of one ladder, is
+   engine/achievement-families.js. What this file adds is the drawing.
 
-   groupsOf() and nearest() are pure, so a gate can test them in node. */
+   shownTo() and groupsOf() are pure, so a gate can test them in node. */
 
 import { htmlEscape } from "../util/dom.js";
-import { inUnit, floorValue, ruleText } from "../util/speed-unit.js";
+import { inUnit, floorValue, ruleValue, unitDecimals } from "../util/speed-unit.js";
 import { statsIcon } from "./icons.js";
-import { longestStreak } from "./summary-view.js";
-import { earnedCount } from "../engine/achievements.js";
+import { earnedCount, byId } from "../engine/achievements.js";
+import { familiesOf, nearestTiers, FIRST_GOALS, ladderOfId, tierMark, tierValue as tierGoalValue } from "../engine/achievement-families.js";
+import { tierLabel, tierGoal } from "../engine/achievement-tiers.js";
 
-const GLYPH = {
-  "First steps": "footprints", Speed: "gauge", Accuracy: "crosshair", Volume: "layers",
-  "Time invested": "hourglass", Levels: "chevrons-up", Streaks: "flame", Lessons: "graduation-cap",
-  Modes: "sliders-horizontal", Challenges: "swords", Drills: "dumbbell", Bests: "ribbon",
-  Special: "sparkles", Recovery: "undo-2", "Time of day": "sun-moon", Endurance: "timer",
-  Practice: "target", Library: "book-open", Variety: "shuffle", Time: "clock",
-  Rituals: "coffee", Mastery: "crown", Growth: "sprout", Games: "gamepad-2",
-  /* The groups of November 22, 2026. Growth's one badge joined
-     Recovery then; its icon stays for a profile's old copy of the page. */
-  Consistency: "scale", "Collections and pins": "pin", "Course stages": "flag", "Kinds of typing": "blocks",
-  "More modes": "puzzle", "Languages and layouts": "keyboard", "Rules and modifiers": "wand-sparkles", Ranked: "trophy",
-  "Catch the Word": "arrow-down-to-line", "Typing Race": "car", "Boss Battle": "castle", "Punctuation Storm": "cloud-lightning", "Star Shooter": "rocket", "Word Stack": "layers", "Word Snake": "worm", "Typing Golf": "flag",
-  /* Release 127: Skyline Guard. Word Stack and Word Snake were retired
-     then; their groups show only to a profile that holds one of theirs. */
-  "Skyline Guard": "building-2",
-  /* Ciphers (plans/guerrilla-theme.md, item 9). */
-  Ciphers: "key-round",
-};
-const CHARS = { "first-1k-chars": 1e3, "ten-k-chars": 1e4, "fifty-k-chars": 5e4, "hundred-k-chars": 1e5, "half-million-chars": 5e5, "million-chars": 1e6, "vol-1k": 1e3, "vol-10k": 1e4, "vol-100k": 1e5, "vol-1m": 1e6, "chars-2m": 2e6, "chars-5m": 5e6, "chars-10m": 1e7, "five-million-chars": 5e6, "ten-million-chars": 1e7, "chars-25m": 2.5e7, "chars-50m": 5e7 };
-const HOURS = { "time-30min": 0.5, "time-2h": 2, "time-10h": 10, "time-50h": 50, "time-1h": 1, "time-5h": 5, "time-25h": 25, "time-100h": 100, "time-500h": 500, "hours-10": 10, "hours-50": 50, "hours-100": 100, "time-250h": 250, "time-1000h": 1000 };
-const short = (n) => (n >= 1e6 ? `${n / 1e6}M` : n >= 1000 ? `${n / 1000}k` : String(n));
-
-/* What a countable badge counts: { ladder, need, done, unit, mark }, or
-   null for a badge that is earned in one stroke. */
-export function ladderOf(a, profile) {
-  const p = profile || {};
-  const lt = p.lifetime || {};
-  let m;
-  if ((m = /^wpm-(\d+)$/.exec(a.id))) return { ladder: "wpm", need: +m[1], done: Number(lt.bestTestWpm) || 0, unit: "wpm", mark: m[1] };
-  if ((m = /^sessions-(\d+)$/.exec(a.id))) return { ladder: "runs", need: +m[1], done: Number(lt.sessions) || 0, unit: "runs", mark: short(+m[1]) };
-  if ((m = /^streak-(\d+)$/.exec(a.id))) return { ladder: "streak", need: +m[1], done: longestStreak(p), unit: "days", mark: m[1] };
-  if ((m = /^level-(\d+)$/.exec(a.id))) return { ladder: "level", need: +m[1], done: Number(p.skill && p.skill.peak) || 0, unit: "levels", mark: m[1] };
-  if (CHARS[a.id]) return { ladder: "chars", need: CHARS[a.id], done: Number(lt.chars) || 0, unit: "characters", mark: short(CHARS[a.id]) };
-  if (HOURS[a.id]) return { ladder: "hours", need: HOURS[a.id], done: Math.floor(((Number(lt.totalMs) || 0) / 3600000) * 10) / 10, unit: "hours", mark: null };
-  if ((m = /^acc-(90|95|98|99|100)$/.exec(a.id))) return { ladder: null, need: null, done: null, unit: null, mark: m[1] };
-  return null;
-}
-
-/* The catalog as groups, in the catalog's order: each
-   { name, glyph, earned, total, items }, an item being
-   { a, earned, at, step }. Earned badges come first, in the order they
-   were earned; then the rest, the steps of a ladder by their size. */
 /* What one profile is shown: every achievement it can earn, and those
    of a retired game (engine/achievements.js, `retired`) only when it
    holds them, so a retired game's group appears only to a profile that
@@ -67,101 +32,190 @@ export const shownTo = (catalog, profile) => {
   const have = new Set((profile && profile.achievements) || []);
   return catalog.filter((a) => !a.retired || have.has(a.id));
 };
+
+/* The catalog as its old groups, in the catalog's order: each
+   { name, earned, total }. The page shows families now; a group is the
+   small word on a card. */
 export function groupsOf(catalog, profile) {
   const have = new Set((profile && profile.achievements) || []);
-  const dates = (profile && profile.achievementDates) || {};
   const order = [];
   const map = new Map();
-  shownTo(catalog, profile).forEach((a, i) => {
+  shownTo(catalog, profile).forEach((a) => {
     if (!map.has(a.group)) { map.set(a.group, []); order.push(a.group); }
-    map.get(a.group).push({ a, i, earned: have.has(a.id), at: typeof dates[a.id] === "string" ? dates[a.id] : "", step: ladderOf(a, profile) });
+    map.get(a.group).push(a);
   });
-  return order.map((name) => {
-    const all = map.get(name);
-    const on = all.filter((x) => x.earned).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : x.i - y.i));
-    const size = (x) => (x.step && x.step.need != null ? x.step.need : Infinity);
-    const off = all.filter((x) => !x.earned).sort((x, y) => size(x) - size(y) || x.i - y.i);
-    return { name, glyph: GLYPH[name] || "medal", earned: on.length, total: all.length, items: [...on, ...off] };
-  });
+  return order.map((name) => ({ name, earned: map.get(name).filter((a) => have.has(a.id)).length, total: map.get(name).length }));
 }
 
-/* The three nearest goals: the next step of each ladder, the closest
-   first. */
-export function nearest(catalog, profile, max = 3) {
-  const have = new Set((profile && profile.achievements) || []);
-  const next = new Map();
-  for (const a of catalog) {
-    if (have.has(a.id) || a.retired) continue;
-    const s = ladderOf(a, profile);
-    if (!s || !s.ladder || !(s.need > 0) || s.done >= s.need) continue;
-    const cur = next.get(s.ladder);
-    if (!cur || s.need < cur.step.need) next.set(s.ladder, { a, step: s });
+const fmt = (n) => Number(n).toLocaleString("en-US");
+/* A figure toward a figure: "68/70", in the reader's unit for a speed
+   (rounded down, never up, so it never reads as reached before it is,
+   release 243), and the same in words for a screen reader. */
+const compact = (n) => (n >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${+(n / 1e3).toFixed(1)}k` : fmt(n));
+function figures(ladder, done, need, UNIT) {
+  if (ladder.unit === "wpm") {
+    const d = floorValue(done, UNIT, unitDecimals(UNIT)), n = ruleValue(need, UNIT);
+    return { vis: `${d}/${n}`, said: `${d} of ${n} ${UNIT}` };
   }
-  return [...next.values()].sort((x, y) => y.step.done / y.step.need - x.step.done / x.step.need).slice(0, max);
+  return { vis: `${compact(done)}/${compact(need)}`, said: `${fmt(done)} of ${fmt(need)} ${ladder.unit}` };
+}
+const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
+const meter = (share, min = 2, extra = "") => `<span class="ach-meter${extra}" aria-hidden="true"><span style="width:${Math.max(min, Math.min(100, share * 100)).toFixed(1)}%"></span></span>`;
+/* A count as drawn ("4/15") and as read ("4 of 15 tiers earned"). */
+const count = (n, m, said) => `<span class="ach__count"><span aria-hidden="true">${n}/${m}</span><span class="visually-hidden">${htmlEscape(said)}</span></span>`;
+/* The words a tooltip and a screen reader share. */
+const tip = (text) => ` tabindex="0" data-tip="${htmlEscape(text)}"`;
+
+/* A family that is open is remembered in this browser, like a choice
+   of tab: a convenience, so the page draws as it was with no storage. */
+const OPEN_KEY = "tt:ach-open";
+const readOpen = () => { try { const v = JSON.parse(localStorage.getItem(OPEN_KEY) || "[]"); return Array.isArray(v) ? v.filter((x) => typeof x === "string") : []; } catch { return []; } };
+const writeOpen = (list) => { try { localStorage.setItem(OPEN_KEY, JSON.stringify(list)); } catch { /* not kept */ } };
+
+/* The tiers as marks: a labeled dot for each of eight or fewer, with
+   the state said in words a screen reader hears; a strip of segments
+   above that, whose state the tooltip and the hidden words give. */
+function tierMarks(c, UNIT) {
+  if (c.tiers.length <= 8) {
+    return `<ol class="tiers tiers--dots">${c.tiers.map((t, i) => `<li class="tm tm--dot${t.earned ? " tm--on" : ""}${i === c.next ? " tm--next" : ""}"><i aria-hidden="true"></i><span><span aria-hidden="true">${htmlEscape(t.mark)}</span><span class="visually-hidden">${htmlEscape(tierLabel(c.ladder, t.a, UNIT))}: ${t.earned ? "earned" : i === c.next ? "next" : "not earned"}</span></span></li>`).join("")}</ol>`;
+  }
+  return `<ol class="tiers tiers--seg" aria-hidden="true">${c.tiers.map((t, i) => `<li class="tm tm--seg${t.earned ? " tm--on" : ""}${i === c.next ? " tm--next" : ""}"></li>`).join("")}</ol>`;
 }
 
-function medal(item, glyph, tag = "span") {
-  const mark = item.step && item.step.mark ? `<span class="ach__mark">${htmlEscape(item.step.mark)}</span>` : statsIcon(glyph);
-  return `<${tag} class="ach__medal" aria-hidden="true">${mark}</${tag}>`;
+/* A ladder card, three lines: its name and count; its tier marks; the
+   next tier and its figures. The date reached and the condition are
+   in the tooltip of the first line. */
+function ladderCard(c, UNIT) {
+  const { ladder, tiers, hi, next } = c;
+  const top = hi >= 0 ? tiers[hi] : null;
+  const next1 = next >= 0 ? tiers[next] : null;
+  let said;
+  if (top) {
+    const label = tierLabel(ladder, top.a, UNIT), date = top.at ? when(top.at) : "";
+    said = date ? `Reached ${label} on ${date}.` : `Reached ${label} earlier.`;
+  } else said = "Not started.";
+  const cond = next1 ? ` Next: ${inUnit(next1.a.desc, UNIT)}` : " Every tier earned.";
+  let nextLine;
+  if (!next1) nextLine = `<div class="lad__next"><span class="lad__nexttext">Every tier earned</span></div>`;
+  else {
+    const label = tierLabel(ladder, next1.a, UNIT);
+    if (c.figure != null && next1.value > 0) {
+      const f = figures(ladder, c.figure, next1.value, UNIT);
+      nextLine = `<div class="lad__next"><span class="lad__nexttext">Next: ${htmlEscape(label)}</span><span class="ach__count"><span aria-hidden="true">${htmlEscape(f.vis)}</span><span class="visually-hidden">${htmlEscape(f.said)}</span></span></div>${meter(c.figure / next1.value, c.figure > 0 ? 2 : 0)}`;
+    } else nextLine = `<div class="lad__next"><span class="lad__nexttext">Next: ${htmlEscape(label)}</span></div>`;
+  }
+  return `<li class="lad${c.done ? " lad--on" : ""}" data-ladder="${htmlEscape(ladder.key)}">
+    <div class="lad__head"${tip(`${said}${cond}`)}><span class="ach__name">${htmlEscape(ladder.title)}</span>${count(c.done, tiers.length, `${c.done} of ${tiers.length} tiers earned. ${said}`)}<span class="lad__ribbon" data-slot="ribbon"></span></div>
+    ${tierMarks(c, UNIT)}
+    ${nextLine}
+  </li>`;
 }
-/* A best speed toward a speed to reach: rounded down, never up, so it
-   never reads as reached before it is (release 243); the speed to
-   reach is a rule's. */
-const count = (n, unit, UNIT) => (unit === "wpm" ? floorValue(n, UNIT) : n.toLocaleString("en-US"));
-const total = (n, unit, UNIT) => (unit === "wpm" ? ruleText(n, UNIT) : `${n.toLocaleString("en-US")} ${unit}`);
+
+/* A single, one line: the mark, the name, and nothing more; its date
+   and what it asks for are in the tooltip. */
+function singleRow(s, UNIT) {
+  const a = s.a;
+  const date = s.earned && s.at ? when(s.at) : "";
+  const state = s.earned ? (date ? `Earned ${date}.` : "Earned earlier.") : "Not earned yet.";
+  const desc = inUnit(a.desc, UNIT);
+  return `<li class="ach ${s.earned ? "ach--earned" : "ach--locked"}" data-id="${htmlEscape(a.id)}"${tip(`${state} ${desc}`)}>
+    <span class="ach__medal ach__medal--sm ${s.earned ? "ach__medal--on" : "ach__medal--off"}" aria-hidden="true">${s.earned ? statsIcon("check") : '<i class="ring"></i>'}</span>
+    <span class="ach__name">${htmlEscape(inUnit(a.name, UNIT))}</span><span class="visually-hidden">. ${htmlEscape(state)} ${htmlEscape(desc)}</span></li>`;
+}
+
+/* Hidden achievements not yet earned are one line with the count left:
+   neither a name nor what one asks for is drawn, anywhere (no id
+   either). */
+function hiddenLine(n) {
+  const words = "Not earned yet. None says what it asks for until you earn it.";
+  return `<li class="ach ach--locked ach--hidden"${tip(words)}><span class="ach__medal ach__medal--sm ach__medal--off" aria-hidden="true">${statsIcon("eye-off")}</span><span class="ach__name">${n === 1 ? "1 hidden left" : `${n} hidden left`}</span><span class="visually-hidden">. ${n === 1 ? "One hidden achievement not earned yet" : `${n} hidden achievements not earned yet`}. ${words}</span></li>`;
+}
+
+/* The singles not earned yet, folded into one row, "15 to earn", that
+   opens to the list (the hidden line is last in it), so an open family
+   shows its ladders and what is earned and stays short. With none to
+   earn but the hidden, the hidden line stands alone. */
+function foldLine(waiting, hidden, UNIT) {
+  if (!waiting.length) return hidden ? hiddenLine(hidden) : "";
+  return `<li class="ach-fold"><details class="ach-fold__box">
+    <summary class="ach ach--locked ach-fold__row"><span class="ach__medal ach__medal--sm ach__medal--off" aria-hidden="true">${statsIcon("chevron-down")}</span><span class="ach__name">${waiting.length} to earn</span></summary>
+    <ul class="ach-list ach-list--in">${waiting.map((s) => singleRow(s, UNIT)).join("")}${hidden ? hiddenLine(hidden) : ""}</ul>
+  </details></li>`;
+}
+
+/* A family row, its summary the disclosure's button. The right end of
+   the row (`fam__ribbon`) and the card's top right (`lad__ribbon`) are
+   kept free for the ribbons to come; nothing is drawn in them. */
+function familyRow(f, open, UNIT) {
+  const shown = f.singles.filter((s) => !(s.secret && !s.earned));
+  const earnedSingles = shown.filter((s) => s.earned).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
+  const waiting = shown.filter((s) => !s.earned);
+  const hasCards = f.cards.length > 0;
+  return `<details class="ach-group fam" data-family="${htmlEscape(f.id)}"${open ? " open" : ""}>
+    <summary class="ach-group__row fam__row">
+      <span class="ach__medal ${f.earned ? "ach__medal--on" : "ach__medal--off"}" aria-hidden="true">${statsIcon(f.icon)}</span>
+      <span class="ach-group__name"><span class="fam__line"><span class="ach__name">${htmlEscape(f.name)}</span>${count(f.earned, f.total, `${f.earned} of ${f.total} earned`)}</span>${meter(f.total ? f.earned / f.total : 0, f.earned ? 2 : 0, " fam__meter")}</span>
+      <span class="fam__ribbon" data-slot="ribbon"></span>
+      <span class="ach-group__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span>
+    </summary>
+    <div class="fam__body">
+      ${hasCards ? `<ul class="lad-grid">${f.cards.map((c) => ladderCard(c, UNIT)).join("")}</ul>` : ""}
+      ${earnedSingles.length || waiting.length || f.hidden ? `<ul class="ach-list">${earnedSingles.map((s) => singleRow(s, UNIT)).join("")}${foldLine(waiting, f.hidden, UNIT)}</ul>` : ""}
+    </div>
+  </details>`;
+}
 
 /* Draw the report. `els` are its places in the page. */
 export function renderAchievements(els, all, profile, UNIT) {
   const catalog = shownTo(all, profile);
-  const groups = groupsOf(catalog, profile);
+  const families = familiesOf(catalog, profile);
   /* The count the results card's Earned section shows too (release 346;
      engine/achievements.js, earnedCount). */
   const earned = earnedCount(catalog, profile);
   if (els.count) els.count.innerHTML = `<strong>${earned}</strong> of ${catalog.length} earned`;
   if (els.bar) els.bar.style.width = `${catalog.length ? (earned / catalog.length) * 100 : 0}%`;
-  if (els.groups) els.groups.textContent = `${groups.length} groups`;
 
-  const next = nearest(catalog, profile);
+  /* The nearest goals; until something is earned, the first three, a
+     fixed list. */
+  let rows;
+  if (earned === 0) {
+    rows = FIRST_GOALS.map((id) => {
+      const a = byId(id), hit = ladderOfId(id);
+      if (!a || !hit) return null;
+      const t = hit.ladder.ids.indexOf(id), v = hit.ladder.measure ? Number(tierGoalValue(hit.ladder, id)) : 0;
+      const f = v > 0 ? figures(hit.ladder, 0, v, UNIT) : null;
+      return { id, mark: tierMark(hit.ladder, id, t), name: hit.ladder.measure ? tierGoal(hit.ladder, a, UNIT) : inUnit(a.name, UNIT), fig: f, share: 0 };
+    }).filter(Boolean);
+  } else {
+    rows = nearestTiers(catalog, profile).map(({ card, tier, share }) => ({
+      id: tier.a.id, mark: tier.mark, name: tierGoal(card.ladder, tier.a, UNIT), fig: figures(card.ladder, card.figure, tier.value, UNIT), share,
+    }));
+  }
   if (els.next) {
     const sec = els.next.closest(".stats-section");
-    if (sec) sec.hidden = !next.length;
-    els.next.innerHTML = next.map(({ a, step }) => `
-      <li class="ach-next__row" data-id="${htmlEscape(a.id)}">
-        ${medal({ step }, GLYPH[a.group] || "medal")}
+    if (sec) sec.hidden = !rows.length;
+    els.next.innerHTML = rows.map((r) => `
+      <li class="ach-next__row" data-id="${htmlEscape(r.id)}">
         <span class="ach-next__body">
-          <span class="ach__name">${htmlEscape(inUnit(a.name, UNIT))}</span>
-          <span class="ach__desc">${count(step.done, step.unit, UNIT)} of ${total(step.need, step.unit, UNIT)}</span>
-          <span class="ach-meter" aria-hidden="true"><span style="width:${Math.max(2, Math.min(100, (step.done / step.need) * 100)).toFixed(1)}%"></span></span>
+          <span class="ach-next__line"><span class="ach__name">${htmlEscape(r.name)}</span>${r.fig ? `<span class="ach__count"><span aria-hidden="true">${htmlEscape(r.fig.vis)}</span><span class="visually-hidden">${htmlEscape(r.fig.said)}</span></span>` : ""}</span>
+          ${r.fig ? meter(r.share, r.share > 0 ? 2 : 0) : ""}
         </span>
       </li>`).join("");
   }
 
-  const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
-  els.grid.innerHTML = groups.map((g) => {
-    /* On the row: the last three earned, then what comes next, five in all. */
-    const on = g.items.filter((x) => x.earned).slice(-3);
-    const peek = [...on, ...g.items.filter((x) => !x.earned).slice(0, 5 - on.length)];
-    return `
-    <details class="ach-group" data-group="${htmlEscape(g.name)}">
-      <summary class="ach-group__row">
-        <span class="ach-group__name">${htmlEscape(g.name)}<span class="ach-group__count">${g.earned} of ${g.total}</span></span>
-        <span class="ach-group__peek" aria-hidden="true">${peek.map((x) => `<span class="ach-peek${x.earned ? " ach-peek--earned" : ""}">${medal(x, g.glyph)}</span>`).join("")}</span>
-        <span class="ach-group__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span>
-      </summary>
-      <ul class="ach-group__list">${g.items.map((x) => {
-        const desc = inUnit(x.a.desc, UNIT);
-        const date = x.earned && x.at ? when(x.at) : "";
-        return `
-        <li class="ach ${x.earned ? "ach--earned" : "ach--locked"}" data-id="${htmlEscape(x.a.id)}">
-          ${medal(x, g.glyph)}
-          <span class="ach__body">
-            <span class="ach__name">${htmlEscape(inUnit(x.a.name, UNIT))}</span>
-            <span class="ach__desc">${htmlEscape(desc)}</span>
-            ${x.earned ? `<span class="ach__when">${date ? `Earned ${htmlEscape(date)}` : "Earned"}</span>` : ""}
-          </span>
-        </li>`;
-      }).join("")}</ul>
-    </details>`;
-  }).join("");
-  return { earned, total: catalog.length, groups: groups.length };
+  /* Open as it was: what is open on the page now, else what this
+     browser kept. */
+  const was = els.grid.querySelector(".ach-group") ? [...els.grid.querySelectorAll(".ach-group[open]")].map((d) => d.dataset.family) : readOpen();
+  els.grid.innerHTML = families.map((f) => familyRow(f, was.includes(f.id), UNIT)).join("");
+  if (!els.grid.dataset.wired) {
+    els.grid.dataset.wired = "1";
+    els.grid.addEventListener("toggle", (e) => {
+      const d = e.target;
+      if (!d || !d.matches || !d.matches(".ach-group[data-family]")) return;
+      const open = new Set(readOpen());
+      if (d.open) open.add(d.dataset.family); else open.delete(d.dataset.family);
+      writeOpen([...open]);
+    }, true);
+  }
+  return { earned, total: catalog.length, groups: families.length };
 }

@@ -14,7 +14,7 @@
    at 40 wpm, then by util/time-fill.js at the person's recent speed,
    which the page's footnote names. */
 
-import { typeTime } from "./util/time-text.js";
+import { typeTime, typeShort, typeTip, DEFAULT_WPM } from "./util/time-text.js";
 
 /* The day's entry in a month's list: { book, passage, fact, speech }. */
 export function pickOf(days, date) {
@@ -83,6 +83,9 @@ async function onThisDay(set) {
       const c = document.createElement("cite");
       c.textContent = x.title;
       len.replaceChildren(c);
+      len.classList.remove("visually-hidden");
+      const t = a.querySelector("[data-today-time]");
+      if (t) t.hidden = true;
       return;
     }
     const slug = encodeURIComponent(x.slug);
@@ -104,6 +107,17 @@ if (el) {
     time.setAttribute("data-time-chars", String(size.chars));
     time.textContent = typeTime(size.chars);
     len.replaceChildren(`${size.words} word${size.words === 1 ? "" : "s"} · `, time);
+    /* The words and the time for a screen reader; "2 min" to see, at the
+       row's end, with the sentence in a tooltip (the declutter, 9 December 2026). */
+    len.classList.add("visually-hidden");
+    const short = a.querySelector("[data-today-time]");
+    if (short) {
+      short.dataset.chars = String(size.chars);
+      short.dataset.words = String(size.words);
+      short.textContent = typeShort(size.chars, DEFAULT_WPM);
+      short.setAttribute("data-tip", `${size.words} word${size.words === 1 ? "" : "s"}. ${typeTip(size.chars, DEFAULT_WPM, null, `${DEFAULT_WPM} wpm`)}`);
+      short.hidden = false;
+    }
     line.textContent = "";
     for (const p of parts) {
       if (!p) continue;
@@ -134,7 +148,16 @@ if (el) {
       await onThisDay(set);
       el.dataset.ready = "";
       /* The person's own speed, where they have one. */
-      import("./util/time-fill.js").then((m) => m.fillTimes(el)).catch(() => {});
+      import("./util/time-fill.js").then((m) => {
+        m.fillTimes(el);
+        const sp = m.speedNow();
+        el.querySelectorAll("[data-today-time]:not([hidden])").forEach((t) => {
+          const chars = Number(t.dataset.chars) || 0;
+          t.textContent = typeShort(chars, sp.wpm);
+          const w = Number(t.dataset.words) || 0;
+          t.setAttribute("data-tip", `${w} word${w === 1 ? "" : "s"}. ${typeTip(chars, sp.wpm, null, sp.speed)}`);
+        });
+      }).catch(() => {});
     } catch { /* each row keeps its kind's list */ }
   };
   load();

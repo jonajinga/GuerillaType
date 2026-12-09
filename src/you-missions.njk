@@ -30,10 +30,9 @@
   {{ you.title("Missions", "Play", "/menu/play/", "missions-help", "How missions work", "missions") }}
 
   <section class="missions-today" aria-labelledby="missions-today-h">
-    <div class="missions-head"><h2 class="missions-today__title" id="missions-today-h">Today</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.daily | num }}</span></span></div>
+    <div class="missions-head"><h2 class="missions-today__title" id="missions-today-h">Today</h2><span class="missions-head__end"><span data-missions-swapbtn="daily"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.daily | num }}</span></span></span></div>
     <p class="missions-today__state" id="missions-today-state" data-missions-state></p>
     <ul class="missions-today__tasks" data-missions-tasks="daily" aria-labelledby="missions-today-h"></ul>
-    <div class="glist missions-swap" data-missions-swap="daily" hidden></div>
   </section>
 
   <section class="missions-campaign" aria-labelledby="missions-campaign-h">
@@ -50,7 +49,7 @@
   <div class="glist ap-rows missions-rest">
     {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "This year"]] %}
     <section class="glist__group" aria-labelledby="missions-{{ m[0] }}-h">
-      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards[m[0]] | num }}</span></span></div>
+      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2><span class="missions-head__end"><span data-missions-swapbtn="{{ m[0] }}"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards[m[0]] | num }}</span></span></span></div>
       <ul class="glist__rows" data-missions-tasks="{{ m[0] }}" aria-labelledby="missions-{{ m[0] }}-h"></ul>
       <p class="glist__footnote" data-missions-note="{{ m[0] }}"></p>
     </section>
@@ -58,9 +57,9 @@
     {#- The season's mission (release 270; M2): long, for a badge and
         not coins, in both builds. Hidden until the page writes it. -#}
     <section class="glist__group" aria-labelledby="missions-season-h" data-missions-season hidden>
-      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-season-h">This season</h2><span class="missions-reward" data-missions-badge></span></div>
+      <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-season-h">This season</h2><span class="missions-head__end"><span data-missions-season-tip></span><span class="missions-reward" data-missions-badge></span></span></div>
       <ul class="glist__rows" data-missions-tasks="season" aria-labelledby="missions-season-h"></ul>
-      <p class="glist__footnote" data-missions-season-note></p>
+      <p class="glist__footnote visually-hidden" data-missions-season-note></p>
     </section>
     <p class="glist__footnote missions-won" data-missions-won hidden></p>
     <p class="glist__footnote missions-won" data-missions-badges hidden></p>

@@ -264,8 +264,8 @@ chk(/markSvg as SITE_MARK/.test(kitSite) && !/phase0\/mark/.test(kitSite), "the 
 const qp2 = (await import("../src/assets/js/engine/trading-post.js")).importPlan({ bought: { "q:kind-tree": {}, "q:style-treehut": {} } });
 chk(qp2.spent === 150 + 50, "the Trading Post's import counts a kind and a style as spent too");
 const qpage = readFileSync(join(ROOT, "src/assets/js/pages/quarters-page.js"), "utf8");
-const dpage = readFileSync(join(ROOT, "src/assets/js/pages/depot-page.js"), "utf8");
-const dq = readFileSync(join(ROOT, "src/assets/js/pages/depot-quarters.js"), "utf8");
+const dpage = readFileSync(join(ROOT, "src/assets/js/panels/depot.js"), "utf8");
+const dq = readFileSync(join(ROOT, "src/assets/js/panels/depot-quarters.js"), "utf8");
 chk(/keptPurse\(\)/.test(qpage) && /buyQuartersHere\(`\$\{PREFIX\}step-/.test(qpage) && /buyQuartersHere\(PREFIX \+ e\.key\)/.test(dq) && !/wait for a later release/.test(qpage + dpage),
   "while the Trading Post keeps an account's coins, a step, a kind, a style and a thing are bought through the account service (Q2b)");
 /* The Depot sells everything for quarters beside the gear (the owner,

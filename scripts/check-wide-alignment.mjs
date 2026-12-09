@@ -139,11 +139,20 @@ const MEASURE = () => {
 
 const browser = await chromium.launch();
 const errors = [];
+/* The announcement's day is the first day of the first line this build
+   carries (the build drops lines that have ended), so the check never
+   depends on the day it is run. */
+let ANNOUNCE_DAY = null;
+try {
+  const html = await (await fetch(B + "/privacy/")).text();
+  const carried = JSON.parse((html.match(/<script type="?application\/json"? id="?announce-data"?>([\s\S]*?)<\/script>/) || [, "[]"])[1]);
+  if (carried.length) ANNOUNCE_DAY = carried[0].start;
+} catch (e) {}
 for (const w of WIDTHS) {
   console.log(`\n${w} px`);
   const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, deviceScaleFactor: 1 });
-  /* The announcement shows in this check, on a day it has a line. */
-  await ctx.addInitScript(() => { window.__ttAnnounce = true; window.__ttAnnounceDay = window.__ttAnnounceDay || "2026-11-30"; });
+  /* The announcement shows in this check, on the first day of the first line the build carries. */
+  await ctx.addInitScript((d) => { window.__ttAnnounce = true; if (d) window.__ttAnnounceDay = d; }, ANNOUNCE_DAY);
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(String(e).slice(0, 200)));
   for (const [name, path, opt = {}] of PAGES) {
@@ -174,7 +183,7 @@ for (const w of WIDTHS) {
         chk(near(m.annText, (m.col.left + m.col.right) / 2), `${name}: the announcement's words are centered on the column`, `words' middle ${r1(m.annText)}, column's ${r1((m.col.left + m.col.right) / 2)}`);
         chk(near(m.annClose, m.col.right), `${name}: the announcement's close mark ends on the column's right edge`, `close ${r1(m.annClose)}, column ${r1(m.col.right)}`);
       } else if (name === "home") {
-        chk(false, "home: the announcement shows for this check", "no line on 2026-11-30?");
+        chk(false, "home: the announcement shows for this check", "the build carries no announcement line");
       }
     } catch (e) {
       chk(false, `${name}: loads and measures`, String(e).split("\n")[0].slice(0, 200));

@@ -85,6 +85,14 @@ export function healthText(boss) {
   return `Health left: ${count(boss.won ? 0 : left)} of ${count(boss.health)}. The camp has done ${count(boss.damage)} damage this week.`;
 }
 
+/* "Health 2,200/6,000", what is drawn (owner, December 9, 2026). The
+   words above, damage included, are for a screen reader. */
+export function healthShort(boss) {
+  if (!boss) return "";
+  const left = Math.max(0, (Number(boss.health) || 0) - (Number(boss.damage) || 0));
+  return `Health ${count(boss.won ? 0 : left)}/${count(boss.health)}`;
+}
+
 /* The share of health left, 0 to 1, for the bar. */
 export function leftShare(boss) {
   const h = Number(boss && boss.health) || 0;

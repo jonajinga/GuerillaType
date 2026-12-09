@@ -17,6 +17,62 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 355: Quieter lists (2026-12-09)
+
+The second declutter release (plans/declutter.md, the second audit), for the Library, Learn, What's new, the Battle Plans, Privacy and the Dead Drop, under the owner's card rules and tooltip rule of December 9, 2026.
+
+- A list row's typing time is short ("2 min"), its sentence for screen readers and, with the speed, in a tooltip: `partials/time.njk` and `typeRowHtml` in `util/time-text.js`, rewritten at the person's speed by `util/time-fill.js`. A book's row drops its count of characters (the same fact as the time).
+- The list heading "Every poem" and the like is for screen readers alone; myth parts read "1/6"; a letter's row shows its year, with the date in a tooltip; a shelf whose cards share an author names it on none (`kindFronts.js`).
+- Similar: the reason is a tooltip; the author shows only when it is not the text's own.
+- Counts shown short with the words kept for screen readers: a book's pager, the reader's chapter pager, the Wikipedia reader's progress, the dictionary's Typed, the next lesson, a stage's progress, a ladder's cleared tiers, the month's goal and the year's ladders. The dictionary's best speed shows once there is one.
+- Today: the pick's time is the row's value. Lessons: the row's "Set passage" is the level's tooltip. Ranks: the level is a tooltip. Classes: "No account needed" went (the line under Sign in says it). The guide's quick start no longer asks a second time to take the tour.
+- The Wire and the Battle Plans keep one line under the title (the Assembly is the Battle Plans' last row); the Dead Drop's question is for screen readers alone; Privacy's analytics heading is "Aggregate analytics".
+- Challenges: a ladder's rule is its name's tooltip (the hidden `.challenge-row__blurb` keeps it for screen readers), and the line under the name gives only the kind, time or words the name does not already say.
+- With accounts: places on the leaderboards and public pages, and counts in camps, classes, families, reading groups and brackets, are short with words for screen readers (`util/count.js`, `setCount` and `countHtml`); the tour's step count too. Left in words: counts inside sentences ("you finished 41st of 120", a race's "2nd of 5 so far").
+- Gates moved with the words: content-style H2, library-extras D and E, course (card 10), wikipedia (progress), encyclopedia (the row's time), board C, share-copy, alignment (the contact page's question), and public-profile, most-improved, leaderboards-hub, classes, families, reading-schedules, brackets, shared-boss and tour for the short counts.
+
+## Release 354: Quieter typing and You pages (2026-12-09)
+
+The first declutter release (plans/declutter.md): the typing area and the You area. The rule: a tooltip holds detail a person may want, never something needed to act; a page keeps at most one short line of explanation; the card rules (nothing said twice in a card or row, no status sentence where a mark says it, counts as 4/15 with the full words for a screen reader, names on one line at 390 px).
+
+- Games: the hook line is a hover and focus tooltip on the tile's title (and the Play button of the newest); "Not played yet" is gone; the line shows only for a game that has a best.
+- Test rules, Modifiers, the results card: the shared sentences are one info button in the sheet's title row (`partials/tip.njk`, `util/tip-button.js`); the level notes are each row's tooltip and the live line is visually hidden unless the practice is typed at another level; "No modifiers are on." is visually hidden; the "Make it yours" invite is cut; the account card's sentence is a tooltip on its heading.
+- Missions: `taskText` now gives the short name ("Star Shooter, 2 rounds", "Type 10 minutes", at most 29 characters), `taskLong` the old wording, which is the row's tooltip, the swap window's and the guide's. Counts are "0/2" with the words (`util/short-count.js`). One shuffle button at each heading replaces the Swap mission rows. The season note is a tip beside its heading.
+- Stats: a figure's second line is its row's tooltip (`stats/quiet-subs.js`), and the empty ones ("No runs last month.", "Last month: none.") are gone; Habits, Keys and Errors findings with nothing to say are the heading's tooltip; Missed words, Personal bests, Endurance, By work and Games wait until they have data; the single "This month your runs average" sentence is cut.
+- Depot: "Gear 0/4"; the seven shelf footnotes are an info button in each shelf's toolbar. Quarters: "Hut: 0/250", the rest as a tooltip. Pay and Service keep one shorter line. You: "Optional" cut, "Suggest and vote" a tooltip, the group "Dispatches" renamed News. Settings: a row with a list keeps it at the right on one line; "8/16"; the voice hint shortened.
+- Gates: check-screen-reader section R fails a visible short count with no words for a screen reader.
+- Calm ceilings (owner approved, December 9, 2026): raised once, to what each page now measures, only where the new tips raise the count of controls in the first screen, because a tooltip target is focusable: Games, Missions, Test rules, the Settings pages (typing test, reading, sound, accessibility, plus screens tall for keyboard and accessibility) and the Stats views. 68 other ceilings went down. Written with CALM_WRITE=1 and CALM_RAISE.
+
+## Panels: four places that mount anywhere (no release number, 2026-12-09)
+
+Nothing a visitor sees changes; the four pages are byte for byte what they were, but for the build stamp.
+
+- The Supply Depot (with its Keyboards and Quarters parts), Your cache, the Trading Post and Missions are panels in `src/assets/js/panels/`, each `mount(el, opts)` with `destroy()`, ready for the sheets of GuerillaTown (plans/world-town.md, section 3).
+- `panels/host.js` is what they share: a mount on the page uses the page's own markup; a mount anywhere else copies the markup from the page once, so the template stays its one source. Every listener, timer and observer goes through a scope that `destroy()` empties, and a second mount on one element destroys the first. `opts.compact` hides the title block.
+- The page scripts are thin wrappers that read the address and pass what it means (`part`, `hash`, `focusId`); no panel reads `location.hash`.
+- `onMyOutfit` takes an optional `{ signal }`.
+- New gate `check-panels` (`npm run panels`, both builds): each panel in a `<dialog>` on a test page (scripts/fixtures/panels/page.js), its main content shown, nothing left behind after `destroy()`, mounted again and twice, each page still mounting its own panel, no console errors.
+
+## Release 353: Achievement families and ladders (2026-12-09)
+
+Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (plans/achievement-families.md).
+
+- Stats, Achievements, now shows eleven families (Speed, Accuracy, Endurance, Streaks and habits, Volume, Lessons and drills, Challenges, Library, Games, Exploration, Special), each a closed `details` row with its Lucide icon, "N of M earned" and a bar, in place of one row for each of the old groups. Which family a group is in, and which ids are the tiers of one ladder, are data in `engine/achievement-families.js` (`FAMILIES`, `LADDERS`); the catalog is unchanged, and a group shows only as a small word on each card. Which families are open is kept in this browser (`tt:ach-open`).
+- A ladder is one card of three lines (the owner's quieter design, December 9, 2026): its name and count "4/15", its tiers as labeled dots (eight or fewer) or a strip of segments, and "Next: 80 wpm" with "68/70" and a slim bar for a measured ladder (speed, runs, days in a row, level, characters, time, days, weeks; `FIGURES` in `engine/achievements.js`). The tier reached with its date ("earlier" when no date was kept) and the next tier's condition are in the tooltip of the first line (`data-tip`), and the full counts ("4 of 15 tiers earned") are visually hidden words. A single is one line, a mark and a name; its date and what it asks for are in its tooltip and hidden words. Hidden achievements not yet earned are one line, "N hidden left"; their names, ids and words are not in the page. Ladder names are short enough for one line at 390 px. The family row's right end and the card's top right are kept free for ribbons (empty `data-slot="ribbon"`).
+- Next up: the three nearest tiers by share of the next tier, one for each ladder; a fixed list (first run, first lesson, 20 wpm) until something is earned.
+- The results card's Earned section (revised the same day): the medal row reads "Achievements" with the gain, the count once; under it one line for each ladder the run climbed, at the highest tier ("Speed in a test: 150 wpm"), a single by its name, at most three, then "and N more" linking to /stats/#achievements-grid (`runLines` in `engine/achievement-tiers.js`). No "a new tier" anywhere.
+- In an open family the singles not earned are one folded row, "N to earn"; the Families heading no longer counts the families.
+- Gates: `check-achievements` N (no name, count or next line wraps at 320, 390 and 1440 px, in both themes) and S (every group in one family, ladders whole and rising, nothing lost or twice in either build, a tier's figure against the catalog's own test, nearest goals, the card's lines) and M (the page: eleven closed disclosures, a ladder card's tier, date, next tier and progress, hidden never named, the new visitor); `check-results-card` and `check-speed-units` read the tier line and the speed card.
+- plans/achievements.md: the quoted catalog size (507 in 35 groups) is replaced by words that need no number.
+
+## Release 352: Books and Today hold still, and the gates that said otherwise (2026-12-09)
+
+Nine gates failed on main. Four of them were the gates' own: `check-keyboard-paths` (the coin in the picture menu's card has been a link to the Pay book since release 349, so Down stops on it), `check-combinations` (it measured the contents of closed sections of the results card, which the browser reports with stale boxes), `check-ciphers` (the build with accounts posts each finished round to the service, which the gate does not start) and `check-wide-alignment` (it named a fixed day, 2026-11-30, for the announcement; it now takes the first day of the first line the build carries). Four were the site's: a book already begun opened its chapter list late and pushed the text down (the list folds since the quiet pages of December 7, 2026), the "On this day" row of Today grew a line when filled, and a drill's link preview had no text since its description was dropped on December 7. `check-stats-history` and `check-book-lines` (apart from the Today row) did not fail alone. `check-results-card` and `check-combinations` are slow, not hung, and run past 900 seconds only on a loaded machine.
+
+- A book with a place kept opens its chapters with the first paint (a few lines in `partials/book-reader.njk`).
+- `#today-onthisday` keeps two lines of room (`section-page.css`).
+- A drill with no description shows its first twelve words on its link preview (`lib/og/resolve.js`).
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.

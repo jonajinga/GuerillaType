@@ -157,7 +157,7 @@ chk(nav.footer[0].href === "/board/" && nav.footer[0].label === "The Assembly" &
 chk(!!youRow && youRow.label === "The Assembly" && youRow.note === "assembly" && youRow.phoneMenu === false && site.assemblyShort === (ON ? "Suggest and vote" : "Suggest and report"),
   "C. and a row of You's, with the short form of its line beside it, left out of the phone menu's You rows as it leads More", JSON.stringify(youRow));
 const youPage = read("menu/you/index.html") || "";
-chk(new RegExp(`href="?/board/"?[^>]*>[\\s\\S]{0,200}?The Assembly[\\s\\S]{0,200}?${site.assemblyShort}`).test(youPage), "C. You's page shows the row and its short line", "");
+chk(new RegExp(`href="?/board/"?[^>]*data-tip="?${site.assemblyShort}"?[^>]*>[\\s\\S]{0,200}?The Assembly`).test(youPage) && !new RegExp(`The Assembly[\\s\\S]{0,120}?glist__value[^>]*>${site.assemblyShort}`).test(youPage), "C. You's page shows the row, its short line a tooltip (hover and focus) and no longer beside it", "");
 const foot = (/<footer\b[\s\S]*?<\/footer>/.exec(read("privacy/index.html") || "") || [""])[0];
 chk(/href="?\/board\/"?[^>]*>The Assembly</.test(foot) && foot.indexOf("/board/") < foot.indexOf("/changelog/"), "C. a page's footer links it first", "");
 const boardHtml = read("board/index.html") || "";
@@ -165,10 +165,14 @@ const lineHtml = para(boardHtml, "assembly-line");
 chk(/<h1[^>]*>The Assembly<\/h1>/.test(boardHtml) && /<title>The Assembly/.test(boardHtml) && plain(lineHtml) === site.assemblyLine
   && /href="?\/contact\/\?about=idea"?/.test(lineHtml) && /href="?\/contact\/\?about=problem"?/.test(lineHtml),
   `C. the page is the Assembly, in its title and heading, with one line under it: ${site.assemblyLine} (its suggest and report open the Dead Drop; ${ON ? "voting needs an account, which this build has" : "without accounts there is no voting, so it says see"})`, plain(lineHtml));
-for (const [page, name] of [["changelog/index.html", "The Wire"], ["roadmap/index.html", "the Battle Plans"]]) {
-  const h = read(page) || "";
-  const ask = para(h, "assembly-ask");
-  chk(plain(ask) === "Have an idea? Bring it to the Assembly." && /href="?\/board\/"?/.test(ask) && inTitle(h, "assembly-ask"), `C. ${name} has a line at its top: Have an idea? Bring it to the Assembly.`, plain(ask));
+/* One line under each title (the tooltip rule of 9 December 2026): The
+   Wire's links the Battle Plans, and the Battle Plans end with a row to
+   the Assembly, Every idea and problem. */
+{
+  const wire = read("changelog/index.html") || "", plans = read("roadmap/index.html") || "";
+  const ledes = (h) => (/<header\b[^>]*page-title[\s\S]*?<\/header>/.exec(h) || [""])[0].match(/page-title__lede/g) || [];
+  chk(ledes(wire).length === 1 && /What comes next is in the <a[^>]*href="?\/roadmap\/"?[^>]*>Battle Plans<\/a>/.test(wire), "C. The Wire has one line at its top, and it links the Battle Plans", "");
+  chk(ledes(plans).length === 1 && /<a\b[^>]*href="?\/board\/"?[^>]*>\s*<span[^>]*>Every idea and problem</.test(plans), "C. the Battle Plans have one line at their top, and a row to the Assembly: Every idea and problem", "");
 }
 const contact = read("contact/index.html") || "";
 chk(/<a\b[^>]*href="?\/board\/"?[^>]*>The Assembly<\/a>/.test(contact), "C. the contact page links to the Assembly");

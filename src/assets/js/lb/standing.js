@@ -41,13 +41,15 @@ export function fieldOf(board) {
   return testHasLanguages(boardTest(board)) ? `${name} · ${boardLanguage(board)}` : name;
 }
 
-/* "12th of 1,204 this week · 60 seconds · English". Not on the board:
+/* "12th of 1,204 this week · 60 seconds · English"; with `short`, the
+   count is "12th/1,204", which is what is drawn (the words are for a
+   screen reader). Not on the board:
    "Not on it yet this week · 60 seconds · English". */
-export function placeLine({ rank, total, period, board, now = Date.now() }) {
+export function placeLine({ rank, total, period, board, now = Date.now(), short = false }) {
   const when = periodWords(period, now);
   const field = fieldOf(board);
   if (!(rank > 0)) return when === "all time" ? `Not on it yet · ${field}` : `Not on it yet ${when} · ${field}`;
-  const of = Number(total) >= rank ? ` of ${whole(total)}` : "";
+  const of = Number(total) >= rank ? (short ? `/${whole(total)}` : ` of ${whole(total)}`) : "";
   return `${ordinal(rank)}${of} ${when} · ${field}`;
 }
 

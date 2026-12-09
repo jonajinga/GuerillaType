@@ -9,7 +9,7 @@ import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
 import bookMetaData from "./src/_data/bookMeta.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
-import { timeLine, scopedLine, typeTime, readCell, typeCell, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
+import { timeLine, scopedLine, typeTime, typeRowHtml, readCell, typeCell, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
    src/_data/books.js leaves them out of every page; the copy of src/data
    below leaves their files out of _site/data. */
@@ -1316,6 +1316,8 @@ export default function (eleventyConfig) {
   eleventyConfig.addFilter("timeLine", (chars, words) => timeParts(timeLine({ chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM, speed: SPEED_HTML })));
   eleventyConfig.addFilter("scopedTime", (label, chars, words) => scopedLine({ label, chars: Number(chars) || 0, words: Number(words) || 0, wpm: DEFAULT_WPM }));
   eleventyConfig.addFilter("typeTime", (chars) => typeTime(Number(chars) || 0, DEFAULT_WPM));
+  /* A list row's time, short, with its sentence in a tooltip (partials/time.njk, type()). */
+  eleventyConfig.addFilter("typeRow", (chars) => typeRowHtml(Number(chars) || 0));
   /* The cells of the book details' time table (partials/book-reader.njk). */
   eleventyConfig.addFilter("readCell", (words) => readCell(Number(words) || 0));
   eleventyConfig.addFilter("typeCell", (chars) => typeCell(Number(chars) || 0, DEFAULT_WPM));

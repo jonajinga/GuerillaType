@@ -25,7 +25,8 @@ import { $ } from "../util/dom.js";
 import { iconNode } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { keyLine } from "../social/progress-link.js";
-import { MAX_PUPILS, doneText, pupilLines, pupilsText, workText } from "../social/classes.js";
+import { setCount } from "../util/count.js";
+import { MAX_PUPILS, doneShort, doneText, pupilLines, pupilsText, workText } from "../social/classes.js";
 import { wireWorkSheet } from "./work-sheet.js";
 
 let api = null;
@@ -136,7 +137,7 @@ export function mountClass() {
     const w = d.work;
     $("#class-work-what").textContent = w ? workText(w.work) : "None set";
     const done = w ? d.pupils.filter((p) => p.summary && p.summary.done === w.id).length : 0;
-    $("#class-work-done").textContent = w ? doneText(done, n) : "";
+    if (w) setCount($("#class-work-done"), doneShort(done, n), doneText(done, n)); else $("#class-work-done").textContent = "";
     $("#class-work-act").textContent = w ? "Change" : "Set work";
     const rows = d.pupils.map((p) => {
       const li = document.createElement("li");

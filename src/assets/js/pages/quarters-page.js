@@ -190,10 +190,10 @@ function tagPlan(geo, of, stage, textOf) {
   }
   return out;
 }
-function spotHtml(sp, of, label, attrs, cls = "", at = null) {
+function spotHtml(sp, of, label, attrs, cls = "", at = null, full = "") {
   const edge = at ? (at.edge ? ` data-edge="${at.edge}"` : "") : sp.cx / of.w < 0.22 ? " data-edge=\"l\"" : sp.cx / of.w > 0.78 ? " data-edge=\"r\"" : "";
   const up = at ? (at.up ? " data-up" : "") : sp.cy / of.h > 0.8 ? " data-up" : "";
-  return `<button type="button" class="qspot${cls}" style="--x:${pct(sp.cx, of.w)};--y:${pct(sp.cy, of.h)};--w:${pct(sp.w, of.w)};--h:${pct(sp.h, of.h)}" data-cx="${sp.cx}" data-cy="${sp.cy}" data-spot="${htmlEscape(sp.id)}"${edge}${up} ${attrs}><span class="qspot__tag">${htmlEscape(label)}</span></button>`;
+  return `<button type="button" class="qspot${cls}" style="--x:${pct(sp.cx, of.w)};--y:${pct(sp.cy, of.h)};--w:${pct(sp.w, of.w)};--h:${pct(sp.h, of.h)}" data-cx="${sp.cx}" data-cy="${sp.cy}" data-spot="${htmlEscape(sp.id)}"${edge}${up} ${attrs}><span class="qspot__tag">${full ? `<span aria-hidden="true">${htmlEscape(label)}</span><span class="visually-hidden">${htmlEscape(full)}</span>` : htmlEscape(label)}</span></button>`;
 }
 /* The width the outside's drawing has in the window: fitted whole, as wide as the window or as tall as it allows (world.css) */
 function stageFit(of) {
@@ -531,7 +531,9 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
     const sc = geo.scaffold, nm = stepName(kind, nx.step.n);
     const needs = nx.needs.map((x) => `${lower(x.name)} ${x.done ? "earned" : "to earn"}`);
     const words = [`${n(Math.min(bal, nx.coins))} of ${n(nx.coins)} coins`, ...needs].join(", ");
-    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, of, `${nm}: ${words}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold`, " qspot--next"));
+    /* "Hut: 0/250" for the eye, the words for the ear, and what is still
+       to earn as the tooltip (the declutter, December 9, 2026). */
+    sp.push(spotHtml({ id: "next", cx: sc.x + sc.w / 2, cy: sc.y + sc.h / 2, w: sc.w, h: sc.h }, of, `${nm}: ${n(Math.min(bal, nx.coins))}/${n(nx.coins)}`, `data-opens="quarters-next-sheet" aria-haspopup="dialog" data-quarters-scaffold data-tip="${htmlEscape(`${words}.`)}" data-tip-quiet`, " qspot--next", null, `${nm}: ${words}`));
   }
   /* Read left to right, as the picture is. */
   redraw(q("[data-quarters-outside-spots]"), sp.map((h, i) => [h, geo.spots[i] ? geo.spots[i].cx : (geo.scaffold.x + geo.scaffold.w / 2)]).sort((a, b) => a[1] - b[1]).map((x) => x[0]).join(""));

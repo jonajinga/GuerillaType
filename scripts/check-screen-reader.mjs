@@ -43,6 +43,8 @@
         named for the part, a move is said in a status line and keeps
         focus with the part, the preview is hidden from a screen reader
         and out of reach, and the card's Edit is a named link.
+     R. Short counts: every visible "4/15" has its words, "4 of 15",
+        for a screen reader.
      Q. The house, the inside (WQ10, plans/wq10-phase45.md): the grid
         is a group named "Inside the ..." with a description, each place
         is a named button that opens a dialog, the drawing is hidden
@@ -353,7 +355,7 @@ if (!B) {
     const dialog = page.getByRole("dialog", { name: "Test rules" });
     chk(await dialog.count() === 1 && await dialog.isVisible(), "the dialog it opens is named Test rules");
     const desc = await page.evaluate(() => { const d = document.getElementById("tt-rules-dialog"); return (document.getElementById(d.getAttribute("aria-describedby")) || {}).textContent || ""; });
-    chk(/^No assists, at Normal difficulty\. Each level keeps its own personal bests\.$/.test(desc.replace(/\s+/g, " ").trim()), "and is described by the level in force", desc.trim());
+    chk(/^No assists, at Normal difficulty\.$/.test(desc.replace(/\s+/g, " ").trim()), "and is described by the level in force", desc.trim());
     /* The five levels are one named group of radios (plans/quiet.md,
        S7); the rules behind them are in Settings, which Customize opens. */
     chk(await dialog.getByRole("group", { name: "Level", exact: true }).count() === 1, "the levels are one named group");
@@ -593,6 +595,45 @@ if (!B) {
     await page.keyboard.press("e"); await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(200);
     { const after = await said(); chk(after === before, "a key pressed outside the room is not taken by it", JSON.stringify([before, after])); }
+  }
+
+  /* R. Short counts (the declutter, December 9, 2026). The site writes
+     a count as "4/15". A screen reader would say "4 slash 15", so each
+     one is aria-hidden and has a twin, visually hidden, in full words
+     ("4 of 15 minutes", util/short-count.js). The page is scanned for
+     every visible text that is only a short count: each must sit in an
+     aria-hidden element whose parent holds a visually hidden twin with
+     "of" in it, whose numbers are the same. */
+  console.log("\nR. a short count has its words for a screen reader");
+  {
+    const rctx = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: "block" });
+    const rp = await rctx.newPage();
+    const scan = () => rp.evaluate(() => {
+      const out = { found: 0, bare: [] };
+      const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) {
+        const t = n.nodeValue.trim();
+        const m = /^(\d[\d,]*)\/(\d[\d,]*)$/.exec(t);
+        const el = n.parentElement;
+        if (!m || !el || el.closest("script, style, template, [hidden], .visually-hidden") || !el.checkVisibility()) continue;
+        out.found++;
+        const hid = el.closest('[aria-hidden="true"]');
+        const twin = hid && hid.parentElement ? [...hid.parentElement.querySelectorAll(".visually-hidden")].map((x) => x.textContent) : [];
+        const said = twin.find((x) => new RegExp(`(^|[^\\d,])${m[1]} of ${m[2]}([^\\d,]|$)`).test(x));
+        if (!said) out.bare.push(`${t} in ${el.className || el.tagName}`);
+      }
+      return out;
+    });
+    let total = 0;
+    for (const path of ["/you/missions/", "/you/depot/", "/stats/#progress", "/you/quarters/", "/settings/after-a-run/"]) {
+      await rp.goto(B + path, { waitUntil: "load" });
+      await rp.waitForTimeout(1200);
+      const r = await scan();
+      total += r.found;
+      chk(r.bare.length === 0, `${path}: every visible short count has its words for a screen reader (${r.found} found)`, r.bare.slice(0, 4).join(" | "));
+    }
+    chk(total >= 3, "the scan finds short counts to judge (a count that vanished would pass for nothing)", total);
+    await rctx.close();
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

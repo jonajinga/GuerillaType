@@ -93,6 +93,13 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 .settings__row.glist__row{flex-wrap:wrap}
 .settings__row.glist__row > select{min-width:4.75rem}
 .settings__row.glist__row > .glist__label{max-width:100%}
+/* A row with a list keeps the list at the right, on one line, whatever
+   the name's length: the name wraps beside it instead (the declutter,
+   December 9, 2026; Errors and Pace cursor style used to drop it under
+   the name). */
+.settings__row.glist__row:has(> select){flex-wrap:nowrap}
+.settings__row.glist__row:has(> select) > select{flex:0 0 auto}
+.settings__row.glist__row:has(> select) > .glist__label{flex:1 1 0;min-width:0}
 .settings__row.glist__row > .settings-match-note{flex:1 0 100%;margin:0 0 4px}
 /* A line a script fills (a credit, what a button did), inside the
    list's surface under the row it belongs to. */

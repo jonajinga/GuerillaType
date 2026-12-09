@@ -334,6 +334,53 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 @media (max-width:479.98px){
   .ach-group__peek .ach-peek:nth-child(n+4){display:none}
 }
+/* Families and ladders (release 353; stats/achievements-view.js). Quiet
+   (the owner, December 9, 2026): a family is a disclosure row; inside it,
+   ladder cards of three lines and single achievements of one. An earned
+   mark is brass, a mark not earned an outline, the next tier a heavy
+   outline; counts are "4/15", and the words are for the tooltip and the
+   screen reader. Every name and count is one line. */
+.ach__medal--on{background:var(--warn);color:var(--bg-0)}
+.ach__medal--off{background:transparent;box-shadow:inset 0 0 0 1.5px var(--fg-2);color:var(--fg-2)}
+.ach__medal--sm{width:28px;height:28px}
+.ach__medal--sm .icon{width:15px;height:15px}
+.ring{display:block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.ach__count{flex:none;white-space:nowrap;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1);font-variant-numeric:tabular-nums}
+.fam .ach-group__row{min-height:60px}
+.fam__line,.ach-next__line,.lad__head,.lad__next{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-3);min-width:0}
+.fam__line .ach__name,.ach-next__line .ach__name,.lad__head .ach__name{flex:1 1 auto;min-width:0}
+.fam__meter{margin-top:6px;height:4px;max-width:none}
+.fam__ribbon,.lad__ribbon{flex:none;display:block}
+.fam__body{padding:var(--space-2) var(--space-3) var(--space-4);display:flex;flex-direction:column;gap:var(--space-3)}
+.ach-list{list-style:none;margin:0;padding:0;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.ach-list .ach{min-height:44px;gap:var(--space-3)}
+.ach-list .ach .ach__name{flex:1 1 auto;min-width:0}
+.ach--locked .ach__name{color:var(--fg-1)}
+.ach-fold{list-style:none;grid-column:1 / -1}
+.ach-fold__row{cursor:pointer;list-style:none;min-height:44px;gap:var(--space-3)}
+.ach-fold__row::-webkit-details-marker{display:none}
+.ach-fold__row:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.ach-fold__box[open] > summary .icon{transform:rotate(180deg)}
+.ach-list--in{background:transparent}
+.lad-grid{list-style:none;margin:0;padding:0;display:grid;gap:var(--space-3);grid-template-columns:minmax(0,1fr)}
+.lad{background:var(--bg-0);border-radius:var(--radius);padding:var(--space-3) var(--space-4);font-family:var(--font-sans);display:flex;flex-direction:column;gap:var(--space-2);min-width:0}
+.lad__head{cursor:default}
+.lad__head:focus-visible,.ach[tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius)}
+.tiers{list-style:none;margin:0;padding:0;display:flex;gap:3px;align-items:flex-end}
+.tm--seg{flex:1 1 0;min-width:4px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.tm--seg.tm--on{background:var(--warn);box-shadow:none}
+.tm--seg.tm--next{box-shadow:inset 0 0 0 2.5px var(--fg-0)}
+.tm--dot{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.tm--dot i{display:block;width:16px;height:16px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.tm--dot.tm--on i{background:var(--warn);box-shadow:none}
+.tm--dot.tm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
+.tm--dot > span{font-size:var(--fs-200);line-height:1.2;color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
+.lad__nexttext{flex:1 1 auto;min-width:0;font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+@media (min-width:860px){
+  .lad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ach-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ach-list .ach:nth-child(2)::before{display:none}
+}
 /* Achievements together (release 62; stats/together-view.js): the same
    groups, one for each friend, and one line under them. */
 .ach-together__note{margin:var(--space-3) 0 0}
