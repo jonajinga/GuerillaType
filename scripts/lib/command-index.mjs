@@ -163,10 +163,12 @@ export function settingsIndex(html) {
     if (kind === "select") {
       const options = [];
       let first = null, selected = null;
+      /* A choice the page shows in short words keeps its full words as its
+         title (settingsCopy.options); the command line names it by those. */
       for (const o of walk(n)) {
         if (o.tag !== "option") continue;
         const g = o.parent && o.parent.tag === "optgroup" ? o.parent.attrs.label || "" : "";
-        const opt = { value: o.attrs.value ?? clean(text(o)), label: clean(text(o)) };
+        const opt = { value: o.attrs.value ?? clean(text(o)), label: clean(o.attrs.title || text(o)) };
         if (g) opt.group = g;
         options.push(opt);
         if (first == null) first = opt.value;

@@ -1,0 +1,31 @@
+import { json } from "../http.js";
+import type { Env } from "../env.js";
+import { isRibbonId } from "../../../../src/assets/js/engine/ribbons.js";
+
+/* GET /ribbons/rarity (plans/ranks-and-honors.md, the ribbons board of
+   December 9, 2026): how many people hold each ribbon, so a ribbon rack
+   can put the rarest first.
+
+     { people: <public pages that show ribbons>, held: { <id>: <count> } }
+
+   Counted from the public pages only, from the ribbons each lists as
+   held (`rib.h`, sent while Show my achievements is on): the service
+   never reads a sync blob, so a person whose page is off is not in the
+   count. Every count is the true one, however small. The same for every
+   reader, so it is cached for an hour. */
+export async function rarity(request: Request, env: Env): Promise<Response> {
+  const rows = await env.DB.prepare(`SELECT summary FROM public_profiles WHERE summary LIKE '%"rib":%'`).all<{ summary: string }>();
+  const held: Record<string, number> = {};
+  let people = 0;
+  for (const r of rows.results ?? []) {
+    let s: { rib?: { h?: unknown } } | null = null;
+    try { s = JSON.parse(r.summary); } catch { continue; }
+    const h = s && s.rib && Array.isArray(s.rib.h) ? s.rib.h : null;
+    if (!h) continue;
+    const ids = [...new Set(h.filter((id): id is string => isRibbonId(id)))];
+    if (!ids.length) continue;
+    people++;
+    for (const id of ids) held[id] = (held[id] ?? 0) + 1;
+  }
+  return json({ people, held }, request, env, { headers: { "Cache-Control": "public, max-age=3600" } });
+}

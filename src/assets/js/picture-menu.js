@@ -14,7 +14,7 @@
    - The card at its top, with accounts: your picture, your codename
      after your rank's insignia, your flag where you wear one, your
      level, and your coins as the coin's drawing and the number. It is
-     painted when the menu opens, from this browser alone, as You's head
+     painted once the page is idle (and again when the menu opens), from this browser alone, as You's head
      is (pages/you-head.js): the account service is asked nothing.
    - Settings and Sound each open a small window
      (picture-menu-windows.js, loaded the first time one opens).
@@ -163,7 +163,14 @@ if (menu && button) {
   /* Widened or narrowed past a phone, it is placed again. */
   wide.addEventListener("change", () => { if (menu.open) place(); });
   window.addEventListener("resize", () => { if (menu.open) place(); }, { passive: true });
-  window.addEventListener("gt:profiles-saved", () => { if (menu.open) { paintSound(); if (ACCOUNTS && cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); } });
+  window.addEventListener("gt:profiles-saved", () => { if (menu.open) paintSound(); if (ACCOUNTS && cardMod) loadCard().then((m) => m.paintCard(menu)).catch(() => {}); });
+  /* The card, picture and all, is painted once the page is idle, from
+     this browser alone, so it is whole when the menu opens and not
+     drawn piece by piece after. Nothing is stored. */
+  if (ACCOUNTS) {
+    const early = () => loadCard().then((m) => m.paintCard(menu)).catch(() => {});
+    if (typeof requestIdleCallback === "function") requestIdleCallback(early, { timeout: 2500 }); else setTimeout(early, 800);
+  }
 
   /* Up and Down move between the rows, buttons and the field, as in a
      header panel; Home and End go to the first and the last. A list or

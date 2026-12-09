@@ -1,0 +1,253 @@
+/* Ask the guide (plans/live-help.md, L1): the panel, loaded on the
+   button's first press (help/switch.js).
+
+   It is the site's dialog (components/dialog.css), opened with
+   showModal(): focus moves in, to the question box; Escape closes it;
+   focus returns to the button. On a computer it opens above the button;
+   under 640 px it is the sheet. components/help.css holds its look.
+
+   A question goes to the account service (net/help-api.js), which
+   answers from the site's own pages. An answer shows its sources as
+   links, built by the service from its own table of pages. When the
+   guide cannot answer, the panel offers to send the question to the
+   founder, through the contact form's question topic.
+
+   This tab keeps its conversation in sessionStorage gt:help:chat, from
+   the first question on, so the panel shows it again on the next page;
+   the last four turns go with each question. Nothing else is kept.
+
+   L2 (plans/live-help.md): two tabs, Guide and Founder, on one line.
+   The Founder tab (help/chat.js, loaded when it first opens) talks with
+   the founder while the founder is here, and otherwise sends the
+   question to the founder's inbox. When the guide cannot answer and the
+   founder is here, the hand-over opens the Founder tab with the
+   question, and the guide's turns go along with it. */
+import { askGuide } from "../net/help-api.js";
+import { icon } from "../util/icons.js";
+import { currentFounder, readNow, guideReady } from "./presence.js";
+
+const CHAT = "gt:help:chat";
+const HANDOVER = "gt:help:handover";
+const KEEP = 20;
+const SEND = 4;
+
+let dialog = null, opener = null, log = null, status = null, input = null, ask = null, hooks = {};
+let tabs = {}, panes = {}, chat = null;
+let busy = false;
+
+const readChat = () => { try { const v = JSON.parse(sessionStorage.getItem(CHAT) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const writeChat = (turns) => { try { sessionStorage.setItem(CHAT, JSON.stringify(turns.slice(-KEEP))); } catch {} };
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+/* Only addresses on this site, from the service's own table, become
+   links: a path that starts with one slash. */
+const safePath = (u) => typeof u === "string" && /^\/(?!\/)[^\s]*$/.test(u);
+
+function handOver(turn) {
+  const q = turn.q || (input && input.value.trim()) || "";
+  /* The founder is here: talk now, with the guide's turns brought along. */
+  if (currentFounder()) {
+    const turns = readChat().filter((t) => t.q).slice(-4).map((t) => ({ q: t.q, a: t.found ? t.a : "" }));
+    showTab("founder", { guide: turns, draft: q });
+    return;
+  }
+  const text = turn.found && turn.a ? `${q}\n\nThe guide answered: ${turn.a}` : q;
+  try { sessionStorage.setItem(HANDOVER, text.slice(0, 4000)); } catch {}
+  location.href = "/contact/?about=question";
+}
+
+function turnNode(turn) {
+  const li = el("li", "help-panel__turn");
+  if (turn.q) li.append(el("p", "help-panel__q", turn.q));
+  if (turn.found && turn.a) li.append(el("p", "help-panel__a", turn.a));
+  else if (turn.found) li.append(el("p", "help-panel__a", "These pages may answer it."));
+  else li.append(el("p", "help-panel__a", turn.error || "The guide could not find this on the site."));
+  const sources = (turn.sources || []).filter((s) => s && safePath(s.url));
+  if (sources.length) {
+    const ul = el("ul", "help-panel__sources");
+    ul.setAttribute("aria-label", "Sources");
+    for (const s of sources) {
+      const a = el("a", null, s.heading ? `${s.title}: ${s.heading}` : s.title);
+      a.href = s.url;
+      const item = el("li");
+      item.append(a);
+      ul.append(item);
+    }
+    li.append(ul);
+  }
+  if (!turn.found) {
+    const b = el("button", "btn btn--small help-panel__hand", "Ask the founder");
+    b.type = "button";
+    b.addEventListener("click", () => handOver(turn));
+    li.append(b);
+  }
+  return li;
+}
+
+function build() {
+  dialog = el("dialog", "dialog help-panel");
+  dialog.id = "help-panel";
+  dialog.setAttribute("aria-labelledby", "help-panel-title");
+  dialog.setAttribute("data-help-skip", "");
+
+  const head = el("div", "dialog__head");
+  const title = el("h2", "visually-hidden", "Ask the guide or talk with the founder");
+  title.id = "help-panel-title";
+  const bar = el("div", "seg help-panel__tabs");
+  bar.setAttribute("role", "tablist");
+  bar.setAttribute("aria-label", "Ask");
+  for (const [id, name] of [["guide", "Guide"], ["founder", "Founder"]]) {
+    const t = el("button", "seg__opt help-panel__tab", name);
+    t.type = "button";
+    t.id = `help-tab-${id}`;
+    t.setAttribute("role", "tab");
+    t.setAttribute("aria-controls", `help-pane-${id}`);
+    t.setAttribute("aria-selected", id === "guide" ? "true" : "false");
+    t.tabIndex = id === "guide" ? 0 : -1;
+    t.addEventListener("click", () => showTab(id));
+    t.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      e.preventDefault();
+      const other = id === "guide" ? "founder" : "guide";
+      showTab(other);
+      tabs[other].focus();
+    });
+    tabs[id] = t;
+    bar.append(t);
+  }
+  const close = el("button", "dialog__close");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close");
+  close.innerHTML = icon("x");
+  close.addEventListener("click", () => dialog.close());
+  head.append(title, bar, close);
+
+  const body = el("div", "dialog__body");
+  for (const id of ["guide", "founder"]) {
+    const pane = el("div", "help-panel__pane");
+    pane.id = `help-pane-${id}`;
+    pane.setAttribute("role", "tabpanel");
+    pane.setAttribute("aria-labelledby", `help-tab-${id}`);
+    pane.hidden = id !== "guide";
+    panes[id] = pane;
+  }
+  log = el("ol", "help-panel__log");
+  log.setAttribute("aria-label", "Questions and answers");
+  log.setAttribute("aria-live", "polite");
+  log.setAttribute("aria-relevant", "additions");
+  status = el("p", "help-panel__status");
+  status.setAttribute("role", "status");
+
+  const form = el("form", "help-panel__form");
+  const label = el("label", "visually-hidden", "Your question");
+  label.htmlFor = "help-panel-q";
+  input = el("textarea", "help-panel__input");
+  input.id = "help-panel-q";
+  input.rows = 1;
+  input.maxLength = 500;
+  input.autocomplete = "off";
+  input.placeholder = "How do I turn off sounds?";
+  ask = el("button", "btn btn--primary", "Ask");
+  ask.type = "submit";
+  form.append(label, input, ask);
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+  });
+
+  const note = el("p", "help-panel__note", "Answers come from this site's own pages.");
+  panes.guide.append(log, status, form, note);
+  body.append(panes.guide, panes.founder);
+  dialog.append(head, body);
+  dialog.addEventListener("close", () => {
+    if (chat) chat.closeFounderTab();
+    if (opener) { opener.setAttribute("aria-expanded", "false"); opener.focus(); }
+  });
+  document.body.append(dialog);
+  for (const t of readChat()) log.append(turnNode(t));
+}
+
+async function send() {
+  const q = input.value.replace(/\s+/g, " ").trim();
+  if (!q || busy) return;
+  if (navigator.onLine === false) { status.textContent = "You are offline. The guide needs a connection."; return; }
+  busy = true;
+  ask.disabled = true;
+  status.textContent = "Finding an answer.";
+  const turns = readChat();
+  const history = turns.filter((t) => t.found && t.a).slice(-SEND).map((t) => ({ q: t.q, a: t.a }));
+  let turn;
+  try {
+    const r = await askGuide(q, history);
+    turn = { q, a: r.answer || "", found: !!r.found, sources: Array.isArray(r.sources) ? r.sources : [] };
+    input.value = "";
+  } catch (e) {
+    if (e && e.code === "guide_unavailable" && hooks.markReady) hooks.markReady(false);
+    const msg = e && e.status === 0 ? "The guide could not be reached. Check your connection, then try again."
+      : (e && e.message) || "The guide could not answer. Try again in a minute.";
+    turn = { q, a: "", found: false, sources: [], error: msg };
+    if (e && (e.code === "bad_question")) { status.textContent = msg; busy = false; ask.disabled = false; return; }
+  }
+  status.textContent = "";
+  if (!turn.error) writeChat([...turns, turn]);
+  log.append(turnNode(turn));
+  log.lastElementChild.scrollIntoView({ block: "nearest" });
+  busy = false;
+  ask.disabled = false;
+}
+
+/* Whether the guide can answer, asked once a tab when the panel first
+   opens. Not ready: the panel says so, offers the contact form, and the
+   button hides itself for the rest of the tab. Offline or unreachable:
+   nothing is kept, and a question says what happened. */
+let asked = false;
+async function checkReady() {
+  if (asked) return;
+  asked = true;
+  await readNow();
+  if (!guideReady()) {
+    log.append(turnNode({ q: "", a: "", found: false, sources: [], error: "The guide is not ready yet. Send your question to the founder instead." }));
+    input.disabled = true;
+    ask.disabled = true;
+  }
+}
+
+/* One tab or the other. The Founder tab's script loads when it first
+   opens, and its live connection runs only while it shows. */
+async function showTab(id, opts = {}) {
+  for (const k of ["guide", "founder"]) {
+    const on = k === id;
+    tabs[k].setAttribute("aria-selected", on ? "true" : "false");
+    tabs[k].tabIndex = on ? 0 : -1;
+    panes[k].hidden = !on;
+  }
+  if (id === "founder") {
+    try {
+      chat = chat || await import("./chat.js");
+      chat.openFounderTab(panes.founder, opts);
+    } catch {
+      panes.founder.textContent = "The founder's tab could not load. Check your connection, then try again.";
+    }
+  } else {
+    if (chat) chat.closeFounderTab();
+    input.focus();
+  }
+}
+
+export function openHelpPanel(button, h = {}) {
+  hooks = h;
+  opener = button;
+  if (!dialog) build();
+  if (dialog.open) return;
+  button.setAttribute("aria-expanded", "true");
+  dialog.showModal();
+  if (!panes.founder.hidden) showTab("founder");
+  else input.focus();
+  checkReady();
+}

@@ -54,9 +54,11 @@
                           where that is not its title (optional)
                 beside    why the note stays under the rows: "warning"
                           (a consequence a person must see before
-                          choosing, such as deleting for good) or "one
+                          choosing, such as deleting for good), "one
                           level down" (on a sub-page, where the page's
-                          i button does not show)
+                          i button does not show) or "tip" (the note is
+                          an information button in the group's heading,
+                          declutter, December 9, 2026)
                 guide     the guide's heading whose opening the page's
                           i box shows for the group (the groups had an
                           i button each until release 222); without
@@ -312,7 +314,7 @@ const TYPING_TEST = {
       title: "Difficulty",
       sub: null,
       footnote: "A test that fails is not saved.",
-      beside: "warning",
+      beside: "tip",
       guide: "difficulty-and-minimums",
       controls: {
         "pref-difficulty": {
@@ -839,8 +841,8 @@ const WHILE_YOU_TYPE = {
           oldNames: [],
           choices: [
             { value: "off", label: "Off" },
-            { value: "10", label: "Every 10 minutes of typing" },
-            { value: "25", label: "Every 25 minutes of typing" },
+            { value: "10", label: "Every 10 minutes of typing", short: "Every 10 minutes" },
+            { value: "25", label: "Every 25 minutes of typing", short: "Every 25 minutes" },
           ],
         },
       },
@@ -971,6 +973,25 @@ const LOOK = {
       beside: "warning",
       controls: {},
     },
+    /* Ask the guide (plans/live-help.md, L1): the button at the bottom
+       right of every page, in a build with the account service, which
+       answers its questions. On by default. */
+    {
+      id: "help-button",
+      title: "Help",
+      sub: null,
+      footnote: null,
+      accountsOnly: true,
+      controls: {
+        "pref-helpButton": {
+          label: "Ask the guide button",
+          hint: "The round button with the gorilla at the bottom right of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
+          guide: "ask-the-guide",
+          oldNames: [],
+          accountsOnly: true,
+        },
+      },
+    },
     {
       id: "own-theme",
       title: "Your own theme",
@@ -1009,10 +1030,10 @@ const READING = {
           ],
         },
         "pref-readingFont": {
-          label: "Font for books and long texts",
+          label: "Font for books",
           hint: 'The font you type a book, a quote or a poem in: your typing font, as in a test, or EB Garamond, as in the reader. The reader keeps EB Garamond unless you choose your typing font there too. The typing font is chosen under <a href="#pref-typingFont">Typing font</a>.',
           guide: "reading-settings",
-          oldNames: [],
+          oldNames: ["Font for books and long texts"],
           choices: [
             { value: "test", label: "As in a test" },
             { value: "site", label: "EB Garamond" },
@@ -1057,8 +1078,8 @@ const READING = {
           guide: "reading-settings",
           oldNames: [],
           choices: [
-            { value: "hidden", label: "Hidden during a run" },
-            { value: "underline", label: "Shown as an underline" },
+            { value: "hidden", label: "Hidden during a run", short: "Hidden" },
+            { value: "underline", label: "Shown as an underline", short: "Underlined" },
           ],
         },
       },
@@ -1499,11 +1520,11 @@ const KEYBOARD = {
           oldNames: [],
         },
         "pref-keyboardMode": {
-          label: "What the keyboard lights",
+          label: "What it lights",
           shortLabel: "What it lights",
           hint: "Only matters while the on-screen keyboard is on.",
           guide: "keyboard-settings",
-          oldNames: [],
+          oldNames: ["What the keyboard lights"],
           choices: [
             { value: "next", label: "The next key to press, and the finger for it", short: "The next key to press" },
             { value: "react", label: "Each key for a moment as you press it", short: "Each key as you press it" },
@@ -1533,12 +1554,12 @@ const KEYBOARD = {
           ],
         },
         "pref-keyboardLayout": {
-          label: "Layout the keyboard draws",
+          label: "Layout to draw",
           hint: "Draw another layout than the one you type on, to learn where its keys are. The keyboard then lights each key where that layout has it. Typing still follows the keyboard layout above.",
           guide: "keyboard-settings",
-          oldNames: [],
+          oldNames: ["Layout the keyboard draws"],
           choices: [
-            { value: "", label: "The keyboard layout above" },
+            { value: "", label: "The keyboard layout above", short: "As above" },
           ],
           choicesFrom: "after this one, src/_data/layouts.js",
         },
@@ -2071,9 +2092,9 @@ const ACCESSIBILITY = {
           guide: "accessibility-settings",
           oldNames: [],
           choices: [
-            { value: "words", label: "Each word as you reach it" },
-            { value: "words-errors", label: "Each word, and every mistake" },
-            { value: "results", label: "Nothing while you type" },
+            { value: "words", label: "Each word as you reach it", short: "Each word" },
+            { value: "words-errors", label: "Each word, and every mistake", short: "Words and mistakes" },
+            { value: "results", label: "Nothing while you type", short: "Nothing" },
           ],
         },
       },
@@ -2139,8 +2160,8 @@ const ACCESSIBILITY = {
           guide: "accessibility-settings",
           oldNames: [],
           choices: [
-            { value: "flat", label: "One list: every setting and choice, found as you type" },
-            { value: "menus", label: "Menus: the sections of Settings first, then their settings, then a setting's choices" },
+            { value: "flat", label: "One list: every setting and choice, found as you type", short: "One list" },
+            { value: "menus", label: "Menus: the sections of Settings first, then their settings, then a setting's choices", short: "Menus" },
           ],
         },
       },

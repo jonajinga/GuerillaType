@@ -262,6 +262,10 @@ export function lineFor(n, who) {
    the notice's data as messages/routes.ts writes it, { ref, topic }:
    the message's reference and its topic's name, never its words. */
 export function ownerLine(d) {
+  /* A live chat (plans/live-help.md, L2; workers/api/src/chat/alert.ts):
+     never its words, only that one began or that a message waits. */
+  if (d && d.chat === "new") return "A new conversation.";
+  if (d && d.chat === "msg") return "A new message in a conversation.";
   const ref = d && typeof d.ref === "string" && REF.test(d.ref) ? ` ${d.ref}` : "";
   const topic = d && typeof d.topic === "string" && Object.prototype.hasOwnProperty.call(TOPICS, d.topic) ? `: ${TOPICS[d.topic].name}` : "";
   /* A sender's answer in a thread (release 77 writes `answer`), as the
@@ -276,7 +280,7 @@ export const ownerUrl = (ref) => (typeof ref === "string" && ID.test(ref) ? `/de
 /* Where pressing it goes: that notice in the inbox, or for the owner's
    group the thread on the desk. */
 export function urlFor(n) {
-  if (n && groupOf(n.kind) === OWNER_GROUP.id) return ownerUrl(n.ref);
+  if (n && groupOf(n.kind) === OWNER_GROUP.id) return n.data && (n.data.chat === "new" || n.data.chat === "msg") ? "/desk/#chat" : ownerUrl(n.ref);
   return n && typeof n.id === "string" && ID.test(n.id) ? `/you/inbox/#notice-${n.id}` : "/you/inbox/";
 }
 

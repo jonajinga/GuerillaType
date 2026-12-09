@@ -7,12 +7,12 @@ import { totalsOf, nextMilestone, breakdownText, pointsText, typedText as timeTe
 
 const n = (v) => Math.round(Number(v) || 0).toLocaleString("en-US");
 
-/* The line over the bar: "1,800 service points to the next milestone
-   (+20 coins)", or that the week's coins are all paid. */
+/* The line over the bar: "1,800 points to +20 coins" (short, so it fits
+   one line at 390 px), or that the week's coins are all paid. */
 export function nextText(points) {
   const m = nextMilestone(points);
   if (m.capped) return "This week's milestones are all paid. The next ones start Monday.";
-  return `${pointsText(m.left)} to the next milestone (+${n(MILESTONE_COINS)} coins).`;
+  return `${n(m.left)} points to +${n(MILESTONE_COINS)} coins.`;
 }
 
 export function paintService(profile, nowMs = Date.now()) {

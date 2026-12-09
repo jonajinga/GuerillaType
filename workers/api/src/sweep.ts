@@ -5,6 +5,7 @@ import { RECORD_FROM_HOUR, recordPlaces, sweepPlaceDays } from "./lb/history.js"
 import { FEED_TTL_DAYS } from "./social/feed.js";
 import { sweepCampWeeks, weekTimeCutoff } from "./social/groups.js";
 import { sweepMessages } from "./messages/routes.js";
+import { sweepChat } from "./chat/routes.js";
 import { sweepMisses, sweepTicker } from "./totals/routes.js";
 import { buildProfileTotals } from "./totals/people.js";
 import { pairRivals, sweepRivals } from "./social/rival.js";
@@ -69,6 +70,9 @@ import type { Env } from "./env.js";
    - a report on a leaderboard entry (release 89), 30 days after the
      entry was removed, and any report 180 days after it was made
      (lb/reports.ts);
+   - live chats with the founder (plans/live-help.md, L2): a
+     conversation and its messages 30 days after its last message
+     (chat/routes.ts, sweepChat);
    - messages (release 46): a closed thread 180 days after it closed and
      a signed-out sender's thread 180 days after its last visit, with
      their replies; each day's message counts after two days, and the
@@ -254,6 +258,14 @@ export async function runSweep(env: Env): Promise<void> {
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   await env.DB.prepare(`DELETE FROM alert_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
+  /* Ask the guide (plans/live-help.md, L1): each day's question counts
+     after two days, as the message counts. */
+  await env.DB.prepare(`DELETE FROM help_counts WHERE day < ?`)
+    .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
+  /* Talk with the founder (L2): a conversation 30 days after its last
+     message, with its messages; and the founder marked offline three
+     minutes after the desk last said it was open (chat/routes.ts). */
+  await sweepChat(env);
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);

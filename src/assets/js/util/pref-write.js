@@ -34,6 +34,13 @@ export function writePreference(key, value, { quiet = false } = {}) {
   });
   /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
   if (key === "speedUnit" && saved) rememberUnit(value);
+  /* Ask the guide's button: the copy the first paint reads (gt:help), and
+     the page now (help/switch.js does the same on every page load). */
+  if (key === "helpButton" && saved) {
+    try { value === false ? localStorage.setItem("gt:help", "off") : localStorage.removeItem("gt:help"); } catch {}
+    if (value === false) document.documentElement.setAttribute("data-help", "off");
+    else document.documentElement.removeAttribute("data-help");
+  }
   /* The background sound is never counted (the owner's answer of
      7 November 2026): nothing about what a person listens to is sent. */
   /* The address of a background picture is the person's own: never
@@ -147,6 +154,9 @@ export function applyPreference(key, prefs) {
     window.applyTextLayout(p);
   } else if (/^background/.test(key) && window.applyBackground) {
     return window.applyBackground(p);
+  } else if (key === "helpButton") {
+    /* Ask the guide's button (help/switch.js): shown or hidden at once. */
+    return import("../help/switch.js").then((m) => m.syncHelpSwitch(p)).catch(() => {});
   } else if (key === "soundMuted") {
     /* Mute all sounds (util/sound-switch.js): the key sounds and the
        background sound both follow it. */

@@ -53,7 +53,7 @@ chk(/export function fillDisc\(el, handle, pic, rankNo, worn, \{ patch = true \}
 const off = {
   "src/assets/js/pages/leaderboards-boot.js": /paintDisc\(sheet\.disc, e, \{ patch: false \}\)/,
   "src/assets/js/pages/leaderboards-time-skill.js": /fillDisc\(disc, e\.handle, picOf\(e\), e\.rankNo, undefined, \{ patch: false \}\)/,
-    "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| !plateShown\(head\) \}/,
+    "src/assets/js/pages/you-head.js": /\{ patch: !rank \|\| plateShown\(head\) \}/,
   "src/assets/js/pages/u-boot.js": /fillDisc\(\$\("u-disc"\), data\.handle, data\.pic, data\.rankNo, undefined, \{ patch: false \}\)/,
   "src/assets/js/social/run-who.js": /\{ patch: !rank \|\| !!plate \}/,
   "src/assets/js/social/run-by.js": /fillDisc\(box\.querySelector\("\[data-person-disc\]"\), by, pic, rk, undefined, \{ patch: false \}\)/,
@@ -191,6 +191,36 @@ if (!B) {
           chk(one(pr) && pr[0].kinds === "inline" && named(pr), `the study partner's row (${at}): one insignia, before the codename`, JSON.stringify(pr));
         }
         await shot(p, `you-${width}-${theme}`);
+        /* A nameplate hides the rank's line, so the picture's patch is
+           the one insignia, and it stays: it is there once the plate is
+           drawn, and still there after several seconds and a second paint
+           of the head (December 9, 2026: it showed at first, then went,
+           because a later paint drew the picture without it). */
+        if (width === 1440 && theme === "light") {
+          await p.evaluate(async () => {
+            const m = await import("/assets/js/profiles.js");
+            m.updateActive((x) => {
+              const at = new Date().toISOString();
+              x.depot = { ...(x.depot || {}), bought: { ...((x.depot && x.depot.bought) || {}), "nameplate-brass": { at, price: 1 }, "background-desk": { at, price: 1 } } };
+              x.preferences = { ...(x.preferences || {}), outfit: ["nameplate-brass", "background-desk"] };
+              return x;
+            });
+          });
+          await p.reload({ waitUntil: "load" });
+          const plated = await p.waitForSelector("[data-you-plate]:not([hidden]) svg", { timeout: 10000 }).then(() => true, () => false);
+          await p.waitForTimeout(1200);
+          const at1 = await p.evaluate(() => !!document.querySelector("[data-you-head] [data-you-disc] > .disc__patch"));
+          /* A second paint, as a saved profile or a synced one makes. */
+          await p.evaluate(() => window.dispatchEvent(new CustomEvent("gt:profiles-saved", { detail: { id: null } })));
+          await p.waitForTimeout(5000);
+          const after = await p.evaluate(() => {
+            const el = document.querySelector("[data-you-head] [data-you-disc] > .disc__patch");
+            const r = el && el.getBoundingClientRect();
+            return { patch: !!el, shown: !!r && r.width > 3, tags: document.querySelectorAll("[data-you-head] .rank-tag svg").length && [...document.querySelectorAll("[data-you-head] .rank-tag svg")].filter((x) => x.getClientRects().length).length };
+          });
+          chk(plated && at1 && after.patch && after.shown, `You's head with a nameplate (${at}): the rank's patch is on the picture once the plate is drawn, and still there five seconds after a second paint`, JSON.stringify({ plated, at1, after }));
+          await shot(p, `you-plate-${width}-${theme}`);
+        }
         await ctx.close();
       }
 

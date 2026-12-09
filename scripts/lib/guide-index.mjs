@@ -1,0 +1,151 @@
+/* Ask the guide (plans/live-help.md, L1): the passage index, made from
+   the built pages, so it holds exactly what a visitor of this build can
+   read. scripts/guide-index.mjs writes it after Eleventy; check-guide
+   reads the same functions to test it.
+
+   A page's <main> is cut at each h2 and h3. A section becomes passages
+   of about 60 to 150 words, cut at the ends of sentences. Each passage
+   keeps its page's title, its heading and an address that lands on the
+   heading: the heading's own id, or, on a page whose contents list
+   gives headings their ids (auto-toc.js), the id that list makes.
+
+   The terms table is a plain keyword index: for each term (terms.js),
+   the passages it is in, with a weight that is higher for a word in the
+   page's title or the heading. Flat pairs, [passage, weight, passage,
+   weight, ...], to keep the file small. */
+import { parse } from "./command-index.mjs";
+import { termsOf, slugify } from "../../src/assets/js/help/terms.js";
+
+const SKIP_TAGS = new Set(["script", "style", "noscript", "template", "svg", "button", "nav", "form", "select", "input", "textarea", "dialog", "aside", "figure", "img", "video", "audio", "iframe", "kbd-hint"]);
+const BLOCK = new Set(["p", "li", "dt", "dd", "td", "th", "tr", "blockquote", "pre", "h1", "h2", "h3", "h4", "h5", "h6", "div", "section", "details", "summary", "ul", "ol", "dl", "table", "br", "hr"]);
+const MIN_WORDS = 60;
+const MAX_WORDS = 150;
+
+const hasClass = (n, c) => (" " + (n.attrs.class || "") + " ").includes(" " + c + " ");
+const words = (n) => n.kids.map((k) => (typeof k === "string" ? k : SKIP_TAGS.has(k.tag) ? "" : words(k))).join("");
+const clean = (s) => s.replace(/\s+/g, " ").trim();
+const hiddenNode = (n) => "hidden" in n.attrs || n.attrs["aria-hidden"] === "true" || hasClass(n, "visually-hidden") || hasClass(n, "print-only") || "data-help-skip" in n.attrs;
+
+function* inside(node) {
+  for (const k of node.kids) if (typeof k !== "string") { yield k; yield* inside(k); }
+}
+
+/* The sections of a page: [{ id, heading, text }], in order. Text before
+   the first heading belongs to the page itself (no id). */
+export function sectionsOf(html) {
+  const root = parse(html);
+  const all = [...inside(root)];
+  const main = all.find((n) => n.tag === "main");
+  const titleNode = all.find((n) => n.tag === "h1");
+  const title = clean(titleNode ? words(titleNode) : "") || clean(words(all.find((n) => n.tag === "title") || { kids: [] })).replace(/\s*\|\s*GuerillaType$/, "");
+  if (!main) return { title, sections: [] };
+  /* auto-toc.js gives an id to each heading inside the article's body that
+     has none of its own; elsewhere a heading without an id has no address. */
+  const tocRoots = [...inside(main)].filter((n) => hasClass(n, "article-body") || "data-toc-root" in n.attrs);
+  const inToc = (n) => { for (let x = n; x; x = x.parent) if (tocRoots.includes(x)) return true; return false; };
+  const sections = [{ id: "", heading: "", text: [] }];
+  const walk = (n) => {
+    for (const k of n.kids) {
+      if (typeof k === "string") { sections[sections.length - 1].text.push(k); continue; }
+      if (SKIP_TAGS.has(k.tag) || hiddenNode(k)) continue;
+      if (k.tag === "h2" || k.tag === "h3") {
+        const heading = clean(words(k));
+        if (!heading) continue;
+        /* Its own id; or, in the article's body, the one its contents list
+           gives it; or else the id of the nearest element around it, such
+           as an entry of What's new (<li id="release-362">). */
+        let id = k.attrs.id || (inToc(k) ? slugify(heading) : "");
+        for (let x = k.parent; !id && x && x !== main; x = x.parent) id = x.attrs.id || "";
+        sections.push({ id, heading, text: [] });
+        continue;
+      }
+      if (BLOCK.has(k.tag)) sections[sections.length - 1].text.push("\n");
+      walk(k);
+      if (BLOCK.has(k.tag)) sections[sections.length - 1].text.push("\n");
+    }
+  };
+  walk(main);
+  return {
+    title,
+    sections: sections.map((s) => ({ id: s.id, heading: s.heading, text: s.text.join("").split(/\n+/).map(clean).filter(Boolean).join("\n") }))
+      .filter((s) => s.text),
+  };
+}
+
+/* A section's text in passages of MIN_WORDS to MAX_WORDS words, cut at
+   the end of a sentence or a line. */
+export function cut(text) {
+  const pieces = text.split("\n").flatMap((line) => line.match(/[^.!?]+(?:[.!?]+["')\]]*|$)\s*/g) || [line]).map(clean).filter(Boolean);
+  const out = [];
+  let cur = [], n = 0;
+  for (const p of pieces) {
+    const w = p.split(" ").length;
+    if (n && n + w > MAX_WORDS) { out.push(cur.join(" ")); cur = []; n = 0; }
+    cur.push(p); n += w;
+  }
+  if (cur.length) {
+    if (n < MIN_WORDS / 2 && out.length) out[out.length - 1] += " " + cur.join(" ");
+    else out.push(cur.join(" "));
+  }
+  return out;
+}
+
+/* One page's passages. `url` is the page's address, such as /guide/. */
+export function passagesOf(url, html) {
+  const { title, sections } = sectionsOf(html);
+  const out = [];
+  for (const s of sections) {
+    /* A scrap of a few words, such as a page's own line before its first
+       heading, answers nothing. */
+    for (const text of cut(s.text)) if (text.split(" ").length >= 8) out.push({ url: s.id ? `${url}#${s.id}` : url, title, heading: s.heading, text });
+  }
+  return out;
+}
+
+/* Settings' own words, from settings-copy.js: each control's label and
+   hint, as a passage that links to the control on the Settings page, and
+   its search words from settings-meta.js as terms.
+   A control marked for the build with accounts is left out of the other. */
+export function settingsPassages(copy, accounts, keywords = {}) {
+  const out = [];
+  for (const cat of copy.categories) {
+    if (cat.accountsOnly && !accounts) continue;
+    for (const g of cat.groups || []) {
+      if (g.accountsOnly && !accounts) continue;
+      for (const [id, c] of Object.entries(g.controls || {})) {
+        if (c.accountsOnly && !accounts) continue;
+        if (!c.label || !c.hint) continue;
+        const plain = (s) => clean(String(s).replace(/<[^>]+>/g, "").replace(/\{[a-z]+\}/g, "many"));
+        const choices = (c.choices || []).filter((o) => accounts || !o.accountsOnly).map((o) => plain(o.label)).filter(Boolean);
+        const text = plain(c.hint) + (choices.length ? ` The choices: ${choices.join(", ")}.` : "") + (c.oldNames && c.oldNames.length ? ` Once called ${c.oldNames.map(plain).join(", ")}.` : "");
+        /* The other words a person might look for it by (settings-meta.js,
+           KEYWORDS), Settings' own search, as terms only. */
+        out.push({ url: `/settings/#${id}`, title: "Settings", heading: `${plain(cat.title)}: ${plain(c.label)}`, text, keys: keywords[id] || "" });
+      }
+    }
+  }
+  return out;
+}
+
+/* The whole index from its passages: ids, and the terms table. */
+export function buildIndex(passages, built = new Date().toISOString()) {
+  const terms = new Map();
+  passages.forEach((p, i) => {
+    p.id = i + 1;
+    const w = new Map();
+    const add = (list, k) => { for (const t of list) w.set(t, (w.get(t) || 0) + k); };
+    add(termsOf(p.text), 1);
+    add(new Set(termsOf(p.heading)), 4);
+    add(new Set(termsOf(p.title)), 1);
+    if (p.keys) add(new Set(termsOf(p.keys)), 2);
+    for (const [t, n] of w) {
+      if (!terms.has(t)) terms.set(t, []);
+      terms.get(t).push(i, Math.min(12, n));
+    }
+  });
+  return {
+    built,
+    passages: passages.map(({ id, url, title, heading, text }) => ({ id, url, title, heading, text })),
+    terms: Object.fromEntries([...terms].sort((a, b) => (a[0] < b[0] ? -1 : 1))),
+  };
+}

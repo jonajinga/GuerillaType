@@ -3,7 +3,9 @@
    earned, the three nearest goals with a bar each, then eleven families,
    one row each, closed until opened. A family holds ladder cards (one
    card for the tiers of one measure, with the highest tier reached, the
-   next named and a bar) and its single achievements as compact rows.
+   next named and a bar), then set cards (one card for things to collect,
+   "4/15", with a mark for each and the next named), and its single
+   achievements as compact rows.
    An earned mark is drawn in the one medal color (--warn, the brass of
    the palette). The page is quiet (the owner, December 9, 2026): a ladder
    card is three lines, a single is one, a count is written "4/15", and
@@ -111,6 +113,29 @@ function ladderCard(c, UNIT) {
   </li>`;
 }
 
+/* A set card (things to collect, each its own): its name and count;
+   a slim bar; a mark for each item, its name, its date and what it asks
+   for in the mark's tooltip; and the first item not earned, named. A
+   set with every item earned has no last line, since its count says so.
+   A mark's state is its look; a screen reader hears it in words. */
+function setCard(c, UNIT) {
+  const { set, items, done, next } = c;
+  const n = items.length, nx = next >= 0 ? items[next] : null;
+  const marks = items.map((x, i) => {
+    const name = inUnit(x.a.name, UNIT), desc = inUnit(x.a.desc, UNIT);
+    const date = x.earned && x.at ? when(x.at) : "";
+    const seen = x.earned ? (date ? `Earned ${date}.` : "Earned earlier.") : "";
+    const said = x.earned ? (date ? `earned ${date}` : "earned earlier") : i === next ? "next" : "not earned";
+    return `<li class="sm${x.earned ? " sm--on" : ""}${i === next ? " sm--next" : ""}" data-id="${htmlEscape(x.a.id)}"${tip(`${name}. ${seen ? `${seen} ` : ""}${desc}`)}><i aria-hidden="true"></i><span class="visually-hidden">${htmlEscape(name)}: ${said}. ${htmlEscape(desc)}</span></li>`;
+  }).join("");
+  return `<li class="lad set${done ? " lad--on" : ""}" data-set="${htmlEscape(set.key)}">
+    <div class="lad__head"><span class="ach__name">${htmlEscape(set.title)}</span>${count(done, n, `${done} of ${n} earned`)}<span class="lad__ribbon" data-slot="ribbon"></span></div>
+    ${meter(done / n, done ? 2 : 0)}
+    <ol class="set__marks">${marks}</ol>
+    ${nx ? `<div class="lad__next"><span class="lad__nexttext">Next: ${htmlEscape(inUnit(nx.a.name, UNIT))}</span></div>` : ""}
+  </li>`;
+}
+
 /* A single, one line: the mark, the name, and nothing more; its date
    and what it asks for are in the tooltip. */
 function singleRow(s, UNIT) {
@@ -143,23 +168,24 @@ function foldLine(waiting, hidden, UNIT) {
   </details></li>`;
 }
 
-/* A family row, its summary the disclosure's button. The right end of
-   the row (`fam__ribbon`) and the card's top right (`lad__ribbon`) are
-   kept free for the ribbons to come; nothing is drawn in them. */
+/* A family row, its summary the disclosure's button. The end of the
+   bar line (`fam__ribbon`) holds the family's ribbon once it is held
+   (honors/ribbons-view.js draws it), beside the bar and not beside the
+   name, so the name keeps its line; the card's top right
+   (`lad__ribbon`) is kept free for the medals to come. */
 function familyRow(f, open, UNIT) {
   const shown = f.singles.filter((s) => !(s.secret && !s.earned));
   const earnedSingles = shown.filter((s) => s.earned).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
   const waiting = shown.filter((s) => !s.earned);
-  const hasCards = f.cards.length > 0;
+  const hasCards = f.cards.length + f.sets.length > 0;
   return `<details class="ach-group fam" data-family="${htmlEscape(f.id)}"${open ? " open" : ""}>
     <summary class="ach-group__row fam__row">
       <span class="ach__medal ${f.earned ? "ach__medal--on" : "ach__medal--off"}" aria-hidden="true">${statsIcon(f.icon)}</span>
-      <span class="ach-group__name"><span class="fam__line"><span class="ach__name">${htmlEscape(f.name)}</span>${count(f.earned, f.total, `${f.earned} of ${f.total} earned`)}</span>${meter(f.total ? f.earned / f.total : 0, f.earned ? 2 : 0, " fam__meter")}</span>
-      <span class="fam__ribbon" data-slot="ribbon"></span>
+      <span class="ach-group__name"><span class="fam__line"><span class="ach__name">${htmlEscape(f.name)}</span>${count(f.earned, f.total, `${f.earned} of ${f.total} earned`)}</span><span class="fam__barline">${meter(f.total ? f.earned / f.total : 0, f.earned ? 2 : 0, " fam__meter")}<span class="fam__ribbon" data-slot="ribbon"></span></span></span>
       <span class="ach-group__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span>
     </summary>
     <div class="fam__body">
-      ${hasCards ? `<ul class="lad-grid">${f.cards.map((c) => ladderCard(c, UNIT)).join("")}</ul>` : ""}
+      ${hasCards ? `<ul class="lad-grid">${f.cards.map((c) => ladderCard(c, UNIT)).join("")}${f.sets.map((c) => setCard(c, UNIT)).join("")}</ul>` : ""}
       ${earnedSingles.length || waiting.length || f.hidden ? `<ul class="ach-list">${earnedSingles.map((s) => singleRow(s, UNIT)).join("")}${foldLine(waiting, f.hidden, UNIT)}</ul>` : ""}
     </div>
   </details>`;

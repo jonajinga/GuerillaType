@@ -132,6 +132,17 @@ if (form) {
   if (params.get("kind") && KIND_NAMES[params.get("kind")]) kindSelect.value = params.get("kind");
 
   const fill = (name, value) => { const el = form.querySelector(`[data-fill="${name}"]`); if (el && value && !el.value) el.value = value; };
+  /* A question handed over from Ask the guide (help/panel.js): the
+     question and the guide's answer, kept for this tab until it is put
+     in the box, and never in the address. */
+  try {
+    const handed = sessionStorage.getItem("gt:help:handover");
+    if (handed) {
+      sessionStorage.removeItem("gt:help:handover");
+      const box = form.querySelector("#c-question");
+      if (box && !box.value && choice() === "question") box.value = handed.slice(0, 4000);
+    }
+  } catch {}
   let from = params.get("page") || "";
   if (!from && document.referrer) {
     try { const r = new URL(document.referrer); if (r.origin === location.origin && r.pathname !== location.pathname) from = r.pathname + r.search; } catch {}

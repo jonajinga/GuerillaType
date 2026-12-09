@@ -21,6 +21,8 @@
    simply shows. Under automation it moves only when a gate asks
    (window.__ttDrop), as the count-up does. */
 
+import { coinMark } from "./coin-line.js";
+
 /* Seen from the side, flying right: a high wing over a deep body, an
    engine and its propeller's blur, an upswept tail with the cargo ramp
    under it, the cockpit's windows and a side door. */
@@ -74,6 +76,20 @@ export function dropNode(n) {
   fall.innerHTML = CHUTE + CRATE;
   stage.innerHTML = PLANE;
   stage.append(fall);
+  /* What the drop brought (December 9, 2026): the GuerillaCoin drawing and
+     "+N" above the open crate, from the same number the sentence says. It
+     is a picture for the eye, so the sentence stays the one thing a
+     screen reader hears; it shows when the lid is open. */
+  const got = document.createElement("span");
+  got.className = "drop__got";
+  const mark = coinMark();
+  const svg = mark && mark.firstElementChild;
+  if (svg) { svg.removeAttribute("role"); svg.removeAttribute("aria-label"); svg.setAttribute("aria-hidden", "true"); got.append(mark); }
+  const plus = document.createElement("b");
+  plus.className = "drop__got-n";
+  plus.textContent = `+${coins.toLocaleString("en-US")}`;
+  got.append(plus);
+  stage.append(got);
   box.append(said, stage);
   return box;
 }
