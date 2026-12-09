@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 266 new posts, one feature each, oldest first.
+-- 269 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1633,3 +1633,21 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-346' AND title = 'Totals that count up' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Treehouse village and the Houseboat, outside', 'The Treehouse village and the Houseboat have their new outside at every step, from the Platform to the Treetop village and from the Raft to the Paddle steamer, by day and by night, under the same sky as Field quarters. What you place outside shows on both, with the boat''s yard things on its pier.', 'live', '["profiles"]', NULL, NULL, 'release-347', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-347' AND title = 'The Treehouse village and the Houseboat, outside');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-347' AND title = 'The Treehouse village and the Houseboat, outside' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Mountain cabin and the Desert outpost, outside', 'The Mountain cabin and the Desert outpost have their new outside at every step, from the Lean-to to the Summit station and from the Desert tent to the Oasis fort, by day and by night, under the same sky as the Treehouse village. What you place outside shows on both. The Treehouse village and the Houseboat now show the step you have built as soon as you build it, not the first step until the page is loaded again. On the Treehouse village and the Houseboat, the things on the roof and by the door are no longer hidden behind the drawing.', 'live', '["profiles"]', NULL, NULL, 'release-348', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-348' AND title = 'The Mountain cabin and the Desert outpost, outside');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-348' AND title = 'The Mountain cabin and the Desert outpost, outside' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Missions on the results card', 'More about this run has a Missions section, after Earned, when a run moved a mission forward. Each mission has its name and figures in the words the Missions page uses, "Type for 60 minutes" and "40 of 60 minutes", a bar that shows this run''s part, and a "+1". A mission that is close says "2 to go". Under the nearest one, a link starts the run that finishes it: "Take a 2-minute test", "Type a quote at 95% accuracy" or "Play Typing Golf". It opens that one run and changes none of your settings. The first run that finishes a day''s daily mission says "Tuesday''s campaign day done." Settings, under After a run, can hide the Missions section like the others. On Missions, This week and This month and their coin amounts line up with Today and This week''s campaign.', 'live', '["typing-test","profiles"]', NULL, NULL, 'release-350', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-350' AND title = 'Missions on the results card');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-350' AND title = 'Missions on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

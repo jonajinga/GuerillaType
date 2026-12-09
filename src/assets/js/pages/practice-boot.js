@@ -432,7 +432,8 @@ import { cursorLook, applyCursorLook, watchCursorInks, needsInks, rendererCursor
 import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
-import { doneIds as missionsDone, missionLine, freshIds } from "../engine/missions.js";
+import { missionRowsHtml } from "../util/results-missions.js";
+import { doneIds as missionsDone, missionLine, freshIds, missionSnap, moves as missionMoves, campaignDayLine } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
@@ -4642,6 +4643,11 @@ function handleFinish(result) {
      the card can say in one line what the run completed. */
   let missionsBefore = null;
   try { missionsBefore = missionsDone(getActive()); } catch {}
+  /* And how far each task had come, to say which the run moved
+     (release 350; the Missions row under Earned). */
+  const missionAccounts = !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in");
+  let missionsSnapBefore = null;
+  try { missionsSnapBefore = missionSnap(getActive(), new Date(), { accounts: missionAccounts }); } catch {}
   /* The purse before the run, to say what the run added to it (the coin
      line under the card's numbers; engine/depot.js coinsEarned). */
   let purseBefore = null;
@@ -4660,7 +4666,10 @@ function handleFinish(result) {
     const after = rec.profile && missionsBefore ? missionsDone(rec.profile) : null;
     result._missionLine = after ? missionLine(missionsBefore, after) : "";
     if (result._missionLine) result._missionCoins = freshIds(missionsBefore, after).reduce((n, id) => n + (REWARDS[id.split(":")[0]] || 0), 0);
-  } catch { result._missionLine = ""; }
+    result._campaignDay = after ? campaignDayLine(missionsBefore, after) : "";
+    result._missionMoves = rec.profile && missionsSnapBefore && !result.failed && rec.saved !== false
+      ? missionMoves(missionsSnapBefore, missionSnap(rec.profile, new Date(), { accounts: missionAccounts })) : null;
+  } catch { result._missionLine = ""; result._campaignDay = ""; result._missionMoves = null; }
   /* A supply drop (engine/depot.js, plans/guerrilla-theme.md item 6):
      the day's first good run brings 5 to 25 GuerillaCoin, worked out
      from the run itself, so a reload changes nothing. Kept in the
@@ -5889,12 +5898,12 @@ function rememberResultDetails(open) {
   });
 }
 
-/* The six sections of More about this run, in order (December 7, 2026).
+/* The sections of More about this run, in order (December 7, 2026; Missions joined them in release 350, after Earned).
    Each is a <details>; whether it opens when the card is drawn is kept
    per section in the preference resultSections ({ id: true|false }), and
    a section can be hidden for good in Settings, After a run, Results card
    (cardSections, the ids hidden). */
-const RESULT_SECTIONS = [["earned", "Earned"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
+const RESULT_SECTIONS = [["earned", "Earned"], ["missions", "Missions"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
 function sectionOpen(id) {
   const v = resultPrefs().resultSections;
@@ -6626,7 +6635,7 @@ function renderResults(r) {
   if (r._assembly === undefined) r._assembly = r._pictureInvite ? false : assemblyDue();
   const lettersCard = r._letters ? lettersCardHtml(r._letters) : { block: "", detail: "" };
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
-  /* More about this run, in six sections (December 7, 2026; the owner's
+  /* More about this run, in sections (December 7, 2026; the owner's
      decision): what the run earned, its words, its chart, its keys,
      what to compare it with, and the run itself. A section with no
      rows for this run is left out; each opens and closes on its own,
@@ -6665,6 +6674,9 @@ function renderResults(r) {
         }).join("")}</div>${slowKeyboardHtml(weak, drawnLayout(prefs, runLayout()))}<p class="results__weakavg">Your keys averaged ${slowKeys.meanMs} ms in this run, not counting pauses over ${KEY_PAUSE_MS / 1000} seconds.</p></div></div>` : "";
   const sectionRows = {
     earned: [tallies],
+    /* Release 350: a row for each mission task this run moved, and
+       nothing at all (no section) when it moved none. */
+    missions: earnedOk && r._missionMoves && r._missionMoves.rows.length ? [missionRowsHtml({ rows: r._missionMoves.rows, arrow: ICONS.next })] : [],
     words: [
       detailRow("Mistakes", `
           <div class="results__metrics">
@@ -6704,7 +6716,7 @@ function renderResults(r) {
        rank, the crowd) are added to it (toCompared). */
     if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
     return `<details class="results__section" id="results-sec-${id}" data-section="${id}"${sectionOpen(id) ? " open" : ""}${cardSectionHidden(id) ? " hidden" : ""}>
-          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${ICONS.chevron}</summary>
+          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${id === "missions" ? `<span class="results__section-mark" aria-hidden="true">${ICONS.target}</span>` : ""}${title}</h3>${ICONS.chevron}</summary>
           <div class="results__section-body">${rows.join("")}</div>
         </details>`;
   }).join("");
@@ -6727,6 +6739,7 @@ function renderResults(r) {
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
     ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
+    ${r._campaignDay && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-campaign-day"><a href="/you/missions/">${htmlEscape(r._campaignDay)}</a></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}
