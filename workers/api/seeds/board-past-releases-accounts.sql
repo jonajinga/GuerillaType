@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 184 new posts, one feature each, oldest first.
+-- 187 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1136,8 +1136,26 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-363' AND title = 'Ask the guide' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Talk with the founder', 'Talk with me. When I am online, the button at the bottom right shows my picture, and the box has a Founder tab where you can write to me. When I am not online, the Founder tab sends your question to my inbox. If you are signed in, my reply arrives in your notices. A conversation is deleted 30 days after its last message, and you can delete it sooner.', 'live', '["help"]', NULL, NULL, 'release-364', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  SELECT 'ideas', 'Talk with the founder', 'Talk with me. When I am online, the box at the bottom right shows my picture, and has a Founder tab where you can write to me. When I am not online, the Founder tab sends your question to my inbox. If you are signed in, my reply arrives in your notices. A conversation is deleted 30 days after its last message, and you can delete it sooner.', 'live', '["help"]', NULL, NULL, 'release-364', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-364' AND title = 'Talk with the founder');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-364' AND title = 'Talk with the founder' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your menu begins with you', 'The menu your picture opens begins with who you are: your picture, your level, and your coins. The coin opens the Pay book and the logbook the Service book. Stats, Personal bests, and Achievements are together under Progress, and Dispatches moved up beside them, to the top of the list. Signed out, Sign in is at the top of the menu, where your codename stands once you are in. It was the last row. Signed in, Account is in the menu, under Everything in You. Signed out, the menu no longer offers the Field Post or Friends, which need an account.', 'live', '["profiles","accessibility"]', NULL, NULL, 'release-367', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-367' AND title = 'Your menu begins with you');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-367' AND title = 'Your menu begins with you' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'The help button asks nothing until you press it', 'The help button checks whether I am online only once you open it.', 'live', '["help"]', NULL, NULL, 'release-368', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-368' AND title = 'The help button asks nothing until you press it');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-368' AND title = 'The help button asks nothing until you press it' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ribbons on You', 'The You page shows the ribbons you wear, under your picture and rank, up to twelve in rows of three. Point at one to see its name and devices, and press the rack to choose what you wear. Your public page shows your ribbons at the same size as You, under your rank and codename.', 'live', '["stats","profiles"]', NULL, NULL, 'release-369', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-369' AND title = 'Ribbons on You');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-369' AND title = 'Ribbons on You' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

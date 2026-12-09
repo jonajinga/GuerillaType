@@ -385,6 +385,10 @@ export function arrangeCard(card, layout, data) {
   if (layout.chart.height !== "medium") card.setAttribute("data-chart-height", layout.chart.height); else card.removeAttribute("data-chart-height");
   /* Mistakes is the first row of Details, unless the top row shows it. */
   card.querySelectorAll("[data-errors-row]").forEach((el) => { el.hidden = inHead.has("errors"); });
+  /* The XP gain is said once: by the earned row under the numbers when
+     it shows the XP, and then not again by the XP change part
+     (results-card.css). */
+  card.toggleAttribute("data-earned-xp", !!head.querySelector('[data-earned="compass"]'));
   card.dataset.layout = layout.preset;
 }
 /* What the chart is drawn with (stats/run-detail.js, mountRunDetail):

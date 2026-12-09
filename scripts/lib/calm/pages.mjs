@@ -315,6 +315,9 @@ export const PAGES = [
   /* Compete (release 125, back): with accounts only. */
   { slug: "menu-compete", url: "/menu/compete/", builds: ON },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
+  /* You with ribbons worn (the board "Ribbons on You", December 9,
+     2026): the rack under the codename, twelve at wear size. */
+  { slug: "menu-you-ribbons", url: "/menu/you/", builds: BOTH, seed: "ribbons", wait: "[data-you-rack]:not([hidden]) svg" },
   /* The group pages of release 119 went in release 125: each section's
      page lists every link again, and their addresses redirect to it. */
   /* About the site */

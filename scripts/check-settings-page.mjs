@@ -365,7 +365,10 @@ try {
     await p.waitForTimeout(200);
     const s = await rowState("pref-keyboardShape");
     chk(s.changed, "a list changed from its default is marked", JSON.stringify(s));
-    chk(await p.evaluate(() => { const l = document.querySelector('label[for="pref-keyboardShape"]'); return getComputedStyle(l, "::before").content !== "none" && getComputedStyle(l, "::before").width !== "auto"; }), "the mark is a dot before the name, not a color alone");
+    /* The mark is Reset, in words beside the setting, not a color alone;
+       no dot before the name, which read as a stray bullet (the owner,
+       December 9, 2026). */
+    chk(await p.evaluate(() => { const l = document.querySelector('label[for="pref-keyboardShape"]'); const row = l.closest(".settings__row"); const dot = (el, w) => { const cs = getComputedStyle(el, w); if (cs.content === "none" || cs.content === "normal") return false; if (w === "::marker") return true; const W = parseFloat(cs.width), H = parseFloat(cs.height); return cs.content.replace(/"/g, "").trim() !== "" || (W > 1 && W <= 12 && H > 1 && H <= 12); }; return !dot(l, "::before") && !dot(row, "::before") && !dot(row, "::marker"); }), "the mark is Reset in words, with no dot or bullet before the name");
     chk(s.reset && s.name === "Reset Keyboard shape to its default", "and it has a Reset, which names the setting for a screen reader", JSON.stringify(s));
     chk((await profile(p)).preferences.keyboardShape === "split", "(the change itself was saved)");
     await reset("pref-keyboardShape");

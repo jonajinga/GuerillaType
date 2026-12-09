@@ -1,12 +1,17 @@
 /* The card at the top of your picture's menu (release 200;
-   partials/nav/picture-menu.njk), with accounts.
+   partials/nav/picture-menu.njk), in both builds since release 367
+   (plans/menu-overhaul.md).
 
    Signed in: your picture, your codename after your rank's insignia and
    name, with your flag where you wear one (social/rank-tag.js), and
-   your level under it, the rank a link to the ranks page. Signed out: your picture, "Signed out", and your
-   level. Either way your coins: the coin's drawing, named GuerillaCoin
-   for a screen reader, and the number (the owner's standing rule of
-   November 28, 2026: never the word beside the number).
+   your level under it, the rank a link to the ranks page. Signed out,
+   with accounts: your picture, the template's Sign in link in the
+   name's place, and your level; no state is written as words. Without
+   accounts: your picture, your rank, a link to the ranks page, or "You"
+   before there is one, and your level. Every way, your coins: the
+   coin's drawing, named GuerillaCoin for a screen reader, and the
+   number (the owner's standing rule of November 28, 2026: never the
+   word beside the number).
 
    Everything is read from this browser, as You's head reads it
    (pages/you-head.js): the open profile, and the session cache for the
@@ -27,6 +32,8 @@ import { ledgerOf } from "./engine/depot.js";
 import { keptPurse } from "./social/trade-sync.js";
 import { totalsOf } from "./engine/service.js";
 import { weekLine } from "./util/service-line.js";
+
+const ACCOUNTS = !!document.querySelector('meta[name="gt-api"]');
 
 export function paintCard(root = document) {
   const card = root.querySelector("[data-pm-card]");
@@ -80,7 +87,17 @@ export function paintCard(root = document) {
       tag.replaceWith(a);
       a.append(tag);
     }
-  } else name.textContent = "Signed out";
+  } else if (!ACCOUNTS && rank && rank.name) {
+    /* Without accounts the rank stands where a codename would, a link
+       to the ranks page as it is beside a codename. */
+    const a = document.createElement("a");
+    a.className = "pm-card__rank";
+    a.href = "/ranks/";
+    a.style.cssText = "display:inline-flex;align-items:center;min-height:24px;color:inherit;text-underline-offset:3px";
+    a.setAttribute("aria-label", `${rank.name}, all the ranks`);
+    a.textContent = rank.name;
+    name.replaceChildren(a);
+  } else name.textContent = "You";
   sub.textContent = cur && cur.l >= 1 ? `Level ${cur.l.toLocaleString("en-US")}` : "";
   sub.hidden = !sub.textContent;
   /* This week's service points, once there are any (release 323): the

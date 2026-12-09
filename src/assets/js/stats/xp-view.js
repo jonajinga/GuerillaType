@@ -118,7 +118,10 @@ export function xpResultHtml(xp) {
   } else {
     const ch = xp.change;
     data = ` data-xp="${Math.max(0, Math.round(Number(xp.xp) || 0))}" data-change="${ch == null ? "" : Math.round(ch)}"`;
-    head = ch == null ? `XP ${fmt(xp.xp)}` : ch > 0 ? `XP ${fmt(xp.xp)}, up ${fmt(ch)}` : ch < 0 ? `XP ${fmt(xp.xp)}, down ${fmt(-ch)}` : `XP ${fmt(xp.xp)}, no change`;
+    /* A gain is its own span: the earned row under the numbers says it
+      too, so the card hides it here while that row shows the XP
+      (results-card.css, data-earned-xp). */
+    head = ch == null ? `XP ${fmt(xp.xp)}` : ch > 0 ? `XP ${fmt(xp.xp)}<span class="results__xp-change">, up ${fmt(ch)}</span>` : ch < 0 ? `XP ${fmt(xp.xp)}, down ${fmt(-ch)}` : `XP ${fmt(xp.xp)}, no change`;
     if (xp.reason) parts.push(esc(xp.reason));
     if (xp.langChanged && xp.lang) parts.push(`Your level on ${esc(trackLabel(xp.track))} is now measured on everyday ${esc(languageName(xp.lang))}, the language you type most on it.`);
     if (ch != null && ch < 0 && !xp.reason) parts.push("One run moves XP only a little; a few runs in a row show a real change.");

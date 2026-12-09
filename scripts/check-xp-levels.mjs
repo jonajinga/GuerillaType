@@ -204,7 +204,7 @@ function step(res, expect) {
     every("D. a first reading shows no change", m.change === null, m);
   }
   const html = xpResultHtml(m);
-  const head = m.change == null ? `XP ${fmt(m.xp)}.` : m.change > 0 ? `XP ${fmt(m.xp)}, up ${fmt(m.change)}.` : m.change < 0 ? `XP ${fmt(m.xp)}, down ${fmt(-m.change)}.` : `XP ${fmt(m.xp)}, no change.`;
+  const head = m.change == null ? `XP ${fmt(m.xp)}.` : m.change > 0 ? `XP ${fmt(m.xp)}<span class="results__xp-change">, up ${fmt(m.change)}</span>.` : m.change < 0 ? `XP ${fmt(m.xp)}, down ${fmt(-m.change)}.` : `XP ${fmt(m.xp)}, no change.`;
   every("D. the card's words agree with its numbers", html.includes(`<span class="results__xp-gain">${head}</span>`) && html.includes(`data-xp="${m.xp}"`) && html.includes(`Level ${fmt(L)} on ${trackLabel(tid)}`), html.slice(0, 200));
   every("D. a new level, a lost level and a kept one are said as such", m.levelBefore >= 1 && L > m.levelBefore ? html.includes("New level.") : m.levelBefore >= 1 && L < m.levelBefore ? html.includes(`down from level ${fmt(m.levelBefore)}`) : !/New level|down from level/.test(html), { L, before: m.levelBefore });
   every("D. no dashes on the card", !/[–—]/.test(html));

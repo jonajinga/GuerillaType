@@ -333,7 +333,8 @@ if (B && built) {
   const cut = (p, sel) => p.evaluate((sel) => {
     const out = [];
     for (const el of document.querySelectorAll(`${sel} *`)) {
-      if (!el.childElementCount && el.textContent.trim() && el.getClientRects().length) {
+      /* Text kept only for a screen reader and a tooltip (.visually-hidden, the declutter of December 9, 2026) is clipped to a pixel on purpose; no one reads it on the page. */
+      if (!el.childElementCount && el.textContent.trim() && el.getClientRects().length && !el.closest(".visually-hidden")) {
         const cs = getComputedStyle(el);
         if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) out.push(el.textContent.trim().slice(0, 40));
         if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 1) out.push(el.textContent.trim().slice(0, 40));
@@ -402,7 +403,9 @@ if (B && built) {
     chk(h.text === "5,400 service points this week, 9,050 all time" && h.visible === "5,400" && h.mark && h.href === "/you/service/", "the You page's head shows the logbook and this week's number, names this week's points and all time's, and links to the Service book", JSON.stringify(h));
     chk(h.hasRuns ? h.shown : true, "and it is drawn with the head's numbers", JSON.stringify(h));
     chk(h.wide <= 0, "with no sideways scroll", String(h.wide));
-    if (API) {
+    /* In both builds since release 367: your picture's menu shows its
+       card without accounts too (plans/menu-overhaul.md). */
+    {
       const m = await p.evaluate(async () => {
         const mod = await import("/assets/js/picture-menu-card.js");
         mod.paintCard();
@@ -412,7 +415,7 @@ if (B && built) {
       chk(m.text === "5,400 service points this week" && m.visible === "5,400" && m.mark && /service points this week/i.test(m.tip) && !m.hidden && m.href === "/you/service/", "your picture's menu shows the logbook and this week's number, says the words in its name and its tooltip, and opens the Service book", JSON.stringify(m));
       await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.service = {}; pr.serviceLast = null; return pr; }); const mod = await import("/assets/js/picture-menu-card.js"); mod.paintCard(); });
       chk(await p.evaluate(() => document.querySelector("[data-pm-service-row]").hidden), "and says nothing before there are any");
-    } else chk(!(await p.$("[data-pm-service]")), "a build without accounts has no picture menu card");
+    }
     await ctx.close();
   }
 

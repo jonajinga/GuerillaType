@@ -563,12 +563,35 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 .card-part__grip .icon{width:18px;height:18px}
 .card-part--dragging{position:relative;z-index:2;box-shadow:0 8px 20px -10px color-mix(in oklab, var(--fg-0) 50%, transparent);border-radius:var(--radius-sm)}
 .card-part--dragging .card-part__grip{cursor:grabbing}
-.card-parts > .card-part > .card-part__text{flex:1;min-width:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
+.card-parts > .card-part > .card-part__text{min-width:min-content;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.5}
 .card-parts > .card-part > .card-part__move{flex:none;display:inline-flex;gap:2px;min-width:auto}
 .card-parts > .card-part > .card-part__grip{flex:none;min-width:auto}
-/* A changed part's Reset sits under its arrows and switch. */
-.card-parts > .card-part[data-changed]{padding-bottom:2.4rem}
-.card-parts > .card-part .settings-reset{top:auto;bottom:.6rem;right:var(--space-4)}
+/* A part is a grid, so its arrows, switch and Reset keep their columns
+   whether or not it has changed (the owner, December 9, 2026: Reset
+   pushed the arrows left and the name onto two lines). On a phone Reset
+   sits under the arrows and switch, at the right; with room, it has a
+   column of its own before the arrows, kept when it is empty. The name
+   is never narrower than its longest word. */
+.settings__row.glist__row.card-part{
+  display:grid;grid-template-columns:28px minmax(min-content,1fr) auto auto;
+  grid-template-areas:"grip name move switch" ". . reset reset";
+  column-gap:var(--space-2);row-gap:0;align-items:center;
+}
+.card-parts > .card-part > .card-part__grip{grid-area:grip}
+.card-parts > .card-part > .card-part__text{grid-area:name;overflow-wrap:normal;word-break:normal}
+.card-parts > .card-part > .card-part__move{grid-area:move}
+.card-parts > .card-part > label.toggle{grid-area:switch;margin-left:0}
+.card-parts > .card-part > .settings-reset{grid-area:reset;justify-self:end;margin:2px 0 6px}
+/* On the narrowest phones the gaps close a little, so the longest name,
+   Consistency, fits whole and the columns stay put. */
+@media (max-width: 359.98px){
+  .settings__row.glist__row.card-part{grid-template-columns:24px minmax(min-content,1fr) auto auto;column-gap:4px}
+  .card-parts > .card-part > .card-part__move{gap:0}
+}
+@media (min-width: 600px){
+  .settings__row.glist__row.card-part{grid-template-columns:28px minmax(min-content,1fr) 5.5rem auto auto;grid-template-areas:"grip name reset move switch"}
+  .card-parts > .card-part > .settings-reset{margin:0}
+}
 .card-part__btn{
   display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;
   background:transparent;color:var(--fg-1);border:1px solid var(--rule-soft);border-radius:var(--radius-sm);cursor:pointer;

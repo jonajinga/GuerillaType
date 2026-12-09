@@ -78,7 +78,10 @@ export function talliesHtml({ coins, xp, service, honor }) {
   }
   if (service && service.gain > 0) {
     const tip = `Service points: ${fmt(service.allBefore)} before this run, ${fmt(service.all)} now, all time. ${fmt(service.week)} this week.`;
-    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", href: "/you/service/", mark: logbookMark(), lead: { from: service.allBefore, to: service.all }, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
+    /* All time leads the row only when it differs from this week: in a
+       first week the two are one number, said once (the owner's card
+       rules, December 9, 2026). */
+    rows.push(rowHtml({ id: "results-service-row", kind: "logbook", href: "/you/service/", mark: logbookMark(), lead: service.all !== service.week ? { from: service.allBefore, to: service.all } : null, from: service.week - service.gain, to: service.week, unit: "this week", gain: service.gain, tip, said: tip }));
   }
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;

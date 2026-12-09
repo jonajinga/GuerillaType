@@ -40,4 +40,27 @@ export const SEEDS = {
       m.updateActive((x) => Object.assign(x, prof));
     },
   },
+  /* You with twelve ribbons worn (the board "Ribbons on You"): some of
+     each family's achievements, from the catalog itself, and a month of
+     2026 typed enough to meet its goal, for the campaign ribbon. */
+  ribbons: {
+    arg: { share: { speed: 0.8, accuracy: 0.55, endurance: 0.3, streaks: 0.12, volume: 0.6, lessons: 0.3, challenges: 0.05, library: 0.26, games: 0.11, exploration: 0.5, special: 0.2 } },
+    run: async ({ share }) => {
+      const [{ ACHIEVEMENTS }, { familyOfGroup }, m] = await Promise.all([import("/assets/js/engine/achievements.js"), import("/assets/js/engine/achievement-family-list.js"), import("/assets/js/profiles.js")]);
+      const by = {};
+      for (const a of ACHIEVEMENTS) { const f = familyOfGroup(a.group); if (f && !a.secret && !(by[f] || []).includes(a.id)) (by[f] ||= []).push(a.id); }
+      const ach = Object.entries(share).flatMap(([f, s]) => (by[f] || []).slice(0, Math.max(1, Math.ceil((by[f] || []).length * s))));
+      const nowMin = Math.floor(Date.now() / 60000);
+      m.updateActive((x) => {
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal" };
+        x.skill = { tracks: { "qwerty|keyboard": { pace: [0, 0, 0, 0, 0, 0], keys: {}, bg: {}, runs: [0, 0, 0], at: nowMin, cur: { x: 9620, w: 58, l: 12, p: [3300, 660, 660, 400], at: nowMin } } }, days: {}, peak: 0 };
+        x.daily = {};
+        for (let i = 1; i <= 28; i++) x.daily[`2026-11-${String(i).padStart(2, "0")}`] = { sessions: 30, timeMs: 3 * 3600000, chars: 40000 };
+        x.sessions = [{ id: "s_r1", at: new Date().toISOString(), mode: "time", wpm: 58, raw: 60, acc: 98, cons: 82, chars: 250, correctChars: 245, errors: 5, ms: 60000, layout: "qwerty" }];
+        x.lifetime = { ...(x.lifetime || {}), sessions: 900, chars: 900000, totalMs: 3e7 };
+        x.achievements = ach;
+        return x;
+      });
+    },
+  },
 };

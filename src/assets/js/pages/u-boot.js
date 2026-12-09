@@ -530,7 +530,8 @@ function paintCurve(curve) {
    release 36 sends none, and the part stays hidden. */
 const MAX_PLACES_SHOWN = 5;
 /* The ribbons worn (plans/ranks-and-honors.md; engine/ribbons.js), in
-   rows of three under the rank: the person's order, or rarest first by
+   rows of three under the rank, at wear size as on You (the board
+   "Ribbons on You", December 9, 2026): the person's order, or rarest first by
    the account service's count, asked here when that is the order. */
 async function paintRibbons(rib) {
   const [{ cleanPublicRibbons, ribbonOf, WEAR_MAX }, { rackHtml }] = await Promise.all([import("../engine/ribbons.js"), import("../honors/ribbon-art.js")]);
@@ -539,12 +540,13 @@ async function paintRibbons(rib) {
   let list = r.w.map(([id, n]) => ({ ...ribbonOf(id), devices: n }));
   if (r.o === "rarest") {
     const rare = await import("../net/api.js").then((m) => m.getRibbonRarity()).catch(() => null);
+    import("../honors/rack-cache.js").then((m) => m.writeRarity(rare)).catch(() => {});
     const held = (rare && rare.held) || {};
     const n = (id) => (Number.isFinite(Number(held[id])) ? Number(held[id]) : Infinity);
     list = list.map((x, i) => ({ x, i })).sort((a, b) => n(a.x.id) - n(b.x.id) || a.i - b.i).map(({ x }) => x);
   }
   const box = $("u-ribbons");
-  box.innerHTML = rackHtml(list.slice(0, WEAR_MAX));
+  box.innerHTML = rackHtml(list.slice(0, WEAR_MAX), { wear: true });
   box.hidden = false;
 }
 

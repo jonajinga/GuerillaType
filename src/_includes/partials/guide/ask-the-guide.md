@@ -8,7 +8,7 @@ The button steps aside during a run. To turn it off, go to Settings, then Look, 
 
 ### Talk with the founder
 
-When I am online, the button shows my picture with a small green dot, and the box's Founder tab lets you write to me and read my answers as I write them. My handle there carries a Founder mark. When the guide cannot answer and I am online, Ask the founder opens that tab with your question, and the guide's answers go along with it.
+When I am online, the box shows my picture with a small green dot, and its Founder tab lets you write to me and read my answers as I write them. My handle there carries a Founder mark. When the guide cannot answer and I am online, Ask the founder opens that tab with your question, and the guide's answers go along with it.
 
 When I am away, the Founder tab sends your question to my inbox through the [contact page](/contact/). If you are signed in, my reply comes to your notices. If you are not, it can be read only in this browser, at the private link the contact form gives you.
 

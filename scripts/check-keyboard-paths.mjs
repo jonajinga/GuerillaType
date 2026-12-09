@@ -436,27 +436,31 @@ console.log("\nK. the header's sections are disclosures");
   const youOpen = await p.evaluate(() => ({ exp: document.getElementById("section-button-you").getAttribute("aria-expanded"), shown: document.getElementById("picture-menu").open, popup: document.getElementById("section-button-you").getAttribute("aria-haspopup") }));
   chk(youOpen.exp === "true" && youOpen.shown && youOpen.popup === "dialog", "Space on your picture opens its menu and says so", JSON.stringify(youOpen));
   await p.keyboard.press("Tab");
-  /* With accounts the card's picture comes first, a link to Your picture
-     (the owner, November 29, 2026); Down goes on to the coin (release
-     349) and then the search field. */
+  /* The card's picture comes first, a link to Your picture (the owner,
+     November 29, 2026), in both builds since release 367
+     (plans/menu-overhaul.md). Signed out with accounts, Down goes on to
+     Sign in, which stands in the name's place; then, in both builds, to
+     the coin, a link to the Pay book since release 349 (the logbook
+     beside it is hidden until there are service points, and Down skips
+     what is hidden); then to the search field, and on to Settings. */
+  const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
+  chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
   if (ACCOUNTS) {
-    const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
-    chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
-    /* The coin is a link to the Pay book since release 349 (it was a
-       picture, so Down went from the picture straight to the search
-       field); the logbook beside it is hidden until there are service
-       points, and Down skips what is hidden. */
     await p.keyboard.press("ArrowDown");
-    const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
-    chk(coin.inPanel && coin.href === "/you/pay/", "Down goes on to the coin, a link to the Pay book", JSON.stringify(coin));
-    await p.keyboard.press("ArrowDown");
+    const si = await p.evaluate(() => ({ id: document.activeElement.id, text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
+    chk(si.inPanel && si.id === "header-signin" && si.text === "Sign in", "signed out, Down goes on to Sign in, in the name's place", JSON.stringify(si));
   }
   await p.keyboard.press("ArrowDown");
+  const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
+  chk(coin.inPanel && coin.href === "/you/pay/", "Down goes on to the coin, a link to the Pay book", JSON.stringify(coin));
+  await p.keyboard.press("ArrowDown");
+  const fld = await p.evaluate(() => document.activeElement.id);
+  await p.keyboard.press("ArrowDown");
   const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(youRow.inPanel && youRow.id === "pm-settings-open", ACCOUNTS ? "then its search field, and Down moves on to Settings" : "Tab reaches its search field, and Down moves on to Settings", JSON.stringify(youRow));
+  chk(fld === "pm-search" && youRow.inPanel && youRow.id === "pm-settings-open", "then its search field, and Down moves on to Settings", JSON.stringify({ fld, ...youRow }));
   await p.keyboard.press("End");
   const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(youEnd.inPanel && (youEnd.text === "Everything in You" || youEnd.text === "Sign in"), "End goes to its last row", JSON.stringify(youEnd));
+  chk(youEnd.inPanel && youEnd.text === "Everything in You", "End goes to its last row, Everything in You (signed out, Account beside it is not offered)", JSON.stringify(youEnd));
   await p.keyboard.press("Escape");
   await until(p, () => !document.getElementById("picture-menu").open);
   const youEsc = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id }));
