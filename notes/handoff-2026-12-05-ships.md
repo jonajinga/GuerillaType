@@ -116,3 +116,11 @@ The owner: "you have full permission to approve/deny raises like that as you see
 ## Overnight authority (owner, December 9, 2026, evening)
 
 The owner, going to bed: "you have full permissions to make all decisions to keep all work going and to get everything live. do not stop for anything." The coordinating session decides open questions itself, ships each release when its gates pass in both builds, applies Worker migrations and deploys, and records each decision with its reason in the commit message and here. The rules that never bend in CLAUDE.md still hold.
+
+## December 9, evening: decisions made under the owner's overnight authority
+
+- Results card settings page and full card audit: cloud session session_019d7yQwsBrBKMJ9b7avPodX, branch task/results-audit (owner's screenshots: squeezed Layout and Chart smoothing labels, stray bullets, crowded Reset rows, old preview).
+- Release 356 (avatar and modals): four more stacked help sheets rose in height (Pay book, Service book, Messages are kept, How the board works). Approved under the standing calm permission: same cause and same design the owner approved for the first four. Applied at ship.
+- The info-sheets gate failed on / and /practice/ since release 354: tips (info-btn--tip) are buttons, not guide links. The gate now checks tips as their own kind (button, name, words, no link) on the 356 branch; no check removed.
+- Ribbons: the Achievements page ceiling raise is approved; the cloud session's sandbox refused the edit, so it is applied at ship.
+- Release 355: a hand-made accounts build pointed at the live account service, which fails board and may fail calm on capitals. Accounts builds for gates come from release-check only.
