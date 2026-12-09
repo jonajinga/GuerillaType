@@ -1,7 +1,7 @@
 ---
-release: 366
+release: 359
 date: 2026-12-09
-order: 394
+order: 387
 title: "Settings names on one line"
 labels: [settings, stats]
 ---

@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 367: Achievement sets on one card (2026-12-09)
+## Release 360: Achievement sets on one card (2026-12-09)
 
 The owner's approval of December 9, 2026 ("Sets fold into N-of-M cards in a later release", plans/achievement-families.md).
 
@@ -27,7 +27,7 @@ The owner's approval of December 9, 2026 ("Sets fold into N-of-M cards in a late
 - The guide's Achievements paragraph says what a set card is.
 - Gates: `check-achievements` S (every set item exists once, in no ladder, in one family; every achievement is in one ladder, one set, or neither; the stages in order; each set's count is its own items' in both builds), M (each set card's count, said count, marks, next line and bar against the data, and no item repeated as a single row; a mark's tooltip and words) and N (no set name or count wraps at 320, 390 or 1440 px, in both themes).
 
-## Release 366: Settings names on one line (2026-12-09)
+## Release 359: Settings names on one line (2026-12-09)
 
 The three items release 354 left (plans/declutter.md).
 
@@ -36,15 +36,13 @@ The three items release 354 left (plans/declutter.md).
 - Stats: Library's first figure is "Books" and an empty time reads "0 min"; the Service line reads "1,800 points to +20 coins." (check-stats-reports and check-service changed with it).
 - Gates' lists: `scripts/lib/anchors/*.json` gained the ids added since November (190 on Settings, 95 in the guide).
 
-## Release 363: Names that keep their own line (2026-12-09)
+## Release 358: Names that keep their own line (2026-12-09)
 
 The lists on the site totals page (Kinds of practice, Word lists, Keyboard layouts) gave every row a fixed height of 2rem, so a name that wrapped ("Books, stories and speeches", "English advanced vocabulary", "QWERTZ (Germany)") ran into the row below, and "under 1%" was wider than its 3rem column and was clipped by the list's edge. Reported from a screenshot at about 925 px.
 
 - `.totals__share` is now `min-height:2rem` with a little vertical padding, so a row grows to hold its name; the columns are the name (the rest of the row), a 3.5rem bar and a 4.5rem percent, so the bar and the percent stay level with the name and line up down the list (`partials/pages/totals.css`).
 - `.totals__grid` gives each list at least 20rem (or the whole width when narrower), so names stay on one line where they fit.
 - `check-site-totals` (accounts build) lists the longest names the build has, with a share under 1%, and fails if two names or rows overlap, or a name, bar or percent leaves its row, its list or the page, at 390, 925 and 1440 px in both themes. No words changed.
-
-## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
 
 ## Release 357: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
 

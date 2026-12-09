@@ -1,7 +1,7 @@
 ---
-release: 367
+release: 360
 date: 2026-12-09
-order: 395
+order: 388
 title: "Achievement sets on one card"
 labels: [stats, profiles]
 ---

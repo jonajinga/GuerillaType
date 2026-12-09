@@ -72,7 +72,7 @@
         every achievement is in exactly one family, every ladder's tiers
         rise, nothing is lost or shown twice in either build, a tier's
         figure matches the catalog's own test, and the results card says a
-        tier in one line. Sets (release 367): every achievement is in
+        tier in one line. Sets (release 360): every achievement is in
         exactly one ladder, one set, or neither (a single); a set card
         counts its own items.
      M. (in a browser) Stats shows the eleven families closed, a ladder
@@ -625,7 +625,7 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
     if (fams.size !== 1) split.push(l.key);
   }
   chk(!missing.length && !dupes.length && !split.length && !odd.length, `${FM.LADDERS.length} ladders: every tier is in the catalog, in one ladder only, each ladder in one family, none of one tier, none hidden or retired`, JSON.stringify({ missing, dupes, split, odd }));
-  /* Sets (release 367): each id exists once, in one set and in no ladder, each set in one family, two items or more, none hidden or retired. */
+  /* Sets (release 360): each id exists once, in one set and in no ladder, each set in one family, two items or more, none hidden or retired. */
   {
     const inSet = new Map(), sMissing = [], sDupes = [], sSplit = [], sOdd = [], both = [];
     for (const t of FM.SETS) {
@@ -883,7 +883,7 @@ if (!B) {
       text: document.getElementById("achievements-grid").textContent.includes("Not earned yet") ? [...document.querySelectorAll("#achievements-grid *")].some((e) => !e.children.length && !e.classList.contains("visually-hidden") && e.textContent.includes("Not earned yet")) : false,
     }));
     chk(words.singles && words.dots && words.marks && words.poem === "First poem. Earned November 20, 2026. Type a poem." && !words.text, `${tag}: a single is one line with a mark and its name; "Earned" with its date, and what it asks for, are in its tooltip and said to a screen reader, never drawn; every labeled dot says earned, next or not earned; a set's mark names its item, its date and what it asks for in its tooltip, and its state in words to a screen reader alone`, JSON.stringify(words));
-    /* A set is one card (release 367): its name and "N/M"; a slim bar; a mark for each item; the first not earned named under them. Its count is its own items', and none of its items is a single row too. */
+    /* A set is one card (release 360): its name and "N/M"; a slim bar; a mark for each item; the first not earned named under them. Its count is its own items', and none of its items is a single row too. */
     const setsWant = fams.flatMap((f) => f.sets.map((c) => ({ key: c.set.key, title: c.set.title, done: c.done, n: c.items.length, ids: c.items.map((x) => x.a.id), on: c.items.filter((x) => x.earned).map((x) => x.a.id), next: c.next >= 0 ? c.items[c.next].a.name : null })));
     await p.evaluate(() => document.querySelectorAll("#achievements-grid details[data-family]").forEach((d) => { d.open = true; }));
     const setsGot = await p.evaluate(() => [...document.querySelectorAll("#achievements-grid .set[data-set]")].map((c) => ({
@@ -942,7 +942,7 @@ if (!B) {
       const sel = "#achievements-next .ach__name, #achievements-next .ach__count, #achievements-grid .ach__name, #achievements-grid .ach__count, #achievements-grid .lad__nexttext, #achievements-grid .tm--dot > span";
       const bad = [], clipped = [], setWrapped = [];
       let sets = 0;
-      /* A set's name and count are one line at every width, 320 px too (release 367). */
+      /* A set's name and count are one line at every width, 320 px too (release 360). */
       for (const e of document.querySelectorAll("#achievements-grid .set .lad__head .ach__name, #achievements-grid .set .lad__head .ach__count")) {
         sets++;
         const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
