@@ -166,7 +166,7 @@ export async function openScene(o) {
     }
     return out;
   };
-  let items = itemsOf(layout);
+  let items = itemsOf(layout), relayoutGen = 0;
   const walker = { key: "walker", id: "gorilla", r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null, gait: createGait() };
   /* the way the gorilla heads in the plan (walker.js facing), shown as this view sees it, so a turn keeps where it looks */
   const head = (f) => { if (f && (f[0] || f[1])) walker.gait.facing = facingOf(f, view, walker.gait.facing); };
@@ -454,18 +454,33 @@ export async function openScene(o) {
     camera: () => cam.slice(),
     /* the layout changed (a thing picked up, carried, turned or set down): the items again, each picture painted once */
     async relayout(next) {
+      /* a newer layout (a drag moves it every frame) wins: one that finishes after it is dropped, not shown */
+      const gen = ++relayoutGen;
       const list = itemsOf(next), need = [...new Set(list.filter((it) => !it.page && !loaded.has(it.id)).map((it) => it.id))];
       await Promise.all(need.map(async (id) => loaded.set(id, await fileOf(id))));
       const before = new Set(pics.values());
       attach(list);
       paintSheet([...pics.values()].filter((e) => !before.has(e)));
       await drawPage(list);
+      if (gen !== relayoutGen) return;
+      /* a picture the page draws that is not ready at this spot yet keeps the one it had, so the thing never blinks out */
+      for (const it of list) if (!it.sprite) { const was = items.find((o) => o.key === it.key && o.sprite); if (was) { it.sprite = was.sprite; } }
       items = list;
       for (const it of items) if (it.sprite) place(it);
       reorder(); splitAround(true); draw();
     },
     /* the squares to show under a thing carried: { cells: [[x0, y0, x1, y1]], z, ok }, or null for none */
     setMarks(m) { marks = m; draw(); },
+    /* what the last frame drew, read from the layers as they stand (for the gates): each item with a picture, its key and id,
+       its box on the canvas, and whether that box lies on the canvas; and the marks shown, free or taken */
+    drawnNow() {
+      if (!split) return { items: [], marks: null };
+      const list = [...grounds, ...split.back, ...split.front].filter((it) => !it.wall && it.sprite && it.sprite.bmp);
+      return {
+        items: list.map((it) => { const r = srcOf(it.sprite), x = it.sx - cam[0], y = it.sy - cam[1], w = r[2] / dpr, h = r[3] / dpr; return { key: it.key, id: it.id, box: [x, y, w, h], on: x < vw && y < vh && x + w > 0 && y + h > 0 }; }),
+        marks: marks ? { ok: !!marks.ok, cells: marks.cells.length } : null,
+      };
+    },
     get items() { return items; },
     hitAt,
     /* the theme or the time of day changed: every picture is painted again in the new colors */

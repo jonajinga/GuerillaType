@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release NNN: A tidier room in your quarters, and room-rules (2026-12-09)
+## Release 364: A tidier room in your quarters, turning things with the mouse, and room-rules (2026-12-09)
 
 The owner found eight faults in the walkable room of release 351. Each is fixed at its cause, and `npm run room-rules`, a node gate, holds every room to the rules (floor, wall, overlap, pair, depth, shown) at every step, view and kind, over the default, every old places-only profile and 300 random layouts made whole by the repair.
 
@@ -29,6 +29,8 @@ The owner found eight faults in the walkable room of release 351. Each is fixed 
 - The defaults hung your picture and the calendar on the Hut's and Bungalow's wall between the bunk room and the main room, which every view draws low, so they never showed. A wall no view draws standing now holds nothing (`layout.js`), and they hang on the bunk room's west wall.
 - A light hung on a wall had no span in the catalog, so the wall's length and the things beside it never stopped it. Every thing now has its span.
 - The library ladder pairs with the bookcase (catalog `pair`): it stands only against its front, moves with it, and snaps to it when carried near.
+- A dragged thing vanished: a desk thing carried away from the desk had no spot and was left out of the picture, and a wall thing was carried to a wall the view draws low. The carried thing is now drawn where it last could go, in red, and a wall thing goes to a wall the view shows (`carriedSpot` takes the view). The scene drops a relayout that finishes after a newer one, and a page-drawn picture not ready yet keeps the one it had. Proven by putting the old carry logic back: the shelf and the mug vanished at those points of the drag.
+- Turning with a mouse: a press without a drag holds a thing (it follows the mouse, the three buttons show, a second press sets it down), and R or the wheel turns it. A thing drawn the same at every facing (the catalog's `turns: false`, found by the bake) shows no Turn. `check-quarters-arrange` drags a floor, wall, under, desk and pet thing across the room and reads the scene's record of each frame (`scene.drawnNow`, `el.worldDrawnNow`), and checks holding, turning, the turn read back after a reload, the one-facing pet and a tap on a phone. It now seeds a cat: the owl it seeded is earned, not bought, so it never owned one.
 - The depth sort (`world/depth.js`, shared by the scene and the gate) keeps every floor relation and drops only a height-only one that closes a circle.
 
 ## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)

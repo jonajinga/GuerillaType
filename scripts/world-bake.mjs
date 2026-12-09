@@ -140,9 +140,12 @@ export async function bake(dir) {
         views.push({ t: tb.list, p });
       }
       writeFileSync(join(dir, "things", `${id}.txt`), views.map((v) => JSON.stringify(v)).join("\n"));
+      /* one facing: every view draws it the same at all four facings (a round rug, a jar), so a turn changes nothing */
+      const oneFacing = views.slice(0, 4).every((v) => [1, 2, 3].every((r) => JSON.stringify(v.p[r].o) === JSON.stringify(v.p[0].o) && JSON.stringify(v.p[r].b) === JSON.stringify(v.p[0].b)));
       const on = onOf(id, spec), wd = [spec.w, spec.d].map((v) => Math.round(v * 1000) / 1000);
       const e = { name: spec.name || id, w: wd[0], d: wd[1], h: Math.round((spec.h || 1) * 1000) / 1000, on, size: G.footprint({ w: wd[0], d: wd[1] }, 0), box: drawn };
       if (under) e.under = true;
+      if (oneFacing && on === "floor") e.turns = false;
       /* drawn again by the page from the person's own record when it shows one: the trophies on a shelf, the books in the
          bookcase, the desk lamp lit (world/pictures.js); the baked drawing stands until then */
       if (STATEFUL.has(id)) e.state = true;

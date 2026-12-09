@@ -90,7 +90,9 @@ export function cleanEntry(raw, cat, grid) {
   }
   if (!Array.isArray(raw.at)) return null;
   const [i, j] = raw.at;
-  return int(i, 0, rm.nx - 1) && int(j, 0, rm.ny - 1) ? { id: raw.id, room: rm.id, at: [i, j], r: int(raw.r, 0, 3) ? raw.r : 0 } : null;
+  /* a thing drawn the same at every facing (the catalog's turns: false) keeps facing 0 */
+  const r = cat.things[raw.id].turns === false ? 0 : int(raw.r, 0, 3) ? raw.r : 0;
+  return int(i, 0, rm.nx - 1) && int(j, 0, rm.ny - 1) ? { id: raw.id, room: rm.id, at: [i, j], r } : null;
 }
 
 /* ---- the room arranged: what stands where, and whether a thing can go somewhere ---- */
@@ -364,7 +366,7 @@ const clampI = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 /* the spot a thing would take, carried by the walker w ({ x, y, facing: [fx, fy] }): on the floor, the squares just ahead of
    it (or with w.here, over the square it is on); on a wall, the wall of its room it faces or stands nearest, at its middle; on the desk, the place nearest it when it
    stands beside the desk (null when it does not). deskE is the desk's entry. */
-export function carriedSpot(cat, grid, e, w, deskE = null) {
+export function carriedSpot(cat, grid, e, w, deskE = null, view = null) {
   const t = cat.things[e.id], kind = kindOf(e, cat), s = squareOf(grid, w.x, w.y);
   if (!t || !s) return null;
   const rm = roomOf(grid, s.room), [fx, fy] = w.facing && (w.facing[0] || w.facing[1]) ? w.facing : [0, 1];
@@ -378,9 +380,10 @@ export function carriedSpot(cat, grid, e, w, deskE = null) {
   if (kind === "wall" || kind === "window") {
     const gap = { N: w.y - rm.y0, S: rm.y1 - w.y, W: w.x - rm.x0, E: rm.x1 - w.x };
     const ahead = fy < 0 ? "N" : fy > 0 ? "S" : fx < 0 ? "W" : "E";
-    const side = gap[ahead] <= 1.5 ? ahead : Object.keys(gap).sort((a, b) => gap[a] - gap[b])[0];
-    const along = side === "N" || side === "S" ? w.x - rm.x0 : w.y - rm.y0;
-    return { id: e.id, room: rm.id, wall: side, k: Math.max(0, Math.round(along / 0.5 - t.span / 2)), z: e.wall ? e.z : 1.2 };
+    const at = (side) => { const along = side === "N" || side === "S" ? w.x - rm.x0 : w.y - rm.y0; return { id: e.id, room: rm.id, wall: side, k: Math.max(0, Math.round(along / 0.5 - t.span / 2)), z: e.wall ? e.z : 1.2 }; };
+    const sides = [...(gap[ahead] <= 1.5 ? [ahead] : []), ...Object.keys(gap).sort((a, b) => gap[a] - gap[b])];
+    /* in a view, on a wall it shows standing: carried to a wall drawn low, it was left out of the picture and vanished */
+    return at((view != null && sides.find((sd) => shownIn(at(sd), view, grid))) || sides[0]);
   }
   if (!deskE || deskE.desk || deskE.wall) return null;
   const dt = cat.things["hero-desk"], bb = standAt(grid, dt, deskE).bb, r = deskE.r || 0;
