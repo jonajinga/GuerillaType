@@ -45,7 +45,7 @@ Decided in principle by the owner on December 8, 2026. Nothing here is built yet
 
 ## Proposed with the design board, for the owner's approval
 
-- The button hides during a run and on the typing page while the typing area has focus, so it never sits over the words or the keyboard.
+- The button hides during a run only, so it never sits over the words or the keyboard while typing (owner, December 9, 2026; it first hid whenever the typing area had focus, which kept it almost always hidden on the typing pages).
 - The mascot rule holds: the head's ink and paper follow the theme. A small dot shows when the founder is online.
 - On phones it sits above the screen's safe area and never covers a page's own buttons.
 - Settings turns it off; the keyboard reaches it; its name is read aloud; it does not move for people who ask for reduced motion.
