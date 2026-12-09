@@ -35,3 +35,8 @@
 .rib-rows__title{display:flex;justify-content:space-between;margin:var(--space-2) 0 0}
 .rib-rows__title .ach__count{font-weight:var(--fw-regular,400)}
 .u-ribbons{width:100%;margin:var(--space-3) 0 0}
+/* The rack of every ribbon, inside All ribbons: on the panel, so a cell
+   held takes the inset surface. */
+.rib-grid--in{padding:0 var(--space-3) var(--space-3)}
+.rib-grid--in .rib-cell{background:var(--bg-2)}
+.rib-grid--in .rib-cell--off{background:transparent}
