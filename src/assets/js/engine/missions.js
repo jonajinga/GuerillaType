@@ -1152,6 +1152,6 @@ export function campaignDayLine(before, after) {
    "Tuesday's campaign day done: 4 of 7 days." and no `day`. */
 export function faceNotes(before, after) {
   const line = missionLine(before, after), day = campaignDayLine(before, after);
-  if (day && /^Daily mission done: \d of 7 days\.$/.test(line)) return { line: `${day.slice(0, -1)}: ${after.campaign.count} of 7 days.`, day: "" };
+  if (day && /^Daily mission done: \d of 7 days\.$/.test(line)) return { line: day, day: "" };
   return { line, day };
 }
