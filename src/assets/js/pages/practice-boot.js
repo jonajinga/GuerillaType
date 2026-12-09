@@ -433,7 +433,7 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
-import { doneIds as missionsDone, missionLine, freshIds, missionSnap, moves as missionMoves, campaignDayLine } from "../engine/missions.js";
+import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
 import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
@@ -4664,9 +4664,10 @@ function handleFinish(result) {
   result._missionCoins = 0;
   try {
     const after = rec.profile && missionsBefore ? missionsDone(rec.profile) : null;
-    result._missionLine = after ? missionLine(missionsBefore, after) : "";
+    const face = after ? faceNotes(missionsBefore, after) : { line: "", day: "" };
+    result._missionLine = face.line;
     if (result._missionLine) result._missionCoins = freshIds(missionsBefore, after).reduce((n, id) => n + (REWARDS[id.split(":")[0]] || 0), 0);
-    result._campaignDay = after ? campaignDayLine(missionsBefore, after) : "";
+    result._campaignDay = face.day;
     result._missionMoves = rec.profile && missionsSnapBefore && !result.failed && rec.saved !== false
       ? missionMoves(missionsSnapBefore, missionSnap(rec.profile, new Date(), { accounts: missionAccounts })) : null;
   } catch { result._missionLine = ""; result._campaignDay = ""; result._missionMoves = null; }

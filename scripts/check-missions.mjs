@@ -713,6 +713,17 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(M.campaignDayLine(dBefore, dDone) === "Wednesday's campaign day done.", "the campaign day, named by its weekday", M.campaignDayLine(dBefore, dDone));
   chk(M.campaignDayLine({ ids: new Set(["daily:2026-12-08"]), campaign: {} }, { ids: new Set(["daily:2026-12-08"]), campaign: {} }) === "" && M.campaignDayLine(dBefore, { ids: new Set(["weekly:2026-12-07"]), campaign: {} }) === "" && M.campaignDayLine(null, dDone) === "", "said once, by the first run that finishes it, and by no other mission");
   chk(["2026-12-07", "2026-12-08", "2026-12-13"].map((d) => M.campaignDayLine(dBefore, { ids: new Set([`daily:${d}`]), campaign: {} })).join(" ") === "Monday's campaign day done. Tuesday's campaign day done. Sunday's campaign day done.", "Monday first, Sunday last");
+  /* The face: one line when the daily alone was finished, both when more was. */
+  const fb = { ids: new Set(), campaign: { count: 4 } };
+  const fa = (...ids) => ({ ids: new Set(ids), campaign: { count: 4 } });
+  const one1 = M.faceNotes(fb, fa("daily:2026-12-08"));
+  chk(one1.line === "Tuesday's campaign day done: 4 of 7 days." && one1.day === "", "the daily alone finished: one line, the campaign day and the days so far, and no second line", JSON.stringify(one1));
+  const two = M.faceNotes(fb, fa("daily:2026-12-08", "weekly:2026-12-07"));
+  chk(two.line === "Daily and weekly missions done." && two.day === "Tuesday's campaign day done.", "the daily and another mission: both lines as before", JSON.stringify(two));
+  const cmp = M.faceNotes(fb, fa("daily:2026-12-13", "campaign:2026-12-07"));
+  chk(cmp.line === "Daily mission done. Campaign complete." && cmp.day === "Sunday's campaign day done.", "the campaign complete: both lines as before", JSON.stringify(cmp));
+  const wk = M.faceNotes(fb, fa("weekly:2026-12-07"));
+  chk(wk.line === "Weekly mission done." && wk.day === "", "a mission other than the daily: its own line and no campaign day", JSON.stringify(wk));
   const css = read("src/assets/css/partials/pages/profile.css");
   chk(/\.missions-head--rows\{padding-right:0\}/.test(css) && /\.missions-head--rows > \.glist__title\{padding-inline:0\}/.test(css), "Missions: This week and This month line up with Today and the campaign");
   const boot = read("src/assets/js/pages/practice-boot.js");
@@ -857,6 +868,7 @@ if (B && built) {
       } : null,
       day: day ? { text: t(day), href: day.querySelector("a") && day.querySelector("a").getAttribute("href") } : null,
       note: !!document.getElementById("tt-mission-note"),
+      noteText: t(document.getElementById("tt-mission-note")),
     };
   });
   const typeRun = async (p, url) => {
@@ -1071,22 +1083,24 @@ if (B && built) {
       /* Release 350: the first run that finishes the day says so, by its weekday, in a note of its own; the row lists no mission this run finished. */
       const cr = await cardRow(p);
       const weekday = await p.evaluate(() => new Date().toLocaleDateString("en-US", { weekday: "long" }));
-      chk(cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/", `the card: the first run that finishes the day says "${weekday}'s campaign day done."`, JSON.stringify(cr.day));
+      /* One line when the daily alone was finished ("Wednesday's campaign day done: 4 of 7 days."); both lines when other missions finished too, or the campaign did. */
+      const only = new RegExp(`^${weekday}'s campaign day done: \\d of 7 days\\.`).test(cr.noteText);
+      chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done: N of 7 days.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
       chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
         "the card: the Missions section is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
         const el = document.getElementById("tt-mission-note");
         if (!el) return null;
-        const a = el.querySelector("a"), lh = parseFloat(getComputedStyle(el).lineHeight) || 24;
+        const a = el.querySelector("a"), lh = parseFloat(getComputedStyle(el).lineHeight) || 24; /* the sentence on one line; its coin figure may wrap beneath it */
         const img = el.querySelector('.results__coins svg[role="img"]');
-        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: Math.round(el.getBoundingClientRect().height / lh), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
+        return { text: el.textContent.trim(), link: a && a.textContent.trim(), href: a && a.getAttribute("href"), lines: Math.round(a.getBoundingClientRect().height / lh), coin: img && img.getAttribute("aria-label"), n: (el.querySelector(".results__coins") || { textContent: "" }).textContent.trim() };
       });
       /* Release 223 (M1, item 6): beside the line, the coins it earns,
          the drawing and the number, from the rewards table. */
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^Daily mission done(: \d of 7 days| and weekly missions done|\. Campaign complete)?\.?/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
+      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done: \d of 7 days\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
         `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {

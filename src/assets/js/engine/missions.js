@@ -1144,3 +1144,14 @@ export function campaignDayLine(before, after) {
   if (!id) return "";
   return `${DAY_NAMES[(dayOf(id.slice(6)).getDay() + 6) % 7]}'s campaign day done.`;
 }
+
+/* The two notes on the card's face for what a run finished: { line, day }.
+   Usually missionLine and campaignDayLine, each as they are. When the
+   daily is the only mission finished, and the campaign is not, they would
+   say the same thing twice, so there is one line, with the days so far:
+   "Tuesday's campaign day done: 4 of 7 days." and no `day`. */
+export function faceNotes(before, after) {
+  const line = missionLine(before, after), day = campaignDayLine(before, after);
+  if (day && /^Daily mission done: \d of 7 days\.$/.test(line)) return { line: `${day.slice(0, -1)}: ${after.campaign.count} of 7 days.`, day: "" };
+  return { line, day };
+}
