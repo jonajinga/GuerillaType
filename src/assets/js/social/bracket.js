@@ -94,11 +94,14 @@ export const roundName = (round, rounds) => (round >= rounds ? "Final" : `Round 
 const time = (d) => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 const day = (d) => d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
 
-/* "Round 1 of 3. Ends Thursday, November 19, at 3:40 PM." */
-export function roundLine(round, rounds, endsAt) {
+/* "Round 1 of 3. Ends Thursday, November 19, at 3:40 PM." With `short`,
+   "Round 1/3. Ends ...", which is what is drawn (owner, December 9,
+   2026); the words are for a screen reader. */
+export function roundLine(round, rounds, endsAt, short = false) {
   const d = new Date(endsAt);
   const when = Number.isNaN(d.getTime()) ? "" : ` Ends ${day(d)}, at ${time(d)}.`;
-  return `${round >= rounds ? `The final, round ${round} of ${rounds}.` : `Round ${round} of ${rounds}.`}${when}`;
+  const of = short ? "/" : " of ";
+  return `${round >= rounds ? `The final, round ${round}${of}${rounds}.` : `Round ${round}${of}${rounds}.`}${when}`;
 }
 
 /* A player as the viewer may name them: "You", their handle, "Another

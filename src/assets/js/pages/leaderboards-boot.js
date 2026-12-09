@@ -61,6 +61,7 @@ import { mountSearch } from "../lb/search-ui.js";
 import { mountPicker, leftShort, links } from "../lb/picker-ui.js";
 import { myPicture } from "../social/my-picture.js";
 import { boardName, isBoard, FIRST_DAY, errorText, watchUrl, ordinal, longDate, periodName, periodPhrase } from "../lb/boards.js";
+import { setCount } from "../util/count.js";
 import { placeLine, gapLine, goalLabel, foldBoard, foldText, yourBoards, periodWords, fieldOf } from "../lb/standing.js";
 import { mountFinder } from "../lb/finder.js";
 import { whenText, tick } from "../lb/countdown.js";
@@ -555,7 +556,8 @@ function paintStand(data, closed) {
   el.standMain.hidden = !on;
   if (!on) return;
   const me = data.me && data.me.rank > 0 ? data.me : null;
-  el.standPlace.textContent = placeLine({ rank: me ? me.rank : 0, total: data.total, period: data.period, board: data.board, now: now() });
+  const stand = { rank: me ? me.rank : 0, total: data.total, period: data.period, board: data.board, now: now() };
+  setCount(el.standPlace, placeLine({ ...stand, short: true }), placeLine(stand));
   const rows = [...(data.entries || []), ...(nearRows || [])];
   el.standGap.textContent = gapLine({ me, rows, unit: UNIT, total: data.total });
   el.standGap.hidden = !el.standGap.textContent;

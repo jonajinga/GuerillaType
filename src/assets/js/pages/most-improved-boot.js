@@ -18,6 +18,7 @@
 
 import { boardName, isBoard, ordinal, resetText } from "../lb/boards.js";
 import { codenameBits } from "../social/rank-tag.js";
+import { setCount } from "../util/count.js";
 import { gainText, mineView, failText } from "../lb/improved.js";
 import { boardFor, boardLang, boardTest, testHasLanguages } from "../engine/ranked.js";
 import { isImprovedBoard } from "../engine/improved.js";
@@ -109,7 +110,7 @@ function row(label, value) {
   if (Array.isArray(label)) l.append(...label); else l.textContent = label;
   const v = document.createElement("span");
   v.className = "glist__value";
-  v.textContent = value;
+  if (value && typeof value === "object") setCount(v, value.short, value.words); else v.textContent = value;
   r.append(l, v);
   li.append(r);
   return li;
