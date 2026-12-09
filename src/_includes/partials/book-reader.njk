@@ -279,6 +279,11 @@ Text from <a href="https://www.gutenberg.org/">Project Gutenberg</a>.
   <button type="button" class="book-chapters__all" id="book-chapters-all" aria-controls="book-chapters-list">Show all {{ book.chapters.length | num }} {{ chHead | lower }}</button>
   {%- endif %}
 </details>
+<script>{#- A book with a place kept shows its chapters open from the first paint:
+   opened later, by the script below, the list pushed the reading column down
+   the page (the alignment gate's shift on a book already begun). This reads
+   the saved place the same way, in a few lines, and nothing else. #}
+(function(){try{var ps=JSON.parse(localStorage.getItem("tt:profiles")||"null"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=Array.isArray(ps)&&(ps.find(function(x){return x&&x.id===id})||ps[0]);if(!p)return;var s="{{ book.slug }}",r=p.resume||{},k,go=false;for(k in r)if(k.indexOf("b:"+s+":")===0)go=true;var b=p.bookProgress&&p.bookProgress[s];if(b&&b.typed&&Object.keys(b.typed).length)go=true;if(go)document.getElementById("book-chapters").open=true}catch(e){}})();</script>
 {%- endif %}
 
 <div class="book-reader" data-book="{{ book.slug }}">

@@ -125,6 +125,15 @@ const MEASURE = () => {
     for (let e = el; e && e !== document.documentElement; e = e.parentElement) {
       const cs = getComputedStyle(e);
       if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false;
+      /* What a closed <details> holds is not drawn (the browser skips its
+         layout and reports stale boxes that overlap). Since the card's
+         sections were made closed by default (December 7, 2026, the quiet
+         pass; kept in release 350) the words and the More buttons sit in
+         closed sections, so only the summary of a closed <details> counts. */
+      if (e.tagName === "DETAILS" && !e.open) {
+        const sum = el.closest("summary");
+        if (!sum || sum.parentElement !== e) return false;
+      }
     }
     const r = el.getBoundingClientRect();
     return r.width > 0.5 && r.height > 0.5;

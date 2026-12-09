@@ -107,6 +107,10 @@
    italics (plans/copy.md). */
 .today-page__line{min-height:1.35em;overflow-wrap:anywhere}
 .today-page__line cite{font-style:italic}
+/* The "On this day" line is a date, a speech and its speaker, which wraps
+   onto a second line on most days (words are never cut, so it wraps): its
+   room is kept for two lines, so the list does not grow when it is filled. */
+#today-onthisday [data-today-pick]{min-height:2.7em}
 
 /* A shared collection (src/collections-shared.njk; release 44): the
    site's name for the list under "A shared collection", Save and Type in
