@@ -5,9 +5,11 @@
    games alone and Compete is back, with accounts only).
 
    Accounts ON:
-     A. Signed out, every width has a labeled Sign in at the foot of
-        your picture's menu (release 200; in the header from release 106
-        until then), carrying the page it was pressed on; the header
+     A. Signed out, every width has a labeled Sign in at the top of
+        your picture's menu, in the card, where a name would stand
+        (release 371, plans/menu-overhaul.md; at the menu's foot from
+        release 200, and in the header from release 106 until then),
+        above the search field, carrying the page it was pressed on; the header
         holds your picture alone, and the You page still opens with its
         Sign in row.
      B. Signed in (a stored session, as the head reads it), the same
@@ -68,7 +70,8 @@ if (!ON) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     await p.goto(B + "/", { waitUntil: "load" });
-    /* Since release 200 Sign in is the foot row of your picture's menu,
+    /* Since release 371 Sign in stands in the name's place in the card
+       at the top of your picture's menu (its foot row from release 200),
        read with the menu open; the header holds your picture alone. */
     const look = () => p.evaluate(() => {
       window.openPictureMenu && window.openPictureMenu();
@@ -84,9 +87,9 @@ if (!ON) {
     });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     const a = await look();
-    const link = await p.evaluate(() => { window.openPictureMenu(); const e = document.getElementById("header-signin"); const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height) } : null; window.closePictureMenu(); return r; });
-    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && a.pic && !a.plain && !a.check && !a.letter,
-      `${w} px: signed out, a labeled Sign in at the foot of your picture's menu, 44 px tall, that carries the page it was pressed on (releases 106 and 200); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
+    const link = await p.evaluate(() => { window.openPictureMenu(); const e = document.getElementById("header-signin"); const f = document.getElementById("pm-search"); const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height), card: !!e.closest("[data-pm-card]"), top: !!f && e.getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1, before: !!f && !!(e.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING), said: /Signed out/i.test(document.getElementById("picture-menu").innerText) } : null; window.closePictureMenu(); return r; });
+    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && link.card && link.top && link.before && !link.said && a.pic && !a.plain && !a.check && !a.letter,
+      `${w} px: signed out, a labeled Sign in in the card at the top of your picture's menu, above and before the search field, 44 px tall, that carries the page it was pressed on, and no "Signed out" (releases 106, 200 and 371); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
@@ -108,8 +111,8 @@ if (!ON) {
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     await p.tap("#section-button-you");
     await p.waitForTimeout(300);
-    const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu") } : null; });
-    chk(!!inMenu && inMenu.inMenu && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is at the foot of your picture's menu and fits (release 200)`, JSON.stringify(inMenu));
+    const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); const f = document.getElementById("pm-search"); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu [data-pm-card]"), top: !!f && r.bottom <= f.getBoundingClientRect().top + 1 } : null; });
+    chk(!!inMenu && inMenu.inMenu && inMenu.top && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is in the card at the top of your picture's menu, above the search field, and fits (release 371)`, JSON.stringify(inMenu));
     await p.goto(B + "/practice/", { waitUntil: "load" });
     const onTest = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && !!e.closest(".site-header") && e.getBoundingClientRect().width > 0; });
     chk(!onTest, `${w} px: on the test's page the header holds the test's controls and your picture, and no Sign in`);
@@ -168,7 +171,7 @@ if (!ON) {
   /* Since release 200 You's links are your picture's menu: its People
      group holds Friends, Camps, Classes and Families, and You's page the
      rest (Teams among them). */
-  chk(!c.lgroups.includes("Together") && c.pm.join().includes("Friends,Camps,Classes,Families") && c.pmgroups.join() === "Yours,People,Gear", "your picture's menu has Yours, People (Friends, Camps, Classes and Families) and Gear, and Learn has no Together", JSON.stringify({ learn: c.lgroups, pm: c.pmgroups, links: c.pm }));
+  chk(!c.lgroups.includes("Together") && c.pm.join().includes("Friends,Camps,Classes,Families") && c.pmgroups.join() === "Progress,People,Gear", "your picture's menu has Progress, People (Friends, Camps, Classes and Families) and Gear, and Learn has no Together", JSON.stringify({ learn: c.lgroups, pm: c.pmgroups, links: c.pm }));
   chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();

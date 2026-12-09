@@ -1068,8 +1068,10 @@ chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.so
    You's panel keeps its groups (it is made again in a later release). */
 const panelWant = (s) => {
   const pn = s.page.panel;
-  /* You's Field Post row over its groups, with accounts (release 227). */
-  return pn.blocks ? [...(pn.post ? [pn.post] : []), ...pn.blocks.flatMap((b) => b.items), pn.last].map((i) => i.href)
+  /* You's menu (release 371): what has arrived over its groups, the
+     Field Post (release 227) and Dispatches, read as a signed-out
+     visitor, who is not offered the rows that need an account. */
+  return pn.blocks ? [...(pn.news || []), ...pn.blocks.flatMap((b) => b.items), pn.last].filter((i) => !i.signedIn).map((i) => i.href)
     : [...(pn.lead ? [...pn.lead.items, ...(pn.lead.under ? [pn.lead.under] : [])] : []), ...pn.groups.flatMap((g) => g.items)].map((i) => i.href);
 };
 const PANEL_WANT = Object.fromEntries(nav.sectionPages.map((s) => [s.id, panelWant(s)]));
@@ -1185,12 +1187,18 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      groups and Everything in You, and, signed out with accounts, Sign in;
      the footer keeps its own links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
-  const menuWant = [...(youP.panel.post ? [youP.panel.post.href] : []), ...youP.panel.blocks.flatMap((b) => b.items.map((i) => i.href)), youP.panel.last.href, ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : [])];
-  /* With accounts the card's picture opens Your picture, before all of
-     them (the owner, November 29, 2026), and its coin the Pay book
+  /* Release 371 (plans/menu-overhaul.md): what has arrived (the Field
+     Post and Dispatches), the groups, and Everything in You, less the
+     rows that need an account, which a signed-out visitor is not
+     offered; Sign in is in the card, in the name's place. */
+  const offered = (i) => !i.signedIn;
+  const menuWant = [...youP.panel.news.filter(offered).map((i) => i.href), ...youP.panel.blocks.flatMap((b) => b.items.filter(offered).map((i) => i.href)), youP.panel.last.href];
+  /* In both builds since release 371 the card's picture opens Your
+     picture, before all of them (the owner, November 29, 2026), then,
+     signed out with accounts, Sign in, and its coin the Pay book
      (release 349; the owner, December 8, 2026). Its logbook, which opens
      the Service book, shows only once there are service points. */
-  const cardLink = site.accounts.enabled ? ["/you/picture/", "/you/pay/"] : [];
+  const cardLink = ["/you/picture/", ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : []), "/you/pay/"];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);

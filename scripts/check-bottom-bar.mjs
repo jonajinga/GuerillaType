@@ -65,8 +65,8 @@
         old sheet ({ gtSheet }) is ignored, with no error.
      I. Your picture's menu on a phone (release 200; it took the phone
         menu's place): one modal dialog named You, focus on the dialog.
-        It holds You's groups (Yours, People with accounts, Gear),
-        Everything in You and, signed out with accounts, Sign in; every
+        It holds You's groups (Progress, People with accounts, Gear; Yours, People and Gear until release 371),
+        Everything in You and, signed out with accounts, Sign in in its card; every
         row at least 48 px. In its Sound window Sound turns every sound
         off and on again with one press each, the sounds chosen kept;
         turned on with none chosen it chooses Click. Dark in its
@@ -596,7 +596,10 @@ console.log("\nI. your picture's menu on a phone");
   const sections = nav.barSections.map((s) => [s.label, s.page.href]);
   const pm = nav.youSection.page.panel;
   /* The Field Post's own row, with accounts (release 227), then the groups. */
-  const wantRows = [...(pm.post ? [[pm.post.label, pm.post.href]] : []), ...pm.blocks.flatMap((b) => b.items.map((i) => [i.label, i.href])), [pm.last.label, pm.last.href], ...(ACCOUNTS ? [["Sign in", "/you/account/?from=%2Fprivacy%2F"]] : [])];
+  /* Release 371: what has arrived, then the groups, less the rows that
+     need an account (the visitor here is signed out), then Everything
+     in You. Sign in is no row: it stands in the card. */
+  const wantRows = [...[...pm.news, ...pm.blocks.flatMap((b) => b.items)].filter((i) => !i.signedIn).map((i) => [i.label, i.href]), [pm.last.label, pm.last.href]];
   const read = (p) => p.evaluate(() => {
     const d = document.getElementById("picture-menu");
     const shown = (e) => e.getClientRects().length > 0;
@@ -619,7 +622,7 @@ console.log("\nI. your picture's menu on a phone");
   const m = await read(p);
   chk(m.open && m.modal && m.name === "You" && m.focus === "picture-menu" && m.dialogs === 1, "your picture opens one modal dialog named You, with focus on the dialog", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
   const asData = (t) => String(t).replace(/’/g, "'");
-  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(wantRows), `it holds You's ${pm.blocks.map((b) => b.label).join(", ")}, Everything in You${ACCOUNTS ? " and, signed out, Sign in" : ""}`, JSON.stringify(m.rows.map((r) => r.label)));
+  chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(wantRows), `it holds what has arrived, You's ${pm.blocks.map((b) => b.label).join(", ")}, and Everything in You, and no row that needs an account`, JSON.stringify(m.rows.map((r) => r.label)));
   chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
   chk(m.rows.every((r) => r.h >= 48), "every row is at least 48 px tall", m.rows.map((r) => r.h).join(" "));
 

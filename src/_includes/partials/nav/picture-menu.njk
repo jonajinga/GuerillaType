@@ -3,22 +3,24 @@
     that day). Your picture, the header's one tool at every width, opens
     it on every page (partials/nav/header.njk, #section-button-you).
 
-    From the top: with accounts, the card of who you are (your picture,
-    your codename after your rank's insignia, your flag where you wear
-    one, your level, and your coins as the coin's drawing and the
-    number: the owner's standing rule of November 28, 2026, "guerillacoin
-    should always use my guerillacoin logo instead of text"); then the
-    search field, which "/" opens from any page (shortcuts.js) and which
-    hands what is typed to the site search (search.js); then Settings
-    and Sound side by side, each a button that opens a small window of
-    its own (below); with accounts, the Field Post, a row of its own with
-    the count of notices waiting there (social/notice-dot.js; release
-    227); then the groups Yours, People and Gear, read from
-    You's data (src/_data/navigation.js, `panel` and `at`), each row a
-    Lucide icon and a name; and a last row, Everything in You, to You's
-    page, which keeps every link. Signed out, with accounts, Sign in is
-    at its foot. Where the phone's bar is not shown (a phone held
-    sideways), the sections come first, as the phone menu had them.
+    From the top, since release 371 (plans/menu-overhaul.md): the card
+    of who you are, in both builds (your picture, your codename under
+    your rank or, signed out with accounts, Sign in in its place, your
+    level, and your coins as the coin's drawing and the number: the
+    owner's standing rule of November 28, 2026, "guerillacoin should
+    always use my guerillacoin logo instead of text"); then the search
+    field, which "/" opens from any page (shortcuts.js) and which hands
+    what is typed to the site search (search.js); then Settings and
+    Sound side by side, each a button that opens a small window of its
+    own (below); then what has arrived, the Field Post (with accounts,
+    signed in) with the count of notices waiting there
+    (social/notice-dot.js; release 227) and Dispatches beside it; then
+    the groups Progress, People and Gear, read from You's data
+    (src/_data/navigation.js, `panel` and `at`), each row a Lucide icon
+    and a name; and a last row, Everything in You, to You's page, which
+    keeps every link, with Account beside it for someone signed in.
+    Where the phone's bar is not shown (a phone held sideways), the
+    sections come first, as the phone menu had them.
 
     A native <dialog> opened with showModal(): focus stays inside, the
     page behind is inert, and Escape closes it, with focus back on your
@@ -48,28 +50,38 @@
     <button type="button" class="sheet__close pm__close" aria-label="Close" data-pm-close>{% inlineSvg "x" %}</button>
   </div>
 
-  {%- if site.accounts.enabled %}
+  {#- Who you are, first, in both builds (release 371; plans/menu-overhaul.md).
+      Signed in: your codename under your rank. Signed out, with accounts:
+      Sign in in the name's place, the one thing a signed-out person may
+      want from an account, where it was the menu's last row; it carries
+      the page it was pressed on, so signing in ends back here
+      (account-panel.js, returnPath), and the stylesheet shows it or the
+      name before the first paint (html[data-signed-in],
+      components/social.css). Without accounts: the rank and level this
+      browser holds. No state is written as a sentence. -#}
   <div class="pm-card" data-pm-card>
     {#- Your picture opens Your picture (the owner, November 29, 2026). -#}
     <a class="pm-card__pic" href="/you/picture/" aria-label="Your picture"{% if page.url == "/you/picture/" %} aria-current="page"{% endif %}><span class="disc disc--you" data-pm-disc aria-hidden="true"></span></a>
     <div class="pm-card__text">
-      <p class="pm-card__name" data-pm-name>Signed out</p>
+      {%- if site.accounts.enabled and page.url != "/you/account/" %}
+      <a class="pm-card__signin" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}" data-signed-out-only>Sign in{% inlineSvg "chevron-right" %}</a>
+      {%- endif %}
+      <p class="pm-card__name" data-pm-name>You</p>
       <p class="pm-card__sub" data-pm-sub hidden></p>
     </div>
     {#- The right column, right-aligned on one edge: the coin and its
         count, and under it the logbook and this week's service points
         (release 344; plans/service-mark-and-books.md). The coin opens
-        the Pay book and the logbook the Service book (release 349). The
-        logbook's words, "service points this week", are its accessible
-        name and its tooltip; the count is written by
-        picture-menu-card.js, and the line is hidden until there are
-        some points. -#}
+        the Pay book and the logbook the Service book (release 349), in
+        both builds since release 371. The logbook's words, "service
+        points this week", are its accessible name and its tooltip; the
+        count is written by picture-menu-card.js, and the line is hidden
+        until there are some points. -#}
     <div class="pm-card__side">
       <div><a class="pm-card__coins" href="/you/pay/" data-tip="GuerillaCoin, in the Pay book" data-tip-quiet{% if page.url == "/you/pay/" %} aria-current="page"{% endif %}><span class="pm-coin" role="img" aria-label="GuerillaCoin">{{ depotArt.coin(20) | safe }}</span><span data-pm-coins>0</span></a></div>
       <div data-pm-service-row hidden><a class="pm-card__coins" href="/you/service/" data-pm-service data-tip="Service points this week" data-tip-quiet{% if page.url == "/you/service/" %} aria-current="page"{% endif %}><span class="pm-logbook" aria-hidden="true">{{ depotArt.logbook(20) | safe }}</span><span data-pm-service-n></span></a></div>
     </div>
   </div>
-  {%- endif %}
 
   <div class="pm-search">
     {% inlineSvg "search" %}
@@ -91,11 +103,15 @@
     </ul>
   </nav>
 
-  {%- if pm.post %}
+  {#- What has arrived for you (release 371): the Field Post, with the
+      count of what waits there (release 227; signed in), and Dispatches,
+      side by side. A row of the account's is left out for someone signed
+      out, as You's page leaves it out ([data-signed-in-only]). -#}
   <ul class="pm-post pm-rows">
-    <li><a class="pm-row" href="{{ pm.post.href }}"{% if page.url == pm.post.href %} aria-current="page"{% endif %}>{% inlineSvg pm.post.icon %}<span class="pm-row__label">{{ pm.post.label }}</span><span class="pm-row__value" data-notice-count hidden></span></a></li>
+    {%- for i in pm.news %}
+    <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span>{% if i.note == "inbox" %}<span class="pm-row__value" data-notice-count hidden></span>{% endif %}</a></li>
+    {%- endfor %}
   </ul>
-  {%- endif %}
 
   <div class="pm-groups pm-groups--{{ pm.blocks.length }}">
     {%- for g in pm.blocks %}
@@ -103,7 +119,7 @@
       <h2 class="pm-group__title" id="pm-group-{{ g.id }}">{{ g.label }}</h2>
       <ul class="pm-rows">
         {%- for i in g.items %}
-        <li><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+        <li{% if i.signedIn %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i.href }}"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
         {%- endfor %}
       </ul>
     </section>
@@ -111,17 +127,14 @@
   </div>
 
   <ul class="pm-rows pm-foot">
-    {#- The count of the Field Post's notices moved to its own row
-        (release 227). -#}
     <li><a class="pm-row pm-row--last" href="{{ pm.last.href }}"{% if page.url == pm.last.href %} aria-current="page"{% endif %}><span class="pm-row__label">{{ pm.last.label }}</span>{% inlineSvg "chevron-right" %}</a></li>
-    {%- if site.accounts.enabled and page.url != "/you/account/" %}
-    {#- It carries the page it was pressed on, so signing in ends back
-        here (account-panel.js, returnPath). Signed in it is gone before
-        the first paint (html[data-signed-in], components/social.css). -#}
-    <li data-signed-out-only><a class="pm-row" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}">{% inlineSvg "log-in" %}<span class="pm-row__label">Sign in</span></a></li>
+    {%- if pm.account %}
+    {#- Account, for someone signed in (release 371): where a person signs
+        out, three presses away until then. -#}
+    <li data-signed-in-only><a class="pm-row" href="{{ pm.account.href }}"{% if page.url == pm.account.href %} aria-current="page"{% endif %}>{% inlineSvg pm.account.icon %}<span class="pm-row__label">{{ pm.account.label }}</span></a></li>
     {%- endif %}
     {#- Shown only while the browser offers to install the site (pwa.js). -#}
-    <li><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
+    <li class="pm-foot__wide"><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
   </ul>
   </div>
 </dialog>

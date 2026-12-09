@@ -607,7 +607,7 @@ const sections = [
        rows, each with its icon, marked `panel` and `at` as a section's
        header panel is, and a last row to You's page, which keeps every
        link. Without accounts People has no rows and is not shown. */
-    panelCols: ["Yours", "People", "Gear"],
+    panelCols: ["Progress", "People", "Gear"],
     everything: "Everything in You",
     page: {
       href: "/menu/you/",
@@ -635,7 +635,7 @@ const sections = [
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no
              account. */
-          { label: "Dispatches", href: "/you/messages/", panel: "Yours", at: 4, icon: "message-square", keywords: "dispatches messages contact replies reply sent feedback thread" },
+          { label: "Dispatches", href: "/you/messages/", panel: "news", icon: "message-square", keywords: "dispatches messages contact replies reply sent feedback thread" },
           /* The Assembly, a row of You's as well as the footer's (the
              owner, 22 November 2026), with the short form of its line
              beside it. The phone menu lists it once, first under More
@@ -648,19 +648,20 @@ const sections = [
         label: "Your progress",
         line: "Stats, personal bests, achievements, and ranks",
         items: [
-          { label: "Stats", href: "/stats/", note: "you", panel: "Yours", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
-          { label: "Personal bests", href: "/stats/#mode-bests", panel: "Yours", at: 2, icon: "trophy", keywords: "best scores records personal best" },
+          { label: "Stats", href: "/stats/", note: "you", panel: "Progress", at: 1, icon: "chart-column", keywords: "your stats heatmap trend streak speed accuracy" },
+          { label: "Personal bests", href: "/stats/#mode-bests", panel: "Progress", at: 2, icon: "trophy", keywords: "best scores records personal best" },
           /* The Pay book and the Service book (release 349; plans/service-
              mark-and-books.md): every coin earned and spent, and every
-             run's service points. With accounts your picture's menu opens
-             them from its coin and its logbook, and You's head from its
-             own; without, they are rows of the Yours group, together,
-             after Personal bests (the owner, December 8, 2026). */
+             run's service points. Your picture's menu opens them from
+             its coin and its logbook in both builds (release 371), and
+             You's head from its own; without accounts they are also
+             rows of You's page, together, after Personal bests (the
+             owner, December 8, 2026). */
           ...(ACCOUNTS ? [] : [
-            { label: "Pay book", href: "/you/pay/", panel: "Yours", at: 2.1, icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
-            { label: "Service book", href: "/you/service/", panel: "Yours", at: 2.2, icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
+            { label: "Pay book", href: "/you/pay/", icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
+            { label: "Service book", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
           ]),
-          { label: "Achievements", href: "/stats/#achievements-grid", panel: "Yours", at: 3, icon: "medal", keywords: "badges achievements" },
+          { label: "Achievements", href: "/stats/#achievements-grid", panel: "Progress", at: 3, icon: "medal", keywords: "badges achievements" },
           /* The ranks (release 211): every rank, what it takes, and your
              own, beside Stats, where your level shows. */
           { label: "Ranks", href: "/ranks/", keywords: `ranks rank insignia level levels next rank promotion ${RANKS.map((r) => r.name.toLowerCase()).join(" ")}` },
@@ -762,7 +763,7 @@ const sections = [
         label: "Account",
         line: "Your account, and settings",
         items: [
-          { label: "Account", href: "/you/account/", note: "account", signedIn: true, keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
+          { label: "Account", href: "/you/account/", note: "account", signedIn: true, panel: "account", icon: "circle-user", keywords: "account sign in sign out sync passkey passkeys codename handle delete account" },
           { label: "Settings", href: "/settings/", keywords: "settings profile theme layout preferences export" },
         ],
       }] : []),
@@ -887,18 +888,25 @@ for (const s of sections) {
      panel: "last" (Play's All games) or, for the others, "Everything
      in <section>", a link to the section's page, which keeps every
      link. You's is your picture's menu (release 200), whose blocks are
-     Yours, People and Gear, the same way. */
+     Progress, People and Gear, the same way (release 371; Yours,
+     People and Gear until then). */
   const tools = all.filter((i) => i.panelTool && !i.headerButton);
   if (s.panelCols) {
     const last = all.find((i) => i.panel === "last") || { label: s.everything, href: s.page.href };
     /* You's Field Post (release 227, accounts only): one row of its own
        over the groups, with the count of what waits there. */
     const post = all.find((i) => i.panel === "post") || null;
+    /* Release 371 (plans/menu-overhaul.md): what has arrived for you,
+       side by side over the groups, the Field Post and then Dispatches
+       (panel: "news"); and Account (panel: "account"), which stands
+       beside the last row for someone signed in. */
+    const news = [...(post ? [post] : []), ...all.filter((i) => i.panel === "news")];
+    const account = all.find((i) => i.panel === "account") || null;
     if (!last.label) throw new Error(`navigation: ${s.id} has no last row for its panel`);
     const blocks = s.panelCols.map((title) => ({ id: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), label: title, items: all.filter((i) => i.panel === title).sort((a, b) => a.at - b.at) })).filter((b) => b.items.length);
     for (const b of blocks) b.cols = Math.ceil(b.items.length / 4);
     if (blocks.length < 1 || blocks.length > 5 || blocks.reduce((n, b) => n + b.cols, 0) > 5 && s.id !== "play") throw new Error(`navigation: ${s.id}'s panel holds at most five columns of four`);
-    s.page.panel = { blocks, last, tools, post };
+    s.page.panel = { blocks, last, tools, post, news, account };
     continue;
   }
   s.page.panel = {

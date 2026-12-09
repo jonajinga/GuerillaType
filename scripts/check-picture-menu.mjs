@@ -84,7 +84,12 @@ const prefs = (p) => p.evaluate(async () => { const m = await import("/assets/js
 const you = nav.youSection;
 const blocks = you.page.panel.blocks;
 const post = you.page.panel.post;
-const wantLinks = [...(post ? [post.href] : []), ...blocks.flatMap((b) => b.items.map((i) => i.href)), you.page.panel.last.href];
+const news = you.page.panel.news;
+const account = you.page.panel.account;
+const wantLinks = [...news.map((i) => i.href), ...blocks.flatMap((b) => b.items.map((i) => i.href)), you.page.panel.last.href];
+/* The rows a signed-out person is not offered (release 371): the data's
+   signedIn rows, as You's page leaves them out. */
+const needAccount = [...news, ...blocks.flatMap((b) => b.items), ...(account ? [account] : [])].filter((i) => i.signedIn).map((i) => i.label);
 const session = (handle = "BrassKestrel482") => JSON.stringify({ user: { id: "u-gate", handle }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() });
 
 console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
@@ -141,21 +146,28 @@ console.log("\n## B. Opening");
         const k = m.querySelector("[data-pm-card]");
         if (!k) return null;
         const coin = k.querySelector(".pm-coin");
-        return { coinRole: coin && coin.getAttribute("role"), coinName: coin && coin.getAttribute("aria-label"), svg: !!(coin && coin.querySelector("svg")), num: k.querySelector("[data-pm-coins]").textContent.trim(), word: /GuerillaCoin/i.test(k.innerText), name: k.querySelector("[data-pm-name]").textContent.trim() };
+        const nm = k.querySelector("[data-pm-name]"), links = [...k.querySelectorAll("a[href]")].filter((a) => a.getClientRects().length);
+        return { coinRole: coin && coin.getAttribute("role"), coinName: coin && coin.getAttribute("aria-label"), svg: !!(coin && coin.querySelector("svg")), num: k.querySelector("[data-pm-coins]").textContent.trim(), word: /GuerillaCoin/i.test(k.innerText), name: nm.textContent.trim(), nameShown: nm.getClientRects().length > 0,
+          links: links.map((a) => a.getAttribute("href").replace(/\?.*$/, "")), second: links[1] ? { id: links[1].id, text: links[1].textContent.trim(), h: Math.round(links[1].getBoundingClientRect().height), svgs: links[1].querySelectorAll("svg").length, from: /\?from=%2Fprivacy%2F$/.test(links[1].getAttribute("href")) } : null };
       })(),
+      text: m.innerText,
+      shownRows: [...m.querySelectorAll(".pm-post .pm-row__label, .pm-groups .pm-row__label, .pm-foot .pm-row__label")].filter((e) => e.getClientRects().length).map((e) => e.textContent.trim()),
+      cols: [...m.querySelectorAll(".pm-groups > .pm-group")].slice(0, 2).map((g) => [...g.querySelectorAll("a.pm-row")].filter((a) => a.getClientRects().length).length),
+      newsLine: (() => { const r = [...m.querySelectorAll(".pm-post a.pm-row")].filter((a) => a.getClientRects().length).map((a) => a.getBoundingClientRect()); return { n: r.length, oneLine: r.every((x) => Math.abs(x.top - r[0].top) < 1) }; })(),
+      footShown: [...m.querySelectorAll(".pm-foot a.pm-row")].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")),
     };
   });
   chk(b.open && b.modal && b.name === "You" && b.exp === "true", "a press opens a modal dialog named You, and the button says it is expanded", JSON.stringify({ open: b.open, modal: b.modal, name: b.name, exp: b.exp }));
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
-  const wantKids = [...(ACCOUNTS ? ["pm-card"] : []), "pm-search", "pm-pair", ...(ACCOUNTS ? ["pm-post"] : []), "pm-groups", "pm-foot"];
-  chk(b.kids.join() === wantKids.join(), `in order: ${ACCOUNTS ? "the card, " : ""}search, Settings and Sound, ${ACCOUNTS ? "the Field Post, " : ""}the groups, and the foot`, b.kids.join(" "));
+  const wantKids = ["pm-card", "pm-search", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
+  chk(b.kids.join() === wantKids.join(), "in order: the card, search, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
   /* The Field Post (release 227): one press from the menu, with the count
      of what waits there; the count left Everything in You. */
   const fp = await p.evaluate(async () => {
     const m = document.getElementById("picture-menu");
-    const row = m.querySelector(".pm-post a.pm-row");
+    const row = m.querySelector('.pm-post a.pm-row[href="/you/inbox/"]');
     const last = m.querySelector(".pm-foot a.pm-row--last");
     const out = { row: !!row, named: /Field Post/.test(m.textContent), lastCount: !!(last && last.querySelector("[data-notice-count]")) };
     if (!row) return out;
@@ -163,29 +175,33 @@ console.log("\n## B. Opening");
     out.href = row.getAttribute("href");
     out.label = row.querySelector(".pm-row__label").textContent.trim();
     out.icon = row.querySelectorAll("svg").length === 1 && /lucide-inbox|inbox/.test(row.querySelector("svg").getAttribute("class") || row.querySelector("svg").outerHTML);
-    out.zero = { shown: row.getClientRects().length > 0, count: !!count && count.hidden };
-    const dot = await import("/assets/js/social/notice-dot.js");
-    dot.paintNoticeCount(2);
-    out.two = { text: count.textContent, shown: !count.hidden && count.getClientRects().length > 0, oneLine: row.getBoundingClientRect().height < 60 };
-    dot.paintNoticeCount(0);
-    out.back = { shown: row.getClientRects().length > 0, count: count.hidden && count.textContent === "" };
+    out.shownOut = row.getClientRects().length > 0;
     return out;
   });
   if (ACCOUNTS) {
     chk(fp.row && fp.href === "/you/inbox/" && fp.label === "Field Post" && fp.icon, "the Field Post has a row of its own, with the inbox icon, that opens it", JSON.stringify(fp));
-    chk(fp.zero && fp.zero.shown && fp.zero.count && fp.two && fp.two.text === "2 new" && fp.two.shown && fp.two.oneLine && fp.back && fp.back.shown && fp.back.count, "its row says how many wait there, and at zero shows no count and stays", JSON.stringify({ zero: fp.zero, two: fp.two, back: fp.back }));
+    chk(fp.shownOut === false, "signed out, the Field Post's row is not offered (its count is checked signed in, below)", JSON.stringify(fp));
     chk(!fp.lastCount, "Everything in You carries no count", String(fp.lastCount));
   } else {
     chk(!fp.row && !fp.named && !fp.lastCount, "without accounts the menu has no Field Post and never names it", JSON.stringify(fp));
   }
   chk(b.pair.join("|").startsWith("Settings|Sound") && b.pairRow, "Settings and Sound sit side by side", JSON.stringify(b.pair));
-  chk(JSON.stringify(b.titles) === JSON.stringify(blocks.map((x) => x.label)) && JSON.stringify(b.titles) === JSON.stringify(ACCOUNTS ? ["Yours", "People", "Gear"] : ["Yours", "Gear"]), `the groups are ${ACCOUNTS ? "Yours, People and Gear" : "Yours and Gear"}`, JSON.stringify(b.titles));
+  chk(JSON.stringify(b.titles) === JSON.stringify(blocks.map((x) => x.label)) && JSON.stringify(b.titles) === JSON.stringify(ACCOUNTS ? ["Progress", "People", "Gear"] : ["Progress", "Gear"]), `the groups are ${ACCOUNTS ? "Progress, People and Gear" : "Progress and Gear"}`, JSON.stringify(b.titles));
+  /* Release 371 (plans/menu-overhaul.md). */
+  chk(news.some((i) => i.href === "/you/messages/") && b.newsLine.n >= 1 && b.newsLine.oneLine && !blocks.some((x) => x.items.some((i) => i.href === "/you/messages/")), "Dispatches is with what has arrived, on one line, and in no group", JSON.stringify(b.newsLine));
+  chk(b.cols.length === 2 && Math.abs(b.cols[0] - b.cols[1]) <= 1 && Math.min(...b.cols) >= 3, "the first two groups stand side by side with rows that differ by one at most", JSON.stringify(b.cols));
+  chk(!/Signed out/i.test(b.text), "no state is written as words: the menu never says Signed out", (b.text.match(/.{0,20}Signed out.{0,20}/i) || [""])[0]);
+  chk(needAccount.every((l) => !b.shownRows.includes(l)) && (!ACCOUNTS || needAccount.length >= 3), `signed out, no row that needs an account is offered${ACCOUNTS ? " (" + needAccount.join(", ") + ")" : ""}`, b.shownRows.join(" | "));
+  chk(b.footShown.join() === you.page.panel.last.href, "signed out, the foot is Everything in You alone", b.footShown.join(" "));
+  chk(!b.shownRows.includes("Pay book") && !b.shownRows.includes("Service book") && b.card && b.card.links.includes("/you/pay/"), "the Pay book and the Service book are the card's coin and logbook, not rows", JSON.stringify({ rows: b.shownRows, card: b.card && b.card.links }));
   chk(JSON.stringify(b.links) === JSON.stringify(wantLinks) && b.icons, "each group's links in the data's order, each with its icon, then Everything in You", JSON.stringify(b.links));
+  chk(b.card && b.card.coinRole === "img" && b.card.coinName === "GuerillaCoin" && b.card.svg && /^\d[\d,]*$/.test(b.card.num) && !b.card.word, "the card's coins are the coin's drawing, named GuerillaCoin, and the number, with no word written", JSON.stringify(b.card));
   if (ACCOUNTS) {
-    chk(b.card && b.card.coinRole === "img" && b.card.coinName === "GuerillaCoin" && b.card.svg && /^\d[\d,]*$/.test(b.card.num) && !b.card.word, "the card's coins are the coin's drawing, named GuerillaCoin, and the number, with no word written", JSON.stringify(b.card));
-    chk(b.signin === true, "signed out, Sign in is at the foot", String(b.signin));
+    const s2 = b.card.second;
+    chk(b.signin === true && b.card.links[0] === "/you/picture/" && !!s2 && s2.id === "header-signin" && s2.text === "Sign in" && s2.h >= 44 && s2.svgs === 1 && s2.from && !b.card.nameShown,
+      "signed out, Sign in stands in the name's place at the top: the card's second link after your picture, 44 px, with a chevron, carrying the page it was pressed on", JSON.stringify(b.card));
   } else {
-    chk(b.card === null && b.signin === null, "without accounts there is no card and no Sign in", JSON.stringify({ card: b.card, signin: b.signin }));
+    chk(b.signin === null && b.card.nameShown && b.card.name === "You", "without accounts there is no Sign in, and the card of a new visitor says You", JSON.stringify({ card: b.card, signin: b.signin }));
   }
   await c.close();
   const r = await context({ reducedMotion: "reduce" });
@@ -206,6 +222,31 @@ console.log("\n## B. Opening");
     await t.waitForFunction(() => /BrassKestrel482/.test(document.querySelector("[data-pm-name]").textContent), null, { timeout: 8000 }).catch(() => {});
     const k = await t.evaluate(() => ({ name: document.querySelector("[data-pm-name]").textContent.trim(), signin: document.getElementById("header-signin").getClientRects().length }));
     chk(/BrassKestrel482/.test(k.name) && k.signin === 0, "signed in, the card names your codename and Sign in is gone", JSON.stringify(k));
+    /* Signed in (release 371): every row shows, the Field Post beside
+       Dispatches with its count, and Account beside Everything in You. */
+    const si = await t.evaluate(async () => {
+      const m = document.getElementById("picture-menu");
+      const shown = (e) => e.getClientRects().length > 0;
+      const row = m.querySelector('.pm-post a.pm-row[href="/you/inbox/"]'), disp = m.querySelector('.pm-post a.pm-row[href="/you/messages/"]');
+      const count = row.querySelector("[data-notice-count]");
+      const out = { rows: [...m.querySelectorAll(".pm-post .pm-row__label, .pm-groups .pm-row__label, .pm-foot .pm-row__label")].filter(shown).map((e) => e.textContent.trim()) };
+      out.pair = shown(row) && shown(disp) && Math.abs(row.getBoundingClientRect().top - disp.getBoundingClientRect().top) < 1 && row.getBoundingClientRect().right <= disp.getBoundingClientRect().left;
+      out.zero = { shown: shown(row), count: !!count && count.hidden };
+      const dot = await import("/assets/js/social/notice-dot.js");
+      dot.paintNoticeCount(2);
+      out.two = { text: count.textContent, shown: !count.hidden && shown(count), oneLine: row.getBoundingClientRect().height < 60, whole: row.scrollWidth <= row.clientWidth + 1 };
+      dot.paintNoticeCount(0);
+      out.back = { shown: shown(row), count: count.hidden && count.textContent === "" };
+      const foot = [...m.querySelectorAll(".pm-foot a.pm-row")].filter(shown), [a, b] = foot.map((e) => e.getBoundingClientRect());
+      out.foot = { hrefs: foot.map((e) => e.getAttribute("href")), beside: !!a && !!b && Math.abs(a.top - b.top) < 1 && a.right <= b.left, h: b ? Math.round(b.height) : 0, icon: foot[1] ? foot[1].querySelectorAll("svg").length : 0 };
+      out.cols = [...m.querySelectorAll(".pm-groups > .pm-group")].slice(0, 2).map((g) => [...g.querySelectorAll("a.pm-row")].filter(shown).length);
+      return out;
+    });
+    chk(needAccount.every((l) => si.rows.includes(l)), "signed in, every row of the account's shows", si.rows.join(" | "));
+    chk(si.pair, "the Field Post and Dispatches sit side by side", JSON.stringify(si));
+    chk(si.zero.shown && si.zero.count && si.two.text === "2 new" && si.two.shown && si.two.oneLine && si.two.whole && si.back.shown && si.back.count, "the Field Post's row says how many wait there, whole and on one line, and at zero shows no count and stays", JSON.stringify({ zero: si.zero, two: si.two, back: si.back }));
+    chk(si.foot.hrefs.join() === [you.page.panel.last.href, "/you/account/"].join() && si.foot.beside && si.foot.h >= 44 && si.foot.icon === 1, "Account stands beside Everything in You, a 44 px row with its icon", JSON.stringify(si.foot));
+    chk(si.cols.length === 2 && Math.abs(si.cols[0] - si.cols[1]) <= 1, "signed in too, the first two groups differ by one row at most", JSON.stringify(si.cols));
     /* Your picture opens Your picture (the owner, November 29, 2026). */
     const link = await t.evaluate(() => {
       const a = document.querySelector("[data-pm-card] a.pm-card__pic");
@@ -245,7 +286,11 @@ console.log("\n## B. Opening");
         setCodename(el, "WanderingMeridian482", 10);
         const card = document.querySelector("[data-pm-card]").getBoundingClientRect(), coins = document.querySelector(".pm-card__coins"), cr = coins.getBoundingClientRect();
         const cs = getComputedStyle(el), code = el.querySelector(".codename");
-        return { text: el.textContent.replace(/\s+/g, " ").trim(), whole: el.scrollWidth <= el.clientWidth + 1 && (!code || code.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1), ellipsis: cs.textOverflow, coinsRight: Math.abs(cr.right - card.right) <= 16, coinsOneLine: cr.height < 40 };
+        return { text: el.textContent.replace(/\s+/g, " ").trim(), whole: el.scrollWidth <= el.clientWidth + 1 && (!code || code.getBoundingClientRect().right <= el.getBoundingClientRect().right + 1), ellipsis: cs.textOverflow, coinsRight: Math.abs(cr.right - card.right) <= 16,
+          /* The coin's link is a 44 px target since release 349, so one
+             line is read from what it holds: the coin's drawing and the
+             number side by side, the number on a single line. */
+          coinsOneLine: (() => { const pic = coins.querySelector(".pm-coin").getBoundingClientRect(), n = coins.querySelector("[data-pm-coins]"), nr = n.getBoundingClientRect(); return pic.right <= nr.left + 1 && nr.top < pic.bottom && pic.top < nr.bottom && n.getClientRects().length === 1 && cr.height < 60; })() };
       });
       if (!/Field Commander WanderingMeridian482/.test(m.text) || !m.whole || m.ellipsis === "ellipsis" || !m.coinsRight || !m.coinsOneLine) cut.push(`${w}: ${JSON.stringify(m)}`);
       await lc.close();
