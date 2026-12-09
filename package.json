@@ -271,6 +271,7 @@
     "lesson-keys": "node scripts/check-lesson-keys.mjs",
     "screen-reader": "node scripts/check-screen-reader.mjs",
     "results-card": "node scripts/check-results-card.mjs",
+    "ribbons": "node scripts/check-ribbons.mjs",
     "no-email": "node scripts/check-no-email.mjs",
     "results-guard": "node scripts/check-results-guard.mjs",
     "mode-bar": "node scripts/check-mode-bar.mjs",

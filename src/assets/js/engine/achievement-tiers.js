@@ -2,7 +2,8 @@
    engine/achievement-families.js has the ladders). Kept apart from the
    data so the build's data files can read the families without the
    speed unit's page code. */
-import { ALL_ACHIEVEMENTS } from "./achievements.js";
+import { ALL_ACHIEVEMENTS, ACHIEVEMENTS, shownTo } from "./achievements.js";
+import { ribbonGains } from "./ribbons.js";
 import { tierValue, ladderOfId, familyOfAchievement, FAMILIES, LADDERS } from "./achievement-families.js";
 import { ruleText, inUnit } from "../util/speed-unit.js";
 
@@ -62,4 +63,12 @@ export function runLines(ids, UNIT, max = 3) {
     lines: shown.map((r) => ({ text: r.hit ? ladderText(r.hit.ladder, r.a, UNIT) : inUnit(r.a.name, UNIT), desc: inUnit(r.a.desc || "", UNIT), count: r.ids.length })),
     more: left,
   };
+}
+
+/* The ribbons and devices a run added (engine/ribbons.js, ribbonGains),
+   for the results card: `ids` the achievements the run earned, `profile`
+   as it stands after the run. */
+export function runRibbons(ids, profile) {
+  const held = (profile && profile.achievements) || [];
+  return ribbonGains(shownTo(ACHIEVEMENTS, profile), held, ids || []);
 }

@@ -25,6 +25,7 @@
 
 import { loadAnime } from "./count-up.js";
 import { coinMark, compassMark, logbookMark, honorMark } from "./coin-line.js";
+import { ribbonSvg } from "../honors/ribbon-art.js";
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
@@ -81,7 +82,17 @@ export function talliesHtml({ coins, xp, service, honor }) {
   }
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
-    const lines = (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}</span>`).join("");
+    /* A ribbon or a device the run added comes first, on one row of
+       its own: each ribbon drawn with its devices and the family's short
+       name beside it; a screen
+       reader hears "a new Streaks ribbon" or "a third Speed device"
+       (the ribbons and medals board, section 3d). */
+    const nth = ["first", "second", "third", "fourth"];
+    const ribbons = (honor.ribbons || []).map((g) => {
+      const said = g.kind === "ribbon" ? `A new ${g.family} ribbon` : `A ${nth[g.devices - 1] || "new"} ${g.family} device`;
+      return `<span class="results__ribbon" data-tip="${esc(said)}">${ribbonSvg(g.id, g.devices)}<span aria-hidden="true">${esc(g.name)}</span><span class="visually-hidden">${esc(said)}</span></span>`;
+    }).join("");
+    const lines = (ribbons ? `<span class="results__ribbons">${ribbons}</span>` : "") + (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}</span>`).join("");
     const more = honor.more > 0 ? `<a class="results__achievement-more" href="/stats/#achievements-grid">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
     rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), label: "Achievements", gain: honor.after - honor.before, tip, said: tip,
       under: lines || more ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${lines}${more}</p>` : "" }));
