@@ -15,7 +15,7 @@
    This tab keeps its conversation in sessionStorage gt:help:chat, from
    the first question on, so the panel shows it again on the next page;
    the last four turns go with each question. Nothing else is kept. */
-import { askGuide } from "../net/help-api.js";
+import { askGuide, getPresence } from "../net/help-api.js";
 import { icon } from "../util/icons.js";
 
 const CHAT = "gt:help:chat";
@@ -41,16 +41,15 @@ const el = (tag, cls, text) => {
 const safePath = (u) => typeof u === "string" && /^\/(?!\/)[^\s]*$/.test(u);
 
 function handOver(turn) {
-  const text = turn.found && turn.a
-    ? `${turn.q}\n\nThe guide answered: ${turn.a}`
-    : turn.q;
+  const q = turn.q || (input && input.value.trim()) || "";
+  const text = turn.found && turn.a ? `${q}\n\nThe guide answered: ${turn.a}` : q;
   try { sessionStorage.setItem(HANDOVER, text.slice(0, 4000)); } catch {}
   location.href = "/contact/?about=question";
 }
 
 function turnNode(turn) {
   const li = el("li", "help-panel__turn");
-  li.append(el("p", "help-panel__q", turn.q));
+  if (turn.q) li.append(el("p", "help-panel__q", turn.q));
   if (turn.found && turn.a) li.append(el("p", "help-panel__a", turn.a));
   else if (turn.found) li.append(el("p", "help-panel__a", "These pages may answer it."));
   else li.append(el("p", "help-panel__a", turn.error || "The guide could not find this on the site."));
@@ -156,6 +155,25 @@ async function send() {
   ask.disabled = false;
 }
 
+/* Whether the guide can answer, asked once a tab when the panel first
+   opens. Not ready: the panel says so, offers the contact form, and the
+   button hides itself for the rest of the tab. Offline or unreachable:
+   nothing is kept, and a question says what happened. */
+let asked = false;
+async function checkReady() {
+  if (asked) return;
+  asked = true;
+  try {
+    const p = await getPresence();
+    if (p && p.guide === false) {
+      if (hooks.markReady) hooks.markReady(false);
+      log.append(turnNode({ q: "", a: "", found: false, sources: [], error: "The guide is not ready yet. Send your question to the founder instead." }));
+      input.disabled = true;
+      ask.disabled = true;
+    } else if (p && p.guide && hooks.markReady) hooks.markReady(true);
+  } catch { asked = false; }
+}
+
 export function openHelpPanel(button, h = {}) {
   hooks = h;
   opener = button;
@@ -164,4 +182,5 @@ export function openHelpPanel(button, h = {}) {
   button.setAttribute("aria-expanded", "true");
   dialog.showModal();
   input.focus();
+  checkReady();
 }

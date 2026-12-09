@@ -266,8 +266,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     });
     chk(!!m && m.name === "Ask the guide" && m.w >= 44 && m.h >= 44 && m.tab === 0 && m.inView, `${path} at ${w}: named Ask the guide, ${m ? Math.round(m.w) : 0} px, in reach of the keyboard`, JSON.stringify(m));
     chk(m && !m.fixedUnder.length, `${path} at ${w}: covers no fixed control of the page`, m && m.fixedUnder.join(", "));
-    chk(!asked.some((a) => a.path === "/help/ask"), `${path} at ${w}: no question is sent before a press`);
-    chk(asked.filter((a) => a.path === "/help/presence").length <= 1, `${path} at ${w}: presence is asked at most once`);
+    chk(!asked.some((a) => a.path.startsWith("/help/")), `${path} at ${w}: nothing is asked of the guide before a press`);
     await ctx.close();
   }
 }
@@ -275,6 +274,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 {
   /* The Settings switch, before the first paint. */
   const { ctx, p } = await open("/settings/look/");
+  /* Settings binds its controls once its script has run. */
+  await p.waitForLoadState("networkidle").catch(() => {});
+  await p.waitForTimeout(600);
   const box = p.locator("#pref-helpButton");
   chk(await box.count() === 1 && await box.isChecked(), "Settings, Look has Ask the guide button, on");
   const label = await p.evaluate(() => { const el = document.getElementById("pref-helpButton"); const id = el && el.getAttribute("aria-labelledby"); const l = id ? document.getElementById(id) : el && el.labels && el.labels[0]; return l ? l.textContent.trim() : ""; });
@@ -290,17 +292,26 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.waitForSelector(".help-fab", { state: "attached" });
   chk(await p.evaluate(() => document.documentElement.getAttribute("data-help") === "off" && getComputedStyle(document.querySelector(".help-fab")).display === "none") && firstPaint, "and the next page hides it before the first paint");
   await p.goto(B + "/settings/look/", { waitUntil: "load" });
+  await p.waitForLoadState("networkidle").catch(() => {});
+  await p.waitForTimeout(600);
   await p.evaluate(() => document.getElementById("pref-helpButton").click());
+  await p.waitForTimeout(300);
   await p.goto(B + "/guide/", { waitUntil: "load" });
   chk(await shown(p), "turning it on brings it back");
   await ctx.close();
 }
 
 {
-  /* While the guide cannot answer, the button hides itself for the tab. */
+  /* While the guide cannot answer, the panel says so, and the button
+     hides itself for the tab. */
   const { ctx, p, asked } = await open("/guide/", { ready: false });
-  await p.waitForFunction(() => document.documentElement.getAttribute("data-help-ready") === "no", null, { timeout: 8000 }).catch(() => {});
-  chk(!(await shown(p)), "presence saying guide: false hides the button");
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open] .help-panel__hand", { timeout: 8000 }).catch(() => {});
+  chk(await p.evaluate(() => /not ready yet/.test(document.getElementById("help-panel").textContent) && document.getElementById("help-panel-q").disabled),
+    "presence saying guide: false: the panel says the guide is not ready, and offers the contact form");
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  chk(!(await shown(p)), "and the button hides itself");
   await p.goto(B + "/library/", { waitUntil: "load" });
   await p.waitForTimeout(300);
   chk(!(await shown(p)) && asked.filter((a) => a.path === "/help/presence").length === 1, "and it stays hidden for the tab, without asking again");
