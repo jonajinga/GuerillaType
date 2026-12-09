@@ -634,11 +634,11 @@ const WHILE_YOU_TYPE = {
           guide: "while-you-type-settings",
           oldNames: [],
           choices: [
-            { value: "wpm", label: "wpm: words per minute", short: "wpm" },
-            { value: "cpm", label: "cpm: characters per minute", short: "cpm" },
-            { value: "wps", label: "wps: words per second", short: "wps" },
-            { value: "cps", label: "cps: characters per second", short: "cps" },
-            { value: "wph", label: "wph: words per hour", short: "wph" },
+            { value: "wpm", label: "wpm: words per minute" },
+            { value: "cpm", label: "cpm: characters per minute" },
+            { value: "wps", label: "wps: words per second" },
+            { value: "cps", label: "cps: characters per second" },
+            { value: "wph", label: "wph: words per hour" },
           ],
         },
       },
@@ -972,6 +972,25 @@ const LOOK = {
       footnote: "That site sees your IP address on every page.",
       beside: "warning",
       controls: {},
+    },
+    /* Ask the guide (plans/live-help.md, L1): the button at the bottom
+       right of every page, in a build with the account service, which
+       answers its questions. On by default. */
+    {
+      id: "help-button",
+      title: "Help",
+      sub: null,
+      footnote: null,
+      accountsOnly: true,
+      controls: {
+        "pref-helpButton": {
+          label: "Ask the guide button",
+          hint: "The round button with the gorilla at the bottom right of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
+          guide: "ask-the-guide",
+          oldNames: [],
+          accountsOnly: true,
+        },
+      },
     },
     {
       id: "own-theme",

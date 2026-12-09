@@ -72,6 +72,14 @@
     {{ row.select("pref-backgroundFit", { selected: "cover", row: 'id="pref-backgroundFit-row" hidden' }) }}
   {{ row.endgroup("background-settings") }}
 
+  {#- Ask the guide's button (plans/live-help.md, L1): in a build with the
+      account service only, which answers its questions. On. -#}
+  {%- if site.accounts.enabled %}
+  {{ row.group("help-button") }}
+    {{ row.toggle("pref-helpButton", { checked: true }) }}
+  {{ row.endgroup("help-button") }}
+  {%- endif %}
+
   {#- One level down: the theme picker. Generated from src/_data/themes.js,
       as the contrast gate reads it. Each swatch carries its theme's five
       colors inline, the expanded tokens the theme's own file holds, so

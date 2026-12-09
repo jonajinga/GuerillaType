@@ -442,6 +442,13 @@ else setTimeout(preloadOtherSide, 2000);
 
 
 // ── Back to top ──────────────────────────────────────────────────
+/* Ask the guide's button (plans/live-help.md, L1), in the build with
+   accounts only: the Settings switch, whether the guide can answer, and
+   the panel on the first press (help/switch.js). */
+if (document.getElementById("help-fab-button")) {
+  import("./help/switch.js").then((m) => m.initHelpButton((getActive() || {}).preferences)).catch(() => {});
+}
+
 const back = document.getElementById("back-to-top");
 if (back) {
   const sync = () => { back.hidden = window.scrollY < 600; };
