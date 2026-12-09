@@ -303,6 +303,7 @@
 .results__tally-unit,.results__tally-sep{font-size:var(--fs-300);color:var(--fg-1)}
 .results__tally-gain{font-family:var(--font-sans);font-size:var(--fs-400);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap}
 .results__tally > :is(.results__tally-bar,.results__tally-names){grid-column:2 / -1}
+.results__achievement-name{display:block}
 .results__tally-names{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
 /* The Missions section (release 350): a row for each task the run moved,
    its name and figures, a slim bar (done before in ink, this run's part

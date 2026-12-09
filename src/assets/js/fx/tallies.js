@@ -81,7 +81,7 @@ export function talliesHtml({ coins, xp, service, honor }) {
   }
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
-    const names = (honor.names || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.name)}">${esc(a.name)}</span>`).join(", ");
+    const names = (honor.names || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.name)}">${esc(a.name)}</span>`).join("");
     rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), from: honor.before, to: honor.after, gain: honor.after - honor.before, unit: honor.after === 1 ? "achievement" : "achievements", tip, said: tip,
       under: names ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${names}</p>` : "" }));
   }

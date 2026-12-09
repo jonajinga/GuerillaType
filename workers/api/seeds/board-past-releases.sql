@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 269 new posts, one feature each, oldest first.
+-- 270 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1651,3 +1651,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-350' AND title = 'Missions on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Achievements in families', 'Achievements are grouped into families, such as Speed, Streaks and habits, Library and Games. Each family is one row that stays closed until you open it, with how many you have earned, like 9/28. Achievements that count the same thing, such as speed or runs, are one card of three lines: its name and count, a mark for every tier, and the next tier with how far you are, like 68/70. Hover or focus its name to see the tier you reached and the day. Next up shows the three goals you are nearest to. Until you earn something, it shows three first goals. Hidden achievements you have not earned yet are one line that says how many are left. Each one shows its name and what it asked for when you earn it. An achievement is one line, with a check when earned. What it asks for and the day you earned it are in its tooltip, and a screen reader reads them out in words. When a run climbs a tier, the Earned section of More about this run says so in one line, "Speed, 70 wpm: a new tier".', 'live', '["stats","profiles"]', NULL, NULL, 'release-353', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-353' AND title = 'Achievements in families');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-353' AND title = 'Achievements in families' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

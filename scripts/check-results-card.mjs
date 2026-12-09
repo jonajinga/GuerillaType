@@ -317,6 +317,8 @@ for (const size of [
   const ach = await p.evaluate(async () => {
     const d = document.getElementById("tt-achievements");
     const { ACHIEVEMENTS, earnedCount } = await import("/assets/js/engine/achievements.js");
+    /* Release 353: an achievement that is a tier of a ladder is a line of its own ("Runs, 1 run: a new tier"); a single keeps its name. */
+    const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const line = document.getElementById("tt-coins");
     const row = document.getElementById("results-achievements-row");
     const prof = (await import("/assets/js/profiles.js")).getActive();
@@ -336,7 +338,7 @@ for (const size of [
       namesUnder: !!(d && d.closest("#results-achievements-row")),
       /* The first entry for an id, as the card's byId() reads it: a few
          ids are defined twice in the catalog. */
-      nameOf: ACHIEVEMENTS.reduce((m, a) => { if (!(a.id in m)) m[a.id] = a.name; return m; }, {}),
+      nameOf: ACHIEVEMENTS.reduce((m, a) => { if (!(a.id in m)) m[a.id] = FMT.tierLine(a.id, "wpm") || a.name; return m; }, {}),
     };
   });
   const held1 = await achievementsHeld(p);
@@ -347,7 +349,8 @@ for (const size of [
   chk(ach.faceMedal, `C. ${size.name}: the earned line's achievements figure has the brass medal, not the award icon`, JSON.stringify(ach.faceMedal));
   chk(!!ach.tally && ach.tally.medal && ach.tally.glint && ach.tally.gain === `+${n}` && ach.tally.fig === `${ach.stats.toLocaleString("en-US")} ${ach.stats === 1 ? "achievement" : "achievements"}`
     && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder,
-    `C. ${size.name}: the medal row shows the count Stats shows and the gain, the new names in one line under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder]));
+    `C. ${size.name}: the medal row shows the count Stats shows and the gain, the new names under it, a line each`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder]));
+  chk(ach.names.includes("Runs, 1 run: a new tier") && ach.names.every((nm) => /: a new tier$/.test(nm) || ach.nameOf && Object.values(ach.nameOf).includes(nm)), `C. ${size.name}: a tier is one line ("Runs, 1 run: a new tier"), a single keeps its name`, JSON.stringify(ach.names));
   chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
   const names = (ids) => new Set(ids.map((id) => ach.nameOf[id]).filter(Boolean));
   const held1Names = names(held1);
