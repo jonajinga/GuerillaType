@@ -205,6 +205,9 @@ export const PAGES = [
      address: the house drawn in isometric, its places one grid that
      counts once. It has its own ceiling, held to the page's first screen. */
   { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH, world: true },
+  /* The green (plans/world-town.md, phase 3b): the first place of the town outside the quarters, in both builds, as a new
+     visitor meets it, at the door of their lot. */
+  { slug: "town", url: "/town/", builds: BOTH, world: true },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
