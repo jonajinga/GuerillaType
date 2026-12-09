@@ -27,11 +27,6 @@
 .you-handle{display:block;font-weight:var(--fw-medium);overflow-wrap:anywhere}
 /* Delete account stands apart from the rest. */
 .you-apart{margin-top:var(--space-4)}
-/* Fuller help, in a dialog: a term and what it means. */
-.you-help{margin:0;display:flex;flex-direction:column;gap:var(--space-3);font-size:var(--fs-200);line-height:1.5}
-.you-help > div{display:grid;grid-template-columns:6.5rem minmax(0,1fr);gap:var(--space-3)}
-.you-help dt{color:var(--fg-2)}
-.you-help dd{margin:0}
 .you-page .glist__row > select{min-height:var(--tap-target)}
 .friends__list[hidden]{display:none}
 .you-page .seg{margin-bottom:var(--space-2)}
@@ -210,10 +205,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-head--rows > .glist__title{padding-inline:0}
 .missions-reward{display:inline-flex;align-items:center;gap:4px;flex:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);font-variant-numeric:tabular-nums}
 .missions-reward .coin{width:16px;height:16px;flex:none;align-self:center}
-.missions-swap{margin-top:var(--space-3)}
-.missions-swap[hidden]{display:none}
-.missions-swap__row{width:100%;text-align:left;font:inherit;color:inherit;border:0}
-.missions-swap__row .glist__label{color:var(--link)}
 /* The swap's window, as the Depot's confirm. */
 .missions-confirm__mission{margin:0;color:var(--fg-0);font-weight:var(--fw-medium)}
 .missions-confirm__text{margin:var(--space-3) 0;color:var(--fg-1)}
@@ -367,7 +358,8 @@ html[data-age13="no"] .signin-under{display:flex}
   .depot-later__list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
   /* Every card is already in the grid: See all stays only where it adds
      what is not on sale today, or opens the flags. */
-  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools{display:none}
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools > :not(.info-btn){display:none}
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools:not(:has(.info-btn)){display:none}
 }
 @media (min-width:1024px){
   .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
@@ -623,3 +615,9 @@ a.plist__who,a.plist__who:visited,a.plist__who:hover{color:inherit;text-decorati
 .u-build__name{color:var(--fg-1);font-size:var(--fs-200);text-align:center;overflow-wrap:anywhere}
 .u-build__typed{margin:var(--space-2) 0 0;font-family:var(--font-mono);font-size:var(--fs-300);line-height:1.5;color:var(--fg-1);overflow-wrap:anywhere}
 .u-build__typed[hidden]{display:none}
+/* The heading's end: a swap button (shuffle) or a tip, then the reward.
+   The button's target is 44 px; it hangs so the heading row stays one
+   line (the declutter, December 9, 2026). */
+.missions-head__end{display:inline-flex;align-items:center;gap:var(--space-1);flex:none}
+.missions-head__end .info-btn{margin-block:-12px}
+.missions-head__end > span:empty{display:none}

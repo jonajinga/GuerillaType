@@ -47,9 +47,11 @@ pageSlug: library-dictionary
 {#- At the top: the entries typed of the whole, the favorites and the
     best speed, filled by the script into room kept for them. -#}
 <dl class="dict-stats" id="dict-stats">
-  <div class="dict-stats__item"><dt>Typed</dt><dd id="dict-typed">0 of {{ az.total | num }}</dd></div>
+  {#- "0/148,314" to see, the words for a screen reader; the best speed
+      shows once there is one (the card rules of 9 December 2026). -#}
+  <div class="dict-stats__item"><dt>Typed</dt><dd><span aria-hidden="true" id="dict-typed-short">0/{{ az.total | num }}</span><span class="visually-hidden" id="dict-typed">0 of {{ az.total | num }}</span></dd></div>
   <div class="dict-stats__item"><dt>Favorites</dt><dd id="dict-favs">0</dd></div>
-  <div class="dict-stats__item"><dt>Best speed</dt><dd id="dict-best">None yet</dd></div>
+  <div class="dict-stats__item" id="dict-best-item" hidden><dt>Best speed</dt><dd id="dict-best"></dd></div>
 </dl>
 
 {#- One line of controls: find a word, and which entries show. -#}
@@ -109,7 +111,7 @@ pageSlug: library-dictionary
 </div>
 
 {% infoSheet "dict-about", "About the dictionary", "dictionary-mode" %}
-  <dl class="dict-about">
+  <dl class="you-help">
     <div><dt>Source</dt><dd>{{ az.total | num }} entries of <cite class="work">Webster's Revised Unabridged Dictionary</cite> (1913), in the public domain. Each is one sense of a word, under its word and part of speech, and old senses keep the dictionary's own labels, such as [Obs.] for obsolete.</dd></div>
     <div><dt>Left out</dt><dd>Cross-references, definitions with Greek or other characters a key cannot type, definitions the word filter holds back, and definitions the transcription broke.</dd></div>
     <div><dt>How to use</dt><dd>Press Type on an entry to type it. A check marks an entry you typed to its end at 80% accuracy or better, and the star keeps it in your favorites, in your profile. Pick a letter, or find a word, to go to it. The address names the entry at the top of the screen, so Back returns to it and a link to a word opens there.</dd></div>

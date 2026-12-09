@@ -7,6 +7,7 @@
    saved in this browser, and travels with sync like every other
    setting when the profile is in an account. */
 
+import { countHtml } from "../util/short-count.js";
 import { getActive } from "../profiles.js";
 import { setTagEnabled } from "../personal.js";
 import { TAGS, TAGS_MAX_ENABLED, enabledTags } from "../engine/social.js";
@@ -55,7 +56,7 @@ function mountTags() {
       });
       box.append(b);
     }
-    status.textContent = `${on.size} of ${TAGS_MAX_ENABLED} offered on the results card.`;
+    status.innerHTML = `${countHtml(on.size, TAGS_MAX_ENABLED, "")} offered on the results card.`;
   }
   paint();
 }

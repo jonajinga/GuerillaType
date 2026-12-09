@@ -27,7 +27,8 @@ import { $ } from "../util/dom.js";
 import { iconNode } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { buildSummary } from "../stats/class-summary.js";
-import { doneText, workText } from "../social/classes.js";
+import { setCount } from "../util/count.js";
+import { doneShort, doneText, workText } from "../social/classes.js";
 import { FAMILY_FIELDS, GOALS, goalText, memberLines, untilText } from "../social/families.js";
 import { wireWorkSheet } from "./work-sheet.js";
 
@@ -161,7 +162,7 @@ export function mountFamily() {
     const w = d.work;
     $("#family-work-what").textContent = w ? workText(w.work) : "None set";
     const done = w ? d.members.filter((p) => p.summary && p.summary.done === w.id).length : 0;
-    $("#family-work-done").textContent = w ? doneText(done, d.members.length) : "";
+    if (w) setCount($("#family-work-done"), doneShort(done, d.members.length), doneText(done, d.members.length)); else $("#family-work-done").textContent = "";
     $("#family-work-act").textContent = w ? "Change" : "Set work";
     $("#family-week-title").textContent = `This week, goal ${d.goal} minutes each`;
     /* You: from this browser, sent nowhere. */

@@ -51,6 +51,7 @@ import { existsSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as M from "../src/assets/js/engine/missions.js";
+import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 
@@ -158,15 +159,22 @@ console.log("## A. The picker");
     chk(ADDITIVE.daily.sum.includes("short") && ADDITIVE.daily.sparse.includes("short") && ADDITIVE.hourly.sum.includes("short") && /if \(!countsForMissions\(entry\)\) day\.short = /.test(rec) && /if \(!result\.stopped && WHOLE_TEXT_MODES\.has\(entry\.mode\)\) entry\.end = 1;/.test(rec),
       "a day's runs too short to count are kept when the run is saved and added up by sync, and a whole text typed to its end is marked `end`");
   }
-  chk(M.taskText({ t: "ranked", n: 3 }) === "Finish three ranked runs, duels, or races" && M.taskText({ t: "ranked", n: 1 }) === "Finish a ranked run, a duel, or a race" && M.taskHref({ t: "ranked" }) === "/ranked/",
+  chk(M.taskLong({ t: "ranked", n: 3 }) === "Finish three ranked runs, duels, or races" && M.taskLong({ t: "ranked", n: 1 }) === "Finish a ranked run, a duel, or a race" && M.taskText({ t: "ranked", n: 3 }) === "Finish 3 ranked runs" && M.taskHref({ t: "ranked" }) === "/ranked/",
     "a ranked task's words and its link");
   const all = Object.values(M.POOLS).flat();
   chk(all.every((m) => m.length >= 2 && m.length <= 3), "each mission is two or three tasks");
-  const words = all.flat().map((t) => M.taskText(t));
-  chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN/.test(w)), "every task has words, with no dash", words.filter((w) => !w || DASH.test(w)).join(" | "));
+  const words = all.flat().flatMap((t) => [M.taskText(t), M.taskLong(t)]);
+  chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN/.test(w)), "every task has words, short and in full, with no dash", words.filter((w) => !w || DASH.test(w)).join(" | "));
+  /* The short names (the declutter, December 9, 2026): figures as figures,
+     one line on a phone; the full wording is the row's tooltip. */
+  const shortest = Math.max(...all.flat().map((t) => M.taskText(t).length));
+  chk(shortest <= 34 && all.flat().every((t) => M.taskText(t).length < M.taskLong(t).length || M.taskText(t) === M.taskLong(t)),
+    "every task's short name is 34 characters or fewer, and never longer than its full wording", `${shortest} ${all.flat().map((t) => M.taskText(t)).filter((w) => w.length > 30).join(" | ")}`);
   chk(M.missionText(M.POOLS.daily[0]) === "Type for 15 minutes, and type three quotes at 95% accuracy or better." && M.missionText(M.POOLS.daily[0], false) === "Type for 15 minutes, or type three quotes at 95% accuracy or better.", "the owner's example, in words: every task joined with and, or with or before ALL_FROM", M.missionText(M.POOLS.daily[0]));
-  chk(M.taskText({ t: "minutes", n: 300 }) === "Type for five hours" && M.taskText({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskText({ t: "campaigns", n: 1 }) === "Complete a campaign" && M.taskText({ t: "games", n: 2 }) === "Play two rounds of a game",
-    "small numbers in words, hours for long times");
+  chk(M.taskLong({ t: "minutes", n: 300 }) === "Type for five hours" && M.taskLong({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskLong({ t: "campaigns", n: 1 }) === "Complete a campaign" && M.taskLong({ t: "games", n: 2 }) === "Play two rounds of a game",
+    "in full, small numbers in words, hours for long times");
+  chk(M.taskText({ t: "minutes", n: 300 }) === "Type 5 hours" && M.taskText({ t: "minutes", n: 10 }) === "Type 10 minutes" && M.taskText({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskText({ t: "campaigns", n: 1 }) === "Finish a campaign" && M.taskText({ t: "games", n: 2 }) === "Play 2 rounds" && M.taskText({ t: "game", n: 2, game: "stars" }) === "Star Shooter, 2 rounds" && M.taskText({ t: "gameKinds", n: 4 }) === "Play 4 games" && M.taskText({ t: "mode", n: 3, mode: "quote", acc: 95 }) === "Type 3 quotes at 95%",
+    "the short names: figures as figures, the game first, hours for long times");
   const modes = new Set(all.flat().filter((t) => t.t === "mode").map((t) => t.mode));
   chk(["quote", "lesson", "book", "poem", "time", "words", "idiom", "parable"].every((m) => modes.has(m)) && all.flat().some((t) => t.t === "games") && all.flat().some((t) => t.t === "acc"),
     "the pools reach the site's kinds of practice: tests, quotes, lessons, books, poems, idioms, parables, games and accuracy", [...modes].join(", "));
@@ -445,17 +453,17 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     const idx = M.indexProfile(profile({ runs: [...last, ...today], days: { [k]: { sessions: 6, timeMs: 6e5, chars: 2000, games: 4, gameMs: 6e4, gameChars: 300, g_catch: 3, g_golf: 1 } } }));
     const t = (task) => M.progressOf({ ...M.missionOf(P), tasks: [task], also: [] }, idx, now).tasks[0];
     const weak = t({ t: "weak", n: 3 }), lacc = t({ t: "lastacc", n: 3 }), code = t({ t: "code", n: 1 }), dict = t({ t: "dict", n: 1 });
-    chk(weak.count === 2 && !weak.fallback && weak.text === "Practice your weak keys three times" && weak.href === "/practice/?mode=adaptive", "weak keys: runs of adaptive practice, which draws them; a run too short counts for nothing", JSON.stringify([weak.count, weak.text]));
-    chk(lacc.last === 93.5 && lacc.bar === 93 && lacc.count === 5 && /last week's accuracy/.test(lacc.text), "last week's accuracy: the middle of last week's runs, and runs at it or better", JSON.stringify([lacc.last, lacc.bar, lacc.count]));
+    chk(weak.count === 2 && !weak.fallback && weak.text === "Weak keys, 3 times" && weak.full === "Practice your weak keys three times" && weak.href === "/practice/?mode=adaptive", "weak keys: runs of adaptive practice, which draws them; a run too short counts for nothing", JSON.stringify([weak.count, weak.text]));
+    chk(lacc.last === 93.5 && lacc.bar === 93 && lacc.count === 5 && /last week's accuracy/.test(lacc.full) && lacc.text === "Last week's accuracy, 3 runs", "last week's accuracy: the middle of last week's runs, and runs at it or better", JSON.stringify([lacc.last, lacc.bar, lacc.count]));
     chk(code.count === 1 && dict.count === 1 && M.taskHref({ t: "dict" }) === "/dictation/", "code: a timed or word test on a code list (a quote is not); a dictation, from the run's mark", `${code.count} ${dict.count}`);
     const g = t({ t: "game", n: 3, game: "catch" }), gk = t({ t: "gameKinds", n: 2 });
-    chk(g.count === 3 && g.met && g.text === "Play three rounds of Catch the Word" && g.href === "/practice/game/" && gk.count === 2, "one game's rounds, and different games, from each day's totals", `${g.count} ${gk.count}`);
+    chk(g.count === 3 && g.met && g.text === "Catch the Word, 3 rounds" && g.full === "Play three rounds of Catch the Word" && g.href === "/practice/game/" && gk.count === 2, "one game's rounds, and different games, from each day's totals", `${g.count} ${gk.count}`);
     /* No record yet: a fixed task, and the words say so. */
     const fresh = M.indexProfile(profile({ runs: today.slice(0, 2) }));
     const tf = (task) => M.progressOf({ ...M.missionOf(P), tasks: [task], also: [] }, fresh, now).tasks[0];
     const w0 = tf({ t: "weak", n: 3 }), l0 = tf({ t: "lastacc", n: 2 });
-    chk(w0.fallback && w0.text === "Finish three runs" && w0.count === 2 && /after five runs/.test(w0.note), "weak keys with fewer than five runs before: any run counts, and the task says so", JSON.stringify([w0.text, w0.note]));
-    chk(l0.fallback && l0.text === "Finish two runs at 90% accuracy or better" && l0.count === 2 && l0.met && /fewer than five runs, so 90% counts/.test(l0.note), "last week's accuracy with no week to measure: 90%, and the task says so", JSON.stringify([l0.text, l0.note]));
+    chk(w0.fallback && w0.text === "Finish 3 runs" && w0.count === 2 && /after five runs/.test(w0.note), "weak keys with fewer than five runs before: any run counts, and the task says so", JSON.stringify([w0.text, w0.note]));
+    chk(l0.fallback && l0.text === "Finish 2 runs at 90%" && l0.count === 2 && l0.met && /fewer than five runs, so 90% counts/.test(l0.note), "last week's accuracy with no week to measure: 90%, and the task says so", JSON.stringify([l0.text, l0.note]));
     /* A fast typist at 100% is asked 98%, which slowing down reaches. */
     const perfect = M.indexProfile(profile({ runs: Array.from({ length: 6 }, (_, i) => ({ at: at(add(mon, -6), 9 + i), mode: "time", acc: 100, ms: 60000 })) }));
     chk(M.progressOf({ ...M.missionOf(P), tasks: [{ t: "lastacc", n: 1 }], also: [] }, perfect, now).tasks[0].bar === M.LASTACC_MAX, "last week at 100% asks 98%");
@@ -508,8 +516,8 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
 
   /* The words. */
   {
-    const words = flat.map((t) => M.taskText(t));
-    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles",
+    const words = flat.flatMap((t) => [M.taskText(t), M.taskLong(t)]);
+    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskLong({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskLong({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles" && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer 3 riddles",
       "every new task has words, with no dash; a count of games is counted", words.filter((w) => !w || DASH.test(w)).join(" | "));
     chk(flat.filter((t) => t.t !== "days" && t.t !== "dailies" && t.t !== "campaigns").every((t) => M.taskHref(t)), "every task done somewhere links there");
   }
@@ -651,19 +659,19 @@ console.log("## R350. Missions on the results card (release 350)");
   const say = (r) => `${r.name}: ${r.figure}${r.gain ? `, up ${r.gain}` : ""}${r.near ? `, ${r.left} to go` : ""}`;
 
   let r = rowsOf([mission("weekly", [task("minutes", 60, 40), task("days", 4, 1)])], [mission("weekly", [task("minutes", 60, 41), task("days", 4, 1)])]);
-  chk(r.rows.length === 1 && say(r.rows[0]) === "Type for 60 minutes: 41 of 60 minutes, up 1" && r.rows[0].before === 40 && r.rows[0].gain === 1 && r.rows[0].n === 60 && !r.rows[0].near && r.more === 0, "a task the run moved: the Missions page's own name and figures, what it had and what this run added", JSON.stringify(r));
+  chk(r.rows.length === 1 && say(r.rows[0]) === "Type 60 minutes: 41 of 60 minutes, up 1" && r.rows[0].before === 40 && r.rows[0].gain === 1 && r.rows[0].n === 60 && !r.rows[0].near && r.more === 0, "a task the run moved: the Missions page's own name and figures, what it had and what this run added", JSON.stringify(r));
   r = rowsOf([mission("annual", [task("runs", 1000, 411)])], [mission("annual", [task("runs", 1000, 412)])]);
   chk(say(r.rows[0]) === "Finish 1,000 runs: 412 of 1,000 runs, up 1", "with thousands, as the page writes them", say(r.rows[0]));
   chk(rowsOf([mission("weekly", [task("minutes", 60, 40)])], [mission("weekly", [task("minutes", 60, 40)])]).rows.length === 0, "a task the run did not move shows nothing");
   chk(rowsOf([mission("weekly", [task("minutes", 60, 40)])], [mission("weekly", [task("minutes", 60, 42)], { done: true })]).rows.length === 0, "a mission the run finished is left to the face, not repeated in the section");
   chk(rowsOf([mission("weekly", [task("minutes", 60, 61)], { done: true })], [mission("weekly", [task("minutes", 60, 63)], { done: true })]).rows.length === 0, "a mission done before the run shows nothing either");
   r = rowsOf([mission("weekly", [task("minutes", 60, 59), task("runs", 30, 3)])], [mission("weekly", [task("minutes", 60, 60), task("runs", 30, 4)])]);
-  chk(r.rows.some((x) => x.name === "Type for 60 minutes" && x.figure === "Done" && x.gain === 1) && r.rows.some((x) => say(x) === "Finish 30 runs: 4 of 30 runs, up 1"), "a task the run met, in a mission not yet done, says Done", JSON.stringify(r.rows.map(say)));
+  chk(r.rows.some((x) => x.name === "Type 60 minutes" && x.figure === "Done" && x.gain === 1) && r.rows.some((x) => say(x) === "Finish 30 runs: 4 of 30 runs, up 1"), "a task the run met, in a mission not yet done, says Done", JSON.stringify(r.rows.map(say)));
   chk(rowsOf([mission("daily", [task("minutes", 15, 2)])], []).rows.length === 0 && M.moves(null, snap()).rows.length === 0, "nothing from a missing snapshot");
 
   /* Close: at most 20 percent left, at least one to go, never more than a run adds. */
   const near = (t, n, count, more = {}) => rowsOf([mission("weekly", [task(t, n, count - 1, more)])], [mission("weekly", [task(t, n, count, more)])]).rows[0];
-  chk(near("minutes", 15, 13).near && near("minutes", 15, 13).left === 2 && say(near("minutes", 15, 13)) === "Type for 15 minutes: 13 of 15 minutes, up 1, 2 to go", "close: 13 of 15 minutes is 2 to go", say(near("minutes", 15, 13)));
+  chk(near("minutes", 15, 13).near && near("minutes", 15, 13).left === 2 && say(near("minutes", 15, 13)) === "Type 15 minutes: 13 of 15 minutes, up 1, 2 to go", "close: 13 of 15 minutes is 2 to go", say(near("minutes", 15, 13)));
   chk(!near("minutes", 15, 11).near, "not close: 4 minutes left of 15 is more than 20 percent");
   chk(near("minutes", 300, 296).near && !near("minutes", 300, 290).near, "at most five minutes left, though 20 percent of 300 is 60");
   chk(near("mode", 3, 2, { mode: "quote", acc: 95 }).near && near("mode", 3, 2, { mode: "quote", acc: 95 }).left === 1, "one quote to go of three is close, though 20 percent of three is under one");
@@ -680,24 +688,37 @@ console.log("## R350. Missions on the results card (release 350)");
   r = rowsOf(three, [upd(three[0], 14, 2), upd(three[1], 3), upd(three[2], 101)]);
   const fin = r.rows.filter((x) => x.finish);
   chk(r.rows.length === 3 && r.more === 1, "three rows at most, then how many more moved", JSON.stringify(r));
-  chk(r.rows[0].near && r.rows[0].name === "Type for 15 minutes" && r.rows.slice(0, 3).every((x) => x.near), "the close ones come first, nearest first", JSON.stringify(r.rows.map(say)));
+  chk(r.rows[0].near && r.rows[0].name === "Type 15 minutes" && r.rows.slice(0, 3).every((x) => x.near), "the close ones come first, nearest first", JSON.stringify(r.rows.map(say)));
   chk(fin.length === 1 && fin[0] === r.rows[0] && fin[0].finish.text === "Take a 1-minute test" && fin[0].finish.href === "/practice/?mode=time&duration=60", "exactly one finishing link, on the nearest done", JSON.stringify(fin));
   const one = (t, n, count, more, played = []) => rowsOf([mission("weekly", [task(t, n, count - 1, more)], { played })], [mission("weekly", [task(t, n, count, more)], { played })]).rows[0];
-  chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the shortest test the site offers that covers the minutes left", JSON.stringify(one("minutes", 15, 13).finish));
-  chk(one("minutes", 15, 12).finish.text === "Take a 5-minute test" && one("minutes", 15, 14).finish.text === "Take a 1-minute test", "three minutes left takes the five-minute test, one the one-minute test");
+  chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the test is the minutes left, to the second (release 357)", JSON.stringify(one("minutes", 15, 13).finish));
+  /* Release 357 (the owner, December 9, 2026): the test is exactly the time still needed, not the next length the site offers. */
+  chk(one("minutes", 15, 12).finish.text === "Take a 3-minute test" && one("minutes", 15, 12).finish.href === "/practice/?mode=time&duration=180" && one("minutes", 15, 14).finish.text === "Take a 1-minute test", "exact whole minutes: three minutes left is a 3-minute test, not a 5-minute one; one left is a 1-minute test", JSON.stringify(one("minutes", 15, 12).finish));
+  chk(one("minutes", 300, 297).finish.text === "Take a 3-minute test" && one("minutes", 300, 296).finish.text === "Take a 4-minute test" && one("minutes", 300, 295).finish.text === "Take a 5-minute test" && one("minutes", 300, 295).finish.href === "/practice/?mode=time&duration=300", "four minutes left is a 4-minute test, which the site does not offer as a preset", JSON.stringify(one("minutes", 300, 296).finish));
+  const frac = (left) => one("minutes", 15, 15 - left).finish;
+  chk(frac(2 + 40 / 60).text === "Take a 2-minute 40-second test" && frac(2 + 40 / 60).href === "/practice/?mode=time&duration=160", "minutes and seconds: 2 minutes 40 seconds left is a 2-minute 40-second test", JSON.stringify(frac(2 + 40 / 60)));
+  chk(frac(2 + 40.2 / 60).text === "Take a 2-minute 41-second test" && frac(2 + 40.2 / 60).href === "/practice/?mode=time&duration=161", "a part of a second is rounded up to the next whole second", JSON.stringify(frac(2 + 40.2 / 60)));
+  chk(frac(0.75).text === "Take a 45-second test" && frac(0.75).href === "/practice/?mode=time&duration=45" && frac(1 + 1 / 60).text === "Take a 1-minute 1-second test", "under a minute says only seconds; a minute and a second says both", JSON.stringify([frac(0.75), frac(1 + 1 / 60)]));
+  chk(frac(0.01).text === `Take a ${R.MIN_SECONDS}-second test` && frac(0.01).href === `/practice/?mode=time&duration=${R.MIN_SECONDS}` && frac(0.0001).href === `/practice/?mode=time&duration=${R.MIN_SECONDS}`, "a time left under the shortest counted run takes that minimum, so the run counts", JSON.stringify([frac(0.01), frac(0.0001)]));
+  chk(!/[–—]/.test(JSON.stringify([frac(2 + 40 / 60), frac(0.75)])) && M.testLengthWords(180) === "3-minute" && M.testLengthWords(160) === "2-minute 40-second" && M.secondsToFinish(3) === 180 && M.secondsToFinish(2 + 40 / 60) === 160, "the words and the seconds come from one place, with no dash");
   chk(one("mode", 3, 2, { mode: "quote", acc: 95 }).finish.text === "Type a quote at 95% accuracy" && one("mode", 3, 2, { mode: "quote", acc: 95 }).finish.href === "/practice/?mode=quote", "a quote mission names its own accuracy");
   chk(one("acc", 10, 9, { acc: 97 }).finish.text === "Type a quote at 97% accuracy", "and so does a mission of runs at an accuracy");
   chk(one("game", 6, 5, { game: "golf" }).finish.text === "Play Typing Golf" && one("game", 6, 5, { game: "golf" }).finish.href === "/practice/typing-golf/", "a game mission names its game, with nothing after the name");
   chk(one("gameKinds", 4, 3, {}, ["catch", "race", "boss", "storm", "stars"]).finish.text === "Play Typing Golf", "a mission of different games names the next one not yet played in its period");
   chk(one("runs", 20, 19).finish === null && one("days", 4, 3).finish === null && one("mode", 3, 2, { mode: "lesson" }).finish === null, "a kind with no sensible run has no link");
-  chk([...M.TEST_LENGTHS].every((sec) => [15, 30, 60, 120, 300].includes(sec)) && /"time", name: "Time", durations: \[15, 30, 60, 120, 300\]/.test(read("src/_data/modes.js").replace(/\s+/g, " ")), "the test lengths a link names are lengths the site offers");
+  chk(!("TEST_LENGTHS" in M) && R.MIN_SECONDS >= 5 && R.MIN_SECONDS <= 15, "no list of offered lengths is left to round up to; the shortest length a link names is the shortest counted run (and one the test page takes, 5 seconds or more)");
   chk(!/[–—]/.test(JSON.stringify(r)) && r.rows.every((x) => !/\bcoin|money|\$/i.test(say(x))), "no dash and no money in the rows");
 
   /* The rows as HTML (util/results-missions.js). */
   const H = await import("../src/assets/js/util/results-missions.js");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
   chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
-  chk(/aria-label="Type for 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
+  chk(/aria-label="Type 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
+  const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
+  chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
+  chk(!/\d\.\d/.test(html.replace(/style="[^"]*"/g, "")) && !/\d\.\d/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], count: 12.333333333333334 }] }).replace(/style="[^"]*"/g, "")), "no figure on the card prints a decimal point, even from a fractional count");
+  chk(html.split('class="results__row results__mission"').slice(1).every((row) => !(/results__mission-tag/.test(row) && /results__mission-finish/.test(row))), "the \"to go\" chip and the finishing link never show together");
+  chk(/results__mission-tag">\d+ to go/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], finish: null, near: true, left: 3 }] })), "with no link the chip stays");
   const bar = (rr) => { const m = H.missionRowsHtml({ rows: [rr] }).match(/bar-before" style="width:([\d.]+)%"><\/span>(?:<span class="results__mission-bar-gain" style="width:([\d.]+)%)?/); return m && [Number(m[1]), Number(m[2] || 0)]; };
   const bb = bar({ id: "x", name: "a", figure: "b", n: 60, before: 40, gain: 1, said: "s" }), b2 = bar({ id: "x", name: "a", figure: "b", n: 10, before: 9, gain: 3, said: "s" });
   chk(bb && Math.abs(bb[0] - 66.7) < 0.1 && Math.abs(bb[1] - 1.7) < 0.1 && b2 && b2[0] + b2[1] <= 100.01, "the bar: what was done, this run's part after it, never past the end", JSON.stringify([bb, b2]));
@@ -854,12 +875,12 @@ if (B && built) {
     const day = document.getElementById("tt-campaign-day");
     const rows = sec ? [...sec.querySelectorAll(".results__mission")] : [];
     return {
-      expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.figure, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
+      expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.met ? r.figure : `${Math.floor(r.count).toLocaleString("en-US")}/${r.n.toLocaleString("en-US")}`, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
       got: sec ? {
         hidden: sec.hidden,
         afterEarned: !!sec.previousElementSibling && sec.previousElementSibling.id === "results-sec-earned",
         title: t(sec.querySelector(".results__section-title")),
-        mark: !!sec.querySelector(".results__section-title .results__section-mark svg circle"),
+        mark: !!sec.querySelector(".results__section-title svg, .results__section-mark"),
         chevron: !!sec.querySelector("summary > .results__icon"),
         rows: rows.map((r) => ({ name: t(r.querySelector(".results__mission-name")), figure: t(r.querySelector(".results__mission-fig")), gain: (t(r.querySelector(".results__mission-gain")).match(/\d+/) || [0])[0] * 1, said: (r.querySelector('[role="img"]') || { getAttribute: () => "" }).getAttribute("aria-label"), tag: t(r.querySelector(".results__mission-tag")), gainBar: !!r.querySelector(".results__mission-bar-gain"), barH: Math.round(r.querySelector(".results__mission-bar").getBoundingClientRect().height) })),
         finish: [...sec.querySelectorAll(".results__mission-finish")].map((a) => ({ text: t(a), href: a.getAttribute("href"), arrow: !!a.querySelector("svg"), under: !!a.closest(".results__mission") })),
@@ -896,7 +917,7 @@ if (B && built) {
         return { daily: x.daily.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), weekly: x.weekly.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), count: x.campaign.count, campaignDone: x.campaign.done, won: x.campaignsWon, done: x.daily.done, all: x.daily.all };
       });
       const got = await p.evaluate(() => {
-        const rows = (k) => [...document.querySelectorAll(`[data-missions-tasks="${k}"] .missions-task`)].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]);
+        const rows = (k) => [...document.querySelectorAll(`[data-missions-tasks="${k}"] .missions-task`)].map((r) => [r.querySelector(".missions-task__text").textContent, (r.querySelector(".missions-task__count .visually-hidden") || r.querySelector(".missions-task__count")).textContent.trim()]);
         const big = document.querySelector('[data-missions-tasks="daily"] .missions-task__text');
         const small = document.querySelector('[data-missions-tasks="weekly"] .missions-task__text');
         const marks = [...document.querySelectorAll("[data-missions-marks] .missions-mark")];
@@ -928,7 +949,7 @@ if (B && built) {
         const { getActive } = await import("/assets/js/profiles.js");
         const x = m.missionsNow(getActive());
         const head = (sel) => { const r = document.querySelector(sel).closest(".missions-head").querySelector("[data-missions-reward]"); const img = r.querySelector('svg[role="img"]'); return { n: r.textContent.trim(), name: img && img.getAttribute("aria-label"), word: /coin/i.test(r.textContent), top: Math.round(r.getBoundingClientRect().top - document.querySelector(sel).getBoundingClientRect().top) }; };
-        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, b.textContent.replace(/\s+/g, " ").trim(), b.getAttribute("aria-haspopup"), Math.round(b.getBoundingClientRect().height)]);
+        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, (b.getAttribute("aria-label") || "").trim(), b.getAttribute("aria-haspopup"), Math.round(b.getBoundingClientRect().height)]);
         return {
           want: { daily: D.REWARDS.daily, campaign: D.REWARDS.campaign, weekly: D.REWARDS.weekly, monthly: D.REWARDS.monthly, annual: D.REWARDS.annual },
           got: { daily: head("#missions-today-h"), campaign: head("#missions-campaign-h"), weekly: head("#missions-weekly-h"), monthly: head("#missions-monthly-h"), annual: head("#missions-annual-h") },
@@ -942,7 +963,7 @@ if (B && built) {
       chk(al.length >= 5 && al.every((x) => x[0] === al[0][0] && x[1] === al[0][1]), `Missions (${where}): every heading starts at one left edge and every coin amount ends at one right edge`, JSON.stringify(al));
       const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
       chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t, pop, h]) => m1.other[k] && t === `Swap mission ${FOR[k]}` && pop === "dialog" && h <= 60),
-        "under each mission not done, one row, Swap mission, named for its period and opening a window", JSON.stringify(m1.swaps));
+        "at the heading of each mission not done, one shuffle button, Swap mission, named for its period and opening a window (the declutter, December 9, 2026)", JSON.stringify(m1.swaps));
       /* Release 270 (M2): the week's operation, when the week has one,
          under the campaign's heading, and its dispatch only once the
          seven days are done; the season's mission with its badge beside
@@ -958,7 +979,7 @@ if (B && built) {
           want: { op: x.campaign.operation ? `${x.campaign.operation.name}. ${x.campaign.operation.shape}` : "", dispatch: x.campaign.operation && x.campaign.done ? `Dispatch: ${x.campaign.operation.dispatch}` : "",
             season: x.season ? x.season.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]) : null, badge: x.season ? x.season.badge : "" },
           got: { op: op.hidden ? "" : op.textContent, dispatch: dis.hidden ? "" : dis.textContent,
-            season: sec.hidden ? null : [...sec.querySelectorAll(".missions-task")].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]),
+            season: sec.hidden ? null : [...sec.querySelectorAll(".missions-task")].map((r) => [r.querySelector(".missions-task__text").textContent, (r.querySelector(".missions-task__count .visually-hidden") || r.querySelector(".missions-task__count")).textContent.trim()]),
             badge: badge.textContent.trim(), icon: !!badge.querySelector("svg"), coin: !!sec.querySelector(".coin"), note: sec.querySelector("[data-missions-season-note]").textContent },
           over: document.documentElement.scrollWidth - window.innerWidth,
         };
@@ -982,7 +1003,7 @@ if (B && built) {
             text: (document.getElementById("missions-swap-text") || {}).textContent || "", describedby: d && d.getAttribute("aria-describedby"),
             focus: a ? (a.dataset.swap ? `row:${a.dataset.swap}` : a.id || a.textContent.trim()) : "", swapped: x.daily.swapped, now: m.missionText(x.daily.tasks), want: x.daily.other,
             kept: Object.keys((getActive().depot || {}).swaps || {}), row: !!document.querySelector('[data-swap="daily"]'),
-            note: (document.querySelector('[data-missions-swap="daily"]') || { textContent: "" }).textContent.trim(),
+            note: (document.querySelector('[data-missions-swapbtn="daily"]') || { textContent: "" }).textContent.trim(),
             rows: document.querySelectorAll('[data-missions-tasks="daily"] .missions-task__text').length,
           };
         });
@@ -1086,7 +1107,7 @@ if (B && built) {
       /* One line when the daily alone was finished ("Wednesday's campaign day done."); both lines when other missions finished too, or the campaign did. */
       const only = new RegExp(`^${weekday}'s campaign day done\\.`).test(cr.noteText);
       chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
-      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
+      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
         "the card: the Missions section is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
         const el = document.getElementById("tt-mission-note");
@@ -1159,16 +1180,16 @@ if (B && built) {
     const seedWith = { today: { [day]: { sessions: 17, timeMs: 538500, chars: 3000 } } };
     const { ctx, p } = await open("/practice/?mode=words&words=10", { width: 390, theme: "light", seedWith, fixedTime });
     const known = await p.evaluate(async () => { const m = await import("/assets/js/engine/missions.js"); const per = m.periodsOf(new Date()); return { day: per.daily.key, daily: m.missionOf(per.daily).tasks.map((t) => m.taskText(t)), weekly: m.missionOf(per.weekly).tasks.map((t) => m.taskText(t)) }; });
-    chk(known.day === day && known.daily.includes("Type for ten minutes") && known.weekly.includes("Finish 20 runs"), "the fixed day has the missions the scenario needs", JSON.stringify(known));
+    chk(known.day === day && known.daily.includes("Type 10 minutes") && known.weekly.includes("Finish 20 runs"), "the fixed day has the missions the scenario needs", JSON.stringify(known));
     const settingsOf = () => p.evaluate(async () => JSON.stringify([localStorage.getItem("tt:first-test"), (await import("/assets/js/profiles.js")).getActive().settings || null]));
     const settingsBefore = await settingsOf();
     await typeRun(p, "/practice/?mode=words&words=25");
     const cr = await cardRow(p);
     const g = cr.got;
-    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
-      "a run that moves missions: a Missions section after Earned, its heading with the target mark and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
-    chk(g && g.rows[0].name === "Type for ten minutes" && g.rows[0].figure === "9 of 10 minutes" && g.rows[0].gain === 1 && g.rows[0].tag === "1 to go" && g.rows[0].said === "Type for ten minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set three personal bests" && g.rows[1].figure === "1 of 3 bests" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18 of 20 runs" && g.rows.every((x) => x.gainBar),
-      "the rows: the close one first with its tag, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
+    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
+      "a run that moves missions: a Missions section after Earned, its heading just the word Missions, with no icon, and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
+    chk(g && g.rows[0].name === "Type 10 minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type 10 minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set 3 personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
+      "the rows: the close one first, with the finishing link and no chip, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
     chk(g && g.finish.length === 1 && g.finish[0].text === "Take a 1-minute test" && g.finish[0].href === "/practice/?mode=time&duration=60" && g.finish[0].arrow && g.finish[0].under, "exactly one finishing link, a small button with an arrow under the nearest done, for a test of a minute", JSON.stringify(g && g.finish));
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
@@ -1196,6 +1217,16 @@ if (B && built) {
     const opened = await p.evaluate(() => { const on = (sel) => [...document.querySelectorAll(sel)].find((b) => b.getAttribute("aria-checked") === "true"); const d = on("[data-duration]"); return { url: location.pathname + location.search, duration: d && d.dataset.duration, mode: document.getElementById("tt-mode-bar").dataset.mode }; });
     chk(opened.url === "/practice/?mode=time&duration=60" && opened.duration === "60" && opened.mode === "time", "the link opens a one-minute timed test", JSON.stringify(opened));
     chk(await settingsOf() === settingsBefore, "and changes none of the saved settings");
+    /* Release 357: the address names the exact seconds still needed, which the test page takes as they are (a custom length), for this visit only. */
+    for (const [secs, said] of [[180, "3-minute"], [160, "2-minute 40-second"], [45, "45-second"], [R.MIN_SECONDS, `${R.MIN_SECONDS}-second`]]) {
+      chk(M.testLengthWords(secs) === said, `${secs} seconds is said as a ${said} test`);
+      await p.goto(B + `/practice/?mode=time&duration=${secs}`, { waitUntil: "networkidle" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      const exact = await p.evaluate(() => { const inp = document.querySelector('.mode-bar__custom[data-custom="duration"]'); const on = [...document.querySelectorAll("[data-duration][aria-checked]")].filter((b) => b.getAttribute("aria-checked") === "true").map((b) => b.dataset.duration); return { secs: window.__tt && window.__tt.duration / 1000, custom: inp ? inp.value : null, preset: on, mode: document.getElementById("tt-mode-bar").dataset.mode }; });
+      const preset = [15, 30, 60, 120].includes(secs);
+      chk(exact.secs === secs && exact.mode === "time" && (preset ? exact.preset.includes(String(secs)) : exact.custom === String(secs) && exact.preset.length === 0), `the address's ${secs} seconds is the test's exact length, not a length rounded to an offered one`, JSON.stringify(exact));
+      chk(await settingsOf() === settingsBefore, `and following it for ${secs} seconds leaves the saved settings and the remembered test as they were`);
+    }
     /* A failed run shows none of it. */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.difficulty = "master"; return pr; }); });
     await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });

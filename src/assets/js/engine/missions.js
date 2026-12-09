@@ -483,7 +483,7 @@ export const allNeeded = (kind, key) => !!ALL_FROM[kind] && String(key) >= ALL_F
    dates: one of 15 seconds, ten words, or a whole text
    (engine/run-counts.js, shared with the achievements). */
 export { MIN_MS, MIN_CHARS, WHOLE_TEXT_MODES, countsAsRun as countsForMissions } from "./run-counts.js";
-import { countsAsRun as countsForMissions } from "./run-counts.js";
+import { countsAsRun as countsForMissions, MIN_SECONDS } from "./run-counts.js";
 
 /* ---------------------------------------------------------------- *
  * The words                                                          *
@@ -514,9 +514,11 @@ const MODE_HREF = {
 };
 const hoursText = (min) => (min % 60 ? `${num(min)} minutes` : `${num(min / 60)} ${plural(min / 60, "hour", "hours")}`);
 
-/* What a task asks, in a few words: "Type for 15 minutes", "Type three
-   quotes at 95% accuracy or better". */
-export function taskText(task) {
+/* What a task asks, in full: "Type for 15 minutes", "Type three quotes at
+   95% accuracy or better". The Missions page shows the short name
+   (taskText) and this as its tooltip, and the swap window and the guide
+   say it whole (the declutter, December 9, 2026). */
+export function taskLong(task) {
   const n = task.n;
   switch (task.t) {
     case "minutes": return `Type for ${n >= 120 ? hoursText(n) : `${num(n)} ${plural(n, "minute", "minutes")}`}`;
@@ -544,6 +546,49 @@ export function taskText(task) {
     case "dailies": return `Finish the daily mission on ${num(n)} days`;
     case "campaigns": return n === 1 ? "Complete a campaign" : `Complete ${num(n)} campaigns`;
     case "ranked": return n === 1 ? "Finish a ranked run, a duel, or a race" : `Finish ${num(n)} ranked runs, duels, or races`;
+    default: return "";
+  }
+}
+
+/* A task's name, short enough for one line on a phone (the declutter,
+   December 9, 2026: "Star Shooter, 2 rounds", "Type 10 minutes"): figures
+   as figures, no "or better". taskLong says it in full. */
+const SHORT_MODE = {
+  quote: ["quote", "quotes"], lesson: ["lesson", "lessons"], book: ["book page", "book pages"],
+  poem: ["poem", "poems"], idiom: ["idiom", "idioms"], parable: ["fable", "fables"],
+  time: ["timed test", "timed tests"], words: ["word test", "word tests"],
+  dictionary: ["dictionary entry", "dictionary entries"], proverb: ["proverb", "proverbs"], riddle: ["riddle", "riddles"],
+  wikipedia: ["Wikipedia part", "Wikipedia parts"], numbers: ["number set", "number sets"],
+  numpad: ["number pad run", "number pad runs"], rhyme: ["rhyme", "rhymes"], twister: ["tongue twister", "tongue twisters"], fact: ["fact", "facts"],
+};
+const fig = (n) => Math.floor(n).toLocaleString("en-US");
+export function taskText(task) {
+  const n = task.n;
+  switch (task.t) {
+    case "minutes": return `Type ${n >= 120 && n % 60 === 0 ? `${fig(n / 60)} hours` : `${fig(n)} ${plural(n, "minute", "minutes")}`}`;
+    case "runs": return `Finish ${fig(n)} ${plural(n, "run", "runs")}`;
+    case "words": return `Type ${fig(n)} words`;
+    case "days": return `Practice ${fig(n)} days`;
+    case "games": return `Play ${fig(n)} ${plural(n, "round", "rounds")}`;
+    case "mode": {
+      const [one, many] = SHORT_MODE[task.mode] || [task.mode, task.mode];
+      const what = n === 1 ? `${/^[aeiou]/i.test(one) ? "an" : "a"} ${one}` : `${fig(n)} ${many}`;
+      const at = task.acc ? ` at ${task.acc}%` : "";
+      return task.mode === "riddle" ? `Answer ${what}${at}` : `Type ${what}${at}`;
+    }
+    case "dict": return n === 1 ? "Type a dictation" : `Type ${fig(n)} dictations`;
+    case "code": return `Finish ${fig(n)} code ${plural(n, "test", "tests")}`;
+    case "game": return `${(GAMES[task.game] || { name: "A game" }).name}, ${fig(n)} ${plural(n, "round", "rounds")}`;
+    case "gameKinds": return n >= Object.keys(GAMES).length ? `Play all ${fig(n)} games` : `Play ${fig(n)} games`;
+    case "weak": return `Weak keys, ${n === 1 ? "once" : n === 2 ? "twice" : `${fig(n)} times`}`;
+    case "lastacc": return `Last week's accuracy, ${fig(n)} ${plural(n, "run", "runs")}`;
+    case "pb": return n === 1 ? "Set a personal best" : `Set ${fig(n)} personal bests`;
+    case "acc": return `Finish ${fig(n)} ${plural(n, "run", "runs")} at ${task.acc}%`;
+    case "usual": return `Usual speed, ${fig(n)} ${plural(n, "run", "runs")}`;
+    case "kinds": return `Practice ${fig(n)} kinds`;
+    case "dailies": return `Finish ${fig(n)} dailies`;
+    case "campaigns": return n === 1 ? "Finish a campaign" : `Finish ${fig(n)} campaigns`;
+    case "ranked": return `Finish ${fig(n)} ranked ${plural(n, "run", "runs")}`;
     default: return "";
   }
 }
@@ -586,7 +631,7 @@ export function taskHref(task) {
    ALL_FROM), joined with "or", as any one did it. */
 export function missionText(tasks, all = true) {
   const w = all ? "and" : "or";
-  const t = tasks.map((x, i) => (i ? taskText(x).charAt(0).toLowerCase() + taskText(x).slice(1) : taskText(x)));
+  const t = tasks.map((x, i) => (i ? taskLong(x).charAt(0).toLowerCase() + taskLong(x).slice(1) : taskLong(x)));
   return `${t.length > 2 ? `${t.slice(0, -1).join(", ")}, ${w} ${t[t.length - 1]}` : t.join(`, ${w} `)}.`;
 }
 
@@ -874,6 +919,10 @@ export function progressOf(mission, idx, now = null) {
     return {
       ...task, ...c, count, met,
       text: taskText(shown),
+      /* The wording in full, for the row's tooltip, and the unit of
+         its count, for the count said in full to a screen reader. */
+      full: taskLong(shown),
+      unit: unitOf(shown, task.n),
       href: taskHref(shown),
       progress: met ? "Done" : `${count.toLocaleString("en-US")} of ${task.n.toLocaleString("en-US")} ${unitOf(shown, task.n)}`,
     };
@@ -1054,7 +1103,6 @@ export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
    offers (src/_data/modes.js, five minutes) and a long test of words. */
 export const CLOSE_SHARE = 0.2;
 export const CLOSE_MORE = { minutes: 5, words: 100 };
-export const TEST_LENGTHS = Object.freeze([60, 120, 300]);
 export const CARD_LINES = 3;
 
 /* Every mission of the four kinds, each task as { text, count, n, met,
@@ -1080,13 +1128,32 @@ const closeAt = (task) => {
   return Math.min(cap, Math.max(1, Math.floor(task.n * CLOSE_SHARE)));
 };
 
+/* The time a test must run to finish a time task, in whole seconds: what
+   is left, to the second, rounded up, and never under the shortest run
+   that counts (engine/run-counts.js). A little under a whole number of
+   minutes is float noise from adding up milliseconds, so it is not
+   counted as another second. */
+export function secondsToFinish(leftMinutes) {
+  const secs = Math.ceil(Number(leftMinutes) * 60 - 1e-6);
+  return Math.max(MIN_SECONDS, Number.isFinite(secs) ? secs : MIN_SECONDS);
+}
+
+/* A test's length as the link says it: "3-minute", "2-minute 40-second",
+   "45-second". */
+export function testLengthWords(secs) {
+  const m = Math.floor(secs / 60), s = secs % 60;
+  return [m ? `${m}-minute` : "", s ? `${s}-second` : ""].filter(Boolean).join(" ");
+}
+
 /* The one run that would finish a nearly done task, as { text, href },
    or null where no run does it by itself. Opens a test for this run
-   only (an address, never a saved setting). */
+   only (an address, never a saved setting). A time task opens a timed
+   test of exactly the time still needed (release 355): the address
+   names the seconds, which the test page takes as they are. */
 function finishOf(task, left, played) {
   if (task.t === "minutes") {
-    const secs = TEST_LENGTHS.find((s) => s >= left * 60);
-    return secs ? { text: `Take a ${secs / 60}-minute test`, href: `/practice/?mode=time&duration=${secs}` } : null;
+    const secs = secondsToFinish(left);
+    return { text: `Take a ${testLengthWords(secs)} test`, href: `/practice/?mode=time&duration=${secs}` };
   }
   if (task.acc && (task.t === "acc" || (task.t === "mode" && task.mode === "quote"))) return { text: `Type a quote at ${task.acc}% accuracy`, href: "/practice/?mode=quote" };
   if (task.t === "game" && GAMES[task.game]) return { text: `Play ${GAMES[task.game].name}`, href: GAMES[task.game].href };

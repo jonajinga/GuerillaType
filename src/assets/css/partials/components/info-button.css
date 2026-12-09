@@ -62,6 +62,20 @@
 .info-sheet .info-sheet__more{flex:none;margin:0}
 .info-sheet .info-sheet__link{display:inline-flex;align-items:center;min-height:var(--tap-target);font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);text-decoration:none}
 .info-sheet .info-sheet__link:hover{text-decoration:underline;text-underline-offset:3px}
+/* The line that says what the page is, first in a sheet: a little larger
+   than the words under it, with room before them. */
+.info-sheet .info-sheet__text p.info-sheet__lede{margin:0 0 var(--space-4);max-width:none;font-size:var(--fs-400);line-height:1.5;color:var(--fg-0);overflow-wrap:anywhere}
+/* A sheet's list of terms (the You pages' help, partials/you/macros.njk,
+   and any sheet with a <dl>): each term a small heading with its words
+   under it, stacked, a hairline between the items. It sits here, with the
+   sheet, so every page that has a sheet has it. */
+.info-sheet .you-help{margin:0;display:flex;flex-direction:column;gap:0;font-size:var(--fs-300);line-height:1.5;overflow-wrap:anywhere}
+.info-sheet .you-help > div{display:block;padding-block:var(--space-3);border-top:1px solid var(--border-soft)}
+.info-sheet .you-help > div[hidden]{display:none}
+.info-sheet .you-help > div:first-child{padding-top:0;border-top:0}
+.info-sheet .you-help > div:last-child{padding-bottom:0}
+.info-sheet .you-help dt{margin:0 0 var(--space-1);font-weight:var(--fw-semibold);color:var(--fg-1)}
+.info-sheet .you-help dd{margin:0;color:var(--fg-2)}
 @media (max-width:639.98px){
   .info-sheet .info-sheet__grip{display:block}
   .info-sheet .info-sheet__head{padding-top:var(--space-2)}
@@ -70,3 +84,6 @@
 }
 /* An i button that is hidden stays hidden (release 296: the sound credit's). */
 .info-btn[hidden]{display:none}
+/* A tooltip button in a sheet's title row sits beside Close, not in the
+   middle of the row (the declutter, December 9, 2026). */
+.dialog__head .info-btn--tip{margin-left:auto}

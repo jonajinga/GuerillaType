@@ -45,7 +45,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   BOSS_LIST, HEALTH_PER_MEMBER, RUN_CAP, MIN_MEMBERS, bossById, isBossId, healthOf, damageOf, weekOf, firstWeek, weekEnd,
-  mondayText, perMemberText, healthText, leftShare, daysText, stateText, winsText, rowText,
+  mondayText, perMemberText, healthText, healthShort, leftShare, daysText, stateText, winsText, rowText,
 } from "../src/assets/js/social/shared-boss.js";
 import { BOSSES } from "../src/assets/js/games/boss.js";
 
@@ -100,6 +100,7 @@ console.log("\n## B. The words");
   chk(perMemberText() === "2,000 per member", "the health per member, as drawn");
   const live = { id: "slow-key", active: true, from: "2026-11-16", endsAt: "2026-11-23T00:00:00.000Z", health: 6000, damage: 3800, mine: 640, won: false };
   chk(healthText(live) === "Health left: 2,200 of 6,000. The camp has done 3,800 damage this week.", "the health left and the camp's total, as drawn", healthText(live));
+  chk(healthShort(live) === "Health 2,200/6,000" && healthShort({ ...live, won: true }) === "Health 0/6,000" && healthShort(null) === "", "and short, as drawn: no second sentence about damage", healthShort(live));
   chk(Math.abs(leftShare(live) - 2200 / 6000) < 1e-9 && leftShare({ ...live, won: true }) === 0, "the bar is the share left");
   const at = (d) => Date.parse("2026-11-23T00:00:00Z") - d;
   chk(daysText(live.endsAt, at(3 * 86400000 + 1000)) === "Falls by Sunday, or it stays. 3 days left." && daysText(live.endsAt, at(86400000 + 5)) === "Falls by Sunday, or it stays. 1 day left."
@@ -254,7 +255,7 @@ if (B) {
         back: (document.querySelector(".page-title__back span") || {}).textContent,
         status: shown("boss-status") ? t("boss-status") : "",
         now: shown("boss-now"), name: t("boss-name"), face: !!document.querySelector("#boss-face svg.icon"), faceIcon: (document.querySelector("#boss-face svg") || { getAttribute: () => "" }).getAttribute("class"),
-        health: t("boss-health"), when: t("boss-when"),
+        health: (() => { const e = document.getElementById("boss-health"), a = e && e.querySelector(':scope > [aria-hidden="true"]'), w = e && e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent.trim() + " | " + w.textContent.trim() : t("boss-health"); })(), when: t("boss-when"),
         type: shown("boss-type") ? document.getElementById("boss-type").getAttribute("href") : null,
         mine: shown("boss-mine-row") ? t("boss-mine") : null,
         wins: shown("boss-wins-row") ? t("boss-wins") : null,
@@ -279,7 +280,7 @@ if (B) {
       const s = await state(p);
       chk(s.back === "Amber Harbor", "the back link carries the camp's name, as drawn", s.back);
       chk(s.now && s.face && /icon--turtle/.test(s.faceIcon) && s.name === "The Slow Key", "the boss's picture and name, from Boss Battle", JSON.stringify([s.faceIcon, s.name]));
-      chk(s.health === "Health left: 2,200 of 6,000. The camp has done 3,800 damage this week." && /^Falls by Sunday, or it stays\. /.test(s.when), "the health left, the camp's total and the days left", `${s.health} | ${s.when}`);
+      chk(s.health === "Health 2,200/6,000 | Health left: 2,200 of 6,000. The camp has done 3,800 damage this week." && /^Falls by Sunday, or it stays\. /.test(s.when), "the health left, the camp's total and the days left", `${s.health} | ${s.when}`);
       chk(s.type === "/ranked/" && s.mine === "640", "Type to hurt the boss, and your own part this week", JSON.stringify([s.type, s.mine]));
       chk(!s.text.includes(ME.handle) && !s.stop && !s.start && s.wins === null, "no handle, no ranking, nothing to stop or start for a member", JSON.stringify(s).slice(0, 300));
       await ctx.close();

@@ -545,7 +545,7 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => challengesWon(p) >= 250 },
   /* One for each family: the first tier cleared on any of its ladders. */
   ...CHALLENGE_FAMILIES.filter(([f]) => f !== "special").map(([f, name]) => ({
-    id: `challenge-family-${f}`, name: `${name}: a first tier`, desc: `Clear any tier of a ${FAMILY_NOUN[f] || name.toLowerCase()} challenge.`, group: "Challenges",
+    id: `challenge-family-${f}`, name: `${f === "marks" ? "Marks" : name}: a first tier`, desc: `Clear any tier of a ${FAMILY_NOUN[f] || name.toLowerCase()} challenge.`, group: "Challenges",
     test: (p) => familyWon(p, f),
   })),
   { id: "daily-3", name: "Three days running", desc: "Clear the daily challenge three days in a row.", group: "Challenges",
@@ -1244,8 +1244,8 @@ export const ALL_ACHIEVEMENTS = [
      STAGES[1]), so a stage added later gets a new id; they are listed,
      named and numbered in teaching order (engine/course.js, SEQUENCE). */
   ...COURSE_STAGES.filter((stage) => stage.index !== 0).map((stage) => ({
-    id: `course-stage-${stage.index + 1}`, name: stage.label,
-    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${stage.num}.`, group: "Course stages",
+    id: `course-stage-${stage.index + 1}`, name: `Stage ${stage.num} cleared`,
+    desc: `Clear ${stageLessons(stage) === 2 ? "both lessons" : `all ${countWord(stageLessons(stage))} lessons`} of stage ${stage.num}, ${stage.name}.`, group: "Course stages",
     test: (p) => stageCleared(p, stage),
   })),
 
@@ -1503,6 +1503,20 @@ export const accountsBuild = () => {
 };
 export const catalogFor = (accounts) => ALL_ACHIEVEMENTS.filter((a) => !a.accounts || !!accounts);
 export const ACHIEVEMENTS = catalogFor(accountsBuild());
+
+/* The figures a ladder counts, read from the profile the way the tests
+   above read them (engine/achievement-families.js: a ladder's card says
+   "68 of 70 wpm"). Display only; nothing here decides what is earned. */
+export const FIGURES = {
+  wpm: bestWpm,
+  runs: sessions,
+  streak,
+  level: peakLevel,
+  chars,
+  hours: (p) => Math.floor(((Number(p.lifetime?.totalMs) || 0) / 3600000) * 10) / 10,
+  days: (p) => practiceDays(p).length,
+  weeks: (p) => new Set(practiceDays(p).map(weekOf)).size,
+};
 
 /* A retired achievement belongs to a game the site no longer has (Word
    Stack and Word Snake, release 127), or was one of a pair that asked

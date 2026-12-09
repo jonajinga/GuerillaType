@@ -91,7 +91,7 @@ const guide = read("src/_includes/partials/guide/encyclopedia.md");
 chk(/eleventh edition \(1911\)/.test(readBoot) && /later knowledge has overtaken it in places/.test(readBoot) && /ebSourceUrl\(a\)/.test(readBoot) && /Wikisource/.test(readBoot), "the reader credits the encyclopedia of 1911, says later knowledge has overtaken it, and links the article on Wikisource");
 chk(/isEb\(\) && state\._eb/.test(practice) && /eleventh edition \(1911\)/.test(practice) && /later knowledge has overtaken it in places/.test(practice), "the results card's Details credits it the same way");
 chk(/infoSheet "eb-about"/.test(page) && /reference work of 1911: later knowledge has overtaken it in places/.test(page) && /nothing here says it is right/.test(page), "the page's i box says it is a reference work of 1911 that later knowledge has overtaken, and claims nothing for it");
-chk(/<dl class="dict-about">/.test(page) && ["Source", "Left out", "How to use"].every((t) => page.includes(`<dt>${t}</dt>`)) && !/<div class="dict-about"><p>|<p>[^<]*Left out/.test(page), "the About sheet is three labeled lines: Source, Left out and How to use (release 294)");
+chk(/<dl class="you-help">/.test(page) && ["Source", "Left out", "How to use"].every((t) => page.includes(`<dt>${t}</dt>`)) && !/<div class="dict-about"><p>|<p>[^<]*Left out/.test(page), "the About sheet is three labeled lines: Source, Left out and How to use (release 294)");
 const claims = /\b(accurate|correct|reliable|authoritative|up to date|up-to-date|trustworthy)\b/i;
 chk(![page, guide].some((t) => claims.test(t.replace(/\{#[\s\S]*?#\}/g, ""))), "no sentence on the page or in the guide calls it accurate, correct, reliable or up to date");
 const { ebSourceUrl } = await import("../src/assets/js/eb1911/data.js");
@@ -183,7 +183,7 @@ const wrong = all.filter((x) => ebLength(x.a.n, 40) !== durationText(typeMinutes
 chk(wrong.length === 0, "every article's time is the site's typing time for its characters");
 chk(/ebLength\(a\.chars, sp\.wpm\)/.test(readBoot) && /speedNow\(\)/.test(readBoot), "the article's page gives its time at the person's own speed, or 40 wpm");
 const pageJs = read("src/assets/js/pages/encyclopedia-page.js");
-chk(/typeTime\(chars, speed\.wpm \|\| DEFAULT_WPM\)/.test(pageJs) && /time\.type\(r\.chars\)/.test(page), "each row gives the time before it starts, from its characters");
+chk(/typeRowHtml\(chars, speed\.wpm \|\| DEFAULT_WPM, speed\.speed\)/.test(pageJs) && /time\.type\(r\.chars\)/.test(page), "each row gives the time before it starts, from its characters");
 
 /* ── F. the place between sections ────────────────────────────────── */
 console.log("F. The place between sections");

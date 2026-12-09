@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 178 new posts, one feature each, oldest first.
+-- 180 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1105,3 +1105,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-351' AND title = 'Walk your quarters, and put things where you like' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Quieter lists', 'Lists in the Library show a text''s typing time short, as "2 min", and a book''s row gives its length only that way. Point at the time, or tap it, for the whole sentence and the speed it uses. The myths list numbers a story''s parts "1/6", the letters list shows each letter''s year with the full date in its tooltip, and a shelf whose covers are all by one author no longer prints the name under each. Under a book or a story, Similar shows the author and the year. Why each one was picked is in its tooltip. Counts read short across the site, as "3/18": pages and chapters in a book and in the reader, the dictionary, the next lesson, challenges and the tour. A screen reader still hears each one in full words. Places on the leaderboards and on public pages, and counts in camps, classes, families, reading groups and brackets, read short the same way. The dictionary shows your best speed once you have one, and on Today each pick shows its typing time at the end of its row. A lesson''s row shows its number, keys and level, and the level''s tooltip says whether its text is fresh or set. On the Ranks page, each rank''s first level is in its tooltip. A challenge''s rule is in its name''s tooltip, and the days left and tiers reached are in tooltips beside your progress. The Wire and the Battle Plans each keep one line under the title, and the Dead Drop opens on its two rows.', 'live', '["library","lessons","compete","help"]', NULL, NULL, 'release-355', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-355' AND title = 'Quieter lists');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-355' AND title = 'Quieter lists' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Your picture is ready when the menu opens', 'Your picture in the menu is drawn with the rest of the card, so it is there as soon as the menu opens. On You, the rank patch on your picture stays when you wear a nameplate. It used to show at first and then go. The windows that explain a page, such as About the ranks, are laid out properly: each term in bold with its words under it, and a line between them.', 'live', '["profiles","settings"]', NULL, NULL, 'release-356', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-356' AND title = 'Your picture is ready when the menu opens');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-356' AND title = 'Your picture is ready when the menu opens' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

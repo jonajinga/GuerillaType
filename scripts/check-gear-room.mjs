@@ -75,7 +75,7 @@ console.log("N. The boxes and the room");
   chk(ring.every((x) => Math.abs(x - 18 / 176) < 0.002), "a frame on a small picture takes the ring's room on every side (and two units to spare)", JSON.stringify(ring));
   chk(gearRoom(["neck-tags", "head-cap", "back-radio", "face-grass", "neck-scarf"], true)[2] === gearRoom(["neck-tags"], true)[2] && gearRoom(["head-cap", "back-radio", "face-grass", "head-party", "neck-tags"], true)[2] < tags[2], "only the first four pieces count, as only they are drawn");
   /* Only your own picture wears anything: fillDisc's fifth argument. */
-  const OWN = new Set(["picture-menu-card.js", "social/run-who.js", "pages/you-head.js", "pages/you-picture-row.js", "pages/picture-boot.js", "pages/cache-page.js"]);
+  const OWN = new Set(["picture-menu-card.js", "social/run-who.js", "pages/you-head.js", "pages/you-picture-row.js", "pages/picture-boot.js", "pages/cache-page.js", "panels/cache.js"]);
   const { readdirSync, statSync } = await import("node:fs");
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === "vendor" || f === "og" ? [] : walk(p)) : f.endsWith(".js") ? [p] : []; });
   const JS = join(ROOT, "src/assets/js");

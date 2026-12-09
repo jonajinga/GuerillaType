@@ -25,6 +25,7 @@ import { discNode } from "../social/person.js";
 import { setInGroup } from "../social/in-group.js";
 import { fillBookPick, libraryTitles, LIST_FAILED } from "../social/together.js";
 import { rememberReadings, sendReadingProgress } from "../social/reading-send.js";
+import { setCount } from "../util/count.js";
 import { barShare, chapterHref, dayText, markText, memberText, scheduleAt, scheduleText, startChoices } from "../social/reading.js";
 
 let api = null;
@@ -35,6 +36,13 @@ const span = (cls, text) => {
   s.className = cls;
   s.textContent = text;
   return s;
+};
+/* A member's place: "Chapter 3/12" drawn, "Chapter 3 of 12" said. */
+const memberValue = (m, chapters) => {
+  const v = span("glist__value", "");
+  const short = memberText(m, chapters, true), words = memberText(m, chapters);
+  if (short === words) v.textContent = words; else setCount(v, short, words);
+  return v;
 };
 /* A book's title, in italics as the titles of works are. */
 const titleNode = (text) => {
@@ -101,7 +109,7 @@ export function mountGroupReading() {
         fill.className = "reading-bar__fill";
         fill.style.width = `${Math.round(barShare(m, reading.chapters) * 100)}%`;
         bar.append(fill);
-        li.append(discNode(m.handle, "", m.pic), span("glist__label", m.me ? `${m.handle} (you)` : m.handle), span("glist__value", memberText(m, reading.chapters)), bar);
+        li.append(discNode(m.handle, "", m.pic), span("glist__label", m.me ? `${m.handle} (you)` : m.handle), memberValue(m, reading.chapters), bar);
         ul.append(li);
       }
       if (group.mine) {

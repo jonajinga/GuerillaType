@@ -128,7 +128,8 @@ console.log("\n## A. The rules");
   chk(nextAfter(ms, 0).id === "c" && nextAfter(ms, 2).id === "a" && nextAfter([{ pos: 0, in: false }], 0) === null, "the next member is the next one still in, coming round to the start (68.5 A)");
 
   chk(roundName(3, 3) === "Final" && roundName(1, 3) === "Round 1", "rounds read Round 1, Final");
-  chk(/^Round 1 of 3\. Ends [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, at \d{1,2}:\d{2} [AP]M\.$/.test(roundLine(1, 3, "2026-11-19T15:40:00Z")), "the round line, as drawn", roundLine(1, 3, "2026-11-19T15:40:00Z"));
+  chk(/^Round 1 of 3\. Ends [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, at \d{1,2}:\d{2} [AP]M\.$/.test(roundLine(1, 3, "2026-11-19T15:40:00Z")), "the round line, in words for a screen reader", roundLine(1, 3, "2026-11-19T15:40:00Z"));
+  chk(/^Round 1\/3\. Ends [A-Z][a-z]+day, [A-Z][a-z]+ \d{1,2}, at \d{1,2}:\d{2} [AP]M\.$/.test(roundLine(1, 3, "2026-11-19T15:40:00Z", true)) && /^The final, round 3\/3\./.test(roundLine(3, 3, "2026-11-19T15:40:00Z", true)), "and short, as drawn", roundLine(1, 3, "2026-11-19T15:40:00Z", true));
   const me = { handle: "QuietOtter", me: true, hidden: false }, them = { handle: "SteadyHeron208", me: false, hidden: false };
   chk(JSON.stringify(matchRow({ a: them, b: me, typed: { a: true, b: false } })) === '["You against SteadyHeron208","Your turn"]', "your duel: You against them, Your turn");
   chk(JSON.stringify(matchRow({ a: them, b: { handle: "CalmElk7", me: false }, winner: "a", how: "played" })) === '["SteadyHeron208 against CalmElk7","SteadyHeron208 won"]', "a finished duel: who won");
@@ -336,7 +337,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open((m, path) => (path === `/groups/${G}/bracket` ? { body: BRACKET() } : null), { signedIn: true });
     chk((await txt(p, ".page-title__back span")) === "Calm Elk", "the way back takes the group's name, as drawn");
-    chk(/^Round 1 of 2\. Ends /.test(await txt(p, "#bracket-when")), "the round and when it ends", await txt(p, "#bracket-when"));
+    chk(/^Round 1\/2\. Ends .*Round 1 of 2\. Ends /.test(await txt(p, "#bracket-when")) && (await p.evaluate(() => document.querySelector('#bracket-when > [aria-hidden="true"]').textContent.startsWith("Round 1/2. Ends ") && document.querySelector("#bracket-when > .visually-hidden").textContent.startsWith("Round 1 of 2. Ends "))), "the round and when it ends, short on screen and in words for a screen reader", await txt(p, "#bracket-when"));
     chk(JSON.stringify(await rows(p, "#bracket-list section:first-child")) === JSON.stringify(["SteadyHeron208 against BrightFinch12 = SteadyHeron208 won", "You against LoudCrane55 = Your turn"]),
       "the first round's duels: who won, and yours, Your turn", JSON.stringify(await rows(p, "#bracket-list section:first-child")));
     chk(JSON.stringify(await rows(p, "#bracket-list section:last-child")) === '["Final = To be decided"]', "the final, to be decided");

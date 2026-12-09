@@ -373,8 +373,9 @@ let sharedQuery = "";
     recent: (document.querySelector(".day-run__wpm strong") || {}).textContent || "",
     recentUnit: ((document.querySelector(".day-run__wpm") || {}).textContent || "").replace(/^[\d.,]+\s*/, "").trim(),
     best: (document.querySelector(".mode-best__wpm") || {}).textContent || "",
-    ach: [...document.querySelectorAll(".ach")].filter((a) => a.dataset.id === "wpm-50").map((a) => a.querySelector(".ach__desc").textContent).join(""),
-    achName: [...document.querySelectorAll(".ach")].filter((a) => a.dataset.id === "wpm-70").map((a) => a.querySelector(".ach__name").textContent).join(""),
+    /* Release 353: the speed ladder is one card, its next tier named and counted in the reader's unit. */
+    ach: (((document.querySelector('.lad[data-ladder="wpm"] .lad__nexttext') || {}).textContent || "") + " " + ((document.querySelector('.lad[data-ladder="wpm"] .lad__next .visually-hidden') || {}).textContent || "")).replace(/\s+/g, " ").trim(),
+    achName: ((document.querySelector('.lad[data-ladder="wpm"] .lad__nexttext') || {}).textContent || "").trim(),
     trendTick: [...document.querySelectorAll("#trend-svg text, svg[data-trend] text")].map((t) => t.textContent).slice(0, 3).join("|"),
   }));
   chk(!st.flash.length, "E. stats: no speed label shows wpm at any frame of the load", st.flash.slice(0, 3).join("; "));
@@ -384,7 +385,7 @@ let sharedQuery = "";
   /* The recent runs' list is gone (release 255); a day's runs show when a day is opened, and agree when they do. */
   chk(!st.recent || (st.recent === card.num && st.recentUnit === "cps"), "F. a day's runs, where shown: the same number, in cps", `${st.recent} ${st.recentUnit}`);
   chk(st.best === `${card.num}cps`, "F. personal bests: in cps, the same number", st.best);
-  chk(st.ach === "Hit 4.17 cps in a test." && st.achName === U.ruleText(70, "cps"), "F. achievements state their speeds in cps", `${st.ach} / ${st.achName}`);
+  chk(/^Next: [\d.]+ cps [\d.]+ of [\d.]+ cps$/.test(st.ach) && !/\bwpm\b/.test(st.ach) && /^Next: [\d.]+ cps$/.test(st.achName), "F. achievements state their speeds in cps (the speed ladder's next tier and its progress)", `${st.ach} / ${st.achName}`);
   const [dl] = await Promise.all([p.waitForEvent("download", { timeout: 10000 }), p.click("#history-root [data-history-csv]")]);
   const csv = readFileSync(await dl.path(), "utf8").split("\r\n");
   const head = csv[0].split(","), row = csv[1].split(",");

@@ -78,11 +78,9 @@ export function renderGames(host, profile, { games, speedText, unit, dateText })
     });
   }
   if (!list.length) {
-    host.classList.add("stats-empty");
-    host.append("No games yet. Play one from the ");
-    const a = make("a", null, "games page");
-    a.href = "/games/";
-    host.append(a, ", and its best score, rounds and wins appear here.");
+    /* Nothing to say: the report's row is left out until a game is
+       played (stats-boot.js, preview), and no sentence stands in for it. */
+    host.classList.remove("stats-empty");
     return;
   }
   host.classList.remove("stats-empty");

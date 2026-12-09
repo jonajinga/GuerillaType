@@ -1,11 +1,13 @@
 /* What an account adds, said once after a good run (release 106).
 
-   A quiet card at the foot of the results: three short lines and two
+   A quiet card at the foot of the results: a heading with its tip and two
    links, Create an account and Not now. It shows only in the build with
    accounts, only signed out, only after a finished run of at least 10 wpm
    at 90% accuracy or better, and at most once a week. Not now puts it
    away for good, on this browser. Nothing is sent anywhere: the two keys
    it keeps stay in this browser (tt:account-invite). */
+
+import { tipButton } from "../util/tip-button.js";
 
 const KEY = "tt:account-invite";
 const WEEK = 7 * 24 * 60 * 60 * 1000;
@@ -37,8 +39,7 @@ export function offerAccount(resultsEl, r) {
   card.id = "tt-account-invite";
   card.setAttribute("aria-labelledby", "account-invite-title");
   card.innerHTML = `
-    <h3 class="account-invite__title" id="account-invite-title">Keep your runs</h3>
-    <p class="account-invite__text">An account keeps them on every device. It is free, with no password.</p>
+    <div class="account-invite__head"><h3 class="account-invite__title" id="account-invite-title">Keep your runs</h3>${tipButton("An account keeps them on every device. It is free, with no password.", "More about an account")}</div>
     <div class="account-invite__actions">
       <a class="btn btn--primary btn--small" href="/you/account/?from=${encodeURIComponent(here)}">Create an account</a>
       <button type="button" class="btn btn--small" data-invite-dismiss>Not now</button>

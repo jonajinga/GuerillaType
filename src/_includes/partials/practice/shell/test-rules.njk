@@ -14,9 +14,11 @@
      dialog.css, a sheet under 640 px): dialog, dialog__head,
      dialog__title, dialog__close and dialog__body; the rules-dialog
      names stay beside them for the scripts and the gates. #}
+  {% from "partials/tip.njk" import tip %}
   <dialog class="dialog rules-dialog" id="tt-rules-dialog" aria-labelledby="tt-rules-title" aria-describedby="tt-rules-now">
     <div class="dialog__head rules-dialog__top">
       <h2 class="dialog__title rules-dialog__title" id="tt-rules-title">Test rules</h2>
+      {{ tip("Each level keeps its own personal bests. Assisted needs an assist, which you turn on under Customize. Customize opens Settings, where each rule lives.", "More about test rules") }}
       <button type="button" class="dialog__close rules-dialog__close" id="tt-rules-close" aria-label="Close">{% inlineSvg "x" %}</button>
     </div>
     <form class="dialog__body rules-dialog__body glist" id="tt-rules-form" method="dialog" novalidate>
@@ -24,10 +26,10 @@
         <legend class="visually-hidden">Level</legend>
         <div class="glist__rows">
           {%- for l in ruleLevels %}
-          <label class="glist__row rules-level"><span class="glist__label">{{ l.name }}{% if l.id == "assisted" %}<span class="glist__sub" data-rules-assisted-note>Turn on an assist under Customize.</span>{% endif %}</span><input type="radio" name="level" value="{{ l.id }}"{% if l.id == "standard" %} checked{% endif %}{% if l.id == "assisted" %} disabled{% endif %}></label>
+          <label class="glist__row rules-level" data-tip="{{ l.note }}" data-tip-quiet><span class="glist__label">{{ l.name }}{% if l.id == "assisted" %}<span class="visually-hidden" data-rules-assisted-note>: turn on an assist under Customize.</span>{% endif %}</span><input type="radio" name="level" value="{{ l.id }}"{% if l.id == "standard" %} checked{% endif %}{% if l.id == "assisted" %} disabled{% endif %}></label>
           {%- endfor %}
         </div>
-        <p class="glist__footnote" id="tt-rules-now" aria-live="polite"><span data-rules-note>{{ ruleLevels[0].note }}</span> Each level keeps its own personal bests.</p>
+        <p class="glist__footnote visually-hidden" id="tt-rules-now" aria-live="polite"><span data-rules-note>{{ ruleLevels[0].note }}</span></p>
       </fieldset>
       {#- An endless run's rules (release 182; art/more-modes/plan.md,
           decision 12): in place of the five levels, which are for a
@@ -41,14 +43,12 @@
           <label class="glist__row rules-level"><span class="glist__label">{{ settingsCopy.label("pref-stopOnErrorMode") | safe }}<span class="glist__sub">A wrong key holds the cursor until you type the right one.</span></span><input type="radio" name="endless-rule" value="stop" checked></label>
           <label class="glist__row rules-level"><span class="glist__label">Sudden death<span class="glist__sub">The first wrong key ends the run.</span></span><input type="radio" name="endless-rule" value="death"></label>
         </div>
-        <p class="glist__footnote">Each keeps its own personal bests.</p>
       </fieldset>
       </template>
       <div class="glist__group" id="tt-rules-custom">
         <div class="glist__rows">
           <a class="glist__row" id="tt-rules-customize" href="/settings/#typing-test"><span class="glist__label">Customize</span><span class="glist__chevron">{% inlineSvg "chevron-right" %}</span></a>
         </div>
-        <p class="glist__footnote">Customize opens Settings at Typing test, where each rule lives.</p>
       </div>
     </form>
   </dialog>
