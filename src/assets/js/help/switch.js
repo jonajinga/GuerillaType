@@ -13,9 +13,8 @@
      off, the panel says so and the button hides itself for the tab
      (sessionStorage gt:help:ready, read by the head of every page).
    - The first press loads the panel (help/panel.js).
-   - L2: whether the founder is here (help/presence.js): one read once
-     the page is idle, with no cookie, then one a minute while the tab
-     shows. The button then shows the founder's picture with a dot. */
+   - L2: whether the founder is here (help/presence.js), asked only
+     while the panel is open, never before the first press. */
 
 const root = document.documentElement;
 
@@ -34,10 +33,9 @@ export function initHelpButton(prefs) {
   const button = document.getElementById("help-fab-button");
   if (!button) return;
   syncHelpSwitch(prefs);
-  import("./presence.js").then((m) => m.startPresence(button, { markReady })).catch(() => {});
   let loading = null;
   button.addEventListener("click", () => {
-    loading = loading || import("./panel.js");
+    loading = loading || import("./presence.js").then((m) => { m.attachPresence(button, { markReady }); return import("./panel.js"); });
     loading.then((m) => m.openHelpPanel(button, { markReady })).catch(() => { loading = null; });
   });
 }

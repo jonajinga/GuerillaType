@@ -55,6 +55,10 @@ The owner found eight faults in the walkable room of release 351. Each is fixed 
 - Turning with a mouse: a press without a drag holds a thing (it follows the mouse, the three buttons show, a second press sets it down), and R or the wheel turns it. A thing drawn the same at every facing (the catalog's `turns: false`, found by the bake) shows no Turn. `check-quarters-arrange` drags a floor, wall, under, desk and pet thing across the room and reads the scene's record of each frame (`scene.drawnNow`, `el.worldDrawnNow`), and checks holding, turning, the turn read back after a reload, the one-facing pet and a tap on a phone. It now seeds a cat: the owl it seeded is earned, not bought, so it never owned one.
 - The depth sort (`world/depth.js`, shared by the scene and the gate) keeps every floor relation and drops only a height-only one that closes a circle.
 
+## Release 368: The help button asks nothing until it is pressed (2026-12-09)
+
+Release 364 had every page of the accounts build ask `GET /help/presence` once it was idle, so every visitor, signed out included, sent a request to the account service on every page; the account card's gate refuses that. The coordinator decided, under the owner's authority, to keep L1's rule: no request before the first press. `help/presence.js` now asks only when the panel opens, again once a minute while it stays open, and stops when it closes; the button shows the founder's picture and dot only while the panel is open. The gate browser's stand-in answer for that read is removed, and check-guide holds that nothing reaches `/help/` before a press, even after the page is idle. The privacy page, the guide and release 364's line say so.
+
 ## Release 364: Talk with the founder (2026-12-09)
 
 Phase L2 of plans/live-help.md, in the build with accounts only. The founder (the word on the site, never "owner") can chat live with visitors while the desk's Chat place is open.

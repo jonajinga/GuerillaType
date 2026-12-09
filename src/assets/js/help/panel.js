@@ -24,7 +24,7 @@
    question, and the guide's turns go along with it. */
 import { askGuide } from "../net/help-api.js";
 import { icon } from "../util/icons.js";
-import { currentFounder, readNow, guideReady } from "./presence.js";
+import { currentFounder, panelOpened, panelClosed, guideReady } from "./presence.js";
 
 const CHAT = "gt:help:chat";
 const HANDOVER = "gt:help:handover";
@@ -167,6 +167,7 @@ function build() {
   dialog.append(head, body);
   dialog.addEventListener("close", () => {
     if (chat) chat.closeFounderTab();
+    panelClosed();
     if (opener) { opener.setAttribute("aria-expanded", "false"); opener.focus(); }
   });
   document.body.append(dialog);
@@ -208,10 +209,10 @@ async function send() {
    nothing is kept, and a question says what happened. */
 let asked = false;
 async function checkReady() {
+  await panelOpened();
   if (asked) return;
-  asked = true;
-  await readNow();
   if (!guideReady()) {
+    asked = true;
     log.append(turnNode({ q: "", a: "", found: false, sources: [], error: "The guide is not ready yet. Send your question to the founder instead." }));
     input.disabled = true;
     ask.disabled = true;
