@@ -144,3 +144,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Release 362 (Ribbons and devices, order 390) pushed to main at 33417c52c after every gate passed (results-card 498/0 in both builds). Deploy is being watched.
 - The guide pair (363 Ask the guide, 364 Talk with the founder) is merged with main in /home/user/gt-train (83b17d21a) and building through release-check with its gates. After the gates: apply migrations 0083 and 0084 to the remote database, deploy the Worker, push main, test the guide live.
 - Working in cloud sessions: the Service book cut fix, the results card audit, and the menu overhaul (release 371 triaging three gate failures).
+
+### December 9, about 21:30 UTC
+
+- Release 362 (Ribbons) is live (33417c52c).
+- Releases 363 (Ask the guide) and 364 (Talk with the founder) pushed to main at 61e869f8d. Migrations 0083 and 0084 applied to the remote database, and the Worker deployed (version aaf206db) with GUIDE_ON=1 and the daily caps from wrangler.jsonc. Worker tests 1092/1092. Calm: +1 "first" on every page in the accounts build for the guide button (owner approved), Settings Look +1 for its switch, privacy page +7 words at 1440, While you type +3 words. The api host is not reachable from the cloud container, so the guide could not be tried live from here; the owner should ask it one question.
+- The service gate's "nothing cut off" failure is on main already; session_019d7yQwriJvKpjfyNRjnCNY is fixing it.
+- New board: ribbons on the You page and profile (session_019d7yQx5egiP2cTp9WfyLvr), from the owner's question.
+- Menu overhaul (session_019d7yQxNXSan6EfZ2K3odQw): 371 at 146495321 on task/menu-overhaul, sent back for one chevron fix; the owner added the section menus and section pages to it (phase from 374, board first). Release 373's Search button raise is approved (choice A).
