@@ -30,3 +30,5 @@ The owner approved the board as drawn, with these answers:
 - **The game link names the game:** "Play Typing Golf", the next game not yet played in the mission's period, with nothing after the name.
 - **Link words** start with the action: "Take a 2-minute test", "Type a quote at 95% accuracy", "Play Typing Golf". No "Finish it:".
 - The rest as drawn: the Missions row under Earned with the Lucide target mark, three lines and then "and N more"; "Tuesday's campaign day done." on the face; This week and This month lined up with Today and This week's campaign; nothing on a failed or unsaved run.
+
+**Changed the same day:** the owner found the row too much plain text and asked for missions in their own section, made to look good. The Missions section follows Earned, opens and closes like the other sections, and appears only when the run moved a mission. Each mission is a row: its name, "40 of 60 minutes" and "+1", over a slim bar showing what was done before the run and, in the accent, what this run added. A nearly-done mission carries a small "2 to go" tag; the one finishing link is a small button under it. At most three rows, then a link to the Missions page.
