@@ -849,11 +849,9 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    actually use it"): a quiet line under the actions, "Idea or problem?
    The Assembly", on the first card of the day on this device only, and
    never while a run is on. Make it yours (23 November 2026, plans/
-   boards.md, "Your picture, front and center"): "Make it yours: pick a
-   character and bandana", a link to Your picture, once on a device, on
-   the card of a finished run, for a profile that never chose a
-   picture; on a card that would show both it takes the Assembly's
-   place, and the Assembly's day is left for the next card. */
+   boards.md, "Your picture, front and center") had a line, "Make it yours:
+   pick a character and bandana"; the declutter (December 9, 2026) cut
+   it, since the picture lives in You and the Depot, so no card shows it. */
 {
   console.log("\nN. The Assembly, and Make it yours");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
@@ -875,28 +873,15 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   const duringInvite = await line("tt-picture-invite");
   chk(during === null && duringInvite === null, "N. while a run is on, no line", JSON.stringify({ during, duringInvite }));
   await typeRun(p);
-  const invite = await line("tt-picture-invite");
-  chk(invite && invite.text === "Make it yours: pick a character and bandana" && invite.href === "/you/picture/" && invite.links === 1 && invite.afterActions && invite.px < 16,
-    "N. the device's first card has Make it yours just under the actions, linking Your picture", JSON.stringify(invite));
-  chk((await line()) === null, "N. and not the Assembly as well");
-  await typeRun(p);
   const first = await line();
   chk(first && first.text === "Idea or problem? The Assembly" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
-    "N. the day's next card has one quiet line just under the actions, Idea or problem? The Assembly, linking the Assembly", JSON.stringify(first));
-  chk((await line("tt-picture-invite")) === null, "N. Make it yours shows once on a device");
+    "N. the device's first card has one quiet line just under the actions, Idea or problem? The Assembly, linking the Assembly", JSON.stringify(first));
+  chk((await line("tt-picture-invite")) === null, "N. Make it yours is gone (the declutter, December 9, 2026): no picture invite on any card");
   await typeRun(p);
   chk((await line()) === null, "N. the next card that day has none");
   await p.evaluate(() => localStorage.setItem("tt:assembly-day", "2000-01-01"));
   await typeRun(p);
   chk(!!(await line()), "N. on another day the first card has it again");
-  /* A profile that chose a picture is never asked. */
-  await p.evaluate(async () => {
-    const m = await import("/assets/js/profiles.js");
-    m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:own" }; return x; });
-    localStorage.removeItem("tt:picture-invite");
-  });
-  await typeRun(p);
-  chk((await line("tt-picture-invite")) === null, "N. a profile that chose a picture is never asked");
   await ctx.close();
 }
 
