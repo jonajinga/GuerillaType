@@ -179,6 +179,11 @@ function listNamer(root) {
    settles once the mastery lines are in (the gates wait for it through
    the section's data-state: "ready", or "failed" with a way to try
    again). */
+/* A card's tooltip, or none: kept in step if the tooltip is built. */
+function setTip(el, text) {
+  if (text) el.setAttribute("data-tip", text); else el.removeAttribute("data-tip");
+  if (el._tippy) el._tippy.setContent(text);
+}
 export async function paintSkill(root, profile, now = Date.now()) {
   if (!root) return;
   const q = (k) => root.querySelector(`[data-xp="${k}"]`);
@@ -193,7 +198,11 @@ export async function paintSkill(root, profile, now = Date.now()) {
   if (!first) {
     paintOwnRank(ownRank, 0);
     q("level").textContent = "None yet";
-    q("line").textContent = "Your level shows after a few runs of 30 seconds or more. Each one measures how fast and how accurately you press each key.";
+    /* Said in a tooltip on the card, not as a line (the declutter,
+       December 9, 2026). */
+    q("line").textContent = "";
+    const card = q("level").closest(".stats-level");
+    if (card) setTip(card, "Your level shows after a few runs of 30 seconds or more. Each one measures how fast and how accurately you press each key.");
     q("meter").innerHTML = "";
     q("sub").textContent = "";
     root.dataset.state = "ready";
@@ -211,6 +220,7 @@ export async function paintSkill(root, profile, now = Date.now()) {
     const next = weeks && ownRank && ownRank.querySelector("[data-rank-own-next]");
     if (next && next.textContent && !next.textContent.endsWith(weeks) && next.textContent !== "The highest rank") next.textContent += weeks;
   });
+  { const card = q("level").closest(".stats-level"); if (card) setTip(card, ""); }
   q("level").textContent = fmt(first.level);
   q("line").textContent = first.line;
   q("meter").innerHTML = levelMeterHtml(first.level, first.wpm);

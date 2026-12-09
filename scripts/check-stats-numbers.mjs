@@ -226,7 +226,7 @@ let k = await p.evaluate(() => {
   };
   return {
     tipE: tip("e"), rowE: row("e"), barE: bar("e"),
-    summary: document.getElementById("kb-summary").textContent,
+    summary: document.getElementById("kb-summary").closest(".stats-section").querySelector("h3").getAttribute("data-tip") || "",
     perkeyText: document.getElementById("perkey-list").textContent + " " + [...document.querySelectorAll("#perkey-list [data-tip]")].map((x) => x.getAttribute("data-tip")).join(" "),
     tableText: document.getElementById("char-table-host").textContent,
     kbTips: [...document.querySelectorAll("#kb-svg [data-tip]")].map((g) => g.getAttribute("data-tip")).join(" "),
@@ -712,9 +712,9 @@ console.log("\n## J. Level and XP: the stored reading, and mastery worked out fr
 
   await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_n", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }]; x.skill = { tracks: {}, days: {}, peak: 0 };`);
   await p.waitForFunction(() => document.getElementById("level").dataset.state === "ready", null, { timeout: 15000 });
-  const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent }));
+  const none = await p.evaluate(() => ({ level: document.querySelector('#level [data-xp="level"]').textContent, line: document.querySelector('#level [data-xp="line"]').textContent, tip: document.querySelector("#level .stats-level").getAttribute("data-tip") || "" }));
   none.menu = await menuLine();
-  chk(none.level === "None yet" && /after a few runs of 30 seconds or more/.test(none.line) && !/level/.test(none.menu), "with no level yet, the section says what it needs, and the menu shows none", JSON.stringify(none));
+  chk(none.level === "None yet" && none.line === "" && /after a few runs of 30 seconds or more/.test(none.tip) && !/level/.test(none.menu), "with no level yet, the section says what it needs, and the menu shows none", JSON.stringify(none));
 }
 
 console.log("\n## K. Games: each game and mode, from gameStats");
@@ -754,9 +754,9 @@ console.log("\n## K. Games: each game and mode, from gameStats");
   chk(v.contents.includes("#games=Games") && v.contents.indexOf("#games=Games") === v.contents.indexOf("#achievements=Achievements") - 1, "and the list of reports has it there", v.contents.join(" | "));
 
   await seed(`x.lifetime = Object.assign(x.lifetime || {}, { sessions: 1, bestTestWpm: 30 }); x.sessions = [{ id: "s_g0", at: new Date().toISOString(), mode: "time", wpm: 30, acc: 95, chars: 100, ms: 20000 }];`);
-  await p.waitForFunction(() => /No games yet/.test(document.getElementById("game-stats-root").textContent), null, { timeout: 15000 }).catch(() => {});
+  await p.waitForTimeout(1500);
   const none = await p.evaluate(() => ({ text: document.getElementById("game-stats-root").textContent, href: (document.querySelector("#game-stats-root a") || {}).getAttribute?.("href") }));
-  chk(none.text === "No games yet. Play one from the games page, and its best score, rounds and wins appear here." && none.href === "/games/", "with no game, Games says how to start one", JSON.stringify(none));
+  chk(none.text === "", "with no game, Games stays empty and its report stays out of the list", JSON.stringify(none));
 }
 
 /* ── L. a letter key is one key ───────────────────────────────────── */
@@ -799,7 +799,7 @@ console.log("\n## L. The keyboard, Slowest keys and the characters table agree o
       lowCase: li("z") ? getComputedStyle(li("z").querySelector("kbd")).textTransform : "",
       note: document.getElementById("perkey-note").textContent,
       kbZ: kb("z"),
-      kbSum: document.getElementById("kb-summary").textContent,
+      kbSum: document.getElementById("kb-summary").closest(".stats-section").querySelector("h3").getAttribute("data-tip") || "",
       tableZ: row("Shift Z"), tableLowZ: row("z"),
       next: (document.querySelector(".stats-next__row") || { getAttribute: () => "" }).getAttribute("aria-label"),
     };

@@ -26,6 +26,8 @@ import { withSwap } from "../engine/depot.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
+import { tipButton } from "../util/tip-button.js";
+import { countHtml, countWords } from "../util/short-count.js";
 import { modeName } from "../stats/mode-names.js";
 
 const root = document.querySelector("[data-missions]");
@@ -51,14 +53,21 @@ function detail(t, speed, kind) {
   return "";
 }
 
+/* A task is its short name and its count, "0/2" (said in full to a
+   screen reader, "0 of 2 rounds"); a task done is a check, and the word
+   Done is for the screen reader. The full wording and what a task is
+   measured against are the row's tooltip (the declutter, December 9,
+   2026). */
 function rows(m, speed, big) {
   return m.tasks.map((t) => {
     const more = detail(t, speed, m.kind);
-    const inner = `<span class="glist__label"><span class="missions-task__text">${htmlEscape(t.text)}</span>${more ? `<span class="glist__sub">${htmlEscape(more)}</span>` : ""}</span>`
-      + `<span class="glist__value missions-task__count"${t.met ? " data-met" : ""}>${t.met ? `${icon("check")}<span>Done</span>` : htmlEscape(t.progress)}</span>`
+    const tip = [t.full && t.full !== t.text ? `${t.full}.` : "", more].filter(Boolean).join(" ");
+    const inner = `<span class="glist__label"><span class="missions-task__text">${htmlEscape(t.text)}</span></span>`
+      + `<span class="glist__value missions-task__count"${t.met ? " data-met" : ""}>${t.met ? `${icon("check")}<span class="visually-hidden">Done</span>` : countHtml(Math.min(t.count, t.n), t.n, t.unit)}</span>`
       + (t.href ? `<span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span>` : "");
     const cls = `glist__row missions-task${big ? " missions-task--big" : ""}`;
-    return `<li${t.met ? " data-met" : ""}>${t.href ? `<a class="${cls}" href="${htmlEscape(t.href)}">${inner}</a>` : `<div class="${cls}">${inner}</div>`}</li>`;
+    const tipAttr = tip ? ` data-tip="${htmlEscape(tip)}"` : "";
+    return `<li${t.met ? " data-met" : ""}>${t.href ? `<a class="${cls}" href="${htmlEscape(t.href)}"${tipAttr}>${inner}</a>` : `<div class="${cls}"${tipAttr}>${inner}</div>`}</li>`;
   }).join("");
 }
 
@@ -69,10 +78,12 @@ const FOR = { daily: "for today", weekly: "for this week", monthly: "for this mo
 const WHOSE = { daily: "today's", weekly: "this week's", monthly: "this month's", annual: "this year's" };
 const PERIOD = { daily: "today", weekly: "this week", monthly: "this month", annual: "this year" };
 let others = {};
-function swapRow(m) {
+/* One shuffle button at the heading of each mission still to do, in
+   place of a row under it (the declutter, December 9, 2026). */
+function swapButton(m) {
   if (!m.canSwap || !m.other) return "";
   others[m.kind] = m.other;
-  return `<button type="button" class="glist__row missions-swap__row" data-swap="${m.kind}" aria-haspopup="dialog"><span class="glist__label">Swap mission<span class="visually-hidden"> ${FOR[m.kind]}</span></span><span class="glist__chevron" aria-hidden="true">${icon("chevron-right")}</span></button>`;
+  return `<button type="button" class="info-btn missions-swap__btn" data-swap="${m.kind}" aria-haspopup="dialog" aria-label="Swap mission ${FOR[m.kind]}" data-tip="Swap ${WHOSE[m.kind]} mission for another.">${icon("shuffle")}</button>`;
 }
 const SWAPPED = "Swapped for the second mission.";
 
@@ -98,11 +109,11 @@ function paint() {
   const st = q("[data-missions-state]");
   st.textContent = d.done ? "Done for today." : rest(d, "today");
   st.toggleAttribute("data-met", d.done);
+  /* Done is said by the checks; the words are for a screen reader. */
+  st.classList.toggle("visually-hidden", d.done);
   st.hidden = !st.textContent;
   q('[data-missions-tasks="daily"]').innerHTML = rows(d, speed, true);
-  const ds = q('[data-missions-swap="daily"]');
-  ds.innerHTML = d.canSwap ? `<div class="glist__rows">${swapRow(d)}</div>` : d.swapped ? `<p class="glist__footnote">${SWAPPED}</p>` : "";
-  ds.hidden = !ds.innerHTML;
+  q('[data-missions-swapbtn="daily"]').innerHTML = swapButton(d) + (d.swapped ? `<span class="visually-hidden">${SWAPPED}</span>` : "");
 
   /* The campaign. */
   const c = m.campaign;
@@ -116,14 +127,18 @@ function paint() {
   }).join("");
   /* How a campaign is completed is the i box's to say (release 258). */
   const ct = q("[data-missions-campaign]");
-  ct.textContent = c.done ? "Complete: all seven days done." : c.count ? `${c.count} of 7 days done.` : "";
+  /* The marks say it; the count is said in full to a screen reader. */
+  ct.textContent = c.done ? "Complete: all seven days done." : c.count ? `${countWords(c.count, 7)} days done.` : "";
+  ct.classList.add("visually-hidden");
   ct.hidden = !ct.textContent;
 
   /* The week, the month and the year. */
   for (const k of ["weekly", "monthly", "annual"]) {
-    q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false) + (m[k].canSwap ? `<li>${swapRow(m[k])}</li>` : "");
+    q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false);
+    q(`[data-missions-swapbtn="${k}"]`).innerHTML = swapButton(m[k]);
     const note = q(`[data-missions-note="${k}"]`);
     note.textContent = [m[k].done ? `Done for ${KIND_DONE[k]}.` : rest(m[k], KIND_ENDS[k]), m[k].swapped ? SWAPPED : ""].filter(Boolean).join(" ");
+    note.classList.toggle("visually-hidden", m[k].done || !rest(m[k], KIND_ENDS[k]));
     note.hidden = !note.textContent;
   }
 
@@ -161,9 +176,12 @@ function paintSeason(m, speed) {
   if (s) {
     q('[data-missions-tasks="season"]').innerHTML = rows(s, speed, false);
     q("[data-missions-badge]").innerHTML = `${icon("award")}<span>${htmlEscape(s.badge)}</span>`;
-    q("[data-missions-season-note]").textContent = s.done
+    /* What the season earns is a tooltip beside its heading. */
+    const note = s.done
       ? `Done for this season. The ${s.badge} badge is yours.`
       : `Earns the ${s.badge} badge, not coins, by ${SEASON_ENDS[Number(s.key.slice(-1)) - 1]}.`;
+    q("[data-missions-season-note]").textContent = note;
+    q("[data-missions-season-tip]").innerHTML = tipButton(note, "More about this season's mission");
   }
   const b = q("[data-missions-badges]");
   b.textContent = m.badges && m.badges.length ? `Season badges: ${m.badges.map((x) => x.name.replace(/ season$/, "")).join(", ")}.` : "";

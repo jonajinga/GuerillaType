@@ -621,7 +621,7 @@ const sections = [
         /* The Field Post and Dispatches (the owner, 22 November 2026:
            "Change messages to dispatches too." "Inbox is Field Post");
            the group's id and every address stay. */
-        label: "Dispatches",
+        label: "News",
         line: ACCOUNTS ? "The Field Post, your dispatches, and the Assembly" : "Your dispatches, and the Assembly",
         items: [
           /* The inbox (release 35, plans/boards.md, R1), with its count,

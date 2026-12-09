@@ -114,7 +114,7 @@ const NOT_ALONE = /<a class="section-panel__link"[^>]*>[^<]*<(?!\/a>|svg)/;
 /* The phone menu, whole: its rows are the grouped list's, and none has
    the list's second line or footnote. Since release 125 it holds You's
    rows, whose values (the Inbox's count, Stats' line, who is signed
-   in, the Sign in row's Optional) sit at their right, as on the You
+   in) sit at their right, as on the You
    page: a value, not a second line. */
 /* Your picture's menu took the phone menu's place in release 200, at
    every width. */

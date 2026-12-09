@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 354: Quieter typing and You pages (2026-12-09)
+
+The first declutter release (plans/declutter.md): the typing area and the You area. The rule: a tooltip holds detail a person may want, never something needed to act; a page keeps at most one short line of explanation; the card rules (nothing said twice in a card or row, no status sentence where a mark says it, counts as 4/15 with the full words for a screen reader, names on one line at 390 px).
+
+- Games: the hook line is a hover and focus tooltip on the tile's title (and the Play button of the newest); "Not played yet" is gone; the line shows only for a game that has a best.
+- Test rules, Modifiers, the results card: the shared sentences are one info button in the sheet's title row (`partials/tip.njk`, `util/tip-button.js`); the level notes are each row's tooltip and the live line is visually hidden unless the practice is typed at another level; "No modifiers are on." is visually hidden; the "Make it yours" invite is cut; the account card's sentence is a tooltip on its heading.
+- Missions: `taskText` now gives the short name ("Star Shooter, 2 rounds", "Type 10 minutes", at most 29 characters), `taskLong` the old wording, which is the row's tooltip, the swap window's and the guide's. Counts are "0/2" with the words (`util/short-count.js`). One shuffle button at each heading replaces the Swap mission rows. The season note is a tip beside its heading.
+- Stats: a figure's second line is its row's tooltip (`stats/quiet-subs.js`), and the empty ones ("No runs last month.", "Last month: none.") are gone; Habits, Keys and Errors findings with nothing to say are the heading's tooltip; Missed words, Personal bests, Endurance, By work and Games wait until they have data; the single "This month your runs average" sentence is cut.
+- Depot: "Gear 0/4"; the seven shelf footnotes are an info button in each shelf's toolbar. Quarters: "Hut: 0/250", the rest as a tooltip. Pay and Service keep one shorter line. You: "Optional" cut, "Suggest and vote" a tooltip, the group "Dispatches" renamed News. Settings: a row with a list keeps it at the right on one line; "8/16"; the voice hint shortened.
+- Gates: check-screen-reader section R fails a visible short count with no words for a screen reader.
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.

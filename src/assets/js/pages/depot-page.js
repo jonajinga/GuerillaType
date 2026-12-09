@@ -33,6 +33,8 @@
    again after every save of the profile (a run in another tab, a
    sync). */
 
+import { tipButton } from "../util/tip-button.js";
+import { countHtml } from "../util/short-count.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, catalogNow, priceOf, owns, ownedIds, forSale, gearCount, MAX_GEAR, SEASON_NAMES, SEASON_WHEN, FEATS, itemById } from "../engine/depot.js";
 import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js";
@@ -155,7 +157,11 @@ function paint() {
   q("[data-depot-balance]").textContent = n(l.balance);
   paintGranted(l.granted);
   const worn = myWorn(p);
-  q("[data-depot-line]").textContent = `Gear ${gearCount(worn)} of ${MAX_GEAR} worn. Press an item to try it on.`;
+  /* "Gear 0/4", said in full to a screen reader; how to try an item on
+     is the line's tooltip (the declutter, December 9, 2026). */
+  const line = q("[data-depot-line]");
+  const lineHtml = `Gear ${countHtml(gearCount(worn), MAX_GEAR, "worn")}`;
+  if (line.innerHTML !== lineHtml) line.innerHTML = lineHtml;
   const owned = ownedIds(p);
   q("[data-depot-owned]").textContent = owned.length ? `${n(owned.length)} ${owned.length === 1 ? "item" : "items"}` : "Nothing yet";
   const w = wearer();
@@ -238,11 +244,10 @@ function sectionHtml({ slot, head, state, sig, cards, flag = false, later = "", 
     + `<summary class="depot-sec__sum"><span class="depot-sec__words"><h3 class="depot-sec__title" id="depot-${slot}-h">${htmlEscape(head)}</h3><span class="depot-sec__state">${state}</span></span>`
     + `<span class="depot-sec__chev" aria-hidden="true">${icon("chevron-down")}</span></summary>`
     + `<div class="depot-sec__body">`
-    + (cards ? `<div class="depot-sec__tools"><span class="shelf__arrows" data-shelf-arrows hidden><button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back">${icon("chevron-left")}</button><button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More">${icon("chevron-right")}</button></span>${seeAll}</div>`
+    + (cards ? `<div class="depot-sec__tools">${note ? tipButton(note, `About ${head}`) : ""}<span class="shelf__arrows" data-shelf-arrows hidden><button type="button" class="shelf__arrow" data-shelf-step="-1" tabindex="-1" aria-hidden="true" aria-label="Back">${icon("chevron-left")}</button><button type="button" class="shelf__arrow" data-shelf-step="1" tabindex="-1" aria-hidden="true" aria-label="More">${icon("chevron-right")}</button></span>${seeAll}</div>`
       + `<ul class="shelf__row depot-row" id="depot-row-${slot}" data-shelf-row data-calm-content aria-labelledby="depot-${slot}-h">${cards}</ul>` : "")
     + (later && !flag ? `<div class="depot-later" data-later${wide ? "" : " hidden"}><h4 class="glist__title">Not on sale today</h4><ul class="depot-later__list" data-calm-content>${later}</ul></div>` : "")
     + (none ? `<p class="glist__footnote">Not on sale yet.</p>` : "")
-    + (note ? `<p class="glist__footnote">${note}</p>` : "")
     + `</div></details>`;
 }
 let openNow = "";

@@ -84,7 +84,7 @@ export async function mountTraining({ root = document, profile, signal, onPrevie
   const lineEl = $("training-line");
   /* No lesson yet: one line, and the chart says there is nothing. */
   if (!stored || typeof stored !== "object") {
-    if (lineEl) lineEl.textContent = "No Training lessons yet.";
+    if (lineEl) lineEl.textContent = "";
     drawDays($("training-svg"), []);
     return null;
   }
