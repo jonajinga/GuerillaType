@@ -166,6 +166,7 @@ export function arrange(cat, grid, list = []) {
       return "";
     }
     if (kind === "wall") return occ.whyNotHung(t, { room: e.room, side: e.wall, k: e.k, z: e.z }, e.id);
+    if (t.turns === false && (e.r || 0)) return "it does not turn";
     if (t.pair && !pairSpots(cat, e.id, at.get(t.pair)).some((q) => sameSpot(q, e))) return "not against its pair";
     /* a hanging light stands over the floor only where the house hung it so (the tent) */
     if (t.aloft && (!cat.defaults[grid.step] || kindOf(cat.defaults[grid.step][e.id] || { wall: "N" }) !== "floor")) return "it does not go on the floor";
@@ -416,6 +417,7 @@ export function whyWords(why, name) {
   if (why === "in a doorway") return "That is a doorway.";
   if (why === "not on a window") return `The ${name} goes on a window.`;
   if (why === "not against its pair") return `The ${name} leans on the bookcase.`;
+  if (why === "it does not turn") return `The ${name} does not turn.`;
   if (why === "no room for what leans on it") return "The ladder has no room there.";
   if (why.startsWith("it does not go on the ")) return `The ${name} does not go on the ${why.slice(22)}.`;
   if (why === "off the floor" || why === "blocked") return "That is off the floor.";

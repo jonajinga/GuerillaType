@@ -83,6 +83,7 @@ function rules(where, step, entries, { depth = true, kinds = cat.kinds } = {}) {
     chk(!(t.box && t.box[2] > 0.1) || hangsOver, "Stands", `${where}: ${e.id} stands on the floor but is drawn from ${t.box && t.box[2]} up, in the air`);
     if (hangsOver) chk(Math.abs(s.z + t.box[5] - 2.2) < 0.01, "Stands", `${where}: ${e.id} hangs with its top at ${s.z + t.box[5]}, not at the ridge`);
     chk(t.on !== "wall" && t.on !== "window", "Wall", `${where}: ${e.id} hangs on a ${t.on} but stands on the floor`);
+    chk(t.turns !== false || !(e.r || 0), "Floor", `${where}: ${e.id}, drawn the same at every facing, stands turned (r${e.r})`);
     for (const o of floor) {
       if (o === e || o.room !== e.room || entries.indexOf(o) < entries.indexOf(e)) continue;
       const u = cat.things[o.id];

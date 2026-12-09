@@ -299,6 +299,7 @@ export async function mountRoom(host, o0) {
     const c = st.carry;
     if (!c) return;
     if (c.base.desk) { say(`The ${nameOf(c.id)} turns with the desk.`); return; }
+    if ((cat.things[c.id] || {}).turns === false) { say(`The ${nameOf(c.id)} does not turn.`); return; }
     if (c.base.wall) c.base = { ...c.base, wall: turnOf(c.at || c.base).wall };
     else c.turned = ((c.turned || 0) + 1) & 3;
     showCarry();

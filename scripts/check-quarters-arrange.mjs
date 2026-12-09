@@ -32,8 +32,9 @@ if (!B || !existsSync(join(ROOT, "_site/you/quarters/index.html"))) {
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 
-/* a person with the Bungalow, a stove, a lantern, a mug, a shelf, a dog, and a hammock not placed */
-const IDS = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:floor-hammock", "q:animal-dog"];
+/* a person with the Bungalow, a stove, a lantern, a mug, a shelf, an owl, and a hammock not placed. The owl, whose perch is a
+   unit square: a dog's bed is 1.3 wide (world-bake.mjs), and the Bungalow then has too little floor left for the hammock's sweep */
+const IDS = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:floor-hammock", "q:animal-owl"];
 async function seed(p) {
   await p.goto(`${B}/privacy/`);
   await p.evaluate(async (ids) => {
@@ -43,7 +44,7 @@ async function seed(p) {
       x.sessions = [{ id: "s1", at, mode: "time", wpm: 40, raw: 44, acc: 97, cons: 80, chars: 600, correctChars: 590, errors: 3, ms: 120000, layout: "qwerty" }];
       x.lifetime = { sessions: 1 };
       x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
-      x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+      x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-owl" } } };
       return x;
     });
   }, IDS);
