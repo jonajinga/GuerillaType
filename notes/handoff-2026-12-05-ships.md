@@ -138,3 +138,9 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Cloud session session_019d7yQxNXSan6EfZ2K3odQw (fable), branch task/menu-overhaul. Phase 1: audit, plans/menu-overhaul.md and a board in notes/boards/menu-overhaul.html, then a report to me; I decide the open questions. Phase 2: build release by release (placeholder 371 on).
 - Every earlier menu decision, menu calm ceiling and menu gate assertion is open. Still held: fresh code, a clean public repository, true in both builds, full keyboard and screen-reader use.
 - Results audit: /settings/keyboard/ first-screen raise at 390 (13 to 16 off, 14 to 17 on) approved; the page gets shorter.
+
+### December 9, about 20:50 UTC
+
+- Release 362 (Ribbons and devices, order 390) pushed to main at 33417c52c after every gate passed (results-card 498/0 in both builds). Deploy is being watched.
+- The guide pair (363 Ask the guide, 364 Talk with the founder) is merged with main in /home/user/gt-train (83b17d21a) and building through release-check with its gates. After the gates: apply migrations 0083 and 0084 to the remote database, deploy the Worker, push main, test the guide live.
+- Working in cloud sessions: the Service book cut fix, the results card audit, and the menu overhaul (release 371 triaging three gate failures).
