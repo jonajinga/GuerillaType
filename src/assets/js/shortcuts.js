@@ -198,10 +198,11 @@ document.addEventListener("keydown", (e) => {
     /* Immediate: the typing input's own listener on the document
        (engine/input-capture.js) must not take focus back. */
     e.preventDefault(); e.stopImmediatePropagation();
-    /* Since release 200 the search field is in your picture's menu,
-       which "/" opens with focus in it (picture-menu.js); what is typed
-       there goes on into the site search. */
-    if (!(window.openPictureMenu && window.openPictureMenu({ search: true })) && window.openSearch) window.openSearch();
+    /* Straight to the site search, in one step, since release 373
+       (plans/menu-overhaul.md). From release 200 until then "/" opened
+       your picture's menu with focus in a field there, and the first
+       key typed closed the menu and opened the search. */
+    if (window.openSearch) window.openSearch();
     return;
   }
 

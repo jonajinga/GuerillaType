@@ -8,9 +8,9 @@
     your rank or, signed out with accounts, Sign in in its place, your
     level, and your coins as the coin's drawing and the number: the
     owner's standing rule of November 28, 2026, "guerillacoin should
-    always use my guerillacoin logo instead of text"); then the search
-    field, which "/" opens from any page (shortcuts.js) and which hands
-    what is typed to the site search (search.js); then Settings and
+    always use my guerillacoin logo instead of text"); then Search, a
+    button drawn as a field that opens the site search (search.js), as
+    "/" does from any page (shortcuts.js; release 373); then Settings and
     Sound side by side, each a button that opens a small window of its
     own (below); then what has arrived, the Field Post (with accounts,
     signed in) with the count of notices waiting there
@@ -83,11 +83,12 @@
     </div>
   </div>
 
-  <div class="pm-search">
-    {% inlineSvg "search" %}
-    <input type="search" class="pm-search__input" id="pm-search" aria-label="Search the site" placeholder="Search the site" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-pm-search>
-    <kbd class="pm-search__key" aria-hidden="true">/</kbd>
-  </div>
+  {#- Search (release 373; plans/menu-overhaul.md): a button drawn as a
+      field, since a press opens the site search itself, with the menu
+      closed, and the typing happens there. Until then it was a field
+      whose first key closed the menu and opened the search under the
+      hand. -#}
+  <button type="button" class="pm-search" id="pm-search" aria-keyshortcuts="/" data-pm-search>{% inlineSvg "search" %}<span class="pm-search__label">Search the site</span><kbd class="pm-search__key" aria-hidden="true">/</kbd></button>
 
   <div class="pm-pair">
     <button type="button" class="pm-btn" id="pm-settings-open" aria-haspopup="dialog" aria-expanded="false" aria-controls="pm-settings" data-pm-window="settings">{% inlineSvg "settings" %}<span class="pm-btn__label">Settings</span></button>

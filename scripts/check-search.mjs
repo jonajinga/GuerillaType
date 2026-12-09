@@ -107,11 +107,26 @@ console.log("\nA. Search in your picture's menu");
     await q.waitForTimeout(300);
     const f = await q.evaluate(() => {
       const i = document.getElementById("pm-search");
-      const r = i.closest(".pm-search").getBoundingClientRect();
-      const k = i.parentElement.querySelector(".pm-search__key");
-      return { name: i.getAttribute("aria-label"), type: i.type, h: Math.round(r.height), key: k && getComputedStyle(k).display !== "none" ? k.textContent.trim() : "", first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top" && c !== "pm-card")[0] };
+      const r = i.getBoundingClientRect();
+      const k = i.querySelector(".pm-search__key");
+      /* A button drawn as a field since release 373: its name is its
+         words, and a press opens the search itself. */
+      return { name: i.querySelector(".pm-search__label").textContent.trim(), type: i.tagName === "BUTTON" ? i.type : i.tagName, keys: i.getAttribute("aria-keyshortcuts"), icon: i.querySelectorAll("svg").length, h: Math.round(r.height), key: k && getComputedStyle(k).display !== "none" ? k.textContent.trim() : "", first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top" && c !== "pm-card")[0] };
     });
-    chk(f.name === "Search the site" && f.type === "search" && f.h >= 44 && f.first === "pm-search" && (touch ? f.key === "" : f.key === "/"), `at ${w} px: the menu starts with a search field named Search the site, 44 px tall${touch ? "" : ", showing its key, /"}`, JSON.stringify(f));
+    chk(f.name === "Search the site" && f.type === "button" && f.keys === "/" && f.icon === 1 && f.h >= 44 && f.first === "pm-search" && (touch ? f.key === "" : f.key === "/"), `at ${w} px: the menu starts with Search, a button named Search the site, 44 px tall, with its icon${touch ? "" : ", showing its key, /"}`, JSON.stringify(f));
+    {
+      /* One press, one surface (release 373): the search is open with
+         focus in its field before anything is typed, and the menu is
+         closed. */
+      if (touch) await q.tap("#pm-search"); else await q.click("#pm-search");
+      await q.waitForTimeout(250);
+      const one = await q.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className, dialogs: document.querySelectorAll("dialog[open]").length }));
+      chk(one.open && !one.menu && /site-search__input/.test(one.focus) && one.dialogs === 1, `at ${w} px: a press on it opens the search at once, focus in its field, with the menu closed`, JSON.stringify(one));
+      await q.keyboard.press("Escape");
+      await q.waitForTimeout(200);
+      const backTo = await q.evaluate(() => document.activeElement.id);
+      chk(backTo === "section-button-you", `at ${w} px: Escape there returns focus to your picture`, backTo);
+    }
     if (touch) {
       await q.goto(B + "/practice/", { waitUntil: "load" });
       await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
@@ -123,7 +138,7 @@ console.log("\nA. Search in your picture's menu");
       await q.keyboard.type("a");
       await q.waitForTimeout(300);
       const fromMenu = await q.evaluate(() => ({ open: document.getElementById("site-search").open, value: document.querySelector(".site-search__input").value, focus: document.activeElement.className, menu: document.getElementById("picture-menu").open }));
-      chk(fromMenu.open && fromMenu.value === "a" && !fromMenu.menu && /site-search__input/.test(fromMenu.focus), "on the test's page, typing in the menu's field opens it with the letter, focus in its field", JSON.stringify(fromMenu));
+      chk(fromMenu.open && fromMenu.value === "a" && !fromMenu.menu && /site-search__input/.test(fromMenu.focus), "on the test's page, the menu's Search opens it, and a letter typed lands in its field", JSON.stringify(fromMenu));
     }
     await c.close();
   }

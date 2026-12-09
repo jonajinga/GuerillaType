@@ -31,7 +31,9 @@
      C. Closing: Escape closes it and focus is back on your picture; so
         does a press outside it. Tab never leaves it while it is open.
         Up and Down move between its rows.
-     D. Search: "/" opens it with focus in its field; what is typed goes
+     D. Search (release 373): "/" opens the site search itself, in one
+        step, and the menu's Search is a button that does the same.
+        Until then: "/" opens it with focus in its field; what is typed goes
         on into the site search, with the menu closed, and Escape there
         returns to your picture.
      E. The Settings window: Theme (Light, Dark, System), Keyboard
@@ -384,14 +386,25 @@ console.log("\n## D. Search");
 {
   const c = await context();
   const p = await page(c);
+  /* Release 373: one step. "/" opens the site search itself, and the
+     menu never opens on the way. */
+  const sawMenu = await p.evaluate(() => { window.__sawMenu = false; new MutationObserver(() => { if (document.getElementById("picture-menu").open) window.__sawMenu = true; }).observe(document.getElementById("picture-menu"), { attributes: true }); });
   await p.keyboard.press("Slash");
-  await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
-  const s = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id }));
-  chk(s.open && s.focus === "pm-search", "\"/\" opens it with focus in the search field", JSON.stringify(s));
+  await p.waitForFunction(() => !!document.getElementById("site-search")?.open, null, { timeout: 5000 }).catch(() => {});
+  const s = await p.evaluate(() => ({ search: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, saw: window.__sawMenu, focus: document.activeElement.className, dialogs: document.querySelectorAll("dialog[open]").length }));
+  chk(s.search && !s.menu && !s.saw && /site-search__input/.test(s.focus) && s.dialogs === 1, "\"/\" opens the site search itself, focus in its field, and the menu never opens on the way", JSON.stringify(s));
   await p.keyboard.type("frost");
   await p.waitForTimeout(200);
-  const t = await p.evaluate(() => { const d = document.getElementById("site-search"); return { search: !!(d && d.open), value: d ? d.querySelector(".site-search__input").value : "", menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }; });
-  chk(t.search && t.value === "frost" && !t.menu && /site-search__input/.test(t.focus), "what is typed goes on into the site search, with the menu closed", JSON.stringify(t));
+  const t = await p.evaluate(() => document.querySelector(".site-search__input").value);
+  chk(t === "frost", "what is typed is typed there", t);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  /* The menu's own Search: a button drawn as a field. */
+  await p.click("#section-button-you");
+  await p.click("#pm-search");
+  await p.waitForTimeout(250);
+  const viaMenu = await p.evaluate(() => { const b = document.getElementById("pm-search"); return { tag: b.tagName, search: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }; });
+  chk(viaMenu.tag === "BUTTON" && viaMenu.search && !viaMenu.menu && /site-search__input/.test(viaMenu.focus), "the menu's Search is a button; a press opens the site search with the menu closed", JSON.stringify(viaMenu));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
   const back = await p.evaluate(() => ({ search: document.getElementById("site-search").open, focus: document.activeElement.id }));

@@ -336,11 +336,11 @@ console.log("\nI. shortcuts");
     await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
     await p.focus("#tt-input");
     await p.keyboard.press("Slash");
-    /* Since release 200 "/" opens your picture's menu with focus in its
-       search field, which hands what is typed to the search. */
-    await until(p, () => !!document.getElementById("picture-menu")?.open && /pm-search__input/.test((document.activeElement && document.activeElement.className) || ""));
-    sl = await p.evaluate(() => ({ open: !!document.getElementById("picture-menu")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
-    chk(sl.open && !sl.running && /pm-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
+    /* Since release 373 "/" opens the site search itself, in one step
+       (from release 200 it opened your picture's menu with a field). */
+    await until(p, () => !!document.getElementById("site-search")?.open && /site-search__input/.test((document.activeElement && document.activeElement.className) || ""));
+    sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open && !document.getElementById("picture-menu").open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
+    chk(sl.open && !sl.running && /site-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
     await p.keyboard.press("Escape");
   }
   await ctx.close();

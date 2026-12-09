@@ -661,7 +661,7 @@ console.log("\nI. your picture's menu on a phone");
   await p.keyboard.type("r");
   await p.waitForSelector("#site-search[open]", { timeout: 5000 }).catch(() => {});
   const se = await p.evaluate(() => ({ menu: document.getElementById("picture-menu").open, search: !!document.querySelector("#site-search[open]"), dialogs: document.querySelectorAll("dialog[open]").length }));
-  chk(!se.menu && se.search && se.dialogs === 1, "typing in its search field opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
+  chk(!se.menu && se.search && se.dialogs === 1, "its Search opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
   await p.keyboard.press("Escape");
   await p.evaluate(() => localStorage.clear());
   await ctx.close();

@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 373: Search in one step (2026-12-09)
+
+The third release of the menu overhaul (plans/menu-overhaul.md).
+
+- "/" opens the site search directly (`shortcuts.js`), as Ctrl or Cmd and K always did. From release 200 it opened your picture's menu with focus in a field, and the first key typed closed the menu and opened the search.
+- The menu's search is a button drawn as a field (`#pm-search`, same id; `button.pm-search`): a press closes the menu and opens the search, with your picture as the way back. `openPictureMenu({ search: true })` still works and opens the search itself.
+- Gates changed with it: `check-search`, `check-picture-menu` D, `check-keyboard-paths`, `check-command-line`, `check-bottom-bar`.
+
 ## Release 372: A menu that fits the hand (2026-12-09)
 
 The second release of the menu overhaul (plans/menu-overhaul.md).
