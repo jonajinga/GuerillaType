@@ -1651,7 +1651,7 @@ const KEYBOARD = {
 const CARD_NUMBERS = [
   { value: "", label: "None" },
   { value: "speed", label: "Speed" },
-  { value: "cpm", label: "Characters per minute (cpm)" },
+  { value: "cpm", label: "cpm" },
   { value: "accuracy", label: "Accuracy" },
   { value: "raw", label: "Raw speed" },
   { value: "consistency", label: "Consistency" },
