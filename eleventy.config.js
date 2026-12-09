@@ -139,7 +139,7 @@ const CSS_ORDER = [
   "components/theme-toggle.css",
   "components/typing-surface.css",
   "components/live-stats.css",
-  "components/results-card.css",
+  "pages/results-card.css",
   "components/run-detail.css",
   "components/test-bar.css",
   /* Pinned (release 43): the row of pins and Recent, Pin elsewhere,
