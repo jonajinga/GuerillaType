@@ -609,7 +609,10 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     screens: Math.round((tall / vh) * 10) / 10,
     tabs,
     barShown: !!barEl && barEl.checkVisibility(VIS),
-    layers: document.querySelectorAll("dialog[open], [popover]:popover-open").length,
+    /* A dialog opened inside another's own box is one layer with it,
+       not a sheet over a sheet: Settings and Sound in the place of your
+       picture's menu on a phone (release 372). */
+    layers: document.querySelectorAll("dialog[open]:not(dialog[open] dialog), [popover]:popover-open").length,
     wrapped: found.wrapped.length,
     counts: found.counts.length,
     twice: found.twice.length,

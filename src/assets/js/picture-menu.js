@@ -4,7 +4,12 @@
    modal <dialog>: focus stays inside while it is open and the page
    behind is inert. Escape, a press outside it, Close (on a phone) and
    any link followed close it; focus then goes back to your picture.
-   From 768 px it hangs from your picture; below, it is a sheet.
+   From 768 px it hangs from your picture; below, it is a sheet as tall
+   as what it holds, rising from the bottom (release 372;
+   plans/menu-overhaul.md). A dismissal by the person (Escape, a press
+   outside, Close, your picture again, a drag down on a phone) plays
+   the way in backward in 160 ms, and at once with reduced motion; a
+   link followed, and the search, close it at once.
 
    - "/" opens it from any page with focus in its search field
      (shortcuts.js). What is typed there is handed to the site search
@@ -20,7 +25,11 @@
      is (pages/you-head.js): the account service is asked nothing.
    - Settings and Sound each open a small window
      (picture-menu-windows.js, loaded the first time one opens).
-   - Up and Down move between the menu's rows, as in a header panel. */
+   - The arrow keys move by what is seen (release 372): Up and Down
+     within a column, Left and Right between the columns of a row; Home
+     and End go to the first and the last control.
+   - On a phone, Settings and Sound open in the sheet's own place
+     (picture-menu-windows.js); Escape then goes back to the menu. */
 
 const doc = document;
 const menu = doc.getElementById("picture-menu");
@@ -99,9 +108,36 @@ export function openPictureMenu({ search = false } = {}) {
   }
   return true;
 }
-export function closePictureMenu() { if (menu && menu.open) menu.close(); }
+export function closePictureMenu() { if (menu && menu.open) { endClosing(); menu.close(); } }
+
+/* A dismissal by the person: the way in, backward, in 160 ms
+   (navigation.css, [data-closing]), then the dialog closes. With
+   reduced motion, or closed twice, it closes at once. `from` is how far
+   a drag has already carried the sheet down. */
+const still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
+let closing = 0;
+function endClosing() {
+  clearTimeout(closing);
+  closing = 0;
+  if (!menu) return;
+  menu.removeAttribute("data-closing");
+  menu.style.removeProperty("--pm-from");
+  menu.style.removeProperty("transform");
+  menu.style.removeProperty("transition");
+  menu.style.removeProperty("animation");
+}
+export function dismissPictureMenu(from = 0) {
+  if (!menu || !menu.open) return;
+  if (still.matches || closing) { closePictureMenu(); return; }
+  menu.style.removeProperty("animation");
+  menu.style.setProperty("--pm-from", `${Math.max(0, Math.round(from))}px`);
+  menu.style.removeProperty("transform");
+  menu.setAttribute("data-closing", "");
+  closing = setTimeout(closePictureMenu, 170);
+}
 window.openPictureMenu = openPictureMenu;
 window.closePictureMenu = closePictureMenu;
+window.dismissPictureMenu = dismissPictureMenu;
 
 /* Tab and Shift+Tab go round inside an open dialog: a modal dialog
    keeps the page out of reach, but the browser's own address bar is
@@ -127,13 +163,25 @@ function syncInstall() { if (install) install.hidden = !(window.gtInstall && win
 if (menu && button) {
   menu.tabIndex = -1;
   keepTabInside(menu);
-  button.addEventListener("click", () => { if (menu.open) closePictureMenu(); else openPictureMenu(); });
+  button.addEventListener("click", () => { if (menu.open) dismissPictureMenu(); else openPictureMenu(); });
+  /* Escape: with Settings or Sound open in the sheet's place, back to
+     the menu (the window closes itself, picture-menu-windows.js);
+     otherwise the menu goes, with its motion. */
+  menu.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || e.defaultPrevented) return;
+    e.preventDefault();
+    const inPlace = menu.querySelector(":scope > .pm-window[open]");
+    if (inPlace) inPlace.close(); else dismissPictureMenu();
+  });
+  menu.addEventListener("cancel", (e) => { e.preventDefault(); const w = menu.querySelector(":scope > .pm-window[open]"); if (w) w.close(); else dismissPictureMenu(); });
   /* The card's code and the windows' are fetched the moment the menu
      looks wanted. */
   for (const ev of ["pointerenter", "focus", "touchstart"]) {
     button.addEventListener(ev, () => { loadCard().catch(() => {}); }, { once: true, passive: true });
   }
   menu.addEventListener("close", () => {
+    endClosing();
+    for (const w of menu.querySelectorAll(":scope > .pm-window[open]")) w.close();
     button.setAttribute("aria-expanded", "false");
     if (field) field.value = "";
     const back = returnTo && returnTo.isConnected && returnTo.getClientRects().length ? returnTo : button;
@@ -143,8 +191,8 @@ if (menu && button) {
   });
   menu.addEventListener("click", (e) => {
     /* A press on the dimmed page around it lands on the dialog itself. */
-    if (e.target === menu) { closePictureMenu(); return; }
-    if (e.target.closest("[data-pm-close]")) { closePictureMenu(); return; }
+    if (e.target === menu) { dismissPictureMenu(); return; }
+    if (e.target.closest("[data-pm-close]")) { dismissPictureMenu(); return; }
     const w = e.target.closest("[data-pm-window]");
     if (w) { loadWindows().then((m) => m.openWindow(w.dataset.pmWindow, w)).catch((err) => console.warn("[picture menu]", err)); return; }
     if (e.target.closest("[data-install-app]")) {
@@ -173,21 +221,81 @@ if (menu && button) {
     if (typeof requestIdleCallback === "function") requestIdleCallback(early, { timeout: 2500 }); else setTimeout(early, 800);
   }
 
-  /* Up and Down move between the rows, buttons and the field, as in a
-     header panel; Home and End go to the first and the last. A list or
-     a slider keeps its own arrows. */
+  /* The arrow keys move by what is seen (release 372): Up and Down to
+     the nearest control above or below that shares the column, Left and
+     Right to the nearest beside it on the same row; Home and End go to
+     the first and the last. A list or a slider keeps its own arrows, and
+     the field keeps Left, Right, Home and End for its text. */
   menu.addEventListener("keydown", (e) => {
-    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+    if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && (t.tagName === "SELECT" || (t.tagName === "INPUT" && t.type === "range"))) return;
-    if (t === field && (e.key === "Home" || e.key === "End")) return;
-    const all = [...menu.querySelectorAll("a[href], button, input")].filter((x) => !x.disabled && !x.hidden && x.getClientRects().length > 0);
+    if (t && t.tagName === "INPUT" && !["ArrowDown", "ArrowUp"].includes(e.key)) return;
+    const scope = menu.querySelector(":scope > .pm-window[open]") || menu;
+    const all = [...scope.querySelectorAll("a[href], button, input, select")].filter((x) => !x.disabled && !x.hidden && x.getClientRects().length > 0 && (scope !== menu || !x.closest(".pm-window")));
     if (!all.length) return;
-    const i = all.indexOf(t);
-    const next = e.key === "Home" ? all[0] : e.key === "End" ? all[all.length - 1]
-      : e.key === "ArrowDown" ? all[Math.min(all.length - 1, i + 1)] : all[Math.max(0, i - 1)];
+    let next = null;
+    if (e.key === "Home") next = all[0];
+    else if (e.key === "End") next = all[all.length - 1];
+    else if (!all.includes(t)) next = e.key === "ArrowUp" ? all[all.length - 1] : all[0];
+    else {
+      const r = t.getBoundingClientRect();
+      const down = e.key === "ArrowDown", up = e.key === "ArrowUp", right = e.key === "ArrowRight";
+      let best = Infinity;
+      for (const x of all) {
+        if (x === t) continue;
+        const q = x.getBoundingClientRect();
+        let far, off;
+        if (down || up) {
+          if (Math.min(q.right, r.right) - Math.max(q.left, r.left) <= 1) continue;
+          if (down ? q.top < r.bottom - 1 : q.bottom > r.top + 1) continue;
+          far = down ? q.top - r.bottom : r.top - q.bottom;
+          off = Math.abs(q.left - r.left);
+        } else {
+          if (Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) <= 1) continue;
+          if (right ? q.left < r.right - 1 : q.right > r.left + 1) continue;
+          far = right ? q.left - r.right : r.left - q.right;
+          off = Math.abs(q.top - r.top);
+        }
+        const score = far * 1000 + off;
+        if (score < best) { best = score; next = x; }
+      }
+    }
     if (next) { e.preventDefault(); next.focus(); }
   });
+
+  /* On a phone the sheet can be dragged down by its top, the grabber's
+     strip (release 372): it follows the finger, and let go past a third
+     of its height, or flicked, it closes; otherwise it settles back.
+     Never the only way: Close, Escape and a press outside stay. */
+  const grab = menu.querySelector(".pm__top");
+  if (grab) {
+    let drag = null;
+    grab.addEventListener("pointerdown", (e) => {
+      if (wide.matches || !e.isPrimary || e.button > 0 || e.target.closest("button") || closing) return;
+      drag = { y: e.clientY, t: e.timeStamp, dy: 0, id: e.pointerId };
+      try { grab.setPointerCapture(e.pointerId); } catch {}
+      menu.style.animation = "none";
+      menu.style.transition = "none";
+    });
+    grab.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      drag.dy = Math.max(0, e.clientY - drag.y);
+      menu.style.transform = `translateY(${drag.dy}px)`;
+    });
+    const end = (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const { dy, t } = drag;
+      drag = null;
+      const flick = dy > 24 && dy / Math.max(1, e.timeStamp - t) > 0.5;
+      if (e.type === "pointerup" && (dy > menu.offsetHeight / 3 || flick)) { dismissPictureMenu(dy); return; }
+      menu.style.transition = still.matches ? "none" : "transform 160ms var(--ease)";
+      menu.style.transform = "";
+      setTimeout(() => { if (!closing) { menu.style.removeProperty("transition"); menu.style.removeProperty("transform"); } }, 180);
+    };
+    grab.addEventListener("pointerup", end);
+    grab.addEventListener("pointercancel", end);
+  }
 
   /* The search field: what is typed goes to the site search at once. */
   if (field) {

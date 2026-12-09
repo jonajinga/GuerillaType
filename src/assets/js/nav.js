@@ -233,6 +233,19 @@ items.forEach((item) => {
     else if (e.key === "ArrowUp") next = i <= 0 ? btn : links[i - 1];
     else if (e.key === "Home") next = links[0];
     else if (e.key === "End") next = links[links.length - 1];
+    else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && i >= 0 && !e.altKey && !e.ctrlKey && !e.metaKey) {
+      /* Left and Right move between the columns, to the nearest link
+         beside this one on its row (release 372). */
+      const right = e.key === "ArrowRight", r = links[i].getBoundingClientRect();
+      let best = Infinity;
+      for (const x of links) {
+        const q = x.getBoundingClientRect();
+        if (x === links[i] || Math.min(q.bottom, r.bottom) - Math.max(q.top, r.top) <= 1) continue;
+        if (right ? q.left < r.right - 1 : q.right > r.left + 1) continue;
+        const far = right ? q.left - r.right : r.left - q.right;
+        if (far < best) { best = far; next = x; }
+      }
+    }
     if (next) { e.preventDefault(); next.focus(); }
   });
   /* Focus leaving the section (Tab past the last link, a click on the
