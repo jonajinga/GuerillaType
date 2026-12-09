@@ -557,7 +557,9 @@ function paintStand(data, closed) {
   if (!on) return;
   const me = data.me && data.me.rank > 0 ? data.me : null;
   const stand = { rank: me ? me.rank : 0, total: data.total, period: data.period, board: data.board, now: now() };
-  setCount(el.standPlace, placeLine({ ...stand, short: true }), placeLine(stand));
+  const said = placeLine(stand), shown = placeLine({ ...stand, short: true });
+  /* Not on the board: no count, so the line is the same both ways. */
+  if (shown === said) el.standPlace.textContent = said; else setCount(el.standPlace, shown, said);
   const rows = [...(data.entries || []), ...(nearRows || [])];
   el.standGap.textContent = gapLine({ me, rows, unit: UNIT, total: data.total });
   el.standGap.hidden = !el.standGap.textContent;

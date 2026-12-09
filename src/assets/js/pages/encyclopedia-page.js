@@ -36,7 +36,7 @@
 import { getActive } from "../profiles.js";
 import { icon } from "../util/icons.js";
 import { htmlEscape as esc } from "../util/dom.js";
-import { typeTime, DEFAULT_WPM } from "../util/time-text.js";
+import { typeRowHtml, DEFAULT_WPM } from "../util/time-text.js";
 import { speedNow, fillTimes } from "../util/time-fill.js";
 import { ebWords } from "../eb1911/slug.js";
 
@@ -115,10 +115,9 @@ function mount() {
   /* ---- rows ---- */
   const speed = speedNow();
   function rowHtml([id, title, chars, sections, paras]) {
-    const t = typeTime(chars, speed.wpm || DEFAULT_WPM);
     return `<li class="lib-item dict-row eb-row" id="a-${esc(id)}" data-id="${esc(id)}" data-chars="${chars}" data-paras="${paras}">`
       + `<div class="lib-item__main"><p class="dict-row__head"><a class="dict-row__w eb-row__t" id="t-${esc(id)}" href="/read/?eb=${esc(id)}">${esc(title)}</a></p>`
-      + `<p class="lib-item__line eb-row__meta"><span class="time-est__type" data-time-type data-time-chars="${chars}">${esc(t)}</span>${sections > 1 ? ` · ${sections} sections` : ""}</p></div>`
+      + `<p class="lib-item__line eb-row__meta">${typeRowHtml(chars, speed.wpm || DEFAULT_WPM, speed.speed)}${sections > 1 ? ` · ${sections} sections` : ""}</p></div>`
       + `<span class="lib-item__marks"></span>`
       + `<a class="btn btn--small lib-item__type" href="/practice/?book=eb:${esc(id)}&amp;ch=0&amp;p=p0" aria-describedby="t-${esc(id)}">Type</a></li>`;
   }
