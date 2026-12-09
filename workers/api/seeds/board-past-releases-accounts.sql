@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 177 new posts, one feature each, oldest first.
+-- 178 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1099,3 +1099,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-349' AND title = 'The Pay book and the Service book' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Walk your quarters, and put things where you like', 'Your quarters are a room you can walk in. Press the room, then walk with the arrow keys or WASD, which keep their places on every layout, or tap the floor to walk there. Escape leaves the room. Arrange lets you put each thing where you like. Stand beside it and press E, walk to carry it, R turns it, and Enter sets it down. With a mouse or a finger, drag it, and use the Turn, Set down, and Put back buttons. The Cache shows what you own and have not placed. Take a thing out and set it down anywhere it fits. The squares under a thing you carry show where it fits. If it does not, the room says why. On a phone, the room is taller and follows you as you walk. Turn the phone and the room fits again. Your room starts as you left it, with each thing where it stood. Lights glow at night, flames flicker, and things hung on a wall sway. With reduced motion they hold still. Your arrangement follows you between devices, and the last one you made is kept. Visitors to your profile can walk in your quarters, but not move anything.', 'live', '["profiles"]', NULL, NULL, 'release-351', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-351' AND title = 'Walk your quarters, and put things where you like');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-351' AND title = 'Walk your quarters, and put things where you like' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
