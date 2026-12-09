@@ -1672,7 +1672,7 @@ const KEYBOARD = {
 const CARD_NUMBERS = [
   { value: "", label: "None" },
   { value: "speed", label: "Speed" },
-  { value: "cpm", label: "Characters per minute (cpm)" },
+  { value: "cpm", label: "Characters per minute (cpm)", short: "cpm" },
   { value: "accuracy", label: "Accuracy" },
   { value: "raw", label: "Raw speed" },
   { value: "consistency", label: "Consistency" },
@@ -1702,14 +1702,14 @@ const AFTER_A_RUN = {
         "pref-resultsCard": {
           label: "Layout",
           spoken: " of the results card",
-          hint: "Any change below makes the layout Custom. Choosing another layout keeps yours, and Custom brings it back.",
+          hint: "Minimal shows the speed, accuracy and the actions; Standard is the usual card; Everything shows every part; Custom is your own layout. Any change below makes the layout Custom. Choosing another layout keeps yours, and Custom brings it back.",
           guide: "after-a-run-settings",
           oldNames: [],
           choices: [
-            { value: "minimal", label: "Minimal: speed, accuracy and the actions" },
-            { value: "standard", label: "Standard: the usual card" },
-            { value: "everything", label: "Everything: every part" },
-            { value: "custom", label: "Custom: your own layout" },
+            { value: "minimal", label: "Minimal: speed, accuracy and the actions", short: "Minimal" },
+            { value: "standard", label: "Standard: the usual card", short: "Standard" },
+            { value: "everything", label: "Everything: every part", short: "Everything" },
+            { value: "custom", label: "Custom: your own layout", short: "Custom" },
           ],
         },
         "pref-cardHead1": {
@@ -1883,13 +1883,13 @@ const AFTER_A_RUN = {
         },
         "pref-cardChartSmooth": {
           label: "Chart smoothing",
-          hint: "How much the raw line is evened out.",
+          hint: "How much the raw line is evened out: Off draws each second as it was, Light averages over three seconds, and Strong over seven.",
           guide: "after-a-run-settings",
           oldNames: [],
           choices: [
-            { value: "off", label: "Off: each second as it was" },
-            { value: "light", label: "Light: averaged over three seconds" },
-            { value: "strong", label: "Strong: averaged over seven seconds" },
+            { value: "off", label: "Off: each second as it was", short: "Off" },
+            { value: "light", label: "Light: averaged over three seconds", short: "Light" },
+            { value: "strong", label: "Strong: averaged over seven seconds", short: "Strong" },
           ],
         },
         "pref-cardChartHeight": {

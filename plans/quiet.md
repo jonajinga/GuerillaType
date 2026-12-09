@@ -229,6 +229,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for the showcase (December 6, 2026).** K7 adds Save a picture and Play my best run to /keyboard/. Under the owner's standing word, /keyboard/ was raised by those buttons alone: words from 149 to 152 at 390 and 174 to 177 at 1440 off, 155 to 158 and 185 to 188 on; controls in the first screen at 1440 from 13 to 14 off and 14 to 15 on.
 
+**And for the Settings names (December 9, 2026).** The results audit (task/results-audit) stops a Settings name beside a list from shrinking below its longest word. On main, /settings/keyboard/ at 390 drew "What the keyboard lights" as a 432 px row and "Keyboard shape" as 272 px, a letter to a line; mended, they are 95 and 88 px, and the page falls from 3.1 to 2.5 screens tall. Approved by the coordinating session under the owner's standing calm permission of December 9: /settings/keyboard/ at 390, controls in the first screen from 13 to 16 off and 14 to 17 on, every other value on the page only going down.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

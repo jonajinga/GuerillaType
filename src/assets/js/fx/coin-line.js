@@ -127,6 +127,7 @@ function writeFigures(el, p) {
   const nodes = [];
   for (const o of others(p)) {
     const f = fig(o.words);
+    f.dataset.earned = o.mark;
     if (o.mark === "logbook") { const m = logbookMark(); if (m) f.append(m); }
     else if (o.mark === "compass") { const m = compassMark(); if (m) f.append(m); }
     else if (o.mark === "medal") { const m = honorMark(); if (m) f.append(m); }
