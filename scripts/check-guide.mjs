@@ -32,10 +32,11 @@
    L2, Talk with the founder (plans/live-help.md), accounts on, against a
    stand-in service and stand-in sockets (the Worker's own tests,
    workers/api/test/chat.test.ts, drive the real one):
-   - before a press, the one request is the presence read, once the page
-     is idle, with no cookie;
-   - while the founder is here, the button shows the founder's picture
-     with a dot, and its name says so; away, the gorilla head;
+   - nothing is asked of the service before the first press, not even
+     whether the founder is here (the coordinator, December 9, 2026);
+   - with the panel open and the founder here, the button shows the
+     founder's picture with a dot, and its name says so; closed or away,
+     the gorilla head;
    - the panel's two tabs, Guide and Founder, on one line at 390 px;
    - the Founder tab: the handle with its Founder mark; a conversation
      both ways, with the browser's number as the socket's first message
@@ -280,7 +281,6 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   for (const path of PAGES) {
     const { ctx, p, asked } = await open(path, { width: w, height: h });
     await p.waitForTimeout(400);
-    const firstAsk = asked.filter((a) => a.path.startsWith("/help/")).length;
     const m = await p.evaluate(() => {
       const b = document.getElementById("help-fab-button");
       if (!b) return null;
@@ -301,9 +301,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     chk(!!m && m.name === "Ask the guide or talk with the founder" && m.w >= 44 && m.h >= 44 && m.tab === 0 && m.inView, `${path} at ${w}: named Ask the guide or talk with the founder, ${m ? Math.round(m.w) : 0} px, in reach of the keyboard`, JSON.stringify(m));
     chk(m && !m.fixedUnder.length, `${path} at ${w}: covers no fixed control of the page`, m && m.fixedUnder.join(", "));
     await p.waitForTimeout(5500);
-    const before = asked.filter((a) => a.path.startsWith("/help/"));
-    chk(before.length === 1 && before[0].path === "/help/presence" && before[0].method === "GET" && !before[0].cookie && firstAsk <= 1,
-      `${path} at ${w}: before a press, one presence read once the page is idle, with no cookie`, JSON.stringify(before.map((a) => [a.path, a.cookie])));
+    chk(!asked.some((a) => a.path.startsWith("/help/")), `${path} at ${w}: nothing is asked of the guide or the chat before a press, idle or not`, JSON.stringify(asked.map((a) => a.path)));
     await ctx.close();
   }
 }
@@ -339,19 +337,12 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 }
 
 {
-  /* While the guide cannot answer and the founder is away, the button
-     hides itself once the page's read says so (L2); a panel opened just
-     before says the guide is not ready, and the button hides for the tab. */
-  {
-    const { ctx, p } = await open("/library/", { ready: false });
-    await p.waitForTimeout(5500);
-    chk(!(await shown(p)), "the read once the page is idle saying guide: false, founder away: the button hides itself");
-    await ctx.close();
-  }
-  let isReady = true;
-  const { ctx, p, asked } = await open("/guide/", { ready: () => isReady });
+  /* While the guide cannot answer and the founder is away, the panel
+     says so, and the button hides itself for the tab. Nothing is asked
+     before the press. */
+  const { ctx, p, asked } = await open("/guide/", { ready: false });
   await p.waitForTimeout(5500);
-  isReady = false;
+  chk(await shown(p) && !asked.some((a) => a.path.startsWith("/help/")), "before a press the button shows, and nothing has been asked");
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open] .help-panel__hand", { timeout: 8000 }).catch(() => {});
   chk(await p.evaluate(() => /not ready yet/.test(document.getElementById("help-panel").textContent) && document.getElementById("help-panel-q").disabled),
@@ -360,8 +351,8 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.waitForTimeout(150);
   chk(!(await shown(p)), "and the button hides itself");
   await p.goto(B + "/library/", { waitUntil: "load" });
-  await p.waitForTimeout(300);
-  chk(!(await shown(p)) && asked.every((a) => a.path === "/help/presence" || !a.path.startsWith("/help/")), "and it stays hidden for the tab, asking only whether the founder is here");
+  await p.waitForTimeout(5500);
+  chk(!(await shown(p)) && asked.filter((a) => a.path.startsWith("/help/")).length === 1, "and it stays hidden for the tab, without asking again");
   await ctx.close();
 }
 
@@ -498,8 +489,14 @@ function liveService() {
 }
 
 for (const [w, h] of [[390, 844], [1440, 900]]) {
-  /* The founder here: the picture and the dot on the button. */
-  const { ctx, p } = await open("/library/", { width: w, height: h, founder: FOUNDER });
+  /* The founder here: nothing shows it before a press; with the panel
+     open, the picture and the dot on the button; closed, the head again. */
+  const { ctx, p, asked } = await open("/library/", { width: w, height: h, founder: FOUNDER });
+  await p.waitForTimeout(5500);
+  const plain = await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && !btn.dataset.founder; });
+  chk(plain && !asked.some((a) => a.path.startsWith("/help/")), `at ${w}: before a press, no mark of the founder and no request`);
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
   await p.waitForFunction(() => document.getElementById("help-fab-button").dataset.founder === "here", null, { timeout: 9000 }).catch(() => {});
   const b = await p.evaluate(() => {
     const btn = document.getElementById("help-fab-button");
@@ -508,7 +505,12 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     return { name: btn.getAttribute("aria-label"), face: vis(btn.querySelector("[data-help-face]")), dot: vis(btn.querySelector("[data-help-dot]")), head: vis(btn.querySelector("[data-brand-mark]")), drawn: !!btn.querySelector("[data-help-face] svg, [data-help-face][data-pic]"), w: r.width, h: r.height };
   });
   chk(b.face && b.dot && !b.head && b.drawn && b.name === "Ask the guide or talk with the founder (the founder is online)" && b.w >= 44,
-    `at ${w}: the founder here, the button shows the founder's picture with a dot, and its name says so`, JSON.stringify(b));
+    `at ${w}: the panel open and the founder here, the button shows the founder's picture with a dot, and its name says so`, JSON.stringify(b));
+  const pres = asked.filter((a) => a.path === "/help/presence");
+  chk(pres.length >= 1 && pres.every((a) => !a.cookie), `at ${w}: the panel's read carries no cookie`);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  chk(await p.evaluate(() => !document.getElementById("help-fab-button").dataset.founder && !document.querySelector("[data-brand-mark]").hidden), `at ${w}: the panel closed, the head again`);
   await ctx.close();
 }
 
@@ -582,9 +584,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
      opens the Founder tab with the question. */
   const live = liveService();
   const { ctx, p } = await open("/guide/", { width: 1440, height: 900, founder: FOUNDER, live });
-  await p.waitForFunction(() => document.getElementById("help-fab-button").dataset.founder === "here", null, { timeout: 9000 }).catch(() => {});
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
+  await p.waitForFunction(() => document.getElementById("help-fab-button").dataset.founder === "here", null, { timeout: 9000 }).catch(() => {});
   await p.fill("#help-panel-q", "Something about nothing at all?");
   await p.click(".help-panel__form button[type=submit]");
   await p.waitForSelector(".help-panel__hand", { timeout: 8000 });

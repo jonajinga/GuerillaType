@@ -1,21 +1,23 @@
 /* Whether the founder is here, on the help button (plans/live-help.md,
    L2; the owner's answer of December 8, 2026, 3).
 
-   While the panel is closed, the button asks the account service once
-   the page is idle (GET /help/presence, with no cookie, kept by the
-   service's edge for 20 seconds), then once a minute while the tab is
-   visible, and not at all while it is hidden or a run is going. With the
-   panel open, its live connection (help/chat.js) says so at once, through
-   setFounder.
+   Nothing is asked of the account service before the first press (the
+   same rule as L1; the coordinator's decision of December 9, 2026, after
+   every page asked once it was idle, which the account card's gate
+   refuses). When the panel opens, it asks (GET /help/presence, with no
+   cookie, kept by the service's edge for 20 seconds), and again once a
+   minute while it stays open and the tab shows; the Founder tab's live
+   connection (help/chat.js) says so at once, through setFounder. When
+   the panel closes, the asking stops and the button is the head again.
 
-   While the founder is here, the button shows the founder's own picture
-   with a small dot, and its name says so; otherwise it is the gorilla
-   head. The picture is drawn as every person's is (social/person.js),
+   While the panel is open and the founder is here, the button shows the
+   founder's own picture with a small dot, and its name says so;
+   otherwise it is the gorilla head. The picture is drawn as every person's is (social/person.js),
    and the mark keeps its theme's ink and paper. */
 import { getPresence } from "../net/help-api.js";
 
 const MINUTE = 60_000;
-let button = null, hooks = {}, founder = null, timer = 0, last = 0, guide = true;
+let button = null, hooks = {}, founder = null, timer = 0, last = 0, guide = true, open = false;
 const listeners = new Set();
 
 const NAME = "Ask the guide or talk with the founder";
@@ -77,26 +79,33 @@ async function read() {
 
 function schedule() {
   clearTimeout(timer);
-  if (document.visibilityState !== "visible") return;
+  if (!open || document.visibilityState !== "visible") return;
   timer = setTimeout(() => { read().finally(schedule); }, Math.max(0, MINUTE - (Date.now() - last)));
 }
 
 /* Whether the guide can answer, as the last read said. */
 export const guideReady = () => guide;
 
-export function startPresence(b, h = {}) {
+/* The button and the switch's hooks, from help/switch.js. Asks nothing. */
+export function attachPresence(b, h = {}) {
   button = b;
   hooks = h;
-  if (document.documentElement.getAttribute("data-help") === "off") return;
-  const first = () => { read().finally(schedule); };
-  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1500));
-  if (document.readyState === "complete") idle(first, { timeout: 5000 });
-  else window.addEventListener("load", () => idle(first, { timeout: 5000 }), { once: true });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") { if (last) schedule(); }
+    if (document.visibilityState === "visible") { if (open) schedule(); }
     else clearTimeout(timer);
   });
 }
 
-/* The panel opened: ask now, rather than wait for the minute. */
-export function readNow() { return read().finally(schedule); }
+/* The panel opened: ask now, then once a minute while it stays open. */
+export function panelOpened() {
+  open = true;
+  return read().finally(schedule);
+}
+
+/* The panel closed: no more asking, and the head again on the button. */
+export function panelClosed() {
+  open = false;
+  clearTimeout(timer);
+  founder = null;
+  paint();
+}

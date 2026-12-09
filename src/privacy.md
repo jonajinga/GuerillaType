@@ -352,7 +352,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 
 <h3 id="talk-with-the-founder">Talk with the founder</h3>
 
-**Whether I am online.** The help button asks the account service whether I am online once the page has loaded, and once a minute while the tab shows, with no cookie and nothing about you. The answer is my handle and my picture, or that I am away. With the Founder tab open, the tab stays connected to hear it at once.
+**Whether I am online.** Nothing is asked until you press the help button. While its box is open, it asks the account service whether I am online, and again once a minute, with no cookie and nothing about you. The answer is my handle and my picture, or that I am away. With the Founder tab open, the tab stays connected to hear it at once.
 
 **What a conversation keeps.** A conversation starts when you send the first message. The account service keeps your messages and mine, when each was sent, the page you were on, and whether you were signed in: under your account, or under a hash of `gt:browser` when you are not. It keeps no address and nothing about your browser. Only I see a conversation, on my desk. It goes to no outside service: the model provider sees only questions to the guide, and a guide answer goes with a conversation only when you press Ask the founder.
 

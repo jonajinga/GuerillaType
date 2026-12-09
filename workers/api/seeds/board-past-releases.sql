@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 276 new posts, one feature each, oldest first.
+-- 277 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1693,3 +1693,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-361' AND title = 'Ready to type at once' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A tidier room in your quarters', 'In Arrange, press or tap a thing to hold it, then press again where it goes. While you hold it, the Turn, Set down, and Put back buttons show, and R or the mouse wheel turns it. A thing you drag no longer disappears while you hold it. Where it does not fit, its squares show red. A pet''s bed, which looks the same from every side, shows no Turn button. The wood stove keeps its pipe from every side, no brass cap floats above it, and its fire burns from dusk with its glow on the fire, not on the wall above. Your art, your picture, the calendar, and the shelves on a wall no longer stand in the middle of the room when you turn it so that wall is low, and they hang on walls you can see. The library ladder leans on the bookcase and moves with it. A hanging lantern hangs on a wall, or in the Tent from the ridge, and no longer floats just above the floor. A light on a wall stays on the wall and clear of the things beside it. A pet''s bed keeps to its own squares, so it no longer lies over the thing beside it. A thing in front is always drawn in front of a thing behind it. When you turn the room, the gorilla still looks the way it was going.', 'live', '["profiles"]', NULL, NULL, 'release-365', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-365' AND title = 'A tidier room in your quarters');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-365' AND title = 'A tidier room in your quarters' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
