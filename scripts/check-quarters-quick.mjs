@@ -98,8 +98,12 @@ for (const step of steps) {
   const strip = (g) => JSON.stringify({ rooms: g.rooms.map(({ blocked, ...r }) => r), walls: g.walls });
   chk(strip(now) === strip(grid), "the catalog's grid is the grid the art makes now");
   /* a person's first room: the room's own things, and each default where it can stand beside them (layout.js) */
-  const own = L.arrange(cat, grid, []), ownBad = cat.room[step].filter((e) => !own.put(e)).map((e) => e.id);
+  /* the practice tiles (tile-*) yield to every thing a person places (readLayout ranks them last), so each default is
+     checked against the room's own things alone, and the tiles then fit among those */
+  const tile = (e) => /^tile-/.test(e.id);
+  const own = L.arrange(cat, grid, []), ownBad = cat.room[step].filter((e) => !tile(e) && !own.put(e)).map((e) => e.id);
   const defBad = Object.entries(cat.defaults[step]).filter(([id, d]) => own.whyNot({ id, ...d })).map(([id, d]) => `${id}: ${own.whyNot({ id, ...d })}`);
+  ownBad.push(...cat.room[step].filter((e) => tile(e) && !own.put(e)).map((e) => e.id));
   chk(cat.room[step].some((e) => e.id === "hero-desk") && !ownBad.length && !defBad.length, "the room's own things and every default stand where the bake put them", [...ownBad, ...defBad].slice(0, 4).join(", ") || `${cat.room[step].length} the room's, ${Object.keys(cat.defaults[step]).length} defaults`);
 }
 
