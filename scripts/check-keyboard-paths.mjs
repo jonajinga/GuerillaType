@@ -437,10 +437,18 @@ console.log("\nK. the header's sections are disclosures");
   chk(youOpen.exp === "true" && youOpen.shown && youOpen.popup === "dialog", "Space on your picture opens its menu and says so", JSON.stringify(youOpen));
   await p.keyboard.press("Tab");
   /* With accounts the card's picture comes first, a link to Your picture
-     (the owner, November 29, 2026); Down goes on to the search field. */
+     (the owner, November 29, 2026); Down goes on to the coin (release
+     349) and then the search field. */
   if (ACCOUNTS) {
     const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
     chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
+    /* The coin is a link to the Pay book since release 349 (it was a
+       picture, so Down went from the picture straight to the search
+       field); the logbook beside it is hidden until there are service
+       points, and Down skips what is hidden. */
+    await p.keyboard.press("ArrowDown");
+    const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
+    chk(coin.inPanel && coin.href === "/you/pay/", "Down goes on to the coin, a link to the Pay book", JSON.stringify(coin));
     await p.keyboard.press("ArrowDown");
   }
   await p.keyboard.press("ArrowDown");
