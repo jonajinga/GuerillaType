@@ -92,3 +92,13 @@ Every rank's insignia large, the speed and the ten runs it takes, the grades as 
 6. **The promotion and the Ranks page.**
 
 Each phase is its own release or releases, in both builds, with its checks passing.
+
+## Ribbons and medals, the board approved (December 9, 2026)
+
+The owner approved the ribbons and medals board with its recommendations, settling the plan's contradictions:
+
+- Eleven ribbons, one per achievement family (plans/achievement-families.md), plus one campaign ribbon each year. Drawn 8 to 3 (36 by 13.5 px at wear size), in the material colors with a brass edge.
+- A family's ribbon comes with its first achievement. Brass keycap devices at 10, 25, 50 and 75 percent of the family's achievements; the family's medal at 90 percent. Hidden achievements count once found.
+- Up to twelve worn, in four rows of three. Order: rarest first with accounts, the site's order without, or the person's own.
+- Eleven medal shapes, one per family (round, keycap, hexagon, star, lozenge, plaque, book, compass, shield, octagon, four-point sparkle); no gorilla on family medals, which stays the achievements mark.
+- Build order, after achievement families are live: ribbons with devices first; then medals, miniatures and the Dress view.
