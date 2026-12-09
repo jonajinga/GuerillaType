@@ -77,6 +77,10 @@ export const FIXTURE = `<!doctype html>
   <select style="left:440px;top:650px;width:200px;height:44px"><option>First choice</option><option selected>Twenty seconds</option></select><!-- control; 2 words -->
   <input type="password" value="secret words" style="left:660px;top:650px;width:200px;height:44px"><!-- control; no words -->
 
+  <!-- the card rules: a title on two lines (1 wrapped), a count in words (1 counts; the hidden one is not),
+       the same words twice and the same figure twice (2 twice); 16 words -->
+  <div class="lib-item" style="left:0;top:720px;width:300px"><span class="lib-item__title">Two<br>lines</span> <span>4 of 15 tiers</span> <span class="sr-only">9 of 28 earned</span> <span>62 wpm</span> <span>62 wpm</span> <span>Same three words</span> <span>Same three words</span></div>
+
   <!-- grids: a good one counts once, a bad one counts every member and is listed -->
   <div data-calm-grid role="group" aria-label="Good grid" style="left:0;top:1100px;width:200px;height:60px;display:flex"><div role="button" tabindex="0" aria-label="One" style="width:30px;height:30px"></div><div role="button" tabindex="-1" aria-label="Two" style="width:30px;height:30px"></div><div role="button" tabindex="-1" aria-label="Three" style="width:30px;height:30px"></div></div><!-- control: the grid once, 200x60 -->
   <div data-calm-grid role="group" aria-label="Bad grid" style="left:300px;top:1100px;width:200px;height:60px;display:flex"><div role="button" tabindex="0" aria-label="One" style="width:44px;height:44px"></div><div role="button" tabindex="0" aria-label="Two" style="width:44px;height:44px"></div></div><!-- 2 controls, and one bad grid: two members are in the Tab order -->
@@ -98,8 +102,9 @@ export const EXPECT = {
   /* One Two Three (3) + Fits Narrow Short Near Role Region Out (7) + Wrapped Beside Dot (3) + Open Held (2)
      + "Read the guide for more of it." (7) + "One first and two next here." (6) + Listed (1) + More (1)
      + tiny text, fine text, close text (6) + Half (1) + Five words of the interface (5)
-     + Search the books (3) + typed (1) + Twenty seconds (2) + Below Edge Half (3) + Go is in content (0) */
-  words: 51,
+     + Search the books (3) + typed (1) + Twenty seconds (2) + Below Edge Half (3) + Go is in content (0)
+     + the card rules' card (16) */
+  words: 67,
   /* 3 tabs + Fits Narrow Short Near Role (5) + 3 with labels + Open Held (2) + guide first next Listed (4)
      + More (1) + Go (1) + the 4 fields + Half (1); Below and Edge are not */
   first: 24,
@@ -108,6 +113,10 @@ export const EXPECT = {
   /* the 26 above + the good grid (1) + the bad grid's two members (2) */
   controls: 29,
   badGrids: 1,
+  /* the card above: a title on two lines, one count, two things said twice */
+  wrapped: 1,
+  counts: 1,
+  twice: 2,
 };
 
 /* A line of text with a known width: the one number above that a font

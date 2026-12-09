@@ -10,6 +10,8 @@
  *   slug    the name of its file in scripts/lib/calm/ceilings/
  *   url     the address, from the site's root
  *   builds  BOTH, or ON for a page only the accounts-on build has
+ *   seed    a profile written before the page opens (seeds.mjs)
+ *   wait    the selector of a row that page draws from that profile
  *   test    true where the page is the typing test: the gate waits for
  *           the test to be ready before it measures
  *
@@ -180,6 +182,12 @@ export const PAGES = [
   /* Missions (plans/guerrilla-theme.md, item 3), in both builds, as a
      new visitor meets it: today's mission with nothing typed yet. */
   { slug: "you-missions", url: "/you/missions/", builds: BOTH },
+  /* Missions and Achievements with practice behind them, as the card
+     rules (measure.mjs, CARD_RULES) need rows to read: the profile is
+     written first (seeds.mjs), the way check-missions and
+     check-achievements write theirs. */
+  { slug: "you-missions-seeded", url: "/you/missions/", builds: BOTH, seed: "missions", wait: ".missions-task" },
+  { slug: "stats-achievements", url: "/stats/#achievements-grid", builds: BOTH, seed: "achievements", wait: "#achievements-grid .ach-group" },
   { slug: "you-pay", url: "/you/pay/", builds: BOTH },
   { slug: "you-service", url: "/you/service/", builds: BOTH },
   /* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5

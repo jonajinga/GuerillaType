@@ -179,7 +179,71 @@ export function nextFrame() {
   });
 }
 
-export function measureInPage({ content = [], scope = null, bar = null, target = 44, inlineTarget = 24, minText = 12, keep = 6 } = {}) {
+/* The card rules (the owner, 9 December 2026): what the gate counts on
+   every page, and where it looks. The lists are the one place that says
+   what a card, a row and a title are; a new kind of card or row adds its
+   class here, and `CALM_WRITE=1 npm run calm` in each build writes its
+   ceilings.
+
+     wrapped  a card or row title that takes a second line, or is clipped
+              (an ellipsis, a line clamp, a box that hides the rest). A
+              title is a name a person reads: it is one line at 390 and
+              at 1440.
+     counts   a visible count written as words inside a card or row:
+              "4 of 15 tiers", "9 of 28 earned". A bar, a ring or a
+              figure says it; text hidden for screen readers is allowed,
+              and expected.
+     twice    the same words said twice in one card or row: the same
+              string of three words or more, or the same number with the
+              same unit ("62 wpm" and "62 wpm"). Hidden text is ignored.
+
+   Literature is exempt from counts and twice: the text of a book, a
+   quote, a poem, a parable, an idiom, a myth, a letter, a recipe, a
+   dictionary or an encyclopedia entry, and the words of a list. It is
+   what CONTENT in pages.mjs holds as reading, less the catalog rows
+   (.lc-row, .bg-card), whose own labels are interface. */
+export const CARD_RULES = {
+  /* A title or a name, as the site's markup spells it. The outermost
+     match counts, once. */
+  titles: [
+    ".glist__title",
+    ".lib-item__title", ".author-book__title", ".bg-card__name", ".bg-card__title",
+    ".ach__name", ".ach-group__name",
+    ".game-tile__title", ".game-feature__title",
+    ".depot-item__name", ".theme-card__name", ".qcard__name", ".cache-row__name",
+    ".rk-row__name", ".lb-list__name", ".board-row__title", ".desk-row__title",
+    ".saved-item__title", ".pins-row__title", ".trading-row__name", ".msg-row__title",
+    ".collection__name", ".search-result__title", ".wordlist-row__title", ".shelf__name", ".shelf__title",
+    ".missions-task__text", ".u-badge__name", ".rank-tag__name",
+  ],
+  /* A card or a row: the nearest one holds what counts and twice read. */
+  cards: [
+    ".glist__row", ".lc-row", ".lib-item", ".author-book", ".bg-card", ".ach", ".ach-group__row",
+    ".game-tile", ".game-feature", ".depot-item", ".theme-card", ".qcard", ".cache-row",
+    ".rk-row", ".lb-list__item", ".board-row", ".desk-row", ".saved-item", ".pins-row",
+    ".trading-row", ".msg-row", ".collection", ".search-result", ".wordlist-row", ".shelf",
+    ".missions-campaign", ".u-badge",
+  ],
+  /* Lists whose row is the text itself, a quote or an idiom: the title
+     is literature and wraps as long as the text is. */
+  textLists: ["/quotes/", "/idioms/", "/facts/", "/riddles/", "/proverbs/", "/tongue-twisters/", "/rhymes/", "/self-talk/", "/first-lines/", "/last-lines/", "/songs/", "/today/"],
+  /* The units a figure is written with, for "the same number with the
+     same unit twice". A year before a noun ("1911 encyclopedia") is not
+     one. */
+  units: ["wpm", "cpm", "word", "words", "letter", "letters", "key", "keys", "character", "characters", "char", "chars", "second", "seconds", "sec",
+    "minute", "minutes", "min", "hour", "hours", "day", "days", "week", "weeks", "month", "months", "year", "years", "run", "runs", "test", "tests",
+    "game", "games", "round", "rounds", "tier", "tiers", "level", "levels", "lesson", "lessons", "chapter", "chapters", "page", "pages", "error", "errors",
+    "mistake", "mistakes", "point", "points", "coin", "coins", "mission", "missions", "drill", "drills", "book", "books", "text", "texts", "quote", "quotes",
+    "friend", "friends", "badge", "badges", "rank", "ranks", "step", "steps", "line", "lines", "%"],
+  /* Reading, exempt from counts and twice. */
+  literature: [
+    "[data-calm-content]", "#tt-text", ".book-reader__page-content", ".reader__body", ".corpus-page__text",
+    ".corpus-page__meaning", ".corpus-page__moral", ".wordlist-detail__list", "article.article-body",
+    "article.prose", ".book-about__body", ".book-author", "#author-note", ".book-chapters__list",
+  ],
+};
+
+export function measureInPage({ content = [], cardRules = null, scope = null, bar = null, target = 44, inlineTarget = 24, minText = 12, keep = 6 } = {}) {
   const de = document.documentElement;
   const vw = de.clientWidth, vh = window.innerHeight;
   const root = scope ? document.querySelector(scope) : document.body;
@@ -289,6 +353,7 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
   }
   const SKIP = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE", "OPTION", "OPTGROUP", "TEXTAREA", "TITLE", "DESC"]);
   const range = document.createRange();
+  const rangeOf = document.createRange();
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   for (let t = walker.nextNode(); t; t = walker.nextNode()) {
     if (!HAS_WORD.test(t.nodeValue)) continue;
@@ -309,6 +374,89 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
     else if (!/^(hidden|checkbox|radio|range|color|file|image|password)$/.test(type)) text = el.value || el.placeholder;
     if (!text || !shownBox(el)) continue;
     take(el, text, !!CONTENT && !!el.closest(CONTENT));
+  }
+
+
+  /* ── the card rules ────────────────────────────────────────────── */
+  const found = { wrapped: [], counts: [], twice: [] };
+  if (cardRules) {
+    const TITLES = cardRules.titles.join(","), CARDS = cardRules.cards.join(","), LIT = cardRules.literature.join(",");
+    /* A title's lines: where the shown text of it sits, line by line. */
+    const textList = (cardRules.textLists || []).includes(location.pathname);
+    for (const t of root.querySelectorAll(TITLES)) {
+      if (textList) break;
+      if (t.closest(LIT)) continue;
+      if (t.parentElement && t.parentElement.closest(TITLES)) continue;
+      if (!shownBox(t)) continue;
+      const text = clip([...t.childNodes].map((c) => (c.nodeType === 3 ? c.nodeValue : /^(inline|contents)$/.test(getComputedStyle(c).display) ? c.textContent : "")).join(""), 60);
+      if (!text) continue;
+      const cs = getComputedStyle(t);
+      const rects = [];
+      const tw = document.createTreeWalker(t, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        if (!HAS_WORD.test(n.nodeValue) || !n.parentElement || !drawn(n.parentElement)) continue;
+        /* Its own words: not a count or a line of detail set in a block beside them. */
+        let own = true;
+        for (let a = n.parentElement; a && a !== t; a = a.parentElement) if (!/^(inline|contents)$/.test(getComputedStyle(a).display)) { own = false; break; }
+        if (!own) continue;
+        const rg = document.createRange();
+        rg.selectNodeContents(n);
+        for (const r of rg.getClientRects()) if (r.width >= 0.5 && r.height >= 0.5) rects.push(r);
+      }
+      rects.sort((a, b) => a.top - b.top);
+      let lines = 0, at = -Infinity;
+      for (const r of rects) if (r.top > at + r.height / 2) { lines++; at = r.top; }
+      const cut = [];
+      for (let a = t; a && a !== root.parentElement && a !== document.body; a = a.parentElement) {
+        const c = getComputedStyle(a);
+        if (c.textOverflow === "ellipsis" || (c.webkitLineClamp && c.webkitLineClamp !== "none")) { cut.push("ellipsis or line clamp"); break; }
+        if (a === t || a.matches(CARDS)) {
+          const hides = /hidden|clip/.test(c.overflowX) && a.scrollWidth > a.clientWidth + 1 || /hidden|clip/.test(c.overflowY) && a.scrollHeight > a.clientHeight + 1;
+          if (hides && c.display !== "inline") { cut.push("its box hides the rest"); break; }
+        }
+        if (a.matches(CARDS)) break;
+      }
+      if (lines > 1) found.wrapped.push({ name: nameOf(t), text, why: `${lines} lines` });
+      else if (cut.length) found.wrapped.push({ name: nameOf(t), text, why: `clipped: ${cut[0]}` });
+    }
+    /* What each card shows, a piece of text at a time, in the nearest card. */
+    const shownText = new Map();
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+      if (!HAS_WORD.test(n.nodeValue)) continue;
+      const el = n.parentElement;
+      if (!el || SKIP.has(el.tagName.toUpperCase()) || !drawn(el)) continue;
+      const card = el.closest(CARDS);
+      if (!card || el.closest(LIT)) continue;
+      /* A list of texts: the row's title is the text itself. */
+      if (textList && el.closest(".lib-item__title")) continue;
+      rangeOf.selectNodeContents(n);
+      const r = rangeOf.getBoundingClientRect();
+      if (r.width < 0.5 || r.height < 0.5 || !onPage(el, r)) continue;
+      if (!shownText.has(card)) shownText.set(card, []);
+      shownText.get(card).push(n.nodeValue.replace(/\s+/g, " ").trim());
+    }
+    const COUNT = /\b\d[\d,]*\s+of\s+\d[\d,]*\s+[A-Za-z]+/g;
+    const FIGURE = /(\d[\d,.]*)\s?(%|[A-Za-z][A-Za-z-]+)/g;
+    const UNITS = new Set(cardRules.units);
+    for (const [card, parts] of shownText) {
+      const name = nameOf(card);
+      const all = parts.join(" ");
+      for (const m of all.match(COUNT) || []) found.counts.push({ name, text: clip(m, 60), why: "" });
+      const seen = new Map();
+      for (const s of parts) {
+        if (s.split(" ").length >= 3) { const k = s.toLowerCase(); seen.set(k, (seen.get(k) || 0) + 1); }
+      }
+      for (const [k, n] of seen) if (n > 1) found.twice.push({ name, text: clip(k, 60), why: `${n} times` });
+      const figs = new Map();
+      for (const s of parts) for (const m of s.matchAll(FIGURE)) {
+        const unit = m[2].toLowerCase();
+        if (!UNITS.has(unit)) continue;
+        const k = `${m[1]} ${unit}`;
+        figs.set(k, (figs.get(k) || 0) + 1);
+      }
+      for (const [k, n] of figs) if (n > 1) found.twice.push({ name, text: k, why: `${n} times` });
+    }
   }
 
   /* ── controls ──────────────────────────────────────────────────── */
@@ -470,6 +618,10 @@ export function measureInPage({ content = [], scope = null, bar = null, target =
     tabs,
     barShown: !!barEl && barEl.checkVisibility(VIS),
     layers: document.querySelectorAll("dialog[open], [popover]:popover-open").length,
+    wrapped: found.wrapped.length,
+    counts: found.counts.length,
+    twice: found.twice.length,
+    found,
     seen: { controls: targets.length, contentWords },
     badGrids,
     worst: {
@@ -542,7 +694,7 @@ export function watchNetwork(page) {
 
 /* The numbers a ceiling is kept for, as one line: two readings that give
    the same line are the page at rest. */
-export const reading = (m) => JSON.stringify([m.sideways, m.small, m.tiny, m.words, m.first, m.screens, m.tabs, m.layers, m.seen.controls]);
+export const reading = (m) => JSON.stringify([m.sideways, m.small, m.tiny, m.words, m.first, m.screens, m.tabs, m.layers, m.seen.controls, m.wrapped, m.counts, m.twice]);
 
 /* Measure until two readings in a row agree, a fifth of a second and a
    drawn frame apart. A page that never comes to rest is reported, with

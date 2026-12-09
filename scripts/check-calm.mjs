@@ -30,6 +30,14 @@
                 for each 1,000 words of its content, held in place of
                 screens (see "Pages that grow" below)
      tabs       tabs in the phone's bar (at 390 only)
+     wrapped    card or row titles that take a second line or are cut off
+     counts     counts written as words in a card or row ("4 of 15 tiers")
+     twice      the same words, or the same figure and unit, twice in one
+                card or row
+                (the three card rules, the owner's of 9 December 2026:
+                CARD_RULES in measure.mjs says what a card, a row and a
+                title are; a failure prints each finding with its rule,
+                its selector and its text; literature is exempt)
 
    and for each thing that opens over a page (a menu, a sheet, a dialog,
    the results card), reached a press at a time and measured by itself:
@@ -124,8 +132,9 @@ import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES, ONE_SCREEN_PAGE, MAX_MENU_SCREENS } from "./lib/calm/pages.mjs";
-import { SIZES, BASE_SIZES, WORLD_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
+import { CARD_RULES, SIZES, BASE_SIZES, WORLD_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
+import { SEEDS } from "./lib/calm/seeds.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /* release-check runs the accounts-on build's gates in a copy of the tree
@@ -174,6 +183,12 @@ const MEASURES = [
   ["first", "controls in the first screen", "all"],
   ["screens", "screens tall", "all"],
   ["pace", "screens tall for each 1,000 words of content", "grows"],
+  /* The card rules (the owner, 9 December 2026; CARD_RULES in
+     measure.mjs): findings, each printed with its page, rule, text and
+     selector when a page goes over. */
+  ["wrapped", "card or row titles that wrap or are cut off", "all"],
+  ["counts", 'counts written as words in a card or row ("4 of 15 tiers")', "all"],
+  ["twice", "words or figures said twice in one card or row", "all"],
   ["tabs", "tabs in the bar", "phone"],
   ["depth", "levels down", "opens"],
   ["layers", "dialogs open at once", "opens"],
@@ -310,6 +325,12 @@ async function open(task) {
     await cdp.send("Fetch.enable", { patterns: [{ urlPattern: `${API}/*` }] });
   }
   const quiet = watchNetwork(page);
+  /* A page that is shown with something on it (Achievements, Missions):
+     the profile is written first, in the page's own storage. */
+  if (task.seed) {
+    await page.goto(B + "/privacy/", { waitUntil: "load", timeout: 45000 });
+    await page.evaluate(SEEDS[task.seed].run, SEEDS[task.seed].arg);
+  }
   const res = await page.goto(B + task.url, { waitUntil: "load", timeout: 45000 });
   if (!res || res.status() !== 200) throw new Error(`${task.url} answered ${res ? res.status() : "nothing"}: is the page still built? (scripts/lib/calm/pages.mjs)`);
   if (task.test) {
@@ -317,6 +338,8 @@ async function open(task) {
     await page.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 20000 });
     await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char") && !/^Loading/.test((document.getElementById("tt-hint") || {}).textContent || ""), null, { timeout: 20000 });
   }
+  /* A page drawn from the profile it was seeded with: wait for its rows. */
+  if (task.wait) await page.waitForSelector(task.wait, { timeout: 20000 });
   await quiet();
   await page.evaluate(() => document.fonts.ready.then(() => true));
   /* A test's bar fills in after its text: a quiz's choices come with
@@ -365,7 +388,7 @@ async function measure(task) {
     await page.evaluate(scrollThrough, task.scope || null);
     await rest(page, quiet, task.typed);
     if (task.steady) await page.evaluate((m) => { for (const [sel, text] of Object.entries(m)) for (const el of document.querySelectorAll(sel)) el.textContent = text; }, task.steady);
-    const m = await measureAtRest(page, { content: CONTENT, bar: BAR, scope: task.scope || null, keep: WORST });
+    const m = await measureAtRest(page, { content: CONTENT, cardRules: CARD_RULES, bar: BAR, scope: task.scope || null, keep: WORST });
     if (m.error) throw new Error(m.error);
     if (task.state) m.depth = depth;
     if (task.grows) {
@@ -395,7 +418,7 @@ let measureIsSound = false;
   const ctx = await browser.newContext({ ...SIZES[1440] });
   const page = await ctx.newPage();
   await page.setContent(FIXTURE);
-  const m = await page.evaluate(measureInPage, { content: CONTENT, bar: BAR });
+  const m = await page.evaluate(measureInPage, { content: CONTENT, cardRules: CARD_RULES, bar: BAR });
   await ctx.close();
   const got = { ...m, controls: m.seen ? m.seen.controls : undefined, badGrids: (m.badGrids || []).length };
   const off = Object.keys(EXPECT).filter((k) => got[k] !== EXPECT[k]);
@@ -425,7 +448,7 @@ const tasks = [];
 const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
 for (const p of PAGES) {
   if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
-  for (const size of [...BASE_SIZES, ...(p.world ? WORLD_SIZES : [])]) tasks.push({ world: !!p.world, slug: p.slug, url: p.url, size, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
+  for (const size of [...BASE_SIZES, ...(p.world ? WORLD_SIZES : [])]) tasks.push({ world: !!p.world, slug: p.slug, url: p.url, size, seed: p.seed || null, wait: p.wait || null, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
 }
 for (const s of STATES) {
   if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;
@@ -460,6 +483,7 @@ const files = new Map();
 for (const slug of new Set(tasks.map((t) => t.slug))) files.set(slug, readCeilings(slug));
 const worstLines = (task, key) => {
   const w = task.m.worst[key];
+  if (key === "wrapped" || key === "counts" || key === "twice") return (task.m.found[key] || []).map((o) => `${o.name}  "${o.text}"${o.why ? `  (${o.why})` : ""}`);
   if (!w || !w.length) return [];
   const like = (o) => (o.n > 1 ? ` (${o.n} like it)` : "");
   if (key === "small") return w.map((o) => `${o.name}${like(o)}  ${o.w}x${o.h}${o.text ? `  "${o.text}"` : ""}${o.why || ""}`);
