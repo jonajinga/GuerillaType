@@ -152,3 +152,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - The service gate's "nothing cut off" failure is on main already; session_019d7yQwriJvKpjfyNRjnCNY is fixing it.
 - New board: ribbons on the You page and profile (session_019d7yQx5egiP2cTp9WfyLvr), from the owner's question.
 - Menu overhaul (session_019d7yQxNXSan6EfZ2K3odQw): 371 at 146495321 on task/menu-overhaul, sent back for one chevron fix; the owner added the section menus and section pages to it (phase from 374, board first). Release 373's Search button raise is approved (choice A).
+
+### December 9, about 22:50 UTC
+
+- Live: 363 and 364 (guide, founder chat; Worker deployed), 365 (Quarters session's room rules).
+- Found live: the help button sent GET /help/presence on every page for every visitor (account-card gate). Fixed by the founder session on task/presence-on-open (presence read only while the panel is open); ships as 368.
+- Train in /home/user/gt-train (ship/train-365 branch name, holds 366 to 369): 366 results card audit (with the service gate fix folded in, no entry of its own), 367 menu (was 371), 368 presence fix, 369 ribbons on You (owner's board decided under overnight authority: one link, no year at wear size, profile rack at wear size, Dress in the Ribbons section later). Rebuilding with every gate; results-card now has 35 minutes in release-check.
+- Open: theme-grid's global.css cap (45.5 KB against 45 KB) — decide after the rebuild measures it: raise to 46 KB, or move the Settings CSS out of global.css.
+- Menu session: 372 (phone sheet) waits on task/menu-overhaul at 280778a1; asked to merge main for stats-load and to prove the calm layer rule both ways.
