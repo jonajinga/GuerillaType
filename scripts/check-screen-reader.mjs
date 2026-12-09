@@ -484,9 +484,10 @@ if (!B) {
     chk(await arrange.count() === 1 && await arrange.getAttribute("aria-pressed") === "false", "Arrange is a toggle button, off");
     await arrange.click();
     chk(await arrange.getAttribute("aria-pressed") === "true", "and on, once pressed");
-    await arrange.click();
     const cache = page.locator("[data-world-cache]");
-    chk(await cache.count() === 1 && await cache.getAttribute("aria-haspopup") === "dialog", "the Cache is a button that says it opens a dialog");
+    chk(await cache.count() === 1 && await cache.isVisible() && await cache.getAttribute("aria-haspopup") === "dialog", "while arranging, the Cache is a button that says it opens a dialog");
+    await arrange.click();
+    chk(await cache.isHidden(), "and it goes with Arrange off");
     const before = await said();
     await page.evaluate(() => document.querySelector(".qworld").blur());
     await page.keyboard.press("e"); await page.keyboard.press("ArrowRight");

@@ -78,6 +78,25 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      pictures         for a thing the bake cannot hold (catalog things marked page: the pet, drawn from the person's own
                       looks): (item, { view, S, mode, grid }) => a promise of { svg, left, top } or null, the picture as
                       standalone SVG at this scale, with its corner in the projection's points */
+/* The camera, worked out without painting: the whole house fitted, or one room filling the box with the rest of the house past
+   its edges. S is the drawing's scale, frame the house's frame at S, vw and vh the part shown, cam that part's corner in the frame,
+   and at(x, y, z) a world point on the canvas. Used by openScene, and by a reframe to move the old picture toward the new one. */
+export function framing({ grid, step, view, box, camera, walker, dpr = window.devicePixelRatio || 1 }) {
+  const wpos = walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
+  const camRoom = !camera || camera === "house" ? null : camera === "room" ? (squareAt(grid, wpos.x, wpos.y) || { room: grid.rooms[0].id }).room : camera;
+  const f0 = houseFrame(step, view, BAKE_S);
+  let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
+  const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
+  if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
+  const S = Math.round(BAKE_S * fit * 100) / 100, frame = houseFrame(step, view, S);
+  const vw = rf0 ? Math.min(box[0], frame[2]) : frame[2], vh = rf0 ? Math.min(box[1], frame[3]) : frame[3];
+  const cam = [0, 0], camMax = [Math.max(0, frame[2] - vw), Math.max(0, frame[3] - vh)];
+  const clampCam = (x, y) => [Math.round(Math.max(0, Math.min(camMax[0], x)) * dpr) / dpr, Math.round(Math.max(0, Math.min(camMax[1], y)) * dpr) / dpr];
+  if (rf0) { const rf = roomFrames(step, view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
+  const pj = project(step, view, S);
+  return { rf0, S, frame, vw, vh, cam, camMax, at: (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0] - cam[0], p[1] - frame[1] - cam[1]]; } };
+}
+
 export async function openScene(o) {
   const t = { start: now() };
   const { canvas, tokens, base = "/assets/world/baked/", kind = "field", step = 5, view = 0, layout = [], box, lazy = true } = o;
@@ -91,21 +110,12 @@ export async function openScene(o) {
   t.catalog = now() - t.start;
   const grid = cat.grids[step], { W, D } = originOf(step);
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
-  /* the camera: the whole house fitted, or one room filling the box with the rest of the house past its edges */
-  const camRoom = !o.camera || o.camera === "house" ? null : o.camera === "room" ? (squareAt(grid, wpos.x, wpos.y) || { room: grid.rooms[0].id }).room : o.camera;
-  const f0 = houseFrame(step, view, BAKE_S);
-  let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
-  const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
-  if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
-  const S = Math.round(BAKE_S * fit * 100) / 100, k = S / BAKE_S, frame = houseFrame(step, view, S);
+  const fr = framing({ grid, step, view, box, camera: o.camera, walker: wpos, dpr });
+  const { rf0, S, frame, vw, vh, camMax } = fr, k = S / BAKE_S, cam = fr.cam.slice();
   const pj = project(step, view, S), unpj = unproject(step, view, S);
   const at = (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0], p[1] - frame[1]]; };
   const streaks = S >= STREAK_S;
-  /* what shows: the whole frame, or the box over part of it, moved by cam (the frame's point at the box's corner) */
-  const vw = rf0 ? Math.min(box[0], frame[2]) : frame[2], vh = rf0 ? Math.min(box[1], frame[3]) : frame[3];
-  const cam = [0, 0], camMax = [Math.max(0, frame[2] - vw), Math.max(0, frame[3] - vh)];
   const clampCam = (x, y) => [Math.round(Math.max(0, Math.min(camMax[0], x)) * dpr) / dpr, Math.round(Math.max(0, Math.min(camMax[1], y)) * dpr) / dpr];
-  if (rf0) { const rf = roomFrames(step, view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
   canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
   canvas.style.width = `${vw}px`; canvas.style.height = `${vh}px`;
   const ctx = canvas.getContext("2d");
@@ -233,6 +243,26 @@ export async function openScene(o) {
   const walkerBb = () => [walker.x - 0.25, walker.y - 0.25, 0, walker.x + 0.25, walker.y + 0.25, 1.2];
   const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
   const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], it.sx, it.sy, r[2] / dpr, r[3] / dpr); };
+  /* ---- what moves (plans/world.md, part 3): a flame flickers, a thing hung on a wall or a window sways. Such a thing is kept
+     out of the two layers and painted each frame in its place in the order, before the walker or after it; with reduced
+     motion it is painted still, in the layers, like any other. ---- */
+  const stillOnly = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const moves = (it) => !stillOnly && !!(it.sprite && it.sprite.bmp && cat.things[it.id] && cat.things[it.id].motion);
+  let animT = 0;
+  function blitMoving(x, it) {
+    const s = it.sprite, r = srcOf(s), w = r[2] / dpr, h = r[3] / dpr, ph = (it.key.length * 1.7 + it.x * 3.1) % 6.28;
+    if (cat.things[it.id].motion === "sway") {
+      const ox = it.sx + w / 2, oy = it.sy, a = 0.035 * Math.sin(animT * 2.6 + ph);
+      x.save(); x.translate(ox, oy); x.rotate(a); x.translate(-ox, -oy); blit(x, it); x.restore();
+      return;
+    }
+    blit(x, it);
+    /* the flame's light: a warm glow over the top of the thing, brighter and dimmer by turns */
+    const f = 0.5 + 0.25 * Math.sin(animT * 9.1 + ph) + 0.15 * Math.sin(animT * 23.7 + ph * 2), cx = it.sx + w / 2, cy = it.sy + h * 0.12, rr = Math.max(6, w * 0.42);
+    const g = x.createRadialGradient(cx, cy, 0, cx, cy, rr);
+    g.addColorStop(0, `rgba(255, 196, 90, ${(0.45 * f).toFixed(3)})`); g.addColorStop(1, "rgba(255, 196, 90, 0)");
+    x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
+  }
   function splitAround(force = false) {
     const wb = rb(walkerBb());
     let pos = 0, minFront = Infinity;
@@ -251,9 +281,9 @@ export async function openScene(o) {
     for (const x of [backL.x, frontL.x]) x.clearRect(0, 0, frame[2], frame[3]);
     backL.x.drawImage(shellBmp, 0, 0, frame[2], frame[3]);
     for (const it of grounds) blit(backL.x, it);
-    for (const it of back) blit(backL.x, it);
-    for (const it of front) blit(frontL.x, it);
-    split = { sig, back, front };
+    for (const it of back) if (!moves(it)) blit(backL.x, it);
+    for (const it of front) if (!moves(it)) blit(frontL.x, it);
+    split = { sig, back, front, backMoving: back.filter(moves), frontMoving: front.filter(moves) };
     t.layerPaints = (t.layerPaints || 0) + 1;
     return true;
   }
@@ -273,9 +303,11 @@ export async function openScene(o) {
     ctx.clearRect(cam[0], cam[1], vw, vh);
     const shown = (l) => ctx.drawImage(l.c, cam[0] * dpr, cam[1] * dpr, vw * dpr, vh * dpr, cam[0], cam[1], vw, vh);
     shown(backL);
+    for (const it of split.backMoving) blitMoving(ctx, it);
     dress();
-    if (!walker.sprite) { shown(frontL); return; }
+    if (!walker.sprite) { for (const it of split.frontMoving) blitMoving(ctx, it); shown(frontL); return; }
     place(walker); blit(ctx, walker);
+    for (const it of split.frontMoving) blitMoving(ctx, it);
     shown(frontL);
     /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
     const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
@@ -390,6 +422,9 @@ export async function openScene(o) {
     /* the camera: whether it moves at all (a room fills the box), and a step toward the gorilla, dt seconds after the last.
        It glides, or with reduced motion jumps once the gorilla nears the box's edge. Returns whether it moved. */
     follows: !!rf0,
+    /* whether anything in the room moves, and a frame of it at t seconds (drawn only when there is) */
+    get moving() { return !!split && (split.backMoving.length + split.frontMoving.length) > 0; },
+    animate(tSec) { if (!split || !(split.backMoving.length + split.frontMoving.length)) return false; animT = tSec; draw(); return true; },
     follow(dt, { reduced = false } = {}) {
       if (!rf0) return false;
       const [px, py] = at(walker.x, walker.y, 0.6), want = clampCam(px - vw / 2, py - vh / 2);

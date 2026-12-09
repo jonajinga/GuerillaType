@@ -7,7 +7,8 @@
      Carry        E picks it up, R turns it, Enter sets it down where it may go, and the page says it is saved
      Escape       with nothing carried, Escape leaves the room for the Arrange button
      Drag         in Arrange, a press on a thing picks it up and a drag carries it with the pointer
-     Cache        the Cache lists what is owned and not placed; Take out carries it, Enter sets it down, and the list is shorter
+     Help         the short help line until Arrange is on, the keys for arranging while it is
+     Cache        shown only while arranging; it lists what is owned and not placed; Take out carries it, Enter sets it down, and the list is shorter
      Untaken      keys typed in a field elsewhere on the page are the field's, not the room's
      Read back    the layout saved is the layout read after a reload
      No console errors
@@ -77,6 +78,11 @@ async function run({ theme, reduced }) {
     await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150);
   };
   /* the Cache, first, while the room is as the house set it, so a hammock has somewhere to go; then a reload puts the gorilla back at the door */
+  chk(await p.isHidden("[data-world-cache]"), "cache: the Cache button shows only while arranging");
+  const shortHelp = await p.textContent("#qworld-help");
+  await p.click("[data-world-arrange]"); await p.waitForTimeout(150);
+  const longHelp = await p.textContent("#qworld-help");
+  chk(/^Arrow keys or WASD walk\. Escape leaves the room\.$/.test(shortHelp) && /E picks up/.test(longHelp), "help: the short line until Arrange is on, the keys for arranging while it is", `${shortHelp} | ${longHelp}`);
   await p.click("[data-world-cache]"); await p.waitForTimeout(300);
   const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
   const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);

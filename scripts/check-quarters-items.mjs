@@ -32,9 +32,12 @@
         with reduced motion; (d) it draws in light and in dark, about as
         much of it in each.
      E. The note that something was placed is said to a screen reader
-        (politely) and shown as a toast with the scene, not above it; a
-        place's choices open beside its spot and stay inside the scene at
-        every width from 640 to 1600 px.
+        (politely) and shown as a toast with the scene, not above it; an
+        outside place's choices open beside its spot and stay inside the
+        scene at every width from 640 to 1600 px. Dropped (December 9, 2026):
+        the same for the inside's places, which were the SVG grid's spots;
+        the room on its canvas has none, and a place's choices open from
+        its row in List view as a sheet.
    A contact sheet of every thing, light and dark side by side and named,
    goes to $QUARTERS_ITEMS_LOGS (default ../gt-qitems-logs, beside this
    checkout), for a person to look over by eye.
@@ -552,8 +555,9 @@ if (!B || !built) {
     const { ctx, p } = await open({ theme: "light", reduced: true, width: 1280 });
     await state(p, { kind: "field", step: 2, own: ["desk-mug", "lib-ladder"], places: {} });
     await view(p, "inside");
-    await p.waitForSelector('[data-quarters-room] .hgrid__hit[data-place="desk"]', { timeout: 15000 }).catch(() => {});
-    await p.evaluate(() => document.querySelector('.hgrid__hit[data-place="desk"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
+    await p.waitForFunction(() => { const e = document.querySelector("[data-quarters-room] .qworld"); return !!(e && e.dataset.worldDrawn != null); }, null, { timeout: 15000 }).catch(() => {});
+    /* the desk's sheet, opened by its List view row's own handler while the room is in view, so the note lands with the scene */
+    await p.evaluate(() => document.querySelector('[data-quarters-places] [data-place="desk"]').dispatchEvent(new MouseEvent("click", { bubbles: true })));
     await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
     await p.locator('#quarters-sheet label.qcard:has(input[value="desk-mug"])').click();
     await p.waitForTimeout(120);
@@ -571,18 +575,16 @@ if (!B || !built) {
     for (const width of [640, 800, 1024, 1280, 1600]) {
       const { ctx, p } = await open({ theme: "light", reduced: true, width });
       await state(p, { kind: "field", step: 5, own: ["lib-ladder", "wall-clock"], places: {} });
-      for (const v of ["inside", "outside"]) {
+      /* outside only: the room inside has no spots for a popover to open beside (see the top of this file) */
+      for (const v of ["outside"]) {
         await view(p, v);
-        const spot = v === "inside" ? ".hgrid__hit" : ".qspot";
-        if (v === "inside") await p.waitForSelector("[data-quarters-room] .hgrid__hit", { timeout: 15000 }).catch(() => {});
+        const spot = ".qspot";
         const ids = await p.evaluate(({ v, spot }) => [...document.querySelectorAll(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} ${spot}[data-place]`)].map((b) => b.dataset.place), { v, spot });
         for (const pl of ids) {
-          /* in the house a place of another room is out of the picture until the grid frames its room, which focusing it does */
-          if (v === "inside") { await p.evaluate((pl) => document.querySelector(`.hgrid__hit[data-place="${pl}"]`).focus(), pl); await p.waitForTimeout(800); }
           await p.evaluate(({ v, pl, spot }) => document.querySelector(`${v === "inside" ? "[data-quarters-room]" : "[data-quarters-outside]"} ${spot}[data-place="${pl}"]`).dispatchEvent(new MouseEvent("click", { bubbles: true })), { v, pl, spot });
           await p.waitForSelector("#quarters-sheet[open]", { timeout: 3000 }).catch(() => {});
           /* the house draws its sheet's place in two frames (the popover is placed again once its choices are in) */
-          await p.waitForTimeout(v === "inside" ? 300 : 60);
+          await p.waitForTimeout(60);
           const r = await p.evaluate(() => {
             const d = document.getElementById("quarters-sheet"), s = document.querySelector("[data-quarters-scene]").getBoundingClientRect(), b = d.getBoundingClientRect();
             const box = { l: Math.max(s.left, 0), r: Math.min(s.right, innerWidth), t: Math.max(s.top, 0), b: Math.min(s.bottom, innerHeight) };
@@ -596,7 +598,7 @@ if (!B || !built) {
       }
       await ctx.close();
     }
-    chk(!out.length, "every place's choices open beside its spot and stay inside the scene, 640 to 1600 px", out.join("; "));
+    chk(!out.length, "every outside place's choices open beside its spot and stay inside the scene, 640 to 1600 px", out.join("; "));
   }
   chk(!errors.length, "no page or console error", [...new Set(errors)].slice(0, 6).join(" | "));
   await browser.close();

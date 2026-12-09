@@ -82,6 +82,32 @@ const layerAt = (n, w, h) => {
   return c;
 };
 
+/* A light's glow or a lamp's pool: a radial gradient from the light's color, at its own alpha, in the middle of the shape to
+   fully clear at its edge, stretched to the shape's box (an ellipse on the floor or the wall), as a glow is seen. false when the
+   shape has no points to measure, and it is then painted flat. */
+const GLOW_FILL = /^var\(--(?:q-lamp-pool|vb-glow)\)$/;
+function glowFill(x, e, p, c) {
+  if (!c || isClear(c)) return true;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  for (const q of e.subs) { if (!q.pts) return false; for (const [px, py] of q.pts) { if (px < x0) x0 = px; if (px > x1) x1 = px; if (py < y0) y0 = py; if (py > y1) y1 = py; } }
+  const rx = (x1 - x0) / 2, ry = (y1 - y0) / 2;
+  if (!(rx > 0 && ry > 0)) return false;
+  const cx = x0 + rx, cy = y0 + ry, sy = ry / rx;
+  const g = x.createRadialGradient(0, 0, 0, 0, 0, rx);
+  g.addColorStop(0, c); g.addColorStop(0.45, mixClear(c, 0.6)); g.addColorStop(1, clearOf(c));
+  const back = new DOMMatrix([1, 0, 0, 1 / sy, -cx, -cy / sy]);
+  const q = new Path2D(); q.addPath(p, back);
+  x.save(); x.translate(cx, cy); x.scale(1, sy); x.fillStyle = g; x.fill(q); x.restore();
+  return true;
+}
+/* a color at a share of its own alpha */
+function mixClear(c, share) {
+  const m = /^rgba?\(([^)]+)\)$/.exec(c.replace(/\s+/g, ""));
+  if (!m) return c;
+  const v = m[1].split(","), a = v.length > 3 ? Number(v[3]) : 1;
+  return `rgba(${v[0]},${v[1]},${v[2]},${(a * share).toFixed(3)})`;
+}
+
 /* Paint a decoded list. opts:
      color(paint)   a CSS color for var(--name) (the page's resolved tokens); null when it has none
      dpr            device pixels in a CSS pixel
@@ -193,7 +219,8 @@ export function paint(b, { color, dpr = 1, into = null, ring = 2, streaks = fals
     if (!shown(e)) continue;
     const p = pathOf(e);
     if (e.kind === "f") {
-      x.fillStyle = paintOf(e.fill, x, e); if (e.op) x.globalAlpha = e.op; x.fill(p); x.globalAlpha = 1;
+      if (GLOW_FILL.test(e.fill) && glowFill(x, e, p, color(e.fill))) { /* painted as a glow */ }
+      else { x.fillStyle = paintOf(e.fill, x, e); if (e.op) x.globalAlpha = e.op; x.fill(p); x.globalAlpha = 1; }
       const st = e.stroke === null ? line : e.stroke;
       if (st !== "none") { x.strokeStyle = e.stroke === null ? line : paintOf(st, x); x.lineWidth = W.inner / k; x.stroke(p); }
     } else if (e.kind === "s") { x.fillStyle = paintOf(e.fill, x, e); x.fill(p); }

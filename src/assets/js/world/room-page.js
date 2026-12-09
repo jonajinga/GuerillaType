@@ -22,7 +22,7 @@
 
    Written fresh for the site. */
 
-import { openScene, fetchBaked } from "./scene.js";
+import { openScene, fetchBaked, framing } from "./scene.js";
 import { occupancy } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
@@ -73,8 +73,11 @@ export async function mountRoom(host, o0) {
 
   const st = { view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
   /* what the room has that the record has nothing for is left out of it (pictures.js leftOut) */
-  const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog, without = new Set(leftOut(o.state || null, o.step));
-  const cat = { ...baked, room: { ...baked.room, [o.step]: (baked.room[o.step] || []).filter((e) => !without.has(e.id)) } };
+  const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog;
+  /* the room's own things, less what the record has nothing for; worked out again when the record changes (a picture chosen) */
+  const cat = { ...baked, room: { ...baked.room } };
+  const roomFor = () => { const without = new Set(leftOut(o.state || null, o.step)); cat.room[o.step] = (baked.room[o.step] || []).filter((e) => !without.has(e.id)); };
+  roomFor();
   const nameOf = (id) => ((cat.things[id] || {}).name || "thing").replace(/^./, (c) => c.toLowerCase());
   const deskOf = (list) => list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
 
@@ -93,10 +96,46 @@ export async function mountRoom(host, o0) {
     return st.carry && st.carry.at ? [...list, st.carry.at] : list;
   };
 
+  const boxNow = () => [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || Math.min(innerHeight * 0.6, 760))];
+  /* ---- a reframe: the picture already painted is copied, and the copy moved and scaled to where the new camera puts the house,
+     a transform the compositor does alone; the room is painted at full detail once the move ends. Reduced motion jumps. ---- */
+  const GLIDE_MS = 600;
+  let ghost = null;
+  function glide(camera) {
+    const sc = st.scene;
+    if (!sc || reducedNow() || !canvas.width) return Promise.resolve();
+    const g = cat.grids[o.step], box = boxNow();
+    const f = framing({ grid: g, step: o.step, view: st.view, box, camera, walker: { x: st.w.x, y: st.w.y } });
+    const xs = g.rooms.flatMap((r) => [r.x0, r.x1]), ys = g.rooms.flatMap((r) => [r.y0, r.y1]);
+    const P = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
+    const a = P.map(([x, y]) => sc.screenOf(x, y)), b = P.map(([x, y]) => f.at(x, y));
+    const s = Math.hypot(b[1][0] - b[0][0], b[1][1] - b[0][1]) / Math.max(1e-6, Math.hypot(a[1][0] - a[0][0], a[1][1] - a[0][1]));
+    /* the canvas sits in the middle of the room's box (CSS above), so the new one's corner is known before it is made */
+    const ox = canvas.offsetLeft, oy = canvas.offsetTop, nx = (el.clientWidth - Math.min(f.vw, el.clientWidth)) / 2, ny = (el.clientHeight - f.vh) / 2;
+    const tx = nx + b[0][0] - s * a[0][0] - ox, ty = ny + b[0][1] - s * a[0][1] - oy;
+    if (ghost) ghost.remove();
+    ghost = document.createElement("canvas");
+    ghost.width = canvas.width; ghost.height = canvas.height;
+    ghost.getContext("2d").drawImage(canvas, 0, 0);
+    ghost.setAttribute("aria-hidden", "true");
+    Object.assign(ghost.style, { position: "absolute", left: `${ox}px`, top: `${oy}px`, width: canvas.style.width, height: canvas.style.height, transformOrigin: "0 0", willChange: "transform", pointerEvents: "none" });
+    el.append(ghost);
+    canvas.style.visibility = "hidden";
+    const gh = ghost;
+    return new Promise((done) => {
+      requestAnimationFrame(() => {
+        gh.style.transition = `transform ${GLIDE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)`;
+        gh.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
+        setTimeout(done, GLIDE_MS);
+      });
+    });
+  }
+  function unghost() { if (ghost) { ghost.remove(); ghost = null; } canvas.style.visibility = ""; }
+
   /* ---- the scene: opened again for a turn, a camera or a new step ---- */
   async function open() {
     /* the box the picture fills: the page's stage (taller than wide on a narrow screen, quarters.css) */
-    const box = [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || Math.min(innerHeight * 0.6, 760))];
+    const box = boxNow();
     const camera = st.camera ?? (box[0] < NARROW ? "room" : "house");
     if (!st.w) { const d = deskOf(st.layout.things), s = d ? spotOf(cat, cat.grids[o.step], d) : null; st.w = createWalker(s ? s.bb[0] + 0.25 : 1, s ? s.bb[4] + 0.3 : 1); if (!st.free(st.w.x, st.w.y)) placeWalker(); }
     const old = st.scene;
@@ -108,6 +147,8 @@ export async function mountRoom(host, o0) {
     /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn) */
     const sc = st.scene;
     sc.done.then(() => { if (st.scene === sc) el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); }, () => {});
+    el.dataset.worldTime = o.time === "dusk" || o.time === "night" ? o.time : "day";
+    if (st.keys) wake();
     el.setAttribute("aria-label", (typeof o.label === "function" ? o.label(st.layout.things.map((e) => e.id)) : o.label) || `Inside the ${o.name}`);
     return st.scene;
   }
@@ -220,6 +261,7 @@ export async function mountRoom(host, o0) {
   arrangeBtn.addEventListener("click", () => {
     st.arranging = !st.arranging;
     arrangeBtn.setAttribute("aria-pressed", String(st.arranging));
+    paintHelp();
     say(st.arranging ? "Arrange is on: press a thing to pick it up, and drag it to where it goes." : "Arrange is off.");
   });
 
@@ -304,15 +346,29 @@ export async function mountRoom(host, o0) {
       busy = true;
     } else st.scene.rest();
     if (st.scene.follow(dt, { reduced: reducedNow() })) busy = true;
+    /* a flame or a hung thing moving: a dozen frames a second is enough for it, while the room is on screen */
+    if (st.seen && !document.hidden && !reducedNow() && st.scene.moving) {
+      if (now - (st.animAt || 0) >= 80) { st.animAt = now; st.scene.animate(now / 1000); }
+      busy = true;
+    }
     if (busy) wake();
     else st.last = 0;
   }
   function wake() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
   el.addEventListener("keydown", () => wake());
+  /* the moving things run only while the room is on screen and the page is shown */
+  st.seen = true;
+  if (typeof IntersectionObserver === "function") { st.io = new IntersectionObserver((es) => { st.seen = es.some((x) => x.isIntersecting); if (st.seen) wake(); }); st.io.observe(el); }
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
   el.addEventListener("focus", () => { lookAround(); });
 
   readMine(); freeNow();
-  help.textContent = o.readOnly ? HELP_VISIT : HELP;
+  /* the short line until Arrange is on; the keys for arranging, and the Cache, only while arranging (plans/quiet.md) */
+  function paintHelp() {
+    help.textContent = st.arranging && !o.readOnly ? HELP : HELP_VISIT;
+    cacheBtn.hidden = !st.arranging;
+  }
+  paintHelp();
   tools.hidden = !!o.readOnly;
   await open();
   lookAround(); st.said = "";
@@ -328,6 +384,7 @@ export async function mountRoom(host, o0) {
     async update(next) {
       const stepChanged = next.step !== o.step || next.kind !== o.kind;
       o = { ...o, ...next };
+      roomFor();
       if (st.carry) putBack();
       readMine(); freeNow();
       if (stepChanged) { st.w = null; st.camera = null; }
@@ -336,12 +393,18 @@ export async function mountRoom(host, o0) {
     },
     async turn(dir) { st.view = (((st.view + (dir < 0 ? -1 : 1)) % 4) + 4) % 4; await open(); },
     /* the camera: a room's id fills the box with that room, "" shows the whole house, null the default for the width */
-    async frame(id) { st.camera = id === "" ? "house" : id; await open(); },
+    async frame(id) {
+      const camera = id === "" ? "house" : id, mine = (st.framing = {});
+      await glide(camera);
+      if (st.framing !== mine) return;
+      st.camera = camera;
+      try { await open(); } finally { if (st.framing === mine) unghost(); }
+    },
     roomList: () => cat.grids[o.step].rooms.map((r) => ({ id: r.id, name: r.name })),
     /* the room the camera shows: one chosen, or on a narrow screen the walker's; "" for the whole house */
     cameraRoom: () => (st.camera === "house" ? "" : st.camera || (st.scene && st.scene.follows ? st.scene.walkerRoom() || "" : "")),
     focus: () => el.focus(),
-    destroy() { st.alive = false; st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
+    destroy() { st.alive = false; if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
     said: () => live.textContent,
     nearestFree: (id) => nearestFree(st.room, cat, cat.grids[o.step], { id, ...(cat.defaults[o.step][id] || {}) }),
   };

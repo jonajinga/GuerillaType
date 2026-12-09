@@ -73,6 +73,7 @@ export async function bake(dir) {
   const { KIND_INSIDE, KIND_IDS, ROOM_TOKENS } = await A("iso/house.js");
   const { roomsOf, originOf, houseFrame, TENT_ROOM } = await A("iso/camera.js");
   const { VARS } = await A("art/kit.js");
+  const MOTION_OF = new Map((await A("art/items.js")).ITEMS.filter((x) => x.motion).map((x) => [x.id, x.motion]));
   const G = await import(new URL("../src/assets/js/world/grid.js", import.meta.url).href);
 
   const S = 32, SQ = G.SQ, t0 = Date.now();
@@ -130,6 +131,11 @@ export async function bake(dir) {
          bookcase, the desk lamp lit (world/pictures.js); the baked drawing stands until then */
       if (STATEFUL.has(id)) e.state = true;
       if (LIGHTS.has(id)) e.lit = true;
+      /* how it moves on the canvas (scene.js): a flame flickers, a thing hung on a wall or a window sways; by the iso art's own
+         motion, or else the shop's item, as the house's CSS moved them */
+      const mo = spec.motion || (MOTION_OF.get(id) || "");
+      if (mo === "flicker" || mo === "twinkle") e.motion = "flicker";
+      else if (mo === "sway" && (on === "wall" || on === "window")) e.motion = "sway";
       if (on === "wall" || on === "window") { e.span = Math.ceil(wd[0] / SQ - 1e-6); e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000]; }
       things[id] = e;
     } catch (err) { failed.push([id, String(err && err.message || err).slice(0, 160)]); }

@@ -18,6 +18,8 @@
 .qscene__stage{position:relative;width:100%;aspect-ratio:8/5;border-radius:var(--radius);overflow:hidden;background:var(--bg-1);isolation:isolate}
 /* inside on a narrow screen, the room you walk in is taller than wide, and its camera follows the gorilla (world/room-page.js) */
 @media (max-width:699px){.qscene[data-view="inside"] .qscene__stage{aspect-ratio:3/4}}
+/* the stage changes shape at once, never by a transition (the site's reduced-motion rule shortens transitions to .01ms, which still runs one) */
+.qscene__stage{transition-property:none}
 .qscene__view{position:absolute;inset:0;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .qscene__view:focus{outline:none}
 .qscene__art{position:absolute;inset:0;line-height:0}
