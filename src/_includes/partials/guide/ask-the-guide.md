@@ -1,4 +1,4 @@
-## Ask the guide
+### Ask the guide
 
 The round button with the gorilla, at the bottom right of every page, opens a box where you can ask how something on this site works. Type a question in your own words and press Ask. A short answer comes back with links to the pages it came from, so you can check it.
 
