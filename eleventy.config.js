@@ -252,6 +252,7 @@ const CSS_ORDER = [
   "pages/profile.css",
   "pages/quarters-art.css",
   "pages/quarters.css",
+  "pages/world.css",
   /* The Pay book and the Service book (release 349). */
   "pages/books.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
@@ -302,6 +303,8 @@ const PAGE_BUNDLES = {
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
   profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  /* A page that is the whole window (layouts/world.njk, phase 3a of plans/world-town.md): a public profile's sheet, and its own. */
+  world: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css", "pages/world.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -418,6 +421,7 @@ const PAGE_CSS_RULES = [
   // An open duel (release 97), with the You pages' rows.
   [/^\/d\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
+  [/^\/you\/quarters\/$/, "world"],
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],
   [/^\/you\/(pay|service)\/$/, "books"],

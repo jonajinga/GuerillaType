@@ -211,6 +211,12 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     const live = !!(svg && svg.querySelector("[data-sky]"));
     layer.hidden = !live;
     if (!svg) return;
+    /* the window is not the drawing's shape (pages/world.css): what lies beside or above and below the drawing is its own sky, so
+       a drawing with a sky of its own gives it as the colors the page fills the rest with */
+    if (!live) {
+      const own = getComputedStyle(svg.querySelector("g.ox") || svg).getPropertyValue("--vb-campSky").trim();
+      if (/^#[0-9a-f]{6}$/i.test(own)) { outView.style.setProperty("--q-sky", own); outView.style.setProperty("--q-sky-low", own); } else { outView.style.removeProperty("--q-sky"); outView.style.removeProperty("--q-sky-low"); }
+    }
     if (live) {
       svg.style.setProperty("--vb-campSky", "transparent");
       svg.style.setProperty("--vb-campSky-hi", paperMix(st.cloud, st.night > 0.5 ? 12 : 22));
@@ -247,7 +253,9 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
   function paintLayer(first) {
     const smooth = !first && !reducedNow() && !fixed;
     layer.classList.toggle("is-gliding", smooth);
-    layer.style.background = `linear-gradient(180deg, ${paperMix(st.top, st.night > 0.5 ? 8 : 18)} 0%, ${paperMix(st.low, st.night > 0.5 ? 10 : 20)} 82%)`;
+    const topC = paperMix(st.top, st.night > 0.5 ? 8 : 18), lowC = paperMix(st.low, st.night > 0.5 ? 10 : 20);
+    layer.style.background = `linear-gradient(180deg, ${topC} 0%, ${lowC} 82%)`;
+    if (!layer.hidden) { outView.style.setProperty("--q-sky", topC); outView.style.setProperty("--q-sky-low", lowC); }
     starsEl.style.opacity = Math.pow(st.night, 1.6).toFixed(3);
     /* By day the stars are out of sight, so they rest. */
     layer.classList.toggle("is-day", st.night < 0.03);

@@ -1,6 +1,6 @@
 ---js
 {
-  layout: "layouts/base.njk",
+  layout: "layouts/world.njk",
   title: "Your quarters",
   description: "A place of your own that grows in five steps as you practice, furnished with things you buy with GuerillaCoin.",
   pageSlug: "you-quarters",
@@ -24,16 +24,20 @@
     approved drawings' own code (assets/js/quarters/art) and places its
     buttons from quarters/spots.js. -#}
 {% import "partials/you/macros.njk" as you %}
-{% import "partials/apple.njk" as apple %}
-<div class="you-page quarters-page" data-quarters>
-  {% call apple.title("Your quarters", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, cls: "quarters-title", info: { label: "How quarters work", guide: "guerillacoin", opens: "quarters-help" } }) -%}
-    <button type="button" class="btn btn--small quarters-listview" aria-pressed="false" data-quarters-listview>List view</button>
-  {%- endcall %}
-  <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
-  <p id="account-status" class="you-notice" role="status" hidden></p>
+<div class="quarters-page" data-quarters>
+  <h1 class="visually-hidden" id="you-title" tabindex="-1">Your quarters</h1>
+  <p id="account-error" class="you-notice qnotice" data-kind="error" role="alert" hidden></p>
+  <p id="account-status" class="you-notice qnotice" role="status" hidden></p>
   <p class="visually-hidden" id="quarters-status" role="status" aria-live="polite"></p>
 
-  <div class="qscene" data-quarters-scene data-view="outside">
+  {#- The stage is the whole window (plans/world-town.md, section 5): the
+      outside fitted whole and centered on its ground, the inside covering
+      it. Its controls float over it as real buttons, outside the room's
+      own element (the room is the only role="application"). -#}
+  {#- Leave is first after the skip link, then the stage, then the rest of the controls (plans/world-town.md, "Focus and screen
+      readers"). It floats at the top left; the bar leaves room for it. -#}
+  <a class="btn btn--small qbar__leave" href="/menu/you/" data-quarters-leave>{% inlineSvg "chevron-left" %}<span>Leave</span></a>
+  <div class="qscene" id="stage" tabindex="-1" data-quarters-scene data-view="outside">
     <div class="qscene__stage">
       <div class="qscene__view qscene__view--outside qart" data-quarters-outside role="group" aria-label="Outside" tabindex="-1">
         <div class="qscene__art" data-quarters-outside-art></div>
@@ -43,15 +47,37 @@
         <div class="qscene__art" data-quarters-art></div>
         <div class="qscene__spots" data-quarters-spots></div>
       </div>
-      {#- The note of what just happened, shown as the site's toast with the
-          scene; the words are said by #quarters-status above. -#}
-      <p class="toast qscene__toast" data-quarters-toast aria-hidden="true" hidden><svg class="icon toast__mark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg><span class="toast__text"></span></p>
     </div>
-    <div class="qscene__bar">
+  </div>
+
+  <div class="qbar" data-quarters-bar>
+    <div class="qbar__top">
       <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>
-      <p class="qscene__step" data-quarters-step>Your quarters</p>
-      <div class="qscene__tools" data-quarters-tools></div>
-      <button type="button" class="btn btn--small qscene__spots-btn" aria-pressed="false" data-quarters-spots-toggle>{% inlineSvg "eye-off" %}<span>Hide spots</span></button>
+      <div class="menu-anchor qbar__more">
+        <button type="button" class="btn btn--small" id="quarters-more" aria-expanded="false" aria-controls="quarters-more-menu" aria-haspopup="true">{% inlineSvg "ellipsis" %}<span>More</span></button>
+        <div class="more-menu qmenu" id="quarters-more-menu" role="group" aria-label="More" hidden data-quarters-more-menu>
+          <div class="qmenu__group" data-quarters-tools></div>
+          <div class="qmenu__group" data-quarters-menu-room-rows></div>
+          <button type="button" class="more-menu__item" data-quarters-look-open hidden>Look around</button>
+          <button type="button" class="more-menu__item" data-quarters-room-open hidden aria-haspopup="true"><span data-quarters-room-name>Room: Whole house</span></button>
+          <button type="button" class="more-menu__item" data-quarters-turn="-1" aria-label="Turn left" hidden>Turn left</button>
+          <button type="button" class="more-menu__item" data-quarters-turn="1" aria-label="Turn right" hidden>Turn right</button>
+          <button type="button" class="more-menu__item" aria-pressed="false" data-quarters-spots-toggle><span class="more-menu__label">Hide spots</span><span class="more-menu__check" aria-hidden="true">{% inlineSvg "check" %}</span></button>
+          <button type="button" class="more-menu__item" aria-pressed="false" data-quarters-listview><span class="more-menu__label">List view</span><span class="more-menu__check" aria-hidden="true">{% inlineSvg "check" %}</span></button>
+          <button type="button" class="more-menu__item" data-opens="quarters-help" aria-haspopup="dialog">How quarters work</button>
+          <button type="button" class="more-menu__item" data-quarters-fullscreen hidden>Full screen</button>
+        </div>
+        <div class="more-menu qmenu qmenu--pick" id="quarters-pick" role="group" aria-label="Look around" hidden data-quarters-pick></div>
+      </div>
+    </div>
+    <div class="qbar__info">
+      <p class="qscene__step qbar__step" data-quarters-step>Your quarters</p>
+      <p class="qbar__coins" data-quarters-coins><span data-quarters-balance>0 GuerillaCoin</span></p>
+    </div>
+    <div class="qbar__foot">
+      <div class="qbar__carry" data-quarters-carry></div>
+      <p class="qscene__describe qbar__describe" id="quarters-describe" hidden></p>
+      <p class="qcaption" data-quarters-caption aria-hidden="true"></p>
     </div>
   </div>
 

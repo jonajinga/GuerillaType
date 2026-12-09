@@ -39,6 +39,7 @@ import { localDayIso } from "../util/format.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
 import { wireOpens } from "../util/opens.js";
+import { menuButton } from "../util/menu-button.js";
 import { PLACE_FROM, PET_FROM, FIXED_FROM, finishThumb, calendarName, readingLine } from "../quarters/art/room.js";
 import { framePreview } from "../quarters/art/frames.js";
 import { atTier, keyed, VARS } from "../quarters/art/kit.js";
@@ -52,26 +53,23 @@ wireOpens();
 const root = document.querySelector("[data-quarters]");
 const q = (sel) => root.querySelector(sel);
 const n = (v) => Number(v).toLocaleString("en-US");
-/* What just happened (a thing placed, a step built): said politely to a
-   screen reader, and shown for a moment as a toast with the scene, in
-   the site's toast pattern (components/toast.css), so the words appear
-   where the change is, not above the page (the owner, November 30,
-   2026). In List view the scene is hidden, so the toast stands at the
-   foot of the window, as the site's own does. */
+/* What just happened (a thing placed, a step built, where the gorilla is): said politely to a screen reader (the live region
+   #quarters-status, and the room's own), and shown as one line at the foot of the window, the caption, for a few seconds
+   (plans/world-town.md, section 5). The caption is for the eye alone, so a screen reader hears each thing once. It wraps and
+   is never cut off. */
 const status = document.getElementById("quarters-status");
-const toastEl = document.querySelector("[data-quarters-toast]");
-let toastT = 0;
+const captionEl = document.querySelector("[data-quarters-caption]");
+let captionT = 0;
+const caption = (t) => {
+  if (!captionEl) return;
+  captionEl.textContent = t || "";
+  clearTimeout(captionT);
+  if (t) captionT = setTimeout(() => { captionEl.textContent = ""; }, 7000);
+};
 const say = (t) => {
   status.textContent = "";
   status.textContent = t;
-  if (!toastEl || !t) return;
-  const host = root.classList.contains("is-list") ? root : q(".qscene__stage");
-  if (toastEl.parentElement !== host) host.append(toastEl);
-  toastEl.querySelector(".toast__text").textContent = t;
-  toastEl.hidden = false;
-  requestAnimationFrame(() => { toastEl.dataset.show = "true"; });
-  clearTimeout(toastT);
-  toastT = setTimeout(() => { toastEl.dataset.show = "false"; setTimeout(() => { if (toastEl.dataset.show !== "true") toastEl.hidden = true; }, 240); }, 2800);
+  caption(t);
 };
 
 /* With accounts, once the Trading Post keeps this account's coins, they
@@ -160,7 +158,7 @@ const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-r
 /* Where each spot's name goes (the tag's CSS is in quarters.css): for each spot the placement that covers the fewest other dots and
    stays in the stage; the sizes are the stage's own, or 350 px wide where it is not yet laid out. */
 function tagPlan(geo, of, stage, textOf) {
-  const W = (stage && stage.clientWidth) || 350, k = W / of.w, dots = geo.spots.map((s) => ({ id: s.id, x: s.cx * k, y: s.cy * k, bw: Math.max(44, s.w * k), bh: Math.max(44, s.h * k) }));
+  const W = (stage && stage.width) || 350, k = W / of.w, dots = geo.spots.map((s) => ({ id: s.id, x: s.cx * k, y: s.cy * k, bw: Math.max(44, s.w * k), bh: Math.max(44, s.h * k) }));
   if (geo.scaffold) dots.push({ id: "next", x: (geo.scaffold.x + geo.scaffold.w / 2) * k, y: (geo.scaffold.y + geo.scaffold.h / 2) * k, bw: 44, bh: 44 });
   const cost = (r, self) => dots.filter((d) => d.id !== self && d.x + 8 > r[0] && d.x - 8 < r[2] && d.y + 8 > r[1] && d.y - 8 < r[3]).length * 100 + Math.max(0, -r[0]) + Math.max(0, r[2] - W);
   const out = {};
@@ -196,6 +194,11 @@ function spotHtml(sp, of, label, attrs, cls = "", at = null) {
   const edge = at ? (at.edge ? ` data-edge="${at.edge}"` : "") : sp.cx / of.w < 0.22 ? " data-edge=\"l\"" : sp.cx / of.w > 0.78 ? " data-edge=\"r\"" : "";
   const up = at ? (at.up ? " data-up" : "") : sp.cy / of.h > 0.8 ? " data-up" : "";
   return `<button type="button" class="qspot${cls}" style="--x:${pct(sp.cx, of.w)};--y:${pct(sp.cy, of.h)};--w:${pct(sp.w, of.w)};--h:${pct(sp.h, of.h)}" data-cx="${sp.cx}" data-cy="${sp.cy}" data-spot="${htmlEscape(sp.id)}"${edge}${up} ${attrs}><span class="qspot__tag">${htmlEscape(label)}</span></button>`;
+}
+/* The width the outside's drawing has in the window: fitted whole, as wide as the window or as tall as it allows (world.css) */
+function stageFit(of) {
+  const st = q(".qscene__stage"), w = st ? st.clientWidth : 0, h = st ? st.clientHeight : 0;
+  return { width: w && h ? Math.min(w, h * of.w / of.h) : 0 };
 }
 /* Keep the focus on the spot it was on when the spots are drawn again. */
 function redraw(box, html) {
@@ -247,78 +250,112 @@ const glowHex = (id) => {
 };
 /* The inside is a room you walk in (plans/world.md, phase 2): world/room-page.js puts it on a canvas, with Arrange and the
    Cache. Its code comes in through import() alone, when the inside is first opened. The turns and the Room menu stay here. */
-const iso = { view: 0, framed: undefined, ui: null, room: null, mounting: null, args: null, tools: null };
-const loadIso = () => (isoLoading ||= Promise.all([import("../world/room-page.js"), import("../util/menu-button.js")]).then(([R, M]) => {
-  isoM = { R, M };
+const iso = { view: 0, framed: undefined, ui: null, room: null, mounting: null, args: null };
+const loadIso = () => (isoLoading ||= import("../world/room-page.js").then((R) => {
+  isoM = { R };
   buildIsoUi();
 }));
-const ISO_CSS = ".qiso{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2)}.qiso[hidden]{display:none}.qiso .btn{min-height:44px;white-space:normal;text-align:left}.qiso .btn .icon{width:18px;height:18px;flex:none}.qiso__turn{display:flex;flex-wrap:wrap;gap:var(--space-2)}"
-  + ".qiso__room{position:relative;display:inline-flex}.qscene__describe{margin:var(--space-3) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}"
-  + ".qiso .more-menu__item[data-quarters-describe-btn]{margin-top:var(--space-1);border-top:1px solid var(--rule-soft);border-radius:0 0 var(--radius-sm, 6px) var(--radius-sm, 6px)}"
-  /* On a phone the controls sit in two rows: the step's name above them, then Step outside and the two turns, then the Room menu and Hide spots.
-     The box lets its parts join the bar's own wrap, and the turns say Left and Right (their names stay Turn left and Turn right). */
-  + "@media (max-width:520px){.qscene__bar:has(.qiso:not([hidden])) .qscene__step{order:-1;flex:1 1 100%}.qscene__bar:has(.qiso:not([hidden])) .qiso{display:contents}"
-  + ".qiso__turn{flex-wrap:nowrap}.qiso__word{display:none}.qiso__dir{text-transform:capitalize}}";
 /* light or dark, by the paper of the drawings (the test sky.js makes) */
 const isoMode = () => { const v = getComputedStyle(inView).getPropertyValue("--vb-paper").trim(); return /^#[0-9a-f]{6}$/i.test(v) && [1, 3, 5].reduce((a, i) => a + parseInt(v.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light"; };
 const roomNameNow = () => { const id = iso.room ? iso.room.cameraRoom() : "", r = id && iso.room.roomList().find((x) => x.id === id); return r ? r.name : "Whole house"; };
+
+/* ---- the controls over the stage (plans/world-town.md, section 5) ----
+   Leave, the coins, the step's name, Step outside and More are in the page (you-quarters.njk); More holds the rest. What
+   the room has to say about itself (Arrange, the turns, Look around, the room) waits until its code is here. */
+const moreBtn = q("#quarters-more"), moreMenu = q("#quarters-more-menu"), pick = q("[data-quarters-pick]");
+const leaveEl = q("[data-quarters-leave]"), describeEl = q("#quarters-describe");
+const insideRows = () => [...moreMenu.querySelectorAll("[data-quarters-look-open], [data-quarters-room-open], [data-quarters-turn]")];
+const menuRoomRows = q("[data-quarters-menu-room-rows]"), carryBox = q("[data-quarters-carry]");
+menuButton(moreBtn, moreMenu, { onOpen: () => closePick({ focus: false }) });
+/* the rows that belong to the inside, shown once the room is here; the outside's rows (Kind, Style, Hide spots) the other way */
+function syncMore() {
+  const inside = view === "inside", ready = inside && !!iso.room;
+  for (const r of insideRows()) r.hidden = !ready;
+  menuRoomRows.hidden = !ready;
+  const sb = q("[data-quarters-spots-toggle]");
+  if (sb) sb.hidden = inside;
+  q("[data-quarters-tools]").hidden = inside;
+}
+/* a small menu beside More: the things in the room (Look around), or the rooms (the camera). It is a menu of its own, so Escape
+   closes it and gives the focus back to what opened it (More, or the room when L was pressed). */
+let pickFrom = null;
+function closePick({ focus = true } = {}) {
+  if (pick.hidden) return;
+  const had = pick.contains(document.activeElement);
+  pick.hidden = true;
+  if (focus && had && pickFrom && pickFrom.isConnected) pickFrom.focus({ preventScroll: true });
+}
+function openPick(kind, from) {
+  if (!iso.room) return;
+  pickFrom = from || { focus: () => iso.room.focus(), isConnected: true };
+  const rows = [];
+  if (kind === "look") {
+    pick.setAttribute("aria-label", "Look around");
+    const list = iso.room.look();
+    if (!list.length) rows.push(`<p class="qmenu__none">Nothing in this room.</p>`);
+    for (const it of list) rows.push(`<button type="button" class="more-menu__item" data-look-key="${htmlEscape(String(it.key))}">${htmlEscape(`${it.name}, ${it.where}`)}</button>`);
+  } else {
+    pick.setAttribute("aria-label", "Room");
+    for (const [id, nm] of [["", "Whole house"], ...iso.room.roomList().map((r) => [r.id, r.name])]) {
+      rows.push(`<button type="button" class="more-menu__item" data-room-id="${htmlEscape(id)}"${(iso.framed || "") === id ? ' aria-current="true"' : ""}>${htmlEscape(nm)}</button>`);
+    }
+    rows.push(`<button type="button" class="more-menu__item" aria-expanded="${describeEl.hidden ? "false" : "true"}" aria-controls="quarters-describe" data-quarters-describe-btn>Describe the room</button>`);
+  }
+  pick.dataset.pick = kind;
+  pick.innerHTML = rows.join("");
+  pick.hidden = false;
+  const first = pick.querySelector(".more-menu__item");
+  if (first) first.focus({ preventScroll: true });
+  else pick.setAttribute("tabindex", "-1"), pick.focus({ preventScroll: true });
+}
+pick.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closePick(); return; }
+  if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
+  const list = [...pick.querySelectorAll(".more-menu__item")], i = list.indexOf(document.activeElement);
+  if (i < 0) return;
+  e.preventDefault();
+  list[(i + (e.key === "ArrowDown" ? 1 : list.length - 1)) % list.length].focus({ preventScroll: true });
+});
+pick.addEventListener("click", (e) => {
+  const look = e.target.closest("[data-look-key]"), r = e.target.closest("[data-room-id]"), d = e.target.closest("[data-quarters-describe-btn]");
+  if (look) { const key = look.dataset.lookKey; closePick({ focus: false }); iso.room.focus(); iso.room.lookTo(key); return; }
+  if (r) { closePick(); frameRoom(r.dataset.roomId); return; }
+  if (d) { describeEl.hidden = !describeEl.hidden; d.setAttribute("aria-expanded", describeEl.hidden ? "false" : "true"); }
+});
+document.addEventListener("pointerdown", (e) => { if (!pick.hidden && !pick.contains(e.target)) closePick({ focus: false }); }, true);
+pick.addEventListener("focusout", (e) => { if (e.relatedTarget && !pick.contains(e.relatedTarget)) closePick({ focus: false }); });
+moreMenu.addEventListener("click", (e) => {
+  const t = e.target.closest("[data-quarters-turn]");
+  if (t) { turnBy(Number(t.dataset.quartersTurn)); return; }
+  if (e.target.closest("[data-quarters-look-open]")) { openPick("look", moreBtn); return; }
+  if (e.target.closest("[data-quarters-room-open]")) openPick("room", moreBtn);
+});
+/* Full screen, only where the browser offers it: one row of More, not the way the page fills the window */
+{
+  const fs = q("[data-quarters-fullscreen]");
+  if (fs && document.fullscreenEnabled) {
+    fs.hidden = false;
+    const paintFs = () => { fs.textContent = document.fullscreenElement ? "Exit full screen" : "Full screen"; };
+    fs.addEventListener("click", () => { (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()).catch(() => {}); });
+    document.addEventListener("fullscreenchange", paintFs);
+  }
+}
+/* Leave goes back to the page the person came from on this site, or else to You */
+{
+  let from = "";
+  const mine = (u) => (u.origin === location.origin && u.pathname !== location.pathname ? u.pathname + u.search + u.hash : "");
+  try { if (document.referrer) from = mine(new URL(document.referrer)); } catch {}
+  try { if (from) sessionStorage.setItem("tt:world-from", from); else from = sessionStorage.getItem("tt:world-from") || ""; } catch {}
+  if (/^\/(?!\/)/.test(from)) leaveEl.setAttribute("href", from);
+}
 function buildIsoUi() {
   if (iso.ui) return;
-  const style = document.createElement("style");
-  style.textContent = ISO_CSS;
-  document.head.append(style);
-  const box = document.createElement("div");
-  box.className = "qiso";
-  box.setAttribute("data-quarters-turn-box", "");
-  box.hidden = view !== "inside";
-  /* The two turns are one group with one Tab stop (a roving tabindex, as the grid is): Left and Right move between them. */
-  box.innerHTML = `<div class="qiso__turn" role="group" aria-label="Turn" data-calm-grid><button type="button" class="btn btn--small" tabindex="0" data-quarters-turn="-1" aria-label="Turn left">${icon("rotate-ccw")}<span><span class="qiso__word">Turn </span><span class="qiso__dir">left</span></span></button>`
-    + `<button type="button" class="btn btn--small" tabindex="-1" data-quarters-turn="1" aria-label="Turn right">${icon("rotate-cw")}<span><span class="qiso__word">Turn </span><span class="qiso__dir">right</span></span></button></div>`
-    + `<div class="menu-anchor qiso__room"><button type="button" class="btn btn--small" id="quarters-room-btn" aria-expanded="false" aria-controls="quarters-room-menu" data-quarters-room-btn><span data-quarters-room-name>Room: Whole house</span>${icon("chevron-down")}</button>`
-    + `<div class="more-menu" id="quarters-room-menu" role="group" aria-label="Room" hidden data-quarters-room-menu></div></div>`;
-  const bar = q(".qscene__bar");
-  bar.insertBefore(box, spotsBtn && spotsBtn.parentElement === bar ? spotsBtn : null);
-  const text = document.createElement("p");
-  text.id = "quarters-describe";
-  text.className = "qscene__describe";
-  text.hidden = true;
-  bar.after(text);
-  const btn = box.querySelector("[data-quarters-room-btn]"), menu = box.querySelector("[data-quarters-room-menu]");
-  isoM.M.menuButton(btn, menu);
-  /* the room's Arrange and Cache buttons sit with the turns and the Room menu */
-  iso.tools = box;
-  const turns = [...box.querySelectorAll("[data-quarters-turn]")];
-  const rove = (to) => { for (const t of turns) t.tabIndex = t === to ? 0 : -1; };
-  box.querySelector(".qiso__turn").addEventListener("keydown", (e) => {
-    const i = turns.indexOf(e.target), to = e.key === "ArrowRight" ? turns[Math.min(1, i + 1)] : e.key === "ArrowLeft" ? turns[Math.max(0, i - 1)] : e.key === "Home" ? turns[0] : e.key === "End" ? turns[1] : null;
-    if (i < 0 || !to) return;
-    e.preventDefault();
-    rove(to);
-    to.focus();
-  });
-  box.querySelector(".qiso__turn").addEventListener("focusin", (e) => { if (turns.includes(e.target)) rove(e.target); });
-  box.addEventListener("click", (e) => {
-    const t = e.target.closest("[data-quarters-turn]");
-    if (t) { turnBy(Number(t.dataset.quartersTurn)); return; }
-    const r = e.target.closest("[data-room-id]");
-    if (r) { frameRoom(r.dataset.roomId, true); return; }
-    const d = e.target.closest("[data-quarters-describe-btn]");
-    if (d) {
-      text.hidden = !text.hidden;
-      d.setAttribute("aria-expanded", text.hidden ? "false" : "true");
-    }
-  });
-  iso.ui = { box, btn, menu, text };
+  iso.ui = { more: moreBtn };
 }
-/* the room menu, Whole house first, and its button's name */
+/* the room's name on its row of More, as the camera has it */
 function isoRooms() {
-  const u = iso.ui;
-  if (!u || !iso.room) return;
-  u.btn.querySelector("[data-quarters-room-name]").textContent = `Room: ${roomNameNow()}`;
-  const rows = [["", "Whole house"], ...iso.room.roomList().map((r) => [r.id, r.name])];
-  /* Describe the room is the last row: it shows the paragraph under the bar, and stays one row of the menu, so the first screen holds one control less */
-  u.menu.innerHTML = rows.map(([id, nm]) => `<button type="button" class="more-menu__item" data-room-id="${htmlEscape(id)}"${(iso.framed || "") === id ? ' aria-current="true"' : ""}>${htmlEscape(nm)}</button>`).join("")
-    + `<button type="button" class="more-menu__item" aria-expanded="${u.text.hidden ? "false" : "true"}" aria-controls="quarters-describe" data-quarters-describe-btn>Describe the room</button>`;
+  if (!iso.room) return;
+  q("[data-quarters-room-name]").textContent = `Room: ${roomNameNow()}`;
 }
 /* the camera on a room, or the whole house (""); on a narrow screen the walker's room is shown until one is chosen */
 function frameRoom(id) {
@@ -351,7 +388,7 @@ function drawHouse(a) {
   if (!isoM) { if (!inView.hidden) wantHouse(); return; }
   const data = roomData(a), key = JSON.stringify({ ...data, petOf: null, pets: data.owned.filter((id) => /^animal-/.test(id)).map((id) => data.petOf(id)) });
   inView.setAttribute("aria-label", `Inside the ${data.name}`);
-  if (iso.ui) iso.ui.text.textContent = roomLabel(a.kind, a.step, a.places, { piece: artTarget, frame: a.art.frame }, a.rs);
+  describeEl.textContent = roomLabel(a.kind, a.step, a.places, { piece: artTarget, frame: a.art.frame }, a.rs);
   if (key === iso.key) return;
   iso.key = key;
   performance.mark("q-house:start");
@@ -359,7 +396,7 @@ function drawHouse(a) {
   const done = () => { isoRooms(); requestAnimationFrame(() => setTimeout(() => { performance.mark("q-house:painted"); iso.painted = true; }, 0)); };
   if (iso.room) { iso.room.update(data).then(done); return; }
   if (iso.mounting) return;
-  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, tools: iso.tools, helpAfter: q(".qscene__bar") }).then((r) => { iso.room = r; iso.mounting = null; done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
+  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, caption, cover: true, tools: carryBox, menu: menuRoomRows, helpAfter: captionEl, onLook: () => openPick("look", null), escape: () => leaveEl.focus() }).then((r) => { iso.room = r; iso.mounting = null; syncMore(); done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
 }
 
 /* ---- the Art place's changes (release 253) ----
@@ -484,7 +521,7 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   outView.setAttribute("aria-label", `Outside the ${here}`);
   /* The new drawings of the kit's kinds (the Treehouse village, the Houseboat, the Mountain cabin and the Desert outpost) are small in the stage, so their spots stand close: each name goes
      where it covers no other spot's dot (below or above its dot; the way in's beside it, on two lines), by the sizes the stage will have. */
-  const plan = fresh && kind.id !== "field" ? tagPlan(geo, of, q(".qscene__stage"), (id) => (id === "enter" ? `Go inside the ${here}` : `${OUTSIDE.find((x) => x.id === id).name}: ${values[id]}`)) : null;
+  const plan = fresh && kind.id !== "field" ? tagPlan(geo, of, stageFit(of), (id) => (id === "enter" ? `Go inside the ${here}` : `${OUTSIDE.find((x) => x.id === id).name}: ${values[id]}`)) : null;
   const sp = geo.spots.map((s) => {
     if (s.id === "enter") return spotHtml(s, of, `Go inside the ${here}`, "data-quarters-in", fresh ? ` qspot--door${plan && plan.enter.mode === "v" ? "" : " qspot--side"}${plan ? ` qspot--wrap${plan.enter.mode === "right" ? " qspot--side-r" : ""}` : ""}` : " qspot--door", plan ? (plan.enter.mode === "v" ? plan.enter : { edge: "", up: false }) : null);
     const pl = OUTSIDE.find((x) => x.id === s.id);
@@ -535,18 +572,18 @@ function paint() {
   if (sky) sky.redraw();
   const st = STEPS[Math.max(1, step) - 1];
   q("[data-quarters-step]").textContent = step ? `Step ${st.n} of 5: ${stepName(kind, st.n)}` : "Your tent goes up after your first run";
-  q("[data-quarters-balance]").textContent = `${n(l.balance)} GuerillaCoin`;
+  for (const b of root.querySelectorAll("[data-quarters-balance]")) b.textContent = `${n(l.balance)} GuerillaCoin`;
 
   /* Under the outside: the Kind and the step's style. The Supply Depot
      is a link in each place's choices, and a row in List view. */
   const style = step ? styleOf(p, step) : null;
   const tools = [];
   if (step) {
-    tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="kind" aria-haspopup="dialog" data-spot="kind">Kind: ${htmlEscape(kind.name)}</button>`);
-    if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) tools.push(`<button type="button" class="btn btn--small" data-opens="quarters-look" data-look="style" aria-haspopup="dialog" data-spot="style">Style: ${htmlEscape(style ? style.name : "As built")}</button>`);
+    tools.push(`<button type="button" class="more-menu__item" data-opens="quarters-look" data-look="kind" aria-haspopup="dialog" data-spot="kind">Kind: ${htmlEscape(kind.name)}</button>`);
+    if (kind.id === "field" && STYLE_LIST.some((x) => x.step === step)) tools.push(`<button type="button" class="more-menu__item" data-opens="quarters-look" data-look="style" aria-haspopup="dialog" data-spot="style">Style: ${htmlEscape(style ? style.name : "As built")}</button>`);
   }
   const firstDue = firstPetDue(p);
-  if (firstDue) tools.push(`<button type="button" class="btn btn--small" data-quarters-first-open>Choose your first pet</button>`);
+  if (firstDue) tools.push(`<button type="button" class="more-menu__item" data-quarters-first-open>Choose your first pet</button>`);
   redraw(q("[data-quarters-tools]"), tools.join(""));
 
   /* The next step: its coins and its practice, one row each, and Build,
@@ -638,10 +675,9 @@ function setView(v, { animate = true, focus = true } = {}) {
   to.hidden = false;
   if (toIn) wantHouse();
   outBtn.hidden = !toIn;
-  if (iso.ui) iso.ui.box.hidden = !toIn;
-  /* the room has no spots to hide: the button is the outside's */
-  { const sb = document.querySelector("[data-quarters-spots-toggle]"); if (sb) sb.hidden = toIn; }
-  q("[data-quarters-tools]").hidden = toIn;
+  /* the room has no spots to hide, and the outside has no turns: More's rows follow the view */
+  syncMore();
+  closePick({ focus: false });
   const done = () => {
     from.hidden = true;
     from.style.transformOrigin = to.style.transformOrigin = "";
@@ -686,7 +722,20 @@ function goOut() {
 window.addEventListener("popstate", () => setView(wantView()));
 window.addEventListener("hashchange", () => setView(wantView()));
 outBtn.addEventListener("click", goOut);
-inView.addEventListener("keydown", (e) => { if (e.key === "Escape" && !e.defaultPrevented) { e.preventDefault(); goOut(); } });
+/* Escape, in order (plans/world-town.md, section 5): a sheet or a menu closes itself; then a thing carried is put back; then the
+   focus moves to Leave. It never leaves the page by itself, so a stray press costs nothing. */
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape" || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector("dialog[open]")) return;
+  if (iso.room && iso.room.putBack()) { e.preventDefault(); return; }
+  if (document.activeElement !== leaveEl) { e.preventDefault(); leaveEl.focus(); }
+});
+/* the skip link goes to the scene: the room when inside, the door outside */
+document.querySelector(".skip-link").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (view === "inside" && iso.room) iso.room.focus();
+  else (view === "inside" ? inView : q("[data-quarters-in]") || outView).focus({ preventScroll: true });
+});
 
 /* ---- List view: the same choices as plain lists, remembered here ---- */
 const LIST_KEY = "tt:quarters-view";
@@ -718,7 +767,7 @@ function setSpots(hide) {
   scene.classList.toggle("is-bare", hide);
   if (!spotsBtn) return;
   spotsBtn.setAttribute("aria-pressed", hide ? "true" : "false");
-  spotsBtn.innerHTML = `${icon(hide ? "eye" : "eye-off")}<span>Hide spots</span>`;
+  /* the row keeps its words; its check shows while the spots are hidden */
 }
 let spotsHidden = false;
 try { spotsHidden = localStorage.getItem(SPOTS_KEY) === "hidden"; } catch {}
