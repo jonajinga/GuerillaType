@@ -29,7 +29,7 @@
 <div class="you-page invite-page od-page" id="od-root">
   <p class="glist__footnote" id="od-loading">Loading&hellip;</p>
   <div id="od-list-view" hidden>
-    {% call apple.title("Open duels", { id: "od-list-title", tabindex: true, info: { label: "How open duels work", guide: "accounts-leaderboards-and-public-profiles", opens: "od-help" } }) %}
+    {% call apple.title("Open duels", { back: "Compete", backHref: "/menu/compete/", id: "od-list-title", tabindex: true, info: { label: "How open duels work", guide: "accounts-leaderboards-and-public-profiles", opens: "od-help" } }) %}
     <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="Make an open duel" data-tip="Make an open duel" hidden>{% inlineSvg "plus" %}</button>
     <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>Make one</button>
     {% endcall %}

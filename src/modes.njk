@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "More modes"
+title: "Every mode"
 description: "Short runs with a twist, each opening in the typing test: proverbs, riddles, Morse code, mental math, quizzes, pi and other endless runs, counting, sprints, a spelling bee, and a word chain."
 ---
 {# More modes as one grouped list (release 185; art/more-modes/plan.md,
@@ -44,7 +44,7 @@ description: "Short runs with a twist, each opening in the typing test: proverbs
 {%- endmacro %}
 {% import "partials/apple.njk" as apple %}
 <div class="section-page modes-page">
-  {{ apple.title("More modes", { info: { label: "About these modes", guide: "more-modes", opens: "modes-about" } }) }}
+  {{ apple.title("Every mode", { back: "Practice", backHref: "/menu/practice/", info: { label: "About these modes", guide: "more-modes", opens: "modes-about" } }) }}
   <div class="modes-list">
     <div class="glist">
       {%- for g in modeGroups.slice(0, 4) %}{{ group(g) }}{% endfor %}

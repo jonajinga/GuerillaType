@@ -164,7 +164,7 @@ if (!ON) {
   chk(c.button && c.cbutton && c.order.join() === "practice,compete,library,play,learn" && c.pic && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && c.lgroups.join() === "Lessons,Training,Drills,Challenges"
     && JSON.stringify(c.play) === JSON.stringify(["Missions", ...(await import("../src/_data/games.js")).default.map((g) => g.title), "All games"]) && !c.you.includes("Missions"),
     "Play is in the header after Library: Missions and every game under Games, then All games at the foot, then Learn, then your picture", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duel", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
     "Compete, second in the header: Run and race, Boards and This week, and Everything in Compete at the foot (release 188; every other link is on its page)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */

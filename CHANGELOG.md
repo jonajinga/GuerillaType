@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 374: One name, one way back (2026-12-10)
+
+The first release of the section pages (plans/menu-overhaul.md, section 10), approved December 9, 2026.
+
+- A way back to its section above the title of every page a section's data links to (`page-title__back`): Your texts, Endurance, Dictation, 911 dispatcher and Every mode to Practice; Open duels and Endless boards to Compete; Books to the Library; each game to Games (`partials/game-shell.njk`); Lessons, Drills and Challenges to Learn (`lc.head` takes a way back); Highlights and notes to You. Camps, Teams, Classes and Families go back to You, not Learn, and Camp league to Camps.
+- Titles: `/library/` is Books, `/modes/` is Every mode, `/parables/` is Fables and parables; the Compete row is Open duels. Labels that named those pages elsewhere follow (`newsLines.js`, the site map, search).
+- Gate: `check-menu-coverage` K reads every page the data links to, in the built site, for its way back and its title, with a named list of the pages left out and why. `check-sequences`, `check-signin-button` and `check-menu-coverage` follow the new words.
+
 ## Release 373: Search in one step (2026-12-09)
 
 The third release of the menu overhaul (plans/menu-overhaul.md).
