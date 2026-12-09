@@ -376,6 +376,15 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
 .tm--dot.tm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
 .tm--dot > span{font-size:var(--fs-200);line-height:1.2;color:var(--fg-2);font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap}
 .lad__nexttext{flex:1 1 auto;min-width:0;font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}
+/* A set card's marks (stats/achievements-view.js, setCard): a rounded
+   square for each item, so a set never reads as tiers; a 24 px box for
+   each, which a pointer, a tap or the keyboard reaches for its tooltip. */
+.set__marks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:2px}
+.sm{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:default}
+.sm i{display:block;width:14px;height:14px;border-radius:4px;box-shadow:inset 0 0 0 1.5px var(--fg-2)}
+.sm--on i{background:var(--warn);box-shadow:none}
+.sm--next i{box-shadow:inset 0 0 0 3px var(--fg-0)}
+.sm:focus-visible{outline:2px solid var(--focus);outline-offset:0}
 @media (min-width:860px){
   .lad-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ach-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}

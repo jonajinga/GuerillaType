@@ -72,10 +72,15 @@
         every achievement is in exactly one family, every ladder's tiers
         rise, nothing is lost or shown twice in either build, a tier's
         figure matches the catalog's own test, and the results card says a
-        tier in one line.
+        tier in one line. Sets (release 367): every achievement is in
+        exactly one ladder, one set, or neither (a single); a set card
+        counts its own items.
      M. (in a browser) Stats shows the eleven families closed, a ladder
-        card with its highest tier, date, next tier and progress, hidden
-        achievements folded and never named, and a new visitor's first goals.
+        card with its highest tier, date, next tier and progress, a set
+        card whose count matches its marks, hidden achievements folded and
+        never named, and a new visitor's first goals.
+     N. (in a browser) no name or count wraps at 390 or 1440 px, and no
+        set's name wraps at 320 px either.
 
    Usage: node scripts/check-achievements.mjs   (npm run achievements)
           BASE_URL=http://127.0.0.1:PORT node scripts/check-achievements.mjs */
@@ -620,6 +625,33 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
     if (fams.size !== 1) split.push(l.key);
   }
   chk(!missing.length && !dupes.length && !split.length && !odd.length, `${FM.LADDERS.length} ladders: every tier is in the catalog, in one ladder only, each ladder in one family, none of one tier, none hidden or retired`, JSON.stringify({ missing, dupes, split, odd }));
+  /* Sets (release 367): each id exists once, in one set and in no ladder, each set in one family, two items or more, none hidden or retired. */
+  {
+    const inSet = new Map(), sMissing = [], sDupes = [], sSplit = [], sOdd = [], both = [];
+    for (const t of FM.SETS) {
+      if (t.ids.length < 2) sOdd.push(t.key);
+      const fams = new Set();
+      for (const id of t.ids) {
+        const a = byIdAll.get(id);
+        if (!a) { sMissing.push(id); continue; }
+        if (inSet.has(id)) sDupes.push(id);
+        inSet.set(id, t.key);
+        if (seenIds.has(id) || FM.ladderOfId(id)) both.push(id);
+        fams.add(FM.familyOfAchievement(a));
+        if (a.secret || a.retired) sOdd.push(id);
+        if (!FM.setOfId(id) || FM.setOfId(id).set !== t) sDupes.push(`${id} (lookup)`);
+      }
+      if (fams.size !== 1) sSplit.push(t.key);
+    }
+    chk(FM.SETS.length >= 8 && !sMissing.length && !sDupes.length && !sSplit.length && !sOdd.length && !both.length, `${FM.SETS.length} sets: every item is in the catalog, in one set only and in no ladder, each set in one family, none of one item, none hidden or retired`, JSON.stringify({ sMissing, sDupes, sSplit, sOdd, both }));
+    /* Exactly one of ladder, set or single, for every achievement of both builds. */
+    const kinds = ALL.filter((a) => !a.retired).map((a) => [a.id, (FM.ladderOfId(a.id) ? 1 : 0) + (FM.setOfId(a.id) ? 1 : 0)]);
+    chk(kinds.every(([, k]) => k <= 1), `each of the ${kinds.length} achievements offered is in one ladder, one set, or neither (a single), never two`, kinds.filter(([, k]) => k > 1).map(([id]) => id).join());
+    /* Set titles are short enough for one line at 320 px (proved in the browser in N); stage marks keep the course's order. */
+    const stages = FM.SETS.find((t) => t.key === "stages");
+    const stageNo = (id) => Number(/Stage (\d+)/.exec(byIdAll.get(id).name)?.[1] || (id === "lesson-stage-1" ? 1 : 0));
+    chk(stages && stages.ids.every((id, i) => stageNo(id) === i + 1), "the course stages are marked in the course's order, stage 1 to the last", stages ? stages.ids.map(stageNo).join() : "none");
+  }
   /* Tiers rise. A measured ladder carries each tier's figure; a ladder with no figure is read from the counts in its tiers' words. */
   const WORDS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, ten: 10, twelve: 12, "twenty-five": 25, "one hundred": 100 };
   const countIn = (a) => {
@@ -650,16 +682,18 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
     const prof = { achievements: holdAll ? ALL.map((a) => a.id) : [], achievementDates: {} };
     const shown = AM.shownTo(list, prof);
     const fams = FM.familiesOf(shown, prof);
-    const got = fams.flatMap((f) => [...f.cards.flatMap((c) => c.tiers.map((t) => t.a.id)), ...f.singles.map((s) => s.a.id)]);
+    const got = fams.flatMap((f) => [...f.cards.flatMap((c) => c.tiers.map((t) => t.a.id)), ...f.sets.flatMap((c) => c.items.map((x) => x.a.id)), ...f.singles.map((s) => s.a.id)]);
     const want = shown.map((a) => a.id);
-    const inFam = fams.every((f) => f.cards.every((c) => c.tiers.every((t) => FM.familyOfAchievement(t.a) === f.id)) && f.singles.every((s) => FM.familyOfAchievement(s.a) === f.id));
-    const sums = fams.every((f) => f.total === f.cards.reduce((n, c) => n + c.tiers.length, 0) + f.singles.length) && fams.reduce((n, f) => n + f.total, 0) === want.length;
+    const inFam = fams.every((f) => f.cards.every((c) => c.tiers.every((t) => FM.familyOfAchievement(t.a) === f.id)) && f.sets.every((c) => c.items.every((x) => FM.familyOfAchievement(x.a) === f.id)) && f.singles.every((s) => FM.familyOfAchievement(s.a) === f.id));
+    const sums = fams.every((f) => f.total === f.cards.reduce((n, c) => n + c.tiers.length, 0) + f.sets.reduce((n, c) => n + c.items.length, 0) + f.singles.length) && fams.reduce((n, f) => n + f.total, 0) === want.length;
+    /* A set card's count is its own items': how many are earned, of how many, and the next is the first not earned. */
+    const setCounts = fams.every((f) => f.sets.every((c) => c.done === c.items.filter((x) => x.earned).length && c.items.length >= 2 && c.next === c.items.findIndex((x) => !x.earned) && c.items.every((x) => x.earned === prof.achievements.includes(x.a.id))));
     const lost = want.filter((id) => !got.includes(id)), twice = got.filter((id, i) => got.indexOf(id) !== i);
-    return { lost, twice, inFam, sums, n: want.length, fams: fams.length, cards: fams.reduce((n, f) => n + f.cards.length + f.singles.length, 0) };
+    return { lost, twice, inFam, sums, setCounts, n: want.length, fams: fams.length, sets: fams.reduce((n, f) => n + f.sets.length, 0), cards: fams.reduce((n, f) => n + f.cards.length + f.sets.length + f.singles.length, 0) };
   };
   for (const accounts of [false, true]) for (const holdAll of [false, true]) {
     const r = every(accounts, holdAll);
-    chk(!r.lost.length && !r.twice.length && r.inFam && r.sums, `${accounts ? "with" : "without"} accounts, ${holdAll ? "a profile holding everything" : "a new profile"}: all ${r.n} achievements shown once, each in its own family (${r.fams} families, ${r.cards} cards and rows)`, JSON.stringify({ lost: r.lost.slice(0, 5), twice: r.twice.slice(0, 5), inFam: r.inFam, sums: r.sums }));
+    chk(!r.lost.length && !r.twice.length && r.inFam && r.sums && r.setCounts && r.sets === FM.SETS.length, `${accounts ? "with" : "without"} accounts, ${holdAll ? "a profile holding everything" : "a new profile"}: all ${r.n} achievements shown once, each in its own family (${r.fams} families, ${r.sets} sets, ${r.cards} cards and rows), each set's count its own items'`, JSON.stringify({ lost: r.lost.slice(0, 5), twice: r.twice.slice(0, 5), inFam: r.inFam, sums: r.sums, setCounts: r.setCounts, sets: r.sets }));
   }
   const off = every(false, false), on = every(true, false);
   chk(on.n > off.n && on.cards >= off.cards && off.fams === 11, `the build with accounts shows its own extra (${on.n} against ${off.n}), the same eleven families`, `${on.n} ${off.n}`);
@@ -844,10 +878,29 @@ if (!B) {
     const words = await p.evaluate(() => ({
       singles: [...document.querySelectorAll("#achievements-grid .ach")].filter((e) => !e.classList.contains("ach--hidden") && !e.classList.contains("ach-fold__row")).every((e) => /^(Earned|Not earned yet\.)/.test(e.getAttribute("data-tip")) && e.querySelector(".visually-hidden").textContent.includes(e.getAttribute("data-tip").split(". ")[0]) && !e.querySelector(".ach__desc, .ach__when") && e.tabIndex === 0),
       dots: [...document.querySelectorAll("#achievements-grid .tiers--dots li")].every((li) => /: (earned|next|not earned)$/.test(li.querySelector(".visually-hidden").textContent.trim())),
-      poem: (document.querySelector('.ach[data-id="kind-poem"]') || { getAttribute: () => "" }).getAttribute("data-tip"),
+      poem: (document.querySelector('.sm[data-id="kind-poem"]') || { getAttribute: () => "" }).getAttribute("data-tip"),
+      marks: [...document.querySelectorAll("#achievements-grid .sm")].every((li) => /: (earned( .+)?|next|not earned)\. /.test(li.querySelector(".visually-hidden").textContent) && li.tabIndex === 0 && /^[^.]+\. /.test(li.getAttribute("data-tip")) && !/Not earned/.test(li.getAttribute("data-tip"))),
       text: document.getElementById("achievements-grid").textContent.includes("Not earned yet") ? [...document.querySelectorAll("#achievements-grid *")].some((e) => !e.children.length && !e.classList.contains("visually-hidden") && e.textContent.includes("Not earned yet")) : false,
     }));
-    chk(words.singles && words.dots && /^Earned November 20, 2026\. /.test(words.poem) && !words.text, `${tag}: a single is one line with a mark and its name; "Earned" with its date, and what it asks for, are in its tooltip and said to a screen reader, never drawn; every labeled dot says earned, next or not earned`, JSON.stringify(words));
+    chk(words.singles && words.dots && words.marks && words.poem === "First poem. Earned November 20, 2026. Type a poem." && !words.text, `${tag}: a single is one line with a mark and its name; "Earned" with its date, and what it asks for, are in its tooltip and said to a screen reader, never drawn; every labeled dot says earned, next or not earned; a set's mark names its item, its date and what it asks for in its tooltip, and its state in words to a screen reader alone`, JSON.stringify(words));
+    /* A set is one card (release 367): its name and "N/M"; a slim bar; a mark for each item; the first not earned named under them. Its count is its own items', and none of its items is a single row too. */
+    const setsWant = fams.flatMap((f) => f.sets.map((c) => ({ key: c.set.key, title: c.set.title, done: c.done, n: c.items.length, ids: c.items.map((x) => x.a.id), on: c.items.filter((x) => x.earned).map((x) => x.a.id), next: c.next >= 0 ? c.items[c.next].a.name : null })));
+    await p.evaluate(() => document.querySelectorAll("#achievements-grid details[data-family]").forEach((d) => { d.open = true; }));
+    const setsGot = await p.evaluate(() => [...document.querySelectorAll("#achievements-grid .set[data-set]")].map((c) => ({
+      key: c.dataset.set, title: c.querySelector(".lad__head .ach__name").textContent, count: c.querySelector(".lad__head .ach__count > [aria-hidden]").textContent, said: c.querySelector(".lad__head .ach__count .visually-hidden").textContent,
+      ids: [...c.querySelectorAll(".sm")].map((m) => m.dataset.id), on: [...c.querySelectorAll(".sm--on")].map((m) => m.dataset.id), nextMarks: c.querySelectorAll(".sm--next").length,
+      next: (c.querySelector(".lad__nexttext") || {}).textContent || null, bars: [...c.querySelectorAll(".ach-meter")].map((b) => b.getAttribute("aria-hidden")),
+      lines: c.querySelectorAll(":scope > *").length, single: [...c.querySelectorAll(".sm")].some((m) => document.querySelector(`.ach[data-id="${m.dataset.id}"]`)),
+    })));
+    const setBad = setsWant.filter((w) => {
+      const g = setsGot.find((x) => x.key === w.key);
+      return !g || g.title !== w.title || g.count !== `${w.done}/${w.n}` || g.said !== `${w.done} of ${w.n} earned` || g.ids.join() !== w.ids.join() || g.on.join() !== w.on.join() || g.on.length !== w.done
+        || (w.next ? g.next !== `Next: ${w.next}` || g.nextMarks !== 1 || g.lines !== 4 : g.next !== null || g.nextMarks !== 0 || g.lines !== 3) || g.bars.length !== 1 || g.bars[0] !== "true" || g.single;
+    });
+    const firsts = setsGot.find((x) => x.key === "firsts");
+    chk(setsGot.length === setsWant.length && setsWant.length >= 8 && !setBad.length && firsts && firsts.count === "1/15" && firsts.next === "Next: First idiom",
+      `${tag}: ${setsGot.length} sets are one card each ("1/15" for the firsts, with one poem): the count is its own marks', said in words; one slim bar; the first not earned named; no item repeated as a single`, JSON.stringify({ setBad: setBad.map((w) => w.key), got: setsGot.filter((g) => setBad.some((w) => w.key === g.key)).slice(0, 2) }));
+    await p.evaluate(() => document.querySelectorAll("#achievements-grid details[data-family]").forEach((d) => { d.open = ["speed", "exploration"].includes(d.dataset.family); }));
     /* Hidden stays hidden. */
     await p.click('details[data-family="special"] > summary');
     const hid = await p.evaluate(() => {
@@ -887,7 +940,14 @@ if (!B) {
     await p.waitForTimeout(200);
     const r = await p.evaluate(() => {
       const sel = "#achievements-next .ach__name, #achievements-next .ach__count, #achievements-grid .ach__name, #achievements-grid .ach__count, #achievements-grid .lad__nexttext, #achievements-grid .tm--dot > span";
-      const bad = [], clipped = [];
+      const bad = [], clipped = [], setWrapped = [];
+      let sets = 0;
+      /* A set's name and count are one line at every width, 320 px too (release 367). */
+      for (const e of document.querySelectorAll("#achievements-grid .set .lad__head .ach__name, #achievements-grid .set .lad__head .ach__count")) {
+        sets++;
+        const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.3;
+        if (Math.round(e.getBoundingClientRect().height / lh) > 1) setWrapped.push(e.textContent.trim());
+      }
       let n = 0;
       for (const e of document.querySelectorAll(sel)) {
         if (!e.getClientRects().length) continue;
@@ -897,9 +957,10 @@ if (!B) {
         if (lines > 1) bad.push(`${e.textContent.trim().slice(0, 40)} (${lines})`);
         if (e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline") clipped.push(e.textContent.trim().slice(0, 40));
       }
-      return { n, bad, clipped, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      return { n, bad, clipped, sets, setWrapped, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
     const tag = `${width} px, ${scheme}`;
+    chk(r.sets >= 16 && !r.setWrapped.length, `${tag}: no set's name or count wraps (${r.sets / 2} sets)`, JSON.stringify(r.setWrapped));
     chk(r.n > 100 && r.wide <= 0 && !r.clipped.length && (width === 320 || !r.bad.length), `${tag}: ${r.n} names, counts and next lines checked: ${width === 320 ? "none clipped, none past the edge (a name may wrap here)" : "every one is a single line"}`, JSON.stringify({ bad: r.bad.slice(0, 8), nbad: r.bad.length, clipped: r.clipped.slice(0, 4), wide: r.wide }));
     await ctx.close();
   }
