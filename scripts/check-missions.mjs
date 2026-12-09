@@ -707,6 +707,11 @@ console.log("## R350. Missions on the results card (release 350)");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
   chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
   chk(/aria-label="Type for 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
+  const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
+  chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
+  chk(!/\d\.\d/.test(html.replace(/style="[^"]*"/g, "")) && !/\d\.\d/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], count: 12.333333333333334 }] }).replace(/style="[^"]*"/g, "")), "no figure on the card prints a decimal point, even from a fractional count");
+  chk(html.split('class="results__row results__mission"').slice(1).every((row) => !(/results__mission-tag/.test(row) && /results__mission-finish/.test(row))), "the \"to go\" chip and the finishing link never show together");
+  chk(/results__mission-tag">\d+ to go/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], finish: null, near: true, left: 3 }] })), "with no link the chip stays");
   const bar = (rr) => { const m = H.missionRowsHtml({ rows: [rr] }).match(/bar-before" style="width:([\d.]+)%"><\/span>(?:<span class="results__mission-bar-gain" style="width:([\d.]+)%)?/); return m && [Number(m[1]), Number(m[2] || 0)]; };
   const bb = bar({ id: "x", name: "a", figure: "b", n: 60, before: 40, gain: 1, said: "s" }), b2 = bar({ id: "x", name: "a", figure: "b", n: 10, before: 9, gain: 3, said: "s" });
   chk(bb && Math.abs(bb[0] - 66.7) < 0.1 && Math.abs(bb[1] - 1.7) < 0.1 && b2 && b2[0] + b2[1] <= 100.01, "the bar: what was done, this run's part after it, never past the end", JSON.stringify([bb, b2]));
@@ -863,12 +868,12 @@ if (B && built) {
     const day = document.getElementById("tt-campaign-day");
     const rows = sec ? [...sec.querySelectorAll(".results__mission")] : [];
     return {
-      expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.figure, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
+      expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.met ? r.figure : `${Math.floor(r.count).toLocaleString("en-US")}/${r.n.toLocaleString("en-US")}`, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
       got: sec ? {
         hidden: sec.hidden,
         afterEarned: !!sec.previousElementSibling && sec.previousElementSibling.id === "results-sec-earned",
         title: t(sec.querySelector(".results__section-title")),
-        mark: !!sec.querySelector(".results__section-title .results__section-mark svg circle"),
+        mark: !!sec.querySelector(".results__section-title svg, .results__section-mark"),
         chevron: !!sec.querySelector("summary > .results__icon"),
         rows: rows.map((r) => ({ name: t(r.querySelector(".results__mission-name")), figure: t(r.querySelector(".results__mission-fig")), gain: (t(r.querySelector(".results__mission-gain")).match(/\d+/) || [0])[0] * 1, said: (r.querySelector('[role="img"]') || { getAttribute: () => "" }).getAttribute("aria-label"), tag: t(r.querySelector(".results__mission-tag")), gainBar: !!r.querySelector(".results__mission-bar-gain"), barH: Math.round(r.querySelector(".results__mission-bar").getBoundingClientRect().height) })),
         finish: [...sec.querySelectorAll(".results__mission-finish")].map((a) => ({ text: t(a), href: a.getAttribute("href"), arrow: !!a.querySelector("svg"), under: !!a.closest(".results__mission") })),
@@ -1095,7 +1100,7 @@ if (B && built) {
       /* One line when the daily alone was finished ("Wednesday's campaign day done."); both lines when other missions finished too, or the campaign did. */
       const only = new RegExp(`^${weekday}'s campaign day done\\.`).test(cr.noteText);
       chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
-      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
+      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
         "the card: the Missions section is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
         const el = document.getElementById("tt-mission-note");
@@ -1174,10 +1179,10 @@ if (B && built) {
     await typeRun(p, "/practice/?mode=words&words=25");
     const cr = await cardRow(p);
     const g = cr.got;
-    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
-      "a run that moves missions: a Missions section after Earned, its heading with the target mark and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
-    chk(g && g.rows[0].name === "Type for ten minutes" && g.rows[0].figure === "9 of 10 minutes" && g.rows[0].gain === 1 && g.rows[0].tag === "1 to go" && g.rows[0].said === "Type for ten minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set three personal bests" && g.rows[1].figure === "1 of 3 bests" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18 of 20 runs" && g.rows.every((x) => x.gainBar),
-      "the rows: the close one first with its tag, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
+    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
+      "a run that moves missions: a Missions section after Earned, its heading just the word Missions, with no icon, and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
+    chk(g && g.rows[0].name === "Type for ten minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type for ten minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set three personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
+      "the rows: the close one first, with the finishing link and no chip, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
     chk(g && g.finish.length === 1 && g.finish[0].text === "Take a 1-minute test" && g.finish[0].href === "/practice/?mode=time&duration=60" && g.finish[0].arrow && g.finish[0].under, "exactly one finishing link, a small button with an arrow under the nearest done, for a test of a minute", JSON.stringify(g && g.finish));
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
