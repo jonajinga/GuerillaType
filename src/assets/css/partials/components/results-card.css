@@ -304,6 +304,9 @@
 .results__tally-gain{font-family:var(--font-sans);font-size:var(--fs-400);color:var(--fg-1);font-variant-numeric:tabular-nums;white-space:nowrap}
 .results__tally > :is(.results__tally-bar,.results__tally-names){grid-column:2 / -1}
 .results__achievement-name,.results__achievement-more{display:block}
+.results__ribbons{display:flex;flex-wrap:wrap;gap:2px var(--space-3)}
+.results__ribbon{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.results__ribbon .rib{flex:none;width:36px;height:auto}
 .results__tally-label{font-weight:var(--fw-semibold)}
 .results__achievement-more{width:max-content;color:var(--fg-1)}
 .results__tally-names{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.4;color:var(--fg-1)}

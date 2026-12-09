@@ -19,6 +19,7 @@ import { weekOf } from "../../../../src/assets/js/engine/service.js";
 import { loadPartnerKeyboards } from "../social/partner-keyboards.js";
 import { cleanPublicBuild } from "../../../../src/assets/js/keyboards/public-build.js";
 import { partOf } from "../../../../src/assets/js/keyboards/parts.js";
+import { cleanPublicRibbons } from "../../../../src/assets/js/engine/ribbons.js";
 import type { Env } from "../env.js";
 
 /* Public profiles (M4).
@@ -102,6 +103,12 @@ export interface Summary {
      its free choices and the ids of the parts it wears, well under 1 KB
      (keyboards/public-build.js). */
   build?: { name: string; settings: object; parts: string[] };
+  /* The ribbons (plans/ranks-and-honors.md; src/assets/js/engine/
+     ribbons-held.js): the order chosen, the ribbons worn with their
+     devices, and every ribbon held, all ids of the site's own list. Kept
+     only while Show my achievements is on, since ribbons are made of
+     achievements. */
+  rib?: { o: string; w: [string, number][]; h: string[] };
 }
 /* The Art place (release 253): the site's background pictures by id, a
    frame of the list, and how often the art changes. */
@@ -196,6 +203,10 @@ export function cleanSummary(input: unknown, nowMs: number = Date.now()): Summar
     if (show.achievements && Array.isArray(s.ach)) {
       out.ach = [...new Set(s.ach.filter((a): a is string => typeof a === "string" && ACH_ID.test(a)))].slice(0, 600);
       out.pinned = Array.isArray(s.pinned) ? s.pinned.filter((a): a is string => typeof a === "string" && out.ach!.includes(a)).slice(0, 3) : [];
+    }
+    if (show.achievements) {
+      const rib = cleanPublicRibbons(s.rib) as Summary["rib"] | null;
+      if (rib) out.rib = rib;
     }
     if (show.favorites && isPlainObject(s.fav)) {
       const f = s.fav, fav: NonNullable<Summary["fav"]> = {};

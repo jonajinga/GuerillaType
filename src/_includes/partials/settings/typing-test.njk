@@ -21,7 +21,7 @@
           {% for g in wordlistGroups %}
           <optgroup label="{{ g }}">
             {% for w in wordlists %}{% if w.group == g %}
-            <option value="{{ w.id }}">{{ w.name }}{% if w.flavor %}: {{ w.flavor }}{% endif %}</option>
+            <option value="{{ w.id }}"{% if w.flavor %} title="{{ w.name }}: {{ w.flavor }}"{% endif %}>{{ w.name }}</option>
             {% endif %}{% endfor %}
           </optgroup>
           {% endfor %}
