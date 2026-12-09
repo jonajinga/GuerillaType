@@ -1,6 +1,6 @@
 /* The outsides in the new drawing (WQ10, plans/wq10-phase7-outside.md): Field's (the Tent, the Hut, the Bungalow, the Lodge and
    Field headquarters, steps 1 to 5) drawn by the art's own outsides (art/outside/) on a plot of ground cut like a diorama, and, since
-   release 346, the Treehouse village's and the Houseboat's (all five steps each), drawn in the kit's own render. Every other kind
+   release 346, the Treehouse village's and the Houseboat's, and since release 348 the Mountain cabin's and the Desert outpost's (all five steps each), drawn in the kit's own render. Every other kind
    keeps today's outside; the page asks this module only for a kind and step that have the drawing, and only through import(), so a
    kind's chunk is fetched when its outside shows.
 
@@ -19,8 +19,14 @@ import { setOutsideThings } from "./outside-site.js";
 export const NEW_STEPS = [1, 2, 3, 4, 5];
 const STEP_ID = { 1: "tent", 2: "hut", 3: "bungalow", 4: "lodge" };
 /* the kinds that have the new drawing, and at which steps; "kit" kinds are drawn in the kit's own render, one chunk each */
-export const NEW = { field: NEW_STEPS, tree: NEW_STEPS, boat: NEW_STEPS };
-const KIT_KINDS = ["tree", "boat"];
+export const NEW = { field: NEW_STEPS, tree: NEW_STEPS, boat: NEW_STEPS, mountain: NEW_STEPS, desert: NEW_STEPS };
+/* each kit kind's own chunk, fetched when its outside shows (the shared parts come in with it) */
+const KIT_KINDS = {
+  tree: () => import("./art/outside/outside-tree.js").then((B) => B.buildTree),
+  boat: () => import("./art/outside/outside-boat.js").then((B) => B.buildBoat),
+  mountain: () => import("./art/outside/outside-mountain.js").then((B) => B.buildMountain),
+  desert: () => import("./art/outside/outside-desert.js").then((B) => B.buildDesert),
+};
 export const hasNew = (kindId, step) => (NEW[kindId] || []).includes(step);
 
 /* The outside is drawn in the stage's own shape (8 by 5), so the spots over it sit at the same percent at every width. */
@@ -54,9 +60,10 @@ const loaded = {};
    load is tried again next time. */
 export function load(kindId, step) {
   if (!hasNew(kindId, step)) return Promise.reject(new Error("no new outside for this kind and step"));
-  const key = KIT_KINDS.includes(kindId) ? kindId : `${kindId}${step}`;
-  if (KIT_KINDS.includes(kindId)) return (loaded[key] ||= Promise.all([import("./art/outside/scene/lib.js"), import("./art/outside/outside-17-lib.js"), kindId === "tree" ? import("./art/outside/outside-tree.js") : import("./art/outside/outside-boat.js")])
-    .then(([L, Q, B]) => ({ kind: kindId, step, L, Q, build: kindId === "tree" ? B.buildTree : B.buildBoat }), (e) => { delete loaded[key]; throw e; }));
+  const key = KIT_KINDS[kindId] ? kindId : `${kindId}${step}`;
+  /* one chunk serves every step of the kind, so the step is set on each answer (a handle for one step must not be handed back for another) */
+  if (KIT_KINDS[kindId]) return (loaded[key] ||= Promise.all([import("./art/outside/scene/lib.js"), import("./art/outside/outside-17-lib.js"), KIT_KINDS[kindId]()])
+    .then(([L, Q, build]) => ({ kind: kindId, L, Q, build }), (e) => { delete loaded[key]; throw e; })).then((h) => ({ ...h, step }));
   return (loaded[key] ||= Promise.all([import("./art/outside/scene/lib.js"), step === 5 ? import("./art/outside/scene-hq/outside-hq.js") : import("./art/outside/scene/outside.js")])
     .then(([L, O]) => ({ kind: "field", step, L, O }), (e) => { delete loaded[key]; throw e; }));
 }
@@ -114,7 +121,7 @@ function scaffoldIn(vx, vy, vw, vh, nx, fill) {
 }
 const PLACES_SIZE = { enter: [1.2, 2.0], door: [1.0, 1.0], roof: [2.0, 1.2], yard: [1.6, 1.2], flag: [1.2, 1.2] };
 const ISO_CSS = ".ox.t-dusk .pool{opacity:.75}";
-/* The Treehouse village's and the Houseboat's outsides: the kit's render of the art's scene, at the hour (lamps and windows lit from
+/* The Treehouse village's, the Houseboat's, the Mountain cabin's and the Desert outpost's outsides: the kit's render of the art's scene, at the hour (lamps and windows lit from
    dusk, with a pool under each lamp), the season (the trees' leaves; the boat has one), the things placed, and the country flag. The
    places come from the scene itself (scene.places, in the scene's own frame) and are moved to the drawing's by the render's projection. */
 function drawKit(h, { time, mode, season, label, nx, fill, flag, things }) {

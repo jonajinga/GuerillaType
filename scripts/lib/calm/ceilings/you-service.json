@@ -1,0 +1,12 @@
+{
+  "page": "/you/service/",
+  "final": false,
+  "off": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 51, "first": 9, "screens": 2, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 76, "first": 9, "screens": 1.6 }
+  },
+  "on": {
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 57, "first": 10, "screens": 2, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 87, "first": 10, "screens": 1.7 }
+  }
+}

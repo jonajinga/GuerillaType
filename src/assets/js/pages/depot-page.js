@@ -478,9 +478,11 @@ function openFromHash() {
   const want = partOfHash(location.hash);
   if (want && want !== part) setPart(want);
   /* A card of its own, as /you/depot/#item-q-kind-tree from a quarters
-     card not yet yours (release 230): its shelf opens, and the card
-     comes into view with the focus on it. */
-  const card = /^#item-(?:q-|keyboard-)[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
+     card not yet yours (release 230), or a gear item's, as
+     /you/depot/#item-band-woodland from the list of coins earned and
+     spent (release 349): its shelf opens, and the card comes into view
+     with the focus on it. */
+  const card = /^#item-[a-z0-9-]+$/.test(location.hash) ? document.getElementById(location.hash.slice(1)) : null;
   if (card) {
     const sec = card.closest("details");
     if (sec) { sec.open = true; openNow = sec.dataset.slot; }

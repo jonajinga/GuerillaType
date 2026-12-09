@@ -604,6 +604,49 @@ const closeBtn = document.getElementById("contrib-detail-close");
 if (closeBtn) closeBtn.addEventListener("click", () => { detailPanel.hidden = true; });
 part("#contrib-month", paintContrib);
 
+/* One run, from its address (release 349; the Pay book and the Service
+   book link here): /stats/?run=<id> opens Activity at the run's day, and
+   the run's row, open, in view, with its chart and words when this
+   browser still keeps its keystrokes (the last REPLAYS_KEPT runs), or
+   the one line that says they are not kept. A run no longer kept at all
+   says so in the day's place. It waits for the module to finish
+   loading, since opening a day mounts its rows' Share buttons, which
+   read sessionsById, declared further down. */
+setTimeout(() => part("#contrib-detail", () => {
+  /* A later paint (a sync, a save) opens it again, until the person
+     moves about the page. */
+  if ((signal && signal.aborted) || draw.runLeft) return;
+  let id = "";
+  try { id = new URLSearchParams(location.search).get("run") || ""; } catch {}
+  if (!id || !detailPanel) return;
+  const s = (profile.sessions || []).find((r) => r && r.id === id && r.at);
+  if (!s) {
+    detailPanel.hidden = false;
+    detailTitle.textContent = "This run";
+    if (detailSum) detailSum.textContent = "";
+    if (daySvg) daySvg.innerHTML = "";
+    detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">This run is no longer kept in this browser.</li>`;
+    if (views) views.reveal(detailPanel);
+    return;
+  }
+  openDay(localDayIso(new Date(s.at)));
+  const li = [...detailSessions.querySelectorAll(".day-run")].find((x) => x.getAttribute("data-session-id") === id);
+  const d = li && li.querySelector(".day-run__details");
+  if (!d) return;
+  d.open = true;
+  li.setAttribute("data-run-here", "");
+  const sum = d.querySelector("summary");
+  if (views) views.show(sum, { scroll: false });
+  /* The report fills in as it shows (charts that load move the row), so
+     the row is brought into view again a few times, until the person
+     scrolls. */
+  for (const type of ["wheel", "touchmove", "keydown", "pointerdown"]) addEventListener(type, () => { draw.runLeft = true; }, { once: true, passive: true, capture: true });
+  const go = () => { if (!draw.runLeft && li.isConnected) li.scrollIntoView({ block: "center" }); };
+  go();
+  for (const ms of [150, 500, 1000, 1800]) setTimeout(go, ms);
+  try { sum.focus({ preventScroll: true }); } catch {}
+}), 0);
+
 function humanDate(iso) {
   // Parse as a LOCAL midnight, not UTC midnight, so the displayed
   // weekday matches the date the user clicked (the contribution grid's

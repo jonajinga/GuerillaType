@@ -58,7 +58,7 @@ export function addTypedTime(p, activeMs, at = new Date()) {
    earned line counts with the run's other coins; and `week` and `all`,
    the profile's points this week and all time after it (the results
    card's Earned section, release 346), null when nothing was counted. */
-export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId } = {}) {
+export function reportService({ activeMs, acc, keys, suspect = false, even = false, run = true, stats = false, profileId, runId = "", sentPts = 0 } = {}) {
   const ms = Math.max(0, Math.round(Number(activeMs) || 0));
   const b = pointsOf({ activeMs: ms, acc, suspect, even });
   if (!(ms > 0)) return { b, line: null, text: null, coins: 0, week: null, all: null };
@@ -67,6 +67,10 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     updateActive((p) => {
       before = totalsOf(p).week.pts;
       addTo(p, b, { activeMs: ms, run });
+      /* The run's own points, kept with its record (release 349; the
+         Service book lists them run by run): `runId` names the run the
+         recorder just saved, and `sentPts` what its pieces sent before. */
+      if (runId) withRunPoints(p, runId, sentPts + (b.why ? 0 : b.points));
       if (stats && b.why !== "timing") addTypedTime(p, ms);
       const t = totalsOf(p);
       after = t.week.pts;
@@ -82,6 +86,24 @@ export function reportService({ activeMs, acc, keys, suspect = false, even = fal
     import("./net/service-api.js").then((m) => m.postService(body)).catch(() => {});
   }
   return { b, line: milestoneLine(before, after), text: counted ? serviceText(b, after) : null, coins: Math.max(0, milestonesOf(after) - milestonesOf(before)) * MILESTONE_COINS, week: counted ? after : null, all: counted ? all : null };
+}
+
+/* A saved run's service points, kept with it as `svc` (release 349), so
+   the Service book can list each run's points as they were credited; the
+   points are never worked out again from the run, since the active time
+   they came from is not kept with it (plans/service-mark-and-books.md).
+   A whole number, 0 for a run that earned none. Changes `p`. */
+export function withRunPoints(p, runId, pts) {
+  const list = p && Array.isArray(p.sessions) ? p.sessions : null;
+  const s = list && list.find((r) => r && r.id === runId);
+  if (s) s.svc = Math.max(0, Math.round(Number(pts) || 0));
+  return p;
+}
+/* The same for a run saved after its points were counted (a race against
+   a shared run). */
+export function markRunPoints(runId, pts, profileId) {
+  if (!runId) return;
+  try { updateActive((p) => withRunPoints(p, runId, pts), profileId ? { id: profileId } : {}); } catch {}
 }
 
 /* Time typed to site totals (release 311) for a page with no run record

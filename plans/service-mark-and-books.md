@@ -69,3 +69,29 @@ Design board first, for the owner's approval, then build.
   - From release B on, store each run's service points with the run itself, so the book lists run by run.
   - Older weeks show their weekly totals, which are exact.
   - Do not recompute old runs: the active time that service counts is measured during the run and not saved with it, so a recomputed number could disagree with what was credited.
+
+### The board, approved
+
+The owner approved the board on December 8, 2026, with these answers. Release 349 builds it.
+
+- **The paths** are `/you/pay/` and `/you/service/`, not "books": `/you/books/` is Books together.
+- **The download button** says "Export CSV", as the runs list does.
+- **Without accounts**, You's page gets a Pay book row and a Service book row together in its Yours group, beside Stats and Personal bests.
+- **With accounts**, the picture menu's coin opens `/you/pay/` and its logbook opens `/you/service/`, where the logbook opened `/stats/#service-points` before. The You page's head does the same.
+- **On the results card**, the coin total and the service total inside Earned link to the matching book. The face's earned line stays one button that opens Earned.
+- **Kind marks:** the medal (`depotArt.honor`) for achievements, the logbook for Service milestones, and Lucide `target` for missions, `package` for supply drops, `store` for the Supply Depot, `house` for quarters, and `arrow-left-right` for trades.
+- **The coin drawing** goes on the Pay book's title and its Balance figure only, not on every amount.
+- **A 44rem column** on a computer, so the four figures sit in one row.
+
+**Data fixes, all approved:**
+
+- From this release, store the time a mission or a Service milestone is first banked (`depot.banked`). Older entries sit at the end of their day, week or period, or now for a period still running. Store the time an achievement is first counted; an older one with no date sits under "Earlier".
+- Keep the other trader's codename with each trade. Older trades read "Trade", with no name.
+- List each purchase, gear and quarters, at its stored price, and at the catalog's only where no price was stored.
+- The running balance counts back from the true balance (`ledgerOf`), so the top figure is always right.
+- A new address opens one run in Stats: `/stats/?run=<id>`. It scrolls to that run's row and opens it, with its replay when the replay is kept (the last 50). An older run opens without a replay and says so in one short line.
+- The Supply Depot's `#item-<id>` opens a gear item's shelf, as it already did for quarters and keyboard items.
+- Store each run's service points with the run (`svc`) from this release. Earlier weeks list as one row each, the release week gets an "Earlier this week" row, and one quiet line under the list says "Runs before December 8, 2026 show by the week.", its date computed from the first run that carries its points.
+- Service weeks start Monday 00:00 UTC. A week is labeled by its Monday, such as "Week of December 7".
+
+**Screen readers:** each list is a list with headers, not a table, because a table's columns do not fit at 390 px. Each day is a heading, each entry a link, and its figures are said in words ("10 coins earned, balance 1,666 after"). The Service book's chart has a real table behind "Show as a table".

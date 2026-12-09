@@ -1033,7 +1033,9 @@ const ROWS = [
   ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
   /* Missions are Play's since 23 November 2026 (the owner: "Shouldn't
      missions go into play?"), the first of its large places. */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Achievements", "Ranks"]],
+  /* Without accounts, the Pay book and the Service book after Personal
+     bests (release 349; the owner, December 8, 2026). */
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Ranks"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench", "Settings"]],
@@ -1185,8 +1187,10 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
   const menuWant = [...(youP.panel.post ? [youP.panel.post.href] : []), ...youP.panel.blocks.flatMap((b) => b.items.map((i) => i.href)), youP.panel.last.href, ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : [])];
   /* With accounts the card's picture opens Your picture, before all of
-     them (the owner, November 29, 2026). */
-  const cardLink = site.accounts.enabled ? ["/you/picture/"] : [];
+     them (the owner, November 29, 2026), and its coin the Pay book
+     (release 349; the owner, December 8, 2026). Its logbook, which opens
+     the Service book, shows only once there are service points. */
+  const cardLink = site.accounts.enabled ? ["/you/picture/", "/you/pay/"] : [];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);

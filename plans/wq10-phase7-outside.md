@@ -118,3 +118,16 @@ The owner's order of December 7, 2026: after Field, each kind's outside moves to
 - **The Houseboat's swing and sign** are kept on the pier's boards at every step.
 - **A build fault found on the way.** The step that drops unused code from the outsides took an apostrophe in a comment for the start of a string, lost a helper, and the things' chunk failed to load on the built site (the page then silently drew no things). Comments are now left out before it reads names.
 - **Decisions.** The roof post's place was chosen by drawing all five roof things at it; the yard thing clamp keeps each on the pier rather than moving the yard's spot; no calm ceiling was raised.
+
+### The Mountain cabin and the Desert outpost (December 8, 2026)
+
+The owner's order of December 7, 2026: the next two kinds, `mountain` and `desert`, at all five steps, as the Treehouse village and the Houseboat were done.
+
+- **The art.** `art/quarters/iso/outside-mountain.mjs` and `outside-desert.mjs` (from `art/quarters-d21`, put on this kit), over the same `outside-17-lib.mjs` and a small second shared part, `outside-18-lib.mjs`, which both of them use (the lathe, panels, lit windows and doors, the palm, the pole and pennant). `outsides-18-check.mjs` measures every step and view, by day and night, with the fullest and each of the fifteen things; `outsides-18-board.mjs` makes the board on demand and it is not committed.
+- **Night.** Windows and lanterns are lit warm, with a soft pool under each lamp and under the fire ring; none by day. Added to the drawing: lanterns at the lean-to, the hut and the cabin, a lamp at the tent, the house and the gate, lit slits in the fort's towers.
+- **Places.** Door, Roof, Yard, the way in and the Country flag are spots from the drawing's own geometry. At 390 px the art is small, so several stand where they clear each other and not at the thing itself: the Door spot of the Desert outpost's later steps is on open sand beside the house, and the Country flag stands on a pole of its own in the sand (the pennants on the roofs and the gatehouse are drawn but are not the spot). No two 44 px hit areas meet at any step.
+- **Seasons.** Neither drawing has seasons: the snow stays on the Mountain cabin and the sand on the outpost all year, so the page draws the default look in every season.
+- **The fifteen things.** `ISO_ANCHORS` has an entry for each of the ten steps. Door things hang in a gate at the lean-to, at the hut's, the cabin's and the house's doorways and at the tent's flap; roof things stand on the flat roofs or the hut's ridge; the yard things stand on the open ground in front.
+- **Chunks (gzipped, limit in brackets).** The Mountain cabin 5,577 bytes (6,420), the Desert outpost 4,896 (5,630), their shared part 3,230 (3,715), the things 8.2 KB (9,700 bytes). Each limit is the measured size plus 15 percent.
+- **A fault found on the way.** The page kept one drawing per kind and so showed the first step's art at every step; it now keeps each step's own.
+- **Gates.** `check-quarters` (section M2 and the chunk checks) and `check-quarters-items` and `check-quarters-perf` take the two kinds. The living-sky checks and the "another kind keeps today's outside" checks moved to the Lighthouse, which keeps today's drawing.

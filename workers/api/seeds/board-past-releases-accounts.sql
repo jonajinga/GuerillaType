@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 176 new posts, one feature each, oldest first.
+-- 177 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1093,3 +1093,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-344' AND title = 'A mark for service points' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The Pay book and the Service book', 'The Pay book lists every GuerillaCoin you earned and spent, newest first and by day, with your balance after each. Show only what you earned or spent, or one kind, such as missions or the Supply Depot. Each entry opens where its coins came from or went. The Service book shows your service points this week, last week, and all time, how far you are from the next milestone, and the last twelve weeks as a chart, which you can also read as a table. Under it, every run''s points, with the week''s total after each. Export CSV downloads either book as a spreadsheet file. In your picture''s menu, the coin opens the Pay book and the logbook opens the Service book. On You, the coin opens the Pay book and the logbook opens the Service book. In Earned, on the results card, your coin total opens the Pay book and your service points open the Service book. A link to one run opens Stats at that run, with its replay when it is still kept. The Supply Depot opens the shelf of any item a link names, gear included.', 'live', '["profiles","stats","typing-test"]', NULL, NULL, 'release-349', 0, NULL, NULL, '2026-12-08T12:00:00.000Z', '2026-12-08T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-349' AND title = 'The Pay book and the Service book');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-08T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-349' AND title = 'The Pay book and the Service book' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

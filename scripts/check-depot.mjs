@@ -236,8 +236,20 @@ chk(D.ledgerOf(fake, NOW).earnedTotal === want, "a future, misshapen or unknown 
     "each achievement earned pays 10, once; a repeat or a made-up id pays nothing", `${La.earnedTotal - want}`);
   chk(La.fresh.filter((id) => id.startsWith("ach:")).length === 2, "the first count is the back pay: both are fresh, to be banked");
   const kept = D.bankInto(withAch, NOW);
-  chk(kept && kept.depot.banked[`ach:${two[0]}`] === 1 && D.ledgerOf({ ...kept, achievements: [] }, NOW).earnedTotal === want + 20 && !D.ledgerOf(kept, NOW).fresh.length,
-    "an achievement once seen is kept in banked, and still pays, once, when it drops out of view");
+  chk(kept && kept.depot.banked[`ach:${two[0]}`] === new Date(NOW).toISOString() && D.ledgerOf({ ...kept, achievements: [] }, NOW).earnedTotal === want + 20 && !D.ledgerOf(kept, NOW).fresh.length,
+    "an achievement once seen is kept in banked, with the time it was first counted (release 349), and still pays, once, when it drops out of view");
+  /* Release 349: a banked id keeps the time it was first counted, and a
+     sync keeps the earlier of two times, or the 1 of an id banked before
+     times were kept, over any time. */
+  {
+    const t1 = "2026-12-08T09:00:00.000Z", t2 = "2026-12-08T10:00:00.000Z";
+    const m = D.mergeDepot({ banked: { a: t2, b: 1, c: t1 } }, { banked: { a: t1, b: t1, d: t2 } });
+    chk(m.banked.a === t1 && m.banked.b === 1 && m.banked.c === t1 && m.banked.d === t2,
+      "a sync keeps the earlier time an id was banked, and a 1 (banked before times were kept) over any time", JSON.stringify(m.banked));
+    const back = D.mergeDepot({ banked: { a: t1, b: 1, c: t1, d: t2 } }, { banked: { a: t2, b: t1 } });
+    chk(Object.keys(m.banked).sort().every((k) => m.banked[k] === back.banked[k]), "in either order", JSON.stringify([m.banked, back.banked]));
+    chk(D.bankedAt(t1) === t1 && D.bankedAt(1) === "" && D.bankedAt("not a time") === "", "bankedAt reads a time, and nothing from a 1");
+  }
   const forged = { ...P, depot: { bought: {}, drops: {}, banked: { "ach:made-up-feat": 1, "ach:": 1, [`ach:${two[0]}`]: 50 } } };
   chk(D.ledgerOf(forged, NOW).earnedTotal === want + 10, "a kept ach: id pays only when the catalog has it, at the table's reward");
   const [old, keptId] = Object.entries(ALIASES)[0];

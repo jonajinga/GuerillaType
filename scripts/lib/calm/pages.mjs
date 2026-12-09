@@ -180,6 +180,8 @@ export const PAGES = [
   /* Missions (plans/guerrilla-theme.md, item 3), in both builds, as a
      new visitor meets it: today's mission with nothing typed yet. */
   { slug: "you-missions", url: "/you/missions/", builds: BOTH },
+  { slug: "you-pay", url: "/you/pay/", builds: BOTH },
+  { slug: "you-service", url: "/you/service/", builds: BOTH },
   /* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5
      and 6), in both builds, as a new visitor meets them: no coins yet,
      the gear on sale today, and nothing in the Cache. */
@@ -465,6 +467,10 @@ export const STATES = [
     at: { 390: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
   { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },
+  { slug: "open-pay-help", name: "How the Pay book works", url: "/you/pay/", builds: BOTH, scope: "#pay-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='pay-help']", opens: "#pay-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pay-help']", opens: "#pay-help[open]" }] } } },
+  { slug: "open-service-help", name: "How the Service book works", url: "/you/service/", builds: BOTH, scope: "#service-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='service-help']", opens: "#service-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='service-help']", opens: "#service-help[open]" }] } } },
   /* Add to collection (release 44): More, then its row, opens the sheet
      of your collections; a new visitor has none yet, so it shows New
      collection alone. Two levels, as the standard allows. */

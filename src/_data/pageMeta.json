@@ -921,6 +921,10 @@
   "description": "Turn your public page on or off, and choose which stats, achievements, and favorites it shows.",
   "accounts": true
  },
+ "/you/pay/": {
+  "title": "Pay book",
+  "description": "See every GuerillaCoin you earned and spent, by day, with your balance after each, and download it as a CSV file."
+ },
  "/you/picture/": {
   "title": "Your picture",
   "description": "Choose your picture: a gorilla or another ape with a face and a bandana, a background picture, or a book cover."
@@ -942,6 +946,10 @@
   "title": "Your rival",
   "description": "Get paired each week with a typist near your speed, and see their speed and whether they practiced today.",
   "accounts": true
+ },
+ "/you/service/": {
+  "title": "Service book",
+  "description": "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file."
  },
  "/you/trading-post/": {
   "title": "Trading Post",

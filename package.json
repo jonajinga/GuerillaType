@@ -115,6 +115,7 @@
     "missions": "node scripts/check-missions.mjs",
     "progress-math": "node scripts/check-progress-math.mjs",
     "depot": "node scripts/check-depot.mjs",
+    "books": "node scripts/check-books.mjs",
     "quarters": "node scripts/check-quarters.mjs",
     "pets": "node scripts/check-pets.mjs",
     "pets-art": "node scripts/pets-art.mjs",

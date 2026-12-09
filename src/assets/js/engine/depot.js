@@ -41,7 +41,8 @@
 
    profile.depot = {
      bought: { <item id>: { at, price } }   what you own, bought once
-     banked: { <mission or ach: id>: 1 }    missions seen done and
+     banked: { <mission or ach: id>: <time> }
+                                            missions seen done and
                                             achievements seen earned
      drops:  { <day>: { n, at } }           a supply drop: its coins and
                                             the run that brought it
@@ -49,12 +50,14 @@
                                             swapped for its second one
                                             (engine/missions.js, altOf;
                                             release 223), once
-     trades: { <trade id>: { at, in, out, coins } }
+     trades: { <trade id>: { at, in, out, coins, handle } }
                                             a trade the account service
                                             finished (the Trading Post):
                                             the items that came in and
-                                            went out, and the coins
-                                            received (or paid, below zero)
+                                            went out, the coins received
+                                            (or paid, below zero), and,
+                                            from release 349, the other
+                                            trader's codename
    }
    It follows the profile through sync as a union (mergeDepot), so a buy
    or a drop on one device reaches the others and nothing is lost.
@@ -215,6 +218,17 @@ export const catalogNow = (date = new Date()) => ITEMS.filter((it) => forSale(it
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 
+/* When an id was first banked (release 349; the Pay book): from that
+   release a banked id keeps the time it was first seen, as an ISO
+   string, in place of the 1 it held before. The Pay book dates an entry
+   by it; an older id (1) has no time, and the book places it by its
+   period. Anything truthy still means banked. */
+export const bankStamp = (now = new Date()) => new Date(now).toISOString();
+export const bankedAt = (v) => (typeof v === "string" && Number.isFinite(Date.parse(v)) ? v : "");
+/* Two devices' marks for one id: the earlier time, and a 1 (banked
+   before times were kept, so earlier than any) over any time. */
+const earlierBank = (a, b) => (!a ? b : !b ? a : !bankedAt(a) || !bankedAt(b) ? 1 : a < b ? a : b);
+
 export function depotOf(profile) {
   const d = obj(profile && profile.depot);
   return { bought: { ...obj(d.bought) }, buys: { ...obj(d.buys) }, sold: { ...obj(d.sold) }, banked: { ...obj(d.banked) }, drops: { ...obj(d.drops) }, trades: { ...obj(d.trades) }, swaps: { ...obj(d.swaps) } };
@@ -236,13 +250,17 @@ export function depotOf(profile) {
 export { SELL_SHARE };
 export const refundOf = (it) => (priceOf(it) == null ? 0 : Math.floor(priceOf(it) * SELL_SHARE));
 const atOf = (r) => (typeof obj(r).at === "string" ? r.at : "");
+/* What a purchase cost when it was made, as its record keeps it (the Pay
+   book lists it at that), or the catalog's price where none was kept.
+   The balance still counts the catalog's price, as it always has. */
+export const paidOf = (r, fallback) => { const n = Math.round(Number(obj(r).price)); return n > 0 && n <= 1e6 ? n : fallback; };
 export function purchasesOf(dep) {
   const out = [];
-  for (const [id, r] of Object.entries(dep.bought)) if (itemById(id) && priceOf(itemById(id)) != null) out.push({ key: id, id, at: atOf(r), price: priceOf(itemById(id)) });
+  for (const [id, r] of Object.entries(dep.bought)) if (itemById(id) && priceOf(itemById(id)) != null) out.push({ key: id, id, at: atOf(r), price: priceOf(itemById(id)), paid: paidOf(r, priceOf(itemById(id))) });
   for (const [key, r] of Object.entries(dep.buys)) {
     const id = obj(r).item;
     if (typeof id !== "string" || key !== `${id}@${atOf(r)}` || !itemById(id) || priceOf(itemById(id)) == null) continue;
-    out.push({ key, id, at: atOf(r), price: priceOf(itemById(id)) });
+    out.push({ key, id, at: atOf(r), price: priceOf(itemById(id)), paid: paidOf(r, priceOf(itemById(id))) });
   }
   return out;
 }
@@ -267,12 +285,16 @@ export function salesOf(dep) {
    that came in and went out, and the coins (received above zero, paid
    below), or null. */
 const TRADE_ID_RE = /^[A-Za-z0-9_-]{4,64}$/;
+const HANDLE_RE = /^[A-Za-z][A-Za-z0-9]{2,39}$/;
 export function cleanTrade(id, t) {
   const r = obj(t);
   if (!TRADE_ID_RE.test(String(id || "")) || typeof r.at !== "string" || !r.at) return null;
   const ids = (v) => (Array.isArray(v) ? v.filter((x) => typeof x === "string" && (itemById(x) || isSellableKey(x))) : []);
   const coins = Math.round(Number(r.coins) || 0);
-  return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0 };
+  /* The other trader's codename (release 349), as the Trading Post sends
+     it; a trade kept before then has none. */
+  const handle = typeof r.handle === "string" && HANDLE_RE.test(r.handle) ? r.handle : "";
+  return { at: r.at, in: ids(r.in), out: ids(r.out), coins: Math.abs(coins) <= 1e6 ? coins : 0, ...(handle ? { handle } : {}) };
 }
 
 /* Revolutionary gear is earned by a feat, never sold (release 195): the
@@ -452,7 +474,7 @@ export function ledgerOf(profile, now = new Date()) {
     drops.push({ day, coins: n, at: typeof r.at === "string" ? r.at : "" });
   }
   drops.sort((a, b) => (a.day < b.day ? -1 : 1));
-  const bought = purchasesOf(dep).map((b) => ({ id: b.id, price: b.price, at: b.at, key: b.key }));
+  const bought = purchasesOf(dep).map((b) => ({ id: b.id, price: b.price, paid: b.paid, at: b.at, key: b.key }));
   const sold = salesOf(dep);
   const traded = Object.entries(dep.trades).map(([tid, t]) => cleanTrade(tid, t)).filter(Boolean).reduce((a, t) => a + t.coins, 0);
   const earnedTotal = earned.reduce((a, e) => a + e.coins, 0) + drops.reduce((a, d) => a + d.coins, 0);
@@ -514,7 +536,7 @@ export function bankInto(profile, now = new Date()) {
   const l = ledgerOf(profile, now);
   if (!l.fresh.length) return null;
   const dep = depotOf(profile);
-  for (const id of l.fresh) dep.banked[id] = 1;
+  for (const id of l.fresh) dep.banked[id] = bankStamp(now);
   return { ...profile, depot: dep };
 }
 
@@ -531,7 +553,7 @@ export function buy(profile, id, now = new Date()) {
   const l = ledgerOf(profile, now);
   if (l.balance < price) return { ok: false, reason: "short", profile, balance: l.balance, price };
   const dep = depotOf(profile);
-  for (const f of l.fresh) dep.banked[f] = 1;
+  for (const f of l.fresh) dep.banked[f] = bankStamp(now);
   withPurchase(dep, id, new Date(now).toISOString(), price);
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, balance: l.balance - price, price };
 }
@@ -580,7 +602,7 @@ export function sellBack(profile, id, now = new Date()) {
   if (!s.ok) return { ...s, profile };
   const l = ledgerOf(profile, now);
   const dep = depotOf(profile);
-  for (const f of l.fresh) dep.banked[f] = 1;
+  for (const f of l.fresh) dep.banked[f] = bankStamp(now);
   const at = new Date(Math.max(+new Date(now), Date.parse(s.at) || 0)).toISOString();
   dep.sold[s.key] = { item: id, at };
   return { ok: true, reason: "", profile: { ...profile, depot: dep }, coins: s.coins, balance: l.balance + s.coins };
@@ -735,7 +757,7 @@ export function mergeDepot(a, b) {
       const cur = out.sold[key], at = atOf(r);
       if (!cur || (at && at < cur.at)) out.sold[key] = { item: obj(r).item, at };
     }
-    for (const id of Object.keys(src.banked)) out.banked[id] = 1;
+    for (const [id, v] of Object.entries(src.banked)) if (v) out.banked[id] = earlierBank(out.banked[id], v);
     /* A swap is made once: kept on every device, at its earlier time. */
     for (const [id, at] of Object.entries(src.swaps)) {
       if (!SWAP_ID.test(id)) continue;

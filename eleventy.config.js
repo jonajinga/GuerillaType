@@ -252,6 +252,8 @@ const CSS_ORDER = [
   "pages/profile.css",
   "pages/quarters-art.css",
   "pages/quarters.css",
+  /* The Pay book and the Service book (release 349). */
+  "pages/books.css",
   /* The section pages under /menu/ (phase 2; plans/quiet.md, N7). */
   "pages/section-page.css",
   /* The site's own pages, the Apple way (family G, 23 November 2026):
@@ -303,6 +305,9 @@ const PAGE_BUNDLES = {
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
+  /* The Pay book and the Service book (release 349): the You pages'
+     rows and tiles, and their own dated lists and chart. */
+  books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
   practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
@@ -415,6 +420,7 @@ const PAGE_CSS_RULES = [
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],
+  [/^\/you\/(pay|service)\/$/, "books"],
   [/^\/desk\/$/, "desk"],
   // The board (release 47): /board/, a post's page, and /board/404.html,
   // which Pages serves for a post newer than the build; and the vote
