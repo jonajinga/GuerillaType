@@ -107,7 +107,7 @@ const look = (p) => p.evaluate(() => {
     parts: [...root.querySelectorAll("[data-part-error]")].map((e) => e.closest("section") ? e.closest("section").id : "?"),
   };
 });
-const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && /^No games yet/.test(v.games) && !v.parts.length && !v.status;
+const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && v.games === "" && !v.parts.length && !v.status;
 const waitDialog = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && (d.dataset.ready === "true" || d.dataset.failed === "true"); }, null, { timeout: t }).catch(() => {});
 const waitLevel = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && s.dataset.state && s.dataset.state !== "loading"; }, null, { timeout: t }).catch(() => {});
 /* Your picture's menu (release 200), opened again if a slowed page had
@@ -242,7 +242,7 @@ console.log("\nC. a part that never arrives, or throws");
   await openFromMenu(q);
   await q.waitForTimeout(800);
   const v = await look(q);
-  const others = { ...v, parts: [], games: "No games yet (drawn below, on Try again)" };
+  const others = { ...v, parts: [], games: "" };
   chk(whole(others, runs + 1), "the rest of Stats shows", JSON.stringify(v));
   const notes = await q.evaluate(() => [...document.querySelectorAll("#gt-panel [data-part-error]")].map((e) => ({ text: e.textContent, section: (e.closest("section") || {}).id, button: !!e.querySelector("button") })));
   chk(notes.length === 3 && notes.every((n) => /^This part of Stats could not be drawn\. Try again$/.test(n.text) && n.button) && notes.some((n) => n.section === "game-stats"), "each part that failed says so in its own section, with Try again, Games among them", JSON.stringify(notes));
@@ -254,9 +254,9 @@ console.log("\nC. a part that never arrives, or throws");
   const after = await q.evaluate(() => { const svg = document.querySelector("#gt-panel #contrib-month"); const sec = svg.closest(".stats-section, .stats-category"); return { drawn: svg.childElementCount, note: !!sec.querySelector("[data-part-error]") }; });
   chk(after.drawn > 0 && !after.note, "Try again draws it once its code arrives, under a new address", JSON.stringify(after));
   await q.evaluate(() => document.querySelector("#gt-panel #game-stats [data-part-error] button").click());
-  await q.waitForFunction(() => /No games yet/.test((document.querySelector("#gt-panel #game-stats-root") || {}).textContent || ""), null, { timeout: 15000 }).catch(() => {});
+  await q.waitForFunction(() => !document.querySelector("#gt-panel #game-stats [data-part-error]"), null, { timeout: 15000 }).catch(() => {});
   const games = await q.evaluate(() => ({ text: document.querySelector("#gt-panel #game-stats-root").textContent, note: !!document.querySelector("#gt-panel #game-stats [data-part-error]") }));
-  chk(/^No games yet\. Play one from the games page, and its best score, rounds and wins appear here\.$/.test(games.text) && !games.note, "and Games, too, once its code arrives", JSON.stringify(games));
+  chk(games.text === "" && !games.note, "and Games, too, once its code arrives, and with no game played it stays empty (the report's row is left out)", JSON.stringify(games));
   await c.close();
 }
 
