@@ -26,6 +26,12 @@ export function isoChecks() {
     chk(low >= 0 && low < 0.01, `${at}: it stands on the ground`, `lowest ${low.toFixed(4)}`);
     const colors = (p.svg.match(/#[0-9a-fA-F]{3,8}\b/g) || []).filter((c) => !/^#gi-/.test(c));
     chk(!colors.length, `${at}: every color is the page's (ink, paper, bandana)`, colors.slice(0, 3).join(" "));
+    /* from behind, typing or carrying, the hands reach forward and down: none shows above the near shoulder (the coordinator,
+       December 9, 2026: raised above the shoulders, they read as a wave) */
+    if (!FRONT.has(facing) && (pose === "type" || pose === "carry")) {
+      const near = p.arms.reduce((a, b) => (b.near > a.near ? b : a)), high = p.arms.filter((a) => a.handY < near.shoulderY - 0.5);
+      chk(!high.length, `${at}: no hand is higher on the screen than the near shoulder`, high.length ? `hand at ${high[0].handY.toFixed(1)}, near shoulder at ${near.shoulderY.toFixed(1)}` : "");
+    }
     chk(p.svg.length <= BUDGET, `${at}: under ${BUDGET / 1024} KB`, `${(p.svg.length / 1024).toFixed(1)} KB`);
   }
   return out;

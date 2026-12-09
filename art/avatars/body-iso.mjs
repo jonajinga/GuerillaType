@@ -140,14 +140,16 @@ export const ISO_POSES = {
   type: {
     torso: { c: [-0.14, 0, 0.5], h: [0.12, 0.14, 0.2], r: 0.13, pitch: -6 },
     head: [-0.04, 0, 1.06],
-    arms: [{ sh: [0.0, 0.23, 0.76], el: [0.14, 0.3, 0.52], wr: [0.36, 0.2, 0.63], hand: "type" }],
+    /* the elbows out at the sides, the forearms forward and down to the keys, the hands in before the chest */
+    arms: [{ sh: [0.0, 0.23, 0.9], el: [0.08, 0.35, 0.62], wr: [0.26, 0.13, 0.6], hand: "type" }],
     legs: [{ hip: [-0.1, 0.15, 0.13], kn: [0.14, 0.22, 0.2], an: [0.22, 0.2, 0.08] }],
   },
   /* standing on its feet, the arms held out before it to carry a thing (Arrange) */
   carry: {
     torso: { c: [-0.06, 0, 0.78], h: [0.11, 0.14, 0.2], r: 0.13, pitch: -10 },
     head: [0.06, 0, 1.32],
-    arms: [{ sh: [0.03, 0.23, 1.0], el: [0.16, 0.31, 0.78], wr: [0.38, 0.23, 0.84], hand: "open" }],
+    /* the arms forward at the chest's height, the hands a little apart, as round a box */
+    arms: [{ sh: [0.02, 0.23, 1.04], el: [0.1, 0.35, 0.8], wr: [0.24, 0.17, 0.68], hand: "open" }],
     legs: [{ hip: [-0.07, 0.14, 0.44], kn: [0.02, 0.18, 0.25], an: [-0.04, 0.17, 0.08] }],
   },
 };
@@ -177,7 +179,8 @@ function formsOf(pose, facing) {
     if (a.hand === "fist") pieces.push(rbox([a.wr[0] + 0.03, a.wr[1], 0.067], [0.035, 0.03, 0.012], 0.055));
     else if (a.hand === "type") pieces.push(rbox(add(a.wr, [0.06, -side * 0.02, -0.015]), [0.045, 0.035, 0.0], 0.04, -12));
     else pieces.push(rbox(add(a.wr, [0.055, -side * 0.025, 0.0]), [0.04, 0.02, 0.03], 0.04));
-    forms.push({ id: `arm${i}`, fill: "ink", slit: true, pieces, decals: [] });
+    /* the shoulder's top and the hand, kept for the checks */
+    forms.push({ id: `arm${i}`, fill: "ink", slit: true, pieces, decals: [], arm: { shoulder: add(a.sh, [0, 0, 0.115]), hand: pieces[2] } });
   }
   const legs = P.legs.length === 1 ? [P.legs[0], { hip: mirrorY(P.legs[0].hip), kn: mirrorY(P.legs[0].kn), an: mirrorY(P.legs[0].an) }] : P.legs;
   for (const [i, l] of legs.entries()) {
@@ -347,5 +350,10 @@ export function isoPicture(pose, facing, o = {}) {
   }
   const pad = 2, view = [minX - pad, minY - pad, maxX - minX + 2 * pad, maxY - minY + 2 * pad].map((v) => Math.round(v * 10) / 10);
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view.join(" ")}" width="${view[2]}" height="${view[3]}"><defs>${defs.join("")}<clipPath id="${id}">${clip.join("")}</clipPath></defs><g clip-path="url(#${id})" stroke-linejoin="round">${body.join("")}</g></svg>`;
-  return { svg, view, forms: ordered.map((fm) => fm.id), points, board };
+  /* each arm on the screen: its shoulder's top, how near the viewer the shoulder is, and its hand's highest point (y grows down) */
+  const arms = forms.filter((fm) => fm.arm).map((fm) => {
+    const sw = toWorld(fm.arm.shoulder, f);
+    return { shoulderY: proj(sw)[1], near: depth(sw), handY: Math.min(...fm.arm.hand.map((q) => proj(toWorld(q, f))[1])) };
+  });
+  return { svg, view, forms: ordered.map((fm) => fm.id), points, board, arms };
 }
