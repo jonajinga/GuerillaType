@@ -356,6 +356,7 @@ export async function mountSettings({ signal } = {}) {
     "themeFollowSystem",
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
     "crowdGhosts",  // ghosts on the daily text (release 59), on
+    "helpButton",   // Ask the guide's button (plans/live-help.md, L1), on
     "repeatQuotes", // a quick restart mid-quote keeps the quote
     /* How the text looks (util/text-look.js), every one off by default.
        Highlight is a choice now, with the selects below. */
@@ -479,7 +480,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "focusBlur", "soundRelease"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "helpButton", "focusBlur", "soundRelease"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

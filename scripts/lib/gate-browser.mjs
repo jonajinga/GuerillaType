@@ -69,6 +69,16 @@ const reply = (type) => (type === "Script"
    interception with patterns for these hosts alone pauses nothing else,
    and the cache stays as a visitor's browser has it. */
 const PATTERNS = [...THIRD_PARTY_HOSTS].map((h) => ({ urlPattern: `*://${h}/*` }));
+/* The help button's read of whether the founder is here (plans/live-help.md,
+   L2; help/presence.js), which every page of the accounts build makes once
+   it is idle. Most gates of that build run no account service, and a read
+   refused by a closed port is a console error that has nothing to do with
+   what they check. It is answered as the service answers while the guide
+   works and the founder is away. check-guide, which tests the read, routes
+   requests itself, so this steps aside there. */
+const PRESENCE = { urlPattern: "*/help/presence" };
+PATTERNS.push(PRESENCE);
+const presenceReply = { responseCode: 200, responseHeaders: [...OPEN, { name: "content-type", value: "application/json" }], body: Buffer.from(JSON.stringify({ guide: true, founder: null })).toString("base64") };
 const sessions = new WeakMap();   // page -> its DevTools session, once quiet
 const routed = new WeakSet();     // pages and contexts the gate routes itself
 
@@ -78,7 +88,8 @@ export async function quietPage(page) {
   if (LIVE || routed.has(page) || routed.has(page.context())) return page;
   const pending = page.context().newCDPSession(page).then(async (cdp) => {
     cdp.on("Fetch.requestPaused", (e) => {
-      cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, ...reply(e.resourceType) }).catch(() => {});
+      const r = /\/help\/presence(?:\?|$)/.test(e.request.url) ? presenceReply : reply(e.resourceType);
+      cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, ...r }).catch(() => {});
     });
     await cdp.send("Fetch.enable", { patterns: PATTERNS });
     return cdp;

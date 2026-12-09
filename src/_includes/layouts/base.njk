@@ -324,6 +324,11 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     says the session is gone. In a group, as this browser last heard
     for that person (social/in-group.js, release 41e), it also marks
     data-in-group, which shows the Group race row. #}
+{#- Ask the guide's button (partials/help/button.njk), before the first
+    paint: off when Settings turned it off (gt:help, kept by
+    help/switch.js), and hidden for this tab while the guide cannot
+    answer (gt:help:ready, help/switch.js). -#}
+{%- if site.accounts.enabled %}<script>try{var r=document.documentElement;if(localStorage.getItem("gt:help")==="off")r.setAttribute("data-help","off");if(sessionStorage.getItem("gt:help:ready")==="no")r.setAttribute("data-help-ready","no")}catch(e){}</script>{% endif %}
 {%- if site.accounts.enabled %}<script>try{var s=JSON.parse(localStorage.getItem("tt:session.v1")||"null");if(s&&s.user&&!(s.expiresAt&&Date.parse(s.expiresAt)<=Date.now())){document.documentElement.setAttribute("data-signed-in","");var g=JSON.parse(localStorage.getItem("gt:in-group")||"null");if(g&&g.uid===s.user.id&&g.n>0)document.documentElement.setAttribute("data-in-group","")}}catch(e){}</script>{% endif %}
 <script>(function(){var d=document;var w=navigator.serviceWorker;if(w&&w.controller)d.documentElement.setAttribute("data-fonts-cached","");requestAnimationFrame(function(){setTimeout(function(){var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";d.head.appendChild(l);},0);});})();</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
@@ -384,6 +389,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 </main>
 
 {% include "partials/footer/site-footer.njk" %}
+{% if site.accounts.enabled %}{% include "partials/help/button.njk" %}{% endif %}
 
 <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">↑</button>
 

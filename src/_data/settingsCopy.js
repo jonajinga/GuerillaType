@@ -63,7 +63,9 @@ function options(id, selected, indent = 10) {
   /* A choice marked accountsOnly is in the list only in a build with
      accounts (release 51's The typical typist). */
   const choices = c.choices.filter((o) => accounts || !o.accountsOnly);
-  const option = (o) => `<option value="${o.value}"${selected != null && String(selected) === o.value ? " selected" : ""}>${o.label}</option>`;
+  /* The closed list shows a choice's short words when it has them, so a
+     name stays on one line; the full words are its title. */
+  const option = (o) => `<option value="${o.value}"${selected != null && String(selected) === o.value ? " selected" : ""}${o.short && o.short !== o.label ? ` title="${o.label.replace(/"/g, "&quot;")}"` : ""}>${o.short || o.label}</option>`;
   if (indent < 0) return choices.map(option).join("");
   const pad = " ".repeat(indent);
   const lines = [];

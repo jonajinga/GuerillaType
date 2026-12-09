@@ -79,7 +79,8 @@ description: "How to use GuerillaType, and what it is: every kind of practice, t
 {% include "partials/guide/fullscreen.md" %}
 {% include "partials/guide/offline-and-installing.md" %}
 {% include "partials/guide/contact-and-suggestions.md" %}
-{% include "partials/guide/completion-tracking-and-reset.md" %}
+{% if site.accounts.enabled %}{% include "partials/guide/ask-the-guide.md" %}
+{% endif %}{% include "partials/guide/completion-tracking-and-reset.md" %}
 {% include "partials/guide/profiles.md" %}
 {% include "partials/guide/search.md" %}
 {% include "partials/guide/sharing-a-run.md" %}

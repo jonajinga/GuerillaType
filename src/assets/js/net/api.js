@@ -140,6 +140,9 @@ export const putProfileFacts = (profileId, facts) =>
   apiFetch("/totals/profile/" + encodeURIComponent(profileId), { method: "PUT", quiet: true, body: JSON.stringify({ facts }) });
 export const deleteProfileFacts = (profileId) =>
   apiFetch("/totals/profile/" + encodeURIComponent(profileId), { method: "DELETE", quiet: true });
+/* How many public pages hold each ribbon (ribbons and devices): the
+   same for everyone, so asked without credentials. */
+export const getRibbonRarity = () => apiFetch("/ribbons/rarity", { anonymous: true, quiet: true });
 export const getPublicProfile = (handle) =>
   apiFetch("/u/" + encodeURIComponent(handle), { quiet: true, anonymous: true });
 

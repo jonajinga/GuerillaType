@@ -18,7 +18,8 @@ import { getActive, updateActive, markReset } from "../profiles.js";
 import { ownListName } from "../engine/own-lists.js";
 import { Analytics } from "../analytics.js";
 import { listLessonPinned } from "../engine/custom-text.js";
-import { ACHIEVEMENTS } from "../engine/achievements.js";
+import { ACHIEVEMENTS, accountsBuild } from "../engine/achievements.js";
+import { writePreference } from "../util/pref-write.js";
 import { localDayIso } from "../util/format.js";
 import { graphsFromZero, wholeAccuracy, hasConsistency, CONSISTENCY_NONE } from "../util/number-look.js";
 import { currentStreak } from "../engine/public-summary.js";
@@ -1147,6 +1148,20 @@ part("#achievements-grid", () => {
     next: document.getElementById("achievements-next"),
     groups: document.getElementById("achievements-groups"),
   }, catalog, profile, UNIT);
+  /* Ribbons and what is worn (honors/ribbons-view.js), drawn after the
+     families, whose rows hold a slot for each ribbon. */
+  if (document.getElementById("achievements-ribbons")) {
+    import("../honors/ribbons-view.js" + (VQ ? "?" + VQ : "")).then(({ renderRibbons }) => {
+      renderRibbons({
+        ribbons: document.getElementById("achievements-ribbons"),
+        ribbonsGrid: document.getElementById("achievements-ribbons-grid"),
+        ribbonsCount: document.getElementById("achievements-ribbons-count"),
+        wornRack: document.getElementById("achievements-worn-rack"),
+        choose: document.getElementById("achievements-worn-choose"),
+        families: $("#achievements-grid"),
+      }, catalog, profile, { accounts: accountsBuild(), save: (pref) => writePreference("honors", pref) });
+    }).catch(() => {});
+  }
 });
 /* Achievements together (release 62; stats/together-view.js): only in
    the build with accounts, whose markup has it, so a build without

@@ -78,6 +78,39 @@ export interface Env {
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
+
+  /* Ask the guide (plans/live-help.md, L1; src/help/). */
+  /* The model key, a Worker secret, never in this repository, a log or a
+     test. Unset: the guide answers that it is not ready, and
+     GET /help/presence says guide: false, so the button hides itself. */
+  MODEL_KEY?: string;
+  /* The model's name, so it changes without a release. Unset:
+     DEFAULT_MODEL in src/help/guide.ts. */
+  GUIDE_MODEL?: string;
+  /* "0" stops every model call at once, as if the key were unset; any
+     other value, or unset, lets the guide answer when the key is set. */
+  GUIDE_ON?: string;
+  /* Bursts of questions per client address (src/help/limits.ts). Unset:
+     no burst limit (the daily caps still hold). */
+  GUIDE_LIMIT?: RateLimit;
+  /* Questions a day for each account, each browser signed out, and in
+     all across everyone. Unset: the defaults in src/help/limits.ts
+     (40, 15 and 2,000). Past the total, the guide answers with links to
+     the pages alone, and calls no model. */
+  GUIDE_DAILY_SIGNED_IN?: string;
+  GUIDE_DAILY_SIGNED_OUT?: string;
+  GUIDE_DAILY_TOTAL?: string;
+
+  /* Talk with the founder (plans/live-help.md, L2; src/chat/). One
+     ChatRoom for each conversation and one FounderHub (wrangler.jsonc,
+     durable_objects). Unset: the founder is never shown as here, and
+     the chat routes answer so; the guide works as before. */
+  CHAT_ROOM?: DurableObjectNamespace<import("./chat/room.js").ChatRoom>;
+  FOUNDER_HUB?: DurableObjectNamespace<import("./chat/hub.js").FounderHub>;
+  /* Chat messages a day for each account and each browser signed out.
+     Unset: the defaults in src/chat/limits.ts (100 and 40). */
+  CHAT_DAILY_SIGNED_IN?: string;
+  CHAT_DAILY_SIGNED_OUT?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");
