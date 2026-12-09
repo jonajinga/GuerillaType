@@ -147,6 +147,13 @@ export function doneText(kind, done, amount) {
   return `${d} of ${fmt(amount)} ${unit}`;
 }
 
+/* The same, short, to see: "12,340/50,000" (the card rules of
+   9 December 2026); doneText is what a screen reader hears. */
+export function doneShort(kind, done, amount) {
+  const d = kind === "hours" && done < 10 ? (Math.floor(done * 10) / 10).toLocaleString("en-US") : fmt(done);
+  return `${d}/${fmt(amount)}`;
+}
+
 /* When a month or a year ends: the first moment of the next, in the
    visitor's own time. */
 export function monthEnd(d = new Date()) { return new Date(d.getFullYear(), d.getMonth() + 1, 1); }

@@ -100,7 +100,7 @@ console.log("## A. The shared rules");
   const sp = (w) => `${Math.round(w)} wpm`;
   chk(J(F.memberLines({ mins: 75, wpm: 31.3, acc: 94.4 }, 60, sp)) === J({ sub: "75 min, goal met", value: "31 wpm, 94%" }) && F.memberLines({ mins: 10, wpm: null, acc: null }, 60, sp).sub === "10 min, 50 to go"
     && J(F.memberLines(null, 60, sp)) === J({ sub: "Nothing sent yet", value: "" }), "a member's row: minutes, the goal met or what is left, speed and accuracy (70.2 A)");
-  chk(F.weekLine(25.9, 60) === "25 of 60 min" && F.weekLine(75, 60) === "Goal met: 75 min", "your own week, on Join a family");
+  chk(F.weekLine(25.9, 60) === "25 of 60 min" && F.weekLine(25.9, 60, true) === "25/60 min" && F.weekLine(75, 60) === "Goal met: 75 min" && F.weekLine(75, 60, true) === "Goal met: 75 min", "your own week, on Join a family");
   chk(F.untilText("2026-11-23T10:00:00Z") === "Ends November 23" && F.CODE_DAYS === 7, "a code ends in seven days (70.4 A)");
   chk(F.WORDS.told === TOLD, "every member is told what the maker sees (70.3 A)");
 }
@@ -351,7 +351,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       chk(joined && J(joined) === J({ code: "FAM-2493" }), "Join sends the code and nothing else", J(joined));
       const place = await keptIn(p, "family");
       chk(place && place.key === "k".repeat(43) && !place.account, "the profile open keeps the child's key, and so does every device of its account");
-      chk(await p.isVisible("#fjoin-told") && (await p.textContent("#fjoin-name")) === "Bright Lantern" && (await p.textContent("#fjoin-me")) === "Calm Finch" && (await p.textContent("#fjoin-week")) === "0 of 60 min",
+      chk(await p.isVisible("#fjoin-told") && (await p.textContent("#fjoin-name")) === "Bright Lantern" && (await p.textContent("#fjoin-me")) === "Calm Finch" && (await p.evaluate((id) => { const e = document.getElementById(id), a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent + " | " + w.textContent : e.textContent; }, "fjoin-week")) === "0/60 min | 0 of 60 min",
         "joined: the notice stays at the top, then the family, your name, and your week against the goal");
       chk(puts[0] && puts[0].member === "m".repeat(16) && J(Object.keys(puts[0].summary).sort()) === J(["acc", "done", "mins", "v", "wpm"]), "the browser sends the family's summary, and only that", J(puts[0]));
       await p.goto(`${B}/practice/`, { waitUntil: "load" });

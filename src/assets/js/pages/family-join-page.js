@@ -21,6 +21,7 @@ import { getActive } from "../profiles.js";
 import { readSession } from "../auth/session.js";
 import { weekSecs } from "../stats/week-time.js";
 import { keepPlace, keptPlace, sendSummary } from "../social/family-place.js";
+import { setCount } from "../util/count.js";
 import { WORDS, goalText, normalizeCode, weekLine, workDone, workHref, workText } from "../social/families.js";
 
 let api = null;
@@ -49,7 +50,8 @@ export function mountFamilyJoin() {
     if (!inFamily) return;
     $("#fjoin-name").textContent = place.name || "Your family";
     $("#fjoin-me").textContent = place.me || "";
-    $("#fjoin-week").textContent = weekLine(weekSecs(getActive()) / 60, place.goal);
+    const wk = weekSecs(getActive()) / 60;
+    setCount($("#fjoin-week"), weekLine(wk, place.goal, true), weekLine(wk, place.goal));
     const row = $("#fjoin-work");
     const w = place.work;
     row.hidden = !w;

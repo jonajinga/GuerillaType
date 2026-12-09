@@ -14,7 +14,9 @@
                          when a page knows the place
      [data-time-scoped]  "This page: ...", data-time-label naming the part
      [data-time-type]    a list row's "about 49 hours to type", with
-                         data-time-left for a text in progress
+                         data-time-left for a text in progress; inside a
+                         [data-time-wrap], its short form ("49 hr") and
+                         the wrap's tooltip are written too
      [data-time-basis]   a list's "Typing times at 40 wpm."
      [data-time-row]     a row of a time table (the book details): its
                          data-time-chars and data-time-words, and
@@ -25,7 +27,7 @@
 
 import { getActive } from "../profiles.js";
 import { speedUnit, speedText, ruleText } from "./speed-unit.js";
-import { DEFAULT_WPM, timeLine, scopedLine, typeTime, readCell, typeCell } from "./time-text.js";
+import { DEFAULT_WPM, timeLine, scopedLine, typeTime, typeShort, typeTip, readCell, typeCell } from "./time-text.js";
 
 /* How many runs the recent speed is taken from, and how few will do. */
 export const RECENT_RUNS = 20;
@@ -93,7 +95,18 @@ export function fillTimes(root, profile) {
     put(el, scopedLine({ label: el.getAttribute("data-time-label") || "This part", chars: numAttr(el, "data-time-chars") || 0, words: numAttr(el, "data-time-words") || 0, wpm: s.wpm }));
   });
   r.querySelectorAll("[data-time-type]").forEach((el) => {
-    put(el, typeTime(numAttr(el, "data-time-chars") || 0, s.wpm, numAttr(el, "data-time-left")));
+    const chars = numAttr(el, "data-time-chars") || 0, left = numAttr(el, "data-time-left");
+    put(el, typeTime(chars, s.wpm, left));
+    /* A list row's short form and its tooltip, beside the words (time.njk). */
+    const wrap = el.closest("[data-time-wrap]");
+    if (!wrap) return;
+    const short = wrap.querySelector(".time-est__short");
+    if (short) put(short, typeShort(chars, s.wpm, left));
+    const tip = typeTip(chars, s.wpm, left, s.speed);
+    if (wrap.getAttribute("data-tip") !== tip) {
+      wrap.setAttribute("data-tip", tip);
+      if (wrap._tippy) wrap._tippy.setContent(tip);
+    }
   });
   r.querySelectorAll("[data-time-row]").forEach((row) => {
     const chars = numAttr(row, "data-time-chars") || 0, words = numAttr(row, "data-time-words") || 0;

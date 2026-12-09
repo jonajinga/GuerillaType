@@ -94,7 +94,7 @@ console.log("\n## B. The words");
   chk(gainText(12) === "+12%", "a gain reads +12%");
   const few = mineView({ runsWeek: 2, runsBefore: 7, best: 60, average: 50, gain: null, listed: false, rank: null }, 5, speed);
   chk(few.note === "You are not on this board yet. You need 5 ranked runs this week and 5 in the four weeks before.", "what is missing, said (54.4 A)", few.note);
-  chk(JSON.stringify(few.rows) === '[["Runs this week","2 of 5"],["Runs in the four weeks before","5 of 5"]]', "and the runs in each period", JSON.stringify(few.rows));
+  chk(JSON.stringify(few.rows) === '[["Runs this week",{"short":"2/5","words":"2 of 5"}],["Runs in the four weeks before",{"short":"5/5","words":"5 of 5"}]]', "and the runs in each period", JSON.stringify(few.rows));
   const on = mineView({ runsWeek: 5, runsBefore: 5, best: 55, average: 50, gain: 10, listed: true, rank: 2 }, 5, speed);
   chk(on.note === "" && JSON.stringify(on.rows) === '[["Place","2nd"],["Gain","+10%"],["Best this week","55 wpm"],["Average of the four weeks before","50 wpm"]]', "on the board: place, gain, best and average", JSON.stringify(on));
   const flat = mineView({ runsWeek: 5, runsBefore: 5, best: 49, average: 50, gain: -2, listed: false, rank: null }, 5, speed);
@@ -229,7 +229,11 @@ if (B && built && API) {
     return { ctx, p, asked };
   }
   const vis = (p, sel) => p.isVisible(sel).catch(() => false);
-  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.querySelectorAll("span")].map((s) => s.textContent.trim()).join(" = ")));
+  const rows = (p, sel) => p.$$eval(`${sel} .glist__row`, (rs) => rs.map((r) => [...r.children].map((s) => {
+    /* A count is two spans: the short one drawn, the words for a screen reader. */
+    const shown = s.querySelector(':scope > [aria-hidden="true"]'), said = s.querySelector(":scope > .visually-hidden");
+    return shown && said ? `${shown.textContent.trim()} (${said.textContent.trim()})` : s.textContent.trim();
+  }).join(" = ")));
 
   {
     const { ctx, p, asked } = await open({ body: BOARD({ entries: [{ rank: 1, handle: "BraveFinch", gain: 50 }, { rank: 2, handle: "CalmHeron", gain: 10 }] }) });
@@ -261,7 +265,7 @@ if (B && built && API) {
   {
     const { ctx, p } = await open({ body: BOARD({ me: { runsWeek: 2, runsBefore: 7, best: 60, average: 50, gain: null, listed: false, rank: null } }) }, { signedIn: true });
     chk(await vis(p, "#mi-mine") && /^You are not on this board yet\./.test((await p.textContent("#mi-missing")).trim()), "signed in, without enough runs: what is missing (54.4 A)");
-    chk(JSON.stringify(await rows(p, "#mi-mine-rows")) === '["Runs this week = 2 of 5","Runs in the four weeks before = 5 of 5"]', "and the runs in each period", JSON.stringify(await rows(p, "#mi-mine-rows")));
+    chk(JSON.stringify(await rows(p, "#mi-mine-rows")) === '["Runs this week = 2/5 (2 of 5)","Runs in the four weeks before = 5/5 (5 of 5)"]', "and the runs in each period", JSON.stringify(await rows(p, "#mi-mine-rows")));
     chk((await p.getAttribute("#mi-play", "href")) === "/practice/?ranked=time-60" && !(await vis(p, "#mi-signed-out")), "Start a ranked run starts this board's run");
     await ctx.close();
   }

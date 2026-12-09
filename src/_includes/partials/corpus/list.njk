@@ -96,7 +96,7 @@
         {%- if lib.kind == "myth" %}{% if it.picture %}<img class="lib-item__cover lib-item__cover--art lib-item__pic{% if it.picture.kind == "print" %} lib-item__pic--mat{% endif %}" src="{{ it.picture.thumb }}" width="40" height="40" alt="{{ it.picture.alt }}" loading="lazy" decoding="async" data-cover="myth:{{ it.id }}">{% else %}<span class="lib-item__cover lib-item__cover--none lib-item__cover--art" aria-hidden="true"></span>{% endif %}{% endif %}
         <div class="lib-item__main">
           {#- A proverb and a riddle open by their id as the modes do (?pz=). -#}
-          <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else ('pz' if lib.kind in ['proverb', 'riddle', 'correspondence', 'myth', 'recipe'] else 'pid') }}={{ it.id }}&amp;from={{ lib.kind }}">{% if lib.kind == "riddle" %}{{ title | escape | replace("\n", "<br>") | safe }}{% else %}{{ title }}{% endif %}</a>
+          <a class="lib-item__title" id="t-{{ it.id }}" href="/practice/?mode={{ lib.kind }}&amp;{{ 'iid' if lib.kind == 'idiom' else ('pz' if lib.kind in ['proverb', 'riddle', 'correspondence', 'myth', 'recipe'] else 'pid') }}={{ it.id }}&amp;from={{ lib.kind }}">{% if lib.kind == "riddle" %}{{ title | escape | replace("\n", "<br>") | safe }}{% elif lib.kind == "myth" and it.parts %}{{ it.story }} <span class="lib-item__part"><span aria-hidden="true">{{ it.part }}/{{ it.parts }}</span><span class="visually-hidden">, part {{ it.part }} of {{ it.parts }}</span></span>{% else %}{{ title }}{% endif %}</a>
           {%- if lib.kind == "idiom" %}{% if line %}<p class="lib-item__line">{{ line }}</p>{% endif %}
           {%- elif lib.kind == "proverb" %}<p class="lib-item__line">{{ line }}{% if it.gloss %} · {{ it.gloss.word }}, meaning {{ it.gloss.means }}{% endif %}</p>
           {%- elif lib.kind == "riddle" %}<p class="lib-item__line"><cite class="work">{{ line }}</cite></p>
@@ -108,7 +108,8 @@
               answer of 14 November 2026). -#}
           {#- A letter's line is its date and its typing time; a myth's,
               its tradition and its typing time (release 262). -#}
-          {%- elif lib.kind == "correspondence" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
+          {#- A letter's year, its full date in a tooltip and for a screen reader (the declutter, 9 December 2026). -#}
+          {%- elif lib.kind == "correspondence" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by">{% if it.year %}<span data-tip="{{ line }}" data-tip-touch data-tip-quiet><span aria-hidden="true">{{ it.year }}</span><span class="visually-hidden">{{ line }}</span></span>{% else %}{{ line }}{% endif %}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
           {#- A myth's row has a picture beside it, so on a phone its line is the typing time alone, as a parable's is; the tradition shows on wider screens (release 293). -#}
           {%- elif lib.kind == "myth" %}<p class="lib-item__line lib-item__line--timed"><span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span><span class="lib-item__when">{{ time.type(len) }}</span></p>
           {%- elif lib.kind == "parable" %}<p class="lib-item__line lib-item__line--timed">{% if line %}<span class="lib-item__by lib-item__wide">{{ line }}&nbsp;·&nbsp;</span>{% endif %}<span class="lib-item__when">{{ time.type(it.text | length) }}</span></p>

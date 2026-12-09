@@ -55,11 +55,12 @@ export function scheduleText(r) {
 }
 
 /* What a member's row says: "Chapter 3 of 12", "Finished" or "Not
-   started" (66.4 A). `ch` counts from 0. */
-export function memberText(m, chapters) {
+   started" (66.4 A). `ch` counts from 0. With `short`, "Chapter 3/12", which is
+   what is drawn (owner, December 9, 2026); the words are for a screen reader. */
+export function memberText(m, chapters, short = false) {
   if (m && m.done) return "Finished";
   if (!m || !Number.isInteger(m.ch)) return "Not started";
-  return `Chapter ${Math.min(m.ch + 1, chapters)} of ${chapters}`;
+  return `Chapter ${Math.min(m.ch + 1, chapters)}${short ? "/" : " of "}${chapters}`;
 }
 
 /* How much of a member's bar is filled, from 0 to 1. */

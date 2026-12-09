@@ -22,6 +22,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The picture menu's card, picture included, is painted when the page is idle, so the picture is there as the menu opens and is not redrawn when it did not change.
 - You's head: the rank patch stays on the picture while a nameplate is worn. A later paint had drawn the picture without it.
 - Every information sheet's list of terms (the You pages' help, such as About the ranks) is styled in components/info-button.css, which every page loads, and no longer only in profile.css.
+## Release 355: Quieter lists (2026-12-09)
+
+The second declutter release (plans/declutter.md, the second audit), for the Library, Learn, What's new, the Battle Plans, Privacy and the Dead Drop, under the owner's card rules and tooltip rule of December 9, 2026.
+
+- A list row's typing time is short ("2 min"), its sentence for screen readers and, with the speed, in a tooltip: `partials/time.njk` and `typeRowHtml` in `util/time-text.js`, rewritten at the person's speed by `util/time-fill.js`. A book's row drops its count of characters (the same fact as the time).
+- The list heading "Every poem" and the like is for screen readers alone; myth parts read "1/6"; a letter's row shows its year, with the date in a tooltip; a shelf whose cards share an author names it on none (`kindFronts.js`).
+- Similar: the reason is a tooltip; the author shows only when it is not the text's own.
+- Counts shown short with the words kept for screen readers: a book's pager, the reader's chapter pager, the Wikipedia reader's progress, the dictionary's Typed, the next lesson, a stage's progress, a ladder's cleared tiers, the month's goal and the year's ladders. The dictionary's best speed shows once there is one.
+- Today: the pick's time is the row's value. Lessons: the row's "Set passage" is the level's tooltip. Ranks: the level is a tooltip. Classes: "No account needed" went (the line under Sign in says it). The guide's quick start no longer asks a second time to take the tour.
+- The Wire and the Battle Plans keep one line under the title (the Assembly is the Battle Plans' last row); the Dead Drop's question is for screen readers alone; Privacy's analytics heading is "Aggregate analytics".
+- Challenges: a ladder's rule is its name's tooltip (the hidden `.challenge-row__blurb` keeps it for screen readers), and the line under the name gives only the kind, time or words the name does not already say.
+- With accounts: places on the leaderboards and public pages, and counts in camps, classes, families, reading groups and brackets, are short with words for screen readers (`util/count.js`, `setCount` and `countHtml`); the tour's step count too. Left in words: counts inside sentences ("you finished 41st of 120", a race's "2nd of 5 so far").
+- Gates moved with the words: content-style H2, library-extras D and E, course (card 10), wikipedia (progress), encyclopedia (the row's time), board C, share-copy, alignment (the contact page's question), and public-profile, most-improved, leaderboards-hub, classes, families, reading-schedules, brackets, shared-boss and tour for the short counts.
 
 ## Release 354: Quieter typing and You pages (2026-12-09)
 

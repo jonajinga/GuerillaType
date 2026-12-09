@@ -222,7 +222,7 @@ const PAGES = [
       { side: "center", items: [COL, ["the head", ".page-title", "box"]] },
     ] })),
   { name: "contact", url: "/contact/", checks: () => [
-    { side: "left", items: [["the head", ".page-title", "box"], ["the form", ".contact", "box"], ["the title", ".page-title__heading", "text"], ["the question", ".contact__legend", "text"]] },
+    { side: "left", items: [["the head", ".page-title", "box"], ["the form", ".contact", "box"], ["the title", ".page-title__heading", "text"]] },
     { side: "right", items: [["the head", ".page-title", "box"], ["the form", ".contact", "box"]] },
     { side: "center", items: [COL, ["the head", ".page-title", "box"]] }] },
   { name: "search", url: "/search/", checks: () => [

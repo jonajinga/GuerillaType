@@ -53,10 +53,11 @@ export function memberLines(s, goal, sp) {
 }
 
 /* A member's own week, on Join a family: "25 of 60 min", or "Goal met:
-   75 min". */
-export function weekLine(mins, goal) {
+   75 min". `short` is what is drawn: "25/60 min" (owner, December 9,
+   2026); the words are for a screen reader. */
+export function weekLine(mins, goal, short = false) {
   const m = Math.max(0, Math.floor(Number(mins) || 0));
-  return goal && m >= goal ? `Goal met: ${m} min` : `${m} of ${goal} min`;
+  return goal && m >= goal ? `Goal met: ${m} min` : short ? `${m}/${goal} min` : `${m} of ${goal} min`;
 }
 
 /* "Ends November 23". */
