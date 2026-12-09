@@ -38,7 +38,7 @@ Read `notes/working-method.md` at the start of every session, then the newest `n
 These are the owner's standing decisions.
 
 - Free, with no payments of any kind. Every feature is there for everyone.
-- Accounts are optional and lock nothing. Handles are generated, never typed.
+- Accounts are optional and lock nothing. Handles are generated, never typed. The founder's handle in chat is the one handle that is typed. It is set from the desk, kept in the account service, never in the repository or the built site, and is never the owner's personal name (plans/live-help.md, L2).
 - Every feature and notification starts on, including what shows a person to others; each can be turned off, and the privacy page says how (owner, 23 November 2026). Until then the rule was "Nothing is public by default."
 - Never copy code from other typing sites or from any GPL or AGPL source; learn from ideas, write every line fresh.
 - What's new never names Apple: the design's working name stays in the plans (owner, 23 November 2026).
@@ -52,7 +52,7 @@ These are the owner's standing decisions.
 - Partner keyboards (owner, 28 November 2026): keyboard makers may partner with the site. Every keyboard, a partner's included, is bought or earned with GuerillaCoin only, never with money, and is open to everyone. A partner's keyboard is one data definition (art/keyboards/schema.json) kept in the account service and added by the owner from the desk; the partner's name appears on that keyboard's own card and plate, served by the account service when the page loads. Partner names and definitions are never written into the repository or the built site, so the rule above still holds there, and the terms of any partnership never appear on the site. Examples in the repository use a made-up maker.
 - Keyboards are owned, not worn in the body: the body always holds the G board (owner, 28 November 2026: "only the G board looks good inside the gorilla"). A keyboard a person owns sits on the desk in their quarters, skins the live keyboard under the typing text and the key map in Stats, and shows on their profile, in any layout the site offers (QWERTY, Dvorak, Colemak and the rest), showing the layout they type on by default (owner, 28 November 2026).
 - Text is never cut off (owner, November 29, 2026: "text should never get cut off"). No ellipsis or clipping on words a person reads: a name, a codename, a title, a caption or a label wraps onto another line instead. The only exception is text the person typed into a field, which scrolls inside it.
-- No email address on the site, ever, and nothing that invites people to email. The contact form is the only way to reach the owner.
+- The contact form and live chat, while the founder is online, are the only ways to reach the owner. No email address on the site, ever, and nothing that invites people to email (owner, December 8 and 9, 2026).
 - The word filter (`src/assets/js/engine/wordfilter.js`) applies to word lists, lessons, drills and games. It never touches public-domain books, quotes, idioms, poems or parables, or a person's own texts.
 
 ## How the site is written

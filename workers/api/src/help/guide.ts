@@ -5,6 +5,7 @@ import { readJsonObject } from "../social/common.js";
 import type { Env } from "../env.js";
 import { rank, FLOOR } from "../../../../src/assets/js/help/terms.js";
 import { readIndex, type Passage } from "./index-read.js";
+import { founderNow } from "../chat/presence.js";
 import { burst, busy, caps, counts, misuse, spend, strike, ABUSE_DAILY, MAX_QUESTION } from "./limits.js";
 
 /* Ask the guide (plans/live-help.md, L1).
@@ -22,8 +23,9 @@ import { burst, busy, caps, counts, misuse, spend, strike, ABUSE_DAILY, MAX_QUES
    for the day (limits.ts). The browser keeps the tab's last few turns
    and sends them back; this service keeps none.
 
-   GET /help/presence -> { guide } says whether the guide can answer, so
-   the button hides itself while it cannot. */
+   GET /help/presence -> { guide, founder } says whether the guide can
+   answer, so the button hides itself while it cannot, and whether the
+   founder is here (L2). */
 
 export const DEFAULT_MODEL = "claude-haiku-5-5";
 const MODEL_API = "https://api.anthropic.com/v1/messages";
@@ -181,6 +183,11 @@ export async function ask(request: Request, env: Env, ctx: ExecutionContext): Pr
   return json({ found: true, answer: out.answer, sources: sourcesOf(passages, out.used) }, request, env);
 }
 
-export function presence(request: Request, env: Env): Response {
-  return json({ guide: guideReady(env) }, request, env, { headers: { "Cache-Control": "public, max-age=60", "Vary": "Origin" } });
+/* GET /help/presence -> { guide, founder }: whether the guide can
+   answer, and the founder's handle and picture while the founder is here
+   (L2, chat/presence.ts), or null. Public, the same for everyone, and
+   kept for 20 seconds, so the button's read once a minute costs little. */
+export async function presence(request: Request, env: Env): Promise<Response> {
+  const founder = await founderNow(env);
+  return json({ guide: guideReady(env), founder }, request, env, { headers: { "Cache-Control": "public, max-age=20", "Vary": "Origin" } });
 }

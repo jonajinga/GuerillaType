@@ -6,10 +6,14 @@
     a run, when Settings turns it off
     (html[data-help="off"], set in the head before the first paint), and
     while the account service says the guide cannot answer
-    (html[data-help-ready="no"]). components/help.css places it. -#}
+    (html[data-help-ready="no"]). components/help.css places it.
+    L2: while the founder is here, the founder's own picture with a
+    small dot takes the head's place (help/presence.js). -#}
 <div class="help-fab" data-help-fab>
-  <button type="button" class="help-fab__button" id="help-fab-button" aria-label="Ask the guide" aria-haspopup="dialog" aria-expanded="false" data-tip="Ask the guide" data-tip-quiet>
+  <button type="button" class="help-fab__button" id="help-fab-button" aria-label="Ask the guide or talk with the founder" aria-haspopup="dialog" aria-expanded="false" data-tip="Ask the guide" data-tip-quiet>
     <img class="help-fab__mark" src="/assets/img/brand-mark-96.png" alt="" width="28" height="28" decoding="async" data-brand-mark>
+    <span class="disc help-fab__face" data-help-face aria-hidden="true" hidden></span>
+    <span class="help-fab__dot" data-help-dot aria-hidden="true" hidden></span>
   </button>
   <script>try{if(getComputedStyle(document.documentElement).colorScheme==="dark")document.currentScript.previousElementSibling.firstElementChild.src="/assets/img/brand-mark-96-light.png"}catch(e){}</script>
 </div>

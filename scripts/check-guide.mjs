@@ -27,7 +27,26 @@
      focus, and gives it back on Escape; an answer shows its sources as
      links to this site only, each to a real id; "not found" offers the
      hand-over, which fills the contact form's question; nothing moves
-     for reduced motion; no text in the panel is cut off. */
+     for reduced motion; no text in the panel is cut off.
+
+   L2, Talk with the founder (plans/live-help.md), accounts on, against a
+   stand-in service and stand-in sockets (the Worker's own tests,
+   workers/api/test/chat.test.ts, drive the real one):
+   - before a press, the one request is the presence read, once the page
+     is idle, with no cookie;
+   - while the founder is here, the button shows the founder's picture
+     with a dot, and its name says so; away, the gorilla head;
+   - the panel's two tabs, Guide and Founder, on one line at 390 px;
+   - the Founder tab: the handle with its Founder mark; a conversation
+     both ways, with the browser's number as the socket's first message
+     and never in its address; the founder leaving reaches the open tab
+     at once, and the founder's picture on the button with it;
+   - the founder away: the question goes to the inbox through the
+     contact form, and the tab says where the reply arrives;
+   - when the guide cannot answer and the founder is here, Ask the
+     founder opens the Founder tab with the question;
+   - the privacy page and the guide have Talk with the founder; the
+     build without accounts says nothing of it. */
 import { existsSync, readFileSync, statSync, readdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -180,7 +199,7 @@ if (!accounts) {
   chk(await p.evaluate(() => !document.getElementById("pref-helpButton")), "Settings has no Ask the guide button row");
   for (const path of ["/guide/", "/privacy/", "/settings/", "/changelog/"]) {
     await p.goto(B + path, { waitUntil: "load" });
-    chk(await p.evaluate(() => !/ask the guide/i.test(document.body.textContent)), `${path} says nothing about the guide`);
+    chk(await p.evaluate(() => !/ask the guide|talk with the founder|founder tab/i.test(document.body.textContent)), `${path} says nothing about the guide or the chat`);
   }
   chk((await p.request.get(B + "/data/guide/index.json")).status() === 404, "and no index is served");
   await ctx.close();
@@ -211,7 +230,9 @@ const ANSWER = {
   ],
 };
 
-async function open(path, { width = 1440, height = 900, ready = true, reduced = false, init = null } = {}) {
+const FOUNDER = { name: "Trail Boss", picture: "m:whole:calm:olive" };
+
+async function open(path, { width = 1440, height = 900, ready = true, reduced = false, init = null, founder = null, live = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
   const asked = [];
   if (init) await ctx.addInitScript(init);
@@ -222,8 +243,13 @@ async function open(path, { width = 1440, height = 900, ready = true, reduced = 
     const send = (status, body) => r.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
     let body = null;
     try { body = req.postData() ? JSON.parse(req.postData()) : null; } catch {}
-    asked.push({ method: req.method(), path: u.pathname, body });
-    if (u.pathname === "/help/presence") return send(200, { guide: ready });
+    asked.push({ method: req.method(), path: u.pathname, body, cookie: !!(await req.allHeaders()).cookie, at: Date.now() });
+    if (u.pathname === "/help/presence") return send(200, { guide: ready, founder: typeof founder === "function" ? founder() : founder });
+    if (u.pathname === "/help/chat/start") {
+      if (!live || !live.here()) return send(409, { error: "founder_away", message: "The founder is not here now. Send your question to the inbox instead." });
+      live.started.push(body);
+      return send(200, { id: "conv-0001abcd" });
+    }
     if (u.pathname === "/help/ask") {
       if (/nothing/i.test(body.q)) return send(200, { found: false, answer: null, sources: [] });
       return send(200, ANSWER);
@@ -231,6 +257,9 @@ async function open(path, { width = 1440, height = 900, ready = true, reduced = 
     if (u.pathname === "/auth/me") return send(401, { error: "unauthenticated" });
     return send(404, { error: "not_found", message: "No such endpoint." });
   });
+  if (live) {
+    await ctx.routeWebSocket(new RegExp("^" + API.replace(/^http/, "ws").replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "/help/chat"), (ws) => live.connect(ws));
+  }
   const p = await ctx.newPage();
   watch(p);
   await p.goto(B + path, { waitUntil: "load" });
@@ -248,6 +277,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   for (const path of PAGES) {
     const { ctx, p, asked } = await open(path, { width: w, height: h });
     await p.waitForTimeout(400);
+    const firstAsk = asked.filter((a) => a.path.startsWith("/help/")).length;
     const m = await p.evaluate(() => {
       const b = document.getElementById("help-fab-button");
       if (!b) return null;
@@ -265,9 +295,12 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
       }
       return { w: r.width, h: r.height, name: b.getAttribute("aria-label"), tab: b.tabIndex, inView: r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0, fixedUnder: [...new Set(fixedUnder)] };
     });
-    chk(!!m && m.name === "Ask the guide" && m.w >= 44 && m.h >= 44 && m.tab === 0 && m.inView, `${path} at ${w}: named Ask the guide, ${m ? Math.round(m.w) : 0} px, in reach of the keyboard`, JSON.stringify(m));
+    chk(!!m && m.name === "Ask the guide or talk with the founder" && m.w >= 44 && m.h >= 44 && m.tab === 0 && m.inView, `${path} at ${w}: named Ask the guide or talk with the founder, ${m ? Math.round(m.w) : 0} px, in reach of the keyboard`, JSON.stringify(m));
     chk(m && !m.fixedUnder.length, `${path} at ${w}: covers no fixed control of the page`, m && m.fixedUnder.join(", "));
-    chk(!asked.some((a) => a.path.startsWith("/help/")), `${path} at ${w}: nothing is asked of the guide before a press`);
+    await p.waitForTimeout(5500);
+    const before = asked.filter((a) => a.path.startsWith("/help/"));
+    chk(before.length === 1 && before[0].path === "/help/presence" && before[0].method === "GET" && !before[0].cookie && firstAsk <= 1,
+      `${path} at ${w}: before a press, one presence read once the page is idle, with no cookie`, JSON.stringify(before.map((a) => [a.path, a.cookie])));
     await ctx.close();
   }
 }
@@ -315,7 +348,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   chk(!(await shown(p)), "and the button hides itself");
   await p.goto(B + "/library/", { waitUntil: "load" });
   await p.waitForTimeout(300);
-  chk(!(await shown(p)) && asked.filter((a) => a.path === "/help/presence").length === 1, "and it stays hidden for the tab, without asking again");
+  chk(!(await shown(p)) && asked.every((a) => a.path === "/help/presence" || !a.path.startsWith("/help/")), "and it stays hidden for the tab, asking only whether the founder is here");
   await ctx.close();
 }
 
@@ -365,8 +398,8 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
       anims: d.getAnimations({ subtree: true }).length,
     };
   });
-  chk(a.modal && a.title === "Ask the guide" && a.focus && a.qName === "Your question" && a.close === "Close" && a.expanded === "true",
-    `at ${w}: Enter opens a dialog named Ask the guide, focus in Your question, with Close`, JSON.stringify(a));
+  chk(a.modal && a.title === "Ask the guide or talk with the founder" && a.focus && a.qName === "Your question" && a.close === "Close" && a.expanded === "true",
+    `at ${w}: Enter opens a dialog named Ask the guide or talk with the founder, focus in Your question, with Close`, JSON.stringify(a));
   chk(a.anims === 0, `at ${w}: nothing moves for reduced motion`, String(a.anims));
   await p.keyboard.type("How do I turn off the background picture?");
   await p.keyboard.press("Enter");
@@ -412,7 +445,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.click(".help-panel__form button[type=submit]");
   await p.waitForSelector(".help-panel__hand", { timeout: 8000 });
   const name = await p.textContent(".help-panel__hand");
-  chk(name === "Send this question to the founder", "a question the guide cannot answer offers Send this question to the founder", name);
+  chk(name === "Ask the founder", "a question the guide cannot answer offers Ask the founder", name);
   await Promise.all([p.waitForURL(/\/contact\/\?about=question/), p.click(".help-panel__hand")]);
   await p.waitForTimeout(400);
   const filled = await p.evaluate(() => (document.getElementById("c-question") || {}).value || "");
@@ -425,12 +458,137 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await ctx.close();
 }
 
+console.log("\n## Talk with the founder");
+
+/* A stand-in for the account service's sockets: the hub, then a room. */
+function liveService() {
+  const L = { here: () => L.on, on: true, started: [], urls: [], firsts: [], said: [], rooms: [], watchers: [] };
+  L.connect = (ws) => {
+    L.urls.push(ws.url());
+    const room = /[?&]c=/.test(ws.url());
+    let first = true;
+    if (!room) { L.watchers.push(ws); ws.send(JSON.stringify({ t: "presence", founder: L.on ? FOUNDER : null })); }
+    else L.rooms.push(ws);
+    ws.onMessage((raw) => {
+      const v = JSON.parse(String(raw));
+      if (room && first) { first = false; L.firsts.push(v); }
+      if (room && v.t === "key") ws.send(JSON.stringify({ t: "hello", id: "conv-0001abcd", founder: L.on ? FOUNDER : null, ended: null, messages: [{ id: "m1", by: "visitor", body: L.started.length ? L.started[0].body : "", at: new Date().toISOString() }] }));
+      if (room && v.t === "say") {
+        L.said.push(v.body);
+        ws.send(JSON.stringify({ t: "msg", m: { id: "m" + (L.said.length + 1), by: "visitor", body: v.body, at: new Date().toISOString() } }));
+        ws.send(JSON.stringify({ t: "msg", m: { id: "f" + L.said.length, by: "founder", body: "Yes, Settings, Look, Cursor blink.", at: new Date().toISOString() } }));
+      }
+    });
+  };
+  L.leave = () => { L.on = false; for (const ws of [...L.watchers, ...L.rooms]) { try { ws.send(JSON.stringify({ t: "presence", founder: null })); } catch {} } };
+  return L;
+}
+
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  /* The founder here: the picture and the dot on the button. */
+  const { ctx, p } = await open("/library/", { width: w, height: h, founder: FOUNDER });
+  await p.waitForFunction(() => document.getElementById("help-fab-button").dataset.founder === "here", null, { timeout: 9000 }).catch(() => {});
+  const b = await p.evaluate(() => {
+    const btn = document.getElementById("help-fab-button");
+    const vis = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
+    const r = btn.getBoundingClientRect();
+    return { name: btn.getAttribute("aria-label"), face: vis(btn.querySelector("[data-help-face]")), dot: vis(btn.querySelector("[data-help-dot]")), head: vis(btn.querySelector("[data-brand-mark]")), drawn: !!btn.querySelector("[data-help-face] svg, [data-help-face][data-pic]"), w: r.width, h: r.height };
+  });
+  chk(b.face && b.dot && !b.head && b.drawn && b.name === "Ask the guide or talk with the founder (the founder is online)" && b.w >= 44,
+    `at ${w}: the founder here, the button shows the founder's picture with a dot, and its name says so`, JSON.stringify(b));
+  await ctx.close();
+}
+
+{
+  /* The founder away: the head, and the tabs on one line. */
+  const { ctx, p, asked } = await open("/library/", { width: 390, height: 844 });
+  await p.waitForTimeout(3000);
+  chk(await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && btn.getAttribute("aria-label") === "Ask the guide or talk with the founder"; }),
+    "the founder away, the button is the gorilla head, with no dot");
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  const tabs = await p.evaluate(() => {
+    const t = [...document.querySelectorAll("#help-panel [role=tab]")];
+    return { names: t.map((x) => x.textContent.trim()), tops: t.map((x) => Math.round(x.getBoundingClientRect().top)), lines: t.map((x) => x.getClientRects().length === 1 && x.scrollHeight <= x.clientHeight + 2 && x.scrollWidth <= x.clientWidth + 1), selected: t.map((x) => x.getAttribute("aria-selected")) };
+  });
+  chk(tabs.names.join() === "Guide,Founder" && new Set(tabs.tops).size === 1 && tabs.lines.every(Boolean) && tabs.selected.join() === "true,false",
+    "at 390: the panel's tabs, Guide and Founder, on one line, Guide first", JSON.stringify(tabs));
+  await p.click("#help-tab-founder");
+  await p.waitForSelector("#help-pane-founder .help-chat__away:not([hidden])", { timeout: 8000 }).catch(() => {});
+  const away = await p.evaluate(() => {
+    const pane = document.getElementById("help-pane-founder");
+    const mark = pane.querySelector(".help-founder__mark");
+    return { text: pane.textContent, mark: mark && mark.getAttribute("aria-label"), box: !pane.querySelector(".help-panel__form").hidden, button: [...pane.querySelectorAll("button")].filter((x) => x.getClientRects().length).map((x) => x.textContent.trim()) };
+  });
+  chk(away.mark === "Founder" && !away.box && away.button.includes("Send to the founder's inbox") && /can be read only in this browser, at the private link the contact form gives you/.test(away.text),
+    "the founder away: the Founder tab offers the inbox, and says a signed-out reply is read at the private link", JSON.stringify(away));
+  await Promise.all([p.waitForURL(/\/contact\/\?about=question/), p.click("text=Send to the founder's inbox")]);
+  chk(!asked.some((a) => a.path === "/help/chat/start"), "and it starts no chat");
+  await ctx.close();
+}
+
+{
+  /* The founder here: a conversation both ways, and the founder leaving. */
+  const live = liveService();
+  const { ctx, p, asked } = await open("/library/", { width: 390, height: 844, founder: () => (live.on ? FOUNDER : null), live });
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  await p.click("#help-tab-founder");
+  await p.waitForSelector("#help-chat-input", { state: "visible", timeout: 8000 }).catch(() => {});
+  const head = await p.evaluate(() => document.querySelector("#help-pane-founder .help-founder").textContent);
+  chk(/Trail Boss/.test(head) && /online/.test(head), "the founder here: the Founder tab names the founder's handle, online", head);
+  await p.fill("#help-chat-input", "Can the cursor blink?");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector(".help-chat__msg[data-by=founder]", { timeout: 8000 }).catch(() => {});
+  await p.fill("#help-chat-input", "Thank you.");
+  await p.keyboard.press("Enter");
+  await p.waitForFunction(() => document.querySelectorAll(".help-chat__msg[data-by=founder]").length >= 1 && document.querySelectorAll(".help-chat__msg[data-by=visitor]").length >= 2, null, { timeout: 8000 }).catch(() => {});
+  const conv = await p.evaluate(() => ({ msgs: [...document.querySelectorAll(".help-chat__msg")].map((m) => [m.dataset.by, m.textContent]), live: document.querySelector(".help-chat__log").getAttribute("aria-live"), id: sessionStorage.getItem("gt:help:chat-id") }));
+  chk(live.started.length === 1 && live.started[0].body === "Can the cursor blink?" && /^[A-Za-z0-9_-]{16,64}$/.test(live.started[0].browser) && live.said.join() === "Thank you.",
+    "the first message starts the conversation; the next goes on the socket", JSON.stringify({ started: live.started, said: live.said }));
+  chk(conv.id === "conv-0001abcd" && conv.live === "polite" && conv.msgs.some(([by, t]) => by === "founder" && /Cursor blink/.test(t)),
+    "the founder's answer shows in a polite live region, and the tab keeps the conversation's id", JSON.stringify(conv));
+  const browserNo = live.started[0] ? live.started[0].browser : "none";
+  chk(live.firsts.length >= 1 && live.firsts[0].t === "key" && live.firsts[0].browser === browserNo && live.urls.every((u) => !u.includes(browserNo)),
+    "signed out, the browser's number is the socket's first message, never in its address", JSON.stringify(live.urls));
+  live.leave();
+  await p.waitForFunction(() => !document.querySelector(".help-chat__away").hidden, null, { timeout: 8000 }).catch(() => {});
+  const after = await p.evaluate(() => ({ away: !document.querySelector(".help-chat__away").hidden, box: document.querySelector("#help-pane-founder .help-panel__form").hidden, button: document.getElementById("help-fab-button").dataset.founder || "" }));
+  chk(after.away && after.box && after.button === "", "the founder leaving reaches the open tab and the button at once", JSON.stringify(after));
+  const cut = await p.evaluate(() => [...document.querySelectorAll("#help-panel .help-chat__msg, #help-panel .help-founder__name, #help-panel button, #help-panel .help-panel__note")]
+    .filter((el) => el.getClientRects().length && (el.scrollWidth > el.clientWidth + 1 || getComputedStyle(el).textOverflow === "ellipsis")).map((el) => el.className || el.tagName));
+  chk(!cut.length, "no text in the Founder tab is cut off", cut.join(", "));
+  void asked;
+  await ctx.close();
+}
+
+{
+  /* The guide cannot answer and the founder is here: Ask the founder
+     opens the Founder tab with the question. */
+  const live = liveService();
+  const { ctx, p } = await open("/guide/", { width: 1440, height: 900, founder: FOUNDER, live });
+  await p.waitForFunction(() => document.getElementById("help-fab-button").dataset.founder === "here", null, { timeout: 9000 }).catch(() => {});
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  await p.fill("#help-panel-q", "Something about nothing at all?");
+  await p.click(".help-panel__form button[type=submit]");
+  await p.waitForSelector(".help-panel__hand", { timeout: 8000 });
+  await p.click(".help-panel__hand");
+  await p.waitForSelector("#help-chat-input", { state: "visible", timeout: 8000 }).catch(() => {});
+  const t = await p.evaluate(() => ({ founder: document.getElementById("help-tab-founder").getAttribute("aria-selected"), draft: (document.getElementById("help-chat-input") || {}).value }));
+  chk(t.founder === "true" && t.draft === "Something about nothing at all?", "Ask the founder opens the Founder tab with the question in the box", JSON.stringify(t));
+  await ctx.close();
+}
+
 {
   /* The privacy page and the guide say what the build does. */
   const { ctx, p } = await open("/privacy/");
   chk(await p.evaluate(() => !!document.getElementById("ask-the-guide") && /Anthropic/.test(document.querySelector("main").textContent)), "the privacy page has Ask the guide, naming the model provider");
   await p.goto(B + "/guide/", { waitUntil: "load" });
   chk(await p.evaluate(() => !!document.getElementById("ask-the-guide")), "the guide has its section");
+  chk(await p.evaluate(() => !!document.getElementById("talk-with-the-founder")), "and Talk with the founder");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  chk(await p.evaluate(() => { const h = document.getElementById("talk-with-the-founder"); return !!h && /30 days after its last message/.test(document.querySelector("main").textContent); }), "the privacy page has Talk with the founder, and how long a conversation is kept");
   await ctx.close();
 }
 

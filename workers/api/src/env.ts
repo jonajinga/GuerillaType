@@ -100,6 +100,17 @@ export interface Env {
   GUIDE_DAILY_SIGNED_IN?: string;
   GUIDE_DAILY_SIGNED_OUT?: string;
   GUIDE_DAILY_TOTAL?: string;
+
+  /* Talk with the founder (plans/live-help.md, L2; src/chat/). One
+     ChatRoom for each conversation and one FounderHub (wrangler.jsonc,
+     durable_objects). Unset: the founder is never shown as here, and
+     the chat routes answer so; the guide works as before. */
+  CHAT_ROOM?: DurableObjectNamespace<import("./chat/room.js").ChatRoom>;
+  FOUNDER_HUB?: DurableObjectNamespace<import("./chat/hub.js").FounderHub>;
+  /* Chat messages a day for each account and each browser signed out.
+     Unset: the defaults in src/chat/limits.ts (100 and 40). */
+  CHAT_DAILY_SIGNED_IN?: string;
+  CHAT_DAILY_SIGNED_OUT?: string;
 }
 
 export const sessionTtlDays = (env: Env) => Number(env.SESSION_TTL_DAYS || "30");

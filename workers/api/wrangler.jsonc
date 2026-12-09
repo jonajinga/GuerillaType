@@ -43,7 +43,11 @@
     // alone, with no model call. Move them here, without a release.
     "GUIDE_DAILY_SIGNED_IN": "40",
     "GUIDE_DAILY_SIGNED_OUT": "15",
-    "GUIDE_DAILY_TOTAL": "2000"
+    "GUIDE_DAILY_TOTAL": "2000",
+    // Talk with the founder (L2): chat messages a day for each account,
+    // and for each browser signed out.
+    "CHAT_DAILY_SIGNED_IN": "100",
+    "CHAT_DAILY_SIGNED_OUT": "40"
   },
 
   // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in
@@ -63,6 +67,20 @@
   "d1_databases": [
     { "binding": "DB", "database_name": "guerillatype", "database_id": "1accc533-03f0-4068-8b57-b6c2cffd66ab", "migrations_dir": "migrations" }
   ],
+
+  // Talk with the founder (plans/live-help.md, L2; src/chat/). The first
+  // Durable Objects here: one ChatRoom for each conversation, which holds
+  // the visitor's sockets, and one FounderHub, which holds the desk's
+  // sockets and the sockets of visitors watching whether the founder is
+  // here. The words are written to D1 (chat_messages, migration 0084)
+  // before they go anywhere; an object keeps only its conversation's id.
+  "durable_objects": {
+    "bindings": [
+      { "name": "CHAT_ROOM", "class_name": "ChatRoom" },
+      { "name": "FOUNDER_HUB", "class_name": "FounderHub" }
+    ]
+  },
+  "migrations": [ { "tag": "chat-v1", "new_sqlite_classes": ["ChatRoom", "FounderHub"] } ],
 
   "r2_buckets": [
     // Per-device profile blobs. R2 rather than D1 because these are bytes,

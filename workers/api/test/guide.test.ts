@@ -75,9 +75,9 @@ afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 
 describe("ready or not", () => {
   it("presence says guide: true only with the key set and the switch on", async () => {
-    expect((await call("GET", "/help/presence")).body).toEqual({ guide: true });
-    expect((await call("GET", "/help/presence", { envOver: { MODEL_KEY: undefined } })).body).toEqual({ guide: false });
-    expect((await call("GET", "/help/presence", { envOver: { GUIDE_ON: "0" } })).body).toEqual({ guide: false });
+    expect((await call("GET", "/help/presence")).body).toEqual({ guide: true, founder: null });
+    expect((await call("GET", "/help/presence", { envOver: { MODEL_KEY: undefined } })).body).toEqual({ guide: false, founder: null });
+    expect((await call("GET", "/help/presence", { envOver: { GUIDE_ON: "0" } })).body).toEqual({ guide: false, founder: null });
   });
 
   it("an unset key answers plainly that the guide is not ready, and calls no model", async () => {

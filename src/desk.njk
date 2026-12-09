@@ -78,7 +78,7 @@
         Today, Messages, Board, Planner and Stats, each with its count
         where the desk has one. A column on a computer; on a phone one
         line, a button that names the place and opens the list. -#}
-    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["testcoins", "Test coins", "#testcoins"], ["stats", "Stats", "#stats"]] %}
+    {%- set places = [["today", "Today", "#today"], ["messages", "Messages", "#messages"], ["chat", "Chat", "#chat"], ["board", "Board", "#board"], ["planner", "Planner", "#planner"], ["keyboards", "Keyboards", "#keyboards"], ["testcoins", "Test coins", "#testcoins"], ["stats", "Stats", "#stats"]] %}
     <nav class="desk-places" id="desk-places" aria-label="Places on the desk">
       <div class="desk-places__bar">
         <a class="btn btn--primary desk-write" id="desk-write" href="#new">{% inlineSvg "plus" %}<span>Write a post</span></a>
@@ -297,6 +297,43 @@
           </div>
         </section>
       </form>
+    </section>
+
+    {#- Chat (plans/live-help.md, L2): live chats with visitors, from
+        GET /desk/chat, which answers the owner alone. While this place is
+        shown and a handle is set, the owner is online to visitors. -#}
+    <section class="desk-section desk-chat" id="desk-chat-view" aria-labelledby="desk-chat-title" hidden>
+      <h2 class="desk-pane-title" id="desk-chat-title" tabindex="-1">Chat</h2>
+      <p class="desk-line" id="desk-chat-line" aria-live="polite"></p>
+      <form class="desk-chat__handle" id="desk-chat-handle-form" novalidate>
+        <div class="desk-field">
+          <label for="desk-chat-handle">Your handle in chat</label>
+          <input type="text" id="desk-chat-handle" autocomplete="off" spellcheck="false" maxlength="24" aria-describedby="desk-chat-handle-hint">
+          <p class="desk-hint" id="desk-chat-handle-hint">Shown to visitors beside a Founder mark. Do not use your own name.</p>
+        </div>
+        <div class="desk-actions">
+          <button type="submit" class="btn" id="desk-chat-handle-save">Save</button>
+          <button type="button" class="btn" id="desk-chat-presence" aria-pressed="false" hidden>Go online</button>
+        </div>
+      </form>
+      <ul class="desk-rows desk-chat__list" id="desk-chat-list" aria-labelledby="desk-chat-title"></ul>
+      <section class="desk-chat__open" id="desk-chat-open" aria-labelledby="desk-chat-open-title" hidden>
+        <h3 class="desk-block__title" id="desk-chat-open-title">Conversation</h3>
+        <ol class="desk-chat__thread" id="desk-chat-thread" aria-live="polite"></ol>
+        <div class="desk-field">
+          <label for="desk-chat-reply">Reply</label>
+          <textarea id="desk-chat-reply" rows="3" maxlength="1000" autocomplete="off"></textarea>
+        </div>
+        <div class="desk-actions">
+          <button type="button" class="btn btn--primary" id="desk-chat-send">Send</button>
+          <button type="button" class="btn" id="desk-chat-end">End</button>
+          <button type="button" class="btn" id="desk-chat-block">Block</button>
+        </div>
+      </section>
+      <section class="desk-chat__blocks" id="desk-chat-blocks" aria-labelledby="desk-chat-blocks-title" hidden>
+        <h3 class="desk-block__title" id="desk-chat-blocks-title">Blocked</h3>
+        <ul class="desk-rows" id="desk-chat-blocks-list"></ul>
+      </section>
     </section>
 
     {#- Coins for testing (plans/test-coins.md): GuerillaCoin granted to an
