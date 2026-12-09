@@ -210,7 +210,7 @@ console.log("\nThe computer at 1440 px");
 {
   const { ctx, p } = await open(DESK(), "/practice/?mode=time&duration=60");
   const bar = await p.evaluate(() => ({ more: !!document.getElementById("tt-more") || !!document.querySelector(".test-bar__more"), header: [...document.querySelectorAll("#site-header button, #site-header a")].filter((e) => e.getClientRects().length && !e.closest("[hidden]")).map((e) => e.id).filter(Boolean) }));
-  chk(!bar.more && !bar.header.includes("header-search") && !bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; your picture is the header's one tool, its menu holding search, Settings and Sound (release 200)", JSON.stringify(bar));
+  chk(!bar.more && bar.header.includes("header-search") && !bar.header.includes("header-settings") && bar.header.includes("section-button-you"), "H.2 no More menu; the header's tools are Search (release 373) and your picture, whose menu holds Settings and Sound (release 200)", JSON.stringify(bar));
   await p.click("#tt-options");
   await p.waitForSelector("#tt-options-panel:not([hidden])");
   const opts = await p.evaluate(() => [...document.querySelectorAll("#tt-options-panel .glist__row")].filter((r) => r.getClientRects().length).map((r) => r.querySelector(".glist__label").textContent.trim()));

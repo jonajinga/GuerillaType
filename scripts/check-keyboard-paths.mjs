@@ -336,11 +336,11 @@ console.log("\nI. shortcuts");
     await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
     await p.focus("#tt-input");
     await p.keyboard.press("Slash");
-    /* Since release 200 "/" opens your picture's menu with focus in its
-       search field, which hands what is typed to the search. */
-    await until(p, () => !!document.getElementById("picture-menu")?.open && /pm-search__input/.test((document.activeElement && document.activeElement.className) || ""));
-    sl = await p.evaluate(() => ({ open: !!document.getElementById("picture-menu")?.open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
-    chk(sl.open && !sl.running && /pm-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
+    /* Since release 373 "/" opens the site search itself, in one step
+       (from release 200 it opened your picture's menu with a field). */
+    await until(p, () => !!document.getElementById("site-search")?.open && /site-search__input/.test((document.activeElement && document.activeElement.className) || ""));
+    sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open && !document.getElementById("picture-menu").open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
+    chk(sl.open && !sl.running && /site-search__input/.test(sl.focus || ""), `${path === "/" ? "the home page" : "/practice/"}: "/" in the typing test before the first key opens search, focus in its field, and starts nothing`, JSON.stringify(sl));
     await p.keyboard.press("Escape");
   }
   await ctx.close();
@@ -382,14 +382,16 @@ console.log("\nK. the header's sections are disclosures");
      release 188), then your picture, the header's one tool since release
      200: Search, Settings and Sign in are in its menu. */
   const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
-  const ORDER = [...SECTIONS, "section-button-you"];
+  /* From 768 px Search has a button of its own before your picture
+     (release 373). */
+  const ORDER = [...SECTIONS, "header-search", "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, your picture`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, Search, your picture`, stops.join(" > "));
   /* With a mouse, resting on a section's name opens its panel, as
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */
@@ -458,11 +460,14 @@ console.log("\nK. the header's sections are disclosures");
   await p.keyboard.press("ArrowRight");
   const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(coin.inPanel && coin.href === "/you/pay/", "Right goes on to the coin, a link to the Pay book", JSON.stringify(coin));
+  /* From 768 px Search is the header's (release 373), so under the card
+     come Settings and Sound: Down from the coin, at the right, reaches
+     Sound, and Left from there Settings. */
   await p.keyboard.press("ArrowDown");
   const fld = await p.evaluate(() => document.activeElement.id);
-  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowLeft");
   const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(fld === "pm-search" && youRow.inPanel && youRow.id === "pm-settings-open", "Down reaches its search field, and Down again Settings", JSON.stringify({ fld, ...youRow }));
+  chk(fld === "pm-sound-open" && youRow.inPanel && youRow.id === "pm-settings-open", "Down from the coin reaches Sound, under it, and Left from there Settings", JSON.stringify({ fld, ...youRow }));
   await p.keyboard.press("End");
   const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(youEnd.inPanel && youEnd.text === "Everything in You", "End goes to its last row, Everything in You (signed out, Account beside it is not offered)", JSON.stringify(youEnd));

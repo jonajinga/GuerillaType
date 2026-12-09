@@ -229,6 +229,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for the showcase (December 6, 2026).** K7 adds Save a picture and Play my best run to /keyboard/. Under the owner's standing word, /keyboard/ was raised by those buttons alone: words from 149 to 152 at 390 and 174 to 177 at 1440 off, 155 to 158 and 185 to 188 on; controls in the first screen at 1440 from 13 to 14 off and 14 to 15 on.
 
+**And for Search in the header (December 9, 2026).** Release 373 of the menu overhaul (plans/menu-overhaul.md) gives Search a button of its own in the header from 768 px, approved for the owner on December 9, 2026 with every menu decision open, together with a rise of exactly 1 in `first` at 1440 on the pages it reaches. The run wrote 306 such rises (132 without accounts, 174 with) on 174 pages, and no other measure rose on any page; the ceilings of your picture's menu went down at 1440, since its own search is not shown there. This also ends N6's and release 200's count of the header's tools for wide screens: they are Search and your picture.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.

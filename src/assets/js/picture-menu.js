@@ -11,11 +11,10 @@
    the way in backward in 160 ms, and at once with reduced motion; a
    link followed, and the search, close it at once.
 
-   - "/" opens it from any page with focus in its search field
-     (shortcuts.js). What is typed there is handed to the site search
-     (search.js) at the first key, with the menu closed; Escape there
-     returns focus to your picture, or, when "/" opened the menu, to what
-     had focus then (the typing test's text, say).
+   - Search is a button drawn as a field (release 373): a press closes
+     the menu and opens the site search (search.js), whose Escape
+     returns focus to your picture. "/" opens the site search itself
+     from any page (shortcuts.js), with no menu on the way.
    - The card at its top, in both builds (release 371): your picture,
      your codename after your rank's insignia (signed out, Sign in in
      its place; without accounts, your rank), your flag where you wear
@@ -34,15 +33,10 @@
 const doc = document;
 const menu = doc.getElementById("picture-menu");
 const button = doc.getElementById("section-button-you");
-const field = doc.getElementById("pm-search");
 const wide = window.matchMedia ? window.matchMedia("(min-width: 768px)") : { matches: true, addEventListener() {} };
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 
 let handing = false;
-/* Where focus goes when the menu closes: your picture, or, opened by
-   "/", what had focus then (the typing test's text, say), as the search
-   gave it back before release 200. */
-let returnTo = null;
 let cardMod = null;
 let windowsMod = null;
 const loadCard = () => cardMod || (cardMod = import("./picture-menu-card.js" + V).catch((e) => { cardMod = null; throw e; }));
@@ -83,10 +77,10 @@ function paintSound() {
 
 export function openPictureMenu({ search = false } = {}) {
   if (!menu || !button) return false;
+  /* Asked for search (an older caller): the site search itself. */
+  if (search) { if (!window.openSearch) return false; window.openSearch(); return true; }
   const opened = menu.open;
   if (!menu.open) {
-    const was = doc.activeElement;
-    returnTo = search && was && was !== doc.body && !menu.contains(was) ? was : button;
     /* A header panel open under it closes first. */
     doc.dispatchEvent(new Event("gt:close-panels"));
     menu.showModal();
@@ -100,8 +94,7 @@ export function openPictureMenu({ search = false } = {}) {
     syncInstall();
     loadCard().then((m) => m.paintCard(menu)).catch(() => {});
   }
-  if (search && field) field.focus({ preventScroll: true });
-  else if (!opened || !menu.contains(doc.activeElement)) {
+  if (!opened || !menu.contains(doc.activeElement)) {
     /* The dialog itself, so a screen reader starts at its name and no
        field raises a phone's keyboard. */
     menu.focus({ preventScroll: true });
@@ -183,16 +176,21 @@ if (menu && button) {
     endClosing();
     for (const w of menu.querySelectorAll(":scope > .pm-window[open]")) w.close();
     button.setAttribute("aria-expanded", "false");
-    if (field) field.value = "";
-    const back = returnTo && returnTo.isConnected && returnTo.getClientRects().length ? returnTo : button;
-    returnTo = null;
     if (handing) { handing = false; return; }
-    if (back.isConnected && back.getClientRects().length) back.focus({ preventScroll: true });
+    if (button.isConnected && button.getClientRects().length) button.focus({ preventScroll: true });
   });
   menu.addEventListener("click", (e) => {
     /* A press on the dimmed page around it lands on the dialog itself. */
     if (e.target === menu) { dismissPictureMenu(); return; }
     if (e.target.closest("[data-pm-close]")) { dismissPictureMenu(); return; }
+    /* Search: the menu closes and the site search opens, with your
+       picture as the way back when it closes. */
+    if (e.target.closest("[data-pm-search]")) {
+      handing = true;
+      closePictureMenu();
+      if (window.openSearch) window.openSearch({ opener: button });
+      return;
+    }
     const w = e.target.closest("[data-pm-window]");
     if (w) { loadWindows().then((m) => m.openWindow(w.dataset.pmWindow, w)).catch((err) => console.warn("[picture menu]", err)); return; }
     if (e.target.closest("[data-install-app]")) {
@@ -224,13 +222,11 @@ if (menu && button) {
   /* The arrow keys move by what is seen (release 372): Up and Down to
      the nearest control above or below that shares the column, Left and
      Right to the nearest beside it on the same row; Home and End go to
-     the first and the last. A list or a slider keeps its own arrows, and
-     the field keeps Left, Right, Home and End for its text. */
+     the first and the last. A list or a slider keeps its own arrows. */
   menu.addEventListener("keydown", (e) => {
     if (!["ArrowDown", "ArrowUp", "ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target;
     if (t && (t.tagName === "SELECT" || (t.tagName === "INPUT" && t.type === "range"))) return;
-    if (t && t.tagName === "INPUT" && !["ArrowDown", "ArrowUp"].includes(e.key)) return;
     const scope = menu.querySelector(":scope > .pm-window[open]") || menu;
     const all = [...scope.querySelectorAll("a[href], button, input, select")].filter((x) => !x.disabled && !x.hidden && x.getClientRects().length > 0 && (scope !== menu || !x.closest(".pm-window")));
     if (!all.length) return;
@@ -295,20 +291,6 @@ if (menu && button) {
     };
     grab.addEventListener("pointerup", end);
     grab.addEventListener("pointercancel", end);
-  }
-
-  /* The search field: what is typed goes to the site search at once. */
-  if (field) {
-    field.addEventListener("input", () => {
-      const text = field.value;
-      if (!text || !window.openSearch) return;
-      const back = returnTo && returnTo.isConnected ? returnTo : button;
-      handing = true;
-      closePictureMenu();
-      /* The search gives focus back there when it closes. */
-      window.openSearch({ text, opener: back });
-    });
-    field.addEventListener("keydown", (e) => { if (e.key === "Enter" && !field.value) e.preventDefault(); });
   }
 }
 

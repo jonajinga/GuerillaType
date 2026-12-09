@@ -179,8 +179,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "section-button-play,section-button-learn,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && r.ids.includes("section-button-compete") === ACCOUNTS && r.ids.length === SECTIONS + 2,
-        `${label}, ${where}: the header shows Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, then your picture, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "section-button-learn,header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && r.ids.includes("section-button-compete") === ACCOUNTS && r.ids.length === SECTIONS + 3,
+        `${label}, ${where}: the header shows Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, then Search (release 373) and your picture, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }

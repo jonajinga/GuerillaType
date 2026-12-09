@@ -151,7 +151,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     const r = b.getBoundingClientRect();
     const tools = [...b.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
     return { w: Math.round(r.width), h: Math.round(r.height), only: tools.length === 1 && tools[0] === b, name: b.getAttribute("aria-label"), popup: b.getAttribute("aria-haspopup"),
-      gone: ["header-menu", "header-you", "header-settings", "header-search", "header-signin"].filter((id) => { const e = document.getElementById(id); return e && e.closest(".site-header"); }), wide: document.documentElement.scrollWidth > window.innerWidth };
+      gone: ["header-menu", "header-you", "header-settings", "header-signin"].filter((id) => { const e = document.getElementById(id); return e && e.closest(".site-header"); }).concat((() => { const s = document.getElementById("header-search"); return s && s.getClientRects().length > 0 ? ["header-search shown on a phone"] : []; })()), wide: document.documentElement.scrollWidth > window.innerWidth };
   });
   chk(pic.w >= 44 && pic.h >= 44 && pic.only && pic.name === "You" && pic.popup === "dialog" && pic.gone.length === 0 && !pic.wide, `${w}x${h}: the header's one tool is your picture, a 44 px button named You that opens your menu, at its top right, and the page does not scroll sideways`, JSON.stringify(pic));
   await ctx.close();
@@ -168,6 +168,11 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
     chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections, Play and Compete among them" : "four sections, Play among them"}`, sections);
+    /* From 768 px Search has a button before your picture (release 373). */
+    const shownTools = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).map((c) => c.id));
+    chk(shownTools.join() === "header-search,section-button-you", `${w}x${h}: the header's tools are Search, then your picture`, JSON.stringify(shownTools));
+    const fits = await p.evaluate(() => { const h = document.querySelector(".site-header__inner"), kids = [...h.querySelectorAll(".site-brand, .section-nav__button, .site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.getBoundingClientRect()); let over = 0; for (let i = 1; i < kids.length; i++) over = Math.max(over, kids[i - 1].right - kids[i].left); return { over: Math.round(over), wide: document.documentElement.scrollWidth - innerWidth }; });
+    chk(fits.over <= 0 && fits.wide <= 0, `${w}x${h}: the mark, the sections, Search and your picture sit side by side with no overlap`, JSON.stringify(fits));
     const tools = await p.evaluate(() => ["section-button-you"].map((id) => {
       const e = document.getElementById(id);
       const r = e && e.getBoundingClientRect();
@@ -179,8 +184,8 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
       return e && e.getClientRects().length > 0 ? { id, w: Math.round(r.width), h: Math.round(r.height), right: Math.round(document.documentElement.clientWidth - r.right), last, name: e.getAttribute("aria-label"), href: e.getAttribute("href"), icon: !!e.querySelector("svg.icon") } : { id, shown: false };
     }));
     const shown = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).length);
-    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "You" && tools[0].last && shown === 1,
-      `${w}x${h}: your picture is a 44 px button at the top right, and the header's only tool (release 200)`, JSON.stringify({ tools, shown }));
+    chk(tools.every((t) => t.w >= 44 && t.h >= 44 && t.icon) && tools[0].name === "You" && tools[0].last && shown === 2,
+      `${w}x${h}: your picture is a 44 px button at the top right, the last of the header's two tools, after Search (release 373; the only tool from release 200)`, JSON.stringify({ tools, shown }));
   }
   await ctx.close();
 }
@@ -661,7 +666,7 @@ console.log("\nI. your picture's menu on a phone");
   await p.keyboard.type("r");
   await p.waitForSelector("#site-search[open]", { timeout: 5000 }).catch(() => {});
   const se = await p.evaluate(() => ({ menu: document.getElementById("picture-menu").open, search: !!document.querySelector("#site-search[open]"), dialogs: document.querySelectorAll("dialog[open]").length }));
-  chk(!se.menu && se.search && se.dialogs === 1, "typing in its search field opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
+  chk(!se.menu && se.search && se.dialogs === 1, "its Search opens the search in the menu's place: one dialog, not two", JSON.stringify(se));
   await p.keyboard.press("Escape");
   await p.evaluate(() => localStorage.clear());
   await ctx.close();
