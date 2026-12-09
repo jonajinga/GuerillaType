@@ -24,6 +24,8 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Where it stands: December 8, 2026
 
+The owner, December 9: "Start the design board, don't wait to do things like that." Begin the next item in the owner's order as soon as one ships; boards and plans need no go-ahead, only the owner's approval before a build. Now: the achievement families board (plans/achievements.md, phase 3), drawn in /home/user/gt-missions on task/achievement-families.
+
 The owner resumed work on December 8 and asked that only the gates a change needs run, and a failed gate run once more alone, no more (passed to the Quarters session).
 
 - **Live:** 344 the logbook and compass marks and the earned row; 346 the tallies (the gorilla medal as the achievements mark, two-decimal records, the 24 px medal row, coin reasons in a tooltip, the service row as all-time, this week, and the run's gain; the daily tile picture off the card and into the share sheet; no Time row in This run, with time typed today under the run's time); 349 the Pay book and the Service book (/you/pay/, /you/service/, gate `books`, and /stats/?run=<id>), with the owner's raise of the calm ceilings for the book rows and of theme-grid's global.css cap to 45 KB. The Quarters session's 345, 347 and 348 are live too.
