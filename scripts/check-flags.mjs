@@ -181,7 +181,7 @@ const at = priv.indexOf("**Your flag beside your codename.**");
 chk(privPara && /Show my flag beside my codename, in You → Gear → Your cache, starts on; turn it off/.test(privPara) && /says nothing about where you live/.test(privPara) && at > acctStart && at < acctEnd, "the privacy page says what is kept and how to turn it off, with accounts only");
 const entry = existsSync(join(ROOT, "src/changelog/release-flags.md")) ? read("src/changelog/release-flags.md") : (readdirSync(join(ROOT, "src/changelog")).map((f) => read(`src/changelog/${f}`)).find((s) => /^title: "Country flags"$/m.test(s)) || "");
 chk(/^title: "Country flags"$/m.test(entry) && /^date: 2026-11-24$/m.test(entry) && /\{% if site\.accounts\.enabled -%\}\n- New: While you wear a country flag/.test(entry) && !/Apple|service|gate|deploy|migration/i.test(entry), "What's new: the entry, the codename's line with accounts only, nothing behind the scenes");
-const words = [guide, depot, cache, privPara, entry, read("src/assets/js/pages/depot-page.js"), read("src/assets/js/pages/cache-page.js")].map(strip);
+const words = [guide, depot, cache, privPara, entry, read("src/assets/js/panels/depot.js"), read("src/assets/js/panels/cache.js")].map(strip);
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 chk(!/\b(nationality|citizen|where you are from|your country)\b/i.test(words.join(" ")), "nothing says a flag is where a person is from");
 
