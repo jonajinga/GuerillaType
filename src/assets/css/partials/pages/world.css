@@ -73,8 +73,10 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 
 /* a phone: one row of buttons (Leave, Outside, Help, More), then one line for the step and the coins. More and Help show only their
    icon (each has its name as aria-label and title); the step's name wraps beside the coins, never cut off. */
+.qbar__short{display:none}
 @media (max-width:599.98px){
   .qbar__long,.qbar__word{display:none}
+  .qbar__short{display:inline}
   .qbar__more > .btn{width:44px;padding-inline:0;justify-content:center}
   .qbar__top{flex-wrap:nowrap}
   .qbar__top .qscene__out{flex:0 1 auto;min-width:0}
