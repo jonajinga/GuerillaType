@@ -1,7 +1,7 @@
 ---
-release: 371
+release: 367
 date: 2026-12-09
-order: 399
+order: 395
 title: "Your menu begins with you"
 labels: [profiles, accessibility]
 ---

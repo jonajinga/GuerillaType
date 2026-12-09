@@ -69,15 +69,12 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
 .settings__row--block.glist__row > .glist__label{flex:1 0 100%;padding-block:6px}
 .settings__row--block.glist__row > :not(.glist__label):not(.settings-reset){flex:1 1 100%;min-width:0;margin-left:0}
 
-/* Changed from its default: a dot before the name (the board), not a
-   color alone. Reset shows in the list of changed settings. */
+/* Changed from its default: Reset beside it is the mark, which also
+   names the setting for a screen reader. No dot before the name (the
+   owner, December 9, 2026: it read as a stray bullet). */
 .settings__row.glist__row[data-changed]::before{content:none}
 .settings__row.glist__row[data-changed] > .glist__label,
 .settings__row.glist__row[data-changed] > .settings-open > .glist__label{padding-right:0}
-.settings__row.glist__row[data-changed] > .glist__label::before,
-.settings__row.glist__row[data-changed] > .settings-open > .glist__label::before{
-  content:"";display:inline-block;width:6px;height:6px;margin:0 .5em .15em -.1em;border-radius:50%;background:var(--fg-0);vertical-align:middle;
-}
 .settings__row.glist__row > .settings-reset{
   position:relative;top:auto;right:auto;z-index:1;flex:none;order:9;height:30px;min-height:0;margin:0;padding:0 .75rem;
   font-size:var(--fs-150);
@@ -97,9 +94,15 @@ a.settings-open,a.settings-open:visited,a.settings-open:hover{color:inherit;text
    the name's length: the name wraps beside it instead (the declutter,
    December 9, 2026; Errors and Pace cursor style used to drop it under
    the name). */
-.settings__row.glist__row:has(> select){flex-wrap:nowrap}
-.settings__row.glist__row:has(> select) > select{flex:0 0 auto}
-.settings__row.glist__row:has(> select) > .glist__label{flex:1 1 0;min-width:0}
+/* The name never breaks inside a word (the owner, December 9, 2026:
+   "Layout" stood one letter to a line beside a long list): it is never
+   narrower than its longest word, and when even that and the list do
+   not fit on one line, the list and Reset drop under it, at the right. */
+.settings__row.glist__row:has(> select){flex-wrap:wrap}
+.settings__row.glist__row:has(> select) > select{flex:0 0 auto;max-width:100%}
+.settings__row.glist__row:has(> select) > .glist__label{flex:1 1 0;min-width:min-content;overflow-wrap:normal;word-break:normal;hyphens:manual}
+.settings__row.glist__row:has(> select) > .settings-reset{margin-left:auto}
+.settings__row.glist__row:has(> select) > select + .settings-reset{margin-left:0}
 .settings__row.glist__row > .settings-match-note{flex:1 0 100%;margin:0 0 4px}
 /* A line a script fills (a credit, what a button did), inside the
    list's surface under the row it belongs to. */

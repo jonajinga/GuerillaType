@@ -3,7 +3,7 @@
     that day). Your picture, the header's one tool at every width, opens
     it on every page (partials/nav/header.njk, #section-button-you).
 
-    From the top, since release 371 (plans/menu-overhaul.md): the card
+    From the top, since release 367 (plans/menu-overhaul.md): the card
     of who you are, in both builds (your picture, your codename under
     your rank or, signed out with accounts, Sign in in its place, your
     level, and your coins as the coin's drawing and the number: the
@@ -50,7 +50,7 @@
     <button type="button" class="sheet__close pm__close" aria-label="Close" data-pm-close>{% inlineSvg "x" %}</button>
   </div>
 
-  {#- Who you are, first, in both builds (release 371; plans/menu-overhaul.md).
+  {#- Who you are, first, in both builds (release 367; plans/menu-overhaul.md).
       Signed in: your codename under your rank. Signed out, with accounts:
       Sign in in the name's place, the one thing a signed-out person may
       want from an account, where it was the menu's last row; it carries
@@ -73,7 +73,7 @@
         count, and under it the logbook and this week's service points
         (release 344; plans/service-mark-and-books.md). The coin opens
         the Pay book and the logbook the Service book (release 349), in
-        both builds since release 371. The logbook's words, "service
+        both builds since release 367. The logbook's words, "service
         points this week", are its accessible name and its tooltip; the
         count is written by picture-menu-card.js, and the line is hidden
         until there are some points. -#}
@@ -104,7 +104,7 @@
     </ul>
   </nav>
 
-  {#- What has arrived for you (release 371): the Field Post, with the
+  {#- What has arrived for you (release 367): the Field Post, with the
       count of what waits there (release 227; signed in), and Dispatches,
       side by side. A row of the account's is left out for someone signed
       out, as You's page leaves it out ([data-signed-in-only]). -#}
@@ -130,7 +130,7 @@
   <ul class="pm-rows pm-foot">
     <li><a class="pm-row pm-row--last" href="{{ pm.last.href }}"{% if page.url == pm.last.href %} aria-current="page"{% endif %}><span class="pm-row__label">{{ pm.last.label }}</span>{% inlineSvg "chevron-right" %}</a></li>
     {%- if pm.account %}
-    {#- Account, for someone signed in (release 371): where a person signs
+    {#- Account, for someone signed in (release 367): where a person signs
         out, three presses away until then. A row of its own under
         Everything in You, whose chevron then sits at the menu's right
         edge whether or not Account shows. -#}

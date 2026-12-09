@@ -51,6 +51,7 @@ import { existsSync, readFileSync, mkdirSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import * as M from "../src/assets/js/engine/missions.js";
+import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 
@@ -690,14 +691,22 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(r.rows[0].near && r.rows[0].name === "Type 15 minutes" && r.rows.slice(0, 3).every((x) => x.near), "the close ones come first, nearest first", JSON.stringify(r.rows.map(say)));
   chk(fin.length === 1 && fin[0] === r.rows[0] && fin[0].finish.text === "Take a 1-minute test" && fin[0].finish.href === "/practice/?mode=time&duration=60", "exactly one finishing link, on the nearest done", JSON.stringify(fin));
   const one = (t, n, count, more, played = []) => rowsOf([mission("weekly", [task(t, n, count - 1, more)], { played })], [mission("weekly", [task(t, n, count, more)], { played })]).rows[0];
-  chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the shortest test the site offers that covers the minutes left", JSON.stringify(one("minutes", 15, 13).finish));
-  chk(one("minutes", 15, 12).finish.text === "Take a 5-minute test" && one("minutes", 15, 14).finish.text === "Take a 1-minute test", "three minutes left takes the five-minute test, one the one-minute test");
+  chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the test is the minutes left, to the second (release 357)", JSON.stringify(one("minutes", 15, 13).finish));
+  /* Release 357 (the owner, December 9, 2026): the test is exactly the time still needed, not the next length the site offers. */
+  chk(one("minutes", 15, 12).finish.text === "Take a 3-minute test" && one("minutes", 15, 12).finish.href === "/practice/?mode=time&duration=180" && one("minutes", 15, 14).finish.text === "Take a 1-minute test", "exact whole minutes: three minutes left is a 3-minute test, not a 5-minute one; one left is a 1-minute test", JSON.stringify(one("minutes", 15, 12).finish));
+  chk(one("minutes", 300, 297).finish.text === "Take a 3-minute test" && one("minutes", 300, 296).finish.text === "Take a 4-minute test" && one("minutes", 300, 295).finish.text === "Take a 5-minute test" && one("minutes", 300, 295).finish.href === "/practice/?mode=time&duration=300", "four minutes left is a 4-minute test, which the site does not offer as a preset", JSON.stringify(one("minutes", 300, 296).finish));
+  const frac = (left) => one("minutes", 15, 15 - left).finish;
+  chk(frac(2 + 40 / 60).text === "Take a 2-minute 40-second test" && frac(2 + 40 / 60).href === "/practice/?mode=time&duration=160", "minutes and seconds: 2 minutes 40 seconds left is a 2-minute 40-second test", JSON.stringify(frac(2 + 40 / 60)));
+  chk(frac(2 + 40.2 / 60).text === "Take a 2-minute 41-second test" && frac(2 + 40.2 / 60).href === "/practice/?mode=time&duration=161", "a part of a second is rounded up to the next whole second", JSON.stringify(frac(2 + 40.2 / 60)));
+  chk(frac(0.75).text === "Take a 45-second test" && frac(0.75).href === "/practice/?mode=time&duration=45" && frac(1 + 1 / 60).text === "Take a 1-minute 1-second test", "under a minute says only seconds; a minute and a second says both", JSON.stringify([frac(0.75), frac(1 + 1 / 60)]));
+  chk(frac(0.01).text === `Take a ${R.MIN_SECONDS}-second test` && frac(0.01).href === `/practice/?mode=time&duration=${R.MIN_SECONDS}` && frac(0.0001).href === `/practice/?mode=time&duration=${R.MIN_SECONDS}`, "a time left under the shortest counted run takes that minimum, so the run counts", JSON.stringify([frac(0.01), frac(0.0001)]));
+  chk(!/[–—]/.test(JSON.stringify([frac(2 + 40 / 60), frac(0.75)])) && M.testLengthWords(180) === "3-minute" && M.testLengthWords(160) === "2-minute 40-second" && M.secondsToFinish(3) === 180 && M.secondsToFinish(2 + 40 / 60) === 160, "the words and the seconds come from one place, with no dash");
   chk(one("mode", 3, 2, { mode: "quote", acc: 95 }).finish.text === "Type a quote at 95% accuracy" && one("mode", 3, 2, { mode: "quote", acc: 95 }).finish.href === "/practice/?mode=quote", "a quote mission names its own accuracy");
   chk(one("acc", 10, 9, { acc: 97 }).finish.text === "Type a quote at 97% accuracy", "and so does a mission of runs at an accuracy");
   chk(one("game", 6, 5, { game: "golf" }).finish.text === "Play Typing Golf" && one("game", 6, 5, { game: "golf" }).finish.href === "/practice/typing-golf/", "a game mission names its game, with nothing after the name");
   chk(one("gameKinds", 4, 3, {}, ["catch", "race", "boss", "storm", "stars"]).finish.text === "Play Typing Golf", "a mission of different games names the next one not yet played in its period");
   chk(one("runs", 20, 19).finish === null && one("days", 4, 3).finish === null && one("mode", 3, 2, { mode: "lesson" }).finish === null, "a kind with no sensible run has no link");
-  chk([...M.TEST_LENGTHS].every((sec) => [15, 30, 60, 120, 300].includes(sec)) && /"time", name: "Time", durations: \[15, 30, 60, 120, 300\]/.test(read("src/_data/modes.js").replace(/\s+/g, " ")), "the test lengths a link names are lengths the site offers");
+  chk(!("TEST_LENGTHS" in M) && R.MIN_SECONDS >= 5 && R.MIN_SECONDS <= 15, "no list of offered lengths is left to round up to; the shortest length a link names is the shortest counted run (and one the test page takes, 5 seconds or more)");
   chk(!/[–—]/.test(JSON.stringify(r)) && r.rows.every((x) => !/\bcoin|money|\$/i.test(say(x))), "no dash and no money in the rows");
 
   /* The rows as HTML (util/results-missions.js). */
@@ -705,6 +714,11 @@ console.log("## R350. Missions on the results card (release 350)");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
   chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
   chk(/aria-label="Type 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
+  const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
+  chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
+  chk(!/\d\.\d/.test(html.replace(/style="[^"]*"/g, "")) && !/\d\.\d/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], count: 12.333333333333334 }] }).replace(/style="[^"]*"/g, "")), "no figure on the card prints a decimal point, even from a fractional count");
+  chk(html.split('class="results__row results__mission"').slice(1).every((row) => !(/results__mission-tag/.test(row) && /results__mission-finish/.test(row))), "the \"to go\" chip and the finishing link never show together");
+  chk(/results__mission-tag">\d+ to go/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], finish: null, near: true, left: 3 }] })), "with no link the chip stays");
   const bar = (rr) => { const m = H.missionRowsHtml({ rows: [rr] }).match(/bar-before" style="width:([\d.]+)%"><\/span>(?:<span class="results__mission-bar-gain" style="width:([\d.]+)%)?/); return m && [Number(m[1]), Number(m[2] || 0)]; };
   const bb = bar({ id: "x", name: "a", figure: "b", n: 60, before: 40, gain: 1, said: "s" }), b2 = bar({ id: "x", name: "a", figure: "b", n: 10, before: 9, gain: 3, said: "s" });
   chk(bb && Math.abs(bb[0] - 66.7) < 0.1 && Math.abs(bb[1] - 1.7) < 0.1 && b2 && b2[0] + b2[1] <= 100.01, "the bar: what was done, this run's part after it, never past the end", JSON.stringify([bb, b2]));
@@ -736,7 +750,7 @@ console.log("## R350. Missions on the results card (release 350)");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/missionsSnapBefore = missionSnap\(getActive\(\)/.test(boot) && /!result\.failed && rec\.saved !== false/.test(boot) && /r\._campaignDay && !r\.failed && !r\._notSaved/.test(boot) && /missions: earnedOk && r\._missionMoves/.test(boot), "the page takes the snapshot before the run is saved, and shows nothing for a failed or unsaved run");
   const lay = await import("../src/assets/js/util/results-layout.js");
-  chk(lay.SECTIONS.join() === "earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["earned", "Earned"\], \["missions", "Missions"\]/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned, and Settings can hide it like the rest");
+  chk(lay.SECTIONS.join() === "earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned, and Settings can hide it like the rest");
 }
 
 /* ------------------------------------------------------------ build */
@@ -861,12 +875,12 @@ if (B && built) {
     const day = document.getElementById("tt-campaign-day");
     const rows = sec ? [...sec.querySelectorAll(".results__mission")] : [];
     return {
-      expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.figure, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
+      expected: { rows: expected.rows.map((r) => ({ name: r.name, figure: r.met ? r.figure : `${Math.floor(r.count).toLocaleString("en-US")}/${r.n.toLocaleString("en-US")}`, gain: r.gain, said: r.said })), finish: expected.rows.filter((r) => r.finish).map((r) => r.finish), more: expected.more },
       got: sec ? {
         hidden: sec.hidden,
         afterEarned: !!sec.previousElementSibling && sec.previousElementSibling.id === "results-sec-earned",
         title: t(sec.querySelector(".results__section-title")),
-        mark: !!sec.querySelector(".results__section-title .results__section-mark svg circle"),
+        mark: !!sec.querySelector(".results__section-title svg, .results__section-mark"),
         chevron: !!sec.querySelector("summary > .results__icon"),
         rows: rows.map((r) => ({ name: t(r.querySelector(".results__mission-name")), figure: t(r.querySelector(".results__mission-fig")), gain: (t(r.querySelector(".results__mission-gain")).match(/\d+/) || [0])[0] * 1, said: (r.querySelector('[role="img"]') || { getAttribute: () => "" }).getAttribute("aria-label"), tag: t(r.querySelector(".results__mission-tag")), gainBar: !!r.querySelector(".results__mission-bar-gain"), barH: Math.round(r.querySelector(".results__mission-bar").getBoundingClientRect().height) })),
         finish: [...sec.querySelectorAll(".results__mission-finish")].map((a) => ({ text: t(a), href: a.getAttribute("href"), arrow: !!a.querySelector("svg"), under: !!a.closest(".results__mission") })),
@@ -1093,7 +1107,7 @@ if (B && built) {
       /* One line when the daily alone was finished ("Wednesday's campaign day done."); both lines when other missions finished too, or the campaign did. */
       const only = new RegExp(`^${weekday}'s campaign day done\\.`).test(cr.noteText);
       chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
-      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
+      chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
         "the card: the Missions section is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
         const el = document.getElementById("tt-mission-note");
@@ -1172,10 +1186,10 @@ if (B && built) {
     await typeRun(p, "/practice/?mode=words&words=25");
     const cr = await cardRow(p);
     const g = cr.got;
-    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
-      "a run that moves missions: a Missions section after Earned, its heading with the target mark and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
-    chk(g && g.rows[0].name === "Type 10 minutes" && g.rows[0].figure === "9 of 10 minutes" && g.rows[0].gain === 1 && g.rows[0].tag === "1 to go" && g.rows[0].said === "Type 10 minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set 3 personal bests" && g.rows[1].figure === "1 of 3 bests" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18 of 20 runs" && g.rows.every((x) => x.gainBar),
-      "the rows: the close one first with its tag, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
+    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
+      "a run that moves missions: a Missions section after Earned, its heading just the word Missions, with no icon, and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
+    chk(g && g.rows[0].name === "Type 10 minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type 10 minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set 3 personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
+      "the rows: the close one first, with the finishing link and no chip, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
     chk(g && g.finish.length === 1 && g.finish[0].text === "Take a 1-minute test" && g.finish[0].href === "/practice/?mode=time&duration=60" && g.finish[0].arrow && g.finish[0].under, "exactly one finishing link, a small button with an arrow under the nearest done, for a test of a minute", JSON.stringify(g && g.finish));
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");
     const order = await p.evaluate(() => { const r = document.querySelector(".results__mission"), f = document.querySelector(".results__mission-finish"); return !!f && f.closest(".results__mission") === r && r.querySelector(".results__mission-bar").compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING; });
@@ -1203,6 +1217,16 @@ if (B && built) {
     const opened = await p.evaluate(() => { const on = (sel) => [...document.querySelectorAll(sel)].find((b) => b.getAttribute("aria-checked") === "true"); const d = on("[data-duration]"); return { url: location.pathname + location.search, duration: d && d.dataset.duration, mode: document.getElementById("tt-mode-bar").dataset.mode }; });
     chk(opened.url === "/practice/?mode=time&duration=60" && opened.duration === "60" && opened.mode === "time", "the link opens a one-minute timed test", JSON.stringify(opened));
     chk(await settingsOf() === settingsBefore, "and changes none of the saved settings");
+    /* Release 357: the address names the exact seconds still needed, which the test page takes as they are (a custom length), for this visit only. */
+    for (const [secs, said] of [[180, "3-minute"], [160, "2-minute 40-second"], [45, "45-second"], [R.MIN_SECONDS, `${R.MIN_SECONDS}-second`]]) {
+      chk(M.testLengthWords(secs) === said, `${secs} seconds is said as a ${said} test`);
+      await p.goto(B + `/practice/?mode=time&duration=${secs}`, { waitUntil: "networkidle" });
+      await p.waitForSelector('#tt-stage[data-state="ready"]', { timeout: 15000 });
+      const exact = await p.evaluate(() => { const inp = document.querySelector('.mode-bar__custom[data-custom="duration"]'); const on = [...document.querySelectorAll("[data-duration][aria-checked]")].filter((b) => b.getAttribute("aria-checked") === "true").map((b) => b.dataset.duration); return { secs: window.__tt && window.__tt.duration / 1000, custom: inp ? inp.value : null, preset: on, mode: document.getElementById("tt-mode-bar").dataset.mode }; });
+      const preset = [15, 30, 60, 120].includes(secs);
+      chk(exact.secs === secs && exact.mode === "time" && (preset ? exact.preset.includes(String(secs)) : exact.custom === String(secs) && exact.preset.length === 0), `the address's ${secs} seconds is the test's exact length, not a length rounded to an offered one`, JSON.stringify(exact));
+      chk(await settingsOf() === settingsBefore, `and following it for ${secs} seconds leaves the saved settings and the remembered test as they were`);
+    }
     /* A failed run shows none of it. */
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.difficulty = "master"; return pr; }); });
     await p.goto(B + "/practice/?mode=words&words=10", { waitUntil: "networkidle" });

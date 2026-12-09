@@ -1068,7 +1068,7 @@ chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.so
    You's panel keeps its groups (it is made again in a later release). */
 const panelWant = (s) => {
   const pn = s.page.panel;
-  /* You's menu (release 371): what has arrived over its groups, the
+  /* You's menu (release 367): what has arrived over its groups, the
      Field Post (release 227) and Dispatches, read as a signed-out
      visitor, who is not offered the rows that need an account. */
   return pn.blocks ? [...(pn.news || []), ...pn.blocks.flatMap((b) => b.items), pn.last].filter((i) => !i.signedIn).map((i) => i.href)
@@ -1187,13 +1187,13 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      groups and Everything in You, and, signed out with accounts, Sign in;
      the footer keeps its own links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
-  /* Release 371 (plans/menu-overhaul.md): what has arrived (the Field
+  /* Release 367 (plans/menu-overhaul.md): what has arrived (the Field
      Post and Dispatches), the groups, and Everything in You, less the
      rows that need an account, which a signed-out visitor is not
      offered; Sign in is in the card, in the name's place. */
   const offered = (i) => !i.signedIn;
   const menuWant = [...youP.panel.news.filter(offered).map((i) => i.href), ...youP.panel.blocks.flatMap((b) => b.items.filter(offered).map((i) => i.href)), youP.panel.last.href];
-  /* In both builds since release 371 the card's picture opens Your
+  /* In both builds since release 367 the card's picture opens Your
      picture, before all of them (the owner, November 29, 2026), then,
      signed out with accounts, Sign in, and its coin the Pay book
      (release 349; the owner, December 8, 2026). Its logbook, which opens

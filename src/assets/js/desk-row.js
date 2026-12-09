@@ -86,7 +86,7 @@ export function paintDeskRow(n) {
   const label = n > 0 ? `${n.toLocaleString("en-US")} new` : "";
   for (const link of document.querySelectorAll(ANCHOR)) {
     /* In your picture's menu Dispatches stands with what has arrived,
-       over the groups, since release 371; the Desk section still goes
+       over the groups, since release 367; the Desk section still goes
        after the groups. */
     const menu = link.closest("#picture-menu");
     const groups = menu && menu.querySelector(".pm-groups");

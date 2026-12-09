@@ -53,7 +53,11 @@ export const PAGES = [
   { slug: "modes", url: "/modes/", builds: BOTH },
   /* The quiz modes (release quizzes), in the typing test since release
      183: Capitals. /modes/<quiz>/ only forwards, so it is not measured. */
-  { slug: "practice-capitals", url: "/practice/?mode=capitals", builds: BOTH },
+  /* The quiz loads its questions, then puts the cursor in its answer
+     field, and that focus hides the phone's tab bar. Measured before it,
+     the page read 20 words and 9 controls at 390 instead of 16 and 5, so
+     the gate waits for the focus, the page's own ready signal. */
+  { slug: "practice-capitals", url: "/practice/?mode=capitals", builds: BOTH, wait: "#tt-quiz-input:focus" },
   /* Endless runs (plans/boards.md, "Endless runs"), in the typing test
      since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
      only a page that forwards, so it is not measured. */
@@ -311,6 +315,9 @@ export const PAGES = [
   /* Compete (release 125, back): with accounts only. */
   { slug: "menu-compete", url: "/menu/compete/", builds: ON },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
+  /* You with ribbons worn (the board "Ribbons on You", December 9,
+     2026): the rack under the codename, twelve at wear size. */
+  { slug: "menu-you-ribbons", url: "/menu/you/", builds: BOTH, seed: "ribbons", wait: "[data-you-rack]:not([hidden]) svg" },
   /* The group pages of release 119 went in release 125: each section's
      page lists every link again, and their addresses redirect to it. */
   /* About the site */
@@ -388,6 +395,13 @@ export const STATES = [
     at: {
       390: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
       1440: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
+    } },
+  /* Ask the guide's panel (plans/live-help.md, L1), from the button at
+     the bottom right of every page, in the build with accounts only. */
+  { slug: "open-help-panel", name: "Ask the guide's panel", url: "/privacy/", builds: ON, scope: "#help-panel",
+    at: {
+      390: { depth: 1, steps: [{ press: "#help-fab-button", opens: "#help-panel[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#help-fab-button", opens: "#help-panel[open]" }] },
     } },
   { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },

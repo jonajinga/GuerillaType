@@ -179,7 +179,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     set("books", r.books.toLocaleString("en-US"));
     set("paras", r.paras.toLocaleString("en-US"));
     set("pages", r.pages.toLocaleString("en-US"));
-    set("time", r.ms > 0 ? timeText(r.ms) : "None yet");
+    set("time", r.ms > 0 ? timeText(r.ms) : "0 min");
     const longest = $("lib-longest");
     longest.hidden = !r.longest;
     longest.innerHTML = r.longest ? `Longest finished: <i>${esc(r.longest.title)}</i>, ${r.longest.words.toLocaleString("en-US")} words.` : "";
@@ -223,7 +223,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const r = libraryReport(profile, "all", lists);
     capped("library-stats");
     const set = (k, v) => { const el = root.querySelector(`[data-lib="${k}"]`); if (el) el.textContent = v; };
-    set("time", r.ms > 0 ? timeText(r.ms) : "None yet");
+    set("time", r.ms > 0 ? timeText(r.ms) : "0 min");
     $("lib-finished").hidden = true;
     return r;
   }

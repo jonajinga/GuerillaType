@@ -15,7 +15,7 @@
      the menu and opens the site search (search.js), whose Escape
      returns focus to your picture. "/" opens the site search itself
      from any page (shortcuts.js), with no menu on the way.
-   - The card at its top, in both builds (release 371): your picture,
+   - The card at its top, in both builds (release 367): your picture,
      your codename after your rank's insignia (signed out, Sign in in
      its place; without accounts, your rank), your flag where you wear
      one, your level, and your coins as the coin's drawing and the

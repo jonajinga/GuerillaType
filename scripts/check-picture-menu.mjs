@@ -92,7 +92,7 @@ const post = you.page.panel.post;
 const news = you.page.panel.news;
 const account = you.page.panel.account;
 const wantLinks = [...news.map((i) => i.href), ...blocks.flatMap((b) => b.items.map((i) => i.href)), you.page.panel.last.href];
-/* The rows a signed-out person is not offered (release 371): the data's
+/* The rows a signed-out person is not offered (release 367): the data's
    signedIn rows, as You's page leaves them out. */
 const needAccount = [...news, ...blocks.flatMap((b) => b.items), ...(account ? [account] : [])].filter((i) => i.signedIn).map((i) => i.label);
 const session = (handle = "BrassKestrel482") => JSON.stringify({ user: { id: "u-gate", handle }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() });
@@ -196,7 +196,7 @@ console.log("\n## B. Opening");
   }
   chk(b.pair.join("|").startsWith("Settings|Sound") && b.pairRow, "Settings and Sound sit side by side", JSON.stringify(b.pair));
   chk(JSON.stringify(b.titles) === JSON.stringify(blocks.map((x) => x.label)) && JSON.stringify(b.titles) === JSON.stringify(ACCOUNTS ? ["Progress", "People", "Gear"] : ["Progress", "Gear"]), `the groups are ${ACCOUNTS ? "Progress, People and Gear" : "Progress and Gear"}`, JSON.stringify(b.titles));
-  /* Release 371 (plans/menu-overhaul.md). */
+  /* Release 367 (plans/menu-overhaul.md). */
   chk(news.some((i) => i.href === "/you/messages/") && b.newsLine.n >= 1 && b.newsLine.oneLine && !blocks.some((x) => x.items.some((i) => i.href === "/you/messages/")), "Dispatches is with what has arrived, on one line, and in no group", JSON.stringify(b.newsLine));
   chk(b.cols.length === 2 && Math.abs(b.cols[0] - b.cols[1]) <= 1 && Math.min(...b.cols) >= 3, "the first two groups stand side by side with rows that differ by one at most", JSON.stringify(b.cols));
   chk(!/Signed out/i.test(b.text), "no state is written as words: the menu never says Signed out", (b.text.match(/.{0,20}Signed out.{0,20}/i) || [""])[0]);
@@ -232,7 +232,7 @@ console.log("\n## B. Opening");
     await t.waitForFunction(() => /BrassKestrel482/.test(document.querySelector("[data-pm-name]").textContent), null, { timeout: 8000 }).catch(() => {});
     const k = await t.evaluate(() => ({ name: document.querySelector("[data-pm-name]").textContent.trim(), signin: document.getElementById("header-signin").getClientRects().length }));
     chk(/BrassKestrel482/.test(k.name) && k.signin === 0, "signed in, the card names your codename and Sign in is gone", JSON.stringify(k));
-    /* Signed in (release 371): every row shows, the Field Post beside
+    /* Signed in (release 367): every row shows, the Field Post beside
        Dispatches with its count, and Account beside Everything in You. */
     const si = await t.evaluate(async () => {
       const m = document.getElementById("picture-menu");

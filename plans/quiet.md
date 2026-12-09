@@ -231,6 +231,8 @@ Phases 0 to 4, 6 and the building part of 7 went to main together on 14 November
 
 **And for Search in the header (December 9, 2026).** Release 373 of the menu overhaul (plans/menu-overhaul.md) gives Search a button of its own in the header from 768 px, approved for the owner on December 9, 2026 with every menu decision open, together with a rise of exactly 1 in `first` at 1440 on the pages it reaches. The run wrote 306 such rises (132 without accounts, 174 with) on 174 pages, and no other measure rose on any page; the ceilings of your picture's menu went down at 1440, since its own search is not shown there. This also ends N6's and release 200's count of the header's tools for wide screens: they are Search and your picture.
 
+**And for the Settings names (December 9, 2026).** The results audit (task/results-audit) stops a Settings name beside a list from shrinking below its longest word. On main, /settings/keyboard/ at 390 drew "What the keyboard lights" as a 432 px row and "Keyboard shape" as 272 px, a letter to a line; mended, they are 95 and 88 px, and the page falls from 3.1 to 2.5 screens tall. Approved by the coordinating session under the owner's standing calm permission of December 9: /settings/keyboard/ at 390, controls in the first screen from 13 to 16 off and 14 to 17 on, every other value on the page only going down.
+
 **Choices made without asking**, while the owner slept:
 - Small buttons keep their look, with the area that answers a press widened to 44 px.
 - Test rules has a default level, Standard, so Reset returns to it.
@@ -331,3 +333,5 @@ Standing, with a gate each:
 
 - **Cards in a row are the same height everywhere**: the library shelves, Games, Achievements, the boards (as the Depot's, release 208).
 - **One way to explain a page**: the i box is the only place for a page's explanation; the voice gate fails a page that has a lede beside its i box.
+
+**And for the totals lists (December 9, 2026).** The lists of Kinds of practice, Word lists and Keyboard layouts on /totals/ gave every row a fixed height, so a name that wrapped ran into the row below. Rows now grow to hold their names, and the lists sit two across. Under the owner's standing word of December 9, 2026, on small ceiling raises, /totals/ was raised at 1440 with accounts on, screens tall from 2.3 to 2.6. Nothing else rose.

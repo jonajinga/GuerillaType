@@ -266,11 +266,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    preview and rematch routes and migration 0058, the /d/ link preview,
    and, with accounts against a stand-in service, the maker's run as a
    second cursor; and that a build without accounts says none of it. */
-const BOTH_BUILDS = ["workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
-  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "changelog", "pinned",
+const BOTH_BUILDS = ["ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
+  "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
+  /* Ask the guide (plans/live-help.md, L1): the button, the panel and
+     the index with accounts, and none of it without. */
+  "guide",
   /* The results card holds still when late answers come (state F of
      practice-shift): the answers come only with accounts. */
   "practice-shift",
@@ -591,7 +594,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   child.stderr.on("data", (d) => (out += d));
   /* 15 minutes a gate; quarters gets 20. Alone on an idle machine it takes about 850 s (December 9, 2026), of which section M2,
      the four kinds' outsides at five steps and two widths, a page each, is about 560 s, so a busy machine passed 900 s. */
-  const LONG = { quarters: 20 };
+  /* results-card holds every part and section at 320 to 1440 px in three kinds of run since release 366: about 25 minutes alone. */
+  const LONG = { quarters: 20, "results-card": 35 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));

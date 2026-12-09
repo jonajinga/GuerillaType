@@ -439,7 +439,7 @@ console.log("\nK. the header's sections are disclosures");
   chk(youOpen.exp === "true" && youOpen.shown && youOpen.popup === "dialog", "Space on your picture opens its menu and says so", JSON.stringify(youOpen));
   await p.keyboard.press("Tab");
   /* The card's picture comes first, a link to Your picture (the owner,
-     November 29, 2026), in both builds since release 371
+     November 29, 2026), in both builds since release 367
      (plans/menu-overhaul.md). Signed out with accounts, Down goes on to
      Sign in, which stands in the name's place; then, in both builds, to
      the coin, a link to the Pay book since release 349 (the logbook

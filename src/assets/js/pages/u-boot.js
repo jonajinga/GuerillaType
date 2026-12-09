@@ -179,6 +179,7 @@ function paint(data) {
   if (sh.records) paintBests(s.bests || {}, data.verified || {}, data.handle);
   if (sh.activity) paintActivity(s.activity || {});
   if (sh.favorites) paintFavorites(s.fav || {}).catch(() => {});
+  if (sh.achievements && s.rib) paintRibbons(s.rib).catch(() => {});
   if (sh.achievements) paintAchievements(Array.isArray(s.ach) ? s.ach : [], Array.isArray(s.pinned) ? s.pinned : []).catch(() => {});
   if (sh.library) paintLibrary(Array.isArray(s.library) ? s.library : [], s.fav && s.fav.book).catch(() => {});
   if (sh.curve) paintCurve(s.curve);
@@ -528,6 +529,27 @@ function paintCurve(curve) {
    the best five, so the profile stays short (P1 to P4). One from before
    release 36 sends none, and the part stays hidden. */
 const MAX_PLACES_SHOWN = 5;
+/* The ribbons worn (plans/ranks-and-honors.md; engine/ribbons.js), in
+   rows of three under the rank, at wear size as on You (the board
+   "Ribbons on You", December 9, 2026): the person's order, or rarest first by
+   the account service's count, asked here when that is the order. */
+async function paintRibbons(rib) {
+  const [{ cleanPublicRibbons, ribbonOf, WEAR_MAX }, { rackHtml }] = await Promise.all([import("../engine/ribbons.js"), import("../honors/ribbon-art.js")]);
+  const r = cleanPublicRibbons(rib);
+  if (!r || !r.w.length) return;
+  let list = r.w.map(([id, n]) => ({ ...ribbonOf(id), devices: n }));
+  if (r.o === "rarest") {
+    const rare = await import("../net/api.js").then((m) => m.getRibbonRarity()).catch(() => null);
+    import("../honors/rack-cache.js").then((m) => m.writeRarity(rare)).catch(() => {});
+    const held = (rare && rare.held) || {};
+    const n = (id) => (Number.isFinite(Number(held[id])) ? Number(held[id]) : Infinity);
+    list = list.map((x, i) => ({ x, i })).sort((a, b) => n(a.x.id) - n(b.x.id) || a.i - b.i).map(({ x }) => x);
+  }
+  const box = $("u-ribbons");
+  box.innerHTML = rackHtml(list.slice(0, WEAR_MAX), { wear: true });
+  box.hidden = false;
+}
+
 async function paintRanks(ranks) {
   const list = Array.isArray(ranks) ? ranks.filter((r) => r && typeof r.board === "string" && num(r.rank, 1, 1e9) != null) : [];
   const sec = $("u-ranks").closest("section");

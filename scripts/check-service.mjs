@@ -333,7 +333,8 @@ if (B && built) {
   const cut = (p, sel) => p.evaluate((sel) => {
     const out = [];
     for (const el of document.querySelectorAll(`${sel} *`)) {
-      if (!el.childElementCount && el.textContent.trim() && el.getClientRects().length) {
+      /* Text kept only for a screen reader and a tooltip (.visually-hidden, the declutter of December 9, 2026) is clipped to a pixel on purpose; no one reads it on the page. */
+      if (!el.childElementCount && el.textContent.trim() && el.getClientRects().length && !el.closest(".visually-hidden")) {
         const cs = getComputedStyle(el);
         if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) out.push(el.textContent.trim().slice(0, 40));
         if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 1) out.push(el.textContent.trim().slice(0, 40));
@@ -371,7 +372,7 @@ if (B && built) {
       chk(s.week === "5,400 service points" && s.weekSub === "1 h 33 min typed", "this week, and its time typed", JSON.stringify([s.week, s.weekSub]));
       chk(s.last === "3,650 service points" && s.all === "9,050 service points" && s.allSub === "2 h 35 min typed", "last week and all time", JSON.stringify([s.last, s.all, s.allSub]));
       chk(s.run === "+26" && s.runSub === "+27 time typing, −1 accuracy at 99%", "your last run in plain words", JSON.stringify([s.run, s.runSub]));
-      chk(s.next === "1,800 service points to the next milestone (+20 coins)." && s.share === "0.5", "the next milestone and its bar", JSON.stringify([s.next, s.share]));
+      chk(s.next === "1,800 points to +20 coins." && s.share === "0.5", "the next milestone and its bar", JSON.stringify([s.next, s.share]));
     }
     chk(s.wide <= 0, `no sideways scroll at ${width} px`, String(s.wide));
     const c = await cut(p, "#service-points");
@@ -402,7 +403,7 @@ if (B && built) {
     chk(h.text === "5,400 service points this week, 9,050 all time" && h.visible === "5,400" && h.mark && h.href === "/you/service/", "the You page's head shows the logbook and this week's number, names this week's points and all time's, and links to the Service book", JSON.stringify(h));
     chk(h.hasRuns ? h.shown : true, "and it is drawn with the head's numbers", JSON.stringify(h));
     chk(h.wide <= 0, "with no sideways scroll", String(h.wide));
-    /* In both builds since release 371: your picture's menu shows its
+    /* In both builds since release 367: your picture's menu shows its
        card without accounts too (plans/menu-overhaul.md). */
     {
       const m = await p.evaluate(async () => {
@@ -461,7 +462,7 @@ if (B && built) {
       await sleep(200);
       const s = await state(p);
       if (width === 390) {
-        chk(s.big === "5,400 service points" && s.last === "Your last run: +27 time typing, −1 accuracy at 99%" && s.next.startsWith("1,800 service points to the next milestone"), "your week from the profile, signed out too", JSON.stringify([s.big, s.last, s.next]));
+        chk(s.big === "5,400 service points" && s.last === "Your last run: +27 time typing, −1 accuracy at 99%" && s.next.startsWith("1,800 points to +20 coins"), "your week from the profile, signed out too", JSON.stringify([s.big, s.last, s.next]));
         chk(s.place === "Signed in, your points go on the board too.", "signed out, one line says what an account adds", s.place);
         chk(s.board && s.heading === "This week, 8 typists" && s.pressed === "week", "the board opens on this week", JSON.stringify([s.heading, s.pressed]));
         chk(s.rows.length === 8 && /^1st \| .*BraveFinch.* \| 30,000 \| 8 h 20 min$/.test(s.rows[0]), "a row: the place, the handle, the points and the time typed", s.rows[0]);

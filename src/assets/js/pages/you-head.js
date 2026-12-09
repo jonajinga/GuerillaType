@@ -21,7 +21,10 @@
    counts it (stats/summary-view.js, rangeSummary): the mean of the
    counted runs, a flagged run left out, over today and the 29 days
    before it (stats/kept-range.js, which that module reads too, so this
-   page does not load the catalog that module brings). */
+   page does not load the catalog that module brings).
+
+   Under the codename, the ribbons you wear (the board "Ribbons on
+   You", decided December 9, 2026; honors/you-rack.js). */
 
 import { getActive } from "../profiles.js";
 import { mainTrack } from "../engine/skill-summary.js";
@@ -84,6 +87,31 @@ function paintDepotHead(head, worn, rankName, name) {
 }
 
 const plateShown = (head) => { const pl = head.querySelector("[data-you-plate]"); return !!pl && !pl.hidden; };
+
+/* The ribbons you wear (honors/you-rack.js), under the picture, rank and
+   codename: loaded only once the profile holds an achievement, and
+   drawn again only when the achievements or the choice of what to
+   wear change. */
+let rackKey = "";
+function paintRack(head, p) {
+  const box = head.querySelector("[data-you-rack]");
+  if (!box) return;
+  const ach = (p && Array.isArray(p.achievements)) ? p.achievements : [];
+  const key = JSON.stringify([p && p.id, ach.length, p && p.preferences && p.preferences.honors, p && p.daily ? Object.keys(p.daily).length : 0]);
+  if (key === rackKey) return;
+  rackKey = key;
+  if (!ach.length) {
+    box.hidden = true;
+    const room = head.querySelector("[data-you-rack-room]");
+    if (room) room.hidden = true;
+    try { localStorage.setItem("tt:you-rack", "0"); } catch {}
+    return;
+  }
+  import("../honors/you-rack.js").then(async (m) => {
+    const worn = await m.wornOf(p, { accounts: ACCOUNTS });
+    if (key === rackKey) m.drawRack(box, worn);
+  }).catch(() => {});
+}
 
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
@@ -177,6 +205,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
         import("../social/trade-sync.js").then((m) => { const purse = m.keptPurse(); if (purse) coins.textContent = Number(purse.coins).toLocaleString("en-US"); }).catch(() => {});
       }
     }
+    paintRack(head, p);
     if (runs) head.setAttribute("data-runs", ""); else head.removeAttribute("data-runs");
     /* Remembered for the next first paint (partials/you/header.njk):
        "2" a head with its numbers, "1" a head, "0" none. */

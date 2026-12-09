@@ -129,6 +129,15 @@ export const deskInsights = (days = 30) => call("GET", `/desk/insights?days=${en
 export const deskKeyboards = () => call("GET", "/desk/partner-keyboards");
 export const deskKeyboardAdd = (definition) => call("POST", "/desk/partner-keyboards", { definition });
 export const deskKeyboardEdit = (id, definition) => call("PUT", `/desk/partner-keyboards/${encodeURIComponent(id)}`, { definition });
+/* Live chat, the owner's side (workers/api/src/chat/routes.ts). */
+export const deskChat = () => call("GET", "/desk/chat");
+export const deskChatOne = (c) => call("GET", `/desk/chat?c=${encodeURIComponent(c)}`);
+export const deskChatSay = (c, body) => call("POST", "/desk/chat/say", { c, body });
+export const deskChatEnd = (c) => call("POST", "/desk/chat/end", { c });
+export const deskChatBlock = (c) => call("POST", "/desk/chat/block", { c });
+export const deskChatUnblock = (id) => call("POST", "/desk/chat/unblock", { id });
+export const deskChatSeen = (online) => call("POST", "/desk/chat/seen", { online });
+export const deskChatHandle = (handle) => call("PUT", "/desk/chat/handle", { handle });
 /* Coins for testing (workers/api/src/social/test-coins.ts), the owner's. */
 export const deskTestCoins = () => call("GET", "/desk/test-coins");
 export const deskTestCoinsGive = (handle, coins) => call("POST", "/desk/test-coins", coins ? { handle, coins } : { handle });

@@ -201,7 +201,7 @@ chk(/href="\/you\/pay\/"/.test(head) && /href="\/you\/service\/" data-you-servic
 const tallies = read("src/assets/js/fx/tallies.js");
 chk(/href: "\/you\/pay\/"/.test(tallies) && /href: "\/you\/service\/"/.test(tallies), "on the results card, Earned's coin total and service total open the books");
 const nav = read("src/_data/navigation.js");
-/* Release 371: your picture's menu shows its card in both builds, so its
+/* Release 367: your picture's menu shows its card in both builds, so its
    coin and logbook open the books without accounts too, and the two rows
    are rows of You's page alone (no `panel`), after Personal bests. */
 chk(!/\{%-? if site\.accounts\.enabled %\}\s*<div class="pm-card"/.test(pm) && /<div class="pm-card" data-pm-card>/.test(pm), "your picture's menu shows its card, and so the two ways in, in both builds");

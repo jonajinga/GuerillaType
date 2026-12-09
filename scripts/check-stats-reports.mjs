@@ -286,7 +286,7 @@ if (B) {
   await p.click("#by-kind .page-title__back");
   r = await report("library-stats");
   const allezPages = await p.evaluate(async () => (await (await fetch("/data/books/allez/index.json")).json()).chapters.reduce((n, c) => n + (c.pages || [0]).length, 0));
-  chk(r.shown && r.range === "All time" && new RegExp(`Books typed\\s+0\\s+Pages\\s+${allezPages}\\s+Paragraphs\\s+48`).test(r.text) && /The Tyger\s+Poem · William Blake/.test(r.text) && /Allez!”\s+Story · Aleksandr I\. Kuprin/.test(r.text), "Library opens on all time, its figures with pages read from the paragraph marks, then what was typed to the end (S7, S8, S9)", allezPages + " / " + r.text.slice(0, 300));
+  chk(r.shown && r.range === "All time" && new RegExp(`Books\\s+0\\s+Pages\\s+${allezPages}\\s+Paragraphs\\s+48`).test(r.text) && /The Tyger\s+Poem · William Blake/.test(r.text) && /Allez!”\s+Story · Aleksandr I\. Kuprin/.test(r.text), "Library opens on all time, its figures with pages read from the paragraph marks, then what was typed to the end (S7, S8, S9)", allezPages + " / " + r.text.slice(0, 300));
   chk(errors.length === 0, "no error on the page", errors.join(" | "));
   chk(seeded === 28, "the seeded profile (18 evening runs and, since release 242, 10 morning ones)", String(seeded));
   await b.close();

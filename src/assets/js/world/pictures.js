@@ -173,7 +173,7 @@ export function makePictures({ tokens, step, petOf, state = null }) {
     if (!pet) return null;
     pets ||= import("../quarters/iso/pets.js");
     const P = await pets, rm = grid.rooms.find((r) => r.id === it.room) || grid.rooms[0];
-    const node = P.draw({ id: it.id, at: [it.x, it.y], room: rm, view, S, mode, pet });
+    const node = P.draw({ id: it.id, at: [it.x, it.y], fit: [it.bb[3] - it.bb[0], it.bb[4] - it.bb[1]], room: rm, view, S, mode, pet });
     return node ? nodeSvg(node, { step, view, S, tokens }) : null;
   };
 }

@@ -402,7 +402,17 @@ export function createQuizRun({ resultsEl, stage }) {
     run = { kind: "ladder", daily, day, words, ladder, path: [ladder.from], given: [], refused: [], log: [], pend: [], cur: "", chars: 0, back: 0, t0: now(), lastKey: 0, warned: false, ended: false };
     askStep();
   }
-  function focus() { if (active && !el.area.hidden) el.input.focus({ preventScroll: true }); }
+  /* With reduced motion the site gives every property a 0.01 ms transition,
+     visibility too, so the area just unhidden is still hidden for one frame
+     and the browser refuses the focus. Ask again on the next frames, only
+     while nothing else has taken the focus. */
+  function focus(tries) {
+    if (typeof tries !== "number") tries = 3;
+    if (!active || el.area.hidden) return;
+    el.input.focus({ preventScroll: true });
+    if (document.activeElement === el.input || document.activeElement !== document.body || tries < 1) return;
+    requestAnimationFrame(() => focus(tries - 1));
+  }
 
   function key(k) {
     if (!run || run.ended) return;
