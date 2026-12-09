@@ -19,7 +19,7 @@ import { spotOf } from "./layout.js";
 import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
 import { project, unproject, houseFrame, roomFrames, originOf } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
-import { makeGorilla, createGait, stepGait, restGait, sitGait } from "./gorilla.js";
+import { makeGorilla, createGait, stepGait, restGait, sitGait, carryGait } from "./gorilla.js";
 
 /* how strongly the gorilla shows through what stands in front of it */
 const THROUGH = 0.35;
@@ -239,7 +239,7 @@ export async function openScene(o) {
     ordered = order(stand, view, W, D).map((i) => stand[i]);
   }
   /* the gorilla's box for the order of drawing: its square, and up to its shoulders' height and a little more (gorilla.json
-     sizes it so its shoulders stand at about 0.73) */
+     sizes it so its shoulders stand at about 0.7) */
   const walkerBb = () => [walker.x - 0.25, walker.y - 0.25, 0, walker.x + 0.25, walker.y + 0.25, 1.2];
   const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
   const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], it.sx, it.sy, r[2] / dpr, r[3] / dpr); };
@@ -382,7 +382,7 @@ export async function openScene(o) {
     } catch (e) { fail(e); }
   }));
   /* then the gorilla's other poses */
-  const done = drawnAll.then(() => new Promise((ok) => idle(ok))).then(() => makeG(["walk1", "walk2", "type"]));
+  const done = drawnAll.then(() => new Promise((ok) => idle(ok))).then(() => makeG(["walk1", "walk2", "type", "carry"]));
 
   /* ---- a press: the floor square under it, and the thing whose own pixels are there, front to back ---- */
   const masks = new WeakMap();
@@ -421,6 +421,8 @@ export async function openScene(o) {
     /* the gorilla stopped: it stands; or it sits to type at the desk */
     rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); draw(); },
     sit() { sitGait(walker.gait); draw(); },
+    /* it carries a thing in Arrange, standing with its arms held out, or sets it down */
+    carry(on) { if (walker.gait.carrying === !!on) return; carryGait(walker.gait, on); draw(); },
     /* the screen point (CSS pixels on the canvas) of a world point */
     screenOf: (x, y, z = 0) => { const p = at(x, y, z); return [p[0] - cam[0], p[1] - cam[1]]; },
     /* the camera: whether it moves at all (a room fills the box), and a step toward the gorilla, dt seconds after the last.

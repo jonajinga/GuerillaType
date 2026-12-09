@@ -84,6 +84,8 @@ W.where = () => [w.x, w.y];
 W.jumpTo = (x, y) => { w.x = x; w.y = y; scene.moveWalker(x, y); };
 W.camera = () => ({ follows: scene.follows, at: scene.camera(), size: scene.size, frame: scene.frame.slice(), S: scene.S });
 W.gait = () => ({ ...scene.walker.gait });
+/* the gorilla shown in a pose and a heading where it stands, for a picture of each (once every pose is made: W.done) */
+W.show = (pose, facing) => { Object.assign(scene.walker.gait, { pose, facing }); scene.placeWalker(w.x, w.y); };
 W.walkerRoom = () => scene.walkerRoom();
 
 /* a press on the canvas: what is under it */

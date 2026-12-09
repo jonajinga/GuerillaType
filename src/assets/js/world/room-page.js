@@ -77,7 +77,7 @@ export async function mountRoom(host, o0) {
   const arrangeBtn = tools.querySelector("[data-world-arrange]"), cacheBtn = tools.querySelector("[data-world-cache]");
   const carryBtns = ["turn", "set", "back"].map((k) => tools.querySelector(`[data-world-${k}]`));
   /* while a thing is carried, in any input mode, its three keys are buttons too, so touch can finish an Arrange */
-  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; };
+  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; if (st.scene) st.scene.carry(!!st.carry); };
   if (o.tools) o.tools.append(tools);
   const dlg = document.createElement("dialog");
   dlg.className = "sheet dialog qcache";
@@ -227,6 +227,7 @@ export async function mountRoom(host, o0) {
     canvas.replaceWith(r.canvas);
     canvas = r.canvas; st.scene = r.scene;
     st.scene.placeWalker(st.w.x, st.w.y);
+    if (st.carry) st.scene.carry(true);
     if (st.scene.follows) st.scene.follow(1, { reduced: true });
     ready.set(from, was); markAhead();
     markDrawn(st.scene);
