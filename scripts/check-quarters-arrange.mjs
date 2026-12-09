@@ -279,7 +279,7 @@ async function mouseRun() {
   await p.waitForTimeout(1500);
   const room = (f, a) => p.evaluate(([fn, arg]) => document.querySelector(".qworld")[fn](arg), [f, a]);
   const frame = () => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
-  await p.click("[data-world-arrange]"); await p.waitForTimeout(150);
+  await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
   const box = await (await p.$(".qworld canvas")).boundingBox();
   /* a path over the whole canvas, row by row, through squares where a thing fits and where it does not */
   const path = [];
@@ -329,7 +329,7 @@ async function mouseRun() {
   } else chk(false, "press: a press without a drag holds the thing", "the stove was not found");
 
   /* one facing: the cat's basket is drawn the same at every facing, so it shows no Turn, and R says it does not turn */
-  await p.click("[data-world-arrange]"); await p.waitForTimeout(150);
+  await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
   const pet1 = await room("worldFind", "animal-cat");
   if (pet1) {
     await p.mouse.click(pet1.x, pet1.y); await p.waitForTimeout(300);
