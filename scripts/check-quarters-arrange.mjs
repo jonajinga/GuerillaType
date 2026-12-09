@@ -10,6 +10,7 @@
      Help         the short help line until Arrange is on, the keys for arranging while it is
      Cache        shown only while arranging; it lists what is owned and not placed; Take out carries it, Enter sets it down, and the list is shorter
      Untaken      keys typed in a field elsewhere on the page are the field's, not the room's
+     Touch        with a touch screen, a thing taken out of the Cache is turned, set down or put back with buttons (Turn, Set down, Put back), at least 44 px tall, shown only while a thing is carried
      Read back    the layout saved is the layout read after a reload
      No console errors
 
@@ -191,7 +192,60 @@ async function run({ theme, reduced }) {
   await ctx.close();
 }
 
+/* touch: no keys to finish an Arrange, so the room's tools carry three buttons while a thing is carried */
+async function touchRun() {
+  console.log("\ntouch, 390 px");
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: "block" });
+  const p = await ctx.newPage(), errs = [];
+  p.on("pageerror", (e) => errs.push(String(e)));
+  await seed(p);
+  await p.goto(`${B}/you/quarters/#inside`);
+  const up = await p.waitForSelector(".qworld canvas", { timeout: 20000 }).then(() => true, () => false);
+  chk(up, "touch: the room opens on the canvas");
+  if (!up) { await ctx.close(); return; }
+  await p.waitForTimeout(1500);
+  const shown = (sel) => p.evaluate((q) => { const b = document.querySelector(q); return !!b && !b.hidden && b.offsetHeight > 0; }, sel);
+  const BTN = ["[data-world-turn]", "[data-world-set]", "[data-world-back]"];
+  const all = async (want) => { for (const b of BTN) if ((await shown(b)) !== want) return false; return true; };
+  const cacheLabel = () => p.evaluate(() => document.querySelector("[data-world-cache]").textContent);
+  chk(await all(false), "touch: Turn, Set down and Put back are hidden when nothing is carried");
+  await p.tap("[data-world-arrange]"); await p.waitForTimeout(150);
+  const takeOut = async () => { await p.tap("[data-world-cache]"); await p.waitForTimeout(300); await p.tap('[data-take="floor-hammock"]'); await p.waitForTimeout(300); };
+  await takeOut();
+  chk(await all(true), "touch: the three buttons show while a thing is carried");
+  const heights = await p.evaluate((sels) => sels.map((q) => document.querySelector(q).getBoundingClientRect().height), BTN);
+  chk(heights.every((h) => h >= 44), "touch: each button is at least 44 px tall", heights.map(Math.round).join(" "));
+  const label = await p.evaluate(() => [...document.querySelectorAll("[data-world-turn],[data-world-set],[data-world-back]")].map((b) => `${b.textContent.trim()}${b.querySelector("svg") ? "+icon" : ""}`).join(", "));
+  chk(label === "Turn+icon, Set down+icon, Put back+icon", "touch: each button has its icon and its word", label);
+  await p.tap("[data-world-back]"); await p.waitForTimeout(300);
+  const back = await said(p);
+  chk(/back in the Cache/.test(back) && await all(false) && /\(1\)/.test(await cacheLabel()), "touch: Put back returns a thing from the Cache to the Cache, and the buttons go", `${back} | ${await cacheLabel()}`);
+  await takeOut();
+  await p.tap("[data-world-turn]"); await p.waitForTimeout(300);
+  const turned = await said(p);
+  chk(/Turned the/.test(turned), "touch: Turn turns the thing carried", turned);
+  let down = "";
+  const SWEEP = ["ArrowUp", "ArrowUp", "ArrowLeft", "ArrowLeft"];
+  for (let row = 0; row < 6; row++) { for (let i = 0; i < 6; i++) SWEEP.push(row % 2 ? "ArrowLeft" : "ArrowRight"); SWEEP.push("ArrowDown"); }
+  for (const k of SWEEP) {
+    for (const turn of [false, true]) {
+      if (turn) await p.tap("[data-world-turn]");
+      await p.tap("[data-world-set]"); await p.waitForTimeout(300);
+      const st = await said(p);
+      if (/Set down the [^.|]*hammock[^|]*Saved/i.test(st)) { down = st; break; }
+    }
+    if (down) break;
+    await p.focus(".qworld");
+    await p.keyboard.down(k); await p.waitForTimeout(250); await p.keyboard.up(k); await p.waitForTimeout(150);
+  }
+  chk(/Saved/.test(down), "touch: Set down places it, saved", down);
+  chk(await all(false) && !/\(/.test(await cacheLabel()), "touch: the buttons are hidden again and the Cache is empty", await cacheLabel());
+  chk(errs.length === 0, "touch: no console errors", errs.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
 try {
+  await touchRun();
   await run({ theme: "light", reduced: false });
   await run({ theme: "dark", reduced: false });
   await run({ theme: "light", reduced: true });

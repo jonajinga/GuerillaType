@@ -66,6 +66,10 @@ export function stepSquare(w, grid, free, dx, dy) {
    up on the screen is always up the screen. */
 const KEYS = { ArrowUp: [0, -1], w: [0, -1], W: [0, -1], ArrowDown: [0, 1], s: [0, 1], S: [0, 1], ArrowLeft: [-1, 0], a: [-1, 0], A: [-1, 0], ArrowRight: [1, 0], d: [1, 0], D: [1, 0] };
 export const dirOfKey = (key) => KEYS[key] || null;
+/* W, A, S and D by the key's place (e.code), so they stay put on Dvorak and Colemak; the arrows by name. A key with no code
+   (a made event) falls back to its letter. */
+const CODES = { KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] };
+export const dirOfEvent = (e) => (e.code ? CODES[e.code] || (/^Arrow/.test(e.key) ? KEYS[e.key] : null) || null : dirOfKey(e.key));
 /* a screen direction to the plan's in view (camera.js rotVec turned the other way) */
 export function planDir([dx, dy], view = 0) {
   switch (view & 3) { case 0: return [dx, dy]; case 1: return [dy, -dx]; case 2: return [-dx, -dy]; default: return [-dy, dx]; }
@@ -76,14 +80,14 @@ export function planDir([dx, dy], view = 0) {
 export function bindKeys(target, { view = () => 0, reduced = () => false, onStep = () => {}, onKey = () => {} } = {}) {
   const held = new Map();
   const down = (e) => {
-    const d = dirOfKey(e.key);
+    const d = dirOfEvent(e);
     if (!d || e.altKey || e.ctrlKey || e.metaKey) return;
     e.preventDefault();
     onKey(e);
     if (reduced()) { onStep(planDir(d, view())); return; }
-    held.set(e.key.toLowerCase(), d);
+    held.set(e.code || String(e.key).toLowerCase(), d);
   };
-  const up = (e) => { held.delete(String(e.key).toLowerCase()); };
+  const up = (e) => { held.delete(e.code || String(e.key).toLowerCase()); };
   const clear = () => held.clear();
   target.addEventListener("keydown", down);
   target.addEventListener("keyup", up);

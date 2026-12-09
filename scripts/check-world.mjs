@@ -17,6 +17,8 @@
      A press                 finds the thing under it by its own pixels, and the walker
      The keys                an arrow key held walks; with reduced motion one press is one square
      Themes and time         the dark theme paints, and differently; night under a light theme paints again, differently
+     A refit                 the quarters room, resized from 1440x900 to 390x844, draws again at the new size (the canvas's
+                             backing size is its CSS box times the pixel ratio), and a press at a thing's middle finds it
      No console errors
 
    The browser half needs a built site with the bake (npm run build, or node scripts/world-bake.mjs after one) and says so
@@ -477,6 +479,42 @@ try {
     const box = await np.evaluate(() => window.__world.camera().size);
     chk(before <= 2 && after - before === 1 && Math.abs(wp.x - 8 - box[0] / 2) < box[0] * 0.2, "with reduced motion the camera jumps, never glides: one move to the gorilla when it leaves the middle", `${c0.map(r1)} to ${c1.map(r1)}: ${before} moves walking, ${after - before} for the hall`);
     await nctx.close();
+  }
+  console.log("\nA refit: the quarters room, resized");
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2, serviceWorkers: "block" });
+    const page = await ctx.newPage(), perr = [];
+    page.on("pageerror", (e) => perr.push(String(e)));
+    await page.goto(`${BASE}/privacy/`);
+    await page.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js"), ids = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:animal-dog"];
+      m.updateActive((x) => {
+        const at = new Date(Date.now() - 864e5).toISOString();
+        x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
+        x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+        return x;
+      });
+    });
+    await page.goto(`${BASE}/you/quarters/#inside`);
+    const up = await page.waitForSelector(".qworld canvas", { timeout: 30000 }).then(() => true, () => false);
+    if (!up) chk(false, "the room opens on the canvas");
+    else {
+      const drawn = () => page.waitForFunction(() => { const q = document.querySelector(".qworld"); return q && q.dataset.worldDrawn; }, null, { timeout: 30000 });
+      await drawn();
+      const w0 = await page.evaluate(() => document.querySelector(".qworld canvas").width);
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForFunction((w) => { const c = document.querySelector(".qworld canvas"); return c && c.width !== w; }, w0, { timeout: 15000 }).catch(() => {});
+      await drawn(); await page.waitForTimeout(500);
+      const m = await page.evaluate(() => { const c = document.querySelector(".qworld canvas"), r = c.getBoundingClientRect(), d = window.devicePixelRatio; return { bw: c.width, bh: c.height, cw: r.width * d, ch: r.height * d, w0: 0 }; });
+      chk(Math.abs(m.bw - m.cw) <= 2 && Math.abs(m.bh - m.ch) <= 2 && m.bw !== w0, "after a resize from 1440x900 to 390x844, the canvas's backing size is its CSS box times the pixel ratio", `${m.bw}x${m.bh} against ${m.cw.toFixed(1)}x${m.ch.toFixed(1)}, was ${w0} wide`);
+      const mids = await page.evaluate(() => document.querySelector(".qworld").worldMiddles());
+      const pick = mids.find((x) => x.on && x.found);
+      let said = "";
+      if (pick) { await page.mouse.click(pick.x, pick.y); await page.waitForTimeout(300); said = await page.evaluate(() => { const l = document.querySelector(".qworld").parentElement.querySelector("[aria-live]"); return l ? l.textContent : ""; }); }
+      chk(!!pick && /^The /.test(said), "a press at a thing's middle still finds that thing", pick ? `${pick.id}: ${said}` : `no thing found among ${mids.length}`);
+    }
+    chk(perr.length === 0, "the refit raises no errors", perr.slice(0, 3).join(" | "));
+    await ctx.close();
   }
   chk(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));
 } finally {

@@ -11,7 +11,7 @@
    Written fresh for the site. */
 
 export const LAYOUT_PUBLIC_V = 1;
-const MAX_THINGS = 80;
+const MAX_THINGS = 128;
 const ID = /^[a-z0-9-]{1,40}$/, ROOM = /^[a-z]{1,12}$/, SIDES = ["N", "E", "S", "W"];
 const whole = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
 

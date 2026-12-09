@@ -34,12 +34,21 @@ const NARROW = 700;
 const HELP = "Arrow keys or WASD walk. E picks up the thing beside you and N chooses the next one; walk to carry it, R turns it, Enter sets it down, Escape puts it back. Escape leaves the room.";
 const HELP_VISIT = "Arrow keys or WASD walk. Escape leaves the room.";
 const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:center;justify-content:center;outline:none;touch-action:none}.qworld:focus-visible{outline:3px solid var(--focus, var(--accent));outline-offset:-3px}"
-  + ".qworld canvas{display:block;max-width:100%}.qworld__help{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}"
+  + ".qworld canvas{display:block}.qworld__help{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}"
   + ".qworld-tools{display:flex;flex-wrap:wrap;gap:var(--space-2)}.qworld-tools .btn{min-height:44px;white-space:normal;text-align:left}.qworld-tools .btn .icon{width:18px;height:18px;flex:none}"
   + ".qcache__rows{list-style:none;margin:0;padding:0}.qcache__row{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2);padding:var(--space-2) 0;border-bottom:1px solid var(--rule-soft)}.qcache__name{overflow-wrap:anywhere}";
 
 export async function mountRoom(host, o0) {
   let o = { ...o0 };
+  /* a browser that cannot draw the room says so in the stage, and the page's other parts go on working */
+  if (typeof OffscreenCanvas === "undefined") {
+    const p = document.createElement("p");
+    p.className = "qworld__help"; p.setAttribute("role", "status");
+    p.textContent = "Your browser cannot draw the room. Update it to walk here.";
+    host.replaceChildren(p);
+    const none = async () => {};
+    return { scene: null, layout: null, cache: [], walker: () => null, carrying: () => null, update: none, turn: none, frame: none, roomList: () => [], cameraRoom: () => "", focus() {}, destroy() { host.replaceChildren(); }, said: () => p.textContent, nearestFree: () => null };
+  }
   if (!document.getElementById("qworld-css")) { const st = document.createElement("style"); st.id = "qworld-css"; st.textContent = CSS; document.head.append(st); }
   const el = document.createElement("div");
   el.className = "qworld";
@@ -63,8 +72,12 @@ export async function mountRoom(host, o0) {
   /* the Arrange and Cache buttons, with the page's own tools */
   const tools = document.createElement("div");
   tools.className = "qworld-tools";
-  tools.innerHTML = `<button type="button" class="btn btn--small" aria-pressed="false" data-world-arrange>Arrange</button><button type="button" class="btn btn--small" aria-haspopup="dialog" data-world-cache>Cache</button>`;
+  tools.innerHTML = `<button type="button" class="btn btn--small" aria-pressed="false" data-world-arrange>Arrange</button><button type="button" class="btn btn--small" aria-haspopup="dialog" data-world-cache>Cache</button>`
+    + `<button type="button" class="btn btn--small" data-world-turn hidden>${icon("rotate-cw")}<span>Turn</span></button><button type="button" class="btn btn--small" data-world-set hidden>${icon("check")}<span>Set down</span></button><button type="button" class="btn btn--small" data-world-back hidden>${icon("undo-2")}<span>Put back</span></button>`;
   const arrangeBtn = tools.querySelector("[data-world-arrange]"), cacheBtn = tools.querySelector("[data-world-cache]");
+  const carryBtns = ["turn", "set", "back"].map((k) => tools.querySelector(`[data-world-${k}]`));
+  /* while a thing is carried, in any input mode, its three keys are buttons too, so touch can finish an Arrange */
+  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; };
   if (o.tools) o.tools.append(tools);
   const dlg = document.createElement("dialog");
   dlg.className = "sheet dialog qcache";
@@ -220,6 +233,14 @@ export async function mountRoom(host, o0) {
     return true;
   }
   /* about how many bytes the views drawn ahead hold, with the one shown (for quarters-perf) */
+  /* the page point of each thing's middle, and whether a press there finds it (for the gates) */
+  el.worldMiddles = () => {
+    const r = canvas.getBoundingClientRect();
+    return st.scene.items.map((it) => {
+      const [x, y] = st.scene.screenOf((it.bb[0] + it.bb[3]) / 2, (it.bb[1] + it.bb[4]) / 2, (it.bb[2] + it.bb[5]) / 2), h = st.scene.hitAt(x, y);
+      return { id: it.id, x: x + r.left, y: y + r.top, on: x >= 0 && y >= 0 && x < r.width && y < r.height, found: !!(h.thing && h.thing.key === it.key) };
+    });
+  };
   el.worldBytes = () => [st.scene, ...[...ready.values()].map((r) => r.scene)].reduce((n, sc) => n + (sc ? sc.bytes : 0), 0);
 
   /* the walker on the free square nearest the room's middle */
@@ -251,6 +272,7 @@ export async function mountRoom(host, o0) {
      whose surface it goes on (from, or the thing's default), at where it would go now, and why not, or "". */
   function showCarry(holder = st.w) {
     const c = st.carry, g = cat.grids[o.step], deskE = deskOf(st.room.entries());
+    paintCarry();
     if (!c) { st.scene.setMarks(null); return; }
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
     c.at = carriedSpot(cat, g, shape, holder, deskE);
@@ -290,12 +312,14 @@ export async function mountRoom(host, o0) {
     if (why) { say(whyWords(why, nameOf(c.id))); return; }
     st.room.put(c.at);
     st.carry = null;
+    paintCarry();
     commit(`Set down the ${nameOf(c.id)}.`);
   }
   function putBack() {
     const c = st.carry;
     if (!c) return false;
     st.carry = null;
+    paintCarry();
     if (c.from) st.room.put(c.from);
     st.scene.setMarks(null);
     invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
@@ -328,6 +352,9 @@ export async function mountRoom(host, o0) {
     if (e.target.closest("[data-closes]")) dlg.close();
   });
   cacheBtn.addEventListener("click", () => { paintCache(); dlg.showModal(); });
+  carryBtns[0].addEventListener("click", () => { turnCarried(); el.focus({ preventScroll: true }); });
+  carryBtns[1].addEventListener("click", () => { setDown(); el.focus({ preventScroll: true }); });
+  carryBtns[2].addEventListener("click", () => { putBack(); el.focus({ preventScroll: true }); });
   arrangeBtn.addEventListener("click", () => {
     st.arranging = !st.arranging;
     arrangeBtn.setAttribute("aria-pressed", String(st.arranging));
@@ -431,9 +458,26 @@ export async function mountRoom(host, o0) {
   /* the moving things run only while the room is on screen and the page is shown */
   st.seen = true;
   if (typeof IntersectionObserver === "function") { st.io = new IntersectionObserver((es) => { st.seen = es.some((x) => x.isIntersecting); if (st.seen) wake(); }); st.io.observe(el); }
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
+  const onVisible = () => { if (!document.hidden) wake(); };
+  document.addEventListener("visibilitychange", onVisible);
   el.addEventListener("focus", () => { lookAround(); paintHelp(); });
   el.addEventListener("blur", () => paintHelp());
+
+  /* ---- a refit: when the host's box changes (a window resized, a phone turned) the scene is opened again at the new size,
+     keeping the walker, a thing carried, the view and Arrange; the picture shown is held, as in a turn, until the new one is ready ---- */
+  let refitTimer = 0, refitting = false;
+  async function refit() {
+    refitTimer = 0;
+    if (!st.alive || !st.scene) return;
+    if (refitting) { refitTimer = setTimeout(refit, 150); return; }
+    const [w, h] = boxNow(), [uw, uh] = st.boxUsed || [w, h];
+    if (Math.abs(w - uw) <= 24 && Math.abs(h - uh) <= 24) return;
+    refitting = true;
+    const mine = (st.framing = {});
+    holdCopy();
+    try { await open(); if (st.alive && st.carry) showCarry(); } catch { /* the held picture goes when the box next changes */ } finally { refitting = false; if (st.framing === mine) unghost(); }
+  }
+  if (typeof ResizeObserver === "function") { st.ro = new ResizeObserver(() => { clearTimeout(refitTimer); refitTimer = setTimeout(refit, 150); }); st.ro.observe(host); }
 
   readMine(); freeNow();
   /* the short line until Arrange is on; the keys for arranging, and the Cache, only while arranging (plans/quiet.md) */
@@ -487,7 +531,7 @@ export async function mountRoom(host, o0) {
     /* the room the camera shows: one chosen, or on a narrow screen the walker's; "" for the whole house */
     cameraRoom: () => (st.camera === "house" ? "" : st.camera || (st.scene && st.scene.follows ? st.scene.walkerRoom() || "" : "")),
     focus: () => el.focus(),
-    destroy() { st.alive = false; document.removeEventListener("pointerdown", touched, true); document.removeEventListener("keydown", touched, true); if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
+    destroy() { st.alive = false; clearTimeout(refitTimer); if (st.ro) st.ro.disconnect(); document.removeEventListener("visibilitychange", onVisible); document.removeEventListener("pointerdown", touched, true); document.removeEventListener("keydown", touched, true); if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
     said: () => live.textContent,
     nearestFree: (id) => nearestFree(st.room, cat, cat.grids[o.step], { id, ...(cat.defaults[o.step][id] || {}) }),
   };
