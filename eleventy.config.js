@@ -313,7 +313,7 @@ const PAGE_BUNDLES = {
   /* The Pay book and the Service book (release 349): the You pages'
      rows and tiles, and their own dated lists and chart. */
   books: ["pages/apple.css", "pages/profile.css", "pages/books.css"],
-  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/reader.css", "pages/highlights.css"],
+  practice: ["pages/apple.css", "pages/live-aids.css", "pages/virtual-keyboard.css", "pages/pins.css", "pages/practice.css", "pages/results-card.css", "pages/reader.css", "pages/highlights.css"],
   read: ["pages/apple.css", "pages/reader.css", "pages/highlights.css", "pages/library-extras.css"],
   highlights: ["pages/apple.css", "pages/highlights.css"],
   /* The workbench (release K3): the live keyboard's own styles, and its own. */
@@ -331,8 +331,8 @@ const PAGE_BUNDLES = {
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
      button, and its own index and rows. */
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
-  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css"],
-  settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
+  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css", "pages/results-card.css"],
+  settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/results-card.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css"],
   contact: ["pages/apple.css", "pages/contact.css"],
   /* You, then Messages, and the desk (release 46): the You pages' rows
@@ -353,6 +353,9 @@ const PAGE_BUNDLES = {
      terms, Terrain, Why contribute and a shared run. Offline keeps none,
      since the service worker keeps no page stylesheet for it. */
   site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
+  /* A shared run (/r/) draws the results card, which the other site pages
+     do not: it keeps the card's stylesheet out of global.css (December 9, 2026). */
+  share: ["pages/apple.css", "pages/article.css", "pages/site-pages.css", "pages/results-card.css"],
   /* The section pages (plans/quiet.md, N7): a grouped list and little else. */
   section: ["pages/apple.css", "pages/section-page.css"],
   /* Endurance, the long run's page and Dictation (the audit of 21
@@ -457,7 +460,8 @@ const PAGE_CSS_RULES = [
   [/^\/shelves\/[^/]+\/$/, "corpus"],
   // What's new (release 42): a list page with the shared list bar.
   [/^\/changelog\/$/, "corpus"],
-  [/^\/(privacy|terms|sitemap|why-contribute|r)\/$/, "site"],
+  [/^\/r\/$/, "share"],
+  [/^\/(privacy|terms|sitemap|why-contribute)\/$/, "site"],
   [/^\/(search|offline)\/$/, ""],
 ];
 export function pageCssFor(url) {
