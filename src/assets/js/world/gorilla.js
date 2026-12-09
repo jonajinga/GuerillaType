@@ -23,8 +23,9 @@ const MARK_BAND = "#C8372D";
 const slitPx = (S) => Math.max(1, S * 0.014);
 
 /* the pictures, as sprites the scene draws: { bmp, src, ox, oy } with the ground point at (0, 0) of the sprite's offset. Only
-   the poses named are made (all when none are), into out, so a page can make the standing pose first and the rest later. */
-export async function makeGorilla(data, { S, dpr = 1, ink, paper, band = MARK_BAND, poses = null, out = {} }) {
+   the poses and facings named are made (all when none are), into out, so a page can make the one picture it shows first and
+   the rest later. */
+export async function makeGorilla(data, { S, dpr = 1, ink, paper, band = MARK_BAND, poses = null, facings = null, out = {} }) {
   const k = S / data.units, slit = ((2 * slitPx(S)) / k).toFixed(2);
   const sprite = (pic) => new Promise((ok, fail) => {
     const w = pic.view[2] * k, h = pic.view[3] * k;
@@ -42,8 +43,8 @@ export async function makeGorilla(data, { S, dpr = 1, ink, paper, band = MARK_BA
     img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`;
   });
   await Promise.all(Object.entries(data.poses).filter(([name]) => !poses || poses.includes(name)).map(async ([name, p]) => {
-    const facings = Object.keys(p), made = await Promise.all(facings.map((f) => sprite(p[f])));
-    out[name] = Object.fromEntries(facings.map((f, i) => [f, made[i]]));
+    const fs = Object.keys(p).filter((f) => !facings || facings.includes(f)), made = await Promise.all(fs.map((f) => sprite(p[f])));
+    out[name] = { ...(out[name] || {}), ...Object.fromEntries(fs.map((f, i) => [f, made[i]])) };
   }));
   return out;
 }
