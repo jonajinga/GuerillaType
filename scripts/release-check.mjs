@@ -271,6 +271,9 @@ const BOTH_BUILDS = ["workbench", "page-meta", "ranks", "missions", "depot", "bo
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
   /* The tour has steps only with accounts (release 120). */
   "tour",
+  /* Ask the guide (plans/live-help.md, L1): the button, the panel and
+     the index with accounts, and none of it without. */
+  "guide",
   /* The results card holds still when late answers come (state F of
      practice-shift): the answers come only with accounts. */
   "practice-shift",

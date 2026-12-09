@@ -32,7 +32,18 @@
     // The owner's alert of each new message (release 46), per UTC day,
     // apart from MAIL_DAILY_LIMIT: 90 and 10 together keep under the
     // provider's 100 a day. Past it, messages are kept; only alerts stop.
-    "ALERT_DAILY_LIMIT": "10"
+    "ALERT_DAILY_LIMIT": "10",
+    // Ask the guide (plans/live-help.md, L1; src/help/). "0" stops every
+    // model call at once. The model key is the secret MODEL_KEY; unset,
+    // the guide says it is not ready and the button hides itself.
+    "GUIDE_ON": "1",
+    "GUIDE_MODEL": "claude-haiku-5-5",
+    // Questions a day: each account, each browser signed out, and all of
+    // them together. Past the total, answers are links to the pages
+    // alone, with no model call. Move them here, without a release.
+    "GUIDE_DAILY_SIGNED_IN": "40",
+    "GUIDE_DAILY_SIGNED_OUT": "15",
+    "GUIDE_DAILY_TOTAL": "2000"
   },
 
   // Hourly retention sweep (src/sweep.ts): expired sessions and sign-in
@@ -96,7 +107,10 @@
     // Leaderboard submits, per account and board (release 246,
     // src/lb/fairness.ts): ten a minute is more than anyone types on the
     // shortest board.
-    { "name": "SUBMIT_LIMIT", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } }
+    { "name": "SUBMIT_LIMIT", "namespace_id": "1006", "simple": { "limit": 10, "period": 60 } },
+    // Ask the guide (src/help/limits.ts): questions per client address.
+    // The daily caps above are the real limit; this stops a burst.
+    { "name": "GUIDE_LIMIT", "namespace_id": "1007", "simple": { "limit": 6, "period": 60 } }
   ]
 
   // Custom domain, enable once DNS is ready:
@@ -110,4 +124,5 @@
   //   OWNER_ACCOUNT     the owner's account id: the one account the desk opens for
   //   OWNER_ALERT_TO    where the alert of each new message goes
   //   TURNSTILE_SECRET  the spam challenge's secret key (Cloudflare Turnstile)
+  //   MODEL_KEY         the model key Ask the guide calls the model with
 }

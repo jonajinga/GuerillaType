@@ -254,6 +254,10 @@ export async function runSweep(env: Env): Promise<void> {
     .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   await env.DB.prepare(`DELETE FROM alert_budget WHERE day < ?`)
     .bind(isoIn(-MAIL_BUDGET_KEEP_DAYS * DAY_MS).slice(0, 10)).run();
+  /* Ask the guide (plans/live-help.md, L1): each day's question counts
+     after two days, as the message counts. */
+  await env.DB.prepare(`DELETE FROM help_counts WHERE day < ?`)
+    .bind(isoIn(-2 * DAY_MS).slice(0, 10)).run();
   /* Words everyone misses (release 53): a day's misses after 15 days,
      once no drill can be built from them. */
   await sweepMisses(env);

@@ -971,6 +971,25 @@ const LOOK = {
       beside: "warning",
       controls: {},
     },
+    /* Ask the guide (plans/live-help.md, L1): the button at the bottom
+       right of every page, in a build with the account service, which
+       answers its questions. On by default. */
+    {
+      id: "help-button",
+      title: "Help",
+      sub: null,
+      footnote: null,
+      accountsOnly: true,
+      controls: {
+        "pref-helpButton": {
+          label: "Ask the guide button",
+          hint: "The round button with the gorilla at the bottom right of every page. It opens a box where you can ask how something on this site works, and get a short answer with links to the pages it came from. Off, the button is gone. On by default.",
+          guide: "ask-the-guide",
+          oldNames: [],
+          accountsOnly: true,
+        },
+      },
+    },
     {
       id: "own-theme",
       title: "Your own theme",

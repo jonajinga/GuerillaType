@@ -59,6 +59,7 @@ import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
 import * as push from "./push/routes.js";
+import * as guide from "./help/guide.js";
 import { withRanks, putMyRank } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
@@ -581,6 +582,10 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (deskAsk && m === "DELETE") return boardVotes.deskUnask(request, env, ctx, deskAsk.n!, deskAsk.id!);
   const deskMerge = match(pathname, "/desk/board/:n/merge");
   if (deskMerge && m === "POST") return boardVotes.deskMerge(request, env, ctx, deskMerge.n!);
+
+  // Ask the guide (plans/live-help.md, L1). See src/help/guide.ts.
+  if (m === "POST" && pathname === "/help/ask") return guide.ask(request, env, ctx);
+  if (m === "GET" && pathname === "/help/presence") return guide.presence(request, env);
 
   // Votes with fixed answers (release 71). See src/votes/routes.ts.
   // Public: the vote now, with its result once closed; signed in: this

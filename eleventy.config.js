@@ -132,6 +132,8 @@ const CSS_ORDER = [
   "components/toast.css",
   /* The background sound's button, on any page (bg-sound-ui.js). */
   "components/bg-sound.css",
+  /* Ask the guide's button and panel, in the build with accounts only (help/panel.js). */
+  "components/help.css",
   /* Swipe to turn the page, on every reading page (util/page-swipe.js). */
   "components/swipe.css",
   "components/theme-toggle.css",

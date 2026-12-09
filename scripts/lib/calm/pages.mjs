@@ -389,6 +389,13 @@ export const STATES = [
       390: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
       1440: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },
     } },
+  /* Ask the guide's panel (plans/live-help.md, L1), from the button at
+     the bottom right of every page, in the build with accounts only. */
+  { slug: "open-help-panel", name: "Ask the guide's panel", url: "/privacy/", builds: ON, scope: "#help-panel",
+    at: {
+      390: { depth: 1, steps: [{ press: "#help-fab-button", opens: "#help-panel[open]" }] },
+      1440: { depth: 1, steps: [{ press: "#help-fab-button", opens: "#help-panel[open]" }] },
+    } },
   { slug: "open-library-panel", name: "the header's Library panel", url: "/privacy/", builds: BOTH, scope: "#section-panel-library",
     at: { 1440: { depth: 1, steps: [{ press: "#section-button-library", opens: "#section-panel-library:not([hidden])" }] } } },
   { slug: "open-test-setup", name: "the test's setup, on a phone", url: TEN_WORDS, builds: BOTH, test: true, scope: "#tt-mode-sheet",

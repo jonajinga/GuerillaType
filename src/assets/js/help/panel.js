@@ -1,0 +1,167 @@
+/* Ask the guide (plans/live-help.md, L1): the panel, loaded on the
+   button's first press (help/switch.js).
+
+   It is the site's dialog (components/dialog.css), opened with
+   showModal(): focus moves in, to the question box; Escape closes it;
+   focus returns to the button. On a computer it opens above the button;
+   under 640 px it is the sheet. components/help.css holds its look.
+
+   A question goes to the account service (net/help-api.js), which
+   answers from the site's own pages. An answer shows its sources as
+   links, built by the service from its own table of pages. When the
+   guide cannot answer, the panel offers to send the question to the
+   founder, through the contact form's question topic.
+
+   This tab keeps its conversation in sessionStorage gt:help:chat, from
+   the first question on, so the panel shows it again on the next page;
+   the last four turns go with each question. Nothing else is kept. */
+import { askGuide } from "../net/help-api.js";
+import { icon } from "../util/icons.js";
+
+const CHAT = "gt:help:chat";
+const HANDOVER = "gt:help:handover";
+const KEEP = 20;
+const SEND = 4;
+
+let dialog = null, opener = null, log = null, status = null, input = null, ask = null, hooks = {};
+let busy = false;
+
+const readChat = () => { try { const v = JSON.parse(sessionStorage.getItem(CHAT) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
+const writeChat = (turns) => { try { sessionStorage.setItem(CHAT, JSON.stringify(turns.slice(-KEEP))); } catch {} };
+
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+};
+
+/* Only addresses on this site, from the service's own table, become
+   links: a path that starts with one slash. */
+const safePath = (u) => typeof u === "string" && /^\/(?!\/)[^\s]*$/.test(u);
+
+function handOver(turn) {
+  const text = turn.found && turn.a
+    ? `${turn.q}\n\nThe guide answered: ${turn.a}`
+    : turn.q;
+  try { sessionStorage.setItem(HANDOVER, text.slice(0, 4000)); } catch {}
+  location.href = "/contact/?about=question";
+}
+
+function turnNode(turn) {
+  const li = el("li", "help-panel__turn");
+  li.append(el("p", "help-panel__q", turn.q));
+  if (turn.found && turn.a) li.append(el("p", "help-panel__a", turn.a));
+  else if (turn.found) li.append(el("p", "help-panel__a", "These pages may answer it."));
+  else li.append(el("p", "help-panel__a", turn.error || "The guide could not find this on the site."));
+  const sources = (turn.sources || []).filter((s) => s && safePath(s.url));
+  if (sources.length) {
+    const ul = el("ul", "help-panel__sources");
+    ul.setAttribute("aria-label", "Sources");
+    for (const s of sources) {
+      const a = el("a", null, s.heading ? `${s.title}: ${s.heading}` : s.title);
+      a.href = s.url;
+      const item = el("li");
+      item.append(a);
+      ul.append(item);
+    }
+    li.append(ul);
+  }
+  if (!turn.found) {
+    const b = el("button", "btn btn--small help-panel__hand", "Send this question to the founder");
+    b.type = "button";
+    b.addEventListener("click", () => handOver(turn));
+    li.append(b);
+  }
+  return li;
+}
+
+function build() {
+  dialog = el("dialog", "dialog help-panel");
+  dialog.id = "help-panel";
+  dialog.setAttribute("aria-labelledby", "help-panel-title");
+  dialog.setAttribute("data-help-skip", "");
+
+  const head = el("div", "dialog__head");
+  const title = el("h2", "dialog__title", "Ask the guide");
+  title.id = "help-panel-title";
+  const close = el("button", "dialog__close");
+  close.type = "button";
+  close.setAttribute("aria-label", "Close");
+  close.innerHTML = icon("x");
+  close.addEventListener("click", () => dialog.close());
+  head.append(title, close);
+
+  const body = el("div", "dialog__body");
+  log = el("ol", "help-panel__log");
+  log.setAttribute("aria-label", "Questions and answers");
+  log.setAttribute("aria-live", "polite");
+  log.setAttribute("aria-relevant", "additions");
+  status = el("p", "help-panel__status");
+  status.setAttribute("role", "status");
+
+  const form = el("form", "help-panel__form");
+  const label = el("label", "visually-hidden", "Your question");
+  label.htmlFor = "help-panel-q";
+  input = el("textarea", "help-panel__input");
+  input.id = "help-panel-q";
+  input.rows = 1;
+  input.maxLength = 500;
+  input.autocomplete = "off";
+  input.placeholder = "How do I turn off sounds?";
+  ask = el("button", "btn btn--primary", "Ask");
+  ask.type = "submit";
+  form.append(label, input, ask);
+  form.addEventListener("submit", (e) => { e.preventDefault(); send(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
+  });
+
+  const note = el("p", "help-panel__note", "Answers come from this site's own pages.");
+  body.append(log, status, form, note);
+  dialog.append(head, body);
+  dialog.addEventListener("close", () => {
+    if (opener) { opener.setAttribute("aria-expanded", "false"); opener.focus(); }
+  });
+  document.body.append(dialog);
+  for (const t of readChat()) log.append(turnNode(t));
+}
+
+async function send() {
+  const q = input.value.replace(/\s+/g, " ").trim();
+  if (!q || busy) return;
+  if (navigator.onLine === false) { status.textContent = "You are offline. The guide needs a connection."; return; }
+  busy = true;
+  ask.disabled = true;
+  status.textContent = "Finding an answer.";
+  const turns = readChat();
+  const history = turns.filter((t) => t.found && t.a).slice(-SEND).map((t) => ({ q: t.q, a: t.a }));
+  let turn;
+  try {
+    const r = await askGuide(q, history);
+    turn = { q, a: r.answer || "", found: !!r.found, sources: Array.isArray(r.sources) ? r.sources : [] };
+    input.value = "";
+  } catch (e) {
+    if (e && e.code === "guide_unavailable" && hooks.markReady) hooks.markReady(false);
+    const msg = e && e.status === 0 ? "The guide could not be reached. Check your connection, then try again."
+      : (e && e.message) || "The guide could not answer. Try again in a minute.";
+    turn = { q, a: "", found: false, sources: [], error: msg };
+    if (e && (e.code === "bad_question")) { status.textContent = msg; busy = false; ask.disabled = false; return; }
+  }
+  status.textContent = "";
+  if (!turn.error) writeChat([...turns, turn]);
+  log.append(turnNode(turn));
+  log.lastElementChild.scrollIntoView({ block: "nearest" });
+  busy = false;
+  ask.disabled = false;
+}
+
+export function openHelpPanel(button, h = {}) {
+  hooks = h;
+  opener = button;
+  if (!dialog) build();
+  if (dialog.open) return;
+  button.setAttribute("aria-expanded", "true");
+  dialog.showModal();
+  input.focus();
+}
