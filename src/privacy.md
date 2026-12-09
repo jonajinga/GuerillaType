@@ -9,7 +9,7 @@ description: "What GuerillaType keeps, where it keeps it, and what it counts. No
 - {% if site.accounts.enabled %}Accounts are optional. Signed out, there is no signup, no email collection, and nothing stored about you anywhere. Signing in stores an email address, a generated codename, and what your account keeps: your picture, your profiles, your word lists and your texts; see [If you sign in](#if-you-sign-in).{% else %}No accounts. No signup. No email collection.{% endif %}
 - {% if site.accounts.enabled %}No cookies for tracking, ever. Signed in, one first-party cookie holds your session and nothing else; signed out, there are none, apart from the few minutes a Google or GitHub sign-in is in progress.{% else %}No cookies for tracking, sessions, or anything else.{% endif %}
 - No third-party trackers (no Google Analytics, Facebook Pixel, Hotjar, Segment).
-- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address, apart from the anonymous requests for the [site totals](#site-totals), a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text. Signed in, your profiles, word lists and texts also go to your own account, so your other devices can have them, and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on. A round of a game goes to the game's board when it ends, under the same switch. Nothing reaches another person's Field Post unless you send it. Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account. Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end. Signed in, some of what you do is shown to others from the start, and each part has its own switch to turn it off: your runs on the leaderboards, your public page, your rating, your season honors, your bests and books in your friends' feed, the weekly leagues, the camp league, People your friends know, Discover, and the list of open duels; see [If you sign in](#if-you-sign-in).{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless analytics: the pages you open and, for each run, what kind it was and how it went, such as your speed and accuracy, never what you typed. Count my visits, in Settings under Privacy, turns it off for your device. The analytics, below, list all of it.
+- {% if site.accounts.enabled %}Signed out, nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), choose a background picture from another site's address, or ask the guide a question, apart from the anonymous requests for the [site totals](#site-totals), whether I am online to chat, a ranked board's spread of speeds, a quote's board, today's daily board and the weekly hour's text. Signed in, your profiles, word lists and texts also go to your own account, so your other devices can have them, and a ranked run, a test with a ranked board's exact settings, or a run of a quote with a board of its own goes to its leaderboard as soon as it ends, if the server would take it and Post my runs to the boards is on. A round of a game goes to the game's board when it ends, under the same switch. Nothing reaches another person's Field Post unless you send it. Making a progress link, or being in a class or a family, sends a few of your stats, with or without an account. Count passages, on unless you turn it off in Settings, sends an anonymous count for a passage of a book on this site that you highlight or type to the end. Signed in, some of what you do is shown to others from the start, and each part has its own switch to turn it off: your runs on the leaderboards, your public page, your rating, your season honors, your bests and books in your friends' feed, the weekly leagues, the camp league, People your friends know, Discover, and the list of open duels; see [If you sign in](#if-you-sign-in).{% else %}Nothing leaves your device unless you press Share, look up a Wikipedia article (the Wikipedia modifier looks one up for you), or choose a background picture from another site's address.{% endif %} The one thing running in the background is cookieless analytics: the pages you open and, for each run, what kind it was and how it went, such as your speed and accuracy, never what you typed. Count my visits, in Settings under Privacy, turns it off for your device. The analytics, below, list all of it.
 
 ## What stays on your device
 
@@ -34,6 +34,9 @@ All of it:
 - Your pins, and Recent: the last five things you started.
 {%- if site.accounts.enabled %}
 - Whether Share without my name is on.{% endif %}
+{%- if site.accounts.enabled %}
+- The questions you asked the guide and its answers, for the tab you asked in only, in its `sessionStorage`, and whether the guide's button is on.
+- The id of a conversation with me, for the tab you chatted in only, in its `sessionStorage`.{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
 {%- if site.accounts.enabled %}
 - Signed in, the rank this browser last sent to your account and when, kept for this tab only, in its `sessionStorage`, so the next page does not send an unchanged rank again.{% endif %}
@@ -336,6 +339,32 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 
 **Logs.** The account service keeps no log of ordinary requests. When a request fails with an error, Cloudflare keeps a record of that error for a few days so it can be fixed.
 
+{% if site.accounts.enabled %}
+<h3 id="ask-the-guide">Ask the guide</h3>
+
+**What leaves your device.** A question to the guide leaves your device only when you press Ask. It goes to this site's account service with your last few questions and answers in that tab, the page you were on, and the random number the contact form also uses (`gt:browser`). The service finds the passages of this site's own pages that best match it, and sends the question, those passages and the earlier turns to an outside service that writes the answer: Anthropic, the model provider. Its handling is set out in [Anthropic's privacy policy](https://www.anthropic.com/legal/privacy); this site does not control it. When no passage matches, nothing goes to Anthropic.
+
+**What is kept.** Nothing about your questions or the answers is kept by this site, and neither is logged. To allow a number of questions a day, the service counts each day's questions under your account when you are signed in, or under a hash of `gt:browser` when you are not, and deletes each day's count after two days.
+
+**On your device.** The questions and answers of the tab you asked in are kept in that tab's `sessionStorage`, under `gt:help:chat`, so the next page shows them; closing the tab deletes them. A question you send on to me is put in the contact form for you, and goes no further until you press Send.
+
+**Turning it off.** Settings → Look → Ask the guide button hides the button on every page of this profile.
+
+<h3 id="talk-with-the-founder">Talk with the founder</h3>
+
+**Whether I am online.** The help button asks the account service whether I am online once the page has loaded, and once a minute while the tab shows, with no cookie and nothing about you. The answer is my handle and my picture, or that I am away. With the Founder tab open, the tab stays connected to hear it at once.
+
+**What a conversation keeps.** A conversation starts when you send the first message. The account service keeps your messages and mine, when each was sent, the page you were on, and whether you were signed in: under your account, or under a hash of `gt:browser` when you are not. It keeps no address and nothing about your browser. Only I see a conversation, on my desk. It goes to no outside service: the model provider sees only questions to the guide, and a guide answer goes with a conversation only when you press Ask the founder.
+
+**How long.** A conversation is deleted 30 days after its last message. Delete this conversation, in the Founder tab, deletes it at once, and deleting your account deletes all of yours. I can end a conversation, and I can block a visitor, by account or by `gt:browser`; a block keeps no message, and stays until I lift it.
+
+**On your device.** The tab you chatted in keeps the open conversation's id in `sessionStorage`, under `gt:help:chat-id`; closing the tab deletes it.
+
+**My handle and my phone.** My handle in chat is a name for chat, not my own name. When a conversation starts or a message waits, my phone may be told, with no words from it.
+
+**Turning it off.** The same switch, Settings → Look → Ask the guide button, turns off the button, the guide and the Founder tab.
+{% endif %}
+
 </details>
 
 {% endif %}## Cookies
@@ -355,6 +384,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 - **Delete:** Settings → Delete everything deletes everything from this device.
 {% if site.accounts.enabled %}- **Turn off what others see:** Everything starts on, and each part has its own switch. Public page, each part under Show on my page, Show my rating, and Show my season honors are on You → Your public page; Share with friends, its three kinds, and People your friends know are on You → Friends; Post my runs to the boards is on You → Account and under More on the leaderboards page; Leave weekly leagues is on the [leagues page](/leagues/); the person who made a camp turns off Enter the camp league on the [Camp league page](/camp-league/); Count me in camp totals is at the foot of the Camps page; and What can reach you, on your Field Post, turns off each kind of dispatch. Each stays off, on every device, until you turn it back on.
 - **Remove my entries:** On the Leaderboards page, More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
+- **Ask the guide and Talk with the founder:** Settings → Look → Ask the guide button turns the button off, with the guide and the Founder tab.
 - **Delete account:** You → Account → Delete account removes your account and everything stored for it, immediately. Your progress in this browser stays.{% endif %}
 
 </details>

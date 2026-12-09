@@ -270,6 +270,9 @@ const DEFAULT_PREFERENCES = {
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,
+  /* Ask the guide's button (plans/live-help.md, L1; help/switch.js), in
+     the build with accounts. On. */
+  helpButton: true,
 };
 
 /* One tolerant read of every cursor setting (util/cursor-look.js), for
@@ -345,7 +348,7 @@ export function testConfig(profile) {
    two decimal places"), and Fading key labels in release 312: a letter
    keeps its label until Stats shows the key is learned, so a beginner
    sees every label; a profile that chose Lowercase keeps it. */
-export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading" });
+export const ON_BY_DEFAULT = Object.freeze({ statsSummary: true, breakReminder: "25", showDecimals: true, keyboardLabels: "fading", helpButton: true });
 export function withNewDefaults(p) {
   if (!p || typeof p !== "object" || !p.preferences || typeof p.preferences !== "object") return p;
   const at = (p.preferencesAt && typeof p.preferencesAt === "object") ? p.preferencesAt : {};

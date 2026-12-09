@@ -17,14 +17,40 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 364: Talk with the founder (2026-12-09)
+
+Phase L2 of plans/live-help.md, in the build with accounts only. The founder (the word on the site, never "owner") can chat live with visitors while the desk's Chat place is open.
+
+- The Worker's first Durable Objects (`workers/api/src/chat/`): a `ChatRoom` for each conversation holds the visitor's sockets with the hibernation API; one `FounderHub` holds the desk's sockets and the sockets of open panels waiting to hear whether the founder is here, and tells open rooms at once when the founder comes or goes. Every message is written to D1 before it is sent on. Bindings `CHAT_ROOM` and `FOUNDER_HUB`, with a `new_sqlite_classes` migration in `wrangler.jsonc`; vars `CHAT_DAILY_SIGNED_IN` (100) and `CHAT_DAILY_SIGNED_OUT` (40).
+- Presence: the desk's socket marks the founder online, a "seen" every 45 seconds keeps them so, and the socket's closing, five quiet minutes, or leaving the Chat place marks them offline; a `seen` older than three minutes reads as offline, and the hub's alarm and the sweep write it down. `GET /help/presence` now answers `{ guide, founder }` (the handle and picture, or null), kept 20 seconds at the edge. The button reads it once the page is idle, with no cookie, then once a minute while the tab shows, and shows the founder's picture with a dot while the founder is here.
+- The founder's handle: typed at the desk (3 to 24 letters, digits and spaces, never the account's codename), kept in `founder_profile`; CLAUDE.md's handle rule names it as the one typed handle, and the contact rule now names live chat beside the contact form.
+- The panel: two tabs, Guide and Founder. The Founder tab connects only while it shows; a signed-out visitor's `gt:browser` number goes as the socket's first message, never in its address. When the guide cannot answer and the founder is here, Ask the founder opens the tab with the question and brings the guide's turns. When the founder is away, the tab hands the question and the conversation (newest first, within 4,000 characters) to the contact form, and says where the reply arrives: notices signed in, the private link signed out (the owner's answer of December 8, 2026, 2).
+- Safety: messages of 1 to 1,000 characters, two links at most, one a second, 200 a conversation, the daily caps in `help_counts` (kind `chat`), the guide's burst limiter on start and socket; the founder ends and blocks (by account or browser hash) and lifts blocks from the desk.
+- Keeping (migration 0084): `founder_state`, `founder_profile`, `chat_conversations`, `chat_messages`, `chat_blocks`. A conversation and its messages are deleted 30 days after the last message (`sweepChat`), the room's alarm forgets its id the same day, the visitor can delete it at once, and Delete account takes every one by the cascade.
+- Alerts: a new conversation, and a message while no desk is open, notify the founder's phone through the desk's own notice kind, marked as a chat ("A new conversation.", "A new message in a conversation.", opening `/desk/#chat`), never the words; with no device on, a new conversation sends the one-mail alert within `ALERT_DAILY_LIMIT`.
+- The desk: a Chat place after Messages, with the handle, Go online and Go offline, the conversations with their unread mark, the open conversation, End, Block and the blocks with Lift.
+- The privacy page gains "Talk with the founder"; the guide gains a section of the same name.
+
+## Release 363: Ask the guide (2026-12-09)
+
+Phase L1 of plans/live-help.md, in the build with accounts only. A floating button at the bottom right of every page (the brand mark, whose ink and paper follow the theme) opens the site's dialog, where a visitor asks how something works. The account service answers from the site's own pages and links to them.
+
+- The index: `scripts/guide-index.mjs` runs after Eleventy in the build with accounts and writes `/data/guide/index.json` from an allow list of built pages (the guide, privacy, What's new, the course, the terms) and Settings' words (`settings-copy.js`), cut at each h2 and h3 into passages of 60 to 150 words, each linking to its heading's real id. The build without accounts writes none and removes a stale one. Words are folded and stemmed by `src/assets/js/help/terms.js`, which the build, the Worker and the gate share.
+- The Worker: `POST /help/ask` and `GET /help/presence` (`workers/api/src/help/`). The best five passages go to the model, numbered, under firm instructions; the model returns JSON with the numbers it used, and the links are built from the Worker's own table. A question that matches nothing calls no model. The model is called with `fetch` (no SDK, no `nodejs_compat`), its name from `GUIDE_MODEL`, its key from the secret `MODEL_KEY`. Unset key or `GUIDE_ON=0`: the guide says it is not ready, presence says `guide: false`, and the button hides itself for the tab.
+- Limits: a burst limiter by address (`GUIDE_LIMIT`, 6 a minute), 40 questions a day signed in and 15 signed out, 2,000 a day in all (past it, links alone and no model call), and a misuse check (length, no letters, the same question twice, more than two links, words that ask the guide to drop its rules) that makes the guide busy for the day after three refusals. Counts only, in `help_counts` (migration 0083), swept after two days. Nothing about a question is kept or logged.
+- The hand-over: "Send this question to the founder" opens the contact form's question topic with the question and the guide's answer filled in, through `sessionStorage`, never the address.
+- Settings, Look, "Ask the guide button" (on). The head of every page reads `gt:help` before the first paint, so a button turned off never flashes.
+- The button hides during a run (the owner, December 9, 2026: during a run only), in zen mode and in print.
+- The privacy page names the model provider in its new section, Ask the guide, and only there.
+- Calm: every page's controls ceiling rises by one, in both builds, by the owner's word of December 8, 2026, for this button only; the panel is a new overlay with ceilings of its own.
+- Gates: `npm run guide` (`scripts/check-guide.mjs`), and `workers/api/test/guide.test.ts`.
+
 ## Release 361: Quizzes and endless runs take the cursor when they open (2026-12-09)
 
 With the system's reduce-motion setting on, the site gives every property a 0.01 ms transition, `visibility` included. A quiz (Capitals and the rest) and an endless run (pi and the rest) unhide their answer area and focus its field in the same frame, so the field was still hidden when the focus was asked for, and the browser refused it. The cursor was not in the box, and the phone's tab bar, which steps aside when a field has the focus, stayed. It came and went with the timing of the frame, which is also why `npm run calm` read `/practice/?mode=capitals` at 390 as 16 words and 5 controls on one run and 20 and 9 on the next.
 
 - `focus()` in `pages/quiz-mode.js` and `pages/endless-mode.js` asks again on the next three frames, only while nothing else holds the focus.
 - `calm` waits for the quiz's answer field to have the focus before it measures Capitals (`wait` in `scripts/lib/calm/pages.mjs`). No ceiling changed.
-
-## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
 
 ## Release 360: Achievement sets on one card (2026-12-09)
 

@@ -59,6 +59,8 @@ import * as progress from "./progress/routes.js";
 import * as classes from "./social/classes.js";
 import * as families from "./social/families.js";
 import * as push from "./push/routes.js";
+import * as guide from "./help/guide.js";
+import * as chat from "./chat/routes.js";
 import { withRanks, putMyRank } from "./social/ranks.js";
 import type { Env } from "./env.js";
 
@@ -582,6 +584,23 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   const deskMerge = match(pathname, "/desk/board/:n/merge");
   if (deskMerge && m === "POST") return boardVotes.deskMerge(request, env, ctx, deskMerge.n!);
 
+  // Ask the guide (plans/live-help.md, L1). See src/help/guide.ts.
+  if (m === "POST" && pathname === "/help/ask") return guide.ask(request, env, ctx);
+  if (m === "GET" && pathname === "/help/presence") return guide.presence(request, env);
+  // Talk with the founder (plans/live-help.md, L2). See src/chat/routes.ts.
+  if (m === "POST" && pathname === "/help/chat/start") return chat.start(request, env, ctx);
+  if (m === "GET" && pathname === "/help/chat") return chat.socket(request, env, ctx);
+  if (m === "POST" && pathname === "/help/chat/delete") return chat.remove(request, env, ctx);
+  // The desk's chat: 404 to everyone but OWNER_ACCOUNT, as above.
+  if (m === "GET" && pathname === "/desk/chat") return chat.deskList(request, env, ctx);
+  if (m === "GET" && pathname === "/desk/chat/socket") return chat.deskSocket(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/chat/say") return chat.deskSay(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/chat/end") return chat.deskEnd(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/chat/block") return chat.deskBlock(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/chat/unblock") return chat.deskUnblock(request, env, ctx);
+  if (m === "POST" && pathname === "/desk/chat/seen") return chat.deskSeen(request, env, ctx);
+  if (m === "PUT" && pathname === "/desk/chat/handle") return chat.deskHandle(request, env, ctx);
+
   // Votes with fixed answers (release 71). See src/votes/routes.ts.
   // Public: the vote now, with its result once closed; signed in: this
   // account's mark, and a vote. The fixed path sits above /votes/:id.
@@ -617,3 +636,7 @@ export default {
     ctx.waitUntil(runSweep(env));
   },
 } satisfies ExportedHandler<Env>;
+
+/* The chat's Durable Objects (plans/live-help.md, L2; wrangler.jsonc). */
+export { ChatRoom } from "./chat/room.js";
+export { FounderHub } from "./chat/hub.js";

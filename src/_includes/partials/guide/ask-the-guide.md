@@ -1,0 +1,15 @@
+### Ask the guide
+
+The round button with the gorilla, at the bottom right of every page, opens a box where you can ask how something on this site works. Type a question in your own words and press Ask. A short answer comes back with links to the pages it came from, so you can check it.
+
+The guide answers only from this site's own pages: this Field Manual, the privacy page, What's new, the course and the words of Settings. When those pages do not hold the answer, it says so, and offers to pass your question to me. Each day has a limit on questions, higher when you are signed in.
+
+The button steps aside during a run. To turn it off, go to Settings, then Look, and turn off Ask the guide button. What leaves your device when you ask is on the [privacy page](/privacy/#ask-the-guide).
+
+### Talk with the founder
+
+When I am online, the button shows my picture with a small green dot, and the box's Founder tab lets you write to me and read my answers as I write them. My handle there carries a Founder mark. When the guide cannot answer and I am online, Ask the founder opens that tab with your question, and the guide's answers go along with it.
+
+When I am away, the Founder tab sends your question to my inbox through the [contact page](/contact/). If you are signed in, my reply comes to your notices. If you are not, it can be read only in this browser, at the private link the contact form gives you.
+
+A conversation is deleted 30 days after its last message, and Delete this conversation deletes it at once. I can end a conversation, and I can close chat to someone who misuses it. What is kept is on the [privacy page](/privacy/#talk-with-the-founder).

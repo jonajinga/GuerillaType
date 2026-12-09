@@ -64,7 +64,7 @@ function mount() {
   };
 
   const out = $("desk-out"), other = $("desk-other"), cols = $("desk-cols");
-  const todayView = $("desk-today-view"), listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view"), keyboardsView = $("desk-keyboards-view"), testCoinsView = $("desk-testcoins-view");
+  const todayView = $("desk-today-view"), listView = $("desk-list-view"), boardView = $("desk-board-view"), statsView = $("desk-stats-view"), plannerView = $("desk-planner-view"), keyboardsView = $("desk-keyboards-view"), testCoinsView = $("desk-testcoins-view"), chatView = $("desk-chat-view");
   const threadView = $("desk-thread"), postView = $("desk-post-view"), empty = $("desk-empty");
   const itemHead = $("desk-item-head"), itemTitle = $("desk-item-title"), back = $("desk-back"), moreOpen = $("desk-more-open");
   const todayList = $("desk-today-list");
@@ -85,7 +85,7 @@ function mount() {
     out.hidden = which !== out;
     other.hidden = which !== other;
     cols.hidden = which !== cols;
-    if (which !== cols) todayView.hidden = listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = keyboardsView.hidden = testCoinsView.hidden = true;
+    if (which !== cols) todayView.hidden = listView.hidden = boardView.hidden = statsView.hidden = plannerView.hidden = keyboardsView.hidden = testCoinsView.hidden = chatView.hidden = true;
   };
   /* The place (Messages, Board, Write a post, Stats or Planner), and which
      screen a phone shows. */
@@ -100,9 +100,10 @@ function mount() {
     plannerView.hidden = place !== "planner";
     keyboardsView.hidden = place !== "keyboards";
     testCoinsView.hidden = place !== "testcoins";
+    chatView.hidden = place !== "chat";
     paintPlace(place);
   }
-  const PLACE_NAMES = { today: "Today", messages: "Messages", board: "Board", planner: "Planner", keyboards: "Keyboards", testcoins: "Test coins", stats: "Stats", new: "Write a post" };
+  const PLACE_NAMES = { today: "Today", messages: "Messages", chat: "Chat", board: "Board", planner: "Planner", keyboards: "Keyboards", testcoins: "Test coins", stats: "Stats", new: "Write a post" };
   /* The place that is current, in the rail and in the phone's one line. */
   function paintPlace(place) {
     for (const a of root.querySelectorAll(".desk-place")) {
@@ -1604,6 +1605,32 @@ function mount() {
     }
   }
 
+  /* ---- live chat (plans/live-help.md, L2) ---- */
+  async function showChat() {
+    origin = null;
+    current = null;
+    editing = null;
+    say("");
+    try {
+      item(null);
+      const r = await msgs.deskChat();
+      frame("chat", "list");
+      (await import("../desk/chat.js")).drawChat(msgs, r, say, (n) => setCount("chat", n > 0 ? String(n) : ""));
+    } catch (e) {
+      if (e.status === 404) {
+        try { await msgs.deskCount(); } catch { failed(e); return; }
+        frame("chat", "list");
+        chatView.hidden = true;
+        say("The account service cannot hold live chats yet. It needs its newest version.");
+        return;
+      }
+      failed(e);
+    }
+  }
+  /* Leaving the place closes the socket and goes offline. */
+  function leaveChat() { import("../desk/chat.js").then((m) => m.leaveChat()).catch(() => {}); }
+  let chatLoaded = false;
+
   /* ---- the address ---- */
 
   /* Leaving a post with changes not saved asks first. */
@@ -1621,9 +1648,11 @@ function mount() {
     lastHash = location.hash;
     const h = location.hash.slice(1);
     let m;
+    if (h !== "chat" && chatLoaded) { chatLoaded = false; leaveChat(); }
     if (h === "" || h === "today") showToday();
     else if (h === "messages") showList();
     else if ((m = /^today\/(?:post=([1-9]\d{0,8})|([A-Za-z0-9_-]{8,40}))$/.exec(h))) { if (m[1]) showPost(m[1], "today"); else openThread(m[2], "today"); }
+    else if (h === "chat") { chatLoaded = true; showChat(); }
     else if (h === "board") showBoard();
     else if (h === "stats") showStats();
     else if (h === "keyboards") showKeyboards();
