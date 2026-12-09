@@ -1,15 +1,18 @@
-/* A room of the world on one canvas (plans/world.md, "Layers" and "The walker's room first"). The shell (floor, walls,
-   windows, the kind's wallpaper and flooring) is painted once into a picture of its own; a wall that a square of a room lies
-   behind is a picture of its own, drawn in depth with the things. Each thing is painted once for its facing, all of them on
-   one sheet, and laid in the kit's topological order. The walker is drawn between two layers, what is behind it and what is
-   in front, and only those layers are painted again when it passes something.
+/* A room of the world on one canvas (plans/world.md, "The walker's room first"; plans/world-town.md, "Drawing speed"). The shell
+   (floor, walls, windows, the kind's wallpaper and flooring) is painted into a backdrop: one bitmap the size of the viewport and
+   a quarter more on each side, painted again only when the camera leaves it or the theme, the time, the step or the view
+   changes. A wall that a square of a room lies behind is a picture of its own, drawn in depth with the things. Each thing is
+   painted once for its facing, all of them on one sheet, and laid in the kit's topological order. Each frame draws the backdrop
+   at the camera, then what is on the screen, back to front, with the walker between what is behind it and what is in front.
+   No layer is the size of the house, so a room fills a whole window in a few megabytes.
 
    Everything comes baked by the build (scripts/world-bake.mjs): the catalog, the shell of the kind's step, and one file for
    each thing, each with all four views in it. The page paints them (paint.js) and runs none of the art's geometry. The room the walker stands in
    is painted first; the rest follows while the page is idle.
 
    openScene(opts) returns the scene: ready (the first paint), done (every thing painted), hitAt (a press, front to back by
-   each picture's own pixels), moveWalker, repaint (a new theme or time of day), and timings for the gates.
+   each picture's own pixels), moveWalker, repaint (a new theme or time of day), resize (a new box), mount and unmount (a scene
+   with no canvas holds only its pictures: a view drawn ahead), and timings for the gates.
 
    Written fresh for the site. */
 
@@ -62,7 +65,8 @@ const hex6 = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c
 const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `#${x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("")}` : b; };
 
 /* Open a scene. opts:
-     canvas, tokens   the canvas, and an element with the class qart whose custom properties are the art's colors
+     canvas, tokens   the canvas, and an element with the class qart whose custom properties are the art's colors. With no canvas
+                      the scene holds only its pictures (a view drawn ahead); mount(canvas) shows it
      base             where the baked files are ("/assets/world/baked/")
      kind, step, view the house and the turn shown
      layout           [{ key, id, room, at: [i, j], r }] for floor things, [{ key, id, room, wall: side, k, z }] for wall things,
@@ -74,34 +78,70 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      lazy             paint the walker's room first (true)
      camera           "house" (the whole house fits the box, the default), "room" (the walker's room fills it, and the
                       camera follows the walker: on a narrow screen), or a room's id (that room fills it)
+     cover, maxS      the window's way (see framing): the canvas is the box, and the place fills it, never stretched past maxS
      early            what fetchBaked returned, when the page asked early
      pictures         for a thing the bake cannot hold (catalog things marked page: the pet, drawn from the person's own
                       looks): (item, { view, S, mode, grid }) => a promise of { svg, left, top } or null, the picture as
                       standalone SVG at this scale, with its corner in the projection's points */
+
+/* The backing store of a canvas is at most BACKING_PIXELS (plans/world-town.md, "Drawing speed": with the backdrop, up to two and a
+   quarter times as many, and the sheets of pictures, a scene stays within 96 MB). A canvas is made smaller than that by
+   WORKING_PIXELS: measured on December 9, 2026 in this container's browser, which has no graphics card, a frame whose backdrop
+   and sheets together pass about 34 MB is rasterized inside the call that draws one picture of it, which costs the frame 20 to 30 ms
+   (the slowed CPU), and 3,000,000 pixels at 1440 by 900 keeps the sum near 30 MB. */
+export const BACKING_PIXELS = 4200000;
+export const WORKING_PIXELS = 3000000;
+/* how much more than the viewport the backdrop holds on each side, as a share of the viewport, where the camera can move */
+const MARGIN = 0.25;
+/* the device pixels in a CSS pixel for a canvas of this box: the screen's, at most two, lowered until the backing store fits
+   WORKING_PIXELS (and so BACKING_PIXELS), never below one */
+export function backingRatio(box, dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1) {
+  const area = (r) => Math.round(box[0] * r) * Math.round(box[1] * r);
+  let r = Math.max(1, Math.min(2, dpr));
+  if (area(r) <= WORKING_PIXELS) return r;
+  r = Math.max(1, Math.floor(Math.sqrt(WORKING_PIXELS / (box[0] * box[1])) * 100) / 100);
+  while (r > 1 && area(r) > WORKING_PIXELS) r = Math.round((r - 0.01) * 100) / 100;
+  return r;
+}
+/* the part of the house shown and where the camera may stand: the whole frame when it fits; with cover the canvas is the box, and
+   a frame smaller than the box on one side sits in the middle of it there (the camera stands outside the frame, half the gap) */
+function geometry(frame, box, { cover, rf0 }) {
+  const vw = cover ? box[0] : rf0 ? Math.min(box[0], frame[2]) : frame[2], vh = cover ? box[1] : rf0 ? Math.min(box[1], frame[3]) : frame[3];
+  const camMin = [0, 0], camMax = [Math.max(0, frame[2] - vw), Math.max(0, frame[3] - vh)];
+  if (cover) { if (frame[2] <= vw) camMin[0] = camMax[0] = (frame[2] - vw) / 2; if (frame[3] <= vh) camMin[1] = camMax[1] = (frame[3] - vh) / 2; }
+  return { vw, vh, camMin, camMax };
+}
 /* The camera, worked out without painting: the whole house fitted, or one room filling the box with the rest of the house past
    its edges. S is the drawing's scale, frame the house's frame at S, vw and vh the part shown, cam that part's corner in the frame,
-   and at(x, y, z) a world point on the canvas. Used by openScene, and by a reframe to move the old picture toward the new one. */
-export function framing({ grid, step, view, box, camera, walker, dpr = window.devicePixelRatio || 1 }) {
+   and at(x, y, z) a world point on the canvas. Used by openScene, and by a reframe to move the old picture toward the new one.
+   Options: cover (plans/world-town.md: a window) makes the place fill the box, at the scale where its shorter side meets the box,
+   at most maxS (pixels a unit; S_MAX when not given); a place smaller than the box is centered in it, never stretched, and the
+   canvas is the box. The camera follows the walker wherever the place is larger than the box, at any width. scale fixes S (for
+   a resize). dpr is the canvas's device pixels in a CSS pixel; by default backingRatio of the canvas. */
+export function framing({ grid, step, view, box, camera, walker, dpr = null, cover = false, maxS = S_MAX, scale = null }) {
   const wpos = walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
   const camRoom = !camera || camera === "house" ? null : camera === "room" ? (squareAt(grid, wpos.x, wpos.y) || { room: grid.rooms[0].id }).room : camera;
   const f0 = houseFrame(step, view, BAKE_S);
   let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
   const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
-  if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
-  const S = Math.round(BAKE_S * fit * 100) / 100, frame = houseFrame(step, view, S);
-  const vw = rf0 ? Math.min(box[0], frame[2]) : frame[2], vh = rf0 ? Math.min(box[1], frame[3]) : frame[3];
-  const cam = [0, 0], camMax = [Math.max(0, frame[2] - vw), Math.max(0, frame[3] - vh)];
-  const clampCam = (x, y) => [Math.round(Math.max(0, Math.min(camMax[0], x)) * dpr) / dpr, Math.round(Math.max(0, Math.min(camMax[1], y)) * dpr) / dpr];
-  if (rf0) { const rf = roomFrames(step, view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
+  if (cover) { const tg = rf0 || f0; fit = Math.min(Math.max(box[0] / tg[2], box[1] / tg[3]), (maxS || S_MAX) / BAKE_S); } else if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
+  const S = scale || Math.round(BAKE_S * fit * 100) / 100, frame = houseFrame(step, view, S);
+  const { vw, vh, camMin, camMax } = geometry(frame, box, { cover, rf0 });
+  const ratio = dpr == null ? backingRatio([vw, vh]) : dpr;
+  const cam = [camMin[0], camMin[1]];
+  const clampCam = (x, y) => [Math.max(camMin[0], Math.min(camMax[0], Math.round(x * ratio) / ratio)), Math.max(camMin[1], Math.min(camMax[1], Math.round(y * ratio) / ratio))];
   const pj = project(step, view, S);
-  return { rf0, S, frame, vw, vh, cam, camMax, at: (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0] - cam[0], p[1] - frame[1] - cam[1]]; } };
+  if (rf0) { const rf = roomFrames(step, view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
+  else if (cover) { const p = pj(wpos.x, wpos.y, 0.6); [cam[0], cam[1]] = clampCam(p[0] - frame[0] - vw / 2, p[1] - frame[1] - vh / 2); }
+  const follows = cover ? camMax[0] > camMin[0] || camMax[1] > camMin[1] : !!rf0;
+  return { rf0, S, frame, vw, vh, cam, camMin, camMax, dpr: ratio, follows, cover, at: (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0] - cam[0], p[1] - frame[1] - cam[1]]; } };
 }
 
 export async function openScene(o) {
-  const t = { start: now() };
-  const { canvas, tokens, base = "/assets/world/baked/", kind = "field", step = 5, view = 0, layout = [], box, lazy = true } = o;
+  const t = { start: now(), drawMs: 0, draws: 0 };
+  const { tokens, base = "/assets/world/baked/", kind = "field", step = 5, view = 0, layout = [], box, lazy = true } = o;
+  let canvas = null, ctx = null, bd = null; // the canvas and its context, once mounted; the backdrop: { W, H, bands, x0, y0, cw, ch } in frame coordinates
   let mode = o.mode === "dark" ? "dark" : "light", time = o.time || "day";
-  const dpr = window.devicePixelRatio || 1;
   const early0 = o.early;
   const cat = await (early0 ? early0.catalog : (o.catalog || getJson(`${base}catalog.json`)));
   const baked = (id) => cat.things[id] && !cat.things[id].page;
@@ -110,18 +150,25 @@ export async function openScene(o) {
   t.catalog = now() - t.start;
   const grid = cat.grids[step], { W, D } = originOf(step);
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
-  const fr = framing({ grid, step, view, box, camera: o.camera, walker: wpos, dpr });
-  const { rf0, S, frame, vw, vh, camMax } = fr, k = S / BAKE_S, cam = fr.cam.slice();
+  const cover = !!o.cover, maxS = o.maxS || S_MAX, cameraOpt = o.camera;
+  const fr = framing({ grid, step, view, box, camera: cameraOpt, walker: wpos, dpr: o.dpr ?? null, cover, maxS, scale: o.scale || null });
+  const { rf0, S, frame } = fr, k = S / BAKE_S, cam = fr.cam.slice();
+  /* the part shown, which resize() changes; dpr is the pictures' device pixels in a CSS pixel and cr the canvas's (the same until a resize) */
+  let vw = fr.vw, vh = fr.vh, camMin = fr.camMin, camMax = fr.camMax, follows = fr.follows, cr = fr.dpr;
+  const dpr = fr.dpr;
   const pj = project(step, view, S), unpj = unproject(step, view, S);
   const at = (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0], p[1] - frame[1]]; };
   const streaks = S >= STREAK_S;
-  const clampCam = (x, y) => [Math.round(Math.max(0, Math.min(camMax[0], x)) * dpr) / dpr, Math.round(Math.max(0, Math.min(camMax[1], y)) * dpr) / dpr];
-  canvas.width = Math.round(vw * dpr); canvas.height = Math.round(vh * dpr);
-  canvas.style.width = `${vw}px`; canvas.style.height = `${vh}px`;
-  const ctx = canvas.getContext("2d");
-  const layer = () => { const c = new OffscreenCanvas(Math.round(frame[2] * dpr), Math.round(frame[3] * dpr)); return { c, x: c.getContext("2d") }; };
-  const backL = layer(), frontL = layer();
-  for (const x of [ctx, backL.x, frontL.x]) x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const clampCam = (x, y) => [Math.max(camMin[0], Math.min(camMax[0], Math.round(x * cr) / cr)), Math.max(camMin[1], Math.min(camMax[1], Math.round(y * cr) / cr))];
+  /* the canvas is sized, and its context made, when it is shown; a scene with no canvas draws nothing and holds no backdrop */
+  function mount(cv) {
+    canvas = cv || null; bd = null;
+    if (!canvas) { ctx = null; return; }
+    canvas.width = Math.round(vw * cr); canvas.height = Math.round(vh * cr);
+    canvas.style.width = `${vw}px`; canvas.style.height = `${vh}px`;
+    ctx = canvas.getContext("2d");
+  }
+  mount(o.canvas);
 
   /* ---- the colors: the art's tokens as the page has them, the sky, and the night tones a light theme wears after dusk ---- */
   let cs = null, colorCache = new Map(), sinkT = 0;
@@ -185,7 +232,7 @@ export async function openScene(o) {
 
   /* ---- the pictures: one for each thing and facing, painted onto sheets ---- */
   const pics = new Map(), loaded = new Map();
-  let shell = null, walls = [], shellBmp = null, patterns = null, boxes = null;
+  let shell = null, walls = [], shellLog = null, ground = "#b88d5b", patterns = null, boxes = null;
   /* a light is lit from dusk to dawn (catalog lit: its file's second four views) */
   const litNow = (id) => !!(cat.things[id] && cat.things[id].lit) && timeName(time) !== "day";
   const picOf = (id, r) => {
@@ -204,7 +251,7 @@ export async function openScene(o) {
   /* paint a list of pictures onto one sheet, made one bitmap: one flush for them all */
   function paintSheet(list) {
     if (!list.length) return;
-    const PAD = 2 * dpr, MAXW = 2048;
+    const PAD = Math.ceil(2 * dpr), MAXW = 2048; // whole pixels: a picture cut from a fractional place is drawn the slow way
     let x = 0, y = 0, rowH = 0, aw = 0;
     const sorted = [...list].sort((p, q) => q.b.h - p.b.h);
     for (const e of sorted) {
@@ -217,14 +264,42 @@ export async function openScene(o) {
     const bmp = c.transferToImageBitmap();
     for (const e of sorted) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
   }
+  /* The shell's painting is recorded once, as the calls paint() makes on its context, and replayed onto the backdrop each time
+     the backdrop is made again: the recording holds no pixels. A shell with a rim (paint.js: it paints on layers of its own,
+     which a recording cannot hold) is painted afresh each time instead; none of the bake's has one. */
+  function recorder() {
+    const scratch = new OffscreenCanvas(1, 1).getContext("2d"), log = [], make = new Set(["createLinearGradient", "createRadialGradient", "createPattern"]);
+    const x = new Proxy(scratch, {
+      get(tg, p) { if (make.has(p)) return (...a) => tg[p](...a); return (...a) => { log.push([p, a]); }; },
+      set(tg, p, v) { log.push(["=", [p, v]]); return true; },
+    });
+    return { x, log };
+  }
+  /* the recording on a context, as if the page's corner were at (ox, oy) device pixels, and a device pixel were share s of a recorded one */
+  function replay(log, x, ox, oy, s = 1) {
+    x.save();
+    for (const [p, a] of log) {
+      if (p === "=") x[a[0]] = a[1];
+      else if (p === "setTransform") x.setTransform(a[0] * s, a[1] * s, a[2] * s, a[3] * s, (a[4] - ox) * s, (a[5] - oy) * s);
+      else x[p](...a);
+    }
+    x.restore();
+  }
+  const shellDx = () => (shell.b.vx - frame[0]) * dpr, shellDy = () => (shell.b.vy - frame[1]) * dpr;
+  /* the floor's own color, for the ground around a place smaller than the window: the flooring's first fill, or the kit's floor */
+  function groundOf() {
+    for (const [code] of Object.values(shell.patterns || {})) for (const q of (shell.tiles || {})[code] || []) if (q.f && /--q-floor-/.test(q.f)) return tileColor(q.f) || ground;
+    return color("var(--q-floor-floor)") || ground;
+  }
   function paintShell() {
     patterns = patternsOf(shell, { color: tileColor, k, dpr });
     boxes = new Map([["hsky", shell.sky.map((v) => color(v) || "#cfe6ee")]]);
+    ground = groundOf();
     const b = shell.b;
-    const c = new OffscreenCanvas(backL.c.width, backL.c.height);
-    paint(b, { ...optsOf(), into: { canvas: c, x: c.getContext("2d"), dx: (b.vx - frame[0]) * dpr, dy: (b.vy - frame[1]) * dpr } });
-    if (shellBmp) shellBmp.close();
-    shellBmp = c.transferToImageBitmap();
+    t.shellRim = b.out.some((e) => e.kind === "open" && e.rim);
+    if (t.shellRim) shellLog = null;
+    else { const r = recorder(); paint(b, { ...optsOf(), into: { canvas: null, x: r.x, dx: shellDx(), dy: shellDy() } }); shellLog = r.log; t.shellOps = r.log.length; }
+    bd = null;
   }
   /* a thing's picture is drawn from its corner; the gorilla's from its ground point, under its middle */
   const place = (it) => { const s = it.sprite, [px, py] = at(it.x, it.y, it.z); it.sx = px + s.ox; it.sy = py + s.oy; };
@@ -242,7 +317,11 @@ export async function openScene(o) {
      sizes it so its shoulders stand at about 0.73) */
   const walkerBb = () => [walker.x - 0.25, walker.y - 0.25, 0, walker.x + 0.25, walker.y + 0.25, 1.2];
   const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
-  const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], it.sx, it.sy, r[2] / dpr, r[3] / dpr); };
+  /* Pictures are drawn in device pixels, whole ones, never scaled but by a resize: a picture at a fractional place or size takes
+     the canvas's slow path (bilinear), and a ratio such as 1.8 makes every size a fraction. */
+  const dsize = (n) => (cr === dpr ? n : Math.round((n * cr) / dpr));
+  const dx = (it) => Math.round((it.sx - cam[0]) * cr), dy = (it) => Math.round((it.sy - cam[1]) * cr);
+  const blit = (x, it) => { const s = it.sprite, r = srcOf(s); x.drawImage(s.bmp, r[0], r[1], r[2], r[3], dx(it), dy(it), dsize(r[2]), dsize(r[3])); };
   /* ---- what moves (plans/world.md, part 3): a flame flickers, a thing hung on a wall or a window sways. Such a thing is kept
      out of the two layers and painted each frame in its place in the order, before the walker or after it; with reduced
      motion it is painted still, in the layers, like any other. ---- */
@@ -250,15 +329,15 @@ export async function openScene(o) {
   const moves = (it) => !stillOnly && !!(it.sprite && it.sprite.bmp && cat.things[it.id] && cat.things[it.id].motion);
   let animT = 0;
   function blitMoving(x, it) {
-    const s = it.sprite, r = srcOf(s), w = r[2] / dpr, h = r[3] / dpr, ph = (it.key.length * 1.7 + it.x * 3.1) % 6.28;
+    const s = it.sprite, r = srcOf(s), w = dsize(r[2]), h = dsize(r[3]), ph = (it.key.length * 1.7 + it.x * 3.1) % 6.28;
     if (cat.things[it.id].motion === "sway") {
-      const ox = it.sx + w / 2, oy = it.sy, a = 0.035 * Math.sin(animT * 2.6 + ph);
+      const ox = dx(it) + w / 2, oy = dy(it), a = 0.035 * Math.sin(animT * 2.6 + ph);
       x.save(); x.translate(ox, oy); x.rotate(a); x.translate(-ox, -oy); blit(x, it); x.restore();
       return;
     }
     blit(x, it);
     /* the flame's light: a warm glow over the top of the thing, brighter and dimmer by turns */
-    const f = 0.5 + 0.25 * Math.sin(animT * 9.1 + ph) + 0.15 * Math.sin(animT * 23.7 + ph * 2), cx = it.sx + w / 2, cy = it.sy + h * 0.12, rr = Math.max(6, w * 0.42);
+    const f = 0.5 + 0.25 * Math.sin(animT * 9.1 + ph) + 0.15 * Math.sin(animT * 23.7 + ph * 2), cx = dx(it) + w / 2, cy = dy(it) + h * 0.12, rr = Math.max(6 * cr, w * 0.42);
     const g = x.createRadialGradient(cx, cy, 0, cx, cy, rr);
     g.addColorStop(0, `rgba(255, 196, 90, ${(0.45 * f).toFixed(3)})`); g.addColorStop(1, "rgba(255, 196, 90, 0)");
     x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
@@ -278,42 +357,87 @@ export async function openScene(o) {
       back = ord.slice(0, w); front = ord.slice(w + 1); sig = "f" + back.map((x) => x.key).join();
     } else { back = ordered.slice(0, pos); front = ordered.slice(pos); sig = "p" + pos; }
     if (!force && split && split.sig === sig) return false;
-    for (const x of [backL.x, frontL.x]) x.clearRect(0, 0, frame[2], frame[3]);
-    backL.x.drawImage(shellBmp, 0, 0, frame[2], frame[3]);
-    for (const it of grounds) blit(backL.x, it);
-    for (const it of back) if (!moves(it)) blit(backL.x, it);
-    for (const it of front) if (!moves(it)) blit(frontL.x, it);
     split = { sig, back, front, backMoving: back.filter(moves), frontMoving: front.filter(moves) };
-    t.layerPaints = (t.layerPaints || 0) + 1;
+    t.splits = (t.splits || 0) + 1;
     return true;
   }
   /* the squares under a thing carried, free or taken, drawn over the room (setMarks) */
   let marks = null;
   function drawMarks() {
     if (!marks) return;
+    ctx.save(); ctx.setTransform(cr, 0, 0, cr, -cam[0] * cr, -cam[1] * cr);
     for (const m of marks.cells) {
       const c = [[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]].map(([x, y]) => at(x, y, marks.z));
       ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) ctx.lineTo(q[0], q[1]); ctx.closePath();
       ctx.fillStyle = marks.ok ? "rgba(46, 160, 90, 0.35)" : "rgba(200, 55, 45, 0.35)"; ctx.fill();
       ctx.lineWidth = 1.5; ctx.strokeStyle = marks.ok ? "rgba(30, 110, 60, 0.9)" : "rgba(150, 35, 30, 0.9)"; ctx.stroke();
     }
+    ctx.restore();
   }
+  /* ---- the backdrop: the shell, in a bitmap of the viewport and a quarter more on each side where the camera can move (all of it
+     where it cannot), made again only when the camera leaves it or the shell is painted again ---- */
+  const inView = (it) => { const q = srcOf(it.sprite), w = q[2] / dpr, h = q[3] / dpr; return it.sx < cam[0] + vw && it.sx + w > cam[0] && it.sy < cam[1] + vh && it.sy + h > cam[1]; };
+  function backdropFor() {
+    const wide = [0, 1].map((a) => camMax[a] > camMin[a]), size = [vw, vh], fs = [frame[2], frame[3]];
+    const cw = [0, 1].map((a) => (wide[a] ? Math.min(fs[a], Math.round(size[a] * (1 + 2 * MARGIN) * cr) / cr) : size[a]));
+    const x0 = [0, 1].map((a) => (wide[a] ? Math.round(Math.max(0, Math.min(fs[a] - cw[a], cam[a] - (cw[a] - size[a]) / 2)) * cr) / cr : cam[a]));
+    return { cw: cw[0], ch: cw[1], x0: x0[0], y0: x0[1] };
+  }
+  /* The backdrop is kept in bands, each of at most BAND_PIXELS: in a software canvas (this container's browser has no graphics
+     card) a bitmap of more than about 16 MB drawn from is copied whole inside the call that draws it, so one frame's backdrop
+     would cost the frame as much as drawing it again. Bands of 8 MB do not. */
+  const BAND_PIXELS = 2000000;
+  function paintBackdrop() {
+    const t0 = now(), g = backdropFor(), W = Math.max(1, Math.round(g.cw * cr)), H = Math.max(1, Math.round(g.ch * cr));
+    if (!bd || bd.W !== W || bd.H !== H) {
+      const rows = Math.max(64, Math.floor(BAND_PIXELS / W)), bands = [];
+      for (let y = 0; y < H; y += rows) { const c = new OffscreenCanvas(W, Math.min(rows, H - y)); bands.push({ c, x: c.getContext("2d"), y }); }
+      bd = { W, H, bands };
+    }
+    Object.assign(bd, g);
+    for (const bn of bd.bands) {
+      const x = bn.x;
+      x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, bn.c.width, bn.c.height);
+      if (cover) { x.fillStyle = ground; x.fillRect(0, 0, bn.c.width, bn.c.height); }
+      if (shellLog) replay(shellLog, x, bd.x0 * dpr, bd.y0 * dpr + (bn.y * dpr) / cr, cr / dpr);
+      else paint(shell.b, { ...optsOf(), dpr: cr, into: { canvas: bn.c, x, dx: (shell.b.vx - frame[0] - bd.x0) * cr, dy: (shell.b.vy - frame[1] - bd.y0) * cr - bn.y } });
+    }
+    t.backdropPaints = (t.backdropPaints || 0) + 1; (t.backdropMs ||= []).push(now() - t0);
+  }
+  function drawBackdrop() {
+    if (!bd || cam[0] < bd.x0 || cam[1] < bd.y0 || cam[0] + vw > bd.x0 + bd.cw + 1e-6 || cam[1] + vh > bd.y0 + bd.ch + 1e-6) paintBackdrop();
+    const w = canvas.width, h = canvas.height;
+    const sx = Math.max(0, Math.min(bd.W - w, Math.round((cam[0] - bd.x0) * cr))), sy = Math.max(0, Math.min(bd.H - h, Math.round((cam[1] - bd.y0) * cr)));
+    /* each band whole, at an offset the canvas clips: a part of a bitmap is copied out before it is drawn (software canvas) */
+    for (const bn of bd.bands) if (bn.y < sy + h && bn.y + bn.c.height > sy) ctx.drawImage(bn.c, -sx, bn.y - sy);
+  }
+  /* a frame: the backdrop at the camera, then what is on the screen, back to front, the gorilla between what is behind it and what
+     is in front; what moves is drawn in the same pass */
+  /* A frame is drawn once, however many things changed it: the page's frame moves the walker and then the camera, and each asks for a
+     frame; the drawing is done when that turn of the page's code ends (a microtask), before the screen is next painted. */
+  let dirty = false;
+  const redraw = () => { if (dirty || !ctx) return; dirty = true; queueMicrotask(() => { if (dirty) draw(); }); };
   function draw() {
-    ctx.setTransform(dpr, 0, 0, dpr, -cam[0] * dpr, -cam[1] * dpr);
-    ctx.clearRect(cam[0], cam[1], vw, vh);
-    const shown = (l) => ctx.drawImage(l.c, cam[0] * dpr, cam[1] * dpr, vw * dpr, vh * dpr, cam[0], cam[1], vw, vh);
-    shown(backL);
-    for (const it of split.backMoving) blitMoving(ctx, it);
+    dirty = false;
+    if (!ctx || !split) return;
+    const t0 = now();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (!cover) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    drawBackdrop();
+    const one = (it) => { if (!inView(it)) return; if (moves(it)) blitMoving(ctx, it); else blit(ctx, it); };
+    for (const it of grounds) if (inView(it)) blit(ctx, it);
+    for (const it of split.back) one(it);
     dress();
-    if (!walker.sprite) { for (const it of split.frontMoving) blitMoving(ctx, it); shown(frontL); return; }
-    place(walker); blit(ctx, walker);
-    for (const it of split.frontMoving) blitMoving(ctx, it);
-    shown(frontL);
-    /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
-    const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
-    drawMarks();
-    const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
-    if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
+    if (walker.sprite) {
+      place(walker); blit(ctx, walker);
+      for (const it of split.front) one(it);
+      /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
+      const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
+      drawMarks();
+      const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
+      if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
+    } else for (const it of split.front) one(it);
+    t.drawMs += now() - t0; t.draws++;
   }
 
   /* ---- the first paint: the shell, its front walls, the walker's room ---- */
@@ -389,11 +513,15 @@ export async function openScene(o) {
   function alphaAt(s, px, py) {
     let m = masks.get(s);
     if (!m) {
+      /* only the alpha is kept, a quarter of the picture's bytes */
       const r = srcOf(s), c = new OffscreenCanvas(r[2], r[3]), x = c.getContext("2d", { willReadFrequently: true });
-      x.drawImage(s.bmp, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]); m = x.getImageData(0, 0, c.width, c.height); masks.set(s, m);
+      x.drawImage(s.bmp, r[0], r[1], r[2], r[3], 0, 0, r[2], r[3]);
+      const d = x.getImageData(0, 0, c.width, c.height).data, a = new Uint8Array(c.width * c.height);
+      for (let i = 0; i < a.length; i++) a[i] = d[i * 4 + 3];
+      m = { width: c.width, height: c.height, a }; masks.set(s, m);
     }
     const ix = Math.floor(px * dpr), iy = Math.floor(py * dpr);
-    return ix < 0 || iy < 0 || ix >= m.width || iy >= m.height ? 0 : m.data[(iy * m.width + ix) * 4 + 3];
+    return ix < 0 || iy < 0 || ix >= m.width || iy >= m.height ? 0 : m.a[iy * m.width + ix];
   }
   function hitAt(vx, vy) {
     const mx = vx + cam[0], my = vy + cam[1];
@@ -410,27 +538,64 @@ export async function openScene(o) {
     return { square: sq, thing: hit && !hit.wall && hit !== walker ? { key: hit.key, id: hit.id, room: hit.room } : null, walker: hit === walker, wall: !!(hit && hit.wall) };
   }
 
+  /* the bytes of the sheets held: each bitmap once (pictures, the walls', those the page drew, the gorilla's) */
+  function sheetBytes() {
+    const seen = new Set();
+    const add = (b) => { if (b && b.width) seen.add(b); };
+    for (const e of pics.values()) { add(e.bmp); add(e.old); }
+    for (const w of walls) add(w.sprite.bmp);
+    for (const sp of drawnPics.values()) if (sp) add(sp.bmp);
+    for (const pose of Object.values(gorilla || {})) for (const sp of Object.values(pose)) add(sp.bmp);
+    let n = 0;
+    for (const b of seen) n += b.width * b.height * 4;
+    return n;
+  }
+
   return {
-    t, S, frame, grid, size: [vw, vh], catalog: cat, walker, done, view,
-    /* the walker moved: the layers are painted again only when what is in front of it changed */
-    moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
+    t, S, frame, grid, catalog: cat, walker, done, view,
+    /* the part shown, in CSS pixels (the canvas's size) */
+    get size() { return [vw, vh]; },
+    /* the walker moved: what is behind it and in front of it is sorted again only when that changed */
+    moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); redraw(); return changed; },
     /* the gorilla set where it stands now, with no step taken (a view drawn ahead, shown by a turn) */
-    placeWalker(x, y) { walker.x = x; walker.y = y; splitAround(true); draw(); },
-    /* about how many bytes of pixels the scene holds: its canvas, its two layers and the shell's bitmap (the pictures' sheets aside) */
-    get bytes() { return (canvas.width * canvas.height + 3 * backL.c.width * backL.c.height) * 4; },
+    placeWalker(x, y) { walker.x = x; walker.y = y; splitAround(true); redraw(); },
+    /* about how many bytes of pixels the scene holds: its canvas, its backdrop, and the sheets of pictures */
+    get bytes() { return (canvas ? canvas.width * canvas.height * 4 : 0) + (bd ? bd.W * bd.H * 4 : 0) + sheetBytes(); },
+    /* the sheets of pictures alone (a view drawn ahead holds only these) */
+    get sheetBytes() { return sheetBytes(); },
+    /* show the scene on a canvas (the room's own, the same one a view turned away from was on), or on none: the scene then holds
+       its pictures and nothing else; with a canvas it is drawn at once */
+    mount(cv, show = true) { mount(cv); if (show && cv && split) draw(); },
+    unmount() { mount(null); },
+    /* the box changed (a window resized): the part shown moves to the new size, the pictures kept, the backdrop made again where
+       the camera now needs it. Only while the scale holds: when the box would call for a scale more than a seventh away (or any
+       other with no cover), or a much finer pixel ratio is wanted, it does nothing and answers false, and the page opens the scene
+       again behind the picture it holds, as a refit does. */
+    resize(nb) {
+      const ideal = framing({ grid, step, view, box: nb, camera: cameraOpt, walker: { x: walker.x, y: walker.y }, cover, maxS });
+      if (!cover || Math.abs(ideal.S - S) > S / 7 || ideal.dpr - dpr > 0.25) return false;
+      const g = geometry(frame, nb, { cover, rf0: ideal.rf0 }), cx = cam[0] + vw / 2, cy = cam[1] + vh / 2;
+      vw = g.vw; vh = g.vh; camMin = g.camMin; camMax = g.camMax; follows = camMax[0] > camMin[0] || camMax[1] > camMin[1];
+      cr = ideal.dpr;
+      [cam[0], cam[1]] = clampCam(cx - vw / 2, cy - vh / 2);
+      if (canvas) { const cv = canvas; mount(cv); }
+      bd = null;
+      if (ctx && split) draw();
+      return true;
+    },
     /* the gorilla stopped: it stands; or it sits to type at the desk */
-    rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); draw(); },
-    sit() { sitGait(walker.gait); draw(); },
+    rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); redraw(); },
+    sit() { sitGait(walker.gait); redraw(); },
     /* the screen point (CSS pixels on the canvas) of a world point */
     screenOf: (x, y, z = 0) => { const p = at(x, y, z); return [p[0] - cam[0], p[1] - cam[1]]; },
     /* the camera: whether it moves at all (a room fills the box), and a step toward the gorilla, dt seconds after the last.
        It glides, or with reduced motion jumps once the gorilla nears the box's edge. Returns whether it moved. */
-    follows: !!rf0,
+    get follows() { return follows; },
     /* whether anything in the room moves, and a frame of it at t seconds (drawn only when there is) */
     get moving() { return !!split && (split.backMoving.length + split.frontMoving.length) > 0; },
-    animate(tSec) { if (!split || !(split.backMoving.length + split.frontMoving.length)) return false; animT = tSec; draw(); return true; },
+    animate(tSec) { if (!split || !(split.backMoving.length + split.frontMoving.length)) return false; animT = tSec; redraw(); return true; },
     follow(dt, { reduced = false } = {}) {
-      if (!rf0) return false;
+      if (!follows) return false;
       const [px, py] = at(walker.x, walker.y, 0.6), want = clampCam(px - vw / 2, py - vh / 2);
       let next;
       if (reduced) {
@@ -442,7 +607,7 @@ export async function openScene(o) {
       }
       if (next[0] === cam[0] && next[1] === cam[1]) return false;
       cam[0] = next[0]; cam[1] = next[1];
-      draw();
+      redraw();
       return true;
     },
     camera: () => cam.slice(),
@@ -459,7 +624,7 @@ export async function openScene(o) {
       reorder(); splitAround(true); draw();
     },
     /* the squares to show under a thing carried: { cells: [[x0, y0, x1, y1]], z, ok }, or null for none */
-    setMarks(m) { marks = m; draw(); },
+    setMarks(m) { marks = m; redraw(); },
     get items() { return items; },
     hitAt,
     /* the theme or the time of day changed: every picture is painted again in the new colors */

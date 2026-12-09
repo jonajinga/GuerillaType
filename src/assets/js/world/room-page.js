@@ -19,6 +19,8 @@
      readOnly                 a visit: walking only, no Arrange and no Cache
      label                    the room's name for a screen reader in place of "Inside the <name>": text, or a function of
                               the ids in the room (a visit's room in words)
+     cover, maxS              draw for a window (scene.js framing): the canvas is the host's box, the place fills it and is
+                              followed wherever it is larger; a smaller place sits in the middle on the floor's color
 
    Written fresh for the site. */
 
@@ -31,6 +33,10 @@ import { icon } from "../util/icons.js";
 
 const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const NARROW = 700;
+/* what a scene's views drawn ahead may hold in all, with the one shown: the pixels of canvas, backdrop and sheets, in bytes
+   (plans/world-town.md, "Drawing speed"); drawing ahead stops when the next view would pass it */
+const AHEAD_MB = { narrow: 64, wide: 96 };
+const NEWER = "This arrangement was made by a newer version of the site. Reload the page to change it.";
 const HELP = "Arrow keys or WASD walk. E picks up the thing beside you and N chooses the next one; walk to carry it, R turns it, Enter sets it down, Escape puts it back. Escape leaves the room.";
 const HELP_VISIT = "Arrow keys or WASD walk. Escape leaves the room.";
 const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:center;justify-content:center;outline:none;touch-action:none}.qworld:focus-visible{outline:3px solid var(--focus, var(--accent));outline-offset:-3px}"
@@ -85,7 +91,7 @@ export async function mountRoom(host, o0) {
   dlg.innerHTML = `<div class="sheet__grip" aria-hidden="true"></div><div class="sheet__head dialog__head"><h2 class="sheet__title dialog__title" id="qcache-title" tabindex="-1">Cache</h2><button type="button" class="sheet__close dialog__close" aria-label="Close" data-closes>${icon("x")}</button></div><div class="sheet__body"><p class="qcache__lead">Things you own and have not placed. Take one out to place it.</p><ul class="qcache__rows" data-cache-rows></ul></div>`;
   document.body.append(dlg);
 
-  const st = { view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
+  const st = { newer: false, keepS: null, view: 0, camera: null, scene: null, room: null, layout: null, cache: [], w: null, free: null, keys: null, carry: null, arranging: false, beside: [], pick: 0, said: "", raf: 0, last: 0, path: null, alive: true, opening: null };
   /* what the room has that the record has nothing for is left out of it (pictures.js leftOut) */
   const baked = await fetchBaked(o.base, { kind: o.kind, step: o.step }).catalog;
   /* the room's own things, less what the record has nothing for; worked out again when the record changes (a picture chosen) */
@@ -98,7 +104,7 @@ export async function mountRoom(host, o0) {
   /* ---- the layout, from what the person owns ---- */
   function readMine() {
     const r = readLayout(o.layout, { cat, step: o.step, kind: o.kind, owned: o.owned, places: o.places || {} });
-    st.layout = r.layout; st.room = r.room; st.cache = r.cache;
+    st.layout = r.layout; st.room = r.room; st.cache = r.cache; st.newer = !!r.newer;
   }
   function freeNow() {
     const occ = occupancy(cat.grids[o.step]);
@@ -119,7 +125,7 @@ export async function mountRoom(host, o0) {
     const sc = st.scene;
     if (!sc || reducedNow() || !canvas.width) return Promise.resolve();
     const g = cat.grids[o.step], box = boxNow();
-    const f = framing({ grid: g, step: o.step, view: st.view, box, camera, walker: { x: st.w.x, y: st.w.y } });
+    const f = framing({ grid: g, step: o.step, view: st.view, box, camera, walker: { x: st.w.x, y: st.w.y }, cover: !!o.cover, maxS: o.maxS });
     const xs = g.rooms.flatMap((r) => [r.x0, r.x1]), ys = g.rooms.flatMap((r) => [r.y0, r.y1]);
     const P = [[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]];
     const a = P.map(([x, y]) => sc.screenOf(x, y)), b = P.map(([x, y]) => f.at(x, y));
@@ -167,10 +173,12 @@ export async function mountRoom(host, o0) {
     const old = st.scene;
     /* the marks are taken down while a new picture is made, and put back once it is all painted */
     delete el.dataset.worldDrawn;
+    if (camera !== st.cameraUsed || !st.boxUsed || box[0] !== st.boxUsed[0] || box[1] !== st.boxUsed[1]) st.keepS = null;
     if (!keepAhead || camera !== st.cameraUsed) invalidate();
     st.cameraUsed = camera; st.boxUsed = box;
     st.scene = await openScene(sceneArgs(canvas, st.view));
-    if (old && old !== st.scene) old.done.catch(() => {});
+    /* the scene shown before lets go of the canvas and its backdrop */
+    if (old && old !== st.scene) { old.unmount(); old.done.catch(() => {}); }
     /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn); then the other views, ahead */
     const sc = st.scene;
     sc.done.then(() => { if (st.scene === sc) { markDrawn(sc); st.input = performance.now(); schedulePrep(); } }, () => {});
@@ -179,9 +187,11 @@ export async function mountRoom(host, o0) {
     el.setAttribute("aria-label", (typeof o.label === "function" ? o.label(st.layout.things.map((e) => e.id)) : o.label) || `Inside the ${o.name}`);
     return st.scene;
   }
+  /* cv is null for a view drawn ahead: it holds its pictures and no canvas */
   const sceneArgs = (cv, view) => ({
     canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
     box: st.boxUsed, mode: o.mode, time: o.time || "day", band: o.band, camera: st.cameraUsed, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
+    cover: !!o.cover, maxS: o.maxS, ...(st.keepS ? { scale: st.keepS } : {}),
   });
   const markDrawn = (sc) => { el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); };
 
@@ -202,33 +212,37 @@ export async function mountRoom(host, o0) {
     const go = () => { prepTimer = 0; prepNext(); };
     prepTimer = typeof requestIdleCallback === "function" ? (requestIdleCallback(go, { timeout: 1000 }), 1) : setTimeout(go, 50);
   }
+  /* the most the views drawn ahead may hold with the one shown (bytes), by the width of the box */
+  const aheadLimit = () => ((st.boxUsed || boxNow())[0] < NARROW ? AHEAD_MB.narrow : AHEAD_MB.wide) * 1048576;
   async function prepNext() {
     if (!st.alive || !st.scene) return;
     if (busyNow()) { prepTimer = setTimeout(() => { prepTimer = 0; schedulePrep(); }, 200); return; }
     const want = [1, 3, 2].map((d) => (st.view + d) % 4).find((v) => !ready.has(v));
     if (want == null) return;
+    /* a view ahead holds its pictures only; none is drawn when the next would take the total past the limit */
+    if (el.worldBytes() + st.scene.sheetBytes > aheadLimit()) return;
     prepping = true;
-    const gen = readyGen, cv = document.createElement("canvas");
-    cv.setAttribute("aria-hidden", "true");
+    const gen = readyGen;
     try {
-      const sc = await openScene(sceneArgs(cv, want));
+      const sc = await openScene(sceneArgs(null, want));
       await sc.done;
-      if (gen === readyGen && st.alive) { ready.set(want, { scene: sc, canvas: cv }); markAhead(); }
+      if (gen === readyGen && st.alive && el.worldBytes() + sc.bytes <= aheadLimit()) { ready.set(want, { scene: sc }); markAhead(); }
     } catch { /* drawn when the turn comes, as before */ }
     prepping = false;
     schedulePrep();
   }
-  /* a turn to a view drawn ahead: its canvas takes the place of the one shown, which is kept as the view it shows */
+  /* a turn to a view drawn ahead: its scene takes the canvas, and the one shown keeps only its pictures, as the view it shows */
   function showReady(view, from) {
     const r = ready.get(view);
     if (!r) return false;
     ready.delete(view);
-    const was = { scene: st.scene, canvas };
-    canvas.replaceWith(r.canvas);
-    canvas = r.canvas; st.scene = r.scene;
+    const was = st.scene;
+    was.unmount();
+    st.scene = r.scene;
+    st.scene.mount(canvas, false);
     st.scene.placeWalker(st.w.x, st.w.y);
     if (st.scene.follows) st.scene.follow(1, { reduced: true });
-    ready.set(from, was); markAhead();
+    ready.set(from, { scene: was }); markAhead();
     markDrawn(st.scene);
     return true;
   }
@@ -241,6 +255,8 @@ export async function mountRoom(host, o0) {
       return { id: it.id, x: x + r.left, y: y + r.top, on: x >= 0 && y >= 0 && x < r.width && y < r.height, found: !!(h.thing && h.thing.key === it.key) };
     });
   };
+  /* the time the shown scene has spent inside draw() in all, in ms (for the gates: the work of a frame is the change between frames) */
+  el.worldWork = () => (st.scene ? st.scene.t.drawMs : 0);
   el.worldBytes = () => [st.scene, ...[...ready.values()].map((r) => r.scene)].reduce((n, sc) => n + (sc ? sc.bytes : 0), 0);
 
   /* the walker on the free square nearest the room's middle */
@@ -280,8 +296,10 @@ export async function mountRoom(host, o0) {
     invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
     st.scene.setMarks(c.at ? { ...marksOf(cat, g, c.at, deskE), ok: !c.why } : null);
   }
+  /* a layout a newer version of the site made is shown as the default room and never saved over: Arrange stays off */
+  const refuseNewer = () => { if (!st.newer) return false; say(NEWER); return true; };
   function pickUp(id) {
-    if (st.carry || o.readOnly || (cat.things[id] && cat.things[id].fixed)) return;
+    if (st.carry || o.readOnly || (cat.things[id] && cat.things[id].fixed) || refuseNewer()) return;
     const from = st.room.take(id);
     if (!from) return;
     st.carry = { id, from, base: from, turned: from.desk || from.wall ? null : from.r || 0 };
@@ -289,7 +307,7 @@ export async function mountRoom(host, o0) {
     say(`Picked up the ${nameOf(id)}. Walk to carry it, R turns it, Enter sets it down, Escape puts it back.`);
   }
   function takeOut(id) {
-    if (st.carry || o.readOnly) return;
+    if (st.carry || o.readOnly || refuseNewer()) return;
     const d = cat.defaults[o.step][id], base = d ? { id, ...d } : { id, room: cat.grids[o.step].rooms[0].id, at: [0, 0], r: 0 };
     st.carry = { id, from: null, base, turned: base.desk || base.wall ? null : base.r || 0 };
     showCarry();
@@ -327,6 +345,7 @@ export async function mountRoom(host, o0) {
     return true;
   }
   function commit(words) {
+    if (st.newer) { say(NEWER); return; }
     st.layout = { ...st.layout, things: st.room.entries() };
     const placed = new Set(st.layout.things.map((e) => e.id));
     st.cache = st.cache.filter((id) => !placed.has(id));
@@ -356,6 +375,7 @@ export async function mountRoom(host, o0) {
   carryBtns[1].addEventListener("click", () => { setDown(); el.focus({ preventScroll: true }); });
   carryBtns[2].addEventListener("click", () => { putBack(); el.focus({ preventScroll: true }); });
   arrangeBtn.addEventListener("click", () => {
+    if (!st.arranging && refuseNewer()) return;
     st.arranging = !st.arranging;
     arrangeBtn.setAttribute("aria-pressed", String(st.arranging));
     paintHelp();
@@ -471,10 +491,21 @@ export async function mountRoom(host, o0) {
     if (!st.alive || !st.scene) return;
     if (refitting) { refitTimer = setTimeout(refit, 150); return; }
     const [w, h] = boxNow(), [uw, uh] = st.boxUsed || [w, h];
-    if (Math.abs(w - uw) <= 24 && Math.abs(h - uh) <= 24) return;
+    if (o.cover) {
+      /* a window: a small change moves the window over the same pictures; a large one (the scale, the camera, the pixel ratio)
+         opens the scene again behind the picture held */
+      if (w === uw && h === uh) return;
+      if ((st.camera ?? (w < NARROW ? "room" : "house")) === st.cameraUsed && st.scene.resize([w, h])) {
+        for (const r of [...ready.values()]) if (!r.scene.resize([w, h])) { invalidate(); break; }
+        st.boxUsed = [w, h]; st.keepS = st.scene.S;
+        if (st.carry) showCarry();
+        return;
+      }
+    } else if (Math.abs(w - uw) <= 24 && Math.abs(h - uh) <= 24) return;
     refitting = true;
     const mine = (st.framing = {});
     holdCopy();
+    st.keepS = null;
     try { await open(); if (st.alive && st.carry) showCarry(); } catch { /* the held picture goes when the box next changes */ } finally { refitting = false; if (st.framing === mine) unghost(); }
   }
   if (typeof ResizeObserver === "function") { st.ro = new ResizeObserver(() => { clearTimeout(refitTimer); refitTimer = setTimeout(refit, 150); }); st.ro.observe(host); }
@@ -507,6 +538,7 @@ export async function mountRoom(host, o0) {
       roomFor();
       if (st.carry) putBack();
       readMine(); freeNow();
+      st.keepS = null;
       if (stepChanged) { st.w = null; st.camera = null; }
       await open();
       paintCache();
@@ -524,7 +556,7 @@ export async function mountRoom(host, o0) {
       const camera = id === "" ? "house" : id, mine = (st.framing = {});
       await glide(camera);
       if (st.framing !== mine) return;
-      st.camera = camera;
+      st.camera = camera; st.keepS = null;
       try { await open(); } finally { if (st.framing === mine) unghost(); }
     },
     roomList: () => cat.grids[o.step].rooms.map((r) => ({ id: r.id, name: r.name })),
