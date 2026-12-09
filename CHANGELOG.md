@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 361: Quizzes and endless runs take the cursor when they open (2026-12-09)
+
+With the system's reduce-motion setting on, the site gives every property a 0.01 ms transition, `visibility` included. A quiz (Capitals and the rest) and an endless run (pi and the rest) unhide their answer area and focus its field in the same frame, so the field was still hidden when the focus was asked for, and the browser refused it. The cursor was not in the box, and the phone's tab bar, which steps aside when a field has the focus, stayed. It came and went with the timing of the frame, which is also why `npm run calm` read `/practice/?mode=capitals` at 390 as 16 words and 5 controls on one run and 20 and 9 on the next.
+
+- `focus()` in `pages/quiz-mode.js` and `pages/endless-mode.js` asks again on the next three frames, only while nothing else holds the focus.
+- `calm` waits for the quiz's answer field to have the focus before it measures Capitals (`wait` in `scripts/lib/calm/pages.mjs`). No ceiling changed.
+
+## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
+
 ## Release 360: Achievement sets on one card (2026-12-09)
 
 The owner's approval of December 9, 2026 ("Sets fold into N-of-M cards in a later release", plans/achievement-families.md).
