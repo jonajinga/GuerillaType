@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 370: Your quarters fill the window (2026-12-09)
+
+Phase 3a of plans/world-town.md: the quarters page is a full-window world (layout flag `worldPage` in base.njk, pages/world.css), outside and inside.
+
+- The room draws on one backdrop in place of its two layers (`scene.js`), within `BACKING_PIXELS` 4.2M (3M as the working figure); views drawn ahead hold their sprites only, up to 64 MB on narrow screens and 96 MB on wide ones. `framing()` takes `cover` and `maxS`; a small place fills 85% of the window's smaller side, up to 200 px a unit; `scene.resize()` keeps the pictures when the window changes size.
+- The bar: Leave, Step outside, Help and More; below 600 px More and Help are icons and Step outside reads "Outside". Arrange and Cache moved into More. The guide's button is left off world pages.
+- Look around (L, or its menu) lists the room's things in the order drawn; choosing one walks the gorilla there.
+- The inside view takes the sky's colors, painted by CSS beyond the room, in place of a dark ground.
+- quarters-perf: `sky.js` `tokens()` read a computed color and wrote one in turn, about 140 forced style passes of 6 ms under the gate's slowed CPU once the view sat in a size container; it now reads all, then writes. The house paints at about 2.2 s (limit 2.5 s, main about 2.3 s).
+- A layout made by a newer version of the site is shown and never saved over (`readLayout` answers `newer`).
+- Gates: world and quarters-arrange measure the scene's work per frame (median at most 8 ms, p95 at most 16 ms), since the container has no GPU; calm measures world pages at 844 by 390 and 1920 by 1080 as well.
+
 ## Release 369: Ribbons on You (2026-12-09)
 
 The board "Ribbons on You" (notes/screens-ribbons-on-you/), decided December 9, 2026 by the coordinating session under the owner's standing permission: the rack is one link, no year at wear size, the profile's rack at wear size with no panel, and the Dress switch to the Ribbons section in phase 2.
