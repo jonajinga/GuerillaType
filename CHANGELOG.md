@@ -27,8 +27,6 @@ Nothing a visitor sees changes; the four pages are byte for byte what they were,
 - `onMyOutfit` takes an optional `{ signal }`.
 - New gate `check-panels` (`npm run panels`, both builds): each panel in a `<dialog>` on a test page (scripts/fixtures/panels/page.js), its main content shown, nothing left behind after `destroy()`, mounted again and twice, each page still mounting its own panel, no console errors.
 
-## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
-
 ## Release 353: Achievement families and ladders (2026-12-09)
 
 Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (plans/achievement-families.md).
