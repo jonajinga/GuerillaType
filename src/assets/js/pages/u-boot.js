@@ -461,9 +461,9 @@ function setQuartersView(fig, v) {
   if (toggle) toggle.textContent = v === "outside" ? "Go inside" : "Go outside";
   $("u-quarters-out").setAttribute("aria-hidden", v === "outside" ? "false" : "true");
   $("u-quarters-art").setAttribute("aria-hidden", v === "inside" ? "false" : "true");
-  /* the room's help line (world/room-page.js) is for the room alone */
+  /* the room's help line (world/room-page.js) is for the room alone; inside, the room shows it while it has the focus */
   const help = document.getElementById("qworld-help");
-  if (help) help.hidden = v !== "inside";
+  if (help && v !== "inside") help.hidden = true;
 }
 
 /* The season's rating and tier (release 37): present only when the owner

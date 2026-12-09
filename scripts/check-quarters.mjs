@@ -1361,7 +1361,8 @@ if (B && built) {
          paints them, so the night is checked by the canvas's own pixels and the keyboard and the pet by what the room drew. */
   {
     const ROOM = "[data-quarters-room] .qworld";
-    const roomUp = (p, ms = 20000) => p.waitForFunction(() => { const e = document.querySelector("[data-quarters-room] .qworld"); return !!(e && e.dataset.worldDrawn != null && e.querySelector("canvas")); }, null, { timeout: ms }).catch(() => {});
+    /* the room is up: every picture painted (data-world-drawn), and no reframe's moving copy over it */
+    const roomUp = (p, ms = 20000) => p.waitForFunction(() => { const e = document.querySelector("[data-quarters-room] .qworld"), c = e && e.querySelector("canvas"); return !!(c && e.dataset.worldDrawn != null && c.style.visibility !== "hidden" && e.querySelectorAll("canvas").length === 1); }, null, { timeout: ms }).catch(() => {});
     const active = (p) => p.evaluate(() => { const a = document.activeElement; if (!a) return ""; if (a.classList.contains("qworld")) return "room-canvas"; return a.dataset.quartersTurn ? `turn:${a.dataset.quartersTurn}` : a.hasAttribute("data-quarters-out") ? "out" : a.hasAttribute("data-quarters-room-btn") ? "room" : a.hasAttribute("data-world-arrange") ? "arrange" : a.hasAttribute("data-quarters-spots-toggle") ? "spots" : a.dataset.place ? `row:${a.dataset.place}` : a.tagName.toLowerCase(); });
     /* the canvas's picture, as a short signature of its size and a grid of its pixels */
     const pic = (p) => p.evaluate(() => {
@@ -1372,8 +1373,10 @@ if (B && built) {
       for (let j = 1; j < 24; j++) for (let i = 1; i < 24; i++) { const o = ((Math.floor((c.height * j) / 24) * c.width) + Math.floor((c.width * i) / 24)) * 4; h = (h * 31 + d[o] * 7 + d[o + 1] * 3 + d[o + 2]) >>> 0; }
       return `${c.width}x${c.height}:${h}`;
     });
-    /* the picture has come to rest: the same signature twice, 300 ms apart */
-    const still = async (p) => { let last = ""; for (let i = 0; i < 30; i++) { await p.waitForTimeout(300); const now = await pic(p); if (now && now === last) return now; last = now; } return last; };
+    /* the picture after an action that paints the room again: the gate takes the room's mark down, acts, and waits for the room
+       to put it back once it has painted (room-page.js), so no fixed wait is needed */
+    const repainted = async (p, act) => { await p.evaluate(() => { const e = document.querySelector("[data-quarters-room] .qworld"); if (e) delete e.dataset.worldDrawn; }); await act(); await roomUp(p); return pic(p); };
+    const still = async (p) => { await roomUp(p); return pic(p); };
     const roomName = (p) => p.locator("[data-quarters-room-name]").textContent();
     const chooseRoom = async (p, id) => { await p.locator("[data-quarters-room-btn]").click(); await p.locator(`[data-quarters-room-menu] [data-room-id="${id}"]`).click(); };
     for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
@@ -1407,28 +1410,23 @@ if (B && built) {
       chk(/^(Beside the|In the) /.test(heard), `${where}: the arrow keys walk, and the room says what is beside or which room it is`, heard);
       /* a turn paints the next view, keeps the room named, and leaves the focus on the button */
       const v0 = await still(p), r0 = await roomName(p);
-      await p.locator('[data-quarters-turn="1"]').click();
-      const v1 = await still(p);
+      const v1 = await repainted(p, () => p.locator('[data-quarters-turn="1"]').click());
       chk(v1 && v1 !== v0 && (await active(p)) === "turn:1" && (await roomName(p)) === r0, `${where}: a turn paints the next view, keeps the room, and leaves the focus on the button`, `${v0} -> ${v1}`);
-      for (let i = 0; i < 3; i++) { await p.locator('[data-quarters-turn="1"]').click(); await still(p); }
-      const v4 = await still(p);
+      let v4 = "";
+      for (let i = 0; i < 3; i++) v4 = await repainted(p, () => p.locator('[data-quarters-turn="1"]').click());
       chk(v4.split(":")[0] === v0.split(":")[0], `${where}: four turns come back to the first view's frame`, `${v0} ${v4}`);
-      await p.locator('[data-quarters-turn="-1"]').click();
-      chk((await still(p)) !== v4, `${where}: Turn left goes the other way`);
-      await p.locator('[data-quarters-turn="1"]').click(); await still(p);
+      chk((await repainted(p, () => p.locator('[data-quarters-turn="-1"]').click())) !== v4, `${where}: Turn left goes the other way`);
+      await repainted(p, () => p.locator('[data-quarters-turn="1"]').click());
       /* the Room menu reframes the camera */
       await p.locator("[data-quarters-room-btn]").click();
       const items = await p.locator("[data-quarters-room-menu] .more-menu__item").evaluateAll((els) => els.map((e) => e.textContent));
       const ids = await p.locator("[data-quarters-room-menu] [data-room-id]").evaluateAll((els) => els.map((e) => e.dataset.roomId).filter(Boolean));
       await p.keyboard.press("Escape");
       chk(items[0] === "Whole house" && ids.length >= 2 && items.length === 2 + ids.length && items[items.length - 1] === "Describe the room", `${where}: the Room menu lists Whole house, then each room, then Describe the room`, items.join());
-      await chooseRoom(p, ids[0]);
-      const frameNow = await still(p);
-      await chooseRoom(p, "");
-      const whole = await still(p);
+      const frameNow = await repainted(p, () => chooseRoom(p, ids[0]));
+      const whole = await repainted(p, () => chooseRoom(p, ""));
       chk(whole !== frameNow && (await roomName(p)) === "Room: Whole house", `${where}: Whole house reframes the camera`, `${frameNow} -> ${whole}`);
-      await chooseRoom(p, ids[1]);
-      const second = await still(p);
+      const second = await repainted(p, () => chooseRoom(p, ids[1]));
       chk(second !== whole && /^Room: /.test(await roomName(p)) && (await roomName(p)) !== "Room: Whole house", `${where}: a room reframes the camera, and the Room button names it`, `${whole} -> ${second}`);
       /* Describe: the last row of the Room menu, reached by the keys alone, named for a reader */
       await p.locator("[data-quarters-room-btn]").focus();
@@ -1463,7 +1461,7 @@ if (B && built) {
     {
       const tone = async (theme, time) => {
         const { ctx, p } = await open(`/you/quarters/?qtime=${time}#inside`, { width: 1280, theme, reduced: true, seedWith: { own: ["q:step-2", "q:step-3"] } });
-        await roomUp(p); await still(p);
+        await roomUp(p);
         const r = await p.evaluate(() => {
           const c = document.querySelector("[data-quarters-room] .qworld canvas"), d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
           const lin = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; };
@@ -1496,14 +1494,12 @@ if (B && built) {
     {
       const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, reduced: true, seedWith: { own: ["q:step-2", "q:step-3"] } });
       await roomUp(p);
-      await chooseRoom(p, "main");
-      const a = await still(p);
-      await chooseRoom(p, "");
+      const a = await repainted(p, () => chooseRoom(p, "main"));
+      await p.evaluate(() => { window.__copy = false; new MutationObserver(() => { if (document.querySelectorAll("[data-quarters-room] .qworld canvas").length > 1) window.__copy = true; }).observe(document.querySelector("[data-quarters-room] .qworld"), { childList: true }); });
+      const soon = await repainted(p, () => chooseRoom(p, ""));
       await p.waitForTimeout(500);
-      const soon = await pic(p);
-      await p.waitForTimeout(900);
-      const later = await pic(p);
-      chk(soon !== a && soon === later && !(await p.locator(`${ROOM} canvas ~ canvas`).count()), "reduced motion: the camera is at its frame at once, with no moving copy, and nothing moves after", `${a} ${soon} ${later}`);
+      const later = await pic(p), copy = await p.evaluate(() => window.__copy);
+      chk(soon !== a && soon === later && !copy, "reduced motion: the camera jumps to its frame, with no moving copy, and nothing moves after", `${a} ${soon} ${later} ${copy}`);
       await ctx.close();
     }
     /* the keyboard on the desk and the pet in its place (WQ10 phase 6): each is a chunk fetched once, and only when the room shows it */
@@ -1517,7 +1513,7 @@ if (B && built) {
       const pics = {};
       for (const theme of ["light", "dark"]) {
         const { ctx, p } = await open("/you/quarters/?qtime=12:00#inside", { width: 1280, theme, reduced: true, seedWith: seedBoth });
-        await roomUp(p); await still(p);
+        await roomUp(p);
         const got = await chunks(p), ids = (await drawn(p)).split(" ");
         chk(count(got, /\/iso\/keyboards\.js$/) === 1 && count(got, /\/iso\/pets\.js$/) === 1, `${theme}: with a desk keyboard and a pet placed, the page loads exactly one keyboards chunk and one pets chunk`, got.join(" "));
         chk(ids.includes("hero-desk") && ids.includes("animal-dog"), `${theme}: the room draws the desk, with its keyboard, and the pet in its place`, ids.join(" "));
@@ -1527,14 +1523,14 @@ if (B && built) {
       chk(pics.light && pics.dark && pics.light !== pics.dark, "the light and the dark theme paint the room differently", JSON.stringify(pics));
       {
         const { ctx, p } = await open("/you/quarters/?qtime=12:00#inside", { width: 1280, reduced: true, seedWith: { own: OWN } });
-        await roomUp(p); await p.waitForTimeout(600);
+        await roomUp(p);
         const got = await chunks(p);
         chk(!got.length, "a person with no desk keyboard and no pet loads neither chunk", got.join(" "));
         await ctx.close();
       }
       {
         const { ctx, p } = await open("/you/quarters/?qtime=12:00#inside", { width: 1280, reduced: true, seedWith: { own: ["q:step-2", "keyboard-form-full", "q:animal-dog"], places: { keyboard: "keyboard-form-full", pet: "animal-dog" } } });
-        await roomUp(p); await p.waitForTimeout(600);
+        await roomUp(p);
         const got = await chunks(p);
         chk(count(got, /keyboards/) === 0 && count(got, /\/iso\/pets\.js$/) === 1, "at the Hut, where the desk has no keyboard place, only the pets load", got.join(" "));
         await ctx.close();
@@ -1549,7 +1545,7 @@ if (B && built) {
         await q2.goto(`${B}/privacy/`, { waitUntil: "load" });
         await seed(q2, seedBoth);
         await q2.goto(`${B}/you/quarters/?qtime=12:00#inside`, { waitUntil: "load" });
-        await roomUp(q2); await q2.waitForTimeout(600);
+        await roomUp(q2);
         const ids = (await drawn(q2)).split(" ");
         chk(ids.includes("hero-desk") && !errs.length, "a chunk that fails to load leaves the room drawn, the desk in it, and no error", `${ids.length} ${errs.join()}`);
         await c2.close();

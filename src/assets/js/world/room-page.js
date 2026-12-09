@@ -130,6 +130,18 @@ export async function mountRoom(host, o0) {
       });
     });
   }
+  /* a turn: the picture already painted stays up, as a copy, until the next view is painted, so the room never shows blank */
+  function holdCopy() {
+    if (!st.scene || !canvas.width) return;
+    if (ghost) ghost.remove();
+    ghost = document.createElement("canvas");
+    ghost.width = canvas.width; ghost.height = canvas.height;
+    ghost.getContext("2d").drawImage(canvas, 0, 0);
+    ghost.setAttribute("aria-hidden", "true");
+    Object.assign(ghost.style, { position: "absolute", left: `${canvas.offsetLeft}px`, top: `${canvas.offsetTop}px`, width: canvas.style.width, height: canvas.style.height, pointerEvents: "none" });
+    el.append(ghost);
+    canvas.style.visibility = "hidden";
+  }
   function unghost() { if (ghost) { ghost.remove(); ghost = null; } canvas.style.visibility = ""; }
 
   /* ---- the scene: opened again for a turn, a camera or a new step ---- */
@@ -362,12 +374,16 @@ export async function mountRoom(host, o0) {
   st.seen = true;
   if (typeof IntersectionObserver === "function") { st.io = new IntersectionObserver((es) => { st.seen = es.some((x) => x.isIntersecting); if (st.seen) wake(); }); st.io.observe(el); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) wake(); });
-  el.addEventListener("focus", () => { lookAround(); });
+  el.addEventListener("focus", () => { lookAround(); paintHelp(); });
+  el.addEventListener("blur", () => paintHelp());
 
   readMine(); freeNow();
   /* the short line until Arrange is on; the keys for arranging, and the Cache, only while arranging (plans/quiet.md) */
   function paintHelp() {
     help.textContent = st.arranging && !o.readOnly ? HELP : HELP_VISIT;
+    /* the help is the room's description (aria-describedby, read when the room takes the focus) and shows on screen only
+       while the room has the focus or Arrange is on (plans/quiet.md) */
+    help.hidden = !(st.arranging || document.activeElement === el);
     cacheBtn.hidden = !st.arranging;
   }
   paintHelp();
@@ -393,7 +409,12 @@ export async function mountRoom(host, o0) {
       await open();
       paintCache();
     },
-    async turn(dir) { st.view = (((st.view + (dir < 0 ? -1 : 1)) % 4) + 4) % 4; await open(); },
+    async turn(dir) {
+      st.view = (((st.view + (dir < 0 ? -1 : 1)) % 4) + 4) % 4;
+      const mine = (st.framing = {});
+      holdCopy();
+      try { await open(); } finally { if (st.framing === mine) unghost(); }
+    },
     /* the camera: a room's id fills the box with that room, "" shows the whole house, null the default for the width */
     async frame(id) {
       const camera = id === "" ? "house" : id, mine = (st.framing = {});
