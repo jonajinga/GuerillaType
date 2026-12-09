@@ -333,7 +333,8 @@ if (B && built) {
   const cut = (p, sel) => p.evaluate((sel) => {
     const out = [];
     for (const el of document.querySelectorAll(`${sel} *`)) {
-      if (!el.childElementCount && el.textContent.trim() && el.getClientRects().length) {
+      /* Text kept only for a screen reader and a tooltip (.visually-hidden, the declutter of December 9, 2026) is clipped to a pixel on purpose; no one reads it on the page. */
+      if (!el.childElementCount && el.textContent.trim() && el.getClientRects().length && !el.closest(".visually-hidden")) {
         const cs = getComputedStyle(el);
         if (cs.textOverflow === "ellipsis" && el.scrollWidth > el.clientWidth + 1) out.push(el.textContent.trim().slice(0, 40));
         if ((cs.overflowX === "hidden" || cs.overflowX === "clip") && el.scrollWidth > el.clientWidth + 1) out.push(el.textContent.trim().slice(0, 40));
