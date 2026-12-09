@@ -11,7 +11,11 @@
                              q-turn:start (the click) to q-turn:painted
      A reframe               at most LIMIT.slowFrames of its frames over 33 ms
      A canvas                the room (plans/world.md, phase 2) is a canvas with no svg of its own, and three seconds of
-                             walking have no frame over WALK_FRAME ms
+                             walking have no frame over WALK_FRAME ms after the last (the old, small size: 390 and 1280 px)
+                             and the scene's own work in a frame (the time inside draw(), world/scene.js) has a median of at
+                             most WORK.median ms and a 95th percentile of at most WORK.p95 ms: this machine has no graphics
+                             card, so the gap between frames measures its software drawing as much as the site
+     The four views          drawn ahead, the pictures of each and the one canvas shown, hold at most MEMORY_MB MB
 
    Since phase 6 the worst case also holds the largest keyboard (full size, with the build's underglow, mat, cable and rest) on
    the desk and the largest pet (the panther in a crate). Their chunks arrive after the first draw, which is drawn at once without
@@ -110,6 +114,8 @@ async function fillAll(page) {
 
 const URL_Q = "/you/quarters/?qtime=23:30&qdate=2026-12-25#inside";
 const WALK_FRAME = 50; // plans/world.md: no frame over 50 ms while walking
+const WORK = { median: 8, p95: 16 }, MEMORY_MB = 96; // plans/world-town.md, "Drawing speed"
+const pct = (a, q) => { const v = [...a].sort((x, y) => x - y); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : NaN; };
 const results = [];
 for (const width of [390, 1280]) {
   const ctx = await browser.newContext({ viewport: { width, height: width < 768 ? 844 : 900 }, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: "no-preference" });
@@ -174,10 +180,15 @@ for (const width of [390, 1280]) {
   /* three seconds of walking, back and forth, and its frames, once the last reframe has painted the room (data-world-drawn) */
   await cold.waitForSelector(".qworld[data-world-drawn]", { timeout: 15000 }).catch(() => {});
   await cold.focus(".qworld");
-  await cold.evaluate(() => { window.__f = []; let last = 0; const on = (t) => { if (last) window.__f.push(t - last); last = t; if (window.__go) requestAnimationFrame(on); }; window.__go = true; requestAnimationFrame(on); });
+  /* the scene's own work in each frame: the time inside draw() since the last frame (the room says its running total) */
+  await cold.evaluate(() => {
+    const e = document.querySelector(".qworld"); window.__f = []; window.__w = []; let last = 0, lastW = e.worldWork();
+    const on = (t) => { if (last) window.__f.push(t - last); last = t; const w = e.worldWork(); if (w > lastW) window.__w.push(w - lastW); lastW = w; if (window.__go) requestAnimationFrame(on); };
+    window.__go = true; requestAnimationFrame(on);
+  });
   for (const k of ["ArrowRight", "ArrowLeft"]) { await cold.keyboard.down(k); await cold.waitForTimeout(1500); await cold.keyboard.up(k); }
-  const walkFrames = await cold.evaluate(() => { window.__go = false; return window.__f; });
-  results.push({ width, load, turns, mem, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length });
+  const [walkFrames, walkWork] = await cold.evaluate(() => { window.__go = false; return [window.__f, window.__w]; });
+  results.push({ width, load, turns, mem, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length, workMedian: pct(walkWork, 0.5), workP95: pct(walkWork, 0.95), workFrames: walkWork.length });
   await ctx.close();
 }
 /* Field headquarters from outside, cold, in the slowed browser: the page opens on the outside, which shows today's drawing until the chunk is here */
@@ -237,10 +248,11 @@ for (const r of results) {
   chk(med <= LIMIT.turnMedian, `${w}: a turn, click to painted, has a median of at most ${LIMIT.turnMedian} ms`, round(med));
   chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
   console.log(`  ${w}: the four views hold ${(r.mem.bytes / 1048576).toFixed(1)} MB of pixels, ${r.mem.things} things drawn`);
-  chk(r.mem.bytes > 0 && r.mem.bytes <= 160 * 1048576, `${w}: the four views, drawn ahead, hold at most 160 MB of pixels`, `${(r.mem.bytes / 1048576).toFixed(1)} MB`);
+  chk(r.mem.bytes > 0 && r.mem.bytes <= MEMORY_MB * 1048576, `${w}: the four views, drawn ahead, hold at most ${MEMORY_MB} MB of pixels`, `${(r.mem.bytes / 1048576).toFixed(1)} MB`);
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
   chk(r.maxEls === 0, `${w}: the room is a canvas, with no svg of its own, on load and after every turn`, r.maxEls);
-  chk(r.walkFrames >= 20 && r.walkWorst <= WALK_FRAME, `${w}: three seconds of walking, no frame more than ${WALK_FRAME} ms after the last`, `${round(r.walkWorst)} ms worst of ${r.walkFrames}`);
+  chk(r.walkFrames >= 20 && r.walkWorst <= WALK_FRAME, `${w}: three seconds of walking, no frame more than ${WALK_FRAME} ms after the last (this small size)`, `${round(r.walkWorst)} ms worst of ${r.walkFrames}`);
+  chk(r.workFrames >= 20 && r.workMedian <= WORK.median && r.workP95 <= WORK.p95, `${w}: three seconds of walking, the scene's own work in a frame has a median of at most ${WORK.median} ms and a 95th percentile of at most ${WORK.p95} ms`, `median ${round(r.workMedian)}, p95 ${round(r.workP95)} ms over ${r.workFrames} frames`);
 }
 for (const o of outs) {
   const ms = o.painted - o.loaded;

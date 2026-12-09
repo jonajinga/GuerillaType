@@ -14,6 +14,7 @@
      First full draw         every thing painted, at most LIMIT.full ms from openScene to the first frame
      Lazy first paint        the walker's room first, at most LIMIT.first ms, with fewer things than all; the rest follow
      Walking                 three seconds back and forth across the things, no frame more than LIMIT.frame ms after the last
+                             (at this small size only; see "A window" below)
      A press                 finds the thing under it by its own pixels, and the walker
      The keys                an arrow key held walks; with reduced motion one press is one square
      Themes and time         the dark theme paints, and differently; night under a light theme paints again, differently
@@ -22,6 +23,11 @@
      The stage fills the window   on /you/quarters/#inside, at 390 by 844, 844 by 390, 1440 by 900, 1920 by 1080 and 2560 by 1440:
                              the stage and the room's view are the viewport to the pixel, the page does not scroll, and the six
                              controls are inside the viewport
+     A window                the same page with cover (the scene fills the whole window, plans/world-town.md, "Drawing speed"), at
+                             SIZES: the canvas's backing store at most BACKING pixels, the scene's bytes at most 96 MB, the first
+                             paint at most LIMIT.firstAt ms, a press at a thing's middle finds it, and the scene's own work in
+                             each frame of three seconds of walking (the time inside draw()) has a median of at most LIMIT.workMedian
+                             ms and a 95th percentile of at most LIMIT.workP95 ms
      No console errors
 
    The browser half needs a built site with the bake (npm run build, or node scripts/world-bake.mjs after one) and says so
@@ -44,7 +50,11 @@ const PORT = Number(process.env.PORT) || 8893;
 /* the brief's figures (plans/world.md, phase 1) */
 /* first: what a visitor sees first, the walker's room (the plan's 500 ms); full: every thing painted with no lazy draw, kept
    looser since it measured 420 to 490 ms at 1280 px on the slowed browser and would fail on noise at 500 */
-const LIMIT = { first: 500, full: 650, frame: 50 };
+const LIMIT = { first: 500, full: 650, frame: 50, workMedian: 8, workP95: 16 };
+/* the window sizes: [width, height, device scale, first paint limit]. The first paint is at most 500 ms, and at 2560 by 1440 at most
+   700 ms (the owner, December 9, 2026). */
+const SIZES = [[390, 844, 3, 500], [844, 390, 3, 500], [1440, 900, 2, 500], [1920, 1080, 1, 500], [2560, 1440, 1, 700]];
+const BACKING = 4200000, MB = 1048576, MAX_BYTES = 96 * MB;
 const SLOW = 4;
 /* WORLD_SHOTS=<folder> keeps a picture of each theme at each width, and of the gorilla mid-walk, for a person to look at */
 const SHOTS = process.env.WORLD_SHOTS || "";
@@ -377,7 +387,7 @@ try {
     /* the four views a quarters page keeps drawn ahead for its turns (world/room-page.js), with the 60 things */
     const ahead = await page.evaluate(() => window.__world.ahead());
     console.log(`  ${vw} px: the four views hold ${(ahead.bytes / 1048576).toFixed(1)} MB of pixels with ${ahead.things} things`);
-    chk(ahead.bytes > 0 && ahead.bytes <= 160 * 1048576, `${vw} px: the four views, drawn ahead, hold at most 160 MB of pixels`, `${(ahead.bytes / 1048576).toFixed(1)} MB`);
+    chk(ahead.bytes > 0 && ahead.bytes <= (vw < 700 ? 64 : 96) * MB, `${vw} px: the four views, drawn ahead, hold at most ${vw < 700 ? 64 : 96} MB of pixels`, `${(ahead.bytes / 1048576).toFixed(1)} MB`);
     if (SHOTS) { await page.evaluate(() => window.__world.walk(700, [0, 1])); await page.screenshot({ path: join(SHOTS, `world-${vw}-walking.png`) }); }
     chk(["walk1", "walk2", "front", "backTurned"].every((x) => walk.seen.includes(x)) && (await page.evaluate(() => window.__world.gait().pose)) === "idle", "the gorilla steps, turns with the way it goes, and stands when it stops", walk.seen.join(" "));
     if (vw < 700) {
@@ -389,7 +399,9 @@ try {
       const moves = await page.evaluate(() => window.__world.camMoves || 0);
       chk(cam.follows && cam.S >= 1.8 * hs && moves > 5 && wp.x > cv[0] && wp.x < cv[0] + cv[2] && wp.y > cv[1] && wp.y < cv[1] + cv[3], "under 700 px the walker's room fills the screen, and the camera follows the gorilla as it walks", `S ${cam.S} against ${hs} for the whole house; it moved on ${moves} frames; the canvas ${cam.size.map(Math.round).join(" by ")}`);
     }
-    chk(walk.frames > 60 && walk.worst <= LIMIT.frame && walk.movedFrames > 30, `walking 3 s: no frame more than ${LIMIT.frame} ms after the last`, `${walk.frames} frames, worst ${r1(walk.worst)} ms, the layers painted again ${walk.layerPaints} times`);
+    /* the old small size only: at a window's size the time between frames measures this machine's software drawing (it has no
+       graphics card), not the site, so the windows below are held to the scene's own work in a frame instead */
+    chk(walk.frames > 60 && walk.worst <= LIMIT.frame && walk.movedFrames > 30, `walking 3 s: no frame more than ${LIMIT.frame} ms after the last`, `${walk.frames} frames, worst ${r1(walk.worst)} ms, what is behind the gorilla sorted again ${walk.splits} times`);
     /* a press */
     const mids = await page.evaluate(() => window.__world.middles());
     const found = mids.filter((m) => m.found);
@@ -431,6 +443,41 @@ try {
     chk(l.shown > 1000 && d.shown > 1000 && l.sum !== d.sum, "the light and dark themes both paint, each in its own colors");
     await ctx.close();
   }
+  /* ---- a window: the scene fills the whole browser window ---- */
+  const pct = (a, q) => { const v = [...a].sort((x, y) => x - y); return v.length ? v[Math.min(v.length - 1, Math.floor(q * v.length))] : NaN; };
+  const WIN = [];
+  for (const [vw, vh, dsf, firstMax] of SIZES) {
+    console.log(`\nA window of ${vw} by ${vh} at device scale ${dsf}, the CPU slowed ${SLOW} times`);
+    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dsf, serviceWorkers: "block" });
+    const page = await open(ctx, "/world-gate/?cover=1");
+    const t = await page.evaluate(() => window.__world.t);
+    chk(t.firstThings < t.things && t.built <= firstMax, `${vw}x${vh}: first paint at most ${firstMax} ms`, `${r1(t.built)} ms with ${t.firstThings} of ${t.things} things (files in ${r1(t.fetched)} ms, S ${t.S})`);
+    await page.waitForFunction(() => window.__world.done, null, { timeout: 60000 });
+    /* three seconds of walking */
+    const walk = await page.evaluate(() => window.__world.walk(3000));
+    const mem = await page.evaluate(() => window.__world.memory());
+    chk(mem.backing <= BACKING, `${vw}x${vh}: the canvas's backing store is at most ${BACKING} pixels`, `${mem.width}x${mem.height} = ${mem.backing}, ratio ${r1(mem.dpr)}`);
+    chk(mem.bytes > 0 && mem.bytes <= MAX_BYTES, `${vw}x${vh}: the scene holds at most 96 MB (the canvas, the backdrop and the sheets)`, `${(mem.bytes / MB).toFixed(1)} MB, of it sheets ${(mem.sheets / MB).toFixed(1)} MB`);
+    const med = pct(walk.work, 0.5), p95 = pct(walk.work, 0.95);
+    /* the time between frames here is this machine's software drawing, not the site's, so what is held to a limit is the time the
+       scene spent inside draw() in each frame it drew (the median and the 95th percentile of 3 s of walking, the CPU slowed) */
+    chk(walk.work.length >= 20 && med <= LIMIT.workMedian && p95 <= LIMIT.workP95, `${vw}x${vh}: walking 3 s, the scene's work in a frame has a median of at most ${LIMIT.workMedian} ms and a 95th percentile of at most ${LIMIT.workP95} ms`, `median ${r1(med)}, p95 ${r1(p95)} over ${walk.work.length} frames; the gap between frames (this machine's drawing) worst ${r1(walk.worst)} ms; backdrop painted ${mem.backdropPaints} times`);
+    const mids = await page.evaluate(() => window.__world.middles());
+    const seen = mids.filter((m) => m.found && m.on), pick = seen[Math.floor(seen.length / 2)];
+    chk(!!pick && mids.filter((m) => m.found).length >= 0.5 * mids.length, `${vw}x${vh}: a press at a thing's middle finds that thing`, `${mids.filter((m) => m.found).length} found, ${seen.length} of them on the screen, of ${mids.length}`);
+    if (pick) {
+      await page.mouse.click(pick.x, pick.y);
+      const press = await page.evaluate(() => window.__world.press);
+      chk(press && press.thing && press.thing.key === pick.key, `${vw}x${vh}: a real press on the canvas finds it`, press && press.thing ? press.thing.id : "nothing");
+    }
+    const ahead = await page.evaluate(() => window.__world.ahead());
+    console.log(`  ${vw}x${vh}: the four views hold ${(ahead.bytes / MB).toFixed(1)} MB`);
+    WIN.push({ vw, vh, dsf, first: t.built, med, p95, bytes: mem.bytes, backing: mem.backing });
+    await page.close();
+    await ctx.close();
+  }
+  console.log("\nA window, in all:");
+  for (const w of WIN) console.log(`  ${w.vw}x${w.vh}@${w.dsf}: first paint ${r1(w.first)} ms, work per frame median ${r1(w.med)} / p95 ${r1(w.p95)} ms, ${(w.bytes / MB).toFixed(1)} MB, ${w.backing} backing pixels`);
   console.log("\nA person's first room, at each step");
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: "block" });

@@ -107,6 +107,16 @@ for (const step of steps) {
   chk(cat.room[step].some((e) => e.id === "hero-desk") && !ownBad.length && !defBad.length, "the room's own things and every default stand where the bake put them", [...ownBad, ...defBad].slice(0, 4).join(", ") || `${cat.room[step].length} the room's, ${Object.keys(cat.defaults[step]).length} defaults`);
 }
 
+/* ---- a layout saved by a newer version of the site is not read, and the page must not save over it (room-page.js) ---- */
+console.log("\nA newer layout");
+{
+  const own = { cat, step: 5, kind: "field", owned: [], places: {} };
+  const plain = L.readLayout(null, own), current = L.readLayout(JSON.parse(JSON.stringify(plain.layout)), own);
+  const newer = L.readLayout({ v: L.LAYOUT_V + 1, kind: "field", step: 5, things: [{ id: "no-such-thing", room: "main", at: [0, 0], r: 0 }] }, own);
+  chk(newer.newer === true && JSON.stringify(newer.layout) === JSON.stringify(plain.layout) && newer.layout.v === L.LAYOUT_V, "a layout with a newer v is answered with newer: true and the default layout", `v ${newer.layout.v}, ${newer.layout.things.length} things`);
+  chk(!plain.newer && !current.newer && !L.readLayout({ v: 0, things: [] }, own).newer && !L.readLayout("x", own).newer, "no layout, the current one, an older one and a broken one are not newer");
+}
+
 /* ---- the things: each picture inside its footprint's box ---- */
 console.log("\nThings");
 const ORIGIN = { W: 5, D: 4, ox: 0, oy: 0 };

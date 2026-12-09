@@ -208,8 +208,12 @@ export const placeable = (cat, id) => !!cat.things[id] && Object.keys(cat.defaul
 /* The layout made whole for a step: what is not in the catalog, not owned, placed twice or cannot stand where it says is set
    right; the room's own things are added where missing. owned: the ids of what the person owns (engine/quarters.js
    ownedThings); places: their old places map, used only when there is no layout. Returns { layout, room, cache }: the
-   layout to keep, the arranged room, and the ids of what is owned and not placed. */
+   layout to keep, the arranged room, and the ids of what is owned and not placed. A raw layout whose v is newer than LAYOUT_V
+   is not read: the result is the default room with newer: true, and a page must not save over what it came from. */
 export function readLayout(raw, { cat, step, kind = "field", owned = [], places = {} }) {
+  /* a layout saved by a newer version of the site is not read: the room is the default one, and the page must not save over it */
+  const newer = !!raw && typeof raw === "object" && Number(raw.v) > LAYOUT_V;
+  if (newer) raw = null;
   const grid = cat.grids[step], mine = new Set(owned.filter((id) => placeable(cat, id)));
   const own = roomThings(cat, step), ownIds = new Set(own.map((e) => e.id));
   const ok = raw && typeof raw === "object" && raw.v === LAYOUT_V && Array.isArray(raw.things);
@@ -245,7 +249,7 @@ export function readLayout(raw, { cat, step, kind = "field", owned = [], places 
   }
   const things = room.entries();
   const placed = new Set(things.map((e) => e.id));
-  return { layout: { v: LAYOUT_V, kind, step, things }, room, cache: [...mine].filter((id) => !placed.has(id) && !ownIds.has(id)).sort() };
+  return { layout: { v: LAYOUT_V, kind, step, things }, room, cache: [...mine].filter((id) => !placed.has(id) && !ownIds.has(id)).sort(), ...(newer ? { newer: true } : {}) };
 }
 
 /* ---- where an entry is in the world, for the scene ---- */

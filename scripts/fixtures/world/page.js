@@ -11,13 +11,18 @@ const q = new URLSearchParams(location.search);
 const mode = document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light";
 const canvas = document.getElementById("world"), tokens = document.getElementById("world-tokens");
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* ?cover=1: the scene fills the whole window (plans/world-town.md), as the full-screen page draws it; otherwise the box is the
+   window less the body's margin, as before */
+const cover = q.get("cover") === "1";
+if (cover) document.body.style.margin = "0";
+const BOX = () => (cover ? [innerWidth, innerHeight] : [innerWidth - 16, innerHeight - 16]);
 
 /* a pet in the room is drawn by the page (pictures.js), loaded only when one is there */
 const pictures = cfg.pet ? (await import("/assets/js/world/pictures.js")).makePictures({ tokens, step: cfg.step, petOf: cfg.pet }) : null;
 performance.mark("world:start");
 const scene = await openScene({
   canvas, tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: cfg.view, layout: cfg.layout,
-  walker: cfg.walker, box: [innerWidth - 16, innerHeight - 16], mode, lazy: q.get("lazy") !== "0",
+  walker: cfg.walker, box: BOX(), mode, lazy: q.get("lazy") !== "0", ...(cover ? { cover: true } : {}),
   /* under 700 px the walker's room fills the screen and the camera follows (?camera= sets it) */
   camera: q.get("camera") || (innerWidth < 700 ? "room" : "house"), pictures,
 });
@@ -32,13 +37,13 @@ const w = createWalker(scene.walker.x, scene.walker.y);
 
 const W = (window.__world = { t: scene.t, S: scene.S, things: scene.items.length, done: false, press: null, frames: null });
 scene.done.then(() => { performance.mark("world:done"); W.done = true; W.t = scene.t; });
-/* the other three views drawn ahead, as the quarters page does (world/room-page.js), each on a canvas off the page: the pixels
-   all four hold, for the gate to report */
+/* the other three views drawn ahead, as the quarters page does (world/room-page.js): each holds its pictures and no canvas; the
+   pixels all four hold with the one shown, for the gate to report */
 W.ahead = async () => {
-  const box = [innerWidth - 16, innerHeight - 16], camera = q.get("camera") || (innerWidth < 700 ? "room" : "house");
+  const box = BOX(), camera = q.get("camera") || (innerWidth < 700 ? "room" : "house");
   const views = [];
   for (const v of [1, 2, 3].map((d) => (cfg.view + d) % 4)) {
-    const sc = await openScene({ canvas: document.createElement("canvas"), tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: v, layout: cfg.layout, walker: { x: w.x, y: w.y }, box, mode, camera, pictures });
+    const sc = await openScene({ canvas: null, tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: v, layout: cfg.layout, walker: { x: w.x, y: w.y }, box, mode, camera, pictures, ...(cover ? { cover: true } : {}) });
     await sc.done;
     views.push(sc);
   }
@@ -55,6 +60,10 @@ function frame(now) {
   const dt = (now - last) / 1000;
   last = now;
   const d = auto ? auto.dir : keys.dir();
+  /* the scene's own work in the frame before: the time it spent inside draw() since this frame began the last (the scene draws once a frame,
+     when the page's code for it ends) */
+  if (auto && auto.drawn != null && scene.t.drawMs > auto.drawn) auto.work.push(scene.t.drawMs - auto.drawn);
+  if (auto) auto.drawn = scene.t.drawMs;
   if (d) {
     const moved = move(w, free, d[0], d[1], dt);
     if (moved) scene.moveWalker(w.x, w.y);
@@ -70,11 +79,11 @@ requestAnimationFrame(frame);
 
 /* the walker walks by itself for ms, back and forth; the time between frames is measured */
 W.walk = (ms, dir = [1, 0]) => new Promise((ok) => {
-  const paints = scene.t.layerPaints || 0, from = [w.x, w.y];
-  auto = { dir, frames: [], dist: 0, seen: new Set() };
+  const paints = scene.t.splits || 0, from = [w.x, w.y];
+  auto = { dir, frames: [], work: [], dist: 0, seen: new Set() };
   setTimeout(() => {
     const f = auto.frames, gaps = f.slice(1).map((v, i) => v - f[i]);
-    ok({ frames: f.length, worst: Math.max(0, ...gaps), over50: gaps.filter((g) => g > 50).length, layerPaints: (scene.t.layerPaints || 0) - paints, from, to: [w.x, w.y], movedFrames: auto.dist, seen: [...auto.seen].sort() });
+    ok({ frames: f.length, worst: Math.max(0, ...gaps), over50: gaps.filter((g) => g > 50).length, splits: (scene.t.splits || 0) - paints, work: auto.work, from, to: [w.x, w.y], movedFrames: auto.dist, seen: [...auto.seen].sort() });
     auto = null;
     scene.rest(); // at once, not on the next frame, so the gate reads the gorilla standing
   }, ms);
@@ -83,6 +92,8 @@ W.where = () => [w.x, w.y];
 /* the walker put down somewhere at once, as a tap on a far square will */
 W.jumpTo = (x, y) => { w.x = x; w.y = y; scene.moveWalker(x, y); };
 W.camera = () => ({ follows: scene.follows, at: scene.camera(), size: scene.size, frame: scene.frame.slice(), S: scene.S });
+/* what the canvas holds, and what the scene says it holds, for the gate */
+W.memory = () => ({ backing: canvas.width * canvas.height, width: canvas.width, height: canvas.height, bytes: scene.bytes, sheets: scene.sheetBytes, draws: scene.t.draws, backdropPaints: scene.t.backdropPaints || 0, dpr: canvas.width / parseFloat(canvas.style.width) });
 W.gait = () => ({ ...scene.walker.gait });
 W.walkerRoom = () => scene.walkerRoom();
 
