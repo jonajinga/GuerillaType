@@ -34,3 +34,10 @@ The owner approved the board as drawn, with these answers:
 **Changed the same day:** the owner found the row too much plain text and asked for missions in their own section, made to look good. The Missions section follows Earned, opens and closes like the other sections, and appears only when the run moved a mission. Each mission is a row: its name, "40 of 60 minutes" and "+1", over a slim bar showing what was done before the run and, in the accent, what this run added. A nearly-done mission carries a small "2 to go" tag; the one finishing link is a small button under it. At most three rows, then a link to the Missions page.
 
 The owner allowed the calm ceilings to rise for the Missions section (December 9, 2026): only the pages it moves, and only to the measured figures.
+
+## Change of December 9, 2026 (owner)
+
+- The finishing link for a time mission starts a test of exactly the time still needed ("Take a 3-minute test" for 3 minutes left), not the next offered length. It is a one-off length that changes no saved setting. This replaces the earlier answer "offered length." Reason: an exact amount is clearer and more likely to be done.
+- The supply drop on the card shows the GuerillaCoin mark with "+N" above the crate.
+- In the earned row, only the figure pointed at or focused is underlined, not all three.
+- Built as release 355 (order 383, set at ship time).
