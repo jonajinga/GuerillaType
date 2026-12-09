@@ -449,7 +449,16 @@ try {
     chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it the view shows, the desk's own included", counts.join(" "));
     /* a pet, drawn by the page from its looks, in its spot */
     {
-      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=3&pet=dog`, false);
+      /* the gorilla on the free square farthest from the pet, so it never stands over the bed the press looks for */
+      const dr = defaultRoom(3, "dog"), pe = dr.layout.find((e) => e.id === "animal-dog"), pm = pe ? L.spotOf(cat, cat.grids[3], pe).bb : [0, 0, 0, 0, 0, 0];
+      const occ = L.readLayout({ v: 1, kind: KIND, step: 3, things: dr.layout }, { cat, step: 3, owned: dr.layout.map((e) => e.id) }).room.occ;
+      let far = null, fd = -1;
+      for (const rm of cat.grids[3].rooms) for (let j = 0; j < rm.ny; j++) for (let i = 0; i < rm.nx; i++) {
+        if (G.isBlocked(rm, i, j) || occ.standing(rm.id, i, j)) continue;
+        const x = rm.x0 + (i + 0.5) * G.SQ, y = rm.y0 + (j + 0.5) * G.SQ, d = Math.hypot(x - (pm[0] + pm[3]) / 2, y - (pm[1] + pm[4]) / 2);
+        if (d > fd) { fd = d; far = [x, y]; }
+      }
+      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=3&pet=dog${far ? `&at=${far.join(",")}` : ""}`, false);
       await page.waitForFunction(() => window.__world.done, null, { timeout: 30000 });
       const pet = await page.evaluate(() => { const m = window.__world.middles().find((x) => x.id === "animal-dog"); return m || null; });
       if (SHOTS) await page.screenshot({ path: join(SHOTS, "world-pet.png") });
