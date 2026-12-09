@@ -1137,9 +1137,7 @@ part("#achievements-grid", () => {
         ribbons: document.getElementById("achievements-ribbons"),
         ribbonsGrid: document.getElementById("achievements-ribbons-grid"),
         ribbonsCount: document.getElementById("achievements-ribbons-count"),
-        worn: document.getElementById("achievements-worn"),
         wornRack: document.getElementById("achievements-worn-rack"),
-        wornCount: document.getElementById("achievements-worn-count"),
         choose: document.getElementById("achievements-worn-choose"),
         families: $("#achievements-grid"),
       }, catalog, profile, { accounts: accountsBuild(), save: (pref) => writePreference("honors", pref) });

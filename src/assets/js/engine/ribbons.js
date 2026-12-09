@@ -38,7 +38,7 @@ export const WEAR_ROW = 3;
 
 /* The ribbon of each family: a short name that fits one line at 390 px
    (the family's full name is in the tooltip), the material of its
-   ground, and its stripes (honors/ribbon-art.js draws them). The order is
+   ground, and its bars (honors/ribbon-art.js draws them). The order is
    the families' order, which is the site's order. Materials, by the
    board: olive for skill, canvas for practice, leather for reading and
    exploring, steel for play. */

@@ -6,7 +6,7 @@
 .rib{display:block;width:84px;height:auto;aspect-ratio:8/3}
 .rib--wear{width:36px}
 .rib--row{width:48px;flex:none}
-.rib-head__count{margin-left:auto;font-family:var(--font-sans);font-variant-numeric:tabular-nums;color:var(--fg-1)}
+.rib-head__count{margin-left:auto;margin-right:var(--space-2);font-family:var(--font-sans);font-variant-numeric:tabular-nums;color:var(--fg-1)}
 .rib-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-2)}
 @media (min-width:720px){.rib-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 .rib-cell{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--space-3) var(--space-1);border:1px solid transparent;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-align:center}
@@ -18,7 +18,7 @@
 .rib-panel{padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 .rib-rack{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,84px);gap:var(--space-3) var(--space-4);justify-content:center}
 .rib-rack__item{display:block;border-radius:3px}
-.rib-choose{margin-top:var(--space-2);border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.rib-choose{margin-top:var(--space-2);overflow:hidden;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
 .rib-choose__row{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:0 var(--space-4);cursor:pointer;list-style:none}
 .rib-choose__row::-webkit-details-marker{display:none}
 .rib-choose__row .glist__label{flex:1 1 auto}
@@ -31,5 +31,6 @@
 .rib-row__move{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:0;border-radius:8px;background:none;color:var(--fg-0);cursor:pointer}
 .rib-row__move:disabled{opacity:.3;cursor:default}
 .rib-row .switch{flex:none}
-.rib-rows__title{margin:var(--space-2) 0 0}
+.rib-rows__title{display:flex;justify-content:space-between;margin:var(--space-2) 0 0}
+.rib-rows__title .ach__count{font-weight:var(--fw-regular,400)}
 .u-ribbons{width:100%;margin:var(--space-3) 0 0}

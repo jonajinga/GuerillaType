@@ -2,15 +2,16 @@
    ribbons and medals board approved December 9, 2026; the owner's card
    rules of the same day).
 
-   Two sections, shown once a first ribbon is held:
-     - Ribbons: every family's ribbon and the campaign years, one cell
-       each, the ribbon and a short name on one line. A ribbon held is in
-       full color; one not held is faded in a dashed frame. Whether it is
-       held is said in words only to a screen reader; the date, the share
-       of the family and the next device are in the tooltip.
-     - Worn: the ribbons worn, in rows of three (up to twelve), and
-       Choose, which opens the order and a switch for each ribbon, with
-       Move up and Move down on the worn.
+   One section, after the families, shown once a first ribbon is held:
+     - the ribbons worn, in rows of three (up to twelve);
+     - All ribbons, a row with the count ("3/11") that opens every
+       family's ribbon and the campaign years, one cell each, the ribbon
+       and a short name on one line. A ribbon held is in full color; one
+       not held is faded in a dashed frame. Whether it is held is said in
+       words only to a screen reader; the date, the share of the family
+       and the next device are in the tooltip;
+     - Choose, a row that opens the order, the count worn ("3/12") and a
+       switch for each ribbon, with Move up and Move down on the worn.
    The family rows below keep a slot at their right end; a family whose
    ribbon is held shows it there at wear size.
 
@@ -69,11 +70,12 @@ function chooserHtml(wear, pref, accounts) {
       <label class="switch"><input type="checkbox" data-wear${worn.has(r.id) ? " checked" : ""} aria-label="Wear ${htmlEscape(r.name)}"><span class="switch__track"></span></label>
     </li>`;
   const on = wear.worn, off = wear.spare;
+  const n = on.length;
   return `<div class="seg seg--full rib-order" role="group" aria-label="Order">
       <button type="button" class="seg__opt" data-order="default" aria-pressed="${order === "default"}">${first}</button>
       <button type="button" class="seg__opt" data-order="mine" aria-pressed="${order === "mine"}">My order</button>
     </div>
-    <ul class="rib-rows">${on.map((r, i) => row(r, i, on.length)).join("")}</ul>
+    ${n ? `<h4 class="glist__title rib-rows__title">Worn${countHtml(n, WEAR_MAX, `${n} of ${WEAR_MAX} worn`)}</h4><ul class="rib-rows">${on.map((r, i) => row(r, i, n)).join("")}</ul>` : ""}
     ${off.length ? `<h4 class="glist__title rib-rows__title">Not worn</h4><ul class="rib-rows">${off.map((r) => row(r, 0, 0)).join("")}</ul>` : ""}`;
 }
 
@@ -85,15 +87,13 @@ function askRarity(then) {
   asking = import("../net/api.js").then((m) => m.getRibbonRarity()).then((r) => { if (r && r.held) { rarity = r; then(); } }).catch(() => {}).finally(() => { asking = null; });
 }
 
-/* Draw both sections, and the ribbons in the family rows. `els` are
-   { ribbons, ribbonsGrid, ribbonsCount, worn, wornRack, wornCount,
-   choose, families }; `save(pref)` stores the choice and returns
+/* Draw the section, and the ribbons in the family rows. `els` are
+   { ribbons, ribbonsGrid, ribbonsCount, wornRack, choose, families }; `save(pref)` stores the choice and returns
    whether it was kept. */
 export function renderRibbons(els, catalog, profile, { accounts = false, save = null, now = new Date() } = {}) {
   const { families, campaigns, held } = ribbonsFor(catalog, profile, now);
   let pref = cleanHonors(profile && profile.preferences && profile.preferences.honors);
   if (els.ribbons) els.ribbons.hidden = !held.length;
-  if (els.worn) els.worn.hidden = !held.length;
   /* The family rows' slots: the ribbon held, at wear size. */
   if (els.families) {
     for (const r of families) {
@@ -110,7 +110,6 @@ export function renderRibbons(els, catalog, profile, { accounts = false, save = 
   const drawWorn = () => {
     const wear = wearOf(held, pref, { accounts, rarity });
     if (wear.order === "rarest" && !rarity) askRarity(drawWorn);
-    els.wornCount.innerHTML = countHtml(wear.worn.length, WEAR_MAX, `${wear.worn.length} of ${WEAR_MAX} worn`);
     els.wornRack.innerHTML = wear.worn.length ? rackHtml(wear.worn) : "";
     els.wornRack.hidden = !wear.worn.length;
     const focus = document.activeElement && els.choose.contains(document.activeElement) ? document.activeElement : null;

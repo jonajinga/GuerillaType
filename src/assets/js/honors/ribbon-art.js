@@ -3,11 +3,11 @@
    wear size, drawn here on a 96 by 36 grid. A brass edge on every
    ribbon (the rank brass, #A27A0C); the ground in the family's material
    (olive, canvas, leather or steel; the lighter canvas is for honors
-   only); edge stripes and a pattern of the family's own in the middle.
+   only); edge bars and a pattern of the family's own in the middle.
    Devices are brass keycaps, one to four, on a clear band across the
-   middle, so the stripes show above and below them.
+   middle, so the bars show above and below them.
 
-   Paper stripes stay paper in both themes; ink stripes are the theme's
+   Paper bars stay paper in both themes; ink bars are the theme's
    ink (--fg-0), so they turn light on a dark page, as the board draws
    them. Each color is a plain attribute with a light-dark() style over
    it, so the drawing needs no stylesheet and reads in both themes
@@ -35,15 +35,15 @@ const fx = (f) => +(X0 + f * W).toFixed(2);
 const fy = (f) => +(Y0 + f * H).toFixed(2);
 
 const paint = (kind) => (kind === "p" ? `fill="${PAPER}"` : kind === "k" ? `fill="${DARK}"` : `fill="${DARK}" style="fill:var(--fg-0,${DARK})"`);
-/* A vertical stripe: [left, width] as shares of the field. */
+/* A vertical bar: [left, width] as shares of the field. */
 const bar = (kind, x, w) => `<rect x="${fx(x)}" y="${Y0}" width="${+(w * W).toFixed(2)}" height="${H}" ${paint(kind)}/>`;
-/* A slanted stripe, leaning right. */
+/* A slanted bar, leaning right. */
 const slant = (kind, x, w, lean = 0.08) => `<path d="M${fx(x)} ${fy(1)}H${fx(x + w)}L${fx(x + w + lean)} ${Y0}H${fx(x + lean)}Z" ${paint(kind)}/>`;
 /* A horizontal bar: [left, width, top, height]. */
 const band = (kind, x, w, y, h) => `<rect x="${fx(x)}" y="${fy(y)}" width="${+(w * W).toFixed(2)}" height="${+(h * H).toFixed(2)}" ${paint(kind)}/>`;
 const bars = (kind, list) => list.map(([x, w]) => bar(kind, x, w)).join("");
 
-/* The stripes of each family. */
+/* The bars of each family. */
 const PATTERN = {
   speed: () => bars("p", [[0.035, 0.05], [0.27, 0.06], [0.47, 0.06], [0.67, 0.06], [0.915, 0.05]]),
   accuracy: () => bars("p", [[0.035, 0.05], [0.38, 0.24], [0.915, 0.05]]) + bar("k", 0.483, 0.034),

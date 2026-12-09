@@ -709,24 +709,26 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     {{ head("achievements-next-title", "Next up") }}
     <ol class="ach-next" id="achievements-next"></ol>
   </section>
-  {#- Ribbons and what is worn (plans/ranks-and-honors.md;
-      honors/ribbons-view.js): both shown once a first ribbon is held,
-      so a newcomer's page is as it was. -#}
-  <section class="stats-section" id="achievements-ribbons" hidden>
-    {{ head("achievements-ribbons-title", "Ribbons", "ribbons", "ribbons", '<span class="rib-head__count" id="achievements-ribbons-count"></span>') }}
-    <ul class="rib-grid" id="achievements-ribbons-grid"></ul>
+  <section class="stats-section" id="achievements-all">
+    {{ head("achievements-all-title", "Families") }}
+    <div id="achievements-grid" class="ach-groups"></div>
   </section>
-  <section class="stats-section" id="achievements-worn" hidden>
-    {{ head("achievements-worn-title", "Worn", null, null, '<span class="rib-head__count" id="achievements-worn-count"></span>') }}
+  {#- Ribbons (plans/ranks-and-honors.md; honors/ribbons-view.js),
+      after the families and shown once a first ribbon is held, so a
+      newcomer's page is as it was: the ribbons worn, in rows of three,
+      then two rows that open, every ribbon (with the count) and Choose
+      (which to wear, and their order). -#}
+  <section class="stats-section" id="achievements-ribbons" hidden>
+    {{ head("achievements-ribbons-title", "Ribbons", "ribbons", "ribbons") }}
     <div class="rib-panel" id="achievements-worn-rack"></div>
+    <details class="rib-choose" id="achievements-ribbons-all">
+      <summary class="rib-choose__row"><span class="glist__label">All ribbons</span><span class="rib-head__count" id="achievements-ribbons-count"></span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
+      <ul class="rib-grid rib-choose__body" id="achievements-ribbons-grid"></ul>
+    </details>
     <details class="rib-choose" id="achievements-worn-details">
       <summary class="rib-choose__row"><span class="glist__label">Choose</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-down" %}</span></summary>
       <div class="rib-choose__body" id="achievements-worn-choose"></div>
     </details>
-  </section>
-  <section class="stats-section" id="achievements-all">
-    {{ head("achievements-all-title", "Families") }}
-    <div id="achievements-grid" class="ach-groups"></div>
   </section>
   {% if site.accounts.enabled -%}
   {#- Achievements together (release 62; stats/together-view.js): the

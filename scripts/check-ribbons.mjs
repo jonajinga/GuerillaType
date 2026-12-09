@@ -180,12 +180,15 @@ if (!B) {
     await p.goto(B + "/stats/#achievements-grid", { waitUntil: "networkidle" });
     await p.waitForSelector("#achievements-grid .ach-group", { timeout: 15000 }).catch(() => {});
     await p.waitForTimeout(400);
-    const fresh = await p.evaluate(() => ({ r: document.getElementById("achievements-ribbons").hidden, w: document.getElementById("achievements-worn").hidden, slots: [...document.querySelectorAll(".fam__ribbon svg")].length }));
-    chk(fresh.r && fresh.w && fresh.slots === 0, `${width} px: a newcomer's page has no ribbons`, JSON.stringify(fresh));
+    const fresh = await p.evaluate(() => ({ r: document.getElementById("achievements-ribbons").hidden, slots: [...document.querySelectorAll(".fam__ribbon svg")].length }));
+    chk(fresh.r && fresh.slots === 0, `${width} px: a newcomer's page has no ribbons`, JSON.stringify(fresh));
     await p.evaluate(async (prof) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => Object.assign(x, prof)); }, seed);
     /* The same address again is only a change of hash: reload. */
     await p.reload({ waitUntil: "networkidle" });
-    await p.waitForSelector("#achievements-ribbons-grid .rib-cell", { timeout: 15000 }).catch(() => {});
+    await p.waitForSelector("#achievements-ribbons-grid .rib-cell", { state: "attached", timeout: 15000 }).catch(() => {});
+    const closed = await p.evaluate(() => ({ all: document.getElementById("achievements-ribbons-all").open, choose: document.getElementById("achievements-worn-details").open, after: !!document.querySelector("#achievements-all ~ #achievements-ribbons") }));
+    chk(!closed.all && !closed.choose && closed.after, `${width} px: after the families; All ribbons and Choose closed until opened`, JSON.stringify(closed));
+    await p.click("#achievements-ribbons-all summary");
     const got = await p.evaluate(() => {
       const one = (el) => { const r = el.getBoundingClientRect(); const lh = parseFloat(getComputedStyle(el).lineHeight) || r.height; return r.height <= lh * 1.5 && el.scrollWidth <= el.clientWidth + 1; };
       return {
@@ -200,7 +203,7 @@ if (!B) {
         hiddenTip: (document.querySelector('#achievements-ribbons-grid [data-ribbon="special"]') || { dataset: {} }).dataset.tip || "",
         slots: [...document.querySelectorAll(".fam__ribbon svg")].map((s) => s.dataset.rib).join(),
         rack: document.querySelectorAll("#achievements-worn-rack .rib-rack__item").length,
-        wornCount: (document.querySelector("#achievements-worn-count [aria-hidden]") || {}).textContent || "",
+        wornCount: (document.querySelector("#achievements-worn-choose .rib-rows__title .ach__count [aria-hidden]") || {}).textContent || "",
         names: [...document.querySelectorAll(".rib-cell__name")].every(one),
         cut: [...document.querySelectorAll(".rib-cell__name")].filter((e) => !one(e)).map((e) => e.textContent),
       };
