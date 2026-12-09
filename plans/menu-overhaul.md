@@ -130,7 +130,7 @@ No assertion is weakened; each change below lands in the commit that changes the
 
 Each is one commit on `task/menu-overhaul`, with its gates, its What's new entry and its CHANGELOG lines.
 
-1. **Release 366: who you are, first.** The data (`src/_data/navigation.js`: the news pair, Progress, the columns, Account), the card in both builds, Sign in at the top, the rows a signed-out person cannot use left out, the Pay book and Service book rows out of the menu without accounts. Problems 1, 2, 3, 5, 6 and 11.
+1. **Release 367: who you are, first.** The data (`src/_data/navigation.js`: the news pair, Progress, the columns, Account), the card in both builds, Sign in at the top, the rows a signed-out person cannot use left out, the Pay book and Service book rows out of the menu without accounts. Problems 1, 2, 3, 5, 6 and 11.
 2. **Release 372: a sheet that fits the hand.** The sheet as tall as its content, the grabber, the drag, the closing motion, Settings and Sound in place on a phone, Left and Right in the menu and the panels. Problems 4, 8, 9 and 10.
 3. **Release 373: search in one step.** "/" and the menu's field open the site search directly; the Search button in the header from 768 px if question 2 is yes. Problem 7.
 

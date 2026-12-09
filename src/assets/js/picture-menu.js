@@ -11,7 +11,7 @@
      (search.js) at the first key, with the menu closed; Escape there
      returns focus to your picture, or, when "/" opened the menu, to what
      had focus then (the typing test's text, say).
-   - The card at its top, in both builds (release 366): your picture,
+   - The card at its top, in both builds (release 367): your picture,
      your codename after your rank's insignia (signed out, Sign in in
      its place; without accounts, your rank), your flag where you wear
      one, your level, and your coins as the coin's drawing and the

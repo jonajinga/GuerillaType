@@ -403,7 +403,7 @@ if (B && built) {
     chk(h.text === "5,400 service points this week, 9,050 all time" && h.visible === "5,400" && h.mark && h.href === "/you/service/", "the You page's head shows the logbook and this week's number, names this week's points and all time's, and links to the Service book", JSON.stringify(h));
     chk(h.hasRuns ? h.shown : true, "and it is drawn with the head's numbers", JSON.stringify(h));
     chk(h.wide <= 0, "with no sideways scroll", String(h.wide));
-    /* In both builds since release 366: your picture's menu shows its
+    /* In both builds since release 367: your picture's menu shows its
        card without accounts too (plans/menu-overhaul.md). */
     {
       const m = await p.evaluate(async () => {

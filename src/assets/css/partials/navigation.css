@@ -411,7 +411,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
    words wait, so a codename never follows a flash of Signed out. */
 .pm-card:not([data-painted]) :is(.pm-card__name, .pm-card__sub, [data-pm-coins]){visibility:hidden}
 /* Signed out, with accounts, Sign in stands in the name's place
-   (release 366): a 44 px link, there from the first paint. */
+   (release 367): a 44 px link, there from the first paint. */
 .pm-card__signin{display:inline-flex;align-items:center;gap:2px;min-height:44px;color:inherit;text-decoration:none;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold)}
 .pm-card__signin .icon{width:16px;height:16px}
 html:not([data-signed-in]) .pm-card__signin ~ .pm-card__name{display:none}
@@ -468,7 +468,7 @@ a.pm-card__coins{min-height:44px;min-width:44px;justify-content:flex-end}
 /* The Field Post (release 227, accounts only): one row over the groups,
    the count at its right; the groups' line stays under it. */
 .pm-post{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
-/* What has arrived is two columns, as the groups are (release 366).
+/* What has arrived is two columns, as the groups are (release 367).
    The foot's rows are each as wide as the menu, so the chevron of
    Everything in You is at the menu's right edge in every state. */
 .pm-post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}

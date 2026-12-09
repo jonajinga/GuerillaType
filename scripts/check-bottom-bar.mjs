@@ -65,7 +65,7 @@
         old sheet ({ gtSheet }) is ignored, with no error.
      I. Your picture's menu on a phone (release 200; it took the phone
         menu's place): one modal dialog named You, focus on the dialog.
-        It holds You's groups (Progress, People with accounts, Gear; Yours, People and Gear until release 366),
+        It holds You's groups (Progress, People with accounts, Gear; Yours, People and Gear until release 367),
         Everything in You and, signed out with accounts, Sign in in its card; every
         row at least 48 px. In its Sound window Sound turns every sound
         off and on again with one press each, the sounds chosen kept;
@@ -596,7 +596,7 @@ console.log("\nI. your picture's menu on a phone");
   const sections = nav.barSections.map((s) => [s.label, s.page.href]);
   const pm = nav.youSection.page.panel;
   /* The Field Post's own row, with accounts (release 227), then the groups. */
-  /* Release 366: what has arrived, then the groups, less the rows that
+  /* Release 367: what has arrived, then the groups, less the rows that
      need an account (the visitor here is signed out), then Everything
      in You. Sign in is no row: it stands in the card. */
   const wantRows = [...[...pm.news, ...pm.blocks.flatMap((b) => b.items)].filter((i) => !i.signedIn).map((i) => [i.label, i.href]), [pm.last.label, pm.last.href]];

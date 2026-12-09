@@ -653,7 +653,7 @@ const sections = [
           /* The Pay book and the Service book (release 349; plans/service-
              mark-and-books.md): every coin earned and spent, and every
              run's service points. Your picture's menu opens them from
-             its coin and its logbook in both builds (release 366), and
+             its coin and its logbook in both builds (release 367), and
              You's head from its own; without accounts they are also
              rows of You's page, together, after Personal bests (the
              owner, December 8, 2026). */
@@ -888,7 +888,7 @@ for (const s of sections) {
      panel: "last" (Play's All games) or, for the others, "Everything
      in <section>", a link to the section's page, which keeps every
      link. You's is your picture's menu (release 200), whose blocks are
-     Progress, People and Gear, the same way (release 366; Yours,
+     Progress, People and Gear, the same way (release 367; Yours,
      People and Gear until then). */
   const tools = all.filter((i) => i.panelTool && !i.headerButton);
   if (s.panelCols) {
@@ -896,7 +896,7 @@ for (const s of sections) {
     /* You's Field Post (release 227, accounts only): one row of its own
        over the groups, with the count of what waits there. */
     const post = all.find((i) => i.panel === "post") || null;
-    /* Release 366 (plans/menu-overhaul.md): what has arrived for you,
+    /* Release 367 (plans/menu-overhaul.md): what has arrived for you,
        side by side over the groups, the Field Post and then Dispatches
        (panel: "news"); and Account (panel: "account"), which stands
        beside the last row for someone signed in. */

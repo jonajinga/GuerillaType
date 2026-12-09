@@ -7,7 +7,7 @@
    Accounts ON:
      A. Signed out, every width has a labeled Sign in at the top of
         your picture's menu, in the card, where a name would stand
-        (release 366, plans/menu-overhaul.md; at the menu's foot from
+        (release 367, plans/menu-overhaul.md; at the menu's foot from
         release 200, and in the header from release 106 until then),
         above the search field, carrying the page it was pressed on; the header
         holds your picture alone, and the You page still opens with its
@@ -70,7 +70,7 @@ if (!ON) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const p = await ctx.newPage();
     await p.goto(B + "/", { waitUntil: "load" });
-    /* Since release 366 Sign in stands in the name's place in the card
+    /* Since release 367 Sign in stands in the name's place in the card
        at the top of your picture's menu (its foot row from release 200),
        read with the menu open; the header holds your picture alone. */
     const look = () => p.evaluate(() => {
@@ -112,7 +112,7 @@ if (!ON) {
     await p.tap("#section-button-you");
     await p.waitForTimeout(300);
     const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); const f = document.getElementById("pm-search"); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu [data-pm-card]"), top: !!f && r.bottom <= f.getBoundingClientRect().top + 1 } : null; });
-    chk(!!inMenu && inMenu.inMenu && inMenu.top && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is in the card at the top of your picture's menu, above the search field, and fits (release 366)`, JSON.stringify(inMenu));
+    chk(!!inMenu && inMenu.inMenu && inMenu.top && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is in the card at the top of your picture's menu, above the search field, and fits (release 367)`, JSON.stringify(inMenu));
     await p.goto(B + "/practice/", { waitUntil: "load" });
     const onTest = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && !!e.closest(".site-header") && e.getBoundingClientRect().width > 0; });
     chk(!onTest, `${w} px: on the test's page the header holds the test's controls and your picture, and no Sign in`);

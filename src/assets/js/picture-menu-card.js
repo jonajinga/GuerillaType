@@ -1,5 +1,5 @@
 /* The card at the top of your picture's menu (release 200;
-   partials/nav/picture-menu.njk), in both builds since release 366
+   partials/nav/picture-menu.njk), in both builds since release 367
    (plans/menu-overhaul.md).
 
    Signed in: your picture, your codename after your rank's insignia and
