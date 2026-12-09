@@ -17,6 +17,12 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 356: Your picture is ready when the menu opens (2026-12-09)
+
+- The picture menu's card, picture included, is painted when the page is idle, so the picture is there as the menu opens and is not redrawn when it did not change.
+- You's head: the rank patch stays on the picture while a nameplate is worn. A later paint had drawn the picture without it.
+- Every information sheet's list of terms (the You pages' help, such as About the ranks) is styled in components/info-button.css, which every page loads, and no longer only in profile.css.
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.
