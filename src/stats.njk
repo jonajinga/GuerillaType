@@ -23,7 +23,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     A row of figures: a label, an optional second line, and the value at
     the right, filled by pages/stats-boot.js through its data attribute. -#}
 {%- macro fig(label, attr, key, init, sub, subInit) -%}
-<div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
+<div class="glist__row"><span class="glist__label">{{ label | safe }}{% if sub %}<span class="glist__sub" data-tip-sub data-{{ attr }}="{{ sub }}">{{ subInit | safe }}</span>{% endif %}</span><span class="glist__value" data-{{ attr }}="{{ key }}">{{ init }}</span></div>
 {%- endmacro -%}
 {%- macro head(id, title, guide, about, extra, lead) -%}
 <div class="stats-section__title"><h3 id="{{ id }}" tabindex="-1">{{ lead | safe }}{{ title }}</h3>{% if guide %}<a class="info-btn info-btn--hang" href="/guide/#{{ guide }}" aria-label="About {{ about }}">{% inlineSvg "info" %}</a>{% endif %}{{ extra | safe }}</div>
@@ -61,7 +61,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {%- set groups = [
   { title: "Speed and progress", reports: [
     { id: "progress", label: "Progress" },
-    { id: "endurance-report", label: "Endurance" },
+    { id: "endurance-report", label: "Endurance", hidden: true },
     { id: "training-report", label: "Training", hidden: true },
     { id: "habits", label: "Habits" },
     { id: "by-kind", label: "By kind of typing" },
@@ -75,8 +75,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   { title: "Records", reports: [
     { id: "runs-and-bests", label: "Runs and bests" },
     { id: "library-stats", label: "Library" },
-    { id: "by-work", label: "By work" },
-    { id: "games", label: "Games" },
+    { id: "by-work", label: "By work", hidden: true },
+    { id: "games", label: "Games", hidden: true },
     { id: "achievements", label: "Achievements" }
   ] }
 ] -%}
@@ -307,7 +307,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <section class="stats-section" id="this-year">
     {{ head("this-year-title", "This year", "this-year-in-stats", "the month's goal and the year's ladders") }}
     <div class="glist"><div class="glist__rows" id="this-year-tiles">
-      <div class="glist__row"><span class="glist__label"><span data-year="monthGoal">{{ periodic.month.text }}</span><span class="glist__sub" data-year="monthSub">{{ periodic.month.ends }}</span></span><span class="glist__value" data-year="month">0</span></div>
+      <div class="glist__row"><span class="glist__label"><span data-year="monthGoal">{{ periodic.month.text }}</span><span class="glist__sub" data-tip-sub data-year="monthSub">{{ periodic.month.ends }}</span></span><span class="glist__value" data-year="month">0</span></div>
       {{ fig("Words this year", "year", "words", "0", "wordsSub", "") }}
       {{ fig("Hours this year", "year", "hours", "0", "hoursSub", "") }}
       {{ fig("Days practiced this year", "year", "days", "0", "daysSub", "") }}
@@ -322,8 +322,8 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <section class="stats-section" id="mission-log">
     {{ head("mission-log-title", "Missions", "missions", "missions") }}
     <div class="glist"><div class="glist__rows" id="mission-log-tiles">
-      {{ fig("Missions done", "mlog", "total", "0") }}
-      {{ fig("Longest run of daily missions", "mlog", "longest", "None") }}
+      {{ fig("Completed", "mlog", "total", "0") }}
+      {{ fig("Longest daily run", "mlog", "longest", "None") }}
       {{ fig("Campaigns finished", "mlog", "campaigns", "0") }}
     </div></div>
     <div class="glist" id="mission-log-months-box" hidden><section class="glist__group" aria-labelledby="mission-log-months-h"><h4 class="glist__title" id="mission-log-months-h">By month</h4><ul class="glist__rows" id="mission-log-months" role="list"></ul></section></div>
@@ -357,7 +357,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
       "lesson-trends-svg" was the chart's id, and leads here. -#}
   <section class="stats-section" id="lesson-trends" data-alias="lesson-trends-svg">
     {{ head("lesson-trends-title", "Lessons", "lesson-trends-in-stats", "the lessons") }}
-    <p class="stats-section__note" id="lesson-trends-empty">Finish a lesson, and its speed and accuracy appear here.</p>
+    <p class="stats-section__note" id="lesson-trends-empty"></p>
     <div class="glist" id="lesson-trends-box" hidden><ul class="glist__rows lesson-rows" id="lesson-trends-list"></ul></div>
     <details class="stats-progress__table" id="lesson-trends-table" hidden>
       <summary>{% inlineSvg "table-2" %}<span>Show as a table</span></summary>
@@ -380,7 +380,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   </section>
   <section class="stats-section" id="long-runs">
     {{ head("long-runs-title", "Long runs") }}
-    <p class="stats-section__note" id="endurance-runs-empty">No long runs in this time.</p>
+    <p class="stats-section__note" id="endurance-runs-empty"></p>
     <div class="glist"><ul class="glist__rows" id="endurance-runs"></ul></div>
     <p class="stats-section__note" id="endurance-runs-note" hidden></p>
   </section>
@@ -394,7 +394,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 <section class="stats-view stats-category" id="training-report" data-stats-view data-off aria-labelledby="training-report-title">
   {{ topi("training-report-title", "Training", "letters-mode", "Training in Stats") }}
   {{ range("training-report", "Training", "30") }}
-  <p class="stats-section__lede" id="training-line">No Training lessons yet.</p>
+  <p class="stats-section__lede" id="training-line"></p>
   <section class="stats-section" id="training-confidence">
     {{ head("training-confidence-title", "Confidence over the days") }}
     <div class="seg seg--full" id="training-letter" role="group" aria-label="Whose confidence" hidden></div>
@@ -627,7 +627,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
     </div></div>
     {#- The owner, November 22, 2026: a flagged run is kept in history,
         marked, and left out of every total (engine/session-recorder.js). #}
-    <p class="stats-section__lede" id="totals-flagged">Runs flagged as faster than a person types are not counted here.</p>
+    <p class="stats-section__lede visually-hidden" id="totals-flagged">Runs flagged as faster than a person types are not counted here.</p>
   </section>
 </section>
 
@@ -647,7 +647,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
   <p class="stats-section__lede stats-lib__longest" id="lib-longest" hidden></p>
   <section class="stats-section" id="typed-to-the-end">
     {{ head("typed-to-the-end-title", "Typed to the end") }}
-    <p class="stats-report__empty" data-report-empty="library-stats">Nothing typed to its end in this time.</p>
+    <p class="stats-report__empty" data-report-empty="library-stats"></p>
     <div class="glist"><ul class="glist__rows stats-lib__list" id="lib-finished"></ul></div>
   </section>
 </section>
@@ -661,7 +661,7 @@ description: "Your progress: your speed over time, a calendar of the days you pr
    it, and a sort. #}
 <section class="stats-view stats-category" id="by-work" data-stats-view data-off aria-labelledby="by-work-title">
   {{ topi("by-work-title", "By work", "by-work-in-stats", "typing by work") }}
-  <p class="stats-report__empty" data-report-empty="by-work">Nothing typed from the library yet. Each book, story, poem or quote you type is listed here, with your speed, accuracy and time.</p>
+  <p class="stats-report__empty" data-report-empty="by-work"></p>
   <div class="stats-works__tools" id="by-work-tools" hidden>
     <div class="seg seg--full" id="by-work-sort" role="group" aria-label="Sort the works by">
       <button type="button" class="seg__opt" data-sort="recent" aria-pressed="true">Recent</button>

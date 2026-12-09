@@ -70,3 +70,6 @@
 }
 /* An i button that is hidden stays hidden (release 296: the sound credit's). */
 .info-btn[hidden]{display:none}
+/* A tooltip button in a sheet's title row sits beside Close, not in the
+   middle of the row (the declutter, December 9, 2026). */
+.dialog__head .info-btn--tip{margin-left:auto}

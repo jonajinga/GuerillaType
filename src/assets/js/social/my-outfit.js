@@ -165,8 +165,9 @@ export function recordSold(id, now = new Date()) {
   return !!saved;
 }
 
-/* Call `fn` now and whenever the outfit may have changed. */
-export function onMyOutfit(fn) {
+/* Call `fn` now and whenever the outfit may have changed. With
+   { signal }, the listeners go when it aborts (a panel taken away). */
+export function onMyOutfit(fn, { signal } = {}) {
   fn();
-  for (const ev of [OUTFIT_EVENT, "gt:picture", "gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, fn);
+  for (const ev of [OUTFIT_EVENT, "gt:picture", "gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, fn, signal ? { signal } : undefined);
 }

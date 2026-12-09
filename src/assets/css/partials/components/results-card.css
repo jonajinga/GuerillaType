@@ -174,8 +174,6 @@
    2026): one quiet line, no box. */
 .results__assembly{margin:var(--space-2) auto 0;font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.5;color:var(--fg-2);text-align:center}
 .results__assembly a{color:inherit;text-decoration:underline;text-underline-offset:.15em}
-/* Make it yours (23 November 2026): the same quiet line, once on a
-   device, in the Assembly's place on the card that would hold both. */
 /* Results in the console (Settings, off by default): the numbers, the
    chart and the parts that show them are hidden; the actions stay. */
 .results[data-glarses] .results__head,
@@ -686,8 +684,8 @@
 #tt-results [data-break-hid]{display:none}
 /* What an account adds, once a week after a good run (release 106). */
 .account-invite{text-align:center;margin-top:var(--space-4);padding:var(--space-3) var(--space-4);border:1px solid var(--border);border-radius:var(--radius)}
-.account-invite__title{margin:0 0 var(--space-1);font-size:var(--fs-400);color:var(--fg-0)}
-.account-invite__text{max-width:62ch;margin:0 auto var(--space-3);color:var(--fg-1);text-align:center}
+.account-invite__head{display:flex;align-items:center;justify-content:center;gap:var(--space-1);margin:0 0 var(--space-1)}
+.account-invite__title{margin:0;font-size:var(--fs-400);color:var(--fg-0)}
 .account-invite__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
 .account-invite__actions .btn{min-height:44px}
 /* The personal best effect you wear (release 195; pages/practice-boot.js,

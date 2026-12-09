@@ -11,6 +11,8 @@
 
 import { keepsPlain, listsParts } from "../keyboards/build.js";
 import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
+import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
+import { setCount, countWords } from "../util/short-count.js";
 import { monthKey, yearKey, monthProgress, yearProgress, goalText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { getActive, updateActive, markReset } from "../profiles.js";
 import { ownListName } from "../engine/own-lists.js";
@@ -206,7 +208,8 @@ function paintAccuracy(a, unit) {
   const note = document.getElementById("accuracy-note");
   if (note) note.textContent = last;
   set("average", a.average == null ? "None yet" : `${shownAccuracy(a.average, true)}%`);
-  set("averageSub", a.change == null ? `${last}.` : `${a.change >= 0 ? "Up" : "Down"} ${Math.abs(a.change).toFixed(1)} points.`);
+  /* "Last 18 runs" is at the heading's right already. */
+  set("averageSub", a.change == null ? "" : `${a.change >= 0 ? "Up" : "Down"} ${Math.abs(a.change).toFixed(1)} points.`);
   set("clean", fmtShare(a.clean));
   set("errors", fmtRate(a.errorsRecent));
   set("errorsSub", a.errorsAll == null ? "" : `${fmtRate(a.errorsAll)} over all runs kept.`);
@@ -234,15 +237,18 @@ function paintNow(p, UNIT) {
   const fmt = (x) => Math.floor(x).toLocaleString("en-US");
   const hrs = (h) => timeText(h * 3600000);
   set("wpm", m.wpm == null ? "None yet" : sp(m.wpm));
-  set("wpmSub", l.wpm == null ? "No runs last month." : `Last month: ${sp(l.wpm)}.`);
+  /* Last month's figure is the row's tooltip; with none, the row says
+     nothing, since its value already reads none (the declutter,
+     December 9, 2026). */
+  set("wpmSub", l.wpm == null ? "" : `Last month: ${sp(l.wpm)}.`);
   set("acc", m.acc == null ? "None yet" : `${m.acc.toFixed(1)}%`);
-  set("accSub", l.acc == null ? "No runs last month." : `Last month: ${l.acc.toFixed(1)}%.`);
+  set("accSub", l.acc == null ? "" : `Last month: ${l.acc.toFixed(1)}%.`);
   set("hours", hrs(m.hours));
-  set("hoursSub", `Last month: ${hrs(l.hours).replace(/^None yet$/, "none")}.`);
+  set("hoursSub", l.hours > 0 ? `Last month: ${hrs(l.hours)}.` : "");
   set("words", fmt(m.words));
-  set("wordsSub", `Last month: ${fmt(l.words)}.`);
+  set("wordsSub", l.words > 0 ? `Last month: ${fmt(l.words)}.` : "");
   set("days", fmt(m.days));
-  set("daysSub", `Last month: ${fmt(l.days)}.`);
+  set("daysSub", l.days > 0 ? `Last month: ${fmt(l.days)}.` : "");
   const box = document.getElementById("now-words");
   const on = p.preferences && p.preferences.statsSummary === true;
   const lines = on ? plainWords(p, n, sp) : [];
@@ -322,11 +328,12 @@ function paintYear(p) {
   const m = monthProgress(p, monthKey(now));
   const shown = (kind, n) => (kind === "hours" && n < 10 ? (Math.floor(n * 10) / 10).toLocaleString("en-US") : Math.floor(n).toLocaleString("en-US"));
   set("monthGoal", `This month: ${goalText(m.goal).replace(/^./, (c) => c.toLowerCase())}`);
-  set("month", m.met ? "Met" : `${shown(m.goal.kind, m.done)} of ${Math.floor(m.goal.amount).toLocaleString("en-US")}`);
+  if (m.met) set("month", "Met");
+  else { const el = sec.querySelector('[data-year="month"]'); if (el) setCount(el, shown(m.goal.kind, m.done), Math.floor(m.goal.amount).toLocaleString("en-US")); }
   set("monthSub", endsText(monthEnd(now), now));
   for (const l of yearProgress(p, yearKey(now)).ladders) {
     set(l.kind, shown(l.kind, l.done));
-    set(`${l.kind}Sub`, l.next == null ? `Every tier reached. ${endsText(yearEnd(now), now)}` : `Next tier: ${amountText(l.kind, l.next)}. ${l.reached} of ${l.tiers.length} reached.`);
+    set(`${l.kind}Sub`, l.next == null ? `Every tier reached. ${endsText(yearEnd(now), now)}` : `Next tier: ${amountText(l.kind, l.next)}. ${countWords(l.reached, l.tiers.length)} reached.`);
   }
 }
 function paintTotals(t) {
@@ -346,12 +353,22 @@ const profile = getActive();
 /* The summary or one report at a time (stats/views.js). First, so that
    moving about works even if a part below fails. */
 const views = mountViews(root, { signal });
+/* A figure's second line is its row's tooltip (stats/quiet-subs.js). */
+{ const fl = document.getElementById("totals-flagged"); if (fl) tipOn(headingOf(fl), fl.textContent.trim()); }
+{ const host = root.querySelector(".stats-views") || root; if (!host._quiet) host._quiet = quietSubs(host); else host._quiet(); }
 /* Your rank's patch on your picture beside the heading (23 November
    2026); the picture is drawn before the first paint. */
 import("../stats/you-picture.js").then((m) => m.mountStatsPicture(root.querySelector("[data-stats-you-patch]"))).catch(() => {});
 /* The speed charts start at zero unless Settings > After a run > Charts
    start at zero is off (util/number-look.js). */
 const fromZero = graphsFromZero(profile.preferences);
+/* The one figure on a report's row; a report that is empty has none, and
+   its row is left out until it has something to show (the declutter,
+   December 9, 2026: an empty report is hidden until it has data). */
+const preview = (id, text) => {
+  root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
+  root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
+};
 const lt = profile.lifetime || {};
 const sessionCount = lt.sessions || 0;
 
@@ -732,7 +749,8 @@ function paintKbDetail() {
   if (on) on.classList.add("kb__key--on");
   const k = keys[kbKey] || null;
   const status = g.getAttribute("data-status");
-  const more = [status ? `${status[0].toUpperCase()}${status.slice(1)}.` : "", k ? (k.lastError ? `Last error ${agoWords(k.lastError)}.` : "No errors yet.") : ""].filter(Boolean).join(" ");
+  /* The key's color says its status, and none says no errors: no sentence for either. */
+  const more = [status && status !== "untyped" ? `${status[0].toUpperCase()}${status.slice(1)}.` : "", k && k.lastError ? `Last error ${agoWords(k.lastError)}.` : ""].filter(Boolean).join(" ");
   kbDetail.innerHTML = `<kbd class="key-cap key-cap--big">${htmlEscape(keyWord(kbKey))}</kbd>`
     + (k
       ? `<dl class="kb-detail__figs"><div><dt>Speed</dt><dd>${htmlEscape(keySpeed(k))}</dd></div><div><dt>Errors</dt><dd>${(k.errorRate * 100).toFixed(1)}%</dd></div><div><dt>Presses</dt><dd>${k.n.toLocaleString("en-US")}</dd></div></dl>`
@@ -804,13 +822,11 @@ function paintKb() {
   if (kbSum) {
     const total = parseInt(kbSvg.dataset.totalSamples || "0", 10);
     const keys = parseInt(kbSvg.dataset.keysWithData || "0", 10);
-    if (total === 0) {
-      kbSum.textContent = "No keystrokes yet. Type a test, and they will appear here.";
-    } else if (keys === 0) {
-      kbSum.textContent = `${total.toLocaleString()} keystrokes so far. Type a few more, so that each key has enough to measure.`;
-    } else {
-      kbSum.textContent = `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`;
-    }
+    /* Said in the heading's tooltip (the declutter, December 9, 2026). */
+    kbSum.textContent = "";
+    tipOn(headingOf(kbSum), total === 0 ? "" : keys === 0
+      ? `${total.toLocaleString()} keystrokes so far. Type a few more, so that each key has enough to measure.`
+      : `${total.toLocaleString()} keystrokes across ${keys} keys with enough samples to score.`);
   }
   nameKbKeys();
   paintKbLegend();
@@ -1028,7 +1044,10 @@ function renderMissedWords() {
     const total = Object.keys(map).length;
     summary.textContent = total > 0
       ? `${missedCount(total)} · sortable, scroll for more`
-      : "No missed words yet. Finish a test, and any word you get wrong will appear here.";
+      : "";
+    /* No missed word: the section waits until there is one. */
+    const mwSec = document.getElementById("missed-words-section");
+    if (mwSec) mwSec.hidden = total === 0;
   })();
 }
 /* How many missed words the list holds. At the cap (engine/limits.js) it
@@ -1173,9 +1192,15 @@ part("#mode-bests", () => {
     .map(([key, b]) => ({ key, b, s: parseQuoteKey(key) }))
     .filter((r) => r.s && valid(r.b));
   if (!rows.length && !qrows.length) {
-    mb.classList.add("stats-empty");
-    mb.textContent = "No personal bests yet. Type a test of 15 seconds or 10 words or more to its end, without a pause, and its best appears here.";
+    /* Nothing yet: the section is left out until a best is set (the
+       declutter, December 9, 2026), with no sentence in its place. */
+    mb.classList.remove("stats-empty");
+    mb.textContent = "";
+    const sec = mb.closest(".stats-section");
+    if (sec) sec.hidden = true;
   } else {
+    const sec = mb.closest(".stats-section");
+    if (sec) sec.hidden = false;
     const twoLayouts = new Set([...rows, ...qrows].map((r) => r.s.layout)).size > 1;
     const layoutName = (id) => (names.layouts && names.layouts[id]) || id;
     const label = (s) => setupWords(s, {
@@ -1612,7 +1637,7 @@ part("#summary-svg", () => {
   }
 
   /* The one figure on each report's row. */
-  const pv = (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
+  const pv = preview;
   const m = rangeSummary(profile, "30");
   pv("progress", m.speedChange == null ? (m.speed == null ? "" : sp(m.speed)) : Math.abs(m.speedChange) < 0.5 ? "No change" : `${m.speedChange > 0 ? "Up" : "Down"} ${sp(Math.abs(m.speedChange))}`);
   pv("keys-and-fingers", slow.length ? `Slowest: ${slow.map((r) => keyName(r.ch)).join(", ")}` : "");
@@ -1643,29 +1668,26 @@ part("#mix-ups", () => {
    figure on each one's row. */
 part("#error-kinds-list", () => mountReports({
   root, profile, sp, spv, fromZero, signal,
-  onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+  onPreview: preview,
 }));
 /* By work (stats/works-view.js): every work typed, with its speed,
    accuracy and time, sorted and narrowed by kind, and its row's count. */
 part("#by-work-list", () => mountWorks({
   root, profile, sp, signal,
-  onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+  onPreview: preview,
 }));
 /* Endurance (release 33; stats/endurance-view.js): the speed by
    length and the long runs, with its own range, and its row's figure. */
 part("#endurance-curve-svg", () => mountEndurance({
   root, profile, sp, spv, fromZero, signal,
-  onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+  onPreview: preview,
 }));
 /* Training (release 40, P8; stats/training-view.js): Training's letters
    and their confidence over the days, with its own range. Its row
    shows, with its figure, once there is a Training lesson. */
 part("#training-svg", () => mountTraining({
   root, profile, signal,
-  onPreview: (id, text) => {
-    root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; });
-    root.querySelectorAll(`[data-report-row="${id}"]`).forEach((el) => { el.hidden = !text; });
-  },
+  onPreview: preview,
 }));
 /* People like you (release 61; stats/people-view.js): only in the build
    with accounts, whose markup has it, so a build without accounts loads
@@ -1674,7 +1696,7 @@ part("#training-svg", () => mountTraining({
 if (root.querySelector("#people-svg")) {
   part("#people-svg", async () => (await import("../stats/people-view.js" + (VQ ? "?" + VQ : ""))).mountPeople({
     root, profile, unit: UNIT, fromZero, signal,
-    onPreview: (id, text) => root.querySelectorAll(`[data-preview="${id}"]`).forEach((el) => { el.textContent = text; }),
+    onPreview: preview,
   }));
 }
 root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventListener("click", () => {

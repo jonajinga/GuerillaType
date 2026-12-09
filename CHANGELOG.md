@@ -29,6 +29,28 @@ The first of the two ribbons and medals releases (plans/ranks-and-honors.md, the
 - The guide: Stats, Ribbons.
 - Gates: new `check-ribbons` (the rules, campaigns, wear, the public part, the drawing, a run's gains, and in a browser the Achievements page at 390 and 1440 px: nothing for a newcomer, the section after the families with its rows closed, the rack, counts, tooltips, Hidden, family slots, Choose and its kept order, names on one line); Worker test `ribbons.test.ts`; `check-public-profile` pins the new list sentence.
 
+## Release 354: Quieter typing and You pages (2026-12-09)
+
+The first declutter release (plans/declutter.md): the typing area and the You area. The rule: a tooltip holds detail a person may want, never something needed to act; a page keeps at most one short line of explanation; the card rules (nothing said twice in a card or row, no status sentence where a mark says it, counts as 4/15 with the full words for a screen reader, names on one line at 390 px).
+
+- Games: the hook line is a hover and focus tooltip on the tile's title (and the Play button of the newest); "Not played yet" is gone; the line shows only for a game that has a best.
+- Test rules, Modifiers, the results card: the shared sentences are one info button in the sheet's title row (`partials/tip.njk`, `util/tip-button.js`); the level notes are each row's tooltip and the live line is visually hidden unless the practice is typed at another level; "No modifiers are on." is visually hidden; the "Make it yours" invite is cut; the account card's sentence is a tooltip on its heading.
+- Missions: `taskText` now gives the short name ("Star Shooter, 2 rounds", "Type 10 minutes", at most 29 characters), `taskLong` the old wording, which is the row's tooltip, the swap window's and the guide's. Counts are "0/2" with the words (`util/short-count.js`). One shuffle button at each heading replaces the Swap mission rows. The season note is a tip beside its heading.
+- Stats: a figure's second line is its row's tooltip (`stats/quiet-subs.js`), and the empty ones ("No runs last month.", "Last month: none.") are gone; Habits, Keys and Errors findings with nothing to say are the heading's tooltip; Missed words, Personal bests, Endurance, By work and Games wait until they have data; the single "This month your runs average" sentence is cut.
+- Depot: "Gear 0/4"; the seven shelf footnotes are an info button in each shelf's toolbar. Quarters: "Hut: 0/250", the rest as a tooltip. Pay and Service keep one shorter line. You: "Optional" cut, "Suggest and vote" a tooltip, the group "Dispatches" renamed News. Settings: a row with a list keeps it at the right on one line; "8/16"; the voice hint shortened.
+- Gates: check-screen-reader section R fails a visible short count with no words for a screen reader.
+- Calm ceilings (owner approved, December 9, 2026): raised once, to what each page now measures, only where the new tips raise the count of controls in the first screen, because a tooltip target is focusable: Games, Missions, Test rules, the Settings pages (typing test, reading, sound, accessibility, plus screens tall for keyboard and accessibility) and the Stats views. 68 other ceilings went down. Written with CALM_WRITE=1 and CALM_RAISE.
+
+## Panels: four places that mount anywhere (no release number, 2026-12-09)
+
+Nothing a visitor sees changes; the four pages are byte for byte what they were, but for the build stamp.
+
+- The Supply Depot (with its Keyboards and Quarters parts), Your cache, the Trading Post and Missions are panels in `src/assets/js/panels/`, each `mount(el, opts)` with `destroy()`, ready for the sheets of GuerillaTown (plans/world-town.md, section 3).
+- `panels/host.js` is what they share: a mount on the page uses the page's own markup; a mount anywhere else copies the markup from the page once, so the template stays its one source. Every listener, timer and observer goes through a scope that `destroy()` empties, and a second mount on one element destroys the first. `opts.compact` hides the title block.
+- The page scripts are thin wrappers that read the address and pass what it means (`part`, `hash`, `focusId`); no panel reads `location.hash`.
+- `onMyOutfit` takes an optional `{ signal }`.
+- New gate `check-panels` (`npm run panels`, both builds): each panel in a `<dialog>` on a test page (scripts/fixtures/panels/page.js), its main content shown, nothing left behind after `destroy()`, mounted again and twice, each page still mounting its own panel, no console errors.
+
 ## Release 353: Achievement families and ladders (2026-12-09)
 
 Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (plans/achievement-families.md).
@@ -40,6 +62,14 @@ Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (pla
 - In an open family the singles not earned are one folded row, "N to earn"; the Families heading no longer counts the families.
 - Gates: `check-achievements` N (no name, count or next line wraps at 320, 390 and 1440 px, in both themes) and S (every group in one family, ladders whole and rising, nothing lost or twice in either build, a tier's figure against the catalog's own test, nearest goals, the card's lines) and M (the page: eleven closed disclosures, a ladder card's tier, date, next tier and progress, hidden never named, the new visitor); `check-results-card` and `check-speed-units` read the tier line and the speed card.
 - plans/achievements.md: the quoted catalog size (507 in 35 groups) is replaced by words that need no number.
+
+## Release 352: Books and Today hold still, and the gates that said otherwise (2026-12-09)
+
+Nine gates failed on main. Four of them were the gates' own: `check-keyboard-paths` (the coin in the picture menu's card has been a link to the Pay book since release 349, so Down stops on it), `check-combinations` (it measured the contents of closed sections of the results card, which the browser reports with stale boxes), `check-ciphers` (the build with accounts posts each finished round to the service, which the gate does not start) and `check-wide-alignment` (it named a fixed day, 2026-11-30, for the announcement; it now takes the first day of the first line the build carries). Four were the site's: a book already begun opened its chapter list late and pushed the text down (the list folds since the quiet pages of December 7, 2026), the "On this day" row of Today grew a line when filled, and a drill's link preview had no text since its description was dropped on December 7. `check-stats-history` and `check-book-lines` (apart from the Today row) did not fail alone. `check-results-card` and `check-combinations` are slow, not hung, and run past 900 seconds only on a loaded machine.
+
+- A book with a place kept opens its chapters with the first paint (a few lines in `partials/book-reader.njk`).
+- `#today-onthisday` keeps two lines of room (`section-page.css`).
+- A drill with no description shows its first twelve words on its link preview (`lib/og/resolve.js`).
 
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
