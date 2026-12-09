@@ -35,7 +35,7 @@ All of it:
 {%- if site.accounts.enabled %}
 - Whether Share without my name is on.{% endif %}
 {%- if site.accounts.enabled %}
-- The questions you asked the guide and its answers, for the tab you asked in only, in its `sessionStorage` (see [Ask the guide](#ask-the-guide)), and whether the guide's button is on.{% endif %}
+- The questions you asked the guide and its answers, for the tab you asked in only, in its `sessionStorage`, and whether the guide's button is on.{% endif %}
 - Whether a background sound was playing when you left a page, and where it was, kept for this tab only, in its `sessionStorage`, so the next page can go on from the same spot.
 {%- if site.accounts.enabled %}
 - Signed in, the rank this browser last sent to your account and when, kept for this tab only, in its `sessionStorage`, so the next page does not send an unchanged rank again.{% endif %}
