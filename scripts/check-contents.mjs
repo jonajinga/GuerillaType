@@ -175,7 +175,11 @@ async function open(pg, { viewport = DESK, mobile = false, reducedMotion = "no-p
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.evaluate(async (rows) => {
       const m = await import("/assets/js/profiles.js");
-      m.updateActive((x) => { x.sessions = rows; x.lifetime = Object.assign(x.lifetime || {}, { sessions: rows.length, bestWpm: 99 }); return x; });
+      m.updateActive((x) => { x.sessions = rows; x.lifetime = Object.assign(x.lifetime || {}, { sessions: rows.length, bestWpm: 99 });
+      /* A best and a missed word: Personal bests and Missed words are left out of Stats until there is one (December 9, 2026), and these links need the parts to exist. */
+      x.testBests = { "time:30|en-1k|-|standard|qwerty": { wpm: 70, acc: 98, at: new Date().toISOString() } };
+      x.missedWords = { their: { n: 3, last: Date.now(), since: Date.now() } };
+      return x; });
     }, SEED);
   }
   await p.goto(B + path, { waitUntil: "load" });
