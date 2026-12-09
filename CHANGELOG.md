@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 367: Achievement sets on one card (2026-12-09)
+
+The owner's approval of December 9, 2026 ("Sets fold into N-of-M cards in a later release", plans/achievement-families.md).
+
+- A set is a group of different things to collect, each earned on its own. Sets are data in `engine/achievement-families.js` (`SETS`, `setOfId`), beside `LADDERS`: Bests by time (6), Bests by word count (5), Parts of the day (4), Course stages (29, in the course's order, since the ids of stages 19 to 29 are numbered out of turn), Kinds of drill (7, 8 with accounts), Kinds of challenge (13), Original challenges (11), Every mode of a game (7), and A first of each kind (15). The plan's eight, and the games' "every mode" achievements, which have the same shape. 97 items without accounts, 98 with. Achievements becomes 181 cards and rows without accounts (269 before) and 184 with (273).
+- A set card sits in its family after the ladders: its name and "4/15" (said "4 of 15 earned"), a slim bar, a 24 px rounded-square mark for each item, and "Next: Stage 5 cleared", the first not earned; a finished set has no last line, since its count says so. Each mark's tooltip gives the item's name, its date if earned, and what it asks for; a screen reader hears its state in words (earned with the date, next, not earned). Leftover singles keep the "N to earn" fold. A set member that is hidden, or not in the build, is left out of its card.
+- The challenge-kind conditions said "a accuracy" and "a endurance"; the article now follows the noun.
+- The guide's Achievements paragraph says what a set card is.
+- Gates: `check-achievements` S (every set item exists once, in no ladder, in one family; every achievement is in one ladder, one set, or neither; the stages in order; each set's count is its own items' in both builds), M (each set card's count, said count, marks, next line and bar against the data, and no item repeated as a single row; a mark's tooltip and words) and N (no set name or count wraps at 320, 390 or 1440 px, in both themes).
+
 ## Release 353: Achievement families and ladders (2026-12-09)
 
 Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (plans/achievement-families.md).

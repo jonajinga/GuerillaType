@@ -545,7 +545,7 @@ export const ALL_ACHIEVEMENTS = [
     test: (p) => challengesWon(p) >= 250 },
   /* One for each family: the first tier cleared on any of its ladders. */
   ...CHALLENGE_FAMILIES.filter(([f]) => f !== "special").map(([f, name]) => ({
-    id: `challenge-family-${f}`, name: `${f === "marks" ? "Marks" : name}: a first tier`, desc: `Clear any tier of a ${FAMILY_NOUN[f] || name.toLowerCase()} challenge.`, group: "Challenges",
+    id: `challenge-family-${f}`, name: `${f === "marks" ? "Marks" : name}: a first tier`, desc: `Clear any tier of ${/^[aeiou]/.test(FAMILY_NOUN[f] || name.toLowerCase()) ? "an" : "a"} ${FAMILY_NOUN[f] || name.toLowerCase()} challenge.`, group: "Challenges",
     test: (p) => familyWon(p, f),
   })),
   { id: "daily-3", name: "Three days running", desc: "Clear the daily challenge three days in a row.", group: "Challenges",
