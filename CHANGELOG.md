@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Card rules in calm: behind the scenes, no release number (2026-12-09)
+
+The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.
+
+- Three new measures, held per page, per size, per build in `scripts/lib/calm/ceilings/`: `wrapped` (a card or row title that takes a second line, or is cut off), `counts` (a count written as words in a card or row, "4 of 15 tiers"; hidden text is allowed) and `twice` (the same words, three or more, or the same number with the same unit, said twice in one card or row). Literature is exempt.
+- One place says what a card, a row and a title are: `CARD_RULES` in `scripts/lib/calm/measure.mjs`. A page over its ceiling fails with each finding printed: the rule, the selector and the text.
+- Two pages added to calm's list, seeded the way their own gates seed them (`scripts/lib/calm/seeds.mjs`): Missions with practice behind it, and Achievements with some earned. The results card after a run was already measured.
+- The first `CALM_WRITE=1` run writes today's counts, so main passes today and every fix lowers a ceiling.
+
 ## Release 351: Walk your quarters, and put things where you like (2026-12-09)
 
 GuerillaTown, phases 1 and 2 (plans/world.md). The owner named the world GuerillaTown on December 8, 2026.

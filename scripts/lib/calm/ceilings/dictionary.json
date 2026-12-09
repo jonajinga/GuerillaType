@@ -2,11 +2,11 @@
   "page": "/library/dictionary/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 26, "tiny": 0, "words": 82, "first": 44, "screens": 7.3, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 26, "tiny": 0, "words": 135, "first": 46, "screens": 4.8 }
+    "390": { "sideways": 0, "small": 26, "tiny": 0, "words": 82, "first": 44, "screens": 7.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 26, "tiny": 0, "words": 135, "first": 46, "screens": 4.8, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 26, "tiny": 0, "words": 85, "first": 45, "screens": 7.3, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 26, "tiny": 0, "words": 146, "first": 47, "screens": 4.9 }
+    "390": { "sideways": 0, "small": 26, "tiny": 0, "words": 85, "first": 45, "screens": 7.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 26, "tiny": 0, "words": 146, "first": 47, "screens": 4.9, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }
