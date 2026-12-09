@@ -869,7 +869,10 @@
   "friends-followers",
   "friends-blocked-h",
   "friends-blocked-count",
-  "friends-blocked"
+  "friends-blocked",
+  "help-button",
+  "pref-helpButton-name",
+  "pref-helpButton"
  ],
  "accountsOff": [],
  "aliases": {
