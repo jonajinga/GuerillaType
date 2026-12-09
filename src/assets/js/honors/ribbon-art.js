@@ -16,6 +16,7 @@
    picture (CLAUDE.md). */
 
 import { ribbonOf } from "../engine/ribbons.js";
+import { htmlEscape } from "../util/dom.js";
 
 const BRASS = "#A27A0C", BRASS_HI = "#B39238", BRASS_LO = "#7E5F09";
 /* Each material, light and dark. */
@@ -86,4 +87,13 @@ export function ribbonSvg(id, n = 0, { cls = "" } = {}) {
   return `<svg class="rib${cls ? ` ${cls}` : ""}" viewBox="0 0 96 36" width="96" height="36" aria-hidden="true" focusable="false" data-rib="${r.id}" data-devices="${k}">`
     + `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" ${ground}/>${draw}${r.year ? "" : devices(k, ground)}`
     + `<rect x="1.1" y="1.1" width="93.8" height="33.8" rx="2.6" fill="none" stroke="${BRASS}" stroke-width="2.2"/></svg>`;
+}
+
+/* The rack worn: rows of three, each ribbon named in its tooltip and,
+   for a screen reader, in words ("Speed, 2 devices"). `list` holds
+   ribbons as engine/ribbons.js gives them ({ id, family, year?,
+   devices }). The Achievements page and a public page both draw it. */
+const said = (r) => `${r.year ? `${r.year} campaign` : r.family}${r.devices ? `, ${r.devices === 1 ? "1 device" : `${r.devices} devices`}` : ""}`;
+export function rackHtml(list) {
+  return `<ul class="rib-rack" aria-label="Ribbons worn">${list.map((r) => `<li class="rib-rack__item" tabindex="0" data-tip="${htmlEscape(said(r))}">${ribbonSvg(r.id, r.devices)}<span class="visually-hidden">${htmlEscape(said(r))}</span></li>`).join("")}</ul>`;
 }

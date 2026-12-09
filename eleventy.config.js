@@ -202,6 +202,9 @@ const CSS_ORDER = [
   "pages/stats-summary.css",
   "components/xp.css",
   "pages/public-profile.css",
+  /* Ribbons (plans/ranks-and-honors.md): Stats, Achievements and a
+     public page. */
+  "pages/honors.css",
   /* The contents of Stats and Settings: a component, kept with the page
      partials so that only those two pages load it. */
   "pages/contents.css",
@@ -301,7 +304,7 @@ const PAGE_BUNDLES = {
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
   /* A public profile (release 23 gave it a sheet of its own, with the
      list rows and covers of quotes.css for its library). */
-  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
+  profile: ["pages/apple.css", "pages/contribution-grid.css", "pages/pins.css", "pages/public-profile.css", "pages/honors.css", "pages/quotes.css", "pages/profile.css", "pages/quarters-art.css", "pages/quarters.css"],
   /* Your picture (release 38): the You pages' rows, the background
      picker for its sheet, and its own tiles. */
   picture: ["pages/apple.css", "pages/profile.css", "pages/background-picker.css", "pages/picture.css"],
@@ -326,7 +329,7 @@ const PAGE_BUNDLES = {
   /* The dictionary, A to Z (release 214): the library's rows, a pop-up
      button, and its own index and rows. */
   dictionary: ["pages/apple.css", "pages/quotes.css", "pages/dictionary.css", "pages/popup.css"],
-  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/contents.css"],
+  stats: ["pages/apple.css", "pages/contribution-grid.css", "pages/stats.css", "pages/stats-summary.css", "pages/honors.css", "pages/contents.css"],
   settings: ["pages/apple.css", "pages/uploader.css", "pages/highlights.css", "pages/contents.css", "pages/settings.css", "pages/settings-list.css", "pages/background-picker.css"],
   custom: ["pages/apple.css", "pages/uploader.css", "pages/learn.css", "pages/custom.css"],
   contact: ["pages/apple.css", "pages/contact.css"],

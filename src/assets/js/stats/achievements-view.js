@@ -143,9 +143,11 @@ function foldLine(waiting, hidden, UNIT) {
   </details></li>`;
 }
 
-/* A family row, its summary the disclosure's button. The right end of
-   the row (`fam__ribbon`) and the card's top right (`lad__ribbon`) are
-   kept free for the ribbons to come; nothing is drawn in them. */
+/* A family row, its summary the disclosure's button. The end of the
+   bar line (`fam__ribbon`) holds the family's ribbon once it is held
+   (honors/ribbons-view.js draws it), beside the bar and not beside the
+   name, so the name keeps its line; the card's top right
+   (`lad__ribbon`) is kept free for the medals to come. */
 function familyRow(f, open, UNIT) {
   const shown = f.singles.filter((s) => !(s.secret && !s.earned));
   const earnedSingles = shown.filter((s) => s.earned).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
@@ -154,8 +156,7 @@ function familyRow(f, open, UNIT) {
   return `<details class="ach-group fam" data-family="${htmlEscape(f.id)}"${open ? " open" : ""}>
     <summary class="ach-group__row fam__row">
       <span class="ach__medal ${f.earned ? "ach__medal--on" : "ach__medal--off"}" aria-hidden="true">${statsIcon(f.icon)}</span>
-      <span class="ach-group__name"><span class="fam__line"><span class="ach__name">${htmlEscape(f.name)}</span>${count(f.earned, f.total, `${f.earned} of ${f.total} earned`)}</span>${meter(f.total ? f.earned / f.total : 0, f.earned ? 2 : 0, " fam__meter")}</span>
-      <span class="fam__ribbon" data-slot="ribbon"></span>
+      <span class="ach-group__name"><span class="fam__line"><span class="ach__name">${htmlEscape(f.name)}</span>${count(f.earned, f.total, `${f.earned} of ${f.total} earned`)}</span><span class="fam__barline">${meter(f.total ? f.earned / f.total : 0, f.earned ? 2 : 0, " fam__meter")}<span class="fam__ribbon" data-slot="ribbon"></span></span></span>
       <span class="ach-group__chevron" aria-hidden="true">${statsIcon("chevron-down")}</span>
     </summary>
     <div class="fam__body">

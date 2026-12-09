@@ -232,3 +232,24 @@ export function cleanPublicRibbons(v) {
   }
   return { o: ORDERS.includes(v.o) ? v.o : "site", w, h };
 }
+
+/* What one run added to the ribbons (the results card, board section
+   3d): each family whose ribbon is new, and each whose devices rose.
+   `catalog` is what the person is shown, `after` every id held now and
+   `added` the ids this run earned. Each gain is
+     { id, name, family, devices, kind: "ribbon" | "device" }
+   in the families' order. The campaign ribbon comes with the month's
+   goal, which the challenges page shows; the card leaves it out. */
+export function ribbonGains(catalog, after, added) {
+  const now = new Set(after || []);
+  const was = new Set([...now].filter((id) => !(added || []).includes(id)));
+  const before = new Map(familyRibbons(catalog, was).map((r) => [r.id, r]));
+  const out = [];
+  for (const r of familyRibbons(catalog, now)) {
+    const b = before.get(r.id);
+    if (!r.held) continue;
+    if (!b || !b.held) out.push({ id: r.id, name: r.name, family: r.family, devices: r.devices, kind: "ribbon" });
+    else if (r.devices > b.devices) out.push({ id: r.id, name: r.name, family: r.family, devices: r.devices, kind: "device" });
+  }
+  return out;
+}

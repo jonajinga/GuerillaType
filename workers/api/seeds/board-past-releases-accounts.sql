@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 178 new posts, one feature each, oldest first.
+-- 179 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1105,3 +1105,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-351' AND title = 'Walk your quarters, and put things where you like' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Ribbons', 'Each achievement family has a ribbon, and your first achievement in a family gives it to you. Brass keycaps on a ribbon, called devices, show how much of the family you hold: one at 10%, two at 25%, three at 50% and four at 75%. Each year has a campaign ribbon, which comes with the month''s goal met in any month of that year. Achievements shows every ribbon, faded until you earn it, with when you earned each and when its next device comes in its tooltip. A family row shows its ribbon once you hold it. Worn shows up to twelve of your ribbons, in rows of three. Choose sets which you wear and in what order, with Move up and Move down. Worn puts your rarest ribbons first, by how many public pages hold each, until you choose your own order. Your public page shows the ribbons you wear, under your rank, while Show my achievements is on. A run that gives you a ribbon or a device shows it in the Earned section of More about this run.', 'live', '["stats","profiles"]', NULL, NULL, 'release-358', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-358' AND title = 'Ribbons');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-358' AND title = 'Ribbons' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
