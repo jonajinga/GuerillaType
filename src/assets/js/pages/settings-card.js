@@ -121,9 +121,21 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
   async function buildPreview() {
     if (!stage) return;
     if (!data) {
-      /* The card's marks, which only the practice page carries. */
-      const marks = document.getElementById("card-preview-marks");
-      if (marks && !document.getElementById("tt-coin-mark")) document.body.append(marks.content.cloneNode(true));
+      /* The card's marks, which only the practice page carries: on
+         Settings they come from /data/results-marks.json, as templates
+         under the ids fx/coin-line.js reads. */
+      if (!document.getElementById("tt-coin-mark")) {
+        try {
+          const marks = await (await fetch("/data/results-marks.json")).json();
+          for (const [id, svg] of Object.entries(marks)) {
+            if (document.getElementById(id)) continue;
+            const t = document.createElement("template");
+            t.id = id;
+            t.innerHTML = svg;
+            document.body.append(t);
+          }
+        } catch { /* the figures show without their marks */ }
+      }
       let xpHtml = "", xpTip = "";
       try {
         const v = await import("../stats/xp-view.js");

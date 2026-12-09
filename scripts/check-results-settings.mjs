@@ -71,7 +71,15 @@ const rowsNow = (p) => p.evaluate(() => {
         rs.forEach((x) => tops.add(Math.round(x.top)));
       }
     }
-    const mark = (el, w) => { const c = getComputedStyle(el, w).content; return c !== "none" && c !== "normal"; };
+    /* A dot or bullet: a drawn pseudo-element of a dot's size (the row's
+       hairline is 1 px tall and the width of the row), or a list marker. */
+    const mark = (el, w) => {
+      const cs = getComputedStyle(el, w);
+      if (cs.content === "none" || cs.content === "normal") return false;
+      if (w === "::marker") return true;
+      const W = parseFloat(cs.width), H = parseFloat(cs.height);
+      return (cs.content.replace(/"/g, "").trim() !== "") || (W > 1 && W <= 12 && H > 1 && H <= 12);
+    };
     const sel = row.querySelector("select");
     let selCut = false, choice = "";
     if (sel) {
@@ -95,8 +103,10 @@ const SIZES = [[320, "light"], [320, "dark"], [390, "dark"], [390, "light"], [76
 for (const [w, theme] of SIZES) {
   console.log(`\nA to C. ${w} px, ${theme}`);
   const { ctx, p, errs } = await open(w, theme);
-  /* Changes that show Reset: two places of the top row, and two parts. */
-  await p.selectOption("#pref-cardHead3", "consistency");
+  /* Changes that show Reset: two places of the top row, and two parts.
+     (Characters a minute is no part, so choosing it leaves the parts'
+     switches as they were.) */
+  await p.selectOption("#pref-cardHead3", "cpm");
   await p.selectOption("#pref-cardHead4", "errors");
   await p.click("label.toggle:has(#pref-cardShow-raw)");
   await p.waitForTimeout(250);
@@ -156,7 +166,8 @@ for (const [w, theme] of [[390, "dark"], [1440, "light"]]) {
       parts: [...card.querySelectorAll(".results__parts > *")].filter(vis).map((el) => el.dataset.part || el.dataset.partMade || "").filter(Boolean),
       earned: vis(card.querySelector(".results__head .results__earned-line")),
       marks: card.querySelectorAll(".results__head .results__earned-line svg").length,
-      sections: [...card.querySelectorAll(".results__section")].filter(vis).map((s) => s.querySelector(".results__section-title").textContent.trim()),
+      /* Details is closed, so a section counts while it is not hidden. */
+      sections: [...card.querySelectorAll(".results__section")].filter((s) => !s.hidden).map((s) => s.querySelector(".results__section-title").textContent.trim()),
       open: card.querySelectorAll(".results__section[open], .results__details[open]").length,
       ids: document.querySelectorAll("#card-preview [id]").length,
       text: card.innerText,
