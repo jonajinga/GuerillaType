@@ -43,7 +43,7 @@ const R = (pre, vals, post = "") => vals.map((v) => `${pre}${v}${post}`);
    engine/achievements.js: wpm, runs, streak, level, chars, hours, days,
    weeks), so its card can say "68 of 70 wpm"; a ladder with no measure
    names its next tier instead. `line` is the short name the results card
-   uses ("Speed, 70 wpm: a new tier"). */
+   uses ("Speed in a test: 150 wpm"). */
 const L = (key, title, unit, ids, measure = null, line = null, of = "") => ({ key, title, unit, ids, measure, line, of });
 export const LADDERS = [
   L("wpm", "Speed in a test", "wpm", R("wpm-", [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120, 130, 140, 150, 160, 170, 180, 200]), "wpm", "Speed", " in a test"),

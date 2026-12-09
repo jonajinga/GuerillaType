@@ -438,7 +438,7 @@ import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS }
 import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
-import { tierLine } from "../engine/achievement-tiers.js";
+import { runLines } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
@@ -6665,7 +6665,7 @@ function renderResults(r) {
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
     } : null,
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
-    honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, names: earned.map((a) => ({ name: tierLine(a.id, unitNow) || inUnit(a.name, unitNow), desc: inUnit(a.desc || "", unitNow) })) } : null,
+    honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow) } : null,
   }) : "";
   const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
           const name = htmlEscape(keyLabel(k.ch));

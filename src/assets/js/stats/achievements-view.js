@@ -131,12 +131,25 @@ function hiddenLine(n) {
   return `<li class="ach ach--locked ach--hidden"${tip(words)}><span class="ach__medal ach__medal--sm ach__medal--off" aria-hidden="true">${statsIcon("eye-off")}</span><span class="ach__name">${n === 1 ? "1 hidden left" : `${n} hidden left`}</span><span class="visually-hidden">. ${n === 1 ? "One hidden achievement not earned yet" : `${n} hidden achievements not earned yet`}. ${words}</span></li>`;
 }
 
+/* The singles not earned yet, folded into one row, "15 to earn", that
+   opens to the list (the hidden line is last in it), so an open family
+   shows its ladders and what is earned and stays short. With none to
+   earn but the hidden, the hidden line stands alone. */
+function foldLine(waiting, hidden, UNIT) {
+  if (!waiting.length) return hidden ? hiddenLine(hidden) : "";
+  return `<li class="ach-fold"><details class="ach-fold__box">
+    <summary class="ach ach--locked ach-fold__row"><span class="ach__medal ach__medal--sm ach__medal--off" aria-hidden="true">${statsIcon("chevron-down")}</span><span class="ach__name">${waiting.length} to earn</span></summary>
+    <ul class="ach-list ach-list--in">${waiting.map((s) => singleRow(s, UNIT)).join("")}${hidden ? hiddenLine(hidden) : ""}</ul>
+  </details></li>`;
+}
+
 /* A family row, its summary the disclosure's button. The right end of
    the row (`fam__ribbon`) and the card's top right (`lad__ribbon`) are
    kept free for the ribbons to come; nothing is drawn in them. */
 function familyRow(f, open, UNIT) {
   const shown = f.singles.filter((s) => !(s.secret && !s.earned));
-  const singles = [...shown.filter((s) => s.earned).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0)), ...shown.filter((s) => !s.earned)];
+  const earnedSingles = shown.filter((s) => s.earned).sort((x, y) => (x.at < y.at ? -1 : x.at > y.at ? 1 : 0));
+  const waiting = shown.filter((s) => !s.earned);
   const hasCards = f.cards.length > 0;
   return `<details class="ach-group fam" data-family="${htmlEscape(f.id)}"${open ? " open" : ""}>
     <summary class="ach-group__row fam__row">
@@ -147,7 +160,7 @@ function familyRow(f, open, UNIT) {
     </summary>
     <div class="fam__body">
       ${hasCards ? `<ul class="lad-grid">${f.cards.map((c) => ladderCard(c, UNIT)).join("")}</ul>` : ""}
-      ${singles.length || f.hidden ? `<ul class="ach-list">${singles.map((s) => singleRow(s, UNIT)).join("")}${f.hidden ? hiddenLine(f.hidden) : ""}</ul>` : ""}
+      ${earnedSingles.length || waiting.length || f.hidden ? `<ul class="ach-list">${earnedSingles.map((s) => singleRow(s, UNIT)).join("")}${foldLine(waiting, f.hidden, UNIT)}</ul>` : ""}
     </div>
   </details>`;
 }
@@ -161,7 +174,6 @@ export function renderAchievements(els, all, profile, UNIT) {
   const earned = earnedCount(catalog, profile);
   if (els.count) els.count.innerHTML = `<strong>${earned}</strong> of ${catalog.length} earned`;
   if (els.bar) els.bar.style.width = `${catalog.length ? (earned / catalog.length) * 100 : 0}%`;
-  if (els.groups) els.groups.textContent = `${families.length} families`;
 
   /* The nearest goals; until something is earned, the first three, a
      fixed list. */

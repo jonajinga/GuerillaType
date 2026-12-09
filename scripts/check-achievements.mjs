@@ -688,10 +688,18 @@ console.log("\nS. families and ladders (phase 3; plans/achievement-families.md)"
   /* Nearest goals: one for each ladder, the largest share first. */
   const near = FM.nearestTiers(shownList(), { lifetime: { bestTestWpm: 68, sessions: 458, streakDays: 6, chars: 400000 }, daily: {}, sessions: [], achievements: [] }, 3);
   chk(near.length === 3 && new Set(near.map((n) => n.card.ladder.key)).size === 3 && near.every((n, i) => !i || near[i - 1].share >= n.share) && near.every((n) => n.share < 1), "the three nearest goals: one for each ladder, the closest share of its next tier first", near.map((n) => `${n.card.ladder.key} ${n.tier.a.id} ${n.share.toFixed(2)}`).join(" | "));
-  /* The results card's line for a tier. */
-  chk(FMT.tierLine("wpm-70", "wpm") === "Speed, 70 wpm: a new tier" && FMT.tierLine("streak-7", "wpm") === "Days in a row, 7 days: a new tier" && FMT.tierLine("wpm-70", "cps") === `Speed, ${ruleText(70, "cps")}: a new tier` && FMT.tierLine("first-session", "wpm") === "Runs, 1 run: a new tier",
-    "the results card's line for a tier: name, tier, \"a new tier\", in the reader's speed unit", [FMT.tierLine("wpm-70", "wpm"), FMT.tierLine("streak-7", "wpm"), FMT.tierLine("wpm-70", "cps")].join(" | "));
-  chk(FMT.tierLine("custom-text", "wpm") === null && FMT.tierLine("easter-fox", "wpm") === null, "a single achievement has no tier line, so it keeps its own wording");
+  /* The results card's lines: one for each ladder, at its highest tier; a single by its name; three at most, in the families' order; N counts what they leave out. */
+  const RL = FMT.runLines(["wpm-20", "wpm-30", "wpm-70", "streak-7", "first-session", "custom-text", "acc-95", "vol-1k"], "wpm");
+  const famIx = (id) => FM.FAMILIES.findIndex((f) => f.id === FM.familyOfAchievement(ALL.find((a) => a.id === id)));
+  chk(RL.lines.length === 3 && RL.lines[0].text === "Speed in a test: 70 wpm" && RL.lines[0].count === 3 && RL.lines.every((l) => !/a new tier/.test(l.text)) && RL.more >= 1 && RL.more === 8 - RL.lines.reduce((n, l) => n + l.count, 0),
+    "the card's lines: the highest tier of a ladder (70 wpm), no \"a new tier\", three at most, and N more", JSON.stringify(RL));
+  chk(FMT.runLines(["wpm-70"], "cps").lines[0].text === `Speed in a test: ${ruleText(70, "cps")}` && FMT.runLines(["custom-text"], "wpm").lines[0].text === ALL.find((a) => a.id === "custom-text").name && FMT.runLines([], "wpm").lines.length === 0,
+    "a line is in the reader's speed unit; a single keeps its name; none earned, no line");
+  const RA = FMT.runLines(["vol-1k", "streak-7", "wpm-20", "acc-95", "custom-text", "first-session"], "wpm", 99);
+  chk(RA.lines.length >= 5 && RA.more === 0, "with room, every ladder and single is a line and nothing is left out", JSON.stringify(RA.lines.map((l) => l.text)));
+  const orderIds = ["vol-1k", "streak-7", "acc-95", "wpm-20"];
+  const ordered = FMT.runLines(orderIds, "wpm", 99).lines.map((l) => l.text);
+  chk(ordered[0].startsWith("Speed") && ordered[1].startsWith("Best accuracy") && famIx("wpm-20") < famIx("acc-95") && famIx("acc-95") < famIx("streak-7") && famIx("streak-7") < famIx("vol-1k"), "the lines come in the families' order (Speed, Accuracy, Streaks, Volume)", JSON.stringify(ordered));
   function shownList() { return AM.shownTo(catFor(false), { achievements: [] }); }
 }
 
@@ -742,7 +750,7 @@ if (!B) {
   chk(two.failed === "short" && two.sessions === 0, "two keys then Escape: not saved", JSON.stringify(two));
   const real = await attempt(30, 6000);
   chk(!real.failed && real.sessions === 1, "thirty keys over six seconds then Escape: saved", JSON.stringify(real));
-  /* Phase 3: the results card's tier line is proved in S (tierLine) and in check-results-card (the first run is "Runs, 1 run: a new tier"). */
+  /* Phase 3: the results card's tier line is proved in S (runLines) and in check-results-card (the first run is "Runs, 1 run: a new tier"). */
 
   /* M. Stats draws the families of the build's catalog (phase 3, the
      owner's decisions of December 9, 2026), at a phone's width and a
@@ -781,13 +789,14 @@ if (!B) {
         icon: !!g.querySelector("summary .ach__medal svg"),
       })),
       total: (document.getElementById("achievements-count") || {}).textContent || "",
-      note: (document.getElementById("achievements-groups") || {}).textContent || "",
+      note: (document.querySelector("#achievements-all .stats-section__note") || {}).textContent || "",
+      noteEl: !!document.getElementById("achievements-groups"),
       wide: document.documentElement.scrollWidth - document.documentElement.clientWidth,
     }));
     chk(got.fams.length === 11 && got.fams.length === fams.length && got.fams.every((g, i) => g.id === fams[i].id && g.name === fams[i].name && g.count === `${fams[i].earned}/${fams[i].total}` && g.said === `${fams[i].earned} of ${fams[i].total} earned` && g.summary === "SUMMARY" && g.icon),
       `${tag}: eleven family rows, each a disclosure (details and summary) with its icon and its count as "4/15" (and in words for a screen reader)`, JSON.stringify(got.fams.slice(0, 3)));
     chk(got.fams.every((g) => !g.open), `${tag}: every family is closed until opened`, got.fams.filter((g) => g.open).map((g) => g.id).join());
-    chk(new RegExp(`of ${offered(list).length} earned$`).test(got.total.trim()) && got.note.trim() === "11 families", `${tag}: the count is the catalog's: ${got.total.trim()}, ${got.note.trim()}`);
+    chk(new RegExp(`of ${offered(list).length} earned$`).test(got.total.trim()) && got.note === "" && !got.noteEl, `${tag}: the count is the catalog's: ${got.total.trim()}; the Families heading carries no count of families (the eleven rows show it)`);
     chk(fams.reduce((n, f) => n + f.earned, 0) === Number(got.total.match(/\d+/)[0]), `${tag}: the families' earned counts add up to the page's count`, got.total);
     /* Opening a family: native disclosure; its state is the disclosure's. */
     await p.click('details[data-family="speed"] > summary');
@@ -811,10 +820,29 @@ if (!B) {
     chk(card.next === "Next: 55 wpm" && card.prog === "52/55" && card.progSaid === "52 of 55 wpm" && card.bars.length === 1 && card.bars.every((b) => b === "true"), `${tag}: the last line names the next tier and its progress "52/55", with a slim bar`, JSON.stringify([card.next, card.prog, card.progSaid]));
     chk(/^Reached .* earlier\./.test(card.earlier), `${tag}: a tier earned before dates were kept says "earlier", with no date, in its tooltip`, card.earlier);
     chk(!card.singles.some((id) => FMq.ladderOfId(id)), `${tag}: a ladder's tiers are not repeated as single rows`, card.singles.filter((id) => FMq.ladderOfId(id)).join());
+    /* An open family folds its unearned singles into one row, "N to earn", that opens to the list; earned singles stay listed. */
+    const spd = fams.find((f) => f.id === "speed");
+    const waitingIds = spd.singles.filter((x) => !x.earned && !(x.secret)).map((x) => x.a.id);
+    const fold = await p.evaluate(() => {
+      const g = document.querySelector('details[data-family="speed"]');
+      const box = g.querySelector(".ach-fold__box");
+      const rowOf = (id) => g.querySelector(`.ach[data-id="${id}"]`);
+      return {
+        label: box ? box.querySelector("summary").textContent.trim() : "", closed: box ? !box.open : null, folds: g.querySelectorAll(".ach-fold__box").length,
+        listedOutside: [...g.querySelectorAll(".fam__body > .ach-list > .ach[data-id]")].map((e) => e.dataset.id), inside: box ? [...box.querySelectorAll(".ach[data-id]")].map((e) => e.dataset.id) : [],
+        visibleBefore: box ? [...box.querySelectorAll(".ach[data-id]")].filter((e) => e.checkVisibility()).length : -1, one: !!rowOf,
+      };
+    });
+    const earnedSpd = spd.singles.filter((x) => x.earned).map((x) => x.a.id);
+    chk(fold.folds === 1 && fold.label === `${waitingIds.length} to earn` && fold.closed === true && fold.visibleBefore === 0 && fold.inside.join() === waitingIds.join(), `${tag}: Speed's ${waitingIds.length} singles not earned are one row, "${waitingIds.length} to earn", closed until opened`, JSON.stringify(fold).slice(0, 300));
+    chk(fold.listedOutside.slice().sort().join() === earnedSpd.slice().sort().join() && !fold.listedOutside.some((id) => waitingIds.includes(id)), `${tag}: the singles earned stay listed outside the fold`, JSON.stringify([fold.listedOutside, earnedSpd]));
+    await p.click('details[data-family="speed"] .ach-fold__row');
+    const foldOpen = await p.evaluate(() => { const b = document.querySelector('details[data-family="speed"] .ach-fold__box'); return { open: b.open, shown: [...b.querySelectorAll(".ach[data-id]")].filter((e) => e.checkVisibility()).length }; });
+    chk(foldOpen.open && foldOpen.shown === waitingIds.length, `${tag}: the fold opens to the list`, JSON.stringify(foldOpen));
     /* Earned and not earned in words beside every mark. */
     await p.click('details[data-family="exploration"] > summary');
     const words = await p.evaluate(() => ({
-      singles: [...document.querySelectorAll("#achievements-grid .ach")].filter((e) => !e.classList.contains("ach--hidden")).every((e) => /^(Earned|Not earned yet\.)/.test(e.getAttribute("data-tip")) && e.querySelector(".visually-hidden").textContent.includes(e.getAttribute("data-tip").split(". ")[0]) && !e.querySelector(".ach__desc, .ach__when") && e.tabIndex === 0),
+      singles: [...document.querySelectorAll("#achievements-grid .ach")].filter((e) => !e.classList.contains("ach--hidden") && !e.classList.contains("ach-fold__row")).every((e) => /^(Earned|Not earned yet\.)/.test(e.getAttribute("data-tip")) && e.querySelector(".visually-hidden").textContent.includes(e.getAttribute("data-tip").split(". ")[0]) && !e.querySelector(".ach__desc, .ach__when") && e.tabIndex === 0),
       dots: [...document.querySelectorAll("#achievements-grid .tiers--dots li")].every((li) => /: (earned|next|not earned)$/.test(li.querySelector(".visually-hidden").textContent.trim())),
       poem: (document.querySelector('.ach[data-id="kind-poem"]') || { getAttribute: () => "" }).getAttribute("data-tip"),
       text: document.getElementById("achievements-grid").textContent.includes("Not earned yet") ? [...document.querySelectorAll("#achievements-grid *")].some((e) => !e.children.length && !e.classList.contains("visually-hidden") && e.textContent.includes("Not earned yet")) : false,
@@ -836,7 +864,7 @@ if (!B) {
     /* A family left open is open on the next visit (this browser). */
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForSelector("#achievements-grid .ach-group");
-    const kept = await p.evaluate(() => [...document.querySelectorAll("#achievements-grid details[open]")].map((d) => d.dataset.family).sort().join());
+    const kept = await p.evaluate(() => [...document.querySelectorAll("#achievements-grid details[data-family][open]")].map((d) => d.dataset.family).sort().join());
     chk(kept === "exploration,special,speed", `${tag}: the families left open are open again on the next visit`, kept);
     await ctx.close();
   }
