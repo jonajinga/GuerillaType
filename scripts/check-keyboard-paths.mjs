@@ -445,19 +445,24 @@ console.log("\nK. the header's sections are disclosures");
      what is hidden); then to the search field, and on to Settings. */
   const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
   chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
+  /* Since release 372 the arrow keys move by what is seen: the card is
+     one row, so Right goes from the picture to Sign in (signed out, with
+     accounts) and on to the coin; Down from there reaches the search
+     field under the card, and Down again Settings, the first of the two
+     buttons under it. */
   if (ACCOUNTS) {
-    await p.keyboard.press("ArrowDown");
+    await p.keyboard.press("ArrowRight");
     const si = await p.evaluate(() => ({ id: document.activeElement.id, text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
-    chk(si.inPanel && si.id === "header-signin" && si.text === "Sign in", "signed out, Down goes on to Sign in, in the name's place", JSON.stringify(si));
+    chk(si.inPanel && si.id === "header-signin" && si.text === "Sign in", "signed out, Right goes on to Sign in, in the name's place", JSON.stringify(si));
   }
-  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowRight");
   const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(coin.inPanel && coin.href === "/you/pay/", "Down goes on to the coin, a link to the Pay book", JSON.stringify(coin));
+  chk(coin.inPanel && coin.href === "/you/pay/", "Right goes on to the coin, a link to the Pay book", JSON.stringify(coin));
   await p.keyboard.press("ArrowDown");
   const fld = await p.evaluate(() => document.activeElement.id);
   await p.keyboard.press("ArrowDown");
   const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(fld === "pm-search" && youRow.inPanel && youRow.id === "pm-settings-open", "then its search field, and Down moves on to Settings", JSON.stringify({ fld, ...youRow }));
+  chk(fld === "pm-search" && youRow.inPanel && youRow.id === "pm-settings-open", "Down reaches its search field, and Down again Settings", JSON.stringify({ fld, ...youRow }));
   await p.keyboard.press("End");
   const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(youEnd.inPanel && youEnd.text === "Everything in You", "End goes to its last row, Everything in You (signed out, Account beside it is not offered)", JSON.stringify(youEnd));

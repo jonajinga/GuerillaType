@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 272 new posts, one feature each, oldest first.
+-- 273 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1669,3 +1669,9 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-354' AND title = 'Quieter typing and You pages' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A menu that fits the hand', 'On a phone, the menu your picture opens is a sheet as tall as what it holds, rising from the bottom, so its rows and Close are near your thumb. It used to fill the screen. On a phone, drag the sheet down by its top to close it. Close, a press outside it, and Escape close it too. On a phone, Settings and Sound open in the sheet''s own place, with a way back, not as a second sheet on top. The menu closes with a short motion, and at once if you ask for reduced motion. In the menu, the arrow keys move by what you see: Up and Down within a column, Left and Right between columns. Left and Right also move between the columns of a section''s list in the header.', 'live', '["profiles","accessibility"]', NULL, NULL, 'release-372', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-372' AND title = 'A menu that fits the hand');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-372' AND title = 'A menu that fits the hand' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

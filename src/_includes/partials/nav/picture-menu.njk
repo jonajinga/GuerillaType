@@ -144,7 +144,7 @@
 <dialog class="pm-window" id="pm-settings" aria-labelledby="pm-settings-title" data-pm-window-of="settings">
   <div class="pm-window__top">
     <h2 class="pm-window__title" id="pm-settings-title">Settings</h2>
-    <button type="button" class="sheet__close" aria-label="Close Settings" data-pm-window-close>{% inlineSvg "x" %}</button>
+    <button type="button" class="sheet__close" aria-label="Close Settings" data-pm-window-close>{% inlineSvg "chevron-left" %}{% inlineSvg "x" %}</button>
   </div>
   <div class="pm-set">
     <p class="pm-set__label" id="pm-theme-label">{{ settingsCopy.title("theme") | safe }}</p>
@@ -166,7 +166,7 @@
 <dialog class="pm-window" id="pm-sound" aria-labelledby="pm-sound-title" data-pm-window-of="sound">
   <div class="pm-window__top">
     <h2 class="pm-window__title" id="pm-sound-title">Sound</h2>
-    <button type="button" class="sheet__close" aria-label="Close Sound" data-pm-window-close>{% inlineSvg "x" %}</button>
+    <button type="button" class="sheet__close" aria-label="Close Sound" data-pm-window-close>{% inlineSvg "chevron-left" %}{% inlineSvg "x" %}</button>
   </div>
   <div class="pm-set pm-lines">
     {#- Every sound on or off and on again as it was (util/sound-switch.js;

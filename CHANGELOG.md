@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 372: A menu that fits the hand (2026-12-09)
+
+The second release of the menu overhaul (plans/menu-overhaul.md).
+
+- On a phone your picture's menu is a sheet as tall as its content (`navigation.css`: `inset:auto 0 0 0`, a height of its own, a cap just under the screen's top, round top corners, a grabber drawn by `.pm__top::before`). It was the whole screen since November 29, 2026.
+- `picture-menu.js`: `dismissPictureMenu()` plays `pm-out` or `pm-sheet-out` for 160 ms and then closes; Escape, a press outside, Close and your picture use it, a followed link and the search still close at once, and reduced motion closes at once. The top strip takes a drag: the sheet follows the pointer, closes past a third of its height or on a flick, and settles back otherwise.
+- Settings and Sound on a phone (`picture-menu-windows.js`): the window is moved inside the menu and opened with `show()`, the menu's rows hidden by `[data-view]`; its Close becomes "Back to the menu" with a chevron; Escape goes back, then closes the menu. One modal dialog where there were two. From 768 px nothing changes.
+- Arrow keys by geometry in the menu (Up, Down, Left, Right, Home, End), and Left and Right between the columns of a header panel (`nav.js`).
+- Gates changed with it: `check-picture-menu` C (arrow keys, the closing motion, reduced motion) and G (the sheet's fit, Settings and Sound in place, the drag, Close, the sheet held sideways).
+
 ## Release 371: Your menu begins with you (2026-12-09)
 
 The first release of the menu overhaul (plans/menu-overhaul.md; the design board is notes/boards/menu-overhaul.html), approved on December 9, 2026 with every earlier menu decision open.
