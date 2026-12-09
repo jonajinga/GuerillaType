@@ -468,10 +468,10 @@ a.pm-card__coins{min-height:44px;min-width:44px;justify-content:flex-end}
 /* The Field Post (release 227, accounts only): one row over the groups,
    the count at its right; the groups' line stays under it. */
 .pm-post{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
-/* What has arrived, and the foot, are two columns as the groups are
-   (release 371); a row alone in the foot takes the whole width. */
-.pm-post,.pm-foot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
-.pm-foot__wide,html:not([data-signed-in]) .pm-foot > :first-child{grid-column:1 / -1}
+/* What has arrived is two columns, as the groups are (release 371).
+   The foot's rows are each as wide as the menu, so the chevron of
+   Everything in You is at the menu's right edge in every state. */
+.pm-post{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
 .pm-group{min-width:0}
 /* Gear, the third group with accounts, spans both columns, its rows two by two. */
 .pm-groups--3 > .pm-group:nth-child(3){grid-column:1 / -1}

@@ -18,7 +18,7 @@
     the groups Progress, People and Gear, read from You's data
     (src/_data/navigation.js, `panel` and `at`), each row a Lucide icon
     and a name; and a last row, Everything in You, to You's page, which
-    keeps every link, with Account beside it for someone signed in.
+    keeps every link, with Account under it for someone signed in.
     Where the phone's bar is not shown (a phone held sideways), the
     sections come first, as the phone menu had them.
 
@@ -130,11 +130,13 @@
     <li><a class="pm-row pm-row--last" href="{{ pm.last.href }}"{% if page.url == pm.last.href %} aria-current="page"{% endif %}><span class="pm-row__label">{{ pm.last.label }}</span>{% inlineSvg "chevron-right" %}</a></li>
     {%- if pm.account %}
     {#- Account, for someone signed in (release 371): where a person signs
-        out, three presses away until then. -#}
+        out, three presses away until then. A row of its own under
+        Everything in You, whose chevron then sits at the menu's right
+        edge whether or not Account shows. -#}
     <li data-signed-in-only><a class="pm-row" href="{{ pm.account.href }}"{% if page.url == pm.account.href %} aria-current="page"{% endif %}>{% inlineSvg pm.account.icon %}<span class="pm-row__label">{{ pm.account.label }}</span></a></li>
     {%- endif %}
     {#- Shown only while the browser offers to install the site (pwa.js). -#}
-    <li class="pm-foot__wide"><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
+    <li><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
   </ul>
   </div>
 </dialog>

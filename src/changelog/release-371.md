@@ -9,6 +9,6 @@ labels: [profiles, accessibility]
 - Better: Stats, Personal bests, and Achievements are together under Progress, and Dispatches moved up beside them, to the top of the list.
 {% if site.accounts.enabled -%}
 - Better: Signed out, Sign in is at the top of the menu, where your codename stands once you are in. It was the last row.
-- New: Signed in, Account is in the menu, beside Everything in You.
+- New: Signed in, Account is in the menu, under Everything in You.
 - Fixed: Signed out, the menu no longer offers the Field Post or Friends, which need an account.
 {% endif -%}
