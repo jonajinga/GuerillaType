@@ -107,7 +107,7 @@ function rules(where, step, entries, { depth = true, kinds = cat.kinds } = {}) {
       chk(!why, "Wall", `${where}: ${e.id} on ${e.room} ${e.wall} k${e.k}: ${why}`);
       continue;
     }
-    why = occ.whyNotHung(t, { room: e.room, side: e.wall, k: e.k, z: e.z });
+    why = occ.whyNotHung(t, { room: e.room, side: e.wall, k: e.k, z: e.z }) || ([0, 1, 2, 3].some((v) => L.shownIn(e, v, grid)) ? "" : "on a wall no view draws standing");
     chk(!why, "Wall", `${where}: ${e.id} on ${e.room} ${e.wall} k${e.k} z${e.z}: ${why}`);
     if (!why) occ.hang(e.id, t, { room: e.room, side: e.wall, k: e.k, z: e.z });
   }

@@ -165,7 +165,11 @@ export function arrange(cat, grid, list = []) {
       }
       return "";
     }
-    if (kind === "wall") return occ.whyNotHung(t, { room: e.room, side: e.wall, k: e.k, z: e.z }, e.id);
+    if (kind === "wall") {
+      const why = occ.whyNotHung(t, { room: e.room, side: e.wall, k: e.k, z: e.z }, e.id);
+      /* a wall no view draws standing (one between two rooms, low from both) holds nothing: hung there, it never showed */
+      return why || ([0, 1, 2, 3].some((v) => shownIn(e, v, grid)) ? "" : "no wall there");
+    }
     if (t.turns === false && (e.r || 0)) return "it does not turn";
     if (t.pair && !pairSpots(cat, e.id, at.get(t.pair)).some((q) => sameSpot(q, e))) return "not against its pair";
     /* a hanging light stands over the floor only where the house hung it so (the tent) */

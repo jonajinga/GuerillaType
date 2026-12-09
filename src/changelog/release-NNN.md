@@ -11,6 +11,7 @@ labels: [profiles]
 - Fixed: The library ladder leans on the bookcase and moves with it.
 - Fixed: A hanging lantern hangs on a wall, or in the Tent from the ridge, and no longer floats just above the floor.
 - Fixed: A light on a wall stays on the wall and clear of the things hung beside it.
+- Fixed: Your picture and the month's calendar hang on a wall you can see, never on the low wall between two rooms.
 - Fixed: A pet's bed keeps to its own squares, so it no longer lies over the thing beside it.
 - Fixed: A thing in front is always drawn in front of a thing behind it.
 - Fixed: When you turn the room, the gorilla still looks the way it was going.
