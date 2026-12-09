@@ -23,6 +23,14 @@
       achievements shows the rack, its count, the ribbon in each family
       row held, what is worn in rows of three, names on one line, and
       Choose changes the order and what is worn, and keeps it.
+   I. In a browser, the You page (the board "Ribbons on You", decided
+      December 9, 2026): a newcomer has no rack; with achievements the
+      ribbons worn sit under the codename at wear size, in rows of
+      three, as one link to the Ribbons section named for each of them;
+      what is taken off on Achievements leaves the rack, and with none
+      worn it is gone; the family ribbons are kept in this browser, so a
+      second visit loads no catalog; and the room the rack took is held
+      before the first paint.
 
    Usage: node scripts/check-ribbons.mjs
           BASE_URL=http://127.0.0.1:PORT node scripts/check-ribbons.mjs */
@@ -130,6 +138,11 @@ console.log("\nE. the drawing");
     chk(caps === n, `speed with ${n} devices draws ${n} keycaps`, String(caps));
   }
   chk(/>2026<\/text>/.test(ART.ribbonSvg("y2026", 3)) && !/#B39238/.test(ART.ribbonSvg("y2026", 3)), "a campaign shows its year and carries no device");
+  chk(!/<text/.test(ART.ribbonSvg("y2026", 0, { wear: true })) && /#A27A0C/.test(ART.ribbonSvg("y2026", 0, { wear: true })), "at wear size a campaign keeps its brass plate and leaves its year to the words beside it");
+  {
+    const rack = ART.rackHtml([{ id: "speed", family: "Speed", devices: 2 }, { id: "y2026", year: 2026, devices: 0 }], { wear: true });
+    chk(/class="rib-rack rib-rack--wear" role="img" tabindex="0"/.test(rack) && /aria-label="Ribbons worn: Speed, 2 devices; 2026 campaign"/.test(rack) && (rack.match(/tabindex/g) || []).length === 1 && !/<text/.test(rack), "a rack at wear size is one stop, named for every ribbon in it, with no year drawn", rack.slice(0, 200));
+  }
   chk(ART.ribbonSvg("medal") === "", "an unknown id draws nothing");
   const emoji = /\p{Extended_Pictographic}/u;
   const files = ["src/assets/js/honors/ribbon-art.js", "src/assets/js/honors/ribbons-view.js", "src/assets/js/engine/ribbons.js", "src/assets/css/partials/pages/honors.css"];
@@ -238,6 +251,71 @@ if (!B) {
     const again = await p.evaluate(() => [...document.querySelectorAll("#achievements-worn-rack .rib-rack__item svg")].map((s) => s.dataset.rib).join());
     chk(again === "streaks,speed", `${width} px: and stays after a reload`, again);
     chk(errors.length === 0, `${width} px: no error`, errors.join(" | "));
+    await ctx.close();
+  }
+
+  console.log("\nI. in a browser: the You page");
+  for (const width of [390, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    await p.goto(B + "/menu/you/", { waitUntil: "networkidle" });
+    await p.waitForTimeout(300);
+    const fresh = await p.evaluate(() => { const r = document.querySelector("[data-you-rack]"); return { hidden: !r || r.hidden, room: document.querySelector("[data-you-rack-room]").hidden }; });
+    chk(fresh.hidden && fresh.room, `${width} px: a newcomer's You page has no rack and holds no room`, JSON.stringify(fresh));
+    await p.evaluate(async (prof) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => Object.assign(x, prof, { preferences: { ...(x.preferences || {}), picture: "m:head:grin:teal" } })); }, seed);
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
+    const got = await p.evaluate(() => {
+      const r = document.querySelector("[data-you-rack]");
+      const svgs = [...r.querySelectorAll("svg")];
+      const box = r.getBoundingClientRect();
+      const rows = new Set(svgs.map((s) => Math.round(s.getBoundingClientRect().top))).size;
+      const head = document.querySelector("[data-you-head]");
+      return {
+        ids: svgs.map((s) => s.dataset.rib).join(), devices: svgs.map((s) => s.dataset.devices).join(),
+        w: Math.round(svgs[0].getBoundingClientRect().width * 10) / 10, h: Math.round(svgs[0].getBoundingClientRect().height * 10) / 10,
+        rows, href: r.getAttribute("href"), tag: r.tagName, name: r.getAttribute("aria-label") || "",
+        links: r.querySelectorAll("a, button, [tabindex]").length, text: /<text/.test(r.innerHTML),
+        tall: box.height >= 44, inHead: head.contains(r) && !!(head.querySelector("[data-you-sub]").compareDocumentPosition(r) & 4),
+        tip: (r.querySelector(".you-rack__rib") || { dataset: {} }).dataset.tip || "",
+        kept: localStorage.getItem("tt:you-rack"),
+        cache: Object.keys(localStorage).some((k) => k.startsWith("tt:ribbon-rack:")),
+      };
+    });
+    chk(got.ids === "speed,streaks,volume" && got.devices.split(",")[0] === "2", `${width} px: the ribbons worn, in the order in force, with their devices`, JSON.stringify(got));
+    chk(got.w === 36 && got.h === 13.5 && got.rows === 1 && !got.text, `${width} px: at wear size, 36 by 13.5 px, three to a row, no year drawn`, JSON.stringify(got));
+    chk(got.tag === "A" && got.href === "/stats/#achievements-ribbons" && got.links === 0 && got.tall, `${width} px: the whole rack is one 44 px link to the Ribbons section`, JSON.stringify(got));
+    chk(/^Ribbons worn: Speed, 2 devices; /.test(got.name) && got.tip === "Speed, 2 devices", `${width} px: the link is named for each ribbon, and each has its tooltip`, got.name);
+    chk(got.inHead, `${width} px: under the codename and its line`, JSON.stringify(got));
+    chk(got.kept === "1" && got.cache, `${width} px: the rows and the family ribbons are kept for the next visit`, JSON.stringify(got));
+    /* A second visit: no catalog. */
+    const asked = [];
+    p.on("request", (r) => { if (/engine\/achievements\.js/.test(r.url())) asked.push(r.url()); });
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
+    chk(asked.length === 0, `${width} px: a second visit loads no achievement catalog`, asked.join(" "));
+    /* The room before the first paint: with the head's script held back,
+       the room the rack took last time is there. */
+    await p.route(/pages\/you-head\.js/, (r) => r.abort());
+    await p.reload({ waitUntil: "load" });
+    const room = await p.evaluate(() => { const r = document.querySelector("[data-you-rack-room]"); return { shown: !r.hidden, rows: r.dataset.rows, h: Math.round(r.getBoundingClientRect().height) }; });
+    chk(room.shown && room.rows === "1" && room.h === 44, `${width} px: before the head is drawn, the rack's room is held`, JSON.stringify(room));
+    await p.unroute(/pages\/you-head\.js/);
+    /* Take Volume off on Achievements: it leaves the rack. Then all. */
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), honors: { order: null, mine: [], off: ["volume"] } }; return x; }); });
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
+    const less = await p.evaluate(() => [...document.querySelectorAll("[data-you-rack] svg")].map((s) => s.dataset.rib).join());
+    chk(less === "speed,streaks", `${width} px: a ribbon taken off leaves the rack`, less);
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences.honors = { order: null, mine: [], off: ["speed", "streaks", "volume", "y2026"] }; return x; }); });
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForTimeout(500);
+    const none = await p.evaluate(() => ({ rack: document.querySelector("[data-you-rack]").hidden, room: document.querySelector("[data-you-rack-room]").hidden, text: document.querySelector("[data-you-rack]").textContent, kept: localStorage.getItem("tt:you-rack") }));
+    chk(none.rack && none.room && none.text === "" && none.kept === "0", `${width} px: with none worn, no rack and no room`, JSON.stringify(none));
+    chk(errors.length === 0, `${width} px: no error on You`, errors.join(" | "));
     await ctx.close();
   }
   await browser.close();

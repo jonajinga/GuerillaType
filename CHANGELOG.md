@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 367: Ribbons on You (2026-12-09)
+
+The board "Ribbons on You" (notes/screens-ribbons-on-you/), decided December 9, 2026 by the coordinating session under the owner's standing permission: the rack is one link, no year at wear size, the profile's rack at wear size with no panel, and the Dress switch to the Ribbons section in phase 2.
+
+- You (`partials/you/header.njk`, `pages/you-head.js`, new `honors/you-rack.js`): the ribbons worn sit under the codename and its line, up to twelve at wear size (36 by 13.5 px) in rows of three, a short last row centered. The whole rack is one link to `/stats/#achievements-ribbons`, named for every ribbon ("Ribbons worn: Speed, 2 devices; …"); each ribbon has its own tooltip under the pointer, focus shows one naming them all, and a tap follows the link. Hidden with none worn, so a newcomer's page is unchanged.
+- No catalog on You: new `honors/rack-cache.js` keeps each profile's family ribbons and devices in this browser (`tt:ribbon-rack:<id>`, out of date once the achievement count changes), written by the Achievements page whenever it draws and by You when it is out of date, which then loads the catalog once. Campaigns come from the profile (`ribbons-held.js`, new `campaignsFor`). Rarest first reads the count the Achievements page or a profile last brought (`tt:ribbon-rarity`), else the site's order; You asks the account service nothing.
+- The rack's room is held before the first paint: `tt:you-rack` keeps the rows it last took, and the head's early script shows a spacer that tall, so the coins under it do not move.
+- At wear size a campaign ribbon keeps its brass plate without the year (`ribbonSvg(…, { wear: true })`), which was 4 px tall and the calm gate's one tiny text; the tooltip gives it.
+- A public page (`u.njk`, `u-boot.js`): the rack at wear size with no panel, one keyboard stop named for every ribbon (`rackHtml(…, { wear: true })`), each ribbon's tooltip under the pointer or a tap.
+- Checks: check-ribbons E (no year at wear size, one stop at wear size) and I (You: no rack for a newcomer, order and devices, wear size, one 44 px link, tooltips, kept rows and cache, no catalog on a second visit, room held before the head is drawn, a ribbon taken off leaves, none worn means none). Calm measures You seeded with twelve ribbons (`menu-you-ribbons`, seed `ribbons`); its menu checks leave seeded pages out, as a second look at a page and not another menu.
+
 ## Release 364: Talk with the founder (2026-12-09)
 
 Phase L2 of plans/live-help.md, in the build with accounts only. The founder (the word on the site, never "owner") can chat live with visitors while the desk's Chat place is open.

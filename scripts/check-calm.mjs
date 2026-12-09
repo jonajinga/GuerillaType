@@ -575,8 +575,8 @@ console.log("\nF. the menus");
 {
   /* Every menu page measured at 390, where it may scroll (standard 11
      since release 125): its height is its ceiling's to hold. */
-  const menus = tasks.filter((t) => t.m && !t.state && t.size === "390" && MENU_PAGE.test(t.url));
-  const menuPages = PAGES.filter((p) => p.builds.includes(BUILD) && MENU_PAGE.test(p.url));
+  const menus = tasks.filter((t) => t.m && !t.state && !t.seed && t.size === "390" && MENU_PAGE.test(t.url));
+  const menuPages = PAGES.filter((p) => p.builds.includes(BUILD) && !p.seed && MENU_PAGE.test(p.url));
   if (!ONLY || menus.length) chk(menus.length === menuPages.length && menus.length > 0, `every menu page is measured at 390, and may scroll (${menus.length} measured: ${menus.map((t) => `${t.url} ${t.m.screens}`).join(", ")} screens)`, menuPages.filter((p) => !menus.some((t) => t.url === p.url)).map((p) => p.url).join(" "));
   /* The list of Settings' groups fits one phone screen (release 128). */
   const one = tasks.filter((t) => t.m && !t.state && t.size === "390" && ONE_SCREEN_PAGE.test(t.url));
@@ -592,7 +592,9 @@ console.log("\nF. the menus");
   const all = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
   const far = all.filter((i) => !(presses.get(i.href) <= MAX_PRESSES));
   chk(far.length === 0 && all.length > 30, `nothing in the navigation is more than ${MAX_PRESSES} presses from the bar (${all.length} links, the farthest ${Math.max(...presses.values())})`, far.map((i) => i.href).join(" "));
-  const measured = PAGES.filter((p) => p.builds.includes(BUILD)).map((p) => p.url).filter((u) => MENU_PAGE.test(u));
+  /* A seeded page is a second look at a page with something in it
+     (menu-you-ribbons), not another menu page. */
+  const measured = PAGES.filter((p) => p.builds.includes(BUILD) && !p.seed).map((p) => p.url).filter((u) => MENU_PAGE.test(u));
   chk(!("groupPages" in nav) && JSON.stringify(measured.sort()) === JSON.stringify(nav.sectionPages.map((s) => s.page.href).sort()),
     `the menu pages measured are the section pages, and no group page (${measured.length})`, measured.join(" "));
 }

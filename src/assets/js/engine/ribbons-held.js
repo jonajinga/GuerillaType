@@ -30,9 +30,16 @@ import { monthsMet, yearsPracticed, yearKey } from "./periodic.js";
 export function ribbonsFor(catalog, profile, now = new Date()) {
   const p = profile || {};
   const families = familyRibbons(catalog, p.achievements || [], p.achievementDates || {});
-  const years = yearsPracticed(p).map((y) => ({ year: Number(y), months: monthsMet(p, y).length }));
-  const campaigns = campaignRibbons(years, Number(yearKey(now)));
+  const campaigns = campaignsFor(p, now);
   return { families, campaigns, held: [...families, ...campaigns].filter((r) => r.held) };
+}
+
+/* The campaign ribbons alone, which need no catalog: the You page draws
+   them from the profile as it stands (honors/you-rack.js). */
+export function campaignsFor(profile, now = new Date()) {
+  const p = profile || {};
+  const years = yearsPracticed(p).map((y) => ({ year: Number(y), months: monthsMet(p, y).length }));
+  return campaignRibbons(years, Number(yearKey(now)));
 }
 
 export function withRibbons(summary, profile, catalog, now = new Date()) {
