@@ -290,7 +290,8 @@ function layoutOf() {
     const id = wall[m % wall.length], t = cat.things[id], r = g.rooms[tries2 % g.rooms.length], side = ["N", "W"][tries2 % 2];
     for (let k = 0; k < 20; k++) {
       const s = { room: r.id, wall: side, side, k, z: 1.1 };
-      if (oc.canHang(t, s)) { const key = `${id}#${out.length}`; oc.hang(key, t, s); out.push({ key, id, room: r.id, wall: side, k, z: 1.1 }); m++; break; }
+      /* on a wall the view draws standing, so every thing is drawn (layout.js shownIn: a wall between two rooms is low) */
+      if (oc.canHang(t, s) && L.shownIn({ room: r.id, wall: side, k }, VIEW, g)) { const key = `${id}#${out.length}`; oc.hang(key, t, s); out.push({ key, id, room: r.id, wall: side, k, z: 1.1 }); m++; break; }
     }
   }
   const main = g.rooms[0], j = Math.floor(main.ny / 2);
