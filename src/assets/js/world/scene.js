@@ -28,6 +28,9 @@ import { makeGorilla, createGait, stepGait, restGait, sitGait } from "./gorilla.
 const THROUGH = 0.35;
 /* the camera on a room: the closest it comes (pixels a unit), and how fast it catches up with the gorilla (a second) */
 const S_MAX = 72, FOLLOW = 5;
+/* In a window a chosen room may be drawn this much larger than the cap on the whole house: on a wide screen the whole house
+   already meets the cap, so without it a room would show the same picture as the house. */
+const ROOM_ZOOM = 1.5;
 const now = () => performance.now();
 const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r; });
 const getJson = (url) => get(url).then((r) => r.json());
@@ -124,7 +127,7 @@ export function framing({ grid, step, view, box, camera, walker, dpr = null, cov
   const f0 = houseFrame(step, view, BAKE_S);
   let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
   const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
-  if (cover) { const tg = rf0 || f0; fit = Math.min(Math.max(box[0] / tg[2], box[1] / tg[3]), (maxS || S_MAX) / BAKE_S); } else if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
+  if (cover) { const tg = rf0 || f0; fit = Math.min(Math.max(box[0] / tg[2], box[1] / tg[3]), (maxS || S_MAX) * (rf0 ? ROOM_ZOOM : 1) / BAKE_S); } else if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
   const S = scale || Math.round(BAKE_S * fit * 100) / 100, frame = houseFrame(step, view, S);
   const { vw, vh, camMin, camMax } = geometry(frame, box, { cover, rf0 });
   const ratio = dpr == null ? backingRatio([vw, vh]) : dpr;

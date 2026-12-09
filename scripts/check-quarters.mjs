@@ -1371,7 +1371,7 @@ if (B && built) {
     const ROOM = "[data-quarters-room] .qworld";
     /* the room is up: every picture painted (data-world-drawn), and no reframe's moving copy over it */
     const roomUp = (p, ms = 20000) => p.waitForFunction(() => { const e = document.querySelector("[data-quarters-room] .qworld"), c = e && e.querySelector("canvas"); return !!(c && e.dataset.worldDrawn != null && c.style.visibility !== "hidden" && e.querySelectorAll("canvas").length === 1); }, null, { timeout: ms }).catch(() => {});
-    const active = (p) => p.evaluate(() => { const a = document.activeElement; if (!a) return ""; if (a.classList.contains("qworld")) return "room-canvas"; if (a.id === "quarters-more") return "more"; return a.dataset.quartersTurn ? `turn:${a.dataset.quartersTurn}` : a.hasAttribute("data-quarters-out") ? "out" : a.hasAttribute("data-quarters-room-btn") ? "room" : a.hasAttribute("data-world-arrange") ? "arrange" : a.hasAttribute("data-quarters-spots-toggle") ? "spots" : a.dataset.place ? `row:${a.dataset.place}` : a.tagName.toLowerCase(); });
+    const active = (p) => p.evaluate(() => { const a = document.activeElement; if (!a) return ""; if (a.classList.contains("qworld")) return "room-canvas"; if (a.id === "quarters-more") return "more"; if (a.hasAttribute("data-opens") && a.classList.contains("qbar__help")) return "help"; return a.dataset.quartersTurn ? `turn:${a.dataset.quartersTurn}` : a.hasAttribute("data-quarters-out") ? "out" : a.hasAttribute("data-quarters-room-btn") ? "room" : a.hasAttribute("data-world-arrange") ? "arrange" : a.hasAttribute("data-quarters-spots-toggle") ? "spots" : a.dataset.place ? `row:${a.dataset.place}` : a.tagName.toLowerCase(); });
     /* the canvas's picture, as a short signature of its size and a grid of its pixels */
     const pic = (p) => p.evaluate(() => {
       const c = document.querySelector("[data-quarters-room] .qworld canvas");
@@ -1393,13 +1393,13 @@ if (B && built) {
       await roomUp(p);
       const one = await p.evaluate(() => ({ canvas: document.querySelectorAll("[data-quarters-room] .qworld canvas").length, stops: document.querySelectorAll('[data-quarters-room] [tabindex="0"]').length, grid: document.querySelectorAll("svg[data-quarters-grid]").length, spots: document.querySelectorAll("[data-quarters-spots] .qspot").length, label: (document.querySelector("[data-quarters-room] .qworld") || { getAttribute: () => "" }).getAttribute("aria-label") }));
       chk(one.canvas === 1 && one.stops === 1 && !one.grid && !one.spots && /^Inside the /.test(one.label || ""), `${where}: the room is on its canvas, one Tab stop, named, with no grid and no spots`, JSON.stringify(one));
-      /* Tab order: the room, then Step outside, then More (the turns, Arrange and the rest are rows of More); Hide spots is not shown inside */
+      /* Tab order: the room, then Step outside, Help, then More (the turns, Arrange and the rest are rows of More); Hide spots is not shown inside */
       await p.focus(ROOM);
       const order = [];
-      for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
-      chk(JSON.stringify(order) === JSON.stringify(["out", "more"]), `${where}: Tab runs from the room to Step outside and More`, order.join());
+      for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
+      chk(JSON.stringify(order) === JSON.stringify(["out", "help", "more"]), `${where}: Tab runs from the room to Step outside, Help and More`, order.join());
       chk(await p.locator("[data-quarters-spots-toggle]").isHidden(), `${where}: Hide spots is not shown inside, where there are no spots`);
-      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
+      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
       chk((await active(p)) === "room-canvas", `${where}: and Shift+Tab goes back to the room`, await active(p));
       /* the arrow keys walk, and the room says where the gorilla is */
       let heard = "";

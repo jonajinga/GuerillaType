@@ -52,7 +52,7 @@ const PAGES = [
   ["menu-learn", "/menu/learn/"],
   ["menu-play", "/menu/play/"],
   ["you", "/menu/you/"],
-  ["quarters", "/you/quarters/"],
+  /* Your quarters is the whole window (layouts/world.njk, plans/world-town.md, section 5): it has no page column to align. */
   ["depot", "/you/depot/"],
   ["guide", "/guide/"],
   ["changelog", "/changelog/"],
