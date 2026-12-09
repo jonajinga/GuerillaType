@@ -15,6 +15,7 @@ import * as openDuels from "./social/open-duels.js";
 import * as discover from "./social/discover.js";
 import * as rating from "./lb/rating.js";
 import * as honors from "./lb/honors.js";
+import * as ribbons from "./profile/ribbons.js";
 import * as improved from "./lb/improved.js";
 import * as hour from "./lb/hour.js";
 import * as leagues from "./lb/leagues.js";
@@ -193,6 +194,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/rating") return rating.board(request, env, ctx);
   if (m === "GET" && pathname === "/rating/me") return rating.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/rating/public") return rating.setPublic(request, env, ctx);
+  // How rare each ribbon is (ribbons and devices). See src/profile/ribbons.ts.
+  if (m === "GET" && pathname === "/ribbons/rarity") return ribbons.rarity(request, env);
   // Season honors (release 270). See src/lb/honors.ts.
   if (m === "GET" && pathname === "/honors/me") return honors.mine(request, env, ctx);
   if (m === "PUT" && pathname === "/honors/public") return honors.setPublic(request, env, ctx);

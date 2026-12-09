@@ -70,6 +70,19 @@ export function summaryFor(profileId, now = new Date()) {
   const p = getProfiles().find((x) => x && x.id === profileId);
   return p ? withQuarters(buildSummary(p, now), p) : null;
 }
+/* The summary with the ribbons worn (engine/ribbons-held.js), which
+   needs the achievement catalog, so it is loaded only here, when a
+   summary is sent, and only while Show my achievements is on. Should it
+   fail to load, the page goes without ribbons rather than not at all. */
+async function summaryToSend(profileId, now = new Date()) {
+  const s = summaryFor(profileId, now);
+  if (!s || !s.show || !s.show.achievements) return s;
+  try {
+    const p = getProfiles().find((x) => x && x.id === profileId);
+    const [{ withRibbons }, { ACHIEVEMENTS, shownTo }] = await Promise.all([import("../engine/ribbons-held.js"), import("../engine/achievements.js")]);
+    return withRibbons(s, p, shownTo(ACHIEVEMENTS, p), now);
+  } catch { return s; }
+}
 
 /* Send the summary when it has changed. Resolves to "sent", "same",
    "missing" (no such profile here), "off", or "failed". Never throws:
@@ -85,7 +98,7 @@ export async function publishIfChanged(user, { force = false } = {}) {
   if (!s || !s.user || s.user.id !== user.id) return "off";
   const st = readPublic(user.id);
   if (!st || !st.on || !st.profileId) return "off";
-  const summary = summaryFor(st.profileId);
+  const summary = await summaryToSend(st.profileId);
   if (!summary) return "missing";
   const json = JSON.stringify(summary);
   if (!force && json === st.sent) return "same";
@@ -120,7 +133,7 @@ export async function publishIfChanged(user, { force = false } = {}) {
    while the page is still up, would be the one lie this card cannot
    tell. They throw what the API threw, for the card to explain. */
 export async function turnOn(user, profileId) {
-  const summary = summaryFor(profileId);
+  const summary = await summaryToSend(profileId);
   if (!summary) throw new Error("That profile is not in this browser.");
   const res = await putMyPublic(profileId, summary);
   writePublic({ account: user.id, on: true, profileId, sent: JSON.stringify(summary), at: Date.now() });
@@ -167,7 +180,7 @@ async function startOnce(user, server) {
        nothing is published by default until it can. */
     if (!st || st.public || st.off || typeof st.off !== "boolean") { if (st) adoptServerState(user, st); return st; }
     const profileId = getActiveId();
-    const summary = profileId ? summaryFor(profileId) : null;
+    const summary = profileId ? await summaryToSend(profileId) : null;
     if (!summary) return st;
     const s = readSession();
     if (!s || !s.user || s.user.id !== user.id) return null;
