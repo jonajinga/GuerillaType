@@ -691,8 +691,8 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(r.rows[0].near && r.rows[0].name === "Type 15 minutes" && r.rows.slice(0, 3).every((x) => x.near), "the close ones come first, nearest first", JSON.stringify(r.rows.map(say)));
   chk(fin.length === 1 && fin[0] === r.rows[0] && fin[0].finish.text === "Take a 1-minute test" && fin[0].finish.href === "/practice/?mode=time&duration=60", "exactly one finishing link, on the nearest done", JSON.stringify(fin));
   const one = (t, n, count, more, played = []) => rowsOf([mission("weekly", [task(t, n, count - 1, more)], { played })], [mission("weekly", [task(t, n, count, more)], { played })]).rows[0];
-  chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the test is the minutes left, to the second (release 355)", JSON.stringify(one("minutes", 15, 13).finish));
-  /* Release 355 (the owner, December 9, 2026): the test is exactly the time still needed, not the next length the site offers. */
+  chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the test is the minutes left, to the second (release 357)", JSON.stringify(one("minutes", 15, 13).finish));
+  /* Release 357 (the owner, December 9, 2026): the test is exactly the time still needed, not the next length the site offers. */
   chk(one("minutes", 15, 12).finish.text === "Take a 3-minute test" && one("minutes", 15, 12).finish.href === "/practice/?mode=time&duration=180" && one("minutes", 15, 14).finish.text === "Take a 1-minute test", "exact whole minutes: three minutes left is a 3-minute test, not a 5-minute one; one left is a 1-minute test", JSON.stringify(one("minutes", 15, 12).finish));
   chk(one("minutes", 300, 297).finish.text === "Take a 3-minute test" && one("minutes", 300, 296).finish.text === "Take a 4-minute test" && one("minutes", 300, 295).finish.text === "Take a 5-minute test" && one("minutes", 300, 295).finish.href === "/practice/?mode=time&duration=300", "four minutes left is a 4-minute test, which the site does not offer as a preset", JSON.stringify(one("minutes", 300, 296).finish));
   const frac = (left) => one("minutes", 15, 15 - left).finish;
@@ -1217,7 +1217,7 @@ if (B && built) {
     const opened = await p.evaluate(() => { const on = (sel) => [...document.querySelectorAll(sel)].find((b) => b.getAttribute("aria-checked") === "true"); const d = on("[data-duration]"); return { url: location.pathname + location.search, duration: d && d.dataset.duration, mode: document.getElementById("tt-mode-bar").dataset.mode }; });
     chk(opened.url === "/practice/?mode=time&duration=60" && opened.duration === "60" && opened.mode === "time", "the link opens a one-minute timed test", JSON.stringify(opened));
     chk(await settingsOf() === settingsBefore, "and changes none of the saved settings");
-    /* Release 355: the address names the exact seconds still needed, which the test page takes as they are (a custom length), for this visit only. */
+    /* Release 357: the address names the exact seconds still needed, which the test page takes as they are (a custom length), for this visit only. */
     for (const [secs, said] of [[180, "3-minute"], [160, "2-minute 40-second"], [45, "45-second"], [R.MIN_SECONDS, `${R.MIN_SECONDS}-second`]]) {
       chk(M.testLengthWords(secs) === said, `${secs} seconds is said as a ${said} test`);
       await p.goto(B + `/practice/?mode=time&duration=${secs}`, { waitUntil: "networkidle" });
