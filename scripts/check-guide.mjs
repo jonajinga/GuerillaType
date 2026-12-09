@@ -233,7 +233,7 @@ const ANSWER = {
   ],
 };
 
-const FOUNDER = { name: "Trail Boss", picture: "m:whole:calm:olive" };
+const FOUNDER = { name: "Trail Boss", picture: "m:head:calm:gold" };
 
 async function open(path, { width = 1440, height = 900, ready = true, reduced = false, init = null, founder = null, live = null } = {}) {
   const ctx = await browser.newContext({ viewport: { width, height }, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference" });
@@ -247,7 +247,7 @@ async function open(path, { width = 1440, height = 900, ready = true, reduced = 
     let body = null;
     try { body = req.postData() ? JSON.parse(req.postData()) : null; } catch {}
     asked.push({ method: req.method(), path: u.pathname, body, cookie: !!(await req.allHeaders()).cookie, at: Date.now() });
-    if (u.pathname === "/help/presence") return send(200, { guide: ready, founder: typeof founder === "function" ? founder() : founder });
+    if (u.pathname === "/help/presence") return send(200, { guide: typeof ready === "function" ? ready() : ready, founder: typeof founder === "function" ? founder() : founder });
     if (u.pathname === "/help/chat/start") {
       if (!live || !live.here()) return send(409, { error: "founder_away", message: "The founder is not here now. Send your question to the inbox instead." });
       live.started.push(body);
@@ -339,9 +339,19 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 }
 
 {
-  /* While the guide cannot answer, the panel says so, and the button
-     hides itself for the tab. */
-  const { ctx, p, asked } = await open("/guide/", { ready: false });
+  /* While the guide cannot answer and the founder is away, the button
+     hides itself once the page's read says so (L2); a panel opened just
+     before says the guide is not ready, and the button hides for the tab. */
+  {
+    const { ctx, p } = await open("/library/", { ready: false });
+    await p.waitForTimeout(5500);
+    chk(!(await shown(p)), "the read once the page is idle saying guide: false, founder away: the button hides itself");
+    await ctx.close();
+  }
+  let isReady = true;
+  const { ctx, p, asked } = await open("/guide/", { ready: () => isReady });
+  await p.waitForTimeout(5500);
+  isReady = false;
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open] .help-panel__hand", { timeout: 8000 }).catch(() => {});
   chk(await p.evaluate(() => /not ready yet/.test(document.getElementById("help-panel").textContent) && document.getElementById("help-panel-q").disabled),
@@ -504,7 +514,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 
 {
   /* The founder away: the head, and the tabs on one line. */
-  const { ctx, p, asked } = await open("/library/", { width: 390, height: 844 });
+  const awayLive = liveService();
+  awayLive.on = false;
+  const { ctx, p, asked } = await open("/library/", { width: 390, height: 844, live: awayLive });
   await p.waitForTimeout(3000);
   chk(await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && btn.getAttribute("aria-label") === "Ask the guide or talk with the founder"; }),
     "the founder away, the button is the gorilla head, with no dot");
