@@ -165,11 +165,17 @@ if (B) {
   chk(!got.shown, "with the summary on, three runs this month are too few for a sentence", got.text);
   await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
-  chk(got.shown && got.text === "This month your runs average 56.00 wpm at 96.0% accuracy.", "with five runs it says their average", got.text);
-  await seed({}, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
+  chk(!got.shown, "with five runs this month and none last month it says nothing: the tiles beneath already say the average (the declutter, December 9, 2026)", got.text);
+  /* Five runs on the 15th of last month give it something to compare. */
+  const ago = Math.round((now.getTime() - new Date(now.getFullYear(), now.getMonth() - 1, 15, 12).getTime()) / 60000);
+  const lastMonth = [1, 2, 3, 4, 5].map((i) => mk(`l${i}`, ago + i, 50));
+  await seed({ statsSummary: true }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54), ...lastMonth]);
+  got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden, text: document.getElementById("now-words").textContent }));
+  chk(got.shown && got.text === "Your average speed this month is 6.00 wpm higher than last month's, at 56.00 wpm.", "with five runs each month it says how the average moved", got.text);
+  await seed({}, [...runs, mk("r4", 4, 52), mk("r5", 5, 54), ...lastMonth]);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
   chk(got.shown, "a profile that never touched the switch has it on (23 November 2026)");
-  await seed({ statsSummary: false }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54)]);
+  await seed({ statsSummary: false }, [...runs, mk("r4", 4, 52), mk("r5", 5, 54), ...lastMonth]);
   got = await p.evaluate(() => ({ shown: !document.getElementById("now-words").hidden }));
   chk(!got.shown, "and one turned off stays off");
   chk(!errors.length, "no page errors", errors.join(" | "));

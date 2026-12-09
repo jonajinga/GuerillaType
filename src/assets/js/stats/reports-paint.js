@@ -5,6 +5,7 @@
    for its titles and lengths, fetched once and only when the profile has
    typed in a book, a story or a poem. */
 
+import { tipOn, headingOf } from "./quiet-subs.js";
 import { errorsReport, habitsReport, kindsReport, kindViews, libraryReport, libraryWanted, reportPreviews, reportCut, KIND_NAMES, hourWords, DAY_NAMES, MIN_RUNS, HOUR_RUNS, MIN_PACE_RUNS, paceText } from "./reports-view.js";
 import { capNote } from "./kept-range.js";
 import { lineChart, barChart } from "./line-chart.js";
@@ -68,11 +69,12 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
       const [name, sub] = KIND_NAMES[k.key];
       const pct = `${Math.round(k.share * 100)}%`;
       const meter = `<span class="stats-kind__meter" aria-hidden="true"><span style="width:${(k.share * 100).toFixed(1)}%"></span></span>`;
-      const label = `<span class="glist__label">${esc(name)}<span class="glist__sub">${esc(sub)}</span></span><span class="glist__value">${pct}</span>`;
+      const label = `<span class="glist__label">${esc(name)}<span class="glist__sub" data-tip-sub>${esc(sub)}</span></span><span class="glist__value">${pct}</span>`;
       if (!k.pairs.length) return `<li><div class="glist__row stats-kind">${label}${meter}</div></li>`;
       return `<li><details class="stats-kind__more"><summary class="glist__row stats-kind">${label}<span class="glist__chevron stats-kind__chev" aria-hidden="true">${statsIcon("chevron-down")}</span>${meter}</summary><ul class="stats-kind__pairs" aria-label="${esc(name)}, most often first">${k.pairs.map((p) => `<li><kbd class="key-cap">${esc(pairText(k.key, p.a, p.b))}</kbd></li>`).join("")}</ul></details></li>`;
     }).join("") : "";
-    note.textContent = any ? `From ${count(r.runs, "run", "runs")}, ${count(r.total, "wrong key", "wrong keys")}. Runs typed before this report began kept no wrong keys.` : "";
+    note.textContent = "";
+    tipOn(headingOf(note), any ? `From ${count(r.runs, "run", "runs")}, ${count(r.total, "wrong key", "wrong keys")}. Runs typed before this report began kept no wrong keys.` : "");
     const halves = $("early-and-late");
     if (halves) halves.hidden = r.runs === 0;
     const h = r.halves;
@@ -98,14 +100,23 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     if (!r.runs) return;
     const rows = (body, items, label) => { $(body).innerHTML = items.map((x, i) => (x.runs ? `<tr><th scope="row">${esc(label(i))}</th><td>${x.runs}</td><td>${esc(sp(x.wpm))}</td></tr>` : "")).join(""); };
     const fh = r.fastestHour, fd = r.fastestDay;
-    $("habits-hour-line").textContent = fh ? `Fastest at ${hourWords(fh.i)}: ${sp(fh.wpm)}.` : `No clear fastest hour yet. An hour needs ${HOUR_RUNS} runs and a clear lead over the next.`;
+    /* With no finding, no sentence: what a finding needs is the
+       heading's tooltip (the declutter, December 9, 2026). */
+    const hourLine = $("habits-hour-line");
+    hourLine.textContent = fh ? `Fastest at ${hourWords(fh.i)}: ${sp(fh.wpm)}.` : "";
+    tipOn(headingOf(hourLine), fh ? "" : `An hour needs ${HOUR_RUNS} runs and a clear lead over the next to be named the fastest.`);
     barChart($("habits-hours-svg"), r.hours.map((x, i) => ({ v: x.runs ? spv(x.wpm) : null, label: i % 6 === 0 ? hourWords(i).replace("midnight", "12 am") : "", on: fh && fh.i === i })), { fromZero });
     rows("habits-hours-rows", r.hours, hourWords);
-    $("habits-day-line").textContent = fd ? `Fastest on ${DAY_NAMES[fd.i]}: ${sp(fd.wpm)}.` : `Not enough runs on different days to name the fastest; a day needs ${MIN_RUNS} runs.`;
+    const dayLine = $("habits-day-line");
+    dayLine.textContent = fd ? `Fastest on ${DAY_NAMES[fd.i]}: ${sp(fd.wpm)}.` : "";
+    tipOn(headingOf(dayLine), fd ? "" : `A day needs ${MIN_RUNS} runs, on different days, to be named the fastest.`);
     barChart($("habits-days-svg"), r.days.map((x, i) => ({ v: x.runs ? spv(x.wpm) : null, label: DAY_NAMES[i].slice(0, 3), on: fd && fd.i === i })), { fromZero });
     rows("habits-days-rows", r.days, (i) => DAY_NAMES[i]);
     const s = r.sitting;
-    $("habits-sitting-line").textContent = s.line || "Not enough sittings of two runs or more yet.";
+    /* The finding is the heading's tooltip. */
+    const sitLine = $("habits-sitting-line");
+    sitLine.textContent = "";
+    tipOn(headingOf(sitLine), s.line || "A sitting needs two runs or more to show how your speed moves through it.");
     const chart = $("habits-sitting-svg").closest(".stats-sitting");
     chart.hidden = s.points.length < 2;
     if (s.points.length >= 2) lineChart($("habits-sitting-svg"), s.points.map((p) => ({ v: spv(p.wpm), label: `Run ${p.n}` })), { fromZero, height: 180 });
@@ -172,7 +183,7 @@ export function mountReports({ root = document, profile, sp, spv, fromZero = tru
     const longest = $("lib-longest");
     longest.hidden = !r.longest;
     longest.innerHTML = r.longest ? `Longest finished: <i>${esc(r.longest.title)}</i>, ${r.longest.words.toLocaleString("en-US")} words.` : "";
-    empty("library-stats", r.finished.length ? "" : "Nothing typed to its end in this time.");
+    empty("library-stats", "");
     $("lib-finished").hidden = !r.finished.length;
     $("lib-finished").innerHTML = r.finished.map((x) => {
       const c = x.cover;

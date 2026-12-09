@@ -73,9 +73,9 @@ export function plainWords(profile, sum, sp) {
     else out.push(`Your average speed this month is ${sp(Math.abs(d))} ${d > 0 ? "higher" : "lower"} than last month's, at ${sp(m.wpm)}.`);
     const a = m.acc - l.acc;
     if (Math.abs(a) >= 0.5) out.push(`Your accuracy is ${Math.abs(a).toFixed(1)} points ${a > 0 ? "higher" : "lower"}, at ${m.acc.toFixed(1)}%.`);
-  } else if (m.runs >= 5) {
-    out.push(`This month your runs average ${sp(m.wpm)} at ${m.acc.toFixed(1)}% accuracy.`);
   }
+  /* With no month to compare, the sentence only said the tiles under it
+     (the declutter, December 9, 2026). */
   const k = mostMissedKey(profile);
   if (k && out.length) out.push(`You miss the ${k.key} key most often, about ${Math.round(k.rate * 100)} times in 100.`);
   return out;
