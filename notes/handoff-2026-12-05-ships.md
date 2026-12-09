@@ -124,3 +124,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - The info-sheets gate failed on / and /practice/ since release 354: tips (info-btn--tip) are buttons, not guide links. The gate now checks tips as their own kind (button, name, words, no link) on the 356 branch; no check removed.
 - Ribbons: the Achievements page ceiling raise is approved; the cloud session's sandbox refused the edit, so it is applied at ship.
 - Release 355: a hand-made accounts build pointed at the live account service, which fails board and may fail calm on capitals. Accounts builds for gates come from release-check only.
+
+### Ships, December 9 evening
+- 355 live (b80b80570): quieter Library and Learn lists, with the owner-approved list raises.
+- 356 live (e310921de): menu picture painted when the page is idle, You rank patch, stacked help sheets; info-sheets checks tips as their own kind.
+- 357 (results card fixes: exact-time link, coin over the crate, "+" figures, one underline, "12/15", no Missions icon): gates pass, results-card running, worktree /home/user/gt-cardfix.
+- Train in /home/user/gt-train (branch ship/train-358, built on 357): 358 totals labels (its session raised /totals/ at 1440 on from 2.3 to 2.6 screens for wrapping rows; accepted), 359 Settings names and anchors (task/declutter-leftovers), 360 achievement sets (task/achievement-sets; "Every mode of a game" set confirmed), 361 quiz and endless focus under reduced motion (task/capitals-calm; the cause of the flaky capitals calm count).
+- Then: ribbons (task/ribbons; asked to name the Special ribbon and to say 7/11 for screen readers), L1 (task/guide-l1, migration 0083, deploy the Worker, the 1440 guide-button raises on /, /practice/ and the typing pages), L2 (task/guide-l2 on L1, migration 0084, Durable Objects CHAT_ROOM and FOUNDER_HUB with tag chat-v1; CLAUDE.md contact and handle rules updated to the owner's plan), the results card audit (session_019d7yQwsBrBKMJ9b7avPodX).
+- Hand-made accounts builds point at the live account service and fail board; build for gates with release-check only.
