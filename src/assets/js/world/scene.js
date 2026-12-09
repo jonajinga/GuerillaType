@@ -637,7 +637,7 @@ export async function openScene(o) {
        other with no cover), or a much finer pixel ratio is wanted, it does nothing and answers false, and the page opens the scene
        again behind the picture it holds, as a refit does. */
     resize(nb) {
-      const ideal = framing({ grid, step, view, box: nb, camera: cameraOpt, walker: { x: walker.x, y: walker.y }, cover, maxS, place: where, scale: o.scale || null });
+      const ideal = framing({ grid, step, view, box: nb, camera: cameraOpt, walker: { x: walker.x, y: walker.y }, cover, maxS, place: where, scale: regional ? o.scale || null : null });
       if (!cover || Math.abs(ideal.S - S) > S / 7 || ideal.dpr - dpr > 0.25) return false;
       const g = geometry(frame, nb, { cover, rf0: ideal.rf0 }), cx = cam[0] + vw / 2, cy = cam[1] + vh / 2;
       vw = g.vw; vh = g.vh; camMin = g.camMin; camMax = g.camMax; follows = camMax[0] > camMin[0] || camMax[1] > camMin[1];
