@@ -25,6 +25,7 @@ import { ribbonsFor } from "../engine/ribbons-held.js";
 import { wearOf, cleanHonors, moveRibbon, setWorn, setOrder, nextDeviceAt, WEAR_MAX } from "../engine/ribbons.js";
 import { ribbonSvg, rackHtml } from "./ribbon-art.js";
 import { statsIcon } from "../stats/icons.js";
+import { writeRack, writeRarity } from "./rack-cache.js";
 
 const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
 const pct = (share) => `${Math.floor(share * 100)}%`;
@@ -84,7 +85,7 @@ function chooserHtml(wear, pref, accounts) {
 let rarity = null, asking = null;
 function askRarity(then) {
   if (rarity || asking) return;
-  asking = import("../net/api.js").then((m) => m.getRibbonRarity()).then((r) => { if (r && r.held) { rarity = r; then(); } }).catch(() => {}).finally(() => { asking = null; });
+  asking = import("../net/api.js").then((m) => m.getRibbonRarity()).then((r) => { if (r && r.held) { rarity = r; writeRarity(r); then(); } }).catch(() => {}).finally(() => { asking = null; });
 }
 
 /* Draw the section, and the ribbons in the family rows. `els` are
@@ -92,6 +93,8 @@ function askRarity(then) {
    whether it was kept. */
 export function renderRibbons(els, catalog, profile, { accounts = false, save = null, now = new Date() } = {}) {
   const { families, campaigns, held } = ribbonsFor(catalog, profile, now);
+  /* Kept for the You page, which wears them without the catalog. */
+  if (profile) writeRack(profile, families);
   let pref = cleanHonors(profile && profile.preferences && profile.preferences.honors);
   if (els.ribbons) els.ribbons.hidden = !held.length;
   /* The family rows' slots: the ribbon held, at wear size. */

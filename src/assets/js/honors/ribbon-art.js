@@ -56,9 +56,9 @@ const PATTERN = {
   challenges: () => bars("i", [[0.035, 0.03], [0.09, 0.03], [0.25, 0.13], [0.47, 0.035], [0.59, 0.13], [0.88, 0.03], [0.935, 0.03]]),
   games: () => bars("i", [[0.035, 0.03], [0.09, 0.03], [0.88, 0.03], [0.935, 0.03]]) + [0.17, 0.28, 0.39, 0.5, 0.61].map((x) => slant("i", x, 0.045, 0.1)).join(""),
   special: () => bars("p", [[0.035, 0.09], [0.875, 0.09]]) + band("p", 0.27, 0.46, 0.4, 0.2) + bar("p", 0.47, 0.06) + bar("k", 0.494, 0.012),
-  campaign: (r) => bars("p", [[0.035, 0.04], [0.11, 0.03], [0.86, 0.03], [0.925, 0.04]])
+  campaign: (r, wear) => bars("p", [[0.035, 0.04], [0.11, 0.03], [0.86, 0.03], [0.925, 0.04]])
     + `<rect x="${fx(0.3)}" y="${fy(0.24)}" width="${+(0.4 * W).toFixed(2)}" height="${+(0.52 * H).toFixed(2)}" rx="1.6" fill="${BRASS}" stroke="${DARK}" stroke-width=".9"/>`
-    + `<text x="48" y="${fy(0.5)}" dy=".35em" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="10.5" fill="${DARK}">${r.year}</text>`,
+    + (wear ? "" : `<text x="48" y="${fy(0.5)}" dy=".35em" text-anchor="middle" font-family="Inter, system-ui, sans-serif" font-weight="700" font-size="10.5" fill="${DARK}">${r.year}</text>`),
 };
 
 /* One keycap device, brass with a lighter top, in a 9 by 9 cell. */
@@ -74,15 +74,19 @@ function devices(n, ground) {
 }
 
 /* A ribbon as an SVG string. `id` is a family's id or a campaign's
-   ("y2026"); `n` its devices (0 to 4). The drawing is a picture with no
+   ("y2026"); `n` its devices (0 to 4). `wear` draws it for wear size,
+   36 px wide, where a campaign's year would be 4 px tall: the brass
+   plate stays and the year is left to the words beside it (the
+   coordinator's decision of December 9, 2026, on the board "Ribbons on
+   You"). The drawing is a picture with no
    words of its own: whatever names it says so beside it (or in a
    visually hidden line), so it is aria-hidden. `cls` adds classes. */
-export function ribbonSvg(id, n = 0, { cls = "" } = {}) {
+export function ribbonSvg(id, n = 0, { cls = "", wear = false } = {}) {
   const r = ribbonOf(id);
   if (!r) return "";
   const [light, dark] = MAT[r.material] || MAT.olive;
   const ground = `fill="${light}" style="fill:light-dark(${light},${dark})"`;
-  const draw = r.year ? PATTERN.campaign(r) : (PATTERN[r.id] || (() => ""))();
+  const draw = r.year ? PATTERN.campaign(r, wear) : (PATTERN[r.id] || (() => ""))();
   const k = Math.max(0, Math.min(4, Math.round(Number(n) || 0)));
   return `<svg class="rib${cls ? ` ${cls}` : ""}" viewBox="0 0 96 36" width="96" height="36" aria-hidden="true" focusable="false" data-rib="${r.id}" data-devices="${k}">`
     + `<rect x="${X0}" y="${Y0}" width="${W}" height="${H}" ${ground}/>${draw}${r.year ? "" : devices(k, ground)}`
@@ -92,8 +96,18 @@ export function ribbonSvg(id, n = 0, { cls = "" } = {}) {
 /* The rack worn: rows of three, each ribbon named in its tooltip and,
    for a screen reader, in words ("Speed, 2 devices"). `list` holds
    ribbons as engine/ribbons.js gives them ({ id, family, year?,
-   devices }). The Achievements page and a public page both draw it. */
+   devices }). The Achievements page draws it at 84 px; a public page
+   draws it at wear size (`wear`), as You does. */
 const said = (r) => `${r.year ? `${r.year} campaign` : r.family}${r.devices ? `, ${r.devices === 1 ? "1 device" : `${r.devices} devices`}` : ""}`;
-export function rackHtml(list) {
+export const ribbonSaid = said;
+export function rackHtml(list, { wear = false } = {}) {
+  /* At wear size the rack is one stop for a keyboard, named for all it
+     holds, with each ribbon's own tooltip under the pointer: twelve
+     stops 13.5 px tall would be too small to aim at. */
+  if (wear) {
+    const all = list.map(said);
+    return `<div class="rib-rack rib-rack--wear" role="img" tabindex="0" aria-label="${htmlEscape(`Ribbons worn: ${all.join("; ")}`)}" data-tip="${htmlEscape(all.join("; "))}" data-tip-quiet>${list.map((r, i) => `<span class="rib-rack__rib" data-tip="${htmlEscape(all[i])}">${ribbonSvg(r.id, r.devices, { cls: "rib--wear", wear: true })}</span>`).join("")}</div>`;
+  }
   return `<ul class="rib-rack" aria-label="Ribbons worn">${list.map((r) => `<li class="rib-rack__item" tabindex="0" data-tip="${htmlEscape(said(r))}">${ribbonSvg(r.id, r.devices)}<span class="visually-hidden">${htmlEscape(said(r))}</span></li>`).join("")}</ul>`;
 }
+
