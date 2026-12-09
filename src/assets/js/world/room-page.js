@@ -32,7 +32,7 @@
 import { openScene, fetchBaked, framing } from "./scene.js";
 import { occupancy } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
-import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
+import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf, snapToPair } from "./layout.js";
 import { makePictures, leftOut } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
@@ -42,7 +42,7 @@ const NARROW = 700;
    (plans/world-town.md, "Drawing speed"); drawing ahead stops when the next view would pass it */
 const AHEAD_MB = { narrow: 64, wide: 96 };
 const NEWER = "This arrangement was made by a newer version of the site. Reload the page to change it.";
-const HELP = "Arrow keys or WASD walk. E picks up the thing beside you and N chooses the next one; walk to carry it, R turns it, Enter sets it down, Escape puts it back. Escape leaves the room.";
+const HELP = "Arrow keys or WASD walk. E picks up the thing beside you and N chooses the next one; walk to carry it, R turns it, Enter sets it down, Escape puts it back. With a mouse, press a thing to hold it and press again where it goes; the wheel turns it. Escape leaves the room.";
 const HELP_VISIT = "Arrow keys or WASD walk. Escape leaves the room.";
 const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:center;justify-content:center;outline:none;touch-action:none}.qworld:focus-visible{outline:3px solid var(--focus, var(--accent));outline-offset:-3px}"
   + ".qworld canvas{display:block}.qworld__help{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200);overflow-wrap:anywhere}"
@@ -97,7 +97,8 @@ export async function mountRoom(host, o0) {
   const arrangeBtn = (menuBox || tools).querySelector("[data-world-arrange]"), cacheBtn = (menuBox || tools).querySelector("[data-world-cache]");
   const carryBtns = ["turn", "set", "back"].map((k) => tools.querySelector(`[data-world-${k}]`));
   /* while a thing is carried, in any input mode, its three keys are buttons too, so touch can finish an Arrange */
-  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; };
+  /* Turn is left out for a thing drawn the same at every facing (the catalog's turns: false) */
+  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; if (st.carry && (cat.things[st.carry.id] || {}).turns === false) carryBtns[0].hidden = true; };
   if (o.tools) o.tools.append(tools);
   if (menuBox) o.menu.append(menuBox);
   const dlg = document.createElement("dialog");
@@ -126,9 +127,11 @@ export async function mountRoom(host, o0) {
     for (const e of st.layout.things) if (!e.wall && !e.desk) occ.place(e.id, cat.things[e.id], e);
     st.free = walkable(cat.grids[o.step], occ);
   }
+  /* the room as drawn: with a thing carried, it is drawn where it would go, or, where it can go nowhere (a desk thing away
+     from the desk), where it last could: it never leaves the picture while it is held */
   const shownLayout = () => {
-    const list = st.room.entries();
-    return st.carry && st.carry.at ? [...list, st.carry.at] : list;
+    const list = st.room.entries(), at = st.carry && (st.carry.at || st.carry.shown);
+    return at ? [...list, at] : list;
   };
 
   const boxNow = () => [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || Math.min(innerHeight * 0.6, 760))];
@@ -204,7 +207,7 @@ export async function mountRoom(host, o0) {
   }
   /* cv is null for a view drawn ahead: it holds its pictures and no canvas */
   const sceneArgs = (cv, view) => ({
-    canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
+    canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y, facing: st.w.facing },
     box: st.boxUsed, mode: o.mode, time: o.time || "day", band: o.band, camera: st.cameraUsed, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
     cover: !!o.cover, maxS: o.maxS, ...(st.keepS ? { scale: st.keepS } : {}),
   });
@@ -255,7 +258,7 @@ export async function mountRoom(host, o0) {
     was.unmount();
     st.scene = r.scene;
     st.scene.mount(canvas, false);
-    st.scene.placeWalker(st.w.x, st.w.y);
+    st.scene.placeWalker(st.w.x, st.w.y, st.w.facing);
     if (st.scene.follows) st.scene.follow(1, { reduced: true });
     ready.set(from, { scene: was }); markAhead();
     markDrawn(st.scene);
@@ -272,6 +275,20 @@ export async function mountRoom(host, o0) {
   };
   /* the time the shown scene has spent inside draw() in all, in ms (for the gates: the work of a frame is the change between frames) */
   el.worldWork = () => (st.scene ? st.scene.t.drawMs : 0);
+  /* for the gates: what the scene drew in its last frame (scene.js drawnNow), and the thing carried */
+  el.worldDrawnNow = () => (st.scene ? st.scene.drawnNow() : { items: [], marks: null });
+  /* a page point where a press finds the thing id, searched over the box it was drawn in, or null */
+  el.worldFind = (id) => {
+    const d = st.scene ? st.scene.drawnNow().items.find((q) => q.id === id) : null, r = canvas.getBoundingClientRect();
+    if (!d) return null;
+    const [x0, y0, w, h] = d.box;
+    for (let v = 0.5; v < 1; v += 0.1) for (const sv of [1, -1]) for (let u = 0.5; u < 1; u += 0.1) for (const su of [1, -1]) {
+      const x = x0 + w * (0.5 + su * (u - 0.5)), y = y0 + h * (0.5 + sv * (v - 0.5)), hit = st.scene.hitAt(x, y);
+      if (hit.thing && hit.thing.id === id) return { x: x + r.left, y: y + r.top };
+    }
+    return null;
+  };
+  el.worldCarry = () => (st.carry ? { id: st.carry.id, at: st.carry.at, why: st.carry.why, turned: st.carry.turned, held, turnShown: !carryBtns[0].hidden } : null);
   el.worldBytes = () => [st.scene, ...[...ready.values()].map((r) => r.scene)].reduce((n, sc) => n + (sc ? sc.bytes : 0), 0);
 
   /* the walker on the free square nearest the room's middle */
@@ -303,13 +320,18 @@ export async function mountRoom(host, o0) {
      whose surface it goes on (from, or the thing's default), at where it would go now, and why not, or "". */
   function showCarry(holder = st.w) {
     const c = st.carry, g = cat.grids[o.step], deskE = deskOf(st.room.entries());
+    /* where it was held from last (the gorilla, or the pointer), so a turn keeps it there */
+    st.holder = holder;
     paintCarry();
     if (!c) { st.scene.setMarks(null); return; }
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
-    c.at = carriedSpot(cat, g, shape, holder, deskE);
+    c.at = snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
+    if (c.at) c.shown = c.at;
+    else if (!c.shown && c.from) c.shown = c.from;
     invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
-    st.scene.setMarks(c.at ? { ...marksOf(cat, g, c.at, deskE), ok: !c.why } : null);
+    const m = c.at || c.shown;
+    st.scene.setMarks(m ? { ...marksOf(cat, g, m, deskE), ok: !c.why } : null);
   }
   /* a layout a newer version of the site made is shown as the default room and never saved over: Arrange stays off */
   const refuseNewer = () => { if (!st.newer) return false; say(NEWER); return true; };
@@ -332,9 +354,10 @@ export async function mountRoom(host, o0) {
     const c = st.carry;
     if (!c) return;
     if (c.base.desk) { say(`The ${nameOf(c.id)} turns with the desk.`); return; }
+    if ((cat.things[c.id] || {}).turns === false) { say(`The ${nameOf(c.id)} does not turn.`); return; }
     if (c.base.wall) c.base = { ...c.base, wall: turnOf(c.at || c.base).wall };
     else c.turned = ((c.turned || 0) + 1) & 3;
-    showCarry();
+    showCarry(st.holder || st.w);
     say(`Turned the ${nameOf(c.id)}.`);
   }
   function setDown() {
@@ -394,7 +417,7 @@ export async function mountRoom(host, o0) {
     st.arranging = !st.arranging;
     arrangeBtn.setAttribute("aria-pressed", String(st.arranging));
     paintHelp();
-    say(st.arranging ? "Arrange is on: press a thing to pick it up, and drag it to where it goes." : "Arrange is off.");
+    say(st.arranging ? "Arrange is on: press a thing to hold it and press again where it goes, or drag it there. R or the mouse wheel turns it." : "Arrange is off.");
   });
 
   /* ---- walking: the keys while the room has focus, and a tap on the floor ---- */
@@ -419,26 +442,51 @@ export async function mountRoom(host, o0) {
     lookAround();
     wake();
   }
-  /* a tap: with Arrange on, a thing is picked up and dragged; otherwise the gorilla walks there over free squares */
-  let drag = null;
-  el.addEventListener("pointerdown", (e) => {
-    if (e.target !== canvas) return;
-    const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
-    el.focus({ preventScroll: true });
-    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id); drag = { id: h.thing.id }; canvas.setPointerCapture(e.pointerId); return; }
-    if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
-    if (h.square) walkTo(h.square);
-  });
-  el.addEventListener("pointermove", (e) => {
-    if (e.target !== canvas && !drag) return;
-    if (!drag || !st.carry) return;
+  /* A press: with Arrange on, a thing is picked up. Dragged, it follows the pointer and is set down where it is let go. Pressed
+     and let go without a drag (a click, or a tap on a touch screen), it stays held: it follows the mouse, the Turn, Set down
+     and Put back buttons show, R or the wheel turns it, and a second press sets it down there. With Arrange off, the gorilla
+     walks to the square pressed, over free squares. */
+  let drag = null, held = false;
+  const carryTo = (e) => {
     const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
     if (!h.square) return;
     const rm = cat.grids[o.step].rooms.find((x) => x.id === h.square.room);
     /* the thing goes where the pointer is, held from the square under it */
     showCarry({ x: rm.x0 + (h.square.i + 0.5) * 0.5, y: rm.y0 + (h.square.j + 0.5) * 0.5, facing: [0, 1], here: true });
+  };
+  el.addEventListener("pointerdown", (e) => {
+    if (e.target !== canvas) return;
+    const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
+    el.focus({ preventScroll: true });
+    if (held && !st.carry) held = false;
+    if (held && st.arranging) { carryTo(e); setDown(); if (!st.carry) held = false; return; }
+    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id); drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
+    if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
+    if (h.square) walkTo(h.square);
   });
-  el.addEventListener("pointerup", () => { if (drag) { drag = null; if (st.carry && st.carry.why) { say(whyWords(st.carry.why === "desk" ? "" : st.carry.why, nameOf(st.carry.id)) || `Take the ${nameOf(st.carry.id)} to the desk.`); putBack(); } else setDown(); } });
+  el.addEventListener("pointermove", (e) => {
+    if (!st.carry) return;
+    if (drag) { if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return; drag.moved = true; carryTo(e); return; }
+    if (held && e.pointerType === "mouse" && e.target === canvas) carryTo(e);
+  });
+  el.addEventListener("pointerup", () => {
+    if (!drag) return;
+    const d = drag;
+    drag = null;
+    if (!st.carry) return;
+    if (!d.moved) { held = true; say(`Holding the ${nameOf(st.carry.id)}. Move it where it goes and press again to set it down${(cat.things[st.carry.id] || {}).turns === false ? "" : "; R or the mouse wheel turns it"}.`); return; }
+    if (st.carry.why) { say(whyWords(st.carry.why === "desk" ? "" : st.carry.why, nameOf(st.carry.id)) || `Take the ${nameOf(st.carry.id)} to the desk.`); putBack(); } else setDown();
+  });
+  /* the wheel turns a thing held or dragged, a quarter at a time */
+  let wheelAt = 0;
+  el.addEventListener("wheel", (e) => {
+    if (!st.carry) return;
+    e.preventDefault();
+    const t = performance.now();
+    if (t - wheelAt < 180) return;
+    wheelAt = t;
+    turnCarried();
+  }, { passive: false });
   /* the way over free squares to a square, square by square (a breadth-first walk) */
   function walkTo(sq) {
     const g = cat.grids[o.step], rm = g.rooms.find((x) => x.id === sq.room), goal = [rm.x0 + (sq.i + 0.5) * 0.5, rm.y0 + (sq.j + 0.5) * 0.5];

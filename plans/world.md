@@ -181,6 +181,13 @@ New:
 
 7 to 9 days. The layout engine and defaults take 1.5. The things drawn in the page and the time and motion parts take 2. The page, Arrange, the Cache and the words take 2. Sync, the summary and the account service take 1. The gates take 1.5 to 2.5. The gorilla is not counted: its drawing is the owner's to order.
 
+### Things with one facing (December 9, 2026)
+
+The bake marks a floor thing `turns: false` when every view draws it the same at all four facings (scripts/world-bake.mjs). Such a thing shows no Turn in Arrange, and R says it does not turn. Each is drawing work, so that it can face four ways:
+
+- every pet and its home: the dog, cat, tortoise, gecko, fish, monkey, bat, parrot, owl, panther and pup. pets.js draws a home and its animal the same at every facing, so a pet's bed cannot be turned;
+- the braided round rug (`floor-rug-round`), which is round and needs no other facing. No step has a default spot for it, so no room holds it yet.
+
 ## Open questions
 
 1. **The room's role.** The arrow keys reach the room only if a screen reader leaves browse mode there. I recommend `role="application"` on the room alone, with a short help line and its words in the live region, since walking is the room's whole use; everything else on the page stays outside it.

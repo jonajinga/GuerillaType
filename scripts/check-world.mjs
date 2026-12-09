@@ -234,7 +234,8 @@ const strip = ({ id, ...e }) => e;
     moved += r.layout.things.filter((e) => cat.defaults[step][e.id] && !same(strip(e), cat.defaults[step][e.id])).length;
     if (r.layout.things.length !== ids.size) lost.push(`${step}: one placed twice`);
   }
-  chk(lost.length <= 2, "a room of one thing in every place keeps them all, each placed once (a crowded tent may send one to the Cache)", `${sets} rooms, ${moved} moved off their defaults to a free spot, lost: ${lost.join(", ") || "none"}`);
+  /* from the Hut up every room keeps them all; the tent is too small for one of everything with each pet's bed at its true size */
+  chk(lost.every((l) => /^1 /.test(l)) && lost.length <= 6, "a room of one thing in every place keeps them all, each placed once (a crowded tent may send a few to the Cache)", `${sets} rooms, ${moved} moved off their defaults to a free spot, lost: ${lost.join(", ") || "none"}`);
   const step = 5, places = placesAt(0), owned = [...Object.values(places), "floor-hammock", "desk-radio"];
   const a = L.readLayout(null, { cat, step, owned, places });
   chk(a.cache.includes("floor-hammock") && a.cache.includes("desk-radio") && !a.cache.includes(places.floor) && !a.cache.includes("hero-desk"), "what a person owns and has not placed is in the Cache; the room's own things never are", a.cache.join(" "));
@@ -302,7 +303,8 @@ function layoutOf() {
     const id = wall[m % wall.length], t = cat.things[id], r = g.rooms[tries2 % g.rooms.length], side = ["N", "W"][tries2 % 2];
     for (let k = 0; k < 20; k++) {
       const s = { room: r.id, wall: side, side, k, z: 1.1 };
-      if (oc.canHang(t, s)) { const key = `${id}#${out.length}`; oc.hang(key, t, s); out.push({ key, id, room: r.id, wall: side, k, z: 1.1 }); m++; break; }
+      /* on a wall the view draws standing, so every thing is drawn (layout.js shownIn: a wall between two rooms is low) */
+      if (oc.canHang(t, s) && L.shownIn({ room: r.id, wall: side, k }, VIEW, g)) { const key = `${id}#${out.length}`; oc.hang(key, t, s); out.push({ key, id, room: r.id, wall: side, k, z: 1.1 }); m++; break; }
     }
   }
   const main = g.rooms[0], j = Math.floor(main.ny / 2);
@@ -390,6 +392,11 @@ try {
     chk(ahead.bytes > 0 && ahead.bytes <= (vw < 700 ? 64 : 96) * MB, `${vw} px: the four views, drawn ahead, hold at most ${vw < 700 ? 64 : 96} MB of pixels`, `${(ahead.bytes / 1048576).toFixed(1)} MB`);
     if (SHOTS) { await page.evaluate(() => window.__world.walk(700, [0, 1])); await page.screenshot({ path: join(SHOTS, `world-${vw}-walking.png`) }); }
     chk(["walk1", "walk2", "front", "backTurned"].every((x) => walk.seen.includes(x)) && (await page.evaluate(() => window.__world.gait().pose)) === "idle", "the gorilla steps, turns with the way it goes, and stands when it stops", walk.seen.join(" "));
+    if (vw >= 700) {
+      /* a turn keeps where the gorilla heads: its picture is the one the new view sees for that heading */
+      const hd = await page.evaluate(() => window.__world.headings([1, 0])), Go = await import("../src/assets/js/world/gorilla.js");
+      chk(hd.every((h) => h.opened === Go.facingOf([1, 0], h.view) && h.placed === Go.facingOf([-1, 0], h.view)), "in each view the gorilla shows the picture its heading in the plan calls for, opened or set down after a turn", hd.map((h) => `${h.view}: ${h.opened}, ${h.placed}`).join("; "));
+    }
     if (vw < 700) {
       /* a narrow screen: the walker's room fills it, and the camera keeps the gorilla in sight */
       const cam = await page.evaluate(() => window.__world.camera()), wp = await page.evaluate(() => window.__world.walkerPoint());
@@ -485,14 +492,24 @@ try {
     for (const step of [1, 2, 3, 4, 5]) {
       const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=${step}`, false);
       const n = await page.evaluate(() => window.__world.things);
-      counts.push(`${n}/${defaultRoom(step).layout.length}`);
+      /* what the view shows: a thing hung on a wall the view draws low is left out (layout.js shownIn) */
+      counts.push(`${n}/${defaultRoom(step).layout.filter((e) => L.shownIn(e, VIEW, cat.grids[step])).length}`);
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `world-default-step${step}.png`) });
       await page.close();
     }
-    chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it, the desk's own included", counts.join(" "));
+    chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it the view shows, the desk's own included", counts.join(" "));
     /* a pet, drawn by the page from its looks, in its spot */
     {
-      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=3&pet=dog`, false);
+      /* the gorilla on the free square farthest from the pet, so it never stands over the bed the press looks for */
+      const dr = defaultRoom(3, "dog"), pe = dr.layout.find((e) => e.id === "animal-dog"), pm = pe ? L.spotOf(cat, cat.grids[3], pe).bb : [0, 0, 0, 0, 0, 0];
+      const occ = L.readLayout({ v: 1, kind: KIND, step: 3, things: dr.layout }, { cat, step: 3, owned: dr.layout.map((e) => e.id) }).room.occ;
+      let far = null, fd = -1;
+      for (const rm of cat.grids[3].rooms) for (let j = 0; j < rm.ny; j++) for (let i = 0; i < rm.nx; i++) {
+        if (G.isBlocked(rm, i, j) || occ.standing(rm.id, i, j)) continue;
+        const x = rm.x0 + (i + 0.5) * G.SQ, y = rm.y0 + (j + 0.5) * G.SQ, d = Math.hypot(x - (pm[0] + pm[3]) / 2, y - (pm[1] + pm[4]) / 2);
+        if (d > fd) { fd = d; far = [x, y]; }
+      }
+      const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=3&pet=dog${far ? `&at=${far.join(",")}` : ""}`, false);
       await page.waitForFunction(() => window.__world.done, null, { timeout: 30000 });
       const pet = await page.evaluate(() => { const m = window.__world.middles().find((x) => x.id === "animal-dog"); return m || null; });
       if (SHOTS) await page.screenshot({ path: join(SHOTS, "world-pet.png") });

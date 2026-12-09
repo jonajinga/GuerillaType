@@ -13,6 +13,11 @@
      Untaken      keys typed in a field elsewhere on the page are the field's, not the room's
      Touch        with a touch screen, a thing taken out of the Cache is turned, set down or put back with buttons (Turn, Set down, Put back), at least 44 px tall, shown only while a thing is carried
      Read back    the layout saved is the layout read after a reload
+     Held         a drag of each kind of thing (floor, wall, under, desk, pet) across the room keeps it drawn and on the canvas on
+                  every frame, by the scene's own record of what it drew (worldDrawnNow), red where it does not fit
+     Press        a press without a drag holds a thing: it follows the mouse, Turn shows, R and the wheel turn it, a second press
+                  sets it down, and its facing is saved and read back after a reload; a tap holds it on a touch screen
+     One facing   a thing drawn the same at every facing (the cat's basket) shows no Turn, and R says it does not turn
      No console errors
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-arrange.mjs   (npm run quarters-arrange) */
@@ -34,9 +39,10 @@ if (!B || !existsSync(join(ROOT, "_site/you/quarters/index.html"))) {
 const { chromium } = await import("./lib/gate-browser.mjs");
 const browser = await chromium.launch();
 
-/* a person with the Bungalow, a stove, a lantern, a mug, a shelf, a dog, and a hammock not placed */
-const IDS = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:floor-hammock", "q:animal-dog"];
-async function seed(p) {
+/* a person with the Bungalow, a stove, a lantern, a mug, a shelf, a cat, and a hammock not placed. The cat, whose basket is a
+   unit square: a dog's bed is 1.3 wide (world-bake.mjs), and the Bungalow then has too little floor left for the hammock's sweep */
+const IDS = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:floor-hammock", "q:animal-cat"];
+async function seed(p, extra = []) {
   await p.goto(`${B}/privacy/`);
   await p.evaluate(async (ids) => {
     const m = await import("/assets/js/profiles.js");
@@ -45,10 +51,10 @@ async function seed(p) {
       x.sessions = [{ id: "s1", at, mode: "time", wpm: 40, raw: 44, acc: 97, cons: 80, chars: 600, correctChars: 590, errors: 3, ms: 120000, layout: "qwerty" }];
       x.lifetime = { sessions: 1 };
       x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
-      x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+      x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-cat" } } };
       return x;
     });
-  }, IDS);
+  }, [...IDS, ...extra]);
 }
 const layoutNow = (p) => p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const q = (m.getActive().preferences || {}).quarters || {}; return q.layout || null; });
 const said = (p) => p.evaluate(() => { const r = document.querySelector(".qworld"); const live = r && r.parentElement.querySelector("[aria-live]"); return `${live ? live.textContent : ""} | ${(document.getElementById("quarters-status") || {}).textContent || ""}`; });
@@ -213,6 +219,17 @@ async function touchRun() {
   chk(await all(false), "touch: Turn, Set down and Put back are hidden when nothing is carried");
   const tapMore = async (sel) => { await p.tap("#quarters-more"); await p.waitForSelector("#quarters-more-menu", { state: "visible" }); await p.tap(`#quarters-more-menu ${sel}`); };
   await tapMore("[data-world-arrange]"); await p.waitForTimeout(150);
+  /* a tap on a thing holds it, and the three buttons show; Put back returns it */
+  {
+    const mids = await p.evaluate(() => document.querySelector(".qworld").worldMiddles());
+    const m = mids.find((x) => x.found && x.on && x.id === "floor-stove") || mids.find((x) => x.found && x.on);
+    if (m) {
+      await p.touchscreen.tap(m.x, m.y); await p.waitForTimeout(400);
+      const c = await p.evaluate(() => document.querySelector(".qworld").worldCarry());
+      chk(!!c && c.held && await all(true), "touch: a tap on a thing holds it, and Turn, Set down and Put back show", JSON.stringify(c));
+      await p.tap("[data-world-back]"); await p.waitForTimeout(300);
+    } else chk(false, "touch: a tap on a thing holds it, and Turn, Set down and Put back show", "no thing found to tap");
+  }
   const takeOut = async () => { await tapMore("[data-world-cache]"); await p.waitForTimeout(300); await p.tap('[data-take="floor-hammock"]'); await p.waitForTimeout(300); };
   await takeOut();
   chk(await all(true), "touch: the three buttons show while a thing is carried");
@@ -247,7 +264,86 @@ async function touchRun() {
   await ctx.close();
 }
 
+/* the mouse: a drag of each kind of thing, a press that holds, turning, and a thing with one facing */
+async function mouseRun() {
+  console.log("\nmouse, 1280 px");
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const p = await ctx.newPage(), errs = [];
+  p.on("pageerror", (e) => errs.push(String(e)));
+  p.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errs.push(c.text()); });
+  await seed(p);
+  await p.goto(`${B}/you/quarters/#inside`);
+  const up = await p.waitForSelector(".qworld canvas", { timeout: 20000 }).then(() => true, () => false);
+  chk(up, "mouse: the room opens on the canvas");
+  if (!up) { await ctx.close(); return; }
+  await p.waitForTimeout(1500);
+  const room = (f, a) => p.evaluate(([fn, arg]) => document.querySelector(".qworld")[fn](arg), [f, a]);
+  const frame = () => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+  await p.click("[data-world-arrange]"); await p.waitForTimeout(150);
+  const box = await (await p.$(".qworld canvas")).boundingBox();
+  /* a path over the whole canvas, row by row, through squares where a thing fits and where it does not */
+  const path = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) path.push([box.x + box.width * (0.12 + 0.12 * (r % 2 ? 6 - c : c)), box.y + box.height * (0.2 + 0.15 * r)]);
+  for (const [kind, id] of [["floor", "floor-stove"], ["wall", "shelf-bamboo"], ["under", "floor-rug-teal"], ["desk", "desk-mug"], ["pet", "animal-cat"]]) {
+    const m = (await room("worldMiddles")).find((x) => x.id === id && x.on && x.found) || await room("worldFind", id);
+    if (!m) { chk(false, `held: a ${kind} thing (${id}) can be found to drag`, "no point of its picture finds it"); continue; }
+    await p.mouse.move(m.x, m.y); await p.mouse.down();
+    let frames = 0, gone = [], red = 0;
+    for (const [x, y] of path) {
+      await p.mouse.move(x, y, { steps: 3 }); await frame();
+      const d = await room("worldDrawnNow"), c = await room("worldCarry");
+      frames++;
+      const it = d.items.find((q) => q.id === id);
+      if (!c || c.id !== id || !it || !it.on) gone.push(`${Math.round(x - box.x)},${Math.round(y - box.y)}`);
+      if (d.marks && !d.marks.ok) red++;
+    }
+    await p.mouse.up(); await p.waitForTimeout(300);
+    if (await room("worldCarry")) { await p.keyboard.press("Escape"); await p.waitForTimeout(200); }
+    chk(frames === path.length && !gone.length, `held: a ${kind} thing (${id}) dragged across the room is drawn on the canvas on every frame`, `${frames} frames, ${red} red${gone.length ? `; gone at ${gone.slice(0, 4).join(" ")}` : ""}`);
+    if (kind === "floor") chk(red > 0, "held: where a thing does not fit, its squares show red and it stays drawn", `${red} red frames of ${frames}`);
+  }
+
+  /* a press without a drag holds the stove: it follows the mouse, R and the wheel turn it, a second press sets it down */
+  const m = (await room("worldMiddles")).find((x) => x.id === "floor-stove" && x.on && x.found);
+  if (m) {
+    await p.mouse.click(m.x, m.y); await p.waitForTimeout(300);
+    const c0 = await room("worldCarry");
+    chk(!!c0 && c0.held && c0.turnShown && await p.isVisible("[data-world-set]"), "press: a press without a drag holds the thing, and Turn and Set down show", JSON.stringify(c0));
+    const r0 = c0 ? c0.turned : 0;
+    await p.keyboard.press("r"); await p.waitForTimeout(250);
+    const r1 = (await room("worldCarry") || {}).turned;
+    await p.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.5); await p.mouse.wheel(0, 120); await p.waitForTimeout(400);
+    const r2 = (await room("worldCarry") || {}).turned;
+    chk(r1 === ((r0 + 1) & 3) && r2 === ((r0 + 2) & 3), "press: R and the mouse wheel each turn it a quarter", `${r0} then ${r1} then ${r2}`);
+    let down = null;
+    for (const [x, y] of path) {
+      await p.mouse.move(x, y, { steps: 2 }); await frame();
+      const c = await room("worldCarry");
+      if (c && c.at && !c.why) { const was = JSON.stringify(c.at); await p.mouse.click(x, y); await p.waitForTimeout(400); if (!(await room("worldCarry"))) { down = was; break; } }
+    }
+    const stove = ((await layoutNow(p)) || { things: [] }).things.find((e) => e.id === "floor-stove");
+    chk(!!down && stove && (stove.r || 0) === r2, "press: it follows the mouse, and a second press sets it down where it fits, turned", `${down} | saved ${JSON.stringify(stove)}`);
+    await p.reload(); await p.waitForSelector(".qworld canvas", { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1200);
+    const again = ((await layoutNow(p)) || { things: [] }).things.find((e) => e.id === "floor-stove");
+    chk(again && (again.r || 0) === r2, "press: the turn is saved and read back after a reload", JSON.stringify(again));
+  } else chk(false, "press: a press without a drag holds the thing", "the stove was not found");
+
+  /* one facing: the cat's basket is drawn the same at every facing, so it shows no Turn, and R says it does not turn */
+  await p.click("[data-world-arrange]"); await p.waitForTimeout(150);
+  const pet1 = await room("worldFind", "animal-cat");
+  if (pet1) {
+    await p.mouse.click(pet1.x, pet1.y); await p.waitForTimeout(300);
+    await p.keyboard.press("r"); await p.waitForTimeout(250);
+    const c = await room("worldCarry"), words = await said(p);
+    chk(!!c && !c.turnShown && c.turned === 0 && /does not turn\./.test(words) && !(await p.isVisible("[data-world-turn]")), "one facing: a thing drawn the same at every facing shows no Turn, and R says it does not turn", `${JSON.stringify(c)} | ${words}`);
+    await p.keyboard.press("Escape");
+  } else chk(false, "one facing: a thing drawn the same at every facing shows no Turn, and R says it does not turn", "the cat was not found");
+  chk(errs.length === 0, "mouse: no console errors", errs.slice(0, 3).join(" | "));
+  await ctx.close();
+}
+
 try {
+  await mouseRun();
   await touchRun();
   await run({ theme: "light", reduced: false });
   await run({ theme: "dark", reduced: false });

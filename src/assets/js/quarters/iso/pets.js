@@ -58,7 +58,9 @@ export function draw(a = {}) {
   if (!info || !SPECIES.includes(animal) || !COATS[animal]) return null;
   const p = a.pet || {}, look = lookOf(info, p.look), spec = PLACES[HOME_OF[look.home]] || PLACES[HOME_OF[info.homes[0]]];
   if (!spec) return null;
-  const view = (a.view || 0) & 3, S = a.S ?? 32, mode = a.mode === "dark" ? "dark" : "light", rm = a.room, at = a.at || [rm.x0, rm.y0];
+  const view = (a.view || 0) & 3, S = a.S ?? 32, mode = a.mode === "dark" ? "dark" : "light", rm = a.room, at0 = a.at || [rm.x0, rm.y0];
+  /* fit: the floor [w, d] at "at" the home is centered on (the world's room, world/pictures.js); without it, at is its corner */
+  const at = a.fit ? [at0[0] + (a.fit[0] - spec.w) / 2, at0[1] + (a.fit[1] - spec.d) / 2] : at0;
   const x = clamp(at[0], rm.x0 + 0.06, rm.x1 - 0.06 - spec.w), y = clamp(at[1], rm.y0 + 0.06, rm.y1 - 0.06 - spec.d);
   const fab = SOLIDS.find((f) => f.id === look.cloth) || PRINTS.find((f) => f.id === look.cloth) || SOLIDS[0];
   const id = ++N, pid = `hp${id}`, mark = `hs-sp${id}`;

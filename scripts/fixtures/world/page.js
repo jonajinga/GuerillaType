@@ -50,6 +50,19 @@ W.ahead = async () => {
   return { bytes: [scene, ...views].reduce((n, sc) => n + sc.bytes, 0), things: scene.items.length };
 };
 
+/* the gorilla's picture in each view for one heading in the plan: a scene opened in that view, and a view drawn ahead shown
+   with the gorilla set down heading that way (room-page.js showReady) */
+W.headings = async (facing) => {
+  const box = [innerWidth - 16, innerHeight - 16], out = [];
+  for (const v of [0, 1, 2, 3]) {
+    const sc = await openScene({ canvas: document.createElement("canvas"), tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: v, layout: cfg.layout, walker: { x: w.x, y: w.y, facing }, box, mode, pictures });
+    const opened = sc.walker.gait.facing;
+    sc.placeWalker(w.x, w.y, [-facing[0], -facing[1]]);
+    out.push({ view: v, opened, placed: sc.walker.gait.facing });
+  }
+  return out;
+};
+
 /* the keys: held, the walker glides each frame; with reduced motion, a press is one square */
 let auto = null, last = performance.now();
 const keys = bindKeys(window, {

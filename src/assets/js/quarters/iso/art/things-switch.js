@@ -2,7 +2,7 @@
 
 import { box, group, rod, leaf, facing, two, ngon, prismXZ, prismYZ, tri, flat, hi, V, halo, pool, GLOW, G, walk, mkThing, shiftGroup } from "./things-lib.js";
 import { DESK_THINGS } from "./desk-things.js";
-import { FLOOR_THINGS, resolve } from "./floor-things.js";
+import { FLOOR_THINGS } from "./floor-things.js";
 import { WINDOW_THINGS, show as wallShow } from "./wall-things.js";
 const B = (x0, y0, z0, x1, y1, z1, mat, o) => box(x0, y0, z0, x1 - x0, y1 - y0, z1 - z0, mat, o);
 const sw = (s) => ({ ...s, part: "switch" });
@@ -49,7 +49,7 @@ function fanBuild(o) {
   return rebuilt(base, ex, "desk-fan");
 }
 function stoveBuild(o) {
-  const on = !!o.on, spec = FLOOR_THINGS["floor-stove"], base = resolve(spec.draw(0, 0, 0, { hero: o.hero }), o.view ?? 0, spec.w, spec.d);
+  const on = !!o.on, spec = FLOOR_THINGS["floor-stove"], base = spec.draw(0, 0, 0, { hero: o.hero });
   const Y = 0.7615, ex = [sw(B(0.14, 0.745, 0.6, 0.22, 0.78, 0.64, on ? "gold" : "red")), B(0.17, 0.745, 0.6, 0.19, 0.78, 0.58, "brass")];
   if (!on) {
     ex.push(leaf([{ pts: [[0.27, Y, 0.31], [0.63, Y, 0.31], [0.63, Y, 0.57], [0.27, Y, 0.57]], n: [0, 1, 0], mat: flat(V("hole")) }], { id: "shut" }));
