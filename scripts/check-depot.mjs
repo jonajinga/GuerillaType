@@ -436,7 +436,7 @@ chk(!/§/.test(small), "every id in a drawing carries the picture's own seed");
 /* ---------------------------------------------------------------- F */
 console.log("\n## F. The words");
 const strip = (s) => s.replace(/\{#[^]*?#\}/g, "").replace(/<[^>]+>/g, " ");
-const pages = ["src/you-depot.njk", "src/you-cache.njk", "src/_includes/partials/guide/supply-depot.md", "src/changelog/release-153.md", "src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"];
+const pages = ["src/you-depot.njk", "src/you-cache.njk", "src/_includes/partials/guide/supply-depot.md", "src/changelog/release-153.md", "src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"];
 const words = pages.map((f) => strip(read(f)));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];

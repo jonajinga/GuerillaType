@@ -29,6 +29,16 @@ The first declutter release (plans/declutter.md): the typing area and the You ar
 - Gates: check-screen-reader section R fails a visible short count with no words for a screen reader.
 - Calm ceilings (owner approved, December 9, 2026): raised once, to what each page now measures, only where the new tips raise the count of controls in the first screen, because a tooltip target is focusable: Games, Missions, Test rules, the Settings pages (typing test, reading, sound, accessibility, plus screens tall for keyboard and accessibility) and the Stats views. 68 other ceilings went down. Written with CALM_WRITE=1 and CALM_RAISE.
 
+## Panels: four places that mount anywhere (no release number, 2026-12-09)
+
+Nothing a visitor sees changes; the four pages are byte for byte what they were, but for the build stamp.
+
+- The Supply Depot (with its Keyboards and Quarters parts), Your cache, the Trading Post and Missions are panels in `src/assets/js/panels/`, each `mount(el, opts)` with `destroy()`, ready for the sheets of GuerillaTown (plans/world-town.md, section 3).
+- `panels/host.js` is what they share: a mount on the page uses the page's own markup; a mount anywhere else copies the markup from the page once, so the template stays its one source. Every listener, timer and observer goes through a scope that `destroy()` empties, and a second mount on one element destroys the first. `opts.compact` hides the title block.
+- The page scripts are thin wrappers that read the address and pass what it means (`part`, `hash`, `focusId`); no panel reads `location.hash`.
+- `onMyOutfit` takes an optional `{ signal }`.
+- New gate `check-panels` (`npm run panels`, both builds): each panel in a `<dialog>` on a test page (scripts/fixtures/panels/page.js), its main content shown, nothing left behind after `destroy()`, mounted again and twice, each page still mounting its own panel, no console errors.
+
 ## Release 353: Achievement families and ladders (2026-12-09)
 
 Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (plans/achievement-families.md).
