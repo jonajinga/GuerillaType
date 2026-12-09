@@ -764,9 +764,10 @@ if (B && built) {
     /* a place's choices open from its row in List view (the room on its canvas has no places to press) */
     await p.locator("[data-quarters-listview]").click();
     const row = p.locator('[data-quarters-places] [data-place="shelf"]');
+    await row.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     await row.focus();
     await p.keyboard.press("Enter");
-    await p.waitForTimeout(100);
+    await p.waitForSelector("#quarters-sheet[open]", { timeout: 4000 }).catch(() => {});
     chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf's row in List view opens its choices");
     const radio = p.locator('#quarters-sheet input[value="shelf-bamboo"]');
     const sh = await p.evaluate(() => { const cards = [...document.querySelectorAll("#quarters-sheet .qgrid > .qcard")]; return { first: cards[0] && cards[0].querySelector('input[value=""]') && cards[0].textContent.trim(), none: cards[0] && !!cards[0].querySelector(".qcard__pic--none"), radios: document.querySelectorAll("#quarters-sheet fieldset input[type=radio][name=quarters-choice]").length, sale: [...document.querySelectorAll("#quarters-sheet [data-q-see]")].map((b) => b.dataset.qSee + ":" + b.querySelector(".qcard__badge").textContent.trim()), shop: (document.querySelector("#quarters-sheet .qsheet__shop") || {}).className || "" }; });
