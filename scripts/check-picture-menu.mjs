@@ -106,11 +106,11 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
     return {
       tools: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id),
       popup: b.getAttribute("aria-haspopup"), exp: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), name: b.getAttribute("aria-label"),
-      gone: ["header-search", "header-settings", "header-menu", "header-you", "phone-menu", "section-panel-you"].filter((id) => document.getElementById(id) && document.getElementById(id).closest(".site-header, #phone-menu")),
+      gone: ["header-settings", "header-menu", "header-you", "phone-menu", "section-panel-you"].filter((id) => document.getElementById(id) && document.getElementById(id).closest(".site-header, #phone-menu")),
       phone: !!document.getElementById("phone-menu"),
     };
   });
-  chk(a.tools.join() === "section-button-you", "your picture is the header's one tool", a.tools.join(" "));
+  chk(a.tools.join() === "header-search,section-button-you", "from 768 px the header's tools are Search, then your picture (release 373)", a.tools.join(" "));
   chk(a.popup === "dialog" && a.exp === "false" && a.controls === "picture-menu" && a.name === "You", "it is a menu button named You, collapsed, that controls the menu", JSON.stringify(a));
   chk(a.gone.length === 0 && !a.phone, "no Search, Settings gear, Menu button, phone menu or old You panel", a.gone.join(" "));
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
@@ -169,8 +169,9 @@ console.log("\n## B. Opening");
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
-  const wantKids = ["pm-card", "pm-search", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
-  chk(b.kids.join() === wantKids.join(), "in order: the card, search, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
+  /* From 768 px Search is the header's (release 373), so the menu shows none. */
+  const wantKids = ["pm-card", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
+  chk(b.kids.join() === wantKids.join(), "in order: the card, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
   /* The Field Post (release 227): one press from the menu, with the count
      of what waits there; the count left Everything in You. */
   const fp = await p.evaluate(async () => {
@@ -320,10 +321,10 @@ console.log("\n## C. Closing");
   const inside = [];
   for (let i = 0; i < 30; i++) { await p.keyboard.press("Tab"); inside.push(await p.evaluate(() => !!document.activeElement.closest("#picture-menu"))); }
   chk(inside.every(Boolean), "thirty Tabs never leave it while it is open", `${inside.filter((x) => !x).length} left`);
-  await p.focus("#pm-search");
+  await p.focus("#picture-menu .pm-card__pic");
   await p.keyboard.press("ArrowDown");
   const down = await p.evaluate(() => document.activeElement.id);
-  chk(down === "pm-settings-open", "Down moves from the field to Settings, under it", `${down}`);
+  chk(down === "pm-settings-open", "Down moves from the card's picture to Settings, under it", `${down}`);
   /* Release 372: the arrow keys move by what is seen. Right and Left go
      between the columns of a row; Down stays in its column, so from the
      last row of the first group it goes on to the group under it, not
@@ -399,7 +400,8 @@ console.log("\n## D. Search");
   chk(t === "frost", "what is typed is typed there", t);
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
-  /* The menu's own Search: a button drawn as a field. */
+  /* The menu's own Search, shown below 768 px: a button drawn as a field. */
+  await p.setViewportSize({ width: 700, height: 900 });
   await p.click("#section-button-you");
   await p.click("#pm-search");
   await p.waitForTimeout(250);

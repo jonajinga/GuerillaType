@@ -96,13 +96,28 @@ console.log("\nA. Search in your picture's menu");
   /* Release 200 (the owner's design of November 28, 2026): Search left
      the header for a field at the top of your picture's menu, at every
      width; what is typed there goes on into this dialog. */
-  for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [390, 844, true]]) {
+  for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [768, 900, false], [390, 844, true]]) {
     const c = touch ? await phone() : await desk(w, h);
     const q = await c.newPage(); watch(q, `A ${w}`);
     await q.goto(B + "/privacy/", { waitUntil: "load" });
     await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-    const gone = await q.evaluate(() => !document.getElementById("header-search") && [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id).join() === "section-button-you");
-    chk(gone, `at ${w} px: no Search in the header, whose one tool is your picture`);
+    /* Release 373: from 768 px Search is a button in the header, and the
+       menu's own Search is not shown; below, the menu's is. */
+    const hdr = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id).join());
+    chk(hdr === (touch ? "section-button-you" : "header-search,section-button-you"), `at ${w} px: ${touch ? "no Search in the header, whose one tool is your picture" : "Search is in the header, before your picture"}`, hdr);
+    if (!touch) {
+      await q.click("#header-search");
+      await q.waitForTimeout(250);
+      const viaHeader = await q.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, focus: document.activeElement.className }));
+      await q.keyboard.press("Escape");
+      await q.waitForTimeout(200);
+      await q.click("#section-button-you");
+      await q.waitForTimeout(300);
+      const inMenu = await q.evaluate(() => document.getElementById("pm-search").getClientRects().length > 0);
+      chk(viaHeader.open && /site-search__input/.test(viaHeader.focus) && !inMenu, `at ${w} px: the header's Search opens the site search, and the menu shows no second Search`, JSON.stringify({ ...viaHeader, inMenu }));
+      await c.close();
+      continue;
+    }
     if (touch) await q.tap("#section-button-you"); else await q.click("#section-button-you");
     await q.waitForTimeout(300);
     const f = await q.evaluate(() => {

@@ -202,6 +202,10 @@
 }
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
 .header-button .icon{width:20px;height:20px}
+/* Search has its own button from 768 px, and the menu's is not shown
+   there; below, the other way round (release 373). */
+.header-search{display:none}
+@media (min-width:768px){.header-search{display:inline-flex}.pm-search{display:none}}
 .header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
 html[data-you] .header-pic{margin-right:calc((28px - 44px) / 2)}
 .header-pic[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}

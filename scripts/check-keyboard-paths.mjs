@@ -458,11 +458,14 @@ console.log("\nK. the header's sections are disclosures");
   await p.keyboard.press("ArrowRight");
   const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(coin.inPanel && coin.href === "/you/pay/", "Right goes on to the coin, a link to the Pay book", JSON.stringify(coin));
+  /* From 768 px Search is the header's (release 373), so under the card
+     come Settings and Sound: Down from the coin, at the right, reaches
+     Sound, and Left from there Settings. */
   await p.keyboard.press("ArrowDown");
   const fld = await p.evaluate(() => document.activeElement.id);
-  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowLeft");
   const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(fld === "pm-search" && youRow.inPanel && youRow.id === "pm-settings-open", "Down reaches its search field, and Down again Settings", JSON.stringify({ fld, ...youRow }));
+  chk(fld === "pm-sound-open" && youRow.inPanel && youRow.id === "pm-settings-open", "Down from the coin reaches Sound, under it, and Left from there Settings", JSON.stringify({ fld, ...youRow }));
   await p.keyboard.press("End");
   const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(youEnd.inPanel && youEnd.text === "Everything in You", "End goes to its last row, Everything in You (signed out, Account beside it is not offered)", JSON.stringify(youEnd));
