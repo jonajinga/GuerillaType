@@ -25,7 +25,7 @@
 import { openScene, fetchBaked, framing } from "./scene.js";
 import { occupancy } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
-import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
+import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf, snapToPair } from "./layout.js";
 import { makePictures, leftOut } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
@@ -180,7 +180,7 @@ export async function mountRoom(host, o0) {
     return st.scene;
   }
   const sceneArgs = (cv, view) => ({
-    canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
+    canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y, facing: st.w.facing },
     box: st.boxUsed, mode: o.mode, time: o.time || "day", band: o.band, camera: st.cameraUsed, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
   });
   const markDrawn = (sc) => { el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); };
@@ -226,7 +226,7 @@ export async function mountRoom(host, o0) {
     const was = { scene: st.scene, canvas };
     canvas.replaceWith(r.canvas);
     canvas = r.canvas; st.scene = r.scene;
-    st.scene.placeWalker(st.w.x, st.w.y);
+    st.scene.placeWalker(st.w.x, st.w.y, st.w.facing);
     if (st.scene.follows) st.scene.follow(1, { reduced: true });
     ready.set(from, was); markAhead();
     markDrawn(st.scene);
@@ -275,7 +275,7 @@ export async function mountRoom(host, o0) {
     paintCarry();
     if (!c) { st.scene.setMarks(null); return; }
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
-    c.at = carriedSpot(cat, g, shape, holder, deskE);
+    c.at = snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE));
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
     invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
     st.scene.setMarks(c.at ? { ...marksOf(cat, g, c.at, deskE), ok: !c.why } : null);

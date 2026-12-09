@@ -377,6 +377,11 @@ try {
     chk(ahead.bytes > 0 && ahead.bytes <= 160 * 1048576, `${vw} px: the four views, drawn ahead, hold at most 160 MB of pixels`, `${(ahead.bytes / 1048576).toFixed(1)} MB`);
     if (SHOTS) { await page.evaluate(() => window.__world.walk(700, [0, 1])); await page.screenshot({ path: join(SHOTS, `world-${vw}-walking.png`) }); }
     chk(["walk1", "walk2", "front", "backTurned"].every((x) => walk.seen.includes(x)) && (await page.evaluate(() => window.__world.gait().pose)) === "idle", "the gorilla steps, turns with the way it goes, and stands when it stops", walk.seen.join(" "));
+    if (vw >= 700) {
+      /* a turn keeps where the gorilla heads: its picture is the one the new view sees for that heading */
+      const hd = await page.evaluate(() => window.__world.headings([1, 0])), Go = await import("../src/assets/js/world/gorilla.js");
+      chk(hd.every((h) => h.opened === Go.facingOf([1, 0], h.view) && h.placed === Go.facingOf([-1, 0], h.view)), "in each view the gorilla shows the picture its heading in the plan calls for, opened or set down after a turn", hd.map((h) => `${h.view}: ${h.opened}, ${h.placed}`).join("; "));
+    }
     if (vw < 700) {
       /* a narrow screen: the walker's room fills it, and the camera keeps the gorilla in sight */
       const cam = await page.evaluate(() => window.__world.camera()), wp = await page.evaluate(() => window.__world.walkerPoint());

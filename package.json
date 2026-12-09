@@ -124,6 +124,7 @@
     "quarters-quick": "node scripts/check-quarters-quick.mjs",
     "quarters-arrange": "node scripts/check-quarters-arrange.mjs",
     "world": "node scripts/check-world.mjs",
+    "room-rules": "node scripts/check-room-rules.mjs",
     "world-bake": "node scripts/world-bake.mjs",
     "keyboards": "node scripts/check-keyboards.mjs",
     "keyboards-art": "node scripts/keyboards-art.mjs",

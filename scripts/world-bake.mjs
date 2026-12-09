@@ -95,6 +95,7 @@ export async function bake(dir) {
   const ON = [["window", ids(WINDOW_THINGS)], ["wall", ids(WALL_THINGS)], ["desk", ids(DESK_THINGS)]];
   const onOf = (id, s) => (ON.find(([, set]) => set.has(id)) || [s.hung ? "wall" : "floor"])[0];
 
+  const HANG_Z = (await A("iso/house.js")).ANCHORS.light.find((a) => a.free).z;
   const STATEFUL = new Set(["shelf-bamboo", "shelf-crate", "shelf-brass", "shelf-glass", "bookcase", "desk-lamp", "hero-desk"]);
   /* what a thing is baked with: the desk bare, as the house draws it (its lamp, keyboard and thing are things of their own,
      or the page's), and a shelf with no trophies, which are the person's */
@@ -104,10 +105,24 @@ export async function bake(dir) {
   /* the lights a person places: lit from dusk to dawn, as the house lights them (house.js: on, night). Each is baked twice,
      its four views off and then its four views on, in the one file; the page takes the second four at dusk and night. */
   const LIGHTS = new Set((await import(new URL("../src/assets/js/engine/quarters.js", import.meta.url).href)).THINGS.filter((t) => t.place === "light" && !STATEFUL.has(t.id)).map((t) => t.id));
+  /* a switchable thing with a fire (the wood stove) is lit as a light is: its door shut by day, its fire burning from dusk */
+  for (const [id, s] of Object.entries(SWITCH_THINGS)) if (s.lit && !STATEFUL.has(id) && MOTION_OF.get(id) === "flicker") LIGHTS.add(id);
+  /* where a flame burns, in the thing's own frame at each facing: the middle of the parts drawn in a flame's colors, or the top
+     of the thing when it has none. The page lays the flicker's glow there (scene.js), not at the top of the picture, which for
+     the stove was the cap of its pipe. */
+  const FLAME = /--vb-(?:lit|marigold|pumpkin|flame)\b/;
+  const leavesOf = (n, out = []) => { if (n.items) for (const i of n.items) leavesOf(i, out); else out.push(n); return out; };
+  const flameOf = (node) => {
+    const pts = leavesOf(node).flatMap((l) => (l.polys || []).filter((q) => FLAME.test(JSON.stringify(q.mat))).flatMap((q) => q.pts));
+    const b = node.bb, r3 = (v) => Math.round(v * 1000) / 1000;
+    if (!pts.length) return [r3((b[0] + b[3]) / 2), r3((b[1] + b[4]) / 2), r3(b[5] * 0.9)];
+    const m = (k) => pts.reduce((a, q) => a + q[k], 0) / pts.length;
+    return [r3(m(0)), r3(m(1)), r3(m(2))];
+  };
   for (const [id, spec] of Object.entries(SPECS)) {
     if (!spec || typeof spec.draw !== "function") { failed.push([id, "no draw()"]); continue; }
     try {
-      let under = false, drawn = null;
+      let under = false, drawn = null, flame = null;
       const views = [];
       for (const lit of LIGHTS.has(id) ? [false, true] : [false]) for (const view of [0, 1, 2, 3]) {
         const tb = table(), p = {};
@@ -116,6 +131,7 @@ export async function bake(dir) {
           if (FLOOR_THINGS[spec.id] === spec || spec.id === "floor-stove") node = resolveFloor(node, view, W5, D5);
           const flat = node.layer === "ground";
           if (view === 0 && !lit) { under = under || flat; if (r === 0) drawn = node.bb.map((v) => Math.round(v * 1000) / 1000); }
+          if (view === 0 && lit === LIGHTS.has(id)) (flame ||= [])[r] = flameOf(node);
           const b = unlined(W.build({ W: W5, D: D5, floor: [], ground: flat ? [node] : [], solids: flat ? [] : [node] }, { view, S }, { streaks: true }));
           weights = weights || b.weights;
           const n = W.countPaths(b); paths.things += n; if (n > paths.thingMax) { paths.thingMax = n; paths.thingMaxId = id; }
@@ -134,9 +150,13 @@ export async function bake(dir) {
       /* how it moves on the canvas (scene.js): a flame flickers, a thing hung on a wall or a window sways; by the iso art's own
          motion, or else the shop's item, as the house's CSS moved them */
       const mo = spec.motion || (MOTION_OF.get(id) || "");
-      if (mo === "flicker" || mo === "twinkle") e.motion = "flicker";
+      if (mo === "flicker" || mo === "twinkle") { e.motion = "flicker"; e.flame = flame; }
       else if (mo === "sway" && (on === "wall" || on === "window")) e.motion = "sway";
       if (on === "wall" || on === "window") { e.span = Math.ceil(wd[0] / SQ - 1e-6); e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000]; }
+      /* a light drawn hanging (its drawing starts in the air: the hurricane lantern, the paper lantern, the string lights) hangs
+         from the tent's ridge where the house hung it over the floor, its top at the light's anchor there (house.js ANCHORS);
+         world/layout.js lets it on the floor only where that is its place. Drawn at the floor, it floated a little above it. */
+      if (on === "floor" && drawn && drawn[2] > 0.1) e.aloft = Math.round((HANG_Z - drawn[5]) * 1000) / 1000;
       things[id] = e;
     } catch (err) { failed.push([id, String(err && err.message || err).slice(0, 160)]); }
   }
@@ -243,7 +263,16 @@ export async function bake(dir) {
   const { defaultsOf, settleDefaults } = await import("./lib/world-defaults.mjs");
   /* the pets: drawn by the page from the person's own looks (the art's pet and home, quarters/iso/pets.js), so the catalog
      holds only where one stands, a square unit of floor as the house gives it (house.js ghostFloor), and no baked file */
-  for (const t of Q.THINGS.filter((x) => x.kind === "pet")) things[t.id] = { name: t.name, w: 1, d: 1, h: 0.6, on: "floor", size: [2, 2], page: true };
+  /* Its floor is the largest home the animal may have, made square (pets.js draws the home the person chose at the spot's corner): with a
+     square unit for every pet, the dog's bed, 1.3 wide, lay over the squares beside it. */
+  const { HOME_OF } = await A("iso/pets.js"), { PLACES: HOMES } = await A("iso/art/pets/homes.js");
+  const { PET_ANIMALS } = await import(new URL("../src/assets/js/engine/pet-catalog.js", import.meta.url).href);
+  for (const t of Q.THINGS.filter((x) => x.kind === "pet")) {
+    const a = PET_ANIMALS.find((p) => `animal-${p.id}` === t.id), homes = (a ? a.homes : []).map((h) => HOMES[HOME_OF[h]]).filter(Boolean);
+    /* square, since the home is drawn the same way at every facing */
+    const w = Math.max(1, ...homes.map((h) => Math.max(h.w, h.d))), d = w, r3 = (v) => Math.round(v * 1000) / 1000;
+    things[t.id] = { name: t.name, w: r3(w), d: r3(d), h: 0.6, on: "floor", size: G.footprint({ w, d }, 0), page: true };
+  }
   /* the drawings of a person's practice laid on a wall (house.js onWall2D): the picture, the month's calendar, the mission
      card and the bests. Each room has them as its own things; the page draws them from the record (world/pictures.js), so
      they have no baked file. w and h as the house lays them: the picture 42 by 46 units at 0.62 across, the calendar and the
@@ -260,6 +289,9 @@ export async function bake(dir) {
   const { CENTER, A0, centerSpec } = await A("iso/art/centerpiece.js");
   const cs = centerSpec();
   things["art-center"] = { name: "art", w: cs.w, d: Math.round(cs.d * 1000) / 1000, h: Math.round(cs.h * 1000) / 1000, on: "wall", size: G.footprint({ w: cs.w, d: cs.d }, 0), page: true, fixed: true, span: Math.ceil(cs.w / SQ - 1e-6), band: [CENTER.z, Math.round((CENTER.z + cs.h) * 1000) / 1000] };
+  /* a pair: the library ladder leans on the bookcase, so it stands only against the bookcase's front and moves with it
+     (world/layout.js pairSpots). The house set it at the library's spot for a thing, past the end of the bookcase. */
+  if (things["lib-ladder"] && things.bookcase) things["lib-ladder"].pair = "bookcase";
   const laid = defaultsOf({ H, Q, grids, things, SQ, footprint: G.footprint, deskSurface: DESK_SURFACE });
   for (const step of [2, 3, 4, 5]) {
     const rm = grids[step].rooms.find((r) => r.id === "main");

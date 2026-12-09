@@ -15,11 +15,12 @@
 
 import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./paint.js";
 import { SQ, squareAt, roomOf } from "./grid.js";
-import { spotOf } from "./layout.js";
-import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
+import { spotOf, shownIn } from "./layout.js";
+import { rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
+import { depthOrder } from "./depth.js";
 import { project, unproject, houseFrame, roomFrames, originOf } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
-import { makeGorilla, createGait, stepGait, restGait, sitGait } from "./gorilla.js";
+import { makeGorilla, createGait, stepGait, restGait, sitGait, facingOf } from "./gorilla.js";
 
 /* how strongly the gorilla shows through what stands in front of it */
 const THROUGH = 0.35;
@@ -67,7 +68,7 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      kind, step, view the house and the turn shown
      layout           [{ key, id, room, at: [i, j], r }] for floor things, [{ key, id, room, wall: side, k, z }] for wall things,
                       [{ key, id, desk: [i, j] }] for things on the desk (layout.js has the shape)
-     walker           { x, y }: where the gorilla stands (world units)
+     walker           { x, y, facing }: where the gorilla stands (world units), and the way it heads in the plan (walker.js)
      band             the color of the gorilla's bandana (the mark's red when none)
      box              [width, height] in CSS pixels the scene is fitted into
      mode, time       "light" or "dark" (the theme's), and "day", "dusk", "night" or a Date
@@ -159,7 +160,7 @@ export async function openScene(o) {
     const out = [], deskE = list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
     for (const e of list) {
       const th = cat.things[e.id];
-      if (!th || (e.desk && !deskE)) continue;
+      if (!th || (e.desk && !deskE) || !shownIn(e, view)) continue;
       const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
       out.push({ key: e.key ?? e.id, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, page: !!th.page, state: !!th.state && !!o.pictures, sprite: null });
     }
@@ -167,6 +168,9 @@ export async function openScene(o) {
   };
   let items = itemsOf(layout);
   const walker = { key: "walker", id: "gorilla", r: 0, x: wpos.x, y: wpos.y, z: 0, sprite: null, gait: createGait() };
+  /* the way the gorilla heads in the plan (walker.js facing), shown as this view sees it, so a turn keeps where it looks */
+  const head = (f) => { if (f && (f[0] || f[1])) walker.gait.facing = facingOf(f, view, walker.gait.facing); };
+  head(wpos.facing);
   /* the gorilla's pictures, in the theme's ink and paper (made again for a new theme) */
   let gorilla = null;
   const gorillaData = early.gorilla || getJson(`${base}gorilla.json`);
@@ -236,7 +240,7 @@ export async function openScene(o) {
     const shown = items.filter((it) => it.sprite && it.sprite.bmp);
     grounds = shown.filter((it) => it.under || it.sprite.flat);
     const stand = shown.filter((it) => !(it.under || it.sprite.flat)).concat(walls);
-    ordered = order(stand, view, W, D).map((i) => stand[i]);
+    ordered = depthOrder(stand, view, W, D).map((i) => stand[i]);
   }
   /* the gorilla's box for the order of drawing: its square, and up to its shoulders' height and a little more (gorilla.json
      sizes it so its shoulders stand at about 0.73) */
@@ -247,7 +251,8 @@ export async function openScene(o) {
      out of the two layers and painted each frame in its place in the order, before the walker or after it; with reduced
      motion it is painted still, in the layers, like any other. ---- */
   const stillOnly = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const moves = (it) => !stillOnly && !!(it.sprite && it.sprite.bmp && cat.things[it.id] && cat.things[it.id].motion);
+  /* a flame flickers only while it burns: a light or the stove from dusk to dawn */
+  const moves = (it) => { const th = cat.things[it.id]; return !stillOnly && !!(it.sprite && it.sprite.bmp && th && th.motion) && !(th.motion === "flicker" && th.lit && !litNow(it.id)); };
   let animT = 0;
   function blitMoving(x, it) {
     const s = it.sprite, r = srcOf(s), w = r[2] / dpr, h = r[3] / dpr, ph = (it.key.length * 1.7 + it.x * 3.1) % 6.28;
@@ -257,8 +262,9 @@ export async function openScene(o) {
       return;
     }
     blit(x, it);
-    /* the flame's light: a warm glow over the top of the thing, brighter and dimmer by turns */
-    const f = 0.5 + 0.25 * Math.sin(animT * 9.1 + ph) + 0.15 * Math.sin(animT * 23.7 + ph * 2), cx = it.sx + w / 2, cy = it.sy + h * 0.12, rr = Math.max(6, w * 0.42);
+    /* the flame's light: a warm glow where the flame burns (the catalog's flame, by facing), brighter and dimmer by turns */
+    const fl = (cat.things[it.id].flame || [])[it.r], [gx, gy] = fl ? at(it.x + fl[0], it.y + fl[1], it.z + fl[2]) : [it.sx + w / 2, it.sy + h * 0.12];
+    const f = 0.5 + 0.25 * Math.sin(animT * 9.1 + ph) + 0.15 * Math.sin(animT * 23.7 + ph * 2), cx = gx, cy = gy, rr = Math.max(6, w * 0.42);
     const g = x.createRadialGradient(cx, cy, 0, cx, cy, rr);
     g.addColorStop(0, `rgba(255, 196, 90, ${(0.45 * f).toFixed(3)})`); g.addColorStop(1, "rgba(255, 196, 90, 0)");
     x.fillStyle = g; x.fillRect(cx - rr, cy - rr, rr * 2, rr * 2);
@@ -274,7 +280,7 @@ export async function openScene(o) {
     }
     let back, front, sig;
     if (minFront < pos) { // the walker cannot go between two neighbors in this order: order everything again with it
-      const all = [...ordered, { key: "walker", bb: walkerBb() }], ord = order(all, view, W, D).map((i) => all[i]), w = ord.findIndex((x) => x.key === "walker");
+      const all = [...ordered, { key: "walker", bb: walkerBb() }], ord = depthOrder(all, view, W, D).map((i) => all[i]), w = ord.findIndex((x) => x.key === "walker");
       back = ord.slice(0, w); front = ord.slice(w + 1); sig = "f" + back.map((x) => x.key).join();
     } else { back = ordered.slice(0, pos); front = ordered.slice(pos); sig = "p" + pos; }
     if (!force && split && split.sig === sig) return false;
@@ -415,7 +421,7 @@ export async function openScene(o) {
     /* the walker moved: the layers are painted again only when what is in front of it changed */
     moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
     /* the gorilla set where it stands now, with no step taken (a view drawn ahead, shown by a turn) */
-    placeWalker(x, y) { walker.x = x; walker.y = y; splitAround(true); draw(); },
+    placeWalker(x, y, facing = null) { walker.x = x; walker.y = y; head(facing); splitAround(true); draw(); },
     /* about how many bytes of pixels the scene holds: its canvas, its two layers and the shell's bitmap (the pictures' sheets aside) */
     get bytes() { return (canvas.width * canvas.height + 3 * backL.c.width * backL.c.height) * 4; },
     /* the gorilla stopped: it stands; or it sits to type at the desk */

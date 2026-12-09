@@ -16,7 +16,7 @@
 
    Pure: no DOM, no storage. The catalog is the bake's catalog.json. Written fresh for the site. */
 
-import { roomOf, standAt, hangAt, sizeAt, occupancy, reachable, isBlocked } from "./grid.js";
+import { roomOf, standAt, hangAt, sizeAt, footprint, occupancy, reachable, isBlocked, SQ } from "./grid.js";
 
 export const LAYOUT_V = 1;
 const SIDES = ["N", "E", "S", "W"];
@@ -53,6 +53,27 @@ export function turnOf(e) {
 }
 /* a room's own things at a step (the desk and what comes with it) */
 export const roomThings = (cat, step) => (cat.room && cat.room[step]) || [];
+
+/* ---- a pair: a thing that stands only against another (the catalog's pair: the library ladder leans on the bookcase) ---- */
+/* the front of a floor thing at facing r, in squares: r 0 faces +j (its back to the north), 1 -i, 2 -j, 3 +i (kit.js rotVec) */
+const FRONT = [[0, 1], [-1, 0], [0, -1], [1, 0]];
+/* the spots where id stands against its partner's front, entry p: facing as the partner does, its back on the partner's
+   face, anywhere along it */
+export function pairSpots(cat, id, p) {
+  const t = cat.things[id], pt = p && cat.things[p.id];
+  if (!t || !pt || !p.at) return [];
+  const r = p.r || 0, [pw, pd] = footprint(pt, r), [tw, td] = footprint(t, r), [pi, pj] = p.at, out = [];
+  if (r === 0 || r === 2) for (let i = pi; i <= pi + pw - tw; i++) out.push({ id, room: p.room, at: [i, r === 0 ? pj + pd : pj - td], r });
+  else for (let j = pj; j <= pj + pd - td; j++) out.push({ id, room: p.room, at: [r === 3 ? pi + pw : pi - tw, j], r });
+  return out;
+}
+const sameSpot = (a, b) => a.room === b.room && a.at[0] === b.at[0] && a.at[1] === b.at[1] && (a.r || 0) === (b.r || 0);
+/* how far a thing against its partner is drawn back from its squares, so that it touches the partner's face: the gaps the two
+   leave in their squares, as each stands centered in them */
+function pairGap(cat, id, r) {
+  const t = cat.things[id], pt = cat.things[t.pair], dOf = (x) => sizeAt(x, r)[r & 1 ? 0 : 1], sq = (x) => footprint(x, r)[r & 1 ? 0 : 1] * SQ;
+  return (sq(pt) - dOf(pt)) / 2 + (sq(t) - dOf(t)) / 2;
+}
 
 /* ---- an entry made whole, or null when it is not one ---- */
 export function cleanEntry(raw, cat, grid) {
@@ -145,10 +166,22 @@ export function arrange(cat, grid, list = []) {
       return "";
     }
     if (kind === "wall") return occ.whyNotHung(t, { room: e.room, side: e.wall, k: e.k, z: e.z }, e.id);
+    if (t.pair && !pairSpots(cat, e.id, at.get(t.pair)).some((q) => sameSpot(q, e))) return "not against its pair";
+    /* a hanging light stands over the floor only where the house hung it so (the tent) */
+    if (t.aloft && (!cat.defaults[grid.step] || kindOf(cat.defaults[grid.step][e.id] || { wall: "N" }) !== "floor")) return "it does not go on the floor";
     const why = occ.whyNot(t, e, e.id);
     if (why) return why;
-    return keepsWay(e) ? "" : "in the way";
+    if (!keepsWay(e)) return "in the way";
+    /* a partner moved: what leans on it must find room against it there too */
+    const ds = depsOf(e.id);
+    if (ds.length) {
+      const ids = new Set(ds.map((d) => d.id)), trial = arrange(cat, grid, [...at.values()].filter((o) => o.id !== e.id && !ids.has(o.id)));
+      if (!trial.put(e) || !ds.every((d) => pairSpots(cat, d.id, e).some((q) => trial.put(q)))) return "no room for what leans on it";
+    }
+    return "";
   }
+  /* the things placed that stand against id */
+  const depsOf = (id) => [...at.values()].filter((o) => o.id !== id && (t0(o.id) || {}).pair === id);
   function take(id) {
     const e = at.get(id);
     if (!e) return null;
@@ -158,9 +191,26 @@ export function arrange(cat, grid, list = []) {
     return e;
   }
   function put(e) {
+    const deps = depsOf(e.id);
+    if (deps.length) {
+      /* the partner moves, and what leans on it moves with it: the same place along its face where it can, else the nearest */
+      const old = at.get(e.id), off = deps.map((d) => (old ? (d.at[0] - old.at[0]) + (d.at[1] - old.at[1]) : 0));
+      for (const d of deps) take(d.id);
+      const back = () => { if (at.has(e.id)) take(e.id); if (old) put(old); for (const d of deps) put(d); return false; };
+      if (!put1(e)) return back();
+      for (let n = 0; n < deps.length; n++) {
+        const spots = pairSpots(cat, deps[n].id, e), o0 = off[n];
+        spots.sort((a, b) => Math.abs((a.at[0] - e.at[0]) + (a.at[1] - e.at[1]) - o0) - Math.abs((b.at[0] - e.at[0]) + (b.at[1] - e.at[1]) - o0));
+        if (!spots.some((q) => put1(q))) return back();
+      }
+      return true;
+    }
+    return put1(e);
+  }
+  function put1(e) {
     const old = at.get(e.id);
     if (old) take(e.id);
-    if (whyNot(e)) { if (old) put(old); return false; }
+    if (whyNot(e)) { if (old) put1(old); return false; }
     const t = t0(e.id), kind = kindOf(e, cat);
     if (kind === "desk") for (const [i, j] of deskSquares(e)) desk.set(`${i},${j}`, e.id);
     else if (kind === "floor") occ.place(e.id, t, e);
@@ -179,6 +229,11 @@ export function nearestFree(room, cat, grid, want) {
   const kind = kindOf(want, cat), cands = [];
   if (kind === "desk") {
     for (let j = 0; j < cat.desk.ny; j++) for (let i = 0; i < cat.desk.nx; i++) cands.push({ id: want.id, desk: [i, j] });
+  } else if (kind === "floor" && cat.things[want.id].pair) {
+    /* against its partner, nearest to where it was wanted */
+    const spots = pairSpots(cat, want.id, room.entry(cat.things[want.id].pair));
+    spots.sort((a, b) => Math.hypot(a.at[0] - want.at[0], a.at[1] - want.at[1]) - Math.hypot(b.at[0] - want.at[0], b.at[1] - want.at[1]));
+    return spots.find((q) => !room.whyNot(q)) || null;
   } else if (kind === "floor") {
     const rooms = [roomOf(grid, want.room), ...grid.rooms.filter((r) => r.id !== want.room)].filter(Boolean);
     for (const rm of rooms) for (const r of [want.r || 0, (want.r || 0) ^ 1]) for (let j = 0; j < rm.ny; j++) for (let i = 0; i < rm.nx; i++) {
@@ -239,7 +294,9 @@ export function readLayout(raw, { cat, step, kind = "field", owned = [], places 
     const first = w.e && !(cat.things[id] || {}).fixed && (sameStep || !room.whyNot(w.e)) ? w.e : null;
     const d = def(id), wantE = first || (d ? { id, ...d } : null);
     if (!wantE) continue;
-    const e = nearestFree(room, cat, grid, wantE);
+    /* where it was saved, or near it; failing that, where the house puts it (a lantern once set on the floor goes back on its
+       wall); and only then the Cache */
+    const e = nearestFree(room, cat, grid, wantE) || (first && d ? nearestFree(room, cat, grid, { id, ...d }) : null);
     if (e) room.put(e);
     else if (ownIds.has(id)) room.put(wantE); // the room's own things always stand; nothing else is there yet to stop them
   }
@@ -263,8 +320,30 @@ export function spotOf(cat, grid, e, deskEntry = null) {
   }
   if (e.wall) { const s = hangAt(grid, t, { room: e.room, side: e.wall, k: e.k, z: e.z }); return { x: s.x, y: s.y, z: s.z, r: s.r, bb: s.bb }; }
   const s = standAt(grid, t, e);
+  /* a hanging light hangs from the ridge over its squares (the catalog's aloft) */
+  if (t.aloft) return { x: s.x, y: s.y, z: t.aloft, r: e.r || 0, bb: [s.bb[0], s.bb[1], t.aloft + t.box[2], s.bb[3], s.bb[4], t.aloft + t.box[5]] };
+  if (t.pair) {
+    /* drawn back against its partner's face */
+    const r = e.r || 0, g = pairGap(cat, e.id, r), dx = -FRONT[r][0] * g, dy = -FRONT[r][1] * g, b = s.bb;
+    return { x: s.x + dx, y: s.y + dy, z: 0, r, bb: [b[0] + dx, b[1] + dy, b[2], b[3] + dx, b[4] + dy, b[5]] };
+  }
   return { x: s.x, y: s.y, z: 0, r: e.r || 0, bb: s.bb };
 }
+/* a thing carried near the partner it leans on goes against it, at the nearest place along its face (within two squares);
+   anywhere else it stays where it was carried, and setting it down there is refused */
+export function snapToPair(room, cat, e) {
+  const t = e && cat.things[e.id];
+  if (!t || !t.pair || !e.at) return e;
+  const near = pairSpots(cat, e.id, room.entry(t.pair)).map((q) => [q, Math.hypot(q.at[0] - e.at[0], q.at[1] - e.at[1])]).sort((a, b) => a[1] - b[1])[0];
+  return near && near[1] <= 2.5 ? near[0] : e;
+}
+
+/* ---- what a view shows ---- */
+/* A view cuts the walls on the two sides toward the camera down to a sill (camera.js exposed, STANDING_SIDES). A thing hung on
+   such a wall is not drawn in that view, as the house left it out: drawn, it stood in the middle of the room (the art's frame
+   and its picture light, a shelf, a drawing of practice). */
+export const cutIn = (side, view) => { const [a, b] = rotVec(...{ N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[side], view); return a + b > E; };
+export const shownIn = (e, view) => !(e.wall && cutIn(e.wall, view));
 
 /* ---- Arrange: where a thing carried goes, and what the walker stands beside ---- */
 const clampI = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -327,6 +406,8 @@ export function whyWords(why, name) {
   if (why === "taken") return "Something is already there.";
   if (why === "in a doorway") return "That is a doorway.";
   if (why === "not on a window") return `The ${name} goes on a window.`;
+  if (why === "not against its pair") return `The ${name} leans on the bookcase.`;
+  if (why === "no room for what leans on it") return "The ladder has no room there.";
   if (why.startsWith("it does not go on the ")) return `The ${name} does not go on the ${why.slice(22)}.`;
   if (why === "off the floor" || why === "blocked") return "That is off the floor.";
   if (why === "off the wall") return "That is past the end of the wall.";
