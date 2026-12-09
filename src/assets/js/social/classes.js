@@ -197,8 +197,10 @@ export function minsText(m) {
   return `${n} min this week`;
 }
 
-/* "Done by 3 of 12". */
+/* "Done by 3 of 12", the words for a screen reader. */
 export const doneText = (done, of) => `Done by ${done} of ${of}`;
+/* "Done by 3/12", what is drawn (owner, December 9, 2026). */
+export const doneShort = (done, of) => `Done by ${done}/${of}`;
 /* "12 pupils", "1 pupil". */
 export const pupilsText = (n) => `${n} ${n === 1 ? "pupil" : "pupils"}`;
 /* A pupil's row on the teacher's page: "12 lessons, 25 min this week",

@@ -53,6 +53,9 @@ permalink: "/today/"
             <span class="glist__label">{{ r[1] }}
               {%- if r[3] %} <span class="glist__sub today-page__line" data-today-pick data-calm-content></span>
               <span class="glist__sub today-page__line" data-today-length></span>{% endif %}</span>
+            {#- The pick's typing time, short, its words and length for a
+                screen reader in the line above (the declutter, 9 December 2026). -#}
+            {%- if r[3] %}<span class="glist__value today-page__time" data-today-time aria-hidden="true" hidden></span>{% endif %}
             <span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
           </a>
         </li>

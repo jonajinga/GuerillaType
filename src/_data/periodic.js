@@ -4,7 +4,7 @@
    up to the visitor's own date and progress (pages/challenges-boot.js).
    A default export only (see src/_data/quotes.js). */
 import { yearPassage, yearPins } from "../../scripts/lib/year-texts.mjs";
-import { monthKey, yearKey, monthlyGoal, goalText, doneText, YEARLY_LADDERS, endsText, monthEnd, yearEnd } from "../assets/js/engine/periodic.js";
+import { monthKey, yearKey, monthlyGoal, goalText, doneText, doneShort, YEARLY_LADDERS, endsText, monthEnd, yearEnd } from "../assets/js/engine/periodic.js";
 
 const now = new Date();
 const year = yearKey(now);
@@ -23,11 +23,11 @@ const goal = monthlyGoal(monthKey(now));
 
 export default {
   year,
-  month: { text: goalText(goal), done: doneText(goal.kind, 0, goal.amount), ends: endsText(monthEnd(now), now) },
+  month: { text: goalText(goal), done: doneText(goal.kind, 0, goal.amount), short: doneShort(goal.kind, 0, goal.amount), ends: endsText(monthEnd(now), now) },
   yearEnds: endsText(yearEnd(now), now),
   /* The tiers of each ladder, for the guide. */
   tiers: Object.fromEntries(YEARLY_LADDERS.map((l) => [l.kind, l.tiers])),
-  ladders: YEARLY_LADDERS.map((l) => ({ kind: l.kind, done: doneText(l.kind, 0, l.tiers[0]), tiers: l.tiers.length })),
+  ladders: YEARLY_LADDERS.map((l) => ({ kind: l.kind, done: doneText(l.kind, 0, l.tiers[0]), short: doneShort(l.kind, 0, l.tiers[0]), tiers: l.tiers.length })),
   textsJson: JSON.stringify(textsFile),
   text: q ? { id: q.id, author: q.author || "", source: q.source || "", part: q.part } : null,
 };

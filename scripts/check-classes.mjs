@@ -44,7 +44,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
-  CLASS_FIELDS, checkSummary, checkWork, normalizeCode, pupilLines, stageLessons, workDone, workHref, workText,
+  CLASS_FIELDS, doneShort, doneText, checkSummary, checkWork, normalizeCode, pupilLines, stageLessons, workDone, workHref, workText,
 } from "../src/assets/js/social/classes.js";
 import { buildSummary } from "../src/assets/js/stats/class-summary.js";
 
@@ -105,6 +105,7 @@ console.log("## A. The shared rules");
     "a test of the site's own lengths");
   chk(J(checkWork({ kind: "training" })) === J({ kind: "training" }) && J(checkWork({ kind: "adaptive" })) === J({ kind: "adaptive" }) && checkWork({ kind: "training", extra: 1 }) === null && checkWork({ kind: "book" }) === null,
     "Training or adaptive practice (the owner's addition), and nothing else");
+  chk(doneText(3, 5) === "Done by 3 of 5" && doneShort(3, 5) === "Done by 3/5", "how many have done the work: words for a screen reader, short as drawn");
   chk(workText({ kind: "stage", stage: 1 }) === "Stage 1: Home row" && workText({ kind: "test", mode: "time", n: 60 }) === "A 60-second test" && workText({ kind: "test", mode: "words", n: 25 }) === "A 25-word test"
     && workText({ kind: "training" }) === "Training: letter practice" && workText({ kind: "adaptive" }) === "Adaptive practice", "the work's names");
   const p = profile();
@@ -366,11 +367,11 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.waitForSelector("#class-view:not([hidden])", { timeout: 15000 }).catch(() => {});
       const v = await p.evaluate(() => ({
         title: document.getElementById("you-title").textContent, code: document.getElementById("class-code").textContent, count: document.getElementById("class-count").textContent,
-        work: document.getElementById("class-work-what").textContent, done: document.getElementById("class-work-done").textContent,
+        work: document.getElementById("class-work-what").textContent, done: ((e) => { const a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent + " | " + w.textContent : e.textContent; })(document.getElementById("class-work-done")),
         rows: [...document.querySelectorAll("#class-pupils button")].map((b) => [b.querySelector(".glist__label").firstChild.textContent, b.querySelector(".glist__sub").textContent, (b.querySelector(".glist__value") || {}).textContent || ""]),
       }));
       chk(v.title === "Quiet Otters" && v.code === "QTR-4827" && v.count === "2 of 40", "the class's name, its code and how many pupils", J(v));
-      chk(v.work === "Stage 1: Home row" && v.done === "Done by 1 of 2", "the work, and how many have done it", J(v));
+      chk(v.work === "Stage 1: Home row" && v.done === "Done by 1/2 | Done by 1 of 2", "the work, and how many have done it, short on screen and in words for a screen reader", J(v));
       chk(J(v.rows) === J([["Amber Otter", "12 lessons, 25 min this week", "31.30 wpm, 94%"], ["Brisk Heron", "Nothing sent yet", ""]]), "each pupil: lessons, minutes, speed and accuracy, and no run (S.4 A)", J(v.rows));
       await p.click('#class-pupils button[data-pupil="pa"]');
       await p.waitForSelector("#class-pupil[open]", { timeout: 5000 });
@@ -386,7 +387,7 @@ const keptIn = (p, kind) => p.evaluate((k) => {
       await p.click("#work-set");
       await p.waitForFunction(() => document.getElementById("class-work-what").textContent === "A 25-word test", null, { timeout: 10000 }).catch(() => {});
       chk(work && J(work.work) === J({ kind: "test", mode: "words", n: 25 }), "Set the work sends one piece of work", J(work));
-      chk((await p.textContent("#class-work-done")) === "Done by 0 of 2", "and new work starts the count again");
+      chk((await p.evaluate((id) => { const e = document.getElementById(id), a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent + " | " + w.textContent : e.textContent; }, "class-work-done")) === "Done by 0/2 | Done by 0 of 2", "and new work starts the count again");
       await ctx.close();
     }
 

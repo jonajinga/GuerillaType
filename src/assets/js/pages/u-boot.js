@@ -54,6 +54,7 @@ import { mountAddFriend, signedInHandle } from "../social/add-friend.js";
 import { wireOpens } from "../util/opens.js";
 import { icon } from "../util/icons.js";
 import { pointsText } from "../engine/service.js";
+import { countHtml } from "../util/count.js";
 
 const HANDLE_RE = /^[A-Za-z0-9-]{3,64}$/;
 const $ = (id) => document.getElementById(id);
@@ -538,7 +539,7 @@ async function paintRanks(ranks) {
     .slice(0, MAX_PLACES_SHOWN);
   $("u-ranks").innerHTML = rows.map((r) => {
     const total = num(r.total, 1, 1e9);
-    return `<div class="glist__row"><dt class="glist__label">${esc(boardName(r.board))}</dt><dd class="glist__value">${esc(ordinal(r.rank))}${total ? ` of ${esc(total.toLocaleString("en-US"))}` : ""}</dd></div>`;
+    return `<div class="glist__row"><dt class="glist__label">${esc(boardName(r.board))}</dt><dd class="glist__value">${total ? countHtml(`${ordinal(r.rank)}/${total.toLocaleString("en-US")}`, `${ordinal(r.rank)} of ${total.toLocaleString("en-US")}`) : esc(ordinal(r.rank))}</dd></div>`;
   }).join("");
   sec.hidden = !rows.length;
 }
@@ -565,7 +566,7 @@ async function paintPlacesOver(over) {
      (owner, 15 November 2026). */
   $("u-ranks-time").innerHTML = rows.map((r) => {
     const total = num(r.total, 1, 1e9);
-    return `<div class="glist__row"><dt class="glist__label">${esc(when(r.from))}</dt><dd class="glist__value">${esc(ordinal(r.rank))}${total ? ` of ${esc(total.toLocaleString("en-US"))}` : ""}, ${esc(boardName(r.board))}</dd></div>`;
+    return `<div class="glist__row"><dt class="glist__label">${esc(when(r.from))}</dt><dd class="glist__value">${total ? countHtml(`${ordinal(r.rank)}/${total.toLocaleString("en-US")}`, `${ordinal(r.rank)} of ${total.toLocaleString("en-US")}`) : esc(ordinal(r.rank))}, ${esc(boardName(r.board))}</dd></div>`;
   }).join("");
   sec.hidden = false;
 }

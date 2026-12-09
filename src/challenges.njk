@@ -51,14 +51,18 @@ ogImageAlt: "Challenges on GuerillaType: goals for speed, accuracy and stamina"
   <section class="glist__group" aria-labelledby="ch-month">
     <h2 class="glist__title" id="ch-month">This month</h2>
     <ul class="glist__rows">
-      <li><div class="glist__row ch-daily__item" data-month><span class="glist__label"><span data-month-goal>{{ P.month.text }}</span><span class="glist__sub"><span class="ch-daily__state" data-month-done>{{ P.month.done }}.</span> <span data-month-ends>{{ P.month.ends }}</span></span></span></div></li>
+      {#- How far, "0/10", to see; the words and the days left for a screen
+          reader, and the days left in a tooltip (the card rules of 9 December 2026). -#}
+      <li><div class="glist__row ch-daily__item" data-month><span class="glist__label"><span data-month-goal>{{ P.month.text }}</span><span class="glist__sub" data-month-tip data-tip="{{ P.month.ends }}" data-tip-touch data-tip-quiet><span class="ch-daily__state" aria-hidden="true" data-month-short>{{ P.month.short }}</span><span class="visually-hidden"><span data-month-done>{{ P.month.done }}.</span> <span data-month-ends>{{ P.month.ends }}</span></span></span></span></div></li>
     </ul>
   </section>
   <section class="glist__group" aria-labelledby="ch-year">
     <h2 class="glist__title" id="ch-year">This year</h2>
     <ul class="glist__rows">
       {%- for l in P.ladders %}
-      <li><div class="glist__row ch-daily__item ch-period__ladder" data-ladder="{{ l.kind }}"><span class="glist__label">{{ LABEL[l.kind] }}<span class="glist__sub ch-daily__state" data-ladder-tiers>0 of {{ l.tiers }} tiers.</span></span><span class="glist__value" data-ladder-done>{{ l.done }}</span></div></li>
+      {#- "0/100,000" to see, the words and the tiers reached for a screen
+          reader, the tiers in a tooltip (the card rules of 9 December 2026). -#}
+      <li><div class="glist__row ch-daily__item ch-period__ladder" data-ladder="{{ l.kind }}"><span class="glist__label">{{ LABEL[l.kind] }}</span><span class="glist__value" data-ladder-tip data-tip="0 of {{ l.tiers }} tiers reached" data-tip-touch data-tip-quiet><span aria-hidden="true" data-ladder-short>{{ l.short }}</span><span class="visually-hidden"><span data-ladder-done>{{ l.done }}</span>, <span data-ladder-tiers>0 of {{ l.tiers }} tiers.</span></span></span></div></li>
       {%- endfor %}
       {%- if P.text %}
       <li><div class="glist__row glist__row--stretch ch-daily__item ch-period__text" data-year-text="{{ P.text.id }}"><span class="glist__label"><a class="ch-daily__link glist__hit" href="/practice/?mode=quote&amp;quote=id&amp;qid={{ P.text.id | urlencode }}" data-year-text-link>{% if P.text.source %}{% if P.text.part %}“{{ P.text.source }}”{% else %}<i>{{ P.text.source }}</i>{% endif %}, by {% endif %}{{ P.text.author }}</a><span class="glist__sub">Text of the year. <span class="ch-daily__state" data-year-best>Your best run of it is kept here.</span></span></span></div></li>
@@ -76,13 +80,24 @@ ogImageAlt: "Challenges on GuerillaType: goals for speed, accuracy and stamina"
   {%- for r in L.rows %}
   <li class="lib-item lc-row lc-row--start challenge-row" data-id="{{ r.id }}" data-f-kind="{{ r.kind }}" data-f-length="{{ r.length }}" data-s-difficulty="{{ r.score }}" data-s-newest="{{ r.added }}">
     <div class="lib-item__main">
-      <span class="lib-item__title" id="c-{{ r.id }}">{{ r.name }}</span>
-      <p class="lib-item__line challenge-row__blurb">{{ r.line | speeds | safe }}</p>
+      {#- The ladder's rule is the title's tooltip and words for a screen
+          reader, and the line under it gives only what the title does not
+          already say (the card rules of 9 December 2026: "15 seconds"
+          was on every row two or three times). -#}
+      {%- set durT = (r.durationSec | formatDuration) if r.durationSec else "" %}
+      {%- set wordsT = ((r.words | num) + " words") if r.words else "" %}
+      {%- set metaKind = r.name.indexOf(r.kindLabel) != 0 %}
+      {%- set metaDur = durT and r.name.indexOf(durT) == -1 %}
+      {%- set metaWords = wordsT and r.name.indexOf(wordsT) == -1 %}
+      <span class="lib-item__title" id="c-{{ r.id }}" data-tip="{{ r.line | speeds | escape }}" data-tip-touch data-tip-quiet>{{ r.name }}</span>
+      <p class="visually-hidden challenge-row__blurb">{{ r.line | speeds | safe }}</p>
+      {%- if metaKind or metaDur or metaWords %}
       <p class="lc-meta">
-        <span>{{ r.kindLabel }}</span>
-        {%- if r.durationSec %}<span>{{ r.durationSec | formatDuration }}</span>{% endif %}
-        {%- if r.words %}<span>{{ r.words | num }} words</span>{% endif %}
+        {%- if metaKind %}<span>{{ r.kindLabel }}</span>{% endif %}
+        {%- if metaDur %}<span>{{ durT }}</span>{% endif %}
+        {%- if metaWords %}<span>{{ wordsT }}</span>{% endif %}
       </p>
+      {%- endif %}
       <details class="ch-ladder">
         <summary class="ch-ladder__open"><span>{{ r.tiers.length }} {{ "tier" if r.tiers.length == 1 else "tiers" }}</span>{% inlineSvg "chevron-down" %}</summary>
         <ol class="ch-tiers" aria-label="Tiers of {{ r.name }}">

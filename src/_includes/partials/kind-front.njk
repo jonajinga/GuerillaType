@@ -34,7 +34,9 @@
   {{ apple.pair({ label: "Start typing", href: ft.type, attrs: 'aria-describedby="kind-feature-title"' }, { label: "Read", href: ft.read, icon: "book-open-text", attrs: 'aria-describedby="kind-feature-title"' }, { cls: "kind-feature__go" }) }}
 </section>
 {%- endif %}
-<h2 class="kind-front__all" id="kind-all">{{ kf.all }}</h2>
+{#- The list's heading is for a screen reader alone: the page's title and
+    its count already say it (the declutter, 9 December 2026). -#}
+<h2 class="kind-front__all visually-hidden" id="kind-all">{{ kf.all }}</h2>
 </div>
 <script>(function(f){try{var k=/[?&](q|sort{% for fl in kf.filters %}|{{ fl }}{% endfor %})=/;if(k.test(location.search)||localStorage.getItem("tt:list:{{ kf.key }}"))f.hidden=true}catch(e){}})(document.currentScript.previousElementSibling)</script>
 <script type="module" src="/assets/js/pages/kind-front.js?v={{ cssVersion }}"></script>

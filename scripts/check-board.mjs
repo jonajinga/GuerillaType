@@ -165,10 +165,14 @@ const lineHtml = para(boardHtml, "assembly-line");
 chk(/<h1[^>]*>The Assembly<\/h1>/.test(boardHtml) && /<title>The Assembly/.test(boardHtml) && plain(lineHtml) === site.assemblyLine
   && /href="?\/contact\/\?about=idea"?/.test(lineHtml) && /href="?\/contact\/\?about=problem"?/.test(lineHtml),
   `C. the page is the Assembly, in its title and heading, with one line under it: ${site.assemblyLine} (its suggest and report open the Dead Drop; ${ON ? "voting needs an account, which this build has" : "without accounts there is no voting, so it says see"})`, plain(lineHtml));
-for (const [page, name] of [["changelog/index.html", "The Wire"], ["roadmap/index.html", "the Battle Plans"]]) {
-  const h = read(page) || "";
-  const ask = para(h, "assembly-ask");
-  chk(plain(ask) === "Have an idea? Bring it to the Assembly." && /href="?\/board\/"?/.test(ask) && inTitle(h, "assembly-ask"), `C. ${name} has a line at its top: Have an idea? Bring it to the Assembly.`, plain(ask));
+/* One line under each title (the tooltip rule of 9 December 2026): The
+   Wire's links the Battle Plans, and the Battle Plans end with a row to
+   the Assembly, Every idea and problem. */
+{
+  const wire = read("changelog/index.html") || "", plans = read("roadmap/index.html") || "";
+  const ledes = (h) => (/<header\b[^>]*page-title[\s\S]*?<\/header>/.exec(h) || [""])[0].match(/page-title__lede/g) || [];
+  chk(ledes(wire).length === 1 && /What comes next is in the <a[^>]*href="?\/roadmap\/"?[^>]*>Battle Plans<\/a>/.test(wire), "C. The Wire has one line at its top, and it links the Battle Plans", "");
+  chk(ledes(plans).length === 1 && /<a\b[^>]*href="?\/board\/"?[^>]*>\s*<span[^>]*>Every idea and problem</.test(plans), "C. the Battle Plans have one line at their top, and a row to the Assembly: Every idea and problem", "");
 }
 const contact = read("contact/index.html") || "";
 chk(/<a\b[^>]*href="?\/board\/"?[^>]*>The Assembly<\/a>/.test(contact), "C. the contact page links to the Assembly");

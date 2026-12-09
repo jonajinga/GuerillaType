@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 355: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
+## Release 357: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
 
 Small fixes to the results card, decided by the owner on December 9, 2026.
 
@@ -26,6 +26,20 @@ Small fixes to the results card, decided by the owner on December 9, 2026.
 - Every figure of the earned row starts with "+" (`.results__fig-n::before`, alt text empty so a screen reader still hears "34 XP", not "plus"; the text and tooltips are unchanged).
 - Earned figures: only the one hovered is underlined, and the focus ring and underline show on the keyboard. The Earned section's totals lost their permanent dotted underline; the one hovered or focused shows it.
 - Mission rows: progress reads "12/15" in whole numbers (never a decimal), the "N to go" chip is left out when the finishing link shows, and the Missions heading lost its target icon (markup and `.results__section-mark` CSS removed; `check-missions` now asserts no icon).
+
+## Release 355: Quieter lists (2026-12-09)
+
+The second declutter release (plans/declutter.md, the second audit), for the Library, Learn, What's new, the Battle Plans, Privacy and the Dead Drop, under the owner's card rules and tooltip rule of December 9, 2026.
+
+- A list row's typing time is short ("2 min"), its sentence for screen readers and, with the speed, in a tooltip: `partials/time.njk` and `typeRowHtml` in `util/time-text.js`, rewritten at the person's speed by `util/time-fill.js`. A book's row drops its count of characters (the same fact as the time).
+- The list heading "Every poem" and the like is for screen readers alone; myth parts read "1/6"; a letter's row shows its year, with the date in a tooltip; a shelf whose cards share an author names it on none (`kindFronts.js`).
+- Similar: the reason is a tooltip; the author shows only when it is not the text's own.
+- Counts shown short with the words kept for screen readers: a book's pager, the reader's chapter pager, the Wikipedia reader's progress, the dictionary's Typed, the next lesson, a stage's progress, a ladder's cleared tiers, the month's goal and the year's ladders. The dictionary's best speed shows once there is one.
+- Today: the pick's time is the row's value. Lessons: the row's "Set passage" is the level's tooltip. Ranks: the level is a tooltip. Classes: "No account needed" went (the line under Sign in says it). The guide's quick start no longer asks a second time to take the tour.
+- The Wire and the Battle Plans keep one line under the title (the Assembly is the Battle Plans' last row); the Dead Drop's question is for screen readers alone; Privacy's analytics heading is "Aggregate analytics".
+- Challenges: a ladder's rule is its name's tooltip (the hidden `.challenge-row__blurb` keeps it for screen readers), and the line under the name gives only the kind, time or words the name does not already say.
+- With accounts: places on the leaderboards and public pages, and counts in camps, classes, families, reading groups and brackets, are short with words for screen readers (`util/count.js`, `setCount` and `countHtml`); the tour's step count too. Left in words: counts inside sentences ("you finished 41st of 120", a race's "2nd of 5 so far").
+- Gates moved with the words: content-style H2, library-extras D and E, course (card 10), wikipedia (progress), encyclopedia (the row's time), board C, share-copy, alignment (the contact page's question), and public-profile, most-improved, leaderboards-hub, classes, families, reading-schedules, brackets, shared-boss and tour for the short counts.
 
 ## Release 354: Quieter typing and You pages (2026-12-09)
 

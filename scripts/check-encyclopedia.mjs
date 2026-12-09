@@ -183,7 +183,7 @@ const wrong = all.filter((x) => ebLength(x.a.n, 40) !== durationText(typeMinutes
 chk(wrong.length === 0, "every article's time is the site's typing time for its characters");
 chk(/ebLength\(a\.chars, sp\.wpm\)/.test(readBoot) && /speedNow\(\)/.test(readBoot), "the article's page gives its time at the person's own speed, or 40 wpm");
 const pageJs = read("src/assets/js/pages/encyclopedia-page.js");
-chk(/typeTime\(chars, speed\.wpm \|\| DEFAULT_WPM\)/.test(pageJs) && /time\.type\(r\.chars\)/.test(page), "each row gives the time before it starts, from its characters");
+chk(/typeRowHtml\(chars, speed\.wpm \|\| DEFAULT_WPM, speed\.speed\)/.test(pageJs) && /time\.type\(r\.chars\)/.test(page), "each row gives the time before it starts, from its characters");
 
 /* ── F. the place between sections ────────────────────────────────── */
 console.log("F. The place between sections");

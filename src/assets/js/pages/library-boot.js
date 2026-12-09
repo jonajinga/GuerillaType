@@ -20,7 +20,7 @@ import { getActive } from "../profiles.js";
 import { readIds } from "../engine/reading.js";
 import { icon } from "../util/icons.js";
 import { mountListControls } from "../util/list-controls.js";
-import { typeTime, DEFAULT_WPM } from "../util/time-text.js";
+import { typeRowHtml } from "../util/time-text.js";
 import { fillTimes } from "../util/time-fill.js";
 import { mountShelves } from "./library-shelves.js";
 
@@ -78,7 +78,7 @@ function start() {
       const cover = sheet >= 0
         ? `<span class="lib-item__cover" data-cover="book:${esc(slug)}" data-sheet="${Number(sheet)}" data-col="${Number(col)}" data-row="${Number(rowAt)}" aria-hidden="true"></span>`
         : `<span class="lib-item__cover lib-item__cover--none" aria-hidden="true"></span>`;
-      return `<li class="lib-item lc-row library-row"${attrs(f)} hidden>${cover}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><p class="lib-item__line">${esc(author)}${y} · ${esc(GENRE[genre] || genre)} · ${Math.round(chars / 1000)}k characters · <span class="time-est__type" data-time-type data-time-chars="${Number(chars) || 0}">${typeTime(chars, DEFAULT_WPM)}</span></p></div><span class="library-row__progress" data-slug="${esc(slug)}" data-total="${Number(paras) || 0}"></span></li>`;
+      return `<li class="lib-item lc-row library-row"${attrs(f)} hidden>${cover}<div class="lib-item__main"><a class="lib-item__title" href="/library/${encodeURIComponent(slug)}/">${esc(title)}</a><p class="lib-item__line">${esc(author)}${y} · ${esc(GENRE[genre] || genre)} · ${typeRowHtml(chars)}</p></div><span class="library-row__progress" data-slug="${esc(slug)}" data-total="${Number(paras) || 0}"></span></li>`;
     }
 
     /* Every book in the list's order: the page's own rows where they
