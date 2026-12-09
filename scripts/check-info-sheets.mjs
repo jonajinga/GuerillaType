@@ -123,8 +123,8 @@ const inside = (n, tag) => { for (let x = n.parent; x; x = x.parent) if (x.tag =
 const plainOf = (html) => clean(textOf(parse(html)));
 
 const pages = [];            // [{ url, n }]
-const bad = { link: [], target: [], sheet: [], shape: [], words: [], dup: [], main: [] };
-let buttons = 0, sheets = 0, built = 0;
+const bad = { link: [], target: [], sheet: [], shape: [], words: [], dup: [], main: [], tip: [] };
+let buttons = 0, sheets = 0, built = 0, tips = 0;
 for (const f of files) {
   const html = readFileSync(f, "utf8");
   if (!html.includes("info-btn")) continue;
@@ -136,6 +136,12 @@ for (const f of files) {
   let n = 0;
   for (const a of all) {
     if (!cls(a, "info-btn")) continue;
+    if (cls(a, "info-btn--tip")) {
+      // A tip (release 354) is a button that shows a tooltip, not a link to a sheet: it needs a name and words.
+      tips++;
+      if (a.tag !== "button" || !(a.attrs["aria-label"] || "").trim() || !(a.attrs["data-tip"] || "").trim() || a.attrs.href) bad.tip.push(`${url} <${a.tag}> ${a.attrs["aria-label"] || "(no name)"}`);
+      continue;
+    }
     n++; buttons++;
     const href = a.attrs.href || "";
     const hm = /^\/guide\/#([\w-]+)$/.exec(href);
@@ -184,6 +190,7 @@ chk(!bad.target.length, "every one leads to an id the built guide has", few(bad.
 chk(!bad.sheet.length, "every one names a sheet on its own page", few(bad.sheet));
 chk(!bad.shape.length, `every sheet is the information sheet: a dialog labelled by its title, with words, More in the guide to its section, and Close (${sheets} sheets)`, few(bad.shape, 3));
 chk(!bad.main.length, "every sheet is inside the page's <main>", few(bad.main));
+chk(!bad.tip.length, `every tip button (${tips}) is a <button> with a name and its words, and no link`, few(bad.tip));
 chk(built > 0 && !bad.words.length, `every sheet the build wrote holds its section's opening paragraph to the letter (${built})`, few(bad.words));
 chk(!bad.dup.length, "no id is on a page twice", few(bad.dup));
 const pageKinds = new Map();
