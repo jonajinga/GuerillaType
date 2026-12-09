@@ -235,7 +235,7 @@ items.forEach((item) => {
     else if (e.key === "End") next = links[links.length - 1];
     else if ((e.key === "ArrowRight" || e.key === "ArrowLeft") && i >= 0 && !e.altKey && !e.ctrlKey && !e.metaKey) {
       /* Left and Right move between the columns, to the nearest link
-         beside this one on its row (release 372). */
+         beside this one on its row (release 370). */
       const right = e.key === "ArrowRight", r = links[i].getBoundingClientRect();
       let best = Infinity;
       for (const x of links) {

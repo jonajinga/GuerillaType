@@ -613,7 +613,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
        one layer with it only when it takes the outer's place: outside
        the inner one, the outer shows no control a person can use but
        its own Close (Settings and Sound in the place of your picture's
-       menu on a phone, release 372). Where the outer still shows any
+       menu on a phone, release 370). Where the outer still shows any
        other usable control, the two are two layers, however they are
        nested. check-calm proves both cases (A). */
     layers: (() => {

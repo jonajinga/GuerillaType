@@ -5,13 +5,13 @@
    behind is inert. Escape, a press outside it, Close (on a phone) and
    any link followed close it; focus then goes back to your picture.
    From 768 px it hangs from your picture; below, it is a sheet as tall
-   as what it holds, rising from the bottom (release 372;
+   as what it holds, rising from the bottom (release 370;
    plans/menu-overhaul.md). A dismissal by the person (Escape, a press
    outside, Close, your picture again, a drag down on a phone) plays
    the way in backward in 160 ms, and at once with reduced motion; a
    link followed, and the search, close it at once.
 
-   - Search is a button drawn as a field (release 373): a press closes
+   - Search is a button drawn as a field (release 371): a press closes
      the menu and opens the site search (search.js), whose Escape
      returns focus to your picture. "/" opens the site search itself
      from any page (shortcuts.js), with no menu on the way.
@@ -24,7 +24,7 @@
      is (pages/you-head.js): the account service is asked nothing.
    - Settings and Sound each open a small window
      (picture-menu-windows.js, loaded the first time one opens).
-   - The arrow keys move by what is seen (release 372): Up and Down
+   - The arrow keys move by what is seen (release 370): Up and Down
      within a column, Left and Right between the columns of a row; Home
      and End go to the first and the last control.
    - On a phone, Settings and Sound open in the sheet's own place
@@ -219,7 +219,7 @@ if (menu && button) {
     if (typeof requestIdleCallback === "function") requestIdleCallback(early, { timeout: 2500 }); else setTimeout(early, 800);
   }
 
-  /* The arrow keys move by what is seen (release 372): Up and Down to
+  /* The arrow keys move by what is seen (release 370): Up and Down to
      the nearest control above or below that shares the column, Left and
      Right to the nearest beside it on the same row; Home and End go to
      the first and the last. A list or a slider keeps its own arrows. */
@@ -261,7 +261,7 @@ if (menu && button) {
   });
 
   /* On a phone the sheet can be dragged down by its top, the grabber's
-     strip (release 372): it follows the finger, and let go past a third
+     strip (release 370): it follows the finger, and let go past a third
      of its height, or flicked, it closes; otherwise it settles back.
      Never the only way: Close, Escape and a press outside stay. */
   const grab = menu.querySelector(".pm__top");

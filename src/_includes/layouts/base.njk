@@ -263,7 +263,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   /* A press on your picture before picture-menu.js has run opens its
      menu once it has (release 200). */
   d.addEventListener("click", function (e) { var t = e.target; if (t && t.closest && t.closest("[data-picture-open]") && !window.openPictureMenu) window.__gtPicAsked = true; }, true);
-  /* The header's Search button (release 373), from the first frame:
+  /* The header's Search button (release 371), from the first frame:
      whichever openSearch is in place, this one or search.js's. */
   d.addEventListener("click", function (e) { var t = e.target, b = t && t.closest && t.closest("[data-search-open]"); if (b && window.openSearch) window.openSearch({ opener: b }); });
   /* Search's callers use this until search.js replaces it. */

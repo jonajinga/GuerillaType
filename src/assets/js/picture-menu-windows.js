@@ -210,7 +210,7 @@ async function chooseTheme(want) {
   if (modeNow() !== want && window.toggleTheme) await window.toggleTheme();
 }
 
-/* On a phone a window opens in the sheet's own place (release 372;
+/* On a phone a window opens in the sheet's own place (release 370;
    plans/menu-overhaul.md): no sheet over a sheet (plans/quiet.md,
    standard 6). The window moves inside your picture's menu and opens
    there, not as a second modal dialog; the menu's rows give way to it
