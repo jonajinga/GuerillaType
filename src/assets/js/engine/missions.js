@@ -483,7 +483,7 @@ export const allNeeded = (kind, key) => !!ALL_FROM[kind] && String(key) >= ALL_F
    dates: one of 15 seconds, ten words, or a whole text
    (engine/run-counts.js, shared with the achievements). */
 export { MIN_MS, MIN_CHARS, WHOLE_TEXT_MODES, countsAsRun as countsForMissions } from "./run-counts.js";
-import { countsAsRun as countsForMissions } from "./run-counts.js";
+import { countsAsRun as countsForMissions, MIN_SECONDS } from "./run-counts.js";
 
 /* ---------------------------------------------------------------- *
  * The words                                                          *
@@ -1054,7 +1054,6 @@ export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"
    offers (src/_data/modes.js, five minutes) and a long test of words. */
 export const CLOSE_SHARE = 0.2;
 export const CLOSE_MORE = { minutes: 5, words: 100 };
-export const TEST_LENGTHS = Object.freeze([60, 120, 300]);
 export const CARD_LINES = 3;
 
 /* Every mission of the four kinds, each task as { text, count, n, met,
@@ -1080,13 +1079,32 @@ const closeAt = (task) => {
   return Math.min(cap, Math.max(1, Math.floor(task.n * CLOSE_SHARE)));
 };
 
+/* The time a test must run to finish a time task, in whole seconds: what
+   is left, to the second, rounded up, and never under the shortest run
+   that counts (engine/run-counts.js). A little under a whole number of
+   minutes is float noise from adding up milliseconds, so it is not
+   counted as another second. */
+export function secondsToFinish(leftMinutes) {
+  const secs = Math.ceil(Number(leftMinutes) * 60 - 1e-6);
+  return Math.max(MIN_SECONDS, Number.isFinite(secs) ? secs : MIN_SECONDS);
+}
+
+/* A test's length as the link says it: "3-minute", "2-minute 40-second",
+   "45-second". */
+export function testLengthWords(secs) {
+  const m = Math.floor(secs / 60), s = secs % 60;
+  return [m ? `${m}-minute` : "", s ? `${s}-second` : ""].filter(Boolean).join(" ");
+}
+
 /* The one run that would finish a nearly done task, as { text, href },
    or null where no run does it by itself. Opens a test for this run
-   only (an address, never a saved setting). */
+   only (an address, never a saved setting). A time task opens a timed
+   test of exactly the time still needed (release 355): the address
+   names the seconds, which the test page takes as they are. */
 function finishOf(task, left, played) {
   if (task.t === "minutes") {
-    const secs = TEST_LENGTHS.find((s) => s >= left * 60);
-    return secs ? { text: `Take a ${secs / 60}-minute test`, href: `/practice/?mode=time&duration=${secs}` } : null;
+    const secs = secondsToFinish(left);
+    return { text: `Take a ${testLengthWords(secs)} test`, href: `/practice/?mode=time&duration=${secs}` };
   }
   if (task.acc && (task.t === "acc" || (task.t === "mode" && task.mode === "quote"))) return { text: `Type a quote at ${task.acc}% accuracy`, href: "/practice/?mode=quote" };
   if (task.t === "game" && GAMES[task.game]) return { text: `Play ${GAMES[task.game].name}`, href: GAMES[task.game].href };

@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 355: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
+
+Three small fixes to the results card, decided by the owner on December 9, 2026.
+
+- The Missions section's finishing link for a time task opens a timed test of exactly the time still needed, rounded up to the next whole second and never under the shortest counted run (`MIN_SECONDS`, 15 s): "Take a 3-minute test" (`/practice/?mode=time&duration=180`), "Take a 2-minute 40-second test" (`duration=160`). `TEST_LENGTHS` is gone; `secondsToFinish` and `testLengthWords` in `engine/missions.js` replace it. The test page already takes any `duration` from the address and stores nothing until a choice is made; `check-missions` proves the saved settings are unchanged.
+- The supply drop shows the coin drawing and "+N" above the open crate (`fx/supply-drop.js`, `.drop__got`), from the drop's own number; aria-hidden, the sentence stays. `check-depot` pins it, and its "no figure of its own" assertion now says the figure is `+N`.
+- Every figure of the earned row starts with "+" (`.results__fig-n::before`, alt text empty so a screen reader still hears "34 XP", not "plus"; the text and tooltips are unchanged).
+- Earned figures: only the one hovered is underlined, and the focus ring and underline show on the keyboard. The Earned section's totals lost their permanent dotted underline; the one hovered or focused shows it.
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.

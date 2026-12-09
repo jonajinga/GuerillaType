@@ -906,6 +906,7 @@ if (B && built) {
         const said = el.querySelector(".sr-only");
         return {
           said: said && said.textContent, words: el.textContent.replace(said ? said.textContent : "", "").replace(/\s+/g, " ").trim(),
+          got: (() => { const g = el.querySelector(".drop__got"); if (!g) return null; const r = g.getBoundingClientRect(), c = crate.getBoundingClientRect(), n = g.querySelector(".drop__got-n"); return { text: n && n.textContent, coin: !!g.querySelector("svg.coin, svg[class*=coin]") || !!g.querySelector(".results__coin svg"), hidden: !!g.closest('[aria-hidden="true"]'), visible: getComputedStyle(g).opacity === "1", above: r.bottom <= c.top + 1, axis: Math.abs(mid(r) - mid(c)) <= 1.5, inStage: r.top >= stage.getBoundingClientRect().top - 0.5 }; })(),
           open: el.dataset.open, coins: Number(el.dataset.coins), animated: !!window.__ttDropAnimated, hidden: stage.getAttribute("aria-hidden"),
           plane: !!el.querySelector("svg.drop__plane"), links: el.querySelectorAll("a, button").length,
           axis: [mid(card), mid(crate.getBoundingClientRect())].map((x) => Math.round(x)),
@@ -916,10 +917,13 @@ if (B && built) {
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       });
-      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === "" && !drop.pill && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.earned >= drop.coins && drop.hidden === "true" && drop.plane && !drop.links,
-        `the card (${theme}, ${width} px): a supply drop shows no figure of its own (its coins are in the earned line), says one sentence to a screen reader, and keeps its coins once`, JSON.stringify(drop));
+      chk(drop && /^Supply drop: \d+ coins\.$/.test(drop.said) && drop.words === `+${drop.coins}` && !drop.pill && drop.coins >= 5 && drop.coins <= 25 && drop.kept === 1 && drop.n === drop.coins && drop.earned >= drop.coins && drop.hidden === "true" && drop.plane && !drop.links,
+        `the card (${theme}, ${width} px): a supply drop shows only the coin drawing and "+N" (its coins are also counted in the earned line), says one sentence to a screen reader, and keeps its coins once`, JSON.stringify(drop));
       chk(drop && Math.abs(drop.axis[0] - drop.axis[1]) <= 1 && drop.clear && drop.h === stageAt && drop.h > 0 && !drop.wide,
         `the crate on the card's axis, under the numbers, the stage's height held from the start`, JSON.stringify(drop));
+      /* December 9, 2026 (the owner): the coin and "+N" above the open crate, from the drop's own number, drawn for the eye only. */
+      chk(drop && !!drop.got && drop.got.text === `+${drop.coins}` && drop.got.coin && drop.got.hidden && drop.got.visible && drop.got.above && drop.got.axis && drop.got.inStage,
+        `the card (${theme}, ${width} px): the coin and "+N" stand above the open crate, on its axis, inside the stage, visible once the lid is open, and hidden from a screen reader`, JSON.stringify(drop && drop.got));
       chk(drop && drop.open === "true" && drop.animated === !reduced, reduced ? "with reduced motion the crate is drawn open with the coin, and nothing moves" : "the drop ends open, with the coin out", JSON.stringify(drop));
       /* Release 201: a run that raised the coin balance in other ways too
          shows the coin line, "+N" and why, for the rest; a drop alone
@@ -943,7 +947,7 @@ if (B && built) {
         for (const ch of t2) await p.keyboard.type(ch, { delay: 85 });
         await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 }).catch(() => {});
         await p.waitForTimeout(300);
-        chk(await p.evaluate(() => !document.getElementById("tt-drop")), "a second good run the same day brings no drop");
+        chk(await p.evaluate(() => !document.getElementById("tt-drop") && !document.querySelector(".drop__got")), "a second good run the same day brings no drop, and no coin and \"+N\" above a crate");
       }
       await ctx.close();
     }
