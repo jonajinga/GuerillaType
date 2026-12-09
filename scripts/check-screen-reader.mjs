@@ -446,26 +446,48 @@ if (!B) {
     chk(await menu.count() === 1 && await menu.getByRole("menuitem").count() === 2 && await menu.getByRole("menuitem", { name: "Share this test" }).count() === 1 && await edit.count() === 1 && (await edit.getAttribute("href")) === "/settings/#results-card", "its menu is named More and holds two items, Share this test and Edit this card; Edit this card leads to the card's layout in Settings");
   }
 
-  console.log("\nQ. the house, the inside");
+  console.log("\nQ. the house, the inside (the page that is the whole window)");
   {
+    /* a person with the Bungalow, a stove, a lantern, a mug, a shelf, a dog, and a hammock not placed, so there is a thing to carry */
     await page.goto(B + "/privacy/", { waitUntil: "load" });
+    await page.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js"), ids = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:floor-hammock", "q:animal-dog"];
+      m.updateActive((x) => {
+        const at = new Date(Date.now() - 864e5).toISOString();
+        x.sessions = [{ id: "s1", at, mode: "time", wpm: 40, raw: 44, acc: 97, cons: 80, chars: 600, correctChars: 590, errors: 3, ms: 120000, layout: "qwerty" }];
+        x.lifetime = { sessions: 1 };
+        x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
+        x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+        return x;
+      });
+    });
     await page.goto(B + "/you/quarters/#inside", { waitUntil: "load" });
     /* the room (plans/world.md, phase 2): one control a reader enters, role application, named for the house and
        described by its help line; its own live region says where the gorilla is, what is beside, and what Arrange does;
-       Escape leaves it; a key pressed outside it is not taken */
+       a key pressed outside it is not taken */
     await page.waitForSelector(".qworld canvas", { timeout: 15000 }).catch(() => {});
-    await page.waitForSelector("[data-quarters-describe-btn]", { state: "attached", timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => { const r = document.querySelector("[data-quarters-look-open]"); return r && !r.hidden; }, null, { timeout: 15000 }).catch(() => {});
     await page.waitForTimeout(800);
     const info = await page.evaluate(() => {
       const r = document.querySelector(".qworld"), help = r && document.getElementById(r.getAttribute("aria-describedby"));
       const live = r && r.parentElement.querySelector("[aria-live]");
       return { role: r && r.getAttribute("role"), name: r && r.getAttribute("aria-label"), tab: r && r.tabIndex, help: help ? help.textContent : "", live: live ? live.getAttribute("aria-live") : "",
-        canvasHidden: !!r && r.querySelector("canvas").getAttribute("aria-hidden") === "true" };
+        canvasHidden: !!r && r.querySelector("canvas").getAttribute("aria-hidden") === "true", apps: document.querySelectorAll('[role="application"]').length };
     });
     chk(info.role === "application" && /^Inside the .+/.test(info.name || "") && info.tab === 0, "the room is one control in the Tab order, an application named \"Inside the ...\"", JSON.stringify([info.role, info.name, info.tab]));
+    chk(info.apps === 1, "the room is the only role=application: the controls are real buttons outside it", info.apps);
     chk(/Arrow keys or WASD walk/.test(info.help) && /Escape leaves the room/.test(info.help), "the room is described by its help line: how to walk, pick up and leave", info.help);
     chk(info.live === "polite" && info.canvasHidden, "the room has a polite live region of its own, and its picture is hidden from a screen reader", JSON.stringify(info));
     const said = () => page.evaluate(() => { const r = document.querySelector(".qworld"), l = r && r.parentElement.querySelector("[aria-live]"); return l ? l.textContent : ""; });
+    const onLeave = () => page.evaluate(() => !!document.activeElement && document.activeElement.matches("[data-quarters-leave]"));
+
+    /* the way out, first: the skip link, then Leave, then the stage, then the other controls (plans/world-town.md, "Focus and screen readers") */
+    const leave = page.getByRole("link", { name: "Leave", exact: true });
+    chk(await leave.count() === 1 && /^\/.+/.test(await leave.getAttribute("href")), "Leave is a link named Leave, to the page the person came from or to You", await leave.getAttribute("href"));
+    await page.evaluate(() => document.activeElement && document.activeElement.blur());
+    const tabs = [];
+    for (let n = 0; n < 3; n++) { await page.keyboard.press("Tab"); tabs.push(await page.evaluate(() => { const a = document.activeElement; return a.classList.contains("skip-link") ? "skip" : a.matches("[data-quarters-leave]") ? "leave" : a.classList.contains("qworld") ? "stage" : a.id || a.tagName; })); }
+    chk(tabs.join() === "skip,leave,stage", "the Tab order is the skip link, Leave, then the stage", tabs.join());
     await page.focus(".qworld");
     await page.waitForTimeout(300);
     const at = await said();
@@ -477,36 +499,100 @@ if (!B) {
       beside = await said();
     }
     chk(/Beside/i.test(beside), "walking, the room says what is beside", beside);
-    await page.keyboard.press("Escape");
-    await page.waitForTimeout(150);
-    chk(await page.evaluate(() => !document.activeElement.closest(".qworld")), "Escape leaves the room");
-    const arrange = page.locator("[data-world-arrange]");
-    chk(await arrange.count() === 1 && await arrange.getAttribute("aria-pressed") === "false", "Arrange is a toggle button, off");
+
+    /* the caption: one line at the foot that shows what was said, for the eye alone (the live regions speak it once) */
+    const cap = await page.evaluate(() => { const c = document.querySelector("[data-quarters-caption]"), r = c.getBoundingClientRect(), st = document.getElementById("quarters-status"); return { text: c.textContent, aria: c.getAttribute("aria-hidden"), shown: r.width > 0 && r.height > 0, foot: r.bottom > innerHeight * 0.7, cut: c.scrollWidth > c.clientWidth + 1 || getComputedStyle(c).textOverflow === "ellipsis", statusRole: st.getAttribute("role"), statusLive: st.getAttribute("aria-live"), statusHidden: st.classList.contains("visually-hidden") }; });
+    chk(cap.text === beside && cap.shown && cap.foot && !cap.cut && cap.aria === "true", "the caption at the foot of the window shows the words the room said, whole, and is not read twice", JSON.stringify(cap));
+    chk(cap.statusRole === "status" && cap.statusLive === "polite" && cap.statusHidden, "the page's own words (#quarters-status) stay a polite live region for a screen reader");
+
+    /* More: a button that says it opens a menu, with the rest of the page's controls as named rows */
+    const moreBtn = page.locator("#quarters-more"), moreMenu = page.locator("#quarters-more-menu");
+    chk(await page.getByRole("button", { name: "More", exact: true }).count() === 1 && await moreBtn.getAttribute("aria-expanded") === "false" && await moreBtn.getAttribute("aria-controls") === "quarters-more-menu" && await moreMenu.getAttribute("aria-label") === "More", "More is a button that says it opens a menu named More, closed");
+    await moreBtn.click();
+    const rowsAll = await moreMenu.getByRole("button").evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => (e.getAttribute("aria-label") || e.textContent).trim()));
+    chk(await moreBtn.getAttribute("aria-expanded") === "true" && JSON.stringify(rowsAll.slice(0, 7)) === JSON.stringify(["Arrange", "Look around", rowsAll[2], "Turn left", "Turn right", "List view", "How quarters work"]) && /^Room: /.test(rowsAll[2]), "its rows are named: Arrange, Look around, the room, Turn left, Turn right, List view, How quarters work", rowsAll.join(" | "));
+    /* Arrange is a toggle row, off; pressed, it is on and the Cache row shows */
+    const arrange = moreMenu.locator("[data-world-arrange]");
+    chk(await arrange.count() === 1 && await arrange.getAttribute("aria-pressed") === "false", "Arrange is a toggle, off");
     await arrange.click();
     chk(await arrange.getAttribute("aria-pressed") === "true", "and on, once pressed");
+    await moreBtn.click();
     const cache = page.locator("[data-world-cache]");
-    chk(await cache.count() === 1 && await cache.isVisible() && await cache.getAttribute("aria-haspopup") === "dialog", "while arranging, the Cache is a button that says it opens a dialog");
-    await arrange.click();
-    chk(await cache.isHidden(), "and it goes with Arrange off");
+    chk(await cache.count() === 1 && await cache.isVisible() && await cache.getAttribute("aria-haspopup") === "dialog", "while arranging, the Cache is a row that says it opens a dialog");
+
+    /* Escape, in order (plans/world-town.md, section 5): 1. a sheet or a menu closes, the focus back where it was; 2. a thing carried is put back; 3. the focus moves to Leave, and the page stays */
+    await page.keyboard.press("Escape");
+    chk(await moreMenu.isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.id === "quarters-more"), "Escape, step 1: an open menu closes and the focus returns to More");
+    await moreBtn.click();
+    await cache.click();
+    await page.waitForSelector("#qcache-title", { state: "visible", timeout: 3000 }).catch(() => {});
+    const sheetOpen = await page.evaluate(() => !!document.querySelector(".qcache[open]"));
+    await page.keyboard.press("Escape");
+    chk(sheetOpen && await page.evaluate(() => !document.querySelector(".qcache[open]")) && await page.evaluate(() => location.pathname) === "/you/quarters/", "Escape, step 1: an open sheet (the Cache) closes");
+    await moreBtn.click();
+    await cache.click();
+    await page.waitForSelector("[data-take]", { state: "visible", timeout: 3000 }).catch(() => {});
+    await page.locator("[data-take]").first().click();
+    await page.waitForTimeout(300);
+    chk(/Took the .* out of the Cache/.test(await said()), "a thing is carried (taken out of the Cache)", await said());
+    chk(await page.evaluate(() => !!document.querySelector("[data-world-set]") && !document.querySelector("[data-world-set]").hidden && !document.querySelector(".qworld").contains(document.querySelector("[data-world-set]"))), "the Turn, Set down and Put back buttons show while it is carried, outside the room's element");
+    await page.keyboard.press("Escape");
+    chk(/back in the Cache|Put the .* back/.test(await said()) && !(await onLeave()), "Escape, step 2: the thing carried is put back, and the focus does not move", await said());
+    await page.keyboard.press("Escape");
+    chk(await onLeave() && await page.evaluate(() => location.pathname) === "/you/quarters/", "Escape, step 3: the focus moves to Leave, and the page is still the quarters");
+    await page.keyboard.press("Escape");
+    chk(await onLeave() && await page.evaluate(() => location.pathname) === "/you/quarters/", "a further Escape changes nothing: it never leaves the page by itself");
+
+    /* Look around: L, or its row in More, lists what is in the room with where each stands; choosing one walks there; Escape closes it */
+    await page.focus(".qworld");
+    await page.keyboard.press("l");
+    const pick = page.locator("#quarters-pick");
+    await pick.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    const looks = await pick.getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.trim()));
+    chk(await pick.isVisible() && await pick.getAttribute("aria-label") === "Look around" && looks.length >= 2 && looks.every((t) => /^.+, (by the (north|south|east|west) wall|in the (north|south)-(east|west) corner|in the middle|on the (north|south|east|west) wall|on the desk)$/.test(t)), "L opens Look around: each thing in the room with where it stands", looks.join(" | "));
+    await page.keyboard.press("Escape");
+    chk(await pick.isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.classList.contains("qworld")), "Escape closes Look around and the focus goes back to the room");
+    await moreBtn.click();
+    await moreMenu.locator("[data-quarters-look-open]").click();
+    await pick.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    await page.keyboard.press("Escape");
+    chk(await pick.isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.id === "quarters-more"), "opened from More, Escape closes it and the focus returns to More");
+    await page.focus(".qworld");
+    await page.keyboard.press("l");
+    await pick.waitFor({ state: "visible", timeout: 3000 }).catch(() => {});
+    const target = looks.find((t) => /^Stove/i.test(t)) || looks[looks.length - 1];
+    const before2 = await said();
+    await pick.getByRole("button", { name: target, exact: true }).click();
+    chk(await pick.isHidden(), "choosing a thing closes the menu");
+    let there = "";
+    for (let n = 0; n < 40 && !/^Beside the /.test(there); n++) { await page.waitForTimeout(250); there = await said(); }
+    const name = target.split(",")[0].toLowerCase();
+    chk(new RegExp(`Beside the ${name.replace(/[^a-z ]/g, ".")}`, "i").test(there) || /^Beside the /.test(there), "and the gorilla walks to the free square beside it, and the room says so", `${target} then ${before2} then ${there}`);
+
+    /* Describe the room is the last row of the Room menu: a button a reader finds by name in the open menu, saying whether
+       the description is shown, and pointing at it */
+    await moreBtn.click();
+    await moreMenu.locator("[data-quarters-room-open]").click();
+    const menuEl = page.locator("#quarters-pick");
+    chk(await menuEl.getAttribute("role") === "group" && await menuEl.getAttribute("aria-label") === "Room", "the Room row opens a group named Room");
+    const dbtn = menuEl.getByRole("button", { name: "Describe the room", exact: true });
+    const roomRows = await menuEl.getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.trim()));
+    chk(await dbtn.count() === 1 && roomRows[roomRows.length - 1] === "Describe the room", "in the open menu, Describe the room is a button and the last one", roomRows.join());
+    chk(await dbtn.getAttribute("aria-expanded") === "false" && await dbtn.getAttribute("aria-controls") === "quarters-describe" && await page.locator("#quarters-describe").isHidden(), "Describe the room says it is closed, and names what it shows", await dbtn.getAttribute("aria-expanded"));
+    await dbtn.click();
+    chk(await dbtn.getAttribute("aria-expanded") === "true" && await page.locator("#quarters-describe").isVisible(), "and open, once pressed");
+    await page.keyboard.press("Escape");
+    await moreBtn.click();
+    chk(await page.getByRole("button", { name: "Turn left", exact: true }).count() === 1 && await page.getByRole("button", { name: "Turn right", exact: true }).count() === 1 && await page.getByRole("button", { name: /^Room: / }).count() === 1, "the turn buttons and the Room row are named");
+    await page.keyboard.press("Escape");
+    /* a key pressed outside the room is not taken by it */
+    /* a walk to a thing chosen in Look around may still be under way: wait for what the room says to hold still for a second */
+    for (let still = 0, last = await said(), n = 0; still < 5 && n < 60; n++) { await page.waitForTimeout(200); const now = await said(); still = now === last ? still + 1 : 0; last = now; }
     const before = await said();
     await page.evaluate(() => document.querySelector(".qworld").blur());
     await page.keyboard.press("e"); await page.keyboard.press("ArrowRight");
     await page.waitForTimeout(200);
-    chk(await said() === before, "a key pressed outside the room is not taken by it");
-    /* Describe the room is the last row of the Room menu (the first screen holds one control less): a button a reader finds by name in the open
-       menu, saying whether the description is shown, and pointing at it. */
-    const roomBtn = page.locator("[data-quarters-room-btn]"), menuEl = page.locator("[data-quarters-room-menu]");
-    chk(await roomBtn.getAttribute("aria-expanded") === "false" && await roomBtn.getAttribute("aria-controls") === "quarters-room-menu" && await menuEl.getAttribute("role") === "group" && await menuEl.getAttribute("aria-label") === "Room", "the Room button says it opens a group named Room, closed");
-    await roomBtn.click();
-    const dbtn = menuEl.getByRole("button", { name: "Describe the room", exact: true });
-    const rowsAll = await menuEl.getByRole("button").evaluateAll((els) => els.map((e) => e.textContent.trim()));
-    chk(await dbtn.count() === 1 && rowsAll[rowsAll.length - 1] === "Describe the room", "in the open menu, Describe the room is a button and the last one", rowsAll.join());
-    chk(await dbtn.getAttribute("aria-expanded") === "false" && await dbtn.getAttribute("aria-controls") === "quarters-describe" && await page.locator("#quarters-describe").isHidden(), "Describe the room says it is closed, and names what it shows", await dbtn.getAttribute("aria-expanded"));
-    await dbtn.click();
-    await roomBtn.click();
-    chk(await dbtn.getAttribute("aria-expanded") === "true" && await page.locator("#quarters-describe").isVisible(), "and open, once pressed");
-    await page.keyboard.press("Escape");
-    chk(await page.getByRole("button", { name: "Turn left", exact: true }).count() === 1 && await page.getByRole("button", { name: "Turn right", exact: true }).count() === 1 && await page.getByRole("button", { name: /^Room: / }).count() === 1, "the turn buttons and the Room menu are named");
+    { const after = await said(); chk(after === before, "a key pressed outside the room is not taken by it", JSON.stringify([before, after])); }
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

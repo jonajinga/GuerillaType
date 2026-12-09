@@ -37,6 +37,7 @@ import * as QP from "../src/assets/js/engine/quarters-public.js";
 import { isBlocked } from "../src/assets/js/engine/wordfilter.js";
 import { expected } from "./pets-art.mjs";
 import { expected as quartersExpected } from "./quarters-art.mjs";
+import { more } from "./lib/world-page.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -252,7 +253,7 @@ if (B && built) {
     await p.waitForSelector(".quarters-outside__svg", { state: "attached", timeout: 10000 }).catch(() => {});
     const first = p.locator("[data-quarters-first-open]").first();
     chk(await first.count() > 0, `${theme}: at the Hut with no pet, Choose your first pet is offered`);
-    await first.click();
+    await more(p, "[data-quarters-first-open]");
     await p.waitForTimeout(300);
     const cards = await p.locator("[data-first-pet]").evaluateAll((l) => l.map((b) => b.dataset.firstPet));
     chk(JSON.stringify(cards) === '["dog","cat","tortoise","gecko","fish"]', `${theme}: the dialog offers the five Standard pets`, cards.join());

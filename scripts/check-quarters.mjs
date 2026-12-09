@@ -48,6 +48,7 @@ import * as D from "../src/assets/js/engine/depot.js";
 import { mergeDepot } from "../src/assets/js/engine/depot.js";
 import { expected, isoSizes, isoChunkFiles, isoOutsideFiles, ISO_GZIP_MAX, ISO_KEYBOARDS_MAX, ISO_PETS_MAX, ISO_OUTSIDE_NATURE_MAX, ISO_OUTSIDE_FIELD_MAX, ISO_OUTSIDE_THINGS_MAX, ISO_OUTSIDE_SHARED_MAX, ISO_OUTSIDE_TREE_MAX, ISO_OUTSIDE_BOAT_MAX, ISO_OUTSIDE_SHARED18_MAX, ISO_OUTSIDE_MOUNTAIN_MAX, ISO_OUTSIDE_DESERT_MAX, outsideGroups } from "./quarters-art.mjs";
 import { PLACE_FROM as R_PLACE_FROM } from "../art/quarters/room.mjs";
+import { more, openMore, pickRoom } from "./lib/world-page.mjs";
 const QP0 = await import("../src/assets/js/engine/quarters-public.js");
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -611,7 +612,7 @@ if (B && built) {
   /* a place's choices open from its row in List view (the room on its canvas has no places to press) */
   const row = (place) => `[data-quarters-places] [data-place="${place}"]`;
   const pressPlace = async (p, place) => {
-    if (await p.locator("[data-quarters-scene]").isVisible().catch(() => false)) await p.locator("[data-quarters-listview]").click();
+    if (await p.locator("[data-quarters-scene]").isVisible().catch(() => false)) await more(p, "[data-quarters-listview]");
     await p.locator(row(place)).click();
   };
 
@@ -629,7 +630,7 @@ if (B && built) {
     chk(await p.locator(".quarters-outside__svg").count() === 1, `${where}: the quarters from outside`);
     const rows = await p.locator("[data-quarters-places] button").count();
     chk(rows === 12, `${where}: the twelve places of the room, the desk's Keyboard, the Art place, the Wallpaper and the Flooring among them`, rows);
-    chk(await p.locator("[data-quarters-outside-list] button").count() === 6 && await p.locator('.qscene [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof, Yard and Country flag rows`);
+    chk(await p.locator("[data-quarters-outside-list] button").count() === 6 && await p.locator('#quarters-more-menu [data-look="kind"]').count() === 1, `${where}: outside, the Kind, Outside, Door, Roof, Yard and Country flag rows`);
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     chk(over <= 0, `${where}: nothing runs off the page sideways`, over);
     if (theme === "light" && width === 390) {
@@ -649,7 +650,7 @@ if (B && built) {
       await p.waitForTimeout(700);
       /* Q2: buy a kind and live in it. */
       await p.keyboard.press("Escape");
-      await p.locator('.qscene [data-look="kind"]').click();
+      await more(p, '[data-look="kind"]');
       await p.waitForTimeout(100);
       chk(await p.locator("#quarters-look[open]").count() === 1 && await p.locator('#quarters-look input[value="field"]:checked').count() === 1, "the Kind button opens every kind, the field quarters yours and chosen");
       /* Release 230: a grid of picture cards (the owner, November 30,
@@ -762,7 +763,7 @@ if (B && built) {
     await p.waitForSelector(".quarters-outside__svg", { state: "attached" });
     await goIn(p);
     /* a place's choices open from its row in List view (the room on its canvas has no places to press) */
-    await p.locator("[data-quarters-listview]").click();
+    await more(p, "[data-quarters-listview]");
     const row = p.locator('[data-quarters-places] [data-place="shelf"]');
     await row.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
     await row.focus();
@@ -790,7 +791,7 @@ if (B && built) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
     chk(await p.evaluate(() => document.activeElement && document.activeElement.dataset.place === "shelf" && document.activeElement.classList.contains("glist__row")), "Escape gives the focus back to the row");
-    await p.locator("[data-quarters-listview]").click();
+    await more(p, "[data-quarters-listview]");
     chk(await drawnIn(p, "shelf-bamboo"), "and back in the room, the bamboo shelf is drawn");
     /* Every control has a name a screen reader can say. */
     const unnamed = await p.evaluate(() => [...document.querySelectorAll("main button, main a, main input")].filter((e) => e.offsetParent || e.closest("dialog[open]")).filter((e) => {
@@ -905,7 +906,7 @@ if (B && built) {
     const { ctx, p } = await open("/you/quarters/", { width: 360, seedWith: { own: ["q:wall-wheel"] } });
     await p.waitForSelector(".quarters-outside__svg", { state: "attached" });
     const cut = await p.evaluate(() => {
-      const els = [...document.querySelectorAll("main .glist__label, main .glist__value, main .btn, main figcaption, main .you-title, main h1, main h2")].filter((e) => e.offsetParent);
+      const els = [...document.querySelectorAll("main .glist__label, main .glist__value, main .btn, main figcaption, main .you-title, main h1, main h2")].filter((e) => e.offsetParent && !e.closest(".visually-hidden"));
       return els.filter((e) => { const cs = getComputedStyle(e); return cs.textOverflow === "ellipsis" || e.scrollWidth > e.clientWidth + 1 || e.getBoundingClientRect().right > document.documentElement.clientWidth + 1; }).map((e) => e.textContent.trim().slice(0, 60));
     });
     chk(!cut.length, "at 360 px every label, value, button and caption shows all its words", cut.join(" | "));
@@ -923,7 +924,7 @@ if (B && built) {
     const { ctx, p } = await open("/you/quarters/", { width });
     await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
     /* the Tent has no window to press, so its row in List view opens the choices */
-    await p.locator("[data-quarters-listview]").click();
+    await more(p, "[data-quarters-listview]");
     await p.locator('[data-quarters-places] [data-place="window"]').click();
     await p.waitForTimeout(250);
     const w = await p.evaluate(() => {
@@ -941,19 +942,19 @@ if (B && built) {
   {
     const { ctx, p } = await open("/you/quarters/", { width: 390, seedWith: { own: ["q:win-curtains"] } });
     await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
-    await p.locator("[data-quarters-listview]").click();
+    await more(p, "[data-quarters-listview]");
     await p.locator('[data-quarters-places] [data-place="window"]').click();
     await p.waitForTimeout(250);
     const o = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), a = d.querySelector(".qsheet__shop"); return { lead: d.querySelector("[data-quarters-sheet-lead]").textContent, first: d.querySelector(".qgrid > .qcard").textContent.trim(), radios: [...d.querySelectorAll("input[type=radio]")].map((r) => r.value), primary: a && a.classList.contains("btn--primary") }; });
     chk(o.lead === "The Tent has no window yet: what you choose shows from the Hut." && o.first === "Nothing" && JSON.stringify(o.radios) === JSON.stringify(["", "win-curtains"]) && o.primary === false, "with one window owned, Nothing comes first to clear the place, then the curtains, and the Depot's button is a plain one; the Tent says the window shows from the Hut", JSON.stringify(o));
     await p.keyboard.press("Escape");
-    await p.locator("[data-quarters-listview]").click();
+    await more(p, "[data-quarters-listview]");
     await p.waitForTimeout(300);
     /* Hide spots. */
     const t = p.locator("[data-quarters-spots-toggle]");
     const dot = () => p.evaluate(() => { const b = document.querySelector("[data-quarters-in]"); return { dot: getComputedStyle(b, "::before").display !== "none", tag: getComputedStyle(b.querySelector(".qspot__tag")).opacity }; });
     chk(await t.getAttribute("aria-pressed") === "false" && (await t.textContent()).trim() === "Hide spots" && (await dot()).dot, "spots show at first, and Hide spots is not pressed");
-    await t.click();
+    await more(p, "[data-quarters-spots-toggle]");
     await p.waitForTimeout(300);
     const h = await dot();
     chk(await t.getAttribute("aria-pressed") === "true" && !h.dot && h.tag === "0", "Hide spots takes away the dots and the door's tag", JSON.stringify(h));
@@ -971,7 +972,7 @@ if (B && built) {
     await p.waitForTimeout(300);
     const f = await p.evaluate(() => { const b = document.activeElement; return { door: b.matches("[data-quarters-in]"), dot: getComputedStyle(b, "::before").display !== "none", tag: getComputedStyle(b.querySelector(".qspot__tag")).opacity }; });
     chk(f.door && f.dot && f.tag !== "0", "Tab to a hidden spot shows it, its dot and its name", JSON.stringify(f));
-    await p.locator("[data-quarters-spots-toggle]").click();
+    await more(p, "[data-quarters-spots-toggle]");
     await p.waitForTimeout(300);
     chk(await p.locator("[data-quarters-spots-toggle]").getAttribute("aria-pressed") === "false" && (await dot()).dot, "pressed again, the spots come back");
     await ctx.close();
@@ -987,7 +988,10 @@ if (B && built) {
     const view = document.querySelector(sel), svg = view.querySelector(".qscene__art svg"), stage = view.closest(".qscene__stage");
     const sr = svg.getBoundingClientRect(), st = stage.getBoundingClientRect(), vb = svg.viewBox.baseVal;
     const bad = [];
-    if (Math.abs(sr.width - st.width) > 1 || Math.abs(sr.height - st.height) > 1) bad.push(`drawing ${sr.width}x${sr.height} in a stage ${st.width}x${st.height}`);
+    /* the stage is the window, with no fixed shape: the drawing is fit whole in it, centered (the view is its fit box) */
+    const vr = view.getBoundingClientRect();
+    if (Math.abs(sr.width - vr.width) > 1 || Math.abs(sr.height - vr.height) > 1) bad.push(`drawing ${sr.width}x${sr.height} in a view ${vr.width}x${vr.height}`);
+    if (vr.left < st.left - 1 || vr.right > st.right + 1 || vr.top < st.top - 1 || vr.bottom > st.bottom + 1 || Math.abs((vr.left + vr.right) / 2 - (st.left + st.right) / 2) > 1.5 || Math.abs((vr.top + vr.bottom) / 2 - (st.top + st.bottom) / 2) > 1.5) bad.push(`the drawing is not centered in the stage ${st.width}x${st.height}`);
     const spots = [...view.querySelectorAll(".qspot")];
     for (const b of spots) {
       const r = b.getBoundingClientRect();
@@ -1024,13 +1028,13 @@ if (B && built) {
       chk(back.hash === "" && back.out && !back.inn, "the browser's Back steps outside", JSON.stringify(back));
     }
     if (theme === "light" && width === 390) {
-      await p.locator("[data-quarters-listview]").click();
+      await more(p, "[data-quarters-listview]");
       await p.locator('[data-quarters-places] [data-place="desk"]').click();
       await p.waitForTimeout(250);
       const sh = await p.evaluate(() => { const d = document.getElementById("quarters-sheet"), r = d.getBoundingClientRect(); return { open: d.open, pop: d.classList.contains("is-pop"), bottom: Math.abs(r.bottom - innerHeight) <= 2 }; });
       chk(sh.open && !sh.pop && sh.bottom, "on a phone the choices rise as a sheet", JSON.stringify(sh));
       await p.keyboard.press("Escape");
-      await p.locator("[data-quarters-listview]").click();
+      await more(p, "[data-quarters-listview]");
       await p.locator("[data-quarters-out]").click();
       await p.waitForTimeout(700);
       chk(await p.evaluate(() => location.hash === "" && !document.querySelector("[data-quarters-outside]").hidden), "Step outside brings the view out again");
@@ -1043,16 +1047,19 @@ if (B && built) {
       /* Tab through the house (one stop for the grid, then Step outside) is held by section K */
       await p.keyboard.press("Escape");
       await p.waitForTimeout(700);
-      chk(await p.evaluate(() => !document.querySelector("[data-quarters-outside]").hidden && document.activeElement && document.activeElement.matches("[data-quarters-in]")), "Escape steps outside, the focus back on the door");
+      chk(await p.evaluate(() => !document.querySelector("[data-quarters-room]").hidden && document.activeElement && document.activeElement.matches("[data-quarters-leave]")), "Escape moves the focus to Leave and stays inside (it never leaves the page or steps outside by itself)");
+      await p.locator("[data-quarters-out]").click();
+      await p.waitForTimeout(700);
+      await p.locator("[data-quarters-in]").focus();
       /* List view, remembered in this browser. */
-      await p.locator("[data-quarters-listview]").click();
+      await more(p, "[data-quarters-listview]");
       const lv = async () => p.evaluate(() => ({ pressed: document.querySelector("[data-quarters-listview]").getAttribute("aria-pressed"), scene: !document.querySelector("[data-quarters-scene]").hidden, list: !document.querySelector("[data-quarters-list]").hidden, rows: [...document.querySelectorAll("[data-quarters-places] button")].filter((b) => b.offsetParent).length }));
       const a = await lv();
       await p.reload({ waitUntil: "load" });
       await p.waitForTimeout(300);
       const b2 = await lv();
       chk(a.pressed === "true" && !a.scene && a.list && a.rows === 12 && JSON.stringify(a) === JSON.stringify(b2), "List view shows the twelve places as rows, and stays after a reload", JSON.stringify([a, b2]));
-      await p.locator("[data-quarters-listview]").click();
+      await more(p, "[data-quarters-listview]");
       chk((await lv()).scene, "List view off brings the scene back");
     }
     await ctx.close();
@@ -1213,7 +1220,7 @@ if (B && built) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(150);
     chk(await p.evaluate(() => !document.getElementById("quarters-art").open && document.activeElement && document.activeElement.dataset.place === "art"), "Escape closes the sheet, the focus back on the Art row");
-    await p.locator("[data-quarters-listview]").click();
+    await more(p, "[data-quarters-listview]");
     chk(await drawnIn(p, "art-center"), "back in the room, the picture hangs at the Art place, drawn");
     await p.setViewportSize({ width: 390, height: 844 });
     await pressPlace(p, "art");
@@ -1230,7 +1237,7 @@ if (B && built) {
     await ctx.close();
     /* the Tent has no wall for art to press, so its row in List view opens the sheet */
     const t2 = await open("/you/quarters/", { width: 390 });
-    await t2.p.locator("[data-quarters-listview]").click();
+    await more(t2.p, "[data-quarters-listview]");
     await t2.p.locator('[data-quarters-places] [data-place="art"]').click();
     await t2.p.waitForTimeout(250);
     chk((await t2.p.locator("#quarters-art [data-quarters-art-lead]").textContent()) === "The Tent has no wall for art yet: what you choose shows from the Hut.", "at the Tent the Art sheet says the art shows from the Hut");
@@ -1364,7 +1371,7 @@ if (B && built) {
     const ROOM = "[data-quarters-room] .qworld";
     /* the room is up: every picture painted (data-world-drawn), and no reframe's moving copy over it */
     const roomUp = (p, ms = 20000) => p.waitForFunction(() => { const e = document.querySelector("[data-quarters-room] .qworld"), c = e && e.querySelector("canvas"); return !!(c && e.dataset.worldDrawn != null && c.style.visibility !== "hidden" && e.querySelectorAll("canvas").length === 1); }, null, { timeout: ms }).catch(() => {});
-    const active = (p) => p.evaluate(() => { const a = document.activeElement; if (!a) return ""; if (a.classList.contains("qworld")) return "room-canvas"; return a.dataset.quartersTurn ? `turn:${a.dataset.quartersTurn}` : a.hasAttribute("data-quarters-out") ? "out" : a.hasAttribute("data-quarters-room-btn") ? "room" : a.hasAttribute("data-world-arrange") ? "arrange" : a.hasAttribute("data-quarters-spots-toggle") ? "spots" : a.dataset.place ? `row:${a.dataset.place}` : a.tagName.toLowerCase(); });
+    const active = (p) => p.evaluate(() => { const a = document.activeElement; if (!a) return ""; if (a.classList.contains("qworld")) return "room-canvas"; if (a.id === "quarters-more") return "more"; return a.dataset.quartersTurn ? `turn:${a.dataset.quartersTurn}` : a.hasAttribute("data-quarters-out") ? "out" : a.hasAttribute("data-quarters-room-btn") ? "room" : a.hasAttribute("data-world-arrange") ? "arrange" : a.hasAttribute("data-quarters-spots-toggle") ? "spots" : a.dataset.place ? `row:${a.dataset.place}` : a.tagName.toLowerCase(); });
     /* the canvas's picture, as a short signature of its size and a grid of its pixels */
     const pic = (p) => p.evaluate(() => {
       const c = document.querySelector("[data-quarters-room] .qworld canvas");
@@ -1379,26 +1386,19 @@ if (B && built) {
     const repainted = async (p, act) => { await p.evaluate(() => { const e = document.querySelector("[data-quarters-room] .qworld"); if (e) delete e.dataset.worldDrawn; }); await act(); await roomUp(p); return pic(p); };
     const still = async (p) => { await roomUp(p); return pic(p); };
     const roomName = (p) => p.locator("[data-quarters-room-name]").textContent();
-    const chooseRoom = async (p, id) => { await p.locator("[data-quarters-room-btn]").click(); await p.locator(`[data-quarters-room-menu] [data-room-id="${id}"]`).click(); };
+    const chooseRoom = pickRoom;
     for (const theme of ["light", "dark"]) for (const width of [390, 1280]) {
       const where = `${theme}, ${width} px`;
       const { ctx, p } = await open("/you/quarters/#inside", { width, theme, seedWith: { own: ["q:step-2", "q:step-3"] } });
       await roomUp(p);
       const one = await p.evaluate(() => ({ canvas: document.querySelectorAll("[data-quarters-room] .qworld canvas").length, stops: document.querySelectorAll('[data-quarters-room] [tabindex="0"]').length, grid: document.querySelectorAll("svg[data-quarters-grid]").length, spots: document.querySelectorAll("[data-quarters-spots] .qspot").length, label: (document.querySelector("[data-quarters-room] .qworld") || { getAttribute: () => "" }).getAttribute("aria-label") }));
       chk(one.canvas === 1 && one.stops === 1 && !one.grid && !one.spots && /^Inside the /.test(one.label || ""), `${where}: the room is on its canvas, one Tab stop, named, with no grid and no spots`, JSON.stringify(one));
-      /* Tab order: the room, then Step outside, the turn buttons (one stop), the Room menu; Hide spots is not shown inside */
+      /* Tab order: the room, then Step outside, then More (the turns, Arrange and the rest are rows of More); Hide spots is not shown inside */
       await p.focus(ROOM);
       const order = [];
-      for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
-      chk(JSON.stringify(order) === JSON.stringify(["out", "turn:-1", "room"]), `${where}: Tab runs from the room to Step outside, the turn buttons (one stop) and Room`, order.join());
+      for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
+      chk(JSON.stringify(order) === JSON.stringify(["out", "more"]), `${where}: Tab runs from the room to Step outside and More`, order.join());
       chk(await p.locator("[data-quarters-spots-toggle]").isHidden(), `${where}: Hide spots is not shown inside, where there are no spots`);
-      await p.keyboard.press("Shift+Tab");
-      const inTurn = [await active(p)];
-      await p.keyboard.press("ArrowRight"); inTurn.push(await active(p));
-      await p.keyboard.press("ArrowRight"); inTurn.push(await active(p));
-      await p.keyboard.press("ArrowLeft"); inTurn.push(await active(p));
-      await p.keyboard.press("ArrowLeft"); inTurn.push(await active(p));
-      chk(JSON.stringify(inTurn) === JSON.stringify(["turn:-1", "turn:1", "turn:1", "turn:-1", "turn:-1"]), `${where}: Right and Left move between Turn left and Turn right, and stop at the ends`, inTurn.join());
       await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
       chk((await active(p)) === "room-canvas", `${where}: and Shift+Tab goes back to the room`, await active(p));
       /* the arrow keys walk, and the room says where the gorilla is */
@@ -1409,43 +1409,41 @@ if (B && built) {
         if (heard) break;
       }
       chk(/^(Beside the|In the) /.test(heard), `${where}: the arrow keys walk, and the room says what is beside or which room it is`, heard);
-      /* a turn paints the next view, keeps the room named, and leaves the focus on the button */
+      /* a turn (a row of More) paints the next view, keeps the room named, and gives the focus back to More */
       const v0 = await still(p), r0 = await roomName(p);
-      const v1 = await repainted(p, () => p.locator('[data-quarters-turn="1"]').click());
-      chk(v1 && v1 !== v0 && (await active(p)) === "turn:1" && (await roomName(p)) === r0, `${where}: a turn paints the next view, keeps the room, and leaves the focus on the button`, `${v0} -> ${v1}`);
+      const v1 = await repainted(p, () => more(p, '[data-quarters-turn="1"]'));
+      chk(v1 && v1 !== v0 && (await active(p)) === "more" && (await roomName(p)) === r0, `${where}: a turn paints the next view, keeps the room, and leaves the focus on More`, `${v0} -> ${v1} ${await active(p)}`);
       let v4 = "";
-      for (let i = 0; i < 3; i++) v4 = await repainted(p, () => p.locator('[data-quarters-turn="1"]').click());
+      for (let i = 0; i < 3; i++) v4 = await repainted(p, () => more(p, '[data-quarters-turn="1"]'));
       chk(v4.split(":")[0] === v0.split(":")[0], `${where}: four turns come back to the first view's frame`, `${v0} ${v4}`);
-      chk((await repainted(p, () => p.locator('[data-quarters-turn="-1"]').click())) !== v4, `${where}: Turn left goes the other way`);
-      await repainted(p, () => p.locator('[data-quarters-turn="1"]').click());
+      chk((await repainted(p, () => more(p, '[data-quarters-turn="-1"]'))) !== v4, `${where}: Turn left goes the other way`);
+      await repainted(p, () => more(p, '[data-quarters-turn="1"]'));
       /* the Room menu reframes the camera */
-      await p.locator("[data-quarters-room-btn]").click();
-      const items = await p.locator("[data-quarters-room-menu] .more-menu__item").evaluateAll((els) => els.map((e) => e.textContent));
-      const ids = await p.locator("[data-quarters-room-menu] [data-room-id]").evaluateAll((els) => els.map((e) => e.dataset.roomId).filter(Boolean));
+      await more(p, "[data-quarters-room-open]");
+      const items = await p.locator("#quarters-pick .more-menu__item").evaluateAll((els) => els.map((e) => e.textContent));
+      const ids = await p.locator("#quarters-pick [data-room-id]").evaluateAll((els) => els.map((e) => e.dataset.roomId).filter(Boolean));
       await p.keyboard.press("Escape");
       chk(items[0] === "Whole house" && ids.length >= 2 && items.length === 2 + ids.length && items[items.length - 1] === "Describe the room", `${where}: the Room menu lists Whole house, then each room, then Describe the room`, items.join());
-      const frameNow = await repainted(p, () => chooseRoom(p, ids[0]));
-      const whole = await repainted(p, () => chooseRoom(p, ""));
+      chk((await active(p)) === "more" && await p.locator("#quarters-pick").isHidden(), `${where}: Escape closes it and the focus is on More again`, await active(p));
+      const frameNow = await repainted(p, () => pickRoom(p, ids[0]));
+      const whole = await repainted(p, () => pickRoom(p, ""));
       chk(whole !== frameNow && (await roomName(p)) === "Room: Whole house", `${where}: Whole house reframes the camera`, `${frameNow} -> ${whole}`);
-      const second = await repainted(p, () => chooseRoom(p, ids[1]));
-      chk(second !== whole && /^Room: /.test(await roomName(p)) && (await roomName(p)) !== "Room: Whole house", `${where}: a room reframes the camera, and the Room button names it`, `${whole} -> ${second}`);
+      const second = await repainted(p, () => pickRoom(p, ids[1]));
+      chk(second !== whole && /^Room: /.test(await roomName(p)) && (await roomName(p)) !== "Room: Whole house", `${where}: a room reframes the camera, and the Room row names it`, `${whole} -> ${second}`);
       /* Describe: the last row of the Room menu, reached by the keys alone, named for a reader */
-      await p.locator("[data-quarters-room-btn]").focus();
-      await p.keyboard.press("Enter");
-      const rowsN = await p.locator("[data-quarters-room-menu] .more-menu__item").count();
+      await more(p, "[data-quarters-room-open]");
+      const rowsN = await p.locator("#quarters-pick .more-menu__item").count();
       for (let i = 0; i < rowsN - 1; i++) await p.keyboard.press("ArrowDown");
       const onRow = await p.evaluate(() => { const a = document.activeElement; return { name: a.textContent.trim(), has: a.hasAttribute("data-quarters-describe-btn"), exp: a.getAttribute("aria-expanded"), ctl: a.getAttribute("aria-controls") }; });
       chk(onRow.has && onRow.name === "Describe the room" && onRow.exp === "false" && onRow.ctl === "quarters-describe", `${where}: the arrow keys reach Describe the room, the Room menu's last row, closed and naming what it shows`, JSON.stringify(onRow));
       await p.keyboard.press("Enter");
       await p.waitForTimeout(100);
-      chk((await active(p)) === "room" && await p.locator("[data-quarters-room-menu]").isHidden(), `${where}: choosing it closes the menu and the focus is on the Room button`, await active(p));
-      await p.locator("[data-quarters-room-btn]").click();
-      chk(await p.locator("[data-quarters-describe-btn]").getAttribute("aria-expanded") === "true", `${where}: and the row says the description is open`);
+      chk(await p.locator("[data-quarters-describe-btn]").getAttribute("aria-expanded") === "true", `${where}: choosing it opens the description, and the row says so`);
       await p.keyboard.press("Escape");
       const dtext = await p.locator("#quarters-describe").textContent();
       chk(await p.locator("#quarters-describe").isVisible() && /^Your quarters, the Bungalow\./.test(dtext), `${where}: Describe the room opens the description, which names the house first`, dtext.slice(0, 160));
       /* List view: every place as a row; the desk's row opens its sheet, and Escape gives the focus back to the row */
-      await p.locator("[data-quarters-listview]").click();
+      await more(p, "[data-quarters-listview]");
       chk(await p.locator("[data-quarters-list]").isVisible() && await p.locator("[data-quarters-scene]").isHidden() && await p.locator("[data-quarters-places] button").count() >= 12, `${where}: List view lists every place`);
       await p.locator('[data-quarters-places] [data-place="desk"]').click();
       await p.waitForSelector("#quarters-sheet[open]", { timeout: 4000 }).catch(() => {});
@@ -1453,7 +1451,7 @@ if (B && built) {
       await p.keyboard.press("Escape");
       await p.waitForTimeout(150);
       chk((await active(p)) === "row:desk" && await p.locator("#quarters-sheet[open]").count() === 0, `${where}: Escape closes it and the focus is on the desk's row again`, await active(p));
-      await p.locator("[data-quarters-listview]").click();
+      await more(p, "[data-quarters-listview]");
       await roomUp(p);
       chk(await p.locator("[data-quarters-scene]").isVisible() && await p.locator(`${ROOM} canvas`).isVisible(), `${where}: and the room comes back from it`);
       await ctx.close();
@@ -1477,18 +1475,20 @@ if (B && built) {
       chk(ld.lum && ln.lum && ln.lum < ld.lum * 0.7, "under the light theme the room sinks at night: its painted pixels are darker than by day", JSON.stringify([ld, ln]));
       chk(dd.lum && dn.lum && dd.lum < ld.lum * 0.7 && Math.abs(dn.lum - dd.lum) < dd.lum * 0.35, "under the dark theme the room wears the night tones by day too, and changes little at night (its lights come on)", JSON.stringify([dd, dn]));
     }
-    /* the controls under the room: two rows on a phone */
+    /* the controls over the room: at 390 px, Leave, the coins, the step, Step outside and More show, inside the window */
     {
       const { ctx, p } = await open("/you/quarters/#inside", { width: 390, seedWith: { own: ["q:step-2", "q:step-3", "q:step-4", "q:step-5"] } });
       await roomUp(p);
-      const rows = await p.evaluate(() => {
-        const tops = [...document.querySelectorAll("[data-quarters-out], [data-quarters-turn], [data-quarters-room-btn], [data-world-arrange], [data-quarters-spots-toggle], [data-world-cache]")].filter((e) => e.getClientRects().length).map((e) => Math.round(e.getBoundingClientRect().top));
-        const ys = [...new Set(tops)].sort((a, b) => a - b), rowsN = ys.filter((y, i) => !i || y - ys[i - 1] > 8).length;
-        return { rowsN, n: tops.length, wide: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      const bar = await p.evaluate(() => {
+        const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+        const els = [...document.querySelectorAll("[data-quarters-leave], [data-quarters-coins], [data-quarters-step], [data-quarters-out], #quarters-more")];
+        const seen = els.filter((e) => e.getClientRects().length), inside = seen.every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= vw && r.top >= 0 && r.bottom <= vh; });
+        const rows = seen.filter((e) => !e.matches("[data-quarters-leave], [data-quarters-step], [data-quarters-coins]")).length;
+        return { n: seen.length, inside, rows, wide: document.documentElement.scrollWidth - vw };
       });
-      chk(rows.n === 5 && rows.rowsN <= 2 && rows.wide <= 0, "at 390 px the five controls under the room (Step outside, the two turns, Room and Arrange) sit in at most two rows, with nothing running off the side", JSON.stringify(rows));
+      chk(bar.n === 5 && bar.inside && bar.wide <= 0, "at 390 px Leave, the coins, the step, Step outside and More are over the room, inside the window, with nothing running off the side", JSON.stringify(bar));
       const names = await p.locator("[data-quarters-turn]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
-      chk(names.join() === "Turn left,Turn right", "and the two turns are still named Turn left and Turn right", names.join());
+      chk(names.join() === "Turn left,Turn right", "and the two turns, rows of More, are still named Turn left and Turn right", names.join());
       await ctx.close();
     }
     /* nothing moves under reduced motion */

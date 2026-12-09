@@ -56,6 +56,7 @@ if (!B) {
 }
 
 const { chromium } = await import("./lib/gate-browser.mjs");
+const { more, pickRoom } = await import("./lib/world-page.mjs");
 const browser = await chromium.launch();
 const errors = [];
 const median = (a) => { const s = [...a].sort((x, y) => x - y); return s[Math.floor((s.length - 1) / 2)]; };
@@ -147,7 +148,7 @@ for (const width of [390, 1280]) {
        room says how many are ready (data-world-ahead) */
     await cold.waitForSelector('.qworld[data-world-ahead="3"]', { timeout: 15000 }).catch(() => {});
     const before = await cold.evaluate(() => performance.getEntriesByName("q-turn:painted").length);
-    await cold.locator('[data-quarters-turn="1"]').click();
+    await more(cold, '[data-quarters-turn="1"]');
     await cold.waitForFunction((n) => performance.getEntriesByName("q-turn:painted").length > n, before, { timeout: 30000 });
     const t = await cold.evaluate(() => {
       const s = performance.getEntriesByName("q-turn:start").at(-1), p = performance.getEntriesByName("q-turn:painted").at(-1);
@@ -165,8 +166,7 @@ for (const width of [390, 1280]) {
       window.__f = []; let last = 0; const on = (t) => { if (last) window.__f.push(t - last); last = t; if (window.__go) requestAnimationFrame(on); };
       window.__go = true; requestAnimationFrame(on);
     });
-    await cold.locator("[data-quarters-room-btn]").click();
-    await cold.locator(`[data-quarters-room-menu] [data-room-id="${id}"]`).click();
+    await pickRoom(cold, id);
     await cold.waitForTimeout(720);
     frames.push(...await cold.evaluate(() => { window.__go = false; return window.__f; }));
   }

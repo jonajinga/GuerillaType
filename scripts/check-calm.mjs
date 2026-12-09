@@ -124,7 +124,7 @@ import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
 /* Settings is measured as a visitor has it: one group at a time. */
 settingsAsBuilt();
 import { PAGES, STATES, CONTENT, BAR, MAX_BAR_TABS, MAX_DEPTH, MENU_PAGE, MAX_PRESSES, ONE_SCREEN_PAGE, MAX_MENU_SCREENS } from "./lib/calm/pages.mjs";
-import { SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
+import { SIZES, BASE_SIZES, WORLD_SIZES, DAY, BROWSER_ARGS, SAME_DICE, SAME_DAY, LATER, measureInPage, scrollThrough, nextFrame, watchNetwork, measureAtRest } from "./lib/calm/measure.mjs";
 import { FIXTURE, EXPECT, TEXT, textFixture } from "./lib/calm/fixture.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -425,7 +425,7 @@ const tasks = [];
 const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
 for (const p of PAGES) {
   if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
-  for (const size of Object.keys(SIZES)) tasks.push({ slug: p.slug, url: p.url, size, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
+  for (const size of [...BASE_SIZES, ...(p.world ? WORLD_SIZES : [])]) tasks.push({ world: !!p.world, slug: p.slug, url: p.url, size, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
 }
 for (const s of STATES) {
   if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;
@@ -505,6 +505,8 @@ function judge(task) {
 const section = (title, list) => { if (!list.length) return; console.log(`\n${title}`); for (const t of list) judge(t); };
 section("B. every page at 390x844", tasks.filter((t) => !t.state && t.size === "390"));
 section("C. every page at 1440x900", tasks.filter((t) => !t.state && t.size === "1440"));
+section("C2. a world page, a phone on its side, 844x390", tasks.filter((t) => !t.state && t.size === "844"));
+section("C3. a world page, a large screen, 1920x1080", tasks.filter((t) => !t.state && t.size === "1920"));
 section("D. everything that opens over a page", tasks.filter((t) => t.state));
 
 console.log("\nE. the whole site");
@@ -516,7 +518,8 @@ console.log("\nE. the whole site");
   if (phones.length) {
     const many = phones.filter((t) => t.m.tabs > MAX_BAR_TABS);
     chk(many.length === 0, `the phone's bar holds at most ${MAX_BAR_TABS} tabs`, many.length ? many.map((t) => `${t.shown}: ${t.m.tabs}`).join("; ") : `${Math.max(...phones.map((t) => t.m.tabs))} today`);
-    const none = phones.filter((t) => t.m.tabs === 0);
+    /* a world page (layouts/world.njk) is the whole window and has no tab bar, so it holds none to find */
+    const none = phones.filter((t) => t.m.tabs === 0 && !t.world);
     chk(none.length === 0, "and it is found on every page (BAR in pages.mjs names it)", none.map((t) => t.shown).join("; "));
   }
   const opened = measured.filter((t) => t.state);

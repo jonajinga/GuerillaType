@@ -19,6 +19,9 @@
      Themes and time         the dark theme paints, and differently; night under a light theme paints again, differently
      A refit                 the quarters room, resized from 1440x900 to 390x844, draws again at the new size (the canvas's
                              backing size is its CSS box times the pixel ratio), and a press at a thing's middle finds it
+     The stage fills the window   on /you/quarters/#inside, at 390 by 844, 844 by 390, 1440 by 900, 1920 by 1080 and 2560 by 1440:
+                             the stage and the room's view are the viewport to the pixel, the page does not scroll, and the six
+                             controls are inside the viewport
      No console errors
 
    The browser half needs a built site with the bake (npm run build, or node scripts/world-bake.mjs after one) and says so
@@ -514,6 +517,50 @@ try {
       chk(!!pick && /^The /.test(said), "a press at a thing's middle still finds that thing", pick ? `${pick.id}: ${said}` : `no thing found among ${mids.length}`);
     }
     chk(perr.length === 0, "the refit raises no errors", perr.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
+  /* The stage is the window (plans/world-town.md, section 5; the owner, December 9, 2026: the quarters "window" did not use the full
+     screen): on /you/quarters/#inside it fills the viewport to the pixel at each size below, the page does not scroll, and the six
+     controls (Leave, the coins, the step's name, Step outside, More, and the room itself) are inside the viewport. */
+  console.log("\nThe stage fills the window");
+  for (const [w, h] of [[390, 844], [844, 390], [1440, 900], [1920, 1080], [2560, 1440]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, serviceWorkers: "block" });
+    const page = await ctx.newPage(), perr = [];
+    page.on("pageerror", (e) => perr.push(String(e)));
+    await page.goto(`${BASE}/privacy/`);
+    await page.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js"), ids = ["q:step-1", "q:step-2", "q:step-3", "q:floor-stove", "q:light-lantern", "q:desk-mug", "q:shelf-bamboo", "q:animal-dog"];
+      m.updateActive((x) => {
+        const at = new Date(Date.now() - 864e5).toISOString();
+        x.depot = { bought: Object.fromEntries(ids.map((id) => [id, { at, price: 50 }])), banked: {}, drops: {} };
+        x.preferences = { ...(x.preferences || {}), quarters: { places: { floor: "floor-stove", light: "light-lantern", desk: "desk-mug", shelf: "shelf-bamboo", pet: "animal-dog" } } };
+        return x;
+      });
+    });
+    await page.goto(`${BASE}/you/quarters/#inside`);
+    const up = await page.waitForSelector(".qworld canvas", { timeout: 30000 }).then(() => true, () => false);
+    if (!up) { chk(false, `${w} by ${h}: the room opens on the canvas`); await ctx.close(); continue; }
+    await page.waitForFunction(() => { const q = document.querySelector(".qworld"); return q && q.dataset.worldDrawn; }, null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(600);
+    await page.evaluate(() => window.scrollTo(0, 400));
+    const m = await page.evaluate(() => {
+      const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
+      const stage = document.querySelector(".qscene__stage"), view = document.querySelector("[data-quarters-room]"), root = document.documentElement;
+      const six = { Leave: "[data-quarters-leave]", coins: "[data-quarters-coins]", step: "[data-quarters-step]", "Step outside": "[data-quarters-out]", More: "#quarters-more", room: ".qworld" };
+      const out = {};
+      for (const [k, sel] of Object.entries(six)) { const el = document.querySelector(sel); const b = el && !el.hidden && el.offsetParent !== null ? box(el) : null; out[k] = !!b && b.w > 0 && b.h > 0 && b.x >= -0.5 && b.y >= -0.5 && b.r <= innerWidth + 0.5 && b.b <= innerHeight + 0.5; }
+      return { vw: innerWidth, vh: innerHeight, stage: box(stage), view: box(view), sx: window.scrollX, sy: window.scrollY, ow: root.scrollWidth, oh: root.scrollHeight, bodyOw: document.body.scrollWidth, bodyOh: document.body.scrollHeight, six: out, headers: document.querySelectorAll("header, footer, .site-header, .tab-bar, nav.breadcrumbs").length };
+    });
+    const fills = (b) => Math.abs(b.x) <= 0.5 && Math.abs(b.y) <= 0.5 && Math.abs(b.w - m.vw) <= 0.5 && Math.abs(b.h - m.vh) <= 0.5;
+    chk(fills(m.stage) && fills(m.view), `${w} by ${h}: the stage and the room's view fill the viewport to the pixel`, JSON.stringify([m.stage, m.view]));
+    chk(m.sx === 0 && m.sy === 0 && m.ow <= m.vw && m.oh <= m.vh && m.bodyOw <= m.vw && m.bodyOh <= m.vh, `${w} by ${h}: the page does not scroll`, JSON.stringify([m.sx, m.sy, m.ow, m.oh, m.bodyOw, m.bodyOh]));
+    chk(Object.values(m.six).every(Boolean), `${w} by ${h}: Leave, the coins, the step, Step outside, More and the room are inside the viewport`, JSON.stringify(m.six));
+    chk(m.headers === 0, `${w} by ${h}: no header, tab bar, breadcrumbs or footer`, m.headers);
+    await page.click("#quarters-more");
+    await page.waitForTimeout(600);
+    const menu = await page.evaluate(() => { const r = document.getElementById("quarters-more-menu").getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: innerWidth, h: innerHeight }; });
+    chk(menu.x >= -0.5 && menu.y >= -0.5 && menu.r <= menu.w + 0.5 && menu.b <= menu.h + 0.5, `${w} by ${h}: the More menu is inside the viewport, scrolling within itself when it is tall`, JSON.stringify(menu));
+    chk(perr.length === 0, `${w} by ${h}: no errors`, perr.slice(0, 3).join(" | "));
     await ctx.close();
   }
   chk(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));

@@ -192,11 +192,11 @@ export const PAGES = [
   { slug: "you-cache", url: "/you/cache/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
-  { slug: "you-quarters", url: "/you/quarters/", builds: BOTH },
+  { slug: "you-quarters", url: "/you/quarters/", builds: BOTH, world: true },
   /* The inside as a grid (WQ10, plans/wq10-phase45.md), opened by its
      address: the house drawn in isometric, its places one grid that
      counts once. It has its own ceiling, held to the page's first screen. */
-  { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH },
+  { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH, world: true },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
@@ -360,6 +360,8 @@ const TEN_WORDS = "/practice/?mode=words&words=10";
 const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
+const quartersMore = { press: "#quarters-more", opens: "#quarters-more-menu:not([hidden])" };
+const quartersHelp = { press: "#quarters-more-menu [data-opens='quarters-help']", opens: "#quarters-help[open]" };
 /* Your picture at the top right of the header, at every width (release
    200): its menu, and the Settings window in it. */
 const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
@@ -459,8 +461,12 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
-  { slug: "open-quarters-help", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
-    at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
+  /* Your quarters is the whole window (plans/world-town.md, section 5): its controls beyond Leave, the coins and the step are
+     rows of More, so its help is two levels down, More and then its row, and More has a state of its own. */
+  { slug: "open-quarters-more", name: "More on your quarters", url: "/you/quarters/", builds: BOTH, scope: "#quarters-more-menu",
+    at: { 390: { depth: 1, steps: [quartersMore] }, 844: { depth: 1, steps: [quartersMore] }, 1440: { depth: 1, steps: [quartersMore] } } },
+  { slug: "open-quarters-help-more", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
+    at: { 390: { depth: 2, steps: [quartersMore, quartersHelp] }, 1440: { depth: 2, steps: [quartersMore, quartersHelp] } } },
   /* Trying on (release 196, the Depot redesign board, B11 to B15): a
      section opened, then a card pressed. */
   { slug: "open-depot-try", name: "Trying on", url: "/you/depot/", builds: BOTH, scope: "#item-sheet",

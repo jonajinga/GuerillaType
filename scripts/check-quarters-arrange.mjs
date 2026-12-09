@@ -5,7 +5,8 @@
      Focus        the room takes the focus and says where the gorilla is
      Walk         the arrow keys walk; the live region names the thing beside
      Carry        E picks it up, R turns it, Enter sets it down where it may go, and the page says it is saved
-     Escape       with nothing carried, Escape leaves the room for the Arrange button
+     Escape       with nothing carried, Escape moves the focus to Leave (it never leaves the page itself)
+     More         Arrange and the Cache are rows of the More menu (plans/world-town.md, section 5), on the page that is the whole window
      Drag         in Arrange, a press on a thing picks it up and a drag carries it with the pointer
      Help         the short help line until Arrange is on, the keys for arranging while it is
      Cache        shown only while arranging; it lists what is owned and not placed; Take out carries it, Enter sets it down, and the list is shorter
@@ -19,6 +20,7 @@
 import { existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { more } from "./lib/world-page.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -79,12 +81,12 @@ async function run({ theme, reduced }) {
     await p.keyboard.down(k); await p.waitForTimeout(ms); await p.keyboard.up(k); await p.waitForTimeout(150);
   };
   /* the Cache, first, while the room is as the house set it, so a hammock has somewhere to go; then a reload puts the gorilla back at the door */
-  chk(await p.isHidden("[data-world-cache]"), "cache: the Cache button shows only while arranging");
+  chk(await p.evaluate(() => document.querySelector("[data-world-cache]").hidden), "cache: the Cache button shows only while arranging");
   const shortHelp = await p.textContent("#qworld-help");
-  await p.click("[data-world-arrange]"); await p.waitForTimeout(150);
+  await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
   const longHelp = await p.textContent("#qworld-help");
   chk(/^Arrow keys or WASD walk\. Escape leaves the room\.$/.test(shortHelp) && /E picks up/.test(longHelp), "help: the short line until Arrange is on, the keys for arranging while it is", `${shortHelp} | ${longHelp}`);
-  await p.click("[data-world-cache]"); await p.waitForTimeout(300);
+  await more(p, "[data-world-cache]"); await p.waitForTimeout(300);
   const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
   const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);
   const had = countOf(await p.evaluate(() => document.querySelector("[data-world-cache]").textContent));
@@ -148,11 +150,11 @@ async function run({ theme, reduced }) {
   chk(JSON.stringify(await layoutNow(p)) !== before, "the saved layout changed");
 
   await p.keyboard.press("Escape"); await p.waitForTimeout(200);
-  const at = await p.evaluate(() => (document.activeElement && document.activeElement.matches("[data-world-arrange]")) || false);
-  chk(at, "escape: with nothing carried, Escape leaves the room for the Arrange button");
+  const at = await p.evaluate(() => (document.activeElement && document.activeElement.matches("[data-quarters-leave]")) || false);
+  chk(at, "escape: with nothing carried, Escape moves the focus to Leave, and the page stays", await p.evaluate(() => location.pathname));
 
   /* a drag: in Arrange, press each point of a grid over the canvas until a press picks a thing up, then drag it */
-  await p.click("[data-world-arrange]");
+  await more(p, "[data-world-arrange]");
   const pressed = await p.getAttribute("[data-world-arrange]", "aria-pressed");
   chk(pressed === "true", "Arrange is pressed", pressed);
   const box = await (await p.$(".qworld canvas")).boundingBox();
@@ -209,8 +211,9 @@ async function touchRun() {
   const all = async (want) => { for (const b of BTN) if ((await shown(b)) !== want) return false; return true; };
   const cacheLabel = () => p.evaluate(() => document.querySelector("[data-world-cache]").textContent);
   chk(await all(false), "touch: Turn, Set down and Put back are hidden when nothing is carried");
-  await p.tap("[data-world-arrange]"); await p.waitForTimeout(150);
-  const takeOut = async () => { await p.tap("[data-world-cache]"); await p.waitForTimeout(300); await p.tap('[data-take="floor-hammock"]'); await p.waitForTimeout(300); };
+  const tapMore = async (sel) => { await p.tap("#quarters-more"); await p.waitForSelector("#quarters-more-menu", { state: "visible" }); await p.tap(`#quarters-more-menu ${sel}`); };
+  await tapMore("[data-world-arrange]"); await p.waitForTimeout(150);
+  const takeOut = async () => { await tapMore("[data-world-cache]"); await p.waitForTimeout(300); await p.tap('[data-take="floor-hammock"]'); await p.waitForTimeout(300); };
   await takeOut();
   chk(await all(true), "touch: the three buttons show while a thing is carried");
   const heights = await p.evaluate((sels) => sels.map((q) => document.querySelector(q).getBoundingClientRect().height), BTN);

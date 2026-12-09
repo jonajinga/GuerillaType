@@ -563,12 +563,12 @@ if (!B || !built) {
     await p.waitForTimeout(120);
     const n = await p.evaluate(() => {
       const st = document.getElementById("quarters-status"), scene = document.querySelector("[data-quarters-scene]").getBoundingClientRect();
-      const t = document.querySelector("[data-quarters-toast]");
+      const t = document.querySelector("[data-quarters-caption]");
       const tr = t && t.getBoundingClientRect();
       return { said: st.textContent, polite: st.getAttribute("role") === "status" || st.getAttribute("aria-live") === "polite", srOnly: st.classList.contains("visually-hidden"), toast: t ? t.textContent : "", shown: !!t && !t.hidden && tr.width > 0, inScene: !!tr && tr.left >= scene.left - 1 && tr.right <= scene.right + 1 && tr.top >= scene.top - 1 && tr.bottom <= scene.bottom + 1, aria: t ? t.getAttribute("aria-hidden") : null };
     });
     chk(/^Tin mug stands in the desk place\.$/.test(n.said) && n.polite && n.srOnly, "the note is said politely to a screen reader, and not shown above the scene", JSON.stringify(n));
-    chk(n.shown && n.inScene && n.toast === n.said && n.aria === "true", "and shown as a toast with the scene", JSON.stringify(n));
+    chk(n.shown && n.inScene && n.toast === n.said && n.aria === "true", "and shown as the caption at the foot of the window", JSON.stringify(n));
     await p.keyboard.press("Escape");
     await ctx.close();
     const out = [];
