@@ -219,7 +219,7 @@ try {
              an i of its own, as the picture viewer does. Those are held
              apart: each must open a sheet, and nothing else may add an i. */
           creditInfo: [...document.querySelectorAll("#settings-main .sound-credit .info-btn")].map((a) => !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet"))),
-          info: [...document.querySelectorAll("#settings-main .info-btn")].filter((a) => !a.closest(".sound-credit")).map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet")), !!a.closest(".settings-group-head")]),
+          info: [...document.querySelectorAll("#settings-main .info-btn:not(.info-btn--tip)")].filter((a) => !a.closest(".sound-credit")).map((a) => [a.getAttribute("href"), a.getAttribute("aria-label"), !!(a.dataset.opens && document.getElementById(a.dataset.opens) && document.getElementById(a.dataset.opens).matches("dialog.info-sheet")), !!a.closest(".settings-group-head")]),
           about: (document.getElementById("settings-about") || {}).textContent || "",
           pageNotes: [...document.querySelectorAll("#settings-main .settings-group__note")].map((x) => x.textContent.replace(/\s+/g, " ").trim()),
           notes: [...document.querySelectorAll("#settings-main .settings-group")].filter((x) => x.querySelectorAll(":scope > .glist__footnote").length > 1).map((x) => x.id),

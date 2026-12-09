@@ -38,7 +38,7 @@
     {# The layout the drawing shows, when it is not the keyboard layout
        (viz/keyboard-geometry.js, drawnLayout). #}
     {% call row.select("pref-keyboardLayout") %}
-          <option value="" selected>{{ settingsCopy.choice("pref-keyboardLayout", "") | safe }}</option>
+          <option value="" selected title="{{ settingsCopy.choice("pref-keyboardLayout", "") | safe }}">{{ settingsCopy.choice("pref-keyboardLayout", "", true) | safe }}</option>
           {% for fam in layoutFamilies %}{% if fam != "Pad" %}
           <optgroup label="{{ fam }}">
             {% for l in layouts %}{% if l.family == fam %}

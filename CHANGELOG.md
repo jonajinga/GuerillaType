@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 366: Settings names on one line (2026-12-09)
+
+The three items release 354 left (plans/declutter.md).
+
+- Settings: the closed list shows a choice's `short` words when it has them, with the full wording as the option's title (`settingsCopy.options`); the word list, sound theme and error sound show their name only, the note in the title. Speed unit, Break reminder, Highlights while typing, Layout to draw, Read the test aloud and Command line list gained short words. Names shortened: "Font for books" (was "Font for books and long texts"), "What it lights" (was "What the keyboard lights"), "Layout to draw" (was "Layout the keyboard draws"); each keeps the old name in `oldNames` for search.
+- Settings, Difficulty: its footnote is an information button in the group's heading (`beside: "tip"`, id `difficulty-note` kept).
+- Stats: Library's first figure is "Books" and an empty time reads "0 min"; the Service line reads "1,800 points to +20 coins." (check-stats-reports and check-service changed with it).
+- Gates' lists: `scripts/lib/anchors/*.json` gained the ids added since November (190 on Settings, 95 in the guide).
+
 ## Release 363: Names that keep their own line (2026-12-09)
 
 The lists on the site totals page (Kinds of practice, Word lists, Keyboard layouts) gave every row a fixed height of 2rem, so a name that wrapped ("Books, stories and speeches", "English advanced vocabulary", "QWERTZ (Germany)") ran into the row below, and "under 1%" was wider than its 3rem column and was clipped by the list's edge. Reported from a screenshot at about 925 px.
