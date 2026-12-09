@@ -5,9 +5,8 @@
    The button sits at the bottom right, above the screen's safe area and,
    on a phone, above the tab bar, as the background sound's button sits
    at the bottom left (bg-sound.css). It is 44 px, the site's target. It
-   steps aside during a run, while the typing area has focus
-   (html[data-help-typing], set by help/switch.js, so no :has() rule on
-   <body> is checked again as the text changes while you type), when
+   steps aside during a run (the owner, December 9, 2026: during a run
+   only, not whenever the typing area has focus), when
    Settings turns it off, and while the guide cannot answer.
 
    The panel is the site's dialog (dialog.css): on a computer it opens
@@ -22,7 +21,7 @@
 @media (max-width:767.98px) and (min-height:500px){
   .help-fab{bottom:calc(56px + env(safe-area-inset-bottom) + var(--space-3) + var(--help-clear, 0px))}
 }
-html[data-help="off"] .help-fab,html[data-help-ready="no"] .help-fab,html[data-zen] .help-fab,html[data-help-typing] .help-fab,body[data-running] .help-fab{display:none}
+html[data-help="off"] .help-fab,html[data-help-ready="no"] .help-fab,html[data-zen] .help-fab,body[data-running] .help-fab{display:none}
 @media print{.help-fab{display:none !important}}
 
 .help-panel .dialog__body{display:flex;flex-direction:column;gap:var(--space-3)}

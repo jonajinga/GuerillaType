@@ -27,22 +27,10 @@ function markReady(ok) {
   ok ? root.removeAttribute("data-help-ready") : root.setAttribute("data-help-ready", "no");
 }
 
-/* While the typing area has focus, the button steps aside, so it never
-   sits over the words or the keyboard: html[data-help-typing]. Two
-   listeners, on focus changes only, never on a key. */
-function followTyping() {
-  const typing = (el) => !!el && el.id === "tt-input";
-  const set = (on) => (on ? root.setAttribute("data-help-typing", "") : root.removeAttribute("data-help-typing"));
-  document.addEventListener("focusin", (e) => set(typing(e.target)));
-  document.addEventListener("focusout", (e) => { if (typing(e.target)) set(typing(e.relatedTarget)); });
-  set(typing(document.activeElement));
-}
-
 export function initHelpButton(prefs) {
   const button = document.getElementById("help-fab-button");
   if (!button) return;
   syncHelpSwitch(prefs);
-  followTyping();
   let loading = null;
   button.addEventListener("click", () => {
     loading = loading || import("./panel.js");

@@ -19,10 +19,11 @@
      about the guide on the guide, the privacy page or Settings;
    - accounts on: the button on every page tried, named, 44 px or more,
      reachable by keyboard, at 390 and 1440 px, covering no fixed
-     control of the page; no question is sent before a press; hidden by
-     the Settings switch before the first paint, while the typing area
-     has focus, during a run, and while the service says the guide
-     cannot answer; the panel opens as a dialog with its names, keeps
+     control of the page; nothing is asked of the service before a
+     press; hidden by the Settings switch before the first paint, and
+     while the service says the guide cannot answer; on the typing page,
+     shown before a run and after it, hidden during it only, and never
+     over the words or the keyboard; the panel opens as a dialog with its names, keeps
      focus, and gives it back on Escape; an answer shows its sources as
      links to this site only, each to a real id; "not found" offers the
      hand-over, which fills the contact form's question; nothing moves
@@ -318,24 +319,31 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await ctx.close();
 }
 
-{
-  /* Hidden while the typing area has focus, and during a run. */
-  const { ctx, p } = await open("/practice/");
+/* On the typing page: shown before a run, with the typing area focused,
+   and never over the words or the keyboard; hidden while a run is on;
+   back when it ends (the owner, December 9, 2026: during a run only). */
+for (const [w, h] of [[390, 844], [1440, 900]]) {
+  const { ctx, p } = await open("/practice/?mode=words&words=10&kb=1", { width: w, height: h });
   await p.waitForSelector("#tt-input", { state: "attached" });
-  /* The typing page gives the typing area focus as it opens; a link of
-     the header takes it, as a person tabbing away would. */
-  await p.focus(".site-header a[href]");
-  await p.waitForTimeout(200);
-  const before = await shown(p);
   await p.focus("#tt-input");
-  await p.waitForTimeout(100);
-  chk(before && !(await shown(p)), "on the typing page, it steps aside while the typing area has focus", `before: ${before}`);
-  await p.keyboard.type("the ");
+  await p.waitForTimeout(300);
+  const clear = await p.evaluate(() => {
+    const b = document.getElementById("help-fab-button").getBoundingClientRect();
+    const over = (el) => { if (!el || !el.getClientRects().length) return false; const r = el.getBoundingClientRect(); return r.width && r.height && b.left < r.right && b.right > r.left && b.top < r.bottom && b.bottom > r.top; };
+    return { words: over(document.getElementById("tt-text")), keyboard: over(document.getElementById("tt-live-keyboard")), kbShown: !!document.getElementById("tt-live-keyboard") && !document.getElementById("tt-live-keyboard").hidden };
+  });
+  chk(await shown(p), `typing page at ${w}: shown before a run, with the typing area focused`);
+  chk(!clear.words && !clear.keyboard, `typing page at ${w}: never over the words or the keyboard${clear.kbShown ? "" : " (keyboard not shown)"}`, JSON.stringify(clear));
+  const target = await p.$$eval(".tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+  await p.keyboard.type(target[0] || "a");
   await p.waitForTimeout(200);
   const running = await p.evaluate(() => document.body.hasAttribute("data-running"));
-  await p.evaluate(() => document.getElementById("tt-input").blur());
-  await p.waitForTimeout(100);
-  chk(running && !(await shown(p)), "and during a run, even without focus", `running: ${running}`);
+  chk(running && !(await shown(p)), `typing page at ${w}: hidden while a run is on`, `running: ${running}`);
+  /* Type the rest of the ten words, as check-typing-perf reads them. */
+  for (const ch of target.slice(1)) await p.keyboard.type(ch, { delay: 4 });
+  await p.waitForTimeout(500);
+  const ended = await p.evaluate(() => !document.body.hasAttribute("data-running"));
+  chk(ended && await shown(p), `typing page at ${w}: back when the run ends`, `ended: ${ended}`);
   await ctx.close();
 }
 

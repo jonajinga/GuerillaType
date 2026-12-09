@@ -26,7 +26,7 @@ Phase L1 of plans/live-help.md, in the build with accounts only. A floating butt
 - Limits: a burst limiter by address (`GUIDE_LIMIT`, 6 a minute), 40 questions a day signed in and 15 signed out, 2,000 a day in all (past it, links alone and no model call), and a misuse check (length, no letters, the same question twice, more than two links, words that ask the guide to drop its rules) that makes the guide busy for the day after three refusals. Counts only, in `help_counts` (migration 0083), swept after two days. Nothing about a question is kept or logged.
 - The hand-over: "Send this question to the founder" opens the contact form's question topic with the question and the guide's answer filled in, through `sessionStorage`, never the address.
 - Settings, Look, "Ask the guide button" (on). The head of every page reads `gt:help` before the first paint, so a button turned off never flashes.
-- The button hides during a run, while the typing area has focus, in zen mode and in print.
+- The button hides during a run (the owner, December 9, 2026: during a run only), in zen mode and in print.
 - The privacy page names the model provider in its new section, Ask the guide, and only there.
 - Calm: every page's controls ceiling rises by one, in both builds, by the owner's word of December 8, 2026, for this button only; the panel is a new overlay with ceilings of its own.
 - Gates: `npm run guide` (`scripts/check-guide.mjs`), and `workers/api/test/guide.test.ts`.
