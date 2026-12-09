@@ -33,7 +33,6 @@ The owner found eight faults in the walkable room of release 351. Each is fixed 
 - Turning with a mouse: a press without a drag holds a thing (it follows the mouse, the three buttons show, a second press sets it down), and R or the wheel turns it. A thing drawn the same at every facing (the catalog's `turns: false`, found by the bake) shows no Turn. `check-quarters-arrange` drags a floor, wall, under, desk and pet thing across the room and reads the scene's record of each frame (`scene.drawnNow`, `el.worldDrawnNow`), and checks holding, turning, the turn read back after a reload, the one-facing pet and a tap on a phone. It now seeds a cat: the owl it seeded is earned, not bought, so it never owned one.
 - The depth sort (`world/depth.js`, shared by the scene and the gate) keeps every floor relation and drops only a height-only one that closes a circle.
 
-## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
 ## Release 357: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
 
 Small fixes to the results card, decided by the owner on December 9, 2026.
