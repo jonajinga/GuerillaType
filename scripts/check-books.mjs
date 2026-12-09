@@ -401,7 +401,7 @@ if (B && built) {
   }
 
   /* G. Empty states */
-  for (const [path, line] of [["/you/pay/", "Every coin you earn or spend shows here."], ["/you/service/", "Every run's service points show here."]]) {
+  for (const [path, line] of [["/you/pay/", "Your coins show here."], ["/you/service/", "Your service points show here."]]) {
     const { ctx, p, errors } = await open(path, { fresh: true });
     const e = await p.evaluate(() => {
       const box = document.querySelector(".ap-empty");

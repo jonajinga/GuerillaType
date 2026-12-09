@@ -436,7 +436,7 @@ chk(!/§/.test(small), "every id in a drawing carries the picture's own seed");
 /* ---------------------------------------------------------------- F */
 console.log("\n## F. The words");
 const strip = (s) => s.replace(/\{#[^]*?#\}/g, "").replace(/<[^>]+>/g, " ");
-const pages = ["src/you-depot.njk", "src/you-cache.njk", "src/_includes/partials/guide/supply-depot.md", "src/changelog/release-153.md", "src/assets/js/pages/depot-page.js", "src/assets/js/pages/cache-page.js"];
+const pages = ["src/you-depot.njk", "src/you-cache.njk", "src/_includes/partials/guide/supply-depot.md", "src/changelog/release-153.md", "src/assets/js/panels/depot.js", "src/assets/js/panels/cache.js"];
 const words = pages.map((f) => strip(read(f)));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];
@@ -553,10 +553,10 @@ if (B && built) {
         heads: [...document.querySelectorAll("[data-depot-catalog] .depot-sec__title")].map((h) => h.textContent),
         open: document.querySelectorAll(".depot-sec[open]").length, qheads: document.querySelectorAll("[data-depot-quarters] .depot-sec__title").length,
         me: !!document.querySelector("[data-depot-me] svg[data-outfit]"),
-        line: document.querySelector("[data-depot-line]").textContent,
+        line: `${document.querySelector("[data-depot-line]").firstChild.textContent}${document.querySelector("[data-depot-line] [aria-hidden]").textContent}|${document.querySelector("[data-depot-line] .visually-hidden").textContent}|${document.querySelector("[data-depot-line]").dataset.tip}`,
       }));
       chk(JSON.stringify(first.heads) === JSON.stringify(ORDER) && first.open === 0 && first.qheads > 0, `the Depot (${where}): a shelf a slot, in the groups' one order everywhere (release 301), each closed to start, and Quarters behind the switch`, JSON.stringify(first));
-      chk(first.me && first.line === "Gear 0 of 4 worn. Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
+      chk(first.me && first.line === "Gear 0/4|0 of 4 worn|Press an item to try it on.", "your character at the top, wearing what you wear, and its one line", JSON.stringify(first));
       /* The switch (release 301, WQ4): three parts, You, Keyboards and Quarters, and nothing that promises what is not there. */
       const sw = await p.evaluate(async () => {
         const Q = await import("/assets/js/pages/depot-quarters.js");

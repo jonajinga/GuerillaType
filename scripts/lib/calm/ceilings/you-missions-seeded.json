@@ -2,11 +2,11 @@
   "page": "/you/missions/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 177, "first": 12, "screens": 2.5, "wrapped": 5, "counts": 10, "twice": 5, "tabs": 4 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 208, "first": 13, "screens": 2.1, "wrapped": 0, "counts": 10, "twice": 5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 110, "first": 15, "screens": 2.2, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 4 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 141, "first": 15, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {
-    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 185, "first": 13, "screens": 2.7, "wrapped": 5, "counts": 10, "twice": 5, "tabs": 5 },
-    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 219, "first": 14, "screens": 2.2, "wrapped": 0, "counts": 10, "twice": 5 }
+    "390": { "sideways": 0, "small": 0, "tiny": 0, "words": 118, "first": 16, "screens": 2.3, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
+    "1440": { "sideways": 0, "small": 0, "tiny": 0, "words": 152, "first": 16, "screens": 1.9, "wrapped": 0, "counts": 0, "twice": 0 }
   }
 }

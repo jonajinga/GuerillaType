@@ -23,7 +23,7 @@
     picture, and the page's id stays the page's. -#}
 {%- macro row(i, sectionId, inMenu) -%}
         <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
-          <a class="glist__row" href="{{ i.href }}"{% if i.href == "/you/picture/" and not inMenu %} id="you-picture-row"{% endif %}{% if inMenu and page.url == i.href %} aria-current="page"{% endif %}>
+          <a class="glist__row" href="{{ i.href }}"{% if i.note == "assembly" %} data-tip="{{ site.assemblyShort }}"{% endif %}{% if i.href == "/you/picture/" and not inMenu %} id="you-picture-row"{% endif %}{% if inMenu and page.url == i.href %} aria-current="page"{% endif %}>
             {%- if i.href == "/you/picture/" and not inMenu %}
             <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
             {%- endif %}
@@ -34,8 +34,6 @@
             <span class="glist__value" data-notice-count hidden></span>
             {%- elif i.note == "account" %}
             <span class="glist__value" data-account-line hidden><span data-account-handle></span></span>
-            {%- elif i.note == "assembly" %}
-            <span class="glist__value">{{ site.assemblyShort }}</span>
             {%- elif i.href == "/you/picture/" and not inMenu %}
             <span class="glist__value" data-you-picture-value>None</span>
             {%- elif sectionId == "compete" or (i.href == "/teams/" and sectionId == "you") %}

@@ -37,21 +37,19 @@ pageSlug: games
   {%- if feat %}
   <section class="game-item game-feature" data-game-id="{{ feat.id }}" data-game-url="{{ feat.url }}" aria-labelledby="game-title-{{ feat.id }}">
     <p class="game-feature__kicker">The newest game</p>
-    <h2 class="game-feature__title" id="game-title-{{ feat.id }}">{{ feat.title }}</h2>
-    <p class="game-feature__hook">{{ feat.hook }}</p>
-    <p class="game-feature__best" data-game-top="{{ feat.id }}">Not played yet</p>
+    <h2 class="game-feature__title" id="game-title-{{ feat.id }}" data-tip="{{ feat.hook }}" data-tip-quiet>{{ feat.title }}</h2>
+    <p class="game-feature__best" data-game-top="{{ feat.id }}" hidden></p>
     {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ feat.id }}" hidden></p>{% endif %}
-    <a class="game-feature__play" href="{{ feat.url }}" aria-label="Play {{ feat.title }}">Play</a>
+    <a class="game-feature__play" href="{{ feat.url }}" aria-label="Play {{ feat.title }}" data-tip="{{ feat.hook }}">Play</a>
     {{ modes(feat) }}
   </section>
   {%- endif %}
   <div class="game-grid">
     {%- for g in games %}{% if not g.newest %}
     <section class="game-item game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
-      <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}">{{ g.title }}</a></h2>
-      <p class="game-tile__best" data-game-top="{{ g.id }}">Not played yet</p>
+      <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}" data-tip="{{ g.hook }}">{{ g.title }}</a></h2>
+      <p class="game-tile__best" data-game-top="{{ g.id }}" hidden></p>
       {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ g.id }}" hidden></p>{% endif %}
-      <p class="game-tile__hook">{{ g.hook }}</p>
       {{ modes(g) }}
     </section>
     {%- endif %}{% endfor %}
@@ -78,7 +76,7 @@ document.querySelectorAll("[data-game-best]").forEach((el) => {
 });
 document.querySelectorAll("[data-game-top]").forEach((el) => {
   const t = top[el.dataset.gameTop];
-  if (t) el.textContent = `Your best: ${t.text}`;
+  if (t) { el.textContent = `Your best: ${t.text}`; el.hidden = false; }
 });
 const cards = Array.from(document.querySelectorAll(".game-item"));
 const btn = document.getElementById("games-random");
