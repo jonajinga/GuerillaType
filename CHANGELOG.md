@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 366: Your menu begins with you (2026-12-09)
+
+The first release of the menu overhaul (plans/menu-overhaul.md; the design board is notes/boards/menu-overhaul.html), approved on December 9, 2026 with every earlier menu decision open.
+
+- Your picture's menu shows its card in both builds: the picture, the codename under the rank (without accounts the rank, or "You" before there is one), the level, the coin and the logbook. `picture-menu-card.js` is loaded and painted at idle in both builds.
+- Signed out with accounts, Sign in stands in the name's place (`#header-signin`, now `.pm-card__signin`, shown before the first paint by `html[data-signed-in]`); "Signed out" is no longer written, and the foot's Sign in row is gone.
+- The data (`src/_data/navigation.js`): You's `panelCols` are Progress, People and Gear; Dispatches is `panel: "news"` and stands beside the Field Post (`page.panel.news`); Account is `panel: "account"` (`page.panel.account`), a row of its own under Everything in You for someone signed in, so that row's chevron is at the menu's right edge in every state. The Pay book and the Service book are rows of You's page alone without accounts; the menu reaches them from the card.
+- Rows the data marks `signedIn` (Field Post, Friends, Account) carry `data-signed-in-only` in the menu, as on You's page.
+- Gates changed with it: `check-picture-menu` (order, card in both builds, Sign in second link of the card, no "Signed out", no signed-in row offered signed out, the news pair, Account, even columns), `check-signin-button` (Sign in in the card, above the search field), `check-menu-coverage`, `check-menu-subtext`, `check-books`.
+
 ## Release 365: A tidier results card, and its settings (2026-12-09)
 
 The owner's report of December 9, 2026 (phone, dark theme) on Settings > After a run > Results card, and the full audit of the results card that followed.

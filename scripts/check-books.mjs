@@ -201,7 +201,11 @@ chk(/href="\/you\/pay\/"/.test(head) && /href="\/you\/service\/" data-you-servic
 const tallies = read("src/assets/js/fx/tallies.js");
 chk(/href: "\/you\/pay\/"/.test(tallies) && /href: "\/you\/service\/"/.test(tallies), "on the results card, Earned's coin total and service total open the books");
 const nav = read("src/_data/navigation.js");
-chk(/\.\.\.\(ACCOUNTS \? \[\] : \[\s*\{ label: "Pay book", href: "\/you\/pay\/", panel: "Yours", at: 2\.1,[^\n]*\n\s*\{ label: "Service book", href: "\/you\/service\/", panel: "Yours", at: 2\.2,/.test(nav), "without accounts, the Yours group lists both books after Personal bests");
+/* Release 366: your picture's menu shows its card in both builds, so its
+   coin and logbook open the books without accounts too, and the two rows
+   are rows of You's page alone (no `panel`), after Personal bests. */
+chk(!/\{%-? if site\.accounts\.enabled %\}\s*<div class="pm-card"/.test(pm) && /<div class="pm-card" data-pm-card>/.test(pm), "your picture's menu shows its card, and so the two ways in, in both builds");
+chk(/label: "Personal bests"[^\n]*\n[\s\S]{0,700}?\.\.\.\(ACCOUNTS \? \[\] : \[\s*\{ label: "Pay book", href: "\/you\/pay\/", icon: "scroll-text",[^\n]*\n\s*\{ label: "Service book", href: "\/you\/service\/", icon: "notebook-pen",/.test(nav), "without accounts, You's page lists both books after Personal bests");
 chk(/const BOTH_BUILDS = \[[^\]]*"books"/.test(read("scripts/release-check.mjs")), "release-check runs this gate in both builds");
 
 /* ------------------------------------------------------------ build */
