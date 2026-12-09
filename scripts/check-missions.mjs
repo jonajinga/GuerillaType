@@ -159,15 +159,22 @@ console.log("## A. The picker");
     chk(ADDITIVE.daily.sum.includes("short") && ADDITIVE.daily.sparse.includes("short") && ADDITIVE.hourly.sum.includes("short") && /if \(!countsForMissions\(entry\)\) day\.short = /.test(rec) && /if \(!result\.stopped && WHOLE_TEXT_MODES\.has\(entry\.mode\)\) entry\.end = 1;/.test(rec),
       "a day's runs too short to count are kept when the run is saved and added up by sync, and a whole text typed to its end is marked `end`");
   }
-  chk(M.taskText({ t: "ranked", n: 3 }) === "Finish three ranked runs, duels, or races" && M.taskText({ t: "ranked", n: 1 }) === "Finish a ranked run, a duel, or a race" && M.taskHref({ t: "ranked" }) === "/ranked/",
+  chk(M.taskLong({ t: "ranked", n: 3 }) === "Finish three ranked runs, duels, or races" && M.taskLong({ t: "ranked", n: 1 }) === "Finish a ranked run, a duel, or a race" && M.taskText({ t: "ranked", n: 3 }) === "Finish 3 ranked runs" && M.taskHref({ t: "ranked" }) === "/ranked/",
     "a ranked task's words and its link");
   const all = Object.values(M.POOLS).flat();
   chk(all.every((m) => m.length >= 2 && m.length <= 3), "each mission is two or three tasks");
-  const words = all.flat().map((t) => M.taskText(t));
-  chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN/.test(w)), "every task has words, with no dash", words.filter((w) => !w || DASH.test(w)).join(" | "));
+  const words = all.flat().flatMap((t) => [M.taskText(t), M.taskLong(t)]);
+  chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN/.test(w)), "every task has words, short and in full, with no dash", words.filter((w) => !w || DASH.test(w)).join(" | "));
+  /* The short names (the declutter, December 9, 2026): figures as figures,
+     one line on a phone; the full wording is the row's tooltip. */
+  const shortest = Math.max(...all.flat().map((t) => M.taskText(t).length));
+  chk(shortest <= 34 && all.flat().every((t) => M.taskText(t).length < M.taskLong(t).length || M.taskText(t) === M.taskLong(t)),
+    "every task's short name is 34 characters or fewer, and never longer than its full wording", `${shortest} ${all.flat().map((t) => M.taskText(t)).filter((w) => w.length > 30).join(" | ")}`);
   chk(M.missionText(M.POOLS.daily[0]) === "Type for 15 minutes, and type three quotes at 95% accuracy or better." && M.missionText(M.POOLS.daily[0], false) === "Type for 15 minutes, or type three quotes at 95% accuracy or better.", "the owner's example, in words: every task joined with and, or with or before ALL_FROM", M.missionText(M.POOLS.daily[0]));
-  chk(M.taskText({ t: "minutes", n: 300 }) === "Type for five hours" && M.taskText({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskText({ t: "campaigns", n: 1 }) === "Complete a campaign" && M.taskText({ t: "games", n: 2 }) === "Play two rounds of a game",
-    "small numbers in words, hours for long times");
+  chk(M.taskLong({ t: "minutes", n: 300 }) === "Type for five hours" && M.taskLong({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskLong({ t: "campaigns", n: 1 }) === "Complete a campaign" && M.taskLong({ t: "games", n: 2 }) === "Play two rounds of a game",
+    "in full, small numbers in words, hours for long times");
+  chk(M.taskText({ t: "minutes", n: 300 }) === "Type 5 hours" && M.taskText({ t: "minutes", n: 10 }) === "Type 10 minutes" && M.taskText({ t: "mode", n: 1, mode: "lesson" }) === "Type a lesson" && M.taskText({ t: "campaigns", n: 1 }) === "Finish a campaign" && M.taskText({ t: "games", n: 2 }) === "Play 2 rounds" && M.taskText({ t: "game", n: 2, game: "stars" }) === "Star Shooter, 2 rounds" && M.taskText({ t: "gameKinds", n: 4 }) === "Play 4 games" && M.taskText({ t: "mode", n: 3, mode: "quote", acc: 95 }) === "Type 3 quotes at 95%",
+    "the short names: figures as figures, the game first, hours for long times");
   const modes = new Set(all.flat().filter((t) => t.t === "mode").map((t) => t.mode));
   chk(["quote", "lesson", "book", "poem", "time", "words", "idiom", "parable"].every((m) => modes.has(m)) && all.flat().some((t) => t.t === "games") && all.flat().some((t) => t.t === "acc"),
     "the pools reach the site's kinds of practice: tests, quotes, lessons, books, poems, idioms, parables, games and accuracy", [...modes].join(", "));
@@ -446,17 +453,17 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     const idx = M.indexProfile(profile({ runs: [...last, ...today], days: { [k]: { sessions: 6, timeMs: 6e5, chars: 2000, games: 4, gameMs: 6e4, gameChars: 300, g_catch: 3, g_golf: 1 } } }));
     const t = (task) => M.progressOf({ ...M.missionOf(P), tasks: [task], also: [] }, idx, now).tasks[0];
     const weak = t({ t: "weak", n: 3 }), lacc = t({ t: "lastacc", n: 3 }), code = t({ t: "code", n: 1 }), dict = t({ t: "dict", n: 1 });
-    chk(weak.count === 2 && !weak.fallback && weak.text === "Practice your weak keys three times" && weak.href === "/practice/?mode=adaptive", "weak keys: runs of adaptive practice, which draws them; a run too short counts for nothing", JSON.stringify([weak.count, weak.text]));
-    chk(lacc.last === 93.5 && lacc.bar === 93 && lacc.count === 5 && /last week's accuracy/.test(lacc.text), "last week's accuracy: the middle of last week's runs, and runs at it or better", JSON.stringify([lacc.last, lacc.bar, lacc.count]));
+    chk(weak.count === 2 && !weak.fallback && weak.text === "Weak keys, 3 times" && weak.full === "Practice your weak keys three times" && weak.href === "/practice/?mode=adaptive", "weak keys: runs of adaptive practice, which draws them; a run too short counts for nothing", JSON.stringify([weak.count, weak.text]));
+    chk(lacc.last === 93.5 && lacc.bar === 93 && lacc.count === 5 && /last week's accuracy/.test(lacc.full) && lacc.text === "Last week's accuracy, 3 runs", "last week's accuracy: the middle of last week's runs, and runs at it or better", JSON.stringify([lacc.last, lacc.bar, lacc.count]));
     chk(code.count === 1 && dict.count === 1 && M.taskHref({ t: "dict" }) === "/dictation/", "code: a timed or word test on a code list (a quote is not); a dictation, from the run's mark", `${code.count} ${dict.count}`);
     const g = t({ t: "game", n: 3, game: "catch" }), gk = t({ t: "gameKinds", n: 2 });
-    chk(g.count === 3 && g.met && g.text === "Play three rounds of Catch the Word" && g.href === "/practice/game/" && gk.count === 2, "one game's rounds, and different games, from each day's totals", `${g.count} ${gk.count}`);
+    chk(g.count === 3 && g.met && g.text === "Catch the Word, 3 rounds" && g.full === "Play three rounds of Catch the Word" && g.href === "/practice/game/" && gk.count === 2, "one game's rounds, and different games, from each day's totals", `${g.count} ${gk.count}`);
     /* No record yet: a fixed task, and the words say so. */
     const fresh = M.indexProfile(profile({ runs: today.slice(0, 2) }));
     const tf = (task) => M.progressOf({ ...M.missionOf(P), tasks: [task], also: [] }, fresh, now).tasks[0];
     const w0 = tf({ t: "weak", n: 3 }), l0 = tf({ t: "lastacc", n: 2 });
-    chk(w0.fallback && w0.text === "Finish three runs" && w0.count === 2 && /after five runs/.test(w0.note), "weak keys with fewer than five runs before: any run counts, and the task says so", JSON.stringify([w0.text, w0.note]));
-    chk(l0.fallback && l0.text === "Finish two runs at 90% accuracy or better" && l0.count === 2 && l0.met && /fewer than five runs, so 90% counts/.test(l0.note), "last week's accuracy with no week to measure: 90%, and the task says so", JSON.stringify([l0.text, l0.note]));
+    chk(w0.fallback && w0.text === "Finish 3 runs" && w0.count === 2 && /after five runs/.test(w0.note), "weak keys with fewer than five runs before: any run counts, and the task says so", JSON.stringify([w0.text, w0.note]));
+    chk(l0.fallback && l0.text === "Finish 2 runs at 90%" && l0.count === 2 && l0.met && /fewer than five runs, so 90% counts/.test(l0.note), "last week's accuracy with no week to measure: 90%, and the task says so", JSON.stringify([l0.text, l0.note]));
     /* A fast typist at 100% is asked 98%, which slowing down reaches. */
     const perfect = M.indexProfile(profile({ runs: Array.from({ length: 6 }, (_, i) => ({ at: at(add(mon, -6), 9 + i), mode: "time", acc: 100, ms: 60000 })) }));
     chk(M.progressOf({ ...M.missionOf(P), tasks: [{ t: "lastacc", n: 1 }], also: [] }, perfect, now).tasks[0].bar === M.LASTACC_MAX, "last week at 100% asks 98%");
@@ -509,8 +516,8 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
 
   /* The words. */
   {
-    const words = flat.map((t) => M.taskText(t));
-    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles",
+    const words = flat.flatMap((t) => [M.taskText(t), M.taskLong(t)]);
+    chk(words.every((w) => w && /^[A-Z]/.test(w) && !DASH.test(w) && !/undefined|NaN|a game\b.*Catch/.test(w)) && M.taskLong({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length === 8 ? "eight" : gameIds.length} games` && M.taskLong({ t: "mode", n: 3, mode: "riddle" }) === "Answer three riddles" && M.taskText({ t: "gameKinds", n: gameIds.length }) === `Play all ${gameIds.length} games` && M.taskText({ t: "mode", n: 3, mode: "riddle" }) === "Answer 3 riddles",
       "every new task has words, with no dash; a count of games is counted", words.filter((w) => !w || DASH.test(w)).join(" | "));
     chk(flat.filter((t) => t.t !== "days" && t.t !== "dailies" && t.t !== "campaigns").every((t) => M.taskHref(t)), "every task done somewhere links there");
   }
@@ -652,19 +659,19 @@ console.log("## R350. Missions on the results card (release 350)");
   const say = (r) => `${r.name}: ${r.figure}${r.gain ? `, up ${r.gain}` : ""}${r.near ? `, ${r.left} to go` : ""}`;
 
   let r = rowsOf([mission("weekly", [task("minutes", 60, 40), task("days", 4, 1)])], [mission("weekly", [task("minutes", 60, 41), task("days", 4, 1)])]);
-  chk(r.rows.length === 1 && say(r.rows[0]) === "Type for 60 minutes: 41 of 60 minutes, up 1" && r.rows[0].before === 40 && r.rows[0].gain === 1 && r.rows[0].n === 60 && !r.rows[0].near && r.more === 0, "a task the run moved: the Missions page's own name and figures, what it had and what this run added", JSON.stringify(r));
+  chk(r.rows.length === 1 && say(r.rows[0]) === "Type 60 minutes: 41 of 60 minutes, up 1" && r.rows[0].before === 40 && r.rows[0].gain === 1 && r.rows[0].n === 60 && !r.rows[0].near && r.more === 0, "a task the run moved: the Missions page's own name and figures, what it had and what this run added", JSON.stringify(r));
   r = rowsOf([mission("annual", [task("runs", 1000, 411)])], [mission("annual", [task("runs", 1000, 412)])]);
   chk(say(r.rows[0]) === "Finish 1,000 runs: 412 of 1,000 runs, up 1", "with thousands, as the page writes them", say(r.rows[0]));
   chk(rowsOf([mission("weekly", [task("minutes", 60, 40)])], [mission("weekly", [task("minutes", 60, 40)])]).rows.length === 0, "a task the run did not move shows nothing");
   chk(rowsOf([mission("weekly", [task("minutes", 60, 40)])], [mission("weekly", [task("minutes", 60, 42)], { done: true })]).rows.length === 0, "a mission the run finished is left to the face, not repeated in the section");
   chk(rowsOf([mission("weekly", [task("minutes", 60, 61)], { done: true })], [mission("weekly", [task("minutes", 60, 63)], { done: true })]).rows.length === 0, "a mission done before the run shows nothing either");
   r = rowsOf([mission("weekly", [task("minutes", 60, 59), task("runs", 30, 3)])], [mission("weekly", [task("minutes", 60, 60), task("runs", 30, 4)])]);
-  chk(r.rows.some((x) => x.name === "Type for 60 minutes" && x.figure === "Done" && x.gain === 1) && r.rows.some((x) => say(x) === "Finish 30 runs: 4 of 30 runs, up 1"), "a task the run met, in a mission not yet done, says Done", JSON.stringify(r.rows.map(say)));
+  chk(r.rows.some((x) => x.name === "Type 60 minutes" && x.figure === "Done" && x.gain === 1) && r.rows.some((x) => say(x) === "Finish 30 runs: 4 of 30 runs, up 1"), "a task the run met, in a mission not yet done, says Done", JSON.stringify(r.rows.map(say)));
   chk(rowsOf([mission("daily", [task("minutes", 15, 2)])], []).rows.length === 0 && M.moves(null, snap()).rows.length === 0, "nothing from a missing snapshot");
 
   /* Close: at most 20 percent left, at least one to go, never more than a run adds. */
   const near = (t, n, count, more = {}) => rowsOf([mission("weekly", [task(t, n, count - 1, more)])], [mission("weekly", [task(t, n, count, more)])]).rows[0];
-  chk(near("minutes", 15, 13).near && near("minutes", 15, 13).left === 2 && say(near("minutes", 15, 13)) === "Type for 15 minutes: 13 of 15 minutes, up 1, 2 to go", "close: 13 of 15 minutes is 2 to go", say(near("minutes", 15, 13)));
+  chk(near("minutes", 15, 13).near && near("minutes", 15, 13).left === 2 && say(near("minutes", 15, 13)) === "Type 15 minutes: 13 of 15 minutes, up 1, 2 to go", "close: 13 of 15 minutes is 2 to go", say(near("minutes", 15, 13)));
   chk(!near("minutes", 15, 11).near, "not close: 4 minutes left of 15 is more than 20 percent");
   chk(near("minutes", 300, 296).near && !near("minutes", 300, 290).near, "at most five minutes left, though 20 percent of 300 is 60");
   chk(near("mode", 3, 2, { mode: "quote", acc: 95 }).near && near("mode", 3, 2, { mode: "quote", acc: 95 }).left === 1, "one quote to go of three is close, though 20 percent of three is under one");
@@ -681,7 +688,7 @@ console.log("## R350. Missions on the results card (release 350)");
   r = rowsOf(three, [upd(three[0], 14, 2), upd(three[1], 3), upd(three[2], 101)]);
   const fin = r.rows.filter((x) => x.finish);
   chk(r.rows.length === 3 && r.more === 1, "three rows at most, then how many more moved", JSON.stringify(r));
-  chk(r.rows[0].near && r.rows[0].name === "Type for 15 minutes" && r.rows.slice(0, 3).every((x) => x.near), "the close ones come first, nearest first", JSON.stringify(r.rows.map(say)));
+  chk(r.rows[0].near && r.rows[0].name === "Type 15 minutes" && r.rows.slice(0, 3).every((x) => x.near), "the close ones come first, nearest first", JSON.stringify(r.rows.map(say)));
   chk(fin.length === 1 && fin[0] === r.rows[0] && fin[0].finish.text === "Take a 1-minute test" && fin[0].finish.href === "/practice/?mode=time&duration=60", "exactly one finishing link, on the nearest done", JSON.stringify(fin));
   const one = (t, n, count, more, played = []) => rowsOf([mission("weekly", [task(t, n, count - 1, more)], { played })], [mission("weekly", [task(t, n, count, more)], { played })]).rows[0];
   chk(one("minutes", 15, 13).finish.text === "Take a 2-minute test" && one("minutes", 15, 13).finish.href === "/practice/?mode=time&duration=120", "a time mission: the test is the minutes left, to the second (release 355)", JSON.stringify(one("minutes", 15, 13).finish));
@@ -706,7 +713,7 @@ console.log("## R350. Missions on the results card (release 350)");
   const H = await import("../src/assets/js/util/results-missions.js");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
   chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
-  chk(/aria-label="Type for 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
+  chk(/aria-label="Type 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
   const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
   chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
   chk(!/\d\.\d/.test(html.replace(/style="[^"]*"/g, "")) && !/\d\.\d/.test(H.missionRowsHtml({ rows: [{ ...r.rows[0], count: 12.333333333333334 }] }).replace(/style="[^"]*"/g, "")), "no figure on the card prints a decimal point, even from a fractional count");
@@ -910,7 +917,7 @@ if (B && built) {
         return { daily: x.daily.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), weekly: x.weekly.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]), count: x.campaign.count, campaignDone: x.campaign.done, won: x.campaignsWon, done: x.daily.done, all: x.daily.all };
       });
       const got = await p.evaluate(() => {
-        const rows = (k) => [...document.querySelectorAll(`[data-missions-tasks="${k}"] .missions-task`)].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]);
+        const rows = (k) => [...document.querySelectorAll(`[data-missions-tasks="${k}"] .missions-task`)].map((r) => [r.querySelector(".missions-task__text").textContent, (r.querySelector(".missions-task__count .visually-hidden") || r.querySelector(".missions-task__count")).textContent.trim()]);
         const big = document.querySelector('[data-missions-tasks="daily"] .missions-task__text');
         const small = document.querySelector('[data-missions-tasks="weekly"] .missions-task__text');
         const marks = [...document.querySelectorAll("[data-missions-marks] .missions-mark")];
@@ -942,7 +949,7 @@ if (B && built) {
         const { getActive } = await import("/assets/js/profiles.js");
         const x = m.missionsNow(getActive());
         const head = (sel) => { const r = document.querySelector(sel).closest(".missions-head").querySelector("[data-missions-reward]"); const img = r.querySelector('svg[role="img"]'); return { n: r.textContent.trim(), name: img && img.getAttribute("aria-label"), word: /coin/i.test(r.textContent), top: Math.round(r.getBoundingClientRect().top - document.querySelector(sel).getBoundingClientRect().top) }; };
-        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, b.textContent.replace(/\s+/g, " ").trim(), b.getAttribute("aria-haspopup"), Math.round(b.getBoundingClientRect().height)]);
+        const swaps = [...document.querySelectorAll("[data-swap]")].map((b) => [b.dataset.swap, (b.getAttribute("aria-label") || "").trim(), b.getAttribute("aria-haspopup"), Math.round(b.getBoundingClientRect().height)]);
         return {
           want: { daily: D.REWARDS.daily, campaign: D.REWARDS.campaign, weekly: D.REWARDS.weekly, monthly: D.REWARDS.monthly, annual: D.REWARDS.annual },
           got: { daily: head("#missions-today-h"), campaign: head("#missions-campaign-h"), weekly: head("#missions-weekly-h"), monthly: head("#missions-monthly-h"), annual: head("#missions-annual-h") },
@@ -956,7 +963,7 @@ if (B && built) {
       chk(al.length >= 5 && al.every((x) => x[0] === al[0][0] && x[1] === al[0][1]), `Missions (${where}): every heading starts at one left edge and every coin amount ends at one right edge`, JSON.stringify(al));
       const FOR = { daily: "for today", weekly: "for this week", monthly: "for this month", annual: "for this year" };
       chk(m1.swaps.length === Object.values(m1.other).filter(Boolean).length && m1.swaps.every(([k, t, pop, h]) => m1.other[k] && t === `Swap mission ${FOR[k]}` && pop === "dialog" && h <= 60),
-        "under each mission not done, one row, Swap mission, named for its period and opening a window", JSON.stringify(m1.swaps));
+        "at the heading of each mission not done, one shuffle button, Swap mission, named for its period and opening a window (the declutter, December 9, 2026)", JSON.stringify(m1.swaps));
       /* Release 270 (M2): the week's operation, when the week has one,
          under the campaign's heading, and its dispatch only once the
          seven days are done; the season's mission with its badge beside
@@ -972,7 +979,7 @@ if (B && built) {
           want: { op: x.campaign.operation ? `${x.campaign.operation.name}. ${x.campaign.operation.shape}` : "", dispatch: x.campaign.operation && x.campaign.done ? `Dispatch: ${x.campaign.operation.dispatch}` : "",
             season: x.season ? x.season.tasks.map((t) => [t.text, t.met ? "Done" : t.progress]) : null, badge: x.season ? x.season.badge : "" },
           got: { op: op.hidden ? "" : op.textContent, dispatch: dis.hidden ? "" : dis.textContent,
-            season: sec.hidden ? null : [...sec.querySelectorAll(".missions-task")].map((r) => [r.querySelector(".missions-task__text").textContent, r.querySelector(".missions-task__count").textContent.trim()]),
+            season: sec.hidden ? null : [...sec.querySelectorAll(".missions-task")].map((r) => [r.querySelector(".missions-task__text").textContent, (r.querySelector(".missions-task__count .visually-hidden") || r.querySelector(".missions-task__count")).textContent.trim()]),
             badge: badge.textContent.trim(), icon: !!badge.querySelector("svg"), coin: !!sec.querySelector(".coin"), note: sec.querySelector("[data-missions-season-note]").textContent },
           over: document.documentElement.scrollWidth - window.innerWidth,
         };
@@ -996,7 +1003,7 @@ if (B && built) {
             text: (document.getElementById("missions-swap-text") || {}).textContent || "", describedby: d && d.getAttribute("aria-describedby"),
             focus: a ? (a.dataset.swap ? `row:${a.dataset.swap}` : a.id || a.textContent.trim()) : "", swapped: x.daily.swapped, now: m.missionText(x.daily.tasks), want: x.daily.other,
             kept: Object.keys((getActive().depot || {}).swaps || {}), row: !!document.querySelector('[data-swap="daily"]'),
-            note: (document.querySelector('[data-missions-swap="daily"]') || { textContent: "" }).textContent.trim(),
+            note: (document.querySelector('[data-missions-swapbtn="daily"]') || { textContent: "" }).textContent.trim(),
             rows: document.querySelectorAll('[data-missions-tasks="daily"] .missions-task__text').length,
           };
         });
@@ -1173,7 +1180,7 @@ if (B && built) {
     const seedWith = { today: { [day]: { sessions: 17, timeMs: 538500, chars: 3000 } } };
     const { ctx, p } = await open("/practice/?mode=words&words=10", { width: 390, theme: "light", seedWith, fixedTime });
     const known = await p.evaluate(async () => { const m = await import("/assets/js/engine/missions.js"); const per = m.periodsOf(new Date()); return { day: per.daily.key, daily: m.missionOf(per.daily).tasks.map((t) => m.taskText(t)), weekly: m.missionOf(per.weekly).tasks.map((t) => m.taskText(t)) }; });
-    chk(known.day === day && known.daily.includes("Type for ten minutes") && known.weekly.includes("Finish 20 runs"), "the fixed day has the missions the scenario needs", JSON.stringify(known));
+    chk(known.day === day && known.daily.includes("Type 10 minutes") && known.weekly.includes("Finish 20 runs"), "the fixed day has the missions the scenario needs", JSON.stringify(known));
     const settingsOf = () => p.evaluate(async () => JSON.stringify([localStorage.getItem("tt:first-test"), (await import("/assets/js/profiles.js")).getActive().settings || null]));
     const settingsBefore = await settingsOf();
     await typeRun(p, "/practice/?mode=words&words=25");
@@ -1181,7 +1188,7 @@ if (B && built) {
     const g = cr.got;
     chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
       "a run that moves missions: a Missions section after Earned, its heading just the word Missions, with no icon, and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
-    chk(g && g.rows[0].name === "Type for ten minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type for ten minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set three personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
+    chk(g && g.rows[0].name === "Type 10 minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type 10 minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set 3 personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
       "the rows: the close one first, with the finishing link and no chip, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
     chk(g && g.finish.length === 1 && g.finish[0].text === "Take a 1-minute test" && g.finish[0].href === "/practice/?mode=time&duration=60" && g.finish[0].arrow && g.finish[0].under, "exactly one finishing link, a small button with an arrow under the nearest done, for a test of a minute", JSON.stringify(g && g.finish));
     chk(JSON.stringify(g && g.rows.map((x) => [x.name, x.figure, x.gain, x.said])) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && cr.expected.more === 2 && !cr.day && !cr.note, "the section is what the engine says (two more moved), and the run finished no mission, so no face note and no campaign day");

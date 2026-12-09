@@ -338,3 +338,6 @@ td .session-row__link{justify-content:flex-end}
 /* The link under your rank to the ranks page (partials/you/rank.njk;
    release 211), a 44 px target. */
 .rank-own__link{display:inline-flex;align-items:center;min-height:44px;font-size:var(--fs-200)}
+
+/* An empty report says nothing (the declutter, December 9, 2026). */
+.stats-report__empty:empty,.stats-section__lede:empty{display:none}

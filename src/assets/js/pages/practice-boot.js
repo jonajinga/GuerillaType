@@ -438,6 +438,7 @@ import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS }
 import { dropNode, openDrop } from "../fx/supply-drop.js";
 import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
+import { runLines } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
 import { writePreference } from "../util/pref-write.js";
 import { showDepotCursor } from "../util/depot-cursor.js";
@@ -447,7 +448,6 @@ import { cardLayout, arrangeCard, chartInput } from "../util/results-layout.js";
 import { isOwnList, getWordList, listWordLists, ownDraw } from "../engine/own-lists.js";
 /* Teasing remarks wait for release 16 (src/_data/held.js). */
 import { TEASING_RELEASED } from "../engine/teasing.js";
-import { pictureChosen } from "../social/my-picture.js";
 /* The Supply Depot's cursor and personal best effect (release 195): read
    straight from the outfit you chose (preferences.outfit), so the page
    loads the Depot's catalog never, and an item's own drawing only while it
@@ -491,20 +491,6 @@ function paintBestEffect(r) {
     card.fx = el;
     head.appendChild(el);
   }).catch(() => {});
-}
-/* Make it yours (23 November 2026): one line under the actions, once on
-   this device, on the card of a finished run, for a profile that has
-   never chosen a picture. The card shows only once a run is over, so
-   never during one. Kept like the Assembly's day (assemblyDue): with no
-   storage the line is left out, so it can never show twice. */
-const PICTURE_INVITE = "tt:picture-invite";
-function pictureInviteDue() {
-  try {
-    if (pictureChosen()) return false;
-    if (localStorage.getItem(PICTURE_INVITE)) return false;
-    localStorage.setItem(PICTURE_INVITE, "1");
-    return localStorage.getItem(PICTURE_INVITE) === "1";
-  } catch { return false; }
 }
 /* Break reminders (release 40): the count, and the card's row and
    stretch screen. */
@@ -6630,10 +6616,7 @@ function renderResults(r) {
      over, so never during one. The choice is kept on the run, so the
      card drawn again for the same run keeps it; with no storage the
      line is left out, so it can never show more than once a day. */
-  /* Make it yours takes the Assembly's place on a card that would show
-     both, and leaves the Assembly's day unspent. */
-  if (r._pictureInvite === undefined) r._pictureInvite = !r.failed && !r._notSaved && pictureInviteDue();
-  if (r._assembly === undefined) r._assembly = r._pictureInvite ? false : assemblyDue();
+  if (r._assembly === undefined) r._assembly = assemblyDue();
   const lettersCard = r._letters ? lettersCardHtml(r._letters) : { block: "", detail: "" };
   const riddleLine = isRhyme() && state._rhyme && state._rhyme.answer && (r.endCursor || 0) >= (r.targetLen || 0) && !nextBookPos() ? `The answer: ${state._rhyme.answer}.` : "";
   /* More about this run, in sections (December 7, 2026; the owner's
@@ -6664,7 +6647,7 @@ function renderResults(r) {
       bar: xpMeta.level >= 1 && Number.isFinite(Number(xpMeta.wpm)) ? { from: Number.isFinite(Number(xpMeta.wpmBefore)) ? levelPercent(xpMeta.level, xpMeta.wpmBefore) : 0, to: levelPercent(xpMeta.level, xpMeta.wpm) } : null,
     } : null,
     service: r._servicePoints > 0 && Number.isFinite(r._serviceAll) && Number.isFinite(r._serviceWeek) ? { allBefore: r._serviceAll - r._servicePoints, all: r._serviceAll, week: r._serviceWeek, gain: r._servicePoints } : null,
-    honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, names: earned.map((a) => ({ name: inUnit(a.name, unitNow), desc: inUnit(a.desc || "", unitNow) })) } : null,
+    honor: Number.isFinite(r._achTotal) && earned.length ? { before: Math.max(0, r._achTotal - earned.length), after: r._achTotal, ...runLines(earned.map((a) => a.id), unitNow) } : null,
   }) : "";
   const weakRow = weak.length ? `<div class="results__row"><h4 class="results__row-title"><strong class="results__weaklabel">Keys that slowed you down</strong></h4><div class="results__row-body"><div class="results__weakkeys">${weak.map((k) => {
           const name = htmlEscape(keyLabel(k.ch));
@@ -6755,7 +6738,7 @@ function renderResults(r) {
     <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
     <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
     <div class="results__actions" data-part="actions">${row.join("")}</div>
-    ${r._pictureInvite ? `<p class="results__assembly results__invite" id="tt-picture-invite">Make it yours: <a href="/you/picture/">pick a character and bandana</a></p>` : r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
+    ${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
     ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}
     <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
       <summary class="results__details-summary"><span>More about this run</span>${ICONS.chevron}</summary>
@@ -9343,6 +9326,10 @@ function fillRules() {
       ? `This practice is typed as ${here}: Expert and Master apply to tests, and to the practice you add under Customize.`
       : row ? row.note : "";
     if (note.textContent !== text) note.textContent = text;
+    /* Said aloud always; shown only when the practice is typed at a
+       level other than the one chosen. */
+    const foot = note.closest("#tt-rules-now");
+    if (foot) foot.classList.toggle("visually-hidden", here === level);
   }
   /* An endless run (release 182): its two rules in place of the five
      levels, and nothing to customize. */

@@ -344,7 +344,7 @@ if (B) {
     month: document.getElementById("contrib-summary").textContent,
     nowHead: document.getElementById("now-title").textContent,
   }));
-  chk(got.accNote === "Last 3 runs" && got.accSub === "Last 3 runs.", "B2. the Accuracy section names the runs it is from", JSON.stringify(got));
+  chk(got.accNote === "Last 3 runs" && got.accSub === "", "B2. the Accuracy section names the runs it is from", JSON.stringify(got));
   chk(got.nowHead === "This month (November)", "C1. Progress names its calendar month", got.nowHead);
   /* The page's today, November 18 in Los Angeles, as a local date here. */
   const today = new Date(2026, 10, 18, 12);

@@ -182,14 +182,14 @@ export function mountModsPicker(root, { idle = null } = {}) {
       el.hidden = !why;
     }
     paintOptions();
-    /* The line that names what is on. With rows to show them, the
-       eye needs it only when none is on, or when it has news. */
+    /* The line that names what is on. The rows and the empty list show what is on, so the
+       eye needs it only when it has news. */
     if (now) {
       const names = on.map((row) => nameOf(row).toLowerCase());
       const summary = names.length ? `On: ${names.join(", ")}.` : "No modifiers are on.";
       const text = said ? `${said} ${summary}` : summary;
       if (now.textContent !== text) now.textContent = text;
-      now.classList.toggle("visually-hidden", !!names.length && !said);
+      now.classList.toggle("visually-hidden", !said);
     }
   }
   if (onRows) onRows.addEventListener("click", (e) => {

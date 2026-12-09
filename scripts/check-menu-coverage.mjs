@@ -492,7 +492,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
   /* You, with accounts on, as a visitor who is not signed in sees it
      (plans/quiet.md, the profiles board; partials/you/header.njk): one
-     quiet Sign in row, marked Optional, where the header would name
+     quiet Sign in row, where the header would name
      them, and no row only someone signed in has a use for (Inbox,
      Friends, Books together, Your public page, Account), nor People,
      whose rows are all of them. The rows are in the page and not
@@ -672,8 +672,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
          bandana: Original (23 November 2026; it said None before). */
       /* The Assembly's row says the short form of its line beside it
          (site.assemblyShort; the owner, 22 November 2026). */
-      const said = (r) => [r.label, ...(r.picture ? ["Original"] : []), ...(r.href === "/board/" ? [site.assemblyShort] : [])].join(" ");
-      const allowed = [m.title, ...(m.signIn ? ["Sign in Optional"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
+      const said = (r) => [r.label, ...(r.picture ? ["Original"] : []), ].join(" ");
+      const allowed = [m.title, ...(m.signIn ? ["Sign in"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
       /* The weekly hour's row counts down from the clock alone, for
          everyone (release 76, M.3; lb/compete-values.js): its value is
          the one word a new visitor sees beside a label on This week. */
@@ -999,7 +999,7 @@ const GROUPS = {
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts", "Letters, myths, and dialogue"],
   play: ["Games"],
   learn: ["Lessons", "Training", "Drills", "Challenges"],
-  you: site.accounts.enabled ? ["Dispatches", "Your progress", "People", "Together", "Yours", "Gear", "Account"] : ["Dispatches", "Your progress", "Yours", "Gear"],
+  you: site.accounts.enabled ? ["News", "Your progress", "People", "Together", "Yours", "Gear", "Account"] : ["News", "Your progress", "Yours", "Gear"],
 };
 const groupsNow = Object.fromEntries(nav.sections.map((s) => [s.id, s.groups.map((g) => g.label)]));
 chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's groups are the board's, in its order", JSON.stringify(groupsNow));
@@ -1030,7 +1030,7 @@ const ROWS = [
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */
-  ["you", "Dispatches", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
+  ["you", "News", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
   /* Missions are Play's since 23 November 2026 (the owner: "Shouldn't
      missions go into play?"), the first of its large places. */
   /* Without accounts, the Pay book and the Service book after Personal

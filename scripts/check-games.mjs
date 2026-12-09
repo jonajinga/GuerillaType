@@ -435,8 +435,8 @@ if (!ONLY.length) {
   chk(j.cards.join() === "ciphers,catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, the newest first; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === "ciphers" && j.play === "/practice/ciphers/" && j.tiles === 7 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "Not played yet" && j.tops.ciphers === "Not played yet" && j.tops.skyline === "Not played yet",
-    "J. the newest game large with Play and its own best, every other a tile with its best from any mode, or Not played yet", JSON.stringify({ feature: j.feature, play: j.play, tiles: j.tiles, tops: j.tops }));
+  chk(j.feature === "ciphers" && j.play === "/practice/ciphers/" && j.tiles === 7 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+    "J. the newest game large with Play and its own best, every other a tile with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, play: j.play, tiles: j.tiles, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }

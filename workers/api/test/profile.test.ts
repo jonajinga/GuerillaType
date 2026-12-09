@@ -310,9 +310,9 @@ describe("public profile: your quarters (plans/quarters.md, Q2b)", () => {
     expect(lay({ v: 2, step: 3, things: [{ id: "desk-mug", desk: [0, 0] }] })).toBeUndefined();
     expect(lay({ v: 1, step: 9, things: [{ id: "desk-mug", desk: [0, 0] }] })).toBeUndefined();
     expect(lay({ v: 1, step: 3, things: [{ id: "desk-mug", desk: [12, 0] }] })).toBeUndefined();
-    // At most 80 things.
+    // At most 128 things (engine/layout-public.js, MAX_THINGS: a full room holds 86).
     const many = Array.from({ length: 200 }, (_, i) => ({ id: `thing-${i}`, room: "main", at: [i % 10, 0], r: 0 }));
-    expect((lay({ v: 1, step: 3, things: many }) as { things: unknown[] }).things.length).toBe(80);
+    expect((lay({ v: 1, step: 3, things: many }) as { things: unknown[] }).things.length).toBe(128);
   });
 
   it("keeps the Art place's pictures and frame from the site's lists only, at most 50 (release 253)", () => {

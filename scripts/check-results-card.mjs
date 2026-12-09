@@ -317,6 +317,8 @@ for (const size of [
   const ach = await p.evaluate(async () => {
     const d = document.getElementById("tt-achievements");
     const { ACHIEVEMENTS, earnedCount } = await import("/assets/js/engine/achievements.js");
+    /* Release 353: an achievement that is a tier of a ladder is a line of its own ("Runs, 1 run: a new tier"); a single keeps its name. */
+    const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const line = document.getElementById("tt-coins");
     const row = document.getElementById("results-achievements-row");
     const prof = (await import("/assets/js/profiles.js")).getActive();
@@ -334,25 +336,43 @@ for (const size of [
       catalog: new Set(ACHIEVEMENTS.map((a) => a.id)).size,
       /* The names are one line under the medal row. */
       namesUnder: !!(d && d.closest("#results-achievements-row")),
+      more: (() => { const a = document.querySelector("#tt-achievements .results__achievement-more"); return a ? { text: a.textContent.replace(/\s+/g, " ").trim(), visible: a.firstChild.textContent, href: a.getAttribute("href") } : null; })(),
+      rowText: row ? [...row.querySelectorAll(".results__tally-fig, .results__tally-gain")].map((e) => e.textContent.trim()).join(" ") : "",
       /* The first entry for an id, as the card's byId() reads it: a few
          ids are defined twice in the catalog. */
-      nameOf: ACHIEVEMENTS.reduce((m, a) => { if (!(a.id in m)) m[a.id] = a.name; return m; }, {}),
     };
   });
   const held1 = await achievementsHeld(p);
   chk(ach.present && ach.inSection && !ach.onFace, `C. ${size.name}: a first run's new achievements are listed in the Earned section, not on the card's face`, JSON.stringify([ach.present, ach.inSection, ach.onFace]));
   chk(ach.figs.length > 0 && ach.figs.every(([tip, said]) => tip === said) && /^[\d,]+ achievements?$/.test(ach.figs[ach.figs.length - 1][0]), `C. ${size.name}: each figure of the earned row says its words to a screen reader and in its tooltip, the achievements last`, JSON.stringify(ach.figs));
   const n = Number((ach.line || "").match(/(\d+) achievements?\.$/)?.[1]);
-  chk(n > 0 && n === ach.names.length, `C. ${size.name}: the earned line reads "N achievements" and the section lists N`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed`);
+  chk(n > 0 && ach.names.length >= 1 && ach.names.length <= 3 && (ach.more === null || ach.names.length === 3), `C. ${size.name}: the section shows at most three lines of this run's achievements, and "and N more" only after three`, `${JSON.stringify(ach.line)}, ${ach.names.length} listed, ${JSON.stringify(ach.more)}`);
   chk(ach.faceMedal, `C. ${size.name}: the earned line's achievements figure has the brass medal, not the award icon`, JSON.stringify(ach.faceMedal));
-  chk(!!ach.tally && ach.tally.medal && ach.tally.glint && ach.tally.gain === `+${n}` && ach.tally.fig === `${ach.stats.toLocaleString("en-US")} ${ach.stats === 1 ? "achievement" : "achievements"}`
-    && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder,
-    `C. ${size.name}: the medal row shows the count Stats shows and the gain, the new names in one line under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder]));
+  chk(!!ach.tally && ach.tally.medal && ach.tally.glint && ach.tally.gain === `+${n}` && ach.tally.fig === "Achievements"
+    && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder && ach.rowText === `Achievements +${n}`,
+    `C. ${size.name}: the medal row is "Achievements" and the gain, the count once (the total is in its tooltip), the lines under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder, ach.rowText]));
+  chk(ach.names.every((nm) => !/a new tier/i.test(nm)) && !/a new tier/i.test(ach.rowText), `C. ${size.name}: no line says "a new tier"`, JSON.stringify(ach.names));
+  chk(ach.more === null || (ach.more.href === "/stats/#achievements-grid" && /^and [\d,]+ more$/.test(ach.more.visible) && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a link to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
+  const shape = await p.evaluate(async (ids) => {
+    const FMT = await import("/assets/js/engine/achievement-tiers.js");
+    const exp = FMT.runLines(ids, "wpm");
+    return { lines: exp.lines.map((l) => l.text), more: exp.more, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].map((e) => e.textContent.trim()), moreShown: (() => { const m = document.querySelector("#tt-achievements .results__achievement-more"); return m ? Number(m.firstChild.textContent.replace(/\D/g, "")) : 0; })() };
+  }, held1);
+  chk(JSON.stringify(shape.lines) === JSON.stringify(shape.shown) && shape.more === shape.moreShown, `C. ${size.name}: the lines are the highest tier of each ladder the run climbed and each single, in the families' order, and N counts what they leave out`, JSON.stringify(shape));
+  /* Nothing wraps (320 px may wrap but never clips): open the section, measure, put it back. */
+  const fit = await p.evaluate(() => {
+    const det = document.getElementById("tt-results-details"), sec = document.querySelector('#tt-results-details .results__section[data-section="earned"]');
+    const was = [det.open, sec.open]; det.open = true; sec.open = true;
+    const out = [...document.querySelectorAll("#tt-achievements .results__achievement-name, #tt-achievements .results__achievement-more, #results-achievements-row .results__tally-fig")].map((e) => {
+      const lh = parseFloat(getComputedStyle(e).lineHeight) || parseFloat(getComputedStyle(e).fontSize) * 1.4;
+      return { t: e.textContent.trim().slice(0, 40), lines: Math.round(e.getBoundingClientRect().height / lh), clipped: e.scrollWidth > e.clientWidth + 1 };
+    });
+    det.open = was[0]; sec.open = was[1];
+    return out;
+  });
+  chk(fit.length >= 2 && fit.every((f) => !f.clipped) && (size.viewport.width < 390 || fit.every((f) => f.lines <= 1)), `C. ${size.name}: every line is one line${size.viewport.width < 390 ? " (it may wrap at this width, never clipped)" : ""}`, JSON.stringify(fit));
   chk(ach.names.length < ach.catalog, `C. ${size.name}: never the whole catalog`, `${ach.names.length} of ${ach.catalog}`);
-  const names = (ids) => new Set(ids.map((id) => ach.nameOf[id]).filter(Boolean));
-  const held1Names = names(held1);
-  chk(ach.names.every((nm) => held1Names.has(nm)), `C. ${size.name}: each listed achievement is one this profile now holds`,
-    JSON.stringify(ach.names.filter((nm) => !held1Names.has(nm))));
+  chk(ach.names.length <= held1.length, `C. ${size.name}: no more lines than achievements this profile holds`, `${ach.names.length} of ${held1.length}`);
   /* The line's link opens More about this run at Earned and moves focus
      to its heading. */
   const closedAtFirst = await p.evaluate(() => [...document.querySelectorAll(".results__section")].every((s) => !s.open));
@@ -378,7 +398,7 @@ for (const size of [
   await p.mouse.move(2, 2);
   await p.click(".results__earned-link");
   const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].filter((e) => e.checkVisibility()).length }));
-  chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === n, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and the ${n} show`, JSON.stringify(linked));
+  chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === ach.names.length && linked.shown >= 1, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and its ${ach.names.length} lines show`, JSON.stringify(linked));
   await p.evaluate(() => { document.getElementById("tt-results-details").open = false; });
 
   const pb = await p.evaluate(() => {
@@ -472,9 +492,9 @@ for (const size of [
   }));
   const held2 = await achievementsHeld(p);
   chk(r2.open, `E. ${size.name}: the next run's Details is open, as it was left`);
-  const newNames = names(held2.filter((id) => !held1.includes(id)));
-  chk(r2.names.every((nm) => newNames.has(nm) && !held1Names.has(nm)),
-    `C. ${size.name}: a later run lists only achievements it earned, none held before it`, JSON.stringify(r2.names));
+  const freshIds = held2.filter((id) => !held1.includes(id));
+  const want2 = await p.evaluate(async (ids) => (await import("/assets/js/engine/achievement-tiers.js")).runLines(ids, "wpm").lines.map((l) => l.text), freshIds);
+  chk(JSON.stringify(r2.names) === JSON.stringify(want2) && r2.names.length <= 3, `C. ${size.name}: a later run lists only achievements it earned, none held before it`, JSON.stringify([r2.names, want2]));
   chk(!(await p.$("#tt-achievements")) || r2.names.length > 0, `C. ${size.name}: no achievements list without an achievement`);
   await p.click("#tt-results-details > summary");
   chk(await p.evaluate(async () => (await import("/assets/js/profiles.js")).getActive().preferences.resultDetailsOpen === false),
@@ -866,11 +886,9 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    actually use it"): a quiet line under the actions, "Idea or problem?
    The Assembly", on the first card of the day on this device only, and
    never while a run is on. Make it yours (23 November 2026, plans/
-   boards.md, "Your picture, front and center"): "Make it yours: pick a
-   character and bandana", a link to Your picture, once on a device, on
-   the card of a finished run, for a profile that never chose a
-   picture; on a card that would show both it takes the Assembly's
-   place, and the Assembly's day is left for the next card. */
+   boards.md, "Your picture, front and center") had a line, "Make it yours:
+   pick a character and bandana"; the declutter (December 9, 2026) cut
+   it, since the picture lives in You and the Depot, so no card shows it. */
 {
   console.log("\nN. The Assembly, and Make it yours");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
@@ -892,28 +910,15 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   const duringInvite = await line("tt-picture-invite");
   chk(during === null && duringInvite === null, "N. while a run is on, no line", JSON.stringify({ during, duringInvite }));
   await typeRun(p);
-  const invite = await line("tt-picture-invite");
-  chk(invite && invite.text === "Make it yours: pick a character and bandana" && invite.href === "/you/picture/" && invite.links === 1 && invite.afterActions && invite.px < 16,
-    "N. the device's first card has Make it yours just under the actions, linking Your picture", JSON.stringify(invite));
-  chk((await line()) === null, "N. and not the Assembly as well");
-  await typeRun(p);
   const first = await line();
   chk(first && first.text === "Idea or problem? The Assembly" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
-    "N. the day's next card has one quiet line just under the actions, Idea or problem? The Assembly, linking the Assembly", JSON.stringify(first));
-  chk((await line("tt-picture-invite")) === null, "N. Make it yours shows once on a device");
+    "N. the device's first card has one quiet line just under the actions, Idea or problem? The Assembly, linking the Assembly", JSON.stringify(first));
+  chk((await line("tt-picture-invite")) === null, "N. Make it yours is gone (the declutter, December 9, 2026): no picture invite on any card");
   await typeRun(p);
   chk((await line()) === null, "N. the next card that day has none");
   await p.evaluate(() => localStorage.setItem("tt:assembly-day", "2000-01-01"));
   await typeRun(p);
   chk(!!(await line()), "N. on another day the first card has it again");
-  /* A profile that chose a picture is never asked. */
-  await p.evaluate(async () => {
-    const m = await import("/assets/js/profiles.js");
-    m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:own" }; return x; });
-    localStorage.removeItem("tt:picture-invite");
-  });
-  await typeRun(p);
-  chk((await line("tt-picture-invite")) === null, "N. a profile that chose a picture is never asked");
   await ctx.close();
 }
 

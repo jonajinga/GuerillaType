@@ -195,7 +195,13 @@ async function game(mode = "classic", { view = { width: 1440, height: 900 }, mob
   const p = await ctx.newPage();
   const errors = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
-  p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
+  /* In the build with accounts every finished round posts to the account
+     service's /totals/run (engine/site-totals.js, release 158). This gate
+     starts no service, so with none of another gate's up the post is
+     refused and the console says so. That one refused post is not the
+     game's error. (A route would answer it, but a route turns off the
+     gates' quiet third-party hosts, scripts/lib/gate-browser.mjs.) */
+  p.on("console", (m) => { if (m.type() === "error" && !(/ERR_CONNECTION_REFUSED/.test(m.text()) && /\/totals\/run$/.test(m.location().url || ""))) errors.push(m.text().slice(0, 200)); });
   await p.goto(B + URL_, { waitUntil: "load" });
   if (!keep) await freshProfile(p, extra);
   const resp = await p.goto(B + URL_ + (mode === "classic" ? "" : "?mode=" + mode), { waitUntil: "load" });
