@@ -20,3 +20,13 @@ Decided by the owner on December 8, 2026. Nothing here is built yet. It comes af
 - A failed run, or one not saved, shows nothing.
 - Each line uses the Missions page's own words and units.
 - A board first, for the owner's approval.
+
+## The board, approved (December 9, 2026)
+
+The owner approved the board as drawn, with these answers:
+
+- **A time mission's link** rounds up to a length the site offers: 2 minutes left starts a 2-minute test.
+- **One finishing link only**, under the mission nearest done. The other nearly-done lines still show their progress.
+- **The game link names the game:** "Play Typing Golf", the next game not yet played in the mission's period, with nothing after the name.
+- **Link words** start with the action: "Take a 2-minute test", "Type a quote at 95% accuracy", "Play Typing Golf". No "Finish it:".
+- The rest as drawn: the Missions row under Earned with the Lucide target mark, three lines and then "and N more"; "Tuesday's campaign day done." on the face; This week and This month lined up with Today and This week's campaign; nothing on a failed or unsaved run.
