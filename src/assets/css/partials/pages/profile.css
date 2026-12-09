@@ -206,7 +206,8 @@ html[data-age13="no"] .signin-under{display:flex}
    number (release 223), and the row that swaps it, under it. */
 .missions-head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-2)}
 .missions-head > h2{flex:1 1 auto;min-width:0}
-.missions-head--rows{padding-right:var(--space-4)}
+.missions-head--rows{padding-right:0}
+.missions-head--rows > .glist__title{padding-inline:0}
 .missions-reward{display:inline-flex;align-items:center;gap:4px;flex:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);font-variant-numeric:tabular-nums}
 .missions-reward .coin{width:16px;height:16px;flex:none;align-self:center}
 .missions-swap{margin-top:var(--space-3)}

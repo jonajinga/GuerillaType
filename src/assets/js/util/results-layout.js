@@ -17,7 +17,7 @@
      cardHead      the custom layout's top row: four places, each a
                    measure's id or "" for none.
      cardSections  the ids of the sections of More about this run that are
-                   hidden (earned, words, chart, keys, compared, run);
+                   hidden (earned, missions, words, chart, keys, compared, run);
                    all are shown when it is missing. Not part of a
                    layout: a preset or Custom shows the same sections.
      cardChart     the custom layout's chart: { speed, raw, errors }
@@ -142,8 +142,8 @@ export const headMeasures = (layout) => layout.head.filter((m) => m && (!NUMBER_
 
 /* The sections of More about this run (practice-boot.js), in order, each
    with its name; Settings can show or hide each. */
-export const SECTIONS = ["earned", "words", "chart", "keys", "compared", "run"];
-export const SECTION_NAMES = { earned: "Earned", words: "Words", chart: "Chart", keys: "Keys", compared: "Compared with you", run: "This run" };
+export const SECTIONS = ["earned", "missions", "words", "chart", "keys", "compared", "run"];
+export const SECTION_NAMES = { earned: "Earned", missions: "Missions", words: "Words", chart: "Chart", keys: "Keys", compared: "Compared with you", run: "This run" };
 export const hiddenSections = (prefs) => {
   const v = prefs && prefs.cardSections;
   return Array.isArray(v) ? SECTIONS.filter((id) => v.includes(id)) : [];

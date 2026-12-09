@@ -1034,3 +1034,124 @@ export function missionLine(before, after) {
 
 /* The short names of the days, Monday first, for the campaign's marks. */
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+
+/* ---------------------------------------------------------------- *
+ * Missions on the results card (release 350; plans/missions-on-card.md) *
+ * ---------------------------------------------------------------- */
+
+/* The card's Missions section lists each task of a mission that the run
+   moved forward, in the Missions page's own words: "Type for 60
+   minutes", "40 of 60 minutes", "+1", on a bar. The page takes a snapshot before the
+   run is saved (missionSnap) and another after it, and moves() sets the
+   two side by side. A mission the run finished is left out: the face of
+   the card says so (missionLine). */
+
+/* How near is "nearly there". A task is close when the goal has at most
+   20 percent left, never fewer than one to go, and never more than one
+   run can add: a run adds one run, one quote, one day, one round, one
+   best, and so on, so each of those is close at one to go. Only time and
+   words take more than one run's worth: the longest timed test the site
+   offers (src/_data/modes.js, five minutes) and a long test of words. */
+export const CLOSE_SHARE = 0.2;
+export const CLOSE_MORE = { minutes: 5, words: 100 };
+export const TEST_LENGTHS = Object.freeze([60, 120, 300]);
+export const CARD_LINES = 3;
+
+/* Every mission of the four kinds, each task as { text, count, n, met,
+   progress, ... }, with the games played in its period, as of `now`. */
+export function missionSnap(profile, now = new Date(), { accounts = false } = {}) {
+  const idx = indexProfile(profile);
+  const per = periodsOf(now);
+  const today = localDayIso(now);
+  const list = KINDS.map((k) => {
+    const m = progressOf(missionOf(per[k], accounts, idx), idx, now);
+    const played = new Set();
+    for (const d of daysFrom(m.from, m.to < today ? m.to : today)) for (const g of Object.keys((idx.days.get(d) || { perGame: {} }).perGame)) played.add(g);
+    return {
+      id: m.id, kind: k, done: m.done, played: [...played],
+      tasks: m.tasks.map((t) => ({ t: t.t, mode: t.mode, game: t.game, acc: t.acc, n: t.n, count: t.count, met: t.met, text: t.text, progress: t.progress })),
+    };
+  });
+  return { list };
+}
+
+const closeAt = (task) => {
+  const cap = CLOSE_MORE[task.t] || 1;
+  return Math.min(cap, Math.max(1, Math.floor(task.n * CLOSE_SHARE)));
+};
+
+/* The one run that would finish a nearly done task, as { text, href },
+   or null where no run does it by itself. Opens a test for this run
+   only (an address, never a saved setting). */
+function finishOf(task, left, played) {
+  if (task.t === "minutes") {
+    const secs = TEST_LENGTHS.find((s) => s >= left * 60);
+    return secs ? { text: `Take a ${secs / 60}-minute test`, href: `/practice/?mode=time&duration=${secs}` } : null;
+  }
+  if (task.acc && (task.t === "acc" || (task.t === "mode" && task.mode === "quote"))) return { text: `Type a quote at ${task.acc}% accuracy`, href: "/practice/?mode=quote" };
+  if (task.t === "game" && GAMES[task.game]) return { text: `Play ${GAMES[task.game].name}`, href: GAMES[task.game].href };
+  if (task.t === "games" || task.t === "gameKinds") {
+    const next = Object.keys(GAMES).find((g) => !played.includes(g));
+    return next ? { text: `Play ${GAMES[next].name}`, href: GAMES[next].href } : null;
+  }
+  return null;
+}
+
+/* The rows for the card's Missions section, from the snapshots either
+   side of a run: { rows: [{ id, name, figure, count, n, before, gain,
+   met, near, left, finish, said }], more } where `name` and `figure` are
+   the Missions page's own words ("Type for 60 minutes", "40 of 60
+   minutes"), `before` and `gain` how far the task had come and how far
+   this run took it (for the bar and "+1"), and `finish` is set on one
+   row only, the nearest done that has a link. A row is a task the run
+   moved up in a mission it did not finish, or a close task of such a
+   mission. Close ones come first, nearest first. `more` counts the
+   moved tasks past the limit. */
+export function moves(before, after, limit = CARD_LINES) {
+  if (!before || !after) return { rows: [], more: 0 };
+  const all = [];
+  const n = (v) => v.toLocaleString("en-US");
+  for (const m of after.list) {
+    const b = before.list.find((x) => x.id === m.id);
+    if (!b || m.done) continue;
+    const moved = m.tasks.map((t, i) => {
+      const o = b.tasks[i];
+      return o && o.text === t.text && !o.met && t.count > o.count ? t.count - o.count : 0;
+    });
+    if (!moved.some(Boolean)) continue;
+    m.tasks.forEach((t, i) => {
+      if (t.met && !moved[i]) return;
+      const left = t.n - t.count;
+      const near = !t.met && t.count > 0 && left <= closeAt(t);
+      if (!moved[i] && !near) return;
+      const figure = t.met ? "Done" : t.progress;
+      const said = `${t.text}: ${figure}${moved[i] ? `, up ${n(moved[i])} this run` : ""}${near ? `, ${n(left)} to go` : ""}.`;
+      all.push({ id: `${m.id}#${i}`, name: t.text, figure, count: t.count, n: t.n, before: t.count - moved[i], gain: moved[i], met: t.met, near, left, share: near ? left / t.n : 1, finish: near ? finishOf(t, left, m.played) : null, said, order: all.length });
+    });
+  }
+  all.sort((a, b) => (a.near === b.near ? (a.near ? a.share - b.share || a.order - b.order : a.order - b.order) : a.near ? -1 : 1));
+  const nearest = all.find((r) => r.near);
+  const rows = all.slice(0, limit).map(({ share, order, ...r }) => ({ ...r, finish: r.id === (nearest && nearest.id) ? r.finish : null }));
+  return { rows, more: Math.max(0, all.length - limit) };
+}
+
+/* "Tuesday's campaign day done.": the line for the run that finished a
+   day's daily mission, the day of the week's campaign, or "". Said once,
+   by the first run that finishes it, since after that the mission was
+   done before. `before` and `after` are doneIds' answers. */
+export function campaignDayLine(before, after) {
+  const id = freshIds(before, after).find((x) => x.startsWith("daily:"));
+  if (!id) return "";
+  return `${DAY_NAMES[(dayOf(id.slice(6)).getDay() + 6) % 7]}'s campaign day done.`;
+}
+
+/* The two notes on the card's face for what a run finished: { line, day }.
+   Usually missionLine and campaignDayLine, each as they are. When the
+   daily is the only mission finished, and the campaign is not, they would
+   say the same thing twice, so there is one line, with the days so far:
+   "Tuesday's campaign day done: 4 of 7 days." and no `day`. */
+export function faceNotes(before, after) {
+  const line = missionLine(before, after), day = campaignDayLine(before, after);
+  if (day && /^Daily mission done: \d of 7 days\.$/.test(line)) return { line: day, day: "" };
+  return { line, day };
+}

@@ -1800,6 +1800,13 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-cardSection-missions": {
+          label: "Missions",
+          spoken: " in More about this run",
+          hint: "Sections of More about this run.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-cardSection-words": {
           label: "Words",
           spoken: " in More about this run",
