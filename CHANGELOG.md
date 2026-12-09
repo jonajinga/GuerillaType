@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
+
+Nine gates failed on main. Four of them were the gates' own: `check-keyboard-paths` (the coin in the picture menu's card has been a link to the Pay book since release 349, so Down stops on it), `check-combinations` (it measured the contents of closed sections of the results card, which the browser reports with stale boxes), `check-ciphers` (the build with accounts posts each finished round to the service, which the gate does not start) and `check-wide-alignment` (it named a fixed day, 2026-11-30, for the announcement; it now takes the first day of the first line the build carries). Four were the site's: a book already begun opened its chapter list late and pushed the text down (the list folds since the quiet pages of December 7, 2026), the "On this day" row of Today grew a line when filled, and a drill's link preview had no text since its description was dropped on December 7. `check-stats-history` and `check-book-lines` (apart from the Today row) did not fail alone. `check-results-card` and `check-combinations` are slow, not hung, and run past 900 seconds only on a loaded machine.
+
+- A book with a place kept opens its chapters with the first paint (a few lines in `partials/book-reader.njk`).
+- `#today-onthisday` keeps two lines of room (`section-page.css`).
+- A drill with no description shows its first twelve words on its link preview (`lib/og/resolve.js`).
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.
