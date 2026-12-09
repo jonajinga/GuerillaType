@@ -70,7 +70,8 @@ function sampleCard(xpHtml) {
     missed: SAMPLE_MISSED,
     leadHtml: `<p class="results__meta">30 seconds · English 1k</p>`,
     /* What the run earned, under the numbers, as the card draws it. */
-    coins: earnedStackNode({ coins: 12, xp: 40, service: 20, achievements: 1 }),
+    /* With a supply drop: the crate, and its coins as "+N" over it. */
+    coins: earnedStackNode({ coins: 12, xp: 40, service: 20, achievements: 1 }, 5),
     run: sampleRun(),
   };
 }
@@ -85,7 +86,12 @@ function sampleSections(xpTip) {
       service: { allBefore: 52320, all: 52340, week: 2196, gain: 20 },
       honor: { before: 34, after: 35, lines: [{ text: "Steady hands", desc: "Type a run at 95% accuracy or more." }] },
     })],
-    missions: [missionRowsHtml({ rows: [{ id: "sample", name: "Type 15 runs", figure: "12/15", gain: 1, before: 11, n: 15, said: "Type 15 runs: 12/15, up 1 this run, 3 to go.", near: true, left: 3 }], arrow: RESULT_ICONS.next })],
+    /* Two tasks this run moved: one near done, and one with the link
+       that starts the exact test that finishes it (release 357). */
+    missions: [missionRowsHtml({ rows: [
+      { id: "sample-runs", name: "Type 15 runs", count: 12, n: 15, before: 11, gain: 1, near: true, left: 3, said: "Type 15 runs: 12/15, up 1 this run, 3 to go." },
+      { id: "sample-time", name: "Type 10 minutes", count: 7, n: 10, before: 6, gain: 1, near: true, left: 3, said: "Type 10 minutes: 7/10, up 1 this run, 3 to go.", finish: { text: "Take a 3-minute test", href: "/practice/?mode=time&duration=180" } },
+    ], arrow: RESULT_ICONS.next })],
     words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row")],
     chart: [detailRowHtml("Speed", fig(speedValue(76, speedUnit()), "raw"))],
     keys: [detailRowHtml("Keys that slowed you down", "")],

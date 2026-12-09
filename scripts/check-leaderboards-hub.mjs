@@ -125,6 +125,7 @@ console.log("\n## S. Where you stand, in words, and finding a board (release 275
   const rows = Array.from({ length: 100 }, (_, i) => ({ rank: i + 1, handle: `T${i}`, wpm: Math.round((150 - i * 0.5) * 100) / 100 }));
   chk(ST.placeLine({ rank: 12, total: 1204, period: wk, board: "time-60", now }) === "12th of 1,204 this week · 60 seconds · English"
     && ST.placeLine({ rank: 3, total: 9, period: periodOf("day", now), board: "daily-pl", now }) === "3rd of 9 today · Daily · Polish"
+    && ST.placeLine({ rank: 12, total: 1204, period: wk, board: "time-60", now, short: true }) === "12th/1,204 this week · 60 seconds · English"
     && ST.placeLine({ rank: 0, total: 50, period: wk, board: "time-60-pl", now }) === "Not on it yet this week · 60 seconds · Polish"
     && ST.placeLine({ rank: 2, total: 40, period: "2026", board: "year", now: Date.parse("2026-06-01T00:00:00Z") }) === "2nd of 40 this year · Text of the year",
     "the place and its field: \"12th of 1,204 this week · 60 seconds · English\"");
@@ -337,12 +338,12 @@ if (B && built && API) {
     /* Your place, first on the page. */
     const stand = await p.evaluate(() => ({
       shown: !document.getElementById("lb-stand").hidden && !document.getElementById("lb-stand-main").hidden,
-      place: document.getElementById("lb-stand-place").textContent, gap: document.getElementById("lb-stand-gap").textContent,
+      place: (() => { const e = document.getElementById("lb-stand-place"), a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent + " | " + w.textContent : e.textContent; })(), gap: document.getElementById("lb-stand-gap").textContent,
       go: document.getElementById("lb-stand-go").textContent, href: document.getElementById("lb-stand-go").getAttribute("href"),
       first: document.getElementById("lb-stand").getBoundingClientRect().top < document.getElementById("lb-heading").getBoundingClientRect().top && document.getElementById("lb-heading").getBoundingClientRect().top < document.getElementById("lb-table").getBoundingClientRect().top,
     }));
     const above = 150 - 40 * 1.5, tenth = 150 - 10 * 1.5;
-    chk(stand.shown && stand.first && stand.place === "41st of 120 this week · 60 seconds · English" && stand.gap === `${speedText(above - 88.4, "wpm")} from 40th, ${speedText(tenth - 88.4, "wpm")} from the top ten.`
+    chk(stand.shown && stand.first && stand.place === "41st/120 this week · 60 seconds · English | 41st of 120 this week · 60 seconds · English" && stand.gap === `${speedText(above - 88.4, "wpm")} from 40th, ${speedText(tenth - 88.4, "wpm")} from the top ten.`
       && stand.go === "Try for 40th" && stand.href === "/practice/?ranked=time-60", "your place first, then the board's name and its table: 41st of 120, the gap to 40th and the top ten with exact speeds, and Try for 40th starts that run", JSON.stringify(stand));
     await p.waitForFunction(() => !document.getElementById("lb-stand-last").hidden, null, { timeout: 8000 }).catch(() => {});
     chk(/^Last week: you finished 41st of 120, /.test(await p.textContent("#lb-stand-last")), "beside it, how the week before finished", await p.textContent("#lb-stand-last"));

@@ -46,6 +46,10 @@ function pick(items, card) {
 
 function shelf(id, name, all, items, card, art = false) {
   const cards = pick(items, card);
+  /* A shelf whose cards share one author names them on none: "Aesop"
+     under every fable said one fact again and again (the card rules,
+     the owner's of 9 December 2026). */
+  if (cards.length > 1 && cards.every((c) => c.by && c.by === cards[0].by)) for (const c of cards) c.by = "";
   return cards.length >= MIN ? { id, name, all, art, cards } : null;
 }
 

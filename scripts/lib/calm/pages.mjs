@@ -53,7 +53,11 @@ export const PAGES = [
   { slug: "modes", url: "/modes/", builds: BOTH },
   /* The quiz modes (release quizzes), in the typing test since release
      183: Capitals. /modes/<quiz>/ only forwards, so it is not measured. */
-  { slug: "practice-capitals", url: "/practice/?mode=capitals", builds: BOTH },
+  /* The quiz loads its questions, then puts the cursor in its answer
+     field, and that focus hides the phone's tab bar. Measured before it,
+     the page read 20 words and 9 controls at 390 instead of 16 and 5, so
+     the gate waits for the focus, the page's own ready signal. */
+  { slug: "practice-capitals", url: "/practice/?mode=capitals", builds: BOTH, wait: "#tt-quiz-input:focus" },
   /* Endless runs (plans/boards.md, "Endless runs"), in the typing test
      since release 182 (art/more-modes/plan.md): a pi run. /endless/ is
      only a page that forwards, so it is not measured. */

@@ -20,8 +20,9 @@
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $ } from "../util/dom.js";
 import { icon } from "../util/icons.js";
+import { setCount } from "../util/count.js";
 import {
-  BOSS_LIST, bossById, healthText, leftShare, mondayText, perMemberText, stateText, winsText,
+  BOSS_LIST, bossById, healthShort, healthText, leftShare, mondayText, perMemberText, stateText, winsText,
 } from "../social/shared-boss.js";
 
 let api = null;
@@ -66,7 +67,8 @@ export function mountBoss() {
       el("boss-face").innerHTML = icon(b.icon);
       el("boss-name").textContent = b.name;
       el("boss-bar").style.transform = `scaleX(${boss.active ? leftShare(boss).toFixed(3) : 1})`;
-      el("boss-health").textContent = boss.active ? healthText(boss) : `Health: ${perMemberText(v.perMember)}.`;
+      if (boss.active) setCount(el("boss-health"), healthShort(boss), healthText(boss));
+      else el("boss-health").textContent = `Health: ${perMemberText(v.perMember)}.`;
       el("boss-when").textContent = stateText(boss);
       el("boss-type").hidden = !(boss.active && !boss.won);
       now.hidden = false;

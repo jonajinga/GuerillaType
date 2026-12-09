@@ -110,7 +110,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     const shown = cur && cur.l >= 1 ? ownShown(p) : null;
     const rank = shown ? shown.rank : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
-    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || !plateShown(head) });
+    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || plateShown(head) });
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
     /* The quiet second line: the pace when it is another rank than the

@@ -86,8 +86,44 @@ export function typeCell(chars, wpm, left) {
   return cap(durationText(typeMinutes(chars, wpm)));
 }
 
+/* A number of minutes, short, for a list row (the declutter, the owner's
+   card rules of 9 December 2026): "under 1 min", "2 min", "25 min",
+   "1.5 hr", "12 hr", "1,040 hr". The same rounding as durationText, so
+   the short form and the words a screen reader hears always agree. */
+export function shortDuration(minutes) {
+  const m = Math.max(0, Number(minutes) || 0);
+  if (m < 1) return "under 1 min";
+  if (m < 59.5) {
+    const n = m < 20 ? Math.round(m) : Math.round(m / 5) * 5;
+    if (n < 60) return `${n} min`;
+  }
+  if (m < 600) return `${Math.max(1, Math.round(m / 30) / 2)} hr`;
+  return `${group(Math.round(m / 60))} hr`;
+}
+
+/* A list row's time, short: "2 min", or "30 hr left". */
+export function typeShort(chars, wpm, left) {
+  if (left != null && left >= 0) return `${shortDuration(typeMinutes(left, wpm))} left`;
+  return shortDuration(typeMinutes(chars, wpm));
+}
+
+/* A list row's time as a tooltip says it: "About 2 minutes to type at
+   40 wpm". `speed` is the speed as written. */
+export const typeTip = (chars, wpm, left, speed) => `${cap(typeTime(chars, wpm, left))} at ${speed}`;
+
 /* A list row's piece: "about 49 hours to type", or "about 30 hours left". */
 export function typeTime(chars, wpm, left) {
   if (left != null && left >= 0) return `${durationText(typeMinutes(left, wpm))} left`;
   return `${durationText(typeMinutes(chars, wpm))} to type`;
+}
+
+/* A list row's time as HTML, the same as partials/time.njk's type():
+   the short form to see, the words for a screen reader, and the
+   sentence with its speed in a tooltip (a tap opens it on a phone).
+   util/time-fill.js rewrites all three at the person's speed. */
+export function typeRowHtml(chars, wpm = DEFAULT_WPM, speed = `${DEFAULT_WPM} wpm`) {
+  const n = Number(chars) || 0;
+  return `<span class="time-est__row" data-time-wrap data-tip="${typeTip(n, wpm, null, speed)}" data-tip-touch data-tip-quiet>`
+    + `<span class="time-est__short" aria-hidden="true">${typeShort(n, wpm)}</span>`
+    + `<span class="visually-hidden time-est__type" data-time-type data-time-chars="${n}">${typeTime(n, wpm)}</span></span>`;
 }

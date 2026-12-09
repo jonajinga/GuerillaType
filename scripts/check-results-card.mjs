@@ -385,6 +385,23 @@ for (const size of [
   chk(closedAtFirst, `C. ${size.name}: with no choice remembered, every section starts closed`, closedAtFirst);
   const control = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const d = b && document.getElementById(b.getAttribute("aria-describedby")); return { tag: b && b.tagName, text: b && b.getAttribute("aria-label"), line: [...b.querySelectorAll(".results__fig")].map((f) => f.getAttribute("data-tip")).join(" | "), hint: d ? d.textContent.trim() : "", links: document.querySelectorAll(".results__earned-box a").length }; });
   chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
+  /* December 9, 2026 (the owner): only the figure pointed at is underlined, never all of them at once; on the keyboard the line's focus ring shows and its figures show their underline. */
+  const lines = () => p.evaluate(() => [...document.querySelectorAll(".results__earned-link .results__fig-n")].map((e) => getComputedStyle(e).textDecorationLine));
+  await p.mouse.move(2, 2);
+  const rest = await lines();
+  const figBoxes = await p.$$(".results__earned-link .results__fig");
+  chk(figBoxes.length >= 2 && rest.every((d) => d === "none"), `C. ${size.name}: at rest no figure of the earned row is underlined`, JSON.stringify(rest));
+  const plus = await p.evaluate(() => [...document.querySelectorAll(".results__earned-link .results__fig-n")].map((e) => [getComputedStyle(e, "::before").content, e.textContent.trim()]));
+  chk(plus.length >= 2 && plus.every(([c, t]) => /^"\+"/.test(c) && /^[\d,]+$/.test(t)), `C. ${size.name}: each figure of the earned row starts with "+", drawn apart from the words a screen reader hears`, JSON.stringify(plus));
+  const underlinedWhenHovered = [];
+  for (let i = 0; i < figBoxes.length; i++) { await figBoxes[i].hover(); underlinedWhenHovered.push(await lines()); }
+  chk(figBoxes.length >= 2 && underlinedWhenHovered.every((got, i) => got.every((d, j) => (j === i) === (d === "underline"))), `C. ${size.name}: hovering one figure of the earned row underlines that one only`, JSON.stringify(underlinedWhenHovered));
+  await p.mouse.move(2, 2);
+  await p.keyboard.press("Shift");
+  await p.focus(".results__earned-link");
+  const kb = await p.evaluate(() => { const b = document.querySelector(".results__earned-link"); const cs = getComputedStyle(b); return { visible: b.matches(":focus-visible"), ring: cs.outlineStyle !== "none" && parseFloat(cs.outlineWidth) >= 2, under: [...b.querySelectorAll(".results__fig-n")].map((e) => getComputedStyle(e).textDecorationLine) }; });
+  chk(kb.visible && kb.ring && kb.under.every((d) => d === "underline"), `C. ${size.name}: focused from the keyboard, the earned row shows its focus ring and underlines its figures`, JSON.stringify(kb));
+  await p.mouse.move(2, 2);
   await p.click(".results__earned-link");
   const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].filter((e) => e.checkVisibility()).length }));
   chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === ach.names.length && linked.shown >= 1, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and its ${ach.names.length} lines show`, JSON.stringify(linked));
@@ -1108,7 +1125,7 @@ for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, 
         }
       }
       const twoLine = [];
-      for (const el of card.querySelectorAll(".results__label, .results__btn-label, .results__row-title, .results__tally-label, .results__missed-title, .results__details-summary > span, .results__title-unit, .more-menu__label")) {
+      for (const el of card.querySelectorAll(".results__label, .results__btn-label, .results__row-title, .results__tally-label, .results__missed-title, .results__details-summary > span, .results__title-unit, .more-menu__label, .results__section-title, .results__mission-name, .results__mission-figs")) {
         if (quiet(el) || !vis(el)) continue;
         const rg = document.createRange(); rg.selectNodeContents(el);
         if (new Set([...rg.getClientRects()].filter((x) => x.width > 1 && x.height > 4).map((x) => Math.round(x.top / 4))).size > 1) twoLine.push(el.textContent.trim());

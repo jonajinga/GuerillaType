@@ -107,7 +107,7 @@ description: "Public-domain books, most in the proofread editions of Standard Eb
     {{ covers.thumb(coverSheets.at("library", book.slug), false, "book:" + book.slug) }}
     <div class="lib-item__main">
       <a class="lib-item__title" href="{{ book.permalink }}">{{ book.title }}</a>
-      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ (book.charCount / 1000) | round }}k characters · {{ time.type(book.charCount) }}</p>
+      <p class="lib-item__line">{{ book.author }}{% if book.pubYear %} · {% if book.pubYear > 0 %}{{ book.pubYear }}{% else %}{{ -book.pubYear }} BC{% endif %}{% endif %} · {{ GENRE_ONE[book.genre] or book.genre }} · {{ time.type(book.charCount) }}</p>
     </div>
     <span class="library-row__progress" data-slug="{{ book.slug }}" data-total="{{ book.paragraphCount }}"></span>
   </li>

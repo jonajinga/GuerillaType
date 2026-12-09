@@ -111,10 +111,12 @@ function mount() {
     favs = new Set(itemFavoritesOf(p).filter((f) => f.id.startsWith("dictionary:")).map((f) => f.id.slice(11)));
     const ids = Object.keys(typed);
     $("dict-typed").textContent = `${fmt(ids.length)} of ${fmt(TOTAL)}`;
+    $("dict-typed-short").textContent = `${fmt(ids.length)}/${fmt(TOTAL)}`;
     $("dict-favs").textContent = fmt(favs.size);
     let best = 0;
     for (const id of ids) best = Math.max(best, Number(typed[id] && typed[id].wpm) || 0);
-    $("dict-best").textContent = best > 0 ? speedText(best, speedUnit(p)) : "None yet";
+    $("dict-best").textContent = best > 0 ? speedText(best, speedUnit(p)) : "";
+    $("dict-best-item").hidden = !(best > 0);
   }
   const TYPED = `<span class="lib-item__mark lib-item__mark--done" role="img" aria-label="Typed" data-tip="You typed this">${icon("check")}</span>`;
   function markRow(li) {

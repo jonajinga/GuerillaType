@@ -66,7 +66,7 @@ export const detailRowHtml = (title, body, attrs = "") => `<div class="results__
 
 /* One section of More about this run, closed unless `open`. */
 export const sectionHtml = ({ id, title, rows, open = false, hidden = false }) => `<details class="results__section" id="results-sec-${id}" data-section="${id}"${open ? " open" : ""}${hidden ? " hidden" : ""}>
-          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${id === "missions" ? `<span class="results__section-mark" aria-hidden="true">${RESULT_ICONS.target}</span>` : ""}${title}</h3>${RESULT_ICONS.chevron}</summary>
+          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${RESULT_ICONS.chevron}</summary>
           <div class="results__section-body">${rows.join("")}</div>
         </details>`;
 

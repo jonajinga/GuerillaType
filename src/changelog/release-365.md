@@ -1,7 +1,7 @@
 ---
-release: 368
+release: 365
 date: 2026-12-09
-order: 396
+order: 393
 title: "A tidier results card, and its settings"
 labels: [typing-test, settings]
 ---

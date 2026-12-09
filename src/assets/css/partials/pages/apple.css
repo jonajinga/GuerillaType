@@ -242,7 +242,12 @@
 /* Each mark centered on its number's figures (the owner, December 8, 2026: the marks sat high). */
 .results__fig{display:inline-flex;align-items:center;gap:.4em;white-space:nowrap}
 .results__fig-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
-.results__earned-link:hover .results__fig-n{text-decoration:underline}
+/* What this run added, so each figure starts with "+" (December 9, 2026). Drawn by CSS with no spoken text: the button's own sentence and the hidden words say "34 XP earned", never "plus". */
+.results__fig-n::before{content:"+" / ""}
+/* Only the figure pointed at is underlined (December 9, 2026); on the keyboard the line is one button, so its focus ring surrounds all the figures and each shows its underline. */
+.results__fig:hover .results__fig-n{text-decoration:underline}
+.results__earned-link:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:var(--radius-sm)}
+.results__earned-link:focus-visible .results__fig-n{text-decoration:underline}
 .results__earned-link:disabled{cursor:default;color:inherit}
 .results__earned-why{min-width:0;color:var(--fg-1);overflow-wrap:anywhere}
 .results__coin{display:inline-flex;flex:none;line-height:0;transform-style:preserve-3d}
@@ -287,6 +292,10 @@
 .drop__plane,.drop__fall{position:absolute;left:50%;translate:-50% 0}
 .drop__plane{top:0;z-index:1;opacity:0}
 .drop__fall{bottom:1px;width:52px;height:63px}
+.drop__got{position:absolute;left:50%;bottom:45px;translate:-50% 0;display:inline-flex;align-items:center;gap:.35em;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1;white-space:nowrap;transition:opacity .25s}
+.drop__got-n{font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
+.drop[data-open="moving"] .drop__got{opacity:0}
+@media (prefers-reduced-motion:reduce){.drop__got{transition:none}}
 .drop__chute{position:absolute;top:0;left:6px;opacity:0;transform-origin:50% 100%}
 .drop__crate{position:absolute;bottom:0;left:0}
 .drop__box{transform-box:fill-box;transform-origin:50% 100%}

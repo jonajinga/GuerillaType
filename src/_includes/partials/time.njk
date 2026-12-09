@@ -6,7 +6,11 @@
    one of these.
      {% import "partials/time.njk" as time %}
      {{ time.line(book.charCount, book.wordCount, "book-details__meta") }}
-     {{ time.type(book.charCount) }}       a list row's "about 49 hours to type" #}
+     {{ time.type(book.charCount) }}       a list row's "49 hr", its words
+                                           ("about 49 hours to type") for a
+                                           screen reader and, with the speed,
+                                           in a tooltip (the card rules of
+                                           9 December 2026) #}
 {% macro line(chars, words, cls, id) %}<p class="time-est{% if cls %} {{ cls }}{% endif %}"{% if id %} id="{{ id }}"{% endif %} data-time-est data-time-chars="{{ chars }}" data-time-words="{{ words }}">{{ chars | timeLine(words) | safe }}</p>{% endmacro %}
-{% macro type(chars) %}<span class="time-est__type" data-time-type data-time-chars="{{ chars }}">{{ chars | typeTime }}</span>{% endmacro %}
+{% macro type(chars) %}{{ chars | typeRow | safe }}{% endmacro %}
 {% macro basisText(wpm) %}Typing times use your recent speed, or <span data-speed-wpm="{{ wpm }}">{{ wpm }} wpm</span> until you have runs.{% endmacro %}

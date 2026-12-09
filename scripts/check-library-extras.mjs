@@ -250,8 +250,11 @@ console.log("\nD. a book's page");
   const statuses = [];
   for (const h of links) statuses.push(await fetch(B + h, { method: "HEAD" }).then((r) => r.status).catch(() => 0));
   chk(statuses.every((s) => s === 200), "D. every similar book's link leads to its page", statuses.join(","));
-  const why = await page.$$eval(".similar .lib-item__line", (ls) => ls.map((l) => l.textContent));
-  chk(why.every((w) => / · (By the same author|Also .+|From the same years|Of a like length)$/.test(w)), "D. each says why", why.slice(0, 3).join(" | "));
+  /* The reason is the row's tooltip and words for a screen reader, not
+     a line every row repeats (the card rules of 9 December 2026). */
+  const why = await page.$$eval(".similar .lib-item__line", (ls) => ls.map((l) => ({ tip: l.getAttribute("data-tip") || "", said: (l.querySelector(".visually-hidden") || {}).textContent || "" })));
+  const WHY = /^(By the same author|Also .+|From the same years|Of a like length)$/;
+  chk(why.every((w) => WHY.test(w.tip) && w.said === `. ${w.tip}`), "D. each says why, in its tooltip and to a screen reader", JSON.stringify(why.slice(0, 3)));
   }
   chk(errors.length === 0, "D. no page errors", errors.join(" "));
   await ctx.close();
@@ -277,7 +280,7 @@ console.log("\nE. the library");
   const timeOf = (sel) => page.$eval(sel, (e) => ({ text: e.textContent, chars: Number(e.dataset.timeChars) }));
   const r40 = await timeOf(OTHER);
   chk(r40.text === T.typeTime(r40.chars, 40), "E. a new visitor's times are at 40 wpm", `${r40.text} for ${r40.chars} characters`);
-  const rows = await page.$$eval("#library-list .library-row", (rs) => { const bad = rs.filter((r) => !/ · about [\d,.]+ (hours?|minutes?) to type$| · under a minute to type$/.test(r.querySelector(".lib-item__line").textContent)); return [rs.length, rs.length - bad.length, bad.slice(0, 3).map((r) => r.querySelector(".lib-item__line").textContent).join(" | ")]; });
+  const rows = await page.$$eval("#library-list .library-row", (rs) => { const bad = rs.filter((r) => !/ · (under 1 min|[\d,.]+ (hr|min))(about [\d,.]+ (hours?|minutes?)|under a minute) to type$/.test(r.querySelector(".lib-item__line").textContent)); return [rs.length, rs.length - bad.length, bad.slice(0, 3).map((r) => r.querySelector(".lib-item__line").textContent).join(" | ")]; });
   chk(rows[0] > 1000 && rows[0] === rows[1], "E. every book's row, drawn or in the HTML, ends with its typing time", `${rows[1]} of ${rows[0]} ${rows[2]}`);
   await seed(page, RUNS + ` p.bookProgress = { '${BOOK}': { typed: { '0:p0': { at: new Date().toISOString() } } } };`, 50);
   await page.reload({ waitUntil: "networkidle" });

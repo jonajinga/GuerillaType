@@ -370,7 +370,8 @@ async function openWiki(lang, id) {
     if (place || share.done) {
       let pg = place && place.ch < counts.length ? place.ch : 0;
       if (place && place.kind === "after" && place.para + 1 >= counts[pg] && pg + 1 < counts.length) pg++;
-      html += `<p class="reader__byline reader__wiki-progress" data-wiki-progress>Typing: page ${pg + 1} of ${counts.length}, ${share.pct}% typed.</p>`;
+      /* "Page 2/9 · 40% typed" to see, the words for a screen reader (the card rules of 9 December 2026). */
+      html += `<p class="reader__byline reader__wiki-progress" data-wiki-progress><span aria-hidden="true">Page ${pg + 1}/${counts.length} · ${share.pct}% typed</span><span class="visually-hidden" data-wiki-said>Typing: page ${pg + 1} of ${counts.length}, ${share.pct}% typed.</span></p>`;
       if (place) {
         const go = menuRow("a", "keyboard", "Continue typing", "more-menu__item--rule");
         go.href = `/practice/?book=${encodeURIComponent(slug)}`;

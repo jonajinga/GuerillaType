@@ -59,7 +59,9 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
   <section class="next-hero" id="next-lesson" aria-labelledby="next-lesson-title">
     <p class="next-hero__eyebrow" id="next-lesson-label"></p>
     <h2 class="next-hero__title" id="next-lesson-title">{{ first.name }}</h2>
-    <p class="next-hero__line" id="next-lesson-line">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</p>
+    {#- "Lesson 1/501" to see; the words and the stage, which the fold
+        below names, for a screen reader (the card rules of 9 December 2026). -#}
+    <p class="next-hero__line" id="next-lesson-line"><span aria-hidden="true">Lesson 1/{{ L.rows.length | num }}</span><span class="visually-hidden">Lesson 1 of {{ L.rows.length | num }}. {{ L.groups[0].label }}.</span></p>
     <div class="next-hero__bar" aria-hidden="true"><span class="next-hero__fill" id="next-lesson-fill"></span></div>
     <a class="btn next-hero__go" id="next-lesson-go" href="{{ first.href }}">Type</a>
   </section>
@@ -102,12 +104,15 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
       <div class="lib-item__main">
         <span class="lib-item__title" id="l-{{ r.id }}">{{ r.name }}</span>
         <p class="lc-meta">
-          <span class="lesson-row__num">Lesson {{ r.num }}</span>
+          {#- The lesson's place, its keys and level; whether its text is
+              fresh or set is a tooltip on the level (the card rules of
+              9 December 2026: three labels on every row were too many). -#}
+          <span class="lesson-row__num"><span aria-hidden="true">{{ r.num }}</span><span class="visually-hidden">Lesson {{ r.num }}</span></span>
           {%- if r.author %}<span class="lesson-row__author">{{ r.author }}</span>{% endif %}
           <span class="lc-row__stage">{{ r.stageLabel }}</span>
           {%- if r.keys %}<span><span class="lc-keys" translate="no">{{ r.keys }}</span></span>{% endif %}
-          {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}">{{ r.levelLabel }}</span>{% endif %}
-          <span>{{ "Fresh text" if r.text == "fresh" else "Set passage" }}</span>
+          {%- set textKind = "Fresh text each time" if r.text == "fresh" else "A set passage" %}
+          {%- if r.levelLabel %}<span class="lc-level" data-level="{{ r.level }}" data-tip="{{ textKind }}" data-tip-touch data-tip-quiet>{{ r.levelLabel }}<span class="visually-hidden">, {{ textKind | lower }}</span></span>{% else %}<span class="visually-hidden">{{ textKind }}</span>{% endif %}
         </p>
       </div>
       <span class="lc-row__progress" data-lc-progress></span>
@@ -124,10 +129,10 @@ ogImageAlt: "Lessons on GuerillaType: touch typing in teaching order, nothing lo
    result is a miss, from before today. Read from the lesson record, so
    nothing new is stored and it follows the record across devices. */
 var tz=function(t){var x=new Date(t);return x.getFullYear()*10000+(x.getMonth()+1)*100+x.getDate()},today=tz(Date.now()),last={};for(var k=0;k<rs.length;k++){var r=rs[k];if(r&&r.lessonId!=null&&r.at){var w=last[String(r.lessonId)];if(!w||String(r.at)>String(w.at))last[String(r.lessonId)]=r}}
-for(var s=0;s<C.length;s++){var st=C[s],ls=st[2],done=0,here=0;for(var j=0;j<ls.length;j++){n++;var lid=ls[j][0],lr=last[lid];if(b[lid]){done++;any=1}else{if(!nx){nx={id:lid,name:ls[j][1],num:n,s:s};here=1}if(!rv&&lr&&!lr.passed&&lr.at&&tz(lr.at)<today)rv={id:lid,name:ls[j][1],num:n,s:s}}}st.done=done;var fo=d.querySelector('[data-stage-fold="'+st[0]+'"]');if(!fo)continue;fo.setAttribute("data-state",done===ls.length?"done":here?"next":"todo");var v=fo.querySelector("[data-stage-value]");if(done===ls.length)v.textContent="Passed";else if(done)v.textContent=done+" of "+ls.length+" passed"}
+for(var s=0;s<C.length;s++){var st=C[s],ls=st[2],done=0,here=0;for(var j=0;j<ls.length;j++){n++;var lid=ls[j][0],lr=last[lid];if(b[lid]){done++;any=1}else{if(!nx){nx={id:lid,name:ls[j][1],num:n,s:s};here=1}if(!rv&&lr&&!lr.passed&&lr.at&&tz(lr.at)<today)rv={id:lid,name:ls[j][1],num:n,s:s}}}st.done=done;var fo=d.querySelector('[data-stage-fold="'+st[0]+'"]');if(!fo)continue;fo.setAttribute("data-state",done===ls.length?"done":here?"next":"todo");var v=fo.querySelector("[data-stage-value]");if(done===ls.length)v.textContent="Passed";else if(done)v.innerHTML='<span aria-hidden="true">'+done+"/"+ls.length+' passed</span><span class="visually-hidden">'+done+" of "+ls.length+" passed</span>"}
 var open=ask&&d.querySelector('[data-stage-fold="'+ask+'"]')?ask:nx?C[nx.s][0]:null;if(open){var fs=d.querySelectorAll("[data-stage-fold]");for(var q=0;q<fs.length;q++)fs[q].open=fs[q].getAttribute("data-stage-fold")===open}
 if(!any&&!rv)return;var a=g("next-lesson-go");if(rv){var R=C[rv.s];g("next-lesson-label").textContent="Review";g("next-lesson-title").textContent=rv.name;g("next-lesson-line").textContent="Lesson "+f(rv.num)+" of "+f(T)+". You missed it on an earlier day, so try it again first.";g("next-lesson-fill").style.width=Math.round(100*R.done/R[2].length)+"%";a.textContent="Review";a.href="/practice/?lesson="+rv.id;return}
-if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").textContent="Every lesson passed";g("next-lesson-line").textContent="You have passed all "+f(T)+" lessons. Training goes on from here.";g("next-lesson-fill").style.width="100%";a.textContent="Start training";a.href="/practice/?mode=letters";return}var S=C[nx.s];g("next-lesson-label").textContent="Next lesson";g("next-lesson-title").textContent=nx.name;g("next-lesson-line").textContent="Lesson "+f(nx.num)+" of "+f(T)+". "+S[1]+(S.done?", "+S.done+" of "+S[2].length+" passed.":".");g("next-lesson-fill").style.width=Math.round(100*S.done/S[2].length)+"%";a.href="/practice/?lesson="+nx.id}catch(e){}})()</script>
+if(!nx){g("next-lesson-label").textContent="The course";g("next-lesson-title").textContent="Every lesson passed";g("next-lesson-line").textContent="You have passed all "+f(T)+" lessons. Training goes on from here.";g("next-lesson-fill").style.width="100%";a.textContent="Start training";a.href="/practice/?mode=letters";return}var S=C[nx.s];g("next-lesson-label").textContent="Next lesson";g("next-lesson-title").textContent=nx.name;var ln=g("next-lesson-line");ln.firstChild.textContent="Lesson "+f(nx.num)+"/"+f(T);ln.lastChild.textContent="Lesson "+f(nx.num)+" of "+f(T)+". "+S[1]+(S.done?", "+S.done+" of "+S[2].length+" passed.":".");g("next-lesson-fill").style.width=Math.round(100*S.done/S[2].length)+"%";a.href="/practice/?lesson="+nx.id}catch(e){}})()</script>
 {{ lc.tail(cfg, true) }}
 </div>
 

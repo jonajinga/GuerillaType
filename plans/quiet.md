@@ -331,3 +331,5 @@ Standing, with a gate each:
 
 - **Cards in a row are the same height everywhere**: the library shelves, Games, Achievements, the boards (as the Depot's, release 208).
 - **One way to explain a page**: the i box is the only place for a page's explanation; the voice gate fails a page that has a lede beside its i box.
+
+**And for the totals lists (December 9, 2026).** The lists of Kinds of practice, Word lists and Keyboard layouts on /totals/ gave every row a fixed height, so a name that wrapped ran into the row below. Rows now grow to hold their names, and the lists sit two across. Under the owner's standing word of December 9, 2026, on small ceiling raises, /totals/ was raised at 1440 with accounts on, screens tall from 2.3 to 2.6. Nothing else rose.

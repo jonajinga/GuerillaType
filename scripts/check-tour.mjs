@@ -98,6 +98,8 @@ if (B) {
       vw: document.documentElement.clientWidth, vh: window.innerHeight,
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
       text: c.querySelector("#tour-text").textContent,
+      /* The step count: short on screen, the words for a screen reader (owner, December 9, 2026). */
+      count: (() => { const e = c.querySelector("#tour-count"), a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? [a.textContent, w.textContent] : [e.textContent, ""]; })(),
     };
   });
   const overlap = (a, b) => !!a && !!b && a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
@@ -156,6 +158,8 @@ if (B) {
       const where = `${s.id} at ${at}`;
       if (!(g.role === "dialog" && g.modal === "false" && g.labelled && g.heading === s.title)) bad.card.push(`${where}: ${g.role} ${g.modal} "${g.heading}"`);
       if (!g.focus) bad.focus.push(where);
+      { const k = list.findIndex((x) => x.id === s.id) + 1;
+        if (!(g.count[0] === `${k}/${list.length}` && g.count[1] === `Step ${k} of ${list.length}`)) bad.card.push(`${where}: count ${JSON.stringify(g.count)}`); }
       if (!(g.target && g.outline !== "none" && g.described)) bad.target.push(`${where}: ${JSON.stringify(g.target)} ${g.outline} ${g.described}`);
       if (overlap(g.card, g.target)) bad.cover.push(`${where}: card ${JSON.stringify(g.card)} target ${JSON.stringify(g.target)}`);
       const inside = g.card.x >= 0 && g.card.r <= g.vw + 0.5 && g.card.y >= 0 && g.card.b <= g.vh + 0.5;
