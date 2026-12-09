@@ -1,0 +1,317 @@
+# GuerillaTown: phases 3 to 6 and the full-screen world
+
+Written December 9, 2026, as an independent read of `plans/world.md` and the code on `task/world-plan`. The owner approved it on December 9, 2026, with the recommendations below ("You can execute the fable plan with your recommendations"). It replaces the phases 3 to 6 of `plans/world.md`; that plan's decisions stand.
+
+## The owner's decisions (December 9, 2026)
+
+- The plan is approved as written, with its recommendations on every open question in section 12.
+- Rules loosened, from section 11: items 1 (Look around is allowed), 3 (700 ms first paint at 2560 by 1440 only), 4 (the world's stage has no fixed shape), 5 (the caption may use fragments, such as "Stove. Rare. 150 coins."), and 6 (calm also measures world pages at 844 by 390 and 1920 by 1080).
+- Declined: item 2. Calm ceilings still only go down, and the results card gains no row. The browser's Back returns to the world.
+- The four fixes of section 1, and items 5 and 8 of "soon after", shipped with release A (release 351). Items 6 and 7 go with 3a.
+
+## 1. Phases 1 and 2, judged
+
+### Where they are sound
+
+- **The grid contract** (`world/grid.js`). Rooms, squares, doors, wall spans and occupancy are plain data with no DOM. A shop floor or a street fits the same contract.
+- **The bake** (`scripts/world-bake.mjs`). Geometry is computed in the build, colors stay as tokens, and the output is cached under a hash of the art. A new theme or time of day repaints and computes nothing.
+- **The layout engine** (`world/layout.js`). It is pure, it repairs any layout it reads, it keeps the way open, and it handles a new step.
+- **The saved format.** `preferences.quarters.layout` holds room ids and small whole numbers. Entries are relative to a room, so a new step keeps them. Phases 3 to 6 need no change to it.
+- **Sync.** One stamped part, where the last arrangement wins whole, is the right size for this data.
+- **The public layout.** One cleaner serves the browser and the account service, so neither keeps anything else.
+- **Words and motion.** `role="application"` sits on the room alone, a polite live region speaks, and reduced motion steps by squares.
+- **Speed.** The numbers hold with room to spare at today's stage size.
+
+### What should change before shipping
+
+| # | Finding | Fix | Urgency |
+|---|---|---|---|
+| 1 | The canvas does not refit. `room-page.js` reads its box once. `quarters-page.js` asks for a redraw on resize, but the room's key has no size in it, so nothing reopens. Measured after 1440 to 390: a 678 by 670 picture shown at 358 by 670. | A `ResizeObserver` on the host in `room-page.js` that reopens the scene when the box changes by more than 24 px. Drop `max-width:100%` on the canvas. | Before shipping. Half a day. |
+| 2 | Touch cannot finish Arrange. Set down, put back and turn are keys only (`Enter`, `Escape`, `R`). A drag sets down on release, with no chance to turn. A thing from the Cache is never dragged, so on a phone it cannot be set down. Read from the code, not tested on a phone. | While a thing is carried, show three buttons of 44 px: Turn, Set down, Put back. Add a touch case to `quarters-arrange`. | Before shipping. One day. |
+| 3 | `MAX_THINGS` is 80 in `engine/layout-public.js`. The catalog has 70 placeable things and 16 of the room's own at step 5. | Raise it to 128. The account service deploys with the release anyway. | Before shipping. An hour. |
+| 4 | Where `OffscreenCanvas` is missing, `mountRoom` rejects and the stage stays blank. | Fall back to a plain canvas element, or say "Your browser cannot draw the room. Update it to walk here." | Before shipping. Two hours. |
+
+### What should change soon after
+
+| # | Finding | Fix |
+|---|---|---|
+| 5 | WASD is read by letter (`e.key`). The site teaches Dvorak and Colemak, where those letters are scattered. | Read WASD by `e.code`. Arrows stay. |
+| 6 | Four views drawn ahead may hold 160 MB of pixels (`quarters-perf`). A phone at three device pixels a CSS pixel may not have it. | Cap the layers at two device pixels a CSS pixel. Draw ahead only while the total stays under 64 MB on a narrow screen. |
+| 7 | A layout with a newer `v` reads as no layout. The next set-down then saves a default over it. | `readLayout` reports `newer`, and the room does not save over it. This must ship one release before any version 2. |
+| 8 | `room-page.js` leaves a `visibilitychange` listener on the document after `destroy()`. | Remove it. |
+
+### What will not carry phases 3 to 6 as built
+
+None of this blocks shipping. All of it is inside the scene and changes no saved data.
+
+- **The scene is tied to the quarters' step.** `scene.js` calls `project(step, …)`, `houseFrame(step, …)` and `originOf(step)` from `quarters/iso/camera.js`, and reads `catalog.grids[step]`. A shop has no step. The scene must take a place descriptor instead.
+- **Three layers the size of the whole house.** `backL`, `frontL` and the shell bitmap each cover the full frame. A town cannot be held that way, and a full-screen room at two device pixels a CSS pixel costs about 100 MB a view.
+- **Tap-to-walk** is a breadth-first search capped at 4,000 points with string keys. A street needs a search over squares in typed arrays.
+- **One scene per view.** A turn opens a new scene. That is fine for a house and is not needed elsewhere (section 2).
+
+## 2. The shape of the world
+
+### Scenes joined by doors
+
+I recommend scenes, not one continuous map. The reasons:
+
+1. A person's quarters differ by kind and step (13 kinds, 5 steps), so no single baked map can hold them.
+2. A scene has a known size, so first paint and memory stay bounded.
+3. A screen reader gets a clear place name at each door.
+4. A visit to someone's quarters is one more scene behind one more door.
+5. A new building adds a scene and touches no other.
+
+The scenes:
+
+| Scene | Address | Holds |
+|---|---|---|
+| Your quarters | `/town/quarters/` | Today's room, with Arrange |
+| The green | `/town/` | Outdoors: paths, the lots and doors of each place, the Trading Post's stall |
+| Supply Depot | `/town/depot/` | A hall of stands and a showroom floor |
+| Guerilla Central | `/town/central/` | Briefing room, wall of ranks, map room |
+| The Cache | `/town/cache/` | A storeroom of crates |
+| Trading Post | `/town/trading-post/` | Opens on the green, facing the stall |
+| A visit | `/town/visit/?u=<handle>` | Another person's quarters, read only (accounts on) |
+
+The green is small: about 28 by 20 units, with five lots. The town grows by adding a scene past the green's edge, never by enlarging the green.
+
+**The Places menu.** One button lists the places, at most six rows. Choosing one puts the gorilla at that place's door, inside. Every place is then one press away, for every person. Typing a letter in the open menu moves to the matching row.
+
+**Your house on the green.** The five kinds with the new drawing (field, tree, boat, mountain, desert) show their own outside as a building on your lot. The other eight show a fenced lot with a gate and a sign naming the kind, until phase 6 draws them. This is true in both cases and waits on no art.
+
+### One view outside the quarters
+
+Turning lets a person see behind their own things. A shop and a street need no turn. With one view, each new place needs a quarter of the baking, a quarter of the file size and a quarter of the checks. The arrow keys also mean one thing everywhere outside the quarters.
+
+### Camera and zoom
+
+- **A room that fits** is shown whole, as today.
+- **A place larger than the screen** is followed. The scale is chosen once from the viewport: about 14 units across on a computer and 8 on a phone.
+- **Zoom has two steps,** near and far, on a button and on the plus and minus keys. A pinch snaps between them. Each step repaints the pictures once, behind the held copy the room already uses for a reframe. There is no continuous zoom: every scale is a full repaint of the pictures.
+- **Reduced motion** jumps the camera when the gorilla nears an edge, as today.
+
+### Drawing speed
+
+Phase 3a opens with a half-day spike, as phase 1 did. It compares today's two layers with drawing every frame directly: the ground, then each visible picture from the shared sheet, culled to the screen. Direct drawing needs no layer memory, makes the camera free, and puts moving things in the same pass. I expect it to win for the town and to tie for a room, but that is an expectation, not a measurement.
+
+Whichever wins:
+
+- The ground of a large place is a few large shapes filled with patterns each frame, not one large picture.
+- Only pictures on the screen are drawn.
+- Layers, if kept, are the size of the viewport plus a margin, never the size of the place.
+- The backing store is capped at two device pixels a CSS pixel.
+
+Limits, on the gate's slowed browser: first paint at most 500 ms at 390 by 844 and 1440 by 900, no frame over 50 ms in 3 seconds of walking, and at most 96 MB of pixels a scene.
+
+### Baked files against the 20,000 limit
+
+The site has about 16,150 files and the bake has 181. `quarters-quick` holds the site under 19,000.
+
+- **A place is one file**: `places/<id>.txt`. It holds the shell, the grid, the spots and every fixed fixture. Fixtures are never fetched alone, so they need no files of their own.
+- **Outsides as buildings**: one file for each kind's step, 65 in all, made as the art exists (25 now).
+- **Shared props** (trees, lamps, fences, signs): about 15 files.
+
+The bake ends near 270 files. Raise `BAKED_MAX` to 300 in the same commit. Add a size ceiling: a place file is at most 200 KB compressed. When each old page becomes a redirect, its files leave the count.
+
+## 3. Shops, and a large stock
+
+The Depot sells 463 things for the picture and the keyboard, 258 of them flags. It also sells 106 quarters things, and kinds, styles and frames. No floor holds that.
+
+**Stands.** The hall has one stand for each group the site already names: Head, Face, Neck, Back, Flags, Looks, Frames, Bandanas, Backgrounds, Nameplates, Cursors, Effects, Keyboards, Furniture, Walls and floors, Outside, Pets, Art frames, Kinds. Each is a drawn fixture showing a few goods. Beside one, the caption gives its name and its count, computed from the data.
+
+**The stock sheet.** Enter or a tap opens the site's one sheet: a search field, the Grade filter, and a grid of picture cards. A card opens the item's view in the same sheet, with Back, so no sheet opens a sheet. Buy is there, as today. The sheet is ordinary HTML, so a keyboard and a screen reader use it as they use any sheet on the site. This is the same path for everyone, not a second page.
+
+**The counter.** One spot searches every group at once.
+
+**The showroom.** Part of the floor holds real baked furniture, about 24 things, chosen by the day and the season from the data. Walk up to a stove, hear its name, grade and price, and press Enter to see it and buy it. What is bought goes to the Cache, and the caption says so.
+
+**Touch.** A tap on a stand walks there and opens it on arrival. A tap on the floor only walks.
+
+**Panels.** `depot-page.js`, `depot-quarters.js`, `depot-keyboards.js`, `cache-page.js`, `trading-post-page.js` and `missions-page.js` each become a panel: `mount(el, opts)` in `src/assets/js/panels/`. A panel mounts in today's page or in a world sheet. The world reuses tested code, and the old page keeps working until its place has shipped.
+
+## 4. A day in GuerillaTown, and the way back to typing
+
+The site exists for practice, so each place has one action that leads to it.
+
+| Place | Action | Leads to |
+|---|---|---|
+| The desk | Enter: "Start typing" | The typing test |
+| The bookcase | Enter | The book being read |
+| The trophy shelf | Enter | The three nearest achievements |
+| The mission board, Central | Enter | Today's mission; each task links to where it is done |
+| The map room, Central | Enter | Challenges, and the week's operation |
+
+A person arrives at the desk in their quarters. The room already shows the day: the lamp is lit if they typed, and the mission card is current. They press Enter to type, or walk to the board. Typing earns GuerillaCoin, the Depot spends it, and Arrange places what was bought. The browser's Back returns to the world where they stood. That position is kept in this browser only, never in the profile.
+
+**What changes by the day, with no penalty:** the sky and season, the showroom's selection, the art on the wall, the pets asleep at night, and the board. At Central a pennant flies for each day of the week's campaign done, read from the profile.
+
+**What the world never does:** it takes nothing away for a missed day, it keeps no feature behind a walk, and it makes no claim to collect. Coins arrive as they do now.
+
+No other people walk the green. The site is static, and live presence would need a service and moderation. Other people appear as quarters to visit.
+
+## 5. Full screen
+
+### Recommendation: a full-viewport layout
+
+| Approach | For | Against |
+|---|---|---|
+| A larger stage in today's page | Least work | Header, bar and footer still take the screen; the complaint stands |
+| The Fullscreen API | True full screen on a computer | Not offered for a page on some phones; the browser takes Escape to leave, which Arrange needs; it must start from a press, so a link cannot open it |
+| **A full-viewport layout** | Works on every device and from any link; Escape stays ours; no prompt | The site's header is gone, so the world needs its own way out |
+
+I recommend the third, with the Fullscreen API as one optional row in the More menu where the browser offers it.
+
+### The layout
+
+`src/_includes/layouts/world.njk`: the skip link, the stage, the controls, the caption, the sheets. No header, tab bar, breadcrumbs or footer. The stage is fixed to the viewport at `100dvh`, with `100vh` as the fallback.
+
+**Controls, six in the first screen** (today's page has 14 to 16):
+
+- Leave, at the top left: an icon and the word. It returns to the page the person came from, or to `/menu/you/`.
+- GuerillaCoin, a count from the data.
+- Places.
+- More: Arrange, Turn left, Turn right, Zoom, Look around, Help, and Full screen where offered.
+- While carrying, on any device: Turn, Set down, Put back.
+- On touch, one action button for the thing beside the gorilla.
+
+**The caption.** One line at the foot shows what the live region says. It wraps and is never cut.
+
+**Escape,** in order: close a sheet, put back a carried thing, then move the focus to Leave. It never leaves the page by itself, so a stray press costs nothing.
+
+**Page text.** "How quarters work" and each place's help open from Help. The next step's scaffolding stays a spot outside that opens its sheet.
+
+**List view.** The quarters' List view goes when Look around ships and `screen-reader` passes on the world alone, since the stage is then the whole page.
+
+### Resize, rotation and safe areas
+
+- A `ResizeObserver` on the stage, settled for 150 ms, calls `scene.resize(box)`. A small change moves the window; a large one repaints behind the held copy.
+- The viewport meta already has `viewport-fit=cover`. The canvas runs to the edges. The controls and caption are padded by `env(safe-area-inset-*)`.
+- The stage sets `touch-action:none` and `overscroll-behavior:none`, so a drag never pulls the page.
+- Browser zoom still works: at 200 percent the controls wrap and no text is cut.
+
+### Focus and screen readers
+
+- Tab order: skip link, Leave, the stage, the other controls.
+- The stage alone has `role="application"`. The controls are real buttons outside it.
+- A door changes the page's title and the address (`history.pushState`), keeps the focus on the stage, and announces the place and what it holds.
+- **Look around** (L, or the More menu) lists what is in the place: each thing's name and where it is. Choosing one walks the gorilla to it. It is a menu inside the world, not a page. If the owner reads it as a plain list, see "Rules I would loosen", item 1.
+
+### The calm standard
+
+Each world page gets a ceiling of its own, set from its first measurement: no sideways scroll, no small target, no tiny text, one screen tall, about 25 words, 6 controls. Each is lower than the page it replaces. The old pages' ceilings leave with the pages.
+
+### How the gates change
+
+| Gate | Change |
+|---|---|
+| `calm` | The `/town/` pages join `scripts/lib/calm/pages.mjs`; the More menu, Places and the stock sheet are measured as things opened over a page |
+| `world` | The canvas fills the viewport to a pixel at 390 by 844, 844 by 390, 1440 by 900, 1920 by 1080 and 2560 by 1440; again after a resize and a rotation; a press at a thing's middle still finds it afterward |
+| `quarters-perf` | Reads the same marks on `/town/quarters/`; adds the memory limit at three device pixels a CSS pixel |
+| `quarters-arrange` | Runs on `/town/quarters/`; adds touch: take out, turn, set down, put back |
+| `screen-reader` | The stage's label, the caption's words, Escape's three steps, Places, Look around, a door's announcement |
+| `quarters-quick` | Becomes `world-quick --place=<id>` (section 6) |
+| `voice`, `public-clean`, `anchors` | The new words; the redirects |
+
+## 6. The cost of a new place, and its check
+
+A place is one module, `src/assets/js/world/places/<id>.js`: its rooms, openings, fixtures (drawn with the kit), ground, and spots. A spot has a name, a square to stand on, and an action. No scene code is written for a place.
+
+| Place | Drawing | Notes |
+|---|---|---|
+| The green | 2 days | Reuses `art/outside/nature.js`; paths, fences, lamps, signposts |
+| Building outsides: Depot, Central, Cache | 2 days | One view each |
+| Supply Depot | 1.5 to 2 days | About 12 fixtures; shelf, rack, table and crate repeat |
+| Guerilla Central | 2 days | Three rooms; the board, the wall, the map table |
+| The Cache | Half a day | Crates and shelves from the Depot |
+| The stall | Half a day | Open and shuttered |
+
+`npm run world-quick -- --place=<id>`, node only, in seconds:
+
+- every square lies on the drawing's floor;
+- every door connects, and one leads out;
+- every spot has a name, a free square beside it, and a way from the door;
+- names are unique within the place, for Look around;
+- every group of stock has a stand, so nothing sold is out of reach;
+- no fixture is drawn off its footprint;
+- the path count and the file's compressed size fit their ceilings.
+
+`WORLD_SHOTS` keeps a picture of each place in both themes, by day and by night, for the owner's private progress page.
+
+## 7. Visits
+
+With accounts on, a profile's quarters part already carries the layout, and a visitor may walk.
+
+- A profile keeps its small room and gains a Visit link to `/town/visit/?u=<handle>`.
+- On the green, a signpost lists the people you follow who show their quarters. It is built only with accounts.
+- A visit is read only. The caption names things. The door leads back to your green.
+- Nothing new is sent or stored. The limit of 128 things applies.
+
+## 8. The old pages
+
+- Each place is a real page at `/town/<place>/`, so a link opens it directly and its title is right.
+- When a place ships, its old page stays one release as it is. Then its address redirects in `src/_redirects`: `/you/depot/` to `/town/depot/`, and so on for the cache, missions, quarters and the Trading Post. A fragment such as `#quarters` carries across and chooses the stand.
+- In the build without accounts, `/town/trading-post/` exists and shows the shuttered stall. Its sign says trading needs an account and this site has none. In the other build the sign is not written.
+- The menus keep their rows for the Supply Depot, Missions, the cache and quarters. Each now lands inside its place.
+- `anchors` and `links` check every old address.
+
+## 9. Order of releases
+
+| Release | What | Code | Gates |
+|---|---|---|---|
+| A | Phases 1 and 2, with the four fixes of section 1 | 2 days | `world`, `quarters-quick`, `quarters-arrange` with touch, `quarters-perf`, `public-profile`, `sync-e2e`, service tests |
+| 3a | The full-viewport stage on the quarters alone: `world.njk`, the controls, resize, the drawing spike, the place descriptor, Look around | 5 to 6 days | `world` at five sizes, `calm`, `screen-reader`, `quarters-perf`, full release run (a new layout) |
+| 3b | The green, the doors, Places, the one-view bake, `world-quick` | 5 to 6 days | `world-quick` for each place, `world`, `calm`, `voice` |
+| 4 | Panels, and the Supply Depot | 5 to 6 days | `depot` gates on the panel in both homes, `world-quick --place=depot`, `calm`, `screen-reader` |
+| 5a | Guerilla Central with Missions | 3 to 4 days | `missions` gates on the panel, `world-quick` |
+| 5b | The Cache and the Trading Post | 3 to 4 days | `trading` gates in both builds, the closed sign |
+| 5c | Visits | 2 days | `public-profile`, service tests |
+| 6 | The eight outsides as they are drawn; yards; the redirects | 2 to 3 days | `quarters-house`, `anchors`, `links` |
+
+Code: 27 to 33 days. Drawing: about 9 days besides, plus the eight outsides, which are the owner's to order.
+
+## 10. Risks
+
+- **Speed on a large screen.** A full screen at 2560 by 1440 paints four times the pixels of today's stage. The spike and the pixel cap answer this; if they do not, see "Rules I would loosen", item 3.
+- **Phone memory.** Pixel budgets are enforced by a gate, but a real phone must be tried before 3a ships.
+- **The panels.** Six pages are refactored. Each keeps its own gates through the move, and each old page stays one release.
+- **Screen readers.** `role="application"` behaves differently across readers. The hand tests in `notes/` must be run again on the full-viewport page.
+- **Art supply.** The green and three buildings need about 9 days of drawing before 3b and 4 can ship.
+- **Redirect count.** `src/_redirects` has 1,066 lines. Five more are safe; the limit should be checked in `links`.
+
+## 11. Rules I would loosen
+
+Proposals, decided by the owner on December 9, 2026: 1, 3, 4, 5 and 6 accepted; 2 declined.
+
+| # | The rule as it stands | The change | Gain for the user | Lost or risked |
+|---|---|---|---|---|
+| 1 | No separate plain list pages for screen readers | Confirm that Look around, a menu inside the world, is allowed. If it is not, allow it | Without it a blind person must walk every square to learn what a place holds | It is a list, and it must be kept true to each place; `world-quick` checks that |
+| 2 | Calm ceilings only go down | Let the results card's More menu gain one row, "Back to GuerillaTown", shown only when the run began at the desk | A clear way home after a run, where today only the browser's Back serves | One ceiling rises by one, and the precedent |
+| 3 | First paint at most 500 ms at every size | Hold 500 ms at 390 by 844 and 1440 by 900; allow 700 ms at 2560 by 1440 | A sharp picture on a large screen, where the other choice is a softer one | A slower first paint for the largest screens |
+| 4 | The stage has a fixed shape (8 by 5, and 3 by 4 on a phone) | The world's stage has no fixed shape | The whole screen, as the owner asked. Phase 3a depends on this | A spot's place in percent no longer holds; the world has no such spots |
+| 5 | The voice asks for sentences | Let the caption use fragments: "Stove. Rare. 150 coins." | A screen reader user hears these hundreds of times; short is kind | `voice` needs a rule for the caption |
+| 6 | Calm is measured at 390 by 844 and 1440 by 900 | Add 844 by 390 and 1920 by 1080 for world pages | A full-screen page is judged at the sizes where it differs most | About a minute more in each build's run |
+
+I would keep Lucide icons only: goods and buildings are pictures, which the rule already allows. I would keep "text is never cut off" and "every sentence true in both builds" as they are.
+
+## 12. Open questions for the owner
+
+1. **Full screen: a layout or the browser's API?** I recommend the full-viewport layout, with the API as an optional row. It works on every device, and Escape stays free for Arrange.
+2. **Does full screen ship before the town?** I recommend yes, as 3a. Every place is then built and gated once.
+3. **One view outside the quarters?** I recommend yes. It quarters the drawing and checking of each place, and a shop needs no turn.
+4. **Is Look around allowed?** I recommend yes. It is the difference between a world a blind person can use and one they can only enter.
+5. **Does the quarters' List view go?** I recommend yes, once Look around ships and `screen-reader` passes without it.
+6. **The eight kinds with no new outside.** I recommend a fenced lot with a sign until each is drawn, so the town does not wait on art.
+7. **More than one of a thing.** I recommend not in these phases. It changes the coin ledger, trading and sync. The layout can take an instance number later without a new version, if the rule in section 1, item 7, ships first.
+8. **The friends' signpost in the build without accounts.** I recommend it is not built there. The Trading Post stands closed by the owner's decision; a second closed thing adds a dead end and no use.
+9. **Does the gorilla wear your gear as it walks?** I recommend not yet. Each item would need drawing for each facing.
+10. **Where a person arrives.** I recommend at the desk in their quarters, or where they last stood in this browser.
+11. **Other people on the green.** I recommend none. It would need a live service and moderation.
+12. **How long an old page stays before it redirects.** I recommend one release after its place ships.
+
+### Critical Files for Implementation
+
+- /home/user/gt-world/src/assets/js/world/scene.js
+- /home/user/gt-world/src/assets/js/world/room-page.js
+- /home/user/gt-world/scripts/world-bake.mjs
+- /home/user/gt-world/src/assets/js/quarters/iso/camera.js
+- /home/user/gt-world/src/assets/js/pages/depot-page.js

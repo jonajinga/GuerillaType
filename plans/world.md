@@ -59,6 +59,8 @@ The old pages for these places stay at their addresses and lead into the world, 
 
 ## Phases
 
+Phases 3 to 6 are replaced by `plans/world-town.md` (owner, December 9, 2026).
+
 | Phase | What | Rough time |
 |---|---|---|
 | 1 | The grid contract, the canvas renderer, and `quarters-quick`, proved on one room (done, December 8, 2026) | 3 to 4 days |
