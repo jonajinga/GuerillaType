@@ -160,7 +160,7 @@ export async function openScene(o) {
     const out = [], deskE = list.find((e) => e.id === "hero-desk" && !e.desk && !e.wall) || null;
     for (const e of list) {
       const th = cat.things[e.id];
-      if (!th || (e.desk && !deskE) || !shownIn(e, view)) continue;
+      if (!th || (e.desk && !deskE) || !shownIn(e, view, grid)) continue;
       const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
       out.push({ key: e.key ?? e.id, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, page: !!th.page, state: !!th.state && !!o.pictures, sprite: null });
     }

@@ -152,7 +152,10 @@ export async function bake(dir) {
       const mo = spec.motion || (MOTION_OF.get(id) || "");
       if (mo === "flicker" || mo === "twinkle") { e.motion = "flicker"; e.flame = flame; }
       else if (mo === "sway" && (on === "wall" || on === "window")) e.motion = "sway";
-      if (on === "wall" || on === "window") { e.span = Math.ceil(wd[0] / SQ - 1e-6); e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000]; }
+      if (on === "wall" || on === "window") e.band = [spec.hang || 0, Math.round(((spec.hang || 0) + (spec.h || 1)) * 1000) / 1000];
+      /* the steps of wall it takes when hung: every thing has it, since a light the house hangs on a wall at some step is a
+         floor thing in this list (without it the wall's length and the things beside it never stopped one) */
+      e.span = Math.ceil(wd[0] / SQ - 1e-6);
       /* a light drawn hanging (its drawing starts in the air: the hurricane lantern, the paper lantern, the string lights) hangs
          from the tent's ridge where the house hung it over the floor, its top at the light's anchor there (house.js ANCHORS);
          world/layout.js lets it on the floor only where that is its place. Drawn at the floor, it floated a little above it. */
@@ -172,6 +175,11 @@ export async function bake(dir) {
     const blocks = [];
     for (const view of [0, 1, 2, 3]) for (const s of buildRoom(st.id, { view, mode: "inside", things: false }).solids) if (s.bb) blocks.push(s.bb.map((v) => Math.round(v * 1000) / 1000));
     grids[step] = G.gridOf({ step, rooms, openings: st.tent ? [TENT_DOOR] : OPENINGS, blocks, tent: !!st.tent, wallH: WALL_H });
+    /* the walls each view draws standing, not cut to a sill, as the house finds them (house.js wallBoxes): a thing hangs in
+       a view only where one stands (world/layout.js shownIn). A wall between two rooms is low in a view that cuts either
+       room's side of it. */
+    grids[step].standing = [0, 1, 2, 3].map((view) => buildRoom(st.id, { view, mode: "inside", things: false }).solids
+      .filter((s) => s.polys && s.polys.length && s.bb[5] > 0.31 && Math.min(s.bb[3] - s.bb[0], s.bb[4] - s.bb[1]) >= 0.25 - 1e-6).map((s) => s.bb.map((v) => Math.round(v * 1000) / 1000)));
   }
 
   /* ---- the shells: each kind's wallpaper and flooring at each step, in each view ---- */

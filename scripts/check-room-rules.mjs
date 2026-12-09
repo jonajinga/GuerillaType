@@ -97,6 +97,7 @@ function rules(where, step, entries, { depth = true, kinds = cat.kinds } = {}) {
   }
   for (const e of hung) {
     const t = cat.things[e.id];
+    chk(Number.isInteger(t.span) && t.span > 0, "Wall", `${where}: ${e.id} hangs on a wall with no span of wall in the catalog`);
     let why = "";
     if (t.on === "window") {
       /* a window thing dresses a window: its middle over a window's opening on that wall */
@@ -125,9 +126,14 @@ function rules(where, step, entries, { depth = true, kinds = cat.kinds } = {}) {
   /* the depth order, as scene.js orders it, in each view */
   const { W, D } = C.originOf(step);
   for (const view of [0, 1, 2, 3]) {
-    const shown = entries.filter((e) => (!e.desk || desk) && L.shownIn(e, view));
-    for (const e of hung) if (!L.shownIn(e, view)) chk(L.cutIn(e.wall, view), "Shown", `${where}: ${e.id} hidden on a standing wall`);
+    const shown = entries.filter((e) => (!e.desk || desk) && L.shownIn(e, view, grid));
+    /* a thing hung on its room's side the view cuts is never drawn; one on a standing side is drawn unless the wall is low there
+       (a wall between two rooms, cut for the room behind it) */
     for (const e of hung) if (L.cutIn(e.wall, view)) chk(!shown.includes(e), "Shown", `${where} view ${view}: ${e.id} is drawn on the cut ${e.wall} wall`);
+    for (const e of hung) if (!L.cutIn(e.wall, view) && !shown.includes(e)) {
+      const rm = G.roomOf(grid, e.room), across = grid.rooms.some((o) => o !== rm && (e.wall === "N" ? Math.abs(o.y1 - (rm.y0 - G.WALL_T)) < 0.01 || Math.abs(o.y1 - rm.y0) < 0.01 : e.wall === "S" ? Math.abs(o.y0 - (rm.y1 + G.WALL_T)) < 0.01 || Math.abs(o.y0 - rm.y1) < 0.01 : e.wall === "W" ? Math.abs(o.x1 - (rm.x0 - G.WALL_T)) < 0.01 || Math.abs(o.x1 - rm.x0) < 0.01 : Math.abs(o.x0 - (rm.x1 + G.WALL_T)) < 0.01 || Math.abs(o.x0 - rm.x1) < 0.01));
+      chk(across, "Shown", `${where} view ${view}: ${e.id} on ${e.room}'s standing ${e.wall} wall, an outside wall, is not drawn`);
+    }
     const items = shown.filter((e) => !cat.things[e.id].under).map((e) => ({ key: e.id, bb: L.spotOf(cat, grid, e, desk).bb }));
     for (const kind of kinds) {
       const stand = items.concat(wallsOf(kind, step, view)), ord = DEP.depthOrder(stand, view, W, D).map((i) => stand[i]);

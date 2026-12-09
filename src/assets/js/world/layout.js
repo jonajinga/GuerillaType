@@ -339,11 +339,20 @@ export function snapToPair(room, cat, e) {
 }
 
 /* ---- what a view shows ---- */
-/* A view cuts the walls on the two sides toward the camera down to a sill (camera.js exposed, STANDING_SIDES). A thing hung on
-   such a wall is not drawn in that view, as the house left it out: drawn, it stood in the middle of the room (the art's frame
-   and its picture light, a shelf, a drawing of practice). */
+/* A view cuts the walls on the two sides toward the camera down to a sill (camera.js exposed, STANDING_SIDES), and a wall
+   between two rooms with them where either room's side of it is cut. A thing hung on a wall cut in a view is not drawn in
+   it, as the house left it out: drawn, it stood in the middle of the room (the art's frame and its picture light, a shelf, a
+   drawing of practice). The bake keeps the walls each view draws standing (grid.standing); the side alone is the rule for
+   a grid without them. */
 export const cutIn = (side, view) => { const [a, b] = rotVec(...{ N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[side], view); return a + b > E; };
-export const shownIn = (e, view) => !(e.wall && cutIn(e.wall, view));
+export function shownIn(e, view, grid = null) {
+  if (!e.wall) return true;
+  const boxes = grid && grid.standing && grid.standing[view], rm = boxes && roomOf(grid, e.room);
+  if (!rm) return !cutIn(e.wall, view);
+  /* the first square of its span, on the room's face of the wall, low down where a standing wall is whole even under a window */
+  const ns = e.wall === "N" || e.wall === "S", m = (ns ? rm.x0 : rm.y0) + e.k * SQ + SQ / 2, [x, y] = ns ? [m, e.wall === "N" ? rm.y0 : rm.y1] : [e.wall === "W" ? rm.x0 : rm.x1, m];
+  return boxes.some((b) => x >= b[0] - 0.02 && x <= b[3] + 0.02 && y >= b[1] - 0.02 && y <= b[4] + 0.02 && 0.2 >= b[2] - E && 0.2 <= b[5] + E);
+}
 
 /* ---- Arrange: where a thing carried goes, and what the walker stands beside ---- */
 const clampI = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
