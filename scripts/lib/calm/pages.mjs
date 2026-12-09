@@ -369,7 +369,6 @@ const testSetup = { press: "#tt-mode-summary", opens: "#tt-mode-sheet[open]" };
 const options = { press: "#tt-options", opens: "#tt-options-panel:not([hidden])" };
 const cardMore = { press: "#tt-card-more", opens: "#tt-card-menu:not([hidden])" };
 const quartersMore = { press: "#quarters-more", opens: "#quarters-more-menu:not([hidden])" };
-const quartersHelp = { press: "#quarters-more-menu [data-opens='quarters-help']", opens: "#quarters-help[open]" };
 /* Your picture at the top right of the header, at every width (release
    200): its menu, and the Settings window in it. */
 const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
@@ -469,12 +468,12 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
-  /* Your quarters is the whole window (plans/world-town.md, section 5): its controls beyond Leave, the coins and the step are
-     rows of More, so its help is two levels down, More and then its row, and More has a state of its own. */
+  /* Your quarters is the whole window (plans/world-town.md, section 5): its Help is an icon in the top bar, one press, as on
+     every page; More has a state of its own. */
   { slug: "open-quarters-more", name: "More on your quarters", url: "/you/quarters/", builds: BOTH, scope: "#quarters-more-menu",
     at: { 390: { depth: 1, steps: [quartersMore] }, 844: { depth: 1, steps: [quartersMore] }, 1440: { depth: 1, steps: [quartersMore] } } },
-  { slug: "open-quarters-help-more", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
-    at: { 390: { depth: 2, steps: [quartersMore, quartersHelp] }, 1440: { depth: 2, steps: [quartersMore, quartersHelp] } } },
+  { slug: "open-quarters-help", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
   /* Trying on (release 196, the Depot redesign board, B11 to B15): a
      section opened, then a card pressed. */
   { slug: "open-depot-try", name: "Trying on", url: "/you/depot/", builds: BOTH, scope: "#item-sheet",
