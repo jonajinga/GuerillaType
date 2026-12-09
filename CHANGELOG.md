@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 363: Names that keep their own line (2026-12-09)
+
+The lists on the site totals page (Kinds of practice, Word lists, Keyboard layouts) gave every row a fixed height of 2rem, so a name that wrapped ("Books, stories and speeches", "English advanced vocabulary", "QWERTZ (Germany)") ran into the row below, and "under 1%" was wider than its 3rem column and was clipped by the list's edge. Reported from a screenshot at about 925 px.
+
+- `.totals__share` is now `min-height:2rem` with a little vertical padding, so a row grows to hold its name; the columns are the name (the rest of the row), a 3.5rem bar and a 4.5rem percent, so the bar and the percent stay level with the name and line up down the list (`partials/pages/totals.css`).
+- `.totals__grid` gives each list at least 20rem (or the whole width when narrower), so names stay on one line where they fit.
+- `check-site-totals` (accounts build) lists the longest names the build has, with a share under 1%, and fails if two names or rows overlap, or a name, bar or percent leaves its row, its list or the page, at 390, 925 and 1440 px in both themes. No words changed.
+
+## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
+
 ## Release 357: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
 
 Small fixes to the results card, decided by the owner on December 9, 2026.

@@ -348,6 +348,70 @@ if (B) {
       await ctx.close();
     }
   }
+  if (ACCOUNTS) {
+    /* H. The three share lists (Kinds of practice, Word lists, Keyboard
+       layouts) with the longest names the page has: each row is as tall
+       as its name needs (December 9, 2026: rows of a fixed height let a
+       name that wrapped run into the row below, and the percent was cut
+       off at the edge). No two names may overlap, and no name, bar or
+       percent may leave its row, its list or the page, at 390, 925 and
+       1440 px, in both themes. */
+    console.log("\n## H. The share lists keep every name apart");
+    const html = await (await fetch(`${B}/totals/`)).text();
+    const names = JSON.parse((html.match(/id="?totals-names"?>(.*?)<\/script>/s) || [])[1] || "{}");
+    const longest = (o, n) => Object.entries(o || {}).sort((a, b) => b[1].length - a[1].length).slice(0, n).map(([id]) => id);
+    const heavy = (ids) => ids.map((id, i) => ({ id, share: i === ids.length - 1 ? 0.004 : (0.9 - i * 0.12) / 1 }));
+    const long = { modes: heavy(["book", "time", "tape", "custom", "adaptive", "poem", "quote"]), langs: heavy(longest(names.lists, 7)), layouts: heavy(longest(names.layouts, 7)) };
+    chk(long.langs.length === 7 && long.layouts.length === 7, "H: the build names word lists and layouts for the check", `${long.langs.length} ${long.layouts.length}`);
+    for (const w of [390, 925, 1440]) {
+      for (const theme of ["light", "dark"]) {
+        const { ctx, p } = await page({ viewport: { width: w, height: 900 }, colorScheme: theme });
+        await ctx.route(/\/totals(\?[^/]*)?$/, (route) => {
+          const t = answerFor(new URL(route.request().url()).search.slice(1));
+          return route.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ...t, ...long }) });
+        });
+        await p.goto(`${B}/totals/`, { waitUntil: "load" });
+        await p.waitForFunction(() => /^Counting since/.test(document.querySelector("[data-totals-status]").textContent), null, { timeout: 8000 }).catch(() => {});
+        await p.waitForTimeout(400);
+        const r = await p.evaluate(() => {
+          const box = (e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom }; };
+          const hit = (a, b) => a.l < b.r - 0.5 && b.l < a.r - 0.5 && a.t < b.b - 0.5 && b.t < a.b - 0.5;
+          const bad = [];
+          const names = [];
+          let rows = 0;
+          for (const ul of document.querySelectorAll("[data-shares]")) {
+            const list = box(ul);
+            for (const li of ul.querySelectorAll(".totals__share")) {
+              rows++;
+              const row = box(li);
+              const parts = [...li.children].map((e) => ({ e, text: e.textContent.trim(), b: box(e), range: (() => { const g = document.createRange(); g.selectNodeContents(e); return box(g); })() }));
+              /* Text and bars sit inside their row, the list and the page. */
+              for (const x of parts) {
+                /* A bar has no text: its own box is what is measured. */
+                const mine = x.text ? x.range : x.b;
+                const inside = (o) => mine.l >= o.l - 0.5 && mine.r <= o.r + 0.5 && x.b.t >= o.t - 0.5 && x.b.b <= o.b + 0.5;
+                if (!inside(row) || !inside(list) || x.b.r > innerWidth + 0.5 || x.b.l < -0.5 || x.e.scrollWidth > x.e.clientWidth + 1) bad.push(`spills: ${x.text || x.e.className}`);
+              }
+              /* The name and the percent are on one baseline row with their bar. */
+              const [nm, bar, pc] = parts;
+              if (hit(nm.b, bar.b) || hit(nm.b, pc.b) || hit(bar.b, pc.b)) bad.push(`parts overlap: ${nm.text}`);
+              const mid = (b) => (b.t + b.b) / 2;
+              if (Math.abs(mid(bar.b) - mid(row)) > 1 || Math.abs(mid(pc.b) - mid(row)) > 1) bad.push(`bar or percent off its row: ${nm.text}`);
+              names.push({ text: nm.text, b: row, n: nm.range });
+            }
+          }
+          /* No two names, and no two rows, overlap. */
+          for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+            if (hit(names[i].n, names[j].n)) bad.push(`names overlap: ${names[i].text} / ${names[j].text}`);
+            if (hit(names[i].b, names[j].b)) bad.push(`rows overlap: ${names[i].text} / ${names[j].text}`);
+          }
+          return { rows, bad, wide: document.documentElement.scrollWidth > innerWidth + 1 };
+        });
+        chk(r.rows === 21 && !r.bad.length && !r.wide, `${w}px ${theme}: 21 share rows, no name, bar or percent overlaps or leaves its row, and no sideways scroll`, JSON.stringify(r));
+        await ctx.close();
+      }
+    }
+  }
   chk(!errors.length, "no page errors", errors.join(" | "));
   await browser.close();
 } else {
