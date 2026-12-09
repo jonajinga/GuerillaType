@@ -131,6 +131,9 @@
 {%- if g and g.title %}
     <div class="settings-group__head">
       <h3 class="settings-group__title glist__title">{{ g.title | safe }}</h3>
+{%- if g.beside == "tip" %}
+      <button type="button" class="info-btn info-btn--tip" id="{{ id }}-note" aria-label="More about {{ g.title | lower }}" data-tip="{{ settingsCopy.footnote(id) }}" data-tip-touch>{% inlineSvg "info" %}</button>
+{%- endif %}
     </div>
 {%- endif %}
     <div class="glist__rows">
@@ -139,7 +142,7 @@
 {% macro endgroup(id, o = {}) -%}
 {%- set g = settingsCopy.groups[id] if id else null -%}
     </div>
-{%- set note = settingsCopy.footnote(id) if (g and g.beside) else "" -%}
+{%- set note = settingsCopy.footnote(id) if (g and g.beside and g.beside != "tip") else "" -%}
 {%- if note %}
     <p class="glist__footnote settings-group__note" id="{{ o.noteId if o.noteId else id ~ "-note" }}">{{ note | safe }}</p>
 {%- endif %}

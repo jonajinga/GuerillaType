@@ -13,13 +13,13 @@
     {# Generated from SOUND_THEMES in engine/sounds.js (src/_data/soundThemes.js). #}
     {% call row.select("pref-soundTheme", { describedby: "pref-soundTheme-credit-text" }) %}
           {% for s in soundThemes %}{% if s.kind == "off" or s.kind == "keyboard" %}
-          <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
+          <option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>
           {% endif %}{% endfor %}
           <optgroup label="Made in your browser">
-            {% for s in soundThemes %}{% if s.kind == "synth" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
+            {% for s in soundThemes %}{% if s.kind == "synth" %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endif %}{% endfor %}
           </optgroup>
           <optgroup label="Recorded">
-            {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endif %}{% endfor %}
+            {% for s in soundThemes %}{% if s.kind == "recorded" %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endif %}{% endfor %}
           </optgroup>
     {% endcall %}
     {# The credit for the recorded set that is chosen, one line ("Sound by
@@ -33,7 +33,7 @@
     </div>
     {% call row.select("pref-errorSound") %}
           {% for s in errorSounds %}
-          <option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>
+          <option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>
           {% endfor %}
     {% endcall %}
     {#- The quieter sound as a key comes up, with Your keyboard only
@@ -53,7 +53,7 @@
     {% call row.select("pref-bgSound", { describedby: "bg-now" }) %}
           <option value="off">{{ settingsCopy.choice("pref-bgSound", "off") | safe }}</option>
           <optgroup label="Made in your browser">
-            {% for s in bgSounds.noise %}<option value="{{ s.id }}">{{ s.name }}: {{ s.note }}</option>{% endfor %}
+            {% for s in bgSounds.noise %}<option value="{{ s.id }}" title="{{ s.name }}: {{ s.note }}">{{ s.name }}</option>{% endfor %}
           </optgroup>
           {%- if bgSounds.loops.length %}
           <optgroup label="Recorded">
