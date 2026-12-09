@@ -221,7 +221,8 @@ const strip = ({ id, ...e }) => e;
     moved += r.layout.things.filter((e) => cat.defaults[step][e.id] && !same(strip(e), cat.defaults[step][e.id])).length;
     if (r.layout.things.length !== ids.size) lost.push(`${step}: one placed twice`);
   }
-  chk(lost.length <= 2, "a room of one thing in every place keeps them all, each placed once (a crowded tent may send one to the Cache)", `${sets} rooms, ${moved} moved off their defaults to a free spot, lost: ${lost.join(", ") || "none"}`);
+  /* from the Hut up every room keeps them all; the tent is too small for one of everything with each pet's bed at its true size */
+  chk(lost.every((l) => /^1 /.test(l)) && lost.length <= 6, "a room of one thing in every place keeps them all, each placed once (a crowded tent may send a few to the Cache)", `${sets} rooms, ${moved} moved off their defaults to a free spot, lost: ${lost.join(", ") || "none"}`);
   const step = 5, places = placesAt(0), owned = [...Object.values(places), "floor-hammock", "desk-radio"];
   const a = L.readLayout(null, { cat, step, owned, places });
   chk(a.cache.includes("floor-hammock") && a.cache.includes("desk-radio") && !a.cache.includes(places.floor) && !a.cache.includes("hero-desk"), "what a person owns and has not placed is in the Cache; the room's own things never are", a.cache.join(" "));

@@ -271,14 +271,15 @@ export async function bake(dir) {
   const { defaultsOf, settleDefaults } = await import("./lib/world-defaults.mjs");
   /* the pets: drawn by the page from the person's own looks (the art's pet and home, quarters/iso/pets.js), so the catalog
      holds only where one stands, a square unit of floor as the house gives it (house.js ghostFloor), and no baked file */
-  /* Its floor is the largest home the animal may have (pets.js draws the home the person chose at the spot's corner): with a
-     square unit for every pet, the dog's bed, 1.3 wide, lay over the squares beside it. The home is drawn the same at every
-     facing, so a pet does not turn (turns: false). */
+  /* Its floor is the animal's own first home, the one it has until the person chooses another (pets.js lookOf): with a
+     square unit for every pet, the dog's cushion, 1.3 wide, lay over the squares beside it. pets.js draws a home centered on
+     the floor (fit), so a larger home chosen overhangs evenly by a little. The home is drawn the same at every facing, so a
+     pet does not turn (turns: false). */
   const { HOME_OF } = await A("iso/pets.js"), { PLACES: HOMES } = await A("iso/art/pets/homes.js");
   const { PET_ANIMALS } = await import(new URL("../src/assets/js/engine/pet-catalog.js", import.meta.url).href);
   for (const t of Q.THINGS.filter((x) => x.kind === "pet")) {
     const a = PET_ANIMALS.find((p) => `animal-${p.id}` === t.id), homes = (a ? a.homes : []).map((h) => HOMES[HOME_OF[h]]).filter(Boolean);
-    const w = Math.max(1, ...homes.map((h) => h.w)), d = Math.max(1, ...homes.map((h) => h.d)), r3 = (v) => Math.round(v * 1000) / 1000;
+    const w = Math.max(1, homes.length ? homes[0].w : 1), d = Math.max(1, homes.length ? homes[0].d : 1), r3 = (v) => Math.round(v * 1000) / 1000;
     things[t.id] = { name: t.name, w: r3(w), d: r3(d), h: 0.6, on: "floor", size: G.footprint({ w, d }, 0), page: true, turns: false };
   }
   /* the drawings of a person's practice laid on a wall (house.js onWall2D): the picture, the month's calendar, the mission
