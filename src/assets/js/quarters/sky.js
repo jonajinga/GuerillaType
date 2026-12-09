@@ -183,12 +183,16 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     const dark = MATS.length && (() => { const p = cs.getPropertyValue("--vb-paper").trim(); return /^#/.test(p) && hx(p).reduce((a, v) => a + v, 0) < 300; })();
     const k = amount * (dark ? 0.6 : 1);
     const base = (n) => cs.getPropertyValue(`--${n}`).trim();
-    for (const n of MATS) {
+    /* Every color is read first and written after: a write to the drawing between two reads makes the browser work out the
+       styles again for each read, and in the full-window page (pages/world.css) the view sits in a size container, so each of
+       those is a style and layout pass over the whole drawing. The view's own values do not change with the drawing's. */
+    const out = MATS.map((n) => {
       let v = extra[n] ? extra[n](base) : base(n);
-      if (!/^#[0-9a-f]{6}$/i.test(v)) { svg.style.removeProperty(`--${n}`); continue; }
+      if (!/^#[0-9a-f]{6}$/i.test(v)) return [n, null];
       if (k > 0.004) v = mixHex(v, tint, k);
-      if (k > 0.004 || extra[n]) svg.style.setProperty(`--${n}`, v); else svg.style.removeProperty(`--${n}`);
-    }
+      return [n, k > 0.004 || extra[n] ? v : null];
+    });
+    for (const [n, v] of out) { if (v) svg.style.setProperty(`--${n}`, v); else svg.style.removeProperty(`--${n}`); }
   }
   /* Seasons outside: snow on the ground in winter, the leaves turned in
      autumn, from the theme's own snow and pumpkin. */
