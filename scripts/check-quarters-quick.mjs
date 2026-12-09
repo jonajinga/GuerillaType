@@ -34,8 +34,9 @@ const MARGIN = 0.25, CAST = 0.1;
 /* the most paths a picture may have: the worst measured on December 8, 2026 (a thing 294, a shell 559) and a fifth more */
 const CEILING = { thing: 353, shell: 671 };
 
-/* the bake's files: one for each thing and each kind's step, and the catalog (December 8, 2026: 181), with room to grow */
-const BAKED_MAX = 200;
+/* the bake's files: one for each thing and each kind's step, the catalog, and one for each place of the town (December 9,
+   2026: 182), with room for the outsides as buildings and the props they share (plans/world-town.md, section 2) */
+const BAKED_MAX = 300;
 /* the built site's files: under Cloudflare Pages' 20,000 a deployment, with a margin */
 const SITE_MAX = 19000;
 

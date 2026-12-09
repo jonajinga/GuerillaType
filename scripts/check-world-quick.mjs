@@ -1,0 +1,130 @@
+#!/usr/bin/env node
+/* A place of the town against its drawing, quickly (plans/world-town.md, section 6). Node only, a few seconds, no browser
+   and no build: it reads the place's baked file from the bake's cache (scripts/world-bake.mjs makes it when the art has
+   changed) and the place's module itself (src/assets/js/world/places/<id>.js). quarters-quick stays the quarters' own check.
+
+   For the place:
+     Floor        every square of the grid lies on the place's ground, and the grid is the one the module makes now
+     Doors        every door (a spot that goes to a place) stands on a free square that the walker reaches from the first
+                  door, goes to a place the town has, and one leads out of this place
+     Spots        every spot has a name, a free square to stand on, and a way to it from the first door (world/path.js, the
+                  search tap-to-walk uses)
+     Names        no two spots, and no two named fixtures, share a name: Look around says each once
+     Footprints   no fixture's picture reaches past the box of its footprint by more than MARGIN and a tenth of its height
+                  (its cast shadow); a tree or a bush, drawn by the outsides' own code, by its canopy's reach
+     Ceilings     the place's paths at most PATHS, and its file at most FILE_KB compressed
+
+   Usage: node scripts/check-world-quick.mjs [--place=green] [--report]   (npm run world-quick -- --place=green)
+          --report prints each measure's worst, to set the ceilings from. */
+
+import { readFileSync, existsSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { join } from "node:path";
+import { registerArt } from "./lib/world-node.mjs";
+import { ensureBaked, PLACE_IDS } from "./world-bake.mjs";
+
+const arg = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : null; };
+const REPORT = process.argv.includes("--report");
+/* how far a fixture's picture may reach past its footprint's box: an outline and a soft edge, and its cast shadow (a tenth of
+   its height); a tree's or a bush's canopy reaches out about half its height, and its shadow with it */
+const MARGIN = 0.25, CAST = 0.1, CANOPY = 0.62;
+/* the most paths a place may have, its ground and fixtures by day and lit: the green measured 4,258 on December 9, 2026, and a fifth more */
+const PATHS = { green: 5100 };
+/* a place's file, compressed (plans/world-town.md, section 2) */
+const FILE_KB = 200;
+/* the places a door may go to: the town's places, and the pages that stand for them until they are built */
+const PLACES = new Set(["quarters", "green", "depot", "central", "cache", "trading-post"]);
+
+let pass = 0, fail = 0;
+const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, REPORT ? 4000 : 400) : ""}`); if (ok) pass++; else fail++; };
+
+const t0 = Date.now();
+const ids = arg("place") ? [arg("place")] : PLACE_IDS;
+for (const id of ids) if (!PLACE_IDS.includes(id)) { console.log(`world-quick: no place ${id}. Places: ${PLACE_IDS.join(", ")}`); process.exit(2); }
+const { dir, how } = await ensureBaked();
+await registerArt();
+const G = await import("../src/assets/js/world/grid.js");
+const { walkable } = await import("../src/assets/js/world/walker.js");
+const { squaresOf, wayTo } = await import("../src/assets/js/world/path.js");
+const { P } = await import("../src/assets/js/quarters/iso/art/kit.js");
+console.log(`(the bake ${how}, in ${Date.now() - t0} ms)`);
+
+/* the paths of a packed picture, counted from its stream (src/assets/js/world/paint.js says the format) */
+function pathsOf(p) {
+  const o = p.o;
+  let i = 0, n = 0;
+  const subs = () => { const c = o[i++]; n += c; for (let s = 0; s < c; s++) { const h = o[i++]; if (h >= 0) i += 2 * (h >> 1); } };
+  while (i < o.length) {
+    const op = o[i++];
+    if (op <= 2) continue;
+    if (op === 3) { i += 3; subs(); } else if (op === 4 || op === 6) { i += 1; subs(); } else if (op === 5) { i += 2; subs(); } else if (op === 7) { i += 4; const nd = o[i++]; i += nd; subs(); } else throw new Error(`unknown op ${op}`);
+  }
+  return n;
+}
+
+for (const id of ids) {
+  console.log(`\n${id}`);
+  const file = join(dir, "places", `${id}.txt`);
+  if (!existsSync(file)) { chk(false, "the place is baked", file); continue; }
+  const raw = readFileSync(file), data = JSON.parse(raw.toString("utf8"));
+  const M = await import(new URL(`../src/assets/js/world/places/${id}.js`, import.meta.url).href);
+  const grid = data.grid, [W, D] = data.size;
+
+  /* ---- the floor ---- */
+  const off = [];
+  for (const r of grid.rooms) for (let j = 0; j < r.ny; j++) for (let i = 0; i < r.nx; i++) {
+    const [x, y] = G.centerOf(r, i, j);
+    if (x < 0 || y < 0 || x > W || y > D) off.push(`${r.id}:${i},${j}`);
+  }
+  chk(off.length === 0, "every square lies on the place's ground", off.length ? `${off.length} do not: ${off.slice(0, 6).join(" ")}` : `${grid.rooms.reduce((n, r) => n + r.nx * r.ny, 0)} squares in ${grid.rooms.length} room${grid.rooms.length === 1 ? "" : "s"}`);
+  const day = M.build({ night: false });
+  const blocks = day.fixtures.flatMap((f) => (f.block || []).map(([a, b, c, d]) => [a, b, 0, c, d, 0.9]));
+  if (M.LOT) blocks.push([M.LOT.x0, M.LOT.y0, 0, M.LOT.x1, M.LOT.y1, 0.9]);
+  const now = G.gridOf({ step: 0, rooms: M.ROOMS, openings: [], blocks, tent: true });
+  chk(JSON.stringify(now) === JSON.stringify(grid), "the baked grid is the grid the place's module makes now");
+
+  /* ---- the doors and the spots ---- */
+  const free = walkable(grid, null), map = squaresOf(grid, free), spots = data.spots || [];
+  const doors = spots.filter((s) => s.action && s.action.go);
+  const first = doors[0];
+  const reach = (s) => !!(first && (s === first || wayTo(map, first.at, s.at)));
+  const badDoors = doors.filter((d) => !free(d.at[0], d.at[1]) || !reach(d) || !PLACES.has(d.action.go)).map((d) => d.id);
+  chk(doors.length > 0 && !badDoors.length && doors.some((d) => d.action.go !== id), "every door stands on a free square reached from the first, goes to a place of the town, and one leads out", badDoors.join(", ") || `${doors.length} doors: ${doors.map((d) => `${d.id} to ${d.action.go}`).join(", ")}`);
+  const badSpots = spots.filter((s) => !s.name || !s.action || !s.square || s.square[0] == null || !free(s.at[0], s.at[1]) || !reach(s)).map((s) => s.id || "(no id)");
+  chk(spots.length > 0 && !badSpots.length, "every spot has a name, an action, a free square to stand on, and a way from the first door", badSpots.join(", ") || `${spots.length} spots`);
+  const names = [...spots.map((s) => s.name), ...new Set(data.walls.filter((w) => w.name).map((w) => `${w.name}|${w.only || ""}`))].map((n) => n.split("|")[0]);
+  const spotNames = spots.map((s) => s.name.toLowerCase()), dupSpots = spotNames.filter((n, i) => spotNames.indexOf(n) !== i);
+  /* a fixture shown in one variant at a time (the stall open or shut) may share its name with the other */
+  const fixNames = data.walls.filter((w) => w.name).map((w) => [w.name.toLowerCase(), w.only || ""]);
+  const dupFix = fixNames.filter(([n, v], i) => fixNames.findIndex(([m, u]) => m === n && (u === v || !u || !v)) !== i).map(([n]) => n);
+  chk(!dupSpots.length && !dupFix.length, "names are unique within the place", [...dupSpots, ...dupFix].join(", ") || `${names.length} names`);
+
+  /* ---- footprints ---- */
+  const S = 32, origin = { W, D, ox: 0, oy: 0 };
+  const over = [];
+  let worst = -Infinity, worstId = "";
+  for (const w of data.walls) for (const p of [w.p, w.on].filter(Boolean)) {
+    const [x0, y0, z0, x1, y1, z1] = w.bb, h = z1 - Math.min(0, z0);
+    const drawn = day.fixtures.find((f) => f.id === w.id), tree = !!(drawn && drawn.sprite);
+    const reachOut = tree ? CANOPY * h + MARGIN : MARGIN + CAST * h;
+    const xs = [], ys = [];
+    for (const x of [x0 - reachOut, x1 + reachOut]) for (const y of [y0 - reachOut, y1 + reachOut]) for (const z of [Math.min(0, z0), z1]) { const q = P(x, y, z, 0, S, origin); xs.push(q[0]); ys.push(q[1]); }
+    const ax = p.a[0] / 10, ay = p.a[1] / 10, b = p.b.map((v) => v / 10);
+    const pb = [b[0] + ax, b[1] + ay, b[2] + ax, b[3] + ay], box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+    const most = Math.max(box[0] - pb[0], box[1] - pb[1], pb[2] - box[2], pb[3] - box[3]) / S;
+    if (most > worst) { worst = most; worstId = w.id; }
+    if (most > 0.02) over.push(`${w.id} by ${most.toFixed(2)}`);
+  }
+  chk(over.length === 0, "no fixture is drawn off its footprint", over.length ? `${over.length}: ${over.slice(0, REPORT ? 99 : 8).join("; ")}` : `${data.walls.length} fixtures, the nearest to its limit within ${(-worst).toFixed(2)} units (${worstId})`);
+
+  /* ---- ceilings ---- */
+  let paths = pathsOf(data.shell) + (data.shellOn ? pathsOf(data.shellOn) : 0);
+  for (const w of data.walls) paths += pathsOf(w.p) + (w.on ? pathsOf(w.on) : 0);
+  const ceiling = PATHS[id] ?? 3000;
+  chk(paths <= ceiling, `the place has at most ${ceiling.toLocaleString("en-US")} paths`, `${paths.toLocaleString("en-US")} paths`);
+  const kb = gzipSync(raw, { level: 9 }).length / 1024;
+  chk(kb <= FILE_KB, `its file is at most ${FILE_KB} KB compressed`, `${kb.toFixed(1)} KB (${(raw.length / 1024).toFixed(0)} KB raw)`);
+}
+
+console.log(`\n${pass} passed, ${fail} failed  (${Date.now() - t0} ms)`);
+process.exit(fail ? 1 : 0);

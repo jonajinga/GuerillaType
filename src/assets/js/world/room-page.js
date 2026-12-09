@@ -26,11 +26,13 @@
                               the ids in the room (a visit's room in words)
      cover, maxS              draw for a window (scene.js framing): the canvas is the host's box, the place fills it and is
                               followed wherever it is larger; a smaller place sits in the middle on the floor's color
+     onExit                   the way out: standing in the doorway that leads outside, Enter calls it (the page goes out to the
+                              green, plans/world-town.md, phase 3b)
 
    Written fresh for the site. */
 
 import { openScene, fetchBaked, framing } from "./scene.js";
-import { occupancy } from "./grid.js";
+import { occupancy, doorAt } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf } from "./layout.js";
 import { makePictures, leftOut } from "./pictures.js";
@@ -283,6 +285,8 @@ export async function mountRoom(host, o0) {
     }
   }
 
+  /* the doorway that leads outside, when the gorilla stands in it and the page has somewhere to go */
+  const atWayOut = () => { if (!o.onExit || !st.w) return false; const d = doorAt(cat.grids[o.step], st.w.x, st.w.y); return !!(d && d.sides.some((x) => !x.room)); };
   /* ---- words ---- */
   const say = (t) => { if (t) { live.textContent = ""; live.textContent = t; if (o.caption) o.caption(t); } };
   function lookAround() {
@@ -293,6 +297,8 @@ export async function mountRoom(host, o0) {
     const room = st.scene.walkerRoom(), rn = room ? st.scene.roomName(room) : "";
     let words = "";
     if (st.carry) return;
+    if (atWayOut()) words = "The door out. Enter goes out to the green.";
+    else
     if (b.length) words = `Beside the ${nameOf(b[st.pick])}${b.length > 1 ? `, and ${b.length - 1} more` : ""}.`;
     else if (rn) words = `In the ${rn.toLowerCase()}.`;
     if (words !== st.said) { st.said = words; say(words); }
@@ -412,6 +418,7 @@ export async function mountRoom(host, o0) {
     else if (k === "n" && !st.carry && st.beside.length > 1) { e.preventDefault(); st.pick = (st.pick + 1) % st.beside.length; st.said = ""; lookAround(); }
     else if (k === "r" && st.carry) { e.preventDefault(); turnCarried(); }
     else if (k === "enter" && st.carry) { e.preventDefault(); setDown(); }
+    else if (k === "enter" && atWayOut()) { e.preventDefault(); o.onExit(); }
   });
   function moved() {
     st.scene.moveWalker(st.w.x, st.w.y);

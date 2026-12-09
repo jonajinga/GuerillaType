@@ -1,0 +1,79 @@
+---js
+{
+  layout: "layouts/world.njk",
+  title: "The green",
+  description: "The green of GuerillaTown: your quarters' lot, the Supply Depot, Guerilla Central, the Cache and the Trading Post, a walk apart.",
+  pageSlug: "town",
+  permalink: "/town/",
+  noindex: true,
+  eleventyExcludeFromCollections: true,
+  hideBreadcrumbs: true,
+  hidePageHeader: true,
+}
+---
+{#- The green (plans/world-town.md, phase 3b; sections 2, 6 and 9): the
+    first place of GuerillaTown outside your quarters, on the world
+    layout. The stage is the whole window; its controls float over it:
+    Leave, the coins, Places and More, and on a touch screen one button
+    for what stands beside the gorilla. pages/town-page.js draws the
+    place from its baked file (places/green.txt, scripts/world-bake.mjs)
+    with world/place-page.js. -#}
+<div class="quarters-page town-page" data-town>
+  <h1 class="visually-hidden" id="town-title" tabindex="-1">The green</h1>
+  <a class="btn btn--small qbar__leave" href="/menu/you/" data-town-leave>{% inlineSvg "chevron-left" %}<span>Leave</span></a>
+  <div class="qscene" id="stage" tabindex="-1">
+    <div class="qscene__stage qart" data-town-stage></div>
+  </div>
+  <div class="qbar" data-town-bar>
+    <div class="qbar__top">
+      <div class="menu-anchor qbar__more">
+        <button type="button" class="btn btn--small" id="town-places-btn" aria-expanded="false" aria-controls="town-places" aria-haspopup="true">{% inlineSvg "map-pin" %}<span>Places</span></button>
+        <div class="more-menu qmenu" id="town-places" role="group" aria-label="Places" hidden data-town-places>
+          <button type="button" class="more-menu__item" data-place="quarters">Your quarters</button>
+          <button type="button" class="more-menu__item" data-place="green">The green</button>
+          <button type="button" class="more-menu__item" data-place="depot">Supply Depot</button>
+          <button type="button" class="more-menu__item" data-place="central">Guerilla Central</button>
+          <button type="button" class="more-menu__item" data-place="cache">The Cache</button>
+          <button type="button" class="more-menu__item" data-place="trading-post">Trading Post</button>
+        </div>
+      </div>
+      <div class="menu-anchor qbar__more">
+        <button type="button" class="btn btn--small" id="town-more" aria-expanded="false" aria-controls="town-more-menu" aria-haspopup="true">{% inlineSvg "ellipsis" %}<span>More</span></button>
+        <div class="more-menu qmenu" id="town-more-menu" role="group" aria-label="More" hidden>
+          <button type="button" class="more-menu__item" data-town-look>Look around</button>
+          <button type="button" class="more-menu__item" data-opens="town-help" aria-haspopup="dialog">How the green works</button>
+          <button type="button" class="more-menu__item" data-town-fullscreen hidden>Full screen</button>
+        </div>
+        <div class="more-menu qmenu qmenu--pick" id="town-look" role="group" aria-label="Look around" hidden data-town-pick></div>
+      </div>
+    </div>
+    <div class="qbar__info">
+      <p class="qscene__step qbar__step">The green</p>
+      <p class="qbar__coins"><span data-town-balance>0 GuerillaCoin</span></p>
+    </div>
+    <div class="qbar__foot">
+      <button type="button" class="btn btn--small town-act" data-town-act hidden></button>
+      <p class="qcaption" data-town-caption aria-hidden="true"></p>
+    </div>
+  </div>
+  <p class="visually-hidden" id="town-status" role="status" aria-live="polite"></p>
+  <noscript><p class="lib-empty">The green needs JavaScript: it is drawn in your browser.</p></noscript>
+  {#- The stall's words, true in this build alone: with accounts it opens
+      the Trading Post; without, it is shuttered, and its sign says why. -#}
+  {%- if site.accounts.enabled %}
+  <template data-town-stall="open"></template>
+  {%- else %}
+  <template data-town-stall="shut">Trading Post. Trading needs an account, which this site does not offer.</template>
+  {%- endif %}
+  {%- set townHelp = [
+    ["Walking", "Arrow keys or WASD walk, and up is north. On a touch screen, press where to go."],
+    ["Doors", "Stand at a door and press Enter, or press the building itself. Each door opens its page."],
+    ["Places", "Places lists every place. Choose one to go there."],
+    ["Look around", "L, or Look around in More, lists what stands on the green and walks you to it."]
+  ] %}
+  {%- if site.accounts.enabled %}{% set townHelp = townHelp.concat([["The stall", "The Trading Post's stall opens the Trading Post."]]) %}{% else %}{% set townHelp = townHelp.concat([["The stall", "The Trading Post's stall is shuttered: trading needs an account, which this site does not offer."]]) %}{% endif %}
+  {%- set townHelp = townHelp.concat([["Kept here", "Where you last stood is kept in this browser, and the green opens there."]]) %}
+  {% import "partials/you/macros.njk" as you %}
+  {{ you.help("town-help", "How the green works", townHelp, "town-about", "guerillacoin") }}
+</div>
+<script type="module" src="/assets/js/pages/town-page.js?v={{ cssVersion }}"></script>

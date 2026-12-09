@@ -9,6 +9,8 @@
      4 shade:   paint, paths
      5 line:    stroke, rank (0 inner, 1 fine), paths
      6 streak:  paint, paths (a shine or a glint, shown only at S = 40 or more, as the kit draws it)
+     7 drawn:   fill (-2 none), stroke (-2 none), the stroke's width, opacity in hundredths, a count of dashes and each, paths:
+                a path as an SVG drawing has it (the outsides' trees and bushes), its widths in drawing units
    paths: a count, then for each a head (n << 1 | closed, or -1 - k for the k-th of d, a path with arcs) and n points as steps
    from the last point. A paint or a stroke is an index into the file's table of tokens: var(--name) or url(#id), never a
    color, so one list serves every theme and every time of day. g holds the list's gradients: [id, token, x1, y1, x2, y2].
@@ -52,6 +54,11 @@ export function decode(p, tokens, { k = 1, weights, ns = "" } = {}) {
     }
     if (c === 4 || c === 6) { const e = { kind: "s", fill: tokens[o[i++]], streak: c === 6 }; e.subs = subs(); out.push(e); continue; }
     if (c === 5) { const e = { kind: "l", stroke: tokens[o[i++]], fine: o[i++] === 1 }; e.subs = subs(); out.push(e); continue; }
+    if (c === 7) {
+      const f = o[i++], st = o[i++], e = { kind: "p", fill: f < 0 ? null : tokens[f], stroke: st < 0 ? null : tokens[st], sw: o[i++] / 10, op: o[i++] / 100 };
+      const nd = o[i++]; e.dash = nd ? o.slice(i, i + nd).map((v) => v / 10) : null; i += nd;
+      e.subs = subs(); out.push(e); continue;
+    }
     throw new Error(`world paint: unknown operation ${c} at ${i - 1}`);
   }
   const grads = new Map((p.g || []).map(([id, t, x1, y1, x2, y2]) => [id, { color: tokens[t], x1: x1 / 10, y1: y1 / 10, x2: x2 / 10, y2: y2 / 10 }]));
@@ -173,7 +180,7 @@ export function paint(b, { color, dpr = 1, into = null, ring = 2, streaks = fals
     for (let j = i + 1; j < b.out.length && depth[j] >= g; j++) {
       const f = b.out[j];
       if (f.kind === "close" && depth[j] === g) break;
-      if (f.kind === "open" || f.kind === "close" || !shown(f) || f.streak) continue;
+      if (f.kind === "open" || f.kind === "close" || f.kind === "p" || !shown(f) || f.streak) continue;
       const grow = 2 * ring * W.ring * (depth[j] - g + 1);
       if (f.kind === "l") { list.push([f, false, (f.fine ? W.fine : W.inner) + grow]); continue; }
       const st = f.kind === "f" ? (f.stroke === null ? "line" : f.stroke) : "none";
@@ -224,6 +231,12 @@ export function paint(b, { color, dpr = 1, into = null, ring = 2, streaks = fals
       const st = e.stroke === null ? line : e.stroke;
       if (st !== "none") { x.strokeStyle = e.stroke === null ? line : paintOf(st, x); x.lineWidth = W.inner / k; x.stroke(p); }
     } else if (e.kind === "s") { x.fillStyle = paintOf(e.fill, x, e); x.fill(p); }
+    else if (e.kind === "p") {
+      if (e.op < 1) x.globalAlpha = e.op;
+      if (e.fill) { x.fillStyle = paintOf(e.fill, x); x.fill(p); }
+      if (e.stroke) { x.strokeStyle = paintOf(e.stroke, x); x.lineWidth = e.sw; x.lineCap = "round"; if (e.dash) x.setLineDash(e.dash); x.stroke(p); if (e.dash) x.setLineDash([]); x.lineCap = "butt"; }
+      x.globalAlpha = 1;
+    }
     else { x.strokeStyle = paintOf(e.stroke, x); x.lineWidth = (e.fine ? W.fine : W.inner) / k; x.stroke(p); }
   }
   return target;

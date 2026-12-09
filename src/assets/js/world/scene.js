@@ -20,7 +20,8 @@ import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./p
 import { SQ, squareAt, roomOf } from "./grid.js";
 import { spotOf } from "./layout.js";
 import { order, rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
-import { project, unproject, houseFrame, roomFrames, originOf } from "../quarters/iso/camera.js";
+import { quartersPlace } from "./place.js";
+import { project, houseFrame, roomFrames } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
 import { makeGorilla, createGait, stepGait, restGait, sitGait } from "./gorilla.js";
 
@@ -32,7 +33,7 @@ const now = () => performance.now();
 const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r; });
 const getJson = (url) => get(url).then((r) => r.json());
 /* a baked thing or shell: four lines, one for each view; only the view shown is parsed, when it is first needed */
-const getViews = (url) => get(url).then((r) => r.text()).then((text) => {
+export const getViews = (url) => get(url).then((r) => r.text()).then((text) => {
   const lines = text.split("\n"), parsed = [];
   return { view: (v) => parsed[v] || (parsed[v] = JSON.parse(lines[v])) };
 });
@@ -81,8 +82,17 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      cover, maxS      the window's way (see framing): the canvas is the box, and the place fills it, never stretched past maxS
      early            what fetchBaked returned, when the page asked early
      pictures         for a thing the bake cannot hold (catalog things marked page: the pet, drawn from the person's own
-                      looks): (item, { view, S, mode, grid }) => a promise of { svg, left, top } or null, the picture as
-                      standalone SVG at this scale, with its corner in the projection's points */
+                      looks): (item, { view, S, dpr, mode, grid, time }) => a promise of { svg, left, top }, or of
+                      { canvas, left, top } (drawn at S and dpr already), or null: the picture at this scale, with its corner
+                      in the projection's points
+     place            the place shown (place.js): its grid, camera and views. Without one, the quarters at step
+     placeFile        a place's baked file (getViews of places/<id>.txt), which the scene paints in place of a shell
+     vars             (mode, time) => { token: value }: the colors of a place outdoors at that hour and season, set over the
+                      theme's (the outsides' own, quarters/iso/art/outside/scene/lib.js tokens); the room's tones then do not sink
+     only             a Set of the variants of a place's fixtures to show (a fixture marked only: "shut" shows when the set
+                      has "shut"); a fixture with no mark always shows
+     extras           items the page draws and the layout does not hold: [{ key, id, x, y, z, bb }] (an outside on its lot,
+                      a sign's words), each drawn by pictures and laid in depth with the rest */
 
 /* The backing store of a canvas is at most BACKING_PIXELS (plans/world-town.md, "Drawing speed": with the backdrop, up to two and a
    quarter times as many, and the sheets of pictures, a scene stays within 96 MB). A canvas is made smaller than that by
@@ -118,20 +128,22 @@ function geometry(frame, box, { cover, rf0 }) {
    at most maxS (pixels a unit; S_MAX when not given); a place smaller than the box is centered in it, never stretched, and the
    canvas is the box. The camera follows the walker wherever the place is larger than the box, at any width. scale fixes S (for
    a resize). dpr is the canvas's device pixels in a CSS pixel; by default backingRatio of the canvas. */
-export function framing({ grid, step, view, box, camera, walker, dpr = null, cover = false, maxS = S_MAX, scale = null }) {
+export function framing({ grid, step, view, box, camera, walker, dpr = null, cover = false, maxS = S_MAX, scale = null, place = null }) {
+  /* the place's camera: its frame and its rooms' frames, and where a point falls; the quarters' by its step when none is given */
+  const pl = place || { frame: (v, s) => houseFrame(step, v, s), roomFrames: (v, s, a) => roomFrames(step, v, s, a), project: (v, s) => project(step, v, s) };
   const wpos = walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
-  const camRoom = !camera || camera === "house" ? null : camera === "room" ? (squareAt(grid, wpos.x, wpos.y) || { room: grid.rooms[0].id }).room : camera;
-  const f0 = houseFrame(step, view, BAKE_S);
+  const camRoom = !camera || camera === "house" || !pl.roomFrames ? null : camera === "room" ? (squareAt(grid, wpos.x, wpos.y) || { room: grid.rooms[0].id }).room : camera;
+  const f0 = pl.frame(view, BAKE_S);
   let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
-  const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
+  const rf0 = camRoom && pl.roomFrames(view, BAKE_S, box[0] / box[1])[camRoom];
   if (cover) { const tg = rf0 || f0; fit = Math.min(Math.max(box[0] / tg[2], box[1] / tg[3]), (maxS || S_MAX) / BAKE_S); } else if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
-  const S = scale || Math.round(BAKE_S * fit * 100) / 100, frame = houseFrame(step, view, S);
+  const S = scale || Math.round(BAKE_S * fit * 100) / 100, frame = pl.frame(view, S);
   const { vw, vh, camMin, camMax } = geometry(frame, box, { cover, rf0 });
   const ratio = dpr == null ? backingRatio([vw, vh]) : dpr;
   const cam = [camMin[0], camMin[1]];
   const clampCam = (x, y) => [Math.max(camMin[0], Math.min(camMax[0], Math.round(x * ratio) / ratio)), Math.max(camMin[1], Math.min(camMax[1], Math.round(y * ratio) / ratio))];
-  const pj = project(step, view, S);
-  if (rf0) { const rf = roomFrames(step, view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
+  const pj = pl.project(view, S);
+  if (rf0) { const rf = pl.roomFrames(view, S, box[0] / box[1])[camRoom]; [cam[0], cam[1]] = clampCam(rf[0] - frame[0] + (rf[2] - vw) / 2, rf[1] - frame[1] + (rf[3] - vh) / 2); }
   else if (cover) { const p = pj(wpos.x, wpos.y, 0.6); [cam[0], cam[1]] = clampCam(p[0] - frame[0] - vw / 2, p[1] - frame[1] - vh / 2); }
   const follows = cover ? camMax[0] > camMin[0] || camMax[1] > camMin[1] : !!rf0;
   return { rf0, S, frame, vw, vh, cam, camMin, camMax, dpr: ratio, follows, cover, at: (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0] - cam[0], p[1] - frame[1] - cam[1]]; } };
@@ -146,17 +158,17 @@ export async function openScene(o) {
   const cat = await (early0 ? early0.catalog : (o.catalog || getJson(`${base}catalog.json`)));
   const baked = (id) => cat.things[id] && !cat.things[id].page;
   const ids = [...new Set(layout.map((e) => e.id))].filter(baked);
-  const early = early0 || fetchBaked(base, { kind, step, ids, catalog: cat });
+  const early = early0 || (o.placeFile ? { catalog: cat, shell: Promise.resolve(o.placeFile), things: new Map(ids.map((id) => [id, getViews(`${base}things/${id}.txt`)])), gorilla: getJson(`${base}gorilla.json`) } : fetchBaked(base, { kind, step, ids, catalog: cat }));
   t.catalog = now() - t.start;
-  const grid = cat.grids[step], { W, D } = originOf(step);
+  const where = o.place || quartersPlace(cat, step), grid = where.grid, { W, D } = where.origin;
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
   const cover = !!o.cover, maxS = o.maxS || S_MAX, cameraOpt = o.camera;
-  const fr = framing({ grid, step, view, box, camera: cameraOpt, walker: wpos, dpr: o.dpr ?? null, cover, maxS, scale: o.scale || null });
+  const fr = framing({ grid, step, view, box, camera: cameraOpt, walker: wpos, dpr: o.dpr ?? null, cover, maxS, scale: o.scale || null, place: where });
   const { rf0, S, frame } = fr, k = S / BAKE_S, cam = fr.cam.slice();
   /* the part shown, which resize() changes; dpr is the pictures' device pixels in a CSS pixel and cr the canvas's (the same until a resize) */
   let vw = fr.vw, vh = fr.vh, camMin = fr.camMin, camMax = fr.camMax, follows = fr.follows, cr = fr.dpr;
   const dpr = fr.dpr;
-  const pj = project(step, view, S), unpj = unproject(step, view, S);
+  const pj = where.project(view, S), unpj = where.unproject(view, S);
   const at = (x, y, z = 0) => { const p = pj(x, y, z); return [p[0] - frame[0], p[1] - frame[1]]; };
   const streaks = S >= STREAK_S;
   const clampCam = (x, y) => [Math.max(camMin[0], Math.min(camMax[0], Math.round(x * cr) / cr)), Math.max(camMin[1], Math.min(camMax[1], Math.round(y * cr) / cr))];
@@ -174,8 +186,8 @@ export async function openScene(o) {
   let cs = null, colorCache = new Map(), sinkT = 0;
   function setTokens() {
     const tn = timeName(time), sky = skyAt(dateOf(time));
-    sinkT = mode === "dark" ? 0 : tn === "night" ? 1 : tn === "dusk" ? 0.5 : 0;
-    const sink = sinkT ? cat.roomTokens.map((n) => `--${n}:${mixTone(cat.tones.light[n], cat.tones.dark[n], sinkT)}`).join(";") : "";
+    sinkT = o.vars || mode === "dark" ? 0 : tn === "night" ? 1 : tn === "dusk" ? 0.5 : 0;
+    const sink = o.vars ? Object.entries(o.vars(mode, tn) || {}).map(([n, v]) => `--${n}:${v}`).join(";") : sinkT ? cat.roomTokens.map((n) => `--${n}:${mixTone(cat.tones.light[n], cat.tones.dark[n], sinkT)}`).join(";") : "";
     const local = Object.entries(cat.vars[mode] || {}).map(([n, v]) => `--${n}:${v}`).join(";");
     tokens.setAttribute("style", [`--hs-sky-top:${sky.top};--hs-sky-bot:${sky.low}`, sink, local].filter(Boolean).join(";"));
     cs = getComputedStyle(tokens); colorCache = new Map(); clearGradients();
@@ -210,6 +222,7 @@ export async function openScene(o) {
       const spot = spotOf(cat, grid, e, deskE), room = e.desk ? deskE.room : e.room;
       out.push({ key: e.key ?? e.id, id: e.id, r: spot.r, room, x: spot.x, y: spot.y, z: spot.z, bb: spot.bb, under: !!th.under, page: !!th.page, state: !!th.state && !!o.pictures, sprite: null });
     }
+    for (const x of o.extras || []) out.push({ key: x.key, id: x.id, r: 0, room: (squareAt(grid, x.x, x.y) || {}).room || null, x: x.x, y: x.y, z: x.z || 0, bb: x.bb, under: !!x.under, page: true, state: false, extra: true, sprite: null });
     return out;
   };
   let items = itemsOf(layout);
@@ -288,6 +301,7 @@ export async function openScene(o) {
   const shellDx = () => (shell.b.vx - frame[0]) * dpr, shellDy = () => (shell.b.vy - frame[1]) * dpr;
   /* the floor's own color, for the ground around a place smaller than the window: the flooring's first fill, or the kit's floor */
   function groundOf() {
+    if (shell.ground) return color(shell.ground) || ground;
     for (const [code] of Object.values(shell.patterns || {})) for (const q of (shell.tiles || {})[code] || []) if (q.f && /--q-floor-/.test(q.f)) return tileColor(q.f) || ground;
     return color("var(--q-floor-floor)") || ground;
   }
@@ -445,12 +459,16 @@ export async function openScene(o) {
   const [shAll] = await Promise.all([early.shell, gorillaReady, ...firstIds.map(async (id) => loaded.set(id, await files.get(id)))]);
   const sh = shAll.view(view);
   t.fetched = now() - t.start;
-  shell = { ...sh, b: decode(sh.shell, sh.t, { k, weights: cat.weights, ns: "s:" }) };
+  /* a place's ground lit from dusk (the lamps' pools), where it has one */
+  const shellOf = () => ({ ...sh, b: decode(sh.shellOn && timeName(time) !== "day" ? sh.shellOn : sh.shell, sh.t, { k, weights: cat.weights, ns: "s:" }) });
+  shell = shellOf();
   paintShell();
-  walls = sh.walls.map((wl, n) => {
-    const b = decode(wl.p, sh.t, { k, weights: cat.weights, ns: "s:" });
+  /* a wall, or a place's fixture; a fixture with a lit drawing (on) shows it from dusk to dawn */
+  const wallsOf = () => sh.walls.filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).map((wl, n) => {
+    const b = decode(wl.on && timeName(time) !== "day" ? wl.on : wl.p, sh.t, { k, weights: cat.weights, ns: "s:" });
     return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite: { b, ox: 0, oy: 0, bmp: null }, sx: b.vx - frame[0], sy: b.vy - frame[1] };
   });
+  walls = wallsOf();
   const attach = (list) => { for (const it of list) if (!it.sprite && !it.page) it.sprite = picOf(it.id, it.r); };
   /* the pictures the page draws: made into bitmaps, kept by thing, facing and spot; null when there is none */
   const drawnPics = new Map();
@@ -465,8 +483,11 @@ export async function openScene(o) {
       if (sp === undefined) {
         sp = null;
         try {
-          const pic = await o.pictures(it, { view, S, mode, grid, time });
-          if (pic) {
+          const pic = await o.pictures(it, { view, S, dpr, mode, grid, time });
+          if (pic && pic.canvas) {
+            const [px, py] = pj(it.x, it.y, it.z), bmp = pic.canvas.transferToImageBitmap ? pic.canvas.transferToImageBitmap() : await createImageBitmap(pic.canvas);
+            sp = { bmp, src: [0, 0, bmp.width, bmp.height], ox: pic.left - px, oy: pic.top - py };
+          } else if (pic) {
             const img = new Image();
             img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(pic.svg.replace(/ width="[\d.]+" height="[\d.]+"/, (m) => m.replace(/[\d.]+/g, (v) => String(Math.round(Number(v) * dpr * 10) / 10))))}`;
             await img.decode();
@@ -535,7 +556,7 @@ export async function openScene(o) {
       if (mx < it.sx || my < it.sy || mx >= it.sx + w || my >= it.sy + h) continue;
       if (alphaAt(s, mx - it.sx, my - it.sy) > 120) { hit = it; break; }
     }
-    return { square: sq, thing: hit && !hit.wall && hit !== walker ? { key: hit.key, id: hit.id, room: hit.room } : null, walker: hit === walker, wall: !!(hit && hit.wall) };
+    return { square: sq, thing: hit && !hit.wall && hit !== walker ? { key: hit.key, id: hit.id, room: hit.room } : null, walker: hit === walker, wall: !!(hit && hit.wall), fixture: hit && hit.wall ? hit.id.slice(5) : null };
   }
 
   /* the bytes of the sheets held: each bitmap once (pictures, the walls', those the page drew, the gorilla's) */
@@ -572,7 +593,7 @@ export async function openScene(o) {
        other with no cover), or a much finer pixel ratio is wanted, it does nothing and answers false, and the page opens the scene
        again behind the picture it holds, as a refit does. */
     resize(nb) {
-      const ideal = framing({ grid, step, view, box: nb, camera: cameraOpt, walker: { x: walker.x, y: walker.y }, cover, maxS });
+      const ideal = framing({ grid, step, view, box: nb, camera: cameraOpt, walker: { x: walker.x, y: walker.y }, cover, maxS, place: where, scale: o.scale || null });
       if (!cover || Math.abs(ideal.S - S) > S / 7 || ideal.dpr - dpr > 0.25) return false;
       const g = geometry(frame, nb, { cover, rf0: ideal.rf0 }), cx = cam[0] + vw / 2, cy = cam[1] + vh / 2;
       vw = g.vw; vh = g.vh; camMin = g.camMin; camMax = g.camMax; follows = camMax[0] > camMin[0] || camMax[1] > camMin[1];
@@ -635,7 +656,10 @@ export async function openScene(o) {
       /* a light turned on or off by the clock takes its other picture */
       for (const it of items) if (!it.page && !it.state && cat.things[it.id] && cat.things[it.id].lit) { const e = picOf(it.id, it.r); if (e) { it.sprite = e; place(it); } }
       if (next.mode) await makeG();
+      if (sh.shellOn) shell = shellOf();
       paintShell();
+      /* a place's fixtures with a lit drawing take the one for the hour */
+      if (sh.walls.some((wl) => wl.on)) { for (const w of walls) if (w.sprite.bmp) w.sprite.bmp.close(); walls = wallsOf(); }
       const list = [...new Set([...pics.values(), ...walls.map((w) => w.sprite)])];
       paintSheet(list);
       for (const e of list) if (e.old) { e.old.close(); delete e.old; }
