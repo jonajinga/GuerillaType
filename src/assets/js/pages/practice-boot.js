@@ -433,10 +433,11 @@ import { wordEffectOf, wordEffectOnOf } from "../engine/word-effects.js";
 import { goalToday, mountGoalLine, typedTodayText } from "../engine/daily-goal.js";
 import { reviewStore } from "../dictionary-review.js";
 import { missionRowsHtml } from "../util/results-missions.js";
+import { RESULT_ICONS, RESULT_SECTIONS, actionHtml, menuItemHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { doneIds as missionsDone, freshIds, missionSnap, moves as missionMoves, faceNotes } from "../engine/missions.js";
 import { dropFor, withDrop, ledgerOf, coinsEarned, depotOf, bankStamp, REWARDS } from "../engine/depot.js";
-import { dropNode, openDrop } from "../fx/supply-drop.js";
-import { earnedLine, updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
+import { openDrop } from "../fx/supply-drop.js";
+import { updateEarned, coinMark, playCoinLine } from "../fx/coin-line.js";
 import { talliesHtml, rollWhenShown } from "../fx/tallies.js";
 import { runLines } from "../engine/achievement-tiers.js";
 import { mountPracticeBg } from "../bg-sound-ui.js";
@@ -3302,13 +3303,7 @@ function earnedParts(r) {
   return { coins, xp: gain, service: r._servicePoints || 0, achievements: r._achCount || 0 };
 }
 function earnedNode(r) {
-  const line = earnedLine(earnedParts(r));
-  if (!line) return null;
-  const box = document.createElement("div");
-  box.className = "results__earned-stack";
-  if (r._drop) box.append(dropNode(r._drop.n));
-  box.append(line);
-  return box;
+  return earnedStackNode(earnedParts(r), r._drop ? r._drop.n : null);
 }
 /* An amount of coins: the coin drawing and the number (the owner, 28
    November 2026: every amount of GuerillaCoin shows the drawing, never
@@ -5890,7 +5885,7 @@ function rememberResultDetails(open) {
    per section in the preference resultSections ({ id: true|false }), and
    a section can be hidden for good in Settings, After a run, Results card
    (cardSections, the ids hidden). */
-const RESULT_SECTIONS = [["earned", "Earned"], ["missions", "Missions"], ["words", "Words"], ["chart", "Chart"], ["keys", "Keys"], ["compared", "Compared with you"], ["run", "This run"]];
+/* RESULT_SECTIONS: util/results-card-view.js. */
 const resultPrefs = () => ((getActive() || profile || {}).preferences) || {};
 function sectionOpen(id) {
   const v = resultPrefs().resultSections;
@@ -6217,28 +6212,8 @@ function renderResults(r) {
   /* Icons: Lucide (lucide-static 1.57.0, ISC), drawn inline the way
      the rest of this page draws them. Decorative: every one sits beside
      its label. */
-  const icon = (inner) => `<svg class="results__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
-  const ICONS = {
-    next: icon(`<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`),
-    check: icon(`<path d="M20 6 9 17l-5-5"/>`),
-    x: icon(`<path d="M18 6 6 18"/><path d="m6 6 12 12"/>`),
-    repeat: icon(`<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>`),
-    target: icon(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`),
-    timer: icon(`<line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/>`),
-    share: icon(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
-    skip: icon(`<path d="M21 4v16"/><path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z"/>`),
-    medal: icon(`<path d="M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15"/><path d="M11 12 5.12 2.2"/><path d="m13 12 5.88-9.8"/><path d="M8 7h8"/><circle cx="12" cy="17" r="5"/><path d="M12 18v-2h-.5"/>`),
-    chevron: icon(`<path d="m6 9 6 6 6-6"/>`),
-    ellipsis: icon(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
-    /* Edit, on the card: sliders-horizontal. */
-    /* Send to a friend (release 35): send. */
-    send: icon(`<path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/>`),
-    /* Suggest to a friend (release 57): hand-heart. */
-    suggest: icon(`<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>`),
-    /* Share this test (release 45): link. */
-    link: icon(`<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>`),
-    sliders: icon(`<path d="M10 5H3"/><path d="M12 19H3"/><path d="M14 3v4"/><path d="M16 17v4"/><path d="M21 12h-9"/><path d="M21 19h-5"/><path d="M21 5h-7"/><path d="M8 10v4"/><path d="M8 12H3"/>`),
-  };
+  /* Icons: the card's own Lucide set (util/results-card-view.js). */
+  const ICONS = RESULT_ICONS;
   /* One badge (the owner's decision of 1 November 2026): a new best for
      this setup, the length, word list, extras, rules and keyboard layout
      together (engine/test-rules.js). */
@@ -6306,13 +6281,10 @@ function renderResults(r) {
      word drill started from there would be recorded against it. A
      failed run always gets Repeat: trying the same text again is the
      point of failing it. */
-  const wrap = (ico, label, attrs, tip, primary) => `
-    <${attrs.tag || "button"} class="btn results__btn${primary ? " btn--primary" : ""}" ${attrs.attrs || ""} aria-label="${label}"${primary ? ` aria-keyshortcuts="Enter"` : ""}>
-      ${ico}<span class="results__btn-label">${label}</span>${primary ? `<kbd class="results__key" aria-hidden="true">Enter</kbd>` : ""}
-    </${attrs.tag || "button"}>`;
+  const wrap = (ico, label, attrs, tip, primary) => actionHtml(ico, label, attrs, primary);
   const moreBtn = (label, attrs) => `<${attrs.tag || "a"} class="btn btn--small results__more-btn" ${attrs.attrs || ""}>${label}</${attrs.tag || "a"}>`;
   /* A row of the card's More menu. */
-  const menuItem = (ico, label, tag, attrs) => `<${tag} class="more-menu__item" role="menuitem" tabindex="-1" ${attrs}><span class="more-menu__icon">${ico}</span><span class="more-menu__label">${label}</span></${tag}>`;
+  const menuItem = menuItemHtml;
   const plain = !state.bookSlug && !state.lessonId && !state.drillId && !activeChallenge
     && !state.customId && state.mode !== "custom" && !state._customLessonId;
   const { missed, slow } = plain ? wordsWorthPractising(r) : { missed: [], slow: [] };
@@ -6573,15 +6545,7 @@ function renderResults(r) {
      util/results-layout.js, pages/settings-card.js). Details is More
      about this run, under the buttons. The menu opens upward, over the
      chart, so it is in view wherever the card ends. */
-  row.push(`<div class="results__more-wrap">
-      <button type="button" class="btn btn--quiet results__btn results__more-toggle" id="tt-card-more" aria-haspopup="menu" aria-expanded="false" aria-controls="tt-card-menu">${ICONS.ellipsis}<span class="results__btn-label">More</span></button>
-      <div class="more-menu results__menu" id="tt-card-menu" role="menu" aria-labelledby="tt-card-more" hidden>
-        ${shareTestBtn}
-        ${sendBtn}
-        ${suggestBtn}
-        ${menuItem(ICONS.sliders, "Edit this card", "a", `id="tt-card-edit" href="/settings/#results-card"`)}
-      </div>
-    </div>`);
+  row.push(moreMenuHtml([shareTestBtn, sendBtn, suggestBtn]));
   more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
   // The feedback path, in every mode: a note to me, or a review.
   more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
@@ -6596,7 +6560,7 @@ function renderResults(r) {
   const csNow = r.charStats ? [r.charStats.correct, r.charStats.incorrect, r.charStats.extra, r.charStats.missed] : null;
   const leftNow = errs > 0 ? leftIn(errs, csNow) : null;
   const fixedText = leftNow == null ? "" : `${(errs - leftNow).toLocaleString("en-US")} fixed`;
-  const detailRow = (title, body, attrs = "") => `<div class="results__row"${attrs ? " " + attrs : ""}><h4 class="results__row-title">${title}</h4><div class="results__row-body">${body}</div></div>`;
+  const detailRow = detailRowHtml;
   const hasPerWord = r.perWordWpm && r.perWordWpm.length >= 2;
   const xpHtml = r.failed || r._notSaved ? "" : xpResultHtml(meta.xp, { suspect: !!r.suspect });
   const detailsOpen = resultDetailsOpen();
@@ -6699,10 +6663,7 @@ function renderResults(r) {
        accounts: the lines that arrive after the card is drawn (the
        rank, the crowd) are added to it (toCompared). */
     if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
-    return `<details class="results__section" id="results-sec-${id}" data-section="${id}"${sectionOpen(id) ? " open" : ""}${cardSectionHidden(id) ? " hidden" : ""}>
-          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${id === "missions" ? `<span class="results__section-mark" aria-hidden="true">${ICONS.target}</span>` : ""}${title}</h3>${ICONS.chevron}</summary>
-          <div class="results__section-body">${rows.join("")}</div>
-        </details>`;
+    return sectionHtml({ id, title, rows, open: sectionOpen(id), hidden: cardSectionHidden(id) });
   }).join("");
   resultsEl.innerHTML = `
     <header class="results__intro">
@@ -6734,19 +6695,14 @@ function renderResults(r) {
     ${state.lessonId ? `<p class="results__note" id="tt-lesson-advice">${htmlEscape(lessonAdvice(r))}</p>` : ""}
     ${r._drill ? `<p class="results__challenge ${r._drill.done ? "results__challenge--pass" : "results__challenge--fail"}">${r._drill.done ? ICONS.check + "Drill done" : ICONS.x + "Drill not done yet: " + htmlEscape((r._drill.reasons || []).join("; "))}</p>` : ""}
     ${r._challenge ? `<p class="results__challenge ${r._challenge.passed ? "results__challenge--pass" : "results__challenge--fail"}">${r._challenge.passed ? ICONS.check + "Challenge cleared: " + htmlEscape(r._challenge.name) : ICONS.x + "Challenge missed: " + htmlEscape(inUnit((r._challenge.reasons || []).join("; "), unitNow))}</p>` : ""}
-    <div class="results__parts">
-    <div class="results__xp-part" data-part="xp">${xpHtml.replace(' id="tt-xp"', "")}</div>
-    <div class="results__missed" id="tt-missed-words" data-part="missed" hidden></div>
-    <div class="results__actions" data-part="actions">${row.join("")}</div>
-    ${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
-    ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}
-    <details class="results__details" id="tt-results-details" data-part="details"${detailsOpen ? " open" : ""}>
-      <summary class="results__details-summary"><span>More about this run</span>${ICONS.chevron}</summary>
-      <div class="results__details-body" id="results-detail">
-        ${sectionsHtml}
-      </div>
-    </details>
-    </div>
+    ${partsHtml({
+      xpHtml: xpHtml.replace(' id="tt-xp"', ""),
+      actions: row,
+      afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
+    ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}`,
+      detailsOpen,
+      sections: sectionsHtml,
+    })}
   `;
   /* The numbers the card can show, each in the person's unit and with
      their decimals, for its top row and its row of smaller numbers
@@ -6958,9 +6914,7 @@ function renderResults(r) {
     const seen = new Set();
     const list = detail.words.filter((w) => w.errors > 0 && w.word && !seen.has(w.word) && seen.add(w.word)).map((w) => w.word);
     const SHOWN = 30;
-    missedBox.innerHTML = `<p class="results__missed-title">Missed words</p>`
-      + (list.length ? `<p class="results__missed-words">${list.slice(0, SHOWN).map((w) => `<span class="results__missed-word">${htmlEscape(w)}</span>`).join(" ")}${list.length > SHOWN ? ` <span class="results__missed-more">and ${(list.length - SHOWN).toLocaleString("en-US")} more</span>` : ""}</p>`
-        : `<p class="results__missed-none">No word had a wrong key.</p>`);
+    missedBox.innerHTML = missedWordsHtml(list);
     missedBox.hidden = false;
     resultsEl._card.missed = list;
   }
@@ -7382,7 +7336,12 @@ window.addEventListener("gt:results-card", layoutCard);
 window.ttCardPreview = () => {
   if (resultsEl.hidden || stage.dataset.state !== "done" || !resultsEl._card) return null;
   const c = resultsEl._card;
-  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: (c.metaHtml + (c.lateHtml || "")).replace(/ id="[^"]*"/g, ""), run: c.run || null };
+  /* Its sections of More about this run, closed, as the preview's own
+     (pages/settings-card.js takes their ids out). */
+  const body = resultsEl.querySelector("#results-detail");
+  let sectionsHtml = "";
+  if (body) { const copy = body.cloneNode(true); copy.querySelectorAll("details[open]").forEach((d) => d.removeAttribute("open")); sectionsHtml = copy.innerHTML; }
+  return { measures: c.measures, pbHtml: c.pbHtml, xpHtml: c.xpHtml, missed: c.missed || null, leadHtml: (c.leadHtml || "").replace(/ id="[^"]*"/g, ""), metaHtml: (c.metaHtml + (c.lateHtml || "")).replace(/ id="[^"]*"/g, ""), coins: c.coins || null, sectionsHtml, run: c.run || null };
 };
 
 /* What a run was, in words, for the line over the speed on its card

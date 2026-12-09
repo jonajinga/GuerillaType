@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 368: A tidier results card, and its settings (2026-12-09)
+
+The owner's report of December 9, 2026 (phone, dark theme) on Settings > After a run > Results card, and the full audit of the results card that followed.
+
+- Settings rows: a name beside a list is never narrower than its longest word, and the list and Reset drop under it only when even that will not fit (settings-list.css). Layout offers Minimal, Standard, Everything and Custom, and Chart smoothing Off, Light and Strong; what each means is in the hints and the guide.
+- The changed mark: the dot before a changed setting's name is gone across Settings; Reset, named for a screen reader, is the mark. check-settings-page E now holds that no dot or bullet is drawn.
+- The parts list is a grid (settings.css): the arrows and switch keep their columns, and Reset sits under them on a phone and in a column of its own with room. A later rule had pulled Reset inline and pushed the controls left.
+- The preview: the card's markup moved into util/results-card-view.js (icons, buttons, More, sections, missed words, the box of parts, the earned row), used by practice-boot.js and pages/settings-card.js. The sample has the earned row with its marks, the real XP line (stats/xp-view.js), the Earned tallies, a mission row and the sections, closed; the mark templates are one partial (partials/results-marks.njk), kept inside a template on Settings so the dialog over a card repeats no id. The preview now follows the section switches too. Opened over a card, it shows that card's earned row and sections.
+- The card: the XP change part is centered and its gain is hidden while the earned row says it (data-earned-xp); the Service tally drops the all-time figure when it equals this week; the Details title column is 13rem, so "Keys that slowed you down" is one line at 768 px. The guide no longer counts the sections ("six" was wrong: there are seven).
+- Gates: new check-results-settings (the Settings page and the preview, at 320 to 1440 px, light and dark, both builds); check-results-card R (every part and section at 320 to 1440 px in three kinds of run); check-results-card N, check-xp-levels and check-missions follow the moved or new markup.
+
 ## Release 354: Quieter typing and You pages (2026-12-09)
 
 The first declutter release (plans/declutter.md): the typing area and the You area. The rule: a tooltip holds detail a person may want, never something needed to act; a page keeps at most one short line of explanation; the card rules (nothing said twice in a card or row, no status sentence where a mark says it, counts as 4/15 with the full words for a screen reader, names on one line at 390 px).

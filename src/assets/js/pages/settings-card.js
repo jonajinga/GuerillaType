@@ -20,20 +20,12 @@ import { cardLayout, arrangeCard, partOn, writeCardPreset, writeCardPart, writeC
 import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
+import { RESULT_ICONS, RESULT_SECTIONS, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { talliesHtml } from "../fx/tallies.js";
+import { missionRowsHtml } from "../util/results-missions.js";
 
 const CHART_CONTROLS = { "pref-cardChartSpeed": "speed", "pref-cardChartRaw": "raw", "pref-cardChartErrors": "errors", "pref-cardChartSmooth": "smooth", "pref-cardChartHeight": "height" };
 const prefs = () => ((getActive() || {}).preferences) || {};
-
-/* Lucide (ISC), as the card draws them: chevron-down for Details, and the four actions' own. */
-const svg = (inner) => `<svg class="results__icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
-const ICON = {
-  chevron: svg(`<path d="m6 9 6 6 6-6"/>`),
-  next: svg(`<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>`),
-  repeat: svg(`<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>`),
-  target: svg(`<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>`),
-  more: svg(`<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>`),
-  share: svg(`<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/>`),
-};
 
 /* The sample run: thirty seconds of everyday words at about 72 wpm,
    with four slips, each fixed. Made the same way each time, so the
@@ -54,7 +46,11 @@ function sampleRun() {
   const ms = log.reduce((a, e) => a + e[1], 0);
   return { keylog: log, target, ms, prefs: {}, mode: "time", fromZero: true };
 }
-function sampleCard() {
+/* The sample run's XP, as the recorder writes it (engine/session-recorder.js),
+   for the XP change part, which the card draws with stats/xp-view.js. */
+const SAMPLE_XP = { track: "qwerty|keyboard", fed: true, provisional: false, xp: 7400, change: 40, level: 13, levelBefore: 13, wpm: 72, wpmBefore: 71.4, parts: [6120, 600, 280, 400] };
+const SAMPLE_MISSED = ["which", "their", "every", "might"];
+function sampleCard(xpHtml) {
   const unit = speedUnit();
   /* As the card shows its numbers: with Show decimals, to one place. */
   const dec = showDecimals(prefs());
@@ -65,16 +61,38 @@ function sampleCard() {
       accuracy: { value: `${shownAccuracy(96.4, dec)}%`, label: "accuracy" },
       raw: { value: speedValue(76, unit), label: `${unit} raw` },
       consistency: { value: `${shownNumber(81.2, dec)}%`, label: "consistency" },
-      errors: { value: "4", label: "mistakes" },
-      time: { value: "30s", label: "time" },
-      xp: { value: "1,240", label: "XP" },
+      errors: { value: "4", label: "mistakes", sub: "4 fixed" },
+      time: { value: "30s", label: "time", sub: "12 min today" },
+      xp: { value: "7,400", label: "XP", tip: "Up 40" },
     },
     pbHtml: `<span class="results__pr results__pr--lifetime">New personal best</span>`,
-    xpHtml: `<p class="results__xp"><span class="results__xp-gain">XP 1,240, up 12.</span></p>`,
-    missed: ["which", "their", "every", "might"],
+    xpHtml,
+    missed: SAMPLE_MISSED,
     leadHtml: `<p class="results__meta">30 seconds · English 1k</p>`,
+    /* What the run earned, under the numbers, as the card draws it. */
+    coins: earnedStackNode({ coins: 12, xp: 40, service: 20, achievements: 1 }),
     run: sampleRun(),
   };
+}
+/* The sample's sections of More about this run, closed, as the card
+   draws them. */
+function sampleSections(xpTip) {
+  const fig = (v, label) => `<div class="results__metrics"><div class="results__metric"><span class="results__value">${v}</span><span class="results__label">${label}</span></div></div>`;
+  const rows = {
+    earned: [talliesHtml({
+      coins: { before: 1654, after: 1666, reasons: [] },
+      xp: { before: 7360, after: 7400, tip: xpTip, bar: { from: 40, to: 46 } },
+      service: { allBefore: 52320, all: 52340, week: 2196, gain: 20 },
+      honor: { before: 34, after: 35, lines: [{ text: "Steady hands", desc: "Type a run at 95% accuracy or more." }] },
+    })],
+    missions: [missionRowsHtml({ rows: [{ id: "sample", name: "Type 15 runs", figure: "12/15", gain: 1, before: 11, n: 15, said: "Type 15 runs: 12/15, up 1 this run, 3 to go.", near: true, left: 3 }], arrow: RESULT_ICONS.next })],
+    words: [detailRowHtml("Mistakes", fig("4", "mistakes"), "data-errors-row")],
+    chart: [detailRowHtml("Speed", fig(speedValue(76, speedUnit()), "raw"))],
+    keys: [detailRowHtml("Keys that slowed you down", "")],
+    compared: [],
+    run: [detailRowHtml("More", "")],
+  };
+  return RESULT_SECTIONS.map(([id, title]) => (rows[id].length ? sectionHtml({ id, title, rows: rows[id] }) : "")).join("");
 }
 
 export function mountCardSettings({ signal, changed = () => {} } = {}) {
@@ -94,37 +112,54 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
   /* The run on the card, when this is the dialog over one
      (practice-boot.js, ttCardPreview), or the sample. */
   const live = typeof window.ttCardPreview === "function" && !!document.querySelector(".gt-panel[open] #results-card") ? window.ttCardPreview() : null;
-  const data = live && live.run ? live : sampleCard();
-  if (caption) caption.textContent = live && live.run ? "Preview, with the run you just typed" : "Preview, with a sample run";
-  function buildPreview() {
+  let data = live && live.run ? live : null;
+  if (caption) caption.textContent = data ? "Preview, with the run you just typed" : "Preview, with a sample run";
+  /* Drawn with the card's own markup (util/results-card-view.js), so the
+     preview is the card. The run on the card brings its own parts; the
+     sample has its own. The preview's ids go: it sits beside the card
+     when the editor opens over one. */
+  async function buildPreview() {
     if (!stage) return;
-    const missed = Array.isArray(data.missed) ? data.missed : [];
-    stage.innerHTML = `
-      <div class="results results--run results--preview">
-        <div class="results__head"></div>
-        <div class="results__parts">
-          <div class="results__xp-part" data-part="xp">${data.xpHtml || ""}</div>
-          <div class="results__missed" data-part="missed"><p class="results__missed-title">Missed words</p>${missed.length
-            ? `<p class="results__missed-words">${missed.slice(0, 12).map((w) => `<span class="results__missed-word">${w.replace(/[&<>"]/g, "")}</span>`).join(" ")}</p>`
-            : `<p class="results__missed-none">No word had a wrong key.</p>`}</div>
-          <div class="results__actions" data-part="actions">
-            <span class="btn btn--primary results__btn">${ICON.next}<span class="results__btn-label">Next test</span></span>
-            <span class="btn results__btn" data-main>${ICON.share}<span class="results__btn-label">Share</span></span>
-            <span class="btn results__btn">${ICON.repeat}<span class="results__btn-label">Repeat</span></span>
-            <span class="btn results__btn">${ICON.target}<span class="results__btn-label">Practice my mistakes</span></span>
-            <span class="results__more-wrap"><span class="btn btn--quiet results__btn">${ICON.more}<span class="results__btn-label">More</span></span></span>
-          </div>
-          <div class="results__details" data-part="details"><p class="results__details-summary"><span>More about this run</span>${ICON.chevron}</p></div>
-        </div>
-      </div>`;
+    if (!data) {
+      /* The card's marks, which only the practice page carries. */
+      const marks = document.getElementById("card-preview-marks");
+      if (marks && !document.getElementById("tt-coin-mark")) document.body.append(marks.content.cloneNode(true));
+      let xpHtml = "", xpTip = "";
+      try {
+        const v = await import("../stats/xp-view.js");
+        xpHtml = v.xpResultHtml(SAMPLE_XP).replace(' id="tt-xp"', "");
+        xpTip = v.xpTallyTip(SAMPLE_XP);
+      } catch { /* the part stays empty */ }
+      data = { ...sampleCard(xpHtml), sectionsHtml: sampleSections(xpTip) };
+    }
+    const missed = Array.isArray(data.missed) ? data.missed : null;
+    const actions = [
+      actionHtml(RESULT_ICONS.next, "Next test", {}, true),
+      actionHtml(RESULT_ICONS.share, "Share", { attrs: "data-main" }),
+      actionHtml(RESULT_ICONS.repeat, "Repeat", {}),
+      actionHtml(RESULT_ICONS.target, "Practice my mistakes", {}),
+      moreMenuHtml([]),
+    ];
+    stage.innerHTML = `<div class="results results--run results--preview"><div class="results__head"></div>${partsHtml({
+      xpHtml: data.xpHtml || "",
+      missedHtml: missed ? missedWordsHtml(missed) : null,
+      actions,
+      sections: data.sectionsHtml || "",
+    })}</div>`;
+    for (const el of stage.querySelectorAll("[id]")) el.removeAttribute("id");
+    for (const el of stage.querySelectorAll("[aria-controls], [aria-labelledby], [aria-describedby]")) { el.removeAttribute("aria-controls"); el.removeAttribute("aria-labelledby"); el.removeAttribute("aria-describedby"); }
   }
   function drawPreview(layout) {
     if (!stage) return;
     const card = stage.querySelector(".results--preview");
     if (!card) return;
-    /* The chart is no longer on the card's face: it is drawn in the
-       Chart section of More about this run, so the preview has none. */
+    /* The chart is drawn in the Chart section of More about this run,
+       which is closed here, as on the card. */
     arrangeCard(card, layout, data);
+    for (const el of card.querySelectorAll(".results__head [id]")) el.removeAttribute("id");
+    /* The sections Settings hides, as the card hides them. */
+    const hidden = hiddenSections(prefs());
+    for (const sec of card.querySelectorAll(".results__section")) sec.hidden = hidden.includes(sec.dataset.section);
   }
 
   /* ---- the controls show the layout ---- */
@@ -245,7 +280,7 @@ export function mountCardSettings({ signal, changed = () => {} } = {}) {
   on(list, "pointerup", drop);
   on(list, "pointercancel", drop);
 
-  buildPreview();
   sync();
+  buildPreview().then(() => sync());
   return { sync };
 }

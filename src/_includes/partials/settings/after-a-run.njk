@@ -93,6 +93,9 @@
       <figcaption class="card-editor__caption" id="card-preview-caption">Preview, with a sample run</figcaption>
       <div class="card-editor__stage" id="card-preview" aria-hidden="true" inert></div>
     </figure>
+    {#- The card's marks for the sample's earned line and tallies, put on
+        the page by pages/settings-card.js where the card's own are not. -#}
+    <template id="card-preview-marks">{% include "partials/results-marks.njk" %}</template>
     <div class="card-editor__controls">
       <div class="glist__rows">
         {{ row.select("pref-resultsCard", { selected: "standard" }) }}

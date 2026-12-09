@@ -142,6 +142,12 @@
 .results__pb{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-3)}
 .results__xp-part{margin:0 0 var(--space-4)}
 .results__xp-part .results__xp{margin:0}
+/* Centered, as the rest of the card's face (the owner, December 9,
+   2026), the level bar under the words at a reading width. */
+.results--run .results__xp-part .results__xp{grid-template-columns:minmax(0,1fr);justify-items:center;max-width:28rem;margin-inline:auto;text-align:center}
+.results--run .results__xp-part .results__xp .xp-meter{width:100%}
+/* The gain is in the earned row already: said once. */
+.results[data-earned-xp] .results__xp-part .results__xp-change{display:none}
 /* Missed words: each word the run had a wrong key in. */
 .results__missed{margin:0 0 var(--space-4)}
 .results__missed[hidden]{display:none}
@@ -335,7 +341,9 @@
 @media (prefers-reduced-motion:reduce){.results__section > summary > .results__icon:last-child{transition:none}}
 
 /* Each part of Details: a title, and what it holds. */
-.results__row{display:grid;grid-template-columns:11rem minmax(0,1fr);gap:var(--space-2) var(--space-4);align-items:start}
+/* The title column holds the longest title, "Keys that slowed you down",
+   on one line (it wrapped at 768 px in 11rem). */
+.results__row{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:var(--space-2) var(--space-4);align-items:start}
 .results__row[hidden]{display:none}
 .results__row-title,
 .results .run-tags__label{
@@ -506,7 +514,7 @@
 .results--run .results__section-body .results__note{max-width:none;margin-inline:0}
 .results--run .results__challenge{justify-content:center;padding:0;background:transparent}
 .results--run .results__break{justify-content:center}
-.results--run :is(.results__chart, .results__details-body, .results__letters, .results__xp-part){text-align:left}
+.results--run :is(.results__chart, .results__details-body, .results__letters){text-align:left}
 .results--run .results__missed-words{justify-content:center}
 
 /* The actions: the two main buttons on the first line, equal; the rest

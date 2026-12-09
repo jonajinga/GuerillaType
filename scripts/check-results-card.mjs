@@ -73,6 +73,12 @@
         chart; Enter with the actions hidden; and Edit this card, in
         More, which opens the editor over the card, with a preview of
         the run just typed.
+     R. (the audit of December 9, 2026) Every part shown and every
+        section open, at 320 to 1440 px, light and dark, in a words
+        test, a lesson and a quote: no word breaks inside itself, names
+        and row titles are one line from 390 px, no sideways scroll, the
+        XP change centered and its gain said once, and the service tally
+        a total said once.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-results-card.mjs
           (npm run results-card; needs _site served, an OG_SKIP=1 build is fine) */
@@ -293,10 +299,10 @@ for (const size of [
     }).catch(() => null);
     const f = (n) => Number(n).toLocaleString("en-US");
     const ok = !!earned && earned.pts !== null && (earned.pts > 0
-      ? !!one && one.inSection && one.mark && one.gain === `+${f(earned.pts)}` && one.fig === `${f(earned.all)} · ${f(earned.week)} this week`
+      ? !!one && one.inSection && one.mark && one.gain === `+${f(earned.pts)}` && one.fig === (earned.all === earned.week ? `${f(earned.week)} this week` : `${f(earned.all)} · ${f(earned.week)} this week`)
         && one.tip === `Service points: ${f(earned.all - earned.pts)} before this run, ${f(earned.all)} now, all time. ${f(earned.week)} this week.` && one.said === one.tip && !one.quiet
       : one === null);
-    chk(ok, `N. ${size.name}: the Earned section's Service tally: all time and this week, as the profile counts them, the run's gain, and the words in its tooltip (none for a run that earned none)`, JSON.stringify({ one, earned }));
+    chk(ok, `N. ${size.name}: the Earned section's Service tally: all time and this week, as the profile counts them (one number when they are the same, said once), the run's gain, and the words in its tooltip (none for a run that earned none)`, JSON.stringify({ one, earned }));
     chk(JSON.stringify(one) === JSON.stringify(two), `N. ${size.name}: and it is the same a moment later (it is in the card as drawn, not added after: check-service, I)`, JSON.stringify([one, two]));
   }
   const kept = await p.evaluate(async () => { const r = ((await import("/assets/js/profiles.js")).getActive().sessions || [])[0] || {}; return { rule: r.rule, extras: r.extras || null, lang: r.lang, layout: r.layout }; });
@@ -1059,6 +1065,75 @@ for (const [w, theme] of [[320, "light"], [360, "light"], [390, "light"], [390, 
   chk(/^Speed: \d+\.\d\d wpm (above|below) your recent average of \d+\.\d\d\.$/.test(c.speed || "") && /^Accuracy: .* your recent average of \d+\.\d%\.$/.test(c.acc || ""), "Q. the recent average row has a line for speed and one for accuracy", JSON.stringify([c.speed, c.acc]));
   chk(c.bars.length === 2 && c.bars.every((b) => b.role === "img" && /of your last \d+ runs, from .* to .*, averaging .*\. This run: /.test(b.label)), "Q. each has a bar with a text alternative: the range, the average and this run", JSON.stringify(c.bars));
   chk(c.replayIn && !c.replayInCompared, "Q. the replay is in This run, not in Compared with you");
+  await ctx.close();
+}
+
+/* R. The audit of December 9, 2026 (the owner: "the full results card
+   view needs to be corrected and tested on its own"): with every part
+   shown (Everything) and every section of More about this run open, at
+   320, 390, 768 and 1440 px, light and dark, in a words test, a lesson
+   and a quote. No word breaks inside itself; at 390 px and wider every
+   name and row title is one line ("Keys that slowed you down" wrapped
+   at 768 px); the page never scrolls sideways; the XP change part is
+   centered on the card, and its gain is hidden while the earned row
+   says it; and the service tally says a total once when all time and
+   this week are the same. */
+for (const [w, theme] of [[320, "light"], [390, "dark"], [768, "light"], [1440, "light"], [1440, "dark"]]) {
+  console.log(`\nR. the whole card, ${w} px ${theme}`);
+  const ctx = await browser.newContext({ viewport: { width: w, height: w < 700 ? 844 : 900 }, isMobile: w < 700, hasTouch: w < 700, serviceWorkers: "block", reducedMotion: "reduce" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+  const p = await ctx.newPage();
+  const errs = [];
+  p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+  await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
+  await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((pr) => { pr.preferences = pr.preferences || {}; pr.preferences.resultsCard = "everything"; return pr; }); });
+  for (const [kind, url] of [["words", "/practice/?mode=words&words=10"], ["lesson", "/practice/?lesson=1"], ["quote", "/practice/?mode=quote&quote=short"]]) {
+    await typeRun(p, { url });
+    const a = await p.evaluate(() => {
+      const card = document.getElementById("tt-results");
+      const d = card.querySelector("#tt-results-details");
+      if (d) d.open = true;
+      card.querySelectorAll(".results__section").forEach((x) => { x.open = true; });
+      const vis = (el) => el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+      const quiet = (el) => !!el.closest(".visually-hidden, .sr-only, [aria-hidden=true], svg, .results__chart, .run-detail, .replay__stage");
+      const broken = [];
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const el = n.parentElement;
+        if (!el || quiet(el) || !vis(el)) continue;
+        const re = /\S+/g; let m;
+        while ((m = re.exec(n.data))) {
+          const rg = document.createRange(); rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+          if (new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top))).size > 1) broken.push(m[0]);
+        }
+      }
+      const twoLine = [];
+      for (const el of card.querySelectorAll(".results__label, .results__btn-label, .results__row-title, .results__tally-label, .results__missed-title, .results__details-summary > span, .results__title-unit, .more-menu__label")) {
+        if (quiet(el) || !vis(el)) continue;
+        const rg = document.createRange(); rg.selectNodeContents(el);
+        if (new Set([...rg.getClientRects()].filter((x) => x.width > 1 && x.height > 4).map((x) => Math.round(x.top / 4))).size > 1) twoLine.push(el.textContent.trim());
+      }
+      const xpLine = card.querySelector('[data-part="xp"]:not([data-off]) .results__xp');
+      const gain = xpLine && xpLine.querySelector(".results__xp-gain");
+      const c = card.getBoundingClientRect(), g = gain ? gain.getBoundingClientRect() : null;
+      const change = xpLine && xpLine.querySelector(".results__xp-change");
+      const svc = card.querySelector("#results-service-row .results__tally-fig");
+      const svcText = svc ? svc.textContent.replace(/\s+/g, " ").trim() : "";
+      const [allN, weekN] = (svcText.match(/^([\d,]+) · ([\d,]+) this week$/) || []).slice(1);
+      return {
+        broken, twoLine, sideways: document.documentElement.scrollWidth > innerWidth + 1,
+        xpCentered: !g || Math.abs((g.left + g.right) / 2 - (c.left + c.right) / 2) <= 3,
+        xpOnce: !change || !card.querySelector('.results__head [data-earned="compass"]') || !vis(change),
+        svcOnce: !allN || allN !== weekN, svcText,
+      };
+    });
+    chk(a.broken.length === 0, `R. ${w} px ${theme}, ${kind}: no word on the card breaks inside itself`, JSON.stringify(a.broken));
+    if (w >= 390) chk(a.twoLine.length === 0, `R. ${w} px ${theme}, ${kind}: every name and row title is one line`, JSON.stringify(a.twoLine));
+    chk(!a.sideways, `R. ${w} px ${theme}, ${kind}: the page does not scroll sideways`);
+    chk(a.xpCentered && a.xpOnce, `R. ${w} px ${theme}, ${kind}: the XP change is centered, and its gain is said once`, JSON.stringify(a));
+    chk(a.svcOnce, `R. ${w} px ${theme}, ${kind}: the service tally says a total once`, a.svcText);
+  }
+  chk(errs.length === 0, `R. ${w} px ${theme}: no page errors`, errs.join(" | "));
   await ctx.close();
 }
 
