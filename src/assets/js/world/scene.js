@@ -103,6 +103,9 @@ export const BACKING_PIXELS = 4200000;
 export const WORKING_PIXELS = 3000000;
 /* how much more than the viewport the backdrop holds on each side, as a share of the viewport, where the camera can move */
 const MARGIN = 0.25;
+/* a place of the town keeps less beside the viewport: its fixtures are painted for the backdrop's region, so a smaller backdrop holds
+   fewer pictures too (regionWalls) */
+const PLACE_MARGIN = 0.1;
 /* the device pixels in a CSS pixel for a canvas of this box: the screen's, at most two, lowered until the backing store fits
    WORKING_PIXELS (and so BACKING_PIXELS), never below one */
 export function backingRatio(box, dpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1) {
@@ -160,6 +163,8 @@ export async function openScene(o) {
   const ids = [...new Set(layout.map((e) => e.id))].filter(baked);
   const early = early0 || (o.placeFile ? { catalog: cat, shell: Promise.resolve(o.placeFile), things: new Map(ids.map((id) => [id, getViews(`${base}things/${id}.txt`)])), gorilla: getJson(`${base}gorilla.json`) } : fetchBaked(base, { kind, step, ids, catalog: cat }));
   t.catalog = now() - t.start;
+  /* a place of the town, drawn from its own file: its fixtures are painted by region (regionWalls) */
+  const regional = !!o.placeFile;
   const where = o.place || quartersPlace(cat, step), grid = where.grid, { W, D } = where.origin;
   const wpos = o.walker || { x: (grid.rooms[0].x0 + grid.rooms[0].x1) / 2, y: (grid.rooms[0].y0 + grid.rooms[0].y1) / 2 };
   const cover = !!o.cover, maxS = o.maxS || S_MAX, cameraOpt = o.camera;
@@ -261,21 +266,31 @@ export async function openScene(o) {
     return e;
   };
   const optsOf = () => ({ color, dpr, streaks, patterns, boxes });
-  /* paint a list of pictures onto one sheet, made one bitmap: one flush for them all */
+  /* Paint a list of pictures onto sheets, each made one bitmap: one flush for each. A sheet holds at most SHEET_PIXELS, as the
+     backdrop's bands do: in a software canvas a bitmap much larger than that is copied whole inside each call that draws from it,
+     so one sheet of a large place's fixtures (the green's buildings and trees) cost a frame 25 ms; sheets of 8 MB do not. The
+     quarters keep one sheet, as measured for them. */
+  const SHEET_PIXELS = 2000000;
   function paintSheet(list) {
     if (!list.length) return;
     const PAD = Math.ceil(2 * dpr), MAXW = 2048; // whole pixels: a picture cut from a fractional place is drawn the slow way
-    let x = 0, y = 0, rowH = 0, aw = 0;
-    const sorted = [...list].sort((p, q) => q.b.h - p.b.h);
+    const sorted = [...list].sort((p, q) => q.b.h - p.b.h), sheets = [];
+    let x = 0, y = 0, rowH = 0, aw = 0, cur = [];
+    const close = () => { if (cur.length) sheets.push({ list: cur, w: Math.max(1, aw), h: Math.max(1, y + rowH) }); cur = []; x = 0; y = 0; rowH = 0; aw = 0; };
     for (const e of sorted) {
       const w = Math.ceil(e.b.w * dpr) + PAD, h = Math.ceil(e.b.h * dpr) + PAD;
       if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
+      if (regional && cur.length && Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS) close();
       e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
+      cur.push(e);
     }
-    const c = new OffscreenCanvas(Math.max(1, aw), Math.max(1, y + rowH)), cx = c.getContext("2d");
-    for (const e of sorted) paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
-    const bmp = c.transferToImageBitmap();
-    for (const e of sorted) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
+    close();
+    for (const sh of sheets) {
+      const c = new OffscreenCanvas(sh.w, sh.h), cx = c.getContext("2d");
+      for (const e of sh.list) paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+      const bmp = c.transferToImageBitmap();
+      for (const e of sh.list) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
+    }
   }
   /* The shell's painting is recorded once, as the calls paint() makes on its context, and replayed onto the backdrop each time
      the backdrop is made again: the recording holds no pixels. A shell with a rim (paint.js: it paints on layers of its own,
@@ -324,7 +339,7 @@ export async function openScene(o) {
   function reorder() {
     const shown = items.filter((it) => it.sprite && it.sprite.bmp);
     grounds = shown.filter((it) => it.under || it.sprite.flat);
-    const stand = shown.filter((it) => !(it.under || it.sprite.flat)).concat(walls);
+    const stand = shown.filter((it) => !(it.under || it.sprite.flat)).concat(regional ? walls.filter((w) => w.sprite.bmp) : walls);
     ordered = order(stand, view, W, D).map((i) => stand[i]);
   }
   /* the gorilla's box for the order of drawing: its square, and up to its shoulders' height and a little more (gorilla.json
@@ -393,7 +408,7 @@ export async function openScene(o) {
   const inView = (it) => { const q = srcOf(it.sprite), w = q[2] / dpr, h = q[3] / dpr; return it.sx < cam[0] + vw && it.sx + w > cam[0] && it.sy < cam[1] + vh && it.sy + h > cam[1]; };
   function backdropFor() {
     const wide = [0, 1].map((a) => camMax[a] > camMin[a]), size = [vw, vh], fs = [frame[2], frame[3]];
-    const cw = [0, 1].map((a) => (wide[a] ? Math.min(fs[a], Math.round(size[a] * (1 + 2 * MARGIN) * cr) / cr) : size[a]));
+    const cw = [0, 1].map((a) => (wide[a] ? Math.min(fs[a], Math.round(size[a] * (1 + 2 * (regional ? PLACE_MARGIN : MARGIN)) * cr) / cr) : size[a]));
     const x0 = [0, 1].map((a) => (wide[a] ? Math.round(Math.max(0, Math.min(fs[a] - cw[a], cam[a] - (cw[a] - size[a]) / 2)) * cr) / cr : cam[a]));
     return { cw: cw[0], ch: cw[1], x0: x0[0], y0: x0[1] };
   }
@@ -418,7 +433,28 @@ export async function openScene(o) {
     }
     t.backdropPaints = (t.backdropPaints || 0) + 1; (t.backdropMs ||= []).push(now() - t0);
   }
+  /* A place's fixtures are painted for the region the backdrop covers, and a sheet whose pictures all lie a viewport or more
+     beyond it is let go (plans/world-town.md, "Drawing speed": only pictures on the screen are drawn, and no layer is the size of
+     the place). Measured on December 9, 2026: the green's 46 fixtures painted whole held 72 MB at 1440 by 900, past the size at
+     which this container's software canvas rasterizes every bitmap inside the call that draws from it, and a frame cost 17 ms.
+     Returns whether the pictures shown changed. */
+  function regionWalls(view0 = false) {
+    if (!bd) return false;
+    /* the first paint: what stands about the gorilla, the middle half of the screen, as the quarters paint the walker's room
+       first; the rest of the region follows while the page is idle */
+    const r = view0 ? [cam[0] + vw / 4, cam[1] + vh / 4, cam[0] + (3 * vw) / 4, cam[1] + (3 * vh) / 4] : [bd.x0, bd.y0, bd.x0 + bd.cw, bd.y0 + bd.ch], keep = [r[0] - vw, r[1] - vh, r[2] + vw, r[3] + vh];
+    const hit = (w, q) => w.sx < q[2] && w.sx + w.sprite.m.w > q[0] && w.sy < q[3] && w.sy + w.sprite.m.h > q[1];
+    const bySheet = new Map();
+    for (const w of walls) if (w.sprite.bmp) { if (!bySheet.has(w.sprite.bmp)) bySheet.set(w.sprite.bmp, []); bySheet.get(w.sprite.bmp).push(w); }
+    let changed = false;
+    for (const [bmp, list] of bySheet) if (list.every((w) => !hit(w, keep))) { bmp.close(); for (const w of list) { w.sprite.bmp = null; masks.delete(w.sprite); } changed = true; }
+    const need = walls.filter((w) => !w.sprite.bmp && hit(w, r)).map((w) => w.sprite);
+    if (need.length) { paintSheet(need); changed = true; t.regionPaints = (t.regionPaints || 0) + 1; }
+    return changed;
+  }
+  const stale = () => !bd || cam[0] < bd.x0 || cam[1] < bd.y0 || cam[0] + vw > bd.x0 + bd.cw + 1e-6 || cam[1] + vh > bd.y0 + bd.ch + 1e-6;
   function drawBackdrop() {
+    if (regional && stale()) { paintBackdrop(); if (regionWalls()) { reorder(); splitAround(true); } }
     if (!bd || cam[0] < bd.x0 || cam[1] < bd.y0 || cam[0] + vw > bd.x0 + bd.cw + 1e-6 || cam[1] + vh > bd.y0 + bd.ch + 1e-6) paintBackdrop();
     const w = canvas.width, h = canvas.height;
     const sx = Math.max(0, Math.min(bd.W - w, Math.round((cam[0] - bd.x0) * cr))), sy = Math.max(0, Math.min(bd.H - h, Math.round((cam[1] - bd.y0) * cr)));
@@ -464,9 +500,13 @@ export async function openScene(o) {
   shell = shellOf();
   paintShell();
   /* a wall, or a place's fixture; a fixture with a lit drawing (on) shows it from dusk to dawn */
+  /* A fixture's list is decoded when it is first painted; its place and size come from its bounds alone (decode's own sums), so a
+     place's fixtures off the screen cost nothing before the first frame. */
   const wallsOf = () => sh.walls.filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).map((wl, n) => {
-    const b = decode(wl.on && timeName(time) !== "day" ? wl.on : wl.p, sh.t, { k, weights: cat.weights, ns: "s:" });
-    return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite: { b, ox: 0, oy: 0, bmp: null }, sx: b.vx - frame[0], sy: b.vy - frame[1] };
+    const p = wl.on && timeName(time) !== "day" ? wl.on : wl.p, [x0, y0, x1, y1] = p.b.map((v) => v / 10), pad = 3, r1 = (v) => Math.round(v * 10) / 10;
+    const vx = r1(x0 * k - pad), vy = r1(y0 * k - pad);
+    const sprite = { ox: 0, oy: 0, bmp: null, m: { w: Math.ceil((x1 - x0) * k + 2 * pad), h: Math.ceil((y1 - y0) * k + 2 * pad) }, _b: null, get b() { return this._b || (this._b = decode(p, sh.t, { k, weights: cat.weights, ns: "s:" })); } };
+    return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite, sx: vx - frame[0], sy: vy - frame[1] };
   });
   walls = wallsOf();
   const attach = (list) => { for (const it of list) if (!it.sprite && !it.page) it.sprite = picOf(it.id, it.r); };
@@ -504,7 +544,8 @@ export async function openScene(o) {
     }));
   }
   attach(items.filter(first));
-  paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean));
+  if (regional) { paintSheet([...new Set(items.filter((it) => it.sprite).map((it) => it.sprite))]); paintBackdrop(); regionWalls(true); }
+  else paintSheet([...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean));
   for (const it of items) if (it.sprite) place(it);
   reorder(); splitAround(true); draw();
   t.firstThings = items.filter((it) => it.sprite).length; t.things = items.length; t.walls = walls.length; t.S = S;
@@ -519,6 +560,9 @@ export async function openScene(o) {
       const before = new Set(pics.values());
       attach(items);
       paintSheet([...pics.values()].filter((e) => !before.has(e)));
+      /* the region painted whole, in one batch: the first paint's few sheets and the rest's, kept apart, cost each frame six times
+         as much on the gate's browser (measured December 9, 2026) */
+      if (regional) { for (const w of walls) if (w.sprite.bmp) { w.sprite.bmp.close(); w.sprite.bmp = null; masks.delete(w.sprite); } regionWalls(); }
       await drawPage(items);
       for (const it of items) if (it.sprite) place(it);
       reorder(); splitAround(true); draw();
@@ -660,8 +704,9 @@ export async function openScene(o) {
       paintShell();
       /* a place's fixtures with a lit drawing take the one for the hour */
       if (sh.walls.some((wl) => wl.on)) { for (const w of walls) if (w.sprite.bmp) w.sprite.bmp.close(); walls = wallsOf(); }
-      const list = [...new Set([...pics.values(), ...walls.map((w) => w.sprite)])];
+      const list = [...new Set([...pics.values(), ...(regional ? [] : walls.map((w) => w.sprite))])];
       paintSheet(list);
+      if (regional) { for (const w of walls) if (w.sprite.bmp) { w.sprite.bmp.close(); w.sprite.bmp = null; masks.delete(w.sprite); } paintBackdrop(); regionWalls(); reorder(); }
       for (const e of list) if (e.old) { e.old.close(); delete e.old; }
       for (const e of list) masks.delete(e);
       if (o.pictures) { for (const sp of drawnPics.values()) if (sp) sp.bmp.close(); drawnPics.clear(); for (const it of items) if (it.page || it.state) { it.drawn = false; if (it.page) it.sprite = null; else it.sprite = picOf(it.id, it.r); } await drawPage(items); for (const it of items) if (it.sprite) place(it); reorder(); }

@@ -19,7 +19,7 @@
 
    Written fresh for the site. */
 
-import { openScene } from "./scene.js";
+import { openScene, backingRatio } from "./scene.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
 import { squaresOf, wayTo } from "./path.js";
 
@@ -35,6 +35,10 @@ const COMPASS = (dx, dy) => {
   return ns && we ? `${ns}-${we}` : ns || we;
 };
 
+/* A place's canvas has at most 1.25 device pixels a CSS pixel (fewer where the scene's own limit is lower). Measured on December 9,
+   2026 on the gate's slowed browser: the green at its screen's own ratio (1.44 at 1440 by 900, 2 on a phone) held over 50 MB of
+   pixels and cost 8 to 24 ms a frame; at 1.25 it costs 2 to 6 ms. The quarters keep their own ratio. */
+const placeRatio = (box) => Math.min(1.25, backingRatio(box));
 export async function mountPlace(host, o0) {
   let o = { ...o0 };
   if (typeof OffscreenCanvas === "undefined") {
@@ -67,7 +71,7 @@ export async function mountPlace(host, o0) {
   if (!free(st.w.x, st.w.y)) { const s = place.spots[0]; st.w.x = s.at[0]; st.w.y = s.at[1]; }
 
   const boxNow = () => [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || 600)];
-  const args = (box) => ({ canvas, tokens, base: o.base, place, placeFile: o.file, layout: [], walker: { x: st.w.x, y: st.w.y }, box, mode: o.mode, time: o.time || "day", band: o.band, camera: "house", cover: true, scale: o.scale, maxS: o.scale, pictures: o.pictures, vars: o.vars, only: o.only, extras: o.extras, catalog: o.catalog });
+  const args = (box) => ({ canvas, tokens, base: o.base, place, placeFile: o.file, layout: [], walker: { x: st.w.x, y: st.w.y }, box, mode: o.mode, time: o.time || "day", band: o.band, camera: "house", cover: true, dpr: placeRatio(box), scale: o.scale, maxS: o.scale, pictures: o.pictures, vars: o.vars, only: o.only, extras: o.extras, catalog: o.catalog });
   async function open() {
     const box = boxNow();
     st.boxUsed = box;
@@ -188,6 +192,10 @@ export async function mountPlace(host, o0) {
   /* the gates read these: the scene's own work, and its pixels */
   el.worldWork = () => (st.scene ? st.scene.t.drawMs : 0);
   el.worldBytes = () => (st.scene ? st.scene.bytes : 0);
+  el.worldFirst = () => (st.scene ? st.scene.t.built : 0);
+  el.worldT = () => (st.scene ? st.scene.t : null);
+  el.worldSheets = () => (st.scene ? st.scene.sheetBytes : 0);
+  el.worldBacking = () => canvas.width * canvas.height;
 
   return {
     get scene() { return st.scene; },

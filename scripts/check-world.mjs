@@ -28,6 +28,8 @@
                              paint at most LIMIT.firstAt ms, a press at a thing's middle finds it, and the scene's own work in
                              each frame of three seconds of walking (the time inside draw()) has a median of at most LIMIT.workMedian
                              ms and a 95th percentile of at most LIMIT.workP95 ms
+     The green               /town/ at 390 by 844 and 1440 by 900: the first paint at most LIMIT.first ms, at most 96 MB of pixels,
+                             the scene's work in a frame of three seconds of walking as for a window, and a door from Places
      No console errors
 
    The browser half needs a built site with the bake (npm run build, or node scripts/world-bake.mjs after one) and says so
@@ -610,6 +612,50 @@ try {
     chk(perr.length === 0, `${w} by ${h}: no errors`, perr.slice(0, 3).join(" | "));
     await ctx.close();
   }
+  /* The green (plans/world-town.md, phase 3b): the first place outside the quarters, at /town/, held to the same window: the first
+     paint, the pixels a scene holds, the scene's own work in a frame of three seconds of walking, the CPU slowed, and a door
+     that opens its page. */
+  console.log("\nThe green");
+  for (const [vw, vh, dsf] of [[390, 844, 3], [1440, 900, 2]]) {
+    const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dsf, serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    page.on("pageerror", (e) => errors.push(`/town/: ${e.message}`));
+    page.on("console", (m) => { if (m.type() === "error") errors.push(`/town/: ${m.text()}`); });
+    const cdp = await ctx.newCDPSession(page); await cdp.send("Emulation.setCPUThrottlingRate", { rate: SLOW });
+    await page.goto(`${BASE}/town/`);
+    const up = await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 60000 }).then(() => true, () => false);
+    if (!up) { chk(false, `${vw}x${vh}: the green is drawn`); await ctx.close(); continue; }
+    const first = await page.evaluate(() => document.querySelector(".qworld").worldFirst());
+    chk(first > 0 && first <= LIMIT.first, `${vw}x${vh}: the green's first paint at most ${LIMIT.first} ms`, `${r1(first)} ms`);
+    await page.focus(".qworld");
+    const w0 = await page.evaluate(() => document.querySelector(".qworld").worldWork());
+    const work = [];
+    for (const key of ["ArrowUp", "ArrowRight", "ArrowDown"]) {
+      await page.keyboard.down(key);
+      const part = await page.evaluate(() => new Promise((ok) => { const q = document.querySelector(".qworld"), out = []; let last = q.worldWork(); const t0 = performance.now(); const tick = () => { const n = q.worldWork(); if (n > last) out.push(n - last); last = n; if (performance.now() - t0 < 1000) requestAnimationFrame(tick); else ok(out); }; requestAnimationFrame(tick); }));
+      await page.keyboard.up(key);
+      work.push(...part);
+    }
+    const med = pct(work, 0.5), p95 = pct(work, 0.95);
+    chk(work.length >= 20 && med <= LIMIT.workMedian && p95 <= LIMIT.workP95, `${vw}x${vh}: walking the green 3 s, the scene's work in a frame has a median of at most ${LIMIT.workMedian} ms and a 95th percentile of at most ${LIMIT.workP95} ms`, `median ${r1(med)}, p95 ${r1(p95)} over ${work.length} frames (all the work ${r1((await page.evaluate(() => document.querySelector(".qworld").worldWork())) - w0)} ms)`);
+    const mem = await page.evaluate(() => ({ bytes: document.querySelector(".qworld").worldBytes(), backing: document.querySelector(".qworld").worldBacking() }));
+    chk(mem.bytes > 0 && mem.bytes <= MAX_BYTES && mem.backing <= BACKING, `${vw}x${vh}: the green holds at most 96 MB of pixels, its canvas at most ${BACKING} backing pixels`, `${(mem.bytes / MB).toFixed(1)} MB, ${mem.backing} backing pixels`);
+    WIN.push({ vw, vh, dsf, first, med, p95, bytes: mem.bytes, backing: mem.backing, green: true });
+    if (vw > 1000) {
+      /* a door: Places, then the Supply Depot, opens its page; the green then opens at that door */
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+      await page.click("#town-places-btn"); await page.keyboard.press("s");
+      const row = await page.evaluate(() => document.activeElement.textContent.trim());
+      await Promise.all([page.waitForURL(/\/you\/depot\//, { timeout: 15000 }).catch(() => {}), page.keyboard.press("Enter")]);
+      chk(row === "Supply Depot" && /\/you\/depot\/$/.test(page.url()), "the green: S in Places moves to the Supply Depot, and choosing it opens its page", `${row}, ${page.url()}`);
+      await page.goto(`${BASE}/town/`);
+      await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+      const said = await page.evaluate(() => document.getElementById("town-status").textContent);
+      chk(/Supply Depot/.test(said), "the green opens again at the door last used, and says so", said);
+    }
+    await ctx.close();
+  }
+  for (const w of WIN.filter((x) => x.green)) console.log(`  the green ${w.vw}x${w.vh}@${w.dsf}: first paint ${r1(w.first)} ms, work per frame median ${r1(w.med)} / p95 ${r1(w.p95)} ms, ${(w.bytes / MB).toFixed(1)} MB`);
   chk(errors.length === 0, "no console errors", errors.slice(0, 3).join(" | "));
 } finally {
   await browser.close();
