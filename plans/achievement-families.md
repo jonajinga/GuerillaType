@@ -11,6 +11,8 @@ The owner approved the board on December 9, 2026, with every recommendation on i
 - Sets (course stages, challenge kinds, firsts) fold into N-of-M cards in a later release.
 - Leave room on the family row and the card for the ribbons to come; draw nothing for them now.
 
+**Changed the same day (owner, on a phone):** "a clean less text heavy design." No "Not earned yet" on the page; counts as "4/15", not "4 of 15 tiers"; nothing on a card or row runs to two lines. A ladder card is three lines: name and "4/15"; the tier marks; "Next: 80 wpm" and "68/70". A single is one line: mark, name, and "3/10" when it counts. Dates and conditions move into a tooltip. Screen readers still hear the words in full. Names are shortened to fit at 390 px rather than cut.
+
 The analysis of the catalog, ladder by ladder, follows.
 
 # Achievement families: the analysis
