@@ -29,6 +29,14 @@ Phase 3 of plans/achievements.md, the owner's decisions of December 9, 2026 (pla
 - Gates: `check-achievements` N (no name, count or next line wraps at 320, 390 and 1440 px, in both themes) and S (every group in one family, ladders whole and rising, nothing lost or twice in either build, a tier's figure against the catalog's own test, nearest goals, the card's lines) and M (the page: eleven closed disclosures, a ladder card's tier, date, next tier and progress, hidden never named, the new visitor); `check-results-card` and `check-speed-units` read the tier line and the speed card.
 - plans/achievements.md: the quoted catalog size (507 in 35 groups) is replaced by words that need no number.
 
+## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
+
+Nine gates failed on main. Four of them were the gates' own: `check-keyboard-paths` (the coin in the picture menu's card has been a link to the Pay book since release 349, so Down stops on it), `check-combinations` (it measured the contents of closed sections of the results card, which the browser reports with stale boxes), `check-ciphers` (the build with accounts posts each finished round to the service, which the gate does not start) and `check-wide-alignment` (it named a fixed day, 2026-11-30, for the announcement; it now takes the first day of the first line the build carries). Four were the site's: a book already begun opened its chapter list late and pushed the text down (the list folds since the quiet pages of December 7, 2026), the "On this day" row of Today grew a line when filled, and a drill's link preview had no text since its description was dropped on December 7. `check-stats-history` and `check-book-lines` (apart from the Today row) did not fail alone. `check-results-card` and `check-combinations` are slow, not hung, and run past 900 seconds only on a loaded machine.
+
+- A book with a place kept opens its chapters with the first paint (a few lines in `partials/book-reader.njk`).
+- `#today-onthisday` keeps two lines of room (`section-page.css`).
+- A drill with no description shows its first twelve words on its link preview (`lib/og/resolve.js`).
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.
