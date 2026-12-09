@@ -308,6 +308,20 @@ I would keep Lucide icons only: goods and buildings are pictures, which the rule
 11. **Other people on the green.** I recommend none. It would need a live service and moderation.
 12. **How long an old page stays before it redirects.** I recommend one release after its place ships.
 
+## Decided while building 360
+
+Each follows the plan's reasoning; the owner may overrule any of them.
+
+1. **Your lot shows your outside as a plot, fitted.** The outsides are whole plots, 8 to 27 units across (the Treehouse village's at step 5 is the widest), so none fits a lot of 12.5 by 7 at the green's own scale. The lot draws the quarters' own outside (`quarters/iso/outside.js`), found by its pixels and fitted to the lot at most 0.6 of the green's scale. It is your house on your lot, a little smaller than the buildings around it. Phase 6 can bake each outside as a building alone, as section 2 proposes, if the owner wants the scale equal.
+2. **Your lot is not walked into.** The whole lot is blocked, and its door is its gate on the path. Walking onto a scaled plot would put the gorilla out of scale with it.
+3. **Step outside goes back to the green only when the person came in from the green.** Opened from the You menu or a link, Step outside still shows the house from outside, where the kind, the style, the outside's places and the next step are. Every quarters gate keeps its meaning. The room's own door says "Enter goes out to the green" and goes there from any arrival.
+4. **No door stays on one page yet.** Every building's door opens its existing page, so `history.pushState` has nothing to do in 3b; the mechanism waits for the first inside (release 4). The green announces itself and the door beside the gorilla on arrival, which is the door's announcement for now.
+5. **Places lives on the green's bar only.** Adding it to the quarters' bar would raise that page's calm ceiling, which may only go down. The quarters reach the green by its door.
+6. **No zoom yet.** The scale is chosen once from the window: 44 pixels a unit under 700 px, 56 to 1,600 px, and 64 above. Near and far (section 2) come with the Depot, where reading a stand needs them.
+7. **A place draws at most 1.25 device pixels a CSS pixel, and paints its fixtures by region.** Measured on December 9, 2026, on the gate's slowed browser: the green painted whole at the screen's own ratio held over 50 MB and cost 14 to 24 ms of work a frame, since this software canvas rasterizes large bitmaps inside each draw. With sheets of at most 2 million pixels, the fixtures painted for the backdrop's region alone (the gorilla's surroundings first, then the rest in one batch once idle), a backdrop a tenth of a viewport wider, and the ratio capped, it costs about 1 ms a frame, paints first in 160 to 500 ms, and holds 18 to 39 MB. The quarters keep their own ratio and one sheet.
+8. **Night and the seasons outdoors are colors, not drawings.** The green takes the outsides' own tokens for the hour (`outside/scene/lib.js` tokens), and a season gives the leaf and moss tokens other colors (marigold and pumpkin in autumn, snow in winter, with snow on the grass), as the outsides turn their leaves. Only the lit lamps and windows, and the lamps' pools on the ground, are baked a second time.
+9. **The stall's words are in the page, per build.** The shuttered stall's sentence lives in `src/town.njk` inside the build without accounts, so no sentence of it is written where it would be false. What's new names only what is true in both builds, and the open stall inside the accounts condition.
+
 ### Critical Files for Implementation
 
 - /home/user/gt-world/src/assets/js/world/scene.js

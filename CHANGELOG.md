@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 360: Step out onto the green (2026-12-09)
+
+Phase 3b of plans/world-town.md: the first place of GuerillaTown outside the quarters, at /town/, on the world layout.
+
+- The scene takes a place descriptor (`src/assets/js/world/place.js`): grid, frame, origin, views and spots. The quarters is one place, made from its step, and keeps its own path and every gate. Every other place comes from its baked file, in one view.
+- A place is one module, `src/assets/js/world/places/<id>.js`: rooms, fixtures drawn with the isometric kit and the outsides' own trees (`outside/nature.js`), ground, spots, and the signs the page letters. The bake writes each as `places/<id>.txt`, by day and lit (the lamps' pools lie on the ground from dusk). The packed format gains operation 7, a path as an SVG drawing has it, for the outsides' trees.
+- The green: 28 by 20 units, with paths, lamps, fences, a signpost and trees, and five lots. Your lot shows your own outside (field, tree, boat, mountain and desert kinds, with no style chosen), drawn by the quarters' code and fitted to the lot at most 0.6 of the green's scale; the other eight kinds show a fenced lot with a gate and a sign naming the kind. Guerilla Central, the Supply Depot and the Cache are closed buildings whose doors open /you/missions/, /you/depot/ and /you/cache/. The stall is shuttered without accounts and opens /you/trading-post/ with them.
+- Places (at most six rows, a letter moves to its row), Look around (L), and a touch button for the spot beside the gorilla. Where a person last stood is kept in localStorage (`gt:world-at`), never the profile; otherwise they arrive at their lot's door.
+- The room's outside door says "Enter goes out to the green"; Step outside goes back to the green when the person came in from it (sessionStorage), and otherwise shows the outside as before.
+- Tap-to-walk on a place searches squares in typed arrays (`src/assets/js/world/path.js`, A* with smoothing), with no cap.
+- Speed: a place splits its sheets at 2 million pixels, paints only the fixtures its backdrop covers (the gorilla's surroundings first, the rest once idle, in one batch), keeps a backdrop a tenth of a viewport wider, and draws at most 1.25 device pixels a CSS pixel. Measured on the slowed gate browser: first paint 160 ms at 390 by 844 and 280 to 500 ms at 1440 by 900, about 1 ms of work a frame, 18 and 39 MB.
+- `npm run world-quick -- --place=<id>`: floor, doors, spots, unique names, footprints, paths (green ceiling 5,100) and the file's compressed size (at most 200 KB; the green is 49 KB). `BAKED_MAX` is 300.
+
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
 The owner's card rules of December 9, 2026, counted on every page by `npm run calm`, with ceilings that only go down. Nothing a visitor sees changes, so there is no What's new entry.
