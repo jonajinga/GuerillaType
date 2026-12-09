@@ -112,3 +112,7 @@ Each reports back by send_message; this session reviews, takes screenshots and s
 ## Standing permission on calm raises (owner, December 9, 2026)
 
 The owner: "you have full permission to approve/deny raises like that as you see fit." The coordinating session may approve or deny a calm ceiling raise without asking, where the raise is small, comes from a change the owner asked for (for example a tooltip target, a switch the rules require, a taller but quieter modal, a list moved up by removed text), and the page is quieter on balance. Each approval is named in the commit message with its reason. Ceilings still only go down by default; nothing rises without a named reason.
+
+## Overnight authority (owner, December 9, 2026, evening)
+
+The owner, going to bed: "you have full permissions to make all decisions to keep all work going and to get everything live. do not stop for anything." The coordinating session decides open questions itself, ships each release when its gates pass in both builds, applies Worker migrations and deploys, and records each decision with its reason in the commit message and here. The rules that never bend in CLAUDE.md still hold.
