@@ -2,7 +2,7 @@
 release: 352
 date: 2026-12-09
 order: 380
-title: "Pages that hold still"
+title: "Books and Today hold still"
 labels: [library]
 ---
 - Fixed: A book you have begun shows its list of chapters as the page opens, so the text no longer jumps down a moment later.

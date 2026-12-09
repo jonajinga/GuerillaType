@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 269 new posts, one feature each, oldest first.
+-- 271 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1651,3 +1651,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-350' AND title = 'Missions on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'problems', 'Books and Today hold still', 'A book you have begun shows its list of chapters as the page opens, so the text no longer jumps down a moment later. On Today, the line for what happened on this day keeps room for its second line, so the list no longer grows when the day''s speech appears. The link preview for a drill shows the first words you will type.', 'live', '["library"]', NULL, NULL, 'release-352', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-352' AND title = 'Books and Today hold still');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-352' AND title = 'Books and Today hold still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Achievements in families', 'Achievements are grouped into families, such as Speed, Streaks and habits, Library and Games. Each family is one row that stays closed until you open it, with how many you have earned, like 9/28. Achievements that count the same thing, such as speed or runs, are one card of three lines: its name and count, a mark for every tier, and the next tier with how far you are, like 68/70. Hover or focus its name to see the tier you reached and the day. Next up shows the three goals you are nearest to. Until you earn something, it shows three first goals. Hidden achievements you have not earned yet are one line that says how many are left. Each one shows its name and what it asked for when you earn it. An achievement is one line, with a check when earned. What it asks for and the day you earned it are in its tooltip, and a screen reader reads them out in words. The Earned section of More about this run shows one line for each ladder a run climbed, at the highest tier it reached, like "Speed in a test: 150 wpm". It shows three lines at most, then "and 4 more", a link to Achievements. In an open family, the achievements you have not earned yet are one row, "15 to earn", that opens to the list.', 'live', '["stats","profiles"]', NULL, NULL, 'release-353', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-353' AND title = 'Achievements in families');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-353' AND title = 'Achievements in families' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
