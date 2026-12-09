@@ -165,7 +165,8 @@ for (const width of [390, 1280]) {
     frames.push(...await cold.evaluate(() => { window.__go = false; return window.__f; }));
   }
   const slow = frames.filter((d) => d > 33).length / Math.max(1, frames.length);
-  /* three seconds of walking, back and forth, and its frames */
+  /* three seconds of walking, back and forth, and its frames, once the last reframe has painted the room (data-world-drawn) */
+  await cold.waitForSelector(".qworld[data-world-drawn]", { timeout: 15000 }).catch(() => {});
   await cold.focus(".qworld");
   await cold.evaluate(() => { window.__f = []; let last = 0; const on = (t) => { if (last) window.__f.push(t - last); last = t; if (window.__go) requestAnimationFrame(on); }; window.__go = true; requestAnimationFrame(on); });
   for (const k of ["ArrowRight", "ArrowLeft"]) { await cold.keyboard.down(k); await cold.waitForTimeout(1500); await cold.keyboard.up(k); }

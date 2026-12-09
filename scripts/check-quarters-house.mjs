@@ -431,14 +431,14 @@ export async function checkOutsideThings(chk, { registered = false } = {}) {
   const opts = (step, season, tn, mode) => ({ time: TIMES[tn], mode, season, label: "x", nx: step < 5 ? { step: { n: step + 1 } } : null, fill: 0.5 });
   const before = {};
   /* one season for each step, alternating (the page keeps six drawings and builds anew beyond them, which would number its parts afresh) */
-  for (const step of [1, 2, 3, 4, 5]) { const h = await O.load(step), season = step % 2 ? "spring" : "autumn"; before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
+  for (const step of [1, 2, 3, 4, 5]) { const h = await O.load("field", step), season = step % 2 ? "spring" : "autumn"; before[`${step}|${season}`] = O.draw(h, opts(step, season, "day", "light")).svg; }
   await O.loadThings();
   const changed = [];
-  for (const [k, svg] of Object.entries(before)) { const [step, season] = k.split("|"); const h = await O.load(+step); if (O.draw(h, { ...opts(+step, season, "day", "light"), things: [] }).svg !== svg) changed.push(k); }
+  for (const [k, svg] of Object.entries(before)) { const [step, season] = k.split("|"); const h = await O.load("field", +step); if (O.draw(h, { ...opts(+step, season, "day", "light"), things: [] }).svg !== svg) changed.push(k); }
   chk(!changed.length, "with nothing placed, the outside is the same, byte for byte, before and after the things' chunk is loaded", changed.join(", "));
   const over = [], missing = [], worst = {};
   for (const step of [1, 2, 3, 4, 5]) {
-    const h = await O.load(step);
+    const h = await O.load("field", step);
     for (const season of ["spring", "summer", "autumn", "winter"]) for (const tn of ["day", "night"]) for (const mode of ["light", "dark"]) {
       const o = opts(step, season, tn, mode), k = `${["Tent", "Hut", "Bungalow", "Lodge", "headquarters"][step - 1]} ${season}`;
       for (const d of ids("door")) for (const r of ids("roof")) for (const y of ids("yard")) {

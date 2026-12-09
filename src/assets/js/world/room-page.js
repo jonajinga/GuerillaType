@@ -139,6 +139,8 @@ export async function mountRoom(host, o0) {
     const camera = st.camera ?? (box[0] < NARROW ? "room" : "house");
     if (!st.w) { const d = deskOf(st.layout.things), s = d ? spotOf(cat, cat.grids[o.step], d) : null; st.w = createWalker(s ? s.bb[0] + 0.25 : 1, s ? s.bb[4] + 0.3 : 1); if (!st.free(st.w.x, st.w.y)) placeWalker(); }
     const old = st.scene;
+    /* the marks are taken down while a new picture is made, and put back once it is all painted */
+    delete el.dataset.worldDrawn;
     st.scene = await openScene({
       canvas, tokens, base: o.base, kind: o.kind, step: o.step, view: st.view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
       box, mode: o.mode, time: o.time || "day", band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
