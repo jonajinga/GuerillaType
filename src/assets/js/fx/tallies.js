@@ -6,7 +6,7 @@
      [compass] 10,007                      +107
                (the level bar, sliding from the speed before the run)
      [logbook] 52,340 · 2,196 this week    +28
-     [medal]   214 achievements            +2
+     [medal]   Achievements                +2
                Night owl, Speed demon
 
    A row with no gain is left out. Each total carries its words in a
@@ -51,7 +51,7 @@ function rowHtml(t) {
   return `<div class="results__row results__tally" id="${t.id}" data-tally="${t.kind}"${t.attrs ? " " + t.attrs : ""}>`
     + markHtml(t.mark, t.kind)
     + (t.href ? `<a class="results__tally-main" href="${esc(t.href)}" data-tip="${esc(t.tip)}">` : `<span class="results__tally-main" tabindex="0" data-tip="${esc(t.tip)}">`)
-    + `<span class="results__tally-fig" aria-hidden="true">${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
+    + `<span class="results__tally-fig" aria-hidden="true">${t.label ? `<b class="results__tally-label">${esc(t.label)}</b>` : `${lead}<b class="results__tally-n" data-from="${t.from}" data-to="${t.to}">${fmt(t.to)}</b>`}${t.unit ? ` <span class="results__tally-unit">${esc(t.unit)}</span>` : ""}</span>`
     + `<span class="visually-hidden">${esc(t.said)}</span>${t.href ? "</a>" : "</span>"}`
     + `<span class="results__tally-gain" aria-hidden="true">+${fmt(t.gain)}</span>`
     + bar
@@ -63,7 +63,7 @@ function rowHtml(t) {
      coins:   { before, after, reasons: ["5 from a supply drop", ...] }
      xp:      { before, after, tip, bar: { from, to } }
      service: { allBefore, all, week, gain }
-     honor:   { before, after, names: [{ name, desc }] }
+     honor:   { before, after, lines: [{ text, desc }], more }
    each null when the run added nothing to it. */
 export function talliesHtml({ coins, xp, service, honor }) {
   const rows = [];
@@ -81,9 +81,10 @@ export function talliesHtml({ coins, xp, service, honor }) {
   }
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
-    const names = (honor.names || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.name)}">${esc(a.name)}</span>`).join(", ");
-    rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), from: honor.before, to: honor.after, gain: honor.after - honor.before, unit: honor.after === 1 ? "achievement" : "achievements", tip, said: tip,
-      under: names ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${names}</p>` : "" }));
+    const lines = (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}</span>`).join("");
+    const more = honor.more > 0 ? `<a class="results__achievement-more" href="/stats/#achievements-grid">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
+    rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), label: "Achievements", gain: honor.after - honor.before, tip, said: tip,
+      under: lines || more ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${lines}${more}</p>` : "" }));
   }
   return rows.join("");
 }
