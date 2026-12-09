@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 351: Walk your quarters, and put things where you like (2026-12-09)
+
+GuerillaTown, phases 1 and 2 (plans/world.md). The owner named the world GuerillaTown on December 8, 2026.
+
+- The quarters room is drawn on a canvas from geometry baked in the build (`scripts/world-bake.mjs`, 181 files in `_site/assets/world/baked/`), so the count of things no longer limits drawing. The room the walker stands in is drawn first; the other three views are drawn ahead while the room is idle, so a turn swaps a ready view (32 to 79 ms).
+- Free walking (`world/walker.js`): arrows, WASD by key position, tap to walk. Free placement (`world/layout.js`): a layout of floor, wall and desk entries in `preferences.quarters.layout`, version 1, repaired on every read; the default is built from the old anchors. Saved rooms start fresh; what a person owns is untouched.
+- Arrange: E picks up, N chooses the next, R turns, Enter sets down, Escape puts back; drag with a mouse or finger; Turn, Set down and Put back buttons while carrying. The Cache sheet holds what is owned and not placed.
+- The room refits when its box changes by more than 24 px. A browser without OffscreenCanvas is told the room cannot be drawn.
+- Sync: the layout is one stamped part; the last arrangement wins whole. The public layout keeps up to 128 things, cleaned by one module shared with the account service.
+- Gates: `world` (new), `quarters-arrange` (new, with touch), `quarters-quick` (holds the site under 19,000 files), and `quarters`, `quarters-items`, `quarters-perf`, `pets`, `public-profile`, `screen-reader`, `sync` rewritten for the canvas.
+
 ## Release 350: Missions on the results card (2026-12-09)
 
 The owner's board, approved on December 9, 2026 (plans/missions-on-card.md, "The board, approved").
