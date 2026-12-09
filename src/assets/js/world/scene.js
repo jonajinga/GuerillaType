@@ -31,6 +31,8 @@ const S_MAX = 72, FOLLOW = 5;
 /* In a window a chosen room may be drawn this much larger than the cap on the whole house: on a wide screen the whole house
    already meets the cap, so without it a room would show the same picture as the house. */
 const ROOM_ZOOM = 1.5;
+/* in a window a place smaller than the cap is drawn to fill this much of the window's smaller side, at most S_COVER pixels a unit */
+const COVER_FILL = 0.85, S_COVER = 200;
 const now = () => performance.now();
 const get = (url) => fetch(url).then((r) => { if (!r.ok) throw new Error(`world: ${url} answered ${r.status}`); return r; });
 const getJson = (url) => get(url).then((r) => r.json());
@@ -127,7 +129,13 @@ export function framing({ grid, step, view, box, camera, walker, dpr = null, cov
   const f0 = houseFrame(step, view, BAKE_S);
   let fit = Math.min(box[0] / f0[2], box[1] / f0[3]);
   const rf0 = camRoom && roomFrames(step, view, BAKE_S, box[0] / box[1])[camRoom];
-  if (cover) { const tg = rf0 || f0; fit = Math.min(Math.max(box[0] / tg[2], box[1] / tg[3]), (maxS || S_MAX) * (rf0 ? ROOM_ZOOM : 1) / BAKE_S); } else if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
+  if (cover) {
+    /* a place that meets the old cap is shown as before (its shorter side meets the box, the camera follows); a smaller one is
+       drawn larger, up to S_COVER, so that it fills about 85 percent of the window (all of the width on a phone) */
+    const tg = rf0 || f0, tw = box[0] / tg[2], th = box[1] / tg[3];
+    const cap = (maxS || S_MAX) * (rf0 ? ROOM_ZOOM : 1) / BAKE_S, fill = Math.min(tw, th) * (box[0] < 600 ? 1 : COVER_FILL);
+    fit = Math.min(Math.max(tw, th), Math.max(cap, Math.min(fill, S_COVER / BAKE_S)));
+  } else if (rf0) fit = Math.max(fit, Math.min(box[0] / rf0[2], box[1] / rf0[3], S_MAX / BAKE_S));
   const S = scale || Math.round(BAKE_S * fit * 100) / 100, frame = houseFrame(step, view, S);
   const { vw, vh, camMin, camMax } = geometry(frame, box, { cover, rf0 });
   const ratio = dpr == null ? backingRatio([vw, vh]) : dpr;
@@ -235,7 +243,7 @@ export async function openScene(o) {
 
   /* ---- the pictures: one for each thing and facing, painted onto sheets ---- */
   const pics = new Map(), loaded = new Map();
-  let shell = null, walls = [], shellLog = null, ground = "#b88d5b", patterns = null, boxes = null;
+  let shell = null, walls = [], shellLog = null, patterns = null, boxes = null;
   /* a light is lit from dusk to dawn (catalog lit: its file's second four views) */
   const litNow = (id) => !!(cat.things[id] && cat.things[id].lit) && timeName(time) !== "day";
   const picOf = (id, r) => {
@@ -289,15 +297,9 @@ export async function openScene(o) {
     x.restore();
   }
   const shellDx = () => (shell.b.vx - frame[0]) * dpr, shellDy = () => (shell.b.vy - frame[1]) * dpr;
-  /* the floor's own color, for the ground around a place smaller than the window: the flooring's first fill, or the kit's floor */
-  function groundOf() {
-    for (const [code] of Object.values(shell.patterns || {})) for (const q of (shell.tiles || {})[code] || []) if (q.f && /--q-floor-/.test(q.f)) return tileColor(q.f) || ground;
-    return color("var(--q-floor-floor)") || ground;
-  }
   function paintShell() {
     patterns = patternsOf(shell, { color: tileColor, k, dpr });
     boxes = new Map([["hsky", shell.sky.map((v) => color(v) || "#cfe6ee")]]);
-    ground = groundOf();
     const b = shell.b;
     t.shellRim = b.out.some((e) => e.kind === "open" && e.rim);
     if (t.shellRim) shellLog = null;
@@ -401,7 +403,6 @@ export async function openScene(o) {
     for (const bn of bd.bands) {
       const x = bn.x;
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, bn.c.width, bn.c.height);
-      if (cover) { x.fillStyle = ground; x.fillRect(0, 0, bn.c.width, bn.c.height); }
       if (shellLog) replay(shellLog, x, bd.x0 * dpr, bd.y0 * dpr + (bn.y * dpr) / cr, cr / dpr);
       else paint(shell.b, { ...optsOf(), dpr: cr, into: { canvas: bn.c, x, dx: (shell.b.vx - frame[0] - bd.x0) * cr, dy: (shell.b.vy - frame[1] - bd.y0) * cr - bn.y } });
     }
@@ -425,7 +426,8 @@ export async function openScene(o) {
     if (!ctx || !split) return;
     const t0 = now();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    if (!cover) ctx.clearRect(0, 0, canvas.width, canvas.height);
+    /* with cover the canvas is transparent beyond the place: the page's own ground (its sky, as outside) shows there */
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawBackdrop();
     const one = (it) => { if (!inView(it)) return; if (moves(it)) blitMoving(ctx, it); else blit(ctx, it); };
     for (const it of grounds) if (inView(it)) blit(ctx, it);

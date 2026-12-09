@@ -206,6 +206,13 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     return out;
   }
 
+  /* the colors the window is filled with beside the outside's drawing, and, inside, around a room smaller than the window */
+  function setGround(top, low) {
+    for (const v of [outView, inView]) {
+      if (!v) continue;
+      if (top) { v.style.setProperty("--q-sky", top); v.style.setProperty("--q-sky-low", low); } else { v.style.removeProperty("--q-sky"); v.style.removeProperty("--q-sky-low"); }
+    }
+  }
   function paintOutside() {
     const svg = outView.querySelector(".qscene__art svg");
     const live = !!(svg && svg.querySelector("[data-sky]"));
@@ -215,7 +222,7 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
        a drawing with a sky of its own gives it as the colors the page fills the rest with */
     if (!live) {
       const own = getComputedStyle(svg.querySelector("g.ox") || svg).getPropertyValue("--vb-campSky").trim();
-      if (/^#[0-9a-f]{6}$/i.test(own)) { outView.style.setProperty("--q-sky", own); outView.style.setProperty("--q-sky-low", own); } else { outView.style.removeProperty("--q-sky"); outView.style.removeProperty("--q-sky-low"); }
+      if (/^#[0-9a-f]{6}$/i.test(own)) { setGround(own, own); } else setGround(null);
     }
     if (live) {
       svg.style.setProperty("--vb-campSky", "transparent");
@@ -255,7 +262,7 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
     layer.classList.toggle("is-gliding", smooth);
     const topC = paperMix(st.top, st.night > 0.5 ? 8 : 18), lowC = paperMix(st.low, st.night > 0.5 ? 10 : 20);
     layer.style.background = `linear-gradient(180deg, ${topC} 0%, ${lowC} 82%)`;
-    if (!layer.hidden) { outView.style.setProperty("--q-sky", topC); outView.style.setProperty("--q-sky-low", lowC); }
+    if (!layer.hidden) setGround(topC, lowC);
     starsEl.style.opacity = Math.pow(st.night, 1.6).toFixed(3);
     /* By day the stars are out of sight, so they rest. */
     layer.classList.toggle("is-day", st.night < 0.03);

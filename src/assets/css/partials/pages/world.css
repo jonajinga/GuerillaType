@@ -21,7 +21,7 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .world-page .qscene__view--outside::before{right:100%}.world-page .qscene__view--outside::after{left:100%}
 .world-page .qscene__view--outside .qscene__art::before,.world-page .qscene__view--outside .qscene__art::after{left:0;right:0;height:100vh}
 .world-page .qscene__view--outside .qscene__art::before{bottom:100%;background:var(--q-sky, var(--bg-1))}.world-page .qscene__view--outside .qscene__art::after{top:100%;background:var(--q-sky-low, var(--q-sky, var(--bg-1)))}
-.world-page .qscene__view--inside{touch-action:none;overscroll-behavior:none}
+.world-page .qscene__view--inside{touch-action:none;overscroll-behavior:none;background:linear-gradient(180deg, var(--q-sky, var(--bg-1)) 0%, var(--q-sky-low, var(--q-sky, var(--bg-1))) 82%)}
 
 /* the controls: real buttons over the stage, padded by the window's safe areas, so a notch or a bar never covers one */
 .qbar{position:absolute;inset:0;z-index:6;display:flex;flex-direction:column;gap:var(--space-2);pointer-events:none;
@@ -70,3 +70,15 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .world-page .quarters-list > *{max-width:34rem;margin-inline:auto}
 .is-list .qbar__top::after{content:"";position:absolute;z-index:-1;left:calc(-1 * max(var(--space-3), env(safe-area-inset-left)));right:calc(-1 * max(var(--space-3), env(safe-area-inset-right)));top:calc(-1 * max(var(--space-3), env(safe-area-inset-top)));bottom:calc(-1 * var(--space-2));background:var(--bg-0);pointer-events:none}
 .is-list .qbar__info,.is-list .qbar__carry,.is-list .qbar__foot .qworld__help,.is-list .qbar__describe,.is-list .qscene__out{display:none}
+
+/* a phone: one row of buttons (Leave, Outside, Help, More), then one line for the step and the coins. More and Help show only their
+   icon (each has its name as aria-label and title); the step's name wraps beside the coins, never cut off. */
+@media (max-width:599.98px){
+  .qbar__long,.qbar__word{display:none}
+  .qbar__more > .btn{width:44px;padding-inline:0;justify-content:center}
+  .qbar__top{flex-wrap:nowrap}
+  .qbar__top .qscene__out{flex:0 1 auto;min-width:0}
+  .qbar__info{flex-wrap:nowrap}
+  .qbar__info .qscene__step{flex:1 1 auto;min-width:0}
+  .qbar__info .qbar__coins{flex:none}
+}

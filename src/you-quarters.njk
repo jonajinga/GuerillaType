@@ -52,10 +52,10 @@
 
   <div class="qbar" data-quarters-bar>
     <div class="qbar__top">
-      <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span>Step outside</span></button>
+      <button type="button" class="btn btn--small qscene__out" data-quarters-out hidden>{% inlineSvg "chevron-left" %}<span><span class="qbar__long">Step </span>outside</span></button>
       <button type="button" class="btn btn--small btn--icon qbar__help" data-opens="quarters-help" aria-haspopup="dialog" aria-label="How quarters work" title="How quarters work">{% inlineSvg "circle-help" %}</button>
       <div class="menu-anchor qbar__more">
-        <button type="button" class="btn btn--small" id="quarters-more" aria-expanded="false" aria-controls="quarters-more-menu" aria-haspopup="true">{% inlineSvg "ellipsis" %}<span>More</span></button>
+        <button type="button" class="btn btn--small" id="quarters-more" aria-expanded="false" aria-controls="quarters-more-menu" aria-haspopup="true" aria-label="More" title="More">{% inlineSvg "ellipsis" %}<span class="qbar__word">More</span></button>
         <div class="more-menu qmenu" id="quarters-more-menu" role="group" aria-label="More" hidden data-quarters-more-menu>
           <div class="qmenu__group" data-quarters-tools></div>
           <div class="qmenu__group" data-quarters-menu-room-rows></div>
