@@ -440,11 +440,12 @@ try {
     for (const step of [1, 2, 3, 4, 5]) {
       const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=${step}`, false);
       const n = await page.evaluate(() => window.__world.things);
-      counts.push(`${n}/${defaultRoom(step).layout.length}`);
+      /* what the view shows: a thing hung on a wall the view draws low is left out (layout.js shownIn) */
+      counts.push(`${n}/${defaultRoom(step).layout.filter((e) => L.shownIn(e, VIEW, cat.grids[step])).length}`);
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `world-default-step${step}.png`) });
       await page.close();
     }
-    chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it, the desk's own included", counts.join(" "));
+    chk(counts.every((c) => c.split("/")[0] === c.split("/")[1]), "each step's first room draws every thing in it the view shows, the desk's own included", counts.join(" "));
     /* a pet, drawn by the page from its looks, in its spot */
     {
       const page = await open(ctx, `/world-gate/?lazy=0&room=default&step=3&pet=dog`, false);
