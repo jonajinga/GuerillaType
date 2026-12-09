@@ -82,7 +82,7 @@ export function talliesHtml({ coins, xp, service, honor }) {
   if (honor && honor.after > honor.before) {
     const tip = `Achievements: ${fmt(honor.before)} before this run, ${fmt(honor.after)} now.`;
     const lines = (honor.lines || []).map((a) => `<span class="results__achievement-name" data-tip="${esc(a.desc || a.text)}">${esc(a.text)}</span>`).join("");
-    const more = honor.more > 0 ? `<a class="results__achievement-more" href="/stats/#achievements">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
+    const more = honor.more > 0 ? `<a class="results__achievement-more" href="/stats/#achievements-grid">and ${fmt(honor.more)} more<span class="visually-hidden"> achievements, in Stats</span></a>` : "";
     rows.push(rowHtml({ id: "results-achievements-row", kind: "honor", mark: honorMark(), label: "Achievements", gain: honor.after - honor.before, tip, said: tip,
       under: lines || more ? `<p class="results__tally-names" id="tt-achievements"><span class="visually-hidden">New: </span>${lines}${more}</p>` : "" }));
   }

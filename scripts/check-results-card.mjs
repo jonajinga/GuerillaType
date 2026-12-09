@@ -381,7 +381,7 @@ for (const size of [
   chk(control.tag === "BUTTON" && /^Earned .+\.$/.test(control.text) && control.line.length > 0 && control.line.split(" | ").every((tip) => control.text.includes(tip.split(" ")[0])) && /what each was for/i.test(control.hint) && control.links === 0, `C. ${size.name}: the earned line is the button that opens Earned, described by a hidden sentence`, JSON.stringify(control));
   await p.click(".results__earned-link");
   const linked = await p.evaluate(() => ({ open: document.getElementById("tt-results-details").open, sec: document.getElementById("results-sec-earned").open, focus: document.activeElement && document.activeElement.id, shown: [...document.querySelectorAll("#tt-achievements .results__achievement-name")].filter((e) => e.checkVisibility()).length }));
-  chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === n, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and the ${n} show`, JSON.stringify(linked));
+  chk(linked.open && linked.sec && linked.focus === "results-sec-earned-title" && linked.shown === ach.names.length && linked.shown >= 1, `C. ${size.name}: pressing the earned line opens Earned, focus on its heading, and its ${ach.names.length} lines show`, JSON.stringify(linked));
   await p.evaluate(() => { document.getElementById("tt-results-details").open = false; });
 
   const pb = await p.evaluate(() => {
