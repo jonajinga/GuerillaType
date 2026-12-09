@@ -24,7 +24,7 @@ The owner is away until the morning of December 6 and accepted all recommendatio
 
 ## Where it stands: December 8, 2026
 
-The owner, December 9: "Start the design board, don't wait to do things like that." Begin the next item in the owner's order as soon as one ships; boards and plans need no go-ahead, only the owner's approval before a build. Now: the achievement families board (plans/achievements.md, phase 3), drawn in /home/user/gt-missions on task/achievement-families.
+The owner, December 9: "Start the design board, don't wait to do things like that." Begin the next item in the owner's order as soon as one ships; boards and plans need no go-ahead, only the owner's approval before a build. Now: the achievement families board (plans/achievements.md, phase 3), drawn in /home/user/gt-missions on task/achievement-families. The owner asked the same for ribbons and the declutter: the ribbons and medals board is drawn in /home/user/gt-ribbons (task/ribbons-board), and the declutter audit and board (typing and You areas, with the tooltip rule) in /home/user/gt-declutter (task/declutter-board); the older site declutter draft stays on task/declutter-site in /home/user/gt-dc-site.
 
 The owner resumed work on December 8 and asked that only the gates a change needs run, and a failed gate run once more alone, no more (passed to the Quarters session).
 
