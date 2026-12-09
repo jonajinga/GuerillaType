@@ -8,7 +8,7 @@ The owner's answers:
 - Game tiles: the hook line becomes a tooltip on hover and focus on a computer and is cut on a phone; each game's page explains the game; "Not played yet" leaves every tile.
 - Mission names are shortened in the mission data, so every list shows the short names; the full wording moves into the tooltip.
 - An empty Stats report is hidden until it has data; Pay and Service keep one short line.
-- The board's other recommendations stand: an info button where a section lost a sentence and a tip on the row for a figure's detail, never both; Settings selects at the right on one line; screen readers hear short counts in full, checked by a gate; both builds audited before any words change.
+- All twelve of the board's recommendations are accepted (owner, December 9: "I accept all recommendations regarding the declutter board"): an info button where a section lost a sentence and a tip on the row for a figure's detail, never both; Settings selects at the right on one line; screen readers hear short counts in full, checked by a gate; both builds audited before any words change.
 - Build in two releases: the typing and You areas first (the Achievements page is left to the achievement families release), then the Library, Learn and the rest from the second audit's 73 findings. Each lowers the calm ceilings.
 
 The audits: the typing and You areas follow; the rest of the site follows that.
