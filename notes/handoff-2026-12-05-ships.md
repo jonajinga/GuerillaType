@@ -101,3 +101,10 @@ Cloudflare builds now and then stall right after cloning and are stopped at the 
 - The progress page (a private artifact).
 - **The License page** went over its calm ceiling with release 293's myth pictures paragraph. The ceiling stayed (they only go down; the Quarters session had raised it on a branch and dropped that on request); the page was tightened in 297 instead, keeping every credit a license or a gate asks for.
 - **The two Samuel Butlers** keep the year in their names wherever they are credited ("Samuel Butler (1612)"), since the year is what tells them apart.
+
+## December 9, afternoon: cloud sessions (owner)
+
+The owner asked for faster shipping by running more cloud sessions, each on its own machine, with this session reviewing their results and shipping. Started:
+- session_019d7yQzqnadFdo9yJ5c2NBC: ribbons and devices (branch task/ribbons, on task/achievement-families), release 358 for now.
+- session_019d7yQyMA89CZTit7dS4ude: declutter of the Library, Learn and the rest (branch task/declutter-rest), release 359 for now.
+Each reports back by send_message; this session reviews, takes screenshots and ships. Release numbers are fixed at ship time. Release 352 pushed (34f3c0cde); 353 next.
