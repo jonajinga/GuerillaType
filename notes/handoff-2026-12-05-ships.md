@@ -108,3 +108,7 @@ The owner asked for faster shipping by running more cloud sessions, each on its 
 - session_019d7yQzqnadFdo9yJ5c2NBC: ribbons and devices (branch task/ribbons, on task/achievement-families), release 358 for now.
 - session_019d7yQyMA89CZTit7dS4ude: declutter of the Library, Learn and the rest (branch task/declutter-rest), release 359 for now.
 Each reports back by send_message; this session reviews, takes screenshots and ships. Release numbers are fixed at ship time. Release 352 pushed (34f3c0cde); 353 next.
+
+## Standing permission on calm raises (owner, December 9, 2026)
+
+The owner: "you have full permission to approve/deny raises like that as you see fit." The coordinating session may approve or deny a calm ceiling raise without asking, where the raise is small, comes from a change the owner asked for (for example a tooltip target, a switch the rules require, a taller but quieter modal, a list moved up by removed text), and the page is quieter on balance. Each approval is named in the commit message with its reason. Ceilings still only go down by default; nothing rises without a named reason.
