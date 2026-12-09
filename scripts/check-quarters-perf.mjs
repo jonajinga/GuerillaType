@@ -143,6 +143,9 @@ for (const width of [390, 1280]) {
   const turns = [];
   let maxEls = load.elements;
   for (let i = 0; i < 5; i++) {
+    /* a turn once the room has settled: the other three views are drawn ahead while it is idle (world/room-page.js), and the
+       room says how many are ready (data-world-ahead) */
+    await cold.waitForSelector('.qworld[data-world-ahead="3"]', { timeout: 15000 }).catch(() => {});
     const before = await cold.evaluate(() => performance.getEntriesByName("q-turn:painted").length);
     await cold.locator('[data-quarters-turn="1"]').click();
     await cold.waitForFunction((n) => performance.getEntriesByName("q-turn:painted").length > n, before, { timeout: 30000 });
@@ -152,6 +155,9 @@ for (const width of [390, 1280]) {
     });
     turns.push(t.ms); maxEls = Math.max(maxEls, t.els);
   }
+  /* the views drawn ahead (world/room-page.js): what the four views hold in pixels, once all are ready, and how many things */
+  await cold.waitForSelector('.qworld[data-world-ahead="3"]', { timeout: 15000 }).catch(() => {});
+  const mem = await cold.evaluate(() => { const e = document.querySelector(".qworld"); return { bytes: e && e.worldBytes ? e.worldBytes() : 0, things: (e.dataset.worldDrawn || "").split(" ").filter(Boolean).length }; });
   /* two reframes: the frames from the press to the end of the move (650 ms, and a little over), counted from the page's own frame clock */
   const frames = [];
   for (const id of ["", "main"]) {
@@ -171,7 +177,7 @@ for (const width of [390, 1280]) {
   await cold.evaluate(() => { window.__f = []; let last = 0; const on = (t) => { if (last) window.__f.push(t - last); last = t; if (window.__go) requestAnimationFrame(on); }; window.__go = true; requestAnimationFrame(on); });
   for (const k of ["ArrowRight", "ArrowLeft"]) { await cold.keyboard.down(k); await cold.waitForTimeout(1500); await cold.keyboard.up(k); }
   const walkFrames = await cold.evaluate(() => { window.__go = false; return window.__f; });
-  results.push({ width, load, turns, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length });
+  results.push({ width, load, turns, mem, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length });
   await ctx.close();
 }
 /* Field headquarters from outside, cold, in the slowed browser: the page opens on the outside, which shows today's drawing until the chunk is here */
@@ -230,6 +236,8 @@ for (const r of results) {
   chk(r.load.lastPainted <= WITH_CHUNKS, `${w}: and with the keyboard and the pet among it, at most ${WITH_CHUNKS} ms`, round(r.load.lastPainted));
   chk(med <= LIMIT.turnMedian, `${w}: a turn, click to painted, has a median of at most ${LIMIT.turnMedian} ms`, round(med));
   chk(worst <= LIMIT.turnWorst, `${w}: and a worst of at most ${LIMIT.turnWorst} ms`, round(worst));
+  console.log(`  ${w}: the four views hold ${(r.mem.bytes / 1048576).toFixed(1)} MB of pixels, ${r.mem.things} things drawn`);
+  chk(r.mem.bytes > 0 && r.mem.bytes <= 160 * 1048576, `${w}: the four views, drawn ahead, hold at most 160 MB of pixels`, `${(r.mem.bytes / 1048576).toFixed(1)} MB`);
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
   chk(r.maxEls === 0, `${w}: the room is a canvas, with no svg of its own, on load and after every turn`, r.maxEls);
   chk(r.walkFrames >= 20 && r.walkWorst <= WALK_FRAME, `${w}: three seconds of walking, no frame more than ${WALK_FRAME} ms after the last`, `${round(r.walkWorst)} ms worst of ${r.walkFrames}`);

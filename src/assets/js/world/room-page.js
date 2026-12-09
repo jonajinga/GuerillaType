@@ -46,7 +46,8 @@ export async function mountRoom(host, o0) {
   el.tabIndex = 0;
   el.setAttribute("role", "application");
   el.setAttribute("aria-describedby", "qworld-help");
-  const canvas = document.createElement("canvas"), tokens = document.createElement("div");
+  let canvas = document.createElement("canvas");
+  const tokens = document.createElement("div");
   canvas.setAttribute("aria-hidden", "true");
   tokens.className = "qart"; tokens.hidden = true;
   el.append(canvas, tokens);
@@ -145,7 +146,7 @@ export async function mountRoom(host, o0) {
   function unghost() { if (ghost) { ghost.remove(); ghost = null; } canvas.style.visibility = ""; }
 
   /* ---- the scene: opened again for a turn, a camera or a new step ---- */
-  async function open() {
+  async function open({ keepAhead = false } = {}) {
     /* the box the picture fills: the page's stage (taller than wide on a narrow screen, quarters.css) */
     const box = boxNow();
     const camera = st.camera ?? (box[0] < NARROW ? "room" : "house");
@@ -153,19 +154,74 @@ export async function mountRoom(host, o0) {
     const old = st.scene;
     /* the marks are taken down while a new picture is made, and put back once it is all painted */
     delete el.dataset.worldDrawn;
-    st.scene = await openScene({
-      canvas, tokens, base: o.base, kind: o.kind, step: o.step, view: st.view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
-      box, mode: o.mode, time: o.time || "day", band: o.band, camera, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
-    });
+    if (!keepAhead || camera !== st.cameraUsed) invalidate();
+    st.cameraUsed = camera; st.boxUsed = box;
+    st.scene = await openScene(sceneArgs(canvas, st.view));
     if (old && old !== st.scene) old.done.catch(() => {});
-    /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn) */
+    /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn); then the other views, ahead */
     const sc = st.scene;
-    sc.done.then(() => { if (st.scene === sc) el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); }, () => {});
+    sc.done.then(() => { if (st.scene === sc) { markDrawn(sc); st.input = performance.now(); schedulePrep(); } }, () => {});
     el.dataset.worldTime = o.time === "dusk" || o.time === "night" ? o.time : "day";
     if (st.keys) wake();
     el.setAttribute("aria-label", (typeof o.label === "function" ? o.label(st.layout.things.map((e) => e.id)) : o.label) || `Inside the ${o.name}`);
     return st.scene;
   }
+  const sceneArgs = (cv, view) => ({
+    canvas: cv, tokens, base: o.base, kind: o.kind, step: o.step, view, layout: shownLayout(), walker: { x: st.w.x, y: st.w.y },
+    box: st.boxUsed, mode: o.mode, time: o.time || "day", band: o.band, camera: st.cameraUsed, pictures: makePictures({ tokens, step: o.step, petOf: o.petOf, state: o.state || null }), catalog: cat,
+  });
+  const markDrawn = (sc) => { el.dataset.worldDrawn = sc.items.filter((it) => it.sprite).map((it) => it.id).join(" "); };
+
+  /* ---- the other three views, drawn ahead while the room is idle, so a turn only shows a view already painted. Each is a
+     scene of its own on a canvas off the page, made one at a time, never while the gorilla walks or a thing is carried; all
+     are dropped when a thing is placed, the camera, the theme, the time or the step changes (open() and relayout). ---- */
+  const ready = new Map();
+  let readyGen = 0, prepping = false, prepTimer = 0;
+  st.input = 0;
+  const markAhead = () => { el.dataset.worldAhead = String(ready.size); };
+  function invalidate() { readyGen++; ready.clear(); markAhead(); }
+  /* any press or key on the page holds the drawing ahead back a little, so it never runs under a person's hand */
+  const touched = () => { st.input = performance.now(); };
+  document.addEventListener("pointerdown", touched, true); document.addEventListener("keydown", touched, true);
+  const busyNow = () => !!(st.carry || (st.keys && st.keys.dir()) || (st.path && st.path.length) || performance.now() - st.input < 400);
+  function schedulePrep() {
+    if (prepping || prepTimer || !st.alive) return;
+    const go = () => { prepTimer = 0; prepNext(); };
+    prepTimer = typeof requestIdleCallback === "function" ? (requestIdleCallback(go, { timeout: 1000 }), 1) : setTimeout(go, 50);
+  }
+  async function prepNext() {
+    if (!st.alive || !st.scene) return;
+    if (busyNow()) { prepTimer = setTimeout(() => { prepTimer = 0; schedulePrep(); }, 200); return; }
+    const want = [1, 3, 2].map((d) => (st.view + d) % 4).find((v) => !ready.has(v));
+    if (want == null) return;
+    prepping = true;
+    const gen = readyGen, cv = document.createElement("canvas");
+    cv.setAttribute("aria-hidden", "true");
+    try {
+      const sc = await openScene(sceneArgs(cv, want));
+      await sc.done;
+      if (gen === readyGen && st.alive) { ready.set(want, { scene: sc, canvas: cv }); markAhead(); }
+    } catch { /* drawn when the turn comes, as before */ }
+    prepping = false;
+    schedulePrep();
+  }
+  /* a turn to a view drawn ahead: its canvas takes the place of the one shown, which is kept as the view it shows */
+  function showReady(view, from) {
+    const r = ready.get(view);
+    if (!r) return false;
+    ready.delete(view);
+    const was = { scene: st.scene, canvas };
+    canvas.replaceWith(r.canvas);
+    canvas = r.canvas; st.scene = r.scene;
+    st.scene.placeWalker(st.w.x, st.w.y);
+    if (st.scene.follows) st.scene.follow(1, { reduced: true });
+    ready.set(from, was); markAhead();
+    markDrawn(st.scene);
+    return true;
+  }
+  /* about how many bytes the views drawn ahead hold, with the one shown (for quarters-perf) */
+  el.worldBytes = () => [st.scene, ...[...ready.values()].map((r) => r.scene)].reduce((n, sc) => n + (sc ? sc.bytes : 0), 0);
+
   /* the walker on the free square nearest the room's middle */
   function placeWalker() {
     const g = cat.grids[o.step];
@@ -199,7 +255,7 @@ export async function mountRoom(host, o0) {
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
     c.at = carriedSpot(cat, g, shape, holder, deskE);
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
-    st.scene.relayout(shownLayout());
+    invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
     st.scene.setMarks(c.at ? { ...marksOf(cat, g, c.at, deskE), ok: !c.why } : null);
   }
   function pickUp(id) {
@@ -242,7 +298,7 @@ export async function mountRoom(host, o0) {
     st.carry = null;
     if (c.from) st.room.put(c.from);
     st.scene.setMarks(null);
-    st.scene.relayout(shownLayout());
+    invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
     say(c.from ? `Put the ${nameOf(c.id)} back.` : `The ${nameOf(c.id)} is back in the Cache.`);
     return true;
   }
@@ -253,7 +309,7 @@ export async function mountRoom(host, o0) {
     freeNow();
     if (!st.free(st.w.x, st.w.y)) placeWalker();
     st.scene.setMarks(null);
-    st.scene.relayout(shownLayout());
+    invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
     const ok = o.save(st.layout);
     o.say(ok ? `${words} Saved.` : `${words} It could not be saved on this device.`);
     paintCache();
@@ -302,14 +358,16 @@ export async function mountRoom(host, o0) {
   }
   /* a tap: with Arrange on, a thing is picked up and dragged; otherwise the gorilla walks there over free squares */
   let drag = null;
-  canvas.addEventListener("pointerdown", (e) => {
+  el.addEventListener("pointerdown", (e) => {
+    if (e.target !== canvas) return;
     const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
     el.focus({ preventScroll: true });
     if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id); drag = { id: h.thing.id }; canvas.setPointerCapture(e.pointerId); return; }
     if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
     if (h.square) walkTo(h.square);
   });
-  canvas.addEventListener("pointermove", (e) => {
+  el.addEventListener("pointermove", (e) => {
+    if (e.target !== canvas && !drag) return;
     if (!drag || !st.carry) return;
     const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
     if (!h.square) return;
@@ -317,7 +375,7 @@ export async function mountRoom(host, o0) {
     /* the thing goes where the pointer is, held from the square under it */
     showCarry({ x: rm.x0 + (h.square.i + 0.5) * 0.5, y: rm.y0 + (h.square.j + 0.5) * 0.5, facing: [0, 1], here: true });
   });
-  canvas.addEventListener("pointerup", () => { if (drag) { drag = null; if (st.carry && st.carry.why) { say(whyWords(st.carry.why === "desk" ? "" : st.carry.why, nameOf(st.carry.id)) || `Take the ${nameOf(st.carry.id)} to the desk.`); putBack(); } else setDown(); } });
+  el.addEventListener("pointerup", () => { if (drag) { drag = null; if (st.carry && st.carry.why) { say(whyWords(st.carry.why === "desk" ? "" : st.carry.why, nameOf(st.carry.id)) || `Take the ${nameOf(st.carry.id)} to the desk.`); putBack(); } else setDown(); } });
   /* the way over free squares to a square, square by square (a breadth-first walk) */
   function walkTo(sq) {
     const g = cat.grids[o.step], rm = g.rooms.find((x) => x.id === sq.room), goal = [rm.x0 + (sq.i + 0.5) * 0.5, rm.y0 + (sq.j + 0.5) * 0.5];
@@ -369,7 +427,7 @@ export async function mountRoom(host, o0) {
     else st.last = 0;
   }
   function wake() { if (!st.raf && st.alive) st.raf = requestAnimationFrame(frame); }
-  el.addEventListener("keydown", () => wake());
+  el.addEventListener("keydown", () => { st.input = performance.now(); wake(); });
   /* the moving things run only while the room is on screen and the page is shown */
   st.seen = true;
   if (typeof IntersectionObserver === "function") { st.io = new IntersectionObserver((es) => { st.seen = es.some((x) => x.isIntersecting); if (st.seen) wake(); }); st.io.observe(el); }
@@ -410,10 +468,12 @@ export async function mountRoom(host, o0) {
       paintCache();
     },
     async turn(dir) {
+      const from = st.view;
       st.view = (((st.view + (dir < 0 ? -1 : 1)) % 4) + 4) % 4;
+      if (!st.carry && showReady(st.view, from)) { lookAround(); schedulePrep(); return; }
       const mine = (st.framing = {});
       holdCopy();
-      try { await open(); } finally { if (st.framing === mine) unghost(); }
+      try { await open({ keepAhead: true }); } finally { if (st.framing === mine) unghost(); }
     },
     /* the camera: a room's id fills the box with that room, "" shows the whole house, null the default for the width */
     async frame(id) {
@@ -427,7 +487,7 @@ export async function mountRoom(host, o0) {
     /* the room the camera shows: one chosen, or on a narrow screen the walker's; "" for the whole house */
     cameraRoom: () => (st.camera === "house" ? "" : st.camera || (st.scene && st.scene.follows ? st.scene.walkerRoom() || "" : "")),
     focus: () => el.focus(),
-    destroy() { st.alive = false; if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
+    destroy() { st.alive = false; document.removeEventListener("pointerdown", touched, true); document.removeEventListener("keydown", touched, true); if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
     said: () => live.textContent,
     nearestFree: (id) => nearestFree(st.room, cat, cat.grids[o.step], { id, ...(cat.defaults[o.step][id] || {}) }),
   };

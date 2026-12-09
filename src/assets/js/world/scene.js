@@ -414,6 +414,10 @@ export async function openScene(o) {
     t, S, frame, grid, size: [vw, vh], catalog: cat, walker, done, view,
     /* the walker moved: the layers are painted again only when what is in front of it changed */
     moveWalker(x, y) { stepGait(walker.gait, x - walker.x, y - walker.y, view); walker.x = x; walker.y = y; const changed = splitAround(); draw(); return changed; },
+    /* the gorilla set where it stands now, with no step taken (a view drawn ahead, shown by a turn) */
+    placeWalker(x, y) { walker.x = x; walker.y = y; splitAround(true); draw(); },
+    /* about how many bytes of pixels the scene holds: its canvas, its two layers and the shell's bitmap (the pictures' sheets aside) */
+    get bytes() { return (canvas.width * canvas.height + 3 * backL.c.width * backL.c.height) * 4; },
     /* the gorilla stopped: it stands; or it sits to type at the desk */
     rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); draw(); },
     sit() { sitGait(walker.gait); draw(); },

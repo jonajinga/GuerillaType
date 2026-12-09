@@ -32,6 +32,18 @@ const w = createWalker(scene.walker.x, scene.walker.y);
 
 const W = (window.__world = { t: scene.t, S: scene.S, things: scene.items.length, done: false, press: null, frames: null });
 scene.done.then(() => { performance.mark("world:done"); W.done = true; W.t = scene.t; });
+/* the other three views drawn ahead, as the quarters page does (world/room-page.js), each on a canvas off the page: the pixels
+   all four hold, for the gate to report */
+W.ahead = async () => {
+  const box = [innerWidth - 16, innerHeight - 16], camera = q.get("camera") || (innerWidth < 700 ? "room" : "house");
+  const views = [];
+  for (const v of [1, 2, 3].map((d) => (cfg.view + d) % 4)) {
+    const sc = await openScene({ canvas: document.createElement("canvas"), tokens, base: "/assets/world/baked/", kind: cfg.kind, step: cfg.step, view: v, layout: cfg.layout, walker: { x: w.x, y: w.y }, box, mode, camera, pictures });
+    await sc.done;
+    views.push(sc);
+  }
+  return { bytes: [scene, ...views].reduce((n, sc) => n + sc.bytes, 0), things: scene.items.length };
+};
 
 /* the keys: held, the walker glides each frame; with reduced motion, a press is one square */
 let auto = null, last = performance.now();

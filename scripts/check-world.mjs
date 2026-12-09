@@ -369,6 +369,10 @@ try {
     chk(t.allDrawn > t.built, "the rest are painted after, while the page is idle", `every thing by ${r1(t.allDrawn)} ms`);
     /* three seconds of walking */
     const walk = await page.evaluate(() => window.__world.walk(3000));
+    /* the four views a quarters page keeps drawn ahead for its turns (world/room-page.js), with the 60 things */
+    const ahead = await page.evaluate(() => window.__world.ahead());
+    console.log(`  ${vw} px: the four views hold ${(ahead.bytes / 1048576).toFixed(1)} MB of pixels with ${ahead.things} things`);
+    chk(ahead.bytes > 0 && ahead.bytes <= 160 * 1048576, `${vw} px: the four views, drawn ahead, hold at most 160 MB of pixels`, `${(ahead.bytes / 1048576).toFixed(1)} MB`);
     if (SHOTS) { await page.evaluate(() => window.__world.walk(700, [0, 1])); await page.screenshot({ path: join(SHOTS, `world-${vw}-walking.png`) }); }
     chk(["walk1", "walk2", "front", "backTurned"].every((x) => walk.seen.includes(x)) && (await page.evaluate(() => window.__world.gait().pose)) === "idle", "the gorilla steps, turns with the way it goes, and stands when it stops", walk.seen.join(" "));
     if (vw < 700) {
