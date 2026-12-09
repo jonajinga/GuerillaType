@@ -145,3 +145,33 @@ Each has a recommendation. The coordinating session decides for the owner.
 3. **A sheet as tall as its content on a phone?** Recommended: yes. The owner's word of November 29 allowed a full screen and did not ask for one. If no, the menu stays full screen and only Close moves to the foot.
 4. **A card in the build without accounts?** Recommended: yes, from this browser alone: picture, rank, level, coin and logbook. If no, that build keeps no card and its Pay book and Service book rows.
 5. **Account in the menu when signed in?** Recommended: yes, beside Everything in You. If no, it stays three presses away.
+
+## 9. With every earlier menu decision open
+
+The owner added on December 9, 2026: "Your agent can feel free to adjust anything about the menus, regardless of any rules I have in the system now." The audit was read again with that freedom, part by part. The recommendations above stand on what was measured, not on deference, so none of them changes. This section records which earlier decisions the plan overturns, and what was looked at again and kept.
+
+### Earlier decisions this plan overturns
+
+| Change | What it overturns | Why |
+|---|---|---|
+| A Search button in the header from 768 px, and "/" straight to the search | Release 200, November 28: "your picture is the header's one tool at every width", and "/" opening the menu's field | Search belongs to the whole site, and one act should not pass through two surfaces. |
+| A sheet as tall as its content on a phone | November 29: the menu fills the whole screen on a phone | 38 percent of that screen is empty without accounts, and Close is out of a thumb's reach. |
+| Sign in at the top, in the name's place | Release 200: Sign in at the menu's foot | It is the one action a signed-out person may want, and it was last of 21. |
+| A card in the build without accounts | Release 200: the card is for the build with accounts only | Both builds open on the person, and the books are reached one way. |
+| Dispatches beside Field Post; "Yours" renamed Progress | Release 188 and 227: the groups Yours, People and Gear, and the Field Post alone on its row | One name for one thing, and news with news. |
+| Rows that need an account are left out when signed out | Release 200: the menu lists the same rows signed in and out | A row should not lead to a wall. |
+| Settings and Sound open in place on a phone | Release 200: each opens a small window of its own at every width | No sheet over a sheet. |
+| Account in the menu | Release 125: Account lives on You's page only | Signing out was three presses away. |
+
+### Looked at again, and kept
+
+- **A tab opens its section's page, not the section's front.** The other choice is Practice to the test, Library to the Library's front, and so on. Kept: a section's page puts 24 to 26 places one press from the tab, on about one screen, and the fronts do not list them all, so the two-press reach would be lost for most links. The mark stays the way to the test, and the bar marks Practice there.
+- **No You tab in the bar.** With accounts the bar already holds five, the most the standard allows, and your picture is in the same place at every width.
+- **The current tab's fill.** Ink and weight alone would not mark it in the site's tones.
+- **No Search button in a phone's header.** On the typing page the header holds the test's controls, so the button could not be there on every page, and a control that comes and goes is worse than one fixed place in the menu.
+- **Two columns from 768 px.** Fifteen rows in one column of 44 px would pass 720 px of height on a small laptop and scroll inside the menu.
+- **Everything in You as a row, not the card as a link.** The card already holds three links; a named row is plainer than a fourth hidden in a name.
+- **The quick Settings window, with All settings at its foot.** Theme, layout, word list and font two presses away serve more visits than the full Settings one press nearer would.
+- **Hover opens a section's panel on a computer, and the panels' layout.** Measured whole and in view at 1280 by 720; nothing to gain.
+
+Questions 2 and 3 in section 8 no longer weigh against an earlier decision; their recommendations are the same.
