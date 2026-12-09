@@ -594,7 +594,8 @@ async function runGate(g, { cwd = ROOT, env = {}, suffix = "" } = {}) {
   child.stderr.on("data", (d) => (out += d));
   /* 15 minutes a gate; quarters gets 20. Alone on an idle machine it takes about 850 s (December 9, 2026), of which section M2,
      the four kinds' outsides at five steps and two widths, a page each, is about 560 s, so a busy machine passed 900 s. */
-  const LONG = { quarters: 20 };
+  /* results-card holds every part and section at 320 to 1440 px in three kinds of run since release 366: about 25 minutes alone. */
+  const LONG = { quarters: 20, "results-card": 35 };
   const mins = LONG[g] || 15;
   const timer = setTimeout(() => { out += `\n[release-check] stopped after ${mins} minutes\n`; killTree(child); }, mins * 60 * 1000);
   const code = await new Promise((r) => child.on("close", (c) => r(c)));
