@@ -27,6 +27,7 @@ The first declutter release (plans/declutter.md): the typing area and the You ar
 - Stats: a figure's second line is its row's tooltip (`stats/quiet-subs.js`), and the empty ones ("No runs last month.", "Last month: none.") are gone; Habits, Keys and Errors findings with nothing to say are the heading's tooltip; Missed words, Personal bests, Endurance, By work and Games wait until they have data; the single "This month your runs average" sentence is cut.
 - Depot: "Gear 0/4"; the seven shelf footnotes are an info button in each shelf's toolbar. Quarters: "Hut: 0/250", the rest as a tooltip. Pay and Service keep one shorter line. You: "Optional" cut, "Suggest and vote" a tooltip, the group "Dispatches" renamed News. Settings: a row with a list keeps it at the right on one line; "8/16"; the voice hint shortened.
 - Gates: check-screen-reader section R fails a visible short count with no words for a screen reader.
+- Calm ceilings (owner approved, December 9, 2026): raised once, to what each page now measures, only where the new tips raise the count of controls in the first screen, because a tooltip target is focusable: Games, Missions, Test rules, the Settings pages (typing test, reading, sound, accessibility, plus screens tall for keyboard and accessibility) and the Stats views. 68 other ceilings went down. Written with CALM_WRITE=1 and CALM_RAISE.
 
 ## Card rules in calm: behind the scenes, no release number (2026-12-09)
 
