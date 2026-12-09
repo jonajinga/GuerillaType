@@ -307,8 +307,11 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
     /* The genres a row may name, from scripts/lib/book-facts.mjs; the
        build sets the apostrophe curly (src/assets/js/util/typeset.js). */
     const ones = GENRES.map(([, , one]) => one.replace(/'/g, "['’]")).join("|");
-    chk(new RegExp(` · (${ones}) · \\d+k characters · (about [\\d,.]+ (hours?|minutes?)|under a minute) to type$`).test(got.text),
-      "H2 it names the genre, in sentence case, the length and the time to type", got.text);
+    /* The length is the time to type, short ("3 hr"), its words for a
+       screen reader beside it (the card rules of 9 December 2026: one
+       fact once, so the count of characters went). */
+    chk(new RegExp(` · (${ones}) · (under 1 min|[\\d,.]+ (hr|min))(about [\\d,.]+ (hours?|minutes?)|under a minute) to type$`).test(got.text),
+      "H2 it names the genre, in sentence case, and the time to type", got.text);
     chk(got.badges === 0 && got.tr === "none", "H3 no badge, no capitals", `${got.badges} badges, ${got.tr}`);
     chk(/Inter/i.test(got.family) && got.size >= 11, "H4 Inter, at least 11px", `${got.family.split(",")[0]} ${got.size}px`);
   }

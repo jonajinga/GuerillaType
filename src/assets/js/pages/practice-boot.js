@@ -6700,7 +6700,7 @@ function renderResults(r) {
        rank, the crowd) are added to it (toCompared). */
     if (!rows.length && !(id === "compared" && document.querySelector('meta[name="gt-api"]'))) return "";
     return `<details class="results__section" id="results-sec-${id}" data-section="${id}"${sectionOpen(id) ? " open" : ""}${cardSectionHidden(id) ? " hidden" : ""}>
-          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${id === "missions" ? `<span class="results__section-mark" aria-hidden="true">${ICONS.target}</span>` : ""}${title}</h3>${ICONS.chevron}</summary>
+          <summary class="results__section-summary"><h3 class="results__section-title" id="results-sec-${id}-title" tabindex="-1">${title}</h3>${ICONS.chevron}</summary>
           <div class="results__section-body">${rows.join("")}</div>
         </details>`;
   }).join("");

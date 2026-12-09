@@ -7,11 +7,12 @@
    family each group belongs to, and which ids are the tiers of one ladder
    (the same measure, a rising threshold). A family is a list of whole
    groups, so an achievement belongs to exactly one family, the family of
-   its group. A ladder is one card, with its tiers marked; every
-   achievement that is in no ladder is a single, a compact row.
+   its group. A ladder is one card, with its tiers marked; a set (things
+   to collect, each its own) is one card, with a mark for each; every
+   achievement in neither is a single, a compact row.
 
    Nothing here decides what is earned. The only hand-written lists are
-   FAMILIES and LADDERS below; every count is computed from them and the
+   FAMILIES, LADDERS and SETS below; every count is computed from them and the
    catalog, and check-achievements proves that none is lost. */
 
 import { FIGURES } from "./achievements.js";
@@ -107,6 +108,35 @@ export const LADDERS = [
   L("mods", "Test modifiers", "modifiers", ["mods-1", "mods-5", "mods-15"]),
 ];
 
+/* Sets: { key, title, ids }, the ids in the order the card marks them.
+   A set is a group of different things to collect, each earned on its
+   own (the course stages, the kinds of drill, a first of each kind of
+   text), so its card counts how many of them are earned, "4/15", with a
+   mark for each, and names the first one not yet earned (the owner,
+   December 9, 2026). An id is in one ladder, one set, or neither; a set
+   member the build or the profile is not shown (an account-only drill,
+   a retired id) is left out of its card, and a set with fewer than two
+   members left shows them as singles. */
+const S = (key, title, ids) => ({ key, title, ids });
+export const SETS = [
+  S("time-bests", "Bests by time", ["pr-time-15", "pr-time-30", "pr-time-60", "pr-time-120", "pr-time-300", "all-time-prs"]),
+  S("word-bests", "Bests by word count", ["pr-words-10", "pr-words-25", "pr-words-50", "pr-words-100", "all-word-prs"]),
+  S("day-parts", "Parts of the day", ["runs-morning-50", "runs-afternoon-50", "runs-evening-50", "runs-night-50"]),
+  /* In the course's order: the ids of stages 19 to 29 were numbered
+     before stage 19, Reading passages, was added, so course-stage-29 is
+     stage 19 and course-stage-19 to 28 are stages 20 to 29. */
+  S("stages", "Course stages", ["lesson-stage-1", ...R("course-stage-", [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 29, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28])]),
+  S("drill-kinds", "Kinds of drill", ["drill-places", "drill-pairs", "drill-yours", "drill-bands", "drill-numbers", "drill-symbols", "drill-code", "drill-everyone"]),
+  S("challenge-kinds", "Kinds of challenge", R("challenge-family-", ["speed", "distance", "accuracy", "endurance", "consistency", "nofix", "stop", "second", "language", "code", "marks", "texts", "yours"])),
+  S("classic", "Original challenges", ["challenge-perfect-100", "challenge-precision-50", "challenge-stop-error", "challenge-no-backspace", "challenge-hour", "challenge-1000-words", "challenge-lightning", "challenge-alphabet", "challenge-poetry", "challenge-speech", "challenges-all-classic"]),
+  S("game-modes", "Every mode of a game", ["catch-all-modes", "storm-all-modes", "stars-all-modes", "golf-all-modes", "skyline-all-modes", "ciphers-all-modes", "games-every-mode"]),
+  S("firsts", "A first of each kind", R("kind-", ["poem", "idiom", "parable", "speech", "song", "selftalk", "fact", "rhyme", "twister", "wikipedia", "letters", "dialogue", "dictionary", "adaptive", "drill"])),
+];
+const SET_OF = new Map();
+SETS.forEach((t) => t.ids.forEach((id, i) => SET_OF.set(id, { set: t, index: i })));
+/* The set an id belongs to, and its place in it, or null. */
+export const setOfId = (id) => SET_OF.get(id) || null;
+
 /* What a tier of a measured ladder asks for. The ids carry the number
    (wpm-70, streak-7, sessions-500); the two ladders whose ids do not
    (characters, time typed) are listed. */
@@ -132,12 +162,13 @@ export const tierMark = (ladder, id, index) => { const v = tierValue(ladder, id)
 
 /* The cards of every family for one profile. `catalog` is what the
    profile is shown (shownTo). Each family is
-     { id, name, icon, earned, total, hidden, cards, singles }
+     { id, name, icon, earned, total, hidden, cards, sets, singles }
    a card being { ladder, group, tiers: [{ a, earned, at, value, mark }],
    done, hi, next, figure }, `hi` the highest tier earned and `next` the
    first not earned (indexes into tiers, or -1), `figure` how far the
-   profile is on the ladder's measure (or null); a single being
-   { a, earned, at, secret }. `hidden` counts the hidden achievements not
+   profile is on the ladder's measure (or null); a set card being
+   { set, group, items: [{ a, earned, at }], done, next }, `next` the
+   first item not earned (or -1); a single being { a, earned, at, secret }. `hidden` counts the hidden achievements not
    yet earned, which the page folds into one line. */
 export function familiesOf(catalog, profile) {
   const have = new Set((profile && profile.achievements) || []);
@@ -160,13 +191,22 @@ export function familiesOf(catalog, profile) {
     const group = tiers[0].a.group;
     cards.get(familyOfGroup(group)).push({ ladder: l, group, tiers, done: tiers.filter((t) => t.earned).length, hi, next, figure });
   }
+  const sets = new Map(FAMILIES.map((f) => [f.id, []]));
+  for (const t of SETS) {
+    const members = t.ids.filter((id) => byId.has(id) && !byId.get(id).secret);
+    if (members.length < 2) continue;
+    const items = members.map((id) => ({ a: byId.get(id), earned: have.has(id), at: at(id) }));
+    members.forEach((id) => used.add(id));
+    const group = items[0].a.group;
+    sets.get(familyOfGroup(group)).push({ set: t, group, items, done: items.filter((x) => x.earned).length, next: items.findIndex((x) => !x.earned) });
+  }
   const singles = new Map(FAMILIES.map((f) => [f.id, []]));
   for (const a of catalog) if (!used.has(a.id)) singles.get(familyOfGroup(a.group)).push({ a, earned: have.has(a.id), at: at(a.id), secret: !!a.secret });
   return FAMILIES.map((f) => {
-    const own = cards.get(f.id), sg = singles.get(f.id);
-    const earned = own.reduce((n, c) => n + c.done, 0) + sg.filter((s) => s.earned).length;
-    const total = own.reduce((n, c) => n + c.tiers.length, 0) + sg.length;
-    return { id: f.id, name: f.name, icon: f.icon, earned, total, hidden: sg.filter((s) => s.secret && !s.earned).length, cards: own, singles: sg };
+    const own = cards.get(f.id), st = sets.get(f.id), sg = singles.get(f.id);
+    const earned = own.reduce((n, c) => n + c.done, 0) + st.reduce((n, c) => n + c.done, 0) + sg.filter((s) => s.earned).length;
+    const total = own.reduce((n, c) => n + c.tiers.length, 0) + st.reduce((n, c) => n + c.items.length, 0) + sg.length;
+    return { id: f.id, name: f.name, icon: f.icon, earned, total, hidden: sg.filter((s) => s.secret && !s.earned).length, cards: own, sets: st, singles: sg };
   }).filter((f) => f.total > 0);
 }
 

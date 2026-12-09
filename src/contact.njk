@@ -76,7 +76,8 @@ pageSlug: contact
       Each topic is a label around its radio, so a press anywhere on the
       row chooses it. The order is the one the topics always had. -#}
   <fieldset class="contact__choices">
-    <legend class="contact__legend">What would you like to do?</legend>
+    {#- For a screen reader alone: the two rows under it say it (the card rules of 9 December 2026). -#}
+    <legend class="contact__legend visually-hidden">What would you like to do?</legend>
     {% set groups = [
       ["Report or suggest", [["problem", "Report a problem"], ["idea", "Suggest an idea"], ["test", "Give feedback on a test"], ["type", "Suggest something to type"], ["game", "Suggest a game"]]],
       ["Write to me", [["review", "Leave a review"], ["thanks", "Say thank you"], ["question", "Ask a question"], ["other", "Something else"]]]

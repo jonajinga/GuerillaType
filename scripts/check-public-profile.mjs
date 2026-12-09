@@ -916,7 +916,7 @@ try {
     timeShown: !document.getElementById("u-ranks-time").closest("section").hidden,
     timeRows: document.querySelectorAll("#u-ranks-time .glist__row").length,
   }));
-  chk(seen3.ranks.some((t) => /^60-second test \d+(st|nd|rd|th) of [\d,]+$/.test(t)), "a visitor sees the place on this week's 60-second board", JSON.stringify(seen3.ranks));
+  chk(seen3.ranks.some((t) => /^60-second test (\d+(?:st|nd|rd|th))\/([\d,]+)\1 of \2$/.test(t)), "a visitor sees the place on this week's 60-second board, short (3rd/120) with the words (3rd of 120) for a screen reader", JSON.stringify(seen3.ranks));
   chk(seen3.curveShown === (seen3.curveRows > 0), "the curve shows only with a length to show", JSON.stringify(seen3));
   chk(seen3.timeShown === (seen3.timeRows > 0), "the best place over time shows only with a record to show", JSON.stringify(seen3));
   const ph = await vp3.evaluate(() => { const fig = document.querySelector(".u-quarters"), sec = fig.closest("section"); return { fw: Math.round(fig.getBoundingClientRect().width), sw: Math.round(sec.getBoundingClientRect().width), view: fig.dataset.view, over: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });

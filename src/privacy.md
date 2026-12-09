@@ -125,7 +125,7 @@ When you search Wikipedia here, open today's featured article or open an article
 
 </details>
 
-## Optional aggregate analytics, currently active
+## Aggregate analytics
 
 <details class="article-more"><summary>What is counted, and what is not</summary>
 

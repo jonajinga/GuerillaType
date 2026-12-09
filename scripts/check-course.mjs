@@ -287,7 +287,8 @@ if (!B) {
       info: [...document.querySelectorAll(".page-title a.info-btn")].map((a) => [a.getAttribute("href"), a.getAttribute("data-opens")]),
       hint: box ? [...box.querySelectorAll(".info-sheet__lede")].map((p) => p.textContent.replace(/\s+/g, " ").trim()) : [],
       stages: box ? [...box.querySelectorAll(".lessons-about__item")].filter((i) => i.querySelector("dt").textContent.trim() !== "Training").map((i) => [i.querySelector("dt").textContent.trim(), i.querySelector("dd").textContent.trim()]) : [],
-      card10: ((document.querySelector('.lesson-row[data-lesson="10"] .lesson-row__num') || {}).textContent || "").trim(),
+      card10: ((document.querySelector('.lesson-row[data-lesson="10"] .lesson-row__num .visually-hidden') || {}).textContent || "").trim(),
+      shown10: ((document.querySelector('.lesson-row[data-lesson="10"] .lesson-row__num [aria-hidden]') || {}).textContent || "").trim(),
       reading: box ? [...box.querySelectorAll(".info-sheet__lede a")].map((a) => a.getAttribute("href")) : [],
     };
   });
@@ -304,7 +305,7 @@ if (!B) {
     chk(await page.evaluate(() => [...document.querySelectorAll(".lessons-about__item dt")].some((d) => d.textContent.trim() === "Training")), "and a Training line after them, for the unlock rule and the map");
     chk(plain(lp.stages) === plain(want), `and a line for each stage with a description, led by its name, in order (${want.length})`, `${lp.stages.length} lines`);
   }
-  chk(lp.card10 === `Lesson ${N10}`, `lesson id 10's card reads Lesson ${N10}`, lp.card10);
+  chk(lp.card10 === `Lesson ${N10}` && lp.shown10 === String(N10), `lesson id 10's card shows ${N10}, said Lesson ${N10}`, `${lp.shown10} / ${lp.card10}`);
   /* The reading was three blog posts until the blog was removed
      (31 October 2026); it is now three sections of the guide. Each
      anchor must be in the guide's HTML as built, not added by its

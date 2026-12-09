@@ -97,7 +97,7 @@ console.log("\n## B. The words");
   chk(scheduleText(r) === "Week 2: chapter 2. The next chapter opens Monday, November 23.", "the week's line", scheduleText(r));
   chk(scheduleText({ ...r, week: 0, open: 0, starts: "2026-11-23" }) === "Chapter 1 opens Monday, November 23.", "before it starts");
   chk(scheduleText({ ...r, week: 12, open: 10, next: null }) === "Every chapter is open.", "after the last chapter opens");
-  chk(memberText({ ch: 2 }, 10) === "Chapter 3 of 10" && memberText({ ch: 2, done: true }, 10) === "Finished" && memberText({ ch: null }, 10) === "Not started" && memberText({ ch: 40 }, 10) === "Chapter 10 of 10",
+  chk(memberText({ ch: 2 }, 10) === "Chapter 3 of 10" && memberText({ ch: 2 }, 10, true) === "Chapter 3/10" && memberText({ ch: 40 }, 10, true) === "Chapter 10/10" && memberText({ ch: 2, done: true }, 10, true) === "Finished" && memberText({ ch: 2, done: true }, 10) === "Finished" && memberText({ ch: null }, 10) === "Not started" && memberText({ ch: 40 }, 10) === "Chapter 10 of 10",
     "each member: Chapter N of M, Finished or Not started (66.4 A)");
   chk(barShare({ ch: 2 }, 10) === 0.3 && barShare({ ch: 9 }, 10) === 1 && barShare({ ch: 0, done: true }, 10) === 1 && barShare({ ch: null }, 10) === 0, "and a bar to match");
   chk(markText("2026-11-30T10:00:00Z") === "Finished November 30, 2026" && dayText("2026-11-23") === "Monday, November 23", "a mark's date and a Monday, as the site writes dates");
@@ -242,7 +242,7 @@ if (B && built && API) {
       book: (sec.querySelector("[data-reading-book] i") || {}).textContent || "",
       type: (() => { const a = sec.querySelector('[data-reading-action="type"]'); return a ? { label: a.textContent.trim(), href: a.getAttribute("href") } : null; })(),
       members: [...sec.querySelectorAll(".reading-member")].map((li) => ({
-        label: li.querySelector(".glist__label").textContent, value: li.querySelector(".glist__value").textContent,
+        label: li.querySelector(".glist__label").textContent, value: ((e) => { const a = e.querySelector(':scope > [aria-hidden="true"]'), w = e.querySelector(":scope > .visually-hidden"); return a && w ? a.textContent + " | " + w.textContent : e.textContent; })(li.querySelector(".glist__value")),
         bar: li.querySelector(".reading-bar__fill").style.width, hidden: li.querySelector(".reading-bar").getAttribute("aria-hidden"),
       })),
       buttons: [...sec.querySelectorAll("button")].filter(vis).map((b) => b.textContent.trim()),
@@ -264,7 +264,7 @@ if (B && built && API) {
     await settled(p);
     const s = await section(p);
     chk(s && s.title === "AmberCove" && s.book === "The Thirty-Nine Steps", "a member sees the group and its book", JSON.stringify(s));
-    chk(s && JSON.stringify(s.members.map((m) => [m.label, m.value])) === JSON.stringify([["QuietOtter (you)", `Chapter 2 of ${CHAPTERS}`], ["BraveFinch", `Chapter 5 of ${CHAPTERS}`], ["CalmHeron", "Not started"], ["DeftWren", "Finished"]]),
+    chk(s && JSON.stringify(s.members.map((m) => [m.label, m.value])) === JSON.stringify([["QuietOtter (you)", `Chapter 2/${CHAPTERS} | Chapter 2 of ${CHAPTERS}`], ["BraveFinch", `Chapter 5/${CHAPTERS} | Chapter 5 of ${CHAPTERS}`], ["CalmHeron", "Not started"], ["DeftWren", "Finished"]]),
       "each member's chapter, you first (66.4 A)", JSON.stringify(s && s.members));
     chk(s && s.members[3].bar === "100%" && s.members[2].bar === "0%" && s.members.every((m) => m.hidden === "true"), "with a bar each, which screen readers skip for the words beside it", JSON.stringify(s && s.members));
     chk(s && s.type && s.type.label === "Type chapter 2" && s.type.href === `/practice/?book=${BOOK}&ch=1`, "Type chapter 2, the week's chapter", JSON.stringify(s && s.type));

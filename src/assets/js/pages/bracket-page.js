@@ -17,6 +17,7 @@
 
 import { bootAccount, getAccount, onAccountChange } from "../account.js";
 import { $ } from "../util/dom.js";
+import { setCount } from "../util/count.js";
 import { endedLine, matchRow, roundLine, roundName } from "../social/bracket.js";
 
 let api = null;
@@ -106,7 +107,8 @@ export function mountBracket() {
     if (back) back.textContent = group.name;
     const parts = [];
     if (b) {
-      when.textContent = b.ended ? endedLine(b.winner) : roundLine(b.round, b.rounds, b.endsAt);
+      if (b.ended) when.textContent = endedLine(b.winner);
+      else setCount(when, roundLine(b.round, b.rounds, b.endsAt, true), roundLine(b.round, b.rounds, b.endsAt));
       when.hidden = false;
       parts.push(...drawRounds(b));
       const mine = (b.list || []).flatMap((r) => r.matches || []).find((m) => m.open);

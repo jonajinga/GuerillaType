@@ -14,7 +14,7 @@ import { speedUnit, speedText } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { mountListControls, fromHistory, whenText } from "../util/list-controls.js";
 import { resolveChallengeId, aliasesOf, dayKey, weekKey, dayRuns, hash } from "../engine/catalog.js";
-import { monthKey, yearKey, monthProgress, yearProgress, monthsMet, yearsPracticed, totalsFor, goalText, doneText, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
+import { monthKey, yearKey, monthProgress, yearProgress, monthsMet, yearsPracticed, totalsFor, goalText, doneText, doneShort, amountText, endsText, monthEnd, yearEnd } from "../engine/periodic.js";
 import { wholeAccuracy } from "../util/number-look.js";
 
 const root = document.querySelector('[data-lc="challenges"]');
@@ -76,7 +76,7 @@ if (root) {
         const when = recent ? `, last played ${whenText(recent)}` : "";
         const status = cleared === tiers.length ? ["done", "some"] : cleared ? ["some", "todo"] : ["todo", "tried"];
         const html = cleared
-          ? `<span class="lc-done" data-tip="${cleared} of ${tiers.length} cleared. Your best: ${speedText(best.wpm, unit)} at ${wholeAccuracy(best.acc)}%${when}">${cleared === tiers.length ? icon("check") : ""}<span><span class="visually-hidden">Cleared </span>${cleared} of ${tiers.length}</span></span>`
+          ? `<span class="lc-done" data-tip="${cleared} of ${tiers.length} cleared. Your best: ${speedText(best.wpm, unit)} at ${wholeAccuracy(best.acc)}%${when}">${cleared === tiers.length ? icon("check") : ""}<span><span aria-hidden="true">${cleared}/${tiers.length}</span><span class="visually-hidden">Cleared ${cleared} of ${tiers.length}</span></span></span>`
           : `<span class="lc-tried" data-tip="Not cleared yet${when}">Tried</span>`;
         out.set(row.dataset.id, { status, best: best ? best.wpm : null, recent: recent || null, html });
       }
@@ -131,21 +131,35 @@ if (root) {
     const set = (sel, html) => { const el = box.querySelector(sel); if (el && el.innerHTML !== html) el.innerHTML = html; };
     const m = monthProgress(p, monthKey(now));
     set("[data-month-goal]", goalText(m.goal));
-    set("[data-month-done]", m.met ? `${icon("check")} Met: ${amountText(m.goal.kind, m.done)} so far.` : `${doneText(m.goal.kind, m.done, m.goal.amount)}.`);
-    set("[data-month-ends]", endsText(monthEnd(now), now));
+    set("[data-month-done]", m.met ? `Met: ${amountText(m.goal.kind, m.done)} so far.` : `${doneText(m.goal.kind, m.done, m.goal.amount)}.`);
+    set("[data-month-short]", m.met ? `${icon("check")} Met` : doneShort(m.goal.kind, m.done, m.goal.amount));
+    const ends = endsText(monthEnd(now), now);
+    set("[data-month-ends]", ends);
+    tipOf(box.querySelector("[data-month-tip]"), m.met ? `${amountText(m.goal.kind, m.done)} so far. ${ends}` : ends);
     set("[data-year-ends]", endsText(yearEnd(now), now));
     for (const l of yearProgress(p, yearKey(now)).ladders) {
       const line = box.querySelector(`[data-ladder="${l.kind}"]`);
       if (!line) continue;
       const done = line.querySelector("[data-ladder-done]");
       const tiers = line.querySelector("[data-ladder-tiers]");
+      const short = line.querySelector("[data-ladder-short]");
       const html = l.next == null ? amountText(l.kind, l.done) : doneText(l.kind, l.done, l.next);
       if (done.innerHTML !== html) done.innerHTML = html;
-      const t = `${l.reached ? `${icon("check")} ` : ""}${l.reached} of ${l.tiers.length} tiers.`;
-      if (tiers.innerHTML !== t) tiers.innerHTML = t;
+      /* A check once a tier is reached, then how far, short. */
+      const sh = `${l.reached ? `${icon("check")} ` : ""}${l.next == null ? amountText(l.kind, l.done) : doneShort(l.kind, l.done, l.next)}`;
+      if (short && short.innerHTML !== sh) short.innerHTML = sh;
+      const t = `${l.reached} of ${l.tiers.length} tiers.`;
+      if (tiers.textContent !== t) tiers.textContent = t;
+      tipOf(line.querySelector("[data-ladder-tip]"), `${l.reached} of ${l.tiers.length} tiers reached`);
     }
     drawYearText(p, now);
     drawPast(p, now);
+  }
+  /* A tooltip's words, and the open one's with them. */
+  function tipOf(el, t) {
+    if (!el || el.getAttribute("data-tip") === t) return;
+    el.setAttribute("data-tip", t);
+    if (el._tippy) el._tippy.setContent(t);
   }
   function quoteTitle(t) {
     const esc = (x) => String(x || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);

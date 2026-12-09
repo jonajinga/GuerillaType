@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 358: Ribbons and devices (2026-12-09)
+## Release 362: Ribbons and devices (2026-12-09)
 
 The first of the two ribbons and medals releases (plans/ranks-and-honors.md, the board the owner approved on December 9, 2026). Medals, miniatures and the Dress view are the second.
 
@@ -28,6 +28,72 @@ The first of the two ribbons and medals releases (plans/ranks-and-honors.md, the
 - With accounts: the public summary carries `rib: { o, w, h }` (the order, the worn ribbons with devices, every ribbon held) while Show my achievements is on, added by `sync/publish.js` through `engine/ribbons-held.js`, loaded only when a summary is sent. The account service keeps it (`cleanPublicRibbons`, shared with the page) and counts holders at `GET /ribbons/rarity` (`{ people, held }`, the public pages only, cached an hour). /u/ draws the worn ribbons under the rank, sorted by that count for Rarest first. The family list moved to `engine/achievement-family-list.js`, which imports nothing, so the service reads it without the catalog. Your public page's list and the privacy page name the ribbons.
 - The guide: Stats, Ribbons.
 - Gates: new `check-ribbons` (the rules, campaigns, wear, the public part, the drawing, a run's gains, and in a browser the Achievements page at 390 and 1440 px: nothing for a newcomer, the section after the families with its rows closed, the rack, counts, tooltips, Hidden, family slots, Choose and its kept order, names on one line); Worker test `ribbons.test.ts`; `check-public-profile` pins the new list sentence.
+
+## Release 361: Quizzes and endless runs take the cursor when they open (2026-12-09)
+
+With the system's reduce-motion setting on, the site gives every property a 0.01 ms transition, `visibility` included. A quiz (Capitals and the rest) and an endless run (pi and the rest) unhide their answer area and focus its field in the same frame, so the field was still hidden when the focus was asked for, and the browser refused it. The cursor was not in the box, and the phone's tab bar, which steps aside when a field has the focus, stayed. It came and went with the timing of the frame, which is also why `npm run calm` read `/practice/?mode=capitals` at 390 as 16 words and 5 controls on one run and 20 and 9 on the next.
+
+- `focus()` in `pages/quiz-mode.js` and `pages/endless-mode.js` asks again on the next three frames, only while nothing else holds the focus.
+- `calm` waits for the quiz's answer field to have the focus before it measures Capitals (`wait` in `scripts/lib/calm/pages.mjs`). No ceiling changed.
+
+## Release 352: Pages that hold still, and the gates that said otherwise (2026-12-09)
+
+## Release 360: Achievement sets on one card (2026-12-09)
+
+The owner's approval of December 9, 2026 ("Sets fold into N-of-M cards in a later release", plans/achievement-families.md).
+
+- A set is a group of different things to collect, each earned on its own. Sets are data in `engine/achievement-families.js` (`SETS`, `setOfId`), beside `LADDERS`: Bests by time (6), Bests by word count (5), Parts of the day (4), Course stages (29, in the course's order, since the ids of stages 19 to 29 are numbered out of turn), Kinds of drill (7, 8 with accounts), Kinds of challenge (13), Original challenges (11), Every mode of a game (7), and A first of each kind (15). The plan's eight, and the games' "every mode" achievements, which have the same shape. 97 items without accounts, 98 with. Achievements becomes 181 cards and rows without accounts (269 before) and 184 with (273).
+- A set card sits in its family after the ladders: its name and "4/15" (said "4 of 15 earned"), a slim bar, a 24 px rounded-square mark for each item, and "Next: Stage 5 cleared", the first not earned; a finished set has no last line, since its count says so. Each mark's tooltip gives the item's name, its date if earned, and what it asks for; a screen reader hears its state in words (earned with the date, next, not earned). Leftover singles keep the "N to earn" fold. A set member that is hidden, or not in the build, is left out of its card.
+- The challenge-kind conditions said "a accuracy" and "a endurance"; the article now follows the noun.
+- The guide's Achievements paragraph says what a set card is.
+- Gates: `check-achievements` S (every set item exists once, in no ladder, in one family; every achievement is in one ladder, one set, or neither; the stages in order; each set's count is its own items' in both builds), M (each set card's count, said count, marks, next line and bar against the data, and no item repeated as a single row; a mark's tooltip and words) and N (no set name or count wraps at 320, 390 or 1440 px, in both themes).
+
+## Release 359: Settings names on one line (2026-12-09)
+
+The three items release 354 left (plans/declutter.md).
+
+- Settings: the closed list shows a choice's `short` words when it has them, with the full wording as the option's title (`settingsCopy.options`); the word list, sound theme and error sound show their name only, the note in the title. Speed unit, Break reminder, Highlights while typing, Layout to draw, Read the test aloud and Command line list gained short words. Names shortened: "Font for books" (was "Font for books and long texts"), "What it lights" (was "What the keyboard lights"), "Layout to draw" (was "Layout the keyboard draws"); each keeps the old name in `oldNames` for search.
+- Settings, Difficulty: its footnote is an information button in the group's heading (`beside: "tip"`, id `difficulty-note` kept).
+- Stats: Library's first figure is "Books" and an empty time reads "0 min"; the Service line reads "1,800 points to +20 coins." (check-stats-reports and check-service changed with it).
+- Gates' lists: `scripts/lib/anchors/*.json` gained the ids added since November (190 on Settings, 95 in the guide).
+
+## Release 358: Names that keep their own line (2026-12-09)
+
+The lists on the site totals page (Kinds of practice, Word lists, Keyboard layouts) gave every row a fixed height of 2rem, so a name that wrapped ("Books, stories and speeches", "English advanced vocabulary", "QWERTZ (Germany)") ran into the row below, and "under 1%" was wider than its 3rem column and was clipped by the list's edge. Reported from a screenshot at about 925 px.
+
+- `.totals__share` is now `min-height:2rem` with a little vertical padding, so a row grows to hold its name; the columns are the name (the rest of the row), a 3.5rem bar and a 4.5rem percent, so the bar and the percent stay level with the name and line up down the list (`partials/pages/totals.css`).
+- `.totals__grid` gives each list at least 20rem (or the whole width when narrower), so names stay on one line where they fit.
+- `check-site-totals` (accounts build) lists the longest names the build has, with a share under 1%, and fails if two names or rows overlap, or a name, bar or percent leaves its row, its list or the page, at 390, 925 and 1440 px in both themes. No words changed.
+
+## Release 357: Exact finishing test, a coin on the supply drop, one underline (2026-12-09)
+
+Small fixes to the results card, decided by the owner on December 9, 2026.
+
+- The Missions section's finishing link for a time task opens a timed test of exactly the time still needed, rounded up to the next whole second and never under the shortest counted run (`MIN_SECONDS`, 15 s): "Take a 3-minute test" (`/practice/?mode=time&duration=180`), "Take a 2-minute 40-second test" (`duration=160`). `TEST_LENGTHS` is gone; `secondsToFinish` and `testLengthWords` in `engine/missions.js` replace it. The test page already takes any `duration` from the address and stores nothing until a choice is made; `check-missions` proves the saved settings are unchanged.
+- The supply drop shows the coin drawing and "+N" above the open crate (`fx/supply-drop.js`, `.drop__got`), from the drop's own number; aria-hidden, the sentence stays. `check-depot` pins it, and its "no figure of its own" assertion now says the figure is `+N`.
+- Every figure of the earned row starts with "+" (`.results__fig-n::before`, alt text empty so a screen reader still hears "34 XP", not "plus"; the text and tooltips are unchanged).
+- Earned figures: only the one hovered is underlined, and the focus ring and underline show on the keyboard. The Earned section's totals lost their permanent dotted underline; the one hovered or focused shows it.
+- Mission rows: progress reads "12/15" in whole numbers (never a decimal), the "N to go" chip is left out when the finishing link shows, and the Missions heading lost its target icon (markup and `.results__section-mark` CSS removed; `check-missions` now asserts no icon).
+
+
+## Release 356: Your picture is ready when the menu opens (2026-12-09)
+
+- The picture menu's card, picture included, is painted when the page is idle, so the picture is there as the menu opens and is not redrawn when it did not change.
+- You's head: the rank patch stays on the picture while a nameplate is worn. A later paint had drawn the picture without it.
+- Every information sheet's list of terms (the You pages' help, such as About the ranks) is styled in components/info-button.css, which every page loads, and no longer only in profile.css.
+## Release 355: Quieter lists (2026-12-09)
+
+The second declutter release (plans/declutter.md, the second audit), for the Library, Learn, What's new, the Battle Plans, Privacy and the Dead Drop, under the owner's card rules and tooltip rule of December 9, 2026.
+
+- A list row's typing time is short ("2 min"), its sentence for screen readers and, with the speed, in a tooltip: `partials/time.njk` and `typeRowHtml` in `util/time-text.js`, rewritten at the person's speed by `util/time-fill.js`. A book's row drops its count of characters (the same fact as the time).
+- The list heading "Every poem" and the like is for screen readers alone; myth parts read "1/6"; a letter's row shows its year, with the date in a tooltip; a shelf whose cards share an author names it on none (`kindFronts.js`).
+- Similar: the reason is a tooltip; the author shows only when it is not the text's own.
+- Counts shown short with the words kept for screen readers: a book's pager, the reader's chapter pager, the Wikipedia reader's progress, the dictionary's Typed, the next lesson, a stage's progress, a ladder's cleared tiers, the month's goal and the year's ladders. The dictionary's best speed shows once there is one.
+- Today: the pick's time is the row's value. Lessons: the row's "Set passage" is the level's tooltip. Ranks: the level is a tooltip. Classes: "No account needed" went (the line under Sign in says it). The guide's quick start no longer asks a second time to take the tour.
+- The Wire and the Battle Plans keep one line under the title (the Assembly is the Battle Plans' last row); the Dead Drop's question is for screen readers alone; Privacy's analytics heading is "Aggregate analytics".
+- Challenges: a ladder's rule is its name's tooltip (the hidden `.challenge-row__blurb` keeps it for screen readers), and the line under the name gives only the kind, time or words the name does not already say.
+- With accounts: places on the leaderboards and public pages, and counts in camps, classes, families, reading groups and brackets, are short with words for screen readers (`util/count.js`, `setCount` and `countHtml`); the tour's step count too. Left in words: counts inside sentences ("you finished 41st of 120", a race's "2nd of 5 so far").
+- Gates moved with the words: content-style H2, library-extras D and E, course (card 10), wikipedia (progress), encyclopedia (the row's time), board C, share-copy, alignment (the contact page's question), and public-profile, most-improved, leaderboards-hub, classes, families, reading-schedules, brackets, shared-boss and tour for the short counts.
 
 ## Release 354: Quieter typing and You pages (2026-12-09)
 

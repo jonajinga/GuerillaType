@@ -19,6 +19,7 @@
 
 import { stepsFor, onPage } from "./steps.js";
 import { icon } from "../util/icons.js";
+import { setCount } from "../util/count.js";
 
 const KEY = "tt:tour";
 const PHONE = "(max-width: 767.98px)";
@@ -206,7 +207,7 @@ function show(n, { focus = true } = {}) {
   const finished = s.then && document.getElementById("tt-stage")?.dataset.state === "done";
   const el = (finished && find(s.then)) || find(targetsOf(s));
   point(el);
-  card.querySelector("#tour-count").textContent = `Step ${step + 1} of ${list.length}`;
+  setCount(card.querySelector("#tour-count"), `${step + 1}/${list.length}`, `Step ${step + 1} of ${list.length}`);
   card.querySelector("#tour-title").textContent = s.title;
   card.querySelector("#tour-text").textContent = finished && s.thenText ? s.thenText : s.text;
   const more = card.querySelector("#tour-more");
@@ -307,7 +308,7 @@ async function open() {
   if (!card) card = build();
   step = n;
   point(null);
-  card.querySelector("#tour-count").textContent = `Step ${n + 1} of ${list.length}`;
+  setCount(card.querySelector("#tour-count"), `${n + 1}/${list.length}`, `Step ${n + 1} of ${list.length}`);
   card.querySelector("#tour-title").textContent = "The tour";
   card.querySelector("#tour-text").textContent = `Next goes back to the tour, at step ${n + 1}: ${list[n].title}.`;
   card.querySelector("#tour-more-line").hidden = true;
