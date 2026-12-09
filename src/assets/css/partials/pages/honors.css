@@ -15,9 +15,10 @@
 .rib-cell--off .rib{opacity:.38;filter:grayscale(.6)}
 .rib-cell--off .rib-cell__name{color:var(--fg-2);font-weight:var(--fw-regular,400)}
 .rib-cell:focus-visible,.rib-rack__item:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.rib-panel{padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
-.rib-rack{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,84px);gap:var(--space-3) var(--space-4);justify-content:center}
-.rib-rack__item{display:block;border-radius:3px}
+.rib-panel{padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
+.rib-rack{list-style:none;margin:0 auto;padding:0;display:grid;grid-template-columns:repeat(3,84px);gap:0 var(--space-4);justify-content:center}
+/* Each ribbon worn is a 44 px target for its tooltip. */
+.rib-rack__item{display:flex;align-items:center;min-height:44px;border-radius:3px}
 .rib-choose{margin-top:var(--space-2);overflow:hidden;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
 .rib-choose__row{display:flex;align-items:center;gap:var(--space-3);min-height:var(--tap-target);padding:0 var(--space-4);cursor:pointer;list-style:none}
 .rib-choose__row::-webkit-details-marker{display:none}
