@@ -178,7 +178,7 @@ console.log("## A. The shape (D.1 A)");
   const head = TAGS.find((t) => !t.close && t.name === "header" && hasClass(t, "ap-title"));
   chk(!!head && within(head).some((t) => t.name === "h1" && t.attrs.id === "desk-title"), "the large title holds Desk (ap-title)");
   const placeRows = within(pl).filter((t) => hasClass(t, "desk-place"));
-  chk(hasClass(byId("desk-places").parent || within(pl).find((t) => hasClass(t, "desk-places__list")), "glist") && placeRows.length === 7 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
+  chk(hasClass(byId("desk-places").parent || within(pl).find((t) => hasClass(t, "desk-places__list")), "glist") && placeRows.length === 8 && placeRows.every((t) => hasClass(t, "glist__row")), "the places are quiet rows (glist)", placeRows.length);
   {
     const t = byId("desk-figures");
     const tiles = within(t).filter((x) => hasClass(x, "ap-tile"));

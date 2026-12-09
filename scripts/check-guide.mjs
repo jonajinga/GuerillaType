@@ -158,7 +158,10 @@ if (!accounts) {
       ["How do I highlight a passage and write a note?", /highlights-and-notes/],
       ["What are missions?", /missions/],
       ["How do I install the site as an app?", /offline-and-installing/],
-      ["How can I contact the founder?", /contact/],
+      /* The contact form and live chat are both the way to reach me
+         (CLAUDE.md, the contact rule, December 9, 2026). */
+      ["How can I contact the founder?", /contact|talk-with-the-founder/],
+      ["Can I chat with the founder?", /talk-with-the-founder/],
       ["What is the Morse mode?", /morse/],
     ];
     const missed = [];
