@@ -102,3 +102,5 @@ The owner approved the ribbons and medals board with its recommendations, settli
 - Up to twelve worn, in four rows of three. Order: rarest first with accounts, the site's order without, or the person's own.
 - Eleven medal shapes, one per family (round, keycap, hexagon, star, lozenge, plaque, book, compass, shield, octagon, four-point sparkle); no gorilla on family medals, which stays the achievements mark.
 - Build order, after achievement families are live: ribbons with devices first; then medals, miniatures and the Dress view.
+
+**The owner's card rules, December 9, 2026, apply to the ribbons build too:** a clean, less text-heavy design. Each fact appears once in a card or row; no status sentence where a mark already says it ("Earned", "Not earned yet" are for screen readers only); counts as "4/15"; names and labels on one line, shortened to fit at 390 px rather than wrapped or cut; dates, conditions and explanations in a tooltip. The Honors page and the choose-what-to-wear rows on the board are redrawn to these rules before the build.
