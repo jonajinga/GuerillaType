@@ -123,8 +123,8 @@ const inside = (n, tag) => { for (let x = n.parent; x; x = x.parent) if (x.tag =
 const plainOf = (html) => clean(textOf(parse(html)));
 
 const pages = [];            // [{ url, n }]
-const bad = { link: [], target: [], sheet: [], shape: [], words: [], dup: [], main: [] };
-let buttons = 0, sheets = 0, built = 0;
+const bad = { link: [], target: [], sheet: [], shape: [], words: [], dup: [], main: [], tip: [] };
+let buttons = 0, sheets = 0, built = 0, tips = 0;
 for (const f of files) {
   const html = readFileSync(f, "utf8");
   if (!html.includes("info-btn")) continue;
@@ -136,6 +136,12 @@ for (const f of files) {
   let n = 0;
   for (const a of all) {
     if (!cls(a, "info-btn")) continue;
+    if (cls(a, "info-btn--tip")) {
+      // A tip (release 354) is a button that shows a tooltip, not a link to a sheet: it needs a name and words.
+      tips++;
+      if (a.tag !== "button" || !(a.attrs["aria-label"] || "").trim() || !(a.attrs["data-tip"] || "").trim() || a.attrs.href) bad.tip.push(`${url} <${a.tag}> ${a.attrs["aria-label"] || "(no name)"}`);
+      continue;
+    }
     n++; buttons++;
     const href = a.attrs.href || "";
     const hm = /^\/guide\/#([\w-]+)$/.exec(href);
@@ -184,6 +190,7 @@ chk(!bad.target.length, "every one leads to an id the built guide has", few(bad.
 chk(!bad.sheet.length, "every one names a sheet on its own page", few(bad.sheet));
 chk(!bad.shape.length, `every sheet is the information sheet: a dialog labelled by its title, with words, More in the guide to its section, and Close (${sheets} sheets)`, few(bad.shape, 3));
 chk(!bad.main.length, "every sheet is inside the page's <main>", few(bad.main));
+chk(!bad.tip.length, `every tip button (${tips}) is a <button> with a name and its words, and no link`, few(bad.tip));
 chk(built > 0 && !bad.words.length, `every sheet the build wrote holds its section's opening paragraph to the letter (${built})`, few(bad.words));
 chk(!bad.dup.length, "no id is on a page twice", few(bad.dup));
 const pageKinds = new Map();
@@ -230,7 +237,7 @@ if (B && pages.length) {
 
   /* Press every information button that shows, and close its sheet
      with Escape, then with Close. */
-  const C = { open: [], where: [], words: [], esc: [], close: [], seen: 0, d: [], none: [], size: [], waits: [] };
+  const C = { open: [], where: [], words: [], esc: [], close: [], seen: 0, d: [], none: [], size: [], look: [], waits: [] };
   async function pressAll(p, url, vw, scope = "") {
     const was = C.seen;
     const list = await p.$$eval("a.info-btn", (els) => els.map((a, i) => ({ i, shows: a.getClientRects().length > 0 && getComputedStyle(a).visibility !== "hidden" && !a.closest("[inert], [hidden]"), opens: a.dataset.opens || "", href: a.getAttribute("href") })));
@@ -253,6 +260,25 @@ if (B && pages.length) {
             focus: d.contains(document.activeElement), guide: d.dataset.guide,
             targets: [m, d.querySelector(".info-sheet__close")].every((e) => e && e.getBoundingClientRect().height >= 44 && e.getBoundingClientRect().width >= 44),
             small: [...d.querySelectorAll(".info-sheet__text *, .info-sheet__text, .info-sheet__title")].some((e) => parseFloat(getComputedStyle(e).fontSize) < 12),
+            /* A sheet's list of terms is never plain text (the owner,
+               December 9, 2026: "no information modal may look plainly
+               formatted"): each term bold, its words under it, a hairline
+               between items (components/info-button.css). */
+            help: [...d.querySelectorAll("dl")].map((dl) => {
+              const dts = [...dl.querySelectorAll("dt")].filter((e) => e.getClientRects().length), cls = dl.className || "dl";
+              const dt = dts[0], dd = dt && dt.parentElement.querySelector("dd");
+              const row = dt && dt.parentElement !== dl ? dt.parentElement : null;
+              const second = dts[1] && dts[1].parentElement !== dl ? dts[1].parentElement : null;
+              return {
+                cls,
+                bold: dts.every((e) => parseInt(getComputedStyle(e).fontWeight, 10) >= 600),
+                stacked: !dd || dd.getBoundingClientRect().top >= dt.getBoundingClientRect().bottom - 1,
+                apart: !second || parseFloat(getComputedStyle(second).borderTopWidth) >= 1,
+                you: dl.classList.contains("you-help"),
+              };
+            }),
+            ledeSize: (() => { const l = d.querySelector(".info-sheet__lede"); return l ? parseFloat(getComputedStyle(l).fontSize) : 0; })(),
+            bodySize: parseFloat(getComputedStyle(d.querySelector(".info-sheet__text") || d).fontSize),
             left: Math.round(r.left), right: Math.round(innerWidth - r.right), bottom: Math.round(innerHeight - r.bottom), top: Math.round(r.top), width: Math.round(r.width), vw: innerWidth,
           };
         }, { id: b.opens, before });
@@ -261,6 +287,10 @@ if (B && pages.length) {
         if (!s || st.none || !st.open || !st.modal || !st.same || !st.title || !st.label || !st.words || !/^\/guide\/#[\w-]+$/.test(st.more || "") || !guideIds.has(moreId) || !st.focus) C.open.push(`${tag}: ${JSON.stringify(st)}`);
         const placed = vw < 640 ? (st.bottom <= 1 && st.left <= 1 && st.right <= 1) : (st.left > 40 && Math.abs(st.left - st.right) <= 2 && st.bottom > 0 && st.top > 0);
         if (!placed) C.where.push(`${tag}: ${JSON.stringify({ left: st.left, right: st.right, top: st.top, bottom: st.bottom })}`);
+        for (const h of st.help || []) {
+          if (!h.bold || !h.stacked || (h.you && !h.apart)) C.look.push(`${tag} dl.${h.cls}: ${JSON.stringify(h)}`);
+        }
+        if (st.ledeSize && st.ledeSize <= st.bodySize) C.look.push(`${tag}: the lede is no larger than the words (${st.ledeSize} px)`);
         if (!st.targets || st.small) C.size.push(`${tag}: ${JSON.stringify({ targets: st.targets, small: st.small })}`);
         if (how === "escape") {
           /* The words: the section's opening paragraph, as the guide shows it,
@@ -331,6 +361,7 @@ if (B && pages.length) {
     await Promise.all(workers);
   }
   chk(C.seen >= visitList.length * 2 && !C.open.length, `pressing each one opens its sheet on the same page, at the same address, with a heading, words and More in the guide to a section the guide has, and focus in it (${C.seen} presses)`, few(C.open, 3));
+  chk(!C.look.length, "every list of terms in a sheet is styled: each term bold, its words under it, a hairline between the items of a help list, and a lede larger than the words", few(C.look, 3));
   chk(!C.none.length, "on every page an information button shows", few(C.none));
   if (C.waits.length) console.log(`  note: not pressed, waiting on the account service: ${C.waits.join(", ")}`);
   chk(!C.where.length, "under 640 px the sheet sits at the foot of the screen, the full width; wider, in the middle", few(C.where, 3));

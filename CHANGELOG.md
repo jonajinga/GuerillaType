@@ -27,6 +27,12 @@ Small fixes to the results card, decided by the owner on December 9, 2026.
 - Earned figures: only the one hovered is underlined, and the focus ring and underline show on the keyboard. The Earned section's totals lost their permanent dotted underline; the one hovered or focused shows it.
 - Mission rows: progress reads "12/15" in whole numbers (never a decimal), the "N to go" chip is left out when the finishing link shows, and the Missions heading lost its target icon (markup and `.results__section-mark` CSS removed; `check-missions` now asserts no icon).
 
+
+## Release 356: Your picture is ready when the menu opens (2026-12-09)
+
+- The picture menu's card, picture included, is painted when the page is idle, so the picture is there as the menu opens and is not redrawn when it did not change.
+- You's head: the rank patch stays on the picture while a nameplate is worn. A later paint had drawn the picture without it.
+- Every information sheet's list of terms (the You pages' help, such as About the ranks) is styled in components/info-button.css, which every page loads, and no longer only in profile.css.
 ## Release 355: Quieter lists (2026-12-09)
 
 The second declutter release (plans/declutter.md, the second audit), for the Library, Learn, What's new, the Battle Plans, Privacy and the Dead Drop, under the owner's card rules and tooltip rule of December 9, 2026.

@@ -48,7 +48,18 @@ export function paintCard(root = document) {
      from the codename's (the owner, December 7, 2026: "align the text
      and/or make the rank more prominent"). Signed out the rank is not
      written, and the patch shows it too. */
-  try { fillDisc(disc, handle, shownPicture(), rank && rank.n, myWorn(p), { patch: true }); } catch {}
+  /* The picture is drawn when the page loads (picture-menu.js), so it is
+     there when the menu opens; a later paint draws it again only when
+     what it shows has changed, so it never goes back to its letter. */
+  try {
+    const pic = shownPicture();
+    const worn = myWorn(p);
+    const sig = JSON.stringify([handle, pic, rank && rank.n, worn]);
+    if (disc.dataset.pmSig !== sig) {
+      disc.dataset.pmSig = sig;
+      fillDisc(disc, handle, pic, rank && rank.n, worn, { patch: true });
+    }
+  } catch {}
   if (handle) {
     setCodename(name, handle, rank && rank.n);
     /* The rank is a link to the ranks page (release 211), which says
