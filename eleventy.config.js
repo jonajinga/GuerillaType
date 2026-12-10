@@ -1058,6 +1058,20 @@ export default function (eleventyConfig) {
       const r = spawnSync(process.execPath, ["scripts/world-bake.mjs"], { stdio: "inherit", env: process.env });
       if (r.status !== 0) throw new Error(`[11ty:world-bake] exited ${r.status}; the world's drawings were not baked`);
     }
+    /* Ask the guide's index (scripts/guide-index.mjs; plans/live-help.md,
+       L1), written into _site/data/guide/index.json here, for the reason
+       the drawings and the cards are: Cloudflare Pages runs Eleventy
+       directly, so a package.json step never runs there. Release 362 put
+       it in `npm run build`, and the live site had no index, so every
+       question to the guide was answered "busy" (December 10, 2026). It
+       reads the built pages, which are on disk by now. A failure is
+       logged loudly and does not stop the deploy: the rest of the site
+       works without the guide. */
+    {
+      const { spawnSync } = await import("node:child_process");
+      const r = spawnSync(process.execPath, ["scripts/guide-index.mjs"], { stdio: "inherit", env: process.env });
+      if (r.status !== 0) console.warn(`[11ty:guide-index] exited ${r.status}; the guide has no index in this build`);
+    }
     /* Share-preview cards (scripts/gen-og-images.mjs) run HERE, inside
        the build, for the same reason the import versioner below does:
        Cloudflare Pages invokes Eleventy directly rather than `npm run
