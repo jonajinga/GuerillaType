@@ -17,9 +17,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 391: Walk into the Cache (2026-12-10)
+## Release 398: Walk into the Cache (2026-12-10)
 
-Phase 5b of plans/world-town.md: the Cache at /town/cache/ in both builds, and the Trading Post's hall at /town/trading-post/ with accounts. The release number (391, order 419) is a placeholder; the coordinating session renumbers it at ship.
+Phase 5b of plans/world-town.md: the Cache at /town/cache/ in both builds, and the Trading Post's hall at /town/trading-post/ with accounts. The release number (398, order 426) is a placeholder; the coordinating session renumbers it at ship.
 
 - `world/places/cache.js`: a storeroom of 18 by 13 units, built as the Depot's hall is. One fixture for each part of /you/cache/'s switch: a gear rack (a rail of hung cloths and a shelf of hats) and a keyboard shelf on the north wall, and the quarters shelves (little houses, chairs, rolls of wallpaper) on the west wall, each lettered (Gear, Keyboards, Quarters) and each a spot with `action: { panel: "cache", part }`. Six mats on the storeroom floor, baked as `showroom` slots, hold real baked quarters things the person owns and has not placed, chosen by the page; each is a spot that opens the thing's view. 1,036 paths, 10.6 KB compressed.
 - `world/places/trading-post.js`: a market hall of 16 by 12 units with a counter under a striped awning, shelves of goods behind it, two tables, crates, barrels and a flag. Two spots: the door, and the counter (`action: { panel: "trading" }`). 993 paths, 9.7 KB compressed. Baked in both builds; nothing in it is a sentence.
