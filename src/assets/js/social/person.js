@@ -185,7 +185,9 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
      so it never passes through the letter or the undressed mark. */
   const heldKey = [String(pic || ""), Array.isArray(worn) ? worn.join(",") : "", cc].join("|");
   const held = hold && el.dataset.held === heldKey && el.childElementCount > 0;
-  delete el.dataset.held;
+  /* Kept while the held drawing shows, so a second paint before the new
+     one is ready holds it too. */
+  if (!held) delete el.dataset.held;
   clearRoom(el);
   if (!held) {
     el.removeAttribute("style");
@@ -203,12 +205,11 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
   if (cc) giveRoom(el, []);
   const p = parseServedPicture(pic);
   if (!p) {
-    if (held) { el.removeAttribute("style"); delete el.dataset.pic; el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase(); }
+    if (held) { delete el.dataset.held; el.removeAttribute("style"); delete el.dataset.pic; el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase(); }
     addPatch(el, rankNo);
     return;
   }
   if (p.kind === "owner") {
-    el.removeAttribute("style");
     el.dataset.pic = "mark";
     el.innerHTML = ownerSvg({ size: 64, base: p.base });
     addPatch(el, rankNo);
@@ -216,7 +217,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
     return;
   }
   if (p.kind === "mark") {
-    const plain = () => { el.removeAttribute("style"); el.dataset.pic = "mark"; el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }); addPatch(el, rankNo); };
+    const plain = () => { el.dataset.pic = "mark"; el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }); addPatch(el, rankNo); };
     const dressed = Array.isArray(worn) && worn.length && p.cut !== "whole";
     /* Held: the kept drawing stays until dress() has the new one. */
     if (held && dressed) addPatch(el, rankNo);
@@ -231,7 +232,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
        the letter. */
     if (el.dataset.picStamp !== stamp) return;
     if (!css) {
-      if (held) { el.removeAttribute("style"); delete el.dataset.pic; el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase(); addPatch(el, rankNo); }
+      if (held) { delete el.dataset.held; el.removeAttribute("style"); delete el.dataset.pic; el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase(); addPatch(el, rankNo); }
       return;
     }
     el.textContent = "";
@@ -250,8 +251,7 @@ async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
     const px = Math.round(el.getBoundingClientRect().width) || 64;
     const svg = await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
     if (el.dataset.picStamp !== stamp) return;
-    if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") plain(); el.dataset.held = heldKey; return; }
-    el.removeAttribute("style");
+    if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") { delete el.dataset.held; plain(); } return; }
     el.innerHTML = svg;
     el.dataset.pic = "outfit";
     addPatch(el, rankNo);
@@ -259,7 +259,7 @@ async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
     el.dataset.held = heldKey;
   } catch {
     /* the plain picture stays, or takes the kept one's place */
-    if (el.dataset.picStamp === stamp && el.dataset.pic !== "mark") plain();
+    if (el.dataset.picStamp === stamp && el.dataset.pic !== "mark") { delete el.dataset.held; plain(); }
   }
 }
 

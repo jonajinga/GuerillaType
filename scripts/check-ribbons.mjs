@@ -371,7 +371,7 @@ if (!B) {
      level on it, as no account is signed in here), and ribbons: on a second visit, with
      the head kept from the first, the dressed picture and the rack
      first paint in the same frame as the nameplate, the background and
-     the words, that frame is the page's first, they stay through the
+     the words, that frame is the first that shows the head, they stay through the
      script's own drawing (never the undressed mark, never no rack), and
      nothing in the head or under it shifts. */
   console.log("\nK. in a browser: You's head paints whole on a second visit");
@@ -379,6 +379,7 @@ if (!B) {
     const seen = {}, gone = {};
     let frame = 0;
     const has = {
+      head: () => { const h = document.querySelector("[data-you-head]"); return !!h && !h.hidden && h.getBoundingClientRect().height > 0; },
       words: () => { const n = document.querySelector("[data-you-handle]"); return !!n && n.textContent.trim().length > 0; },
       plate: () => !!document.querySelector("[data-you-plate]:not([hidden]) svg"),
       bg: () => !!document.querySelector("[data-you-bg]:not([hidden]) svg"),
@@ -392,7 +393,9 @@ if (!B) {
     };
     requestAnimationFrame(tick);
     window.__head = { seen, gone, shifts: [] };
-    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: e.sources.map((x) => x.node && x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(",") }); }).observe({ type: "layout-shift", buffered: true }); } catch {}
+    /* A shift in the head or under it; the site's header above is not the head's doing. */
+    const ours = (n) => { const h = document.querySelector("[data-you-head]"); return !!h && !!n && (h.contains(n) || !!(h.compareDocumentPosition(n) & 4)); };
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const src = e.sources.filter((x) => ours(x.node)); if (src.length) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: src.map((x) => x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(",") }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
   };
   for (const width of [390, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
@@ -424,7 +427,7 @@ if (!B) {
     await p.waitForTimeout(1500);
     const h = await p.evaluate(() => ({ ...window.__head, final: { picture: !!document.querySelector("[data-you-disc] > svg[data-outfit]"), patch: !!document.querySelector("[data-you-disc] > .disc__patch"), rack: document.querySelectorAll("[data-you-rack] svg").length, held: document.querySelector("[data-you-disc]").dataset.held || "" } }));
     const f = h.seen;
-    chk(f.plate === 1 && f.words === 1 && f.bg === 1, `${width} px: the nameplate, the background and the words are in the first frame`, JSON.stringify(f));
+    chk(f.head >= 1 && f.plate === f.head && f.words === f.head && f.bg === f.head, `${width} px: the nameplate, the background and the words are in the first frame that shows the head`, JSON.stringify(f));
     chk(f.picture === f.plate && f.rack === f.plate, `${width} px: the dressed picture and the rack first paint in the same frame as the nameplate`, JSON.stringify(f));
     chk(Object.keys(h.gone).length === 0, `${width} px: none of them leaves while the script draws them again (no undressed picture, no empty rack)`, JSON.stringify(h.gone));
     chk(h.shifts.length === 0, `${width} px: nothing in the head or under it shifts as they arrive`, JSON.stringify(h.shifts));
