@@ -210,3 +210,9 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Owner, December 10, to the menu session: header and bar direction "B with A's look" (You as the phone bar's last tab, Search in the header, glass bar). Before building, a contents board for every section menu and your menu ("world class and best in class"); Compete's phone place goes into it.
 - Menu session also fixing five gates failing on main (settings-pages, book-stats, stats-history, book-lines, overlay-panels) at 04ea6faba.
 - Quarters session: world-town phase 4, the Supply Depot in the world.
+
+### 09:50 UTC, December 10
+
+- Release 380 (task/train-380 at a7037eebc) waits on the ribbons session. It rebuilt the header-gate fix on the train's tip (local 7980b44a5, also fixing a crash in its own bottom-bar edit) and is running bottom-bar, keyboard-paths, quiet-header, picture-menu, header-panels, guide and calm in both builds. It pushes to task/train-380 when they pass; then I rerun 380's gates and the main-gates set and ship.
+- The menu session waits for the owner's five answers on its contents board.
+- Origins is held for a complete source.
