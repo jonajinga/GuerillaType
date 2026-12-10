@@ -68,7 +68,7 @@ What remains: a decision on the Assembly's line, and the pages that have a line 
 
 The seven pages the owner named on November 29, 2026 are done ([plans/quiet.md](plans/quiet.md), "The quiet pass"): Settings (222), Lessons (224), Word lists (225), Every mode (226), the Missions and Quarters introductions (258), Your picture (259), and the menus, which needed nothing.
 
-What remains: "cards of a row the same height everywhere" has a gate only for the Depot (208), the quarters grid (230) and the ranked cards (235); the library's shelves, Games, Achievements and the boards have none.
+Cards of a row the same height: check-equal-height (December 10, 2026, with release 379) holds the library's shelves, Games, Achievements and the boards, beside the Depot's (208), the quarters grid's (230) and the ranked cards' (235) own checks. The site already met the rule, so nothing remains.
 
 ## Next: Quarters, world class (29 November 2026)
 
