@@ -42,6 +42,9 @@ const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const D = read("src/data/myth-pictures.json");
 const meta = read("src/data/myths/meta.json");
 const LEFT_OUT = "sir-gawains-marriage";
+/* The tellings that came in whole in release 393 (a paragraph over 600
+   words had kept them out of the parts): no picture yet. */
+const NOT_YET = ["diana-and-actaeon", "phaeton", "the-myrmidons", "return-of-ulysses", "the-infernal-regions", "leir", "sir-launcelot", "sir-palamedes", "perceval", "sir-perceval", "morte-darthur"];
 
 console.log("\n## A. The data");
 {
@@ -52,7 +55,7 @@ console.log("\n## A. The data");
   const bad = Object.keys(D.myths).filter((id) => !ids.has(id));
   chk(!D.parts && bad.length === 0, "every myth id is a real myth, and no picture is listed by part", bad.slice(0, 4).join(" "));
   const unpictured = meta.ids.filter((id) => D.myths[id] == null);
-  chk(unpictured.length === 1 && unpictured[0] === LEFT_OUT, "only Sir Gawain's Marriage has no picture", unpictured.join(" "));
+  chk(unpictured.sort().join() === [LEFT_OUT, ...NOT_YET].sort().join(), "only Sir Gawain's Marriage and the eleven myths new in release 393 have no picture", unpictured.join(" "));
   const shared = D.pictures.filter((p, i) => Object.values(D.myths).filter((v) => v === i).length !== 1);
   chk(shared.length === 0, "each picture serves one myth", shared.map((p) => p.story).slice(0, 4).join(" "));
   const sparse = D.pictures.filter((p) => !p.alt || p.alt.length < 20 || !p.work || !p.source || !/^https:\/\/commons\.wikimedia\.org\//.test(p.source) || !p.rights || !/^painting|print$/.test(p.kind));
@@ -99,7 +102,7 @@ console.log("\n## B. The list");
   const hasPic = info.filter((r) => r.img), noPic = info.filter((r) => !r.img);
   chk(info.length === meta.ids.length && hasPic.length === withPic.length, `${hasPic.length} of the ${info.length} rows show a thumbnail`, `${hasPic.length} / ${withPic.length}`);
   chk(hasPic.every((r) => r.alt.length > 20 && r.w === "40" && r.h === "40" && r.lazy === "lazy" && /-160\.webp$/.test(r.src)), "each thumbnail has alt text, a set size and lazy loading");
-  chk(noPic.length === 1 && noPic.every((r) => r.space), "a myth without a picture keeps the space", String(noPic.length));
+  chk(noPic.length === 1 + NOT_YET.length && noPic.every((r) => r.space), "a myth without a picture keeps the space", String(noPic.length));
   const same = hasPic.every((r) => r.src === D.pictures[D.myths[r.id]].thumb);
   chk(same, "each row shows its myth's thumbnail");
   chk(!requests.some((u) => /\/assets\/img\/myths\/(?!.*-160)/.test(u)), "the list fetches no 800 px picture");

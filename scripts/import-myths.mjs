@@ -24,7 +24,9 @@
    AND DAPHNE"). Each telling is one myth, however long: until release
    393 a telling over 600 words was cut into parts ("Perseus and Medusa,
    part 1 of 2"), and the owner asked for each to be whole (December 10,
-   2026); src/data/myth-moved.json sends each old part to its place in
+   2026), and the eleven tellings the cut had left out (a paragraph over
+   600 words, such as Phaeton) came in whole with them (the owner,
+   December 10, 2026: "Get all myths on there"); src/data/myth-moved.json sends each old part to its place in
    the whole (scripts/make-myth-moved.mjs). A telling shorter than
    MIN_WORDS joins the one before it in its chapter, or is left out when
    there is none. Bulfinch's words are kept as he printed them: only the
@@ -84,12 +86,6 @@ export function headingTitle(h) {
    one: the alphabet of the runes, the poets of the North, Iceland, the
    games, Wagner's operas. */
 export const NOT_TELLINGS = new Set(["Runic Letters", "The Skalds", "Iceland", "Wagner’s Nibelungen Ring", "Olympic and Other Games"]);
-
-/* Tellings the parts left out, since no cut at a paragraph's end kept
-   every part under 600 words (a paragraph longer than that). Whole
-   myths need no cut, so they could come in; they wait for the owner's
-   word and pictures of their own (release 393). */
-export const HELD = new Set(["Diana and Actaeon", "Phaeton", "The Infernal Regions", "The Myrmidons", "Return of Ulysses", "Leir", "Perceval", "Sir Perceval", "Sir Palamedes", "Sir Launcelot", "Morte d’Arthur"]);
 
 const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 const roman = (r) => [...r].reduce((t, c, i, a) => (ROMAN[c] < (ROMAN[a[i + 1]] || 0) ? t - ROMAN[c] : t + ROMAN[c]), 0);
@@ -181,7 +177,6 @@ export function cut(text) {
      (release 281). */
   for (const s of all) {
     const { trad, c } = s;
-    if (HELD.has(s.title)) { skipped.push(`${s.title} (${wordCount(s.paras)} words, held)`); continue; }
     out.push({
       id: slugOf(s.title, 9),
       title: s.title, story: s.title,
