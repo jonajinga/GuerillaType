@@ -889,7 +889,7 @@ if (B && built) {
   /* F. Reduced motion. */
   {
     /* the Tent's outside is the new drawing, which moves nothing, and the room is a canvas; the Jungle hammock tent's outside is
-       the flat drawing, with a part that sways, so look there (since release 397 the flat drawing is never drawn behind the room) */
+       the flat drawing, with a part that sways, so look there (since release 396 the flat drawing is never drawn behind the room) */
     const { ctx, p } = await open("/you/quarters/", { width: 1280, reduced: true, seedWith: { own: ["q:style-hammock"] } });
     await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), quarters: { ...((x.preferences || {}).quarters || {}), style: { 1: "style-hammock" } } }; return x; }); window.dispatchEvent(new Event("storage")); });
     await p.waitForTimeout(800);
@@ -1430,7 +1430,7 @@ if (B && built) {
       await roomUp(p);
       const one = await p.evaluate(() => ({ canvas: document.querySelectorAll("[data-quarters-room] .qworld canvas").length, stops: document.querySelectorAll('[data-quarters-room] [tabindex="0"]').length, grid: document.querySelectorAll("svg[data-quarters-grid]").length, spots: document.querySelectorAll("[data-quarters-spots] .qspot").length, label: (document.querySelector("[data-quarters-room] .qworld") || { getAttribute: () => "" }).getAttribute("aria-label") }));
       chk(one.canvas === 1 && one.stops === 1 && !one.grid && !one.spots && /^Inside the /.test(one.label || ""), `${where}: the room is on its canvas, one Tab stop, named, with no grid and no spots`, JSON.stringify(one));
-      /* Tab order: the room, then Step outside, then More (the turns, Arrange, How quarters work and the rest are rows of More, release 397); Hide spots is not shown inside */
+      /* Tab order: the room, then Step outside, then More (the turns, Arrange, How quarters work and the rest are rows of More, release 396); Hide spots is not shown inside */
       await p.focus(ROOM);
       const order = [];
       for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
@@ -1512,7 +1512,7 @@ if (B && built) {
       chk(ld.lum && ln.lum && ln.lum < ld.lum * 0.7, "under the light theme the room sinks at night: its painted pixels are darker than by day", JSON.stringify([ld, ln]));
       chk(dd.lum && dn.lum && dd.lum < ld.lum * 0.7 && Math.abs(dn.lum - dd.lum) < dd.lum * 0.35, "under the dark theme the room wears the night tones by day too, and changes little at night (its lights come on)", JSON.stringify([dd, dn]));
     }
-    /* the controls over the room: at 390 px, Leave, Step outside and More show, inside the window, as icons alone (release 397) */
+    /* the controls over the room: at 390 px, Leave, Step outside and More show, inside the window, as icons alone (release 396) */
     {
       const { ctx, p } = await open("/you/quarters/#inside", { width: 390, seedWith: { own: ["q:step-2", "q:step-3", "q:step-4", "q:step-5"] } });
       await roomUp(p);

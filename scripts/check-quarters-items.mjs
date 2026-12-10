@@ -568,7 +568,7 @@ if (!B || !built) {
       return { said: st.textContent, polite: st.getAttribute("role") === "status" || st.getAttribute("aria-live") === "polite", srOnly: st.classList.contains("visually-hidden"), toast: t ? t.textContent : "", shown: !!t && !t.hidden && tr.width > 0, inScene: !!tr && tr.left >= scene.left - 1 && tr.right <= scene.right + 1 && tr.top >= scene.top - 1 && tr.bottom <= scene.bottom + 1, aria: t ? t.getAttribute("aria-hidden") : null };
     });
     chk(/^Tin mug stands in the desk place\.$/.test(n.said) && n.polite && n.srOnly, "the note is said politely to a screen reader, and not shown above the scene", JSON.stringify(n));
-    chk(!n.shown && !n.toast, "and not shown over the room as a caption either (release 397)", JSON.stringify(n));
+    chk(!n.shown && !n.toast, "and not shown over the room as a caption either (release 396)", JSON.stringify(n));
     await p.keyboard.press("Escape");
     await ctx.close();
     const out = [];

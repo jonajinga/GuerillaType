@@ -18,7 +18,7 @@
      Press        a press without a drag holds a thing: it follows the mouse, Turn shows, R and the wheel turn it, a second press
                   sets it down, and its facing is saved and read back after a reload; a tap holds it on a touch screen
      One facing   a thing drawn the same at every facing (the cat's basket) shows no Turn, and R says it does not turn
-     Quiet        (release 397) no words over the stage; Leave, Step outside, More, Turn, Set down and Put back icons alone, 44 px,
+     Quiet        (release 396) no words over the stage; Leave, Step outside, More, Turn, Set down and Put back icons alone, 44 px,
                   named, with tooltips; a thing picked up by a press stays where it stood; no flat outside painted before its drawing, on load or stepping out; How quarters work in
                   More with the controls; a thing held drawn on every frame as a finger or the mouse moves it, the page still
      Smooth       (release 400) a thing held follows a finger or the mouse on every frame of a drag, within 2 px of where it is
@@ -98,7 +98,7 @@ async function run({ theme, reduced }) {
   await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
   const longHelp = await p.textContent("#qworld-help");
   chk(/^Arrow keys or WASD walk\. Escape leaves the room\.$/.test(shortHelp) && /E picks up/.test(longHelp), "help: the short line until Arrange is on, the keys for arranging while it is", `${shortHelp} | ${longHelp}`);
-  chk(await p.evaluate(() => { const h = document.getElementById("qworld-help"); return h.classList.contains("visually-hidden") && document.querySelector(".qworld").getAttribute("aria-describedby") === "qworld-help"; }), "help: the keys are the room's description for a screen reader, and never shown over the room (release 397)");
+  chk(await p.evaluate(() => { const h = document.getElementById("qworld-help"); return h.classList.contains("visually-hidden") && document.querySelector(".qworld").getAttribute("aria-describedby") === "qworld-help"; }), "help: the keys are the room's description for a screen reader, and never shown over the room (release 396)");
   await more(p, "[data-world-cache]"); await p.waitForTimeout(300);
   const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
   const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);
@@ -243,7 +243,7 @@ async function touchRun() {
   const heights = await p.evaluate((sels) => sels.map((q) => document.querySelector(q).getBoundingClientRect().height), BTN);
   chk(heights.every((h) => h >= 44), "touch: each button is at least 44 px tall", heights.map(Math.round).join(" "));
   const label = await p.evaluate(() => [...document.querySelectorAll("[data-world-turn],[data-world-set],[data-world-back]")].map((b) => `${b.textContent.trim()}${b.querySelector("svg") ? "icon" : ""}:${b.getAttribute("aria-label")}:${b.dataset.tip}`).join(", "));
-  chk(label === "icon:Turn:Turn, icon:Set down:Set down, icon:Put back:Put back", "touch: each button is its icon alone, named by its aria-label and its tooltip (release 397)", label);
+  chk(label === "icon:Turn:Turn, icon:Set down:Set down, icon:Put back:Put back", "touch: each button is its icon alone, named by its aria-label and its tooltip (release 396)", label);
   await p.tap("[data-world-back]"); await p.waitForTimeout(300);
   const back = await said(p);
   chk(/back in the Cache/.test(back) && await all(false) && /\(1\)/.test(await cacheLabel()), "touch: Put back returns a thing from the Cache to the Cache, and the buttons go", `${back} | ${await cacheLabel()}`);
@@ -349,7 +349,7 @@ async function mouseRun() {
   await ctx.close();
 }
 
-/* The quiet room (release 397; the owner, December 10, 2026: "There is entirely too much text and menu items here"), on a phone by
+/* The quiet room (release 396; the owner, December 10, 2026: "There is entirely too much text and menu items here"), on a phone by
    touch and on a computer by mouse: no words over the stage (no help line, step, coins or caption), every control over it an icon
    alone with a name and a tooltip, no flat picture painted before the drawing outside or in, How quarters work in More, and a
    thing held drawn on every frame while a finger or the mouse moves it, the page never scrolling. */

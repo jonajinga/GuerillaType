@@ -359,7 +359,7 @@ Each follows the plan's reasoning; the owner may overrule any of them.
 7. **Pennants and the board's words are read when Central is entered.** A run in another tab while Central is open updates the sheet (the panel repaints on every save) but not the rail until the place is entered again.
 
 
-## Quarters on a phone (release 397)
+## Quarters on a phone (release 396)
 
 The owner's report on a phone, December 10, 2026, with screenshots of the Trapper's hut: "There is entirely too much text and menu items here, I don't need it to provide detailed instructions to the user, that's for the guide and i modal. i modal goes in the ... menu. No need to show the controls or on screen descriptions of what the guerilla is doing. Reduce buttons to buttons only no text. No need to show the step it is on. Also the quarters goes from 2d then 3d it shouldn't show the 2d at all. Overall the controls for picking up and putting down seem a bit janky."
 

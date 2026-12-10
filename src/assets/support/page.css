@@ -1,0 +1,20 @@
+/* The Support page and its thank you page (src/support.njk,
+   src/support-thanks.njk), loaded by those two pages only and built only
+   while giving is switched on (src/_data/support.js). Colors come from
+   the site's tokens, so every theme works. Nothing moves. The lines on
+   other pages (About, Contact, the Guide, What's new, the
+   home footer) use the site's existing classes and need nothing here. */
+.gift-sign{margin:var(--space-4) 0 var(--space-6);font-style:italic;color:var(--fg-1)}
+.gift-ask{margin:var(--space-6) 0;padding:var(--space-5) 0;border-top:1px solid var(--rule-soft);border-bottom:1px solid var(--rule-soft)}
+.gift-ask p{margin:0 0 var(--space-3)}
+.gift-ask__line{font-size:var(--fs-300);color:var(--fg-0)}
+.gift-give{display:inline-flex;align-items:center;gap:var(--space-2);min-height:var(--tap-target);padding-inline:var(--space-5)}
+.gift-give .icon{width:20px;height:20px}
+.gift-ask__monthly a{display:inline-block;min-height:var(--tap-target);line-height:var(--tap-target);color:var(--fg-1);text-decoration:underline;text-underline-offset:3px}
+.gift-small{font-size:max(12px,var(--fs-200));color:var(--fg-2);line-height:1.5}
+.gift-other{margin-top:var(--space-6)}
+.gift-qa{margin:var(--space-3) 0 0}
+.gift-qa dt{margin:var(--space-4) 0 var(--space-1);font-weight:var(--fw-semibold);color:var(--fg-0)}
+.gift-qa dd{margin:0;color:var(--fg-1)}
+/* The thanks page's note for someone signed in is shown by a script. */
+.gift-page [hidden]{display:none}

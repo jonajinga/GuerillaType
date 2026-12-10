@@ -1,7 +1,7 @@
 ---
-release: 397
+release: 396
 date: 2026-12-10
-order: 425
+order: 424
 title: "A quieter room in your quarters"
 labels: [profiles]
 ---
