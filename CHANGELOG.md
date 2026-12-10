@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 382: Walk into the Supply Depot (2026-12-10)
+## Release 384: Walk into the Supply Depot (2026-12-10)
 
 Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of GuerillaTown, at /town/depot/. The release number is a placeholder; the coordinating session renumbers it at ship.
 
@@ -28,6 +28,11 @@ Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of Gue
 - The green and the hall are one page in two places (`partials/town/page.njk`, used by `src/town.njk` and `src/town-depot.njk`). The Depot's door, and Supply Depot in Places, enter the hall with `history.pushState`; the title, the visible names, the help row and the stage's label change, the focus stays on the stage, and `popstate` returns to the green at the door it was left by. The hall's own door goes Back when the green is the page before, and otherwise pushes /town/.
 - world-quick: the hall's path ceiling (4,300); every group the Depot sells has a stand with a spot, and the counter searches them all; every showroom mat lies on the floor, is blocked, and has a square in front of it reached from the door.
 - Gates changed: `world` (the green's door now opens /town/depot/, and Back returns to the green), `screen-reader` (the hall: its door's announcement, Look around, a stand's sheet, Back, Escape).
+
+## Release 381: The guide answers again (2026-12-10)
+
+- The live site had no guide index: Cloudflare Pages runs `npx @11ty/eleventy`, not `npm run build`, and release 362 wrote the index in a `package.json` step, so every question was answered "busy" ("guide index unavailable 404" in the Worker's log). `scripts/guide-index.mjs` now runs inside Eleventy's own after-build hook, as the drawings, the cards and the import versioner do, and check-guide holds that it stays there.
+- When the guide could not answer and the founder was away, the button hid itself for the rest of the tab (`sessionStorage` `gt:help:ready`), so every visitor who opened the panel while the model key was missing lost the Founder tab too. The owner decided on December 10, 2026 that the button stays. The head now clears the old mark instead of reading it, and check-guide holds the new behavior.
 
 ## Release 380: The guide moves into the header, and two pages hold still (2026-12-10)
 

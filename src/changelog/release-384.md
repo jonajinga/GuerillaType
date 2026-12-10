@@ -1,7 +1,7 @@
 ---
-release: 382
+release: 384
 date: 2026-12-10
-order: 410
+order: 412
 title: "Walk into the Supply Depot"
 labels: [profiles]
 ---
