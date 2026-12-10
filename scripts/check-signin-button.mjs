@@ -189,9 +189,10 @@ if (!ON) {
     "the header has four sections, Practice, Compete, Library and Learn, then your picture, and no Play (release 385)", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
   chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Missions", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]),
     "Compete, second in the header: Run and race, Boards, This week and, last, Games (Missions, the first two games and All games), and Everything in Compete at the foot (releases 188 and 385; every other link is on its page or on Games)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
-  /* A game's page, the Games page and Missions light Compete in the
-     header, since no Play is there to light. */
-  for (const at of ["/games/", GAMES[0].url, "/you/missions/"]) {
+  /* A game's page and the Games page light Compete in the
+     header, since no Play is there to light. (Missions is a sheet in
+     Guerilla Central, a page with no header.) */
+  for (const at of ["/games/", GAMES[0].url]) {
     await p.goto(B + at, { waitUntil: "load" });
     await p.waitForFunction(() => !!document.querySelector('.section-nav__item [data-section-button][aria-current]'), null, { timeout: 5000 }).catch(() => {});
     const lit = await p.evaluate(() => [...document.querySelectorAll(".section-nav__item")].filter((i) => i.querySelector("[data-section-button][aria-current]")).map((i) => i.dataset.section));

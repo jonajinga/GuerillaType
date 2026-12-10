@@ -153,7 +153,7 @@ for (const id of ids) {
     chk(pn.length === 7 && !badPn.length, "seven pennant places, one for each day of the week's campaign, on the north wall", badPn.join(", ") || `${pn.length} places`);
   }
 
-  /* ---- the Cache: each part of /you/cache/ has a spot that opens it, and the storeroom's mats can be walked up to ---- */
+  /* ---- the Cache: each part of the Cache (/town/cache/) has a spot that opens it, and the storeroom's mats can be walked up to ---- */
   if (id === "cache") {
     const parts = ["you", "keyboards", "quarters"].filter((k) => spots.some((s) => s.action && s.action.panel === "cache" && s.action.part === k));
     chk(parts.length === 3, "each part the Cache shows (You, Keyboards, Quarters) has a spot that opens it", parts.join(", ") || "none");

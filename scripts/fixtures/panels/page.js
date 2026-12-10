@@ -1,5 +1,5 @@
 /* The panels' test page (scripts/check-panels.mjs). Never part of the site: the gate serves it, with the built site behind
-   it, on its own port while it runs. It mounts a panel (src/assets/js/panels/) in a sheet, a <dialog>, with compact: true,
+   it, on its own port while it runs. It mounts a panel (src/assets/js/panels/), with the options its place would give it, in a sheet, a <dialog>, with compact: true,
    as a world sheet will; destroys it; mounts it again; and mounts it twice on one element. Before each mount it keeps a
    ledger of every listener, interval and observer added from then on, and what was taken away again, so the gate can see
    that a destroyed panel leaves nothing behind. What it finds is kept on window.__panels for the gate to read. */
@@ -74,7 +74,7 @@ const settle = () => new Promise((ok) => requestAnimationFrame(() => requestAnim
 const shown = (host, sel) => [...host.querySelectorAll(sel)].filter((e) => e.getClientRects().length).length;
 
 /* One panel through its paces. `sel` is what its main content is; `root` the selector of its own element. */
-async function run(name, sel, root) {
+async function run(name, sel, root, opts = {}) {
   const mod = await import(`/assets/js/panels/${name}.js`);
   const dlg = document.createElement("dialog");
   dlg.className = "panels-sheet";
@@ -85,7 +85,7 @@ async function run(name, sel, root) {
   const r = { name };
 
   live.clear(); adds = 0; tracking = true;
-  const a = mod.mount(host, { compact: true });
+  const a = mod.mount(host, { compact: true, ...opts });
   await a.ready;
   await settle();
   r.content = shown(host, sel);
@@ -99,11 +99,11 @@ async function run(name, sel, root) {
 
   /* again, then a second mount on the same element without a destroy between */
   live.clear(); adds = 0;
-  const b = mod.mount(host, { compact: true });
+  const b = mod.mount(host, { compact: true, ...opts });
   await b.ready;
   await settle();
   r.again = shown(host, sel);
-  const c = mod.mount(host, { compact: true });
+  const c = mod.mount(host, { compact: true, ...opts });
   await c.ready;
   await settle();
   r.twice = { content: shown(host, sel), roots: host.querySelectorAll(root).length };

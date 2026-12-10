@@ -510,7 +510,7 @@ const none = {};
 for (const id of KINDS) none[id] = await rowsOf(id);
 chk(none.case.links.length === 6 && none.keycaps.links.length === 9 && none.profile.links.length === 2 && none.voice.links.length === 3 && none.mat.links.length === 4 && none.artisan.links.length === 4 && none.cable.links.length === 4 && none.rest.links.length === 2, "M. with nothing owned, every part is listed as a link", JSON.stringify(Object.fromEntries(KINDS.map((k) => [k, none[k].links.length]))));
 const walnut = none.case.links.find((l) => /walnut/i.test(l.text));
-chk(walnut && walnut.href === "/you/depot/#item-keyboard-case-walnut" && /Unique/.test(walnut.text) && /400 GuerillaCoin/.test(walnut.text) && /Not yours yet/.test(walnut.label), "M. a part not owned shows its grade and price and links to its place in the Supply Depot", JSON.stringify(walnut));
+chk(walnut && walnut.href === "/town/depot/#item-keyboard-case-walnut" && /Unique/.test(walnut.text) && /400 GuerillaCoin/.test(walnut.text) && /Not yours yet/.test(walnut.label), "M. a part not owned shows its grade and price and links to its place in the Supply Depot", JSON.stringify(walnut));
 chk(KINDS.every((k) => none[k].links.every((l) => l.h >= 44)), "M. every part not owned is a 44 px row");
 chk(none.keycaps.own.join("|") === "Ink and paper" && none.case.own.join("|") === "No case" && none.voice.own.join("|") === "The feel's own", "M. the site's own is the first choice, free", JSON.stringify([none.keycaps.own, none.case.own, none.voice.own]));
 await p.locator("#wb-part-case a.wb-unowned").first().evaluate((a) => a.addEventListener("click", (e) => e.preventDefault(), { once: true }));
