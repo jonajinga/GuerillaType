@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 385: Compete takes Play's place, and no game stands large (2026-12-10)
+
+The first of the releases of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 12 and 13; the owner: "Make compete prominent and it's ok to list our games last in the compete submenu", and "for games I don't want a huge ciphers card anywhere").
+
+- With accounts, Play is no section. `src/_data/navigation.js` builds it only without accounts; Compete gains a last group, Games (Missions, every game, All games), and a fourth panel column of the same name. The header and the phone's bar hold Practice, Compete, Library and Learn. Without accounts nothing changes: Practice, Library, Play, Learn.
+- Compete's page and panel show Missions, the first two games and All games. The other six games are marked `searchOnly`: the site's search still finds them, and the Games page holds them, one press further. `check-menu-coverage` holds that every such item is on Games and that no other item carries the mark.
+- A game's page is still Play's by its address (`nav-current.js`). Where the page has no Play to mark, `nav.js` marks Compete, and the data's `sectionOf` answers Compete for the templates.
+- The Games page (`src/games.njk`, `pages/games.css`): the large card for the newest game is gone, and every game is a tile in the games' own order. With accounts the page has a way back to Compete. The `newest` mark stays in `src/_data/games.js` for whatever names the newest game.
+- Gates corrected in the same commit, none weakened: `games`, `ciphers`, `missions`, `menu-coverage`, `signin-button` (which now also holds that Games, a game and Missions light Compete), `bottom-bar`, `nav-scroll`, `keyboard-paths`, and the calm measure's selectors.
+
 ## Release 384: Walk into the Supply Depot (2026-12-10)
 
 Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of GuerillaTown, at /town/depot/. The release number is a placeholder; the coordinating session renumbers it at ship.

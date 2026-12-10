@@ -332,15 +332,18 @@ const sections = [
          submenu"). With accounts Compete stands where Play stood, in
          the header and on the phone's bar, and Play is no section of
          its own: Missions, every game from src/_data/games.js, and All
-         games, which is the Games page. The panel shows Missions, the
-         first two games and All games; Compete's page lists them all. */
+         games, which is the Games page. The panel and Compete's page show
+         Missions, the first two games and All games. */
       {
         id: "games",
         label: "Games",
         line: `Missions and every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
         items: [
           { label: "Missions", href: "/you/missions/", panel: "Games", at: 1, keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
-          ...GAME_ROWS.map(({ big, panel, at, ...g }, n) => (n < 2 ? { ...g, panel: "Games", at: n + 2 } : g)),
+          /* The first two games are named; the other six are found by
+             search and on All games, and are kept off Compete's page
+             and its panel (searchOnly), so the group stays four rows. */
+          ...GAME_ROWS.map(({ big, panel, at, ...g }, n) => (n < 2 ? { ...g, panel: "Games", at: n + 2 } : { ...g, searchOnly: true })),
           { label: "All games", href: "/games/", panel: "Games", at: 4, keywords: "every game mini-games play games" },
         ],
       },
@@ -870,7 +873,10 @@ for (const s of sections) {
   const groups = s.groups
     .map((g) => ({
       id: g.id, label: g.rest && g.items.some(inLead) ? g.rest : g.label, line: g.line,
-      items: g.items.filter((i) => !inLead(i)),
+      /* An item marked searchOnly is found by the site's search and is
+         on no page of the menus (Compete's six games after the first
+         two, which All games holds). */
+      items: g.items.filter((i) => !inLead(i) && !i.searchOnly),
     }))
     .filter((g) => g.items.length);
   for (const g of groups) g.signedIn = g.items.every((i) => i.signedIn);

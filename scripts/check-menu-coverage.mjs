@@ -130,8 +130,9 @@
         and no other page carries one.
      J. The section pages (plans/quiet.md, decisions 5 and 6, and N1 to
         N7): every section with a `page` in the navigation data has its
-        page at /menu/<section>/, and only those are built (Play in both
-        builds since release 119, and no Compete). Each has one h1, the
+        page at /menu/<section>/, and only those are built (Play's page is
+        Games, without accounts; with them Play is no section and Compete
+        holds the games, release 385). Each has one h1, the
         section's name; holds exactly the links the data names, in
         order, and no address twice; has no words but its title, its
         group names and its links; and marks its section current in
@@ -460,14 +461,21 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const built = (await readdir(join(ROOT, "menu"), { withFileTypes: true }).catch(() => []))
     .filter((d) => d.isDirectory()).map((d) => `/menu/${d.name}/`).sort();
   const want = secPages.map((s) => s.page.href).sort();
-  chk(allSecs.length === (site.accounts.enabled ? 6 : 5) && secPages.length === allSecs.length - 1 && JSON.stringify(built) === JSON.stringify(want),
-    `J. a page for each of the ${site.accounts.enabled ? "six" : "five"} sections but Play, You's included, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
-  chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === !!site.accounts.enabled && !built.includes("/menu/play/") && !!play && play.page.href === "/games/" && play.page.own === true && linksOf.has("/games/"),
-    "J. each is at /menu/<section>/, /menu/compete/ with accounts only (release 125); Play's page is Games, built in both builds, and nothing is built at /menu/play/ (release 375)");
+  /* Release 385 (the owner, December 10, 2026): with accounts Compete
+     stands where Play stood and holds the games as its last group, so
+     Play is no section there; without accounts Play stays, and its page
+     is Games. Five sections in either build. */
+  const PLAY = !site.accounts.enabled;
+  const gamesGroup = PLAY ? null : (allSecs.find((s) => s.id === "compete") || { groups: [] }).groups.find((g) => g.id === "games");
+  chk(allSecs.length === 5 && secPages.length === (PLAY ? 4 : 5) && JSON.stringify(built) === JSON.stringify(want),
+    `J. a page for each of the five sections${PLAY ? " but Play" : ""}, You's included, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
+  chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === !!site.accounts.enabled && !built.includes("/menu/play/") && !!play === PLAY && (PLAY ? play.page.href === "/games/" && play.page.own === true : !!gamesGroup) && linksOf.has("/games/"),
+    "J. each is at /menu/<section>/, /menu/compete/ with accounts only (release 125); without accounts Play's page is Games (release 375), with them Play is no section and the games are Compete's last group (release 385); Games is built in both builds, and nothing at /menu/play/");
   {
     const onGames = linksOf.get("/games/") || new Set();
-    const lost = play.groups.flatMap((g) => g.items).map((i) => norm(i.href, "/games/")).filter((h) => h && h !== "/games/" && !onGames.has(h));
-    chk(lost.length === 0 && onGames.has("/you/missions/"), "J. Games holds every link Play's data lists, Missions among them", lost.join(" "));
+    const held = PLAY ? play.groups.flatMap((g) => g.items) : gamesGroup.items;
+    const lost = held.map((i) => norm(i.href, "/games/")).filter((h) => h && h !== "/games/" && !onGames.has(h));
+    chk(held.length >= 10 && lost.length === 0 && onGames.has("/you/missions/"), `J. Games holds every link ${PLAY ? "Play's data lists" : "of Compete's Games group, the six games Compete's page leaves to it among them"}, Missions among them`, lost.join(" "));
   }
   /* The group pages of release 119 are gone (release 125): nothing is
      built under a section's page, the data names none, and each old
@@ -497,7 +505,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
        Words and sayings: new groups, with no old page to redirect. So
        does release 262 with the Library's Letters, myths, and dialogue. */
-    const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: [...OLD.library, "letters-myths"], play: ["games"], compete: ["duels", "leaderboards", "week"], you: [...OLD.you, "together", "gear"] };
+    const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: [...OLD.library, "letters-myths"], play: ["games"], compete: ["duels", "leaderboards", "week", "games"], you: [...OLD.you, "together", "gear"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
   }
@@ -555,7 +563,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
       ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
-      play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
+      ...(ON ? {} : { play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
     };
     const got = Object.fromEntries(allSecs.map((s) => [s.id, leadOf(s.id)]));
@@ -566,7 +574,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   /* Every link of a section is on its page, under its group's title,
      in the order of the data (release 125). */
   const sorted = (a) => JSON.stringify([...a].sort());
-  chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
+  chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
     "J. every link of a section is in one of its titled groups, each with its line", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
   chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
     "J. Learn: the large places, then Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
@@ -576,13 +584,13 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      emptied and the lead has its own anchor. */
   chk(JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Browse", ["Today", "Shelves", ...(ON ? ["This season's book"] : [])]], ["Long texts", ["Plays", "Wikipedia", "1911 encyclopedia"]], ["Short texts", ["First and last lines", "Idioms", "Proverbs", "Fables and parables", "Self-talk"]], ["Poems and songs", ["Poetry", "Songs", "Rhymes", "Riddles"]], ["Words and facts", ["Word lists", "Dictionary", "Facts", "Recipes"]], ["Letters, myths, and dialogue", ["Correspondence", "Myths", "Dialogue"]]]) && byId.library.page.links.length === LIBRARY_MAX && byId.library.page.links[0].href === "/library/" && byId.library.page.links[4].href === "/today/" && byId.library.page.lead.id === "places",
     "J. Library leads with its four large places, then Browse (Today, Shelves" + (ON ? ", This season's book" : "") + ") and its collections under five group names, Poetry with the songs and the Dictionary with the word lists (N.1, N.4; the owner, 22 November 2026)", `${byId.library.page.links.length} in ${JSON.stringify(byId.library.page.groups.map((g) => [g.label, g.items.map((i) => i.label)]))}`);
-  if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards", "Endless boards"]], ["week", "This week", ["Weekly hour", "Your rival"]]]),
-    "J. Compete's other boards are More boards, at Leaderboards' anchor, as Play's other games are More games (the owner, 22 November 2026), the game boards among them", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
+  if (ON) chk(JSON.stringify(byId.compete.page.groups.map((g) => [g.id, g.label, g.items.map((i) => i.label)])) === JSON.stringify([["leaderboards", "More boards", ["Rating", "Most improved", "Game boards", "Endless boards"]], ["week", "This week", ["Weekly hour", "Your rival"]], ["games", "Games", ["Missions", "Catch the Word", "Typing Race", "All games"]]]),
+    "J. Compete's other boards are More boards, at Leaderboards' anchor (the owner, 22 November 2026), the game boards among them, and its last group is Games: Missions, the first two games and All games (release 385)", JSON.stringify(byId.compete.page.groups.map((g) => g.label)));
   /* Gear, the Supply Depot, Your cache and the Trading Post
      (plans/guerrilla-theme.md, items 5 and 6; the owner, 23 November
      2026 in Play as Supply; November 28, 2026, release 188, in You as
      Gear), a group with no old address to redirect. */
-  chk(byId.play.page.groups.length === 1 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games", "J. Play's other games are More games, at Games' anchor, and Play holds no gear now (release 188: Supply left for You's Gear)", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
+  if (!ON) chk(byId.play.page.groups.length === 1 && byId.play.page.groups[0].label === "More games" && byId.play.page.groups[0].id === "games", "J. Play's other games are More games, at Games' anchor, and Play holds no gear now (release 188: Supply left for You's Gear)", JSON.stringify(byId.play.page.groups.map((g) => [g.id, g.label])));
   /* Two presses from the bar (release 125): Library, then Books. */
   {
     const library = menuPages.find((m) => m.section.id === "library");
@@ -949,6 +957,10 @@ chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(",
 
 // ----------------------------------------------------------- G. counts
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.length))]);
+/* An item marked searchOnly (release 385: Compete's six games after the
+   first two) is found by the site's search and by All games, and is on
+   no page of the menus; a group's size is what it shows. */
+const shown = (g) => g.items.filter((i) => !i.searchOnly);
 const total = nav.sections.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
 /* Before release 76 the total grew row by row under the owner's word
    (see G at the top), to 61 with accounts on and 46 without. Release 76
@@ -1017,7 +1029,7 @@ const MAX_GROUPS = 6, MAX_LINKS = 6;
    Release 185 raises Compete's Leaderboards group by exactly one, to seven,
    for Endless boards (the owner, 24 November 2026, answer A4 of
    notes/decisions-2026-11-24.md: "raise Compete cap by one"). */
-chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS + (s.id === "you" ? 1 : 0) && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && g.items.length >= 1 && (g.items.length <= MAX_LINKS || (s.id === "play" && g.id === "games") || (s.id === "compete" && g.id === "leaderboards" && g.items.length <= MAX_LINKS + 1)))),
+chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS + (s.id === "you" ? 1 : 0) && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && shown(g).length >= 1 && (shown(g).length <= MAX_LINKS || (s.id === "play" && g.id === "games") || (s.id === "compete" && g.id === "leaderboards" && g.items.length <= MAX_LINKS + 1)))),
   `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links, Play's Games aside, and Compete's Leaderboards at seven (releases 119, 125, 185)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
 /* A group's line says what it holds in a few plain words: no count,
    which a line could not keep true, and short enough for two lines on
@@ -1036,9 +1048,11 @@ chk(badLines.length === 0, "G. no group's line holds a number, ends in a stop, o
 const GROUPS = {
   /* Release 185: the modes brought forward, six groups (decision 16). */
   practice: ["Type a test", "Other ways to type", "Endless runs", "Numbers", "Quizzes", "Words and sayings"],
-  ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week"] } : {}),
+  /* Release 385: with accounts the games are Compete's last group, and
+     Play is no section; without accounts Play keeps them. */
+  ...(site.accounts.enabled ? { compete: ["Duels", "Leaderboards", "This week", "Games"] } : {}),
   library: ["Browse", "Long texts", "Short texts", "Poems and songs", "Words and facts", "Letters, myths, and dialogue"],
-  play: ["Games"],
+  ...(site.accounts.enabled ? {} : { play: ["Games"] }),
   learn: ["Lessons", "Training", "Drills", "Challenges"],
   you: site.accounts.enabled ? ["News", "Your progress", "People", "Together", "Yours", "Gear", "Account"] : ["News", "Your progress", "Yours", "Gear"],
 };
@@ -1046,9 +1060,12 @@ const groupsNow = Object.fromEntries(nav.sections.map((s) => [s.id, s.groups.map
 chk(JSON.stringify(groupsNow) === JSON.stringify(GROUPS), "G. each section's groups are the board's, in its order", JSON.stringify(groupsNow));
 /* Release 188 (the owner, November 28, 2026): the sections come in the
    order Practice, Compete, Library, Play, Learn, You, in the data and so
-   in the header, the bar and the phone menu; Compete only with accounts. */
-chk(nav.sections.map((s) => s.id).join() === (site.accounts.enabled ? "practice,compete,library,play,learn,you" : "practice,library,play,learn,you"),
-  "G. the sections are in the owner's order: Practice, Compete (with accounts), Library, Play, Learn, then You", nav.sections.map((s) => s.id).join());
+   in the header, the bar and the phone menu. Release 385 (the owner,
+   December 10, 2026): with accounts Compete stands where Play stood and
+   holds the games, so the order is Practice, Compete, Library, Learn,
+   You; without accounts there is no Compete, and Play stays. */
+chk(nav.sections.map((s) => s.id).join() === (site.accounts.enabled ? "practice,compete,library,learn,you" : "practice,library,play,learn,you"),
+  `G. the sections are in the owner's order: ${site.accounts.enabled ? "Practice, Compete, Library, Learn, then You, and no Play" : "Practice, Library, Play, Learn, then You"}`, nav.sections.map((s) => s.id).join());
 const rowsOf = (sec, grp) => ((nav.sections.find((s) => s.id === sec) || { groups: [] }).groups.find((g) => g.label === grp) || { items: [] }).items.map((i) => i.label);
 const ROWS = [
   ["practice", "Type a test", ["Start typing", "Today's quote", "Dialogue", "Your texts"]],
@@ -1095,11 +1112,17 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
    game and the four newest). */
 {
   const games = (await imp("src/_data/games.js"));
-  const inPlay = panelItems.filter((i) => i.section === "play").map((i) => i.href);
+  const HOLDER = site.accounts.enabled ? "compete" : "play";
+  const inPlay = panelItems.filter((i) => i.section === HOLDER).map((i) => i.href);
   const want = games;
-  const gamesRows = rowsOf("play", "Games");
+  const gamesRows = rowsOf(HOLDER, "Games");
+  /* With accounts the group shows Missions, the first two games and
+     All games; the other games are marked searchOnly, and no other
+     item anywhere is. */
+  const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
+  chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : []), "G. the only items kept off a section's page are Compete's games after the first two, which All games holds (release 385)", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify(["Missions", ...want.map((g) => g.title), "All games"]) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
-    "G. Play's Games holds Missions first (the owner, 23 November 2026), every game, in games.js's order, and All games, and Learn holds none (release 125)", gamesRows.join(", "));
+    `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds Missions first (the owner, 23 November 2026), every game, in games.js's order, and All games, and Learn holds none (release 125)`, gamesRows.join(", "));
 }
 chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,
   `G. Camp race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), ${site.accounts.enabled ? "Your rival is Compete's, and Compete is a section" : "and there is no Compete"}`);
@@ -1124,8 +1147,8 @@ const inPanels = Object.values(PANEL_WANT).reduce((n, l) => n + l.length, 0);
    All games), a small link at the foot. */
 chk(nav.sectionPages.filter((s) => s.id !== "you").every((s) => s.page.panel.blocks.length >= 1 && s.page.panel.blocks.length <= 5 && s.page.panel.blocks.every((b) => b.label && b.items.length >= 1 && (b.items.length <= 4 || s.id === "play")) && s.page.panel.last && s.page.panel.last.href),
   "G. a section's panel is up to five titled columns of up to four links, and a last row (release 188)", Object.entries(PANEL_WANT).map(([k, v]) => `${k} ${v.length}`).join(", "));
-chk(nav.sectionPages.filter((s) => !["you", "play"].includes(s.id)).every((s) => s.page.panel.last.href === s.page.href && s.page.panel.last.label.startsWith("Everything in ")) && nav.sectionPages.find((s) => s.id === "play").page.panel.last.label === "All games",
-  "G. the last row of a panel is Everything in <section>, to its page, and Play's is All games");
+chk(nav.sectionPages.filter((s) => !["you", "play"].includes(s.id)).every((s) => s.page.panel.last.href === s.page.href && s.page.panel.last.label.startsWith("Everything in ")) && nav.sectionPages.filter((s) => s.id === "play").every((s) => s.page.panel.last.label === "All games") && nav.sectionPages.some((s) => s.id === "play") === !site.accounts.enabled,
+  "G. the last row of a panel is Everything in <section>, to its page, and Play's, where there is a Play, is All games");
 /* A row of a section's panel is its link alone, no line or value; the last
    row has a chevron after its label (the owner, November 28, 2026). */
 chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").every(([, ls]) => ls.every((l) => l.extra === 1 && l.hasText && (l.last ? l.icons === 1 && l.kids === 1 : l.icons === 0 && l.kids === 0)))),
@@ -1179,12 +1202,16 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
        374). A link to the page itself (Play's All games) is that page. */
     const html = await readFile(join(ROOT, sec.page.href, "index.html"), "utf8");
     const there = hrefsIn(html);
+    /* A searchOnly item (a game Compete's page leaves to All games) is
+       on Games, the page its group's last row opens, so no link is
+       left out: it is one press further. */
+    const onGames = hrefsIn(await readFile(join(ROOT, "games", "index.html"), "utf8"));
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
-      if (i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${sec.page.href} lacks ${i.label} (${i.href})`);
+      if (i.searchOnly ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${i.searchOnly ? "/games/" : sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
-  chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's page /menu/<section>/`, missingFrom.slice(0, 4).join(" | "));
+  chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's page /menu/<section>/, or, a game with accounts, on Games, which that page opens`, missingFrom.slice(0, 4).join(" | "));
 }
 /* With accounts, Site totals sits before Site map (the owner, 22
    November 2026). */
@@ -1340,7 +1367,9 @@ console.log("\n## K. One name, one way back");
      is the place itself. */
   const OWN_PARENT = {
     "/": "the typing test: the mark and the bar lead everywhere",
-    "/games/": "Play's own page since release 375: the Play tab opens it",
+    /* With accounts Games is a page of Compete's (release 385) and goes
+       back there, which the rule below checks. */
+    ...(site.accounts.enabled ? {} : { "/games/": "Play's own page since release 375: the Play tab opens it" }),
     "/stats/": "its way back goes to its own summary",
     "/settings/": "Settings opens over the page, and its list is its own way back",
     "/you/progress-link/": "a report of Stats: back to Stats",
@@ -1383,8 +1412,10 @@ console.log("\n## K. One name, one way back");
       if (!back) noBack.push(`${s.label}: ${i.label} (${i.href})`);
       else {
         /* Play's list is Games: a game goes back there, to the page that
-           lists the games with their modes and your bests. */
-        const want = s.id === "play" ? ["Games", "/games/"] : [s.label, s.page.href];
+           lists the games with their modes and your bests. With accounts
+           the games are Compete's (release 385): a game and Missions
+           still go back to Games, and Games goes back to Compete. */
+        const want = s.id === "play" || (s.id === "compete" && g.id === "games" && i.href !== "/games/") ? ["Games", "/games/"] : [s.label, s.page.href];
         if (back[1] !== want[1] || text(back[2]) !== want[0]) wrongBack.push(`${i.label}: ${text(back[2])} -> ${back[1]}, wanted ${want[0]} -> ${want[1]}`);
       }
     }

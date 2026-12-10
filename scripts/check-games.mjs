@@ -424,10 +424,11 @@ if (!ONLY.length) {
   await p.waitForTimeout(300);
   const j = await p.evaluate(() => ({
     cards: [...document.querySelectorAll(".game-item")].map((c) => c.dataset.gameId),
-    /* The Apple way (plans/apple-sitewide.md, phase 7): the newest game
-       large at the top, every other a tile with its best from any mode. */
-    feature: (document.querySelector(".game-feature") || {}).dataset?.gameId || "",
-    play: (document.querySelector(".game-feature .game-feature__play") || {}).getAttribute?.("href") || "",
+    /* Every game is a tile with its best from any mode. Until December
+       10, 2026 the newest game stood large at the top (the owner: "for
+       games I don't want a huge ciphers card anywhere"). */
+    feature: document.querySelectorAll(".game-feature, [class*='game-feature']").length,
+    heights: [...document.querySelectorAll(".game-grid > .game-tile .game-tile__title")].map((e) => Math.round(parseFloat(getComputedStyle(e).fontSize))),
     tops: Object.fromEntries([...document.querySelectorAll("[data-game-top]")].map((e) => [e.dataset.gameTop, e.textContent])),
     tiles: document.querySelectorAll(".game-grid > .game-tile").length,
     sprint: document.querySelector('[data-game-best="catch-sprint"]').textContent,
@@ -438,11 +439,11 @@ if (!ONLY.length) {
     retired: /Hangman|Memory Type|Bigram Drill|Story Mode|Stroop|Asteroids|Word Stack|Word Snake/.test(document.querySelector("main").textContent),
     overflowX: document.documentElement.scrollWidth > innerWidth,
   }));
-  chk(j.cards.join() === "ciphers,catch,race,boss,storm,stars,golf,skyline" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, the newest first; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   const GAMES = (await import("../src/_data/games.js")).default;
+  chk(j.cards.join() === GAMES.map((g) => g.id).join() && j.cards.join() === "catch,race,boss,storm,stars,golf,skyline,ciphers" && j.sprint === "Best 1,234" && j.race === "Best 64.00 wpm" && j.none === "" && !j.retired && !j.overflowX, "J. eight games, in the games' own order; each mode's best from the profile, and nothing beside a mode with none; no retired game", JSON.stringify(j));
   chk(GAMES.filter((g) => g.newest).length === 1, "J. one game is marked the newest (src/_data/games.js)");
-  chk(j.feature === "ciphers" && j.play === "/practice/ciphers/" && j.tiles === 7 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
-    "J. the newest game large with Play and its own best, every other a tile with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, play: j.play, tiles: j.tiles, tops: j.tops }));
+  chk(j.feature === 0 && j.tiles === 8 && new Set(j.heights).size === 1 && j.tops.catch === "Your best: 1,234 points" && j.tops.race === "Your best: 64.00 wpm" && j.tops.boss === "" && j.tops.ciphers === "" && j.tops.skyline === "",
+    "J. every game a tile of one size, none large, with its best from any mode, or nothing while unplayed", JSON.stringify({ feature: j.feature, tiles: j.tiles, heights: j.heights, tops: j.tops }));
   chk(p.errors.length === 0, "J. no console errors", p.errors.join(" | "));
   await ctx.close();
 }

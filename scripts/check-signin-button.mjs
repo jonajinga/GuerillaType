@@ -17,12 +17,12 @@
         (23 November 2026; the handle's first letter only with No
         picture chosen, which check-you-picture holds), and the button
         does not move.
-     C. Play is a section of the header holding every game and All
-        games; Compete, after it, holds Duels, Leaderboards and This
-        week (release 125); Together is Learn's; You does not list the
-        boards; the phone's bottom bar has its five tabs, Practice,
-        Compete, Library, Play and Learn (release 188), and no You tab
-        (You's links are in your picture's menu).
+     C. There is no Play: Compete stands where it stood (release 385,
+        the owner, December 10, 2026) and holds Run and race, Boards,
+        This week and, last, Games; a game's page lights Compete in the
+        header; You does not list the boards; the phone's bottom bar
+        has four tabs, Practice, Compete, Library and Learn, and no You
+        tab (You's links are in your picture's menu).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
    Accounts OFF: no button, no Account row, no Compete, and Play is the
@@ -179,18 +179,31 @@ if (!ON) {
      two large places, a short list and a last row, with no group titles;
      Gear, the Supply Depot, Your cache and the Trading Post, is You's.
      check-menu-coverage holds every other link on the section's page. */
-  chk(c.button && c.cbutton && c.order.join() === "practice,compete,library,play,learn" && c.pic && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && c.lgroups.join() === "Lessons,Training,Drills,Challenges"
-    && JSON.stringify(c.play) === JSON.stringify(["Missions", ...(await import("../src/_data/games.js")).default.map((g) => g.title), "All games"]) && !c.you.includes("Missions"),
-    "Play is in the header after Library: Missions and every game under Games, then All games at the foot, then Learn, then your picture", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
-    "Compete, second in the header: Run and race, Boards and This week, and Everything in Compete at the foot (release 188; every other link is on its page)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  /* Release 385 (the owner, December 10, 2026: "Make compete prominent
+     and it's ok to list our games last in the compete submenu"): with
+     accounts Compete stands where Play stood, and Play is no section;
+     the games are Compete's last column, Missions, the first two games
+     and All games, which holds every game. */
+  const GAMES = (await import("../src/_data/games.js")).default;
+  chk(!c.button && c.cbutton && c.order.join() === "practice,compete,library,learn" && c.pic && c.play.length === 0 && c.groups.length === 0 && c.lgroups.join() === "Lessons,Training,Drills,Challenges" && !c.you.includes("Missions"),
+    "the header has four sections, Practice, Compete, Library and Learn, then your picture, and no Play (release 385)", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Missions", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]),
+    "Compete, second in the header: Run and race, Boards, This week and, last, Games (Missions, the first two games and All games), and Everything in Compete at the foot (releases 188 and 385; every other link is on its page or on Games)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  /* A game's page, the Games page and Missions light Compete in the
+     header, since no Play is there to light. */
+  for (const at of ["/games/", GAMES[0].url, "/you/missions/"]) {
+    await p.goto(B + at, { waitUntil: "load" });
+    await p.waitForFunction(() => !!document.querySelector('.section-nav__item [data-section-button][aria-current]'), null, { timeout: 5000 }).catch(() => {});
+    const lit = await p.evaluate(() => [...document.querySelectorAll(".section-nav__item")].filter((i) => i.querySelector("[data-section-button][aria-current]")).map((i) => i.dataset.section));
+    chk(lit.join() === "compete", `${at} lights Compete in the header`, lit.join());
+  }
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */
   /* Since release 200 You's links are your picture's menu: its People
      group holds Friends, Camps, Classes and Families, and You's page the
      rest (Teams among them). */
   chk(!c.lgroups.includes("Together") && c.pm.join().includes("Friends,Camps,Classes,Families") && c.pmgroups.join() === "Progress,People,Gear", "your picture's menu has Progress, People (Friends, Camps, Classes and Families) and Gear, and Learn has no Together", JSON.stringify({ learn: c.lgroups, pm: c.pmgroups, links: c.pm }));
-  chk(!c.race && !c.play.includes("Site totals") && !c.compete.includes("Site totals"), "no Group race or Site totals row in Play's or Compete's panel (M.4, N.1)");
+  chk(!c.race && !c.compete.includes("Site totals"), "no Group race or Site totals row in Compete's panel (M.4, N.1)");
   chk(!c.you.some((l) => /Leaderboards|ranked/i.test(l)), "You no longer lists them", c.you.join(", "));
   await ctx.close();
   {
@@ -198,7 +211,7 @@ if (!ON) {
     const p = await ctx.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab));
-    chk(tabs.join() === "practice,compete,library,play,learn", "the bottom bar has five tabs, Practice, Compete, Library, Play and Learn (release 188's order), and no You tab", tabs.join());
+    chk(tabs.join() === "practice,compete,library,learn", "the bottom bar has four tabs, Practice, Compete, Library and Learn (release 385: Compete stands where Play stood), and no You tab", tabs.join());
     await ctx.close();
   }
 
