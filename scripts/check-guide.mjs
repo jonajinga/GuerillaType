@@ -306,6 +306,65 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   }
 }
 
+/* Room for the button (December 10, 2026): it covers no words and no
+   control, anywhere it is shown. Floating at the bottom right, it lay
+   over "See all" on a library shelf, the test's text, footer links and
+   Back to top as a page scrolled; it stands in the header's row now.
+   Every page of the sample, at 320, 390, 768 and 1440 px, read at its
+   top, its middle and its end: no text and no control of the page has
+   a box that crosses the button's. */
+const coverOf = () => {
+  const btn = document.getElementById("help-fab-button");
+  if (!btn || !btn.checkVisibility({ checkVisibilityCSS: true })) return null;
+  const f = btn.getBoundingClientRect();
+  if (f.width < 1) return null;
+  /* Crossing the button's box, and the thing shown there: what has
+     scrolled under the sticky header is hidden by the header, not by
+     the button, so a box whose place under the button is the header's
+     is not counted. */
+  const over = (r, el) => {
+    if (!(r.right > f.left + 0.5 && r.left < f.right - 0.5 && r.bottom > f.top + 0.5 && r.top < f.bottom - 0.5)) return false;
+    const x = (Math.max(r.left, f.left) + Math.min(r.right, f.right)) / 2, y = (Math.max(r.top, f.top) + Math.min(r.bottom, f.bottom)) / 2;
+    const top = document.elementsFromPoint(x, y).find((e) => !e.closest(".help-fab"));
+    return !top || el.contains(top) || top.contains(el) || !top.closest("#site-header");
+  };
+  const out = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    if (!/\S/.test(t.nodeValue)) continue;
+    const el = t.parentElement;
+    if (!el || el.closest(".help-fab, script, style, template") || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    range.selectNodeContents(t);
+    for (const r of range.getClientRects()) if (r.width > 0.5 && over(r, el)) { out.add(`words "${t.nodeValue.trim().slice(0, 24)}"`); break; }
+  }
+  for (const el of document.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1']), [role=button], [role=tab]")) {
+    if (el.closest(".help-fab") || el.contains(btn) || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width >= 1 && r.height >= 1 && over(r, el)) out.add(`control "${(el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 24) || el.tagName}"`);
+  }
+  return [...out];
+};
+for (const w of [320, 390, 768, 1440]) {
+  for (const path of ["/", ...PAGES, "/games/", "/lessons/", "/menu/you/", "/changelog/"]) {
+    const { ctx, p } = await open(path, { width: w, height: w < 768 ? 844 : 900 });
+    await p.waitForLoadState("networkidle").catch(() => {});
+    await p.waitForTimeout(400);
+    const seen = [];
+    let showing = false;
+    for (const at of ["top", "middle", "end"]) {
+      await p.evaluate((at) => { const h = document.documentElement.scrollHeight - innerHeight; scrollTo(0, at === "top" ? 0 : at === "middle" ? h / 2 : h); }, at);
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const got = await p.evaluate(coverOf);
+      if (got === null) continue;
+      showing = true;
+      if (got.length) seen.push(`${at}: ${got.slice(0, 4).join(", ")}`);
+    }
+    chk(!seen.length, `${path} at ${w}: the button covers no words and no control${showing ? "" : " (not shown here)"}`, seen.join("; "));
+    await ctx.close();
+  }
+}
+
 {
   /* The Settings switch, before the first paint. */
   const { ctx, p } = await open("/settings/look/");
@@ -358,8 +417,17 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 
 /* On the typing page: shown before a run, with the typing area focused,
    and never over the words or the keyboard; hidden while a run is on;
-   back when it ends (the owner, December 9, 2026: during a run only). */
-for (const [w, h] of [[390, 844], [1440, 900]]) {
+   back when it ends (the owner, December 9, 2026: during a run only).
+   On a phone it is not on the typing page at all, whose header holds
+   the test's controls (December 10, 2026). */
+{
+  const { ctx, p } = await open("/practice/?mode=words&words=10", { width: 390, height: 844 });
+  await p.waitForSelector("#tt-input", { state: "attached" });
+  await p.waitForTimeout(300);
+  chk(!(await shown(p)), "typing page at 390: no button, the header holding the test's controls");
+  await ctx.close();
+}
+for (const [w, h] of [[1440, 900]]) {
   const { ctx, p } = await open("/practice/?mode=words&words=10&kb=1", { width: w, height: h });
   await p.waitForSelector("#tt-input", { state: "attached" });
   await p.focus("#tt-input");
@@ -493,7 +561,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
      open, the picture and the dot on the button; closed, the head again. */
   const { ctx, p, asked } = await open("/library/", { width: w, height: h, founder: FOUNDER });
   await p.waitForTimeout(5500);
-  const plain = await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && !btn.dataset.founder; });
+  const plain = await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-help-icon]").hidden && btn.querySelector("[data-help-dot]").hidden && !btn.dataset.founder; });
   chk(plain && !asked.some((a) => a.path.startsWith("/help/")), `at ${w}: before a press, no mark of the founder and no request`);
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
@@ -502,7 +570,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const btn = document.getElementById("help-fab-button");
     const vis = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
     const r = btn.getBoundingClientRect();
-    return { name: btn.getAttribute("aria-label"), face: vis(btn.querySelector("[data-help-face]")), dot: vis(btn.querySelector("[data-help-dot]")), head: vis(btn.querySelector("[data-brand-mark]")), drawn: !!btn.querySelector("[data-help-face] svg, [data-help-face][data-pic]"), w: r.width, h: r.height };
+    return { name: btn.getAttribute("aria-label"), face: vis(btn.querySelector("[data-help-face]")), dot: vis(btn.querySelector("[data-help-dot]")), head: vis(btn.querySelector("[data-help-icon]")), drawn: !!btn.querySelector("[data-help-face] svg, [data-help-face][data-pic]"), w: r.width, h: r.height };
   });
   chk(b.face && b.dot && !b.head && b.drawn && b.name === "Ask the guide or talk with the founder (the founder is online)" && b.w >= 44,
     `at ${w}: the panel open and the founder here, the button shows the founder's picture with a dot, and its name says so`, JSON.stringify(b));
@@ -510,7 +578,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   chk(pres.length >= 1 && pres.every((a) => !a.cookie), `at ${w}: the panel's read carries no cookie`);
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
-  chk(await p.evaluate(() => !document.getElementById("help-fab-button").dataset.founder && !document.querySelector("[data-brand-mark]").hidden), `at ${w}: the panel closed, the head again`);
+  chk(await p.evaluate(() => !document.getElementById("help-fab-button").dataset.founder && !document.querySelector("#help-fab-button [data-help-icon]").hidden), `at ${w}: the panel closed, the head again`);
   await ctx.close();
 }
 
@@ -520,7 +588,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   awayLive.on = false;
   const { ctx, p, asked } = await open("/library/", { width: 390, height: 844, live: awayLive });
   await p.waitForTimeout(3000);
-  chk(await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && btn.getAttribute("aria-label") === "Ask the guide or talk with the founder"; }),
+  chk(await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-help-icon]").hidden && btn.querySelector("[data-help-dot]").hidden && btn.getAttribute("aria-label") === "Ask the guide or talk with the founder"; }),
     "the founder away, the button is the gorilla head, with no dot");
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");

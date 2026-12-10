@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 380: The guide button moves into the header (2026-12-10)
+
+- Ask the guide's button (`partials/help/button.njk`) leaves its fixed place at the bottom right for the site header's row, between Search and You (`partials/nav/header.njk`), a 44 px header button with the Lucide `circle-help` icon, its name and tooltip. Floating, it covered words or a control on almost every page at some point of the scroll, at every width (See all on a library shelf at 390 px, a letter of the test's text, footer links, Back to top at 1440 px). On a phone the typing page's header holds the test's controls, so the button is not shown there (the coordinating session's choice of December 10, 2026); it still steps aside during a run everywhere. The founder's picture and dot take the icon's place as before (`help/presence.js`, now `[data-help-icon]`). The panel opens under the header at the right from 640 px.
+- The header's row now holds Search, the guide and You in that order, ready for the header and bar redesign the owner is choosing.
+- The guide's Ask the guide section says where the button is.
+- Gates: `check-guide` proves, on a sample of pages at 320, 390, 768 and 1440 px, read at the top, middle and end, that the button's box crosses no words and no control, and that the phone's typing page has no button.
+
+
 ## Release 379: Four quieter titles (2026-12-10)
 
 The lede release (211) moved the line under a title into the information window for every page that uses the title macro. Five headers written by hand were left on a waiting list in `check-voice` for the quiet pass. Four of them move now: Dictation, Endurance, Strength in Numbers, and the start screen of every game (`partials/game-shell.njk`). Each information button opens a window of the page's own (`page-about`), whose first words are the old line, with More in the guide under it. The Assembly keeps its line: it is the page's three ways on (suggest, report, what is next), not an explanation, and `check-board` holds it by the rule of December 9.
