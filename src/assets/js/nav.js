@@ -75,8 +75,14 @@ function markHeaderLinks() {
 markHeaderLinks();
 new MutationObserver(markHeaderLinks).observe(doc.documentElement, { attributes: true, attributeFilter: ["data-panel-open"] });
 
+/* A game's page is Play's by its address (nav-current.js). With accounts
+   Play is no section: Compete stands in its place and holds the games
+   (the owner, December 10, 2026), so where the page has no Play to mark,
+   Compete is marked. */
+const shown = (id) => (id === "play" && !doc.querySelector('.section-nav__item[data-section="play"], .tab-bar__tab[data-tab="play"]') ? "compete" : id);
+
 function markCurrent() {
-  const here = sectionOf(location.pathname, location.search);
+  const here = shown(sectionOf(location.pathname, location.search));
   const key = location.pathname + location.search;
   const onButton = headerLinks.some((a) => pathOfLink(a) === location.pathname);
   doc.querySelectorAll(".section-nav__item").forEach((item) => {

@@ -264,7 +264,7 @@ const sections = [
     id: "compete",
     label: "Compete",
     everything: "Everything in Compete",
-    panelCols: ["Run and race", "Boards", "This week"],
+    panelCols: ["Run and race", "Boards", "This week", "Games"],
     icon: "trophy",
     href: "/leaderboards/",
     /* Compete's large places, by likely use (the owner, 22 November
@@ -325,6 +325,23 @@ const sections = [
         items: [
           { label: "Weekly hour", href: "/weekly-hour/", panel: "This week", at: 1, keywords: "weekly hour typing hour sunday same text everyone one hour countdown" },
           { label: "Your rival", href: "/you/rival/", panel: "This week", at: 2, keywords: "rival rivals typist near your speed paired weekly speed practiced today compete anonymous sparring stand-in" },
+        ],
+      },
+      /* The games, last (the owner, December 10, 2026: "Make compete
+         prominent and it's ok to list our games last in the compete
+         submenu"). With accounts Compete stands where Play stood, in
+         the header and on the phone's bar, and Play is no section of
+         its own: Missions, every game from src/_data/games.js, and All
+         games, which is the Games page. The panel shows Missions, the
+         first two games and All games; Compete's page lists them all. */
+      {
+        id: "games",
+        label: "Games",
+        line: `Missions and every game, from ${GAME_ROWS[0].label} to ${GAME_ROWS[GAME_ROWS.length - 1].label}`,
+        items: [
+          { label: "Missions", href: "/you/missions/", panel: "Games", at: 1, keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
+          ...GAME_ROWS.map(({ big, panel, at, ...g }, n) => (n < 2 ? { ...g, panel: "Games", at: n + 2 } : g)),
+          { label: "All games", href: "/games/", panel: "Games", at: 4, keywords: "every game mini-games play games" },
         ],
       },
     ],
@@ -482,8 +499,14 @@ const sections = [
      owner, 22 November 2026: "make the new button Play and the other
      button Compete") Play is the games alone, every one from
      src/_data/games.js, Typing Race too, and All games; what is ranked
-     or shared went back to Compete. */
-  {
+     or shared went back to Compete.
+
+     Since December 10, 2026 (the owner: Compete is to be prominent, and
+     may list the games last) Play is a section only in the build
+     without accounts, which has no Compete: there it stands in the same
+     place, with the games alone. With accounts the games are Compete's
+     last group, above, and a game's page is Compete's (`shown`, below). */
+  ...(ACCOUNTS ? [] : [{
     id: "play",
     label: "Play",
     panelCols: ["Games"],
@@ -521,7 +544,7 @@ const sections = [
         ],
       },
     ],
-  },
+  }]),
   {
     id: "learn",
     label: "Learn",
@@ -1012,8 +1035,11 @@ export default {
   barSections: sections.filter((s) => s.page && !s.tool),
   /* You's section, whose groups the phone menu lists (release 125). */
   youSection: sections.find((s) => s.id === "you"),
-  /* For the templates: the section a page belongs to, from its path. */
-  sectionOf,
+  /* For the templates: the section a page belongs to, from its path.
+     A game's page is Play's by its address (nav-current.js); with
+     accounts Play is no section, and Compete, which holds the games,
+     is the one marked (nav.js does the same in the browser). */
+  sectionOf: (pathname, search) => { const id = sectionOf(pathname, search); return id === "play" && ACCOUNTS ? "compete" : id; },
   /* For the templates: an item page's parent, or null. */
   parentOf,
 };

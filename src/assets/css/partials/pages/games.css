@@ -17,27 +17,6 @@
   .games-page__random{grid-column:1 / -1;grid-row:2;justify-self:start;margin-left:0}
 }
 
-.game-feature{
-  display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2);
-  margin:0 0 var(--space-6);padding:var(--space-6) var(--space-5);border-radius:24px;
-  background:var(--fg-0);color:var(--bg-0);
-  --muted:color-mix(in srgb, var(--bg-0) 72%, var(--fg-0));
-}
-.game-feature__kicker{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--muted)}
-.game-feature__title{margin:0;font-family:var(--font-display);font-size:var(--fs-display);font-weight:var(--fw-bold, 700);line-height:1.05;letter-spacing:-.02em;color:inherit}
-.game-feature__best{margin:var(--space-2) 0 0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-semibold);color:inherit}
-.game-feature__play,
-a.game-feature__play:visited{
-  display:inline-flex;align-items:center;justify-content:center;min-width:8rem;min-height:3rem;margin-top:var(--space-3);padding:0 var(--space-6);
-  border-radius:999px;background:var(--bg-0);color:var(--fg-0);
-  font-family:var(--font-sans);font-size:var(--fs-400);font-weight:var(--fw-semibold);text-decoration:none;
-}
-.game-feature__play:hover{background:var(--bg-1);color:var(--fg-0)}
-.game-feature__play:focus-visible{outline:2px solid var(--bg-0);outline-offset:3px}
-.game-feature .game-modes{margin-top:var(--space-2)}
-.game-feature .game-mode,.game-feature a.game-mode:visited{color:var(--bg-0)}
-.game-feature .game-mode__best{color:var(--muted)}
-.game-feature .game-mode:focus-visible{outline-color:var(--bg-0)}
 
 .game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
 .game-tile{display:flex;flex-direction:column;gap:var(--space-1);padding:var(--space-5) var(--space-5) var(--space-3);border-radius:18px;background:var(--bg-1)}
@@ -48,7 +27,6 @@ a.game-feature__play:visited{
 /* Your place on the game's boards this week (pages/games-places.js), signed in only. */
 .game-item__place{margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
 .game-item__place a,.game-item__place a:visited{color:inherit;text-underline-offset:3px}
-.game-feature .game-item__place{margin-top:var(--space-1);color:var(--muted)}
 
 /* The modes: plain links on one line, wrapping, each its name and its best. */
 .game-modes{display:flex;flex-wrap:wrap;gap:0 var(--space-4);margin:var(--space-1) 0 0;padding:0;list-style:none}
@@ -64,8 +42,6 @@ a.game-feature__play:visited{
   .game-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (min-width:1024px){
-  .game-feature{padding:var(--space-8) var(--space-8) var(--space-6);min-height:18rem}
-  .game-feature__title{font-size:3.5rem}
   .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5)}
 }
 .games-page__more{margin-bottom:var(--space-4)}
