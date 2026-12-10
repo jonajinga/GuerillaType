@@ -9,4 +9,4 @@ labels: [typing-test, help]
 - Fixed: The home page no longer loads a second time on its own when you come back to it.
 {% if site.accounts.enabled -%}
 - Better: Ask the guide is on the typing page on a phone too, when there is room beside the test's controls, and steps aside while you type.
-{%- endif %}
+{% endif -%}
