@@ -29,26 +29,25 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .qbar :is(a, button, p, .menu-anchor, .more-menu){pointer-events:auto}
 .qbar__top{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2);pointer-events:none}
 /* Leave comes before the stage in the Tab order, so it is outside the bar; the bar keeps its place at the top left */
-.qbar__leave{position:absolute;z-index:7;left:max(var(--space-3), env(safe-area-inset-left));top:max(var(--space-3), env(safe-area-inset-top));box-sizing:border-box;width:6.5rem;justify-content:flex-start}
-.qbar__top::before{content:"";flex:0 0 6.5rem;height:44px}
-.qbar .btn,.qbar__leave{min-height:44px;background:var(--bg-0);white-space:normal;text-align:left}
-.qbar .btn .icon,.qbar .btn svg,.qbar__leave .icon,.qbar__leave svg{width:18px;height:18px;flex:none}
+.qbar__leave{position:absolute;z-index:7;left:max(var(--space-3), env(safe-area-inset-left));top:max(var(--space-3), env(safe-area-inset-top));box-sizing:border-box}
+.qbar__top::before{content:"";flex:0 0 44px;height:44px}
+/* Every control over the stage is an icon alone, 44 by 44 px, named by its aria-label and its tooltip (the owner, December 10,
+   2026: "Reduce buttons to buttons only no text"); only the town's action button keeps its words, which name what it opens. */
+.qbar .btn,.qbar__leave{min-height:44px;background:var(--bg-0);color:var(--fg-0);white-space:normal;text-align:left;box-shadow:0 1px 3px rgb(0 0 0 / .18)}
+.qbar .btn--icon,.qbar__leave{width:44px;height:44px;padding:0;justify-content:center}
+.qbar .btn--icon:hover,.qbar .btn--icon:focus-visible,.qbar__leave:hover,.qbar__leave:focus-visible{background:var(--bg-2)}
+.qbar .btn .icon,.qbar .btn svg,.qbar__leave .icon,.qbar__leave svg{width:20px;height:20px;flex:none}
 .qbar .btn[hidden]{display:none}
 .qbar__more{position:relative}
-.qbar__help{margin-left:auto;width:44px;padding-inline:0;justify-content:center}
-.qbar__info{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-2);pointer-events:none}
-.qbar__info > p{margin:0;padding:6px 12px;border-radius:var(--radius);background:color-mix(in srgb, var(--bg-0) 86%, transparent);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.3;color:var(--fg-0);overflow-wrap:anywhere}
-.qbar__info .qscene__step{flex:0 1 auto;font-weight:var(--fw-semibold)}
-.qbar__coins{color:var(--fg-1)!important;font-variant-numeric:tabular-nums}
 .qbar__foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);pointer-events:none}
-.qbar__carry,.qbar__carry .qworld-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-2)}
+.qbar__carry,.qbar__carry .qworld-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3)}
 .qbar__carry .qworld-tools{pointer-events:none}.qbar__carry .qworld-tools .btn{pointer-events:auto}
-.qbar__foot .qworld__help,.qbar__describe,.qcaption{box-sizing:border-box;max-width:min(40rem, 100%);margin:0;padding:6px 12px;border-radius:var(--radius);background:color-mix(in srgb, var(--bg-0) 90%, transparent);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.35;color:var(--fg-0);text-align:center;overflow-wrap:anywhere}
-.qbar__foot .qworld__help{order:-1}
+.qbar__describe{box-sizing:border-box;max-width:min(40rem, 100%);margin:0;padding:6px 12px;border-radius:var(--radius);background:color-mix(in srgb, var(--bg-0) 90%, transparent);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.35;color:var(--fg-0);text-align:left;overflow-wrap:anywhere;order:-2}
 /* The words over the room never stop a press on what lies under them (release 374). */
-.qbar__foot :is(.qworld__help, .qbar__describe, .qcaption){pointer-events:none}
-.qbar__describe{order:-2;text-align:left}
-.qbar__describe[hidden],.qcaption:empty{display:none}
+.qbar__foot .qbar__describe{pointer-events:none}
+.qbar__describe[hidden]{display:none}
+/* the outside, while its drawing is on its way: the drawing's own box in its sky, with nothing on it, so nothing moves when it comes */
+.quarters-outside__svg--wait{aspect-ratio:240 / 150;background:linear-gradient(180deg, var(--q-sky, var(--bg-1)) 0%, var(--q-sky-low, var(--q-sky, var(--bg-1))) 82%)}
 
 /* More, and the small menu beside it (Look around, the rooms): the site's menu (components/test-bar.css). Rows wrap and are
    never cut off; a menu taller than the window scrolls within itself. */
@@ -71,20 +70,9 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .world-page .quarters-list[hidden]{display:none}
 .world-page .quarters-list > *{max-width:34rem;margin-inline:auto}
 .is-list .qbar__top::after{content:"";position:absolute;z-index:-1;left:calc(-1 * max(var(--space-3), env(safe-area-inset-left)));right:calc(-1 * max(var(--space-3), env(safe-area-inset-right)));top:calc(-1 * max(var(--space-3), env(safe-area-inset-top)));bottom:calc(-1 * var(--space-2));background:var(--bg-0);pointer-events:none}
-.is-list .qbar__info,.is-list .qbar__carry,.is-list .qbar__foot .qworld__help,.is-list .qbar__describe,.is-list .qscene__out{display:none}
+.is-list .qbar__carry,.is-list .qbar__describe,.is-list .qscene__out{display:none}
 
-/* a phone: one row of buttons (Leave, Outside, Help, More), then one line for the step and the coins. More and Help show only their
-   icon (each has its name as aria-label and title); the step's name wraps beside the coins, never cut off. */
-.qbar__short{display:none}
+/* a phone: the same one row of icons (Leave, Outside, More), which never wraps */
 @media (max-width:599.98px){
-  .qbar__long,.qbar__word{display:none}
-  .qbar__short{display:inline}
-  .qbar__more > .btn{width:44px;padding-inline:0;justify-content:center}
-  /* the green's Places keeps its word: it is how the town is crossed */
-  .qbar__more > .btn.qbar__named{width:auto;padding-inline:12px}
   .qbar__top{flex-wrap:nowrap}
-  .qbar__top .qscene__out{flex:0 1 auto;min-width:0}
-  .qbar__info{flex-wrap:nowrap}
-  .qbar__info .qscene__step{flex:1 1 auto;min-width:0}
-  .qbar__info .qbar__coins{flex:none}
 }

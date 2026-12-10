@@ -1477,18 +1477,18 @@ if (B && built) {
       chk(ld.lum && ln.lum && ln.lum < ld.lum * 0.7, "under the light theme the room sinks at night: its painted pixels are darker than by day", JSON.stringify([ld, ln]));
       chk(dd.lum && dn.lum && dd.lum < ld.lum * 0.7 && Math.abs(dn.lum - dd.lum) < dd.lum * 0.35, "under the dark theme the room wears the night tones by day too, and changes little at night (its lights come on)", JSON.stringify([dd, dn]));
     }
-    /* the controls over the room: at 390 px, Leave, the coins, the step, Step outside and More show, inside the window */
+    /* the controls over the room: at 390 px, Leave, Step outside and More show, inside the window, as icons alone (release 397) */
     {
       const { ctx, p } = await open("/you/quarters/#inside", { width: 390, seedWith: { own: ["q:step-2", "q:step-3", "q:step-4", "q:step-5"] } });
       await roomUp(p);
       const bar = await p.evaluate(() => {
         const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
-        const els = [...document.querySelectorAll("[data-quarters-leave], [data-quarters-coins], [data-quarters-step], [data-quarters-out], #quarters-more")];
+        const els = [...document.querySelectorAll("[data-quarters-leave], [data-quarters-out], #quarters-more")];
         const seen = els.filter((e) => e.getClientRects().length), inside = seen.every((e) => { const r = e.getBoundingClientRect(); return r.left >= 0 && r.right <= vw && r.top >= 0 && r.bottom <= vh; });
-        const rows = seen.filter((e) => !e.matches("[data-quarters-leave], [data-quarters-step], [data-quarters-coins]")).length;
+        const rows = seen.filter((e) => !e.matches("[data-quarters-leave]")).length;
         return { n: seen.length, inside, rows, wide: document.documentElement.scrollWidth - vw };
       });
-      chk(bar.n === 5 && bar.inside && bar.wide <= 0, "at 390 px Leave, the coins, the step, Step outside and More are over the room, inside the window, with nothing running off the side", JSON.stringify(bar));
+      chk(bar.n === 3 && bar.inside && bar.wide <= 0, "at 390 px Leave, Step outside and More are over the room, inside the window, with nothing running off the side", JSON.stringify(bar));
       const names = await p.locator("[data-quarters-turn]").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
       chk(names.join() === "Turn left,Turn right", "and the two turns, rows of More, are still named Turn left and Turn right", names.join());
       await ctx.close();
