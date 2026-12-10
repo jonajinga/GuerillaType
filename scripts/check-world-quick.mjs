@@ -13,6 +13,8 @@
                   with an item for sale, the keyboards, and each shelf of quarters things; each stand opens its own stock
      Showroom     (the Supply Depot) every mat lies on the floor and is blocked, and the square in front of it is free and
                   reached from the first door, so each thing the page stands there can be walked up to
+     Central      (Guerilla Central) the mission board and the map room each have a spot that opens its sheet, and the
+                  pennants' rail has a place for each of the seven days of the week's campaign
      Names        no two spots, and no two named fixtures, share a name: Look around says each once
      Footprints   no fixture's picture reaches past the box of its footprint by more than MARGIN and a tenth of its height
                   (its cast shadow); a tree or a bush, drawn by the outsides' own code, by its canopy's reach
@@ -33,8 +35,8 @@ const REPORT = process.argv.includes("--report");
    its height); a tree's or a bush's canopy reaches out about half its height, and its shadow with it */
 const MARGIN = 0.25, CAST = 0.1, CANOPY = 0.62;
 /* the most paths a place may have, its ground and fixtures by day and lit: the green measured 4,258 on December 9, 2026, and the
-   Depot's hall 3,586 on December 10, 2026, each and a fifth more */
-const PATHS = { green: 5100, depot: 4300 };
+   Depot's hall 3,586 and Guerilla Central 1,384 on December 10, 2026, each and a fifth more */
+const PATHS = { green: 5100, depot: 4300, central: 1700 };
 /* a place's file, compressed (plans/world-town.md, section 2) */
 const FILE_KB = 200;
 /* the places a door may go to: the town's places, and the pages that stand for them until they are built */
@@ -131,6 +133,15 @@ for (const id of ids) {
       if (!free(m.at[0], m.at[1]) || !reach({ at: m.at })) badShow.push(`${m.id} cannot be walked up to`);
     }
     chk(show.length >= 20 && !badShow.length, "every showroom mat lies on the floor, is blocked, and has a square in front of it reached from the first door", badShow.join(", ") || `${show.length} mats`);
+  }
+
+  /* ---- Guerilla Central: the mission board and the map room each have a spot that opens its sheet, and the rail holds a place
+     for a pennant on each day of the week's campaign, Monday first, on the north wall within the room ---- */
+  if (id === "central") {
+    const sheets = ["missions", "map"].filter((k) => spots.some((s) => s.action && s.action.panel === k));
+    chk(sheets.length === 2, "the mission board and the map room each have a spot that opens its sheet", sheets.join(", ") || "none");
+    const pn = data.pennants || [], badPn = pn.filter((p, k) => p.day !== k || p.at[0] - p.w / 2 < 0 || p.at[0] + p.w / 2 > W || p.at[1] > 0.6 || p.at[2] - p.h / 2 < 0).map((p) => p.id);
+    chk(pn.length === 7 && !badPn.length, "seven pennant places, one for each day of the week's campaign, on the north wall", badPn.join(", ") || `${pn.length} places`);
   }
 
   /* ---- footprints ---- */
