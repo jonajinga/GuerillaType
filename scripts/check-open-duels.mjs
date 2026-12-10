@@ -29,6 +29,14 @@
         D1), the source: the Worker holds a duel to four lengths and says
         the real one; the button is Duel with swords after Repeat; Send to
         a friend is gone from More; the sheet is the site's own dialog.
+     I. The maker hears at once, and may answer (release 404;
+        plans/duels-and-live-races.md, D2), the source: a counted run
+        tells the maker (open_duel_taken) and a later one only the
+        sweep's daily gather (open_duel_more); migration 0086 and the
+        columns made on first use; Rematch between two who shared a
+        counted open duel, its route above /duels/open/:code, the switch
+        Rematches from people I dueled (Worker, Settings, its copy, the
+        privacy page); the inbox's words and actions, and Make another.
    A browser (with BASE_URL, against a build with accounts on):
      F. Signed out, /practice/?open=<code> with the account service
         answered by this gate: the second cursor is the maker's run from
@@ -141,6 +149,46 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(/makeOpenDuel\(board\)/.test(sheet) && /startDuel\(f\.handle, board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
   const dr = read("src/assets/js/pages/duel-run.js");
   chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share and Copy link, and no longer sends them to the duel's page");
+}
+
+console.log("\n## I. The maker hears at once, and may answer (the source)");
+{
+  const od = read("workers/api/src/social/open-duels.ts");
+  const ds = read("workers/api/src/social/duels.ts");
+  const idx = read("workers/api/src/index.ts");
+  const ib = read("workers/api/src/social/inbox.ts");
+  const mig = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0086_/.test(f));
+  const sql = mig ? read(`workers/api/migrations/${mig}`) : "";
+  chk(/ADD COLUMN told_takers INTEGER NOT NULL DEFAULT 0/.test(sql) && /ADD COLUMN told_at TEXT/.test(sql), "migration 0086 adds told_takers and told_at", mig);
+  chk(/UPDATE open_duels SET told_takers = \(SELECT COUNT\(\*\) FROM open_duel_runs/.test(sql), "and counts a duel's takers so far as told, so the first gather speaks only of new ones");
+  chk(/told_takers INTEGER NOT NULL DEFAULT 0, told_at TEXT\)/.test(od) && !/ALTER TABLE open_duels/.test(od), "the Worker never adds the columns itself, so the migration cannot meet them already there");
+  chk(/"open_duel_taken", "open_duel_more"/.test(ib), "both kinds are in the inbox's KINDS");
+  chk(/INSERT INTO open_duel_runs[\s\S]{0,300}"typed"[\s\S]{0,120}await tellFirstTaker\(env, d, user\.id/.test(od) && /else if \(body\.count !== false\)/.test(od), "a run that is counted tells the maker, after the insert that changed a row; a run not counted never reaches it")
+  chk(/SET told_takers = 1, told_at = \? WHERE code = \? AND told_takers = 0/.test(od) && /"open_duel_taken", \{ handle, wpm, theirs: d\.maker_wpm \}, d\.code/.test(od), "the first take sets told_takers to 1 once, and the notice holds the handle, the speed and the maker's");
+  chk(/blockedEither\(env, taker, d\.maker_id\)/.test(od) && /EXISTS \(SELECT 1 FROM blocks b/.test(od), "a block tells nobody, in the first notice or the gather");
+  chk(/d\.told_takers > 0[\s\S]{0,200}d\.told_at IS NULL OR d\.told_at <= \?2/.test(od) && /"open_duel_more", \{ more: fresh\.length, best: \{ handle: best\.handle, wpm: best\.wpm \} \}/.test(od), "the sweep gathers a still-open duel's untold takers into one open_duel_more, at most once a day");
+  chk(/"open_duel", \{ takers: n\?\.n \?\? 0, best:/.test(od), "and the closing notice stays as it was");
+  chk(/unfriended\?: boolean/.test(ds) && /o\.unfriended \|\| \(await areFriends/.test(ds) && (ds.match(/unfriended/g) || []).length >= 6 && /optedOut\(env, target, "duel_rematch_any"\)/.test(ds) && /sharedOpenDuel\(env, user\.id, target\)/.test(ds), "Rematch waives the friend check by one parameter, for two who share a counted open duel, and honors the switch");
+  chk(idx.indexOf('"/duels/open/:code/rematch"') > 0 && idx.indexOf('"/duels/open/:code/rematch"') < idx.indexOf('match(pathname, "/duels/open/:code")') && /"\/duels\/rematches"/.test(idx), "POST /duels/open/:code/rematch sits above /duels/open/:code, and /duels/rematches is there");
+  chk(/"duel_rematch_any"/.test(read("workers/api/src/social/defaults.ts")), "the switch is an opt_outs row, on until turned off");
+  const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
+  chk(t.includes('describe("the maker hears at once, and may answer (D2)"'), "the Worker tests are there");
+  const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
+  chk(/"privacy-rematch-any": \{\s+label: "Rematches from people I dueled"/.test(sc) && /id: "privacy-rematch-any", read: \(m\) => m\.getRematchAny, write: \(m\) => m\.setRematchAny/.test(sw)
+    && /row\.toggle\("privacy-rematch-any"/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Rematches from people I dueled, wired to the service");
+  const api = read("src/assets/js/net/inbox-api.js");
+  chk(/getRematchAny = \(\) => apiFetch\("\/duels\/rematches"/.test(api) && /setRematchAny = \(on\) => apiFetch\("\/duels\/rematches", \{ method: "PUT"/.test(api) && /rematchOpenDuel = \(code, who\) => apiFetch\(`\/duels\/open\/\$\{enc\(code\)\}\/rematch`/.test(api), "the site's calls: the switch, and the open duel's rematch");
+  const priv = read("src/privacy.md");
+  chk(/\*\*Rematches from people I dueled\.\*\* It starts on:/.test(priv) && /Turn it off, in Settings under Privacy, and only friends can ask\./.test(priv) && priv.indexOf("**Rematches from people I dueled.**") > priv.indexOf("**The list of open duels.**") && priv.indexOf("**Rematches from people I dueled.**") < priv.indexOf("**The inbox.**"),
+    "the privacy page says what the switch does and how to turn it off, beside the open duels' sentences");
+  chk(/as soon as the first counted run is in, with your codename, your speed and theirs/.test(priv), "and what the maker is told, and when");
+  const inbox = read("src/assets/js/pages/inbox-page.js");
+  chk(/took your duel: \$\{speed\(d\.wpm\)\} to your \$\{speed\(d\.theirs\)\}\./.test(inbox), "the inbox says \"CedarHeron219 took your duel: 91 wpm to your 87 wpm.\"");
+  chk(/\$\{m\} more \$\{m === 1 \? "person" : "people"\} took your duel\./.test(inbox) && /\$\{d\.best\.handle\} is fastest\./.test(inbox), "and \"4 more people took your duel. CedarHeron219 is fastest.\" (\"1 more person\")");
+  chk(/n\.kind === "open_duel_taken"[\s\S]{0,600}action\("Rematch", "rematch"[\s\S]{0,900}m\.rematchOpenDuel\(n\.openDuel, them\)[\s\S]{0,200}\/practice\/\?duel=/.test(inbox) && /action\("Add friend", "addfriend"/.test(inbox) && /if \(!n\.from\)/.test(inbox), "a taker's notice has Rematch, to the new duel, and Add friend, not for a friend");
+  chk(/n\.kind === "open_duel_more"[\s\S]{0,200}action\("Open", "open"/.test(inbox) && /action\("Make another", "another", \{ href: "\/d\/"/.test(inbox) && /!\(Number\(n\.data && n\.data\.takers\) > 0\)/.test(inbox), "the gathered notice has Open; the closing one has Make another when nobody took it");
+  const pr = read("src/assets/js/social/push-rules.js");
+  chk(/open_duel_taken: "duels"/.test(pr) && /open_duel_more: "duels"/.test(pr), "push follows Duels and races for both kinds");
 }
 
 console.log("\n## D. The link preview of /d/<code>");

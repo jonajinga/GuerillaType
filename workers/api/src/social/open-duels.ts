@@ -11,9 +11,11 @@
    Signed in, a run is sent as its keystroke log and replayed, as every
    duel's is, and counted, unless the challenger chose not to be
    counted; a counted run shows the maker the challenger's handle (Q11),
-   which the page says before the run. Each account types it once. When
-   the duel closes, its maker hears once, in the inbox, how many took it
-   and the best run. No words travel, only numbers. Live duels, both
+   which the page says before the run. Each account types it once. The
+   maker hears in the inbox (D2): at once of the first counted take, then
+   of the later ones in at most one notice a day, and when the duel
+   closes, once, how many took it and the best run. No words travel,
+   only numbers. Live duels, both
    typing at once, are not this (Q13).
 
      POST /duels/open                    { code, board, seed, endsAt }: a new one
@@ -50,12 +52,12 @@
 import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, isoIn, nowIso } from "../crypto.js";
-import { NO_STORE, limitClient, limitUser, readJsonObject } from "./common.js";
+import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
-import { DUEL_BOARD, isDuelBoard } from "./duels.js";
+import { DUEL_BOARD, askOpenRematch, isDuelBoard, sharedOpenDuel } from "./duels.js";
 import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
 import { OPEN_DAYS, MAX_OPEN } from "../../../../src/assets/js/social/open-duels.js";
@@ -68,7 +70,8 @@ const CREATE = [
     board TEXT NOT NULL, seed INTEGER NOT NULL,
     maker_wpm REAL, maker_acc REAL, maker_at TEXT,
     created_at TEXT NOT NULL, ends_at TEXT NOT NULL,
-    told INTEGER NOT NULL DEFAULT 0)`,
+    told INTEGER NOT NULL DEFAULT 0,
+    told_takers INTEGER NOT NULL DEFAULT 0, told_at TEXT)`,
   `CREATE INDEX IF NOT EXISTS idx_open_duels_maker ON open_duels(maker_id)`,
   `CREATE INDEX IF NOT EXISTS idx_open_duels_ends ON open_duels(ends_at)`,
   `CREATE TABLE IF NOT EXISTS open_duel_runs (
@@ -90,7 +93,7 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
   made = true;
 }
 
-type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string };
+type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null };
 /* The length of a duel's text, from its board. */
 const wordsOf = (board: string): number => (boardSpec(board) as { words?: number } | null)?.words || 25;
 const gone = () => new HttpError(404, "no_duel", "That duel is not open. It may have ended.");
@@ -269,6 +272,46 @@ export async function setListing(request: Request, env: Env, ctx: ExecutionConte
   return json({ on: body.on }, request, env, { headers: NO_STORE });
 }
 
+/* GET and PUT /duels/rematches: Rematches from people I dueled (D2), on
+   from the start. Off, only friends can ask for a rematch. */
+export async function getRematches(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  return json({ on: !(await optedOut(env, user.id, "duel_rematch_any")) }, request, env, { headers: NO_STORE });
+}
+export async function setRematches(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  const body = await readJsonObject(request, 256, "Too much to save.");
+  if (typeof body.on !== "boolean") throw new HttpError(400, "bad_rematches", "It is on or off.");
+  await ensureDefaults(env);
+  await setOptOut(env, user.id, "duel_rematch_any", !body.on).run();
+  return json({ on: body.on }, request, env, { headers: NO_STORE });
+}
+
+/* POST /duels/open/:code/rematch { with } (D2): the duel's maker, or one
+   of its counted takers, asks the other for an ordinary duel on a fresh
+   text of the same board. `with` is the other's codename: the maker for
+   a taker, a counted taker for the maker. The rules of a new duel hold
+   (not blocked, Duels on, one open at a time), and so does the switch
+   Rematches from people I dueled, unless the two are friends. */
+export async function rematchOpen(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
+  assertTrustedOrigin(request, env);
+  const { user } = await requireUser(request, env, ctx);
+  await limitUser(env, user.id);
+  await ensureOpenDuels(env);
+  const body = await readJsonObject(request, 256, "Too much to send.");
+  const d = await rowOf(env, code);
+  const other = typeof body.with === "string" ? await userIdByHandle(env, body.with) : null;
+  if (!d || !d.maker_at || !other || other === user.id || (await blockedEither(env, user.id, other))) throw gone();
+  const counted = async (id: string) => !!(await env.DB.prepare(`SELECT 1 FROM open_duel_runs WHERE code = ? AND user_id = ?`).bind(d.code, id).first());
+  const shared = user.id === d.maker_id ? await counted(other) : other === d.maker_id && (await counted(user.id));
+  if (!shared || !(await sharedOpenDuel(env, user.id, other))) throw new HttpError(404, "not_shared", "You did not take the same open duel.");
+  const out = await askOpenRematch(env, user.id, other, d.board);
+  return json(out, request, env);
+}
+
 export async function run(request: Request, env: Env, ctx: ExecutionContext, code: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -290,6 +333,8 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
     const done = await env.DB.prepare(`INSERT INTO open_duel_runs (code, user_id, wpm, acc, at) VALUES (?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`)
       .bind(d.code, user.id, wpm, acc, at).run();
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
+    /* The run is kept whatever becomes of its notice. */
+    try { await tellFirstTaker(env, d, user.id, user.handle, wpm, at); } catch (e) { console.error("[guerillatype-api] an open duel's first notice failed", e); }
   }
   const after = (await rowOf(env, d.code))!;
   const out = await view(env, after, user.id);
@@ -297,6 +342,17 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
      only. */
   if (user.id !== d.maker_id && body.count === false) out.me = { wpm, acc, counted: false };
   return json(out, request, env, { headers: NO_STORE });
+}
+
+/* The first counted take of a duel is told to its maker at once (D2):
+   who, and the two speeds. The update says it was the first, so two runs
+   at once tell only one; the rest are gathered by the sweep, at most one
+   notice a day. A block stops the run before it gets here. */
+async function tellFirstTaker(env: Env, d: Row, taker: string, handle: string, wpm: number, at: string): Promise<void> {
+  if (d.maker_wpm == null || (await blockedEither(env, taker, d.maker_id))) return;
+  const first = await env.DB.prepare(`UPDATE open_duels SET told_takers = 1, told_at = ? WHERE code = ? AND told_takers = 0`).bind(at, d.code).run();
+  if (!first.meta.changes) return;
+  await putNotice(env, d.maker_id, taker, "open_duel_taken", { handle, wpm, theirs: d.maker_wpm }, d.code);
 }
 
 /* The maker's run, for the second cursor: to anyone who may see the
@@ -329,11 +385,33 @@ export async function preview(request: Request, env: Env, code: string): Promise
   return json({ handle: d.handle, wpm: d.maker_wpm, words: wordsOf(d.board) }, request, env, { headers: { "Cache-Control": PREVIEW_CACHE } });
 }
 
-/* The hourly sweep: a closed duel's one notice to its maker, then, 30
-   days after it closed, the duel and its runs. */
+/* The hourly sweep: for a duel still open, once a day at most, one
+   notice gathering the takers its maker has not been told of (D2); for a
+   closed duel, its one notice to its maker, then, 30 days after it
+   closed, the duel and its runs. */
 export async function sweepOpenDuels(env: Env): Promise<void> {
   await ensureOpenDuels(env);
   const now = nowIso();
+  const gather = await env.DB.prepare(
+    `SELECT d.code, d.maker_id, d.told_takers FROM open_duels d
+      WHERE d.ends_at > ?1 AND d.maker_at IS NOT NULL AND d.told_takers > 0
+        AND (d.told_at IS NULL OR d.told_at <= ?2)
+        AND (SELECT COUNT(*) FROM open_duel_runs r WHERE r.code = d.code) > d.told_takers LIMIT 50`,
+  ).bind(now, isoIn(-DAY_MS)).all<{ code: string; maker_id: string; told_takers: number }>();
+  for (const d of gather.results ?? []) {
+    const runs = (await env.DB.prepare(
+      `SELECT u.handle, r.wpm,
+              EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?2)) AS blocked
+         FROM open_duel_runs r JOIN users u ON u.id = r.user_id WHERE r.code = ?1 ORDER BY r.at, r.user_id LIMIT 500`,
+    ).bind(d.code, d.maker_id).all<{ handle: string; wpm: number; blocked: number }>()).results ?? [];
+    /* The first told_takers were told; the rest are new, unless blocked. */
+    const fresh = runs.slice(d.told_takers).filter((x) => !x.blocked);
+    const set = await env.DB.prepare(`UPDATE open_duels SET told_takers = ?, told_at = ? WHERE code = ? AND told_takers = ?`)
+      .bind(runs.length, now, d.code, d.told_takers).run();
+    if (!set.meta.changes || !fresh.length) continue;
+    const best = fresh.reduce((a, x) => (x.wpm > a.wpm ? x : a));
+    await putNotice(env, d.maker_id, d.maker_id, "open_duel_more", { more: fresh.length, best: { handle: best.handle, wpm: best.wpm } }, d.code);
+  }
   const r = await env.DB.prepare(
     `SELECT code, maker_id FROM open_duels WHERE ends_at <= ? AND told = 0 AND maker_at IS NOT NULL LIMIT 50`,
   ).bind(now).all<{ code: string; maker_id: string }>();

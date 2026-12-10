@@ -2237,6 +2237,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 404 (plans/duels-and-live-races.md, D2): kept by the
+           account service (GET and PUT /duels/rematches). */
+        "privacy-rematch-any": {
+          label: "Rematches from people I dueled",
+          hint: "On, someone who took your open duel, or whose open duel you took, can ask you for a rematch, friends or not. Off, only friends can ask.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

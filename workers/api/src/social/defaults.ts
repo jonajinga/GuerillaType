@@ -16,14 +16,16 @@ import type { Env } from "../env.js";
    Release 203 adds two that start on: Show me in Discover (`discover`,
    social/discover.ts) and List my open duels (`open_duels_listed`,
    social/open-duels.ts), each a row only when turned off. Release 270
-   adds Show my season honors (`honors`, lb/honors.ts), on the same rule.
+   adds Show my season honors (`honors`, lb/honors.ts), on the same rule,
+   and release 404 Rematches from people I dueled (`duel_rematch_any`,
+   social/duels.ts).
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as
    written since everything started on, so its values are all theirs.
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [

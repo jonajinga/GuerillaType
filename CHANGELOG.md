@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 404: The maker hears at once, and may answer (2026-12-10)
+
+D2 of plans/duels-and-live-races.md. A maker of an open duel heard once, when it closed, up to seven days after the first person took it, and could rematch only a friend. The release number is a placeholder; the coordinating session renumbers it.
+
+- Notices (`open-duels.ts`): a counted run tells the maker at once, kind `open_duel_taken` with `{ handle, wpm, theirs }`, from the challenger, ref the duel's code. Migration 0086 adds `told_takers` and `told_at` (also added on first use): the first take sets `told_takers` to 1, and the hourly sweep gathers the takers after it into one `open_duel_more` notice, `{ more, best }`, at most once a day for each duel, while it is open. A run not counted tells nobody; a taker blocked either way is left out. The closing notice is unchanged, and gains Make another in the inbox when nobody took it. Both kinds are in the `duels` push group.
+- Rematch (`duels.ts`, `open-duels.ts`): `POST /duels/open/:code/rematch { with }`, the maker to a counted taker or a taker to the maker, makes a plain duel on a fresh text of the same board. The friend check is waived by one parameter of `askDuel` (`unfriended`), and `rematch` also takes it for two who share a counted open duel from the last 30 days. Blocks, Duels off, the one-open-at-a-time rule and the day's sends still hold. Its notice carries `openRematch` so the inbox shows it to someone who is not a friend.
+- Switch: Rematches from people I dueled (`duel_rematch_any`, an opt_outs row only when off; `GET` and `PUT /duels/rematches`; Settings, Privacy; the privacy page). Off, only friends can ask.
+- Inbox (`pages/inbox-page.js`): "CedarHeron219 took your duel: 91 wpm to your 87 wpm." with Rematch and Add friend (not for a friend); "4 more people took your duel. CedarHeron219 is fastest." with Open.
+- Words: What's new release 404, the privacy page.
+- Gates: `open-duels` and `inbox` read the new words and actions; Worker tests for the notices, the gather, blocks, and the rematch with its refusals.
+
 ## Release 403: Duel on the results card (2026-12-10)
 
 D1 of plans/duels-and-live-races.md, the owner's answers of December 10, 2026. A duel took five presses and three pages from a finished test (More, Send to a friend; or Friends, People, a friend's three dots, Duel, Send duel; or Open duels, Make one, then type, then the duel's page to share). It is now Duel on the card, one row, the run, and Share. The release number is a placeholder; the coordinating session renumbers it.
