@@ -61,7 +61,6 @@ export function setFounder(next) {
   const f = next && typeof next.name === "string" ? { name: next.name, picture: typeof next.picture === "string" ? next.picture : null } : null;
   if (same(f, founder)) return;
   founder = f;
-  if (hooks.markReady) hooks.markReady(guide || !!founder);
   paint();
   for (const fn of listeners) { try { fn(founder); } catch { /* one listener's fault */ } }
 }
@@ -73,7 +72,6 @@ async function read() {
     const p = await getPresence();
     if (p && typeof p.guide === "boolean") guide = p.guide;
     setFounder(p ? p.founder : null);
-    if (hooks.markReady) hooks.markReady(guide || !!founder);
   } catch { /* unreachable: the button stays as it is */ }
 }
 

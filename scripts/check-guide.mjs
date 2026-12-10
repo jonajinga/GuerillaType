@@ -20,8 +20,10 @@
    - accounts on: the button on every page tried, named, 44 px or more,
      reachable by keyboard, at 390 and 1440 px, covering no fixed
      control of the page; nothing is asked of the service before a
-     press; hidden by the Settings switch before the first paint, and
-     while the service says the guide cannot answer; on the typing page,
+     press; hidden by the Settings switch before the first paint; kept
+     while the service says the guide cannot answer, since the Founder
+     tab and the contact form still work (the owner, December 10, 2026),
+     and in a tab an older release marked to hide it; on the typing page,
      shown before a run and after it, hidden during it only, and never
      over the words or the keyboard; the panel opens as a dialog with its names, keeps
      focus, and gives it back on Escape; an answer shows its sources as
@@ -338,9 +340,12 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 
 {
   /* While the guide cannot answer and the founder is away, the panel
-     says so, and the button hides itself for the tab. Nothing is asked
-     before the press. */
-  const { ctx, p, asked } = await open("/guide/", { ready: false });
+     says so, and the button stays, so the Founder tab can still be
+     reached (the owner, December 10, 2026). Nothing is asked before the
+     press. */
+  const awayService = liveService();
+  awayService.on = false;
+  const { ctx, p, asked } = await open("/guide/", { ready: false, live: awayService });
   await p.waitForTimeout(5500);
   chk(await shown(p) && !asked.some((a) => a.path.startsWith("/help/")), "before a press the button shows, and nothing has been asked");
   await p.click("#help-fab-button");
@@ -349,10 +354,22 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     "presence saying guide: false: the panel says the guide is not ready, and offers the contact form");
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
-  chk(!(await shown(p)), "and the button hides itself");
+  chk(await shown(p), "and the button stays");
   await p.goto(B + "/library/", { waitUntil: "load" });
   await p.waitForTimeout(5500);
-  chk(!(await shown(p)) && asked.filter((a) => a.path.startsWith("/help/")).length === 1, "and it stays hidden for the tab, without asking again");
+  chk(await shown(p) && asked.filter((a) => a.path.startsWith("/help/")).length === 1, "and it stays on the next page, which asks nothing before a press");
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  await p.click("#help-tab-founder");
+  await p.waitForSelector("#help-pane-founder .help-chat__away:not([hidden])", { timeout: 8000 }).catch(() => {});
+  chk(await p.evaluate(() => !document.querySelector("#help-pane-founder .help-chat__away").hidden), "and its Founder tab still offers the inbox");
+  await ctx.close();
+}
+
+{
+  /* A tab an older release marked to hide the button (gt:help:ready) shows it. */
+  const { ctx, p } = await open("/guide/", { init: () => { try { sessionStorage.setItem("gt:help:ready", "no"); } catch {} } });
+  chk(await shown(p) && await p.evaluate(() => sessionStorage.getItem("gt:help:ready") === null), "a tab an older release marked to hide the button shows it, and the mark is gone");
   await ctx.close();
 }
 
