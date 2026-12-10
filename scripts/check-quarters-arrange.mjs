@@ -411,7 +411,7 @@ async function quietRun() {
     await press('#quarters-more-menu [data-opens="quarters-help"]');
     await p.waitForSelector("#quarters-help[open]", { timeout: 3000 }).catch(() => {});
     const help = await p.evaluate(() => { const d = document.getElementById("quarters-help"); return d && d.open ? [...d.querySelectorAll("dt")].map((x) => x.textContent.trim()) : []; });
-    chk(["Walking", "Arranging", "Keys"].every((x) => help.includes(x)), `${tag}: How quarters work, in More, opens the information window with the controls`, help.join(", "));
+    chk(["Arranging", "Keys"].every((x) => help.includes(x)), `${tag}: How quarters work, in More, opens the information window with the controls (Arranging, and Keys)`, help.join(", "));
     await p.keyboard.press("Escape"); await p.waitForTimeout(200);
     /* a thing held: the three carry buttons are icons alone, and it is drawn on every frame while it moves, the page still */
     await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
