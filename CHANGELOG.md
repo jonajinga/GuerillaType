@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 379: Four quieter titles (2026-12-10)
+
+The lede release (211) moved the line under a title into the information window for every page that uses the title macro. Five headers written by hand were left on a waiting list in `check-voice` for the quiet pass. Four of them move now: Dictation, Endurance, Strength in Numbers, and the start screen of every game (`partials/game-shell.njk`). Each information button opens a window of the page's own (`page-about`), whose first words are the old line, with More in the guide under it. The Assembly keeps its line: it is the page's three ways on (suggest, report, what is next), not an explanation, and `check-board` holds it by the rule of December 9.
+
+- `check-voice` (section O): the waiting list holds the Assembly alone, and a new check fails if any of the four pages prints a line under its title again or loses its window.
+- `check-site-totals`: the allowance for a line under the title is gone, and the window's first words are checked at each width.
+- `check-games`: on every game, nothing stands under the title and the window's first line is the game's goal from `src/_data/games.js`.
+- The Strength in Numbers window is written after the page's wrapper, so "no paragraph of explanation" still counts the page alone.
+
+
 ## Release 378: Step out onto the green (2026-12-10)
 
 Phase 3b of plans/world-town.md: the first place of GuerillaTown outside the quarters, at /town/, on the world layout.

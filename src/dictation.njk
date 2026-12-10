@@ -14,10 +14,12 @@ description: "Your device reads a quote or a list of words aloud, a part at a ti
     <a class="page-title__back" href="/menu/practice/">{% inlineSvg "chevron-left" %}<span>Practice</span></a>
     <h1 class="page-title__heading">Dictation</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#dictation" aria-label="About dictation">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#dictation" aria-label="About dictation" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
     </div>
-    <p class="page-title__lede">Your device reads the text aloud, and you type what you hear.</p>
   </header>
+  {#- The page's line is the first words of its information window
+      (release 379; the owner, November 29, 2026). -#}
+  {% infoSheet "page-about", "About dictation", "dictation" %}<p class="info-sheet__lede">Your device reads the text aloud, and you type what you hear.</p>{% endinfoSheet %}
 
   <form class="dictation__form" id="dictation-form">
     <button type="submit" class="btn btn--primary btn--big btn--block">Start dictation</button>

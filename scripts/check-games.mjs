@@ -168,6 +168,7 @@ async function openGame(p, g, mode, extra) {
   await p.evaluate(() => { window.__gtLive = []; const l = document.getElementById("gx-live"); new MutationObserver(() => { if (l.textContent) window.__gtLive.push(l.textContent); }).observe(l, { childList: true, characterData: true, subtree: true }); });
 }
 
+const GOALS = new Map((await import("../src/_data/games.js")).default.map((x) => [x.title, x.goal]));
 for (const view of VIEWS) {
   const touch = !!view.hasTouch;
   for (const g of GAMES) {
@@ -188,12 +189,17 @@ for (const view of VIEWS) {
           bests: Object.fromEntries(btns.map((b) => [b.dataset.gxMode, (b.querySelector("[data-gx-best]") || {}).textContent || ""])),
           line: !document.getElementById("gx-mode-line").hidden,
           howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash || "",
+          under: document.querySelectorAll("#gx-start .page-title p").length,
+          about: [(document.querySelector("#gx-start .info-btn") || {}).dataset.opens || "", ((document.querySelector("#page-about .info-sheet__lede") || {}).textContent || "").trim()],
           start: !!document.getElementById("game-start") && !document.getElementById("game-start").disabled,
           small, startInView: document.getElementById("game-start").getBoundingClientRect().bottom <= innerHeight,
         };
       }, mode);
       chk(a.title && a.pressed.length === 1 && a.pressed[0] === mode && a.start, `A. ${tag}: start screen, the mode pressed, Start ready`, JSON.stringify(a));
       if (mode === g.modes[0][0]) chk(a.small.length === 0 && a.startInView, `A. ${tag}: no control under 44 px, Start on the first screen`, JSON.stringify(a.small));
+      /* Release 379: the game's goal is the first line of the
+         information window, with nothing under the title. */
+      if (mode === g.modes[0][0]) chk(a.under === 0 && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: no line under the title; the goal is the first line of the information window`, JSON.stringify([a.under, a.about]));
       if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === "#" + String(a.title).toLowerCase().replace(/ /g, "-") && guideIds.has(a.howto.slice(1)), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
       if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30.00 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 

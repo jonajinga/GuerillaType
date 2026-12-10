@@ -39,12 +39,13 @@ pageSlug: totals
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
     <h1 class="page-title__heading">Strength in Numbers</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#strength-in-numbers" aria-label="About Strength in Numbers">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#strength-in-numbers" aria-label="About Strength in Numbers" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
     </div>
-    {#- Strength in Numbers since 22 November 2026 (the owner's rename),
-        with one line to say what the page is. -#}
-    <p class="page-title__lede">What everyone has typed together.</p>
   </header>
+  {#- Strength in Numbers since 22 November 2026 (the owner's rename).
+      The line that says what the page is opens its information window,
+      written after this page's wrapper (release 379; the owner,
+      November 29, 2026). -#}
   <p class="totals__status" data-totals-status role="status">Loading the totals.</p>
   {#- A quiet ticker (release 72; engine/ticker.js): one line, set once
       with the numbers when the page opens, and hidden when there is
@@ -118,6 +119,7 @@ pageSlug: totals
     {%- endfor %}
   </div>
 </div>
+{% infoSheet "page-about", "About Strength in Numbers", "strength-in-numbers" %}<p class="info-sheet__lede">What everyone has typed together.</p>{% endinfoSheet %}
 
 <script type="application/json" id="totals-names">{{ { lists: totalsNames.lists, layouts: totalsNames.layouts } | dump | safe }}</script>
 <script type="module" src="/assets/js/pages/totals-boot.js?v={{ cssVersion }}"></script>

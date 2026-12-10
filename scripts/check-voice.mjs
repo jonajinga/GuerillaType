@@ -490,10 +490,20 @@ console.log("\nO. a page's lede is in its i box");
      apple.njk, title) prints no lede: its information button opens a
      small window whose first words are the lede. So a page that gives a
      lede gives the button too, and no page writes a lede of its own
-     beside an information button. The headers below were written by
-     hand before that day and move in the quiet pass (TODO.md, "the quiet
-     pass"); a new one fails. */
-  const WAITING = new Set(["src/dictation.njk", "src/totals.njk", "src/board.njk", "src/endurance.njk", "src/_includes/partials/game-shell.njk"]);
+     beside an information button. Four headers written by hand before
+     that day moved in release 379 (Dictation, Endurance, Strength in
+     Numbers and a game's start screen): each one's line is the first
+     words of its window now. The Assembly keeps its line, which is the
+     page's three ways on and no explanation (check-board holds it, by
+     the rule of December 9, 2026); a new one fails. */
+  const WAITING = new Set(["src/board.njk"]);
+  const MOVED = [["src/dictation.njk", "Your device reads the text aloud, and you type what you hear."], ["src/endurance.njk", "Long runs, with the speed and accuracy of every minute."],
+    ["src/totals.njk", "What everyone has typed together."], ["src/_includes/partials/game-shell.njk", "{{ g.goal }}"]];
+  const unmoved = MOVED.filter(([f, line]) => {
+    const src = read(f);
+    return /page-title__lede/.test(src) || !/class="info-btn"[^>]*data-opens="page-about"/.test(src) || !src.includes(`{% infoSheet "page-about",`) || !src.includes(`<p class="info-sheet__lede">${line}</p>{% endinfoSheet %}`);
+  }).map(([f]) => f);
+  chk(!unmoved.length, "Dictation, Endurance, Strength in Numbers and a game's start screen print no line under the title: it is the first line of the information window", unmoved.join(", "));
   const files = [];
   (function walk(dir) {
     for (const e of readdirSync(join(ROOT, dir), { withFileTypes: true })) {

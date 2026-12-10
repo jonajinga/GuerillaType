@@ -30,40 +30,57 @@ Done on 17 October: `/roadmap/` redirects (checked live again on 31 October); th
 
 For the owner, by hand: delete these branches on GitHub (the Branches page, or `git push origin --delete <name>`). Main holds every commit of each, so nothing is lost: `backup/main-2026-10-17`, `task/release-1017`, `task/sync-revision`, `task/polish-rest`, and the branches of the 31 October and 1 November releases: `task/redesign`, `task/next`, `task/sharing`, `task/home-mode-bar`, `task/release-sharing`, `task/followups`, `task/release-home` and `task/speed-variants`. The cloud session's git connection refuses deletions (403), as it did on 17 October.
 
-## Next: a board run's replay and its card agree (6 December 2026)
+## Next: what is left (checked December 10, 2026)
 
-The owner's screenshots of a 60-second board run, December 6, 2026: the card says 100% accuracy and the replay says 99% for the same run, yet the replay reads "Matches the shared numbers", because `share/replay.js` allows a point either way (`ACC_TOLERANCE`, `WPM_TOLERANCE`). The speed chart marks two errors while the character line under the replay says 0 incorrect, 0 extra and 0 missed, since it counts only what stood at the end. The replay says 83.76 wpm and the chart 83.77. The fix: one calculation for the card, the replay and the chart; accuracy counts every keystroke, so a run with corrected mistakes never shows 100%; the match check compares exact numbers; and the character line adds the mistakes corrected, so it agrees with the chart's marks.
-
-## Next: GuerillaCoin from achievements, challenges and leaderboards (29 November 2026)
-
-The owner agreed to every recommendation on November 29, 2026 ([plans/coins.md](plans/coins.md)). Achievements pay 10 coins once each, with back pay; prices stay as they are; games, duels, races and ranked runs pay only through missions, with an equal mission when there is no account; a place on a board earns a season badge and title, never coins. C1 shipped as release 206 on November 29, 2026; C2 (season honors) follows the dictionary page and needs accounts.
-
-## Next: a page's lede goes in its i box (29 November 2026)
-
-The owner, November 29, 2026, with the Quotes title and its line "4,887 quotes from books, poems, plays and speeches published before 1931.": "Subtext like this belongs in the i modal, that way these types of pages are kept cleaner." Every page whose title (partials/apple.njk, title macro) has a lede: the lede leaves the page and becomes the first words of the i box, a small window with that sentence (its counts still computed from the data) and the guide link under it. 16 pages have a lede and an i button; the 3 with a lede and no i button gain one. The calm ceilings of those pages go down. Small; with the ranks page.
+Every "Next" section written since November 29 was checked against the release notes and the code on December 10, 2026. What shipped is in the list under "Done since November 29". What follows is what remains, each with one line on the work left.
 
 ## Next: Origins, from Brewer's Dictionary of Phrase and Fable (29 November 2026)
 
 The owner said yes on November 29, 2026 ([plans/dictionary.md](plans/dictionary.md), "Origins"): the 1898 edition, public domain; a mode and an A to Z page built on the dictionary's; each entry credited and presented as Brewer's account, since some of his origins were later disproved. After the dictionary page.
 
-## Next: seven new modes (29 November 2026)
+What remains: all of it. Nothing is built.
 
-The owner chose them on November 29, 2026 ([plans/modes.md](plans/modes.md)): Number pad, 911 dispatcher, Correspondence, Word ladder, Recipes, Myths, and the 1911 encyclopedia, in that order, each its own release.
+## Next: dialogue, the last of three (29 November 2026)
 
-## Next: dialogue, all of it (29 November 2026)
+The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.md](plans/dialogue.md)). Every conversation in the library is release 266 and the dialogue page is release 267.
 
-The owner said yes on November 29, 2026: "capture everything" ([plans/dialogue.md](plans/dialogue.md)). Every exchange in every book and story (about 356,000 against 9,383 now), stored as locations, not copies; a dialogue page; "Dialogue only" for books and stories. Three releases after the library pages.
+What remains: "Dialogue only" for books and stories (DL3 in the plan).
 
 ## Next: more quotes from the library (29 November 2026)
 
-Batch 1 is release 269 (December 1, 2026): 533 quotes kept of 1,974 candidates from the first 250 of the 491 books in the rule (notes/quotes-batch-1.md), and the random quote picks a work first. Next: batch 2, `node scripts/find-quotes.mjs --batch=2`, then the stories, the translations once their years are in the data, and the collections whose authors died after 1930 once each piece's year is. Before batch 1: 4,887 quotes from 1,487 works; 831 of the 1,579 books had none. The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." Every book and story is read for every line that meets the rules of November 8 (notes/quotes.md: quality first, 10 to 60 words, standing alone, worth typing, no near duplicates, nothing after 1930, no crude lines), with no cap for each book. A script finds the candidates, every one is reviewed against the rules, each keeps its reader link, in batches of a few hundred books, a release each. With no cap, the random quote picks a work first and then a quote from it, so a long book never fills the test. After the library pages.
+The owner said yes on November 29, 2026: "be exhaustive and do not limit number of quotes from each book." The rules are those of November 8 (notes/quotes.md), with no cap for each book. Batch 1 is release 269 and batch 2 is release 271 (notes/quotes-batch-1.md, notes/quotes-batch-2.md); the random quote picks a work first.
+
+What remains: the stories, the translations once their years are in the data (`scripts/find-quotes.mjs` still skips them), and the collections whose authors died after 1930 once each piece's year is.
 
 ## Next: quotes found with Wikiquote, what is left (1 December 2026)
 
-Release 273 (notes/quotes-wikiquote.md) left three things, accepted by the owner on December 1, 2026:
-- The rest of B: 633 English-writing authors the library does not hold, 1,380 ebooks, at about 350 ebooks a release (`node scripts/find-wikiquote-quotes.mjs --gutenberg --max=<n>` picks up from the cache).
-- A table of each translation's translator and year, from the library's editions, so the translated books (730 matches set aside) and the authors who wrote in another language can be read.
-- Tell the two Samuel Butlers apart by birth year, "Samuel Butler (1612)" (*Hudibras*) and "Samuel Butler (1835)" (*Erewhon*, *The Way of All Flesh*), in the library, the quotes, the author pages and Curator (engine/quote-authors.js). It touches the library's author names and the author pages' links, so it is more than a quotes change.
+Release 273 (notes/quotes-wikiquote.md) left three things, accepted by the owner on December 1, 2026. The two Samuel Butlers are told apart since release 305.
+
+What remains: the rest of B, 633 English-writing authors the library does not hold, 1,380 ebooks, at about 350 ebooks a release (`node scripts/find-wikiquote-quotes.mjs --gutenberg --max=<n>` picks up from the cache); and a table of each translation's translator and year, from the library's editions, so the translated books (730 matches set aside) and the authors who wrote in another language can be read.
+
+## Next: the Assembly's line (10 December 2026)
+
+A page's line went into its information window in release 211 for every title made by the macro, and in release 379 for Dictation, Endurance, Strength in Numbers and the games' start screens. The Assembly still shows a line under its title: its three ways on (suggest an idea, report a problem, what I build next), held by `check-board` under the rule of December 9, 2026.
+
+What remains: a decision on the Assembly's line, and the pages that have a line and no information button (contact, The Wire, the Battle Plans, reviews, the thanks wall, the site map).
+
+## Next: the quiet pass, its standing rule (29 November 2026)
+
+The seven pages the owner named on November 29, 2026 are done ([plans/quiet.md](plans/quiet.md), "The quiet pass"): Settings (222), Lessons (224), Word lists (225), Every mode (226), the Missions and Quarters introductions (258), Your picture (259), and the menus, which needed nothing.
+
+What remains: "cards of a row the same height everywhere" has a gate only for the Depot (208), the quarters grid (230) and the ranked cards (235); the library's shelves, Games, Achievements and the boards have none.
+
+## Next: Quarters, world class (29 November 2026)
+
+The owner: Quarters must be a mainstay that brings people back, front and center, entered through its door, with a living night sky ([plans/quarters.md](plans/quarters.md), "World class"). QW1 is release 212 and QW2 is release 216. Of QW3, the wall calendar and the day's mission are release 299, and the bests on the shelf are release 300. Of QW5, releases 345, 347 and 348 drew new outsides for five kinds. Later plans (plans/wave-quarters.md, plans/world-town.md) carry much of the rest.
+
+What remains: QW4 (You opening on your quarters, and a line on the results card that shows a new thing in its place), the inside drawings and remaining kinds of QW5, and a check of QW3's gorilla at the desk on a practice day.
+
+## Later: stars that twinkle on the new outsides (8 December 2026)
+
+Field's new isometric outsides (its five steps, from release 345) carry their own sky, drawn once, so their stars stand still at night; the Treehouse village's and the Houseboat's (release 347) lay the page's living sky behind them instead, so theirs already twinkle, and the kinds still to come can do the same; today's flat outsides have the living sky layer, whose stars twinkle and whose shooting stars cross it. The owner, December 8, 2026: "twinkling stars can come later." Give the new outsides' night sky the same life: twinkling stars and the odd shooting star, nothing moving under reduced motion, paused when the page is hidden, and within the 1,600-element limit. check-quarters' living-sky checks then move back from the Treehouse village's outside to a Field one.
+
+What remains: all of it.
 
 ## Held: the owner's plan of November 29, 2026 (do not build)
 
@@ -73,45 +90,21 @@ A plan the owner decided on November 29, 2026 is recorded on the owner's private
 
 The owner asked to record the idea and not to work on it: people type lines from a book's scans, with italics, footnotes and the page's parts marked, until enough people agree. What was discussed is in plans/transcription.md. Nothing is built until the owner says so; it needs accounts to be live first.
 
-## Next: a picture's gear never covers the words under it (29 November 2026)
+## Done since November 29 (checked December 10, 2026)
 
-The owner, November 29, 2026, with a screenshot: under a picture wearing the rank patch and the dog tags, the name line ("Female gorilla, or…") is covered by the gear that hangs below the disc. Wherever a picture is drawn above or beside words (Your picture's preview and its name, the menu card, You's head, a public profile, the Depot's try-on, the results card's who-typed-it), give the picture the room its gear can reach below and beside the disc (the outfit's own bounds, lib/og/outfit.js), so nothing it wears overlaps text, at 320, 390 and 1440 px. A gate checks that no worn item's box crosses the box of the text next to it, for every neck and back item on every head. With 205's neck placement (centered under the jaw) and 208's neckShift, check the dog tags in particular. Small; with the repairs or right after.
+Each line is a "Next" section that shipped whole, with its release. The owner's words and the full briefs are in the release notes (CHANGELOG.md) and the plans.
 
-## Next: the words blur until the test has focus (29 November 2026)
-
-The owner, November 29, 2026, with a screenshot of the test showing "Click or press a key to start" over clear words: "when the user cursor isn't focused on the typing section the text should be blurred out so they can't try to memorize it." While the typing area does not have focus (before the first click or key, or after focus leaves it), the words show blurred, with "Click or press a key to start" readable over them; focus or a key brings them back at once without moving them. A timed run that loses focus pauses as it does now, its words blurred until focus returns. With reduced motion the blur appears without a transition. A screen reader is not affected (the blur is visual only, and its text stays as it is). A setting under the typing test turns it off, on to begin with. Gates: practice-shift (no movement), scroll-jolt, screen-reader, the typing-test gates, calm. A small release after the repairs.
-
-## Next: the quiet pass (29 November 2026)
-
-The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word lists, the Depot, Missions and Quarters introductions, and Your picture, one release each, with cards of a row the same height everywhere and the i box the only place for a page's explanation ([plans/quiet.md](plans/quiet.md), "The quiet pass"). After the lede release.
-
-## Next: Quarters, world class (29 November 2026)
-
-The owner: Quarters must be a mainstay that brings people back, front and center, entered through its door, with a living night sky ([plans/quarters.md](plans/quarters.md), "World class"; replaces Q3 to Q5). QW1 to QW5 right after the releases in progress, the Word chain fix and the ranks page, ahead of the dictionary page and the quiet pass.
-
-## Later: stars that twinkle on the new outsides (8 December 2026)
-
-Field's new isometric outsides (its five steps, from release 345) carry their own sky, drawn once, so their stars stand still at night; the Treehouse village's and the Houseboat's (release 347) lay the page's living sky behind them instead, so theirs already twinkle, and the kinds still to come can do the same; today's flat outsides have the living sky layer, whose stars twinkle and whose shooting stars cross it. The owner, December 8, 2026: "twinkling stars can come later." Give the new outsides' night sky the same life: twinkling stars and the odd shooting star, nothing moving under reduced motion, paused when the page is hidden, and within the 1,600-element limit. check-quarters' living-sky checks then move back from the Treehouse village's outside to a Field one.
-
-## Next: Word chain knows everyday words (29 November 2026)
-
-The owner, November 29, 2026: Word chain refused "eagle". Its list (src/data/quiz/chain-words.json, scripts/build-chain-words.mjs) holds only the 22,620 headwords that Dictionary mode kept, so "eagle", "giraffe", "went", "children", "mice" and "yes" are missing, and no plural or past tense is in it. Build it from every Webster 1913 headword (99,167, from src/content/dictionary/webster-1913.txt) with the site's English lists up to 50k and en-every (modern words, plurals and past tenses), still through the word filter; no made-up word forms. A gate holds about 500 everyday words (animals, foods, family words, past tenses, plurals, modern words) as accepted and a set of non-words as refused. A refused word offers the contact form with the word filled in. Check the account service's bundle still fits with the larger list (about 1.2 MB, 350 KB compressed). A fix: ahead of the ranks page.
-
-## Next: a ranks page (29 November 2026)
-
-The owner, November 29, 2026: "we need a dedicated ranks page so folks know the rank system and what it takes to get there." /ranks/: the twelve ranks from Recruit to Legend with their insignia (lib/og/rank-art.js), each rank's levels and the speed it starts at (engine/rank.js), in plain words what the level measures (skill.js: the effective speed on the language's common words, mistakes costing the time to fix them, the last few thousand presses, one bad run damped, time away changing nothing), that a rank follows the level up and down with a small grace (2 wpm or 3%), your own rank and how far to the next one (worked out in the browser, both builds), and where a rank shows. Linked from the rank in the picture menu card, Stats, the profile and the guide. Small; before the missions.
-
-## Next: missions widened (29 November 2026)
-
-The owner agreed to the revamp ([plans/missions.md](plans/missions.md)): M1 after the dictionary and the library pages, M2 with the season honors.
-
-## Next: Proverbs and Riddles get library pages (29 November 2026)
-
-The owner, November 29, 2026: "Proverbs and riddles should have a library page as a list kind of like idioms." /proverbs/ (1,660 from Preston's dictionary of 1880, filtered and searched by subject) and /riddles/ (101, each answer hidden until "Show the answer") on the shared list (partials/corpus/list.njk), each row typing that one; the Library menu links to them, and the modes stay on the mode bar. Built beside the dictionary page.
-
-## Next: the dictionary, A to Z (29 November 2026)
-
-The Library menu's Dictionary link opens the whole dictionary to read, with favorites, typed entries, stats, pages of 50 and an A to Z index ([plans/dictionary.md](plans/dictionary.md)). Release 210, after the caption fix (207), the Depot selling Quarters with kinds you can see and the cursor height (208), and nothing cut off anywhere (209).
+- A board run's replay and its card agree: release 321.
+- GuerillaCoin from achievements, challenges and leaderboards: release 206 (coins for achievements) and release 270 (season honors).
+- A page's lede goes in its i box: release 211, with the four headers written by hand in release 379.
+- Seven new modes: Number pad (217), Correspondence and Myths (262), Recipes and Word ladder (263), the 1911 encyclopedia (264), and the 911 dispatcher (265).
+- A picture's gear never covers the words under it: release 220, with its gate, `npm run gear-room`.
+- The words blur until the test has focus: release 221.
+- Word chain knows everyday words: release 210.
+- A ranks page: release 211.
+- Missions widened: release 223 (M1) and release 270 (M2).
+- Proverbs and Riddles get library pages: release 215.
+- The dictionary, A to Z: release 214.
 
 ## 0000. For the owner: everything on by default (23 November 2026)
 

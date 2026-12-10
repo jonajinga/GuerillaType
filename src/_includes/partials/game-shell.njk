@@ -6,8 +6,9 @@
 <div class="gx" id="gx" data-game="{{ g.id }}" data-state="start">
   {#- The start screen of the quiet sweep (plans/quiet.md, section 7,
       stream F): the page's title with an information button, as on the
-      setup pages (Dictation, Endurance), the game's goal, then the modes
-      and Start; the tab bar's Learn leads back to the games. Each
+      setup pages (Dictation, Endurance), then the modes and Start (the
+      game's goal is the first line of the button's window since
+      release 379); the tab bar's Learn leads back to the games. Each
       mode's tab carries its name and your personal best for it, so there
       is no line for the mode and none for the best; how to play is in
       the guide (partials/guide/games.md), behind the information button.
@@ -21,10 +22,12 @@
         {#- Pin (release 43): the game with the mode chosen, under You,
             then Pinned. Shown by pin-here.js; pressed while pinned. -#}
         <button type="button" class="btn btn--quiet btn--icon pin-btn" id="gx-pin" aria-pressed="false" aria-label="Pin {{ g.title }} with this mode" data-tip="Pin" data-pin-here data-pin-name="#gx-title" data-pin-also=".gx-mode[aria-pressed='true'] .gx-mode__label" hidden>{% inlineSvg "pin" %}</button>
-        <a class="info-btn" href="/guide/#{{ g.title | slugify }}" aria-label="How to play {{ g.title }}">{% inlineSvg "info" %}</a>
+        <a class="info-btn" href="/guide/#{{ g.title | slugify }}" aria-label="How to play {{ g.title }}" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
       </div>
-      <p class="page-title__lede gx-start__goal">{{ g.goal }}</p>
     </header>
+    {#- The game's goal is the first line of its information window
+        (release 379; the owner, November 29, 2026). -#}
+    {% infoSheet "page-about", "How to play " + g.title, g.title | slugify %}<p class="info-sheet__lede">{{ g.goal }}</p>{% endinfoSheet %}
     {% if gameNotice %}<p class="gx-notice" id="gx-notice" role="status" hidden>{{ gameNotice | safe }}</p>{% endif %}
     <div class="gx-start__panel">
       <div class="tabs gx-modes" role="group" aria-label="Mode">
