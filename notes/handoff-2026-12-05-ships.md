@@ -188,3 +188,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 378 (order 406, set at ship): the Quarters session's town green, doors and Places, full release run going (it changes eleventy.config.js).
 - Ribbons session: task/calm-achievements, so calm waits for the Stats achievements grid to settle (the recurring flake).
 - Menu session: task/todo-next. Sort TODO.md's stale Next sections (blur shipped as 221), then build "a picture's gear never covers the words under it", else "a page's lede goes in its i box". Entry 379 for now.
+
+## December 10, 05:45 UTC
+
+- 376 live (3a8f34919: medals, miniatures, Dress; Worker version ebcbb825 deployed first, no migration). 377 live (82e1f0cee: the gorilla's view of the room, quarters gate fix, world gate takes the middle of three timings).
+- 378 (order 406, set at ship): the Quarters session's town green, doors and Places, full release run going (it changes eleventy.config.js).
+- Ribbons session: task/calm-achievements, so calm waits for the Stats achievements grid to settle (the recurring flake).
+- Menu session: task/todo-next. Sort TODO.md's stale Next sections (blur shipped as 221), then build "a picture's gear never covers the words under it", else "a page's lede goes in its i box". Entry 379 for now.
