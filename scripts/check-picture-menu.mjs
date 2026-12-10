@@ -180,7 +180,7 @@ console.log("\n## B. Opening");
   const fp = await p.evaluate(async () => {
     const m = document.getElementById("picture-menu");
     const row = m.querySelector('.pm-post a.pm-row[href="/you/inbox/"]');
-    const out = { row: !!row, named: /Field Post/.test(m.textContent), lastCount: [...m.querySelectorAll("a.pm-row:not([href='/you/inbox/'])")].some((a) => a.querySelector("[data-notice-count]")) };
+    const out = { row: !!row, named: /Inbox/.test(m.textContent), lastCount: [...m.querySelectorAll("a.pm-row:not([href='/you/inbox/'])")].some((a) => a.querySelector("[data-notice-count]")) };
     if (!row) return out;
     const count = row.querySelector("[data-notice-count]");
     out.href = row.getAttribute("href");
@@ -190,11 +190,11 @@ console.log("\n## B. Opening");
     return out;
   });
   if (ACCOUNTS) {
-    chk(fp.row && fp.href === "/you/inbox/" && fp.label === "Field Post" && fp.icon, "the Field Post has a row of its own, with the inbox icon, that opens it", JSON.stringify(fp));
-    chk(fp.shownOut === false, "signed out, the Field Post's row is not offered (its count is checked signed in, below)", JSON.stringify(fp));
+    chk(fp.row && fp.href === "/you/inbox/" && fp.label === "Inbox" && fp.icon, "the inbox has a row of its own, with the inbox icon, that opens it", JSON.stringify(fp));
+    chk(fp.shownOut === false, "signed out, the inbox's row is not offered (its count is checked signed in, below)", JSON.stringify(fp));
     chk(!fp.lastCount, "no other row carries the count", String(fp.lastCount));
   } else {
-    chk(!fp.row && !fp.named && !fp.lastCount, "without accounts the menu has no Field Post and never names it", JSON.stringify(fp));
+    chk(!fp.row && !fp.named && !fp.lastCount, "without accounts the menu has no Inbox and never names it", JSON.stringify(fp));
   }
   chk(b.pair.join("|").startsWith("Settings|Sound") && b.pairRow, "Settings and Sound sit side by side", JSON.stringify(b.pair));
   chk(JSON.stringify(b.titles) === JSON.stringify(blocks.map((x) => x.label)) && JSON.stringify(b.titles) === JSON.stringify(ACCOUNTS ? ["Progress", "People", "Gear"] : ["Progress", "Gear"]), `the groups are ${ACCOUNTS ? "Progress, People and Gear" : "Progress and Gear"}`, JSON.stringify(b.titles));
@@ -205,7 +205,7 @@ console.log("\n## B. Opening");
   chk(needAccount.every((l) => !b.shownRows.includes(l)) && (!ACCOUNTS || needAccount.length >= 3), `signed out, no row that needs an account is offered${ACCOUNTS ? " (" + needAccount.join(", ") + ")" : ""}`, b.shownRows.join(" | "));
   chk(b.footShown.length === 0, "signed out, the foot offers nothing", b.footShown.join(" "));
   chk(b.twice === 0, "no row goes to Everything in You, which the card's picture opens", String(b.twice));
-  chk(!b.shownRows.includes("Pay book") && !b.shownRows.includes("Service book") && b.card && b.card.links.includes("/you/pay/"), "the Pay book and the Service book are the card's coin and logbook, not rows", JSON.stringify({ rows: b.shownRows, card: b.card && b.card.links }));
+  chk(!b.shownRows.includes("Coin history") && !b.shownRows.includes("Service points") && b.card && b.card.links.includes("/you/pay/"), "your coin history and your service points are the card's coin and logbook, not rows", JSON.stringify({ rows: b.shownRows, card: b.card && b.card.links }));
   chk(JSON.stringify(b.links) === JSON.stringify(wantLinks) && b.icons, "each group's links in the data's order, each with its icon", JSON.stringify(b.links));
   chk(b.card && b.card.coinRole === "img" && b.card.coinName === "GuerillaCoin" && b.card.svg && /^\d[\d,]*$/.test(b.card.num) && !b.card.word, "the card's coins are the coin's drawing, named GuerillaCoin, and the number, with no word written", JSON.stringify(b.card));
   if (ACCOUNTS) {
@@ -256,8 +256,8 @@ console.log("\n## B. Opening");
       return out;
     });
     chk(needAccount.every((l) => si.rows.includes(l)), "signed in, every row of the account's shows", si.rows.join(" | "));
-    chk(si.pair, "the Field Post and Dispatches sit side by side", JSON.stringify(si));
-    chk(si.zero.shown && si.zero.count && si.two.text === "2 new" && si.two.shown && si.two.oneLine && si.two.whole && si.back.shown && si.back.count, "the Field Post's row says how many wait there, whole and on one line, and at zero shows no count and stays", JSON.stringify({ zero: si.zero, two: si.two, back: si.back }));
+    chk(si.pair, "the inbox and Messages sit side by side", JSON.stringify(si));
+    chk(si.zero.shown && si.zero.count && si.two.text === "2 new" && si.two.shown && si.two.oneLine && si.two.whole && si.back.shown && si.back.count, "the inbox's row says how many wait there, whole and on one line, and at zero shows no count and stays", JSON.stringify({ zero: si.zero, two: si.two, back: si.back }));
     chk(si.foot.hrefs.join() === "/you/account/" && si.foot.wide && si.foot.h >= 44 && si.foot.icon === 1, "signed in, Account has the foot's one row, 44 px, with its icon, as wide as the menu", JSON.stringify(si.foot));
     chk(si.cols.length === 2 && Math.abs(si.cols[0] - si.cols[1]) <= 1, "signed in too, the first two groups differ by one row at most", JSON.stringify(si.cols));
     /* Your picture opens Everything in You (the owner, December 10, 2026;

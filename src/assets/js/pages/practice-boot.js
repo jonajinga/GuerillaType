@@ -6698,7 +6698,7 @@ function renderResults(r) {
     ${partsHtml({
       xpHtml: xpHtml.replace(' id="tt-xp"', ""),
       actions: row,
-      afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">The Assembly</a></p>` : ""}
+      afterActions: `${r._assembly ? `<p class="results__assembly" id="tt-assembly">Idea or problem? <a href="/board/">Ideas and problems</a></p>` : ""}
     ${r._quietAchievements > 0 && achievementsQuietHtml ? `<p class="results__note" id="tt-ach-quiet" data-count="${Number(r._quietAchievements)}">${achievementsQuietHtml(Number(r._quietAchievements))}</p>` : ""}`,
       detailsOpen,
       sections: sectionsHtml,

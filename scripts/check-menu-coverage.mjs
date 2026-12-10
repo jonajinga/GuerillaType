@@ -1071,12 +1071,12 @@ const ROWS = [
   ] : []),
   /* Ideas and problems is the Assembly since 22 November 2026 (the owner),
      a row of You's as well as the footer's first link. */
-  ["you", "News", site.accounts.enabled ? ["Field Post", "Dispatches", "The Assembly"] : ["Dispatches", "The Assembly"]],
+  ["you", "News", site.accounts.enabled ? ["Inbox", "Messages", "Ideas and problems"] : ["Messages", "Ideas and problems"]],
   /* Missions are Play's since 23 November 2026 (the owner: "Shouldn't
      missions go into play?"), the first of its large places. */
   /* Without accounts, the Pay book and the Service book after Personal
      bests (release 349; the owner, December 8, 2026). */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Ranks"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Coin history", "Service points", "Achievements", "Ranks"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench", "Settings"]],
@@ -1193,7 +1193,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
    footer", "I'm good with it just there"). */
 /* The Assembly first (the owner, 22 November 2026: "positioned so
    people actually use it"); it is a row of You's too. */
-const FOOTER = [["The Assembly", "/board/"], ["The Wire", "/changelog/"], ["Dead Drop", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Strength in Numbers", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
+const FOOTER = [["Ideas and problems", "/board/"], ["What's new", "/changelog/"], ["Contact", "/contact/"], ["Privacy", "/privacy/"], ...(site.accounts.enabled ? [["Everyone's totals", "/totals/"]] : []), ["Terrain", "/sitemap/"]];
 const footShown = nav.footer.filter((i) => !i.menuOnly);
 /* The footer is a directory since the Apple way (plans/apple-sitewide.md,
    phase 8): five groups, the last of them The site, which is the
@@ -1208,7 +1208,7 @@ chk(dir.every((g) => g.id === "site" || g.items.every((i) => panelItems.some((x)
   "G. every link of the footer's directory but The site's is a link the menus hold", "");
 chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(FOOTER)
   && nav.footer.some((i) => i.menuOnly && i.href === "/guide/"),
-  `G. the footer is The Assembly, The Wire, Dead Drop, Privacy${site.accounts.enabled ? ", Strength in Numbers" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the Field Manual in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
+  `G. the footer is Ideas and problems, What's new, Contact, Privacy${site.accounts.enabled ? ", Everyone's totals" : ""} and Terrain (N.3; the owner's names of 22 November 2026), and the guide in the phone menu only`, nav.footer.map((i) => i.label).join(", "));
 /* Terms and License, off the footer since N.3: on the site map and in
    a line at the foot of the privacy page, both one footer click away. */
 {

@@ -146,8 +146,8 @@ const footer = (/<footer\b[\s\S]*?<\/footer>/.exec(read("guide/index.html") || "
 chk(!!footer && !linksRoadmap(footer), "the footer does not (49.2 A)");
 /* Battle Plans since 22 November 2026 (the owner's rename): the page's
    title and heading say so, and the links to it in the site's words. */
-chk(/<h1 class="?page-title__heading"?>Battle Plans<\/h1>/.test(read("roadmap/index.html") || "") && /<title>Battle Plans/.test(read("roadmap/index.html") || ""), "the page is Battle Plans, in its title and its heading");
-chk(/>Battle Plans<\/a>/.test(read("changelog/index.html") || "") && /<a href="?\/roadmap\/"?[^>]*>what I build next<\/a>/.test(board || ""), "The Wire links it as Battle Plans, and the Assembly's line links it as what I build next (the owner, 22 November 2026)");
+chk(/<h1 class="?page-title__heading"?>Roadmap<\/h1>/.test(read("roadmap/index.html") || "") && /<title>Roadmap/.test(read("roadmap/index.html") || ""), "the page is Roadmap, in its title and its heading");
+chk(/>roadmap<\/a>/.test(read("changelog/index.html") || "") && /<a href="?\/roadmap\/"?[^>]*>what I build next<\/a>/.test(board || ""), "What's new links it as the roadmap, and the board's line links it as what I build next (the owner, 22 November 2026)");
 chk(/id="?release-49"?/.test(read("changelog/index.html") || ""), "49's entry is on What's new");
 
 if (!BASE) {

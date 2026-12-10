@@ -362,9 +362,9 @@ export function noticeText(n, titles, names) {
       /* A post on the board you follow, or that your message asked for,
          changed (release 48): one notice a post, the newest change. */
       const t = typeof d.title === "string" ? d.title : "A post";
-      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("The Assembly", day)];
-      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("The Assembly", day)];
-      return [`${t} has an update.`, sub("The Assembly", day)];
+      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("Ideas and problems", day)];
+      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("Ideas and problems", day)];
+      return [`${t} has an update.`, sub("Ideas and problems", day)];
     }
     case "suggest": {
       const s = suggestion(n, names);
@@ -629,7 +629,7 @@ export function mountInbox() {
     }
     box.append(action("Delete", "delete", {
       iconName: "trash-2",
-      aria: "Delete this dispatch",
+      aria: "Delete this notice",
       onClick: async (ev) => {
         const b = ev.currentTarget;
         b.disabled = true;
@@ -774,7 +774,7 @@ export function mountInbox() {
     body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
     body.append(action("Delete", "delete", {
       iconName: "trash-2",
-      aria: "Delete this dispatch",
+      aria: "Delete this notice",
       onClick: () => {
         const saved = updateActive((p) => markGone(p, r.week));
         if (!saved) { say("Not deleted: this browser has no room left to save it."); return; }
@@ -969,7 +969,7 @@ export function mountInbox() {
       list.removeAttribute("aria-busy");
       showSwitches(false);
       const m = await loadApi();
-      say(m.notReady(e) ? "The Field Post is not ready yet. Try again later." : m.inboxErrorText(e));
+      say(m.notReady(e) ? "The inbox is not ready yet. Try again later." : m.inboxErrorText(e));
       return;
     }
     if (mine !== seq) return;

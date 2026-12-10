@@ -1026,7 +1026,7 @@ async function follow() {
     const r = await social.askFriend(e.handle);
     const now = r && r.state === "friends" ? "friends" : "asked";
     standing.set(e.handle, now);
-    note(now === "friends" ? `You and ${e.handle} are friends.` : `Request sent. ${e.handle} finds it in their Field Post.`);
+    note(now === "friends" ? `You and ${e.handle} are friends.` : `Request sent. ${e.handle} finds it in their inbox.`);
   } catch (err) {
     note(addFriend ? addFriend.explain(err) : errorText(err));
   }

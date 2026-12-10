@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Dead Drop"
+title: "Contact"
 description: "Report a problem, suggest an idea or something to type, leave a review, say thanks or ask a question. One form, and it comes straight to me."
 pageSlug: contact
 ---
@@ -61,7 +61,7 @@ pageSlug: contact
     visitor still sends a message, and "Send a dispatch" to me read
     oddly. -#}
 <header class="page-title ap-title contact__head">
-  <h1 class="page-title__heading" id="contact-title" tabindex="-1">Dead Drop</h1>
+  <h1 class="page-title__heading" id="contact-title" tabindex="-1">Contact</h1>
   <p class="page-title__lede" id="contact-lede">{% if site.ownerHandle %}Send a note to {{ site.ownerHandle }}.{% else %}Send a note to me.{% endif %}</p>
 </header>
 
@@ -294,7 +294,7 @@ pageSlug: contact
       <textarea id="c-question" name="question" rows="4" maxlength="4000" data-required aria-describedby="c-faq-hint"></textarea>
     </div>
     <div class="contact__faq" id="c-faq" hidden>
-      <p class="contact__faq-title" id="c-faq-hint">The Field Manual may already answer it:</p>
+      <p class="contact__faq-title" id="c-faq-hint">The guide may already answer it:</p>
       <ul class="contact__faq-list" id="c-faq-list"></ul>
     </div>
     <script type="application/json" id="c-faq-index">{{ faqIndex | dump | safe }}</script>
@@ -315,7 +315,7 @@ pageSlug: contact
     <p class="contact__status" id="contact-status" role="status" tabindex="-1"></p>
     <p class="contact__privacy">Your words are published only if you tick a box that says so.</p>
     {#- The board (release 47, owner, 15 November 2026): linked from here. -#}
-    <p class="contact__privacy"><a href="/board/">The Assembly</a> shows what others asked for, and what I plan to do.</p>
+    <p class="contact__privacy"><a href="/board/">Ideas and problems</a> shows what others asked for, and what I plan to do.</p>
   </div>
 </form>
 

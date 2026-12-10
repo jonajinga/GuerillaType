@@ -269,7 +269,7 @@ export function lineFor(n, who) {
     default: break;
   }
   if (n && groupOf(n.kind) === OWNER_GROUP.id) return ownerLine(d);
-  return "Something new in your Field Post.";
+  return "Something new in your inbox.";
 }
 
 /* The owner's own group (P.6 A): "New message M-4822: Problem.", from
@@ -307,6 +307,6 @@ export function urlFor(n) {
    @param {any} n
    @param {{ who?: string | null, count?: number }} [o] */
 export function payloadFor(n, { who = null, count = 1 } = {}) {
-  if (count > 1) return { title: TITLE, body: `${count} new in your Field Post.`, url: "/you/inbox/", tag: "gt-inbox" };
+  if (count > 1) return { title: TITLE, body: `${count} new in your inbox.`, url: "/you/inbox/", tag: "gt-inbox" };
   return { title: TITLE, body: lineFor(n, who), url: urlFor(n), tag: n && typeof n.id === "string" && ID.test(n.id) ? `gt-${n.id}` : "gt-inbox" };
 }

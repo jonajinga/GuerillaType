@@ -618,8 +618,8 @@ const sections = [
     page: {
       href: "/menu/you/",
       description: ACCOUNTS
-        ? "Your Field Post and dispatches, stats, personal bests, achievements, ranks, friends, camps, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
-        : "Your dispatches, stats, personal bests, achievements, ranks, pins, collections, highlights and notes, your picture, and settings.",
+        ? "Your inbox and messages, stats, personal bests, achievements, ranks, friends, camps, teams, classes, families, pins, collections, highlights and notes, your picture, your account, and settings."
+        : "Your messages, stats, personal bests, achievements, ranks, pins, collections, highlights and notes, your picture, and settings.",
     },
     groups: [
       {
@@ -628,7 +628,7 @@ const sections = [
            "Change messages to dispatches too." "Inbox is Field Post");
            the group's id and every address stay. */
         label: "News",
-        line: ACCOUNTS ? "The Field Post, your dispatches, and the Assembly" : "Your dispatches, and the Assembly",
+        line: ACCOUNTS ? "Your inbox and messages, and Ideas and problems" : "Your messages, and Ideas and problems",
         items: [
           /* The inbox (release 35, plans/boards.md, R1), with its count,
              in builds with accounts. Since release 227 it is also your
@@ -636,17 +636,17 @@ const sections = [
              so a notice is one press away (the owner, November 30, 2026:
              "so users will actually read the messages they get"). */
           ...(ACCOUNTS ? [
-            { label: "Field Post", href: "/you/inbox/", note: "inbox", signedIn: true, panel: "post", icon: "inbox", keywords: "field post inbox dispatches notices race notices reactions duels runs from friends beat my run welcome" },
+            { label: "Inbox", href: "/you/inbox/", note: "inbox", signedIn: true, panel: "post", icon: "inbox", keywords: "field post inbox dispatches notices race notices reactions duels runs from friends beat my run welcome" },
           ] : []),
           /* Messages (release 46): the messages sent from the contact
              page, with replies, in both builds: a message needs no
              account. */
-          { label: "Dispatches", href: "/you/messages/", panel: "news", icon: "message-square", keywords: "dispatches messages contact replies reply sent feedback thread" },
+          { label: "Messages", href: "/you/messages/", panel: "news", icon: "message-square", keywords: "dispatches messages contact replies reply sent feedback thread" },
           /* The Assembly, a row of You's as well as the footer's (the
              owner, 22 November 2026), with the short form of its line
              beside it. The phone menu lists it once, first under More
              (phoneMenu: false). */
-          { label: "The Assembly", href: "/board/", note: "assembly", phoneMenu: false, keywords: ASSEMBLY_WORDS },
+          { label: "Ideas and problems", href: "/board/", note: "assembly", phoneMenu: false, keywords: ASSEMBLY_WORDS },
         ],
       },
       {
@@ -664,8 +664,8 @@ const sections = [
              rows of You's page, together, after Personal bests (the
              owner, December 8, 2026). */
           ...(ACCOUNTS ? [] : [
-            { label: "Pay book", href: "/you/pay/", icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
-            { label: "Service book", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
+            { label: "Coin history", href: "/you/pay/", icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
+            { label: "Service points", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
           ]),
           { label: "Achievements", href: "/stats/#achievements-grid", panel: "Progress", at: 3, icon: "medal", keywords: "badges achievements" },
           /* The ranks (release 211): every rank, what it takes, and your
@@ -798,14 +798,14 @@ const footer = [
      revolutionary name and to be positioned so people actually use
      it"): first in the footer and in the phone menu's More rows, and a
      row of You's too. Its old name stays among its keywords. */
-  { label: "The Assembly", href: "/board/", keywords: ASSEMBLY_WORDS },
-  { label: "Field Manual", href: "/guide/", menuOnly: true, keywords: "field manual guide help how to use everything you need to know about faq questions answered" },
-  { label: "The Wire", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
-  { label: "Dead Drop", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
+  { label: "Ideas and problems", href: "/board/", keywords: ASSEMBLY_WORDS },
+  { label: "Guide", href: "/guide/", menuOnly: true, keywords: "field manual guide help how to use everything you need to know about faq questions answered" },
+  { label: "What's new", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
+  { label: "Contact", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   /* Site totals (release 19), in the footer since 22 November 2026 (the
      owner): what everyone typed together, with accounts only. */
-  ...(ACCOUNTS ? [{ label: "Strength in Numbers", href: "/totals/", keywords: "strength in numbers site totals everyone community runs characters typed languages layouts" }] : []),
+  ...(ACCOUNTS ? [{ label: "Everyone's totals", href: "/totals/", keywords: "strength in numbers site totals everyone community runs characters typed languages layouts" }] : []),
   { label: "Terrain", href: "/sitemap/", keywords: "terrain site map sitemap full index pages every page one list terms of use license" },
 ];
 

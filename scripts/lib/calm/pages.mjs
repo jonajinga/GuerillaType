@@ -503,9 +503,9 @@ export const STATES = [
     at: { 390: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
   { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },
-  { slug: "open-pay-help", name: "How the Pay book works", url: "/you/pay/", builds: BOTH, scope: "#pay-help",
+  { slug: "open-pay-help", name: "How coin history works", url: "/you/pay/", builds: BOTH, scope: "#pay-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pay-help']", opens: "#pay-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pay-help']", opens: "#pay-help[open]" }] } } },
-  { slug: "open-service-help", name: "How the Service book works", url: "/you/service/", builds: BOTH, scope: "#service-help",
+  { slug: "open-service-help", name: "How service points work", url: "/you/service/", builds: BOTH, scope: "#service-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='service-help']", opens: "#service-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='service-help']", opens: "#service-help[open]" }] } } },
   /* Add to collection (release 44): More, then its row, opens the sheet
      of your collections; a new visitor has none yet, so it shows New

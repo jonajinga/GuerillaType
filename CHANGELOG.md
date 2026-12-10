@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 394: Plain names (2026-12-10)
+
+The owner, December 10, 2026: "go ahead and change things like Dead Drop and The Assembly to plain language terms so people actually know what they're for and use them." The coordinating session's decisions on the inventory: rename eleven names that hid their purpose, keep the names of the game world (Supply Depot, Your cache, Trading Post, Your quarters, Camps, Guerilla Central, Workbench) where the page already says plainly what it is, and keep codename.
+
+- Renamed in titles, headings, menu rows, the footer, buttons, notices, the guide, the privacy page, search and the gates that pin them: The Assembly is Ideas and problems; Dead Drop, Contact; The Wire, What's new (its feed too); Battle Plans, Roadmap; Field Manual, Guide ("Search the guide", "More in the guide"); Field Post, Inbox; Dispatches, Messages; Pay book, Coin history; Service book, Service points; Strength in Numbers, Everyone's totals. The lowercase "dispatch" for an inbox notice is now "notice"; the Ciphers game keeps its dispatches, and an operation keeps its closing dispatch.
+- No address changed, so no redirect is needed. The guide heading Strength in Numbers is now Everyone's totals (`#everyones-totals`); `#strength-in-numbers` and `#site-totals` are aliases that lead to it.
+- The old names stay among the site search's words, so a search for the Assembly or the Field Post still finds the page.
+- The Supply Depot's information window opens with one plain line: the site's shop, paid for in GuerillaCoin.
+- Left as they were: the effort board keeps "Service", since the leaderboard picker, Stats and season honors all name it so and its unit, service points, is already plain; the CSV file names (`guerillatype-pay-book-…`, `guerillatype-service-book-…`); code identifiers and comments; old What's new entries, which are a record.
+
 ## Release 385: A quicker chat with the founder (2026-12-10)
 
 The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.

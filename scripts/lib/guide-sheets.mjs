@@ -177,7 +177,7 @@ export function sheet({ id, guide, title, body, chevron, fromGuide = false }) {
     + `</div>`
     + `<div class="dialog__body info-sheet__body">`
     + `<div class="info-sheet__text"${fromGuide ? " data-calm-content" : ""}>${body}</div>`
-    + `<p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#${esc(guide)}">More in the Field Manual</a></p>`
+    + `<p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#${esc(guide)}">More in the guide</a></p>`
     + `</div></dialog>`;
 }
 

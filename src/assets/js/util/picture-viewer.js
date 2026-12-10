@@ -76,7 +76,7 @@ function build() {
       <h2 class="dialog__title info-sheet__title" id="pv-rights-title">About this picture</h2>
       <button type="button" class="dialog__close info-sheet__close" data-closes>${icon("x")}<span class="visually-hidden">Close</span></button>
     </div>
-    <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="pv__rights"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#covers-larger">More in the Field Manual</a></p></div>`;
+    <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="pv__rights"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#covers-larger">More in the guide</a></p></div>`;
   document.body.appendChild(sheet);
   rightsEl = sheet.querySelector(".pv__rights");
   inner = dialog.querySelector(".pv__inner");

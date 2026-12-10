@@ -79,7 +79,7 @@ function mount() {
     current = null;
     threadView.hidden = true;
     listView.hidden = false;
-    title.textContent = "Dispatches";
+    title.textContent = "Messages";
     back.href = "/menu/you/";
     back.querySelector("span").textContent = "You";
     if (infoBtn) infoBtn.hidden = false;
@@ -184,7 +184,7 @@ function mount() {
     listView.hidden = true;
     threadView.hidden = false;
     back.href = "#";
-    back.querySelector("span").textContent = "Dispatches";
+    back.querySelector("span").textContent = "Messages";
     if (infoBtn) infoBtn.hidden = true;
     moreBtn.hidden = false;
     entries.textContent = "";
@@ -199,7 +199,7 @@ function mount() {
       render(r.message, key);
     } catch (e) {
       if (e.status === 404) msgs.forget([id]);
-      title.textContent = "Dispatches";
+      title.textContent = "Messages";
       moreBtn.hidden = true;
       sayThread(e.message);
     }

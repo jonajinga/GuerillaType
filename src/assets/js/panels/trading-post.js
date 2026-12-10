@@ -402,7 +402,7 @@ function start(root, opts, scope) {
     const give = termsFrom(offerForm, "offer-kind", $("#trading-offer-item"), $("#trading-offer-coins"));
     if (!give) { say("Choose an item of yours, or an amount of GuerillaCoin."); return; }
     core.close();
-    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your cache.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your Field Post when it is answered.`));
+    act((m) => m.makeOffer(l.id, give), (v) => (v.traded ? `Traded. The ${nameOf(l.item)} is in your cache.` : `Offer sent: ${termsText(give)} for the ${nameOf(l.item)}. You hear in your inbox when it is answered.`));
   });
 
   /* An offer: to you, or your own. */
