@@ -14,6 +14,9 @@
  *   wait    the selector of a row that page draws from that profile
  *   test    true where the page is the typing test: the gate waits for
  *           the test to be ready before it measures
+ *   land    true where the address names a part the page goes to: it
+ *           is measured there after the gate steps through the page,
+ *           not from the top (measure.mjs, scrollThrough)
  *
  * A new kind of page gets a line here, and `CALM_WRITE=1 npm run calm`
  * in each build writes its ceilings. */
@@ -191,7 +194,7 @@ export const PAGES = [
      written first (seeds.mjs), the way check-missions and
      check-achievements write theirs. */
   { slug: "you-missions-seeded", url: "/you/missions/", builds: BOTH, seed: "missions", wait: ".missions-task" },
-  { slug: "stats-achievements", url: "/stats/#achievements-grid", builds: BOTH, seed: "achievements", wait: "#achievements-grid .ach-group" },
+  { slug: "stats-achievements", url: "/stats/#achievements-grid", builds: BOTH, seed: "achievements", wait: "#achievements-grid .ach-group", land: true },
   { slug: "you-pay", url: "/you/pay/", builds: BOTH },
   { slug: "you-service", url: "/you/service/", builds: BOTH },
   /* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5
