@@ -62,20 +62,30 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel__tab{flex:1 1 0;min-height:44px;white-space:nowrap}
 .help-panel__pane{display:flex;flex-direction:column;gap:var(--space-3)}
 .help-panel__pane[hidden]{display:none}
-.help-chat{display:flex;flex-direction:column;gap:var(--space-3)}
-.help-founder{display:flex;align-items:center;gap:var(--space-2);margin:0;font-weight:600;color:var(--fg-0)}
+/* The Founder tab, tightened (the owner, December 10, 2026: "poorly
+   formatted"): a short head line, messages close together in a run from
+   one side and a little apart where the side changes, each with a
+   squarer corner on its own side; the founder's filled in a quiet tone,
+   yours in the panel's; the hand-over and the delete small, at the foot. */
+.help-chat{display:flex;flex-direction:column;gap:var(--space-2)}
+.help-founder{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-1);font-weight:600;color:var(--fg-0)}
 .help-founder__pic{position:relative;display:inline-flex;flex:none}
-.help-founder__disc{width:36px;height:36px}
-.help-founder__head{display:block;width:24px;height:24px;margin:auto}
+.help-founder__disc{width:32px;height:32px}
+.help-founder__head{display:block;width:22px;height:22px;margin:auto}
 .help-founder__name{overflow-wrap:anywhere}
 .help-founder__mark{display:inline-flex;color:var(--accent)}
-.help-founder__mark .icon{width:18px;height:18px}
-.help-chat__log{display:flex;flex-direction:column;gap:var(--space-2);margin:0;padding:0;list-style:none}
+.help-founder__mark .icon{width:16px;height:16px}
+.help-founder .help-founder__dot{width:10px;height:10px;right:0;bottom:0}
+.help-chat__log{display:flex;flex-direction:column;gap:3px;margin:0;padding:0;list-style:none}
 .help-chat__log:empty{display:none}
-.help-chat__msg{max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg-0)}
-.help-chat__msg[data-by="visitor"]{align-self:flex-end;background:var(--bg-2)}
-.help-chat__msg[data-by="founder"]{align-self:flex-start;border:1px solid var(--rule)}
-.help-chat__away,.help-chat__ended{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
-.help-chat__away[hidden],.help-chat__ended[hidden],.help-chat__delete[hidden],.help-panel__form[hidden]{display:none}
+.help-chat__msg{max-width:80%;margin:0;padding:.4rem .7rem;border-radius:1.1rem;font-size:var(--fs-300, 1rem);line-height:1.4;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--fg-0)}
+.help-chat__msg[data-by="visitor"]{align-self:flex-end;background:var(--bg-2);border-bottom-right-radius:.35rem}
+.help-chat__msg[data-by="founder"]{align-self:flex-start;background:var(--bg-3, var(--bg-2));border:1px solid var(--rule);border-bottom-left-radius:.35rem}
+.help-chat__msg[data-by="visitor"] + .help-chat__msg[data-by="founder"],.help-chat__msg[data-by="founder"] + .help-chat__msg[data-by="visitor"]{margin-top:var(--space-2)}
+.help-chat__msg[data-pending]{opacity:.55}
+.help-chat__away{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2)}
+.help-chat__ended{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
+.help-chat__away[hidden],.help-chat__ended[hidden],.help-chat__delete[hidden],.help-chat__waiting[hidden],.help-panel__form[hidden]{display:none}
 .help-chat__end{margin:0;color:var(--fg-0)}
-.help-chat__delete{align-self:flex-start}
+.help-chat__delete{align-self:center;min-height:44px;padding:0 var(--space-2);border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-200);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.help-chat__delete:hover,.help-chat__delete:focus-visible{color:var(--fg-0)}

@@ -10,6 +10,6 @@ It steps aside during a run, and on a phone it is not on the typing page, whose 
 
 When I am online, the box shows my picture with a small green dot, and its Founder tab lets you write to me and read my answers as I write them. My handle there carries a Founder mark. When the guide cannot answer and I am online, Ask the founder opens that tab with your question, and the guide's answers go along with it.
 
-When I am away, the Founder tab sends your question to my inbox through the [contact page](/contact/). If you are signed in, my reply comes to your notices. If you are not, it can be read only in this browser, at the private link the contact form gives you.
+If I step away during a conversation, your messages wait in it, and I answer when I am back. If you are signed in and your box is closed when I reply, a notice comes to your Field Post. When I am away before a conversation starts, the Founder tab sends your question to my inbox through the [contact page](/contact/). If you are signed in, my reply comes to your notices. If you are not, it can be read only in this browser, at the private link the contact form gives you.
 
 A conversation is deleted 30 days after its last message, and Delete this conversation deletes it at once. I can end a conversation, and I can close chat to someone who misuses it. What is kept is on the [privacy page](/privacy/#talk-with-the-founder).

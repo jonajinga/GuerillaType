@@ -55,6 +55,9 @@ export const KIND_GROUP = Object.freeze({
   bracket: "duels",
   relay: "duels",
   message: "replies",
+  /* My reply in a live chat, while your box is closed (plans/live-help.md,
+     L2; the owner, December 10, 2026). */
+  chat: "replies",
   group_invite: "asks",
   partner_ask: "asks",
   book_ask: "asks",
@@ -175,6 +178,16 @@ export function decide({ now, state, quiet, tz, offset }) {
   return { send: false, count: 0, state: { last, held: held + 1 } };
 }
 
+/* A live chat's notification (the owner, December 10, 2026): it goes at
+   once, outside the fifteen minutes, since a chat waits for it; quiet
+   hours still hold. What was held for the fifteen minutes stays held. */
+export function decideNow({ now, state, quiet, tz, offset }) {
+  const last = Number(state && state.last) || 0;
+  const held = Number(state && state.held) || 0;
+  if (inQuiet(localMinute(now, tz, offset), quiet)) return { send: false, count: 0, state: { last, held } };
+  return { send: true, count: 1, state: { last, held } };
+}
+
 /* The hourly sweep's look at a device with notices held: once fifteen
    minutes have passed, they go as one notification, unless it is quiet
    hours, when they are dropped. */
@@ -235,6 +248,7 @@ export function lineFor(n, who) {
     case "welcome": return "Welcome to the Revolution, Comrade.";
     case "owner_friend": return `You are now friends with ${by === "Someone" ? "the site's owner" : by}.`;
     case "message": return typeof d.ref === "string" && REF.test(d.ref) ? `I replied to your message ${d.ref}.` : "I replied to your message.";
+    case "chat": return "I replied in our chat.";
     case "board": return d.status && Object.prototype.hasOwnProperty.call(STATUSES, d.status) ? `A post you follow is now ${STATUSES[d.status]}.` : "A post you follow has an update.";
     case "suggest": return `${by} suggests something for you to type.`;
     case "shared": return `You and ${by === "Someone" ? "a friend" : by} earned an achievement together.`;
@@ -281,6 +295,8 @@ export const ownerUrl = (ref) => (typeof ref === "string" && ID.test(ref) ? `/de
    group the thread on the desk. */
 export function urlFor(n) {
   if (n && groupOf(n.kind) === OWNER_GROUP.id) return n.data && (n.data.chat === "new" || n.data.chat === "msg") ? "/desk/#chat" : ownerUrl(n.ref);
+  /* A reply in a live chat opens the box on that conversation. */
+  if (n && n.kind === "chat") return typeof n.ref === "string" && ID.test(n.ref) ? `/?chat=${n.ref}` : "/";
   return n && typeof n.id === "string" && ID.test(n.id) ? `/you/inbox/#notice-${n.id}` : "/you/inbox/";
 }
 

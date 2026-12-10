@@ -26,6 +26,16 @@ The owner's phone, December 10, 2026, accounts build, signed in: on You, the pic
 - Measured in the gate browser, accounts build, second visit, warm cache: before, the plain picture and the codename in frame 6 to 16, the nameplate and dressed picture 1 to 3 frames later, the rack 1 to 2 frames after that, and two layout shifts under the head; after, all of them in frame 1, at 390 and 1440 px, with no layout shift.
 - `check-ribbons` K: on a second visit the dressed picture, the rack, the nameplate, the background and the words first paint in the first frame, none of them leaves while the script draws again, nothing shifts, the copy is kept and is under the limit, and a copy from another build is not used. Section I's room check now clears the kept head first, since the room is for a visit with none.
 
+## Release 385: A quicker chat with the founder (2026-12-10)
+
+The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.
+
+- Speed: a visitor's message shows at once, faint until the service echoes it back with the client's mark (`cid`). The room reads the conversation, its block and its count in one query, where it made six reads before echoing; the founder's alert and the hub's event run after the echo. The desk's send returns as soon as the room has written.
+- Presence: a desk socket closing no longer marks the founder away (a phone pauses a tab it is not showing); the desk's "offline", or three minutes without a word, does. The desk fetches what it missed when it comes back into view or reconnects.
+- Away mid-conversation: messages are kept, the founder is notified, and the tab says messages wait. A new conversation still needs the founder here.
+- Notifications: `decideNow` in push-rules.js sends a chat's notification at once outside P.4's fifteen minutes, quiet hours still holding; `putNotice` takes `{ now }`. A new inbox kind, `chat`, in Replies, tells a signed-in visitor whose box is closed that the founder replied, one notice a conversation, opening `/?chat=<id>`, which opens the box on that conversation. The founder's own alerts go at once too.
+- Layout: a shorter head line, messages close together within one side's run and apart where the side changes, squarer corners on each side, the time in a tooltip, and the delete as a quiet button.
+
 ## Release 384: Walk into the Supply Depot (2026-12-10)
 
 Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of GuerillaTown, at /town/depot/. The release number is a placeholder; the coordinating session renumbers it at ship.

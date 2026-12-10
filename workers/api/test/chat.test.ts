@@ -132,7 +132,7 @@ describe("presence", () => {
     expect(res.headers.get("Cache-Control")).toBe("public, max-age=20");
   });
 
-  it("the desk's socket marks the founder here, and its closing marks them gone; a watching visitor hears both at once", async () => {
+  it("the desk's socket marks the founder here, its closing alone does not mark them gone, and its offline does; a watching visitor hears both at once", async () => {
     await call("PUT", "/desk/chat/handle", { h: ownerH, body: { handle: "Trail Boss" } });
     const watch = await socket("/help/chat");
     expect(watch.status).toBe(101);
@@ -140,9 +140,16 @@ describe("presence", () => {
     const desk = await socket("/desk/chat/socket", { Authorization: ownerH.Authorization! });
     expect(desk.status).toBe(101);
     expect((await watch.next("presence")).founder).toEqual({ name: "Trail Boss", picture: null });
+    /* A phone pauses a tab it is not showing, and its socket closes: that
+       is silence, not leaving (December 10, 2026). */
     desk.ws.close(1000, "bye");
+    await new Promise((r) => setTimeout(r, 200));
+    expect((await call("GET", "/help/presence")).body.founder).not.toBeNull();
+    const desk2 = await socket("/desk/chat/socket", { Authorization: ownerH.Authorization! });
+    expect((await watch.next("presence")).founder).not.toBeNull();
+    send(desk2.ws, { t: "offline" });
     expect((await watch.next("presence")).founder).toBeNull();
-    watch.ws.close();
+    watch.ws.close(); desk2.ws.close();
   });
 
   it("a new handle reaches a watching visitor at once", async () => {
@@ -258,7 +265,7 @@ describe("a conversation", () => {
     expect((await socket("/help/chat", { Origin: "https://elsewhere.example" })).status).toBe(403);
   });
 
-  it("the founder leaving reaches an open conversation at once, and a message then is refused", async () => {
+  it("the founder leaving reaches an open conversation at once, and a message then is kept for the founder", async () => {
     await founderHere();
     const browser = newBrowser();
     const id = (await startChat({ browser })).body.id;
@@ -267,9 +274,36 @@ describe("a conversation", () => {
     await v.next("hello");
     await call("POST", "/desk/chat/seen", { h: ownerH, body: { online: false } });
     expect(await v.next("presence")).toEqual({ t: "presence", founder: null });
-    send(v.ws, { t: "say", body: "Are you there?" });
-    expect(await v.next("presence")).toEqual({ t: "presence", founder: null });
-    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_messages WHERE conversation_id = ?").bind(id).first<any>()).n).toBe(1);
+    /* The owner, December 10, 2026: an open conversation keeps taking
+       messages while the founder is away. */
+    send(v.ws, { t: "say", body: "Are you there?", cid: "c1" });
+    const kept = await v.next("msg");
+    expect(kept.cid).toBe("c1");
+    expect(kept.m).toMatchObject({ by: "visitor", body: "Are you there?" });
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM chat_messages WHERE conversation_id = ?").bind(id).first<any>()).n).toBe(2);
+    /* A new conversation still needs the founder here. */
+    expect((await startChat({ browser: newBrowser() })).status).toBe(409);
+    v.ws.close();
+  });
+
+  it("a reply while a signed-in visitor's box is closed reaches their Field Post, one notice a conversation", async () => {
+    await founderHere();
+    const me = await signIn();
+    const id = (await startChat({}, me.h)).body.id;
+    await call("POST", "/desk/chat/say", { h: ownerH, body: { c: id, body: "Hello there." } });
+    await call("POST", "/desk/chat/say", { h: ownerH, body: { c: id, body: "Still here." } });
+    const inbox = await call("GET", "/inbox", { h: me.h });
+    const notes = inbox.body.notices.filter((n: any) => n.kind === "chat");
+    expect(notes).toHaveLength(1);
+    expect(notes[0].chat).toBe(id);
+    expect(JSON.stringify(notes[0])).not.toMatch(/Hello there|Still here/);
+    /* With the box open, no notice. */
+    await env.DB.prepare("DELETE FROM notices WHERE kind = 'chat'").run();
+    const v = await socket(`/help/chat?c=${id}`, { Authorization: me.h.Authorization! });
+    await v.next("hello");
+    await call("POST", "/desk/chat/say", { h: ownerH, body: { c: id, body: "Seen live." } });
+    await v.next("msg");
+    expect((await call("GET", "/inbox", { h: me.h })).body.notices.filter((n: any) => n.kind === "chat")).toHaveLength(0);
     v.ws.close();
   });
 
