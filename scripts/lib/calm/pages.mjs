@@ -494,7 +494,7 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
   { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
-  /* Your quarters is the whole window (plans/world-town.md, section 5); More has a state of its own. Since release 397 How
+  /* Your quarters is the whole window (plans/world-town.md, section 5); More has a state of its own. Since release 396 How
      quarters work is a row of More, two presses (the owner, December 10, 2026: "i modal goes in the ... menu"), so its depth
      is 2, within the standard's two levels. */
   { slug: "open-quarters-more", name: "More on your quarters", url: "/you/quarters/", builds: BOTH, scope: "#quarters-more-menu",

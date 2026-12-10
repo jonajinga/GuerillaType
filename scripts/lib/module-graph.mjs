@@ -5,7 +5,7 @@
    <link rel="modulepreload">, so the browser fetches the whole chain
    at once instead of one level of imports at a time: the typing test
    (src/_data/practiceShell.js) and the books and Stats
-   (src/_data/pageModules.js, release 396). */
+   (src/_data/pageModules.js, release 395). */
 import fs from "node:fs";
 import path from "node:path";
 

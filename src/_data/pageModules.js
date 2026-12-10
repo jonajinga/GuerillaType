@@ -3,7 +3,7 @@
    matter (preloadModules: "stats"). Without them the browser found each
    level of imports only once the level above had arrived: main.js, then
    the page's own script, then its imports, then Stats' report modules,
-   one round trip after another (release 396).
+   one round trip after another (release 395).
 
    books    main.js and pages/books-page.js
    pay      the same, with the achievements' names the Pay book reads

@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 397: A quieter room in your quarters (2026-12-10)
+## Release 396: A quieter room in your quarters (2026-12-10)
 
 The owner's report on a phone, December 10, 2026, with screenshots of the Trapper's hut: too much text and too many buttons over the room, the controls belong in the guide and the information window in More, buttons as icons alone, no step shown, no flat picture before the drawing, and picking up and putting down felt janky. The release number is a placeholder; the coordinating session renumbers it at ship.
 
@@ -28,7 +28,7 @@ The owner's report on a phone, December 10, 2026, with screenshots of the Trappe
 - The town (`partials/town/page.njk`, `pages/town-page.js`): no name, coins or caption over the green, the hall or Central; the name stays in the visually hidden `h1` and the title, and what is near in `#town-status`. Leave, Places and More are icons alone. The touch action button keeps its words.
 - Gates: `check-quarters-arrange` gains Quiet (no words over the stage, icon-only named buttons with tooltips, no flat outside before its drawing on load and on stepping out, How quarters work in More with the controls, a held thing drawn on every frame as a finger or the mouse moves it and the page never scrolling) and its touch label check is icons alone; `check-world` checks the green's bar and no longer expects the coins and step; `check-quarters`, `check-screen-reader` and `check-quarters-items` assert there is no caption and no chips. `calm`: How quarters work is measured through More, at depth 2 (the one figure raised, by the owner's decision, with `CALM_RAISE`); every other figure falls or holds.
 
-## Release 396: Your books and Stats open quickly (2026-12-10)
+## Release 395: Your books and Stats open quickly (2026-12-10)
 
 The owner, December 10, 2026: "pay book service book and stats pages load slow and isn't a good user experience." Measured with a heavy profile (`scripts/lib/heavy-profile.mjs`: the 1,000 runs kept of 4,300 typed over a year, key tables from the real model, 53 Service weeks, a year of coins, missions banked), first visit, empty cache, median of three, accounts off. The release number is a placeholder; the coordinating session renumbers it at ship.
 

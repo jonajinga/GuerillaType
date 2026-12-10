@@ -174,7 +174,7 @@ const drillHref = lazy("../engine/confusions.js", "drillHref");
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
    so, with Try again, and the rest of the page is drawn all the same. */
-/* A part whose box sits in a report not shown waits (release 396): the
+/* A part whose box sits in a report not shown waits (release 395): the
    report on screen is drawn first, and the others one part at a time
    when the browser is idle, or at once when one is opened or the page
    is printed. Drawing every report before the first one showed was most
@@ -1212,7 +1212,7 @@ part("#achievements-grid", () => {
     groups: document.getElementById("achievements-groups"),
   }, catalog, profile, UNIT);
   /* Its row's figure in the list of reports: written here, since this
-     part may be drawn after the summary (release 396). */
+     part may be drawn after the summary (release 395). */
   preview("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
   /* Ribbons and what is worn (honors/ribbons-view.js), drawn after the
      families, whose rows hold a slot for each ribbon. */

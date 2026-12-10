@@ -14,7 +14,7 @@
 
    With a profile of 2,000 runs, put in through the real recorder:
      A. Every way in shows Stats, whole (the report shown at once, the
-        others while the browser is idle, release 396): the header's You menu, the
+        others while the browser is idle, release 395): the header's You menu, the
         phone's menu, /stats/ itself, Back and Forward, after a run,
         and open, close and open again; with the processor slowed six
         times and the network slowed.
@@ -110,7 +110,7 @@ const look = (p) => p.evaluate(() => {
 });
 const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && v.games === "" && !v.parts.length && !v.status;
 /* Stats draws the report shown first and the others while the browser
-   is idle (release 396), so whole is waited for, up to 30 seconds. */
+   is idle (release 395), so whole is waited for, up to 30 seconds. */
 const waitWhole = (p, runs, t = 30000) => p.waitForFunction((runs) => {
   const d = document.getElementById("gt-panel");
   const root = d && d.open ? d : document;
@@ -278,7 +278,7 @@ console.log("\nD. /stats/ as a page whose module fails twice");
   const c = await context({ storageState: state });
   const q = await page(c);
   /* Every request for it fails until the line shows: the page's first
-     try and its second, and the page's preload of it (release 396),
+     try and its second, and the page's preload of it (release 395),
      which would otherwise take one of the failures. */
   let down = true;
   await q.route("**/assets/js/pages/stats-boot.js*", (route) => (down ? route.abort("connectionreset") : route.continue()));

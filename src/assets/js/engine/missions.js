@@ -562,7 +562,7 @@ const SHORT_MODE = {
   numpad: ["number pad run", "number pad runs"], rhyme: ["rhyme", "rhymes"], twister: ["tongue twister", "tongue twisters"], fact: ["fact", "facts"],
 };
 /* One formatter for every figure: the same text as toLocaleString("en-US"),
-   without building a formatter for each number (release 396). */
+   without building a formatter for each number (release 395). */
 const NUM = new Intl.NumberFormat("en-US");
 const fig = (n) => NUM.format(Math.floor(n));
 export function taskText(task) {
@@ -959,7 +959,7 @@ export function progressOf(mission, idx, now = null) {
 /* Whether a mission is done, exactly as progressOf's `done`, without the
    words for each task: the coin ledger asks it of every day, week, month
    and year a profile holds, and writing the words took most of that
-   time (release 396). A banked mission is done without counting. */
+   time (release 395). A banked mission is done without counting. */
 export function doneOf(mission, idx, now = null) {
   if (idx.banked && idx.banked.has(mission.id)) return true;
   const at = now || dayOf(mission.to);

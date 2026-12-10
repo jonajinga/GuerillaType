@@ -113,7 +113,7 @@ let names = null;
 const pay = { way: "all", kind: "", shown: PAGE, entries: [] };
 /* The achievements' names, fetched before the book is built when the
    profile holds an achievement (earned, or banked), so the book is
-   built once, not again when the names arrive (release 396). */
+   built once, not again when the names arrive (release 395). */
 const holdsAchievement = (p) => !!p && ((Array.isArray(p.achievements) && p.achievements.length > 0) || Object.keys((p.depot && p.depot.banked) || {}).some((k) => k.startsWith("ach:")));
 async function paintPay() {
   const now = new Date();

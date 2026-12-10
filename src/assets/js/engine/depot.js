@@ -381,7 +381,7 @@ export function idKind(id, today) {
    or not it is found again and is never fresh, so the ledger comes out
    the same; working out a year of missions on every page that shows the
    purse was most of the time the Pay book and Stats took to open
-   (release 396). An id skipped is left out of the Set returned. */
+   (release 395). An id skipped is left out of the Set returned. */
 export function missionIdsDone(profile, now = new Date(), skip = null) {
   const has = skip ? (id) => skip.has(id) : () => false;
   const idx = indexProfile(profile);

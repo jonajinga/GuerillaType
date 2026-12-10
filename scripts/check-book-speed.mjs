@@ -1,5 +1,5 @@
 /* check-book-speed: the Pay book, the Service book and Stats open
-   quickly with a year of typing behind them (release 396; the owner,
+   quickly with a year of typing behind them (release 395; the owner,
    December 10, 2026: "pay book service book and stats pages load slow
    and isn't a good user experience").
 

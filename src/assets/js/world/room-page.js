@@ -337,7 +337,7 @@ export async function mountRoom(host, o0) {
     paintCarry();
     if (!c) { st.scene.setMarks(null); return; }
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
-    /* picked up by a press, it stays where it stood until the pointer moves it (it jumped to the gorilla's side, release 397) */
+    /* picked up by a press, it stays where it stood until the pointer moves it (it jumped to the gorilla's side, release 396) */
     c.at = holder.stay ? holder.stay : snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
     if (c.at) c.shown = c.at;
@@ -462,7 +462,7 @@ export async function mountRoom(host, o0) {
      and let go without a drag (a click, or a tap on a touch screen), it stays held: it follows the mouse, the Turn, Set down
      and Put back buttons show, R or the wheel turns it. While it is held, a press on the floor moves it there and a drag
      carries it under the finger or the mouse; it is set down where it is let go if it fits there, and otherwise it stays
-     held where it is, its squares red, so nothing jumps back across the room (release 397). A press off the floor (a wall,
+     held where it is, its squares red, so nothing jumps back across the room (release 396). A press off the floor (a wall,
      the sky) leaves it where it is. With Arrange off, the gorilla walks to the square pressed, over free squares. */
   let drag = null, held = false;
   /* the floor square under a pointer, as a key, or "" off the floor */

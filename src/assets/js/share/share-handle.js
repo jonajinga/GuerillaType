@@ -78,7 +78,7 @@ export function shareHandle(_profileId) {
 /* The open profile, parsed once for as long as the stored text and the
    active id stay the same: a link is built for each row of Stats'
    history, and parsing a year of runs for each one took most of a
-   second (release 396). The text is compared whole, so any change to
+   second (release 395). The text is compared whole, so any change to
    it is read afresh. */
 let openCache = { raw: null, act: null, p: null };
 function openProfile() {

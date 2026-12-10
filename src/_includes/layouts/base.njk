@@ -313,7 +313,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 {#- A page drawn by its scripts names its modules (preloadModules: "stats";
     src/_data/pageModules.js), so the whole chain is fetched at once,
     after the stylesheets, rather than one level of imports at a time
-    (release 396). Each carries the build's ?v=, as the imports do. #}
+    (release 395). Each carries the build's ?v=, as the imports do. #}
 {%- if preloadModules %}{% for m in pageModules[preloadModules] %}
 <link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">{% endfor %}{% endif %}
 {# The fonts' own stylesheet, added once the first frame has been drawn:

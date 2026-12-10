@@ -684,7 +684,7 @@ try {
     const mem = await page.evaluate(() => ({ bytes: document.querySelector(".qworld").worldBytes(), backing: document.querySelector(".qworld").worldBacking() }));
     chk(mem.bytes > 0 && mem.bytes <= MAX_BYTES && mem.backing <= BACKING, `${vw}x${vh}: the green holds at most 96 MB of pixels, its canvas at most ${BACKING} backing pixels`, `${(mem.bytes / MB).toFixed(1)} MB, ${mem.backing} backing pixels`);
     WIN.push({ vw, vh, dsf, first, med, p95, bytes: mem.bytes, backing: mem.backing, green: true });
-    /* the quiet bar (release 397): no name, coins or caption over the green; Leave, Places and More are icons alone, 44 px,
+    /* the quiet bar (release 396): no name, coins or caption over the green; Leave, Places and More are icons alone, 44 px,
        each named, with a tooltip of its name; the place's name stays in the page's heading and title */
     {
       const q = await page.evaluate(() => {

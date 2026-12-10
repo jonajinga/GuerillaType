@@ -2,8 +2,8 @@
 release: 396
 date: 2026-12-10
 order: 424
-title: "Your books and Stats open quickly"
-labels: [stats, profiles]
+title: "A quieter room in your quarters"
+labels: [profiles]
 ---
-- Better: Stats opens in about half the time it took with a year of runs behind it, and it no longer jumps as its figures fill in.
-- Better: The books of your coins and your service points open sooner, and the Service book holds still as it fills in.
+- Better: Your quarters and the places of GuerillaTown show the picture and a few small buttons, with no lines of words over them. How the room works is in More, under How quarters work, and in the guide.
+- Fixed: Your quarters open on their drawing, never on a flat picture first, and a thing you hold moves with your finger and stays in view until you set it down.
