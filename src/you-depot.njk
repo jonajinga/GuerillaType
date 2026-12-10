@@ -143,6 +143,6 @@
     ["Country flags", "Every country and territory in the ISO 3166-1 list, at 50 each, to fly in place of a camp flag. A flag says nothing about where you live."]
   ] %}
   {%- if site.accounts.enabled %}{% set depotHelp = depotHelp.concat([["Your devices", "Signed in, your coins and your gear reach your other devices. Nobody else sees them unless you list an item at the Trading Post."], ["The Trading Post", "Once you open the Trading Post, the account service keeps your coins and your gear, and checks each purchase and sale here. Gear listed, offered, or traded to you under a day ago waits to be sold back."]]) %}{% else %}{% set depotHelp = depotHelp.concat([["Kept here", "Your coins and your gear stay in this browser, with your profile."]]) %}{% endif %}
-  {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin", "The site's shop, paid for in GuerillaCoin.") }}
+  {{ you.help("depot-help", "How GuerillaCoin works", depotHelp, "depot-about", "guerillacoin") }}
 </div>
 <script type="module" src="/assets/js/pages/depot-page.js?v={{ cssVersion }}"></script>

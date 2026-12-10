@@ -634,7 +634,7 @@ console.log("\n## D. The words");
   const page = read("src/you-missions.njk");
   chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");
-  chk(/\{% if site\.accounts\.enabled -%\}\n- New: Each Monday your inbox has a field report/.test(entry), "What's new: the field report only with accounts");
+  chk(/\{% if site\.accounts\.enabled -%\}\n- New: Each Monday your Field Post has a field report/.test(entry), "What's new: the field report only with accounts");
   const goal = read("src/assets/js/engine/daily-goal.js");
   chk(!/mission/i.test(goal), "the daily goal is untouched");
   const inbox = read("src/you-inbox.njk");

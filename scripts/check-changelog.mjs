@@ -337,7 +337,7 @@ else {
   chk(!why, "the feed is well-formed XML", why);
   chk(/^<\?xml[^>]*\?>\s*<rss version="2\.0"[^>]*>\s*<channel>/.test(xml) && /<channel>[\s\S]*?<title>[^<]+<\/title>[\s\S]*?<link>[^<]*\/changelog\/<\/link>[\s\S]*?<description>[^<]+<\/description>/.test(xml),
     "it is RSS 2.0: one channel with its title, its link to the page and its description");
-  chk(/<channel>\s*<title>What's new at GuerillaType<\/title>/.test(xml), "the feed's title is What's new at GuerillaType", (/<channel>\s*<title>([^<]*)/.exec(xml) || [])[1]);
+  chk(/<channel>\s*<title>What(?:'|&#39;|’)s new at GuerillaType<\/title>/.test(xml), "the feed's title is What's new at GuerillaType", (/<channel>\s*<title>([^<]*)/.exec(xml) || [])[1]);
   const items = [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) => ({
     title: (/<title>([^<]*)<\/title>/.exec(m[1]) || [])[1], link: (/<link>([^<]*)<\/link>/.exec(m[1]) || [])[1],
     guid: (/<guid[^>]*>([^<]*)<\/guid>/.exec(m[1]) || [])[1], date: (/<pubDate>([^<]*)<\/pubDate>/.exec(m[1]) || [])[1],
@@ -428,7 +428,7 @@ else {
       /* The footer on another page, and the guide. */
       await page.goto(`${BASE}/privacy/`, { waitUntil: "load" });
       const foot = await page.$$eval(".site-footer a", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-      chk(foot.some(([t, h]) => h === "/changelog/" && /^What's new$/.test(t)), `${tag} the footer of another page links What's new`, foot.map((f) => f[0]).join(", "));
+      chk(foot.some(([t, h]) => h === "/changelog/" && /^What['’]s new$/.test(t)), `${tag} the footer of another page links What's new`, foot.map((f) => f[0]).join(", "));
       await page.goto(`${BASE}/guide/`, { waitUntil: "load" });
       chk(await page.$("main a[href='/changelog/']") != null, `${tag} the guide links What's new`);
       const feed = await page.evaluate(async () => {
