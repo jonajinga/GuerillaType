@@ -360,10 +360,15 @@ for (const w of WIDTHS) {
   } else {
     /* The bar's tabs are plain links, each to its section's page. */
     if (w.how === "bar") got.tabs = await page.$$eval(".tab-bar a.tab-bar__tab", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
-    got.barButtons = await page.$$eval(".tab-bar button, dialog[data-tab-sheet]", (els) => els.length);
-    /* Your picture, at the top right of the phone's header, opens its
-       menu (release 200; the phone menu before it). */
-    const m = await page.$("#section-button-you");
+    /* Release 389: the bar has five tabs; the fifth is You, a button with
+       no address that opens your picture's menu. Any other button, or a
+       sheet, is still counted. */
+    got.barButtons = await page.$$eval(".tab-bar button:not(#you-tab), dialog[data-tab-sheet]", (els) => els.length);
+    got.barYou = await page.$$eval(".tab-bar .tab-bar__tab", (els) => ({ n: els.length, last: els.length ? { id: els[els.length - 1].id, tag: els[els.length - 1].tagName, href: els[els.length - 1].getAttribute("href"), label: els[els.length - 1].textContent.trim(), controls: els[els.length - 1].getAttribute("aria-controls"), popup: els[els.length - 1].getAttribute("aria-haspopup") } : null, tabs: document.getElementById("tab-bar").getAttribute("data-tabs"), shown: els.filter((a) => a.offsetParent !== null).length }));
+    /* Your picture opens its menu (release 200; the phone menu before it):
+       at the top right of the header where the bar is not, and from the
+       bar's fifth tab, You, on a phone in portrait (release 389). */
+    const m = await page.$(w.how === "bar" ? "#you-tab" : "#section-button-you");
     if (m && await m.isVisible()) await m.click();
     await page.waitForTimeout(300);
     got.menu = await page.$$eval("#picture-menu[open] a[href]", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => a.getAttribute("href")));
@@ -755,8 +760,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       /* The header marks the section from 768 px (You is a button among
          the tools); the bar marks it on a phone. */
       const mark = size.viewport.width >= 768 ? got.current.header : got.current.bar;
-      /* You has no tab since release 125: its page marks none in the bar. */
-      const wantMark = size.viewport.width < 768 && s.tool ? [] : [s.id];
+      /* The bar's fifth tab, You, marks You's pages on a phone (release 389;
+         from release 125 until then You had no tab and its page marked none). */
+      const wantMark = [s.id];
       if (JSON.stringify(mark) !== JSON.stringify(wantMark)) bad.current.push(`${where}: ${JSON.stringify(mark)}`);
     }
     await c.close();
@@ -1272,8 +1278,12 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      the Service book, shows only once there are service points. */
   const cardLink = ["/menu/you/", ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : []), "/you/pay/"];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
-  chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
-    "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);
+  /* Release 389: the bar's five tabs are the four section pages, one for
+     each, then You, a button with no address that opens your picture's menu;
+     no other tab is a button and no tab has a sheet. */
+  const by = bar.barYou || {};
+  chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0 && by.n === 5 && by.shown === 5 && by.tabs === "5" && by.last && by.last.id === "you-tab" && by.last.tag === "BUTTON" && by.last.href === null && by.last.label === "You" && by.last.controls === "picture-menu" && by.last.popup === "dialog",
+    "H. the bar's tabs are the section pages, one for each, then You, a button with no address that opens your picture's menu; no other tab is a button or has a sheet (release 389)", `${bar.tabs.join(" ")}; ${bar.barButtons} other buttons or sheets; ${JSON.stringify(by)}`);
   chk(JSON.stringify(bar.menu) === JSON.stringify([...cardLink, ...menuWant]), "H. with the bar, your picture's menu holds the card, whose picture opens Everything in You, and You's groups, and no section", bar.menu.join(" "));
   chk(side.tabs.length === 0 && JSON.stringify(side.menu) === JSON.stringify([...cardLink, ...secHrefs, ...menuWant]), "H. without the bar (740x360), your picture's menu lists the section pages first", side.menu.join(" "));
 
