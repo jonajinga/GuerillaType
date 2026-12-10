@@ -1,7 +1,7 @@
 ---
-release: NNN
-date: 2026-12-09
-order: NNN
+release: 377
+date: 2026-12-10
+order: 405
 title: "Your gorilla in the room's own view"
 labels: [profiles]
 ---

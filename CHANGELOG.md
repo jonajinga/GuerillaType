@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release NNN: The gorilla in the room's own view (2026-12-09)
+## Release 377: The gorilla in the room's own view (2026-12-10)
 
 The gorilla who walks the quarters and the town was a stand-in: the mark's flat side view, turned about for the other facings, while everything around it is isometric. It is now drawn in the room's own projection (`art/avatars/body-iso.mjs`): the avatar's body built from rounded slabs, capsules and spheres in three dimensions, in ink and paper with the limbs parted by slits of paper, the face in paper, the G board level on each flank and the bandana in the person's color. Each of five poses (idle, walk1, walk2, type, and a new carry pose for Arrange) is drawn in each of the four headings it walks on the screen, so no picture is a mirror of another and the G always reads the right way round.
 
