@@ -14,7 +14,7 @@
 {%- set townName = "Supply Depot" if townPlace == "depot" else ("Guerilla Central" if townPlace == "central" else "The green") %}
 <div class="quarters-page town-page" data-town="{{ townPlace }}">
   <h1 class="visually-hidden" id="town-title" tabindex="-1" data-town-name>{{ townName }}</h1>
-  <a class="btn btn--small btn--icon qbar__leave" href="/menu/you/" data-town-leave aria-label="Leave" data-tip="Leave" data-tip-quiet>{% inlineSvg "log-out" %}</a>
+  <a class="btn btn--small btn--icon qbar__leave" href="/menu/you/" data-town-leave aria-label="Leave" data-tip="Leave" data-tip-quiet>{% inlineSvg "chevron-left" %}</a>
   <div class="qscene" id="stage" tabindex="-1">
     <div class="qscene__stage qart" data-town-stage></div>
   </div>
