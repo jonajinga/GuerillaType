@@ -34,6 +34,14 @@ pageSlug: games
       <a class="info-btn" href="/guide/#typing-games" aria-label="About the games">{% inlineSvg "info" %}</a>
     </div>
   </header>
+  {#- Missions, which Play's list held first, is a row here since Games
+      became the page the Play tab opens (plans/menu-overhaul.md, section
+      10). -#}
+  <div class="glist ap-rows games-page__more">
+    <div class="glist__rows">
+      <a class="glist__row" href="/you/missions/"><span class="glist__label">Missions</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
+    </div>
+  </div>
   {%- if feat %}
   <section class="game-item game-feature" data-game-id="{{ feat.id }}" data-game-url="{{ feat.url }}" aria-labelledby="game-title-{{ feat.id }}">
     <p class="game-feature__kicker">The newest game</p>

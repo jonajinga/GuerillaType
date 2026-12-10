@@ -68,3 +68,4 @@ a.game-feature__play:visited{
   .game-feature__title{font-size:3.5rem}
   .game-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-5)}
 }
+.games-page__more{margin-bottom:var(--space-4)}
