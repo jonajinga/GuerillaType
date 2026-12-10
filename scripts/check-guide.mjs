@@ -318,7 +318,16 @@ const coverOf = () => {
   if (!btn || !btn.checkVisibility({ checkVisibilityCSS: true })) return null;
   const f = btn.getBoundingClientRect();
   if (f.width < 1) return null;
-  const over = (r) => r.right > f.left + 0.5 && r.left < f.right - 0.5 && r.bottom > f.top + 0.5 && r.top < f.bottom - 0.5;
+  /* Crossing the button's box, and the thing shown there: what has
+     scrolled under the sticky header is hidden by the header, not by
+     the button, so a box whose place under the button is the header's
+     is not counted. */
+  const over = (r, el) => {
+    if (!(r.right > f.left + 0.5 && r.left < f.right - 0.5 && r.bottom > f.top + 0.5 && r.top < f.bottom - 0.5)) return false;
+    const x = (Math.max(r.left, f.left) + Math.min(r.right, f.right)) / 2, y = (Math.max(r.top, f.top) + Math.min(r.bottom, f.bottom)) / 2;
+    const top = document.elementsFromPoint(x, y).find((e) => !e.closest(".help-fab"));
+    return !top || el.contains(top) || top.contains(el) || !top.closest("#site-header");
+  };
   const out = new Set();
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
@@ -327,12 +336,12 @@ const coverOf = () => {
     const el = t.parentElement;
     if (!el || el.closest(".help-fab, script, style, template") || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     range.selectNodeContents(t);
-    for (const r of range.getClientRects()) if (r.width > 0.5 && over(r)) { out.add(`words "${t.nodeValue.trim().slice(0, 24)}"`); break; }
+    for (const r of range.getClientRects()) if (r.width > 0.5 && over(r, el)) { out.add(`words "${t.nodeValue.trim().slice(0, 24)}"`); break; }
   }
   for (const el of document.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1']), [role=button], [role=tab]")) {
     if (el.closest(".help-fab") || el.contains(btn) || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
     const r = el.getBoundingClientRect();
-    if (r.width >= 1 && r.height >= 1 && over(r)) out.add(`control "${(el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 24) || el.tagName}"`);
+    if (r.width >= 1 && r.height >= 1 && over(r, el)) out.add(`control "${(el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 24) || el.tagName}"`);
   }
   return [...out];
 };
