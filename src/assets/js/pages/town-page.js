@@ -5,8 +5,8 @@
    changes the place, the page's title and the address with history.pushState, and keeps the focus on the stage, so the
    browser's Back returns to the green where the gorilla stood ("Decided while building 360", item 4). This page fetches each
    place's baked file (places/<id>.txt), works out what the profile in this browser puts there, and hands both to
-   world/place-page.js, which draws the place and walks the gorilla. Over the stage: Leave, the coins, Places and More, the
-   caption, and on a touch screen one button for the spot beside the gorilla.
+   world/place-page.js, which draws the place and walks the gorilla. Over the stage, as icons: Leave, Places and More, and on
+   a touch screen one button for the spot beside the gorilla.
 
    The green. Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own outside
    there, drawn by the quarters' own code (quarters/iso/outside.js) and fitted to the lot; every other kind, or a step with a
@@ -16,7 +16,7 @@
    sign says why and no hall opens.
 
    The hall. A stand for each group the site sells (engine/depot-stands.js), each lettered with its name; beside one, the
-   caption gives its name and its count, computed from the data. Enter, a tap, or the action button opens the site's one sheet
+   live region says its name and its count, computed from the data. Enter, a tap, or the action button opens the site's one sheet
    on the stand's stock (panels/depot-stock.js). The counter searches every stand. The showroom stands 24 real baked quarters
    things on its mats, chosen by the day and the season from the things sold: walking up says the name, the grade and the
    price, and Enter opens it to buy. The hall always opens at its door.
@@ -46,8 +46,7 @@ import { getActive } from "../profiles.js";
 import { kindOf, stepOf, styleOf, placesOf, THINGS, PREFIX, GRADE_NAMES, priceOfKey, ownsThing } from "../engine/quarters.js";
 import { STANDS } from "../engine/depot-stands.js";
 import { missionsNow } from "../engine/missions.js";
-import { myLedger } from "../social/my-outfit.js";
-import { myKeyboards, QUARTERS_EVENT } from "../social/my-quarters.js";
+import { myKeyboards } from "../social/my-quarters.js";
 import { countryWorn, ownedIds, itemById } from "../engine/depot.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
@@ -63,7 +62,7 @@ import { COS } from "../quarters/iso/art/kit.js";
 wireOpens();
 const BASE = "/assets/world/baked/";
 const q = (s) => document.querySelector(s);
-const pageEl = q("[data-town]"), stage = q("[data-town-stage]"), leaveEl = q("[data-town-leave]"), status = q("#town-status"), captionEl = q("[data-town-caption]");
+const pageEl = q("[data-town]"), stage = q("[data-town-stage]"), leaveEl = q("[data-town-leave]"), status = q("#town-status");
 const actBtn = q("[data-town-act]"), placesBtn = q("#town-places-btn"), placesMenu = q("#town-places"), moreBtn = q("#town-more"), moreMenu = q("#town-more-menu"), pick = q("[data-town-pick]");
 const stallTpl = q("template[data-town-stall]"), STALL_OPEN = !!stallTpl && stallTpl.dataset.townStall === "open";
 const STALL_WORDS = stallTpl && !STALL_OPEN ? stallTpl.innerHTML.trim() : "";
@@ -74,13 +73,10 @@ const placeOfPath = (p) => { const m = /^\/town\/([a-z-]+)\/?$/.exec(p); return 
 /* without accounts, /town/trading-post/ is the green at the shuttered stall */
 const atShutStall = (p) => !STALL_OPEN && /^\/town\/trading-post\/?$/.test(p);
 
-/* ---- the caption: what the live region says, for the eye, for a few seconds ---- */
-let captionT = 0;
+/* ---- what the place says, in the polite live region alone: no caption shows over the stage (the owner, December 10, 2026) ---- */
 function say(t) {
   if (!t) return;
   status.textContent = ""; status.textContent = t;
-  captionEl.textContent = t; clearTimeout(captionT);
-  captionT = setTimeout(() => { captionEl.textContent = ""; }, 7000);
 }
 
 /* ---- where the person stood on the green, in this browser ---- */
@@ -114,10 +110,9 @@ const vars = (mode, tn) => {
   return out;
 };
 
-/* ---- the profile: the coins, the bandana, the lot ---- */
+/* ---- the profile: the bandana, the lot ---- */
 const bandOf = (p) => { const pic = parsePicture(p && p.preferences && p.preferences.picture); return pic && pic.kind === "mark" && pic.band && pic.band !== "own" ? pic.band : "teal"; };
 const n = (v) => Number(v || 0).toLocaleString("en-US");
-function paintCoins() { const l = myLedger() || { balance: 0 }; for (const b of document.querySelectorAll("[data-town-balance]")) b.textContent = `${n(l.balance)} GuerillaCoin`; }
 const NEW_KINDS = { field: 1, tree: 1, boat: 1, mountain: 1, desert: 1 };
 function lotOf(p) {
   const kind = kindOf(p), sn = Math.max(1, stepOf(p) || 1), style = p ? styleOf(p, sn) : null;
@@ -294,7 +289,7 @@ function keptSpots(p) {
 
 /* ---- the stock sheet: the Depot's panel, loaded when the hall is first entered ---- */
 let stockP = null, stockMod = null;
-const stock = () => (stockP ||= import("../panels/depot-stock.js").then((m) => { stockMod = m; return m.mount(q("[data-depot-stock]"), { say, onClose: () => { paintCoins(); if (room) room.focus(); } }).ready; }).then((inst) => inst.api));
+const stock = () => (stockP ||= import("../panels/depot-stock.js").then((m) => { stockMod = m; return m.mount(q("[data-depot-stock]"), { say, onClose: () => { if (room) room.focus(); } }).ready; }).then((inst) => inst.api));
 
 /* ---- Guerilla Central: the missions as the Missions page works them out in this browser, the days of the week's campaign done
    (its pennants), and the sheet the board and the map room open ---- */
@@ -598,7 +593,6 @@ const scaleFor = () => { const w = stage.clientWidth || innerWidth; return w < 7
 
 async function start() {
   const p = getActive();
-  paintCoins();
   lot = lotOf(p);
   const first = placeOfPath(location.pathname), shut = atShutStall(location.pathname);
   fileOf(first);
@@ -610,6 +604,5 @@ async function start() {
   /* the theme changed: everything painted again in its colors */
   let mode = modeNow();
   new MutationObserver(() => { const m = modeNow(); if (m !== mode && room) { mode = m; room.repaint({ mode: m }); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
-  window.addEventListener(QUARTERS_EVENT, paintCoins);
 }
 start().catch((e) => { stage.textContent = "This place could not be drawn. Reload the page to try again."; console.error(e); });

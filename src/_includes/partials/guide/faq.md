@@ -20,8 +20,10 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 
 {% endif %}### Can I message other people?
 
-{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels and suggestions, which arrive in the Field Post, but nobody can write a message of their own to another person. The Dead Drop reaches me, and reviews and the ideas board show only what I choose to publish.{% else %}No. People cannot send messages to one another here. The Dead Drop reaches me, and reviews and the ideas board show only what I choose to publish.{% endif %}
+{% if site.accounts.enabled %}Not in your own words. Signed in, friends can send each other set phrases, runs, duels and suggestions, which arrive in the inbox, but nobody can write a message of their own to another person. The contact form reaches me, and reviews and the ideas board show only what I choose to publish.{% else %}No. People cannot send messages to one another here. The contact form reaches me, and reviews and the ideas board show only what I choose to publish.{% endif %}
 
 ### Why an editorial style instead of pure mono?
 
 Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings for them. The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another.
+
+{% if support.on %}<p class="gift-line">{{ support.words.LINES.guide.text }} <a href="/support/" data-gift-link="guide">{{ support.words.LINES.guide.link }}</a></p>{% endif %}

@@ -1,9 +1,9 @@
 ---
 layout: layouts/base.njk
-title: "The Wire"
+title: "What's new"
 description: "Every change to GuerillaType that you would notice, newest first, with filters and a feed to follow it."
 permalink: /changelog/
-feed: { url: "/changelog/feed.xml", title: "The Wire at GuerillaType" }
+feed: { url: "/changelog/feed.xml", title: "What's new at GuerillaType" }
 eleventyImport:
   collections: ["whatsNew"]
 ---
@@ -26,15 +26,18 @@ eleventyImport:
 {% import "partials/list-controls.njk" as lc %}
 {% set entries = collections.whatsNew %}
 <header class="page-title ap-title lc-head">
-  <h1 class="page-title__heading">The Wire</h1>
+  <h1 class="page-title__heading">What's new</h1>
   <div class="page-title__actions"><a class="btn btn--icon" href="/changelog/feed.xml" id="changelog-feed" aria-label="Follow by RSS" data-tip="Follow by RSS">{% inlineSvg "rss" %}</a></div>
   {#- One line under the title (the tooltip rule of 9 December 2026); the
       Battle Plans, which this line links, bring ideas to the Assembly. -#}
-  <p class="page-title__lede">Every change you would notice, newest first. What comes next is in the <a href="/roadmap/">Battle Plans</a>.</p>
+  <p class="page-title__lede">Every change you would notice, newest first. What comes next is in the <a href="/roadmap/">roadmap</a>.</p>
+  {%- if support.on %}
+  <p class="page-title__lede gift-line">{{ support.words.LINES.changelog.text }} <a href="/support/" data-gift-link="changelog">{{ support.words.LINES.changelog.link }}</a></p>
+  {%- endif %}
 </header>
 {% set labelOpts = entries | whatsNewLabelOptions %}
 {% set kindOpts = entries | whatsNewKindOptions %}
-{% set cfg = { key: "changelog", one: "change", many: "changes", search: "Search The Wire", placeholder: "Search changes", searchId: "changelog-search", countId: "changelog-count", total: entries.length,
+{% set cfg = { key: "changelog", one: "change", many: "changes", search: "Search What's new", placeholder: "Search changes", searchId: "changelog-search", countId: "changelog-count", total: entries.length,
   filters: [
     { key: "label", label: "Label", all: "Every label", options: labelOpts },
     { key: "kind", label: "New, better or fixed", all: "New, better and fixed", options: kindOpts }
@@ -57,6 +60,9 @@ eleventyImport:
 </ol>
 {{ lc.tail(cfg) }}
 </div>
+{%- if support.on %}
+<p class="gift-campaign" data-gift-campaign hidden>{{ support.words.LINES.campaign.text }} <a href="/support/" data-gift-link="changelog-campaign">{{ support.words.LINES.campaign.link }}</a></p>
+{%- endif %}
 
 <script type="module">
   import { mountListControls } from "/assets/js/util/list-controls.js?v={{ cssVersion }}";

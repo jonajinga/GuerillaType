@@ -284,11 +284,11 @@ console.log("\n## C. The field report");
   const cpm = F.fieldReport(prof, iso(mon), { now, unit: "cpm", speed: (w) => `${Math.round(w * 5)} cpm` });
   chk(/Courier begins at 200 cpm/.test(cpm.body[2]) && /185 cpm/.test(cpm.body[1]), "every speed in the person's unit");
   const listed = F.fieldReports(prof, { now });
-  chk(listed.length === 1 && listed[0].week === "2026-11-16", "the Field Post shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
+  chk(listed.length === 1 && listed[0].week === "2026-11-16", "the inbox shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
   chk(F.fieldReports({ ...prof, preferences: { fieldReport: false } }, { now }).length === 0, "none with Field reports off");
   const gone = F.markGone(JSON.parse(JSON.stringify(prof)), "2026-11-16");
   chk(F.fieldReports(gone, { now }).length === 0 && gone.preferences.fieldReportsGone.join() === "2026-11-16", "a deleted report stays gone");
-  chk(F.unseenReports(prof, now) === 1 && F.unseenReports(F.markSeen(JSON.parse(JSON.stringify(prof)), listed), now) === 0, "new until the Field Post is opened");
+  chk(F.unseenReports(prof, now) === 1 && F.unseenReports(F.markSeen(JSON.parse(JSON.stringify(prof)), listed), now) === 0, "new until the inbox is opened");
   chk(F.fieldReports(prof, { now: new Date(2026, 11, 24) }).length === 0, "after 30 days it is no longer shown, as any dispatch");
   const down = { ...prof, skill: { ...skill, days: { [iso(add(mon, -2))]: { [tid]: [5000, 41, 9, atMin] }, [iso(add(mon, 4))]: { [tid]: [5000, 36, 8, atMin] } } } };
   chk(/^Your pace is Scout now, down from Courier\. Your rank is kept\./.test(F.fieldReport(down, iso(mon), { now }).body[2]), "a pace that fell says so plainly, and that the rank is kept");
@@ -510,7 +510,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     chk(marks.length === 3 && /rewards\.daily/.test(page) && /rewards\.campaign/.test(page) && /rewards\[m\[0\]\]/.test(page) && !/>\s*(10|50|200|1,000|100)\s*</.test(page),
       "Missions: the coin drawing and the number beside today's mission, the campaign, and the week's, the month's and the year's, none written by hand", marks.length);
     chk(["daily", "weekly", "monthly", "annual", "campaign"].every((k) => guide.includes(`{{ rewards.${k} | num }}`)) && (guide.match(/depotArt\.coin\(16, "GuerillaCoin"\)/g) || []).length === 5,
-      "the Field Manual's table: the drawing and the number of each, from the table");
+      "the guide's table: the drawing and the number of each, from the table");
     chk(/freshIds\(missionsBefore, after\)\.reduce\(\(n, id\) => n \+ \(REWARDS\[id\.split\(":"\)\[0\]\] \|\| 0\), 0\)/.test(read("src/assets/js/pages/practice-boot.js")), "the results card's mission line: what it earns, from the table");
   }
 
@@ -638,7 +638,7 @@ console.log("\n## D. The words");
   const goal = read("src/assets/js/engine/daily-goal.js");
   chk(!/mission/i.test(goal), "the daily goal is untouched");
   const inbox = read("src/you-inbox.njk");
-  chk(/id="inbox-fieldreport" checked/.test(inbox) && /\["Field reports", /.test(inbox), "the Field Post's switch and its help");
+  chk(/id="inbox-fieldreport" checked/.test(inbox) && /\["Field reports", /.test(inbox), "the inbox's switch and its help");
   chk(![guide, page, entry].some((s) => DASH.test(s.replace(/\{#[^]*?#\}/g, ""))), "no dash in the site's words");
 }
 
@@ -753,6 +753,37 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(lay.SECTIONS.join() === "earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned, and Settings can hide it like the rest");
 }
 
+/* Release 391 (the owner, December 10, 2026: "Finish 5 runs" and
+   "Finish 1 run" on one day): over two years of days from December 7,
+   2026, with no runs, with three, and with a month of practice, no
+   mission of a day, a week, a month, a year or a season shows two tasks
+   of the same kind, or two that read alike once their numbers are set
+   aside; a task shown as its fallback beside a task of that kind keeps
+   its own name and its note. */
+{
+  const month = [];
+  for (let n = 1; n <= 30; n++) for (let k = 0; k < 3; k++) month.push({ at: at(add(day(2026, 12, 7), -n), 9 + k), mode: ["quote", "time", "lesson"][k] });
+  const profiles = { "no runs": profile(), "three runs": profile({ runs: [0, 1, 2].map((k) => ({ at: at(day(2026, 12, 6), 9 + k), mode: "quote" })) }), "a month of practice": profile({ runs: month }) };
+  const alike = (t) => t.replace(/\d[\d,]*/g, "N").replace(/\b(a|an|one|two|three|four|five|six|seven|eight|nine|ten)\b/g, "N").replace(/\bruns\b/g, "run");
+  const bad = [];
+  let named = null;
+  for (const [who, prof] of Object.entries(profiles)) {
+    for (let i = 0; i < 731; i++) {
+      const x = M.missionsNow(prof, new Date(2026, 11, 7 + i, 12));
+      for (const k of ["daily", "weekly", "monthly", "annual", "season"]) {
+        const m = x[k];
+        if (!m) continue;
+        const kinds = m.tasks.map((t) => `${t.t}:${t.mode || ""}:${t.game || ""}`), words = m.tasks.map((t) => alike(t.text));
+        if (new Set(kinds).size < kinds.length || new Set(words).size < words.length) bad.push(`${who}, ${iso(new Date(2026, 11, 7 + i))} ${k}: ${m.tasks.map((t) => t.text).join(" + ")}`);
+      }
+      if (!named && who === "no runs" && x.daily.pick === 2) named = x.daily.tasks;
+    }
+  }
+  chk(!bad.length, "over two years of days, no mission shows two tasks of one kind or two that read alike", `${bad.length}: ${bad.slice(0, 4).join(" | ")}`);
+  chk(!!named && named[0].text === "Finish 5 runs" && named[1].text === "Usual speed, 1 run" && /any run counts/.test(named[1].note) && named[1].progress === "0 of 1 run",
+    "with no usual speed yet, the usual-speed task beside Finish 5 runs keeps its own name, and its note says any run counts", JSON.stringify(named && named.map((t) => [t.text, t.progress, t.note])));
+}
+
 /* ------------------------------------------------------------ build */
 const built = existsSync(join(SITE, "index.html"));
 const apiOf = (html) => {
@@ -794,6 +825,18 @@ if (built) {
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");
   const mp = readFileSync(join(SITE, "you/missions/index.html"), "utf8");
+  /* Release 391: the page asks for its modules at once, and the swap's
+     code is not among them; the inline script reads the parts the panel
+     keeps. */
+  {
+    const want = (await import("../src/_data/pageModules.js")).default.missions;
+    const pre = [...mp.matchAll(/<link\b[^>]*rel=["']?modulepreload["']?[^>]*>/g)].map((m) => (m[0].match(/href=["']?([^"'\s>?]+)/) || [])[1]);
+    const panel = read("src/assets/js/panels/missions.js");
+    const slots = (panel.match(/const SLOTS = "([^"]+)"/) || [])[1];
+    chk(want.length > 20 && want.every((m) => pre.includes(m)) && !want.includes("/assets/js/engine/depot.js") && !/^import[^\n]*engine\/depot\.js/m.test(panel),
+      "Missions asks for every module of its script at once, and loads the swap's code (engine/depot.js) only for a swap", `${pre.length} of ${want.length}`);
+    chk(!!slots && read("src/you-missions.njk").includes(`querySelectorAll("${slots}")`), "the page's first-paint script reads the same parts the panel keeps");
+  }
   chk(API ? /Signed in, your runs reach your other devices/.test(mp) : !/Signed in/.test(mp), "the help's line about other devices only with accounts");
 }
 
@@ -1307,6 +1350,77 @@ if (B && built) {
       }
     }
   }
+  /* L. The load (release 391; the owner, December 10, 2026: "the
+     missions page loads slowly and shifts a lot"), with the processor
+     slowed four times, at 390 and 1440 px, signed out and (with
+     accounts) signed in. Each width is opened twice in one browser:
+     the first visit, with no drawing kept on the device, holds the three
+     parts unseen in their place until the panel draws them; the second
+     puts in the drawing kept from the first before the first paint. Both
+     loads shift the page by 0.02 at most, the content is final within
+     LOAD_LIMIT ms, and on the second visit the parts stand where the
+     first frame put them. Measured on December 10, 2026 in a cloud
+     container, the gate alone: shifts of 0.25 and 0.06 before, 0 after;
+     content final in 0.6 to 0.9 s on a first visit (1.0 to 1.2 s
+     before) and 0.25 to 0.3 s on the second. Every load's shift is
+     checked; the time is the fastest of up to three tries, since
+     release-check runs six browsers at once and a busy machine is not
+     the page. */
+  const LOAD_LIMIT = Number(process.env.MISSIONS_LOAD_LIMIT || 1500);
+  const watchLoad = () => {
+    const W = (window.__load = { shifts: [], states: [], frame: null });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) W.shifts.push([+e.value.toFixed(4), e.sources.map((x) => (x.node && x.node.className) || (x.node && x.node.nodeName) || "?").join(",")]); }).observe({ type: "layout-shift", buffered: true });
+    const PARTS = [".missions-today", ".missions-campaign", ".missions-rest"];
+    const seen = () => { const r = document.querySelector("[data-missions]"); if (!r) return ""; return r.hasAttribute("data-missions-pending") ? "" : PARTS.map((s) => { const e = r.querySelector(s); return e ? e.innerHTML : ""; }).join("|"); };
+    const snap = () => { const t = seen(), L = W.states[W.states.length - 1]; if (!L || L[1] !== t) W.states.push([performance.now(), t]); };
+    new MutationObserver(snap).observe(document, { childList: true, subtree: true, characterData: true, attributes: true });
+    W.place = () => { const r = document.querySelector("[data-missions]"); return [...PARTS, "#missions-weekly-h", "#missions-monthly-h", "#missions-annual-h"].map((s) => { const e = r.querySelector(s); const b = e.getBoundingClientRect(); return [s, Math.round(b.top), Math.round(b.height), getComputedStyle(e).visibility]; }); };
+    /* The first frame drawn once the page is parsed past the parts. */
+    const first = () => { if (document.querySelector("#missions-swap-confirm")) { const r = document.querySelector("[data-missions]"); W.frame = { at: performance.now(), pending: r.hasAttribute("data-missions-pending"), place: W.place(), text: seen() }; } else requestAnimationFrame(first); };
+    requestAnimationFrame(first);
+  };
+  for (const signedIn of API ? [false, true] : [false]) {
+    for (const width of [390, 1440]) {
+      const where = `${width} px, ${API ? (signedIn ? "signed in" : "signed out") : "without accounts"}`;
+      const { ctx, p } = await open("/privacy/", { width, signedIn });
+      await p.evaluate(() => localStorage.removeItem("gt:missions-paint"));
+      await ctx.addInitScript(watchLoad);
+      const cdp = await ctx.newCDPSession(p);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const rounds = [];
+      for (let round = 0; round < 3; round++) {
+      if (round) await p.evaluate(() => localStorage.removeItem("gt:missions-paint"));
+      const loads = [];
+      rounds.push(loads);
+      for (const visit of ["first visit", "second visit"]) {
+        await p.goto(`${B}/you/missions/`, { waitUntil: "load" });
+        await p.waitForFunction(() => !document.querySelector("[data-missions][data-missions-pending]") && document.querySelector('[data-missions-tasks="daily"] li'), null, { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1500);
+        const L = await p.evaluate(() => {
+          const W = window.__load, fin = W.states.length ? W.states[W.states.length - 1][1] : "";
+          const fcp = (performance.getEntriesByName("first-contentful-paint")[0] || {}).startTime || 0;
+          return { shown: W.states.filter((x) => x[1]).length, fcp: Math.round(fcp), final: Math.round((W.states.find((x) => x[1] === fin) || [0])[0]), cls: +W.shifts.reduce((a, x) => a + x[0], 0).toFixed(4), shifts: W.shifts, frame: W.frame, place: W.place(), filled: !!fin, kept: (localStorage.getItem("gt:missions-paint") || "").length };
+        });
+        loads.push(L);
+        console.log(`    ${where}, ${visit}: first paint ${L.fcp} ms, content final ${L.final} ms, shift ${L.cls}, kept ${L.kept} bytes`);
+        chk(L.cls <= 0.02, `Missions load (${where}, ${visit}${round ? `, try ${round + 1}` : ""}): the page shifts by 0.02 at most`, JSON.stringify(L.shifts));
+      }
+      if (loads.every((L) => L.filled && L.final <= LOAD_LIMIT)) break;
+      }
+      ["first visit", "second visit"].forEach((visit, i) => {
+        const best = Math.min(...rounds.map((r) => (r[i].filled ? r[i].final : Infinity)));
+        chk(best <= LOAD_LIMIT, `Missions load (${where}, ${visit}): the content is final within ${LOAD_LIMIT} ms with the processor slowed four times`, `${best} ms, fastest of ${rounds.length}`);
+      });
+      const [a, b2] = rounds[0];
+      chk(a.shown === 1 && a.frame && a.frame.pending && a.frame.place.slice(0, 3).every((x) => x[3] === "hidden") && a.place.every((x) => x[3] === "visible"),
+        `Missions load (${where}): with nothing kept, the three parts hold their place unseen until drawn, then show`, JSON.stringify({ first: a.frame, end: a.place }));
+      chk(a.kept > 0 && a.kept < 30000, `Missions load (${where}): the drawing is kept on the device, and small`, `${a.kept} bytes`);
+      chk(b2.frame && !b2.frame.pending && b2.frame.text && b2.shown === 1 && JSON.stringify(b2.frame.place) === JSON.stringify(b2.place),
+        `Missions load (${where}): on the next visit the kept drawing is in the first frame drawn after the page is read, it is shown once and never redrawn, and every part and heading stands where that frame put it`, JSON.stringify({ shown: b2.shown, final: b2.final, fcp: b2.fcp, first: b2.frame && b2.frame.place, end: b2.place }));
+      await ctx.close();
+    }
+  }
+
   chk(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks E to G are skipped)");

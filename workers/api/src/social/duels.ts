@@ -296,7 +296,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   const a = d.a_id === user.id;
   if (a ? d.a_at : d.b_at) throw new HttpError(409, "typed", "You have already typed this duel.");
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your Field Post.");
+  if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
   const { wpm, acc, ms, correctChars, entries } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
   const at = nowIso();
   const col = a ? "a" : "b";

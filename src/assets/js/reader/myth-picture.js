@@ -1,13 +1,13 @@
 /* A myth's picture at the top of its reading view (release 293; the
-   owner's answer of December 5, 2026): one picture for a whole story,
-   the same on every part of it, large, with one line of credit under it
+   owner's answer of December 5, 2026): one picture for each myth (whole
+   since release 392), large, with one line of credit under it
    (the work in italics, the artist and the year) and an i button for the
    rights. Pressed, it opens in the picture viewer (util/picture-viewer.js,
    loaded by main.js on the first press), which shows the same line and
    the same rights. A print or a line drawing sits on a light mat.
 
-   Never on the typing page: only the reader asks for it. A part whose
-   story has no picture gets nothing, and neither does a reader that
+   Never on the typing page: only the reader asks for it. A myth that
+   has no picture gets nothing, and neither does a reader that
    cannot fetch the list: the text is the page. */
 
 import { icon } from "../util/icons.js";
@@ -32,10 +32,10 @@ export function creditLine(p) {
   return wrap;
 }
 
-/* The figure for the part `id`, or null. */
+/* The figure for the myth `id`, or null. */
 export async function mythPicture(id) {
   const all = await load();
-  const p = all && all.parts && all.pictures ? all.pictures[all.parts[id]] : null;
+  const p = all && all.myths && all.pictures ? all.pictures[all.myths[id]] : null;
   if (!p) return null;
   const mat = p.kind !== "painting";
   const fig = document.createElement("figure");

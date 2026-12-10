@@ -126,7 +126,7 @@ chk(pb.entries.every((e, i) => i === 0 || e.bal === pb.entries[i - 1].bal - pb.e
 const dated = pb.entries.filter((e) => e.at);
 chk(dated.every((e, i) => i === 0 || e.at <= dated[i - 1].at) && pb.entries.findIndex((e) => !e.at) >= dated.length, "newest first, with an undated entry last");
 const ach = pb.entries.find((e) => e.key === "ach:first-session");
-chk(ach && ach.at === "" && ach.what === "Achievement: First keystroke" && BK.dayKey(ach.at) === "" && ach.href === "/stats/#achievements-grid", "an older achievement has no date, goes under Earlier, is named, and opens Stats' achievements", JSON.stringify(ach));
+chk(ach && ach.at === "" && ach.what === "Achievement: First keystroke" && BK.dayKey(ach.at) === "" && ach.href === "/stats/#achievements", "an older achievement has no date, goes under Earlier, is named, and opens Stats' achievements", JSON.stringify(ach));
 const daily = pb.entries.find((e) => e.key === `daily:${localDayIso(NOW)}`);
 chk(daily && daily.at === P.depot.banked[daily.key] && daily.what === "Daily mission" && daily.href === "/you/missions/" && daily.coins === D.REWARDS.daily, "a mission banked from release 349 sits at its time and opens Missions", JSON.stringify(daily));
 const weekly = pb.entries.find((e) => e.key.startsWith("weekly:"));
@@ -328,7 +328,7 @@ if (B && built) {
         chk(got.figs.balance === n(got.l.balance) && got.figs.earned === n(got.l.earned) && got.figs.spent === n(got.l.spent) && got.figs.traded === (got.l.traded ? `+${n(got.l.traded)}` : "0"), `Pay book (${at}): the four figures are ledgerOf's`, JSON.stringify(got.figs) + " " + JSON.stringify(got.l));
         chk(got.topBal === got.figs.balance, `Pay book (${at}): the newest row's balance after is the Balance figure`, `${got.topBal} vs ${got.figs.balance}`);
         chk(got.full && got.h1 === "Pay book" && got.n >= 8, `Pay book (${at}): the book shows, with its entries`, `${got.n} rows`);
-        chk(got.hrefs.every((h) => /^\/(you\/(missions|service|quarters|trading-post)\/|you\/depot\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements-grid|#contribution))$/.test(h)), `Pay book (${at}): every row is a link to its source`, got.hrefs.filter((h) => !/^\/(you|stats)\//.test(h)).join(" "));
+        chk(got.hrefs.every((h) => /^\/(you\/(missions|service|quarters|trading-post)\/|you\/depot\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements|#contribution))$/.test(h)), `Pay book (${at}): every row is a link to its source`, got.hrefs.filter((h) => !/^\/(you\/(missions|service|quarters|trading-post)\/|you\/depot\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements|#contribution))$/.test(h)).join(" "));
         chk(got.structure && got.figHidden && /^, [\d,]+ coins? (earned|spent), balance [\d,]+ after$/.test(got.sr) && got.heads[0] === "Today" && got.heads[got.heads.length - 1] === "Earlier", `Pay book (${at}): for a screen reader, a heading for each day, a list of links, the figures in words`, `${got.sr} | ${got.heads.join(", ")}`);
         chk((await wide(p)) <= 0, `Pay book (${at}): no sideways scroll`);
         if (theme === "dark" && width === 390) await shot(p, "pay-390-dark");

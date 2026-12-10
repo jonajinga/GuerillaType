@@ -23,6 +23,12 @@
    the repository's own address on GitHub, and a few lesson sentences
    about made-up firms.
 
+   Giving (the owner, December 10, 2026; plans/support.md): the terms
+   under "support" (the gift link's name) are let through in the files that
+   section lists, and in no other file. Every other term still fails in
+   those files. A glob there must name a support file or folder by name;
+   one that could reach the whole repository or site stops the gate.
+
    Usage: node scripts/check-public-clean.mjs [--repo-only | --site-only] [--all]
           npm run public-clean
    Exits 1 on any hit, and lists each with its file, line and group (the
@@ -79,6 +85,22 @@ function globRe(glob) {
 const thirdRepo = conf.thirdParty.repo.map(globRe);
 const thirdSite = conf.thirdParty.site.map(globRe);
 
+/* The support files (see the note at the top). Each glob is checked
+   before it is used: it must name "support" or "privacy" in a folder or
+   file of its own, or be CLAUDE.md, so the allowance can never be
+   widened to the whole tree by a loose pattern. */
+const support = conf.support || { terms: [], repo: [], site: [] };
+for (const g of [...support.repo, ...support.site]) {
+  const named = g === "CLAUDE.md" || /(^|\/)[\w.-]*(support|privacy)[\w.-]*(\/|$)/.test(g);
+  if (!named || /^\*|^\*\*|\/\*\*\/\*\*/.test(g)) {
+    console.error(`public-clean: ${TERMS_FILE}: the support glob "${g}" does not name a support file or folder; the allowance is for those files alone (plans/support.md).`);
+    process.exit(2);
+  }
+}
+const supportRepo = support.repo.map(globRe);
+const supportSite = support.site.map(globRe);
+const supportTermRe = support.terms.length ? new RegExp("^(?:" + support.terms.map(termSource).join("|") + ")$", "i") : null;
+
 /* ── the scan ─────────────────────────────────────────────────────── */
 const hits = [];
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);
@@ -87,12 +109,13 @@ function lineOf(text, index) {
   for (let i = text.indexOf("\n"); i !== -1 && i < index; i = text.indexOf("\n", i + 1)) n++;
   return n;
 }
-function scanText(where, text, { thirdParty, binary }) {
+function scanText(where, text, { thirdParty, binary, supportFile = false }) {
   const clean = blankAllowed(text);
   for (const g of groups) {
     if ((thirdParty || binary) && g.scope !== "all") continue;
     g.re.lastIndex = 0;
     for (const m of clean.matchAll(g.re)) {
+      if (supportFile && supportTermRe && supportTermRe.test(m[0])) continue;
       const line = binary ? 0 : lineOf(clean, m.index);
       const from = Math.max(0, m.index - 50), to = Math.min(clean.length, m.index + m[0].length + 50);
       const context = binary ? "" : clean.slice(from, to).replace(/\s+/g, " ").trim();
@@ -100,10 +123,10 @@ function scanText(where, text, { thirdParty, binary }) {
     }
   }
 }
-function scanFile(label, abs, thirdParty) {
+function scanFile(label, abs, thirdParty, supportFile = false) {
   const buf = readFileSync(abs);
   const binary = isBinary(buf);
-  scanText(label, binary ? buf.toString("latin1") : buf.toString("utf8"), { thirdParty, binary });
+  scanText(label, binary ? buf.toString("latin1") : buf.toString("utf8"), { thirdParty, binary, supportFile });
 }
 
 let files = 0, siteFiles = 0;
@@ -116,7 +139,7 @@ if (REPO) {
     if (!existsSync(abs) || !statSync(abs).isFile()) continue;   // deleted in the work tree, or a submodule
     const thirdParty = thirdRepo.some((re) => re.test(f));
     scanText(`${f} (its path)`, f, { thirdParty: false, binary: false });
-    scanFile(f, abs, thirdParty);
+    scanFile(f, abs, thirdParty, supportRepo.some((re) => re.test(f)));
     files++;
   }
 }
@@ -135,7 +158,7 @@ if (BUILT) {
       const rel = relative(SITE, abs).split(sep).join("/");
       const thirdParty = thirdSite.some((re) => re.test(rel));
       scanText(`_site/${rel} (its path)`, rel, { thirdParty, binary: false });
-      scanFile(`_site/${rel}`, abs, thirdParty);
+      scanFile(`_site/${rel}`, abs, thirdParty, supportSite.some((re) => re.test(rel)));
       siteFiles++;
     }
   } else {

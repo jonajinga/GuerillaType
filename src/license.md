@@ -12,7 +12,7 @@ cta:
 
 ## Public domain
 
-GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's own words: the Field Manual and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
+GuerillaType's own work is dedicated to the public domain under the [CC0 1.0 Universal Public Domain Dedication](https://creativecommons.org/publicdomain/zero/1.0/), as [Standard Ebooks](https://standardebooks.org/) does for its website. That covers the site's own words: the guide and every other page, the lessons and drills the site wrote, the challenges, and the words on every button, label and message.
 
 You may copy, change, share and use them for any purpose, without asking and without giving credit. The [legal code](https://creativecommons.org/publicdomain/zero/1.0/legalcode) says exactly what the dedication does.
 

@@ -164,7 +164,7 @@ const ACCOUNT = {
       id: "push-quiet-group",
       title: null,
       sub: null,
-      footnote: "What arrives in quiet hours waits in your Field Post, with no notification later.",
+      footnote: "What arrives in quiet hours waits in your inbox, with no notification later.",
       beside: "warning",
       guide: "your-notifications",
       controls: {

@@ -54,12 +54,16 @@ function mark(name) {
 
 /* The open profile, with any mission or achievement seen done banked
    first, so the book and the ledger agree (social/my-outfit.js myLedger). */
+/* Set while the page saves its own banking, so that save does not paint
+   the page a second time (updateActive announces it at once). */
+let ownSave = false;
 function profileNow(now) {
   const p = getActive();
   if (!p) return null;
   const banked = bankInto(p, now);
   if (!banked) return p;
-  updateActive((q) => { q.depot = banked.depot; return q; });
+  ownSave = true;
+  try { updateActive((q) => { q.depot = banked.depot; return q; }); } finally { ownSave = false; }
   return banked;
 }
 
@@ -107,17 +111,20 @@ function groupBy(items, keyOf) {
 /* ── The Pay book ────────────────────────────────────────────────── */
 let names = null;
 const pay = { way: "all", kind: "", shown: PAGE, entries: [] };
+/* The achievements' names, fetched before the book is built when the
+   profile holds an achievement (earned, or banked), so the book is
+   built once, not again when the names arrive (release 395). */
+const holdsAchievement = (p) => !!p && ((Array.isArray(p.achievements) && p.achievements.length > 0) || Object.keys((p.depot && p.depot.banked) || {}).some((k) => k.startsWith("ach:")));
 async function paintPay() {
   const now = new Date();
   const p = profileNow(now);
-  const first = payBook(p, now, { modeName });
-  if (!names && first.entries.some((e) => e.kind === "achievement")) {
+  if (!names && holdsAchievement(p)) {
     try {
       const { ALL_ACHIEVEMENTS } = await import("../engine/achievements.js");
       names = Object.fromEntries(ALL_ACHIEVEMENTS.map((a) => [a.id, a.name]));
     } catch { names = {}; }
   }
-  const book = names ? payBook(p, now, { modeName, names }) : first;
+  const book = payBook(p, now, { modeName, names: names || {} });
   pay.entries = book.entries;
   setFig("balance", fmt(book.summary.balance));
   setFig("earned", fmt(book.summary.earned));
@@ -286,6 +293,6 @@ if (root && (which === "pay" || which === "service")) {
   /* Again when the profile changes, here or in another tab; never while
      its own save is being made (updateActive fires gt:profiles-saved). */
   let busy = false;
-  const again = () => { if (busy) return; busy = true; setTimeout(() => { busy = false; paint(); }, 50); };
+  const again = () => { if (busy || ownSave) return; busy = true; setTimeout(() => { busy = false; paint(); }, 50); };
   for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) window.addEventListener(ev, again);
 }

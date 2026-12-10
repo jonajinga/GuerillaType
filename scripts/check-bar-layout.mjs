@@ -68,7 +68,7 @@ const TEXTS = [
   ["poem", "mode=poem&pid=p-shelley-ozymandias&from=poem", "long", { back: /^Back to poetry$/ }],
   ["idiom", "mode=idiom&iid=id-butter-up&from=idiom", "long", { back: /^Back to idioms$/ }],
   ["parable", "mode=parable&pid=p-aesop-thief-and-the-innkeeper&from=parable", "long", { back: /^Back to parables$/ }],
-  ["myth", "mode=myth&pz=nisus-and-euryalus-1&from=myth", "long", { back: /^Back to myths$/ }],
+  ["myth", "mode=myth&pz=nisus-and-euryalus&from=myth", "long", { back: /^Back to myths$/ }],
   ["recipe", "mode=recipe&pz=9-squash-soup&from=recipe", "long", { back: /^Back to recipes$/ }],
   ["correspondence", "mode=correspondence&pz=franklin-to-hubbard-1756-02-22&from=correspondence", "long", { back: /^Back to correspondence$/ }],
   ["myth-no-from", "mode=myth", "long", { back: /^Back to myths$/ }],

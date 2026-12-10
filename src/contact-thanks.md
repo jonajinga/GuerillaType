@@ -6,7 +6,7 @@ permalink: /contact-thanks/
 noindex: true
 cta:
   title: "While you're here"
-  body: "Type a quote, browse the library, or read the Field Manual."
+  body: "Type a quote, browse the library, or read the guide."
   actions:
     - { label: "Quick test", url: "/practice/?mode=time&duration=30", primary: true }
     - { label: "Library", url: "/library/" }

@@ -158,7 +158,7 @@ console.log("\n## B. The account service");
   const sw = existsSync(join(ROOT, "workers/api/migrations/0066_trade_switch.sql")) ? read("workers/api/migrations/0066_trade_switch.sql").replace(/--.*$/gm, "").trim() : "";
   chk(sw === "ALTER TABLE inbox_prefs ADD COLUMN trades INTEGER NOT NULL DEFAULT 1;", "migration 0066 adds the Trading Post switch, on, and nothing else");
   chk((src.match(/await putNotice\(/g) || []).length === 1 && (src.match(/await tradeNotice\(/g) || []).length === 4 && /if \(!\(await prefsOf\(env, to\)\)\.trades\) return;/.test(src), "every trade dispatch waits on its recipient's switch");
-  chk(/data-inbox-pref="trades"/.test(read("src/you-inbox.njk")) && /turn off Trading Post under What can reach you/.test(read("src/privacy.md")), "the Field Post has the switch, and the privacy page says how to turn it off");
+  chk(/data-inbox-pref="trades"/.test(read("src/you-inbox.njk")) && /turn off Trading Post under What can reach you/.test(read("src/privacy.md")), "the inbox has the switch, and the privacy page says how to turn it off");
   chk(/importPlan\(body, nowMs\)/.test(src) && /if \(await purseOf\(env, user\.id\)\) return json\(await view/.test(src), "the import is the shared rule's, once");
   chk(/creditOf\("mission", id, \{ from, nowMs \}\)/.test(src) && /forSale\(it, new Date\(nowMs\)\)/.test(src), "a credit and a purchase are checked by the shared rules");
   chk(/audience = 'everyone' OR \(SELECT COUNT\(\*\) FROM follows/.test(src) && /NOT EXISTS \(SELECT 1 FROM blocks/.test(src), "a listing is seen by everyone, or by friends only, never across a block");

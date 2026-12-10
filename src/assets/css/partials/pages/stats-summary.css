@@ -503,3 +503,12 @@ p.stats-section__note{margin:var(--space-2) 0 0;text-align:left}
   .stats-works__tools .seg{flex:1 1 auto}
   .stats-works__kind{flex:0 0 18rem}
 }
+/* While Stats draws (release 395; stats.njk sets html[data-stats-drawing]
+   for somebody with runs, pages/stats-boot.js takes it away): the report
+   shown keeps its heading, and its figures, the reports' rows and Print
+   wait out of sight, laid out, so nothing moves when they fill in. */
+html[data-stats-drawing] .stats-view:not([data-off]) > :not(.stats-view__head),html[data-stats-drawing] .stats-nav .glist > :not(.stats-nav__summary){visibility:hidden}
+/* Under 1024 px the list of reports sits under the summary, though it
+   comes first in the markup: a browser that paints before the summary
+   has arrived would show it at the top for a moment, so it waits too. */
+@media (max-width:1023.98px){html[data-stats-drawing] .stats-nav{visibility:hidden}}

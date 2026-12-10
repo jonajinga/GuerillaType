@@ -134,7 +134,7 @@ if (B) {
         const first = document.querySelector("main .guide-search");
         return a && first ? { row: a.classList.contains("glist__row"), above: a.getBoundingClientRect().top < first.getBoundingClientRect().top } : null;
       });
-      chk(!!top && top.row && top.above, `the tour is a row at the top of the Field Manual, above its search (${at})`, JSON.stringify(top));
+      chk(!!top && top.row && top.above, `the tour is a row at the top of the guide, above its search (${at})`, JSON.stringify(top));
       await q.goto(B + "/menu/learn/", { waitUntil: "load" });
       const inLearn = await q.evaluate(() => [...document.querySelectorAll("main a")].some((a) => a.getAttribute("href") === "/?tour"));
       chk(!inLearn, `Learn no longer offers the tour (${at})`, String(inLearn));

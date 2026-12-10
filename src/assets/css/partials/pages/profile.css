@@ -189,6 +189,12 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-mark[aria-current] .missions-mark__day{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .missions-campaign__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
 .missions-rest{display:flex;flex-direction:column;gap:var(--space-5)}
+/* Before the first drawing, when this device keeps none from today
+   (src/you-missions.njk): the three parts hold their place unseen, and
+   the page is a window tall, so nothing below them moves when they
+   arrive (release 391). */
+.missions-page[data-missions-pending]{min-height:100vh}
+.missions-page[data-missions-pending] > :is(.missions-today,.missions-campaign,.missions-rest){visibility:hidden}
 .missions-won[hidden]{display:none}
 /* The week's operation and its dispatch, and the season's badge beside
    its mission (release 270). */

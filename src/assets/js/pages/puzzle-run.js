@@ -52,11 +52,31 @@ function load(url) {
 
 /* A letter or a myth (release 262; puzzles/pd-texts.js): the one the
    address names, else one of every id at random, never the one just
-   typed; its record from the one file that holds it. */
+   typed; its record from the one file that holds it. An address that
+   names a part of a myth, as myths were cut until release 392, goes to
+   the whole myth at that part's place (engine/myth-moved.js). */
 async function pdText(kind, pinned, last) {
   const set = PD_TEXTS[kind];
   const meta = await load(`/data/${set.dir}/meta.json`);
   const ids = (meta && meta.ids) || [];
+  if (kind === "myth") {
+    const moves = await import("../engine/myth-moved.js");
+    /* An old part's address (release 392, each myth whole): the whole
+       myth, from where the part began. */
+    if (pinned && !ids.includes(pinned)) {
+      const w = await moves.wholeAt(pinned);
+      if (w) {
+        const q = new URLSearchParams(location.search);
+        q.set("pz", w.id);
+        if (w.at > 0) q.set("at", String(w.at)); else q.delete("at");
+        location.replace(`/practice/?${q}`);
+        return new Promise(() => {});
+      }
+    }
+    /* What was kept against a part moves to the whole first, so a place
+       saved in a part is the place this run starts from. */
+    await moves.moveMythParts();
+  }
   const id = pinned && ids.includes(pinned) ? pinned : (pickOne(ids.map((x) => ({ id: x })), last) || {}).id;
   if (!id) return null;
   const file = await load(`/data/${set.dir}/${textShard(kind, id)}.json`);

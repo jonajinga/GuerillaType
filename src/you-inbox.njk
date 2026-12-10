@@ -1,8 +1,8 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Field Post",
-  description: "Dispatches: race dispatches, duels, runs from friends, reactions, and your weekly field report. Only you see your Field Post.",
+  title: "Inbox",
+  description: "Notices: races, duels, runs from friends, reactions, and your weekly field report. Only you see your inbox.",
   pageSlug: "you-inbox",
   noindex: true,
   eleventyExcludeFromCollections: true,
@@ -30,16 +30,16 @@
       "place this in a collapsible modal near the top"): a button by the
       title opens the sheet of switches, which sat at the foot of the
       page before. -#}
-  {% call apple.title("Field Post", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How the Field Post works", guide: "accounts-leaderboards-and-public-profiles", opens: "inbox-help" } }) %}
+  {% call apple.title("Inbox", { back: "You", backHref: "/menu/you/", id: "you-title", tabindex: true, info: { label: "How the inbox works", guide: "accounts-leaderboards-and-public-profiles", opens: "inbox-help" } }) %}
   <button type="button" class="btn btn--small inbox-switches-open" id="inbox-switches-open" aria-haspopup="dialog" data-opens="inbox-switches-sheet" data-signed-in-only>{% inlineSvg "settings" %}<span>What can reach you</span></button>
   {% endcall %}
   <p id="account-error" class="you-notice" data-kind="error" role="alert" hidden></p>
   <p id="account-status" class="you-notice" role="status" hidden></p>
 
-  {{ you.signedOut("A Field Post belongs to an account, so the site knows whose dispatches are whose.") }}
+  {{ you.signedOut("An inbox belongs to an account, so the site knows whose notices are whose.") }}
 
   <div id="account-signed-in" class="glist" hidden>
-    <p class="glist__footnote inbox__intro">Dispatches: duels, races, runs, reactions and suggestions from friends, trades, news of posts you follow, and your weekly field report. Only you see them.</p>
+    <p class="glist__footnote inbox__intro">Notices: duels, races, runs, reactions and suggestions from friends, trades, news of posts you follow, and your weekly field report. Only you see them.</p>
     {#- The offer (release 78, P.2 A, as drawn): one row at the top,
         shown while this device has notifications off (since 23 November
         2026 whether or not anything has arrived, so the one ask is easy
@@ -51,7 +51,7 @@
     <section class="glist__group" id="inbox-push" aria-labelledby="inbox-push-q" hidden>
       <div class="glist__rows">
         <div class="glist__row inbox-push__row">
-          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a dispatch arrives. Settings chooses which.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
+          <span class="glist__label"><span class="inbox__line" id="inbox-push-q">Get these on this device?</span><span class="glist__sub" id="inbox-push-sub">I will tell you when a notice arrives. Settings chooses which.</span><span class="glist__sub" id="inbox-push-steps" hidden>Share, then Add to Home Screen. Open GuerillaType from there to turn these on.</span></span>
           <span class="inbox-push__acts"><button type="button" class="btn btn--small" id="inbox-push-on">Turn on</button><button type="button" class="btn btn--small btn--quiet" id="inbox-push-later">Not now</button></span>
         </div>
       </div>
@@ -83,7 +83,7 @@
     <div class="glist glist--inset">
       <section class="glist__group" id="inbox-switches" aria-labelledby="inbox-switches-sheet-title">
         <ul class="glist__rows">
-          <li><label class="glist__row"><span class="glist__label">Race dispatches</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
+          <li><label class="glist__row"><span class="glist__label">Race notices</span><span class="switch"><input type="checkbox" id="inbox-race" data-inbox-pref="race" checked disabled><span class="switch__track"></span></span></label></li>
           <li><label class="glist__row"><span class="glist__label">Duels</span><span class="switch"><input type="checkbox" id="inbox-duels" data-inbox-pref="duels" checked disabled><span class="switch__track"></span></span></label></li>
           <li><label class="glist__row"><span class="glist__label">Runs from friends</span><span class="switch"><input type="checkbox" id="inbox-runs" data-inbox-pref="runs" checked disabled><span class="switch__track"></span></span></label></li>
           <li><label class="glist__row"><span class="glist__label">Reactions</span><span class="switch"><input type="checkbox" id="inbox-reactions" data-inbox-pref="reactions" checked disabled><span class="switch__track"></span></span></label></li>
@@ -127,25 +127,25 @@
     </div>
   </dialog>
 
-  {{ you.help("inbox-help", "How the Field Post works", [
-    ["Race dispatches", "When someone races a run you shared from your public page and presses Tell, you see both speeds. A friend is named; anyone else is Someone."],
+  {{ you.help("inbox-help", "How the inbox works", [
+    ["Race notices", "When someone races a run you shared from your public page and presses Tell, you see both speeds. A friend is named; anyone else is Someone."],
     ["Duels", "A friend asks you to type a fresh text the site picks. Each of you types it once, and you both see who was faster."],
     ["Handicap duels", "Each of you is scored against your own average, so the one who beats theirs by more wins. Accept it first; your friend sees your average only if you do. Decline ends the duel."],
     ["Runs from friends", "A friend sends you one of their runs to race."],
     ["Reactions", "A friend can send you a phrase from a short list, on its own or in answer to a race or a duel."],
     ["Invitations and asks", "A friend invites you to a camp, or asks you to be study partners or to type a book together. Open takes you to where you answer."],
     ["Friend requests", "Someone pressed Add friend on your codename. Accept makes you friends; Decline ends the request, and they are not told. One person can ask you once in 30 days."],
-    ["Camp races", "A race in a camp you are in. Its one dispatch shows how the race stands."],
-    ["Replies", "My reply to a message you sent from the Dead Drop. Open shows it beside your message."],
+    ["Camp races", "A race in a camp you are in. Its one notice shows how the race stands."],
+    ["Replies", "My reply to a message you sent from the contact form. Open shows it beside your message."],
     ["Posts you follow", "A post on the board you vote for or follow changed its status or has an update. A post your own message asked for always tells you. Open takes you to the post."],
-    ["Starred boards reset", "When leaderboards you starred reset, one dispatch says so, however many reset at once. While it is on, the boards you starred are kept with your account; turning it off forgets them there. Open takes you to the leaderboards."],
+    ["Starred boards reset", "When leaderboards you starred reset, one notice says so, however many reset at once. While it is on, the boards you starred are kept with your account; turning it off forgets them there. Open takes you to the leaderboards."],
     ["Trading Post", "An offer on gear you listed, a counter to your offer, or a trade the other trader finished. Turned off, trades still happen; you see them on the Trading Post."],
     ["Suggestions", "A friend suggests a book, a quote, a poem, a shelf, a theme or a test from the site, never words of their own. Open takes you to it. A friend can send five a day."],
     ["Achievements together", "You and a friend earned an achievement together, from a duel they finished while you were away or a book you type together. Open takes you to it."],
     ["Field reports", "Each Monday, a briefing on the week before: the time you typed, your best run, your rank, one key to work on, and your missions. It is written in this browser from your own runs, for a week you typed in, and nobody else sees it. On to begin with."],
-    ["Welcome", "One dispatch, when your account is made, in the site's own words. It comes once."],
+    ["Welcome", "One notice, when your account is made, in the site's own words. It comes once."],
     ["What can reach you", "The button beside the title opens a switch for each kind. Every kind starts on. Turn off any you do not want, and nothing of that kind reaches you."],
-    ["Kept", "A dispatch is deleted after 30 days. Nobody can send more than 20 a day."],
-    ["Blocking", "Blocking someone deletes everything between you in the Field Post."]
-  ], "", "accounts-leaderboards-and-public-profiles", "Dispatches for you, newest first.") }}
+    ["Kept", "A notice is deleted after 30 days. Nobody can send more than 20 a day."],
+    ["Blocking", "Blocking someone deletes everything between you in the inbox."]
+  ], "", "accounts-leaderboards-and-public-profiles", "Notices for you, newest first.") }}
 </div>

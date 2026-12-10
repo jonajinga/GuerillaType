@@ -362,9 +362,9 @@ export function noticeText(n, titles, names) {
       /* A post on the board you follow, or that your message asked for,
          changed (release 48): one notice a post, the newest change. */
       const t = typeof d.title === "string" ? d.title : "A post";
-      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("The Assembly", day)];
-      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("The Assembly", day)];
-      return [`${t} has an update.`, sub("The Assembly", day)];
+      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("Feedback", day)];
+      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("Feedback", day)];
+      return [`${t} has an update.`, sub("Feedback", day)];
     }
     case "suggest": {
       const s = suggestion(n, names);
@@ -393,6 +393,10 @@ export function noticeText(n, titles, names) {
       /* The welcome dispatch (22 November 2026, social/welcome.js): its
          title here, its words below it (welcomeBody). */
       return [(n.welcome && n.welcome.title) || welcomeDispatch("").title, day];
+    case "letter":
+      /* A letter from the site (once a year): its own title, its words
+         below it (letterBody). */
+      return [typeof d.title === "string" && d.title ? d.title : "A letter", day];
     case "owner_friend":
       /* Friends with the owner (22 November 2026): drawn as the welcome
          is, its title here and its words below it. */
@@ -489,6 +493,7 @@ export function mountInbox() {
       what.append(sub);
     }
     if (n.kind === "welcome") what.append(welcomeBody(n.welcome || welcomeDispatch("")));
+    if (n.kind === "letter") what.append(letterBody(n.data || {}));
     if (n.kind === "owner_friend") what.append(welcomeBody(n.ownerFriend || ownerFriendDispatch(n.from || "")));
     /* Who sent it: a person's picture or letter (release 41b). A notice
        from the site, or from Someone, has no disc: an empty circle told
@@ -629,7 +634,7 @@ export function mountInbox() {
     }
     box.append(action("Delete", "delete", {
       iconName: "trash-2",
-      aria: "Delete this dispatch",
+      aria: "Delete this notice",
       onClick: async (ev) => {
         const b = ev.currentTarget;
         b.disabled = true;
@@ -660,6 +665,28 @@ export function mountInbox() {
      "friend" (none is sent since then) still draws Add friend, as
      social/add-friend.js does everywhere. Every word is text, never
      markup. */
+  /* A letter's words: the paragraphs, then one link, only when it goes
+     to a page on this site. Every word is text, never markup. */
+  function letterBody(d) {
+    const box = document.createElement("div");
+    box.className = "inbox__welcome";
+    for (const t of Array.isArray(d.body) ? d.body : []) {
+      if (typeof t !== "string") continue;
+      const p = document.createElement("p");
+      p.textContent = t;
+      box.append(p);
+    }
+    if (typeof d.href === "string" && /^\/(?![/\\])/.test(d.href) && typeof d.label === "string" && d.label) {
+      const p = document.createElement("p");
+      const a = document.createElement("a");
+      a.href = d.href;
+      a.textContent = d.label;
+      p.append(a);
+      box.append(p);
+    }
+    return box;
+  }
+
   function welcomeBody(w) {
     const box = document.createElement("div");
     box.className = "inbox__welcome";
@@ -774,7 +801,7 @@ export function mountInbox() {
     body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
     body.append(action("Delete", "delete", {
       iconName: "trash-2",
-      aria: "Delete this dispatch",
+      aria: "Delete this notice",
       onClick: () => {
         const saved = updateActive((p) => markGone(p, r.week));
         if (!saved) { say("Not deleted: this browser has no room left to save it."); return; }
@@ -969,7 +996,7 @@ export function mountInbox() {
       list.removeAttribute("aria-busy");
       showSwitches(false);
       const m = await loadApi();
-      say(m.notReady(e) ? "The Field Post is not ready yet. Try again later." : m.inboxErrorText(e));
+      say(m.notReady(e) ? "The inbox is not ready yet. Try again later." : m.inboxErrorText(e));
       return;
     }
     if (mine !== seq) return;

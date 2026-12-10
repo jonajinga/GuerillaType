@@ -373,3 +373,33 @@ Each follows the plan's reasoning; the owner may overrule any of them.
 8. **Signed in or out, as on the Trading Post's page.** In the town the panel's signed-in part is shown from the account in this browser, without loading the account page's code; signed out, the one Sign in row shows.
 9. **Both places always open at their door, and are indoors,** taking the theme's colors, as the hall and Central do.
 10. **/you/cache/ and /you/trading-post/ are unchanged,** and their gates pass on them. They redirect one release after this one ships (section 8), when the owner says so.
+
+## Quarters on a phone (release 396)
+
+The owner's report on a phone, December 10, 2026, with screenshots of the Trapper's hut: "There is entirely too much text and menu items here, I don't need it to provide detailed instructions to the user, that's for the guide and i modal. i modal goes in the ... menu. No need to show the controls or on screen descriptions of what the guerilla is doing. Reduce buttons to buttons only no text. No need to show the step it is on. Also the quarters goes from 2d then 3d it shouldn't show the 2d at all. Overall the controls for picking up and putting down seem a bit janky."
+
+### Decided
+
+1. **Nothing written over the stage.** The room's help line, the step, the coins and the caption are gone from view. The keys stay the room's description for a screen reader (`#qworld-help`, visually hidden), the step is said to a screen reader alone, and what the gorilla is beside or doing is said in the live regions as before. The coins are the Supply Depot's.
+2. **The controls are in How quarters work, in More, and in the guide.** The separate help button is gone. The window gained Arranging, and Keys, which names walking too, and its other rows were cut: 300 words where it was 315, and no taller. It is two presses now, More and then its row, as the owner asked; calm's one raised figure is that window's depth, from 1 to 2, within the standard's two levels.
+3. **Icons alone.** Leave (chevron-left, the site's way back; log-out read as signing out), Step outside (door-open), More, Turn, Set down and Put back, and on the town's pages Leave, Places and More: 44 px, each with an aria-label and a tooltip of the same name. The town's touch action button keeps its words, since they name what it opens ("Open Head").
+4. **The town shows no name.** The green, the Depot's hall and Central each look like nowhere else, and the page's heading and title name the place for a screen reader, so the name over the stage was the same words a second time.
+5. **No flat picture first.** The outside drew today's flat drawing first and swapped in the new drawing once its code arrived, on a first visit and each time you stepped out. A step the new drawing has now shows a placeholder of the drawing's size in the sky's colors, with no spots, until the drawing is ready. The eight kinds and the styles that have no new outside yet still show their flat outside, which is their only drawing; the room inside was never flat.
+6. **Arrange still turns picking up on.** A tap on a thing with Arrange off says its name and walks the gorilla there, as before; with Arrange on, a tap holds it. Asked of the owner below.
+
+### Rough edges found, and fixed
+
+Found by driving the room with Playwright on the build of December 10, 2026: a touch screen at 390 by 844 (taps, and finger drags sent as touch events) and a mouse at 1440 by 900 (clicks, drags, sweeps across the room and off it, the wheel), sampling on every animation frame whether the thing held was drawn and whether the page scrolled.
+
+1. **A held thing could not be dragged by a finger.** With a thing held, laying a finger on the room set it down at once where the finger landed. Now a press while holding starts a move: the thing follows the finger, and it is set down where the finger lifts.
+2. **A thing jumped when it was picked up.** A tap or a click on a thing moved it at once to the gorilla's side, 110 px for the stove and 90 px for the mug on a phone, as if carried by the gorilla. Now a thing picked up by a press stays where it stood, drawn in the same place, until the pointer moves it; E still lifts the thing beside the gorilla into its hands.
+3. **A tap off the floor set the thing down.** A tap on a wall or the sky, while holding, set the thing down where it last was. Now it does nothing.
+4. **A drag let go where a thing does not fit sent it back.** It was put back across the room, where it came from. Now it stays held where it was let go, its squares red, and the room says why; a tap where it fits, or Set down there, places it, and Put back returns it.
+5. **Every pointer move laid the room out again,** dozens of times a second, though the thing moves a square at a time. Now only when the square under the pointer changes. A cancelled touch (the browser taking the gesture), not seen in the runs, now keeps the thing held rather than leaving a drag open.
+6. **The words over the room covered a third of a phone's screen** while holding (the help line, the three worded buttons and the caption, in the owner's screenshots). Gone, as above.
+7. **A thing vanishing while held,** reported earlier, was not reproduced: over about 200 frames for each of the stove, the mug, the shelf and the cat, held and swept across the room, the walls and off the canvas, and a stove dragged by a finger, it was drawn on every frame, and the page never scrolled. `check-quarters-arrange`, Quiet, now checks every frame of a held move by touch and by mouse.
+
+### Left, and questions for the owner
+
+- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Drawing it between squares means the scene drawing a thing off the grid, with the ghost snapped below it: a change for a release of its own. Recommended next.
+- **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove.
