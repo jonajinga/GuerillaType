@@ -56,7 +56,7 @@ function sphereDirs(nLat, nLon) {
   }
   return out;
 }
-const DIRS = sphereDirs(10, 20);
+const DIRS = sphereDirs(10, 20), FINE = sphereDirs(24, 48);
 /* an ellipsoid at c with radii r; keep(dir) chooses part of it (a dome) */
 function ell(c, r, o = {}) {
   const pts = [];
@@ -115,6 +115,19 @@ const G_W = 210, G_H = 186, G_C = [254, 278];
    the right is its mirror unless the pose gives it. ---- */
 /* the head, as big against the body as the mark's: a crown peaked toward the back, a broad jaw, the face in front */
 const HEAD = { cr: [0.24, 0.24, 0.23], crownAt: [-0.08, 0, 0.14], crown: [0.16, 0.15, 0.17], jawAt: [0.1, 0, -0.1], jaw: [0.19, 0.21, 0.15], faceAt: [0.12, 0, -0.07], face: [0.18, 0.2, 0.17], bandZ: 0.045 };
+/* the face, after the mark's: where the muzzle stands and how big it is (the body's frame, from the head's middle), and its
+   features as seen straight on, (u, v) = (to the side, up) as slopes from the face's middle */
+const FACE = {
+  tip: 26, turn: 18, bandLift: 0.09,
+  skullAt: [0.03, 0, -0.13], skull: [0.25, 0.22, 0.2],
+  muzzleAt: [0.12, 0, -0.14], muzzle: [0.21, 0.215, 0.17], muzzleBack: 0.1, muzzleTop: 0.6, muzzleRound: 0.55,
+  brow: [[-0.62, 0.44], [-0.46, 0.6], [-0.2, 0.6], [0, 0.5], [0.2, 0.6], [0.46, 0.6], [0.62, 0.44]], browW: 0.034,
+  eye: [0.29, 0.33], eyeShape: [[-0.2, -0.04], [-0.06, 0.1], [0.12, 0.13], [0.25, 0.06], [0.14, -0.06], [-0.04, -0.09]], iris: [0.02, 0.01, 0.075],
+  nostril: [0.19, 0.2, 0.14, 0.09, -0.35],
+  bridge: [[-0.07, 0.62], [0.07, 0.62], [0.1, 0.22], [0, 0.08], [-0.1, 0.22]],
+  smile: [[-0.9, 0.1], [-0.8, -0.16], [-0.45, -0.36], [0, -0.44], [0.45, -0.36], [0.8, -0.16], [0.9, 0.1]], smileW: 0.042,
+  lip: [[-0.2, -0.72], [0, -0.77], [0.2, -0.72]], lipW: 0.022,
+};
 export const ISO_POSES = {
   /* on all fours, as the mark stands: knuckles and feet on the ground */
   idle: {
@@ -190,9 +203,10 @@ function formsOf(pose, facing) {
   /* the head: the mark's crown, peaked toward the back, over a broad jaw; level whatever the body does */
   const h = P.head;
   const head = { id: "head", fill: "ink", slit: true, pieces: [[...ell(h, HEAD.cr), ...ell(add(h, HEAD.crownAt), HEAD.crown), ...ell(add(h, HEAD.jawAt), HEAD.jaw)]], decals: [] };
-  /* the bandana: a band about the brow, a little lower at the front, knotted behind */
+  /* the bandana: a band about the head, knotted behind; high on the forehead at the front, as the mark wears it, so the brow
+     and the eyes show under it */
   const bandAt = (ph, dz) => {
-    const z = HEAD.bandZ + dz - 0.03 * Math.cos(ph);
+    const z = HEAD.bandZ + dz - 0.03 * Math.cos(ph) + FACE.bandLift * ((1 + Math.cos(ph)) / 2) ** 2;
     const k = Math.sqrt(Math.max(0.05, 1 - (z / HEAD.cr[2]) ** 2)) * 1.05;
     return add(h, [Math.cos(ph) * HEAD.cr[0] * k, Math.sin(ph) * HEAD.cr[1] * k, z]);
   };
@@ -200,20 +214,41 @@ function formsOf(pose, facing) {
   forms.push(head);
   const knot = add(h, [-HEAD.cr[0] * 0.9, 0, HEAD.bandZ + 0.05]);
   forms.push({ id: "tails", fill: "band", slit: false, pieces: [sph(knot, 0.045), cap(knot, add(knot, [-0.2, 0.07, 0.06]), 0.04, 0.016), cap(knot, add(knot, [-0.17, -0.05, -0.08]), 0.036, 0.014)], decals: [] });
-  /* the face, in paper, with its features in ink: only toward the viewer */
+  /* the face, only toward the viewer: the mark's face (src/assets/img/mark/mark.svg, the group "face") carried onto the
+     head. As in the mark the head stays ink, and the paper is the broad muzzle that stands out from it, the brow's arch and
+     the two eyes; the ink on them is the iris in each eye, the nose's bridge, the two wide nostrils, the long smile that
+     turns up at each cheek, and the lip under it. The mark is drawn three-quarter, and each heading here is three-quarter
+     too, so the face is built straight on and the view turns it as the mark is turned. */
   if (FACING_FRONT.has(facing)) {
-    const mc = add(h, HEAD.faceAt), mr = HEAD.face;
-    const onMask = (d) => { const q = norm(d), p = add(mc, [q[0] * mr[0], q[1] * mr[1], q[2] * mr[2]]); return { p, n: norm([q[0] / mr[0], q[1] / mr[1], q[2] / mr[2]]) }; };
-    const mask = { id: "face", fill: "paper", slit: false, pieces: [ell(mc, mr, { keep: (d) => d[0] > 0.12 && d[2] < 0.6 })], decals: [] };
-    /* the brow, a heavy ridge of ink across the top of the face */
-    const brow = [-0.62, -0.3, 0, 0.3, 0.62].map((y) => onMask([0.75, y, 0.6 - 0.2 * Math.abs(y)]));
-    mask.decals.push({ kind: "line", pts: brow.map((b) => add(b.p, mul(b.n, 0.004))), n: [1, 0, 0.3], stroke: "ink", w: 0.06 });
-    for (const y of [-0.38, 0.38]) { const e = onMask([0.8, y, 0.33]); mask.decals.push({ kind: "dot", c: e.p, n: e.n, r: 0.032, fill: "ink" }); }
-    /* the nose: two nostrils joined, and the grin */
-    for (const y of [-0.12, 0.12]) { const e = onMask([1, y, 0.02]); mask.decals.push({ kind: "dot", c: e.p, n: e.n, r: 0.03, fill: "ink" }); }
-    const grin = [-0.55, -0.3, 0, 0.3, 0.55].map((y) => onMask([0.85, y, -0.32 - 0.22 * (1 - Math.abs(y) / 0.55)]).p);
-    mask.decals.push({ kind: "line", pts: grin, n: [1, 0, -0.2], stroke: "ink", w: 0.03 });
-    forms.push(mask);
+    /* a point of a face surface (an ellipsoid at c, radii r, tipped up with the face) seen from straight before the face at
+       (u to the gorilla's left, v up) */
+    const yaw = ((facing === "front" ? 1 : -1) * FACE.turn * Math.PI) / 180, yc = Math.cos(yaw), ys = Math.sin(yaw);
+    const tip = (p, c) => { const q = pitchAbout(p, FACE.tip, c), dx = q[0] - c[0], dy = q[1] - c[1]; return [c[0] + dx * yc - dy * ys, c[1] + dx * ys + dy * yc, q[2]]; };
+    const onto = (c, r) => (u, v, lift = 0.004) => { const q = norm([1, u, v]), n = norm([q[0] / r[0], q[1] / r[1], q[2] / r[2]]); return { p: tip(add(add(c, [q[0] * r[0], q[1] * r[1], q[2] * r[2]]), mul(n, lift)), c), n: tip(n, [0, 0, 0]) }; };
+    const mzAt = add(h, FACE.muzzleAt), skAt = add(h, FACE.skullAt), onMuzzle = onto(mzAt, FACE.muzzle), onSkull = onto(skAt, FACE.skull);
+    const shape = (on, pts, fill, at = pts[0]) => ({ kind: "poly", n: on(at[0], at[1]).n, fill, pts: pts.map(([u, v]) => on(u, v).p) });
+    const oval = (on, [u, v], [ru, rv], tilt, fill) => { const c = Math.cos(tilt), s = Math.sin(tilt), pts = []; for (let k = 0; k < 16; k++) { const a = (2 * Math.PI * k) / 16, x = Math.cos(a) * ru, y = Math.sin(a) * rv; pts.push([u + x * c - y * s, v + x * s + y * c]); } return { ...shape(on, pts, fill), n: on(u, v).n }; };
+    /* round a run of points: each corner cut twice */
+    const soft = (pts, closed) => { let o = pts; for (let k = 0; k < 2; k++) { const r = closed ? [] : [o[0]]; for (let i = 0; i < o.length - (closed ? 0 : 1); i++) { const a = o[i], b = o[(i + 1) % o.length]; r.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } if (!closed) r.push(o[o.length - 1]); o = r; } return o; };
+    const stroke = (on, pts, w, ink) => ({ kind: "line", pts: soft(pts, false).map(([u, v]) => on(u, v).p), n: on(0, pts[0][1]).n, stroke: ink, w });
+    const face = { id: "face", over: "head", fill: "paper", slit: false, pieces: [ell(mzAt, FACE.muzzle, { dirs: FINE, keep: (d) => d[0] > FACE.muzzleBack && d[2] < FACE.muzzleTop - FACE.muzzleRound * d[1] * d[1] }).map((q) => tip(q, mzAt))], decals: [] };
+    const D = face.decals;
+    /* the brow: one arch of paper over both eyes, low in the middle, as the mark's */
+    D.push(stroke(onSkull, FACE.brow, FACE.browW, "paper"));
+    for (const side of [1, -1]) {
+      /* an eye: an almond of paper, its outer corner raised, and the iris in it */
+      const [eu, ev] = FACE.eye;
+      D.push(shape(onSkull, soft(FACE.eyeShape, true).map(([x, y]) => [side * (eu + x), ev + y]), "paper", [side * eu, ev]));
+      D.push(oval(onSkull, [side * (eu + FACE.iris[0]), ev + FACE.iris[1]], [FACE.iris[2], FACE.iris[2]], 0, "ink"));
+      /* a nostril: a wide oval, tilted down toward the middle */
+      D.push(oval(onMuzzle, [side * FACE.nostril[0], FACE.nostril[1]], [FACE.nostril[2], FACE.nostril[3]], side * FACE.nostril[4], "ink"));
+    }
+    /* the nose's bridge, from between the eyes down between the nostrils */
+    D.push(shape(onMuzzle, FACE.bridge, "ink", [0, FACE.nostril[1]]));
+    /* the smile, the widest line of the face, and the lip under it */
+    D.push(stroke(onMuzzle, FACE.smile, FACE.smileW, "ink"));
+    D.push(stroke(onMuzzle, FACE.lip, FACE.lipW, "ink"));
+    forms.push(face);
   }
   return forms;
 }
@@ -270,6 +305,8 @@ function orderForms(fs) {
     for (const [key, d] of maps[i]) { const e = maps[j].get(key); if (e === undefined) continue; if (d > e + 0.004) a++; else if (e > d + 0.004) b++; }
     if (a > b) before[i].add(j); else if (b > a) before[j].add(i); // before[i] holds those drawn before i
   }
+  /* a form that lies on another (the face on the head) is always drawn after it */
+  for (let i = 0; i < n; i++) if (fs[i].over) { const j = fs.findIndex((f) => f.id === fs[i].over); if (j >= 0) { before[i].add(j); before[j].delete(i); } }
   const mean = fs.map((f) => { let s = 0, c = 0; for (const p of f.w) for (const w of p) { s += depth(w); c++; } return s / c; });
   const done = new Array(n).fill(false), out = [];
   while (out.length < n) {

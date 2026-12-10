@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 399: The gorilla has the logo's face (2026-12-10)
+
+The owner, December 10, 2026: "I like the new gorilla but it's face doesn't look anything like the site logos face." The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- Before: the walking gorilla (`art/avatars/body-iso.mjs`, baked into `gorilla.json`) wore a dome of paper over its whole face, with a bar of ink for the brow, two dots for eyes, two for nostrils and a thin grin. The mark's face is the other way round: the head stays ink, and the paper is the muzzle, the brow's arch and the eyes.
+- Now the face is the mark's group "face" carried onto the head: a broad paper muzzle that stands out from the jaw, one paper arch for the brow, low in the middle, two paper almond eyes with an ink iris each, the nose's bridge, two wide tilted nostrils, the long smile turned up at each cheek, and the lip under it. All of it is in `FACE` at the top of the file. The face is tipped up 26 degrees and turned 18 degrees toward the viewer, since the room is seen from above and each heading is three-quarter, as the mark is.
+- The bandana rises 0.09 of a unit at the front (nothing at the back, a quarter of that at the sides), so the brow and eyes show under it, as on the mark. The knot, the tails, the body, the poses and the walk are as they were. Ink and paper follow the theme; only the bandana keeps its color.
+- A form may now name the form it lies on (`over`), and is always drawn after it: the face on the head.
+- The pictures: 197 KB for all twenty before the pack, where they were 180 KB; the largest is 11.9 KB against a limit of 24 KB. `art/avatars/iso-check.mjs` passes unchanged, 156 of 156.
+
 ## Release 388: Your picture arrives with the page (2026-12-10)
 
 The owner's phone, December 10, 2026, accounts build, signed in: on You, the picture and the ribbon rack painted after the rest of the head. The release number is a placeholder; the coordinating session renumbers it at ship.
