@@ -216,3 +216,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Release 380 (task/train-380 at a7037eebc) waits on the ribbons session. It rebuilt the header-gate fix on the train's tip (local 7980b44a5, also fixing a crash in its own bottom-bar edit) and is running bottom-bar, keyboard-paths, quiet-header, picture-menu, header-panels, guide and calm in both builds. It pushes to task/train-380 when they pass; then I rerun 380's gates and the main-gates set and ship.
 - The menu session waits for the owner's five answers on its contents board.
 - Origins is held for a complete source.
+
+### 10:50 UTC, December 10
+
+- 380 is live (1392489d7): Ask the guide in the header, Today's list and the guide page fixes.
+- 381 (the You line as marks; the card's picture opens Everything in You) is merged on 380 as task/train-381 and in its gates.
+- 382 is building in a cloud session (session_019d7yQyjhT629KLjn8dQAX1): the cursor clipped at index 0, and the home page that sometimes loads twice. Quarters takes 383.
+- The menu session is redrawing its boards on the owner's directions: menus ordered by use, References for Look up, quick choices (Time 15, 30, 60; Words 10, 25, 50), Compete on the phone bar in Play's place with games as its last group (the build without accounts keeps Play), one quiet sign-in invitation, and a redesign of Ranked runs and the leaderboards. Boards come to me before the owner.
