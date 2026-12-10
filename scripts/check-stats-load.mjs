@@ -289,6 +289,7 @@ console.log("\nD. /stats/ as a page whose module fails twice");
   chk(!!v && /^Stats did not load, because part of it did not arrive\. Check your connection, then Try again$/.test(v.text) && v.button, "a line says so, with a button that loads it again", JSON.stringify(v));
   await Promise.all([q.waitForLoadState("domcontentloaded"), q.click("[data-stats-failed] button")]);
   await q.waitForFunction(() => document.getElementById("level") && document.getElementById("level").dataset.state === "ready", null, { timeout: 30000 }).catch(() => {});
+  await waitWhole(q);
   const w = await look(q);
   chk(whole(w, runs + 1), "and the button brings Stats back", JSON.stringify(w));
   await c.close();

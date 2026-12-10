@@ -186,10 +186,25 @@ function viewOf(sel) {
   const host = typeof sel === "string" ? document.querySelector(sel) : sel;
   return host && host.closest ? host.closest("[data-stats-view]") : null;
 }
+/* A part of the report shown that starts a screen or more below the top
+   waits too: it is drawn just after, while idle, and being below the
+   screen it moves nothing a person sees. Measured before anything is
+   drawn, when the report is at its shortest, so a part counted below
+   stays below. */
+function belowScreen(sel) {
+  const host = typeof sel === "string" ? document.querySelector(sel) : sel;
+  const box = host && host.closest ? host.closest(".stats-section, .stats-category") || host : null;
+  if (!box || typeof innerHeight !== "number" || document.querySelector("dialog[open] [data-stats]")) return false;
+  /* An address that names a part, not a whole report, goes to it. */
+  let named = null;
+  try { named = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null; } catch {}
+  if (location.hash.length > 1 && !(named && named.matches("[data-stats-view]"))) return false;
+  return box.getBoundingClientRect().top > innerHeight * 1.25 && scrollY === 0;
+}
 function part(sel, fn, { now = false } = {}) {
   if (waiting && !now) {
     const v = viewOf(sel);
-    if (v && v.hasAttribute("data-off")) { waiting.push({ view: v, run: () => drawPart(sel, fn) }); return; }
+    if (v && (v.hasAttribute("data-off") || belowScreen(sel))) { waiting.push({ view: v, run: () => drawPart(sel, fn) }); return; }
   }
   drawPart(sel, fn);
 }
