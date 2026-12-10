@@ -4,7 +4,7 @@ The [home page](/) and the [practice page](/practice/) hold the same test. The m
 
 Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sits Restart (on a phone, once you start typing). Sound is in your picture's menu at the top right: a small window that turns every sound on or off and sets the key sound and the background sound.
 
-**Settings** is in You's menu, or the Menu on a phone, and opens over the test, leaving it as it was. Search is beside You (in the Menu on a phone), and the Dead Drop is at the foot of every page. The Field Manual and the Dead Drop are also in the phone's Menu.{% if site.accounts.enabled %} **Suggest to a friend** is on the results card, in its More.{% endif %}
+**Settings** is in You's menu, or the Menu on a phone, and opens over the test, leaving it as it was. Search is beside You (in the Menu on a phone), and the contact form is at the foot of every page. The guide and the contact form are also in the phone's Menu.{% if site.accounts.enabled %} **Suggest to a friend** is on the results card, in its More.{% endif %}
 
 The address follows your choice, the word list, punctuation and numbers included, so a test can be bookmarked or sent to someone and opens the same. The rules never go in the address. An address opens its test without changing your own choices; choose a list or switch punctuation or numbers in Options to keep that choice. Your last mode and length are kept for your next visit.
 

@@ -18,11 +18,18 @@
    withSwap). Cancel and Escape give focus back to the row.
 
    Release 270 (M2): the week's operation and its dispatch, and the
-   season's mission with its badge and the badges earned. */
+   season's mission with its badge and the badges earned.
+
+   Release 391 (the owner, December 10, 2026: "the missions page loads
+   slowly and shifts a lot"): each drawing is kept on this device
+   (gt:missions-paint), and the page's inline script puts it in before
+   the first paint when it is still today's (src/you-missions.njk).
+   A drawing changes only the parts that differ, and the swap's code
+   (engine/depot.js and its catalogs) loads only when a swap is asked. */
 
 import { getActive, updateActive } from "../profiles.js";
 import { missionsNow, DAY_NAMES, USUAL_MIN, GAMES } from "../engine/missions.js";
-import { withSwap } from "../engine/depot.js";
+import { localDayIso } from "../util/format.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -89,6 +96,32 @@ function swapButton(m) {
 }
 const SWAPPED = "Swapped for the second mission.";
 
+/* Writes only what differs, so a drawing the same as the one kept on
+   the device (or the last one) changes nothing on the page. */
+const tpl = document.createElement("template");
+function put(el, html) {
+  /* Set against the browser's own writing of the same markup. */
+  tpl.innerHTML = html;
+  if (el.innerHTML !== tpl.innerHTML) el.innerHTML = html;
+}
+function say(el, text) { if (el.textContent !== text) el.textContent = text; }
+
+/* The drawing, kept for the next visit's first paint (read by the
+   inline script in src/you-missions.njk, which checks the same day,
+   profile, sign-in, unit and build). Only the parts this file writes are
+   kept, in the page's order: each one's class, hidden and data-met, and
+   its markup when no other such part is inside it. Only on the page
+   itself. */
+const SLOTS = "[data-missions-state],[data-missions-tasks],[data-missions-swapbtn],[data-missions-marks],[data-missions-campaign],[data-missions-op],[data-missions-dispatch],[data-missions-note],[data-missions-season],[data-missions-season-tip],[data-missions-badge],[data-missions-season-note],[data-missions-won],[data-missions-badges]";
+function keep() {
+  if (!root.matches("main [data-missions]")) return;
+  try {
+    const s = [...root.querySelectorAll(SLOTS)].map((el) => [el.className, el.hidden ? 1 : 0, el.hasAttribute("data-met") ? 1 : 0, el.querySelector(SLOTS) ? null : el.innerHTML]);
+    const who = [localStorage.getItem("tt:active-profile") || "", document.documentElement.hasAttribute("data-signed-in") ? 1 : 0, window.__gtUnit || "wpm"].join("|");
+    localStorage.setItem("gt:missions-paint", JSON.stringify({ v: 1, ver: window.__cssVersion || "", day: localDayIso(new Date()), who, s }));
+  } catch { /* storage full or off: the next visit waits for the drawing */ }
+}
+
 function paint() {
   others = {};
   const p = getActive();
@@ -109,37 +142,37 @@ function paint() {
      which any one task completes. */
   const rest = (x, when) => (x.all ? "" : `Do one of these ${when}.`);
   const st = q("[data-missions-state]");
-  st.textContent = d.done ? "Done for today." : rest(d, "today");
+  say(st, d.done ? "Done for today." : rest(d, "today"));
   st.toggleAttribute("data-met", d.done);
   /* Done is said by the checks; the words are for a screen reader. */
   st.classList.toggle("visually-hidden", d.done);
   st.hidden = !st.textContent;
-  q('[data-missions-tasks="daily"]').innerHTML = rows(d, speed, true);
-  q('[data-missions-swapbtn="daily"]').innerHTML = swapButton(d) + (d.swapped ? `<span class="visually-hidden">${SWAPPED}</span>` : "");
+  put(q('[data-missions-tasks="daily"]'), rows(d, speed, true));
+  put(q('[data-missions-swapbtn="daily"]'), swapButton(d) + (d.swapped ? `<span class="visually-hidden">${SWAPPED}</span>` : ""));
 
   /* The campaign. */
   const c = m.campaign;
-  q("[data-missions-marks]").innerHTML = c.marks.map((mk, i) => {
+  put(q("[data-missions-marks]"), c.marks.map((mk, i) => {
     const state = mk.done ? "done" : mk.future ? "ahead" : mk.today ? "today" : "missed";
     const said = mk.done ? "done" : mk.future ? "still ahead" : mk.today ? "today, not done yet" : "not done";
     return `<li class="missions-mark" data-state="${state}"${mk.today ? ' aria-current="date"' : ""}>`
       + `<span class="missions-mark__dot" aria-hidden="true">${mk.done ? icon("check") : ""}</span>`
       + `<span class="missions-mark__day" aria-hidden="true">${SHORT[i]}</span>`
       + `<span class="visually-hidden">${DAY_NAMES[i]}: ${said}</span></li>`;
-  }).join("");
+  }).join(""));
   /* How a campaign is completed is the i box's to say (release 258). */
   const ct = q("[data-missions-campaign]");
   /* The marks say it; the count is said in full to a screen reader. */
-  ct.textContent = c.done ? "Complete: all seven days done." : c.count ? `${countWords(c.count, 7)} days done.` : "";
+  say(ct, c.done ? "Complete: all seven days done." : c.count ? `${countWords(c.count, 7)} days done.` : "");
   ct.classList.add("visually-hidden");
   ct.hidden = !ct.textContent;
 
   /* The week, the month and the year. */
   for (const k of ["weekly", "monthly", "annual"]) {
-    q(`[data-missions-tasks="${k}"]`).innerHTML = rows(m[k], speed, false);
-    q(`[data-missions-swapbtn="${k}"]`).innerHTML = swapButton(m[k]);
+    put(q(`[data-missions-tasks="${k}"]`), rows(m[k], speed, false));
+    put(q(`[data-missions-swapbtn="${k}"]`), swapButton(m[k]));
     const note = q(`[data-missions-note="${k}"]`);
-    note.textContent = [m[k].done ? `Done for ${KIND_DONE[k]}.` : rest(m[k], KIND_ENDS[k]), m[k].swapped ? SWAPPED : ""].filter(Boolean).join(" ");
+    say(note, [m[k].done ? `Done for ${KIND_DONE[k]}.` : rest(m[k], KIND_ENDS[k]), m[k].swapped ? SWAPPED : ""].filter(Boolean).join(" "));
     note.classList.toggle("visually-hidden", m[k].done || !rest(m[k], KIND_ENDS[k]));
     note.hidden = !note.textContent;
   }
@@ -150,8 +183,11 @@ function paint() {
 
   /* Campaigns completed, from the days the profile keeps. */
   const won = q("[data-missions-won]");
-  won.textContent = m.campaignsWon ? `Campaigns completed: ${m.campaignsWon.toLocaleString("en-US")}.` : "";
+  say(won, m.campaignsWon ? `Campaigns completed: ${m.campaignsWon.toLocaleString("en-US")}.` : "");
   won.hidden = !m.campaignsWon;
+
+  root.removeAttribute("data-missions-pending");
+  keep();
 }
 
 /* The week's operation (release 270; plans/missions.md, M2): its name
@@ -160,10 +196,10 @@ function paint() {
 function paintOperation(c) {
   const op = c.operation;
   const line = q("[data-missions-op]");
-  line.innerHTML = op ? `<strong>${htmlEscape(op.name)}</strong>. ${htmlEscape(op.shape)}` : "";
+  put(line, op ? `<strong>${htmlEscape(op.name)}</strong>. ${htmlEscape(op.shape)}` : "");
   line.hidden = !op;
   const dis = q("[data-missions-dispatch]");
-  dis.textContent = op && c.done ? `Dispatch: ${op.dispatch}` : "";
+  say(dis, op && c.done ? `Dispatch: ${op.dispatch}` : "");
   dis.hidden = !dis.textContent;
 }
 
@@ -176,23 +212,27 @@ function paintSeason(m, speed) {
   const s = m.season;
   sec.hidden = !s;
   if (s) {
-    q('[data-missions-tasks="season"]').innerHTML = rows(s, speed, false);
-    q("[data-missions-badge]").innerHTML = `${icon("award")}<span>${htmlEscape(s.badge)}</span>`;
+    put(q('[data-missions-tasks="season"]'), rows(s, speed, false));
+    put(q("[data-missions-badge]"), `${icon("award")}<span>${htmlEscape(s.badge)}</span>`);
     /* What the season earns is a tooltip beside its heading. */
     const note = s.done
       ? `Done for this season. The ${s.badge} badge is yours.`
       : `Earns the ${s.badge} badge, not coins, by ${SEASON_ENDS[Number(s.key.slice(-1)) - 1]}.`;
-    q("[data-missions-season-note]").textContent = note;
-    q("[data-missions-season-tip]").innerHTML = tipButton(note, "More about this season's mission");
+    say(q("[data-missions-season-note]"), note);
+    put(q("[data-missions-season-tip]"), tipButton(note, "More about this season's mission"));
   }
   const b = q("[data-missions-badges]");
-  b.textContent = m.badges && m.badges.length ? `Season badges: ${m.badges.map((x) => x.name.replace(/ season$/, "")).join(", ")}.` : "";
+  say(b, m.badges && m.badges.length ? `Season badges: ${m.badges.map((x) => x.name.replace(/ season$/, "")).join(", ")}.` : "");
   b.hidden = !b.textContent;
 }
 
 /* Swap: once, for this period, while its mission is not done. Focus
    goes to the mission's heading, since the row is gone. */
-function swap(kind) {
+const depot = () => import("../engine/depot.js");
+async function swap(kind) {
+  const at = root;
+  const { withSwap } = await depot();
+  if (at !== root || !at.isConnected) return;
   let made = false;
   updateActive((p) => {
     const dep = withSwap(p, kind, new Date());
@@ -214,6 +254,8 @@ function ask(kind) {
   document.getElementById("missions-swap-title").textContent = `Swap ${WHOSE[kind]} mission?`;
   document.getElementById("missions-swap-other").textContent = others[kind];
   document.getElementById("missions-swap-text").textContent = `A swap is final for ${PERIOD[kind]}. The reward stays the same.`;
+  /* The swap's code, asked for while the window is open. */
+  depot().catch(() => {});
   dlg.showModal();
   document.getElementById("missions-swap-go").focus();
 }
@@ -244,7 +286,9 @@ function start(el, opts, scope) {
   }
   let raf = 0;
   const again = () => { if (!raf) raf = scope.frame(() => { raf = 0; paint(); }); };
-  for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) scope.on(window, ev, again);
+  /* The kept drawing (keep) is no reason to draw again, so two open
+     Missions tabs never answer each other. */
+  for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) scope.on(window, ev, (e) => { if (!(e && e.key === "gt:missions-paint")) again(); });
   scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   /* Signing in or out shows a ranked task or its equal. */
   try { scope.observe(new MutationObserver(again)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-signed-in"] }); } catch {}

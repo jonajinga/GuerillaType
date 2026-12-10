@@ -215,7 +215,7 @@ if (!API) {
     await p.waitForFunction(() => !document.getElementById("contact-sent").hidden, null, { timeout: 8000 }).catch(() => {});
     const s = await sentState(p);
     chk(s.shown && s.formHidden && s.title === "Sent", "the page says Sent in place of the form", JSON.stringify(s));
-    chk(/Your message is M-4821\. My reply will appear beside it, under You, then Dispatches\./.test(s.ref), "with the reference and where the reply will be", s.ref);
+    chk(/Your message is M-4821\. My reply will appear beside it, under You, then Messages\./.test(s.ref), "with the reference and where the reply will be", s.ref);
     chk(s.open === `/you/messages/#${ID}` && s.copy && s.note, "Open the message, Copy private link, and that clearing the browser loses it", JSON.stringify(s));
     chk(s.kept.length === 1 && s.kept[0].id === ID && s.kept[0].key === KEY, "this browser keeps the message's key", JSON.stringify(s.kept));
 

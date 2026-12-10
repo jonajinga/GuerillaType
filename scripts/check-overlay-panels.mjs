@@ -312,7 +312,7 @@ console.log("\nC. links to a part open there, with focus there");
   const { ctx, p } = await open("/practice/");
   await p.click("#section-button-you");
   await p.waitForSelector("#picture-menu[open]");
-  await p.click('#picture-menu a.pm-row[href="/stats/#achievements-grid"]');
+  await p.click('#picture-menu a.pm-row[href="/stats/#achievements"]');
   await ready(p, "stats");
   await p.waitForTimeout(500);
   const s = await p.evaluate(() => {

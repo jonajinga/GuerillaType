@@ -624,7 +624,7 @@ async function openEb(id) {
     + `<p>A reference work of 1911: later knowledge has overtaken it in places.</p>`
     + `<p data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
     + `<p data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
-    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the Field Manual</a></p></div>`;
+    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the guide</a></p></div>`;
   document.body.appendChild(sheet);
   const foot = document.createElement("p");
   foot.className = "reader__source";
@@ -831,9 +831,9 @@ async function openRhyme(kind, id) {
 /* ── A myth, a recipe or a letter (release 281) ──
    Opened as a song is, by its address: ?myth=<id>, ?recipe=<id> or
    ?correspondence=<id>. Their own pages are the lists, so the way back
-   is the list. A myth is read a part at a time, as it is typed, with the
-   part either side one press away; a recipe shows its ingredients as a
-   list, then its method. */
+   is the list. A myth is read whole, as it is typed (release 392), with
+   the myth either side one press away; a recipe shows its ingredients as
+   a list, then its method. */
 async function openPd(kind, id) {
   const m = await import("../reader/pd-items.js");
   const info = m.PD_INFO[kind];
@@ -846,10 +846,24 @@ async function openPd(kind, id) {
     say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
     return;
   }
+  if (!got && kind === "myth") {
+    /* An old part of a myth (release 392, each myth whole): the whole
+       myth, open at the paragraph the part began with. */
+    const w = await import("../engine/myth-moved.js").then((x) => x.wholeAt(id)).catch(() => null);
+    if (w) {
+      q.set(kind, w.id);
+      q.set("p", String(w.para));
+      try { history.replaceState(history.state, "", `/read/?${q}`); } catch {}
+      return openPd(kind, w.id);
+    }
+  }
   if (!got) {
     say(`There is no ${info.one} at this address. Choose one from the <a href="${info.list}">${info.listName}</a>.`);
     return;
   }
+  /* What was kept against a myth's old parts moves to the whole myth
+     before its place is read (engine/myth-moved.js). */
+  if (kind === "myth") await import("../engine/myth-moved.js").then((x) => x.moveMythParts()).catch(() => 0);
   const doc = itemDoc(kind, got.item, got.target);
   document.title = `${got.item.title} (reader) | ${SITE}`;
   const para = whole(q.get("p"));

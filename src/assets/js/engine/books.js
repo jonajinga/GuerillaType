@@ -131,7 +131,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     const at = bankedAt(dep.banked[e.id]);
     if (e.kind === "achievement") {
       const id = e.id.slice(4);
-      push({ key: e.id, kind: "achievement", at, coins: e.coins, what: `Achievement: ${names[id] || id.replace(/-/g, " ")}`, href: "/stats/#achievements-grid" });
+      push({ key: e.id, kind: "achievement", at, coins: e.coins, what: `Achievement: ${names[id] || id.replace(/-/g, " ")}`, href: "/stats/#achievements" });
     } else if (e.kind === "service") {
       const s = parseServiceId(e.id);
       const end = s ? Math.min(weekStart(s.week) + 7 * DAY - 1, +now) : +now;

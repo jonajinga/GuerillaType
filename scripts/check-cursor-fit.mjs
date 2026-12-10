@@ -29,7 +29,9 @@
    cursor's height options keep their meaning (a capital's height resting
    on the baseline, the whole line). Last, in both themes, every shape
    Settings offers, standing on the first letter before a key is pressed,
-   lies inside what the words box and its ancestors let show.
+   lies inside what the words box and its ancestors let show, and on a
+   Pixel 7 and an iPhone 14 as Playwright describes them, the left edge of
+   every shape that has ink there is painted, compared on the screen.
 
    A family from fonts.bunny.net that the machine cannot reach is drawn
    in the fallback stack, and is measured as drawn; the count of faces
@@ -265,7 +267,8 @@ for (const id of ["jetbrains-mono", "inter"].filter((x) => fonts.some((f) => f.i
    ancestor lets show: an ancestor that clips an axis (overflow other than
    visible) bounds the cursor on that axis, and a mask bounds it where the
    mask is clipped to the box (any mask-clip but no-clip) or not tiled
-   along that axis. */
+   along that axis. A mask counts as a clip on both axes whatever its
+   mask-clip says, since Safari ignores no-clip. */
 console.log("D. The cursor at the first letter is seen whole, every shape");
 const SHAPES = CURSOR_SHAPES.filter((s) => s !== "none");
 const SEEN = async (shapes) => {
@@ -277,10 +280,12 @@ const SEEN = async (shapes) => {
     for (let a = el.parentElement; a; a = a.parentElement) {
       const cs = getComputedStyle(a), q = a.getBoundingClientRect();
       const mask = (cs.maskImage || cs.webkitMaskImage || "none") !== "none";
-      const noClip = /no-clip/.test(cs.maskClip || cs.webkitMaskClip || "");
-      const rep = cs.maskRepeat || cs.webkitMaskRepeat || "repeat";
-      const x = cs.overflowX !== "visible" || (mask && (!noClip || /^(repeat-y|no-repeat)/.test(rep)));
-      const y = cs.overflowY !== "visible" || (mask && (!noClip || /^(repeat-x|no-repeat)/.test(rep)));
+      /* A mask clips to its box on both axes in every browser that
+         ignores mask-clip:no-clip, Safari among them, and so every
+         browser on an iPhone (release 383 relied on no-clip, and the
+         owner's iPhone still cut the cursor): count it as a clip. */
+      const x = cs.overflowX !== "visible" || mask;
+      const y = cs.overflowY !== "visible" || mask;
       if (x && a !== document.documentElement && a !== document.body) { b.left = Math.max(b.left, q.left); b.right = Math.min(b.right, q.right); }
       if (y && a !== document.documentElement && a !== document.body) { b.top = Math.max(b.top, q.top); b.bottom = Math.min(b.bottom, q.bottom); }
     }
@@ -323,6 +328,50 @@ for (const theme of ["dark", "light"]) {
       }
     }
     chk(!bad.length, `D. ${theme}, ${width}px: every cursor shape (${SHAPES.length}) at the first letter lies inside what its box lets show`, bad.slice(0, 4).join("; "));
+    await ctx.close();
+  }
+}
+
+/* E. On a phone, as painted (the owner's report of December 10, 2026,
+   after release 383: still cut on a phone). Each phone as Playwright
+   describes it (its size, scale, touch), the home page, both themes, and
+   every shape with ink on its left edge: the strip of the screen under
+   the cursor's first two pixels is captured with the cursor drawn and
+   again with it hidden, and the two must differ, which they cannot if
+   anything cut that edge away. Blinking is held still for it. */
+console.log("E. On a phone, the cursor's left edge is painted at the first letter");
+const { devices } = await import("playwright");
+const INKED = ["line", "thin", "thick", "ibeam", "double", "block", "half", "outline", "box", "bracket", "underline"];
+for (const name of ["Pixel 7", "iPhone 14"]) {
+  for (const theme of ["light", "dark"]) {
+    const ctx = await browser.newContext({ ...devices[name], serviceWorkers: "block" });
+    await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); } catch {} }, theme);
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => chk(false, "no uncaught error on the page", e.message));
+    await p.goto(BASE + "/");
+    await p.waitForSelector('#tt-stage[data-state="ready"]');
+    await p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.renderer && document.fonts.status === "loaded");
+    await p.waitForTimeout(300);
+    const bad = [];
+    for (const s of INKED) {
+      const box = await p.evaluate(async (s) => {
+        window.__tt.renderer.setCaretStyle(s);
+        const c = document.querySelector("#tt-text .tt-caret:not(.tt-caret--trail)");
+        c.style.animation = "none"; c.style.opacity = "1"; c.style.visibility = "visible";
+        await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)));
+        const r = c.getBoundingClientRect();
+        return { x: r.left, y: r.top, w: r.width, h: r.height, cursor: window.__tt.cursor || 0 };
+      }, s);
+      if (box.cursor !== 0) { bad.push(`the cursor was at ${box.cursor}`); break; }
+      const clip = { x: Math.max(0, box.x), y: Math.max(0, box.y), width: Math.min(2, box.w), height: Math.max(1, box.h) };
+      const shown = await p.screenshot({ clip });
+      await p.evaluate(() => { document.querySelector("#tt-text .tt-caret:not(.tt-caret--trail)").style.visibility = "hidden"; });
+      await p.evaluate(() => new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q))));
+      const hidden = await p.screenshot({ clip });
+      await p.evaluate(() => { const c = document.querySelector("#tt-text .tt-caret:not(.tt-caret--trail)"); c.style.visibility = ""; c.style.animation = ""; c.style.opacity = ""; });
+      if (shown.equals(hidden)) bad.push(`${s}: nothing painted at its left edge (x ${box.x.toFixed(1)})`);
+    }
+    chk(!bad.length, `E. ${name}, ${theme}: every shape with a left edge paints it at the first letter (${INKED.length} shapes)`, bad.slice(0, 5).join("; "));
     await ctx.close();
   }
 }

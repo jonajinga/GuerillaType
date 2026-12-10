@@ -392,7 +392,7 @@ if (form) {
     form.hidden = true;
     title.textContent = "Sent";
     document.getElementById("contact-sent-ref").textContent =
-      `Your message is ${out.ref}. My reply will appear beside it, under You, then Dispatches.${published}`;
+      `Your message is ${out.ref}. My reply will appear beside it, under You, then Messages.${published}`;
     document.getElementById("contact-sent-open").href = `/you/messages/#${encodeURIComponent(out.id)}`;
     note.hidden = copy.hidden = !out.key;
     copy.onclick = async () => {

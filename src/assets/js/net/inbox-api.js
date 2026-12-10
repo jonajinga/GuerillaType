@@ -85,13 +85,13 @@ export function inboxErrorText(err) {
     case "daily_limit": return "You can send 20 a day. Try again tomorrow.";
     case "suggest_limit": return "You have sent all 5 suggestions for today. You can send more tomorrow.";
     case "no_average": return "A handicap duel needs your average. Type a few tests first.";
-    case "accept_first": return "Accept the handicap first, in your Field Post.";
+    case "accept_first": return "Accept the handicap first, in your inbox.";
     case "answered": return "You have already answered this one.";
     case "not_over": return "Finish this duel first.";
     case "open": return "You already have a duel open with them.";
     case "off": return "They have duels turned off.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
-    case "unauthenticated": return "You are signed out. Sign in again to use the Field Post.";
+    case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";
     case "not_found": return "That is no longer there.";
     default: return (err && err.message) || "The server did not answer as expected, so that did not go through. Try again in a minute.";

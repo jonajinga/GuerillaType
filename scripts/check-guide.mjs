@@ -242,7 +242,7 @@ const ANSWER = {
   found: true,
   answer: "Open Settings, then Look, and choose None for the picture behind the page.",
   sources: [
-    { url: "/guide/#look-settings", title: "Field Manual", heading: "Look" },
+    { url: "/guide/#look-settings", title: "Guide", heading: "Look" },
     { url: "/settings/#pref-background", title: "Settings", heading: "Look: Picture behind the page" },
     { url: "https://elsewhere.example/#x", title: "Elsewhere", heading: "Not this site" },
     { url: "//elsewhere.example/", title: "Elsewhere", heading: "Not this site either" },

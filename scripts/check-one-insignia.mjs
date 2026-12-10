@@ -312,7 +312,7 @@ if (!B) {
         await p.evaluate(() => document.querySelectorAll('.inbox__row .inbox__head[aria-expanded="false"]').forEach((b) => b.click()));
         await p.waitForTimeout(300);
         const rows = await count(p, '.inbox__row[data-kind="friend_ask"]', "");
-        chk(one(rows) && rows[0].kinds === "inline", `a Field Post dispatch (${at}): one insignia, in its line, and none on the sender's picture`, JSON.stringify(rows));
+        chk(one(rows) && rows[0].kinds === "inline", `a notice in the inbox (${at}): one insignia, in its line, and none on the sender's picture`, JSON.stringify(rows));
         await ctx.close();
       }
 

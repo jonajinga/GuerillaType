@@ -53,7 +53,7 @@ export function welcomeDispatch(handle, owner = "") {
       "Your public page is on, so others can see how you type. You can turn it off on Your public page, under You.",
       "Friends can be added with a link you send them. No one can find you by searching.",
       "Duels and boards are under Compete, when you want a fight.",
-      "Dispatches like this one arrive here, at the Field Post. Every kind starts on, and you can turn off any of them. Open your Field Post and look under What can reach you.",
+      "Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them. Open your inbox and look under What can reach you.",
     ],
     close: "Type well, Comrade. The keyboard is the people's instrument.",
     sign: "GuerillaType",

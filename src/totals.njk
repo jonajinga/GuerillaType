@@ -1,6 +1,6 @@
 ---
 layout: layouts/base.njk
-title: "Strength in Numbers"
+title: "Everyone's totals"
 description: "What everyone has typed here together: runs, characters, keystrokes and time, the modes, languages and layouts in use, and how speed and accuracy are spread. No names, and every count is the true one."
 pageSlug: totals
 ---
@@ -37,9 +37,9 @@ pageSlug: totals
 <div class="totals" data-totals data-api="{{ site.accounts.api }}" data-period="all">
   <header class="page-title ap-title">
     <a class="page-title__back" href="/menu/library/">{% inlineSvg "chevron-left" %}<span>Library</span></a>
-    <h1 class="page-title__heading">Strength in Numbers</h1>
+    <h1 class="page-title__heading">Everyone's totals</h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#strength-in-numbers" aria-label="About Strength in Numbers" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#everyones-totals" aria-label="About Everyone's totals" aria-haspopup="dialog" data-opens="page-about">{% inlineSvg "info" %}</a>
     </div>
   </header>
   {#- Strength in Numbers since 22 November 2026 (the owner's rename).
@@ -119,7 +119,7 @@ pageSlug: totals
     {%- endfor %}
   </div>
 </div>
-{% infoSheet "page-about", "About Strength in Numbers", "strength-in-numbers" %}<p class="info-sheet__lede">What everyone has typed together.</p>{% endinfoSheet %}
+{% infoSheet "page-about", "About Everyone's totals", "everyones-totals" %}<p class="info-sheet__lede">What everyone has typed together.</p>{% endinfoSheet %}
 
 <script type="application/json" id="totals-names">{{ { lists: totalsNames.lists, layouts: totalsNames.layouts } | dump | safe }}</script>
 <script type="module" src="/assets/js/pages/totals-boot.js?v={{ cssVersion }}"></script>

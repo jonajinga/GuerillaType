@@ -126,7 +126,7 @@ chk(pb.entries.every((e, i) => i === 0 || e.bal === pb.entries[i - 1].bal - pb.e
 const dated = pb.entries.filter((e) => e.at);
 chk(dated.every((e, i) => i === 0 || e.at <= dated[i - 1].at) && pb.entries.findIndex((e) => !e.at) >= dated.length, "newest first, with an undated entry last");
 const ach = pb.entries.find((e) => e.key === "ach:first-session");
-chk(ach && ach.at === "" && ach.what === "Achievement: First keystroke" && BK.dayKey(ach.at) === "" && ach.href === "/stats/#achievements-grid", "an older achievement has no date, goes under Earlier, is named, and opens Stats' achievements", JSON.stringify(ach));
+chk(ach && ach.at === "" && ach.what === "Achievement: First keystroke" && BK.dayKey(ach.at) === "" && ach.href === "/stats/#achievements", "an older achievement has no date, goes under Earlier, is named, and opens Stats' achievements", JSON.stringify(ach));
 const daily = pb.entries.find((e) => e.key === `daily:${localDayIso(NOW)}`);
 chk(daily && daily.at === P.depot.banked[daily.key] && daily.what === "Daily mission" && daily.href === "/you/missions/" && daily.coins === D.REWARDS.daily, "a mission banked from release 349 sits at its time and opens Missions", JSON.stringify(daily));
 const weekly = pb.entries.find((e) => e.key.startsWith("weekly:"));
