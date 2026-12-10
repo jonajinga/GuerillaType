@@ -17,6 +17,18 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 379: Walk into the Supply Depot (2026-12-10)
+
+Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of GuerillaTown, at /town/depot/. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The panels of section 3 were already on main (`src/assets/js/panels/`, with `panels/host.js definePanel`); /you/depot/ is unchanged. A new panel, `panels/depot-stock.js`, shows one stand's stock in the site's one sheet (`#item-sheet`): a search field, the Grade filter (a select), and picture cards. A card opens the item's own view in the same sheet (`social/item-sheet.js` for gear, `openQuarters`, `openKeyboard`), with a Back button in the sheet's head, so no sheet opens a sheet. The item sheet's partial adds the stock and Back only where `itemSheetStock` is set (the town's pages).
+- `engine/depot-stands.js`: the 19 stands, one for each group the site names, and what each sells (gear slots, the keyboards, or a quarters shelf). The place, the panel and world-quick share it.
+- `world/places/depot.js`: a hall of 32 by 20 units, ten shelves on the north wall, five on the west, four tables, a counter, and a showroom of 24 mats. Each stand's sign is lettered by the page. The bake gains `M.BLOCKS` (squares blocked with no fixture, the mats) and writes `showroom` into `places/depot.txt`. 3,586 paths, 30 KB compressed.
+- The showroom: the page stands 24 baked quarters things on the mats (`layout` now passes through `world/place-page.js` to the scene), chosen from every floor thing sold that fits a mat (37 today), the season's own first and the rest in an order seeded by the date and the season. Walking up says "Stove. Rare. 150 coins. Enter opens it."; Enter opens its view alone, with no Back.
+- The green and the hall are one page in two places (`partials/town/page.njk`, used by `src/town.njk` and `src/town-depot.njk`). The Depot's door, and Supply Depot in Places, enter the hall with `history.pushState`; the title, the visible names, the help row and the stage's label change, the focus stays on the stage, and `popstate` returns to the green at the door it was left by. The hall's own door goes Back when the green is the page before, and otherwise pushes /town/.
+- world-quick: the hall's path ceiling (4,300); every group the Depot sells has a stand with a spot, and the counter searches them all; every showroom mat lies on the floor, is blocked, and has a square in front of it reached from the door.
+- Gates changed: `world` (the green's door now opens /town/depot/, and Back returns to the green), `screen-reader` (the hall: its door's announcement, Look around, a stand's sheet, Back, Escape).
+
 ## Release 378: Step out onto the green (2026-12-10)
 
 Phase 3b of plans/world-town.md: the first place of GuerillaTown outside the quarters, at /town/, on the world layout.

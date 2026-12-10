@@ -106,7 +106,7 @@ function good(shape, mat, side, a, c, z, pos) {
   else if (shape === "pot") p.push(cyl(x, y, z, 0.08, 0.14, mat), cyl(x, y, z + 0.14, 0.085, 0.03, "iron"));
   else if (shape === "pack") p.push(slab(0.3, 0.2, 0.3, z, mat), slab(0.22, 0.22, 0.08, z + 0.3, mat));
   else if (shape === "cloth") p.push(slab(0.26, 0.04, 0.42, z - 0.42, mat));
-  else if (shape === "flag") p.push(slab(0.04, 0.04, 0.55, z, "woodDark"), side === "S" ? sheetXZ([[x + 0.02, z + 0.53], [x + 0.36, z + 0.44], [x + 0.02, z + 0.33]], y, mat) : sheetYZ([[y + 0.02, z + 0.53], [y + 0.36, z + 0.44], [y + 0.02, z + 0.33]], x, mat));
+  else if (shape === "flag") { const [fx, fy] = pos(a + 0.17, c); p.push(slab(0.04, 0.04, 0.6, z, "woodDark"), side === "S" ? bx(fx - 0.15, fy - 0.015, z + 0.34, 0.3, 0.03, 0.22, mat) : bx(fx - 0.015, fy - 0.15, z + 0.34, 0.03, 0.3, 0.22, mat)); }
   else if (shape === "frame") p.push(slab(0.36, 0.05, 0.36, z, mat), flatOn(0.22, 0.22, z + 0.07, mat === "sky" ? "cream" : "paper"));
   else if (shape === "plate") p.push(slab(0.42, 0.05, 0.16, z, mat));
   else if (shape === "star") p.push(slab(0.12, 0.12, 0.12, z, mat), slab(0.24, 0.04, 0.04, z + 0.04, mat), slab(0.04, 0.24, 0.04, z + 0.04, mat));

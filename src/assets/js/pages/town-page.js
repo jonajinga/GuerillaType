@@ -1,20 +1,29 @@
-/* The green (plans/world-town.md, phase 3b): the first place of GuerillaTown outside your quarters. This page fetches the
-   place's baked file (places/green.txt), works out what stands on your lot from your profile in this browser, and hands both
-   to world/place-page.js, which draws the place and walks the gorilla. Over the stage: Leave, the coins, Places and More, the
+/* The town's places you walk in (plans/world-town.md, phases 3b and 4): the green, and the Supply Depot's hall. They are one
+   page in two places (partials/town/page.njk): /town/ opens on the green and /town/depot/ in the hall. A door between them
+   changes the place, the page's title and the address with history.pushState, and keeps the focus on the stage, so the
+   browser's Back returns to the green where the gorilla stood ("Decided while building 360", item 4). This page fetches each
+   place's baked file (places/<id>.txt), works out what the profile in this browser puts there, and hands both to
+   world/place-page.js, which draws the place and walks the gorilla. Over the stage: Leave, the coins, Places and More, the
    caption, and on a touch screen one button for the spot beside the gorilla.
 
-   Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own outside there,
-   drawn by the quarters' own code (quarters/iso/outside.js) and fitted to the lot; every other kind, or a step with a style
-   chosen, shows a fenced lot with a gate and a sign naming the kind.
+   The green. Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own outside
+   there, drawn by the quarters' own code (quarters/iso/outside.js) and fitted to the lot; every other kind, or a step with a
+   style chosen, shows a fenced lot with a gate and a sign naming the kind. Where a person arrives: where they last stood in
+   this browser (localStorage, never the profile), or else at their own lot's door. The Depot's door leads into its hall; the
+   other doors open their pages for now: Missions at Guerilla Central, the Cache, and the Trading Post, which is shuttered in
+   the build without accounts.
 
-   Where a person arrives: where they last stood in this browser (localStorage, never the profile), or else at their own
-   lot's door. Each door opens its page for now: the Supply Depot, Missions at Guerilla Central, the Cache, and the Trading
-   Post, which is shuttered in the build without accounts.
+   The hall. A stand for each group the site sells (engine/depot-stands.js), each lettered with its name; beside one, the
+   caption gives its name and its count, computed from the data. Enter, a tap, or the action button opens the site's one sheet
+   on the stand's stock (panels/depot-stock.js). The counter searches every stand. The showroom stands 24 real baked quarters
+   things on its mats, chosen by the day and the season from the things sold: walking up says the name, the grade and the
+   price, and Enter opens it to buy. The hall always opens at its door.
 
    Written fresh for the site. */
 
 import { getActive } from "../profiles.js";
-import { kindOf, stepOf, styleOf, placesOf } from "../engine/quarters.js";
+import { kindOf, stepOf, styleOf, placesOf, THINGS, PREFIX, GRADE_NAMES, priceOfKey, ownsThing } from "../engine/quarters.js";
+import { STANDS } from "../engine/depot-stands.js";
 import { myLedger } from "../social/my-outfit.js";
 import { myKeyboards, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { countryWorn } from "../engine/depot.js";
@@ -31,10 +40,13 @@ import { COS } from "../quarters/iso/art/kit.js";
 wireOpens();
 const BASE = "/assets/world/baked/";
 const q = (s) => document.querySelector(s);
-const stage = q("[data-town-stage]"), leaveEl = q("[data-town-leave]"), status = q("#town-status"), captionEl = q("[data-town-caption]");
+const pageEl = q("[data-town]"), stage = q("[data-town-stage]"), leaveEl = q("[data-town-leave]"), status = q("#town-status"), captionEl = q("[data-town-caption]");
 const actBtn = q("[data-town-act]"), placesBtn = q("#town-places-btn"), placesMenu = q("#town-places"), moreBtn = q("#town-more"), moreMenu = q("#town-more-menu"), pick = q("[data-town-pick]");
 const stallTpl = q("template[data-town-stall]"), STALL_OPEN = !!stallTpl && stallTpl.dataset.townStall === "open";
 const STALL_WORDS = stallTpl && !STALL_OPEN ? stallTpl.innerHTML.trim() : "";
+/* the places this page walks in, their names and addresses */
+const PLACES = { green: { name: "The green", path: "/town/" }, depot: { name: "Supply Depot", path: "/town/depot/" } };
+const placeOfPath = (p) => (/^\/town\/depot\/?$/.test(p) ? "depot" : "green");
 
 /* ---- the caption: what the live region says, for the eye, for a few seconds ---- */
 let captionT = 0;
@@ -45,7 +57,7 @@ function say(t) {
   captionT = setTimeout(() => { captionEl.textContent = ""; }, 7000);
 }
 
-/* ---- where the person stood, in this browser ---- */
+/* ---- where the person stood on the green, in this browser ---- */
 const AT_KEY = "gt:world-at";
 function readAt() { try { const v = JSON.parse(localStorage.getItem(AT_KEY) || "null"); return v && v.place === "green" ? v : null; } catch { return null; } }
 function keepAt(v) { try { localStorage.setItem(AT_KEY, JSON.stringify({ place: "green", ...v })); } catch { /* this browser keeps nothing */ } }
@@ -64,6 +76,7 @@ function keepAt(v) { try { localStorage.setItem(AT_KEY, JSON.stringify({ place: 
 const SEEDED = clockFrom(location.search), LOADED = Date.now();
 const clock = () => (SEEDED ? new Date(SEEDED.getTime() + (Date.now() - LOADED)) : new Date());
 const modeNow = () => { const v = getComputedStyle(stage).getPropertyValue("--vb-paper").trim(); return /^#[0-9a-f]{6}$/i.test(v) && [1, 3, 5].reduce((a, i) => a + parseInt(v.slice(i, i + 2), 16), 0) < 300 ? "dark" : "light"; };
+const hourOf = (t) => ({ dawn: "day", day: "day", dusk: "dusk", night: "night" })[skyAt(t instanceof Date ? t : clock()).phase] || "day";
 /* The leaves turn with the season as the outsides' do (outside-tree.js LEAVES): the green's trees and bushes are drawn in the
    leaf, moss and pine tokens, so a season gives those tokens other colors, and winter lays snow on the grass's light side. */
 const SEASON = { autumn: { leaf: "marigold", moss: "pumpkin" }, winter: { leaf: "snow", moss: "snow" } };
@@ -85,8 +98,12 @@ function lotOf(p) {
   return { kind, sn, drawn: !!NEW_KINDS[kind.id] && !style, name: kind.name || "Field" };
 }
 
-/* ---- the pictures the page draws on the green: your outside on its lot, and each sign's words ---- */
-let placeData = null, lot = null, outsideMod = null;
+/* ---- the place shown now, and each place's baked file, fetched once ---- */
+let here = null, placeData = null, lot = null, outsideMod = null, catalog = null, room = null;
+const files = {};
+const fileOf = (id) => (files[id] ||= getViews(`${BASE}places/${id}.txt`));
+
+/* ---- the pictures the page draws: your outside on its lot, and each sign's words ---- */
 const OUT_THINGS = ["door", "roof", "yard"];
 /* the outside's drawing as SVG, from the quarters' own code, at the hour and season */
 async function outsideSvg(p, mode) {
@@ -128,12 +145,12 @@ async function lotPicture(p, { S, dpr, mode }) {
   return { canvas: c, left: (lx0 + lx1) / 2 - (cb[2] * k) / 2, top: ly1 - cb[3] * k };
 }
 /* a sign's words, lettered on its board's face as the board is seen: a south face runs down to the right on the screen, an
-   east face up to the right */
+   east face up to the right. The green's signs name their words; the hall's carry their text (a stand's name). */
 const SIGN_WORDS = { central: "Guerilla Central", depot: "Supply Depot", cache: "The Cache", stall: "Trading Post", closed: "Closed" };
 const DARK_BOARDS = new Set(["central", "depot", "stall", "cache"]);
 let tokenNow = {};
 function signPicture(sg, { S, dpr }) {
-  const words = sg.words === "lot" ? lot.name : SIGN_WORDS[sg.words];
+  const words = sg.text || (sg.words === "lot" ? lot.name : SIGN_WORDS[sg.words]);
   const [cx, cy, cz] = sg.at, u = sg.face === "E" ? [COS, -0.5] : [COS, 0.5];
   /* the board's corners on the screen, from its middle */
   const corner = (a, v) => [(a - sg.w / 2) * S * u[0], (a - sg.w / 2) * S * u[1] + (v - sg.h / 2) * S];
@@ -146,19 +163,18 @@ function signPicture(sg, { S, dpr }) {
   x.font = `600 ${size}px ${font}`;
   const wide = x.measureText(words).width;
   if (wide > sg.w * 0.9) { size *= (sg.w * 0.9) / wide; x.font = `600 ${size}px ${font}`; }
-  x.fillStyle = DARK_BOARDS.has(sg.words) ? tokenNow["vb-cream-hi"] || "#f4ecd8" : tokenNow["vb-ink"] || "#2b2219";
+  x.fillStyle = sg.dark || DARK_BOARDS.has(sg.words) ? tokenNow["vb-cream-hi"] || "#f4ecd8" : tokenNow["vb-ink"] || "#2b2219";
   x.textAlign = "center"; x.textBaseline = "middle";
   x.fillText(words, sg.w / 2, sg.h / 2 + size * 0.04);
   const [px, py] = [(cx - cy) * S * COS, (cx + cy) * S * 0.5 - cz * S];
   return { canvas: c, left: px + minX - 1 / dpr, top: py + minY - 1 / dpr };
 }
 
-/* ---- the place ---- */
-let room = null, mounted = null;
-const only = () => new Set([lot.drawn ? "drawn-lot" : "plain-lot", STALL_OPEN ? "open" : "shut"]);
+/* ---- what each place shows ---- */
+const only = () => (here === "green" ? new Set([lot.drawn ? "drawn-lot" : "plain-lot", STALL_OPEN ? "open" : "shut"]) : new Set());
 function extrasOf() {
   const L = placeData.lot, out = [];
-  if (lot.drawn) out.push({ key: "lot-house", id: "lot-house", x: L.x0, y: L.y0, z: 0, bb: [L.x0, L.y0, 0, L.x1, L.y1, 2.5] });
+  if (here === "green" && lot.drawn) out.push({ key: "lot-house", id: "lot-house", x: L.x0, y: L.y0, z: 0, bb: [L.x0, L.y0, 0, L.x1, L.y1, 2.5] });
   for (const sg of placeData.signs) {
     if (sg.only && !only().has(sg.only)) continue;
     const [x, y, z] = sg.at, hw = sg.w / 2, hh = sg.h / 2;
@@ -168,39 +184,143 @@ function extrasOf() {
   return out;
 }
 async function pictures(it, opts) {
-  tokenNow = vars(opts.mode, (({ dawn: "day", day: "day", dusk: "dusk", night: "night" })[skyAt(opts.time instanceof Date ? opts.time : clock()).phase]) || "day");
+  const tn = hourOf(opts.time);
+  tokenNow = here === "green" ? vars(opts.mode, tn) : lib.tokens(opts.mode, "day");
   if (it.id === "lot-house") { try { return await lotPicture(getActive(), opts); } catch { return null; } }
   const sg = placeData.signs.find((s) => s.id === it.id);
   if (sg) return signPicture(sg, opts);
   return null;
 }
 
-/* ---- the spots' actions: a door opens its page; the stall by the build; the signpost opens Places ---- */
-const HREF = { quarters: "/you/quarters/#inside", depot: "/you/depot/", central: "/you/missions/", cache: "/you/cache/", "trading-post": "/you/trading-post/" };
-function go(spot) {
-  const a = spot.action || {};
-  if (a.places) { openPlaces(); return; }
-  if (a.go === "trading-post" && !STALL_OPEN) { say(STALL_WORDS); return; }
-  const href = HREF[a.go];
-  if (!href) return;
-  keepAt({ x: spot.at[0], y: spot.at[1] });
-  say(`Going to ${nameIn(spot.name)}.`);
-  location.assign(href);
+/* ---- the showroom: 24 real baked quarters things, chosen by the day and the season from the things sold ----
+   Every thing sold that stands on the floor and fits a mat (2.5 by 2 units) may be shown. The season's own come first; the rest
+   are dealt in an order made from the date, so each day shows a new choice and the same choice all day, on every device. */
+const SEASON_FIRST = { winter: ["floor-stove", "light-candles", "floor-rug-red"], spring: ["floor-plant", "yard-swing", "roof-birdhouse"], summer: ["floor-hammock", "yard-bike", "floor-palm"], autumn: ["yard-firering", "yard-barrel", "light-oil"] };
+const dayKey = (t) => `${t.getFullYear()}-${t.getMonth() + 1}-${t.getDate()}`;
+function seeded(key) { let h = 2166136261; for (const c of key) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); return ((h ^= h >>> 16) >>> 0) / 4294967296; }; }
+function showroomOf(slots) {
+  const t = clock(), season = skyAt(t).season, rnd = seeded(`${dayKey(t)}|${season}`);
+  const fits = (id) => { const c = catalog.things[id]; return c && c.on === "floor" && !c.page && !c.aloft && !c.pair && c.size[0] <= 5 && c.size[1] <= 4; };
+  const pool = THINGS.filter((x) => !x.earn && x.grade && x.grade !== "free" && fits(x.id)).map((x) => x.id);
+  const first = (SEASON_FIRST[season] || []).filter((id) => pool.includes(id));
+  const rest = pool.filter((id) => !first.includes(id)).map((id) => [rnd(), id]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+  return [...first, ...rest].slice(0, slots.length);
 }
+let layout = [];
+function showroomSpots(p) {
+  const slots = placeData.showroom || [], ids = showroomOf(slots);
+  layout = []; const spots = [];
+  ids.forEach((id, k) => {
+    const s = slots[k], c = catalog.things[id], t = THINGS.find((x) => x.id === id);
+    layout.push({ key: `show-${id}`, id, room: "hall", at: [s.square[0] + Math.floor((s.size[0] - c.size[0]) / 2), s.square[1] + Math.floor((s.size[1] - c.size[1]) / 2)], r: 0 });
+    const mine = ownsThing(p, id), price = priceOfKey(PREFIX + id), grade = GRADE_NAMES[t.grade] || "";
+    spots.push({ id: `show-${k}`, name: t.name, said: `the ${t.name.toLowerCase()}`, at: s.at, faces: [s.at[0], s.mat[3]], action: { show: id }, fixtures: [id],
+      words: `${t.name}. ${grade}. ${mine ? "Yours already" : `${n(price)} coins`}. Enter opens it.` });
+  });
+  return spots;
+}
+
+/* ---- the stock sheet: the Depot's panel, loaded when the hall is first entered ---- */
+let stockP = null, stockMod = null;
+const stock = () => (stockP ||= import("../panels/depot-stock.js").then((m) => { stockMod = m; return m.mount(q("[data-depot-stock]"), { say, onClose: () => { paintCoins(); if (room) room.focus(); } }).ready; }).then((inst) => inst.api));
+
+/* ---- the spots' words and actions ---- */
+const HREF = { quarters: "/you/quarters/#inside", central: "/you/missions/", cache: "/you/cache/", "trading-post": "/you/trading-post/" };
 function spotWords(s) {
+  if (here === "depot") {
+    if (s.action.go) return "Door to the green. Enter goes out.";
+    if (s.action.stand === "all") return "Counter. Enter searches every stand.";
+    if (s.action.stand) { const c = stockMod ? stockMod.countOf(s.action.stand) : 0; return `${s.name}. ${n(c)} on sale. Enter opens it.`; }
+    return s.words || s.name;
+  }
   if (s.id === "stall") return STALL_OPEN ? "Trading Post. Enter opens it." : STALL_WORDS;
   if (s.id === "lot") return `Your quarters, the ${lot.drawn ? "door" : "gate"}. Enter goes in.`;
   if (s.id === "signpost") return "Signpost. Enter opens Places.";
   return `${s.name}. Enter goes in.`;
 }
+function go(spot) {
+  const a = spot.action || {};
+  if (a.places) { openPlaces(); return; }
+  if (a.stand) { stock().then((s) => s.open(a.stand === "all" ? "all" : a.stand)); return; }
+  if (a.show) { stock().then((s) => s.openItem("q", a.show)); return; }
+  if (a.go === "trading-post" && !STALL_OPEN) { say(STALL_WORDS); return; }
+  if (a.go === "depot") { keepAt({ x: spot.at[0], y: spot.at[1] }); enter("depot", { push: true }); return; }
+  if (a.go === "green") { leaveHall(); return; }
+  const href = HREF[a.go];
+  if (!href) return;
+  if (here === "green") keepAt({ x: spot.at[0], y: spot.at[1] });
+  say(`Going to ${nameIn(spot.name)}.`);
+  location.assign(href);
+}
 function paintAct(s) {
   actBtn.hidden = !s || !matchMedia("(pointer: coarse)").matches;
-  if (s) actBtn.textContent = s.action.places ? "Places" : s.id === "stall" && !STALL_OPEN ? "Read the sign" : s.id === "lot" ? "Go inside" : `Enter the ${s.name.replace(/^The /, "")}`;
+  if (s) {
+    const a = s.action;
+    actBtn.textContent = a.places ? "Places" : a.go === "green" ? "Go out" : a.stand === "all" ? "Search every stand" : a.stand ? `Open ${s.name}` : a.show ? "See it"
+      : s.id === "stall" && !STALL_OPEN ? "Read the sign" : s.id === "lot" ? "Go inside" : `Enter the ${s.name.replace(/^The /, "")}`;
+  }
   actBtn.onclick = s ? () => (s.id === "stall" && !STALL_OPEN ? say(STALL_WORDS) : go(s)) : null;
 }
+/* out of the hall: Back, when the green is the page before (it opens where the gorilla stood); else to the green by the address */
+function leaveHall() {
+  if (history.state && history.state.town === "depot" && history.state.fromGreen) { history.back(); return; }
+  enter("green", { push: true, spot: "depot" });
+}
+
+/* ---- a place entered: the old one taken down, the new one drawn, the title, the address and the names changed ---- */
+let entering = Promise.resolve();
+function enter(id, { push = false, spot = null, first = false } = {}) {
+  entering = entering.then(() => enterNow(id, { push, spot, first })).catch((e) => { stage.textContent = "This place could not be drawn. Reload the page to try again."; console.error(e); });
+  return entering;
+}
+async function enterNow(id, { push, spot, first }) {
+  if (push) history.pushState({ town: id, fromGreen: here === "green" }, "", PLACES[id].path);
+  const p = getActive();
+  const file = await fileOf(id);
+  if (id === "depot") await stock();
+  if (room) { room.destroy(); room = null; }
+  here = id;
+  placeData = file.view(0);
+  pageEl.dataset.town = id;
+  const name = PLACES[id].name;
+  for (const el of document.querySelectorAll("[data-town-name]")) el.textContent = name;
+  document.title = document.title.replace(/^[^|]*\|/, `${name} |`);
+  for (const b of document.querySelectorAll("[data-town-help]")) b.hidden = b.dataset.townHelp !== id;
+  for (const b of placesMenu.querySelectorAll("[data-place]")) b.toggleAttribute("aria-current", b.dataset.place === id);
+  const spots = placeData.spots.slice();
+  if (id === "depot") spots.push(...showroomSpots(p)); else layout = [];
+  placeData = { ...placeData, spots };
+  for (const s of placeData.spots) s.words = spotWords(s);
+  const place = bakedPlace(placeData, catalog.S || 32);
+  /* where the gorilla stands first: on the green where it last stood here (or at the door it came out of, or your lot's door);
+     in the hall at its door */
+  let at;
+  if (id === "green") {
+    const kept = readAt(), want = spot && placeData.spots.find((s) => s.id === spot), lotSpot = placeData.spots.find((s) => s.id === "lot");
+    at = want ? { x: want.at[0], y: want.at[1] } : kept && Number.isFinite(kept.x) && Number.isFinite(kept.y) ? { x: kept.x, y: kept.y } : { x: lotSpot.at[0], y: lotSpot.at[1] };
+  } else { const d = placeData.spots.find((s) => s.action && s.action.go); at = { x: d.at[0], y: d.at[1] }; }
+  room = await mountPlace(stage, {
+    base: BASE, file, place, catalog, only: only(), extras: extrasOf(), pictures, vars: id === "green" ? vars : null, layout,
+    mode: modeNow(), time: clock(), band: bandOf(p), at, scale: scaleFor(),
+    label: name, say, act: go, action: paintAct, onLook: () => openLook(null), escape: () => leaveEl.focus(),
+    moved: id === "green" ? (x, y) => keepAt({ x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }) : null,
+  });
+  room.standAt(at.x, at.y);
+  if (!first) room.focus();
+  const near = room.spotNow();
+  if (id === "green") say(near ? `The green. ${near.words}` : "The green.");
+  else say(`Supply Depot: ${n(STANDS.length)} stands, the counter, and the showroom. ${near ? near.words : ""}`.trim());
+  document.documentElement.dataset.townReady = "1";
+  document.documentElement.dataset.townPlace = id;
+}
+/* the browser's Back and Forward between the green and the hall */
+window.addEventListener("popstate", () => {
+  const id = (history.state && history.state.town) || placeOfPath(location.pathname);
+  if (id !== here) enter(id);
+});
 
 /* ---- Places: at most six rows; a letter moves to its row ---- */
-const places = menuButton(placesBtn, placesMenu);
+menuButton(placesBtn, placesMenu);
 function openPlaces() { if (placesMenu.hidden) placesBtn.click(); }
 placesMenu.addEventListener("keydown", (e) => {
   if (e.key.length !== 1 || e.altKey || e.ctrlKey || e.metaKey || !/\S/.test(e.key)) return;
@@ -208,10 +328,19 @@ placesMenu.addEventListener("keydown", (e) => {
   const name = (b) => b.textContent.trim().replace(/^(the|your) /i, "").toLowerCase();
   for (let i = 1; i <= rows.length; i++) { const b = rows[(at + i + rows.length) % rows.length]; if (name(b).startsWith(k) || b.textContent.trim().toLowerCase().startsWith(k)) { e.preventDefault(); b.focus({ preventScroll: true }); return; } }
 });
-placesMenu.addEventListener("click", (e) => {
+placesMenu.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-place]");
   if (!b || !room) return;
-  const id = b.dataset.place, s = (key) => placeData.spots.find((x) => x.id === key);
+  const id = b.dataset.place;
+  /* in the hall: its own row goes to its door; the green, and the shuttered stall, are on the green */
+  if (here === "depot") {
+    if (id === "depot") { const d = placeData.spots.find((s) => s.action && s.action.go); room.standAt(d.at[0], d.at[1]); room.focus(); say("Supply Depot, at the door."); return; }
+    if (id === "green" || (id === "trading-post" && !STALL_OPEN)) { await enter("green", { push: true, spot: id === "green" ? "lot" : "stall" }); if (id !== "green") say(STALL_WORDS); return; }
+    const href = HREF[id];
+    if (href) { say(`Going to ${nameIn(b.textContent.trim())}.`); location.assign(href); }
+    return;
+  }
+  const s = (key) => placeData.spots.find((x) => x.id === key);
   if (id === "green") { const l = s("lot"); room.standAt(l.at[0], l.at[1]); room.focus(); say(`The green, beside your quarters.`); keepAt({ x: l.at[0], y: l.at[1] }); return; }
   if (id === "trading-post" && !STALL_OPEN) { const st = s("stall"); room.standAt(st.at[0], st.at[1]); room.focus(); say(STALL_WORDS); keepAt({ x: st.at[0], y: st.at[1] }); return; }
   const spot = { quarters: s("lot"), depot: s("depot"), central: s("central"), cache: s("cache"), "trading-post": s("stall") }[id];
@@ -270,30 +399,15 @@ async function start() {
   const p = getActive();
   paintCoins();
   lot = lotOf(p);
-  const [file, catalog, L] = await Promise.all([getViews(`${BASE}places/green.txt`), fetch(`${BASE}catalog.json`).then((r) => r.json()), import("../quarters/iso/art/outside/scene/lib.js")]);
-  lib = L;
-  placeData = file.view(0);
-  const place = bakedPlace(placeData, catalog.S || 32);
-  /* where the gorilla stands first: where it last stood here, or at your lot's door */
-  const kept = readAt(), lotSpot = placeData.spots.find((s) => s.id === "lot");
-  const spotKept = kept && kept.spot ? placeData.spots.find((s) => s.id === kept.spot) : null;
-  const at = spotKept ? { x: spotKept.at[0], y: spotKept.at[1] } : kept && Number.isFinite(kept.x) && Number.isFinite(kept.y) ? { x: kept.x, y: kept.y } : { x: lotSpot.at[0], y: lotSpot.at[1] };
-  const t = clock();
-  /* the spots' own words */
-  for (const s of placeData.spots) s.words = spotWords(s);
-  room = await mountPlace(stage, {
-    base: BASE, file, place, catalog, only: only(), extras: extrasOf(), pictures, vars,
-    mode: modeNow(), time: t, band: bandOf(p), at, scale: scaleFor(),
-    label: "The green", say, act: go, action: paintAct, onLook: () => openLook(null), escape: () => leaveEl.focus(),
-    moved: (x, y) => keepAt({ x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }),
-  });
-  room.standAt(at.x, at.y);
-  const here = room.spotNow();
-  say(here ? `The green. ${here.words}` : "The green.");
-  document.documentElement.dataset.townReady = "1";
+  const first = placeOfPath(location.pathname);
+  fileOf(first);
+  const [cat, L] = await Promise.all([fetch(`${BASE}catalog.json`).then((r) => r.json()), import("../quarters/iso/art/outside/scene/lib.js")]);
+  catalog = cat; lib = L;
+  history.replaceState({ ...(history.state || {}), town: first }, "");
+  await enter(first, { first: true });
   /* the theme changed: everything painted again in its colors */
   let mode = modeNow();
-  new MutationObserver(() => { const m = modeNow(); if (m !== mode) { mode = m; room.repaint({ mode: m }); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
+  new MutationObserver(() => { const m = modeNow(); if (m !== mode && room) { mode = m; room.repaint({ mode: m }); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });
   window.addEventListener(QUARTERS_EVENT, paintCoins);
 }
-start().catch((e) => { stage.textContent = "The green could not be drawn. Reload the page to try again."; console.error(e); });
+start().catch((e) => { stage.textContent = "This place could not be drawn. Reload the page to try again."; console.error(e); });
