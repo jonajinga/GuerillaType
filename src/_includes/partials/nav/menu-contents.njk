@@ -47,7 +47,7 @@
         <span class="mc-choice__label" id="{{ ns }}-q{{ loop.index }}">{{ r.label }}</span>
         <span class="mc-choice__chips">
           {%- for c in r.chips %}
-          <a class="mc-chip{{ link }}" href="{{ c[1] }}" aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
+          <a class="mc-chip{{ link }}" href="{{ c[1] }}"{% if c[2] %} data-unranked-href="{{ c[2] }}"{% endif %}{% if c[3] %} data-signed-in-only{% endif %} aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
           {%- endfor %}
         </span>
       </div>

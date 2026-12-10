@@ -291,13 +291,18 @@ const sections = [
     panelCols: ["Leaderboards", "Head to head", "Games"],
     /* Ranked runs first, as choices: a press starts the run. Signed out
        the same test starts unranked, and one quiet line offers to sign
-       in (`join`); nothing waits on it. */
+       in (`join`); nothing waits on it. A choice is its words, the
+       ranked run's address, and the same test unranked, which nav.js
+       puts in its place for a visitor who is not signed in (the
+       addresses ranked-run.js offers as the ordinary test). The weekly
+       challenge's passage has no unranked address, so that one choice
+       shows to someone signed in only (its fourth value). */
     quick: {
       title: "Ranked runs", href: "/ranked/", join: true,
       rows: [
-        { label: "Today", chips: [["Daily 50 words", "/practice/?ranked=daily"], ["Weekly challenge", "/practice/?ranked=weekly"]] },
-        { label: "Time", unit: "seconds", chips: [["15", "/practice/?ranked=time-15"], ["30", "/practice/?ranked=time-30"], ["60", "/practice/?ranked=time-60"], ["120", "/practice/?ranked=time-120"]] },
-        { label: "Words", chips: [["10", "/practice/?ranked=words-10"], ["25", "/practice/?ranked=words-25"], ["50", "/practice/?ranked=words-50"], ["100", "/practice/?ranked=words-100"]] },
+        { label: "Today", chips: [["Daily 50 words", "/practice/?ranked=daily", "/practice/?mode=words&words=50&lang=en-1k&daily=daily"], ["Weekly challenge", "/practice/?ranked=weekly", "", true]] },
+        { label: "Time", unit: "seconds", chips: [["15", "/practice/?ranked=time-15", "/practice/?mode=time&duration=15"], ["30", "/practice/?ranked=time-30", "/practice/?mode=time&duration=30"], ["60", "/practice/?ranked=time-60", "/practice/?mode=time&duration=60"], ["120", "/practice/?ranked=time-120", "/practice/?mode=time&duration=120"]] },
+        { label: "Words", chips: [["10", "/practice/?ranked=words-10", "/practice/?mode=words&words=10"], ["25", "/practice/?ranked=words-25", "/practice/?mode=words&words=25"], ["50", "/practice/?ranked=words-50", "/practice/?mode=words&words=50"], ["100", "/practice/?ranked=words-100", "/practice/?mode=words&words=100"]] },
       ],
     },
     icon: "trophy",
