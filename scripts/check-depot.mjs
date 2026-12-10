@@ -461,7 +461,7 @@ if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   chk(existsSync(join(SITE, "you/depot/index.html")) && existsSync(join(SITE, "you/cache/index.html")), "the Supply Depot and Your cache are built");
   const youMenu = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
-  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/depot\/[\s\S]*?Supply Depot[\s\S]*?href=\/you\/cache\/[\s\S]*?Your cache/.test(youMenu) && !/href=\/you\/depot\//.test((unq(readFileSync(join(SITE, "menu/play/index.html"), "utf8")).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]), "You's page lists the Supply Depot and Your cache in its Gear group, and Play's page no longer does (release 188, the owner, November 28, 2026)");
+  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/depot\/[\s\S]*?Supply Depot[\s\S]*?href=\/you\/cache\/[\s\S]*?Your cache/.test(youMenu) && !/href=\/you\/depot\//.test((unq(readFileSync(join(SITE, "games/index.html"), "utf8")).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]) && !existsSync(join(SITE, "menu/play/index.html")), "You's page lists the Supply Depot and Your cache in its Gear group, and Play's page, which is Games since release 375, does not (release 188, the owner, November 28, 2026)");
   const yp = unq(readFileSync(join(SITE, "you/picture/index.html"), "utf8"));
   chk(/id=picture-gear[^>]*>|href=\/you\/cache\/[^>]*id=picture-gear/.test(yp) && /href=\/you\/cache\//.test(yp), "Your picture, under You, has its Gear row to Your cache");
   const dp = readFileSync(join(SITE, "you/depot/index.html"), "utf8");

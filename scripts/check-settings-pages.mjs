@@ -146,9 +146,11 @@ if (data) {
   /* Every address the anchors gate keeps leads somewhere that has it. */
   const list = JSON.parse(readFileSync(join(ROOT, "scripts/lib/anchors/settings-ids.json"), "utf8"));
   /* On /settings/, or on every group's page around its group (the way
-     back, the line a screen reader hears). */
+     back, the line a screen reader hears), or in the list of groups
+     beside it (its Find a setting field, settings-side-find, which
+     stands before #settings-main on every group's page). */
   const hubIds = new Set([...inside(hubRoot)].filter((n) => n.attrs.id).map((n) => n.attrs.id));
-  const shellIds = groups.map((g) => { const r = parse(readFileSync(join(SITE, "settings", g, "index.html"), "utf8")); const m = [...inside(r)].find((n) => n.attrs.id === "settings-main"); return new Set(m ? [...inside(m)].filter((n) => n.attrs.id).map((n) => n.attrs.id).concat("settings-main") : []); });
+  const shellIds = groups.map((g) => { const r = parse(readFileSync(join(SITE, "settings", g, "index.html"), "utf8")); const m = [...inside(r)].find((n) => n.attrs.id === "settings-main"), side = [...inside(r)].find((n) => n.attrs.id === "settings-side"); return new Set(m ? [...inside(m)].filter((n) => n.attrs.id).map((n) => n.attrs.id).concat("settings-main", side ? [...inside(side)].filter((n) => n.attrs.id).map((n) => n.attrs.id) : []) : []); });
   for (const id of shellIds[0] || []) if (shellIds.every((s) => s.has(id)) && !where.ids[id]) hubIds.add(id);
   const kept = [...list.ids, ...(ACCOUNTS ? list.accountsOn : list.accountsOff)];
   const astray = [];

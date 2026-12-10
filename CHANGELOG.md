@@ -17,12 +17,23 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 380: The guide button moves into the header (2026-12-10)
+## Release 380: The guide moves into the header, and two pages hold still (2026-12-10)
 
 - Ask the guide's button (`partials/help/button.njk`) leaves its fixed place at the bottom right for the site header's row, between Search and You (`partials/nav/header.njk`), a 44 px header button with the Lucide `circle-help` icon, its name and tooltip. Floating, it covered words or a control on almost every page at some point of the scroll, at every width (See all on a library shelf at 390 px, a letter of the test's text, footer links, Back to top at 1440 px). On a phone the typing page's header holds the test's controls, so the button is not shown there (the coordinating session's choice of December 10, 2026); it still steps aside during a run everywhere. The founder's picture and dot take the icon's place as before (`help/presence.js`, now `[data-help-icon]`). The panel opens under the header at the right from 640 px.
 - The header's row now holds Search, the guide and You in that order, ready for the header and bar redesign the owner is choosing.
 - The guide's Ask the guide section says where the button is.
 - Gates: `check-guide` proves, on a sample of pages at 320, 390, 768 and 1440 px, read at the top, middle and end, that the button's box crosses no words and no control, and that the phone's typing page has no button.
+
+Also in this release:
+
+
+A full release run on main found gates failing. Four were stale since release 375 removed /menu/play/ (ciphers, depot, missions, wide-alignment) and were corrected first; each now checks Games and Play's panel. Five more failed for other reasons. Two of those were faults a visitor sees, and three were gates left behind by the quieter You area of December 9.
+
+- **Today (book-lines).** Each row kept a second line's room for the pick's length. Since December 9 that line is heard and not seen, so a filled row was about 22 px shorter than an empty one, and the list closed up as it loaded. The line now takes no room from the start (`src/today.njk`); the one row that shows it, an author's day, brings it into view itself as before.
+- **The guide under a panel (overlay-panels, K).** `pages/results-card.css` became a page partial on December 9 but kept its place among the shared partials in `CSS_ORDER`. A bundle copies every shared partial after its first page partial, so the bundles of Stats, Settings and the others carried sixteen shared partials, `toc.css` among them. Opened as a panel over the guide, that copy landed after the guide's own rules: the column went from 672 to 599 px, every heading gained a rule above it, and it stayed so after the panel closed. The card's partial now stands after the last shared partial (`eleventy.config.js`). Every rule of the card is scoped to `.results` and none of the sixteen addresses the card, so its look is unchanged; those bundles are smaller again.
+- **settings-pages.** `settings-side-find`, the Find a setting field in the list of groups, stands before `#settings-main` on every group's page, where the check of old addresses did not look. The check now counts the list of groups as part of every group's page.
+- **book-stats.** A Stats report with nothing in it stays out of the list since December 9, so Games is absent for a profile that has played none. The check now says so, and still holds By work between Library and Achievements.
+- **stats-history.** With no personal best the section is left out, with no sentence in its place. The gate's last case waited for the panel to show and for "No personal bests yet"; it now checks that the section is out and holds no words.
 
 
 ## Release 379: Four quieter titles (2026-12-10)
