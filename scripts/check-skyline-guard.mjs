@@ -90,11 +90,25 @@ const profile = (p) => p.evaluate(() => JSON.parse(localStorage.getItem("tt:prof
 
 async function game(mode = "classic", { view = { width: 1440, height: 900 }, mobile = false, reduced = false, scheme = "light", extra = {}, clock = false, start = true, rate = 1 } = {}) {
   const ctx = await browser.newContext({ viewport: view, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: 1, serviceWorkers: "block", reducedMotion: reduced ? "reduce" : "no-preference", colorScheme: scheme });
+  /* A stand-in for the account service's /totals/run. With accounts, a
+     finished round posts its anonymous site totals there
+     (engine/site-totals.js, release 158). The page catches a failed post,
+     but Chromium still reports a refused connection in the console, and
+     this gate starts no service. So the stand-in answers as the service
+     would, and the console check stays whole. A route turns off the gate
+     browser's quiet replies (scripts/lib/gate-browser.mjs), so this one
+     gives the third-party hosts the same empty answers. */
+  const OPEN = { "access-control-allow-origin": "*", "access-control-allow-headers": "*", "access-control-allow-methods": "GET, POST, OPTIONS" };
+  await ctx.route((u) => u.pathname === "/totals/run" || THIRD_PARTY_HOSTS.has(u.hostname), (r) => {
+    const type = r.request().resourceType();
+    const body = type === "script" ? { status: 200, contentType: "text/javascript" } : type === "stylesheet" ? { status: 200, contentType: "text/css" } : { status: 204 };
+    return r.fulfill({ ...body, headers: OPEN, body: "" });
+  });
   const p = await ctx.newPage();
   const errors = [], requests = [];
   p.on("pageerror", (e) => errors.push(String(e.stack || e).slice(0, 300)));
   p.on("console", (m) => { if (m.type() === "error") errors.push(m.text().slice(0, 200)); });
-  p.on("response", (r) => requests.push({ url: r.url(), status: r.status(), type: r.request().resourceType() }));
+  p.on("response", (r) => requests.push({ url: r.url(), status: r.status(), type: r.request().resourceType(), method: r.request().method() }));
   if (clock) await p.clock.install();
   await p.goto(B + URL_, { waitUntil: "load" });
   await freshProfile(p, extra);
@@ -152,7 +166,9 @@ console.log("\n## 3. Typing a word");
   chk(!!s0, "two words are falling, and anime.js has loaded", JSON.stringify(s0 && { words: s0.words.length, anime: s0.anime }));
   const anime = requests.filter((r) => /\/assets\/vendor\/animejs-[\d.]+\/anime\.js/.test(r.url));
   chk(anime.length >= 1 && anime.every((r) => r.url.startsWith(ORIGIN + "/") && r.status === 200), "anime.js comes from the site's own origin", JSON.stringify(anime));
-  const foreign = requests.filter((r) => ["script", "stylesheet", "fetch", "xhr"].includes(r.type) && !r.url.startsWith(ORIGIN + "/") && !THIRD_PARTY_HOSTS.has(new URL(r.url).hostname) && !r.url.startsWith("data:"));
+  /* A round's anonymous totals, posted to the account service and answered
+     by the stand-in above, send a record and load nothing. */
+  const foreign = requests.filter((r) => ["script", "stylesheet", "fetch", "xhr"].includes(r.type) && !r.url.startsWith(ORIGIN + "/") && !THIRD_PARTY_HOSTS.has(new URL(r.url).hostname) && !r.url.startsWith("data:") && !(r.method === "POST" && new URL(r.url).pathname === "/totals/run"));
   chk(foreign.length === 0, "no script or data from another server", JSON.stringify(foreign.map((r) => r.url)));
   if (s0) {
     const keys = s0.words.map((w) => G.firstKey(w.text));
