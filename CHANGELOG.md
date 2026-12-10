@@ -2,6 +2,10 @@
 
 Private release notes, newest first. Moved here from the public /changelog/ page on 2026-10-08 (owner decision: no behind-the-scenes pages on the site). The accounts entry is listed first; it ships when accounts are switched on.
 
+## Unreleased: global.css loses the results card
+
+- The results card's styles (`pages/results-card.css`) are out of `global.css`, which every page loads. They ride in the page bundles of the typing page (and the home page), Stats, Settings (the After a run preview) and a shared run, which now has its own `share` bundle so Privacy and Terms do not carry them. `global.css` went from 45.5 to 39.9 KB compressed; the limit in `check-theme-grid.mjs` (H) is back down, to 41 KB. Nothing a visitor sees changes.
+
 ## v0.19 — Optional accounts, and profiles that follow you between devices (2026-10-07)
 
 - Settings has an Account card. Sign in with Google, GitHub, or a link sent to your email; there is no password. Your name on the site is a generated handle, which you can swap for another generated one. Signing in is optional, and nothing on the site is locked behind it.
