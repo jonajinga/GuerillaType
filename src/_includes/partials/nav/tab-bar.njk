@@ -41,7 +41,7 @@
       is and where the menu rises. A button, not a link: it opens the
       dialog #picture-menu (picture-menu.js), as the header's picture
       does where the bar is not shown. The inbox's dot rides on it. -#}
-  <button type="button" class="tab-bar__tab tab-bar__you" data-tab="you" data-you-tab
+  <button type="button" class="tab-bar__tab tab-bar__you" id="you-tab" data-tab="you" data-you-tab
           aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu"
           {% if here == "you" %}aria-current="true"{% endif %}>
     <span class="tab-bar__icon"><span class="you-icon">{% inlineSvg "circle-user" %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
