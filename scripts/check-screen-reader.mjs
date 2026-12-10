@@ -636,6 +636,53 @@ if (!B) {
     await rctx.close();
   }
 
+  console.log("\nS. the green (the first place of the town)");
+  {
+    await page.evaluate(() => { try { localStorage.removeItem("gt:world-at"); } catch {} });
+    await page.goto(B + "/town/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    const stage = page.locator(".qworld");
+    chk(await stage.getAttribute("role") === "application" && await stage.getAttribute("aria-label") === "The green" && await page.locator('[role="application"]').count() === 1, "the green's stage alone is an application, named The green");
+    const desc = await page.evaluate(() => { const id = document.querySelector(".qworld").getAttribute("aria-describedby"), d = id && document.getElementById(id); return d ? d.textContent : ""; });
+    chk(/walk/.test(desc) && /Enter/.test(desc) && /L looks around/.test(desc), "its description says how to walk, Enter and L", desc);
+    const arrive = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^The green\. Your quarters/.test(arrive) && /Enter goes in/.test(arrive), "arriving, the polite region names the place and the door beside the gorilla", arrive);
+    /* the door into the quarters, and back out of the room's own door */
+    await stage.focus();
+    await Promise.all([page.waitForURL(/\/you\/quarters\/#inside$/, { timeout: 15000 }).catch(() => {}), page.keyboard.press("Enter")]);
+    chk(/\/you\/quarters\/#inside$/.test(page.url()), "Enter at your lot's door opens your quarters, inside", page.url());
+    await page.waitForSelector("[data-quarters-out]:not([hidden])", { timeout: 30000 }).catch(() => {});
+    await Promise.all([page.waitForURL(/\/town\/$/, { timeout: 15000 }).catch(() => {}), page.locator("[data-quarters-out]").click()]);
+    chk(/\/town\/$/.test(page.url()), "Step outside, having come in from the green, goes back to the green", page.url());
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    const back = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/Your quarters/.test(back), "the green opens at your lot's door again, and says so", back);
+    /* Places */
+    const pb = page.locator("#town-places-btn"), pm = page.locator("#town-places");
+    chk(await page.getByRole("button", { name: "Places", exact: true }).count() === 1 && await pb.getAttribute("aria-expanded") === "false" && await pm.getAttribute("aria-label") === "Places", "Places is a button that says it opens a menu named Places, closed");
+    await pb.click();
+    const rows = await pm.locator(".more-menu__item").allTextContents();
+    chk(rows.length <= 6 && JSON.stringify(rows.map((r) => r.trim())) === JSON.stringify(["Your quarters", "The green", "Supply Depot", "Guerilla Central", "The Cache", "Trading Post"]), "its rows, at most six: Your quarters, The green, Supply Depot, Guerilla Central, The Cache, Trading Post", rows.join(" | "));
+    const letter = async (k) => { await page.keyboard.press(k); return page.evaluate(() => document.activeElement.textContent.trim()); };
+    const g1 = await letter("g"), g2 = await letter("g"), c1 = await letter("c");
+    chk(g1 === "The green" && g2 === "Guerilla Central" && c1 === "The Cache", "a letter moves to the next row it begins (a leading The or Your aside): G to the green, G again to Guerilla Central, C to the Cache", `${g1}, ${g2}, ${c1}`);
+    await page.keyboard.press("Escape");
+    chk(await pm.isHidden() && await page.evaluate(() => document.activeElement && document.activeElement.id === "town-places-btn"), "Escape closes Places and the focus returns to it");
+    /* Look around */
+    await stage.focus();
+    await page.keyboard.press("l");
+    const look = await page.locator("[data-town-pick] .more-menu__item").allTextContents();
+    chk(look.length >= 6 && look.some((x) => /^Supply Depot, to the /.test(x)) && look.some((x) => /^Your quarters, beside you$/.test(x)), "L opens Look around: each spot, with the way to it from the gorilla", look.join(" | "));
+    await page.keyboard.press("Escape");
+    /* the stall, true in each build */
+    await pb.click();
+    await pm.locator('[data-place="trading-post"]').click();
+    await page.waitForTimeout(600);
+    const stall = await page.evaluate(() => ({ url: location.pathname, said: document.getElementById("town-status").textContent }));
+    if (process.env.GT_ACCOUNTS === "1") chk(stall.url === "/you/trading-post/", "with accounts, Trading Post in Places opens the Trading Post", stall.url);
+    else chk(stall.url === "/town/" && stall.said === "Trading Post. Trading needs an account, which this site does not offer.", "without accounts, Trading Post in Places goes to the shuttered stall, and its sign is read", JSON.stringify(stall));
+  }
+
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));
   await browser.close();
 }

@@ -16,6 +16,11 @@
                                    four lines, line v the JSON of view v, { t: tokens, p: { <facing>: picture } }
      shell/<step>-<wall>-<floor>.txt   the shell of a kind's step, four lines in the same way, each { t, frame, shell, walls,
                                    patterns, tiles, sky }: its front walls, and its wallpaper's and flooring's tiles
+     places/<id>.txt               a place of the town (src/assets/js/world/places/<id>.js), one line, for its one view:
+                                   { t, id, name, size, frame, shell, shellOn, walls, ground, grid, spots, signs, lot, patterns,
+                                   tiles, sky }: the ground and the paths as the shell (shellOn, the ground lit from dusk, with the
+                                   lamps' pools), each fixture a picture in walls with its box (and
+                                   its lit drawing, on, where the hour changes it, and only, where the page chooses it)
    A view is a line of its own so the page parses only the view it shows, and the others only when it turns.
 
    Files are packed so for a reason: Cloudflare Pages takes at most 20,000 files in a deployment, and the site is near it
@@ -40,7 +45,7 @@ const FORCE = process.argv.includes("--force");
 const CACHE = join(ROOT, ".cache", "world-bake");
 
 /* ---- the sources the output depends on, hashed ---- */
-const SOURCES = ["art/avatars/body.mjs", "art/avatars/body-iso.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "lib/og"];
+const SOURCES = ["art/avatars/body.mjs", "art/avatars/body-iso.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/places", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "lib/og"];
 function filesOf(p) {
   const abs = join(ROOT, p);
   if (!existsSync(abs)) return [];
@@ -318,8 +323,93 @@ export async function bake(dir) {
     roomTokens: ROOM_TOKENS.filter((n) => differ.includes(n)),
   };
   writeFileSync(join(dir, "catalog.json"), JSON.stringify(catalog));
+  const places = await bakePlaces(dir, { W, G, S });
   if (failed.length) throw new Error(`world-bake: ${failed.length} things failed: ${failed.map(([id, e]) => `${id}: ${e}`).join("; ")}`);
-  return { things: Object.keys(things).length, shells: shellFiles.size, ms: Date.now() - t0, paths };
+  return { things: Object.keys(things).length, shells: shellFiles.size, places, ms: Date.now() - t0, paths };
+}
+
+/* ---- the places of the town (plans/world-town.md, section 6): each one file, one view ---- */
+export const PLACE_IDS = ["green"];
+/* An SVG drawing's paths (the outsides' trees and bushes, outside/nature.js) as the painter's drawn paths, kind "p". Each
+   path's d starts with one absolute move and goes on in relative steps (nature.js pb and ellD), so a translate moves the
+   first point alone. */
+const NUM = /-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g;
+function moved(d, dx, dy) {
+  const m = /^M/.exec(d);
+  if (!m || (!dx && !dy)) return d;
+  NUM.lastIndex = 1;
+  const a = NUM.exec(d), b = NUM.exec(d);
+  const r = (v) => String(Math.round(v * 10) / 10);
+  return `M${r(+a[0] + dx)} ${r(+b[0] + dy)}${d.slice(b.index + b[0].length)}`;
+}
+export function drawnPaths(svg) {
+  const out = [];
+  for (const m of svg.matchAll(/<(path|g|\/g)([^>]*?)\/?>/g)) {
+    if (m[1] !== "path") continue;
+    const a = m[2], at = (n) => { const q = new RegExp(`\\s${n}="([^"]*)"`).exec(a); return q ? q[1] : null; };
+    for (const n of a.matchAll(/\s([\w-]+)="/g)) if (!["d", "fill", "stroke", "stroke-width", "opacity", "stroke-dasharray", "transform", "stroke-linecap", "stroke-linejoin"].includes(n[1])) throw new Error(`a drawn path has ${n[1]}`);
+    let d = at("d");
+    if (!d) continue; // an empty path draws nothing
+    const tr = at("transform");
+    if (tr) { const t = /^translate\(([-\d.]+)[ ,]+([-\d.]+)\)$/.exec(tr); if (!t) throw new Error(`a drawn path has transform ${tr}`); d = moved(d, +t[1], +t[2]); }
+    const fill = at("fill"), stroke = at("stroke"), op = at("opacity"), dash = at("stroke-dasharray");
+    out.push({ kind: "p", fill: fill && fill !== "none" ? fill : null, stroke: stroke && stroke !== "none" ? stroke : null, sw: +(at("stroke-width") || 1), op: op ? +op : 1, dash: dash ? dash.split(/[\s,]+/).map(Number) : null, subs: [{ d }] });
+  }
+  return out;
+}
+async function bakePlaces(dir, { W, G, S }) {
+  mkdirSync(join(dir, "places"), { recursive: true });
+  const out = {};
+  const table = () => { const list = [], at = new Map(); return { list, tok: (s) => { if (!at.has(s)) { at.set(s, list.length); list.push(s); } return at.get(s); } }; };
+  for (const id of PLACE_IDS) {
+    const M = await import(new URL(`../src/assets/js/world/places/${id}.js`, import.meta.url).href);
+    const day = M.build({ night: false }), lit = M.build({ night: true }), tb = table(), r3 = (v) => Math.round(v * 1000) / 1000;
+    const plan = { W: M.W, D: M.D };
+    /* a picture of the kit's nodes, or of a sprite's paths, in the place's projection at S */
+    const pic = (f) => {
+      if (f.sprite) {
+        const out = drawnPaths(f.sprite.svg), [x0, y0, x1, y1] = f.sprite.bbox;
+        return { out, bounds: [x0, y0, x1, y1], grads: new Map() };
+      }
+      const flat = f.node.layer === "ground";
+      return W.build({ ...plan, floor: [], ground: flat ? [f.node] : [], solids: flat ? [] : [f.node] }, { view: 0, S }, { streaks: true });
+    };
+    /* the shell: the paths and what lies flat, the outsides' flat sprites last */
+    const sb = W.build({ ...plan, floor: [], back: [], ground: day.ground, solids: [] }, { view: 0, S }, { streaks: true });
+    for (const f of day.flat) { sb.out.push(...drawnPaths(f.sprite.svg)); const [x0, y0, x1, y1] = f.sprite.bbox; sb.bounds = [Math.min(sb.bounds[0], x0), Math.min(sb.bounds[1], y0), Math.max(sb.bounds[2], x1), Math.max(sb.bounds[3], y1)]; }
+    const shell = W.encode(sb, [0, 0], tb.tok);
+    /* the ground lit, from dusk (the lamps' pools): kept when it differs */
+    const sbl = W.build({ ...plan, floor: [], back: [], ground: lit.ground, solids: [] }, { view: 0, S }, { streaks: true });
+    for (const f of lit.flat) sbl.out.push(...drawnPaths(f.sprite.svg));
+    sbl.bounds = sb.bounds;
+    const shellLit = W.encode(sbl, [0, 0], tb.tok);
+    let x0 = sb.bounds[0], y0 = sb.bounds[1], x1 = sb.bounds[2], y1 = sb.bounds[3], paths = W.countPaths(sb);
+    const walls = [];
+    for (let n = 0; n < day.fixtures.length; n++) {
+      const f = day.fixtures[n], g = lit.fixtures[n];
+      if (!g || g.id !== f.id) throw new Error(`place ${id}: the lit drawing's fixtures differ from the day's at ${f.id}`);
+      const b = pic(f), p = W.encode(b, [0, 0], tb.tok), bl = pic(g), pl = W.encode(bl, [0, 0], tb.tok);
+      paths += W.countPaths(b);
+      for (const q of [b, bl]) { x0 = Math.min(x0, q.bounds[0]); y0 = Math.min(y0, q.bounds[1]); x1 = Math.max(x1, q.bounds[2]); y1 = Math.max(y1, q.bounds[3]); }
+      const bb = (f.sprite ? f.sprite.bb : f.node.bb).map(r3);
+      const e = { id: f.id, bb, p };
+      if (JSON.stringify(pl) !== JSON.stringify(p)) e.on = pl;
+      if (f.only) e.only = f.only;
+      if (f.name) e.name = f.name;
+      walls.push(e);
+    }
+    /* the grid: one room for the green, its squares under each fixture's own blocks, and the lot, blocked */
+    const blocks = day.fixtures.flatMap((f) => (f.block || []).map(([a, b, c, d]) => [a, b, 0, c, d, 0.9]));
+    if (M.LOT) blocks.push([M.LOT.x0, M.LOT.y0, 0, M.LOT.x1, M.LOT.y1, 0.9]);
+    const grid = G.gridOf({ step: 0, rooms: M.ROOMS, openings: [], blocks, tent: true });
+    const sq = (x, y) => G.squareAt(grid, x, y);
+    const spots = M.SPOTS.map((s) => ({ ...s, square: (({ room, i, j }) => [room, i, j])(sq(s.at[0], s.at[1]) || { room: null, i: -1, j: -1 }) }));
+    const pad = 0.5 * S, frame = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((v) => Math.round(v * 100) / 100);
+    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.LOT || null, patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
+    writeFileSync(join(dir, "places", `${id}.txt`), JSON.stringify(data));
+    out[id] = { paths, fixtures: walls.length };
+  }
+  return out;
 }
 
 /* the size of a folder, raw, in bytes, and how many files */

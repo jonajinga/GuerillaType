@@ -358,6 +358,9 @@ export function encode(b, anchor, tok) {
     if (e.kind === "f") { o.push(3, tok(e.fill), e.stroke === undefined ? -1 : e.stroke === "none" ? -2 : tok(e.stroke), e.op ? 1 : 0); subs(e.subs); continue; }
     if (e.kind === "s") { o.push(e.streak ? 6 : 4, tok(e.fill)); subs(e.subs); continue; }
     if (e.kind === "l") { o.push(5, tok(e.stroke), e.rank === "fine" ? 1 : 0); subs(e.subs); continue; }
+    /* a path as an SVG drawing has it (the outsides' trees and bushes, outside/nature.js): its fill and stroke, the stroke's
+       width and dashes in drawing units, and its opacity in hundredths */
+    if (e.kind === "p") { o.push(7, e.fill ? tok(e.fill) : -2, e.stroke ? tok(e.stroke) : -2, e.stroke ? R10(e.sw ?? 1) : 0, Math.round((e.op ?? 1) * 100), (e.dash || []).length, ...(e.dash || []).map(R10)); subs(e.subs); continue; }
     throw new Error(`unknown paint kind ${e.kind}`);
   }
   const [x0, y0, x1, y1] = b.bounds;

@@ -343,7 +343,7 @@ moreMenu.addEventListener("click", (e) => {
 /* Leave goes back to the page the person came from on this site, or else to You */
 {
   let from = "";
-  const mine = (u) => (u.origin === location.origin && u.pathname !== location.pathname ? u.pathname + u.search + u.hash : "");
+  const mine = (u) => (u.origin === location.origin && u.pathname !== location.pathname && !/^\/town\//.test(u.pathname) ? u.pathname + u.search + u.hash : "");
   try { if (document.referrer) from = mine(new URL(document.referrer)); } catch {}
   try { if (from) sessionStorage.setItem("tt:world-from", from); else from = sessionStorage.getItem("tt:world-from") || ""; } catch {}
   if (/^\/(?!\/)/.test(from)) leaveEl.setAttribute("href", from);
@@ -396,7 +396,7 @@ function drawHouse(a) {
   const done = () => { isoRooms(); requestAnimationFrame(() => setTimeout(() => { performance.mark("q-house:painted"); iso.painted = true; }, 0)); };
   if (iso.room) { iso.room.update(data).then(done); return; }
   if (iso.mounting) return;
-  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, caption, cover: true, tools: carryBox, menu: menuRoomRows, helpAfter: captionEl, onLook: () => openPick("look", null), escape: () => leaveEl.focus() }).then((r) => { iso.room = r; iso.mounting = null; syncMore(); done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
+  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, caption, cover: true, tools: carryBox, menu: menuRoomRows, helpAfter: captionEl, onLook: () => openPick("look", null), escape: () => leaveEl.focus(), onExit: goGreen }).then((r) => { iso.room = r; iso.mounting = null; syncMore(); done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
 }
 
 /* ---- the Art place's changes (release 253) ----
@@ -716,7 +716,22 @@ function goIn() {
   if (location.hash !== "#inside") history.pushState({ quartersInside: 1 }, "", "#inside");
   setView("inside");
 }
+/* The green (plans/world-town.md, phase 3b): the room's own door goes out to it, and so does Step outside when the person came
+   in from the green, standing at their lot's door, kept in this browser alone. Opened from anywhere else, Step outside shows the
+   house from outside, as it always has. */
+const FROM_GREEN = "gt:from-green";
+{
+  let ref = "";
+  try { if (document.referrer) { const u = new URL(document.referrer); if (u.origin === location.origin) ref = u.pathname; } } catch {}
+  try { if (ref === "/town/") sessionStorage.setItem(FROM_GREEN, "1"); else if (ref && ref !== location.pathname) sessionStorage.removeItem(FROM_GREEN); } catch {}
+}
+const cameFromGreen = () => { try { return sessionStorage.getItem(FROM_GREEN) === "1"; } catch { return false; } };
+function goGreen() {
+  try { localStorage.setItem("gt:world-at", JSON.stringify({ place: "green", spot: "lot" })); } catch {}
+  location.assign("/town/");
+}
 function goOut() {
+  if (cameFromGreen()) { goGreen(); return; }
   if (history.state && history.state.quartersInside) { history.back(); return; }
   history.replaceState(null, "", location.pathname + location.search);
   setView("outside");
