@@ -25,7 +25,8 @@ import { ribbonsFor } from "../engine/ribbons-held.js";
 import { wearOf, cleanHonors, moveRibbon, setWorn, setOrder, nextDeviceAt, WEAR_MAX } from "../engine/ribbons.js";
 import { ribbonSvg, rackHtml } from "./ribbon-art.js";
 import { statsIcon } from "../stats/icons.js";
-import { writeRack, writeRarity } from "./rack-cache.js";
+import { writeRack, writeRarity, readRarity } from "./rack-cache.js";
+import { signedInAccount } from "../sync/keep-marks.js";
 
 const when = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }); };
 const pct = (share) => `${Math.floor(share * 100)}%`;
@@ -80,11 +81,14 @@ function chooserHtml(wear, pref, accounts) {
     ${off.length ? `<h4 class="glist__title rib-rows__title">Not worn</h4><ul class="rib-rows">${off.map((r) => row(r, 0, 0)).join("")}</ul>` : ""}`;
 }
 
-/* The account service's count, asked once a page, only with accounts
-   and only for rarest first. */
+/* The account service's count, asked once a page, only with accounts,
+   only for rarest first, and only signed in: signed out, nothing goes to
+   the service, so the count kept from the last time signed in is used,
+   and without one the site's order stands. */
 let rarity = null, asking = null;
 function askRarity(then) {
   if (rarity || asking) return;
+  if (!signedInAccount()) { const kept = readRarity(); if (kept) { rarity = kept; then(); } return; }
   asking = import("../net/api.js").then((m) => m.getRibbonRarity()).then((r) => { if (r && r.held) { rarity = r; writeRarity(r); then(); } }).catch(() => {}).finally(() => { asking = null; });
 }
 
