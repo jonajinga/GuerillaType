@@ -1,7 +1,7 @@
 ---
-release: 385
+release: 386
 date: 2026-12-10
-order: 413
+order: 414
 title: "Compete steps forward, and every game is a tile"
 labels: [compete, games]
 ---
