@@ -1,8 +1,8 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Ideas and problems",
-  description: "Ideas and problems: the ideas, problems and requests for things to type that I have published, each with its status and my response.",
+  title: "Feedback",
+  description: "Feedback: the ideas, problems and requests for things to type that I have published, each with its status and my response.",
   pageSlug: "board",
   permalink: "/board/",
   hideBreadcrumbs: true,
@@ -33,7 +33,7 @@
 <div class="board-page" data-board data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ boardPosts.at }}">
 <header class="page-title ap-title lc-head">
   <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
-  <h1 class="page-title__heading" id="board-title">Ideas and problems</h1>
+  <h1 class="page-title__heading" id="board-title">Feedback</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
   <p class="page-title__lede" id="assembly-line"><a href="/contact/?about=idea">Suggest an idea</a>, <a href="/contact/?about=problem">report a problem</a>, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} <a href="/roadmap/">what I build next</a>.</p>
 </header>

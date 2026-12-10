@@ -126,7 +126,7 @@ import { RANKS } from "../assets/js/engine/rank.js";
 const ACCOUNTS = site.accounts.enabled;
 /* The words the site search knows the Assembly by, its old name among
    them (the owner, 22 November 2026). */
-const ASSEMBLY_WORDS = "the assembly ideas and problems ideas problems board feature requests bugs suggestions suggest an idea report a problem vote votes planned building live things to type status";
+const ASSEMBLY_WORDS = "feedback the assembly ideas and problems ideas problems board feature requests bugs suggestions suggest an idea report a problem vote votes planned building live things to type status";
 const ORDER = courseOrder(lessons.map((l) => l.id));
 
 /* The games, from src/_data/games.js, in its order, so a new game is a
@@ -628,7 +628,7 @@ const sections = [
            "Change messages to dispatches too." "Inbox is Field Post");
            the group's id and every address stay. */
         label: "News",
-        line: ACCOUNTS ? "Your inbox and messages, and Ideas and problems" : "Your messages, and Ideas and problems",
+        line: ACCOUNTS ? "Your inbox and messages, and Feedback" : "Your messages, and Feedback",
         items: [
           /* The inbox (release 35, plans/boards.md, R1), with its count,
              in builds with accounts. Since release 227 it is also your
@@ -646,7 +646,7 @@ const sections = [
              owner, 22 November 2026), with the short form of its line
              beside it. The phone menu lists it once, first under More
              (phoneMenu: false). */
-          { label: "Ideas and problems", href: "/board/", note: "assembly", phoneMenu: false, keywords: ASSEMBLY_WORDS },
+          { label: "Feedback", href: "/board/", note: "assembly", phoneMenu: false, keywords: ASSEMBLY_WORDS },
         ],
       },
       {
@@ -798,7 +798,7 @@ const footer = [
      revolutionary name and to be positioned so people actually use
      it"): first in the footer and in the phone menu's More rows, and a
      row of You's too. Its old name stays among its keywords. */
-  { label: "Ideas and problems", href: "/board/", keywords: ASSEMBLY_WORDS },
+  { label: "Feedback", href: "/board/", keywords: ASSEMBLY_WORDS },
   { label: "Guide", href: "/guide/", menuOnly: true, keywords: "field manual guide help how to use everything you need to know about faq questions answered" },
   { label: "What's new", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },

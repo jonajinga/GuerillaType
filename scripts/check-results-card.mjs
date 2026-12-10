@@ -896,7 +896,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    pick a character and bandana"; the declutter (December 9, 2026) cut
    it, since the picture lives in You and the Depot, so no card shows it. */
 {
-  console.log("\nN. Ideas and problems, and Make it yours");
+  console.log("\nN. Feedback, and Make it yours");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
   const p = await ctx.newPage();
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
@@ -917,8 +917,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   chk(during === null && duringInvite === null, "N. while a run is on, no line", JSON.stringify({ during, duringInvite }));
   await typeRun(p);
   const first = await line();
-  chk(first && first.text === "Idea or problem? Ideas and problems" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
-    "N. the device's first card has one quiet line just under the actions, Idea or problem? Ideas and problems, linking Ideas and problems", JSON.stringify(first));
+  chk(first && first.text === "Idea or problem? Feedback" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
+    "N. the device's first card has one quiet line just under the actions, Idea or problem? Feedback, linking Feedback", JSON.stringify(first));
   chk((await line("tt-picture-invite")) === null, "N. Make it yours is gone (the declutter, December 9, 2026): no picture invite on any card");
   await typeRun(p);
   chk((await line()) === null, "N. the next card that day has none");

@@ -8,7 +8,7 @@
   eleventyImport: { collections: ["whatsNew"] },
   eleventyComputed: {
     title: (data) => data.post.title,
-    description: (data) => `${data.boardLists.statuses[data.post.status]}, on Ideas and problems.`,
+    description: (data) => `${data.boardLists.statuses[data.post.status]}, on Feedback.`,
   },
 }
 ---

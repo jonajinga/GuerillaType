@@ -12,15 +12,15 @@
   "description": "Browse authors and type their books, stories, poems, speeches, songs, fables, and quotes, with search, filters, and sorting."
  },
  "/board/": {
-  "title": "Ideas and problems",
+  "title": "Feedback",
   "description": "Read the ideas, problems, and requests for things to type that I have published, each with its status and my response."
  },
  "/board/404.html": {
   "title": "Post not found",
-  "description": "This post on Ideas and problems, the board of ideas and problem reports, is not in this copy of the site."
+  "description": "This post on Feedback, the board of ideas and problem reports, is not in this copy of the site."
  },
  "/board/vote/": {
-  "title": "Vote on Ideas and problems",
+  "title": "Feedback vote",
   "description": "Answer a question of mine with fixed answers, one at a time, and see the results as shares of the votes.",
   "accounts": true
  },

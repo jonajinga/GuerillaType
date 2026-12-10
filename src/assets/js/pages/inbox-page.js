@@ -362,9 +362,9 @@ export function noticeText(n, titles, names) {
       /* A post on the board you follow, or that your message asked for,
          changed (release 48): one notice a post, the newest change. */
       const t = typeof d.title === "string" ? d.title : "A post";
-      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("Ideas and problems", day)];
-      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("Ideas and problems", day)];
-      return [`${t} has an update.`, sub("Ideas and problems", day)];
+      if (typeof d.merged === "string") return [`${d.merged} is now part of ${t}.`, sub("Feedback", day)];
+      if (d.status && STATUSES[d.status]) return [`${t} is now ${STATUSES[d.status]}.`, sub("Feedback", day)];
+      return [`${t} has an update.`, sub("Feedback", day)];
     }
     case "suggest": {
       const s = suggestion(n, names);
