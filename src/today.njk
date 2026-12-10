@@ -52,7 +52,13 @@ permalink: "/today/"
           <a class="glist__row" id="today-{{ r[0] }}" href="{{ r[2] }}">
             <span class="glist__label">{{ r[1] }}
               {%- if r[3] %} <span class="glist__sub today-page__line" data-today-pick data-calm-content></span>
-              <span class="glist__sub today-page__line" data-today-length></span>{% endif %}</span>
+              {#- The length is heard, not seen, once the row is filled
+                  (the declutter, December 9, 2026), so it takes no room
+                  before then either: a row that kept a second line for
+                  it grew shorter as it filled, and the list moved. The
+                  one row that shows it, an author's day, brings it into
+                  view itself (today.js). -#}
+              <span class="glist__sub today-page__line visually-hidden" data-today-length></span>{% endif %}</span>
             {#- The pick's typing time, short, its words and length for a
                 screen reader in the line above (the declutter, 9 December 2026). -#}
             {%- if r[3] %}<span class="glist__value today-page__time" data-today-time aria-hidden="true" hidden></span>{% endif %}
