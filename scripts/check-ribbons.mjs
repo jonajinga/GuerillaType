@@ -372,7 +372,8 @@ if (!B) {
     p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
     await p.goto(B + "/stats/#achievements-grid", { waitUntil: "networkidle" });
     const before = await p.evaluate(() => ({ dress: document.getElementById("achievements-dress").hidden, medals: document.getElementById("achievements-medals").hidden }));
-    await p.evaluate(async (prof) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => Object.assign(x, prof)); }, { achievements: [...seed.achievements, ...endu] });
+    /* A picture chosen, as in H: the You head shows for a profile that has one. */
+    await p.evaluate(async (prof) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => Object.assign(x, prof, { preferences: { ...(x.preferences || {}), picture: "m:head:grin:teal" } })); }, { achievements: [...seed.achievements, ...endu] });
     await p.reload({ waitUntil: "networkidle" });
     await p.waitForSelector("#achievements-medals-grid .medal-cell", { state: "attached", timeout: 15000 }).catch(() => {});
     await p.click("#achievements-medals summary").catch(() => {});
