@@ -11,9 +11,10 @@
      definePanel({ page, root, extras, start })
 
        page     the address of the page the panel comes from, such as
-                "/you/missions/". Its markup is the panel's markup: the
-                page holds it once, in its template, and a panel mounted
-                anywhere else reads it from there.
+                "/town/central/". Its markup is the panel's markup: the
+                page holds it once, either as the page itself or in a
+                <template data-panel="<page>"> (partials/town/panels.njk),
+                and a panel mounted anywhere else reads it from there.
        root     the selector of the panel's own element on that page,
                 such as "[data-missions]".
        extras   ids of elements the panel needs that stand outside its
@@ -27,9 +28,10 @@
      - In its page, `el` is the root itself (or holds it): the markup is
        already there, from the template, and the panel starts at once,
        as the page's script always did. Nothing is fetched.
-     - Anywhere else, `el` is empty: the panel fetches its page once,
-       copies the root (and its extras) into `el`, and starts. destroy()
-       takes the copy out again.
+     - Anywhere else, `el` is empty: the panel reads its page's template
+       when this page holds one, or else fetches its page once; it copies
+       the root (and its extras) into `el`, and starts. destroy() takes
+       the copy out again.
 
    opts.compact means a sheet: the page's title block (its large title,
    its way back and its information button) is hidden. opts.without
@@ -45,12 +47,17 @@
 const live = new WeakMap();
 const pages = new Map();
 
-/* A page's markup, fetched once a visit and kept as a parsed document. */
+/* A page's markup: the template this page holds for it, or else the page
+   fetched once a visit and kept as a parsed document (its template's
+   content, when it holds the panel in one). */
+const holder = (doc, url) => doc.querySelector(`template[data-panel="${CSS.escape(url)}"]`);
 function pageDoc(url) {
+  const here = holder(document, url);
+  if (here) return Promise.resolve(here.content);
   if (!pages.has(url)) {
     const p = fetch(url, { credentials: "same-origin" })
       .then((r) => { if (!r.ok) throw new Error(`${url}: ${r.status}`); return r.text(); })
-      .then((t) => new DOMParser().parseFromString(t, "text/html"));
+      .then((t) => { const doc = new DOMParser().parseFromString(t, "text/html"), tpl = holder(doc, url); return tpl ? tpl.content : doc; });
     p.catch(() => pages.delete(url));
     pages.set(url, p);
   }

@@ -1,7 +1,8 @@
-/* The Trading Post, /you/trading-post/ (src/you-trading-post.njk;
-   plans/guerrilla-theme.md, "The Trading Post"). Builds with accounts
-   only, mounted by pages/you-boot.js. Signed out, pages/account-panel.js
-   shows the one Sign in row and nothing here asks anything.
+/* The Trading Post, opened at the counter of the town's Trading Post
+   (/town/trading-post/; its markup in partials/town/panels.njk; plans/
+   guerrilla-theme.md, "The Trading Post"). Builds with accounts only.
+   Signed out, the town shows the one Sign in row and nothing here asks
+   anything.
 
    Signed in: the first visit brings this browser's gear and coins to the
    account service, once, and every visit reports new missions and
@@ -40,7 +41,7 @@ const KEY = "tt:trading-filter";
 
 /* The panel. opts.hash is the page's address fragment (#list-<item id>,
    #offer-<id>, #out-<id>): where to land once the offers are read. */
-export const mount = definePanel({ page: "/you/trading-post/", root: "[data-trading]", start });
+export const mount = definePanel({ page: "/town/trading-post/", root: "[data-trading]", start });
 
 function start(root, opts, scope) {
   const hash = opts.hash || "";
@@ -231,7 +232,7 @@ function start(root, opts, scope) {
     fillQ(outRows);
     $("#trading-out").hidden = !(box.myOffers || []).length;
     paintList();
-    /* A dispatch's Open lands on its offer (/you/trading-post/#offer-<id>). */
+    /* A dispatch's Open lands on its offer (/town/trading-post/#offer-<id>). */
     /* "List on the Trading Post" in the one sheet (#list-<item id>) opens
        the new listing with that item chosen. */
     const want = /^#list-((?:q:)?[a-z0-9-]+)$/.exec(decodeURIComponent(hash));

@@ -6693,8 +6693,8 @@ function renderResults(r) {
     ${quoteBestLine ? `<p class="results__note" id="tt-quote-best" data-new="${meta.newQuoteBest ? "true" : "false"}">${htmlEscape(quoteBestLine)}</p>` : ""}
     ${riddleLine ? `<p class="results__note" id="tt-riddle-answer">${htmlEscape(riddleLine)}</p>` : ""}
     ${goal ? `<p class="results__note results__goal" id="tt-goal-note"${goal.met ? " data-met" : ""}>${htmlEscape(goal.text)}</p>` : ""}
-    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/you/missions/">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
-    ${r._campaignDay && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-campaign-day"><a href="/you/missions/">${htmlEscape(r._campaignDay)}</a></p>` : ""}
+    ${r._missionLine && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-mission-note"><a href="/town/central/#board">${htmlEscape(r._missionLine)}</a>${r._missionCoins > 0 ? ` ${coinFigure(r._missionCoins)}` : ""}</p>` : ""}
+    ${r._campaignDay && !r.failed && !r._notSaved ? `<p class="results__note results__mission" id="tt-campaign-day"><a href="/town/central/#board">${htmlEscape(r._campaignDay)}</a></p>` : ""}
     ${breakRowHtml(r._breakDue)}
     ${shiftLine ? `<p class="results__note" id="tt-wrong-shift" data-wrong="${Number(r.wrongShift) || 0}">${htmlEscape(shiftLine)}</p>` : ""}
     ${skippedText(r.skipped) ? `<p class="results__note" id="tt-skipped" data-chars="${Number(r.skipped.chars) || 0}">${htmlEscape(skippedText(r.skipped))}</p>` : ""}

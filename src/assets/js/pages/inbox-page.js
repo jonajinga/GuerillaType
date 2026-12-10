@@ -597,7 +597,7 @@ export function mountInbox() {
     } else if (n.kind === "trade") {
       const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
         ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "";
-      box.append(action("Open", "open", { href: `/you/trading-post/${at}`, aria: "Open the Trading Post" }));
+      box.append(action("Open", "open", { href: `/town/trading-post/${at}`, aria: "Open the Trading Post" }));
     } else if (n.kind === "lb_reset") {
       box.append(action("Open", "open", { href: "/leaderboards/", aria: "Open the leaderboards" }));
     } else if (n.kind === "shared") {
@@ -798,7 +798,7 @@ export function mountInbox() {
     if (r.missions) para(r.missions);
     para(r.close);
     const body = mailRow(li, head, [what], false);
-    body.append(action("Open", "open", { href: "/you/missions/", aria: "Open Missions" }));
+    body.append(action("Open", "open", { href: "/town/central/#board", aria: "Open Missions" }));
     body.append(action("Delete", "delete", {
       iconName: "trash-2",
       aria: "Delete this notice",

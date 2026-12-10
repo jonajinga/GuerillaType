@@ -1,7 +1,7 @@
 /* The Trading Post's rules (plans/guerrilla-theme.md, "The Trading
    Post"; plans/boards.md, "The Trading Post"). Shared by the account
    service (workers/api/src/social/trading-post.ts), the page
-   (pages/trading-post-page.js) and scripts/check-trading-post.mjs, so
+   (panels/trading-post.js) and scripts/check-trading-post.mjs, so
    the limits and the words are written once.
 
    Items change hands only between accounts, so the account service keeps
