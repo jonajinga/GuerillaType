@@ -297,7 +297,7 @@ if (!B) {
   const guideText = (await (await page.request.get(B + "/guide/")).text()).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   chk(new RegExp(`A lesson counts as passed at ${course.PASS_ACC}% accuracy, at a speed that starts at ${course.PASS_WPM_FIRST} wpm on the home row and rises stage by stage to ${course.PASS_WPM_LAST} wpm in the last; .*Nothing is locked`).test(guideText), "the guide states the rule and that nothing is locked");
   chk(lp.under.length === 0 && lp.info.length === 1 && lp.info[0][0] === "/guide/#lessons" && lp.info[0][1] === "lessons-about", "the title has no line under it, and one i button, to the guide's Lessons", JSON.stringify({ under: lp.under, info: lp.info }));
-  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the Field Manual\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
+  chk(lp.hint.length === 1 && /^New to touch typing\? Start with the guide\.$/.test(lp.hint[0]), "the i box opens with one line for beginners", JSON.stringify(lp.hint));
   {
     const want = course.COURSE_STAGES.filter((st) => st.desc).map((st) => [st.label, st.desc]);
     /* The build sets the site's prose apostrophes curly. */

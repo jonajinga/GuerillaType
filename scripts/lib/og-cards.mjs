@@ -48,7 +48,7 @@ export const KIND_CARDS = [
   { out: "og/challenges.png", src: "ch:sp-15", data: "src/_data/challenges.js" },
   /* Correspondence and Myths (release 262). */
   { out: "og/correspondence.png", src: "lt:lincoln-to-bixby-1864-11-21", data: "src/data/correspondence" },
-  { out: "og/myths.png", src: "my:cupid-and-psyche-1", data: "src/data/myths" },
+  { out: "og/myths.png", src: "my:cupid-and-psyche", data: "src/data/myths" },
   /* The recipes (release 263): a cake everyone knows the shape of. */
   { out: "og/recipes.png", src: "rc:31-quick-cake", data: "src/data/recipes" },
 ];

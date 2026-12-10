@@ -1,6 +1,6 @@
 ---
 layout: layouts/article.njk
-title: "Field Manual"
+title: "Guide"
 description: "How to use GuerillaType, and what it is: every kind of practice, the lessons, drills, challenges and games, the library, your own texts, stats, settings, sharing, privacy, and answers to common questions."
 ---
 
@@ -28,11 +28,11 @@ description: "How to use GuerillaType, and what it is: every kind of practice, t
     type="search"
     class="guide-search__input"
     id="guide-search-input"
-    placeholder="Search the Field Manual"
+    placeholder="Search the guide"
     autocomplete="off"
     autocapitalize="off"
     spellcheck="false"
-    aria-label="Search the Field Manual"
+    aria-label="Search the guide"
   >
   <span class="guide-search__count" id="guide-search-count" aria-live="polite"></span>
 </div>

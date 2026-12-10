@@ -1,6 +1,6 @@
 ## Test behavior
 
-[Typing test](/settings/#typing-test), in Settings, decides how strict a run is. Most of it is off until you turn it on. Three start on: **End on the last letter**, **Show a wrong key** (under the letter), and **Restart paragraph** (Tab). Each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside its title opens the first paragraph of each of these parts, with **More in the Field Manual** for the rest.
+[Typing test](/settings/#typing-test), in Settings, decides how strict a run is. Most of it is off until you turn it on. Three start on: **End on the last letter**, **Show a wrong key** (under the letter), and **Restart paragraph** (Tab). Each profile keeps its own choices. In Settings a row shows a setting's name and its value; what each one does is written here, and the information button beside its title opens the first paragraph of each of these parts, with **More in the guide** for the rest.
 
 ### Rule levels
 

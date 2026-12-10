@@ -66,7 +66,7 @@ function chk(ok, label, detail = "") {
 
 /* The privacy page's sentences on notifications, accounts on. */
 const PRIVACY = [
-  "**Notifications on your devices.** Notifications need your browser's permission, on each device: in Settings, under Account, then Notifications, or at the top of the Field Post.",
+  "**Notifications on your devices.** Notifications need your browser's permission, on each device: in Settings, under Account, then Notifications, or at the top of the inbox.",
   "Your browser asks for it only after you press Turn on.",
   "Once they are on, every kind starts on, and Settings turns off any you do not want.",
   "For each device that turns them on, the account service keeps the address your browser's push service gave it, the device's own keys, the kinds you chose, your quiet hours with your time zone, and when it last told the device and how many dispatches wait for the next notification.",
@@ -117,7 +117,7 @@ console.log("\n## L. How often (P.4)");
   const a = step(NOON), b = step(NOON + M), c = step(NOON + 2 * M), d = step(NOON + 15 * M);
   chk(a.send && a.count === 1 && !b.send && !c.send && d.send && d.count === 3 && s.held === 0 && s.last === NOON + 15 * M,
     "one now; the next two within 15 minutes held; the next after 15 minutes gathers all three", JSON.stringify([a, b, c, d]));
-  chk(R.payloadFor({ id: "abcdefgh1234", kind: "duel", data: {} }, { count: 3 }).body === "3 new in your Field Post." && R.payloadFor(null, { count: 2 }).url === "/you/inbox/", "gathered, it says how many and opens the inbox");
+  chk(R.payloadFor({ id: "abcdefgh1234", kind: "duel", data: {} }, { count: 3 }).body === "3 new in your inbox." && R.payloadFor(null, { count: 2 }).url === "/you/inbox/", "gathered, it says how many and opens the inbox");
   chk(R.WINDOW_MS === 15 * M && JSON.stringify(R.QUIET_DEFAULT) === JSON.stringify({ on: true, from: 1320, to: 480 }), "15 minutes; quiet hours 10 PM to 8 AM, on by default (P.4 A)");
   /* Quiet hours, in New York: noon UTC is 7 AM there in November. */
   s = { last: 0, held: 2 };
@@ -171,7 +171,7 @@ console.log("\n## W. The words (P.3)");
     reply: [line("message", { ref: "M-4821", topic: "idea" }), "I replied to your message M-4821."],
     board: [line("board", { status: "planned", title: SECRET }), "A post you follow is now Planned."],
     ask: [line("partner_ask"), "BraveFinch123 asks you to be study partners."],
-    unknown: [line("nonsense"), "Something new in your Field Post."],
+    unknown: [line("nonsense"), "Something new in your inbox."],
   };
   const wrong = Object.entries(want).filter(([, [got, w]]) => got !== w).map(([k, [got]]) => `${k}: ${got}`);
   chk(wrong.length === 0, "who and what, as drawn: \"BraveFinch123 sent you a duel.\"; Someone where the inbox would not name them", wrong.join(" | "));
@@ -235,7 +235,7 @@ console.log("\n## P. The words on the site");
   const at = privacy.indexOf("**Notifications on your devices.**"), howLong = privacy.indexOf(PRIVACY[PRIVACY.length - 1]);
   chk(from > 0 && to > from && at > privacy.indexOf('<h2 id="if-you-sign-in">') && at < to && howLong > at && howLong < to, "and they are in If you sign in, with accounts only");
   const guide = read("src/_includes/partials/guide/accounts-leaderboards-and-public-profiles.md");
-  chk(/\n(?:### Notifications|<h3 id="your-notifications">Notifications<\/h3>)\n\nSigned in, the site can tell this device when something arrives in your Field Post, even with the site closed\./.test(guide), "the guide has Notifications, under Accounts, with accounts only");
+  chk(/\n(?:### Notifications|<h3 id="your-notifications">Notifications<\/h3>)\n\nSigned in, the site can tell this device when something arrives in your inbox, even with the site closed\./.test(guide), "the guide has Notifications, under Accounts, with accounts only");
   const entry = read("src/changelog/release-78.md");
   chk(/^---\nrelease: 78\ndate: 2026-11-16\norder: 92\n/.test(entry) && /\naccounts: true\n/.test(entry), "What's new has release 78, about accounts alone");
   const sw = read("src/sw.njk");
@@ -379,7 +379,7 @@ console.log("\n## A. Accounts on, the service stood in by this script");
 {
   const { ctx, p } = await open("/you/inbox/");
   const o = await offerOf(p);
-  chk(o.shown && o.first && o.q === "Get these on this device?" && o.sub === "I will tell you when a dispatch arrives. Settings chooses which." && o.on === "Turn on" && o.later === "Not now",
+  chk(o.shown && o.first && o.q === "Get these on this device?" && o.sub === "I will tell you when a notice arrives. Settings chooses which." && o.on === "Turn on" && o.later === "Not now",
     "the offer at the top of the inbox, as drawn (P.2 A)", JSON.stringify(o));
   chk(o.asked === 0, "the browser has not been asked for its permission");
   await p.click("#inbox-push-on");

@@ -12,15 +12,15 @@
   "description": "Browse authors and type their books, stories, poems, speeches, songs, fables, and quotes, with search, filters, and sorting."
  },
  "/board/": {
-  "title": "The Assembly",
+  "title": "Feedback",
   "description": "Read the ideas, problems, and requests for things to type that I have published, each with its status and my response."
  },
  "/board/404.html": {
-  "title": "Assembly post not found",
-  "description": "This post in the Assembly, the board of ideas and problems, is not in this copy of the site."
+  "title": "Post not found",
+  "description": "This post on Feedback, the board of ideas and problem reports, is not in this copy of the site."
  },
  "/board/vote/": {
-  "title": "Assembly vote",
+  "title": "Feedback vote",
   "description": "Answer a question of mine with fixed answers, one at a time, and see the results as shares of the votes.",
   "accounts": true
  },
@@ -59,7 +59,7 @@
   "description": "Take on goals for speed, accuracy, and stamina, in ladders of tiers, with a challenge for each day and each week."
  },
  "/changelog/": {
-  "title": "The Wire",
+  "title": "What's new",
   "description": "Read every change to GuerillaType that you would notice, newest first, with filters and search."
  },
  "/classes/": {
@@ -159,7 +159,7 @@
   "description": "Play typing games with falling words, a ghost race, boss battles, asteroids, golf, and ciphers; each mode keeps your personal best."
  },
  "/guide/": {
-  "title": "Field Manual",
+  "title": "Guide",
   "description": "Learn how to use GuerillaType: practice, lessons, drills, games, the library, stats, settings, privacy, and answers to common questions."
  },
  "/highlights/": {
@@ -488,7 +488,7 @@
   "description": "Read old riddles in rhyme and prose from three books, each with its answer hidden until you ask, and type the one you pick."
  },
  "/roadmap/": {
-  "title": "Battle Plans",
+  "title": "Roadmap",
   "description": "See what I plan to build, what I am building, and what went live lately."
  },
  "/s/": {
@@ -831,7 +831,7 @@
   "description": "Read or type tongue twisters, all printed long ago, and filter them by sound, length, or whether you have typed them."
  },
  "/totals/": {
-  "title": "Strength in Numbers",
+  "title": "Everyone's totals",
   "description": "See what everyone has typed here together, in runs, characters, keystrokes, and time, for a day, week, month, year, or all time.",
   "accounts": true
  },
@@ -900,12 +900,12 @@
   "accounts": true
  },
  "/you/inbox/": {
-  "title": "Field Post",
-  "description": "Read your dispatches, newest first: race dispatches, duels, runs from friends, reactions, and your weekly field report.",
+  "title": "Inbox",
+  "description": "Read your notices, newest first: races, duels, runs from friends, reactions, and your weekly field report.",
   "accounts": true
  },
  "/you/messages/": {
-  "title": "Dispatches",
+  "title": "Messages",
   "description": "Read the messages you sent to me and my replies, and write a new message."
  },
  "/you/missions/": {

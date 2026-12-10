@@ -91,7 +91,7 @@ export function drawPost(p, names, entries) {
   if (!live.hidden) {
     const a = live.querySelector("a");
     a.href = `/changelog/#${encodeURIComponent(p.changelog)}`;
-    a.textContent = entries[p.changelog] ? `The Wire: ${entries[p.changelog]}` : "The Wire";
+    a.textContent = entries[p.changelog] ? `What's new: ${entries[p.changelog]}` : "What's new";
   }
   $("board-post-summary").textContent = p.summary;
   const list = $("board-post-updates");

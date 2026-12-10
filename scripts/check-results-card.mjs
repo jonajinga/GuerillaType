@@ -358,7 +358,7 @@ for (const size of [
     && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder && ach.rowText === `Achievements +${n}`,
     `C. ${size.name}: the medal row is "Achievements" and the gain, the count once (the total is in its tooltip), the lines under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder, ach.rowText]));
   chk(ach.names.every((nm) => !/a new tier/i.test(nm)) && !/a new tier/i.test(ach.rowText), `C. ${size.name}: no line says "a new tier"`, JSON.stringify(ach.names));
-  chk(ach.more === null || (ach.more.href === "/stats/#achievements-grid" && /^and [\d,]+ more$/.test(ach.more.visible) && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a link to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
+  chk(ach.more === null || (ach.more.href === "/stats/#achievements" && /^and [\d,]+ more$/.test(ach.more.visible) && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a link to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
   const shape = await p.evaluate(async (ids) => {
     const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const exp = FMT.runLines(ids, "wpm");
@@ -896,7 +896,7 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
    pick a character and bandana"; the declutter (December 9, 2026) cut
    it, since the picture lives in You and the Depot, so no card shows it. */
 {
-  console.log("\nN. The Assembly, and Make it yours");
+  console.log("\nN. Feedback, and Make it yours");
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block", reducedMotion: "reduce" });
   const p = await ctx.newPage();
   await p.goto(B + "/practice/", { waitUntil: "domcontentloaded" });
@@ -917,8 +917,8 @@ for (const size of [{ name: "1440x900", viewport: { width: 1440, height: 900 }, 
   chk(during === null && duringInvite === null, "N. while a run is on, no line", JSON.stringify({ during, duringInvite }));
   await typeRun(p);
   const first = await line();
-  chk(first && first.text === "Idea or problem? The Assembly" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
-    "N. the device's first card has one quiet line just under the actions, Idea or problem? The Assembly, linking the Assembly", JSON.stringify(first));
+  chk(first && first.text === "Idea or problem? Feedback" && first.href === "/board/" && first.links === 1 && first.afterActions && first.px < 16,
+    "N. the device's first card has one quiet line just under the actions, Idea or problem? Feedback, linking Feedback", JSON.stringify(first));
   chk((await line("tt-picture-invite")) === null, "N. Make it yours is gone (the declutter, December 9, 2026): no picture invite on any card");
   await typeRun(p);
   chk((await line()) === null, "N. the next card that day has none");

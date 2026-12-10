@@ -1651,7 +1651,7 @@ export function quietLine(n) {
   return n === 1 ? "You had already earned one achievement. See it in Achievements." : `You had already earned ${countWord(n)} achievements. See them in Achievements.`;
 }
 export function quietHtml(n) {
-  return quietLine(n).replace(/Achievements\.$/, '<a href="/stats/#achievements-grid">Achievements</a>.');
+  return quietLine(n).replace(/Achievements\.$/, '<a href="/stats/#achievements">Achievements</a>.');
 }
 
 /* Ids that were second names for an achievement kept under another id

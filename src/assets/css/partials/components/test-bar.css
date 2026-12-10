@@ -714,8 +714,11 @@ html:not([data-touch="true"]) body.is-hide-ui .tt-live-acts{display:none}
    wherever the words are used.) */
 .practice-page:has(> #tt-results:not([hidden])) > :is(.live-kb, .live-ticker, .tt-font-notice, .tt-crowd-note, .practice-page__bottom){display:none!important}
 .practice-page:has(> #tt-results:not([hidden])) > .tt-stage{margin:0;padding:0}
-/* The stage's spoken lines stay, so the end of the run is still said. */
-.practice-page:has(> #tt-results:not([hidden])) > .tt-stage > :not(.tt-sr-live):not(.tt-sr-words){display:none!important}
+/* The stage's spoken lines stay, so the end of the run is still said.
+   Keyed to the stage's own data-results (practice-boot.js mirrors the
+   card's hidden there), not to a :has() over the page, which Chrome
+   checked again on every key over every letter of the text. */
+.tt-stage[data-results] > :not(.tt-sr-live):not(.tt-sr-words){display:none!important}
 
 /* ---- The key hints under the text (computers only; pages/practice.css) ---- */
 .tt-keys{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem 1.25rem;margin:0;color:var(--fg-2);font-family:var(--font-sans);font-size:var(--fs-200)}

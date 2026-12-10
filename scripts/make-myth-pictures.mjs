@@ -34,7 +34,11 @@ function size(buf) { // a WebP's width and height, from its header
   throw new Error("unknown WebP");
 }
 
-const pictures = [], parts = {};
+/* A record names the parts its picture showed (part_ids) as the myths
+   were cut before release 392; each now names its whole myth
+   (src/data/myth-moved.json). */
+const MOVED = JSON.parse(fs.readFileSync("src/data/myth-moved.json", "utf8")).moved;
+const pictures = [], myths = {};
 for (const r of recs.filter((x) => !SKIP.has(x.story))) {
   const slug = path.basename(r.file, ".webp");
   const big = fs.readFileSync(path.join(dir, r.file)), small = fs.readFileSync(path.join(dir, r.thumb));
@@ -47,13 +51,13 @@ for (const r of recs.filter((x) => !SKIP.has(x.story))) {
     src: `/assets/img/myths/${slug}.webp`, w, h, thumb: `/assets/img/myths/${slug}-160.webp`, tw, th,
     alt: smartQuotes(r.alt), rights: mythRights(r.kind, r.basis), source: r.source,
   });
-  for (const id of r.part_ids) parts[id] = pictures.length - 1;
+  for (const id of r.part_ids) myths[MOVED[id] ? MOVED[id][0] : id] = pictures.length - 1;
 }
 fs.writeFileSync("src/data/myth-pictures.json", JSON.stringify({
-  note: "Written by scripts/make-myth-pictures.mjs: one picture for each myth story, and the part of every telling that shows it. A myth with no picture is not here.",
-  pictures, parts,
+  note: "Written by scripts/make-myth-pictures.mjs: one picture for each myth, and the myth that shows it. A myth with no picture is not here.",
+  pictures, myths,
 }) + "\n");
-console.log(`${pictures.length} pictures, ${Object.keys(parts).length} parts`);
+console.log(`${pictures.length} pictures, ${Object.keys(myths).length} myths`);
 
 /* THIRD-PARTY-NOTICES.md: the section "Myth pictures", between its two
    markers, written from the data (node scripts/make-myth-pictures.mjs --notices). */
