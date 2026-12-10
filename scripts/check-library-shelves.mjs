@@ -54,7 +54,10 @@ if (!SITE) {
 } else {
   const html = readFileSync(`${SITE}/library/index.html`, "utf8");
   const at = (re) => { const m = re.exec(html); return m ? m.index : -1; };
-  const iTitle = at(/<h1[^>]*>Library<\/h1>/), iSearch = at(/id="?library-search/), iFront = at(/id="?library-front/), iList = at(/id="?library-list/);
+  /* The page is titled Books, as its menu link calls it, since the
+     section pages' first part (plans/menu-overhaul.md, section 10);
+     Library is the section's own page. */
+  const iTitle = at(/<h1[^>]*>Books<\/h1>/), iSearch = at(/id="?library-search/), iFront = at(/id="?library-front/), iList = at(/id="?library-list/);
   chk(iTitle >= 0 && iTitle < iSearch && iSearch < iFront && iFront < iList, "A1 the title, the search, the front, then the list", [iTitle, iSearch, iFront, iList].join(" "));
   chk(/<section[^>]*id="?library-reading"?[^>]*\bhidden/.test(html) || /<section[^>]*\bhidden[^>]*id="?library-reading/.test(html), "A2 Continue reading is in the page, hidden until this browser has a book to continue");
   const front = html.slice(iFront, iList);
