@@ -21,6 +21,9 @@
      Quiet        (release 397) no words over the stage; Leave, Step outside, More, Turn, Set down and Put back icons alone, 44 px,
                   named, with tooltips; a thing picked up by a press stays where it stood; no flat outside painted before its drawing, on load or stepping out; How quarters work in
                   More with the controls; a thing held drawn on every frame as a finger or the mouse moves it, the page still
+     Smooth       (release 400) a thing held follows a finger or the mouse on every frame of a drag, within 2 px of where it is
+                  held, its squares snapped below it, green or red; it lands on those squares; the room is not drawn again while it
+                  moves; and with Arrange off, a tap or a click on a thing walks the gorilla there and lifts nothing
      No console errors
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-arrange.mjs   (npm run quarters-arrange) */

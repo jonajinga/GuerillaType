@@ -386,5 +386,15 @@ Found by driving the room with Playwright on the build of December 10, 2026: a t
 
 ### Left, and questions for the owner
 
-- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Drawing it between squares means the scene drawing a thing off the grid, with the ghost snapped below it: a change for a release of its own. Recommended next.
-- **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove.
+- **The thing held moves a square at a time.** Done in release 400, below.
+- **Should a tap pick a thing up without Arrange?** Decided December 10, 2026: no. A tap on a thing walks the gorilla to it and lifts nothing; `check-quarters-arrange`, Smooth, holds it.
+
+## Smooth motion and the outside's band (release 400)
+
+Decided December 10, 2026, under the owner's authority:
+
+1. **A thing held follows the finger or the mouse continuously.** Its picture is copied once onto a canvas of its own over the room and moved by a transform, so a move costs no drawing; the squares where it would land snap below it, green or red, on a second canvas painted only when they change; the room is not drawn again until the thing lands, and the float goes in the frame the room draws it in place. Keyboard carrying stays square by square. Measured in the slowed browser: no frame over 17 ms, no draws of the room, 0.4 to 0.6 ms for each painting of the squares, and the thing within 1 px of the pointer.
+2. **A tap picks nothing up unless Arrange is on.** Confirmed by touch and mouse, and held by the gate.
+3. **No band behind the outside.** The new outsides draw no sky of their own; the page painted their sky beside, above and below the drawing but not behind it, so the stage's ground showed through its box. The view now paints the same sky behind the drawing.
+
+While doing it, two older costs came out: the gorilla's rest redrew the whole room every frame while it held anything, and a flame's flicker redrew it during a drag.

@@ -16,6 +16,8 @@
                              most WORK.median ms and a 95th percentile of at most WORK.p95 ms: this machine has no graphics
                              card, so the gap between frames measures its software drawing as much as the site
      The four views          drawn ahead, the pictures of each and the one canvas shown, hold at most MEMORY_MB MB
+     A thing held            (release 400) moved by the mouse for a second and a half: drawn on every frame, no frame over WALK_FRAME
+                             ms, no draws of the room, its squares' layer at most WORK.median ms a painting, within 2 px of the pointer
 
    Since phase 6 the worst case also holds the largest keyboard (full size, with the build's underglow, mat, cable and rest) on
    the desk and the largest pet (the panther in a crate). Their chunks arrive after the first draw, which is drawn at once without
