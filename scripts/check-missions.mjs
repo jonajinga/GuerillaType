@@ -753,6 +753,37 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(lay.SECTIONS.join() === "earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned, and Settings can hide it like the rest");
 }
 
+/* Release 392 (the owner, December 10, 2026: "Finish 5 runs" and
+   "Finish 1 run" on one day): over two years of days from December 7,
+   2026, with no runs, with three, and with a month of practice, no
+   mission of a day, a week, a month, a year or a season shows two tasks
+   of the same kind, or two that read alike once their numbers are set
+   aside; a task shown as its fallback beside a task of that kind keeps
+   its own name and its note. */
+{
+  const month = [];
+  for (let n = 1; n <= 30; n++) for (let k = 0; k < 3; k++) month.push({ at: at(add(day(2026, 12, 7), -n), 9 + k), mode: ["quote", "time", "lesson"][k] });
+  const profiles = { "no runs": profile(), "three runs": profile({ runs: [0, 1, 2].map((k) => ({ at: at(day(2026, 12, 6), 9 + k), mode: "quote" })) }), "a month of practice": profile({ runs: month }) };
+  const alike = (t) => t.replace(/\d[\d,]*/g, "N").replace(/\b(a|an|one|two|three|four|five|six|seven|eight|nine|ten)\b/g, "N").replace(/\bruns\b/g, "run");
+  const bad = [];
+  let named = null;
+  for (const [who, prof] of Object.entries(profiles)) {
+    for (let i = 0; i < 731; i++) {
+      const x = M.missionsNow(prof, new Date(2026, 11, 7 + i, 12));
+      for (const k of ["daily", "weekly", "monthly", "annual", "season"]) {
+        const m = x[k];
+        if (!m) continue;
+        const kinds = m.tasks.map((t) => `${t.t}:${t.mode || ""}:${t.game || ""}`), words = m.tasks.map((t) => alike(t.text));
+        if (new Set(kinds).size < kinds.length || new Set(words).size < words.length) bad.push(`${who}, ${iso(new Date(2026, 11, 7 + i))} ${k}: ${m.tasks.map((t) => t.text).join(" + ")}`);
+      }
+      if (!named && who === "no runs" && x.daily.pick === 2) named = x.daily.tasks;
+    }
+  }
+  chk(!bad.length, "over two years of days, no mission shows two tasks of one kind or two that read alike", `${bad.length}: ${bad.slice(0, 4).join(" | ")}`);
+  chk(!!named && named[0].text === "Finish 5 runs" && named[1].text === "Usual speed, 1 run" && /any run counts/.test(named[1].note) && named[1].progress === "0 of 1 run",
+    "with no usual speed yet, the usual-speed task beside Finish 5 runs keeps its own name, and its note says any run counts", JSON.stringify(named && named.map((t) => [t.text, t.progress, t.note])));
+}
+
 /* ------------------------------------------------------------ build */
 const built = existsSync(join(SITE, "index.html"));
 const apiOf = (html) => {
