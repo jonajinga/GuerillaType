@@ -63,6 +63,9 @@ pageSlug: contact
 <header class="page-title ap-title contact__head">
   <h1 class="page-title__heading" id="contact-title" tabindex="-1">Dead Drop</h1>
   <p class="page-title__lede" id="contact-lede">{% if site.ownerHandle %}Send a note to {{ site.ownerHandle }}.{% else %}Send a note to me.{% endif %}</p>
+  {%- if support.on %}
+  <p class="page-title__lede gift-line">{{ support.words.LINES.contact.text }} <a href="/support/" data-gift-link="contact">{{ support.words.LINES.contact.link }}</a></p>
+  {%- endif %}
 </header>
 
 <form id="contact-form" class="contact" novalidate data-messages-api="{{ site.accounts.api }}"{% if site.accounts.enabled %} data-board-vote{% endif %}{% if turnstile.siteKey %} data-turnstile="{{ turnstile.siteKey }}"{% endif %}>

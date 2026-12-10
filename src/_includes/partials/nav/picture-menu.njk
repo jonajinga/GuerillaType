@@ -138,6 +138,11 @@
         out, three presses away until then. -#}
     <li data-signed-in-only><a class="pm-row" href="{{ pm.account.href }}"{% if page.url == pm.account.href %} aria-current="page"{% endif %}>{% inlineSvg pm.account.icon %}<span class="pm-row__label">{{ pm.account.label }}</span></a></li>
     {%- endif %}
+    {#- Support, once giving is switched on (src/_data/support.js): the
+        heart is always beside its word. Nothing is written while off. -#}
+    {%- for i in navigation.footer %}{% if i.pictureMenu %}
+    <li><a class="pm-row" href="{{ i.href }}" data-gift-link="menu"{% if page.url == i.href %} aria-current="page"{% endif %}>{% inlineSvg i.icon %}<span class="pm-row__label">{{ i.label }}</span></a></li>
+    {%- endif %}{% endfor %}
     {#- Shown only while the browser offers to install the site (pwa.js). -#}
     <li><button type="button" class="pm-row" data-install-app hidden>{% inlineSvg "download" %}<span class="pm-row__label">Install the app</span></button></li>
   </ul>

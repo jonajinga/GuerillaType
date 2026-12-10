@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Support, built and switched off until Giving Tuesday 2027 (2026-12-10)
+
+The owner's plan of November 29, 2026, and the rule changes of December 10, 2026 ("Change all four", "Everything next December"); plans/support.md. No release number and no What's new entry: nothing a visitor can see changes until the first campaign opens on November 30, 2027.
+
+- The switch: `src/_data/support.js`, an empty address and the first campaign's date. While either is missing, nothing about giving is built anywhere; `npm run support` searches the whole built site to prove it, and checks every place with a test address and a date inside a campaign, in the gate's own build only.
+- Once on: `/support/` with its letter and questions, `/support/thanks/`, a Support row in your picture's menu and in the footer, one line on the home page, About, the Dead Drop, the Field Manual and The Wire, and a line on the privacy page.
+- The campaign, Giving Tuesday to December 31: the note at the top of every page but the typing pages (Close hides it for the day; two wordings, counted in total only), the appeal twice a campaign on a device, one Field Post letter for someone signed in, and a line at the foot of The Wire. Opened or closed from the desk.
+- The account service: migration 0085 (`support_state`), `GET /support/state`, `GET` and `PUT /desk/support`, `POST /support/letter`, and the Field Post's `letter` kind.
+- public-clean lets the gift link's name through only in the files listed under `support` in its terms file, and stops if a glob there could reach the whole tree.
+
 ## Release 385: A quicker chat with the founder (2026-12-10)
 
 The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.

@@ -25,3 +25,5 @@ Leaderboards need accounts, and this site runs without them. Your personal bests
 ### Why an editorial style instead of pure mono?
 
 Headings and labels are in a plain sans-serif face, which reads well at every size. Long texts read best with generous line spacing, and a book face is there in Settings for them. The typing test uses a monospace face by default, because letters of equal width keep the text steady as you type; you can choose another.
+
+{% if support.on %}<p class="gift-line">{{ support.words.LINES.guide.text }} <a href="/support/" data-gift-link="guide">{{ support.words.LINES.guide.link }}</a></p>{% endif %}

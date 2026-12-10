@@ -34,7 +34,7 @@
     },
     {
       "name": "money",
-      "why": "The site takes no money, and the repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue.",
+      "why": "The repository does not talk about money: no donations, processors, sponsors, supporters, paid tiers or revenue. The one gift link to Ko-fi (owner, December 10, 2026) is named only in the files under support, below.",
       "scope": "own",
       "terms": [
         "donate", "donated", "donates", "donating", "donation*", "donor*", "sponsor*", "supporter*", "patreon", "ko fi", "stripe",
@@ -55,6 +55,27 @@
       ]
     }
   ],
+  "support": {
+    "_about": "Giving (the owner, December 10, 2026; CLAUDE.md and plans/support.md, \"Files\"). Ko-fi's name and the gift wording are allowed only in these files: the ones that draw the support places, the two that record the rule, and the gate that checks them. In them, a hit on one of these terms is let through; every other term of every group still fails. Elsewhere the terms fail as before, so a Ko-fi name on any other page or file is caught. A glob here must name a support file or folder by name: the gate refuses a glob that could reach the whole repository or the whole site.",
+    "terms": ["ko fi"],
+    "repo": [
+      "CLAUDE.md",
+      "plans/support.md",
+      "src/_data/support.js",
+      "src/assets/support/**",
+      "src/support.njk",
+      "src/support-thanks.njk",
+      "src/support-banner-js.njk",
+      "src/_includes/partials/support-banner.njk",
+      "scripts/check-support.mjs"
+    ],
+    "site": [
+      "support/index.html",
+      "support/thanks/index.html",
+      "assets/support/**",
+      "privacy/index.html"
+    ]
+  },
   "allowed": [
     { "text": "github.com/jonajinga/GuerillaType", "why": "the repository's own address, where the site links to its source (on GitHub it is jonajinga/GuerillaType; the match ignores case)" },
     { "text": "github.com:jonajinga/GuerillaType", "why": "the same address, as git writes it for SSH" },
