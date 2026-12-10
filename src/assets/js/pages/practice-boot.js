@@ -653,6 +653,16 @@ const liveEl = $("#tt-live");
 const hintEl = $("#tt-hint");
 const timerFill = document.getElementById("tt-progress-fill") || $("#tt-timer-fill");
 const resultsEl = $("#tt-results");
+/* The results card takes the text's place (test-bar.css): the stage
+   carries data-results while the card shows. The rule used to ask
+   .practice-page:has(> #tt-results:not([hidden])) itself, and Chrome
+   checked it again on every key over every letter of the text: a myth
+   of 33,000 characters spent 40 ms a key on style alone (release 393). */
+if (resultsEl && stage) {
+  const mirror = () => stage.toggleAttribute("data-results", !resultsEl.hidden);
+  mirror();
+  new MutationObserver(mirror).observe(resultsEl, { attributes: true, attributeFilter: ["hidden"] });
+}
 /* A pull that lands while a card is shown brings the other devices'
    typing today (release 248): the line under the time says so at once,
    rather than at the next run. Only a card that has the line (a run

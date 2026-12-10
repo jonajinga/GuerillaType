@@ -169,7 +169,7 @@ export async function openPicture(el) {
       import("./dom.js").then((m) => m.toast && m.toast("The picture did not load. Check your connection, then try again.")).catch(() => {});
       return;
     }
-    const m = all.pictures && all.parts ? all.pictures[all.parts[key.slice(5)]] : null;
+    const m = all.pictures && all.myths ? all.pictures[all.myths[key.slice(5)]] : null;
     if (m) show({ src: m.src, w: m.w, h: m.h, alt: m.alt, title: m.work, artist: m.artist, year: m.year || "", license: m.rights, mat: m.kind !== "painting" }, el);
     return;
   }

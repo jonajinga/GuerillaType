@@ -41,6 +41,11 @@ if (host) {
 
   /* A typed mark made on a text that has changed since goes, quietly
      (engine/stale-marks.js), before the marks are drawn. */
+  /* A myth's old parts (release 393): what this profile kept against a
+     part moves to the whole myth before the marks are drawn
+     (engine/myth-moved.js). */
+  if (kind === "myth") await import("../engine/myth-moved.js").then((m) => m.moveMythParts()).catch(() => 0);
+
   const changedOf = new Map([...host.querySelectorAll(".lib-item[data-changed]")].map((el) => [el.dataset.id, el.dataset.changed]));
 
   const list = mountListControls({
