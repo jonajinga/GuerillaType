@@ -739,6 +739,8 @@ export async function mountRoom(host, o0) {
   document.addEventListener("visibilitychange", onVisible);
   el.addEventListener("focus", () => lookAround());
 
+  /* after a refit, a thing held under the pointer stays where it was held; one the gorilla carries stays beside it */
+  const stayHolder = () => (held && st.carry && (st.carry.at || st.carry.shown) ? { stay: st.carry.at || st.carry.shown, here: true } : st.w);
   /* ---- a refit: when the host's box changes (a window resized, a phone turned) the scene is opened again at the new size,
      keeping the walker, a thing carried, the view and Arrange; the picture shown is held, as in a turn, until the new one is ready ---- */
   let refitTimer = 0, refitting = false;
@@ -751,19 +753,21 @@ export async function mountRoom(host, o0) {
       /* a window: a small change moves the window over the same pictures; a large one (the scale, the camera, the pixel ratio)
          opens the scene again behind the picture held */
       if (w === uw && h === uh) return;
-      dropFloat();
+      /* a thing held under the pointer lands where it would land, and is held there still (the next press takes it up again) */
+      if (fl) fl.landing = true;
       if ((st.camera ?? (w < NARROW ? "room" : "house")) === st.cameraUsed && st.scene.resize([w, h])) {
         for (const r of [...ready.values()]) if (!r.scene.resize([w, h])) { invalidate(); break; }
         st.boxUsed = [w, h]; st.keepS = st.scene.S;
-        if (st.carry) showCarry();
+        if (st.carry) showCarry(stayHolder());
         return;
       }
+      dropFloat();
     } else if (Math.abs(w - uw) <= 24 && Math.abs(h - uh) <= 24) return;
     refitting = true;
     const mine = (st.framing = {});
     holdCopy();
     st.keepS = null;
-    try { await open(); if (st.alive && st.carry) showCarry(); } catch { /* the held picture goes when the box next changes */ } finally { refitting = false; if (st.framing === mine) unghost(); }
+    try { await open(); if (st.alive && st.carry) showCarry(stayHolder()); } catch { /* the held picture goes when the box next changes */ } finally { refitting = false; if (st.framing === mine) unghost(); }
   }
   if (typeof ResizeObserver === "function") { st.ro = new ResizeObserver(() => { clearTimeout(refitTimer); refitTimer = setTimeout(refit, 150); }); st.ro.observe(host); }
 
