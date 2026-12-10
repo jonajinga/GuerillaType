@@ -185,4 +185,29 @@ describe("the list of open duels (release 203)", () => {
     }
     expect((await codes(b.h)).length).toBe(50);
   });
+  it("may be 10, 25, 50 or 100 words, and says so in the list and the preview", async () => {
+    const a = await signIn(), b = await signIn();
+    expect((await call("POST", "/duels/open", { h: a.h })).body.board).toBe("words-25");
+    for (const n of [10, 50, 100]) {
+      const d = (await call("POST", "/duels/open", { h: n === 10 ? a.h : (await signIn()).h, body: { board: `words-${n}` } })).body;
+      expect(d.board).toBe(`words-${n}`);
+    }
+    const c = await signIn(), x = await signIn();
+    const d = (await call("POST", "/duels/open", { h: c.h, body: { board: "words-50" } })).body;
+    await call("POST", `/duels/open/${d.code}/run`, { h: c.h, body: { log: logFor(d) } });
+    expect((await call("GET", `/duels/open/${d.code}/preview`)).body.words).toBe(50);
+    const l = (await call("GET", "/duels/open", { h: x.h })).body;
+    expect(l.duels.find((y: any) => y.code === d.code).words).toBe(50);
+    expect((await call("GET", "/duels/open", { h: c.h })).body.mine[0].words).toBe(50);
+    const e = (await call("POST", "/duels/open", { h: b.h, body: { board: "words-25" } })).body;
+    expect(e.board).toBe("words-25");
+  });
+
+  it("refuses a board that is not one of the four lengths", async () => {
+    const a = await signIn();
+    for (const board of ["words-200", "time-15", "q-nothing", 25]) {
+      const r = await call("POST", "/duels/open", { h: a.h, body: { board } });
+      expect([r.status, r.body.error]).toEqual([400, "bad_board"]);
+    }
+  });
 });

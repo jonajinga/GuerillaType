@@ -25,6 +25,10 @@
    The build (when _site is there):
      E. Accounts on: /d/ and the new-duel sheet's switch are built.
         Accounts off: neither, and no page names a best of three.
+     G. Duel on the results card (release 403; plans/duels-and-live-races.md,
+        D1), the source: the Worker holds a duel to four lengths and says
+        the real one; the button is Duel with swords after Repeat; Send to
+        a friend is gone from More; the sheet is the site's own dialog.
    A browser (with BASE_URL, against a build with accounts on):
      F. Signed out, /practice/?open=<code> with the account service
         answered by this gate: the second cursor is the maker's run from
@@ -84,11 +88,11 @@ console.log("\n## B. The account service");
   const ghost = od.slice(od.indexOf("export async function ghost"), od.indexOf("export const PREVIEW_CACHE"));
   chk(/!d\.maker_at \|\| d\.ends_at <= nowIso\(\)/.test(ghost) && /blockedEither\(env, viewer, d\.maker_id\)/.test(ghost), "the ghost: only once the maker typed it, while it is open, never to someone blocked");
   const prev = od.slice(od.indexOf("export async function preview"), od.indexOf("/* The hourly sweep"));
-  chk(/json\(\{ handle: d\.handle, wpm: d\.maker_wpm, words: 25 \}/.test(prev) && !/authenticate|picturesFor|open_duel_runs/.test(prev), "a preview: the handle, the speed and the length, nothing else, and no session read");
+  chk(/json\(\{ handle: d\.handle, wpm: d\.maker_wpm, words: wordsOf\(d\.board\) \}/.test(prev) && !/authenticate|picturesFor|open_duel_runs/.test(prev), "a preview: the handle, the speed and the length, nothing else, and no session read");
   chk(/PREVIEW_CACHE = "public, max-age=300"/.test(od), "cached for five minutes");
   const duels = read("workers/api/src/social/duels.ts");
   chk(/export async function rematch[\s\S]{0,1600}not_over[\s\S]{0,400}askDuel\(env, user\.id, target/.test(duels), "a rematch: only once the duel is over, then every rule of a new duel (askDuel)");
-  chk(/if \(handicap \|\| board !== DUEL_BOARD\) throw new HttpError\(400, "bad_best"/.test(duels), "a best of three is plain duels on fresh texts");
+  chk(/if \(handicap \|\| isQuoteBoard\(board\)\) throw new HttpError\(400, "bad_best"/.test(duels), "a best of three is plain duels on fresh texts");
   chk(/afterRound\(env, series\.id\)[\s\S]{0,120}nextRound\(env, series\.id/.test(duels) && /putNotice\(env, a, b, "duel"[\s\S]{0,80}putNotice\(env, b, a, "duel"/.test(duels), "a done round opens the next on a fresh text, and both are told");
   chk(/DELETE FROM duel_series WHERE \(a_id = \? AND b_id = \?\)/.test(read("workers/api/src/social/routes.ts")), "Block deletes every series between the two");
   chk(/sweepSeries\(env, noticeCutoff/.test(read("workers/api/src/sweep.ts")), "the sweep deletes a series 30 days after it began");
@@ -118,6 +122,25 @@ console.log("\n## C. The site's source");
   chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /a duel, or a best of three is deleted 30 days/.test(priv),
     "and what a rematch and a best of three keep, and for how long");
   chk(/Best of three plays up to three, and Rematch on a result asks for another/.test(people), "People's help says so");
+}
+
+console.log("\n## G. Duel on the results card (the source)");
+{
+  const od = read("workers/api/src/social/open-duels.ts");
+  const ds = read("workers/api/src/social/duels.ts");
+  chk(/DUEL_BOARDS = \["words-10", "words-25", "words-50", "words-100"\]/.test(ds), "a duel may be 10, 25, 50 or 100 words");
+  chk(/if \(!isDuelBoard\(raw\.board\)\) throw new HttpError\(400, "bad_board"/.test(od), "an open duel made on any other board is refused (bad_board)");
+  chk(!/words: 25/.test(od), "no answer of the open duels says 25 words by rote: each is the board's own length");
+  const boot = read("src/assets/js/pages/practice-boot.js");
+  chk(/wrap\(ICONS\.swords, "Duel", \{ attrs: `id="tt-duel"/.test(boot) && /Challenge a friend, or anyone with a link, to the same length of test\./.test(boot), "the card's quiet row has Duel, with the swords");
+  chk(/includes\(`id="tt-repeat"`\)[\s\S]{0,200}at \+ 1/.test(boot), "right after Repeat");
+  chk(/!r\.failed && !r\._notSaved && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");
+  chk(!/tt-send-friend|send-run\.js|openSendRun/.test(boot) && !existsSync(join(ROOT, "src/assets/js/social/send-run.js")), "Send to a friend is gone from More");
+  const sheet = read("src/assets/js/social/duel-sheet.js");
+  chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /A duel needs an account, so the site knows who is who\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
+  chk(/makeOpenDuel\(board\)/.test(sheet) && /startDuel\(f\.handle, board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
+  const dr = read("src/assets/js/pages/duel-run.js");
+  chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share and Copy link, and no longer sends them to the duel's page");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
@@ -198,6 +221,85 @@ if (BASE && on) {
     const other = asked.filter((a) => !a.endsWith(`/duels/open/${CODE}`) && !a.endsWith(`/duels/open/${CODE}/ghost`) && !/^OPTIONS /.test(a));
     chk(other.length === 0, `${withLog ? "" : "no log: "}signed out, the service is asked for the duel and its ghost only`, other.join(", "));
     chk(!errors.length, `${withLog ? "" : "no log: "}no page errors`, errors.join(" | "));
+    await ctx.close();
+  }
+
+  /* ---- H. Duel on the results card, signed in, the service answered here ---- */
+  console.log("\n## H. A browser: Duel on the results card");
+  {
+    const ME = "SwiftWren204", FRIEND = "CedarHeron219", NEW = "WXYZ-2345", NEWSEED = 777;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await ctx.newPage();
+    const asked = [];
+    const errors = [];
+    let makeBody = null, ranBody = null;
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.route((u) => API && u.href.startsWith(API), async (route) => {
+      const req = route.request();
+      const u = new URL(req.url());
+      asked.push(`${req.method()} ${u.pathname}`);
+      const send = (status, body) => route.fulfill({ status, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+      if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+      if (u.pathname === "/friends") return send(200, { following: [{ handle: FRIEND, mutual: true, public: false, pic: null }], followers: [] });
+      const ends = new Date(Date.now() + 7 * 864e5).toISOString();
+      if (req.method() === "POST" && u.pathname === "/duels/open") { makeBody = req.postData(); return send(200, { code: NEW, board: JSON.parse(makeBody || "{}").board || "words-25", seed: NEWSEED, endsAt: ends }); }
+      if (req.method() === "GET" && u.pathname === `/duels/open/${NEW}`) return send(200, { id: NEW, code: NEW, board: "words-10", seed: NEWSEED, endsAt: ends, ended: false, mine: true, made: false, maker: { handle: ME, pic: null, wpm: null, acc: null }, me: null, open: true, listed: true, listing: true });
+      if (req.method() === "POST" && u.pathname === `/duels/open/${NEW}/run`) { ranBody = req.postData(); return send(200, { id: NEW, code: NEW, board: "words-10", seed: NEWSEED, endsAt: ends, ended: false, mine: true, made: true, maker: { handle: ME, pic: null, wpm: 71.4, acc: 100 }, me: null, open: false, takers: 0, runs: [] }); }
+      return send(404, { error: "not_found", message: "Not here." });
+    });
+    await page.addInitScript((me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} }, ME);
+    const surface = () => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim());
+    const typeIt = async (t) => {
+      await page.click(".tt-stage").catch(() => {});
+      /* Gaps spread as a hand's do (the Worker refuses a narrow band). */
+      for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
+    };
+    await page.goto(`${BASE}/practice/?mode=words&words=10`, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+    await typeIt(await surface());
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+    const duelBtn = await page.evaluate(() => {
+      const b = document.getElementById("tt-duel");
+      const labels = [...document.querySelectorAll("#tt-results .results__actions > .results__btn")].map((x) => x.getAttribute("aria-label"));
+      return b ? { label: b.getAttribute("aria-label"), after: labels[labels.indexOf("Duel") - 1], inMore: !!document.querySelector("#tt-card-menu #tt-duel"), send: !!document.getElementById("tt-send-friend"), icon: !!b.querySelector("svg") } : null;
+    });
+    chk(!!duelBtn && duelBtn.label === "Duel" && duelBtn.after === "Repeat" && !duelBtn.inMore && duelBtn.icon, "the results card of a plain test has Duel, right after Repeat", JSON.stringify(duelBtn));
+    chk(!!duelBtn && !duelBtn.send, "and no Send to a friend");
+    await page.click("#tt-duel");
+    await page.waitForSelector("#duel-sheet[open]", { timeout: 10000 });
+    await page.waitForSelector(`#duel-sheet [data-handle="${FRIEND}"]`, { timeout: 10000 });
+    const sheet = await page.evaluate(() => {
+      const d = document.getElementById("duel-sheet");
+      return { title: d.querySelector(".dialog__title").textContent, test: d.querySelector("#duel-sheet-test").textContent, rows: [...d.querySelectorAll(".glist__row")].map((r) => r.textContent.trim().replace(/\s+/g, " ")), over: d.scrollWidth > d.clientWidth + 1 };
+    });
+    chk(sheet.title === "Duel" && sheet.test === "10 words" && sheet.rows[0] === "Anyone with the link" && sheet.rows.includes("All friends") && sheet.rows.some((r) => r.includes(FRIEND)), "pressing it opens the sheet: the test, Anyone with the link, the friends, All friends", JSON.stringify(sheet));
+    chk(!sheet.over, "and nothing in it is cut off at 390 px");
+    await Promise.all([page.waitForURL(/\/practice\/\?open=/, { timeout: 15000 }), page.click("#duel-anyone")]);
+    chk(JSON.parse(makeBody || "{}").board === "words-10" && /^\/practice\/\?open=WXYZ-2345/.test(new URL(page.url()).pathname + new URL(page.url()).search), "Anyone with the link asks POST /duels/open with the board of the test typed, and lands on its text", `${makeBody} ${page.url()}`);
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+    const want = rankedText("words-10", NEWSEED);
+    await page.waitForFunction((t) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim() === t, want, { timeout: 15000 }).catch(() => {});
+    chk((await surface()) === want, "the text is the duel's own, 10 words");
+    await typeIt(want);
+    await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+    await page.waitForSelector("#tt-open-share", { timeout: 5000 });
+    const share = await page.evaluate(() => {
+      const box = document.getElementById("tt-open-share");
+      const link = document.getElementById("tt-open-link");
+      const btns = [...box.querySelectorAll("button")].map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), h: Math.round(r.height), top: Math.round(r.top) }; });
+      const result = document.getElementById("tt-open-result");
+      return { eyebrow: box.querySelector(".duel-share__eyebrow").textContent, until: box.querySelector(".duel-share__until").textContent, link: link.textContent, clipped: link.scrollWidth > link.clientWidth + 1, btns,
+        links: [...result.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")), sentence: /share its link from the duel's page/.test(result.textContent), wide: document.documentElement.scrollWidth - innerWidth,
+        tiny: [...box.querySelectorAll("*")].some((e) => parseFloat(getComputedStyle(e).fontSize) < 12) };
+    });
+    chk(share.eyebrow === "Your duel" && /^Open until [A-Z][a-z]+ \d{1,2}$/.test(share.until) && share.link.endsWith(`/d/${NEW}`), "after the maker's run, the card says Your duel, when it closes, and shows the link", JSON.stringify(share));
+    chk(share.btns.map((b) => b.t).join() === "Share,Copy link" && share.btns.every((b) => b.h >= 44) && share.btns[0].top === share.btns[1].top, "Share and Copy link, on one line, 44 px or taller", JSON.stringify(share.btns));
+    chk(!share.clipped && share.wide <= 0 && !share.tiny, "the link wraps and nothing is cut off, wide or under 12 px", JSON.stringify([share.clipped, share.wide, share.tiny]));
+    chk(share.links.length === 0 && !share.sentence, "no link to another page is needed", JSON.stringify(share.links));
+    await page.click("#tt-open-copy");
+    await page.waitForFunction(() => /^(Link copied\.|The link could not be copied\.)$/.test(document.getElementById("tt-open-share-status").textContent), null, { timeout: 5000 });
+    chk(!!ranBody && !errors.length, "the run was sent to the duel, with no page errors", errors.join(" | "));
     await ctx.close();
   }
   await browser.close();

@@ -31,8 +31,10 @@
         and A is told; with Duels on again, Send duel opens the duel at once,
         A types it, B gets the ask, types it, and both inboxes hold the
         result.
-     F. Send to a friend: in a finished run's More; B has Runs from
-        friends on; A sends; B's inbox has the run, with Race.
+     F. A run sent to a friend (the button left More in release 403):
+        More has no Send to a friend; B has Runs from friends on; A sends
+        the run through the account service; B's inbox has the run, with
+        Race.
      A. Asks: a group invitation, an ask to be study partners and an ask
         to type a book together each show in the inbox with Open, and go
         once answered (15 November 2026).
@@ -543,18 +545,21 @@ try {
   chk(rA.some((r) => r.kind === "duel_result" && /^Duel: you .+, .+\. (You won|.+ won|A tie)/.test(r.text)), "A's inbox has the result", JSON.stringify(rA));
   chk(rB.some((r) => r.kind === "duel_result") && !rB.some((r) => r.kind === "duel"), "B's inbox has the result, and the ask is gone", JSON.stringify(rB));
 
-  console.log("\n## F. Send to a friend");
+  console.log("\n## F. A run sent to a friend");
+  /* The button is gone since release 403 (Duel on the results card does
+     its work), but the account service still takes the call and the
+     inbox still reads the notice, so this sends the run as the button
+     did: its link's query and fragment, through POST /inbox/run. */
   await setSwitch(pB, "inbox-runs", true);
   await typeRun(pA, "/practice/?mode=words&words=10");
-  await pA.waitForSelector("#tt-send-friend:not([hidden])", { state: "attached", timeout: 10000 });
   await openMore(pA);
-  chk(await pA.isVisible("#tt-send-friend"), "Send to a friend is in the card's More");
-  await pA.click("#tt-send-friend");
-  await pA.waitForSelector(`#send-run[open] [data-handle="${b.handle}"]`, { timeout: 10000 });
-  await shot(pA, "7-send-sheet");
-  await pA.click(`#send-run [data-handle="${b.handle}"]`);
-  const sent = await pA.waitForFunction((h) => document.getElementById("send-run-status").textContent === `Sent to ${h}.`, b.handle, { timeout: 10000 }).then(() => true, () => false);
-  chk(sent, "the sheet says the run was sent", await pA.textContent("#send-run-status"));
+  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer in the card's More");
+  await pA.keyboard.press("Escape");
+  const shareUrl = await pA.getAttribute("#tt-share", "data-share-url");
+  const { canonicalQuery } = await import(join(ROOT, "lib/og/r-meta.js"));
+  const su = new URL(shareUrl, B);
+  const sent = await apiCall(pA, "POST", "/inbox/run", { to: b.handle, q: canonicalQuery(su.search.replace(/^\?/, "")), f: su.hash.replace(/^#/, "") });
+  chk(sent.status === 200, "the run is sent through the account service", JSON.stringify(sent));
   rB = await inboxRows(pB);
   const run = rB.find((r) => r.kind === "run");
   chk(run && run.text.startsWith(`${a.handle} sent you a run to beat: `) && run.actions.includes("race"), "B's inbox has the run, with Race", JSON.stringify(rB));

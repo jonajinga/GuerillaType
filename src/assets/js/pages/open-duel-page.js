@@ -27,10 +27,13 @@ import { setCodename } from "../social/rank-tag.js";
 import { personRow, joinLine } from "../social/people-row.js";
 import { popupButton } from "../util/popup-button.js";
 import { browserAverage } from "../social/my-average.js";
+import { boardSpec } from "../engine/ranked.js";
 
 const $ = (id) => document.getElementById(id);
 const api = () => import("../net/inbox-api.js");
 const speed = (w) => speedText(Number(w) || 0, speedUnit());
+/* The length of a duel's text, from its board. */
+const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
 const day = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
 function show(title, lede) {
@@ -260,7 +263,7 @@ function takerView(d) {
     return;
   }
   if (!d.open) { show("This duel has ended", `An open duel stays open for ${OPEN_DAYS} days.`); return; }
-  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on 25 words. Type the same words against ${them}'s run, a second cursor, and see who was faster.`);
+  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on ${wordsOfBoard(d.board)} words. Type the same words against ${them}'s run, a second cursor, and see who was faster.`);
   const type = $("od-type");
   const go = (count) => { type.href = `/practice/?open=${encodeURIComponent(d.code)}${count ? "" : "&count=0"}`; };
   type.hidden = false;

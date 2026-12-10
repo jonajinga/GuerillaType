@@ -622,6 +622,17 @@
 .results--run .ranked-result__actions{justify-content:center}
 .results--run .ranked-result__earned{display:inline-flex;margin-inline:auto}
 .results--run .ranked-result__friend-note{text-align:center}
+/* The maker's run is sent (D1; pages/duel-run.js openShare): the duel's
+   link as text in a box that wraps, then Share and Copy link on one
+   line, each at least a tap target tall. */
+.duel-share{display:flex;flex-direction:column;align-items:center;gap:var(--space-2);margin:0}
+.duel-share p{margin:0;max-width:100%}
+.duel-share__eyebrow{font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
+.duel-share__until{color:var(--fg-1);line-height:1.5}
+.duel-share__link{box-sizing:border-box;width:100%;max-width:28rem;padding:.6rem .75rem;border:1px solid var(--sep);border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font-family:var(--font-mono);font-size:var(--fs-200);line-height:1.4;text-align:center;overflow-wrap:anywhere;word-break:break-all;user-select:all}
+.duel-share__actions{display:flex;flex-wrap:nowrap;justify-content:center;gap:var(--space-2);width:100%}
+.duel-share__actions .btn{flex:1 1 0;min-width:0;max-width:12rem;min-height:var(--tap-target);white-space:nowrap}
+.duel-share__status{min-height:1.5em;font-size:var(--fs-200);color:var(--fg-2);text-align:center}
 /* Since release 186 the fullest card, a quote's Repeat on the day's first
    card, fits 360 by 640 with More about this run in view
    (check-results-card, K): the gaps closer, the words of why it set no
@@ -725,3 +736,21 @@
 .results__range-span{position:absolute;top:50%;height:6px;margin-top:-3px;left:calc(7px + (100% - 14px) * var(--from));width:calc((100% - 14px) * (var(--to) - var(--from)));min-width:2px;border-radius:3px;background:var(--bg-3, var(--bg-2))}
 .results__range-avg{position:absolute;top:3px;bottom:3px;width:2px;margin-left:-1px;left:calc(7px + (100% - 14px) * var(--at));background:var(--fg-2)}
 .results__range-now{position:absolute;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;left:calc(7px + (100% - 14px) * var(--at));border-radius:50%;background:var(--accent, var(--fg-0));box-shadow:0 0 0 2px var(--bg-1)}
+
+/* The duel sheet (social/duel-sheet.js, D1): the test it would be, and
+   the sentence a signed-out visitor reads. */
+.duel-sheet__test{margin:0 0 var(--space-3);font-size:var(--fs-200);color:var(--fg-2)}
+.duel-sheet__needs{margin:0 0 var(--space-3);line-height:1.5;color:var(--fg-1)}
+
+/* The quiet row, one kind of button (the owner, December 10, 2026: "these
+   buttons are different sizes and different alignment and one uses an
+   icon and the rest don't"). Repeat, Duel, Practice my mistakes, More and
+   their like are the same button: words only, one size, no border, in
+   two equal columns that line up under Next test and Share. An odd one
+   out takes the whole line, centered. */
+:is(#tt-results, .results--run) .results__actions > :not(.btn--primary):not([data-main]){flex:1 1 calc(50% - var(--space-2));min-width:0;margin:0}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]),
+:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle{display:flex;align-items:center;justify-content:center;width:100%;min-height:var(--tap-target);padding:.15rem 2px;border:0;border-radius:var(--radius);background:none;box-shadow:none;font-size:var(--fs-200);font-weight:var(--fw-medium);line-height:1.2;color:var(--fg-0);text-align:center;white-space:normal;overflow-wrap:anywhere}
+:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]) svg,
+:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle svg{display:none}
+@media (hover:hover){:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]):hover,:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle:hover{background:var(--bg-2)}}

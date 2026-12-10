@@ -52,6 +52,9 @@ import type { Env } from "../env.js";
    that (58.3). A plain duel is unchanged. */
 
 export const DUEL_BOARD = "words-25";
+/* The lengths a duel may be (D1): 10, 25, 50 or 100 words. */
+export const DUEL_BOARDS = ["words-10", "words-25", "words-50", "words-100"] as const;
+export const isDuelBoard = (b: unknown): boolean => typeof b === "string" && (DUEL_BOARDS as readonly string[]).includes(b);
 export const DUEL_HOURS = 24;
 const MAX_WPM = 400;
 
@@ -110,7 +113,8 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
 }
 
 /* POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
-   `board`, when given, is a quote's own board; without it, DUEL_BOARD.
+   `board`, when given, is a quote's own board or one of DUEL_BOARDS;
+   without it, DUEL_BOARD.
    `handicap: true` makes it a handicap duel; `avg` is the browser's own
    average of its last 30 runs, used only when the server has too few
    replayed runs of yours. `best: 3` makes it a best of three
@@ -123,7 +127,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const body = await readJsonObject(request, 512, "Too much to send.");
   let board = DUEL_BOARD;
   if (body.board !== undefined) {
-    if (typeof body.board !== "string" || !isQuoteBoard(body.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
+    if (typeof body.board !== "string" || !(isQuoteBoard(body.board) || isDuelBoard(body.board))) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = body.board;
   }
   if (body.handicap !== undefined && typeof body.handicap !== "boolean") throw new HttpError(400, "bad_handicap", "The handicap is on or off.");
@@ -139,7 +143,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
 function bestOf(raw: unknown, handicap: boolean, board: string): 1 | 3 {
   if (raw === undefined || raw === 1) return 1;
   if (raw !== BEST_OF) throw new HttpError(400, "bad_best", "A duel is one round or the best of three.");
-  if (handicap || board !== DUEL_BOARD) throw new HttpError(400, "bad_best", "A best of three is plain duels on fresh texts, with no handicap.");
+  if (handicap || isQuoteBoard(board)) throw new HttpError(400, "bad_best", "A best of three is plain duels on fresh texts, with no handicap.");
   return BEST_OF;
 }
 

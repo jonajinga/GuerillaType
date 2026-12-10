@@ -35,7 +35,8 @@ export const sendPhrase = (to, phrase) => apiFetch("/inbox/phrase", { method: "P
 export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST", body: JSON.stringify({ to, q, f }) });
 /* POST /duels { to, board? } -> { id, board, seed, endsAt }. `board`, a
    quote's own board, makes it a duel on that quote (release 41b, Duel on
-   this text); without it the service picks a fresh text. */
+   this text), or a words board (words-10, 25, 50, 100: D1) sets its
+   length; without it the service picks a fresh text of 25 words. */
 export const startDuel = (to, board) =>
   apiFetch("/duels", { method: "POST", body: JSON.stringify(board ? { to, board } : { to }) });
 /* POST /duels { to, handicap: true, avg? } (release 58): a handicap duel.
@@ -99,7 +100,9 @@ export function inboxErrorText(err) {
 }
 
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
-export const makeOpenDuel = () => apiFetch("/duels/open", { method: "POST" });
+/* `board`, one of words-10, words-25, words-50 and words-100 (D1), sets the
+   length of its text; without it, 25 words. */
+export const makeOpenDuel = (board) => apiFetch("/duels/open", board ? { method: "POST", body: JSON.stringify({ board }) } : { method: "POST" });
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
    pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
    can take, newest first, at most 50. Signed out it shows all. */

@@ -47,7 +47,7 @@
    long ago they typed it, and nothing else. A signed-out visitor sees
    it too, since taking a duel needs no account; Near my speed and
    Friends then show all. */
-import { HttpError, assertTrustedOrigin, json } from "../http.js";
+import { HttpError, assertTrustedOrigin, json, readBodyCapped } from "../http.js";
 import { authenticate, requireUser } from "../auth/session.js";
 import { DAY_MS, isoIn, nowIso } from "../crypto.js";
 import { NO_STORE, limitClient, limitUser, readJsonObject } from "./common.js";
@@ -55,7 +55,8 @@ import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js"
 import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
-import { DUEL_BOARD } from "./duels.js";
+import { DUEL_BOARD, isDuelBoard } from "./duels.js";
+import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
 import { OPEN_DAYS, MAX_OPEN } from "../../../../src/assets/js/social/open-duels.js";
 import type { Env } from "../env.js";
@@ -90,6 +91,8 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
 }
 
 type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string };
+/* The length of a duel's text, from its board. */
+const wordsOf = (board: string): number => (boardSpec(board) as { words?: number } | null)?.words || 25;
 const gone = () => new HttpError(404, "no_duel", "That duel is not open. It may have ended.");
 
 async function rowOf(env: Env, code: string): Promise<Row | null> {
@@ -108,6 +111,19 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
   await ensureOpenDuels(env);
+  /* An optional body { board }: one of DUEL_BOARDS, else the default. The
+     request used to carry none, so an empty body is fine. */
+  let board = DUEL_BOARD;
+  const bytes = await readBodyCapped(request, 512, "Too much to send.");
+  let raw: Record<string, unknown> = {};
+  if (bytes.byteLength) {
+    try { raw = JSON.parse(new TextDecoder().decode(bytes)); } catch { raw = {}; }
+    if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
+  }
+  if (raw.board !== undefined) {
+    if (!isDuelBoard(raw.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
+    board = raw.board as string;
+  }
   const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ?`).bind(user.id, nowIso()).first<{ n: number }>();
   if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
@@ -117,8 +133,8 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
     const code = randomInvite();
     try {
       await env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?)`)
-        .bind(code, user.id, DUEL_BOARD, seed, at, ends).run();
-      return json({ code, board: DUEL_BOARD, seed, endsAt: ends }, request, env, { headers: NO_STORE });
+        .bind(code, user.id, board, seed, at, ends).run();
+      return json({ code, board, seed, endsAt: ends }, request, env, { headers: NO_STORE });
     } catch (e) {
       if (!/UNIQUE/i.test(String((e as Error)?.message || e))) throw e;
     }
@@ -191,7 +207,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   if (show === "near" && !near) return json({ duels: [] }, request, env, { headers: NO_STORE });
   const band = Math.max(10, mine * 0.2);
   const r = await env.DB.prepare(
-    `SELECT d.code, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt, u.handle, u.pic
+    `SELECT d.code, d.board, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt, u.handle, u.pic
        FROM open_duels d JOIN users u ON u.id = d.maker_id
       WHERE d.maker_at IS NOT NULL AND d.ends_at > ?1 AND d.maker_id != ?2
         AND ${notOptedOut("d.maker_id", "open_duels_listed")}
@@ -202,21 +218,21 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
                     AND EXISTS (SELECT 1 FROM follows f WHERE f.user_id = d.maker_id AND f.follows_id = ?2)))
       ORDER BY d.maker_at DESC LIMIT ${MAX_LISTED}`,
   ).bind(nowIso(), viewer, near ? 1 : 0, mine - band, mine + band, show === "friends" ? 1 : 0)
-    .all<{ code: string; wpm: number; at: string; endsAt: string; handle: string; pic: string | null }>();
+    .all<{ code: string; board: string; wpm: number; at: string; endsAt: string; handle: string; pic: string | null }>();
   /* Your own, open: what the page's one line, Your open duel, says. */
-  let mineRows: { code: string; wpm: number | null; made: boolean; endsAt: string; listed: boolean }[] = [];
+  let mineRows: { code: string; words: number; wpm: number | null; made: boolean; endsAt: string; listed: boolean }[] = [];
   if (viewer) {
     const off = await optedOut(env, viewer, "open_duels_listed");
     const m = await env.DB.prepare(
-      `SELECT d.code, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt,
+      `SELECT d.code, d.board, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt,
               EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code) AS unlisted
          FROM open_duels d WHERE d.maker_id = ? AND d.ends_at > ? ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
-    ).bind(viewer, nowIso()).all<{ code: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number }>();
-    mineRows = (m.results ?? []).map((x) => ({ code: x.code, wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, listed: !x.unlisted && !off }));
+    ).bind(viewer, nowIso()).all<{ code: string; board: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number }>();
+    mineRows = (m.results ?? []).map((x) => ({ code: x.code, words: wordsOf(x.board), wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, listed: !x.unlisted && !off }));
   }
   return json({
-    duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: 25, at: x.at, endsAt: x.endsAt })),
-    mine: mineRows.map((x) => ({ ...x, words: 25 })),
+    duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: wordsOf(x.board), at: x.at, endsAt: x.endsAt })),
+    mine: mineRows,
   }, request, env, { headers: NO_STORE });
 }
 
@@ -310,7 +326,7 @@ export async function preview(request: Request, env: Env, code: string): Promise
   await ensureOpenDuels(env);
   const d = await rowOf(env, code);
   if (!d || !d.maker_at || d.ends_at <= nowIso()) throw gone();
-  return json({ handle: d.handle, wpm: d.maker_wpm, words: 25 }, request, env, { headers: { "Cache-Control": PREVIEW_CACHE } });
+  return json({ handle: d.handle, wpm: d.maker_wpm, words: wordsOf(d.board) }, request, env, { headers: { "Cache-Control": PREVIEW_CACHE } });
 }
 
 /* The hourly sweep: a closed duel's one notice to its maker, then, 30

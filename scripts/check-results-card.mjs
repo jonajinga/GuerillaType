@@ -185,6 +185,8 @@ const firstScreen = (p) => p.evaluate(() => {
     tips: [...document.querySelectorAll("#tt-results .results__actions [data-tip], #tt-results .results__head [data-tip]")].filter((e) => !e.classList.contains("results__fig")).map((e) => e.id || e.className),
     saved: /Saved to this profile/.test(document.getElementById("tt-results").textContent),
     labels: buttons.map((b) => b.getAttribute("aria-label")),
+    /* Duel (release 403) is on the card of a saved plain test in a build with accounts. */
+    api: !!document.querySelector('meta[name="gt-api"]'),
     primary: buttons[0] ? { primary: b0(buttons[0]), keys: buttons[0].getAttribute("aria-keyshortcuts") } : null,
     speedText: (document.querySelector("#tt-results .results__title-num") || {}).textContent,
     accText: (metric("accuracy")?.querySelector(".results__value") || {}).textContent,
@@ -232,8 +234,8 @@ for (const size of [
        away on the smallest screen; everything else is on the first. */
     if (b && !(size.phone && size.viewport.height < 700 && /More about this run/i.test(name))) chk(b.top >= s.floor - 1 && b.bottom <= s.vh + 1, `A. ${size.name}: the ${name} is on the first screen`, `top ${Math.round(b.top)} bottom ${Math.round(b.bottom)}, window ${Math.round(s.floor)} to ${s.vh}`);
   }
-  chk(JSON.stringify(s.labels) === JSON.stringify(["Next test", "Share", "Repeat", "Practice my mistakes"]),
-    `A. ${size.name}: the buttons, in order: Next test and Share, then Repeat and Practice my mistakes; then More`, JSON.stringify(s.labels));
+  chk(JSON.stringify(s.labels) === JSON.stringify(s.api ? ["Next test", "Share", "Repeat", "Duel", "Practice my mistakes"] : ["Next test", "Share", "Repeat", "Practice my mistakes"]),
+    `A. ${size.name}: the buttons, in order: Next test and Share, then Repeat${s.api ? ", Duel" : ""} and Practice my mistakes; then More`, JSON.stringify(s.labels));
   chk(s.main.length === 2 && s.main[0].id === "Next test" && s.main[1].id === "tt-share" && Math.abs(s.main[0].w - s.main[1].w) <= 1 && s.main[0].top === s.main[1].top && s.main.every((b) => b.h >= 48),
     `A. ${size.name}: Next test and Share are the two main buttons, side by side, equal, 48 px or taller`, JSON.stringify(s.main));
   chk(s.parts["button 3"] && s.parts["button 3"].top >= s.main[0].top + s.main[0].h - 1 && s.parts.More && s.parts.More.top >= s.main[0].top + s.main[0].h - 1,
@@ -535,7 +537,7 @@ for (const size of [
      run, under the actions that hold to the foot of the screen, may be
      one scroll away. */
   const lowest = Math.max(...Object.entries(s4.parts).filter(([n, b]) => b && !(size.phone && size.viewport.height < 600 && n === "More about this run")).map(([, b]) => b.bottom));
-  chk(lowest <= s4.vh + 1 && s4.labels.length === 4 && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
+  chk(lowest <= s4.vh + 1 && s4.labels.length === (s4.api ? 5 : 4) && !!s4.parts.More && s4.cardH <= s4.vh, `J. ${size.name}: and the speed, the buttons, More and More about this run still fit it`, JSON.stringify({ lowest: Math.round(lowest), vh: s4.vh, labels: s4.labels, cardH: Math.round(s4.cardH) }));
 
   // ── K. A quote's Repeat: two more lines, still one screen ────────
   await typeRun(p, { url: "/practice/?mode=quote&qid=q-emerson-friend" });

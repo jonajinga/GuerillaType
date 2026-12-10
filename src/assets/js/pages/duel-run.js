@@ -27,7 +27,8 @@
    Signed out, or in a build without accounts, nothing is asked: the
    panel says what a duel or a race needs. */
 
-import { rankedText } from "../engine/ranked.js";
+import { rankedText, boardSpec } from "../engine/ranked.js";
+import { duelUrl } from "../social/open-duels.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
 import { RANKED_ENGINE } from "../lb/boards.js";
@@ -47,6 +48,10 @@ const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
 /* What keeps a run from counting (workers/api/src/social/replay.ts). */
 const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed"]);
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
+/* The length of a duel's text, from its board (10, 25, 50 or 100 words;
+   25 when the board has no count of its own, as a quote's has none). */
+const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
+const dayText = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 const tryAgain = `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`;
 
 /* ---- a duel ---- */
@@ -306,13 +311,43 @@ const OPEN = {
     : d.me ? ["You have typed this duel", openVerdict(d.me.wpm, d)]
     : ["This duel has ended", "An open duel stays open for 7 days."]),
   name: (d) => (d && d.mine ? "Your open duel" : `Open duel${d && d.maker ? ` from ${d.maker.handle}` : ""}`),
-  sent: (d) => (d.mine ? "Sent. Your duel is open for 7 days: share its link from the duel's page." : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
+  sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
+  /* The maker's run, sent: the card is the place to share it (D1). */
+  share: (d, box, verdict) => (d && d.mine ? openShare(d, box, verdict) : false),
   /* Signed out: the verdict from this browser's own replay. */
   local: (v, d) => `${openVerdict(v.wpm, d)} Sign in to be counted.`,
   /* Open duels, part two: the maker's run as a second cursor. */
   ghostOf: (m, d, text) => openGhost(m, d, text),
   caption: (d, g) => (g && d && d.maker ? `Open duel from ${d.maker.handle}. The second cursor is ${d.maker.handle}'s run.` : OPEN.name(d)),
 };
+
+/* The maker's run is sent: the duel's link, Share and Copy link, in the
+   card's own block, where a sentence sent the maker to the duel's page. */
+function openShare(d, box, verdict) {
+  const url = duelUrl(d.code, location.origin);
+  verdict.hidden = true;
+  const block = document.createElement("div");
+  block.className = "duel-share";
+  block.id = "tt-open-share";
+  block.innerHTML = `<p class="duel-share__eyebrow">Your duel</p>
+    <p class="duel-share__until">Open until ${htmlEscape(dayText(d.endsAt))}</p>
+    <p class="duel-share__link" id="tt-open-link"></p>
+    <p class="duel-share__actions"><button type="button" class="btn btn--primary" id="tt-open-share-btn">Share</button><button type="button" class="btn" id="tt-open-copy">Copy link</button></p>
+    <p class="duel-share__status" id="tt-open-share-status" role="status"></p>`;
+  block.querySelector("#tt-open-link").textContent = url;
+  const status = block.querySelector("#tt-open-share-status");
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(url); status.textContent = "Link copied."; } catch { status.textContent = "The link could not be copied."; }
+  };
+  block.querySelector("#tt-open-copy").addEventListener("click", copy);
+  block.querySelector("#tt-open-share-btn").addEventListener("click", async () => {
+    const text = `Beat my ${speed(d.maker && d.maker.wpm)} on GuerillaType.`;
+    if (navigator.share) { try { await navigator.share({ title: "GuerillaType", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+    copy();
+  });
+  box.append(block);
+  return true;
+}
 
 /* The maker's run, for a challenger (open duels, part two): the maker's
    keystroke log played through the real engine, headless, once, before
@@ -418,7 +453,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     /* A relay's part (release 68) is its own slice of the text. */
     try { text = kind.textOf ? kind.textOf(d) : rankedText(d.board, d.seed); if (!text) throw new Error("no text"); }
     catch { show(kind.gone[0], kind.gone[3], backOf(d)); return null; }
-    if (stateRef) stateRef.words = text.split(" ").length;
+    if (stateRef) stateRef.words = /^q-/.test(String(d.board || "")) || kind.textOf ? text.split(" ").length : wordsOfBoard(d.board);
     if (kind.ghostOf) ghost = await kind.ghostOf(await loadApi(), d, text).catch(() => null);
     panel.hidden = true;
     panel.innerHTML = "";
@@ -437,7 +472,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
   function applyState(state) {
     stateRef = state;
     state.mode = "words";
-    state.words = 25;
+    /* The item is loaded after this runs (nextText), which sets the
+       count from its board; until then, the usual 25. */
+    state.words = item ? wordsOfBoard(item.board) : 25;
     state.language = "en-1k";
     state.spaceSkipsWords = false;
     state.forgiveErrors = false;
@@ -484,6 +521,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         item = d;
         verdict.textContent = kind.sent(d, before);
         verdict.dataset.sent = "1";
+        if (kind.share) kind.share(d, box, verdict);
         const more = kind.details ? kind.details(d) : "";
         if (more) box.insertAdjacentHTML("beforeend", more);
         const won = kind.earned ? kind.earned(d) : "";

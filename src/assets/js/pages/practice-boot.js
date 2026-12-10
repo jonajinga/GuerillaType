@@ -6435,11 +6435,6 @@ function renderResults(r) {
      own address is the link, and a test's link would carry other words. */
   const testOffer = state._dailyText || state._hourText ? null : (() => { try { return testLinkOffer(pinTarget()); } catch { return null; } })();
   const shareTestBtn = testOffer ? menuItem(ICONS.link, "Share this test", "button", `id="tt-share-test" type="button"`) : "";
-  /* Send to a friend ("beat my run", release 35, R9): signed in, in a
-     build with accounts, for a run of a public text. It stays hidden
-     until the run's link is built and found to be one (revealSendRun). */
-  const sendBtn = !r.failed && !ranked && document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in")
-    ? menuItem(ICONS.send, "Send to a friend", "button", `id="tt-send-friend" type="button" aria-haspopup="dialog" hidden`) : "";
   /* Suggest to a friend (release 57; on the card beside Share since
      release 80, H.2): the test as it was set up, in a build with
      accounts, signed in (data-signed-in-only), for a timed or a words
@@ -6550,12 +6545,28 @@ function renderResults(r) {
      (Repeat, Practice my mistakes and the like, and More) is a quiet
      row under the two (results-card.css). */
   if (shareBtn) row.splice(1, 0, shareBtn);
-  /* More: Share this test, Send and Suggest to a friend, and Edit this
+  /* Duel (D1; plans/duels-and-live-races.md): right after Repeat, on the
+     card of a saved plain test in a build with accounts. Never after a
+     failed or unsaved run, a ranked run, a duel, an open duel, a race, a
+     bracket, a relay, a lesson, a drill, a book, a text of your own,
+     dictation, endurance, the daily or hourly text, or a short run made
+     of your words. Its sheet (social/duel-sheet.js) is loaded when it is
+     pressed. */
+  const duelOk = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
+    && !rankedParam && !ranked && !duelParam && !openParam && !groupRaceParam && !bracketParam && !relayParam
+    && plain && plainTest() && (barMode() === "words" || barMode() === "time")
+    && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
+    && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
+  if (duelOk) {
+    const at = row.findIndex((b) => b.includes(`id="tt-repeat"`));
+    row.splice(at >= 0 ? at + 1 : Math.min(2, row.length), 0, wrap(ICONS.swords, "Duel", { attrs: `id="tt-duel" type="button" aria-haspopup="dialog"` }, "Challenge a friend, or anyone with a link, to the same length of test."));
+  }
+  /* More: Share this test, Suggest to a friend, and Edit this
      card (which opens the card's layout in Settings, over the card:
      util/results-layout.js, pages/settings-card.js). Details is More
      about this run, under the buttons. The menu opens upward, over the
      chart, so it is in view wherever the card ends. */
-  row.push(moreMenuHtml([shareTestBtn, sendBtn, suggestBtn]));
+  row.push(moreMenuHtml([shareTestBtn, suggestBtn]));
   more.push(moreBtn("View stats", { attrs: `href="/stats/"` }, "See your speed over time, your weakest keys and every run you have typed."));
   // The feedback path, in every mode: a note to me, or a review.
   more.push(moreBtn("Send feedback", { tag: "button", attrs: `type="button" onclick="window.openFeedbackModal && window.openFeedbackModal()"` }, "Send me a note about anything: something broken, an idea, or something you wish worked differently."));
@@ -6794,6 +6805,12 @@ function renderResults(r) {
   wireCardMenu();
   practice("tt-practice-missed", missed);
   practice("tt-practice-slow", slow);
+  /* Duel: the same length of test, when a duel can be that long. */
+  const duelBtn = document.getElementById("tt-duel");
+  if (duelBtn) duelBtn.addEventListener("click", () => {
+    const words = barMode() === "words" ? Number(state.words) : 25;
+    import("../social/duel-sheet.js").then((m) => m.openDuelSheet({ words })).catch((err) => console.warn("[duel]", err));
+  });
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */
   mountRunTags(document.getElementById("tt-run-tags"), r._sessionId);
@@ -6811,20 +6828,7 @@ function renderResults(r) {
     const more = document.getElementById("tt-card-more");
     shareThisTest(pinTarget(), more).then((ok) => { if (!ok && more && more.isConnected) more.focus({ preventScroll: true }); });
   });
-  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs, setup: testLine }).then(() => {
-    /* A run that may be kept for a short link is a run of a public text,
-       the one kind a friend can be sent (lib/og/short-run.js). */
-    const send = document.getElementById("tt-send-friend");
-    const share = document.getElementById("tt-share");
-    if (!send || !share || !share.hasAttribute("data-share-shorten")) return;
-    /* Words in the link come from a 1,000-word list only (the account
-       service checks each word against its list). */
-    try {
-      const u = new URL(share.getAttribute("data-share-url"), location.origin);
-      if (new URLSearchParams(u.hash.slice(1)).has("t") && !/-1k$/.test(u.searchParams.get("lang") || "")) return;
-    } catch { return; }
-    send.hidden = false;
-  });
+  wireResultShare(document.getElementById("tt-share"), { result: r, state, profile, prefs: runPrefs, setup: testLine });
   if (glarsesOn) {
     resultsEl.dataset.glarses = "true";
     try {
@@ -7054,8 +7058,9 @@ function renderResults(r) {
   }
 }
 
-/* The card's More menu (S8): Share this test, Send to a friend
-   (release 35), Suggest to a friend and Edit this card; Share and More
+/* The card's More menu (S8): Share this test, Suggest to a friend
+   and Edit this card (Send to a friend left it in release 403, for
+   Duel); Share and More
    about this run left it for the card itself in the board's card
    (plans/apple-sitewide.md, phase 3). A menu button like the test
    bar's More: Enter, Space or a press opens it on its first row, the
@@ -7102,12 +7107,6 @@ function wireCardMenu() {
     const item = e.target.closest(".more-menu__item");
     if (!item) return;
     closeCardMenu(false);
-    if (item.id === "tt-send-friend") {
-      const share = document.getElementById("tt-share");
-      const url = share && share.getAttribute("data-share-url");
-      import("../social/send-run.js").then((m) => m.openSendRun(url, btn)).catch((err) => console.warn("[send]", err));
-      return;
-    }
   });
 }
 document.addEventListener("click", (e) => {
