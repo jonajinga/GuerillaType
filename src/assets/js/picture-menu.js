@@ -165,6 +165,12 @@ if (menu && button) {
   menu.tabIndex = -1;
   keepTabInside(menu);
   for (const o of openers) o.addEventListener("click", () => { if (menu.open) dismissPictureMenu(); else { openedBy = o; openPictureMenu(); } });
+  /* On a phone held upright the header's picture shows only while the
+     bar is away, and the bar is away while a text field holds focus.
+     A press on the picture would take focus from the field, bring the
+     bar back and take the picture from under the finger before the
+     press became a click. So the press leaves focus where it is. */
+  if (button) button.addEventListener("mousedown", (e) => { if ("barAway" in doc.documentElement.dataset) e.preventDefault(); });
   /* Escape: with Settings or Sound open in the sheet's place, back to
      the menu (the window closes itself, picture-menu-windows.js);
      otherwise the menu goes, with its motion. */
