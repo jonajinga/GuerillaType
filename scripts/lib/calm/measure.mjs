@@ -650,7 +650,7 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   };
 }
 
-/* Step down the page a screen at a time and come back, so what a page
+/* Step down the page a screen at a time and come back to where it was, so what a page
    draws only as it nears the window (the pictures in Settings) is drawn
    before it is counted. For a part of the page (a dialog), the box that
    scrolls it is stepped through instead: the part itself, or the first
@@ -679,10 +679,18 @@ export async function scrollThrough(scope) {
   /* Sixty screens down at most, then straight to the end: the site map
      is some 250 screens tall on a phone, and draws nothing late. */
   const step = Math.max(200, view);
+  /* Back where the page had put itself, not to the top: an address that
+     names a part (/stats/#achievements-grid) lands on that part, and the
+     words above the window are not counted. Sent to the top, such a page
+     came back to its part only if its own timers to go there were still
+     to run, so a busy machine measured it from the top and a quiet one
+     at its part, 19 words apart (December 10, 2026). A page without one
+     was at the top before, as it is after. */
+  const was = box ? box.scrollTop : window.scrollY;
   for (let y = step, n = 0; y < height() && n < 60; y += step, n++) { scroller.scrollTo({ top: y, behavior: "instant" }); await frame(); }
   scroller.scrollTo({ top: height(), behavior: "instant" });
   await frame();
-  scroller.scrollTo({ top: 0, behavior: "instant" });
+  scroller.scrollTo({ top: was, behavior: "instant" });
   await frame();
   await frame();
 }
