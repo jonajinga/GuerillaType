@@ -179,7 +179,7 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = f
      Depot's and Quarters' previews), the flag stays in the gear. */
   if (cc && Array.isArray(worn)) worn = worn.filter((id) => !flagCode(id));
   /* What this disc will show, written on it once drawn (data-held). With
-     `hold` (You's head, release 390), a disc that already shows this very
+     `hold` (You's head, release 388), a disc that already shows this very
      picture, as You's head kept it for the first paint
      (partials/you/header.njk), keeps showing it while it is drawn again,
      so it never passes through the letter or the undressed mark. */

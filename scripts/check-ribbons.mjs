@@ -34,7 +34,7 @@
       worn it is gone; the family ribbons are kept in this browser, so a
       second visit loads no catalog; and the room the rack took is held
       before the first paint.
-   K. In a browser, You's head on a second visit (release 390): the
+   K. In a browser, You's head on a second visit (release 388): the
       dressed picture and the rack paint in the first frame, with the
       nameplate, and nothing shifts as the script draws them again.
 
@@ -343,7 +343,7 @@ if (!B) {
     /* The room before the first paint: with the head's script held back,
        the room the rack took last time is there. */
     await p.route(/pages\/you-head\.js/, (r) => r.abort());
-    /* With the head kept whole (release 390, K below) the rack itself is
+    /* With the head kept whole (release 388, K below) the rack itself is
        put back; the room is for a visit with no kept head. */
     await p.evaluate(() => localStorage.removeItem("tt:you-head-kept"));
     await p.reload({ waitUntil: "load" });
@@ -365,7 +365,7 @@ if (!B) {
     await ctx.close();
   }
 
-  /* K. The head arrives whole (release 390; the owner, December 10,
+  /* K. The head arrives whole (release 388; the owner, December 10,
      2026: "The profile pic and ribbons load last here"). A profile with
      a picture that wears gear, a background and a nameplate (with the
      level on it, as no account is signed in here), and ribbons: on a second visit, with
