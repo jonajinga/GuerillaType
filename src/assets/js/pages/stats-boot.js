@@ -174,7 +174,47 @@ const drillHref = lazy("../engine/confusions.js", "drillHref");
 /* Draw one part of the page; if it throws (its code did not arrive, or
    it met data it did not expect), a short line in its own section says
    so, with Try again, and the rest of the page is drawn all the same. */
-function part(sel, fn) {
+/* A part whose box sits in a report not shown waits (release 396): the
+   report on screen is drawn first, and the others one part at a time
+   when the browser is idle, or at once when one is opened or the page
+   is printed. Drawing every report before the first one showed was most
+   of the second Stats took to open with a year of runs. A part that
+   writes its report's figure into the list of reports (onPreview) is
+   drawn at once, so that list does not move. Only while draw() runs. */
+let waiting = null;
+function viewOf(sel) {
+  const host = typeof sel === "string" ? document.querySelector(sel) : sel;
+  return host && host.closest ? host.closest("[data-stats-view]") : null;
+}
+function part(sel, fn, { now = false } = {}) {
+  if (waiting && !now) {
+    const v = viewOf(sel);
+    if (v && v.hasAttribute("data-off")) { waiting.push({ view: v, run: () => drawPart(sel, fn) }); return; }
+  }
+  drawPart(sel, fn);
+}
+/* The parts left waiting by draw(): the ones of a report, or all. */
+function runWaiting(list, view) {
+  for (let i = 0; i < list.length;) {
+    if (view && list[i].view !== view) { i++; continue; }
+    const [w] = list.splice(i, 1);
+    w.run();
+  }
+}
+function drainWaiting(list, signal) {
+  const idle = typeof requestIdleCallback === "function"
+    ? (f) => requestIdleCallback(f, { timeout: 400 })
+    : (f) => setTimeout(f, 16);
+  const step = () => {
+    if (signal && signal.aborted) { list.length = 0; return; }
+    const w = list.shift();
+    if (!w) return;
+    w.run();
+    if (list.length) idle(step);
+  };
+  if (list.length) idle(step);
+}
+function drawPart(sel, fn) {
   const fail = (e) => {
     const host = typeof sel === "string" ? document.querySelector(sel) : sel;
     const box = host && (host.closest(".stats-section, .stats-category") || host.parentElement);
@@ -193,7 +233,7 @@ function part(sel, fn) {
 
 export async function mountStats(opts = {}) {
   await loadParts();
-  return draw(opts);
+  try { return draw(opts); } finally { waiting = null; document.documentElement.removeAttribute("data-stats-drawing"); }
 }
 
 /* Accuracy and totals (stats/accuracy-view.js). Both sections stay
@@ -352,7 +392,10 @@ Analytics.statsViewed({});
 const profile = getActive();
 /* The summary or one report at a time (stats/views.js). First, so that
    moving about works even if a part below fails. */
-const views = mountViews(root, { signal });
+const later = [];
+waiting = later;
+const views = mountViews(root, { signal, onShow: (id) => runWaiting(later, document.getElementById(id)) });
+addEventListener("beforeprint", () => runWaiting(later), { signal });
 /* A figure's second line is its row's tooltip (stats/quiet-subs.js). */
 { const fl = document.getElementById("totals-flagged"); if (fl) tipOn(headingOf(fl), fl.textContent.trim()); }
 { const host = root.querySelector(".stats-views") || root; if (!host._quiet) host._quiet = quietSubs(host); else host._quiet(); }
@@ -1673,26 +1716,26 @@ part("#mix-ups", () => {
 part("#error-kinds-list", () => mountReports({
   root, profile, sp, spv, fromZero, signal,
   onPreview: preview,
-}));
+}), { now: true });
 /* By work (stats/works-view.js): every work typed, with its speed,
    accuracy and time, sorted and narrowed by kind, and its row's count. */
 part("#by-work-list", () => mountWorks({
   root, profile, sp, signal,
   onPreview: preview,
-}));
+}), { now: true });
 /* Endurance (release 33; stats/endurance-view.js): the speed by
    length and the long runs, with its own range, and its row's figure. */
 part("#endurance-curve-svg", () => mountEndurance({
   root, profile, sp, spv, fromZero, signal,
   onPreview: preview,
-}));
+}), { now: true });
 /* Training (release 40, P8; stats/training-view.js): Training's letters
    and their confidence over the days, with its own range. Its row
    shows, with its figure, once there is a Training lesson. */
 part("#training-svg", () => mountTraining({
   root, profile, signal,
   onPreview: preview,
-}));
+}), { now: true });
 /* People like you (release 61; stats/people-view.js): only in the build
    with accounts, whose markup has it, so a build without accounts loads
    none of it and asks no service. Its row's figure is your own starting
@@ -1701,7 +1744,7 @@ if (root.querySelector("#people-svg")) {
   part("#people-svg", async () => (await import("../stats/people-view.js" + (VQ ? "?" + VQ : ""))).mountPeople({
     root, profile, unit: UNIT, fromZero, signal,
     onPreview: preview,
-  }));
+  }), { now: true });
 }
 root.querySelectorAll("#stats-range [data-range]").forEach((b) => b.addEventListener("click", () => {
   sumRange = b.dataset.range;
@@ -1742,6 +1785,12 @@ part("#history-root", () => {
     }
   }
 });
+
+/* The report shown is drawn: show it (stats.njk, data-stats-drawing). */
+document.documentElement.removeAttribute("data-stats-drawing");
+/* The reports not shown, drawn while the browser is idle. */
+waiting = null;
+drainWaiting(later, signal);
 
 /* What panels.js asks, to go to the part an address names. */
 return { page: { reveal: (el) => { if (views) views.reveal(el); } } };
