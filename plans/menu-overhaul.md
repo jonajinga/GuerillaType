@@ -254,3 +254,27 @@ The way back is the first link in the page's main part, named for where it goes 
 7. **A way back on every page, with the calm rise it needs (one control on 22 pages)?** Recommended: yes. The other choice corrects the five wrong ones only.
 8. **Continue on the Library's page?** Recommended: yes, one row, only when there is something to continue. The other choice leaves section pages the same for everyone.
 9. **A sidebar of the section on a computer, as Settings has, for You?** Recommended: no, for the controls it adds to every page. If the owner wants it, it is a release of its own after these.
+
+## 11. As built (December 10, 2026)
+
+The coordinating session set the release numbers at ship, so they differ from the numbers this plan was written with.
+
+| Part | Planned as | Shipped or waiting as | State |
+|---|---|---|---|
+| The menu begins with you | 371 | 367 | Live |
+| The phone sheet, drag to close, Settings in place, arrow keys | 372 | 370 | Live |
+| Search in one step, and the Search button from 768 px | 373 | 371 | Live |
+| One name, one way back | 374 | 372 | In the ship's train |
+| Play opens Games; You's page in three columns | 375 | 375 | Ready on `task/menu-overhaul` |
+| Continue on the Library's page | 376 | 375 or 376 | Ready on `task/menu-overhaul` |
+
+What changed from the plan as it was built:
+
+- **Account has a row of its own** under Everything in You, not beside it, so that row's chevron sits at the menu's right edge in every state (review of the first release).
+- **Calm's layer count** treats a dialog opened inside another as one layer only when it takes the outer's place: the outer shows no usable control outside it but its own Close. Calm's own check proves three cases. The `reach` measure of section 6 was not added; `check-picture-menu` G asserts the sheet's fit in its place.
+- **Calm rises, each approved and measured:** one control in the first screen at 1440 on every page for the Search button (308 ceilings on 175 pages); one control and one or two words on 21 pages for the ways back; one word on Games for Missions; and on You's page at 1440 the controls in the first screen, since three columns bring it into view. plans/quiet.md records each.
+- **Section pages:** the columns were already set by a rule, so that item needed no code. The Library's page cannot fit one phone screen with 44 px rows, and question 10 was withdrawn. You's page with its footer measures 1.3 and 1.5 screens at 1440, not 1; every group is in view at 1440 by 900.
+- **Continue** shows from the visit after a book is begun, not at once, so that nothing on the page moves.
+- **Gates found stale after a release was reported,** each fixed in a commit of its own: `check-signin-button` (the menu has no search field from 768 px), `check-library-shelves` (the books page is titled Books), `check-page-meta` (`/menu/play/` is no longer a page). The lesson is in the working method already: run the gate of every page a change touches, not only the menu's own.
+
+Not done, and why: the hand tests with a screen reader named in section 4 (VoiceOver on a phone, NVDA on a computer) cannot be run in a container; they are for the owner's machine.
