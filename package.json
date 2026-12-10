@@ -312,6 +312,7 @@
     "collections-share": "node scripts/check-collections-share.mjs",
     "sync-reconcile": "node scripts/check-sync-reconcile.mjs",
     "sync-e2e": "node scripts/check-sync-e2e.mjs",
+    "support": "node scripts/check-support.mjs",
     "support-copy": "node scripts/check-support-copy.mjs",
     "own-text-words": "node scripts/check-own-text-words.mjs",
     "sync-engine": "node scripts/check-sync-engine.mjs",
