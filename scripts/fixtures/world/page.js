@@ -108,6 +108,8 @@ W.camera = () => ({ follows: scene.follows, at: scene.camera(), size: scene.size
 /* what the canvas holds, and what the scene says it holds, for the gate */
 W.memory = () => ({ backing: canvas.width * canvas.height, width: canvas.width, height: canvas.height, bytes: scene.bytes, sheets: scene.sheetBytes, draws: scene.t.draws, backdropPaints: scene.t.backdropPaints || 0, dpr: canvas.width / parseFloat(canvas.style.width) });
 W.gait = () => ({ ...scene.walker.gait });
+/* the gorilla shown in a pose and a heading where it stands, for a picture of each (once every pose is made: W.done) */
+W.show = (pose, facing) => { Object.assign(scene.walker.gait, { pose, facing }); scene.placeWalker(w.x, w.y); };
 W.walkerRoom = () => scene.walkerRoom();
 
 /* a press on the canvas: what is under it */

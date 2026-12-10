@@ -97,8 +97,8 @@ export async function mountRoom(host, o0) {
   const arrangeBtn = (menuBox || tools).querySelector("[data-world-arrange]"), cacheBtn = (menuBox || tools).querySelector("[data-world-cache]");
   const carryBtns = ["turn", "set", "back"].map((k) => tools.querySelector(`[data-world-${k}]`));
   /* while a thing is carried, in any input mode, its three keys are buttons too, so touch can finish an Arrange */
-  /* Turn is left out for a thing drawn the same at every facing (the catalog's turns: false) */
-  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; if (st.carry && (cat.things[st.carry.id] || {}).turns === false) carryBtns[0].hidden = true; };
+  /* Turn is left out for a thing drawn the same at every facing (the catalog's turns: false); the gorilla holds its arms out */
+  const paintCarry = () => { for (const b of carryBtns) b.hidden = !st.carry; if (st.carry && (cat.things[st.carry.id] || {}).turns === false) carryBtns[0].hidden = true; if (st.scene) st.scene.carry(!!st.carry); };
   if (o.tools) o.tools.append(tools);
   if (menuBox) o.menu.append(menuBox);
   const dlg = document.createElement("dialog");
@@ -259,6 +259,7 @@ export async function mountRoom(host, o0) {
     st.scene = r.scene;
     st.scene.mount(canvas, false);
     st.scene.placeWalker(st.w.x, st.w.y, st.w.facing);
+    if (st.carry) st.scene.carry(true);
     if (st.scene.follows) st.scene.follow(1, { reduced: true });
     ready.set(from, { scene: was }); markAhead();
     markDrawn(st.scene);

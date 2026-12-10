@@ -23,7 +23,7 @@ import { rbb, sep, screenOverlap } from "../quarters/iso/art/kit.js";
 import { depthOrder } from "./depth.js";
 import { project, unproject, houseFrame, roomFrames, originOf } from "../quarters/iso/camera.js";
 import { skyAt, sunTimes } from "../quarters/sky.js";
-import { makeGorilla, createGait, stepGait, restGait, sitGait, facingOf } from "./gorilla.js";
+import { makeGorilla, createGait, stepGait, restGait, sitGait, carryGait, facingOf } from "./gorilla.js";
 
 /* how strongly the gorilla shows through what stands in front of it */
 const THROUGH = 0.35;
@@ -233,14 +233,16 @@ export async function openScene(o) {
   let gorilla = null;
   const gorillaData = early.gorilla || getJson(`${base}gorilla.json`);
   /* the standing pose first, for the first paint; the others when the page is idle (until then the gorilla stands) */
-  const makeG = async (poses = null) => {
+  const makeG = async (poses = null, facings = null) => {
     const root = getComputedStyle(tokens), ink = root.getPropertyValue("--fg-0").trim() || "#111", paper = root.getPropertyValue("--bg-0").trim() || "#fff";
     const out = poses ? gorilla || {} : {};
-    await makeGorilla(await gorillaData, { S, dpr, ink, paper, band: o.band, poses, out });
+    await makeGorilla(await gorillaData, { S, dpr, ink, paper, band: o.band, poses, facings, out });
     gorilla = out;
   };
-  const gorillaReady = makeG(["idle"]);
-  const dress = () => { walker.sprite = gorilla ? (gorilla[walker.gait.pose] || gorilla.idle)[walker.gait.facing] : null; };
+  /* the one picture shown first: standing, in the heading it starts in */
+  const gorillaReady = makeG(["idle"], [walker.gait.facing]);
+  /* until every picture is made, the standing one it has stands in */
+  const dress = () => { const g = walker.gait, p = gorilla && (gorilla[g.pose] || gorilla.idle); walker.sprite = p ? p[g.facing] || gorilla.idle[g.facing] || Object.values(gorilla.idle)[0] : null; };
   const walkerRoom = () => { const s = squareAt(grid, walker.x, walker.y); return s ? s.room : null; };
   const firstRoom = walkerRoom();
   const first = (it) => !lazy || it.room === firstRoom;
@@ -323,7 +325,7 @@ export async function openScene(o) {
     ordered = depthOrder(stand, view, W, D).map((i) => stand[i]);
   }
   /* the gorilla's box for the order of drawing: its square, and up to its shoulders' height and a little more (gorilla.json
-     sizes it so its shoulders stand at about 0.73) */
+     sizes it so its shoulders stand at about 0.7) */
   const walkerBb = () => [walker.x - 0.25, walker.y - 0.25, 0, walker.x + 0.25, walker.y + 0.25, 1.2];
   const srcOf = (s) => s.src || [0, 0, s.bmp.width, s.bmp.height];
   /* Pictures are drawn in device pixels, whole ones, never scaled but by a resize: a picture at a fractional place or size takes
@@ -518,7 +520,7 @@ export async function openScene(o) {
     } catch (e) { fail(e); }
   }));
   /* then the gorilla's other poses */
-  const done = drawnAll.then(() => new Promise((ok) => idle(ok))).then(() => makeG(["walk1", "walk2", "type"]));
+  const done = drawnAll.then(() => new Promise((ok) => idle(ok))).then(() => makeG(["idle", "walk1", "walk2", "type", "carry"]));
 
   /* ---- a press: the floor square under it, and the thing whose own pixels are there, front to back ---- */
   const masks = new WeakMap();
@@ -598,6 +600,8 @@ export async function openScene(o) {
     /* the gorilla stopped: it stands; or it sits to type at the desk */
     rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); redraw(); },
     sit() { sitGait(walker.gait); redraw(); },
+    /* it carries a thing in Arrange, standing with its arms held out, or sets it down */
+    carry(on) { if (walker.gait.carrying === !!on) return; carryGait(walker.gait, on); redraw(); },
     /* the screen point (CSS pixels on the canvas) of a world point */
     screenOf: (x, y, z = 0) => { const p = at(x, y, z); return [p[0] - cam[0], p[1] - cam[1]]; },
     /* the camera: whether it moves at all (a room fills the box), and a step toward the gorilla, dt seconds after the last.

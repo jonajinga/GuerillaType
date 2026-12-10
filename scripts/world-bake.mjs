@@ -6,7 +6,7 @@
    step, in each view. The page paints from these and never runs the art's geometry.
 
    Written to _site/assets/world/baked/ during the build (eleventy.config.js runs it after the pages are written):
-     gorilla.json                  the gorilla who walks: each pose as SVG from the side and from behind, its colors left to
+     gorilla.json                  the gorilla who walks: each pose as SVG in each of its four headings, its colors left to
                                    the page (src/assets/js/world/gorilla.js)
      catalog.json                  the things (sizes, footprints in half-unit squares, floor or wall, the box each draws
                                    in), the grid of each step (src/assets/js/world/grid.js), which shell file each kind's
@@ -40,7 +40,7 @@ const FORCE = process.argv.includes("--force");
 const CACHE = join(ROOT, ".cache", "world-bake");
 
 /* ---- the sources the output depends on, hashed ---- */
-const SOURCES = ["art/avatars/body.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "lib/og"];
+const SOURCES = ["art/avatars/body.mjs", "art/avatars/body-iso.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "lib/og"];
 function filesOf(p) {
   const abs = join(ROOT, p);
   if (!existsSync(abs)) return [];
@@ -252,19 +252,16 @@ export async function bake(dir) {
     }
   }
 
-  /* ---- the gorilla who walks (art/avatars/body.mjs, design batch D2): each pose it walks in, seen from the side with its
-     face (the facings toward the viewer) and from behind (the facings away), as SVG with its colors left to the page: ink and
-     paper follow the theme, the bandana keeps the person's color. The page makes each a picture at its own scale and turns
-     it about the ground point for the other two facings. One unit of the room is GORILLA_UNITS of the mark's grid, so the
-     gorilla reads as the room's owner (the coordinator, December 8, 2026): on all fours its shoulders (182 of the grid above
-     the ground) stand at 0.73, a little above the desk's top at 0.61, and it is 1.45 long (362 of the grid). ---- */
-  const GORILLA_UNITS = 250;
-  const B = await import(new URL("../art/avatars/body.mjs", import.meta.url).href);
-  const GORILLA_POSES = { idle: B.POSES.idle, walk1: B.POSES.walk1, walk2: B.POSES.walk2, type: { ...B.POSES.type, prop: null } };
-  const gorilla = { units: GORILLA_UNITS, ground: [270, 450], poses: {} };
-  for (const [name, pose] of Object.entries(GORILLA_POSES)) {
-    const view = B.fit(name), o = { pose, view, size: 100, ink: "__INK__", paper: "__PAPER__", band: "__BAND__" };
-    gorilla.poses[name] = { view, front: B.svg(name, o), back: B.svg(name, { ...o, back: true }) };
+  /* ---- the gorilla who walks (art/avatars/body-iso.mjs): the avatar's body built in three dimensions and seen in the
+     room's own projection, each pose it walks in drawn in each of the four headings it walks on the screen, as SVG with its
+     colors left to the page: ink and paper follow the theme, the bandana keeps the person's color. Its size is the stand-in's,
+     so the gorilla reads as the room's owner (the coordinator, December 8, 2026): on all fours its shoulders stand at about
+     0.7, a little above the desk's top at 0.61, and its head's crown at about 1.3. ---- */
+  const BI = await import(new URL("../art/avatars/body-iso.mjs", import.meta.url).href);
+  const gorilla = { units: BI.UNITS, poses: {} };
+  for (const name of BI.ISO_POSE_NAMES) {
+    gorilla.poses[name] = {};
+    for (const facing of Object.keys(BI.HEADINGS)) { const p = BI.isoPicture(name, facing); gorilla.poses[name][facing] = { view: p.view, svg: p.svg }; }
   }
   writeFileSync(join(dir, "gorilla.json"), JSON.stringify(gorilla));
 

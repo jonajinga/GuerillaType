@@ -176,6 +176,12 @@ console.log("\nThe gorilla's gait");
   for (let n = 0; n < 8; n++) { Go.stepGait(g, 0.1, 0, 0); poses.push(g.pose); }
   chk(poses[0] === "walk1" && poses.includes("walk2") && poses.filter((p, i) => i && p !== poses[i - 1]).length === 2, "walking steps between its two poses every stride", poses.join(" "));
   chk(Go.restGait(g).pose === "idle" && Go.sitGait(g).pose === "type", "stopped it stands; at the desk it sits to type");
+  Go.carryGait(g, true); Go.stepGait(g, 0.4, 0, 0); const carried = g.pose; Go.restGait(g); const still = g.pose; Go.carryGait(g, false);
+  chk(carried === "carry" && still === "carry" && g.pose === "idle", "carrying a thing it stands with its arms out, walking or still, and goes back on all fours when it sets it down", `${carried} ${still} ${g.pose}`);
+  /* its drawing: every pose in every heading, the G board toward the viewer, nothing outside the pose's box (art/avatars/iso-check.mjs) */
+  const { isoChecks } = await import("../art/avatars/iso-check.mjs");
+  const iso = isoChecks(), isoBad = iso.filter((r) => !r.ok);
+  chk(!isoBad.length, "the gorilla is drawn in the room's view: five poses in four headings, the G board toward the viewer, each inside its box", isoBad.length ? isoBad.slice(0, 3).map((r) => `${r.what} ${r.detail}`).join("; ") : `${iso.length} checks`);
 }
 
 console.log("\nThe art's own steps");
@@ -444,6 +450,14 @@ try {
       page = await open(ctx, `/world-gate/?lazy=0&theme=${theme}`, false);
       sums[`${vw}-${theme}`] = await page.evaluate(() => window.__world.pixels());
       if (SHOTS) await page.screenshot({ path: join(SHOTS, `world-${vw}-${theme}.png`) });
+      /* the gorilla in each of its four headings, standing, mid-step and carrying */
+      if (SHOTS) {
+        await page.waitForFunction(() => window.__world.done, null, { timeout: 30000 });
+        for (const facing of ["front", "frontTurned", "back", "backTurned"]) for (const pose of ["idle", "walk1", "carry"]) {
+          await page.evaluate(([p, f]) => window.__world.show(p, f), [pose, facing]);
+          await page.screenshot({ path: join(SHOTS, `world-${vw}-${theme}-${facing}-${pose}.png`) });
+        }
+      }
       await page.close();
     }
     const l = sums[`${vw}-light`], d = sums[`${vw}-dark`];
