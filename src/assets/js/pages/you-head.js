@@ -140,7 +140,7 @@ function paintMarks(sub, level, shown, days = "") {
   sub.innerHTML = marks.join("");
 }
 
-/* The head as last drawn, kept for the next first paint (release 389;
+/* The head as last drawn, kept for the next first paint (release 390;
    the owner, December 10, 2026: "The profile pic and ribbons load
    last here"). The picture, the nameplate, the background and the rack
    each wait on drawings and modules that load after the page, so they
