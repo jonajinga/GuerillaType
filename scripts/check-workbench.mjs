@@ -637,7 +637,7 @@ console.log("\nN. Lights, all of them (release K6)");
   const earned = rows.filter((r) => r.v === "afterglow");
   rows = rows.filter((r) => r.v !== "afterglow");
   chk(earned.length === 1 && /Earned/.test(earned[0].text) && !/GuerillaCoin/.test(earned[0].text), "N. Afterglow, not earned, is listed with how it is earned and no price", JSON.stringify(earned));
-  chk(rows.length === 3 && rows.map((r) => r.v).join() === "ripple,wave,cycle" && rows.every((r) => /^\/you\/depot\/#item-keyboard-lights-(ripple|wave|cycle)$/.test(r.href) && /Rare, 150 GuerillaCoin/.test(r.text) && /Opens the Supply Depot/.test(r.label) && r.h >= 44), "N. Ripple, Wave and Color cycle, not owned, are links to the Depot with their price", JSON.stringify(rows));
+  chk(rows.length === 3 && rows.map((r) => r.v).join() === "ripple,wave,cycle" && rows.every((r) => /^\/town\/depot\/#item-keyboard-lights-(ripple|wave|cycle)$/.test(r.href) && /Rare, 150 GuerillaCoin/.test(r.text) && /Opens the Supply Depot/.test(r.label) && r.h >= 44), "N. Ripple, Wave and Color cycle, not owned, are links to the Depot with their price", JSON.stringify(rows));
   chk((await p.locator('#wb-part-lights button.wb-choice').evaluateAll((els) => els.map((e) => e.dataset.v))).join() === LIGHTS_FREE.join(), "N. and the free lights are choices: off, steady, press, trail, breathing, zones, heat, next");
   /* Owned, one is a choice that wears its part. */
   await own(p, ["keyboard-lights-ripple", "keyboard-lights-wave", "keyboard-lights-cycle"]);

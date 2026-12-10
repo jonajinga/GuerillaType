@@ -275,7 +275,7 @@ if (B && built) {
       await p.fill("[data-stock-search]", "cote");
       await p.waitForTimeout(150);
       const found = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#item-sheet [data-stock-grid] .depot-item__name")].map((x) => x.textContent), st: document.querySelector("#item-sheet [data-stock-status]").textContent }));
-      chk(found.rows.join() === "Côte d'Ivoire" && /^1 thing\.$/.test(found.st), "a search, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
+      chk(found.rows.join() === "The flag of Côte d'Ivoire" && /^1 thing\.$/.test(found.st), "a search, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
       await p.fill("[data-stock-search]", "qqq");
       await p.waitForTimeout(150);
       chk(/Try a shorter part of it\./.test(await p.textContent("#item-sheet [data-stock-status]")), "no match says what to do next");
