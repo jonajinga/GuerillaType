@@ -223,3 +223,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 381 (the You line as marks; the card's picture opens Everything in You) is merged on 380 as task/train-381 and in its gates.
 - 382 is building in a cloud session (session_019d7yQyjhT629KLjn8dQAX1): the cursor clipped at index 0, and the home page that sometimes loads twice. Quarters takes 383.
 - The menu session is redrawing its boards on the owner's directions: menus ordered by use, References for Look up, quick choices (Time 15, 30, 60; Words 10, 25, 50), Compete on the phone bar in Play's place with games as its last group (the build without accounts keeps Play), one quiet sign-in invitation, and a redesign of Ranked runs and the leaderboards. Boards come to me before the owner.
+
+### 11:50 UTC, December 10
+
+- Release 381 went to main at 10:41 from outside my sessions (bf948e1c3, the guide's index built on Pages, and the help button kept when the guide cannot answer). It carries this session's trailer; the Quarters session says it is not theirs. Likely a copy of this conversation the owner continued elsewhere; asked the owner.
+- 382 is live (fcac5a505): the You line as marks; the menu card's picture opens Everything in You.
+- 383 (session_019d7yQyjhT629KLjn8dQAX1): the cursor at index 0, the home page that loads twice, and Ask the guide on the typing page on a phone when it fits beside the test bar (measured, html[data-guide-room]). Quarters' Depot is 384; the menu work starts at 385.
+- The menu session's Compete and menus board is reviewed and with the owner: Compete in Play's place (Play kept without accounts), quick choices, References, ranked and leaderboards pages redrawn, seven questions. My notes: confirm seasons exist before offering "This season"; signed-out ranked choices start the test unranked; 44 px quick choices that wrap at 320; retire the eleven start labels with their gates.
