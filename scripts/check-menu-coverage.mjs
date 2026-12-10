@@ -1348,6 +1348,7 @@ console.log("\n## K. One name, one way back");
     "/leaderboards/games/": "a kind of board: back to the boards",
     "/dialogue/": "listed under Practice too, it is the Library's: back to the Library",
     "/site-book/": "the season's book opens as a book does",
+    "/you/quarters/": "the room fills the window since release 374: Leave, at its top left, goes back to You",
   };
   /* A title that is not the link's label, and why. */
   const OWN_TITLE = {
@@ -1394,7 +1395,7 @@ console.log("\n## K. One name, one way back");
   chk(noBack.length === 0, "K. each shows a way back above its title", noBack.join(" | "));
   chk(wrongBack.length === 0, "K. the way back goes to the page's own section, and is named for it", wrongBack.join(" | "));
   chk(wrongTitle.length === 0, "K. each page is titled what its link calls it", wrongTitle.join(" | "));
-  chk(Object.keys(OWN_PARENT).length <= 11 && Object.keys(OWN_TITLE).length <= 9, "K. the pages left out stay few, each with its reason", `${Object.keys(OWN_PARENT).length} and ${Object.keys(OWN_TITLE).length}`);
+  chk(Object.keys(OWN_PARENT).length <= 12 && Object.keys(OWN_TITLE).length <= 9, "K. the pages left out stay few, each with its reason", `${Object.keys(OWN_PARENT).length} and ${Object.keys(OWN_TITLE).length}`);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);
