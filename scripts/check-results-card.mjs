@@ -358,7 +358,7 @@ for (const size of [
     && ach.tally.tip === `Achievements: ${(ach.stats - n).toLocaleString("en-US")} before this run, ${ach.stats.toLocaleString("en-US")} now.` && ach.namesUnder && ach.rowText === `Achievements +${n}`,
     `C. ${size.name}: the medal row is "Achievements" and the gain, the count once (the total is in its tooltip), the lines under it`, JSON.stringify([ach.tally, ach.stats, ach.namesUnder, ach.rowText]));
   chk(ach.names.every((nm) => !/a new tier/i.test(nm)) && !/a new tier/i.test(ach.rowText), `C. ${size.name}: no line says "a new tier"`, JSON.stringify(ach.names));
-  chk(ach.more === null || (ach.more.href === "/stats/#achievements-grid" && /^and [\d,]+ more$/.test(ach.more.visible) && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a link to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
+  chk(ach.more === null || (ach.more.href === "/stats/#achievements" && /^and [\d,]+ more$/.test(ach.more.visible) && /achievements, in Stats$/.test(ach.more.text)), `C. ${size.name}: "and N more" is a link to Achievements in Stats, and a screen reader hears it in words`, JSON.stringify(ach.more));
   const shape = await p.evaluate(async (ids) => {
     const FMT = await import("/assets/js/engine/achievement-tiers.js");
     const exp = FMT.runLines(ids, "wpm");
