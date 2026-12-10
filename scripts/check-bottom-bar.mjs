@@ -134,7 +134,7 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   (with accounts), Library, Play, Learn. */
   const NAMES = ACCOUNTS ? "Practice,Compete,Library,Play,Learn" : "Practice,Library,Play,Learn";
   /* Each tab opens its section's page: /menu/<section>/, and for Play
-     Games itself, which is Play's page since release 374
+     Games itself, which is Play's page since release 375
      (plans/menu-overhaul.md, section 10). */
   const HREFS = NAMES.split(",").map((n) => (n === "Play" ? "/games/" : `/menu/${n.toLowerCase()}/`)).join();
   chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names, and no You`, tabs.map((t) => t.label).join(", "));

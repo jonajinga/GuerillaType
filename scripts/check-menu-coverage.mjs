@@ -450,7 +450,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
 // ------------------------------------------------- J. the section pages
 {
   const { readdir } = await import("node:fs/promises");
-  /* Since release 374 (plans/menu-overhaul.md, section 10) Play's page
+  /* Since release 375 (plans/menu-overhaul.md, section 10) Play's page
      is Games itself, a page of its own; every other section's page is
      built under /menu/, and the checks of those pages' shape below read
      them alone. */
@@ -463,7 +463,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(allSecs.length === (site.accounts.enabled ? 6 : 5) && secPages.length === allSecs.length - 1 && JSON.stringify(built) === JSON.stringify(want),
     `J. a page for each of the ${site.accounts.enabled ? "six" : "five"} sections but Play, You's included, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
   chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === !!site.accounts.enabled && !built.includes("/menu/play/") && !!play && play.page.href === "/games/" && play.page.own === true && linksOf.has("/games/"),
-    "J. each is at /menu/<section>/, /menu/compete/ with accounts only (release 125); Play's page is Games, built in both builds, and nothing is built at /menu/play/ (release 374)");
+    "J. each is at /menu/<section>/, /menu/compete/ with accounts only (release 125); Play's page is Games, built in both builds, and nothing is built at /menu/play/ (release 375)");
   {
     const onGames = linksOf.get("/games/") || new Set();
     const lost = play.groups.flatMap((g) => g.items).map((i) => norm(i.href, "/games/")).filter((h) => h && h !== "/games/" && !onGames.has(h));
@@ -492,7 +492,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([sec === "play" && g === "games" ? "/games/" : `/menu/${MOVED[sec + "/" + g] || sec}/#${g}`, "301"]))));
     chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Play's Games to Games itself; Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && JSON.stringify(rules.get("/menu/play")) === JSON.stringify(["/games/", "301"]) && JSON.stringify(rules.get("/menu/play/")) === JSON.stringify(["/games/", "301"]),
-      "J. /menu/compete/ is a page with no rule of its own, and /menu/play, with and without its slash, redirects with a 301 to Games (release 374)", JSON.stringify([rules.get("/menu/play"), rules.get("/menu/play/")]));
+      "J. /menu/compete/ is a page with no rule of its own, and /menu/play, with and without its slash, redirects with a 301 to Games (release 375)", JSON.stringify([rules.get("/menu/play"), rules.get("/menu/play/")]));
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
        Words and sayings: new groups, with no old page to redirect. So
@@ -1325,7 +1325,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
 }
 
 /* ------------------------------------------------------------ K */
-/* One name, one way back (release 373; plans/menu-overhaul.md, section
+/* One name, one way back (release 372; plans/menu-overhaul.md, section
    10). Every page a section's data links to (not a mode of the typing
    test, not a part of a page) shows, above its title, a link back to
    its section's page, named for the section; and its title is the
@@ -1338,7 +1338,7 @@ console.log("\n## K. One name, one way back");
      is the place itself. */
   const OWN_PARENT = {
     "/": "the typing test: the mark and the bar lead everywhere",
-    "/games/": "Play's own page since release 374: the Play tab opens it",
+    "/games/": "Play's own page since release 375: the Play tab opens it",
     "/stats/": "its way back goes to its own summary",
     "/settings/": "Settings opens over the page, and its list is its own way back",
     "/you/progress-link/": "a report of Stats: back to Stats",

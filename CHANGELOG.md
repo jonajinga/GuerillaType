@@ -17,29 +17,38 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 375: The Library remembers your book (2026-12-10)
+## Release 375: Play opens Games, You fits the window, and the Library remembers your book (2026-12-10)
 
-The third release of the section pages (plans/menu-overhaul.md, section 10, question 8).
+The second and third parts of the section pages (plans/menu-overhaul.md, section 10), shipped as one release.
+
+The Library's Continue row (question 8):
 
 - `/menu/library/` opens with a Continue row (`[data-library-continue]`, `pages/library-continue.js`): the book the active profile typed in last and has not typed to its end, by the same rule as the Library front's Continue reading shelf (`inProgress`). Read from this browser alone; `/data/library-list.json` is asked for only when the profile has typed in a book.
 - Nothing moves: an inline script draws the row before the first paint from what the module kept the last time (`tt:library-continue`, an address and a title, checked before use). A book begun since the last visit shows from the visit after; a row no longer true goes at once.
 - Gate: `check-library-shelves` gains the Continue checks (a new visitor, the first visit and the next, a press, nothing left to continue, a kept address that is not a book's, a long title at 1440 px).
 
-## Release 374: Play opens Games, and You fits the window (2026-12-10)
-
-The second release of the section pages (plans/menu-overhaul.md, section 10).
+Play's page and You's page (questions 6 and 9):
 
 - Play's section page is Games (`/games/`): the data marks it `page.own`, `navigation.menuPages` is what `src/menu.njk` builds, the tab and the menus open Games, and `/menu/play` redirects there with a 301. Missions is a row at the top of Games.
 - You's page from 1024 px: its groups in three columns (`pages/section-page.css`), each group whole, the page's order kept.
 - Gates changed with it: `check-menu-coverage` J (a page under /menu/ for each section but Play; Games holds every link Play's data lists; the redirect; You's three columns in view at 1440 by 900), `check-bottom-bar` (the Play tab opens and marks Games), `check-calm` (the menu pages it measures; `/menu/play/` is no longer one).
 
-## Release 373: One name, one way back (2026-12-10)
+## Release 373: Signed out, Stats asks nothing (2026-12-10)
+
+Three faults the gates found on main.
+
+- Signed out, the Ribbons section on Stats asked the account service for `/ribbons/rarity` (release 362), which broke sync-e2e's "no request goes to the API after signing out". `honors/ribbons-view.js` now asks only when `signedInAccount()` is set; signed out it uses the count kept in `tt:ribbon-rarity`, or the site's order. Signed in, rarest first works as before. The public page (/u/) still asks, since it is read from the service anyway.
+- The privacy page and the guide said "leaves your device" without Share in two places from release 363 (the Ask the guide heading and its guide line); both now say "What is sent". The signed-out promise on /privacy/ and in the guide's About and Privacy sections now names asking the guide and writing in chat; share-copy's two pins follow.
+- letters-myths read raw `textContent`, so a row's short words (aria-hidden) and full words (visually hidden) ran together. A screen reader already heard only the full words; the gate now reads the heard text, and checks that a letter's row shows its year and is heard with its full date, never both.
+
+## Release 372: One name, one way back (2026-12-10)
 
 The first release of the section pages (plans/menu-overhaul.md, section 10), approved December 9, 2026.
 
 - A way back to its section above the title of every page a section's data links to (`page-title__back`): Your texts, Endurance, Dictation, 911 dispatcher and Every mode to Practice; Open duels and Endless boards to Compete; Books to the Library; each game to Games (`partials/game-shell.njk`); Lessons, Drills and Challenges to Learn (`lc.head` takes a way back); Highlights and notes to You. Camps, Teams, Classes and Families go back to You, not Learn, and Camp league to Camps.
 - Titles: `/library/` is Books, `/modes/` is Every mode, `/parables/` is Fables and parables; the Compete row is Open duels. Labels that named those pages elsewhere follow (`newsLines.js`, the site map, search).
 - Gate: `check-menu-coverage` K reads every page the data links to, in the built site, for its way back and its title, with a named list of the pages left out and why. `check-sequences`, `check-signin-button` and `check-menu-coverage` follow the new words.
+- Also: the results card's styles (`pages/results-card.css`) are out of `global.css`, which every page loads. They ride in the page bundles of the typing page (and the home page), Stats, Settings (the After a run preview) and a shared run, which now has its own `share` bundle so Privacy and Terms do not carry them. `global.css` went from 45.5 to 39.9 KB compressed; the limit in `check-theme-grid.mjs` (H) is back down, to 41 KB. Nothing a visitor sees changes.
 
 ## Release 371: Search in one step (2026-12-09)
 

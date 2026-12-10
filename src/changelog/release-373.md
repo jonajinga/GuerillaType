@@ -1,13 +1,10 @@
 ---
 release: 373
 date: 2026-12-10
-order: 400
-title: "One name, one way back"
-labels: [help, accessibility]
+order: 401
+title: "Signed out, Stats asks nothing"
+labels: [stats, help]
+accounts: true
 ---
-- Better: Every page a menu leads to has a way back to its section above its title. Lessons, Drills, Challenges, every game, Your texts, Endurance, Dictation, and others had none.
-- Fixed: A page is now called what its menu link calls it: Books, Every mode, and Fables and parables.
-{% if site.accounts.enabled -%}
-- Fixed: Camps, Teams, Classes, and Families go back to You, where they live. They went back to Learn.
-- Better: Open duels has the same name in the menu and on its page.
-{% endif -%}
+- Fixed: Signed out, the Ribbons section on Stats no longer asks the site how rare each ribbon is. It orders them by the count from the last time you were signed in, or in the site's order.
+- Fixed: The privacy page and the Field Manual now say that, signed out, asking the guide a question or writing to me in chat sends what you write.
