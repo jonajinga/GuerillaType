@@ -360,7 +360,7 @@ async function quietRun() {
       window.__outside = [];
       new MutationObserver((ms) => {
         for (const m of ms) for (const n of m.addedNodes) {
-          if (n.nodeType !== 1 || !n.matches("svg.quarters-outside__svg")) continue;
+          if (n.nodeType !== 1 || !n.matches("svg.quarters-outside__svg, svg.quarters-outside__wait")) continue;
           const v = n.closest("[data-quarters-outside]");
           if (v && !v.hidden) window.__outside.push(n.getAttribute("class"));
         }
@@ -371,7 +371,7 @@ async function quietRun() {
     p.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errs.push(c.text()); });
     await seed(p);
     const press = (sel) => (touch ? p.tap(sel) : p.click(sel));
-    const flat = () => p.evaluate(() => window.__outside.filter((c) => !/--iso|--wait/.test(c)));
+    const flat = () => p.evaluate(() => window.__outside.filter((c) => !/--iso|__wait/.test(c)));
     /* outside first: the drawing's placeholder, then the drawing, never the flat picture */
     await p.goto(`${B}/you/quarters/`);
     const iso = await p.waitForFunction(() => document.querySelector("[data-quarters-outside-art]").dataset.outside === "iso", null, { timeout: 20000 }).then(() => true, () => false);

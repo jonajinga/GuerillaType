@@ -471,8 +471,9 @@ function wantNewOutside(kind, sn, style, out) {
       .catch(() => { outIso.failed[ok] = true; })
       .finally(() => {
         outIso.loading[ok] = false;
-        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs */
-        if (outIso.handle[ok]) { if (outIso.last && outIso.last.ok === ok) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
+        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs;
+           a chunk that failed draws it again too, as today's outside in place of the placeholder */
+        if (outIso.handle[ok] || outIso.failed[ok]) { if (outIso.last && outIso.last.ok === ok) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
       });
   }
   return null;
@@ -505,7 +506,7 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
      chunk that failed to load falls back to the flat drawing. */
   const waiting = !fresh && isNewOutside(kind, sn, style, out) && !outIso.failed[kind.id + sn];
   if (waiting) {
-    const ph = `<svg class="quarters-outside__svg quarters-outside__svg--wait" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}" aria-busy="true"></svg>`;
+    const ph = `<svg class="quarters-outside__wait" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}" aria-busy="true"></svg>`;
     if (box._markup !== ph) { box.innerHTML = ph; box._markup = ph; }
     box.dataset.outside = "wait";
     outView.setAttribute("aria-label", `Outside the ${here}`);

@@ -888,10 +888,11 @@ if (B && built) {
 
   /* F. Reduced motion. */
   {
-    /* the Tent's outside is the new drawing, which moves nothing; the looping parts are the inside's, so look there */
-    const { ctx, p } = await open("/you/quarters/#inside", { width: 1280, reduced: true, seedWith: { own: ["q:wall-pennants", "q:floor-stove"] } });
-    await p.evaluate(async () => { const m = await import("/assets/js/social/my-quarters.js"); m.placeThing("wall", "wall-pennants"); m.placeThing("floor", "floor-stove"); });
-    await p.waitForTimeout(400);
+    /* the Tent's outside is the new drawing, which moves nothing, and the room is a canvas; the Jungle hammock tent's outside is
+       the flat drawing, with a part that sways, so look there (since release 397 the flat drawing is never drawn behind the room) */
+    const { ctx, p } = await open("/you/quarters/", { width: 1280, reduced: true, seedWith: { own: ["q:style-hammock"] } });
+    await p.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => { x.preferences = { ...(x.preferences || {}), quarters: { ...((x.preferences || {}).quarters || {}), style: { 1: "style-hammock" } } }; return x; }); window.dispatchEvent(new Event("storage")); });
+    await p.waitForTimeout(800);
     const moving = await p.evaluate(() => [...document.querySelectorAll(".qart *")].filter((e) => getComputedStyle(e).animationName !== "none").length);
     const loops = await p.evaluate(() => document.querySelectorAll(".qart .sway, .qart .flicker").length);
     chk(loops > 0 && moving === 0, `with reduced motion nothing moves (${loops} looping parts drawn, ${moving} moving)`);
@@ -1007,7 +1008,7 @@ if (B && built) {
   for (const theme of ["light", "dark"]) for (const width of [320, 390, 768, 1440]) {
     const where = `${theme}, ${width} px`;
     const { ctx, p } = await open("/you/quarters/", { width, theme });
-    await p.waitForSelector(".quarters-outside__svg", { timeout: 10000 }).catch(() => {});
+    await p.waitForSelector("[data-quarters-outside-art]:not([data-outside='wait']) .quarters-outside__svg", { timeout: 10000 }).catch(() => {});
     const first = await p.evaluate(() => ({ out: !document.querySelector("[data-quarters-outside]").hidden, inn: !document.querySelector("[data-quarters-room]").hidden, list: !document.querySelector("[data-quarters-list]").hidden, top: document.querySelector(".qscene").getBoundingClientRect().top }));
     chk(first.out && !first.inn && !first.list && first.top < 400, `${where}: the page opens on the outside, near the top, with no list above it`, JSON.stringify(first));
     const o = await aligned(p, "[data-quarters-outside]");
@@ -1395,11 +1396,11 @@ if (B && built) {
       await roomUp(p);
       const one = await p.evaluate(() => ({ canvas: document.querySelectorAll("[data-quarters-room] .qworld canvas").length, stops: document.querySelectorAll('[data-quarters-room] [tabindex="0"]').length, grid: document.querySelectorAll("svg[data-quarters-grid]").length, spots: document.querySelectorAll("[data-quarters-spots] .qspot").length, label: (document.querySelector("[data-quarters-room] .qworld") || { getAttribute: () => "" }).getAttribute("aria-label") }));
       chk(one.canvas === 1 && one.stops === 1 && !one.grid && !one.spots && /^Inside the /.test(one.label || ""), `${where}: the room is on its canvas, one Tab stop, named, with no grid and no spots`, JSON.stringify(one));
-      /* Tab order: the room, then Step outside, Help, then More (the turns, Arrange and the rest are rows of More); Hide spots is not shown inside */
+      /* Tab order: the room, then Step outside, then More (the turns, Arrange, How quarters work and the rest are rows of More, release 397); Hide spots is not shown inside */
       await p.focus(ROOM);
       const order = [];
-      for (let i = 0; i < 3; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
-      chk(JSON.stringify(order) === JSON.stringify(["out", "help", "more"]), `${where}: Tab runs from the room to Step outside, Help and More`, order.join());
+      for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
+      chk(JSON.stringify(order) === JSON.stringify(["out", "more"]), `${where}: Tab runs from the room to Step outside and More`, order.join());
       chk(await p.locator("[data-quarters-spots-toggle]").isHidden(), `${where}: Hide spots is not shown inside, where there are no spots`);
       await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
       chk((await active(p)) === "room-canvas", `${where}: and Shift+Tab goes back to the room`, await active(p));

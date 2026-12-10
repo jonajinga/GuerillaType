@@ -39,6 +39,8 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .qbar .btn .icon,.qbar .btn svg,.qbar__leave .icon,.qbar__leave svg{width:20px;height:20px;flex:none}
 .qbar .btn[hidden]{display:none}
 .qbar__more{position:relative}
+/* the buttons sit at the left, so from 640 px their menus open rightward from them, inside the window (below it, a menu is a sheet) */
+@media (min-width:640px){.qbar__more > .qmenu{left:0;right:auto}}
 .qbar__foot{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-2);pointer-events:none}
 .qbar__carry,.qbar__carry .qworld-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-3)}
 .qbar__carry .qworld-tools{pointer-events:none}.qbar__carry .qworld-tools .btn{pointer-events:auto}
@@ -47,7 +49,7 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .qbar__foot .qbar__describe{pointer-events:none}
 .qbar__describe[hidden]{display:none}
 /* the outside, while its drawing is on its way: the drawing's own box in its sky, with nothing on it, so nothing moves when it comes */
-.quarters-outside__svg--wait{aspect-ratio:240 / 150;background:linear-gradient(180deg, var(--q-sky, var(--bg-1)) 0%, var(--q-sky-low, var(--q-sky, var(--bg-1))) 82%)}
+.quarters-outside__wait{display:block;width:100%;height:auto;aspect-ratio:240 / 150;background:linear-gradient(180deg, var(--q-sky, var(--bg-1)) 0%, var(--q-sky-low, var(--q-sky, var(--bg-1))) 82%)}
 
 /* More, and the small menu beside it (Look around, the rooms): the site's menu (components/test-bar.css). Rows wrap and are
    never cut off; a menu taller than the window scrolls within itself. */
