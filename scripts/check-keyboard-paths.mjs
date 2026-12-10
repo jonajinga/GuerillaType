@@ -469,8 +469,11 @@ console.log("\nK. the header's sections are disclosures");
   const youRow = await p.evaluate(() => ({ id: document.activeElement.id, inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(fld === "pm-sound-open" && youRow.inPanel && youRow.id === "pm-settings-open", "Down from the coin reaches Sound, under it, and Left from there Settings", JSON.stringify({ fld, ...youRow }));
   await p.keyboard.press("End");
-  const youEnd = await p.evaluate(() => ({ text: document.activeElement.textContent.trim(), inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(youEnd.inPanel && youEnd.text === "Everything in You", "End goes to its last row, Everything in You (signed out, Account beside it is not offered)", JSON.stringify(youEnd));
+  /* Since release 381 the last row offered, signed out, is the last of
+     You's groups: Everything in You is the card's picture, and Account
+     is not offered. */
+  const youEnd = await p.evaluate(() => { const shown = [...document.querySelectorAll("#picture-menu a.pm-row")].filter((a) => a.getClientRects().length); return { href: document.activeElement.getAttribute("href"), last: shown.length ? shown[shown.length - 1].getAttribute("href") : null, inGroups: !!document.activeElement.closest("#picture-menu .pm-groups") }; });
+  chk(youEnd.inGroups && youEnd.href === youEnd.last, "End goes to the menu's last row, the last of You's groups (signed out, Account is not offered)", JSON.stringify(youEnd));
   await p.keyboard.press("Escape");
   await until(p, () => !document.getElementById("picture-menu").open);
   const youEsc = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id }));
