@@ -22,7 +22,8 @@
 
 import { htmlEscape } from "../util/dom.js";
 import { ribbonsFor } from "../engine/ribbons-held.js";
-import { wearOf, cleanHonors, moveRibbon, setWorn, setOrder, nextDeviceAt, WEAR_MAX } from "../engine/ribbons.js";
+import { wearOf, cleanHonors, moveRibbon, setWorn, setOrder, setDress, medalsWorn, nextDeviceAt, MEDAL_AT, WEAR_MAX } from "../engine/ribbons.js";
+import { medalSvg, dressHtml } from "./medal-art.js";
 import { ribbonSvg, rackHtml } from "./ribbon-art.js";
 import { statsIcon } from "../stats/icons.js";
 import { writeRack, writeRarity, readRarity } from "./rack-cache.js";
@@ -46,8 +47,18 @@ function words(r) {
   const dev = r.devices === 1 ? "1 device" : `${r.devices} devices`;
   return {
     state: r.devices ? `Earned, ${dev}.` : "Earned.",
-    tip: `${date} You hold ${pct(r.share)} of ${r.family}${next == null ? ", and all four devices." : `. The next device comes at ${pct(next)}.`}`,
+    tip: `${date} You hold ${pct(r.share)} of ${r.family}${next != null ? `. The next device comes at ${pct(next)}.` : r.medal ? ", with all four devices and its medal." : `, with all four devices. Its medal comes at ${pct(MEDAL_AT)}.`}`,
   };
+}
+
+/* One cell of Medals: the medal and the family's short name, in full
+   color once held, faded in a dashed frame until then; the share and
+   the rule in the tooltip. A hidden family not held stays Hidden. */
+function medalCell(r) {
+  const state = r.medal ? "Earned." : "Not earned yet.";
+  const tip = r.secret ? "" : r.medal ? `You hold ${pct(r.share)} of ${r.family}.` : `Comes at ${pct(MEDAL_AT)} of ${r.family}. You hold ${pct(r.share)}.`;
+  const all = [r.secret ? "" : `${r.family} medal.`, state, tip].filter(Boolean).join(" ");
+  return `<li class="rib-cell medal-cell${r.medal ? "" : " rib-cell--off"}" tabindex="0" data-tip="${htmlEscape(all)}" data-medal="${htmlEscape(r.id)}">${medalSvg(r.id)}<span class="rib-cell__name">${htmlEscape(nameOf(r))}</span><span class="visually-hidden">. ${htmlEscape(state)} ${htmlEscape(tip)}</span></li>`;
 }
 
 /* One cell of the rack: the ribbon and its name, the tooltip and the
@@ -114,10 +125,25 @@ export function renderRibbons(els, catalog, profile, { accounts = false, save = 
   els.ribbonsCount.innerHTML = countHtml(famHeld, families.length, `${famHeld} of ${families.length} family ribbons earned`);
   els.ribbonsGrid.innerHTML = [...families, ...campaigns].map(cell).join("");
 
+  /* Medals, and the choice of Everyday or Dress, once one is held. */
+  const fams = families.filter((r) => !r.year);
+  const medals = fams.filter((r) => r.medal).length;
+  if (els.medals) {
+    els.medals.hidden = !medals;
+    if (medals) {
+      els.medalsCount.innerHTML = countHtml(medals, fams.length, `${medals} of ${fams.length} medals earned`);
+      els.medalsGrid.innerHTML = fams.map(medalCell).join("");
+    }
+  }
   const drawWorn = () => {
     const wear = wearOf(held, pref, { accounts, rarity });
     if (wear.order === "rarest" && !rarity) askRarity(drawWorn);
-    els.wornRack.innerHTML = wear.worn.length ? rackHtml(wear.worn) : "";
+    const minis = pref.dress ? medalsWorn(wear.worn) : [];
+    if (els.dress) {
+      els.dress.hidden = !medals;
+      els.dress.querySelectorAll("[data-dress]").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.dress === "1") === !!pref.dress)));
+    }
+    els.wornRack.innerHTML = minis.length ? dressHtml(minis, { big: true }) : wear.worn.length ? rackHtml(wear.worn) : "";
     els.wornRack.hidden = !wear.worn.length;
     const focus = document.activeElement && els.choose.contains(document.activeElement) ? document.activeElement : null;
     const keep = focus ? { id: focus.closest("[data-ribbon]")?.dataset.ribbon, move: focus.dataset.move, order: focus.dataset.order, wear: focus.hasAttribute("data-wear") } : null;
@@ -132,6 +158,10 @@ export function renderRibbons(els, catalog, profile, { accounts = false, save = 
   };
   let wear = drawWorn();
   const store = (next) => { pref = cleanHonors(next); if (save) save(pref); wear = drawWorn(); };
+  if (els.dress) els.dress.onclick = (e) => {
+    const b = e.target.closest("[data-dress]");
+    if (b) store(setDress(pref, b.dataset.dress === "1"));
+  };
   els.choose.onclick = (e) => {
     const b = e.target.closest("button");
     if (!b || b.disabled) return;

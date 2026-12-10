@@ -172,6 +172,11 @@
 .you-rack__grid{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:112px}
 .you-rack__rib{display:block;line-height:0}
 .you-rack .rib{display:block;width:36px;height:auto;aspect-ratio:8/3}
+/* Dress: the miniature medals, 20 by 28, in one row in place of the
+   ribbons (honors/you-rack.js); one row fits the 44 px room. */
+.you-rack__grid--dress{width:auto;gap:4px}
+.you-rack__mini{display:block;line-height:0}
+.you-rack .mini{display:block;width:20px;height:auto;aspect-ratio:5/7}
 .section-page .you-rack-room{display:block;height:44px}
 .section-page .you-rack-room[data-rows="3"]{height:56.5px}
 .section-page .you-rack-room[data-rows="4"]{height:72px}
