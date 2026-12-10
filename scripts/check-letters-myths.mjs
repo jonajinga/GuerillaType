@@ -217,11 +217,19 @@ if (B) {
         /* The list shows its first 200 and keeps the rest hidden (Show more), so a row's place in the page is read from the ones shown. */
         const shown = rows.filter((x) => !x.hidden);
         const r = shown[0];
-        return { rows: rows.length, ids: shown.map((x) => x.dataset.id), href: r.querySelector(".lib-item__title").getAttribute("href"), text: r.querySelector(".lib-item__title").textContent.trim(), line: r.querySelector(".lib-item__line").textContent.replace(/\s+/g, " ").trim(), read: rows.filter((x) => x.querySelector(".lib-item__type")).length, filters: [...document.querySelectorAll("[data-lc] [data-lc-filter], [data-lc] .lc-filter__label, [data-lc] label")].map((n) => n.textContent.trim()).join(" | "), h1: document.querySelector("h1").textContent.trim(), clipped: [...document.querySelectorAll("#corpus-list .lib-item__title, #corpus-list .lib-item__line")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === "ellipsis").length };
+        /* What a person hears and what one sees (release 359): a row shows
+           short words ("1756", "1/6", "8 min") hidden from a screen reader,
+           and keeps the full words for it in a visually hidden span. So the
+           heard text leaves out what is aria-hidden, and the shown text
+           leaves out what is visually hidden; neither is raw textContent. */
+        const heard = (n) => { const c = n.cloneNode(true); c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").replace(/ ,/g, ",").trim(); };
+        const seen = (n) => { const c = n.cloneNode(true); c.querySelectorAll(".visually-hidden").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+        return { rows: rows.length, ids: shown.map((x) => x.dataset.id), href: r.querySelector(".lib-item__title").getAttribute("href"), text: heard(r.querySelector(".lib-item__title")), line: heard(r.querySelector(".lib-item__line")), seenLine: seen(r.querySelector(".lib-item__line")), read: rows.filter((x) => x.querySelector(".lib-item__type")).length, filters: [...document.querySelectorAll("[data-lc] [data-lc-filter], [data-lc] .lc-filter__label, [data-lc] label")].map((n) => n.textContent.trim()).join(" | "), h1: document.querySelector("h1").textContent.trim(), clipped: [...document.querySelectorAll("#corpus-list .lib-item__title, #corpus-list .lib-item__line")].filter((n) => n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).textOverflow === "ellipsis").length };
       });
       const first = D.items[0];
       chk(st.rows === D.items.length && st.ids.join() === D.meta.ids.slice(0, st.ids.length).join() && st.ids.length === Math.min(200, D.items.length) && st.href === `/practice/?mode=${kind}&pz=${first.id}&from=${kind}` && st.text === first.title && st.read === st.rows, `${url} ${vp.width}: every one of the ${one} is a row in order, each typing that one, each with Read`, JSON.stringify({ rows: st.rows, href: st.href, text: st.text }));
       chk(st.line.startsWith(kind === "myth" ? first.traditionName || M.meta.traditions.find((t) => t.id === first.tradition).name : first.dateText) && st.line.includes("·"), `${url} ${vp.width}: a row's line is its ${kind === "myth" ? "tradition" : "date"} and its typing time`, st.line);
+      if (kind === "correspondence") chk(st.seenLine.startsWith(`${first.year} ·`) && !st.seenLine.includes(first.dateText) && !st.line.startsWith(`${first.year}${first.dateText}`), `${url} ${vp.width}: a letter's row shows its year and a screen reader hears its full date, never both`, JSON.stringify({ seen: st.seenLine, heard: st.line }));
       chk(st.clipped === 0, `${url} ${vp.width}: no title or line is cut off`);
       const o = await overflow(p);
       chk(!o.scroll && !o.wide.length, `${url} ${vp.width}: nothing wider than the screen`, JSON.stringify(o));
