@@ -306,6 +306,56 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   }
 }
 
+/* Room for the button (December 10, 2026): it covers no words and no
+   control, anywhere it is shown. Floating at the bottom right, it lay
+   over "See all" on a library shelf, the test's text, footer links and
+   Back to top as a page scrolled; it stands in the header's row now.
+   Every page of the sample, at 320, 390, 768 and 1440 px, read at its
+   top, its middle and its end: no text and no control of the page has
+   a box that crosses the button's. */
+const coverOf = () => {
+  const btn = document.getElementById("help-fab-button");
+  if (!btn || !btn.checkVisibility({ checkVisibilityCSS: true })) return null;
+  const f = btn.getBoundingClientRect();
+  if (f.width < 1) return null;
+  const over = (r) => r.right > f.left + 0.5 && r.left < f.right - 0.5 && r.bottom > f.top + 0.5 && r.top < f.bottom - 0.5;
+  const out = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  const range = document.createRange();
+  for (let t = walker.nextNode(); t; t = walker.nextNode()) {
+    if (!/\S/.test(t.nodeValue)) continue;
+    const el = t.parentElement;
+    if (!el || el.closest(".help-fab, script, style, template") || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    range.selectNodeContents(t);
+    for (const r of range.getClientRects()) if (r.width > 0.5 && over(r)) { out.add(`words "${t.nodeValue.trim().slice(0, 24)}"`); break; }
+  }
+  for (const el of document.querySelectorAll("a[href], button, input, select, textarea, summary, [tabindex]:not([tabindex='-1']), [role=button], [role=tab]")) {
+    if (el.closest(".help-fab") || el.contains(btn) || !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width >= 1 && r.height >= 1 && over(r)) out.add(`control "${(el.getAttribute("aria-label") || el.textContent.trim()).slice(0, 24) || el.tagName}"`);
+  }
+  return [...out];
+};
+for (const w of [320, 390, 768, 1440]) {
+  for (const path of ["/", ...PAGES, "/games/", "/lessons/", "/menu/you/", "/changelog/"]) {
+    const { ctx, p } = await open(path, { width: w, height: w < 768 ? 844 : 900 });
+    await p.waitForLoadState("networkidle").catch(() => {});
+    await p.waitForTimeout(400);
+    const seen = [];
+    let showing = false;
+    for (const at of ["top", "middle", "end"]) {
+      await p.evaluate((at) => { const h = document.documentElement.scrollHeight - innerHeight; scrollTo(0, at === "top" ? 0 : at === "middle" ? h / 2 : h); }, at);
+      await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const got = await p.evaluate(coverOf);
+      if (got === null) continue;
+      showing = true;
+      if (got.length) seen.push(`${at}: ${got.slice(0, 4).join(", ")}`);
+    }
+    chk(!seen.length, `${path} at ${w}: the button covers no words and no control${showing ? "" : " (not shown here)"}`, seen.join("; "));
+    await ctx.close();
+  }
+}
+
 {
   /* The Settings switch, before the first paint. */
   const { ctx, p } = await open("/settings/look/");
