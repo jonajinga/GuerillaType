@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 375: The Library remembers your book (2026-12-10)
+
+The third release of the section pages (plans/menu-overhaul.md, section 10, question 8).
+
+- `/menu/library/` opens with a Continue row (`[data-library-continue]`, `pages/library-continue.js`): the book the active profile typed in last and has not typed to its end, by the same rule as the Library front's Continue reading shelf (`inProgress`). Read from this browser alone; `/data/library-list.json` is asked for only when the profile has typed in a book.
+- Nothing moves: an inline script draws the row before the first paint from what the module kept the last time (`tt:library-continue`, an address and a title, checked before use). A book begun since the last visit shows from the visit after; a row no longer true goes at once.
+- Gate: `check-library-shelves` gains the Continue checks (a new visitor, the first visit and the next, a press, nothing left to continue, a kept address that is not a book's, a long title at 1440 px).
+
 ## Release 374: Play opens Games, and You fits the window (2026-12-10)
 
 The second release of the section pages (plans/menu-overhaul.md, section 10).

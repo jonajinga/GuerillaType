@@ -60,6 +60,19 @@ eleventyComputed:
 <div class="section-page{% if p.lead %} section-page--places{% endif %}" data-section-page="{{ section.id }}">
   {{ apple.title(section.label, { id: "section-page-title" }) }}
   {%- if section.id == "you" %}{% include "partials/you/header.njk" %}{% endif %}
+  {%- if section.id == "library" %}
+  {#- Continue (the section pages, third part; plans/menu-overhaul.md,
+      section 10): the book this browser has open, where there is one.
+      The script beside it draws the row before the first paint from what
+      pages/library-continue.js kept the last time, so nothing moves;
+      that module then works it out afresh. With nothing to continue the
+      row stays hidden, and with scripts off it is never shown. -#}
+  <a class="section-continue" href="/library/" data-library-continue hidden>{% inlineSvg "book-open" %}<span class="section-continue__text"><span class="section-continue__kicker">Continue</span><span class="section-continue__title" data-continue-title></span></span>{% inlineSvg "chevron-right" %}</a>
+  <script>{% minscript %}
+(function () { try { var v = JSON.parse(localStorage.getItem("tt:library-continue") || "null"), a = document.querySelector("[data-library-continue]"); if (a && v && typeof v.href === "string" && /^\/library\/[^/]+\/$/.test(v.href) && typeof v.title === "string" && v.title) { a.href = v.href; a.querySelector("[data-continue-title]").textContent = v.title; a.hidden = false; } } catch (e) {} })();
+  {% endminscript %}</script>
+  <script type="module" src="/assets/js/pages/library-continue.js?v={{ cssVersion }}"></script>
+  {%- endif %}
   {%- if p.lead %}
   <div class="places">
     <section class="places__lead" id="{{ p.lead.id }}" aria-labelledby="section-group-{{ p.lead.id }}">
