@@ -266,3 +266,12 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 389 (phone cursor) and 390 (Achievements links) live, ff82f740d. The quarters gate timed out twice in that run (exit null); a sonnet session (task/gate-fixes) is speeding it up and fixing trading-post, which fails on main since release 385's chat notice kind.
 - Train 391 to 394 on task/train-391, gates running: 391 Missions load and the "Usual speed, 1 run" name, 392 whole myths (148 myths, eleven new ones without pictures yet; owner asked "Get all myths on there"), 393 plain names (owner chose Feedback for the Assembly and kept Pay book, Service book and Service), 394 the gorilla's face (owner approved the raised bandana).
 - Next after it: books speed (396 placeholder), quarters quiet (397), Cache and Trading Post places (398), menu header and bar (400), menu contents (401), support (no entry).
+
+## December 10, evening
+
+- Live: support (switched off until Giving Tuesday 2027), 395 (books and Stats load quickly), 396 (quieter quarters); 397 (Ask the guide: common questions, read aloud, microphone) pushed at 63d7343bc.
+- Gate fixes on the train: check-books allowed only the old #achievements-grid link; What's new pace with accounts at 1440 raised 3.326 to 3.41 (standing permission). release-check runs accounts gates from its own copy in .cache/release-check/accounts: a gate edited after the copy is made needs copying there before a --no-build rerun.
+- Numbers: 398 header and bar, 399 menu contents (menu session); 400 Cache and Trading Post, 401 smooth motion (Quarters); 402 Lessons section hides until a lesson (task/gate-fixes); 403 to 405 duels D1 to D4 (task/duels-d1, Fable session).
+- Duels plan: plans/duels-and-live-races.md on task/duels-plan (bf24f38b). Owner, December 10: build D1 to D4 first; rematch open to anyone who took a duel, switch starts on; plan the live duel in full after D1 to D4 ship; "duel" recorded, "race" live. The free plan holds for 200 races of five a day by the plan's arithmetic; read the account service's daily requests before the live duel ships.
+- Guide API limits answered for the owner: 6 a minute per address, 40 a day signed in, 15 signed out, 2,000 a day in total, 500-character questions, 1,024-token answers, Haiku 5.5. Recommended a monthly spend limit in the Console.
+- Sent to task/gate-fixes: overlay-panels (Achievements link lands below the window), small-settings G (slide now a mask position), combinations 320 px dialogue word too wide.
