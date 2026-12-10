@@ -278,3 +278,28 @@ What changed from the plan as it was built:
 - **Gates found stale after a release was reported,** each fixed in a commit of its own: `check-signin-button` (the menu has no search field from 768 px), `check-library-shelves` (the books page is titled Books), `check-page-meta` (`/menu/play/` is no longer a page). The lesson is in the working method already: run the gate of every page a change touches, not only the menu's own.
 
 Not done, and why: the hand tests with a screen reader named in section 4 (VoiceOver on a phone, NVDA on a computer) cannot be run in a container; they are for the owner's machine.
+
+## 12. The header and the bar redrawn, and the menus' contents (December 10, 2026)
+
+The owner asked for the header and the phone's bottom bar to be redrawn, not kept. The board is `notes/boards/header-bar-board.html`, with three directions: A, Lifted glass; B, You in the bar; C, Ink and words.
+
+**The owner's decision, December 10, 2026:** "I'm going with B with As look." So the arrangement is B's and the look is A's:
+
+- On a phone, your picture is the bar's last tab and opens your menu from the bar; Search has a button in the header; the bar has five tabs in both builds (Practice, Library, Play, Learn, You), and Compete leaves the bar.
+- The bar is A's floating capsule with the page blurred behind it, and the current tab is a tint around the whole tab. The header is the same glass. On a wide screen the sections sit in one capsule and Search is a field.
+
+**Before any of it is built,** the owner asked for the contents of every submenu to be redesigned: "I'm not happy with where it is now, we need to make it world class and best in class." Asked what was wrong, the owner chose all four: too many links, no clear first step, the grouping and names, and the plain look; asked for every menu; and added: "Present a minimal links, medium links, and maximal links design too."
+
+The contents board is `notes/boards/menu-contents-board.html`. Each menu (Practice, Compete, Library, Play, Learn, and your own) is drawn as it is and in three densities, inside B's arrangement in A's look, from two scratch builds. The scratch data, component, stylesheet and template patch are kept in `notes/boards/menu-contents/`. In all three densities a menu opens with one first step as a card, its groups are named for what a person wants, every row has an icon, and one last row leads to the rest.
+
+Recommended to the owner: medium in every menu, and Compete as one row at the top of Games on a phone.
+
+### Open questions, waiting on the owner
+
+11. **Which density?** Recommended: medium everywhere.
+12. **Are the first steps right?** Start typing, Ranked runs, Today's picks (or the open book), Missions, the next lesson.
+13. **Are the group names right?** Texts, Skills, Numbers, Quizzes, Word puzzles; Race, Standings, Yours; Long reads, Short reads, Verse, Look up, Browse; Arcade, Race and puzzle, Against people; Lessons, Weak spots, Drills, Challenges.
+14. **Compete on a phone.** Recommended: one row at the top of Games, under Missions.
+15. **Icons in the panels,** which overturn the plain words of November 22. Recommended: keep them.
+
+Nothing is built until these are answered.

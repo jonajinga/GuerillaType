@@ -1,0 +1,30 @@
+{#- Scratch only: a menu's contents in three densities (menuDesigns.js). -#}
+{%- macro menu(sid, where, url) -%}
+{%- set m = menuDesigns[sid] -%}
+{%- for d in ["min", "med", "max"] %}
+<div class="mp mp--{{ where }}" data-d="{{ d }}">
+  {%- if m.lead %}
+  <a class="mp-lead section-panel__link" href="{{ m.lead.href }}"{% if m.lead.next %} data-next-lesson-lead{% endif %}>
+    <span class="mp-lead__icon">{% inlineSvg m.lead.icon %}</span>
+    <span class="mp-lead__text"><span class="mp-lead__label">{{ m.lead.label }}</span>{% if m.lead.line %}<span class="mp-lead__line">{{ m.lead.line }}</span>{% endif %}</span>
+    <span class="mp-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+  </a>
+  {%- endif %}
+  <div class="mp-groups" data-groups="{{ m[d].length }}">
+    {%- for g in m[d] %}{% if not g.acc or site.accounts.enabled %}
+    <section class="mp-group"{% if g.label %} aria-labelledby="mp-{{ where }}-{{ sid }}-{{ d }}-{{ loop.index }}"{% endif %}>
+      {%- if g.label %}<h3 class="mp-group__title" id="mp-{{ where }}-{{ sid }}-{{ d }}-{{ loop.index }}">{{ g.label }}</h3>{% endif %}
+      <ul class="mp-rows"{% if not g.label %} aria-label="{{ sid | capitalize }}"{% endif %}>
+        {%- for i in g.items %}{% if not i[3] or site.accounts.enabled %}
+        <li{% if i[4] %} data-signed-in-only{% endif %}><a class="mp-row section-panel__link" href="{{ i[1] }}"{% if url == i[1] %} aria-current="page"{% endif %}>{% inlineSvg i[2] %}<span class="mp-row__label">{{ i[0] }}</span></a></li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </section>
+    {%- endif %}{% endfor %}
+  </div>
+  {%- if m.all and d != "max" %}
+  <a class="mp-all section-panel__link" href="{{ m.all.href }}"><span>{{ m.all.label }}</span>{% inlineSvg "chevron-right" %}</a>
+  {%- endif %}
+</div>
+{%- endfor %}
+{%- endmacro -%}
