@@ -24,8 +24,10 @@
 
    GT_SUPPORT_ADDRESS and GT_SUPPORT_TODAY override the two for a gate's
    build only (scripts/check-support.mjs). Nothing else sets them. */
+/* Eleventy hands templates the default export only when it is the
+   module's one export, so this file exports nothing else. */
 import * as words from "../assets/support/words.js";
-import { givingTuesday, FIRST_CAMPAIGN } from "../assets/support/campaign.js";
+import { FIRST_CAMPAIGN } from "../assets/support/campaign.js";
 
 const ADDRESS = "";
 
@@ -39,9 +41,6 @@ if (process.env.GT_SUPPORT_TODAY && !/^\d{4}-\d{2}-\d{2}$/.test(today)) throw ne
 if (address && !ADDRESS_RE.test(address)) throw new Error(`support: "${address}" is not a Ko-fi page's address (https://ko-fi.com/<name>)`);
 
 const on = !!address && today >= FIRST_CAMPAIGN;
-
-/* Giving Tuesday, for the pages that name the first one. */
-export { givingTuesday };
 
 export default {
   on,

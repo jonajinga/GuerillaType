@@ -53,7 +53,7 @@ function start() {
      thank you page. */
   const thanks = document.querySelector("[data-gift-thanks]");
   if (thanks) {
-    set("tt:gift-thanked", String(new Date().getFullYear()));
+    set("tt:gift-thanked", year);
     const box = document.getElementById("gift-note");
     if (box) box.hidden = true;
   }
@@ -63,8 +63,8 @@ function start() {
       const p = m.getActive();
       const kept = p && p.preferences && p.preferences.giftThanked;
       if (kept === year && get("tt:gift-thanked") !== year) set("tt:gift-thanked", year);
-      if (thanks && kept !== String(new Date().getFullYear())) {
-        m.updateActive((q) => { q.preferences.giftThanked = String(new Date().getFullYear()); return q; });
+      if (thanks && kept !== year) {
+        m.updateActive((q) => { q.preferences.giftThanked = year; return q; });
       }
     }).catch(() => {});
   }
