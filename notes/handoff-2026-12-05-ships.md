@@ -260,3 +260,9 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Next: 391 Missions page load and shift plus the daily "Usual speed, 1 run" name (task/missions-load caac146d).
 - Building: menu header and bar (placeholder 400), menu contents (401); myths whole; plain names; support (off until Nov 30, 2027); books speed (Pay, Service, Stats); quarters quiet (Quarters 397 placeholder); Cache and Trading Post places (398); gorilla face to match the logo (art/gorilla-face, Fable, 399).
 - Approved calm raises for the floating bar: 28 px page height on phones and the You tab's one control and word, by measured amounts.
+
+## December 10, 18:00 UTC check-in
+
+- 389 (phone cursor) and 390 (Achievements links) live, ff82f740d. The quarters gate timed out twice in that run (exit null); a sonnet session (task/gate-fixes) is speeding it up and fixing trading-post, which fails on main since release 385's chat notice kind.
+- Train 391 to 394 on task/train-391, gates running: 391 Missions load and the "Usual speed, 1 run" name, 392 whole myths (148 myths, eleven new ones without pictures yet; owner asked "Get all myths on there"), 393 plain names (owner chose Feedback for the Assembly and kept Pay book, Service book and Service), 394 the gorilla's face (owner approved the raised bandana).
+- Next after it: books speed (396 placeholder), quarters quiet (397), Cache and Trading Post places (398), menu header and bar (400), menu contents (401), support (no entry).
