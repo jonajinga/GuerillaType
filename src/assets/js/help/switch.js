@@ -10,8 +10,8 @@
      service before the first press (plans/live-help.md, L1, page
      weight). The panel asks (GET /help/presence) when it opens; while
      the service has no model key, or the founder has switched the guide
-     off, the panel says so and the button hides itself for the tab
-     (sessionStorage gt:help:ready, read by the head of every page).
+     off, the panel says so. The button stays: the Founder tab and the
+     contact form still work (the owner, December 10, 2026).
    - The first press loads the panel (help/panel.js).
    - L2: whether the founder is here (help/presence.js), asked only
      while the panel is open, never before the first press. */
@@ -24,19 +24,14 @@ export function syncHelpSwitch(prefs) {
   off ? root.setAttribute("data-help", "off") : root.removeAttribute("data-help");
 }
 
-function markReady(ok) {
-  try { sessionStorage.setItem("gt:help:ready", ok ? "yes" : "no"); } catch {}
-  ok ? root.removeAttribute("data-help-ready") : root.setAttribute("data-help-ready", "no");
-}
-
 export function initHelpButton(prefs) {
   const button = document.getElementById("help-fab-button");
   if (!button) return;
   syncHelpSwitch(prefs);
   let loading = null;
   const open = (opts = {}) => {
-    loading = loading || import("./presence.js").then((m) => { m.attachPresence(button, { markReady }); return import("./panel.js"); });
-    loading.then((m) => m.openHelpPanel(button, { markReady, ...opts })).catch(() => { loading = null; });
+    loading = loading || import("./presence.js").then((m) => { m.attachPresence(button); return import("./panel.js"); });
+    loading.then((m) => m.openHelpPanel(button, opts)).catch(() => { loading = null; });
   };
   button.addEventListener("click", () => open());
   /* A notice of my reply in a live chat links here with ?chat=<id>

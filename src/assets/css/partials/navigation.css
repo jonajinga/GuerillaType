@@ -465,8 +465,6 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
 .pm-row__label{min-width:0;overflow-wrap:anywhere}
 .pm-row:hover{background:var(--bg-2)}
 .pm-row[aria-current="page"]{background:var(--bg-2);font-weight:var(--fw-semibold)}
-.pm-row--last{color:var(--fg-1)}
-.pm-row--last .icon{margin-left:auto}
 .pm-row__value{flex:none;margin-left:auto;color:var(--fg-2);font-size:var(--fs-200)}
 .pm-row__value[hidden]{display:none}
 .pm-row__value:not([hidden]) + .icon{margin-left:0}
@@ -487,6 +485,9 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
 .pm-group--desk .pm-rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--space-2)}
 .pm-group__title{margin:0;padding:.5rem var(--space-2) .125rem;font-family:var(--font-sans);font-size:var(--fs-150);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .pm-foot{padding-top:var(--space-1);border-top:1px solid var(--rule-soft)}
+/* Signed out, with the install offer hidden, the foot holds nothing shown:
+   no rule over an empty list (release 381). */
+html:not([data-signed-in]) .pm-foot:not(:has(.pm-row:not([hidden]):not([data-signed-in-only] *))){display:none}
 /* The sections, only where the bar does not show them: a phone held
    sideways, a screen under 500 px tall. */
 .pm-sections{display:none}

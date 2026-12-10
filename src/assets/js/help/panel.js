@@ -189,7 +189,6 @@ async function send() {
     turn = { q, a: r.answer || "", found: !!r.found, sources: Array.isArray(r.sources) ? r.sources : [] };
     input.value = "";
   } catch (e) {
-    if (e && e.code === "guide_unavailable" && hooks.markReady) hooks.markReady(false);
     const msg = e && e.status === 0 ? "The guide could not be reached. Check your connection, then try again."
       : (e && e.message) || "The guide could not answer. Try again in a minute.";
     turn = { q, a: "", found: false, sources: [], error: msg };
@@ -204,8 +203,8 @@ async function send() {
 }
 
 /* Whether the guide can answer, asked once a tab when the panel first
-   opens. Not ready: the panel says so, offers the contact form, and the
-   button hides itself for the rest of the tab. Offline or unreachable:
+   opens. Not ready: the panel says so and offers the contact form; the button
+   stays, for the Founder tab (the owner, December 10, 2026). Offline or unreachable:
    nothing is kept, and a question says what happened. */
 let asked = false;
 async function checkReady() {

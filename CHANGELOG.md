@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 382: A quicker chat with the founder (2026-12-10)
+## Release 383: A quicker chat with the founder (2026-12-10)
 
 The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.
 
@@ -26,6 +26,17 @@ The owner's report of December 10, 2026: the live chat was slow, poorly laid out
 - Away mid-conversation: messages are kept, the founder is notified, and the tab says messages wait. A new conversation still needs the founder here.
 - Notifications: `decideNow` in push-rules.js sends a chat's notification at once outside P.4's fifteen minutes, quiet hours still holding; `putNotice` takes `{ now }`. A new inbox kind, `chat`, in Replies, tells a signed-in visitor whose box is closed that the founder replied, one notice a conversation, opening `/?chat=<id>`, which opens the box on that conversation. The founder's own alerts go at once too.
 - Layout: a shorter head line, messages close together within one side's run and apart where the side changes, squarer corners on each side, the time in a tooltip, and the delete as a quiet button.
+## Release 382: The You line as marks, and the menu's picture to You (2026-12-10)
+
+The owner's choice of December 10, 2026 (option A of the mockup, notes/you-sub-options.png).
+
+- The line under the codename or nameplate on You (`pages/you-head.js`, `paintMarks`) was "Level 16 · 12-day streak · Typing at Squad Leader pace this week", which wrapped at 390 px and said the streak the tile below shows. It is now marks: the level on a brass keycap with the word LEVEL, and, only when the week's pace is another rank than the one kept, the pace rank's insignia (`og/rank-art.js`, 20 px) with a brass arrow, up for faster and down for slower, and THIS WEEK. Each mark's sentence ("Level 16", "Typing at Squad Leader pace this week") is its tooltip and its hidden words for a screen reader. The streak leaves this line. A head with no rank yet keeps its old words.
+- Your picture's menu: the card's picture opens Everything in You (/menu/you/), named so, where it opened Your picture (`partials/nav/picture-menu.njk`); You's page still leads to Your picture by the picture there. The menu's last row, Everything in You, goes (the owner's choice, December 10, 2026), so the menu offers each address once; signed out, the foot holds nothing shown and does not show. `check-picture-menu`, `check-keyboard-paths`, `check-menu-coverage`, `check-menu-subtext` and `check-bottom-bar` change with it, and the guide's phone page says where Everything in You now is.
+
+## Release 381: The guide answers again (2026-12-10)
+
+- The live site had no guide index: Cloudflare Pages runs `npx @11ty/eleventy`, not `npm run build`, and release 362 wrote the index in a `package.json` step, so every question was answered "busy" ("guide index unavailable 404" in the Worker's log). `scripts/guide-index.mjs` now runs inside Eleventy's own after-build hook, as the drawings, the cards and the import versioner do, and check-guide holds that it stays there.
+- When the guide could not answer and the founder was away, the button hid itself for the rest of the tab (`sessionStorage` `gt:help:ready`), so every visitor who opened the panel while the model key was missing lost the Founder tab too. The owner decided on December 10, 2026 that the button stays. The head now clears the old mark instead of reading it, and check-guide holds the new behavior.
 
 ## Release 380: The guide moves into the header, and two pages hold still (2026-12-10)
 

@@ -36,6 +36,7 @@ import { myWorn, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { paceLine } from "../engine/rank.js";
 import { ownShown } from "../engine/kept-rank.js";
 import { setCodename, rankTag } from "../social/rank-tag.js";
+import { insigniaSvg } from "../og/rank-art.js";
 import { speedText, speedUnit, speedValue, speedUnitOf } from "../util/speed-unit.js";
 import { totalsOf } from "../engine/service.js";
 import { ledgerOf } from "../engine/depot.js";
@@ -113,6 +114,32 @@ function paintRack(head, p) {
   }).catch(() => {});
 }
 
+/* The line under the codename or the nameplate (the owner's choice of
+   December 10, 2026, option A): the level on a brass keycap, and this
+   week's pace, when it is another rank than the one held, as that
+   rank's insignia with an arrow, up for faster and down for slower.
+   Each says its whole sentence in its tooltip and to a screen reader
+   ("Level 16", "Typing at Squad Leader pace this week"); the streak is
+   the tile below, so it is not said here too. */
+const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const ARROW = (up) => `<svg class="you-mark__arrow" viewBox="0 0 10 10" width="10" height="10" aria-hidden="true" focusable="false"><path d="${up ? "M5 1.5L9 8H1z" : "M5 8.5L9 2H1z"}" fill="currentColor"/></svg>`;
+function paintMarks(sub, level, shown, days = "") {
+  const marks = [];
+  if (level >= 1) {
+    const said = `Level ${level.toLocaleString()}`;
+    marks.push(`<span class="you-mark" data-tip="${esc(said)}" data-tip-quiet><span class="you-mark__key" aria-hidden="true">${level.toLocaleString()}</span><span class="you-mark__word" aria-hidden="true">Level</span><span class="visually-hidden">${esc(said)}.</span></span>`);
+  }
+  const pace = shown && shown.pace;
+  if (pace && shown.rank) {
+    const said = paceLine(shown);
+    marks.push(`<span class="you-mark you-mark--pace" data-tip="${esc(said)}" data-tip-quiet><span class="you-mark__pace" aria-hidden="true">${ARROW(pace.n > shown.rank.n)}${insigniaSvg(pace.n, { size: 20 })}</span><span class="you-mark__word" aria-hidden="true">This week</span><span class="visually-hidden">${esc(said)}.</span></span>`);
+  }
+  sub.classList.toggle("you-head__sub--marks", marks.length > 0);
+  /* No level yet: the streak, in words, as before. */
+  if (!marks.length) { sub.textContent = days; return; }
+  sub.innerHTML = marks.join("");
+}
+
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
   const disc = head.querySelector("[data-you-disc]");
@@ -141,21 +168,21 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || plateShown(head) });
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
-    /* The quiet second line: the pace when it is another rank than the
-       kept one ("Typing at Squad Leader pace this week"). */
-    const pace = paceLine(shown);
+    /* The line under the codename: the level and, when it is another
+       rank than the kept one, this week's pace (paintMarks). */
     /* The rank before the codename is the way to the ranks page
        (release 229), its insignia as tall as the letters; without a
        codename the rank stands alone, the level under it. */
     if (handle) {
       setCodename(name, handle, rank && rank.n);
-      sub.textContent = [level, days, pace].filter(Boolean).join(" · ");
+      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown, days);
     } else if (rank) {
       name.textContent = "";
       name.append(rankTag(rank.n));
-      sub.textContent = [level, days, pace].filter(Boolean).join(" · ");
+      paintMarks(sub, cur && cur.l >= 1 ? cur.l : 0, shown, days);
     } else {
       name.textContent = level || days;
+      sub.classList.remove("you-head__sub--marks");
       sub.textContent = level ? days : "";
     }
     const tag = name.querySelector(".rank-tag");

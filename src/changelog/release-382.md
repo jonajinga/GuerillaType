@@ -2,10 +2,8 @@
 release: 382
 date: 2026-12-10
 order: 410
-title: "A quicker chat with the founder"
-labels: [help]
-accounts: true
+title: "Your level, in brass"
+labels: [profiles]
 ---
-- Better: Your messages to me show the moment you send them, and the conversation reads more cleanly.
-- Better: If I step away during a conversation, your messages wait in it, and I answer when I am back.
-- New: Signed in, when I reply while your box is closed, a notice comes to your Field Post and, with notifications on, to your devices at once.
+- Better: On You, your level is a brass key under your name, and a week typed at another rank's pace shows that rank's insignia with an arrow, up or down. Hover or focus either for its words.
+- Better: Your picture at the top of your menu opens Everything in You, and the menu no longer lists it a second time.
