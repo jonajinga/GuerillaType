@@ -209,7 +209,7 @@ export const CARD_RULES = {
     ".glist__title",
     ".lib-item__title", ".author-book__title", ".bg-card__name", ".bg-card__title",
     ".ach__name", ".ach-group__name",
-    ".game-tile__title", ".game-feature__title",
+    ".game-tile__title",
     ".depot-item__name", ".theme-card__name", ".qcard__name", ".cache-row__name",
     ".rk-row__name", ".lb-list__name", ".board-row__title", ".desk-row__title",
     ".saved-item__title", ".pins-row__title", ".trading-row__name", ".msg-row__title",
@@ -219,7 +219,7 @@ export const CARD_RULES = {
   /* A card or a row: the nearest one holds what counts and twice read. */
   cards: [
     ".glist__row", ".lc-row", ".lib-item", ".author-book", ".bg-card", ".ach", ".ach-group__row",
-    ".game-tile", ".game-feature", ".depot-item", ".theme-card", ".qcard", ".cache-row",
+    ".game-tile", ".depot-item", ".theme-card", ".qcard", ".cache-row",
     ".rk-row", ".lb-list__item", ".board-row", ".desk-row", ".saved-item", ".pins-row",
     ".trading-row", ".msg-row", ".collection", ".search-result", ".wordlist-row", ".shelf",
     ".missions-campaign", ".u-badge",

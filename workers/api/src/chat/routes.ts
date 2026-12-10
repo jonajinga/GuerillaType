@@ -232,9 +232,12 @@ export async function deskSay(request: Request, env: Env, ctx: ExecutionContext)
   const clean = cleanMessage(body.body);
   if ("why" in clean) throw new HttpError(400, "bad_message", clean.why);
   await markSeen(env);
-  const m = await room(env, row.id).say(row.id, clean.body);
-  await env.DB.prepare(`UPDATE chat_conversations SET founder_read_at = ? WHERE id = ?`).bind(m.at, row.id).run();
-  try { await hub(env).event({ t: "msg", c: row.id, m }); } catch { /* fine */ }
+  const owner = env.OWNER_ACCOUNT || "";
+  const m = await room(env, row.id).say(row.id, clean.body, owner);
+  ctx.waitUntil(Promise.all([
+    env.DB.prepare(`UPDATE chat_conversations SET founder_read_at = ? WHERE id = ?`).bind(m.at, row.id).run(),
+    hub(env).event({ t: "msg", c: row.id, m }).catch(() => false),
+  ]).catch(() => {}));
   return json({ message: m }, request, env, { headers: NO_STORE });
 }
 

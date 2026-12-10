@@ -360,7 +360,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 
 **On your device.** The tab you chatted in keeps the open conversation's id in `sessionStorage`, under `gt:help:chat-id`; closing the tab deletes it.
 
-**My handle and my phone.** My handle in chat is a name for chat, not my own name. When a conversation starts or a message waits, my phone may be told, with no words from it.
+**My handle, and who is told.** My handle in chat is a name for chat, not my own name. When a conversation starts or a message waits, my phone may be told, with no words from it. When I reply while your box is closed and you are signed in, a notice comes to your Field Post, and to your devices if you turned notifications on, saying only that I replied. These chat notifications come at once rather than gathered every 15 minutes, and quiet hours still hold.
 
 **Turning it off.** The same switch, Settings → Look → Ask the guide button, turns off the button, the guide and the Founder tab.
 {% endif %}

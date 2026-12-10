@@ -28,6 +28,26 @@ Phase 5a of plans/world-town.md: Guerilla Central, the third place of GuerillaTo
 - Walking up to the board says "Mission board. Today: <the tasks in full>. Enter opens Missions.", with "N of M done." when some are; the map room says "Map room. <operation or This week's campaign>: N of 7 days done. Enter opens it."
 - Gates: world-quick has Central's path ceiling (1,700), its two sheets' spots and its seven pennant places; screen-reader section U covers the door from the green and Back, the announcement, Look around, both sheets and Escape; calm measures /town/central/ as a new world page. The green's help row on doors now says "to go in".
 
+## Release 386: Compete takes Play's place, and no game stands large (2026-12-10)
+
+The first of the releases of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 12 and 13; the owner: "Make compete prominent and it's ok to list our games last in the compete submenu", and "for games I don't want a huge ciphers card anywhere").
+
+- With accounts, Play is no section. `src/_data/navigation.js` builds it only without accounts; Compete gains a last group, Games (Missions, every game, All games), and a fourth panel column of the same name. The header and the phone's bar hold Practice, Compete, Library and Learn. Without accounts nothing changes: Practice, Library, Play, Learn.
+- Compete's page and panel show Missions, the first two games and All games. The other six games are marked `searchOnly`: the site's search still finds them, and the Games page holds them, one press further. `check-menu-coverage` holds that every such item is on Games and that no other item carries the mark.
+- A game's page is still Play's by its address (`nav-current.js`). Where the page has no Play to mark, `nav.js` marks Compete, and the data's `sectionOf` answers Compete for the templates.
+- The Games page (`src/games.njk`, `pages/games.css`): the large card for the newest game is gone, and every game is a tile in the games' own order. With accounts the page has a way back to Compete. The `newest` mark stays in `src/_data/games.js` for whatever names the newest game.
+- Gates corrected in the same commit, none weakened: `games`, `ciphers`, `missions`, `menu-coverage`, `signin-button` (which now also holds that Games, a game and Missions light Compete), `bottom-bar`, `nav-scroll`, `keyboard-paths`, and the calm measure's selectors.
+
+## Release 385: A quicker chat with the founder (2026-12-10)
+
+The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.
+
+- Speed: a visitor's message shows at once, faint until the service echoes it back with the client's mark (`cid`). The room reads the conversation, its block and its count in one query, where it made six reads before echoing; the founder's alert and the hub's event run after the echo. The desk's send returns as soon as the room has written.
+- Presence: a desk socket closing no longer marks the founder away (a phone pauses a tab it is not showing); the desk's "offline", or three minutes without a word, does. The desk fetches what it missed when it comes back into view or reconnects.
+- Away mid-conversation: messages are kept, the founder is notified, and the tab says messages wait. A new conversation still needs the founder here.
+- Notifications: `decideNow` in push-rules.js sends a chat's notification at once outside P.4's fifteen minutes, quiet hours still holding; `putNotice` takes `{ now }`. A new inbox kind, `chat`, in Replies, tells a signed-in visitor whose box is closed that the founder replied, one notice a conversation, opening `/?chat=<id>`, which opens the box on that conversation. The founder's own alerts go at once too.
+- Layout: a shorter head line, messages close together within one side's run and apart where the side changes, squarer corners on each side, the time in a tooltip, and the delete as a quiet button.
+
 ## Release 384: Walk into the Supply Depot (2026-12-10)
 
 Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of GuerillaTown, at /town/depot/. The release number is a placeholder; the coordinating session renumbers it at ship.

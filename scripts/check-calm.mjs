@@ -73,8 +73,10 @@
            measured at 390. From src/_data/navigation.js, nothing in the
            navigation is more than two presses from the bar: a tab opens
            its section's page, which lists every link of the section,
-           the filled button and the rows under the groups' titles. No
-           group page is built or measured any more.
+           the filled button and the rows under the groups' titles (but,
+           with accounts, the six games Compete leaves to All games,
+           three presses: release 385). No group page is built or
+           measured any more.
            The list of Settings' groups, /settings/ (release 128), fits
            one phone screen, 390 by 844, without scrolling.
 
@@ -613,8 +615,24 @@ console.log("\nF. the menus");
     for (const i of s.page.links) presses.set(i.href, 2);
   }
   const all = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
-  const far = all.filter((i) => !(presses.get(i.href) <= MAX_PRESSES));
-  chk(far.length === 0 && all.length > 30, `nothing in the navigation is more than ${MAX_PRESSES} presses from the bar (${all.length} links, the farthest ${Math.max(...presses.values())})`, far.map((i) => i.href).join(" "));
+  /* One named exception (release 385; the owner's approval of the
+     medium menu, December 10, 2026): with accounts the games are
+     Compete's last group, which names Missions, the first two games and
+     All games. The six games after those are three presses from the
+     bar (Compete, All games, the game); the site's search reaches each
+     in one step, and check-menu-coverage holds that each is on Games.
+     They are exactly the items marked searchOnly, and exactly the games
+     of src/_data/games.js after the first two; nothing else may be
+     farther than two presses. */
+  const games = (await import(pathToFileURL(join(ROOT, "src", "_data", "games.js")).href)).default;
+  const viaGames = all.filter((i) => i.searchOnly);
+  const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : [];
+  const gamesHeld = !viaGames.length || presses.get("/games/") === 2;
+  chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
+    `the only links three presses from the bar are ${sixGames.length ? "the six games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
+  for (const i of viaGames) presses.set(i.href, 3);
+  const far = all.filter((i) => !i.searchOnly && !(presses.get(i.href) <= MAX_PRESSES));
+  chk(far.length === 0 && all.length > 30, `nothing else in the navigation is more than ${MAX_PRESSES} presses from the bar (${all.length} links, the farthest ${Math.max(...presses.values())})`, far.map((i) => i.href).join(" "));
   /* A seeded page is a second look at a page with something in it
      (menu-you-ribbons), not another menu page. */
   const measured = PAGES.filter((p) => p.builds.includes(BUILD) && !p.seed).map((p) => p.url).filter((u) => MENU_PAGE.test(u));

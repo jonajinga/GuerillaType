@@ -131,13 +131,16 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   }));
   chk(st.shown, `${w}x${h}: the bar shows on a phone in portrait`);
   /* The owner's order, November 28, 2026 (release 188): Practice, Compete
-  (with accounts), Library, Play, Learn. */
-  const NAMES = ACCOUNTS ? "Practice,Compete,Library,Play,Learn" : "Practice,Library,Play,Learn";
+  (with accounts), Library, Play, Learn. Since release 385 (the owner,
+  December 10, 2026) Compete stands where Play stood with accounts and
+  holds the games, so there is no Play tab there; without accounts Play
+  stays. Four tabs in either build. */
+  const NAMES = ACCOUNTS ? "Practice,Compete,Library,Learn" : "Practice,Library,Play,Learn";
   /* Each tab opens its section's page: /menu/<section>/, and for Play
      Games itself, which is Play's page since release 375
      (plans/menu-overhaul.md, section 10). */
   const HREFS = NAMES.split(",").map((n) => (n === "Play" ? "/games/" : `/menu/${n.toLowerCase()}/`)).join();
-  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names, and no You`, tabs.map((t) => t.label).join(", "));
+  chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: four tabs with their names (${ACCOUNTS ? "Compete where Play stood" : "Play among them"}), and no You`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= w - tabs.length, `${w}x${h}: every tab is at least 56 by 56, and they share the width`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
   /* Measured in bold, as the current tab's label is drawn. */
   const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
@@ -171,7 +174,7 @@ for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, 
     chk(tools.join() === (ACCOUNTS ? "header-guide,section-button-you" : "section-button-you"), `${w}x${h}: the header's tools are ${ACCOUNTS ? "Ask the guide, then your picture" : "your picture alone"}`, JSON.stringify(tools));
   } else {
     const sections = await p.evaluate(() => [...document.querySelectorAll("[data-section-button]")].filter((b) => b.offsetParent !== null).length);
-    chk(sections === (ACCOUNTS ? 5 : 4), `${w}x${h}: the header holds the ${ACCOUNTS ? "five sections, Play and Compete among them" : "four sections, Play among them"}`, sections);
+    chk(sections === 4, `${w}x${h}: the header holds the four sections, ${ACCOUNTS ? "Compete among them and no Play (release 385)" : "Play among them"}`, sections);
     /* From 768 px Search has a button before your picture (release 371). */
     const shownTools = await p.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((c) => c.getClientRects().length > 0).map((c) => c.id));
     /* With accounts, Ask the guide between them (release 380). */
@@ -200,10 +203,14 @@ console.log("\nB. the current tab");
 {
   const books = readdirSync(resolve("_site/library"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
   const stories = readdirSync(resolve("_site/stories"), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  const GAMES_TAB = ACCOUNTS ? "compete" : "play";
   const SAMPLE = [
     ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", null, null],
     ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
-    ["/custom/", "practice", "true"], ["/games/", "play", "page"], ["/practice/race/", "play", "true"], ["/practice/storm/", "play", "true"], ["/practice/star-shooter/", "play", "true"],
+    /* The games mark Play, and Games is Play's page; with accounts they
+       mark Compete, whose last group they are (release 385), and Games
+       is a page of Compete's like any other. */
+    ["/custom/", "practice", "true"], ["/games/", GAMES_TAB, ACCOUNTS ? "true" : "page"], ["/practice/race/", GAMES_TAB, "true"], ["/practice/storm/", GAMES_TAB, "true"], ["/practice/star-shooter/", GAMES_TAB, "true"], ["/practice/ciphers/", GAMES_TAB, "true"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/practice/?mode=letters", "learn", "true"], ["/practice/?mode=adaptive", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],

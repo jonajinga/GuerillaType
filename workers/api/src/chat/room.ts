@@ -1,8 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 import { DAY_MS, nowIso, randomToken, sha256Hex, timingSafeEqual } from "../crypto.js";
 import type { Env } from "../env.js";
-import { founderNow, isOnline, type Founder } from "./presence.js";
+import { founderNow, type Founder } from "./presence.js";
 import { BROWSER_RE, GAP_MS, MAX_MESSAGES, cleanMessage, isBlocked, spendMessage } from "./limits.js";
+import { putNotice } from "../social/inbox.js";
 import { alertChat } from "./alert.js";
 
 /* One conversation's live part (plans/live-help.md, L2, "Live chat on
@@ -127,32 +128,46 @@ export class ChatRoom extends DurableObject<Env> {
 
     if (msg.t === "ping") { send(ws, { t: "pong" }); return; }
     if (msg.t !== "say") return;
-    const row = await this.row();
-    if (!row) { send(ws, { t: "error", code: "not_found", message: "This conversation is gone." }); return; }
+    /* What may be said, and how much is left, in one read (December 10,
+       2026: six reads before a message showed made the chat slow). The
+       conversation keeps taking messages while the founder is away; the
+       founder is told, and answers when back (the owner, December 10,
+       2026). Only a new conversation needs the founder here. */
+    const cid = typeof (msg as { cid?: unknown }).cid === "string" && /^[A-Za-z0-9_-]{1,40}$/.test((msg as { cid: string }).cid) ? (msg as { cid: string }).cid : null;
+    const fail = (code: string, message: string) => send(ws, { t: "error", code, message, cid });
+    const id = await this.convId();
+    const row = id ? await this.env.DB.prepare(
+      `SELECT c.id, c.user_id, c.key_hash, c.ended_at, c.ended_by,
+              (SELECT COUNT(*) FROM chat_messages m WHERE m.conversation_id = c.id) AS n,
+              EXISTS (SELECT 1 FROM chat_blocks b WHERE (b.user_id IS NOT NULL AND b.user_id = c.user_id) OR (b.key_hash IS NOT NULL AND b.key_hash = c.key_hash)) AS blk
+         FROM chat_conversations c WHERE c.id = ?`,
+    ).bind(id).first<ConvRow & { n: number; blk: number }>() : null;
+    if (!row) { fail("not_found", "This conversation is gone."); return; }
     if (row.ended_at) { send(ws, { t: "ended", by: row.ended_by === "founder" ? "founder" : "visitor" }); return; }
-    if (await isBlocked(this.env, row.user_id, row.key_hash)) { send(ws, { t: "blocked" }); ws.close(4403, "blocked"); return; }
-    if (!(await isOnline(this.env))) { send(ws, { t: "presence", founder: null }); return; }
+    if (row.blk) { send(ws, { t: "blocked" }); ws.close(4403, "blocked"); return; }
     const clean = cleanMessage(msg.body);
-    if ("why" in clean) { send(ws, { t: "error", code: "bad_message", message: clean.why }); return; }
+    if ("why" in clean) { fail("bad_message", clean.why); return; }
     const now = Date.now();
-    if (now - att.last < GAP_MS) { send(ws, { t: "error", code: "rate_limited", message: "That is a lot of messages at once. Wait a moment, then send it." }); return; }
-    const n = await this.env.DB.prepare(`SELECT COUNT(*) AS n FROM chat_messages WHERE conversation_id = ?`).bind(row.id).first<{ n: number }>();
-    if ((n?.n ?? 0) >= MAX_MESSAGES) { send(ws, { t: "error", code: "full", message: "This conversation is full. Send the rest through the contact form." }); return; }
+    if (now - att.last < GAP_MS) { fail("rate_limited", "That is a lot of messages at once. Wait a moment, then send it."); return; }
+    if (row.n >= MAX_MESSAGES) { fail("full", "This conversation is full. Send the rest through the contact form."); return; }
     try {
       await spendMessage(this.env, row.user_id ? "u:" + row.user_id : "b:" + row.key_hash, !!row.user_id);
     } catch (e) {
-      send(ws, { t: "error", code: "daily_limit", message: (e as Error).message });
+      fail("daily_limit", (e as Error).message);
       return;
     }
     att.last = now;
     ws.serializeAttachment(att);
     const m = await writeMessage(this.env, row.id, false, clean.body);
-    await this.keepFor30Days();
-    this.broadcast({ t: "msg", m });
-    let watched = false;
-    try { watched = await this.hub().event({ t: "msg", c: row.id, m }); } catch { watched = false; }
-    /* Alert the founder's phone when no desk is open to see it. */
-    if (!watched) this.ctx.waitUntil(alertChat(this.env, row.id, false));
+    this.broadcast({ t: "msg", m, cid });
+    /* The rest waits for nothing the visitor sees. */
+    this.ctx.waitUntil((async () => {
+      await this.keepFor30Days();
+      let watched = false;
+      try { watched = await this.hub().event({ t: "msg", c: row.id, m }); } catch { watched = false; }
+      /* Alert the founder's phone when no desk is open to see it. */
+      if (!watched) await alertChat(this.env, row.id, false);
+    })());
   }
 
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
@@ -166,12 +181,23 @@ export class ChatRoom extends DurableObject<Env> {
 
   /* ------------------------------------------- called by the Worker and the hub */
 
-  /* The founder's words: written, then sent to the visitor. */
-  async say(conv: string, body: string): Promise<ChatMessage> {
+  /* The founder's words: written, then sent to the visitor. A signed-in
+     visitor whose box is closed is told in their Field Post, and on their
+     devices at once (the owner, December 10, 2026): one notice for each
+     conversation, the newest reply's. `owner` is the founder's account. */
+  async say(conv: string, body: string, owner?: string): Promise<ChatMessage> {
     await this.convId(conv);
     const m = await writeMessage(this.env, conv, true, body);
-    await this.keepFor30Days();
     this.broadcast({ t: "msg", m });
+    const open = this.visitors().length > 0;
+    this.ctx.waitUntil((async () => {
+      await this.keepFor30Days();
+      if (open || !owner) return;
+      const row = await this.env.DB.prepare(`SELECT user_id FROM chat_conversations WHERE id = ?`).bind(conv).first<{ user_id: string | null }>();
+      if (!row || !row.user_id) return;
+      await this.env.DB.prepare(`DELETE FROM notices WHERE user_id = ? AND kind = 'chat' AND ref = ?`).bind(row.user_id, conv).run();
+      await putNotice(this.env, row.user_id, owner, "chat", {}, conv, { now: true });
+    })().catch((e) => console.error("[guerillatype-api] chat: the visitor's notice failed", e)));
     return m;
   }
 

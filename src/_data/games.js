@@ -8,7 +8,9 @@
    the start screen's information button opens. `words` marks a game
    whose words come from the language of the person's word list
    (games/words.js); `wins` one whose rounds can be won; `newest` the
-   one game /games/ shows large, above the others. */
+   one game that came last. /games/ showed it large until December 10,
+   2026 (the owner: no large card for any game); it is a tile like the
+   rest now, and the mark is kept for whatever names the newest game. */
 export default [
   {
     id: "catch",
@@ -176,9 +178,9 @@ export default [
   {
     id: "ciphers",
     title: "Ciphers",
-    /* The newest game, large at the top of /games/ (plans/apple-sitewide.md,
-       phase 7). One game only carries it; check-games holds that. Ciphers
-       took it from Skyline Guard (plans/guerrilla-theme.md, item 9). */
+    /* The newest game. One game only carries the mark; check-games
+       holds that. Ciphers took it from Skyline Guard
+       (plans/guerrilla-theme.md, item 9). */
     newest: true,
     url: "/practice/ciphers/",
     icon: "key-round",

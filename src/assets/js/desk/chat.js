@@ -16,7 +16,7 @@ const S = {
   msgs: null, say: () => {}, count: () => {},
   handle: null, wantOnline: true, shown: false, idle: false,
   ws: null, tries: 0, retry: 0, ping: 0, fallback: 0, idleTimer: 0,
-  rows: new Map(), open: null, wired: false,
+  rows: new Map(), open: null, wired: false, missed: false,
 };
 
 const el = (tag, cls, text) => {
@@ -71,6 +71,8 @@ function connect() {
   S.ws = ws;
   ws.onopen = () => {
     S.tries = 0;
+    /* Back after a gap: fetch what the socket missed. */
+    if (S.missed) { S.missed = false; refresh(); }
     clearInterval(S.fallback); S.fallback = 0;
     S.ping = setInterval(() => { try { ws.send(JSON.stringify({ t: "seen" })); } catch { /* closing */ } }, 45000);
     paintLine();
@@ -79,6 +81,7 @@ function connect() {
   ws.onclose = () => {
     if (S.ws !== ws) return;
     S.ws = null;
+    S.missed = true;
     clearInterval(S.ping); S.ping = 0;
     if (!wanted()) return;
     startFallback();
@@ -103,6 +106,12 @@ function wire() {
   S.wired = true;
   for (const t of ["pointermove", "pointerdown", "keydown"]) document.addEventListener(t, touch, { passive: true });
   window.addEventListener("pagehide", () => { S.shown = false; closeSocket(true); });
+  /* A phone pauses the desk while another tab shows, and its socket
+     closes; coming back, the desk fetches what it missed and connects
+     again at once (December 10, 2026). */
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && S.shown) { touch(); refresh(); }
+  });
   $("desk-chat-presence").addEventListener("click", () => { S.wantOnline = !S.wantOnline; S.idle = false; sync(); });
   $("desk-chat-handle-form").addEventListener("submit", async (e) => {
     e.preventDefault();
@@ -290,6 +299,30 @@ function live(d) {
     emptyNote();
     paintLine();
   }
+}
+
+/* What the desk missed while its socket was down: the list, the blocks
+   and the open conversation, fetched again; and the socket, again. */
+async function refresh() {
+  if (!S.shown || !S.msgs) return;
+  try {
+    const r = await S.msgs.deskChat();
+    const list = $("desk-chat-list");
+    list.textContent = "";
+    S.rows = new Map();
+    for (const c of r.conversations || []) { S.rows.set(c.id, c); list.append(rowFor(c)); }
+    emptyNote();
+    drawBlocks(r.blocks);
+    if (S.open && S.rows.has(S.open)) {
+      const one = await S.msgs.deskChatOne(S.open);
+      for (const m of one.messages || []) addBubble(m);
+      S.rows.get(S.open).unread = false;
+      refreshRow(S.open);
+      paintOpen();
+    }
+  } catch { /* the next look tries again */ }
+  if (!S.ws) connect();
+  paintLine();
 }
 
 /* ---- the pane ---- */
