@@ -358,3 +358,18 @@ Each follows the plan's reasoning; the owner may overrule any of them.
 6. **The board's sentence names the tasks in full** ("Today: Finish five runs and finish a run at your usual speed or faster."), since the short names on the Missions page ("Usual speed, 1 run") do not read as a sentence.
 7. **Pennants and the board's words are read when Central is entered.** A run in another tab while Central is open updates the sheet (the panel repaints on every save) but not the rail until the place is entered again.
 
+
+## Decided while building the Cache and the Trading Post
+
+Each follows the plan's reasoning; the owner may overrule any of them.
+
+1. **Three fixtures in the Cache, one for each part.** The Cache panel opens at a part (You, Keyboards or Quarters, its switch) and at nothing finer, so the parts are the groups a fixture stands for: a gear rack and a keyboard shelf on the north wall, and the quarters shelves on the west wall. The You part is named Gear on its rack, as the Cache counts it ("Gear 2 of 4"); "You" alone does not name a thing on a wall.
+2. **A part's count is what the Cache lists in it,** computed from the profile when the Cache is entered: gear owned that is not a keyboard, keyboards owned, and quarters things, kinds, styles and frames owned. "Gear. 3 owned. Enter opens it.", or "Nothing yet" for none.
+3. **The sheet is the whole Cache, opened at the part.** Its title is "Your cache" and the panel's switch stays, so a person can move to another part without leaving the sheet. A row opens the thing in the same sheet, to wear, place or sell back, with Back to the Cache and the focus on the row.
+4. **Six things of yours stand on the storeroom floor.** It was cheap: the Depot's showroom already stands baked things on mats. The mats hold quarters things you own and have not placed that stand on the floor and fit a mat, the first six by name; each is a spot, and Enter opens its view alone, with Place and Sell back, through the Depot's stock code. Smaller things on the shelves are drawn plainly, as the Depot's stands are; the sheet shows their own pictures.
+5. **The Trading Post is a small market hall with one spot, the counter.** A counter under an awning, shelves of goods, tables, crates and a flag. Look around lists two rows, the door and the counter; another spot would open the same sheet and add a dead end.
+6. **Without accounts there is no hall.** `/town/trading-post/` opens the green at the shuttered stall and reads its sign (section 8); once drawn, the page's title is the green's, since that is what it shows. The hall's help row in More, its help sheet and What's new's line about it are written only in the build with accounts. The place's baked file is in both builds: it holds names, not sentences.
+7. **A panel's thing shows in the same sheet, with Back.** The Cache's rows and the Trading Post's listings and offers fill the one sheet with the thing's view, as the Depot's cards do. The Trading Post's own "List an item" sheet and its confirmation still open over it, as on its page: a trade's second confirmation must stand apart from what it confirms.
+8. **Signed in or out, as on the Trading Post's page.** In the town the panel's signed-in part is shown from the account in this browser, without loading the account page's code; signed out, the one Sign in row shows.
+9. **Both places always open at their door, and are indoors,** taking the theme's colors, as the hall and Central do.
+10. **/you/cache/ and /you/trading-post/ are unchanged,** and their gates pass on them. They redirect one release after this one ships (section 8), when the owner says so.

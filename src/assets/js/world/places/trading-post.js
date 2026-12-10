@@ -126,9 +126,10 @@ export function build({ night = false } = {}) {
 
   const fixtures = [];
   const add = (id, name, node, block) => fixtures.push({ id, name, node, block });
-  /* the back walls, in stretches of four units, with windows where nothing stands */
-  const NWIN = { 0: 2.1, 12: 14 }, WWIN = { 4: 6, 8: 10 };
-  for (let a = 0; a < W; a += 4) add(`wall-N-${a}`, "", backWall("N", a, a + 4, NWIN[a] ?? null), [[a, 0, a + 4, WALL_T]]);
+  /* the back walls, with windows where nothing stands. The north wall's middle stretch is exactly as wide as the shelves before
+     it (4.4 to 11.6), so the shelves and the board over them stand in front of one stretch, and no stretch draws over them. */
+  const NWIN = { 0: 2.1, [SHELF[2]]: 13.8 }, WWIN = { 4: 6, 8: 10 };
+  for (const [a0, a1] of [[0, SHELF[0]], [SHELF[0], SHELF[2]], [SHELF[2], W]]) add(`wall-N-${a0}`, "", backWall("N", a0, a1, NWIN[a0] ?? null), [[a0, 0, a1, WALL_T]]);
   for (const [a0, a1] of [[WALL_T, 4], [4, 8], [8, D]]) add(`wall-W-${a0}`, "", backWall("W", a0, a1, WWIN[a0] ?? null), [[0, a0, WALL_T, a1]]);
   /* the low front walls, the door's gap left open, and the door's posts with a lantern on each */
   for (const [a0, a1] of [[0, DOOR.x0], [DOOR.x1, 11], [11, W]]) add(`low-S-${a0}`, "", lowWall("S", a0, a1), [[a0, D - WALL_T, a1, D]]);

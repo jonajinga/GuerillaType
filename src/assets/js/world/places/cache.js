@@ -164,9 +164,12 @@ export function build({ night = false } = {}) {
 
   const fixtures = [];
   const add = (id, name, node, block) => fixtures.push({ id, name, node, block });
-  /* the back walls, in stretches of four units (or less at the ends), with windows where nothing stands */
-  const NWIN = { 10: 12, 14: 16 }, WWIN = { 8.3: 10.6 };
-  for (const [a0, a1] of [[0, 2], [2, 6], [6, 10], [10, 14], [14, W]]) add(`wall-N-${a0}`, "", backWall("N", a0, a1, NWIN[a0] ?? null), [[a0, 0, a1, WALL_T]]);
+  /* the back walls, in stretches of at most four and a half units, with windows where nothing stands. A stretch behind a part
+     is exactly as wide as the part, and the west wall's middle stretch as the quarters shelves: a stretch whose middle lies
+     past a fixture's would be drawn over it. */
+  const NWIN = { 9.6: 11.6, 13.6: 15.8 }, WWIN = { 8.3: 10.6 };
+  const G = PARTS.gear.R, K = PARTS.keyboards.R;
+  for (const [a0, a1] of [[0, G[0]], [G[0], G[2]], [G[2], K[0]], [K[0], K[2]], [K[2], 13.6], [13.6, W]]) add(`wall-N-${a0}`, "", backWall("N", a0, a1, NWIN[a0] ?? null), [[a0, 0, a1, WALL_T]]);
   for (const [a0, a1] of [[WALL_T, 3.5], [3.5, 8.3], [8.3, D]]) add(`wall-W-${a0}`, "", backWall("W", a0, a1, WWIN[a0] ?? null), [[0, a0, WALL_T, a1]]);
   /* the low front walls, the door's gap left open, and the door's posts with a lantern on each */
   for (const [a0, a1] of [[0, DOOR.x0], [DOOR.x1, 9], [9, 13.5], [13.5, W]]) add(`low-S-${a0}`, "", lowWall("S", a0, a1), [[a0, D - WALL_T, a1, D]]);

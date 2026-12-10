@@ -237,9 +237,9 @@ if (!built) {
   /* the town's Trading Post: a hall with accounts; without them, the green at the shuttered stall, whose sign says why */
   const town = join(SITE, "town/trading-post/index.html");
   const th = existsSync(town) ? site("town/trading-post/index.html") : "";
-  const shut = /data-town-stall="shut">Trading Post\. Trading needs an account, which this site does not offer\.</.test(th);
-  if (!API) chk(!!th && shut && /data-town="green"/.test(th) && !/How the Trading Post works|trading-hall-help/.test(th), "the town's Trading Post is the green at the shuttered stall, its sign saying why, with no hall", th ? "" : "not built");
-  else chk(!!th && !shut && /data-town="trading-post"/.test(th) && /How the Trading Post works/.test(th) && /data-town-stall="open"/.test(th), "the town's Trading Post is its hall, with its help, and no shuttered sign", th ? "" : "not built");
+  const shut = /data-town-stall="?shut"?>Trading Post\. Trading needs an account, which this site does not offer\.</.test(th);
+  if (!API) chk(!!th && shut && /data-town="?green"?[\s>]/.test(th) && !/How the Trading Post works|trading-hall-help/.test(th), "the town's Trading Post is the green at the shuttered stall, its sign saying why, with no hall", th ? "" : "not built");
+  else chk(!!th && !shut && /data-town="?trading-post"?[\s>]/.test(th) && /How the Trading Post works/.test(th) && /data-town-stall="?open"?[\s>]/.test(th), "the town's Trading Post is its hall, with its help, and no shuttered sign", th ? "" : "not built");
 }
 
 /* ================================================================ browser */
