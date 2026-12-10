@@ -461,12 +461,13 @@ const LONG_MODE = "phonetic";
 const headerRow = (p) => p.evaluate(() => {
   const R = (e) => e.getBoundingClientRect();
   const fab = document.getElementById("header-guide");
-  const items = [...document.querySelectorAll(".site-brand, #tt-bar > *, .site-header__tools > *")].filter((e) => e.getClientRects().length && R(e).width > 0);
+  /* In the order they are drawn, left to right: with the bar away the picture takes Search's place by its order, ahead of Ask the guide, which the page's own order would not show. */
+  const items = [...document.querySelectorAll(".site-brand, #tt-bar > *, .site-header__tools > *")].filter((e) => e.getClientRects().length && R(e).width > 0).sort((a, b) => R(a).left - R(b).left);
   let over = 0;
   for (let i = 1; i < items.length; i++) over = Math.max(over, R(items[i - 1]).right - R(items[i]).left);
   const t = document.getElementById("tt-mode-summary-text"), sum = t && t.closest(".test-bar__summary");
-  /* Release 395: on a phone in portrait the header's picture is not shown (the bar has You), so "your picture where it was" is the header's last tool where it was: the right edge of the last tool shown, which is the picture where it is shown and otherwise Search or Ask the guide. */
-  const last = [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length && R(e).width > 0).pop(), brand = document.querySelector(".site-brand");
+  /* On a phone in portrait the header's picture shows only while the bar is away (the bar has You), in Search's place, so "your picture where it was" is the header's right end where it was: the right edge of the tool drawn last. */
+  const last = [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length && R(e).width > 0).sort((a, b) => R(a).right - R(b).right).pop(), brand = document.querySelector(".site-brand");
   return {
     shown: !!fab && fab.getClientRects().length > 0,
     over: Math.round(over), wide: document.documentElement.scrollWidth - innerWidth,
