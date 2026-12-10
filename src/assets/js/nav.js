@@ -497,6 +497,15 @@ function setHidden(reason, on) {
   const value = Array.from(hideReasons).join(" ");
   if (bar.dataset.hide === value) return;
   bar.dataset.hide = value;
+  /* Your picture is the bar's last tab on a phone, so while the bar is
+     away your picture is back in the header, in Search's place
+     (navigation.css, html[data-bar-away]): during a run, with the
+     tap-to-type keyboard on, and while a text field has focus, which in
+     a narrow window with a mouse is the whole time on the typing page.
+     Not while a dialog is open: it covers the header, and the control
+     that opened it must still be there to take focus back. */
+  if (hideReasons.size && !hideReasons.has("dialog")) doc.documentElement.dataset.barAway = "";
+  else delete doc.documentElement.dataset.barAway;
   /* It leaves at once, so it never races a rising keyboard; it comes
      back with a short slide (none with reduced motion, navigation.css). */
   if (before > 0 && hideReasons.size === 0) {

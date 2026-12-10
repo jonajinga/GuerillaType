@@ -465,7 +465,7 @@ const headerRow = (p) => p.evaluate(() => {
   let over = 0;
   for (let i = 1; i < items.length; i++) over = Math.max(over, R(items[i - 1]).right - R(items[i]).left);
   const t = document.getElementById("tt-mode-summary-text"), sum = t && t.closest(".test-bar__summary");
-  /* Release 389: on a phone in portrait the header's picture is not shown (the bar has You), so "your picture where it was" is the header's last tool where it was: the right edge of the last tool shown, which is the picture where it is shown and otherwise Search or Ask the guide. */
+  /* Release 400: on a phone in portrait the header's picture is not shown (the bar has You), so "your picture where it was" is the header's last tool where it was: the right edge of the last tool shown, which is the picture where it is shown and otherwise Search or Ask the guide. */
   const last = [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length && R(e).width > 0).pop(), brand = document.querySelector(".site-brand");
   return {
     shown: !!fab && fab.getClientRects().length > 0,

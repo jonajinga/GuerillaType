@@ -251,7 +251,7 @@ if (!B) {
       {
         const { ctx, p } = await open("/privacy/", { width, theme });
         await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-        /* At 390 px (portrait) the bar's You tab opens the menu, and the header's picture is not shown (release 389). */
+        /* At 390 px (portrait) the bar's You tab opens the menu, and the header's picture is not shown (release 400). */
         await p.click(width < 768 ? "#you-tab" : "#section-button-you");
         await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
         await p.waitForSelector("[data-pm-card][data-painted]", { timeout: 5000 }).catch(() => {});

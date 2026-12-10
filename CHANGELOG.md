@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 400: The header and the bar, B's arrangement in A's look (2026-12-10)
+
+The second release of the owner's menu decisions of December 10, 2026 ("I'm going with B with As look"; plans/menu-overhaul.md, sections 12 and 14). The number is a placeholder; the coordinating session renumbers it at merge.
+
+- On a phone in portrait your picture is the bar's last tab, a button (`#you-tab`, `partials/nav/tab-bar.njk`) that opens the same dialog the header's picture opens (`picture-menu.js` takes either as its opener, and focus returns to whichever opened it). The bar has five tabs in both builds. The header shows Search there, and the menu's own Search is not shown beside it.
+- While the bar is away for anything but a dialog (a run, the tap-to-type keyboard, a focused text field; `nav.js` marks the page `data-bar-away`), your picture is back in the header, first of the tools with Search's margins, so it stands exactly where Search stood and nothing shifts. A phone on its side has no bar and keeps the header as it was.
+- The look (`navigation.css`): `--glass` and `--glass-blur` for the header and the bar, solid under `prefers-reduced-transparency`; the bar a floating capsule, the current tab a tint around the whole tab, outlined in forced colors; the sections in one capsule with the current one on a raised chip; Search a field with its key from 1024 px and an icon below.
+- The bar keeps 84 px clear at the page's foot (`--bar-clear`) where the old bar kept 56 px; seven stylesheets that hard-coded 56 px read the variable.
+- Faults the gates found in the draft, fixed before review: the Search field ran off the header at 768 px; the menu was out of reach during a run; your picture came back 8 px off and shifted the header; and in a narrow window with a mouse the typing page's focused field hid the bar and left no way to the menu.
+- Gates corrected in the same commits, none weakened: bottom-bar, nav-scroll, header-panels, signin-button, search, keyboard-paths, quiet-header, you-picture, picture-menu, quick-menu, overlay-panels, menu-subtext, menu-coverage, stats-load, one-insignia, gear-room, guide.
+
 ## Release 386: Compete takes Play's place, and no game stands large (2026-12-10)
 
 The first of the releases of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 12 and 13; the owner: "Make compete prominent and it's ok to list our games last in the compete submenu", and "for games I don't want a huge ciphers card anywhere").
