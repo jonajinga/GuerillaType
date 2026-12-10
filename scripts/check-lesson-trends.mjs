@@ -135,6 +135,7 @@ const read = () => p.evaluate(() => {
     boxShown: !document.getElementById("lesson-trends-box").hidden,
     tips: document.querySelectorAll("#lesson-trends [data-tip]").length,
     svg: !!document.getElementById("lesson-trends-svg"),
+    secShown: document.getElementById("lesson-trends").getClientRects().length > 0,
   };
 });
 
@@ -200,7 +201,8 @@ console.log("\n## E. Titles wrap, and nothing is in a tooltip alone");
 console.log("\n## F. No lessons");
 await seed([]);
 g = await read();
-chk(!g.rows.length && !g.boxShown && !g.tableShown && /^Finish a lesson/.test(g.empty), "one line, no list and no table", JSON.stringify({ rows: g.rows.length, empty: g.empty }));
+/* The quiet redesign (December 9, 2026): a report with no data says nothing and stays out, so there is no sentence to read. */
+chk(!g.rows.length && !g.boxShown && !g.tableShown && g.empty === "" && !g.secShown, "no lessons: no list, no table, no note, and the section stays out", JSON.stringify({ rows: g.rows.length, empty: g.empty, sec: g.secShown }));
 
 console.log("\n## G. The old address");
 await p.goto(B + "/stats/#lesson-trends-svg", { waitUntil: "domcontentloaded" });

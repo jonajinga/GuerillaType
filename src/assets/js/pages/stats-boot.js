@@ -996,6 +996,7 @@ part("#lesson-trends-list", async () => {
     box: document.getElementById("lesson-trends-box"),
     table: document.getElementById("lesson-trends-table"),
     empty: document.getElementById("lesson-trends-empty"),
+    section: document.getElementById("lesson-trends"),
   }, profile.lessonResults || [], { labels, numbers, bests: profile.lessonBests || {} });
 });
 

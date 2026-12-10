@@ -69,12 +69,14 @@ export function lessonSummary(lessonResults, opts = {}) {
 const TREND_WORDS = { up: "Speed going up", down: "Speed going down", level: "Speed level" };
 const TREND_ICON = { up: "arrow-up", down: "arrow-down", level: "minus" };
 
-/* `host`: { list, rows, box, table, empty } (stats.njk, the Lessons
-   section). */
+/* `host`: { list, rows, box, table, empty, section } (stats.njk, the Lessons
+   section). With no lessons the section stays out, with no sentence in
+   its place (the quiet redesign, December 9, 2026). */
 export function renderLessonTrends(host, lessonResults, opts = {}) {
   const lessons = lessonSummary(lessonResults, opts);
   const unit = speedUnit();
   const has = lessons.length > 0;
+  if (host.section) host.section.hidden = !has;
   if (host.empty) host.empty.hidden = has;
   if (host.box) host.box.hidden = !has;
   if (host.table) host.table.hidden = !has;
