@@ -46,12 +46,25 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
         // has already loaded this build, since pages and scripts come
         // from the network first, so the new worker taking over changes
         // nothing it needs; a reload there only threw away a test begun
-        // in the second it took. A page of an older build still reloads,
-        // so it never asks for a new build's script under an old name,
-        // but while a test is going it waits until the page is hidden.
+        // in the second it took.
+        //
+        // A page of an older build still reloads, so it never asks for a
+        // new build's script under an old name, but only once it is
+        // hidden, never while someone is looking at it (the owner,
+        // December 10, 2026: "I go to the home page and it refreshes
+        // twice"). That page was a home page opened before a deploy: on
+        // coming back to its tab, or to it from the back button, the
+        // visibilitychange above asked for an update, the new worker took
+        // over, and the page reloaded in front of the reader, who saw it
+        // load a second time. It only happened after a deploy, which is
+        // why it was occasional. Now the reload waits until the page is
+        // hidden (another tab, another app, the screen off), so the next
+        // look at it finds the new build already there. The old page has
+        // lost nothing by waiting: its scripts and data come from the
+        // network first under either worker, so the handover changes
+        // nothing they get.
         const hadController = !!navigator.serviceWorker.controller;
         const ownVersion = String(window.__cssVersion || "");
-        const typing = () => !!document.querySelector('[data-state="running"]');
         let didReload = false;
         const reloadOnce = () => { if (!didReload) { didReload = true; location.reload(); } };
         navigator.serviceWorker.addEventListener("controllerchange", async () => {
@@ -59,7 +72,7 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
           let shells = [];
           try { shells = (await caches.keys()).filter((k) => k.startsWith("gt-shell-")); } catch { /* no caches */ }
           if (ownVersion && shells.length && shells.every((k) => k === "gt-shell-" + ownVersion)) return;
-          if (!typing() || document.visibilityState === "hidden") { reloadOnce(); return; }
+          if (document.visibilityState === "hidden") { reloadOnce(); return; }
           document.addEventListener("visibilitychange", () => {
             if (document.visibilityState === "hidden") reloadOnce();
           });

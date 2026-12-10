@@ -176,21 +176,20 @@ const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map
 chk(buttonsRendered.length === 0 && items.filter((i) => i.headerButton).length === 0, "E. the header has no link of its own: Settings is a button in your picture's menu (release 200)", JSON.stringify(buttonsRendered));
 /* Your picture's menu (release 200): the sections (shown only where the
    phone's bar is not), what has arrived, You's groups Progress, People
-   and Gear, Everything in You and, with accounts, Account, each row its
-   icon and its label (release 367). */
+   and Gear and, with accounts, Account, each row its icon and its label
+   (release 367). Everything in You is the card's picture (release 381). */
 const youSec = nav.sectionPages.find((s) => s.id === "you");
 const phoneExpected = [
   ...nav.barSections.map((s) => [s.label, s.page.href]),
   /* The Field Post, with accounts (release 227). */
   ...youSec.page.panel.news.map((i) => [curly(i.label), i.href]),
   ...youSec.page.panel.blocks.flatMap((b) => b.items).map((i) => [curly(i.label), i.href]),
-  [youSec.page.panel.last.label, youSec.page.panel.last.href],
-  /* Account, beside it for someone signed in (release 367). Sign in is
+  /* Account, for someone signed in (release 367). Sign in is
      no row any more: it stands in the card, in the name's place. */
   ...(youSec.page.panel.account ? [[youSec.page.panel.account.label, youSec.page.panel.account.href]] : []),
 ];
 const phoneRendered = await page.$$eval("#picture-menu a.pm-row", (els) => els.map((a) => [a.querySelector(".pm-row__label").textContent.trim(), a.getAttribute("href")]));
-chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), `E. and in your picture's menu: the section pages, what has arrived, You's groups, Everything in You${site.accounts.enabled ? " and Account" : ""}`, `${phoneRendered.length} of ${phoneExpected.length}: ${JSON.stringify(phoneRendered)}`);
+chk(JSON.stringify(phoneRendered) === JSON.stringify(phoneExpected), `E. and in your picture's menu: the section pages, what has arrived, You's groups${site.accounts.enabled ? " and Account" : ""}`, `${phoneRendered.length} of ${phoneExpected.length}: ${JSON.stringify(phoneRendered)}`);
 const phoneWords = await page.$$eval("#picture-menu .pm-row", (els) => els.filter((r) => r.textContent.replace(/\s+/g, " ").trim() !== r.querySelector(".pm-row__label").textContent.trim()).map((r) => r.textContent.trim()));
 chk(phoneWords.length === 0, "A. a row of your picture's menu holds no words but its label", phoneWords.join(" | "));
 
@@ -249,10 +248,10 @@ await phone.waitForFunction(() => typeof window.openPictureMenu === "function", 
 await phone.click("#section-button-you");
 await phone.waitForTimeout(400);
 const rows = await phone.$$eval("#picture-menu .pm-row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
-/* You's groups, Everything in You and Sign in (accounts). */
+/* You's groups; Everything in You is the card's picture (release 381). */
 /* Signed out, the rows that need an account are not offered (release 367). */
 const youShown = [...nav.youSection.page.panel.news, ...nav.youSection.page.panel.blocks.flatMap((b) => b.items)].filter((i) => !i.signedIn);
-chk(rows.length === youShown.length + 1 && rows.every((h) => h >= 48), "D. every row of your picture's menu is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
+chk(rows.length === youShown.length && rows.every((h) => h >= 48), "D. every row of your picture's menu is at least 48 px tall at 375 px", `${rows.length} rows, smallest ${Math.min(...rows)}`);
 await phone.close();
 
 const land = await browser.newPage({ viewport: { width: 568, height: 320 }, serviceWorkers: "block", hasTouch: true, isMobile: true });

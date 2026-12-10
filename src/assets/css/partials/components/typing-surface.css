@@ -92,9 +92,22 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      idiom / poem / lesson-literal) where the user wants the full text
      visible at once — the engine adds .tt-text--full to opt out. */
   height:calc(var(--text-lh, 1.55) * 3em);
-  overflow:hidden;
+  /* Clipped above and below only. A cursor centred on the gap before a
+     letter (I-beam, double bar, bracket, glow) reaches up to .2em left of
+     the first letter, which stands on the box's edge; a sideways clip cut
+     it in half before the first key (the owner's report of December 10,
+     2026). So the sides stay open (html and body clip the page's own
+     sides), the fade's mask is not clipped to the box (no-clip) and is
+     tiled along the line only (repeat-x), which hides the lines above
+     and below just as the clip does. flow-root keeps the block
+     formatting context overflow:hidden used to give, so a paragraph's
+     margin stays inside. */
+  display:flow-root;
+  overflow-x:visible;overflow-y:clip;
   mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
+  mask-clip:no-clip;-webkit-mask-clip:no-clip;
+  mask-repeat:repeat-x;-webkit-mask-repeat:repeat-x;
 }
 .tt-text--full{
   height:auto !important;max-height:none !important;

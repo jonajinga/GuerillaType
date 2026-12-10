@@ -337,13 +337,13 @@ for (const w of WIDTHS) {
       got.heights[id.replace("section-panel-", "")] = Math.round(await page.$eval("#" + id, (el) => el.getBoundingClientRect().height));
       await page.keyboard.press("Escape");
     }
-    /* Your picture's menu (release 200): its groups' links and its last
-       row, read as a panel's are, under You's id; and its two window
-       buttons, Settings and Sound. */
+    /* Your picture's menu (release 200): its groups' links, read as a
+       panel's are, under You's id; and its two window buttons, Settings
+       and Sound. Everything in You is the card's picture (release 381). */
     await page.click("#section-button-you");
     await page.waitForTimeout(300);
     /* The Field Post's row over the groups, with accounts (release 227). */
-    const PM = "#picture-menu :is(.pm-post a[href], .pm-groups a[href], .pm-foot a.pm-row--last)";
+    const PM = "#picture-menu :is(.pm-post a[href], .pm-groups a[href])";
     got.menu.push(...await page.$$eval(PM, (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => a.getAttribute("href"))));
     got.panels = got.panels || {};
     got.panels.you = await page.$$eval(PM, (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => {
@@ -1111,8 +1111,9 @@ const panelWant = (s) => {
   const pn = s.page.panel;
   /* You's menu (release 367): what has arrived over its groups, the
      Field Post (release 227) and Dispatches, read as a signed-out
-     visitor, who is not offered the rows that need an account. */
-  return pn.blocks ? [...(pn.news || []), ...pn.blocks.flatMap((b) => b.items), pn.last].filter((i) => !i.signedIn).map((i) => i.href)
+     visitor, who is not offered the rows that need an account. Since
+     release 381 its last row is the card's picture, read with the card. */
+  return pn.blocks ? [...(pn.news || []), ...pn.blocks.flatMap((b) => b.items), ...(s.id === "you" ? [] : [pn.last])].filter((i) => !i.signedIn).map((i) => i.href)
     : [...(pn.lead ? [...pn.lead.items, ...(pn.lead.under ? [pn.lead.under] : [])] : []), ...pn.groups.flatMap((g) => g.items)].map((i) => i.href);
 };
 const PANEL_WANT = Object.fromEntries(nav.sectionPages.map((s) => [s.id, panelWant(s)]));
@@ -1227,25 +1228,26 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      them (signed out, one Sign in row for the account's), Settings among
      them; then the footer's links. */
   /* Release 200: your picture's menu on a phone holds You's picture-menu
-     groups and Everything in You, and, signed out with accounts, Sign in;
+     groups, and, signed out with accounts, Sign in;
      the footer keeps its own links. */
   const youP = nav.sectionPages.find((s) => s.id === "you").page;
   /* Release 367 (plans/menu-overhaul.md): what has arrived (the Field
-     Post and Dispatches), the groups, and Everything in You, less the
+     Post and Dispatches) and the groups, less the
      rows that need an account, which a signed-out visitor is not
      offered; Sign in is in the card, in the name's place. */
   const offered = (i) => !i.signedIn;
-  const menuWant = [...youP.panel.news.filter(offered).map((i) => i.href), ...youP.panel.blocks.flatMap((b) => b.items.filter(offered).map((i) => i.href)), youP.panel.last.href];
-  /* In both builds since release 367 the card's picture opens Your
-     picture, before all of them (the owner, November 29, 2026), then,
+  const menuWant = [...youP.panel.news.filter(offered).map((i) => i.href), ...youP.panel.blocks.flatMap((b) => b.items.filter(offered).map((i) => i.href))];
+  /* In both builds since release 367 the card's picture comes before
+     all of them, and opens Everything in You (the owner, December 10,
+     2026; Your picture from November 29), then,
      signed out with accounts, Sign in, and its coin the Pay book
      (release 349; the owner, December 8, 2026). Its logbook, which opens
      the Service book, shows only once there are service points. */
-  const cardLink = ["/you/picture/", ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : []), "/you/pay/"];
+  const cardLink = ["/menu/you/", ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : []), "/you/pay/"];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);
-  chk(JSON.stringify(bar.menu) === JSON.stringify([...cardLink, ...menuWant]), "H. with the bar, your picture's menu holds You's groups and Everything in You, and no section", bar.menu.join(" "));
+  chk(JSON.stringify(bar.menu) === JSON.stringify([...cardLink, ...menuWant]), "H. with the bar, your picture's menu holds the card, whose picture opens Everything in You, and You's groups, and no section", bar.menu.join(" "));
   chk(side.tabs.length === 0 && JSON.stringify(side.menu) === JSON.stringify([...cardLink, ...secHrefs, ...menuWant]), "H. without the bar (740x360), your picture's menu lists the section pages first", side.menu.join(" "));
 
   /* What a phone reaches: its first presses, then a link on a page one
