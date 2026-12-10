@@ -1283,7 +1283,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
 }
 
 /* ------------------------------------------------------------ K */
-/* One name, one way back (release 374; plans/menu-overhaul.md, section
+/* One name, one way back (release 373; plans/menu-overhaul.md, section
    10). Every page a section's data links to (not a mode of the typing
    test, not a part of a page) shows, above its title, a link back to
    its section's page, named for the section; and its title is the
@@ -1296,7 +1296,7 @@ console.log("\n## K. One name, one way back");
      is the place itself. */
   const OWN_PARENT = {
     "/": "the typing test: the mark and the bar lead everywhere",
-    "/games/": "Play's own list; the Play tab opens it once Play's page is merged into it (release 375)",
+    "/games/": "Play's own list; the Play tab opens it once Play's page is merged into it (release 374)",
     "/stats/": "its way back goes to its own summary",
     "/settings/": "Settings opens over the page, and its list is its own way back",
     "/you/progress-link/": "a report of Stats: back to Stats",
