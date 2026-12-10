@@ -1,0 +1,120 @@
+diff --git a/src/_includes/partials/nav/header.njk b/src/_includes/partials/nav/header.njk
+index a858a0e16..44b770c33 100644
+--- a/src/_includes/partials/nav/header.njk
++++ b/src/_includes/partials/nav/header.njk
+@@ -35,6 +35,7 @@
+     browser for the practice addresses whose query decides
+     (assets/js/nav-current.js). -#}
+ {%- set here = navigation.sectionOf(page.url) -%}
++{%- import "partials/nav/mp.njk" as mp with context -%}
+ {#- A section's panel. Since the owner's decision of 22 November 2026
+     ("navigation the Apple way", the design board in plans/boards.md),
+     a section of the header's row opens a panel as wide as the window,
+@@ -64,6 +65,7 @@
+           {%- set lead = pn.lead -%}
+           <div class="section-panel section-panel--{{ pn.groups.length if pn.groups else 1 }}{% if pn.blocks %} section-panel--cols{% endif %} section-panel--wide" id="section-panel-{{ s.id }}" data-section-panel hidden>
+             <div class="section-panel__inner">
++            {{ mp.menu(s.id, "panel", url) }}
+             {#- Release 188 (the owner, November 28, 2026: quieter menus): a
+                 section of the row shows its two large places, a short list
+                 of rows, and a last row to its page, which lists every link.
+@@ -116,6 +118,7 @@
+             </div>
+           </div>
+ {%- endmacro -%}
++<script>try{var q=new URLSearchParams(location.search),n=q.get("nav")||sessionStorage.getItem("gt-nav"),m=q.get("menu")||sessionStorage.getItem("gt-menu");if(n){document.documentElement.dataset.nav=n;sessionStorage.setItem("gt-nav",n)}if(m){document.documentElement.dataset.menu=m;sessionStorage.setItem("gt-menu",m)}}catch(e){}</script>
+ <header class="site-header" id="site-header">
+   {#- data-test-page: as on the slot below, and here too, since the mark
+       and the name are drawn before the parser reaches the slot. -#}
+@@ -176,7 +179,7 @@
+           page, so Search stays the first thing in your picture's menu.
+           A press opens the site search (layouts/base.njk,
+           [data-search-open]), as "/" does. -#}
+-      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}</button>
++      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}<span class="header-search__label">Search</span><kbd class="header-search__key" aria-hidden="true">/</kbd></button>
+       <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
+               aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
+               {% if here == "you" %}aria-current="true"{% endif %}>
+diff --git a/src/_includes/partials/nav/picture-menu.njk b/src/_includes/partials/nav/picture-menu.njk
+index b5bba6d46..be1a93f4c 100644
+--- a/src/_includes/partials/nav/picture-menu.njk
++++ b/src/_includes/partials/nav/picture-menu.njk
+@@ -114,6 +114,20 @@
+     {%- endfor %}
+   </ul>
+ 
++  {%- for d in ["min", "med", "max", "v2"] %}
++  <div class="pm-groups pm-groups--design" data-d="{{ d }}" data-groups="{{ menuDesigns.you[d].length }}">
++    {%- for g in menuDesigns.you[d] %}
++    <section class="pm-group{% if not g.label %} pm-group--plain{% endif %}">
++      {%- if g.label %}<h2 class="pm-group__title">{{ g.label }}</h2>{% endif %}
++      <ul class="pm-rows">
++        {%- for i in g.items %}{% if not i[3] or site.accounts.enabled %}
++        <li{% if i[4] %} data-signed-in-only{% endif %}><a class="pm-row" href="{{ i[1] }}">{% inlineSvg i[2] %}<span class="pm-row__label">{{ i[0] }}</span></a></li>
++        {%- endif %}{% endfor %}
++      </ul>
++    </section>
++    {%- endfor %}
++  </div>
++  {%- endfor %}
+   <div class="pm-groups pm-groups--{{ pm.blocks.length }}">
+     {%- for g in pm.blocks %}
+     <section class="pm-group pm-group--{{ g.id }}" aria-labelledby="pm-group-{{ g.id }}">
+diff --git a/src/_includes/partials/nav/tab-bar.njk b/src/_includes/partials/nav/tab-bar.njk
+index 078f0f695..8bd07eb35 100644
+--- a/src/_includes/partials/nav/tab-bar.njk
++++ b/src/_includes/partials/nav/tab-bar.njk
+@@ -36,4 +36,11 @@
+     <span class="tab-bar__label">{{ s.label }}</span>
+   </a>
+   {%- endfor %}
++  <button type="button" class="tab-bar__tab tab-bar__you" data-tab="you" aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-tab
++          {% if here == "you" %}aria-current="true"{% endif %}>
++    <span class="tab-bar__icon"><span class="you-icon">{% inlineSvg "circle-user" %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
++      {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}</span>
++    <span class="tab-bar__label">You</span>
++  </button>
+ </nav>
++<script>document.querySelector("[data-you-tab]").addEventListener("click",function(){document.getElementById("section-button-you").click()})</script>
+diff --git a/src/games.njk b/src/games.njk
+index 616d7f0a4..7ba555d85 100644
+--- a/src/games.njk
++++ b/src/games.njk
+@@ -40,20 +40,14 @@ pageSlug: games
+   <div class="glist ap-rows games-page__more">
+     <div class="glist__rows">
+       <a class="glist__row" href="/you/missions/"><span class="glist__label">Missions</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
++      {%- if site.accounts.enabled %}
++      <a class="glist__row" href="/menu/compete/" data-scratch-compete><span class="glist__label">Compete</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a>
++      {%- endif %}
+     </div>
+   </div>
+-  {%- if feat %}
+-  <section class="game-item game-feature" data-game-id="{{ feat.id }}" data-game-url="{{ feat.url }}" aria-labelledby="game-title-{{ feat.id }}">
+-    <p class="game-feature__kicker">The newest game</p>
+-    <h2 class="game-feature__title" id="game-title-{{ feat.id }}" data-tip="{{ feat.hook }}" data-tip-quiet>{{ feat.title }}</h2>
+-    <p class="game-feature__best" data-game-top="{{ feat.id }}" hidden></p>
+-    {%- if site.accounts.enabled %}<p class="game-item__place" data-game-place="{{ feat.id }}" hidden></p>{% endif %}
+-    <a class="game-feature__play" href="{{ feat.url }}" aria-label="Play {{ feat.title }}" data-tip="{{ feat.hook }}">Play</a>
+-    {{ modes(feat) }}
+-  </section>
+-  {%- endif %}
++  {#- Scratch (the owner, December 10, 2026: no large Ciphers card anywhere): the newest game is a tile like the rest, first in the grid. -#}
+   <div class="game-grid">
+-    {%- for g in games %}{% if not g.newest %}
++    {%- for g in games | sort(true, false, "newest") %}{% if true %}
+     <section class="game-item game-tile" data-game-id="{{ g.id }}" data-game-url="{{ g.url }}" aria-labelledby="game-title-{{ g.id }}">
+       <h2 class="game-tile__title"><a href="{{ g.url }}" id="game-title-{{ g.id }}" data-tip="{{ g.hook }}">{{ g.title }}</a></h2>
+       <p class="game-tile__best" data-game-top="{{ g.id }}" hidden></p>
+diff --git a/src/menu.njk b/src/menu.njk
+index 6cdacd1c1..24b004404 100644
+--- a/src/menu.njk
++++ b/src/menu.njk
+@@ -73,6 +73,7 @@ eleventyComputed:
+   {% endminscript %}</script>
+   <script type="module" src="/assets/js/pages/library-continue.js?v={{ cssVersion }}"></script>
+   {%- endif %}
++  {%- if section.id != "you" %}{% import "partials/nav/mp.njk" as mp with context %}{{ mp.menu(section.id, "page", page.url) }}{% endif %}
+   {%- if p.lead %}
+   <div class="places">
+     <section class="places__lead" id="{{ p.lead.id }}" aria-labelledby="section-group-{{ p.lead.id }}">

@@ -1,0 +1,241 @@
+<title>Compete and Menus Board</title>
+<meta name="claude:search" content="A design board for a typing site. It shows the menus redrawn at medium density with quick choices and Compete brought forward, the Games page without a large featured card, an evaluation of the ranked runs and leaderboards pages as they are, and a redesign of both, with real screenshots on a wide screen and a phone.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* Layout: one reading column; lists and reasons side by side; screenshot strips scroll sideways. */
+:root{--paper:#FFFFFF;--panel:#F4F4F3;--inset:#EBEBE9;--ink:#111111;--soft:#3A3A3F;--rule:#C9C9C6;--mark:#111111;--on-mark:#FFFFFF;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#121212;--panel:#1C1C1D;--inset:#262627;--ink:#F2F2F0;--soft:#C4C4C8;--rule:#3A3A3D;--mark:#F2F2F0;--on-mark:#121212;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#121212;--panel:#1C1C1D;--inset:#262627;--ink:#F2F2F0;--soft:#C4C4C8;--rule:#3A3A3D;--mark:#F2F2F0;--on-mark:#121212;color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.55}
+.wrap{max-width:70rem;margin:0 auto;padding-block:2.5rem 5rem;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));display:flex;flex-direction:column;gap:3.5rem}
+h1{font-size:clamp(1.9rem,4.5vw,2.75rem);line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:1.75rem;line-height:1.15;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h3{font-size:1.0625rem;margin:0 0 .5rem}
+h4{font-size:.8125rem;font-weight:600;color:var(--soft);margin:1.5rem 0 .5rem}
+p,ul,ol{margin:0 0 .75rem;max-width:66ch}ul,ol{padding-left:1.15rem}li{margin-bottom:.35rem}
+.lede{font-size:1.125rem;color:var(--soft);max-width:62ch;margin-top:.9rem}
+.eyebrow{font-family:var(--mono);font-size:.8125rem;color:var(--soft);margin:0 0 .35rem}
+.idea{font-size:1.0625rem;max-width:64ch;margin-top:.5rem}
+.note{color:var(--soft);font-size:.9375rem}
+.rec{background:var(--mark);color:var(--on-mark);border-radius:14px;padding:1.5rem clamp(1rem,3vw,2rem)}
+.rec h2{font-size:1.375rem}.rec p,.rec ul{max-width:72ch;margin:.6rem 0 0}.rec .eyebrow{color:inherit;opacity:.75}
+.block{border-top:2px solid var(--ink);padding-top:1.5rem;min-width:0}
+.part{font-family:var(--mono);font-size:.8125rem;letter-spacing:.06em;text-transform:uppercase;color:var(--soft);margin:0 0 -2.5rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem 2.5rem;margin-top:1.25rem}.cols>div{min-width:0}
+.card{background:var(--panel);border-radius:12px;padding:1rem 1.1rem}
+.contents{list-style:none;padding:0;margin:0;font-size:.9375rem}.contents li{margin-bottom:.45rem}.contents ul{list-style:none;padding-left:.9rem;margin:.3rem 0 0;font-family:var(--mono);font-size:.8125rem}
+.strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x proximity;align-items:flex-start}
+.strip:focus-visible,a:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+figure{margin:0;flex:none;scroll-snap-align:start}
+figure img{display:block;height:auto;border:1px solid var(--rule);border-radius:10px;background:var(--panel)}
+.ph img{width:234px}.dk img{width:min(760px,84vw)}
+figcaption{font-size:.8125rem;color:var(--soft);margin-top:.4rem;max-width:234px}.dk figcaption{max-width:none}
+.tw{overflow-x:auto}table{border-collapse:collapse;font-size:.9375rem;min-width:34rem}
+th,td{text-align:left;padding:.5rem 1rem .5rem 0;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-size:.8125rem;color:var(--soft);font-weight:600}tbody th{font-weight:500}
+.toc{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;margin:1.25rem 0 0;list-style:none}
+.toc a{display:inline-block;padding:.45rem .8rem;border-radius:999px;background:var(--panel);color:var(--ink);text-decoration:none;font-size:.9375rem}
+.toc a:hover{background:var(--inset)}
+a{color:var(--ink)}
+.q{border-left:3px solid var(--ink);padding-left:1rem;margin-bottom:1.25rem}.q h3{margin-top:0}
+.find{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:.75rem;margin-top:1rem}
+.find>div{background:var(--panel);border-radius:12px;padding:.9rem 1rem;min-width:0}.find h3{font-size:1rem;margin-bottom:.3rem}.find p{font-size:.9375rem;margin:0}
+</style>
+<div class="wrap">
+<header>
+  <p class="eyebrow">GuerillaType design board, December 10, 2026</p>
+  <h1>Compete brought forward, the menus' second pass, and the ranked pages redrawn</h1>
+  <p class="lede">You chose medium, and asked for six things: order by expected use, References in place of Look up, Compete and the leaderboards made prominent, 911 dispatcher moved out of the prominent modes, quick choices in the menus, and a full evaluation and redesign of the ranked runs and leaderboards pages. You added that Compete may hold the games last, that a visitor without an account should be steered to join, and that no large Ciphers card should stand anywhere. All of it is drawn here. Nothing is on the live site.</p>
+  <ul class="toc"><li><a href="#bar">The bar and header</a></li><li><a href="#m-practice">Practice</a></li><li><a href="#m-compete">Compete</a></li><li><a href="#m-library">Library</a></li><li><a href="#m-learn">Learn</a></li><li><a href="#games">Games</a></li><li><a href="#eval">Evaluation</a></li><li><a href="#ranked">Ranked runs</a></li><li><a href="#boards">Leaderboards</a></li><li><a href="#words">One set of words</a></li><li><a href="#questions">Questions</a></li></ul>
+</header>
+
+<section class="rec" aria-labelledby="rec-h">
+  <p class="eyebrow">In short</p>
+  <h2 id="rec-h">What I recommend you approve</h2>
+  <ul>
+    <li>Compete takes the second place in the header and on the phone's bar, where Play stood. The games become Compete's last group.</li>
+    <li>Each menu opens with quick choices or one first step, then three small groups ordered by expected use.</li>
+    <li>Ranked runs becomes a page that starts any ranked run in one press and shows where you stand.</li>
+    <li>Leaderboards shows its board chooser in the open, one period control, a podium, your place with one button, and one table for every kind of board.</li>
+    <li>Someone signed out sees the same pages, with one plain action: Sign in to get ranked. Every test and game stays open without an account.</li>
+  </ul>
+</section>
+
+<p class="part">Part one · the menus</p>
+
+<section class="block" id="bar">
+  <p class="eyebrow">The frame around every menu</p><h2>The bar and the header</h2>
+  <p class="idea">Compete moves to second place. On a phone the bar reads Practice, Compete, Library, Learn, You. On a wide screen the header reads Practice, Compete, Library, Learn. Play is no longer a section of its own; its games are the last group of Compete, and Games keeps its page.</p>
+  <p>The build without accounts has no ranking and no sign-in, so there the same place keeps the name Play and holds the games alone. That keeps every word true in both builds. The live site runs with accounts, so every visitor sees Compete.</p>
+  <h4>The five tabs</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="The bar"><figure class="ph"><a href="compete-menus/menu-compete-390-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-390-on-in-light.jpg" alt="With accounts, signed in"></a><figcaption>With accounts, signed in</figcaption></figure><figure class="ph"><a href="compete-menus/menu-compete-390-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-390-on-out-light.jpg" alt="With accounts, signed out"></a><figcaption>With accounts, signed out</figcaption></figure><figure class="ph"><a href="compete-menus/menu-play-390-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-play-390-off-out-light.jpg" alt="Without accounts: Play in the same place"></a><figcaption>Without accounts: Play in the same place</figcaption></figure><figure class="ph"><a href="compete-menus/menu-you-390-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-you-390-on-in-light.jpg" alt="Your menu, opened from the bar"></a><figcaption>Your menu, opened from the bar</figcaption></figure></div>
+</section>
+
+
+<section class="block" id="m-practice">
+  <p class="eyebrow">Menu</p><h2>Practice</h2>
+  <p class="idea">The menu opens on a starter: three rows of quick choices that begin a test in one press. Under it, one link to Every mode.</p>
+  <div class="cols"><div class="card"><h3>What it holds</h3><ul class="contents"><li><b>Start a test:</b><ul><li>Time: 15 · 30 · 60 · 120 · Custom</li><li>Words: 10 · 25 · 50 · 100 · Custom</li><li>Quote: Short · Medium · Long · Today's</li></ul></li><li><b>Ways to type:</b> Your texts, Endurance, Dictation, Dialogue</li><li><b>Numbers:</b> Number pad, Mental math, Numbers and dates</li><li><b>Quizzes:</b> Spelling bee, Capitals, Word chain, Fill in the blank</li><li><b>Last row:</b> Every mode</li></ul></div><div><h3>Why this order</h3><p>By my estimate a timed test is what most visitors come for, then a test by words, then a quote, so those are the three rows, each with the lengths the typing page already offers. Your texts comes next because a person who has added their own text returns to it. Endurance and Dictation are chosen on purpose and less often. Numbers serve a narrower need, and quizzes are an occasional diversion, so they stand last.</p><p><b>911 dispatcher</b> is no longer in the menu. It is reached through Every mode, with the endless runs, Morse code and the other rarer modes.</p><p class="note">Custom opens the typing page on that mode with its length field ready; that small behavior would be part of the build.</p></div></div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Practice, wide"><figure class="dk"><a href="compete-menus/menu-practice-1440-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-1440-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="dk"><a href="compete-menus/menu-practice-1440-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-1440-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="dk"><a href="compete-menus/menu-practice-1440-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-1440-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure><figure class="dk"><a href="compete-menus/menu-practice-1440-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-1440-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Practice, phone"><figure class="ph"><a href="compete-menus/menu-practice-390-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-390-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="ph tall"><a href="compete-menus/menu-practice-390-on-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-390-on-in-light-full.jpg" alt="The whole page"></a><figcaption>The whole page</figcaption></figure><figure class="ph"><a href="compete-menus/menu-practice-390-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-390-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="ph"><a href="compete-menus/menu-practice-390-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-390-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure><figure class="ph"><a href="compete-menus/menu-practice-390-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-practice-390-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+</section>
+
+<section class="block" id="m-compete">
+  <p class="eyebrow">Menu</p><h2>Compete</h2>
+  <p class="idea">Ranked runs lead, with quick choices that start a ranked run in one press. The leaderboards are the first group, with the most typed boards named. Head to head follows, and the games stand last.</p>
+  <div class="cols"><div class="card"><h3>What it holds</h3><ul class="contents"><li><b>Ranked runs:</b><ul><li>Today: Daily 50 words · Weekly challenge</li><li>Time: 15 · 30 · 60 · 120</li><li>Words: 10 · 25 · 50 · 100</li></ul></li><li><b>Leaderboards:</b> 60 seconds, 15 seconds, Daily 50 words, All leaderboards</li><li><b>Head to head:</b> Open duels, Weekly leagues, Weekly hour, Your rival</li><li><b>Games:</b> Missions, Catch the Word, Typing Race, All games</li><li><b>Last row:</b> All of Compete</li></ul></div><div><h3>Why this order</h3><p>A ranked run is the act that puts a person on a board, so it comes first and takes one press. Looking at a board is the next most common wish, so Leaderboards is the first group and names the 60-second, 15-second and Daily boards outright. Duels, leagues, the weekly hour and your rival are for people already competing. The games are play, not ranking, so they close the menu, as you allowed.</p><p><b>Signed out,</b> one button stands above the choices: Sign in to get ranked. It is the only invitation in the menu, and nothing is locked: a ranked choice pressed without an account offers the same test as an ordinary one, beside the way to sign in, as it does today.</p></div></div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Compete, wide"><figure class="dk"><a href="compete-menus/menu-compete-1440-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-1440-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="dk"><a href="compete-menus/menu-compete-1440-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-1440-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="dk"><a href="compete-menus/menu-compete-1440-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-1440-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Compete, phone"><figure class="ph"><a href="compete-menus/menu-compete-390-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-390-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="ph tall"><a href="compete-menus/menu-compete-390-on-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-390-on-in-light-full.jpg" alt="The whole page"></a><figcaption>The whole page</figcaption></figure><figure class="ph"><a href="compete-menus/menu-compete-390-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-390-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="ph"><a href="compete-menus/menu-compete-390-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-compete-390-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<section class="block" id="m-library">
+  <p class="eyebrow">Menu</p><h2>Library</h2>
+  <p class="idea">Today's picks lead; in the build your open book would take that place when you have one. Then three groups: Long reads, Short reads and References.</p>
+  <div class="cols"><div class="card"><h3>What it holds</h3><ul class="contents"><li><b>First step:</b> Today's picks</li><li><b>Long reads:</b> Books, Short stories, Speeches, Plays</li><li><b>Short reads:</b> Quotes, Poetry, Idioms, Fables and parables</li><li><b>References:</b> Dictionary, Word lists, 1911 encyclopedia, Facts</li><li><b>Last row:</b> All of the Library</li></ul></div><div><h3>Why this order</h3><p>Typing a book is the Library's main draw, by my estimate, so Long reads comes first with Books at its head. Short reads follows with Quotes first. References, the name you asked for in place of Look up, holds the Dictionary, Word lists, the 1911 encyclopedia and Facts. Everything else, from Songs to Recipes, is one press further, under All of the Library.</p></div></div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Library, wide"><figure class="dk"><a href="compete-menus/menu-library-1440-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-1440-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="dk"><a href="compete-menus/menu-library-1440-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-1440-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="dk"><a href="compete-menus/menu-library-1440-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-1440-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure><figure class="dk"><a href="compete-menus/menu-library-1440-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-1440-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Library, phone"><figure class="ph"><a href="compete-menus/menu-library-390-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-390-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="ph tall"><a href="compete-menus/menu-library-390-on-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-390-on-in-light-full.jpg" alt="The whole page"></a><figcaption>The whole page</figcaption></figure><figure class="ph"><a href="compete-menus/menu-library-390-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-390-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="ph"><a href="compete-menus/menu-library-390-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-390-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure><figure class="ph"><a href="compete-menus/menu-library-390-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-library-390-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+</section>
+
+<section class="block" id="m-learn">
+  <p class="eyebrow">Menu</p><h2>Learn</h2>
+  <p class="idea">Your next lesson leads. Drills and Challenges are quick choices, since each is a short named run. Lessons and Weak spots are the two groups.</p>
+  <div class="cols"><div class="card"><h3>What it holds</h3><ul class="contents"><li><b>First step:</b> Start lessons</li><li><b>Quick choices:</b><ul><li>Drills: Home · Top · Bottom · All</li><li>Challenges: Sprint · Accuracy · Stamina · All</li></ul></li><li><b>Lessons:</b> All lessons, Training</li><li><b>Weak spots:</b> Adaptive practice, Letter practice</li><li><b>Last row:</b> All of Learn</li></ul></div><div><h3>Why this order</h3><p>A learner's first wish is the next lesson, so it is the first step, and the build would name it. Drills are used more than challenges by a beginner, so they are the first row of choices. Weak spots, which is Adaptive practice and Letter practice, serves someone further along.</p></div></div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Learn, wide"><figure class="dk"><a href="compete-menus/menu-learn-1440-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-1440-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="dk"><a href="compete-menus/menu-learn-1440-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-1440-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="dk"><a href="compete-menus/menu-learn-1440-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-1440-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure><figure class="dk"><a href="compete-menus/menu-learn-1440-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-1440-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Learn, phone"><figure class="ph"><a href="compete-menus/menu-learn-390-on-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-390-on-in-light.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="ph tall"><a href="compete-menus/menu-learn-390-on-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-390-on-in-light-full.jpg" alt="The whole page"></a><figcaption>The whole page</figcaption></figure><figure class="ph"><a href="compete-menus/menu-learn-390-on-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-390-on-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="ph"><a href="compete-menus/menu-learn-390-on-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-390-on-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure><figure class="ph"><a href="compete-menus/menu-learn-390-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-learn-390-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+</section>
+
+<section class="block" id="m-play">
+  <p class="eyebrow">Menu</p><h2>Play, in the build without accounts</h2>
+  <p class="idea">Where there are no accounts, Compete's place holds the games alone: Missions first, then the eight games in two groups.</p>
+  <div class="cols"><div class="card"><h3>What it holds</h3><ul class="contents"><li><b>First step:</b> Missions</li><li><b>Arcade:</b> Catch the Word, Star Shooter, Skyline Guard, Punctuation Storm</li><li><b>Race and puzzle:</b> Typing Race, Boss Battle, Typing Golf, Ciphers</li><li><b>Last row:</b> All games</li></ul></div><div><h3>Why this order</h3><p>Missions give a reason to play today, so they lead. The games are grouped by kind, arcade games first, since they are the quickest to begin.</p></div></div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Play, in the build without accounts, wide"><figure class="dk"><a href="compete-menus/menu-play-1440-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-play-1440-off-out-light.jpg" alt="Without accounts"></a><figcaption>Without accounts</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Play, in the build without accounts, phone"><figure class="ph"><a href="compete-menus/menu-play-390-off-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/menu-play-390-off-out-light.jpg" alt="Without accounts: the Games page"></a><figcaption>Without accounts: the Games page</figcaption></figure></div>
+</section>
+
+<section class="block" id="games">
+  <p class="eyebrow">The Games page</p><h2>No large card for any game</h2>
+  <p class="idea">The newest game stood alone in a large black card above the others. Here it is an ordinary entry in the grid, the same size as the rest. With accounts, a Compete row sits under Missions.</p>
+  <div class="strip" tabindex="0" role="group" aria-label="Games"><figure class="dk"><a href="compete-menus/games-1440-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/games-1440-light.jpg" alt="Wide"></a><figcaption>Wide</figcaption></figure><figure class="ph tall"><a href="compete-menus/games-390-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/games-390-light.jpg" alt="Phone, the whole page"></a><figcaption>Phone, the whole page</figcaption></figure><figure class="ph"><a href="compete-menus/games-390-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/games-390-dark.jpg" alt="Phone, dark"></a><figcaption>Phone, dark</figcaption></figure></div>
+</section>
+
+<p class="part">Part two · ranked runs and the leaderboards</p>
+
+<section class="block" id="eval">
+  <p class="eyebrow">Evaluation</p><h2>The pages as they are</h2>
+  <p class="idea">I read every competitive page and its code: Ranked runs, Leaderboards, Game boards, Endless boards, the Service board, Rating, Weekly leagues, Most improved, Weekly hour, Open duels and Your rival. The machinery is strong. The pages around it are uneven.</p>
+  <h3 style="margin-top:1.25rem">What is strong, and stays</h3>
+  <ul>
+    <li>A run posts itself to its board, with nothing to press.</li>
+    <li>The server replays every run before it counts, and a visitor can watch any run on a board or race it.</li>
+    <li>599 ranked boards in 41 languages, with a board for each of 1,671 quotes, 24 game boards and 24 endless boards.</li>
+    <li>A board folds around your place, so you always see who is just ahead.</li>
+  </ul>
+  <h3 style="margin-top:1.25rem">What is weak</h3>
+  <div class="find">
+    <div><h3>The board is below the fold</h3><p>On a phone, the first screen of Leaderboards shows your place, your boards, the board's name and its controls, and not one row of the board.</p></div>
+    <div><h3>Choosing a board is hidden</h3><p>Another board is four or five presses away: Change board, then up to three pop-ups in a sheet.</p></div>
+    <div><h3>Eleven ways to say start</h3><p>Get ranked, Try for 11th, Try again, Play, Play on QWERTY, Type, Take 1st place, Start a ranked run, Type the hour's text, Next run, Sign in to play.</p></div>
+    <div><h3>Three start buttons at once</h3><p>On Leaderboards: one in Your place, Play at the foot, and Try again on your own row.</p></div>
+    <div><h3>The period is offered twice</h3><p>As tabs over the table, and again as Window inside More filters, where This month appears only there.</p></div>
+    <div><h3>Ranked runs is a bare list</h3><p>Seven rows in a narrow column. On a wide screen most of the page is empty, and nothing shows a board or another typist.</p></div>
+    <div><h3>Every board looks different</h3><p>The main boards and Service use a table; Games, Endless, Rating, Most improved and Leagues use plain lists. The period is tabs on one, a pop-up on another, a segmented control on a third.</p></div>
+    <div><h3>One thing, several names</h3><p>Daily and Daily 50 words; Weekly and Weekly challenge; Year and Text of the year; Filters and More filters. Rating shows a tier's name, and the tiers share their names with the leagues.</p></div>
+    <div><h3>Signed out, the way in is faint</h3><p>On Ranked runs no row says Sign in in words you can see, and sign-in leads to two different pages depending on where you press.</p></div>
+    <div><h3>Pages off the map</h3><p>The Service board is not in Compete and has no way back. Game boards go back to Leaderboards; Endless boards go back to Compete.</p></div>
+  </div>
+  <h4>Today, with sample rows</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Today's pages"><figure class="dk"><a href="compete-menus/ranked-1440-light.png" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/ranked-1440-light.png" alt="Ranked runs, wide"></a><figcaption>Ranked runs, wide</figcaption></figure><figure class="ph"><a href="compete-menus/ranked-390-light.png" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/ranked-390-light.png" alt="Ranked runs, phone"></a><figcaption>Ranked runs, phone</figcaption></figure><figure class="dk"><a href="compete-menus/leaderboards-1440-dark.png" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/leaderboards-1440-dark.png" alt="Leaderboards, wide"></a><figcaption>Leaderboards, wide</figcaption></figure><figure class="ph"><a href="compete-menus/leaderboards-390-dark.png" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/leaderboards-390-dark.png" alt="Leaderboards, phone: no board row in the first screen"></a><figcaption>Leaderboards, phone: no board row in the first screen</figcaption></figure></div>
+</section>
+
+<section class="block" id="ranked">
+  <p class="eyebrow">Redesign</p><h2>Ranked runs</h2>
+  <p class="idea">The page becomes the place where a run begins and where you see how you stand. Any ranked run is one press away, and the page shows other typists from the first screen.</p>
+  <div class="cols">
+    <div><h3>From top to bottom</h3><ol>
+      <li><b>Where you stand:</b> your rating with its tier, your league and place, and your best place this week. Each opens its page.</li>
+      <li><b>Today:</b> the Daily as the one featured run, with its time left, how many have typed it, the day's top three, and one button.</li>
+      <li><b>A ranked run, now:</b> Time, Words and Quote as rows of choices, the same as in the menus. A choice you already hold a place on shows that place beneath it.</li>
+      <li><b>This week:</b> the Weekly challenge, the Weekly hour and your league as three cards, each with its state.</li>
+      <li><b>A board, live:</b> the top of the 60-second board and your own row, with a link to the whole board.</li>
+    </ol></div>
+    <div><h3>What it changes</h3><ul>
+      <li>Starting a 60-second ranked run takes one press on this page, and one from the Compete menu. Today a test outside the listed five takes about five.</li>
+      <li>Rating shows its points with the tier, where today it shows the tier's name alone.</li>
+      <li>Signed out, the top of the page is one line and one button, Sign in to get ranked, in words you can see.</li>
+      <li>The 5 and 10 minute and the 200 and 500 word boards are offered here, where today they are reached only through Custom or Another run.</li>
+    </ul>
+    <h3>What it overturns</h3><ul><li>November 14, 2026: "Ranked runs: one list, tap to start." The list becomes choices and cards; a press still starts the run at once.</li></ul></div>
+  </div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Ranked runs, wide"><figure class="dk"><a href="compete-menus/page-ranked-1440-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-1440-in-light-full.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="dk"><a href="compete-menus/page-ranked-1440-out-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-1440-out-light-full.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="dk"><a href="compete-menus/page-ranked-1440-in-dark-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-1440-in-dark-full.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Ranked runs, phone"><figure class="ph"><a href="compete-menus/page-ranked-390-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-390-in-light.jpg" alt="Signed in, first screen"></a><figcaption>Signed in, first screen</figcaption></figure><figure class="ph tall"><a href="compete-menus/page-ranked-390-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-390-in-light-full.jpg" alt="The whole page"></a><figcaption>The whole page</figcaption></figure><figure class="ph"><a href="compete-menus/page-ranked-390-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-390-out-light.jpg" alt="Signed out"></a><figcaption>Signed out</figcaption></figure><figure class="ph"><a href="compete-menus/page-ranked-390-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-ranked-390-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure></div>
+</section>
+
+<section class="block" id="boards">
+  <p class="eyebrow">Redesign</p><h2>Leaderboards</h2>
+  <p class="idea">One page for every board. The kind of board and its length are chosen in the open, the top three stand on a podium, and your place carries the only button that starts a run.</p>
+  <div class="cols">
+    <div><h3>From top to bottom</h3><ol>
+      <li><b>The board chooser, in the open:</b> a row for the kind (Time, Words, Daily, Weekly, Quotes, Code, Games, Endless, More) and a row for the length. Language and Filters sit beside them.</li>
+      <li><b>One period control:</b> This week, This month, This season, All time, with the count of typists and the time left.</li>
+      <li><b>Your place:</b> your place, your speed, how far the next place is, and the one button, Try for 40th. Signed out: one line and Sign in to get ranked.</li>
+      <li><b>The podium:</b> first, second and third, with picture, codename and speed.</li>
+      <li><b>The table:</b> from fourth place down, folded around your place as today, with a button on each row to watch the run.</li>
+      <li><b>At the foot:</b> Pin this board, and Friends only.</li>
+    </ol></div>
+    <div><h3>What it changes</h3><ul>
+      <li>Another board is one or two presses away, where it is four or five today. Search stays for the rarer boards, under More.</li>
+      <li>On a phone the first screen shows the chooser, the period, your place and the podium. Today it shows no row at all.</li>
+      <li>One start button, where there are three.</li>
+      <li>One period control, where there are two.</li>
+      <li>Game boards, Endless boards and the Service board use this same page and table, so they stop being three pages with three looks, and the Service board gains its place and its way back.</li>
+    </ul>
+    <h3>What it overturns</h3><ul>
+      <li>November 14, 2026: windows, languages and layouts in "one Filters sheet, not four segmented rows". Kind, length and period come into the open; language, layout and Friends stay behind Filters.</li>
+      <li>Release 319, December 2026: the chooser's chips became pop-ups. They become choices in the open again, to match the menus.</li>
+      <li>Plain rows for the top three (the podium was left undecided on November 14).</li>
+    </ul></div>
+  </div>
+  <h4>Wide screen</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Leaderboards, wide"><figure class="dk"><a href="compete-menus/page-leaderboards-1440-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-1440-in-light-full.jpg" alt="Signed in"></a><figcaption>Signed in</figcaption></figure><figure class="dk"><a href="compete-menus/page-leaderboards-1440-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-1440-out-light.jpg" alt="Signed out, first screen"></a><figcaption>Signed out, first screen</figcaption></figure><figure class="dk"><a href="compete-menus/page-leaderboards-1440-in-dark-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-1440-in-dark-full.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure></div>
+  <h4>Phone</h4>
+  <div class="strip" tabindex="0" role="group" aria-label="Leaderboards, phone"><figure class="ph"><a href="compete-menus/page-leaderboards-390-in-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-390-in-light.jpg" alt="Signed in, first screen"></a><figcaption>Signed in, first screen</figcaption></figure><figure class="ph tall"><a href="compete-menus/page-leaderboards-390-in-light-full.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-390-in-light-full.jpg" alt="The whole page"></a><figcaption>The whole page</figcaption></figure><figure class="ph"><a href="compete-menus/page-leaderboards-390-out-light.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-390-out-light.jpg" alt="Signed out, first screen"></a><figcaption>Signed out, first screen</figcaption></figure><figure class="ph"><a href="compete-menus/page-leaderboards-390-in-dark.jpg" target="_blank" rel="noopener"><img loading="lazy" src="compete-menus/page-leaderboards-390-in-dark.jpg" alt="Dark"></a><figcaption>Dark</figcaption></figure></div>
+  <p class="note">These two pages are drawn in the site's own styles and parts, in both themes and at both sizes, with sample rows and made-up codenames of the kind the site generates. Their scripts are not wired to the account service, so they show the design and not live data. As far as the audit shows, everything on them can be filled from what the service already answers; a build would confirm that route by route.</p>
+</section>
+
+<section class="block" id="words">
+  <p class="eyebrow">Across every competitive page</p><h2>One set of words</h2>
+  <div class="tw"><table><thead><tr><th scope="col">For</th><th scope="col">Today</th><th scope="col">Proposed</th></tr></thead><tbody>
+    <tr><th scope="row">Starting a run you are not on the board for</th><td>Get ranked, Play, Type, Take 1st place, Start a ranked run</td><td>Type, or the run's own name: Type the Daily</td></tr>
+    <tr><th scope="row">Starting a run you hold a place on</th><td>Try for 11th, Try again, Play</td><td>Try for 11th; Try again when you are first</td></tr>
+    <tr><th scope="row">Signed out</th><td>Sign in to play, Sign in, or no visible words</td><td>Sign in to get ranked, always to the same page</td></tr>
+    <tr><th scope="row">The daily, weekly and yearly runs</th><td>Daily or Daily 50 words; Weekly or Weekly challenge; Year or Text of the year</td><td>Daily 50 words, Weekly challenge, Text of the year</td></tr>
+    <tr><th scope="row">The filters' button</th><td>Filters, More filters</td><td>Filters</td></tr>
+    <tr><th scope="row">Rating</th><td>A tier's name alone on Ranked runs</td><td>The points, then the tier: 92.4, Gold</td></tr>
+  </tbody></table></div>
+  <p class="note">One matter I leave open: the rating's tiers and the weekly leagues share the names Bronze to Diamond. Renaming either is a larger decision than this board; it is question 6.</p>
+</section>
+
+<section class="block" id="questions">
+  <p class="eyebrow">For the owner</p><h2>Questions</h2>
+  <div class="q"><h3>1. Compete in Play's place, with the games last?</h3><p><b>Recommended:</b> yes, as drawn. The build without accounts keeps Play.</p></div>
+  <div class="q"><h3>2. The menus' second pass</h3><p>Are the quick choices, the order and the groups right? Say so if a mode should move up or down.</p></div>
+  <div class="q"><h3>3. The Ranked runs page</h3><p><b>Recommended:</b> build it as drawn. Say so if the Daily should not be the one featured run.</p></div>
+  <div class="q"><h3>4. The Leaderboards page</h3><p><b>Recommended:</b> build it as drawn, with the chooser in the open and the podium. This overturns the pop-ups of release 319.</p></div>
+  <div class="q"><h3>5. One page for every board</h3><p><b>Recommended:</b> yes. Game boards, Endless boards and the Service board move onto the same page and table. It is the largest part of the work.</p></div>
+  <div class="q"><h3>6. Tiers and leagues with the same names</h3><p><b>Recommended:</b> leave them for now, and decide once the new pages are in use.</p></div>
+  <div class="q"><h3>7. In what order to build</h3><p><b>Recommended:</b> the header, bar and menus first, since every page shows them; then Ranked runs; then Leaderboards; then the other boards onto the shared page.</p></div>
+</section>
+</div>

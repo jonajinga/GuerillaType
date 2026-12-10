@@ -1,0 +1,123 @@
+---
+layout: layouts/base.njk
+title: "Ranked runs"
+description: "Scratch: the ranked runs page, redrawn."
+---
+{#- Scratch only (the compete board, December 10, 2026). Sample rows; the
+    page's scripts are not wired. -#}
+{% import "partials/apple.njk" as apple %}
+<style>
+.rk{width:100%;max-width:60rem;margin-inline:auto;display:flex;flex-direction:column;gap:var(--space-5);font-family:var(--font-sans)}
+.rk h2{margin:0;font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.rk-head{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;margin-bottom:.6rem}
+.rk-head span{font-size:.875rem;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.rk-stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rk-tile{display:flex;flex-direction:column;gap:2px;min-height:76px;padding:.8rem .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;min-width:0}
+.rk-tile b{font-size:1.375rem;font-weight:var(--fw-semibold);letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums}
+.rk-tile span{font-size:.8125rem;color:var(--fg-2);line-height:1.3}
+.rk-join{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem 1.5rem;padding:1rem 1.1rem;border-radius:16px;background:var(--bg-1)}
+.rk-join b{font-size:1.0625rem}
+.rk-today{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,17rem);gap:1.5rem;padding:1.4rem 1.5rem;border-radius:20px;background:var(--fg-0);color:var(--bg-0)}
+.rk-today__eyebrow{margin:0;font-size:.8125rem;opacity:.8;font-variant-numeric:tabular-nums}
+.rk>header{width:100%;max-width:none;margin-inline:0}.rk .rk-today__title{color:inherit;margin:.15rem 0 .35rem;font-size:clamp(1.75rem,5vw,2.5rem);font-weight:var(--fw-semibold);letter-spacing:-.025em;line-height:1.05}
+.rk-today__state{margin:0 0 1rem;font-size:.9375rem;opacity:.85}
+.rk-go{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.5rem;border-radius:999px;background:var(--bg-0);color:var(--fg-0);text-decoration:none;font-size:1rem;font-weight:var(--fw-semibold)}
+.rk-go .icon{width:18px;height:18px}
+.rk-mini{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:2px;align-self:center}
+.rk-mini li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.5rem;align-items:center;min-height:36px;font-size:.9375rem;font-variant-numeric:tabular-nums}
+.rk-mini li span:first-child{opacity:.7}
+.rk-mini li b{font-weight:var(--fw-medium);overflow-wrap:anywhere}
+.rk-quick{display:flex;flex-direction:column;gap:4px;padding:.6rem .7rem .7rem;border-radius:16px;background:var(--bg-1)}
+.rk-row{display:flex;align-items:center;gap:.6rem;min-height:52px}
+.rk-row__label{flex:none;width:4.5rem;font-size:.875rem;font-weight:var(--fw-medium);color:var(--fg-2)}
+.rk-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.rk-chip{position:relative;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:52px;min-height:48px;padding:.2rem .85rem;border-radius:14px;background:var(--bg-0);color:var(--fg-0);text-decoration:none;font-size:.9375rem;font-weight:var(--fw-medium);font-variant-numeric:tabular-nums;line-height:1.15}
+.rk-chip small{font-size:.6875rem;font-weight:var(--fw-regular);color:var(--fg-2)}
+.rk-chip:hover{background:var(--fg-0);color:var(--bg-0)}.rk-chip:hover small{color:inherit}
+.rk-chip[data-on]{box-shadow:inset 0 0 0 1.5px var(--fg-0)}
+.rk-week{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rk-card{display:flex;flex-direction:column;gap:.2rem;padding:1rem 1.1rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;min-width:0}
+.rk-card__icon{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--bg-0);margin-bottom:.4rem}.rk-card__icon .icon{width:18px;height:18px}
+.rk-card b{font-size:1.0625rem;font-weight:var(--fw-semibold)}
+.rk-card span{font-size:.875rem;color:var(--fg-2);line-height:1.35}
+.rk-card em{margin-top:.6rem;font-style:normal;font-size:.9375rem;font-weight:var(--fw-semibold);display:inline-flex;align-items:center;gap:.25rem}.rk-card em .icon{width:16px;height:16px}
+.rk-board{border-radius:16px;background:var(--bg-1);padding:.35rem .9rem}
+.rk-board ol{margin:0;padding:0;list-style:none}
+.rk-board li{display:grid;grid-template-columns:3rem minmax(0,1fr) auto;gap:.6rem;align-items:center;min-height:48px;font-variant-numeric:tabular-nums}
+.rk-board li + li{border-top:1px solid var(--sep)}
+.rk-board li[data-me]{font-weight:var(--fw-semibold)}
+.rk-board li[data-gap]{min-height:28px;color:var(--fg-2);font-size:.8125rem;grid-template-columns:1fr}
+.rk-who{display:flex;align-items:center;gap:.6rem;min-width:0}.rk-who span{overflow-wrap:anywhere}
+.rk-disc{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg-3);font-size:.75rem;font-weight:var(--fw-semibold)}
+.rk-more{display:inline-flex;align-items:center;gap:.25rem;min-height:44px;color:var(--fg-0);font-weight:var(--fw-medium);text-decoration:none}.rk-more .icon{width:16px;height:16px}
+@media (max-width:767.98px){
+  .rk-stand{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.rk-tile{padding:.7rem .7rem}.rk-tile b{font-size:1.125rem}
+  .rk-today{grid-template-columns:minmax(0,1fr);gap:1rem;padding:1.2rem 1.1rem}
+  .rk-week{grid-template-columns:minmax(0,1fr)}
+  .rk-row{align-items:flex-start;flex-direction:column;gap:.2rem;padding:.3rem 0}.rk-row__label{width:auto}
+}
+</style>
+<div class="rk">
+  {{ apple.title("Ranked runs", { back: "Compete", backHref: "/menu/compete/", info: { label: "How ranking works", guide: "ranked-runs", tip: true } }) }}
+
+  <div class="rk-stand" data-signed-in-only>
+    <a class="rk-tile" href="/rating/"><b>92.4</b><span>Rating, Gold</span></a>
+    <a class="rk-tile" href="/leagues/"><b>3rd</b><span>Silver league</span></a>
+    <a class="rk-tile" href="/leaderboards/"><b>12th</b><span>Best place, Daily</span></a>
+  </div>
+  <div class="rk-join" data-signed-out-only>
+    <b>Every run here goes on a board.</b>
+    <a class="btn btn--primary" href="/you/account/">Sign in to get ranked</a>
+  </div>
+
+  <section class="rk-today" aria-labelledby="rk-today-h">
+    <div>
+      <p class="rk-today__eyebrow">Today · 16 h 51 min left</p>
+      <h2 class="rk-today__title" id="rk-today-h">Daily 50 words</h2>
+      <p class="rk-today__state">340 typists so far</p>
+      <a class="rk-go" href="/practice/?ranked=daily">{% inlineSvg "play" %}Type the Daily</a>
+    </div>
+    <ol class="rk-mini" aria-label="Today's top three">
+      <li><span>1st</span><b>BraveFinch1</b><span>148.50</span></li>
+      <li><span>2nd</span><b>SwiftHeron77</b><span>141.20</span></li>
+      <li><span>3rd</span><b>CalmBadger204</b><span>139.85</span></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="rk-quick-h">
+    <div class="rk-head"><h2 id="rk-quick-h">A ranked run, now</h2><span>English</span></div>
+    <div class="rk-quick">
+      <div class="rk-row" role="group" aria-label="Time, in seconds"><span class="rk-row__label" aria-hidden="true">Time</span><span class="rk-chips">
+        <a class="rk-chip" href="/practice/?ranked=time-15">15<small data-signed-in-only>8th</small></a><a class="rk-chip" href="/practice/?ranked=time-30">30</a><a class="rk-chip" data-on href="/practice/?ranked=time-60">60<small data-signed-in-only>41st</small></a><a class="rk-chip" href="/practice/?ranked=time-120">120</a><a class="rk-chip" href="/practice/?ranked=time-300">5 min</a><a class="rk-chip" href="/practice/?ranked=time-600">10 min</a></span></div>
+      <div class="rk-row" role="group" aria-label="Words"><span class="rk-row__label" aria-hidden="true">Words</span><span class="rk-chips">
+        <a class="rk-chip" href="/practice/?ranked=words-10">10</a><a class="rk-chip" href="/practice/?ranked=words-25">25<small data-signed-in-only>19th</small></a><a class="rk-chip" href="/practice/?ranked=words-50">50</a><a class="rk-chip" href="/practice/?ranked=words-100">100</a><a class="rk-chip" href="/practice/?ranked=words-200">200</a><a class="rk-chip" href="/practice/?ranked=words-500">500</a></span></div>
+      <div class="rk-row" role="group" aria-label="Quote"><span class="rk-row__label" aria-hidden="true">Quote</span><span class="rk-chips">
+        <a class="rk-chip" href="/practice/?ranked=quote-short">Short</a><a class="rk-chip" href="/practice/?ranked=quote-medium">Medium</a><a class="rk-chip" href="/practice/?ranked=quote-long">Long</a></span></div>
+      <div class="rk-row" role="group" aria-label="More"><span class="rk-row__label" aria-hidden="true">More</span><span class="rk-chips">
+        <a class="rk-chip" href="/practice/?ranked=time-60-pn">Punctuation</a><a class="rk-chip" href="/leaderboards/?kind=code">Code</a><a class="rk-chip" href="/leaderboards/">Language</a></span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="rk-week-h">
+    <div class="rk-head"><h2 id="rk-week-h">This week</h2><span>4 d 16 h left</span></div>
+    <div class="rk-week">
+      <a class="rk-card" href="/practice/?ranked=weekly"><span class="rk-card__icon">{% inlineSvg "book-open" %}</span><b>Weekly challenge</b><span>90 typists</span><em>Type it{% inlineSvg "chevron-right" %}</em></a>
+      <a class="rk-card" href="/weekly-hour/"><span class="rk-card__icon">{% inlineSvg "clock" %}</span><b>Weekly hour</b><span>Opens Sunday at 5:00 PM</span><em>See the hour{% inlineSvg "chevron-right" %}</em></a>
+      <a class="rk-card" href="/leagues/"><span class="rk-card__icon">{% inlineSvg "flag" %}</span><b>Weekly leagues</b><span data-signed-in-only>Silver, 3rd of 30</span><span data-signed-out-only>Boards of about 30</span><em>See the league{% inlineSvg "chevron-right" %}</em></a>
+    </div>
+  </section>
+
+  <section aria-labelledby="rk-board-h">
+    <div class="rk-head"><h2 id="rk-board-h">60 seconds, this week</h2><span>120 typists</span></div>
+    <div class="rk-board">
+      <ol>
+        <li><span>1st</span><span class="rk-who"><span class="rk-disc" aria-hidden="true">B</span><span>BraveFinch1</span></span><span>148.50</span></li>
+        <li><span>2nd</span><span class="rk-who"><span class="rk-disc" aria-hidden="true">S</span><span>SwiftHeron77</span></span><span>141.20</span></li>
+        <li><span>3rd</span><span class="rk-who"><span class="rk-disc" aria-hidden="true">C</span><span>CalmBadger204</span></span><span>139.85</span></li>
+        <li data-gap data-signed-in-only><span>37 places between</span></li>
+        <li data-me data-signed-in-only><span>41st</span><span class="rk-who"><span class="rk-disc" aria-hidden="true">Q</span><span>QuietOtter (you)</span></span><span>84.30</span></li>
+      </ol>
+    </div>
+    <a class="rk-more" href="/leaderboards/?board=time-60">See the board{% inlineSvg "chevron-right" %}</a>
+  </section>
+</div>

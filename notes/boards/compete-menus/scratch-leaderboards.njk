@@ -1,0 +1,115 @@
+---
+layout: layouts/base.njk
+title: "Leaderboards"
+description: "Scratch: the leaderboards page, redrawn."
+---
+{#- Scratch only (the compete board, December 10, 2026). Sample rows; the
+    page's scripts are not wired. -#}
+{% import "partials/apple.njk" as apple %}
+{%- set rows = [[4,"KeenLynx58","136.10","99%","Dec 9"],[5,"BoldWren311","133.75","98%","Dec 8"],[6,"WarmFalcon19","131.40","97%","Dec 9"],[7,"DeftMarten640","128.95","99%","Dec 7"],[8,"LoyalIbis72","127.30","98%","Dec 10"],[9,"SureStoat405","125.85","96%","Dec 8"],[10,"MildCrane9","124.10","98%","Dec 9"]] -%}
+{%- set near = [[39,"FirmOriole226","85.62","97%","Dec 8"],[40,"GladVole83","85.14","98%","Dec 9"],[41,"QuietOtter","84.30","98%","Dec 10"],[42,"TrueShrike150","83.95","96%","Dec 7"],[43,"NeatPipit34","83.10","97%","Dec 9"]] -%}
+<style>
+.lx{width:100%;max-width:60rem;margin-inline:auto;display:flex;flex-direction:column;gap:var(--space-4);font-family:var(--font-sans)}
+.lx>header{width:100%;max-width:none;margin-inline:0}.lx-pick{display:flex;flex-direction:column;gap:8px}
+.lx-kinds,.lx-lens{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.lx-kinds::-webkit-scrollbar,.lx-lens::-webkit-scrollbar{display:none}
+.lx-kind{flex:none;display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 1rem;border-radius:999px;background:transparent;color:var(--fg-1);text-decoration:none;font-size:.9375rem;font-weight:var(--fw-medium)}
+.lx-kind .icon{width:16px;height:16px}
+.lx-kind[aria-current]{background:var(--fg-0);color:var(--bg-0);font-weight:var(--fw-semibold)}
+.lx-kind:not([aria-current]):hover{background:var(--bg-2)}
+.lx-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.lx-len{flex:none;display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:44px;padding:0 .9rem;border-radius:14px;background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-size:.9375rem;font-weight:var(--fw-medium);font-variant-numeric:tabular-nums}
+.lx-len[aria-current]{box-shadow:inset 0 0 0 1.5px var(--fg-0);font-weight:var(--fw-semibold);background:var(--bg-0)}
+.lx-tools{display:flex;gap:6px;margin-left:auto}
+.lx-tool{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;padding:0 .9rem;border-radius:14px;background:var(--bg-1);color:var(--fg-0);border:0;font:inherit;font-size:.9375rem;font-weight:var(--fw-medium)}
+.lx-tool .icon{width:16px;height:16px}
+.lx-period{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
+.lx-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:14px;background:var(--bg-2);max-width:100%}
+.lx-seg a{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 .9rem;border-radius:11px;color:var(--fg-1);text-decoration:none;font-size:.875rem;font-weight:var(--fw-medium);white-space:nowrap;position:relative}
+.lx-seg a::before{content:"";position:absolute;inset:-3px 0}
+.lx-seg a[aria-current]{background:var(--bg-0);color:var(--fg-0);font-weight:var(--fw-semibold);box-shadow:var(--shadow-paper)}
+.lx-reset{font-size:.875rem;color:var(--fg-2);font-variant-numeric:tabular-nums}
+.lx-podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end}
+.lx-step{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:1rem .75rem;border-radius:18px;background:var(--bg-1);text-align:center;min-width:0;color:var(--fg-0);text-decoration:none}
+.lx-step[data-place="1"]{background:var(--fg-0);color:var(--bg-0);padding-block:1.5rem}
+.lx-step__place{font-size:.8125rem;font-weight:var(--fw-semibold);opacity:.75}
+.lx-step__disc{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--bg-3);color:var(--fg-0);font-size:1.125rem;font-weight:var(--fw-semibold)}
+.lx-step[data-place="1"] .lx-step__disc{width:60px;height:60px;background:var(--bg-0)}
+.lx-step__name{font-size:.9375rem;font-weight:var(--fw-semibold);overflow-wrap:anywhere;line-height:1.2}
+.lx-step__speed{font-size:1.5rem;font-weight:var(--fw-semibold);letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.lx-step[data-place="1"] .lx-step__speed{font-size:2rem}
+.lx-step__unit{font-size:.75rem;opacity:.75}
+.lx-you{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.25rem;padding:.8rem 1rem;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--fg-0);background:var(--bg-0)}
+.lx-you__place{font-size:1.5rem;font-weight:var(--fw-semibold);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.lx-you__text{flex:1 1 12rem;min-width:0;display:flex;flex-direction:column;font-size:.9375rem;line-height:1.35}
+.lx-you__text span{color:var(--fg-2);font-size:.875rem}
+.lx-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.lx-table th{font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2);text-align:left;padding:.4rem .5rem}
+.lx-table td{padding:0 .5rem;height:52px;border-top:1px solid var(--sep);font-size:.9375rem}
+.lx-table .num{text-align:right}
+.lx-table tr[data-me] td{background:color-mix(in srgb, var(--fg-0) 6%, transparent);font-weight:var(--fw-semibold)}
+.lx-table tr[data-me] td:first-child{border-radius:12px 0 0 12px}.lx-table tr[data-me] td:last-child{border-radius:0 12px 12px 0}
+.lx-table tr[data-gap] td{height:40px;color:var(--fg-2);font-size:.8125rem;text-align:center}
+.lx-who{display:flex;align-items:center;gap:.6rem;min-width:0}.lx-who span:last-child{overflow-wrap:anywhere}
+.lx-disc{flex:none;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--bg-3);font-size:.75rem;font-weight:var(--fw-semibold)}
+.lx-act{width:52px;text-align:right}.lx-watch{display:inline-grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:var(--fg-1)}.lx-watch:hover{background:var(--bg-2);color:var(--fg-0)}.lx-watch .icon{width:16px;height:16px}
+.lx-foot{display:flex;flex-wrap:wrap;gap:8px}
+@media (max-width:767.98px){
+  .lx-tools{margin-left:0}
+  .lx-table .wide{display:none}
+  .lx-step{padding:.8rem .4rem}.lx-step__speed{font-size:1.25rem}.lx-step[data-place="1"] .lx-step__speed{font-size:1.5rem}.lx-step__name{font-size:.8125rem}
+  .lx-seg{width:100%}.lx-seg a{padding:0 .4rem;font-size:.8125rem}
+}
+</style>
+<div class="lx">
+  {{ apple.title("Leaderboards", { back: "Compete", backHref: "/menu/compete/", info: { label: "How ranking works", guide: "how-ranking-works", tip: true } }) }}
+
+  <div class="lx-pick">
+    <nav class="lx-kinds" aria-label="Kind of board">
+      <a class="lx-kind" href="#" aria-current="true">{% inlineSvg "timer" %}Time</a><a class="lx-kind" href="#">{% inlineSvg "type" %}Words</a><a class="lx-kind" href="#">{% inlineSvg "sun" %}Daily</a><a class="lx-kind" href="#">{% inlineSvg "book-open" %}Weekly</a><a class="lx-kind" href="#">{% inlineSvg "quote" %}Quotes</a><a class="lx-kind" href="#">{% inlineSvg "binary" %}Code</a><a class="lx-kind" href="#">{% inlineSvg "gamepad-2" %}Games</a><a class="lx-kind" href="#">{% inlineSvg "infinity" %}Endless</a><a class="lx-kind" href="#">{% inlineSvg "ellipsis" %}More</a>
+    </nav>
+    <div class="lx-bar">
+      <nav class="lx-lens" aria-label="Length, in seconds"><a class="lx-len" href="#">15</a><a class="lx-len" href="#">30</a><a class="lx-len" href="#" aria-current="true">60</a><a class="lx-len" href="#">120</a><a class="lx-len" href="#">5 min</a><a class="lx-len" href="#">10 min</a></nav>
+      <div class="lx-tools"><button type="button" class="lx-tool">{% inlineSvg "globe" %}English{% inlineSvg "chevron-down" %}</button><button type="button" class="lx-tool" aria-label="Filters">{% inlineSvg "sliders-horizontal" %}<span>Filters</span></button></div>
+    </div>
+  </div>
+
+  <div class="lx-period">
+    <nav class="lx-seg" aria-label="Period"><a href="#" aria-current="true">This week</a><a href="#">This month</a><a href="#">This season</a><a href="#">All time</a></nav>
+    <span class="lx-reset">120 typists · 4 d 16 h left</span>
+  </div>
+
+  <div class="lx-you" data-signed-in-only>
+    <span class="lx-you__place">41st</span>
+    <span class="lx-you__text"><b>84.30 wpm</b><span>0.84 wpm from 40th</span></span>
+    <a class="btn btn--primary" href="/practice/?ranked=time-60">Try for 40th</a>
+  </div>
+  <div class="lx-you" data-signed-out-only>
+    <span class="lx-you__text"><b>Your next 60-second test can be on this board.</b></span>
+    <a class="btn btn--primary" href="/you/account/">Sign in to get ranked</a>
+  </div>
+
+  <ol class="lx-podium" aria-label="The top three" style="list-style:none;margin:0;padding:0">
+    <li><a class="lx-step" data-place="2" href="#"><span class="lx-step__place">2nd</span><span class="lx-step__disc" aria-hidden="true">S</span><span class="lx-step__name">SwiftHeron77</span><span class="lx-step__speed">141.20</span><span class="lx-step__unit">wpm · 98%</span></a></li>
+    <li><a class="lx-step" data-place="1" href="#"><span class="lx-step__place">1st</span><span class="lx-step__disc" aria-hidden="true">B</span><span class="lx-step__name">BraveFinch1</span><span class="lx-step__speed">148.50</span><span class="lx-step__unit">wpm · 99%</span></a></li>
+    <li><a class="lx-step" data-place="3" href="#"><span class="lx-step__place">3rd</span><span class="lx-step__disc" aria-hidden="true">C</span><span class="lx-step__name">CalmBadger204</span><span class="lx-step__speed">139.85</span><span class="lx-step__unit">wpm · 97%</span></a></li>
+  </ol>
+
+  <table class="lx-table">
+    <thead><tr><th scope="col">Place</th><th scope="col">Typist</th><th scope="col" class="num">Speed, wpm</th><th scope="col" class="num wide">Accuracy</th><th scope="col" class="num wide">When</th><th scope="col" class="wide"><span class="visually-hidden">Replay</span></th></tr></thead>
+    <tbody>
+      {%- for r in rows %}
+      <tr><td>{{ r[0] }}th</td><td><span class="lx-who"><span class="lx-disc" aria-hidden="true">{{ r[1][0] }}</span><span>{{ r[1] }}</span></span></td><td class="num">{{ r[2] }}</td><td class="num wide">{{ r[3] }}</td><td class="num wide">{{ r[4] }}</td><td class="wide lx-act"><button type="button" class="lx-watch" aria-label="Watch {{ r[1] }}'s run">{% inlineSvg "play" %}</button></td></tr>
+      {%- endfor %}
+      <tr data-gap><td colspan="6">28 places between</td></tr>
+      {%- for r in near %}
+      <tr{% if r[1] == "QuietOtter" %} data-me data-signed-in-only-mark{% endif %}><td>{{ r[0] }}{{ "st" if r[0] == 41 else ("nd" if r[0] == 42 else ("rd" if r[0] == 43 else "th")) }}</td><td><span class="lx-who"><span class="lx-disc" aria-hidden="true">{{ r[1][0] }}</span><span>{{ r[1] }}{% if r[1] == "QuietOtter" %} (you){% endif %}</span></span></td><td class="num">{{ r[2] }}</td><td class="num wide">{{ r[3] }}</td><td class="num wide">{{ r[4] }}</td><td class="wide lx-act"><button type="button" class="lx-watch" aria-label="Watch {{ r[1] }}'s run">{% inlineSvg "play" %}</button></td></tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+
+  <div class="lx-foot">
+    <button type="button" class="btn">{% inlineSvg "pin" %}Pin this board</button>
+    <button type="button" class="btn" data-signed-in-only>{% inlineSvg "users" %}Friends only</button>
+  </div>
+</div>

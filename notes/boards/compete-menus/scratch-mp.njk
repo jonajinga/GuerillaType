@@ -1,0 +1,68 @@
+{#- Scratch only: a menu's contents in three densities (menuDesigns.js). -#}
+{%- macro menu(sid, where, url) -%}
+{%- set m = menuDesigns[sid] -%}
+{%- for d in ["min", "med", "max"] %}
+<div class="mp mp--{{ where }}" data-d="{{ d }}">
+  {%- if m.lead %}
+  <a class="mp-lead section-panel__link" href="{{ m.lead.href }}"{% if m.lead.next %} data-next-lesson-lead{% endif %}>
+    <span class="mp-lead__icon">{% inlineSvg m.lead.icon %}</span>
+    <span class="mp-lead__text"><span class="mp-lead__label">{{ m.lead.label }}</span>{% if m.lead.line %}<span class="mp-lead__line">{{ m.lead.line }}</span>{% endif %}</span>
+    <span class="mp-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+  </a>
+  {%- endif %}
+  <div class="mp-groups" data-groups="{{ m[d].length }}">
+    {%- for g in m[d] %}{% if not g.acc or site.accounts.enabled %}
+    <section class="mp-group"{% if g.label %} aria-labelledby="mp-{{ where }}-{{ sid }}-{{ d }}-{{ loop.index }}"{% endif %}>
+      {%- if g.label %}<h3 class="mp-group__title" id="mp-{{ where }}-{{ sid }}-{{ d }}-{{ loop.index }}">{{ g.label }}</h3>{% endif %}
+      <ul class="mp-rows"{% if not g.label %} aria-label="{{ sid | capitalize }}"{% endif %}>
+        {%- for i in g.items %}{% if not i[3] or site.accounts.enabled %}
+        <li{% if i[4] %} data-signed-in-only{% endif %}><a class="mp-row section-panel__link" href="{{ i[1] }}"{% if url == i[1] %} aria-current="page"{% endif %}>{% inlineSvg i[2] %}<span class="mp-row__label">{{ i[0] }}</span></a></li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </section>
+    {%- endif %}{% endfor %}
+  </div>
+  {%- if m.all and d != "max" %}
+  <a class="mp-all section-panel__link" href="{{ m.all.href }}"><span>{{ m.all.label }}</span>{% inlineSvg "chevron-right" %}</a>
+  {%- endif %}
+</div>
+{%- endfor %}
+{#- The second pass: quick choices, ordered by expected use. -#}
+{%- set x = m.v2x %}
+<div class="mp mp--{{ where }} mp--v2" data-d="v2">
+  <div class="mp-first">
+  {%- if x.lead and m.lead %}
+  <a class="mp-lead section-panel__link" href="{{ m.lead.href }}">
+    <span class="mp-lead__icon">{% inlineSvg m.lead.icon %}</span>
+    <span class="mp-lead__text"><span class="mp-lead__label">{{ m.lead.label }}</span>{% if m.lead.line %}<span class="mp-lead__line">{{ m.lead.line }}</span>{% endif %}</span>
+    <span class="mp-lead__go" aria-hidden="true">{% inlineSvg "chevron-right" %}</span>
+  </a>
+  {%- endif %}
+  {%- if x.starter %}
+  <section class="mp-start"{% if x.title %} aria-labelledby="mp-{{ where }}-{{ sid }}-start"{% endif %}>
+    {%- if x.title %}<h3 class="mp-start__title" id="mp-{{ where }}-{{ sid }}-start"><a class="section-panel__link" href="{{ x.href }}">{{ x.title }}{% inlineSvg "chevron-right" %}</a></h3>{% endif %}
+    {%- if sid == "compete" %}<a class="mp-join section-panel__link" href="/you/account/" data-signed-out-only>{% inlineSvg "log-in" %}<span>Sign in to get ranked</span></a>{% endif %}
+    {%- for r in x.starter %}
+    <div class="mp-choice" role="group" aria-label="{{ r.label }}{% if r.unit %}, in {{ r.unit }}{% endif %}">
+      <span class="mp-choice__label" aria-hidden="true">{{ r.label }}</span>
+      <span class="mp-choice__chips">{% for c in r.chips %}<a class="mp-chip section-panel__link" href="{{ c[1] }}">{{ c[0] }}</a>{% endfor %}</span>
+    </div>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+  {%- if m.all %}<a class="mp-all section-panel__link" href="{{ m.all.href }}"><span>{{ m.all.label }}</span>{% inlineSvg "chevron-right" %}</a>{% endif %}
+  </div>
+  <div class="mp-groups" data-groups="{{ x.groups.length }}">
+    {%- for g in x.groups %}
+    <section class="mp-group"{% if g.label %} aria-labelledby="mp-{{ where }}-{{ sid }}-v2-{{ loop.index }}"{% endif %}>
+      {%- if g.label %}<h3 class="mp-group__title" id="mp-{{ where }}-{{ sid }}-v2-{{ loop.index }}">{{ g.label }}</h3>{% endif %}
+      <ul class="mp-rows">
+        {%- for i in g.items %}{% if not i[3] or site.accounts.enabled %}
+        <li{% if i[4] %} data-signed-in-only{% endif %}><a class="mp-row section-panel__link" href="{{ i[1] }}"{% if url == i[1] %} aria-current="page"{% endif %}>{% inlineSvg i[2] %}<span class="mp-row__label">{{ i[0] }}</span></a></li>
+        {%- endif %}{% endfor %}
+      </ul>
+    </section>
+    {%- endfor %}
+  </div>
+</div>
+{%- endmacro -%}
