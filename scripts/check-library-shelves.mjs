@@ -366,9 +366,14 @@ try {
     const dctx = await browser.newContext(DESK);
     const d = await dctx.newPage();
     await d.goto(B + "/menu/library/", { waitUntil: "load" });
-    await d.evaluate((v) => localStorage.setItem("tt:library-continue", JSON.stringify(v)), { href: `/library/${latest}/`, title: "A Title Long Enough to Need a Second Line in a Narrow Row, and Then Some More Words After It" });
+    await SEED(d, [[latest, 2, 36e5]]);
     await d.reload({ waitUntil: "load" });
-    const wide = await d.evaluate(() => { const a = document.querySelector("[data-library-continue]"), t = a.querySelector("[data-continue-title]"), r = a.getBoundingClientRect(); return { shown: a.getClientRects().length > 0, w: Math.round(r.width), whole: t.scrollWidth <= t.clientWidth + 1 && t.getClientRects().length >= 1 && getComputedStyle(t).overflow !== "hidden", lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) }; });
+    await d.waitForFunction(() => !!localStorage.getItem("tt:library-continue"), null, { timeout: 8000 }).catch(() => {});
+    await d.reload({ waitUntil: "load" });
+    await d.waitForTimeout(600);
+    /* The row is shown with the book's own title; a far longer one is
+       then written into it, to see the row's own measure and wrapping. */
+    const wide = await d.evaluate(() => { const a = document.querySelector("[data-library-continue]"), t = a.querySelector("[data-continue-title]"); const shown = a.getClientRects().length > 0; t.textContent = "A Title Long Enough to Need a Second Line in a Narrow Row, and Then Some More Words After It"; const r = a.getBoundingClientRect(); return { shown, w: Math.round(r.width), whole: t.scrollWidth <= t.clientWidth + 1 && getComputedStyle(t).overflow !== "hidden" && getComputedStyle(t).textOverflow !== "ellipsis", lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) }; });
     chk(wide.shown && wide.w <= 420 && wide.whole && wide.lines >= 2, "at 1440 px the row keeps a narrow measure, and a long title wraps and is never cut", JSON.stringify(wide));
     await dctx.close();
   }
