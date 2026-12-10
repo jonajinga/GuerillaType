@@ -98,7 +98,7 @@ const PAGES = [
   { title: "Mountain climb", url: "/practice/?mode=words&words=80&challenge=mountain-climb", section: "Learn" },
   { title: "Code mode", url: "/practice/?mode=words&words=40&challenge=code-mode", section: "Learn" },
   { title: "Your stats", url: "/stats/", section: "You" },
-  { title: "Achievements", url: "/stats/#achievements-grid", section: "You" },
+  { title: "Achievements", url: "/stats/#achievements", section: "You" },
   { title: "Errors by finger", url: "/stats/#perfinger-svg", section: "You" },
   { title: "Every character", url: "/stats/#char-table-host", section: "You" },
   { title: "Lesson trends", url: "/stats/#lesson-trends", section: "You" },

@@ -1022,7 +1022,7 @@ if (!B) {
     const list = catalogFor(accounts);
     const gameNames = new Set(list.filter((a) => /^(Games|Star Shooter)$/.test(a.group)).map((a) => a.name));
     chk(out.names.length >= 1 && out.names.every((n) => gameNames.has(n)), "the card lists only achievements of the games", out.names.join(", "));
-    chk(proved.length >= 15 && out.quiet === quietLine(proved.length) && out.link === "/stats/#achievements-grid", `and one line for the ${proved.length} the history had earned, with a link to Achievements`, out.quiet);
+    chk(proved.length >= 15 && out.quiet === quietLine(proved.length) && out.link === "/stats/#achievements", `and one line for the ${proved.length} the history had earned, with a link to Achievements`, out.quiet);
     chk(proved.every((id) => out.held.includes(id)), "each of them is held", proved.filter((id) => !out.held.includes(id)).join(","));
     chk(errors.length === 0, "no console error", errors.slice(0, 3).join(" | "));
     await ctx.close();
