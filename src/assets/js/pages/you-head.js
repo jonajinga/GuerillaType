@@ -140,6 +140,37 @@ function paintMarks(sub, level, shown, days = "") {
   sub.innerHTML = marks.join("");
 }
 
+/* The head as last drawn, kept for the next first paint (release 389;
+   the owner, December 10, 2026: "The profile pic and ribbons load
+   last here"). The picture, the nameplate, the background and the rack
+   each wait on drawings and modules that load after the page, so they
+   came in after the codename. The line under the head in
+   partials/you/header.njk puts this copy back before the first paint,
+   for this build, this profile and this codename only; the drawings
+   made here then take its place where they differ, and the picture is
+   held while it is drawn again (social/person.js, fillDisc's hold). */
+const KEPT = "tt:you-head-kept";
+const KEPT_MAX = 400000;
+let keepTimer = 0, keepKey = null;
+function keepSoon(head, key) {
+  if (key !== undefined) keepKey = key;
+  if (keepKey === null) return;
+  clearTimeout(keepTimer);
+  keepTimer = setTimeout(() => keepHead(head), 400);
+}
+function keepHead(head) {
+  try {
+    if (head.hidden) { localStorage.removeItem(KEPT); return; }
+    const v = (document.querySelector('script[src*="/assets/js/main.js?v="]') || { src: "" }).src.split("?v=")[1] || "";
+    /* A tooltip's link to its bubble is not kept: the bubble is not. */
+    const html = head.innerHTML.replace(/\saria-describedby="[^"]*"/g, "");
+    if (!v || html.length > KEPT_MAX) { localStorage.removeItem(KEPT); return; }
+    const at = {};
+    for (const n of ["data-who", "data-runs", "data-bg"]) if (head.hasAttribute(n)) at[n] = head.getAttribute(n);
+    localStorage.setItem(KEPT, JSON.stringify({ v, k: keepKey, at, html }));
+  } catch {}
+}
+
 export function mountYouHead(head = document.querySelector("[data-you-head]")) {
   if (!head) return;
   const disc = head.querySelector("[data-you-disc]");
@@ -165,7 +196,7 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     const shown = cur && cur.l >= 1 ? ownShown(p) : null;
     const rank = shown ? shown.rank : null;
     /* What your picture wears from the Supply Depot (social/my-outfit.js). */
-    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || plateShown(head) });
+    fillDisc(disc, handle, pic, rank && rank.n, myWorn(p), { patch: !rank || plateShown(head), hold: true });
     paintDepotHead(head, myWorn(p), rank ? rank.name : "", handle || level);
     const unit = speedUnit(p);
     /* The line under the codename: the level and, when it is another
@@ -237,8 +268,12 @@ export function mountYouHead(head = document.querySelector("[data-you-head]")) {
     /* Remembered for the next first paint (partials/you/header.njk):
        "2" a head with its numbers, "1" a head, "0" none. */
     try { localStorage.setItem("tt:you-head", head.hidden ? "0" : runs ? "2" : "1"); } catch {}
+    keepSoon(head, `${(p && p.id) || ""}|${handle}`);
   };
   paint();
+  /* Every later change to the head (a drawing that arrives, the rack, the
+     plate) is kept too, once the head has been still a moment. */
+  new MutationObserver(() => keepSoon(head)).observe(head, { subtree: true, childList: true, attributes: true, characterData: true });
   for (const ev of [PICTURE_EVENT, OUTFIT_EVENT, "gt:profiles-saved", "gt:synced", "gt:account"]) window.addEventListener(ev, paint);
   window.addEventListener("storage", paint);
 }
