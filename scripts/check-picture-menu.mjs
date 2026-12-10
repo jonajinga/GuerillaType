@@ -14,10 +14,11 @@
         once with reduced motion. It holds, in order, (with accounts) the
         card, the search field, Settings and Sound side by side, (with
         accounts) the Field Post, then the groups of You's data (Yours,
-        People with accounts, Gear) with their links in the data's order,
-        and Everything in You. The Field Post's row (release 227) opens
+        People with accounts, Gear) with their links in the data's order;
+        no row goes to Everything in You, which the card's picture opens
+        (release 381). The Field Post's row (release 227) opens
         it, with the inbox icon and the count of what waits there, and
-        no count at zero; Everything in You carries no count; without
+        no count at zero; no other row carries the count; without
         accounts the menu never names it. With
         accounts the card's coins are the coin's drawing, named
         GuerillaCoin, and the number, and the word is not written; signed
@@ -51,7 +52,7 @@
         the picture stays in the header on the typing test's page; held
         sideways, the sections are in the menu.
      H. No link lost: every link of You's data is in the menu or on You's
-        page, which Everything in You opens.
+        page, which the card's picture opens.
 
    Usage: BASE_URL=http://127.0.0.1:8765 [GT_ACCOUNTS=1] node scripts/check-picture-menu.mjs */
 
@@ -91,7 +92,8 @@ const blocks = you.page.panel.blocks;
 const post = you.page.panel.post;
 const news = you.page.panel.news;
 const account = you.page.panel.account;
-const wantLinks = [...news.map((i) => i.href), ...blocks.flatMap((b) => b.items.map((i) => i.href)), you.page.panel.last.href];
+/* Everything in You is the card's picture since release 381, not a row. */
+const wantLinks = [...news.map((i) => i.href), ...blocks.flatMap((b) => b.items.map((i) => i.href))];
 /* The rows a signed-out person is not offered (release 367): the data's
    signedIn rows, as You's page leaves them out. */
 const needAccount = [...news, ...blocks.flatMap((b) => b.items), ...(account ? [account] : [])].filter((i) => i.signedIn).map((i) => i.label);
@@ -142,7 +144,7 @@ console.log("\n## B. Opening");
       under: r.top >= head.bottom - 1 && r.top <= head.bottom + 12, right: Math.abs(r.right - pic.right) <= 12, inside: r.left >= 0 && r.right <= document.documentElement.clientWidth && r.bottom <= innerHeight,
       anim: getComputedStyle(m).animationDuration, kids,
       titles: [...m.querySelectorAll(".pm-group__title")].map((h) => h.textContent.trim()),
-      links: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href], .pm-foot a.pm-row--last")].map((a) => a.getAttribute("href")),
+      links: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].map((a) => a.getAttribute("href")),
       icons: [...m.querySelectorAll(".pm-post a[href], .pm-groups a[href]")].every((a) => a.querySelectorAll("svg").length === 1),
       pair: [...m.querySelectorAll(".pm-pair > button")].map((x) => x.textContent.trim().replace(/\s+/g, " ")),
       pairRow: (() => { const [x, y] = [...m.querySelectorAll(".pm-pair > button")].map((e) => e.getBoundingClientRect()); return x && y && Math.abs(x.top - y.top) < 1 && x.right <= y.left; })(),
@@ -160,9 +162,8 @@ console.log("\n## B. Opening");
       cols: [...m.querySelectorAll(".pm-groups > .pm-group")].slice(0, 2).map((g) => [...g.querySelectorAll("a.pm-row")].filter((a) => a.getClientRects().length).length),
       newsLine: (() => { const r = [...m.querySelectorAll(".pm-post a.pm-row")].filter((a) => a.getClientRects().length).map((a) => a.getBoundingClientRect()); return { n: r.length, oneLine: r.every((x) => Math.abs(x.top - r[0].top) < 1) }; })(),
       footShown: [...m.querySelectorAll(".pm-foot a.pm-row")].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")),
-      /* The chevron of Everything in You: how far its right edge is from
-         the right edge of the menu's rows, the same in every state. */
-      chevron: (() => { const a = m.querySelector(".pm-foot a.pm-row--last"), v = a.querySelector("svg").getBoundingClientRect(), box = m.querySelector(".pm-foot").getBoundingClientRect(); return { gap: Math.round(box.right - v.right), wide: Math.abs(a.getBoundingClientRect().width - box.width) < 1 }; })(),
+      /* Release 381: no row in the menu goes where the card's picture goes. */
+      twice: [...m.querySelectorAll("a.pm-row")].filter((a) => a.getAttribute("href") === "/menu/you/").length,
     };
   });
   chk(b.open && b.modal && b.name === "You" && b.exp === "true", "a press opens a modal dialog named You, and the button says it is expanded", JSON.stringify({ open: b.open, modal: b.modal, name: b.name, exp: b.exp }));
@@ -170,15 +171,16 @@ console.log("\n## B. Opening");
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
   /* From 768 px Search is the header's (release 371), so the menu shows none. */
-  const wantKids = ["pm-card", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
-  chk(b.kids.join() === wantKids.join(), "in order: the card, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
+  /* Signed out, the foot holds only Account, which is not offered, so it
+     does not show (release 381). */
+  const wantKids = ["pm-card", "pm-pair", "pm-post", "pm-groups"];
+  chk(b.kids.join() === wantKids.join(), "in order: the card, Settings and Sound, what has arrived, and the groups; signed out, no empty foot", b.kids.join(" "));
   /* The Field Post (release 227): one press from the menu, with the count
-     of what waits there; the count left Everything in You. */
+     of what waits there. */
   const fp = await p.evaluate(async () => {
     const m = document.getElementById("picture-menu");
     const row = m.querySelector('.pm-post a.pm-row[href="/you/inbox/"]');
-    const last = m.querySelector(".pm-foot a.pm-row--last");
-    const out = { row: !!row, named: /Field Post/.test(m.textContent), lastCount: !!(last && last.querySelector("[data-notice-count]")) };
+    const out = { row: !!row, named: /Field Post/.test(m.textContent), lastCount: [...m.querySelectorAll("a.pm-row:not([href='/you/inbox/'])")].some((a) => a.querySelector("[data-notice-count]")) };
     if (!row) return out;
     const count = row.querySelector("[data-notice-count]");
     out.href = row.getAttribute("href");
@@ -190,7 +192,7 @@ console.log("\n## B. Opening");
   if (ACCOUNTS) {
     chk(fp.row && fp.href === "/you/inbox/" && fp.label === "Field Post" && fp.icon, "the Field Post has a row of its own, with the inbox icon, that opens it", JSON.stringify(fp));
     chk(fp.shownOut === false, "signed out, the Field Post's row is not offered (its count is checked signed in, below)", JSON.stringify(fp));
-    chk(!fp.lastCount, "Everything in You carries no count", String(fp.lastCount));
+    chk(!fp.lastCount, "no other row carries the count", String(fp.lastCount));
   } else {
     chk(!fp.row && !fp.named && !fp.lastCount, "without accounts the menu has no Field Post and never names it", JSON.stringify(fp));
   }
@@ -201,14 +203,14 @@ console.log("\n## B. Opening");
   chk(b.cols.length === 2 && Math.abs(b.cols[0] - b.cols[1]) <= 1 && Math.min(...b.cols) >= 3, "the first two groups stand side by side with rows that differ by one at most", JSON.stringify(b.cols));
   chk(!/Signed out/i.test(b.text), "no state is written as words: the menu never says Signed out", (b.text.match(/.{0,20}Signed out.{0,20}/i) || [""])[0]);
   chk(needAccount.every((l) => !b.shownRows.includes(l)) && (!ACCOUNTS || needAccount.length >= 3), `signed out, no row that needs an account is offered${ACCOUNTS ? " (" + needAccount.join(", ") + ")" : ""}`, b.shownRows.join(" | "));
-  chk(b.footShown.join() === you.page.panel.last.href, "signed out, the foot is Everything in You alone", b.footShown.join(" "));
-  chk(b.chevron.wide && b.chevron.gap >= 0 && b.chevron.gap <= 12, "Everything in You is as wide as the menu, its chevron at the right edge", JSON.stringify(b.chevron));
+  chk(b.footShown.length === 0, "signed out, the foot offers nothing", b.footShown.join(" "));
+  chk(b.twice === 0, "no row goes to Everything in You, which the card's picture opens", String(b.twice));
   chk(!b.shownRows.includes("Pay book") && !b.shownRows.includes("Service book") && b.card && b.card.links.includes("/you/pay/"), "the Pay book and the Service book are the card's coin and logbook, not rows", JSON.stringify({ rows: b.shownRows, card: b.card && b.card.links }));
-  chk(JSON.stringify(b.links) === JSON.stringify(wantLinks) && b.icons, "each group's links in the data's order, each with its icon, then Everything in You", JSON.stringify(b.links));
+  chk(JSON.stringify(b.links) === JSON.stringify(wantLinks) && b.icons, "each group's links in the data's order, each with its icon", JSON.stringify(b.links));
   chk(b.card && b.card.coinRole === "img" && b.card.coinName === "GuerillaCoin" && b.card.svg && /^\d[\d,]*$/.test(b.card.num) && !b.card.word, "the card's coins are the coin's drawing, named GuerillaCoin, and the number, with no word written", JSON.stringify(b.card));
   if (ACCOUNTS) {
     const s2 = b.card.second;
-    chk(b.signin === true && b.card.links[0] === "/you/picture/" && !!s2 && s2.id === "header-signin" && s2.text === "Sign in" && s2.h >= 44 && s2.svgs === 1 && s2.from && !b.card.nameShown,
+    chk(b.signin === true && b.card.links[0] === "/menu/you/" && !!s2 && s2.id === "header-signin" && s2.text === "Sign in" && s2.h >= 44 && s2.svgs === 1 && s2.from && !b.card.nameShown,
       "signed out, Sign in stands in the name's place at the top: the card's second link after your picture, 44 px, with a chevron, carrying the page it was pressed on", JSON.stringify(b.card));
   } else {
     chk(b.signin === null && b.card.nameShown && b.card.name === "You", "without accounts there is no Sign in, and the card of a new visitor says You", JSON.stringify({ card: b.card, signin: b.signin }));
@@ -233,7 +235,7 @@ console.log("\n## B. Opening");
     const k = await t.evaluate(() => ({ name: document.querySelector("[data-pm-name]").textContent.trim(), signin: document.getElementById("header-signin").getClientRects().length }));
     chk(/BrassKestrel482/.test(k.name) && k.signin === 0, "signed in, the card names your codename and Sign in is gone", JSON.stringify(k));
     /* Signed in (release 367): every row shows, the Field Post beside
-       Dispatches with its count, and Account beside Everything in You. */
+       Dispatches with its count, and Account in the foot. */
     const si = await t.evaluate(async () => {
       const m = document.getElementById("picture-menu");
       const shown = (e) => e.getClientRects().length > 0;
@@ -247,36 +249,36 @@ console.log("\n## B. Opening");
       out.two = { text: count.textContent, shown: !count.hidden && shown(count), oneLine: row.getBoundingClientRect().height < 60, whole: row.scrollWidth <= row.clientWidth + 1 };
       dot.paintNoticeCount(0);
       out.back = { shown: shown(row), count: count.hidden && count.textContent === "" };
-      const foot = [...m.querySelectorAll(".pm-foot a.pm-row")].filter(shown), [a, b] = foot.map((e) => e.getBoundingClientRect());
-      const box = m.querySelector(".pm-foot").getBoundingClientRect(), v = foot[0].querySelector("svg").getBoundingClientRect();
-      out.foot = { hrefs: foot.map((e) => e.getAttribute("href")), under: !!a && !!b && b.top >= a.bottom - 1 && Math.abs(a.left - b.left) < 1 && Math.abs(a.width - box.width) < 1 && Math.abs(b.width - box.width) < 1, h: b ? Math.round(b.height) : 0, icon: foot[1] ? foot[1].querySelectorAll("svg").length : 0, chevron: Math.round(box.right - v.right) };
+      const foot = [...m.querySelectorAll(".pm-foot a.pm-row")].filter(shown), [a] = foot.map((e) => e.getBoundingClientRect());
+      const box = m.querySelector(".pm-foot").getBoundingClientRect();
+      out.foot = { hrefs: foot.map((e) => e.getAttribute("href")), wide: !!a && Math.abs(a.width - box.width) < 1, h: a ? Math.round(a.height) : 0, icon: foot[0] ? foot[0].querySelectorAll("svg").length : 0 };
       out.cols = [...m.querySelectorAll(".pm-groups > .pm-group")].slice(0, 2).map((g) => [...g.querySelectorAll("a.pm-row")].filter(shown).length);
       return out;
     });
     chk(needAccount.every((l) => si.rows.includes(l)), "signed in, every row of the account's shows", si.rows.join(" | "));
     chk(si.pair, "the Field Post and Dispatches sit side by side", JSON.stringify(si));
     chk(si.zero.shown && si.zero.count && si.two.text === "2 new" && si.two.shown && si.two.oneLine && si.two.whole && si.back.shown && si.back.count, "the Field Post's row says how many wait there, whole and on one line, and at zero shows no count and stays", JSON.stringify({ zero: si.zero, two: si.two, back: si.back }));
-    chk(si.foot.hrefs.join() === [you.page.panel.last.href, "/you/account/"].join() && si.foot.under && si.foot.h >= 44 && si.foot.icon === 1, "Account has a row of its own under Everything in You, 44 px, with its icon, each as wide as the menu", JSON.stringify(si.foot));
-    chk(si.foot.chevron === b.chevron.gap, "the chevron of Everything in You sits where it sits signed out, at the right edge", `${si.foot.chevron} signed in, ${b.chevron.gap} signed out`);
+    chk(si.foot.hrefs.join() === "/you/account/" && si.foot.wide && si.foot.h >= 44 && si.foot.icon === 1, "signed in, Account has the foot's one row, 44 px, with its icon, as wide as the menu", JSON.stringify(si.foot));
     chk(si.cols.length === 2 && Math.abs(si.cols[0] - si.cols[1]) <= 1, "signed in too, the first two groups differ by one row at most", JSON.stringify(si.cols));
-    /* Your picture opens Your picture (the owner, November 29, 2026). */
+    /* Your picture opens Everything in You (the owner, December 10, 2026;
+       it opened Your picture from November 29). */
     const link = await t.evaluate(() => {
       const a = document.querySelector("[data-pm-card] a.pm-card__pic");
       if (!a) return null;
       const r = a.getBoundingClientRect(), d = a.querySelector("[data-pm-disc]");
       return { href: a.getAttribute("href"), name: a.getAttribute("aria-label"), hidden: d && d.getAttribute("aria-hidden"), painted: !!(d && (d.querySelector("svg") || d.dataset.pic || d.textContent.trim())), w: r.width, h: r.height };
     });
-    chk(!!link && link.href === "/you/picture/" && link.name === "Your picture" && link.hidden === "true" && link.painted && link.w >= 44 && link.h >= 44,
-      "the card's picture is a link named Your picture, 44 px or more, its painted disc hidden inside", JSON.stringify(link));
+    chk(!!link && link.href === "/menu/you/" && link.name === "Everything in You" && link.hidden === "true" && link.painted && link.w >= 44 && link.h >= 44,
+      "the card's picture is a link named Everything in You, 44 px or more, its painted disc hidden inside", JSON.stringify(link));
     /* From the keyboard: the menu itself, then Tab, lands on it first. */
     await t.evaluate(() => document.getElementById("picture-menu").focus());
     await t.keyboard.press("Tab");
     const ring = await t.evaluate(() => { const a = document.activeElement; const cs = getComputedStyle(a); return { on: a.matches("a.pm-card__pic:focus-visible"), style: cs.outlineStyle, w: parseFloat(cs.outlineWidth) }; });
     chk(ring.on && ring.style !== "none" && ring.w >= 2, "Tab reaches it first, with a focus ring, as the menu's links have", JSON.stringify(ring));
     await t.click("[data-pm-card] a.pm-card__pic");
-    await t.waitForURL(/\/you\/picture\/$/, { timeout: 8000 }).catch(() => {});
+    await t.waitForURL(/\/menu\/you\/$/, { timeout: 8000 }).catch(() => {});
     const went = await t.evaluate(() => ({ path: location.pathname, open: document.getElementById("picture-menu").open }));
-    chk(went.path === "/you/picture/" && !went.open, "a press opens Your picture, with the menu closed", JSON.stringify(went));
+    chk(went.path === "/menu/you/" && !went.open, "a press opens Everything in You, with the menu closed", JSON.stringify(went));
     await s.close();
     /* The codename is never cut (the owner, November 29, 2026): the
        longest form, a two-word rank and the longest generated handle,
@@ -346,14 +348,20 @@ console.log("\n## C. Closing");
     key("ArrowLeft"); out.left = at(); out.wantLeft = g[0][0].getAttribute("href");
     const last = g[0][g[0].length - 1]; last.focus(); key("ArrowDown"); out.down = at();
     const lr = last.getBoundingClientRect(), now = document.activeElement.getBoundingClientRect();
-    out.sameColumn = Math.abs(now.left - lr.left) < 2 && now.top >= lr.bottom - 1;
+    /* Since release 381 nothing may sit under the first column (the foot
+       row Everything in You is gone, and Account is offered only signed
+       in): then Down stays where it is, and Up goes to the row above. */
+    out.stayed = out.down === last.getAttribute("href");
+    out.sameColumn = out.stayed || (Math.abs(now.left - lr.left) < 2 && now.top >= lr.bottom - 1);
     out.notBeside = out.down !== g[1][0].getAttribute("href");
-    key("ArrowUp"); out.up = at(); out.wantUp = last.getAttribute("href");
+    key("ArrowUp"); out.up = at(); out.wantUp = (out.stayed ? g[0][g[0].length - 2] : last).getAttribute("href");
+    const rows = [...m.querySelectorAll("a.pm-row")].filter((a) => a.getClientRects().length);
+    out.wantEnd = rows[rows.length - 1].getAttribute("href");
     key("End"); out.end = at(); key("Home"); out.home = at();
     return out;
   });
-  chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/you/picture/" && cols.end === "/menu/you/",
-    "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first and last control", JSON.stringify(cols));
+  chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/menu/you/" && cols.end === cols.wantEnd,
+    "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first control (the card's picture) and the last row", JSON.stringify(cols));
   /* A dismissal plays the way in backward, in 160 ms (release 370). */
   await p.keyboard.press("Escape");
   const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
