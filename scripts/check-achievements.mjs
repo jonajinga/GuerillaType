@@ -538,7 +538,7 @@ const playRound = (p, count) => {
   chk(again.earned.length === 0 && again.quiet.length === 0, "and the next round names none of them again", JSON.stringify(again));
   chk(quietLine(12) === "You had already earned 12 achievements. See them in Achievements." && quietLine(1) === "You had already earned one achievement. See it in Achievements." && quietLine(3).includes(" three "),
     "the card's one line: a count, in words under ten", quietLine(3));
-  chk(/<a href="\/stats\/#achievements-grid">Achievements<\/a>\.$/.test(quietHtml(5)), "with Achievements a link to them on Stats", quietHtml(5));
+  chk(/<a href="\/stats\/#achievements">Achievements<\/a>\.$/.test(quietHtml(5)), "with Achievements a link to them on Stats", quietHtml(5));
 }
 
 console.log("\nP. a run: the history is added quietly; the run's own records are celebrated");
