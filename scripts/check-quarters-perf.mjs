@@ -16,6 +16,8 @@
                              most WORK.median ms and a 95th percentile of at most WORK.p95 ms: this machine has no graphics
                              card, so the gap between frames measures its software drawing as much as the site
      The four views          drawn ahead, the pictures of each and the one canvas shown, hold at most MEMORY_MB MB
+     A thing held            (release 401) moved by the mouse for a second and a half: drawn on every frame, no frame over WALK_FRAME
+                             ms, no draws of the room, its squares' layer at most WORK.median ms a painting, within 2 px of the pointer
 
    Since phase 6 the worst case also holds the largest keyboard (full size, with the build's underglow, mat, cable and rest) on
    the desk and the largest pet (the panther in a crate). Their chunks arrive after the first draw, which is drawn at once without
@@ -188,7 +190,33 @@ for (const width of [390, 1280]) {
   });
   for (const k of ["ArrowRight", "ArrowLeft"]) { await cold.keyboard.down(k); await cold.waitForTimeout(1500); await cold.keyboard.up(k); }
   const [walkFrames, walkWork] = await cold.evaluate(() => { window.__go = false; return [window.__f, window.__w]; });
-  results.push({ width, load, turns, mem, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length, workMedian: pct(walkWork, 0.5), workP95: pct(walkWork, 0.95), workFrames: walkWork.length });
+  /* a thing held and moved (release 401): Arrange on, a thing on the floor pressed and moved a few pixels a frame for a second and
+     a half; its frames, the room's draws while it moves (none: only the thing's own canvas moves, and the layer of its squares is
+     painted again when they change), the time each painting of that layer took, and how far the thing strays from the pointer */
+  await more(cold, "[data-world-arrange]"); await cold.waitForTimeout(300);
+  const hm = (await cold.evaluate(() => document.querySelector(".qworld").worldMiddles())).find((x) => x.found && x.on && /^floor-/.test(x.id));
+  let held = null;
+  if (hm) {
+    await cold.mouse.move(hm.x, hm.y); await cold.mouse.down();
+    await cold.mouse.move(hm.x + 2, hm.y + 1); await cold.waitForTimeout(300);
+    await cold.evaluate(() => {
+      const e = document.querySelector(".qworld"), s = (window.__h = { f: [], dev: [], gone: 0, px: null, w0: e.worldMarksWork() });
+      document.addEventListener("pointermove", (ev) => { s.px = [ev.clientX, ev.clientY]; }, true);
+      let last = 0;
+      const on = (t) => {
+        if (last) s.f.push(t - last); last = t;
+        const f = e.worldFloat();
+        if (!f || !f.shown) s.gone++; else if (s.px) { if (!s.off) s.off = [f.box[0] - s.px[0], f.box[1] - s.px[1]]; s.dev.push(Math.max(Math.abs(f.box[0] - s.px[0] - s.off[0]), Math.abs(f.box[1] - s.px[1] - s.off[1]))); }
+        if (window.__go) requestAnimationFrame(on);
+      };
+      window.__go = true; requestAnimationFrame(on);
+    });
+    const t0 = Date.now();
+    for (let i = 0; Date.now() - t0 < 1500; i++) { await cold.mouse.move(hm.x + 2 + 60 * Math.sin(i / 9), hm.y + 1 + 30 * Math.sin(i / 13)); }
+    held = await cold.evaluate(() => { window.__go = false; const s = window.__h, w1 = document.querySelector(".qworld").worldMarksWork(); return { f: s.f, dev: Math.max(0, ...s.dev), gone: s.gone, draws: w1.draws - s.w0.draws, paints: w1.paints - s.w0.paints, ms: w1.ms - s.w0.ms }; });
+    await cold.mouse.up(); await cold.keyboard.press("Escape");
+  }
+  results.push({ width, load, turns, mem, slow, frames: frames.length, maxEls, picks: Object.keys(picks).length, walkWorst: Math.max(...walkFrames), walkFrames: walkFrames.length, workMedian: pct(walkWork, 0.5), workP95: pct(walkWork, 0.95), workFrames: walkWork.length, held });
   await ctx.close();
 }
 /* Field headquarters from outside, cold, in the slowed browser: the page opens on the outside, which shows today's drawing until the chunk is here */
@@ -252,6 +280,9 @@ for (const r of results) {
   chk(r.frames >= 20 && r.slow <= LIMIT.slowFrames, `${w}: at most ${LIMIT.slowFrames * 100} percent of a reframe's frames are over 33 ms`, `${round(r.slow * 100)} percent of ${r.frames}`);
   chk(r.maxEls === 0, `${w}: the room is a canvas, with no svg of its own, on load and after every turn`, r.maxEls);
   chk(r.walkFrames >= 20 && r.walkWorst <= WALK_FRAME, `${w}: three seconds of walking, no frame more than ${WALK_FRAME} ms after the last (this small size)`, `${round(r.walkWorst)} ms worst of ${r.walkFrames}`);
+  const hd = r.held;
+  chk(!!hd && hd.f.length >= 20 && Math.max(...hd.f) <= WALK_FRAME && !hd.gone, `${w}: a thing held and moved for a second and a half, drawn on every frame, no frame more than ${WALK_FRAME} ms after the last`, hd ? `${round(Math.max(...hd.f))} ms worst of ${hd.f.length}, ${hd.gone} without it` : "no thing found");
+  chk(!!hd && hd.draws === 0 && hd.paints > 0 && hd.ms / hd.paints <= WORK.median && hd.dev <= 2, `${w}: and the room is not drawn again while it moves: its squares' layer alone, at most ${WORK.median} ms a painting, and the thing within 2 px of the pointer`, hd ? `${hd.draws} draws of the room; ${hd.paints} paintings of the squares, ${round(hd.ms / Math.max(1, hd.paints))} ms each; ${hd.dev.toFixed(2)} px` : "");
   chk(r.workFrames >= 20 && r.workMedian <= WORK.median && r.workP95 <= WORK.p95, `${w}: three seconds of walking, the scene's own work in a frame has a median of at most ${WORK.median} ms and a 95th percentile of at most ${WORK.p95} ms`, `median ${round(r.workMedian)}, p95 ${round(r.workP95)} ms over ${r.workFrames} frames`);
 }
 for (const o of outs) {

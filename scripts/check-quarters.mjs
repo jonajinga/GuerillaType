@@ -1127,6 +1127,40 @@ if (B && built) {
     }
     await ctx.close();
   }
+  /* No band behind the new outside (release 401): the drawing has no sky of its own, and its box showed the stage's ground, a
+     near-black band across a phone in the dark theme. Read from the screen's own pixels: where the drawing is empty sky (its
+     left corners), the pixels just inside its box match those just outside it, above, below and beside, in both themes, by day,
+     at dusk and at night, at 390 by 844, 844 by 390 and 1440 by 900. */
+  {
+    const sharp = (await import("sharp")).default;
+    for (const theme of ["light", "dark"]) for (const [want, t] of HOURS.filter(([w]) => w !== "dawn")) {
+      const { ctx, p } = await open(`/you/quarters/?qdate=2026-12-25&qtime=${t}`, { width: 390, theme, tz: NY, seedWith: { own: ["q:step-2", "q:step-3"] } });
+      await p.waitForFunction(() => (document.querySelector("[data-quarters-outside-art]") || { dataset: {} }).dataset.outside === "iso", null, { timeout: 20000 }).catch(() => {});
+      for (const [w, h] of [[390, 844], [844, 390], [1440, 900]]) {
+        await p.setViewportSize({ width: w, height: h });
+        await p.waitForTimeout(400);
+        const { box, sky } = await p.evaluate(() => {
+          const v = document.querySelector(".qscene__view--outside"), r = v.getBoundingClientRect(), cs = getComputedStyle(v);
+          return { box: [r.left, r.top, r.right, r.bottom], sky: [cs.getPropertyValue("--q-sky").trim(), cs.getPropertyValue("--q-sky-low").trim()] };
+        });
+        const rgb = (c) => (/^#[0-9a-f]{6}$/i.test(c) ? [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)) : null);
+        const { data, info } = await sharp(await p.screenshot()).raw().toBuffer({ resolveWithObject: true });
+        const px = (x, y) => { const i = (Math.round(y) * info.width + Math.round(x)) * info.channels; return [data[i], data[i + 1], data[i + 2]]; };
+        const on = (x, y) => x >= 0 && y >= 0 && x < info.width && y < info.height;
+        /* each pair: a point just inside the box's empty corner, and its neighbor just outside, where that lies on the screen */
+        const [x0, y0, , y1] = box, d = 3, pairs = [];
+        for (const [ix, iy, ox, oy] of [[x0 + d, y0 + d, x0 + d, y0 - d], [x0 + d, y1 - d, x0 + d, y1 + d], [x0 + d, y0 + d, x0 - d, y0 + d], [x0 + d, y1 - d, x0 - d, y1 - d]]) {
+          if (on(ix, iy) && on(ox, oy)) pairs.push({ inside: px(ix, iy), outside: px(ox, oy) });
+        }
+        /* and the corners themselves are the sky the page sets around the drawing (at 1440 by 900 the drawing fills the window) */
+        if (rgb(sky[0]) && on(x0 + d, y0 + d)) pairs.push({ inside: px(x0 + d, y0 + d), outside: rgb(sky[0]) });
+        if (rgb(sky[1]) && on(x0 + d, y1 - d)) pairs.push({ inside: px(x0 + d, y1 - d), outside: rgb(sky[1]) });
+        const worst = Math.max(...pairs.map((q) => Math.max(...q.inside.map((v, i) => Math.abs(v - q.outside[i])))));
+        chk(pairs.length >= 2 && worst <= 3, `${theme}, ${want}, ${w} by ${h}: no band behind the outside: its empty sky meets the page's around it`, `${pairs.length} pairs, worst ${worst}: ${JSON.stringify(pairs[0])}`);
+      }
+      await ctx.close();
+    }
+  }
   /* The moon's phase on three dates, against the count above. */
   for (const m of MOONS) {
     const d = new Date(m.ms);

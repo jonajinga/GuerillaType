@@ -405,16 +405,43 @@ export async function openScene(o) {
   }
   /* the squares under a thing carried, free or taken, drawn over the room (setMarks) */
   let marks = null;
-  function drawMarks() {
+  /* While a thing is held under the pointer (release 401), the marks are drawn on a layer of their own over the canvas, the page's
+     (marksOn): a new square repaints that layer alone, and the room under it is not drawn again. */
+  let mlayer = null, mcam = null;
+  function drawMarks(x = ctx) {
     if (!marks) return;
-    ctx.save(); ctx.setTransform(cr, 0, 0, cr, -cam[0] * cr, -cam[1] * cr);
+    x.save(); x.setTransform(cr, 0, 0, cr, -cam[0] * cr, -cam[1] * cr);
     for (const m of marks.cells) {
-      const c = [[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]].map(([x, y]) => at(x, y, marks.z));
-      ctx.beginPath(); ctx.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) ctx.lineTo(q[0], q[1]); ctx.closePath();
-      ctx.fillStyle = marks.ok ? "rgba(46, 160, 90, 0.35)" : "rgba(200, 55, 45, 0.35)"; ctx.fill();
-      ctx.lineWidth = 1.5; ctx.strokeStyle = marks.ok ? "rgba(30, 110, 60, 0.9)" : "rgba(150, 35, 30, 0.9)"; ctx.stroke();
+      const c = [[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]].map(([px, py]) => at(px, py, marks.z));
+      x.beginPath(); x.moveTo(c[0][0], c[0][1]); for (const q of c.slice(1)) x.lineTo(q[0], q[1]); x.closePath();
+      x.fillStyle = marks.ok ? "rgba(46, 160, 90, 0.35)" : "rgba(200, 55, 45, 0.35)"; x.fill();
+      x.lineWidth = 1.5; x.strokeStyle = marks.ok ? "rgba(30, 110, 60, 0.9)" : "rgba(150, 35, 30, 0.9)"; x.stroke();
     }
-    ctx.restore();
+    x.restore();
+  }
+  /* the part of the layer the marks were last drawn in (device pixels), so a new square clears that much and no more */
+  let mbox = null;
+  const marksBox = () => {
+    if (!marks || !marks.cells.length) return null;
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const m of marks.cells) for (const [px, py] of [[m[0], m[1]], [m[2], m[1]], [m[2], m[3]], [m[0], m[3]]]) {
+      const q = at(px, py, marks.z); x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]);
+    }
+    const pad = 3;
+    return [Math.floor((x0 - cam[0]) * cr) - pad, Math.floor((y0 - cam[1]) * cr) - pad, Math.ceil((x1 - x0) * cr) + 2 * pad + 1, Math.ceil((y1 - y0) * cr) + 2 * pad + 1];
+  };
+  function paintLayer() {
+    if (!mlayer) return;
+    const t0 = now(), w = canvas ? canvas.width : 0, h = canvas ? canvas.height : 0;
+    const x = mlayer.getContext("2d");
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    if (mlayer.width !== w || mlayer.height !== h) { mlayer.width = w; mlayer.height = h; }
+    else if (!mcam || mcam[0] !== cam[0] || mcam[1] !== cam[1] || !mbox) x.clearRect(0, 0, w, h);
+    else x.clearRect(...mbox);
+    drawMarks(x);
+    mbox = marksBox();
+    mcam = cam.slice();
+    t.marksMs = (t.marksMs || 0) + now() - t0; t.marksPaints = (t.marksPaints || 0) + 1;
   }
   /* ---- the backdrop: the shell, in a bitmap of the viewport and a quarter more on each side where the camera can move (all of it
      where it cannot), made again only when the camera leaves it or the shell is painted again ---- */
@@ -478,6 +505,8 @@ export async function openScene(o) {
   /* A frame is drawn once, however many things changed it: the page's frame moves the walker and then the camera, and each asks for a
      frame; the drawing is done when that turn of the page's code ends (a microtask), before the screen is next painted. */
   let dirty = false;
+  /* the thing held under the pointer (hold): drawn by the page over the canvas, so the room leaves it out */
+  let heldId = null;
   const redraw = () => { if (dirty || !ctx) return; dirty = true; queueMicrotask(() => { if (dirty) draw(); }); };
   function draw() {
     dirty = false;
@@ -487,8 +516,8 @@ export async function openScene(o) {
     /* with cover the canvas is transparent beyond the place: the page's own ground (its sky, as outside) shows there */
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     drawBackdrop();
-    const one = (it) => { if (!inView(it)) return; if (moves(it)) blitMoving(ctx, it); else blit(ctx, it); };
-    for (const it of grounds) if (inView(it)) blit(ctx, it);
+    const one = (it) => { if (it.id === heldId || !inView(it)) return; if (moves(it)) blitMoving(ctx, it); else blit(ctx, it); };
+    for (const it of grounds) if (it.id !== heldId && inView(it)) blit(ctx, it);
     for (const it of split.back) one(it);
     dress();
     if (walker.sprite) {
@@ -496,10 +525,12 @@ export async function openScene(o) {
       for (const it of split.front) one(it);
       /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
       const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
-      drawMarks();
+      if (!mlayer) drawMarks();
       const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
       if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
     } else for (const it of split.front) one(it);
+    /* the camera moved under the layer of marks: it moves with it */
+    if (mlayer && (!mcam || mcam[0] !== cam[0] || mcam[1] !== cam[1])) paintLayer();
     t.drawMs += now() - t0; t.draws++;
   }
 
@@ -608,7 +639,7 @@ export async function openScene(o) {
     let hit = null;
     for (const it of stack) {
       const s = it.sprite;
-      if (!s || !s.bmp) continue;
+      if (!s || !s.bmp || (heldId && it.id === heldId)) continue;
       const r = srcOf(s), w = r[2] / dpr, h = r[3] / dpr;
       if (mx < it.sx || my < it.sy || mx >= it.sx + w || my >= it.sy + h) continue;
       if (alphaAt(s, mx - it.sx, my - it.sy) > 120) { hit = it; break; }
@@ -662,7 +693,9 @@ export async function openScene(o) {
       return true;
     },
     /* the gorilla stopped: it stands; or it sits to type at the desk */
-    rest() { if (walker.gait.pose === "idle") return; restGait(walker.gait); redraw(); },
+    /* only when the pose changes: a gorilla standing with a thing held is already at rest, and the room is not drawn again for it
+       on every frame (it was while anything in the room moved, release 401) */
+    rest() { if (walker.gait.pose === (walker.gait.carrying ? "carry" : "idle")) return; restGait(walker.gait); redraw(); },
     sit() { sitGait(walker.gait); redraw(); },
     /* it carries a thing in Arrange, standing with its arms held out, or sets it down */
     carry(on) { if (walker.gait.carrying === !!on) return; carryGait(walker.gait, on); redraw(); },
@@ -709,12 +742,28 @@ export async function openScene(o) {
       reorder(); splitAround(true); draw();
     },
     /* the squares to show under a thing carried: { cells: [[x0, y0, x1, y1]], z, ok }, or null for none */
-    setMarks(m) { marks = m; redraw(); },
+    setMarks(m) { marks = m; if (mlayer) paintLayer(); else redraw(); },
+    /* a canvas over this one for the marks alone, or null: they are drawn in the room again (release 401) */
+    marksOn(cv) { if (mlayer === (cv || null)) return; if (mlayer) { mlayer.getContext("2d").clearRect(0, 0, mlayer.width, mlayer.height); } mlayer = cv || null; mcam = null; mbox = null; if (mlayer) paintLayer(); redraw(); },
+    /* Hold a thing out of the room's drawing (the page draws it at the pointer), or null to draw it in its place again. */
+    hold(id) { if (heldId === (id || null)) return; heldId = id || null; redraw(); },
+    get held() { return heldId; },
+    /* the picture of the thing id as the room draws it: its bitmap and the part of it, the canvas's device pixels in a CSS pixel
+       for it, and its box on the canvas in CSS pixels; null while it has none */
+    pictureOf(id) {
+      const it = items.find((q) => q.id === id && q.sprite && q.sprite.bmp);
+      if (!it) return null;
+      if (it.sx == null) place(it);
+      const r = srcOf(it.sprite);
+      return { bmp: it.sprite.bmp, src: r, w: dsize(r[2]), h: dsize(r[3]), box: [it.sx - cam[0], it.sy - cam[1], dsize(r[2]) / cr, dsize(r[3]) / cr] };
+    },
+    /* the world point at height z under a point of the canvas (CSS pixels) */
+    worldAt(vx, vy, z = 0) { return unpj(vx + cam[0] + frame[0], vy + cam[1] + frame[1], z); },
     /* what the last frame drew, read from the layers as they stand (for the gates): each item with a picture, its key and id,
        its box on the canvas, and whether that box lies on the canvas; and the marks shown, free or taken */
     drawnNow() {
       if (!split) return { items: [], marks: null };
-      const list = [...grounds, ...split.back, ...split.front].filter((it) => !it.wall && it.sprite && it.sprite.bmp);
+      const list = [...grounds, ...split.back, ...split.front].filter((it) => !it.wall && it.sprite && it.sprite.bmp && it.id !== heldId);
       return {
         items: list.map((it) => { const r = srcOf(it.sprite), x = it.sx - cam[0], y = it.sy - cam[1], w = r[2] / dpr, h = r[3] / dpr; return { key: it.key, id: it.id, box: [x, y, w, h], on: x < vw && y < vh && x + w > 0 && y + h > 0 }; }),
         marks: marks ? { ok: !!marks.ok, cells: marks.cells.length } : null,
