@@ -384,7 +384,7 @@ Found by driving the room with Playwright on the build of December 10, 2026: a t
 6. **The words over the room covered a third of a phone's screen** while holding (the help line, the three worded buttons and the caption, in the owner's screenshots). Gone, as above.
 7. **A thing vanishing while held,** reported earlier, was not reproduced: over about 200 frames for each of the stove, the mug, the shelf and the cat, held and swept across the room, the walls and off the canvas, and a stove dragged by a finger, it was drawn on every frame, and the page never scrolled. `check-quarters-arrange`, Quiet, now checks every frame of a held move by touch and by mouse.
 
-### Left, and questions for the owner
+### Left, and the owner's answers (December 10, 2026: "I'll take your recommendations")
 
-- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Drawing it between squares means the scene drawing a thing off the grid, with the ghost snapped below it: a change for a release of its own. Recommended next.
-- **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove.
+- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Drawing it between squares means the scene drawing a thing off the grid, with the ghost snapped below it: a change for a release of its own. Recommended next, and **the owner agreed**: the held thing will glide under the finger, with the ghost snapped below it, in the next quarters release.
+- **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove. **The owner agreed:** Arrange stays the switch.
