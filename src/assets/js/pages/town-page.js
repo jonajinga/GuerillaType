@@ -1,5 +1,6 @@
-/* The town's places you walk in (plans/world-town.md, phases 3b and 4): the green, and the Supply Depot's hall. They are one
-   page in two places (partials/town/page.njk): /town/ opens on the green and /town/depot/ in the hall. A door between them
+/* The town's places you walk in (plans/world-town.md, phases 3b, 4 and 5a): the green, the Supply Depot's hall, and Guerilla
+   Central. They are one page in three places (partials/town/page.njk): /town/ opens on the green, /town/depot/ in the hall,
+   and /town/central/ in the headquarters. A door between them
    changes the place, the page's title and the address with history.pushState, and keeps the focus on the stage, so the
    browser's Back returns to the green where the gorilla stood ("Decided while building 360", item 4). This page fetches each
    place's baked file (places/<id>.txt), works out what the profile in this browser puts there, and hands both to
@@ -9,9 +10,9 @@
    The green. Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own outside
    there, drawn by the quarters' own code (quarters/iso/outside.js) and fitted to the lot; every other kind, or a step with a
    style chosen, shows a fenced lot with a gate and a sign naming the kind. Where a person arrives: where they last stood in
-   this browser (localStorage, never the profile), or else at their own lot's door. The Depot's door leads into its hall; the
-   other doors open their pages for now: Missions at Guerilla Central, the Cache, and the Trading Post, which is shuttered in
-   the build without accounts.
+   this browser (localStorage, never the profile), or else at their own lot's door. The Depot's door leads into its hall and
+   Central's into the headquarters; the other doors open their pages for now: the Cache, and the Trading Post, which is
+   shuttered in the build without accounts.
 
    The hall. A stand for each group the site sells (engine/depot-stands.js), each lettered with its name; beside one, the
    caption gives its name and its count, computed from the data. Enter, a tap, or the action button opens the site's one sheet
@@ -19,11 +20,19 @@
    things on its mats, chosen by the day and the season from the things sold: walking up says the name, the grade and the
    price, and Enter opens it to buy. The hall always opens at its door.
 
+   Guerilla Central. The mission board: walking up says today's mission in a sentence, and Enter, a tap or the action button
+   opens the site's one sheet on the Missions panel (panels/missions.js), as /you/missions/ shows it in this build, so each
+   task links to where it is done. The map room opens the same sheet on the panel's campaign alone (the week's operation,
+   when the week has one), with a row to the challenges. On the rail beside the board hangs a pennant for each day of the
+   week's campaign done, read from the profile and drawn here as a picture; a day not done has none, and nothing is taken
+   away. Central always opens at its door.
+
    Written fresh for the site. */
 
 import { getActive } from "../profiles.js";
 import { kindOf, stepOf, styleOf, placesOf, THINGS, PREFIX, GRADE_NAMES, priceOfKey, ownsThing } from "../engine/quarters.js";
 import { STANDS } from "../engine/depot-stands.js";
+import { missionsNow } from "../engine/missions.js";
 import { myLedger } from "../social/my-outfit.js";
 import { myKeyboards, QUARTERS_EVENT } from "../social/my-quarters.js";
 import { countryWorn } from "../engine/depot.js";
@@ -45,8 +54,8 @@ const actBtn = q("[data-town-act]"), placesBtn = q("#town-places-btn"), placesMe
 const stallTpl = q("template[data-town-stall]"), STALL_OPEN = !!stallTpl && stallTpl.dataset.townStall === "open";
 const STALL_WORDS = stallTpl && !STALL_OPEN ? stallTpl.innerHTML.trim() : "";
 /* the places this page walks in, their names and addresses */
-const PLACES = { green: { name: "The green", path: "/town/" }, depot: { name: "Supply Depot", path: "/town/depot/" } };
-const placeOfPath = (p) => (/^\/town\/depot\/?$/.test(p) ? "depot" : "green");
+const PLACES = { green: { name: "The green", path: "/town/" }, depot: { name: "Supply Depot", path: "/town/depot/" }, central: { name: "Guerilla Central", path: "/town/central/" } };
+const placeOfPath = (p) => (/^\/town\/depot\/?$/.test(p) ? "depot" : /^\/town\/central\/?$/.test(p) ? "central" : "green");
 
 /* ---- the caption: what the live region says, for the eye, for a few seconds ---- */
 let captionT = 0;
@@ -149,25 +158,40 @@ async function lotPicture(p, { S, dpr, mode }) {
 const SIGN_WORDS = { central: "Guerilla Central", depot: "Supply Depot", cache: "The Cache", stall: "Trading Post", closed: "Closed" };
 const DARK_BOARDS = new Set(["central", "depot", "stall", "cache"]);
 let tokenNow = {};
-function signPicture(sg, { S, dpr }) {
-  const words = sg.text || (sg.words === "lot" ? lot.name : SIGN_WORDS[sg.words]);
+/* a picture on a face of a board (a sign's words, a pennant): draw(x) paints it in the board's own units, w across and h down */
+function facePicture(sg, { S, dpr }, draw) {
   const [cx, cy, cz] = sg.at, u = sg.face === "E" ? [COS, -0.5] : [COS, 0.5];
   /* the board's corners on the screen, from its middle */
   const corner = (a, v) => [(a - sg.w / 2) * S * u[0], (a - sg.w / 2) * S * u[1] + (v - sg.h / 2) * S];
   const cs = [corner(0, 0), corner(sg.w, 0), corner(sg.w, sg.h), corner(0, sg.h)];
   const minX = Math.min(...cs.map((v) => v[0])), minY = Math.min(...cs.map((v) => v[1])), maxX = Math.max(...cs.map((v) => v[0])), maxY = Math.max(...cs.map((v) => v[1]));
   const c = new OffscreenCanvas(Math.max(1, Math.ceil((maxX - minX) * dpr) + 2), Math.max(1, Math.ceil((maxY - minY) * dpr) + 2)), x = c.getContext("2d");
-  const font = getComputedStyle(document.body).fontFamily || "sans-serif";
   x.setTransform(u[0] * S * dpr, u[1] * S * dpr, 0, S * dpr, (cs[0][0] - minX) * dpr + 1, (cs[0][1] - minY) * dpr + 1);
-  let size = sg.h * 0.62;
-  x.font = `600 ${size}px ${font}`;
-  const wide = x.measureText(words).width;
-  if (wide > sg.w * 0.9) { size *= (sg.w * 0.9) / wide; x.font = `600 ${size}px ${font}`; }
-  x.fillStyle = sg.dark || DARK_BOARDS.has(sg.words) ? tokenNow["vb-cream-hi"] || "#f4ecd8" : tokenNow["vb-ink"] || "#2b2219";
-  x.textAlign = "center"; x.textBaseline = "middle";
-  x.fillText(words, sg.w / 2, sg.h / 2 + size * 0.04);
+  draw(x);
   const [px, py] = [(cx - cy) * S * COS, (cx + cy) * S * 0.5 - cz * S];
   return { canvas: c, left: px + minX - 1 / dpr, top: py + minY - 1 / dpr };
+}
+function signPicture(sg, opts) {
+  const words = sg.text || (sg.words === "lot" ? lot.name : SIGN_WORDS[sg.words]);
+  const font = getComputedStyle(document.body).fontFamily || "sans-serif";
+  return facePicture(sg, opts, (x) => {
+    let size = sg.h * 0.62;
+    x.font = `600 ${size}px ${font}`;
+    const wide = x.measureText(words).width;
+    if (wide > sg.w * 0.9) { size *= (sg.w * 0.9) / wide; x.font = `600 ${size}px ${font}`; }
+    x.fillStyle = sg.dark || DARK_BOARDS.has(sg.words) ? tokenNow["vb-cream-hi"] || "#f4ecd8" : tokenNow["vb-ink"] || "#2b2219";
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(words, sg.w / 2, sg.h / 2 + size * 0.04);
+  });
+}
+/* a day's pennant on Central's rail: a cloth that hangs to a point, each day of the week in its own color */
+const PENNANT_COLORS = ["red", "marigold", "olive", "blue", "pumpkin", "pine", "rose"];
+function pennantPicture(pn, opts) {
+  return facePicture(pn, opts, (x) => {
+    x.beginPath(); x.moveTo(0, 0); x.lineTo(pn.w, 0); x.lineTo(pn.w / 2, pn.h); x.closePath();
+    x.fillStyle = tokenNow[`vb-${PENNANT_COLORS[pn.day % PENNANT_COLORS.length]}`] || "#b0521f"; x.fill();
+    x.lineWidth = 0.03; x.lineJoin = "round"; x.strokeStyle = tokenNow["vb-ink"] || "#2b2219"; x.stroke();
+  });
 }
 
 /* ---- what each place shows ---- */
@@ -175,7 +199,8 @@ const only = () => (here === "green" ? new Set([lot.drawn ? "drawn-lot" : "plain
 function extrasOf() {
   const L = placeData.lot, out = [];
   if (here === "green" && lot.drawn) out.push({ key: "lot-house", id: "lot-house", x: L.x0, y: L.y0, z: 0, bb: [L.x0, L.y0, 0, L.x1, L.y1, 2.5] });
-  for (const sg of placeData.signs) {
+  const pennants = here === "central" ? (placeData.pennants || []).filter((pn) => daysDone.has(pn.day)) : [];
+  for (const sg of [...placeData.signs, ...pennants]) {
     if (sg.only && !only().has(sg.only)) continue;
     const [x, y, z] = sg.at, hw = sg.w / 2, hh = sg.h / 2;
     const bb = sg.face === "E" ? [x, y - hw, z - hh, x + 0.03, y + hw, z + hh] : [x - hw, y, z - hh, x + hw, y + 0.03, z + hh];
@@ -189,6 +214,8 @@ async function pictures(it, opts) {
   if (it.id === "lot-house") { try { return await lotPicture(getActive(), opts); } catch { return null; } }
   const sg = placeData.signs.find((s) => s.id === it.id);
   if (sg) return signPicture(sg, opts);
+  const pn = (placeData.pennants || []).find((s) => s.id === it.id);
+  if (pn) return pennantPicture(pn, opts);
   return null;
 }
 
@@ -224,9 +251,58 @@ function showroomSpots(p) {
 let stockP = null, stockMod = null;
 const stock = () => (stockP ||= import("../panels/depot-stock.js").then((m) => { stockMod = m; return m.mount(q("[data-depot-stock]"), { say, onClose: () => { paintCoins(); if (room) room.focus(); } }).ready; }).then((inst) => inst.api));
 
+/* ---- Guerilla Central: the missions as the Missions page works them out in this browser, the days of the week's campaign done
+   (its pennants), and the sheet the board and the map room open ---- */
+let daysDone = new Set();
+const ranked = () => !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in");
+const missionsHere = () => missionsNow(getActive(), new Date(), { accounts: ranked() });
+/* today's mission in a sentence: its tasks in full, and how many are done when some are */
+function boardWords(m) {
+  const d = m.daily;
+  if (d.done) return "Mission board. Today's mission is done. Enter opens Missions.";
+  const parts = d.tasks.map((t, i) => (i ? t.full.charAt(0).toLowerCase() + t.full.slice(1) : t.full)), w = d.all ? "and" : "or";
+  const said = parts.length > 2 ? `${parts.slice(0, -1).join(", ")}, ${w} ${parts[parts.length - 1]}` : parts.join(` ${w} `);
+  const met = d.tasks.filter((t) => t.met).length;
+  return `Mission board. Today: ${said}.${met ? ` ${n(met)} of ${n(d.tasks.length)} done.` : ""} Enter opens Missions.`;
+}
+function mapWords(m) {
+  const c = m.campaign, what = c.operation ? c.operation.name : "This week's campaign";
+  return `Map room. ${what}: ${c.done ? "all seven days done" : `${n(c.count)} of 7 days done`}. Enter opens it.`;
+}
+let panelP = null;
+function openPanel(kind) {
+  const dlg = q("#item-sheet"), slot = q("[data-town-panel]"), more = q("[data-town-map-more]"), title = q("#item-sheet-title");
+  if (!dlg || !slot) return;
+  panelP ||= import("../panels/missions.js").then((m) => m.mount(slot, { compact: true }).ready);
+  panelP.then(() => {
+    slot.dataset.townPanel = kind;
+    title.textContent = kind === "map" ? "Map room" : "Missions";
+    dlg.classList.remove("item-sheet--stock");
+    dlg.classList.add("item-sheet--panel");
+    slot.hidden = false; more.hidden = kind !== "map";
+    const back = dlg.querySelector("[data-item-back]");
+    if (back) back.hidden = true;
+    if (!dlg.open) dlg.showModal();
+    title.focus();
+  }).catch((e) => { panelP = null; say("Missions could not be opened. Check the connection and try again."); console.error(e); });
+}
+q("#item-sheet")?.addEventListener("close", (e) => {
+  const dlg = e.currentTarget;
+  if (!dlg.classList.contains("item-sheet--panel")) return;
+  dlg.classList.remove("item-sheet--panel");
+  q("[data-town-panel]").hidden = true; q("[data-town-map-more]").hidden = true;
+  if (room) room.focus();
+});
+
 /* ---- the spots' words and actions ---- */
-const HREF = { quarters: "/you/quarters/#inside", central: "/you/missions/", cache: "/you/cache/", "trading-post": "/you/trading-post/" };
-function spotWords(s) {
+const HREF = { quarters: "/you/quarters/#inside", cache: "/you/cache/", "trading-post": "/you/trading-post/" };
+function spotWords(s, m) {
+  if (here === "central") {
+    if (s.action.go) return "Door to the green. Enter goes out.";
+    if (s.action.panel === "missions") return boardWords(m);
+    if (s.action.panel === "map") return mapWords(m);
+    return s.name;
+  }
   if (here === "depot") {
     if (s.action.go) return "Door to the green. Enter goes out.";
     if (s.action.stand === "all") return "Counter. Enter searches every stand.";
@@ -241,11 +317,12 @@ function spotWords(s) {
 function go(spot) {
   const a = spot.action || {};
   if (a.places) { openPlaces(); return; }
+  if (a.panel) { openPanel(a.panel); return; }
   if (a.stand) { stock().then((s) => s.open(a.stand === "all" ? "all" : a.stand)); return; }
   if (a.show) { stock().then((s) => s.openItem("q", a.show)); return; }
   if (a.go === "trading-post" && !STALL_OPEN) { say(STALL_WORDS); return; }
-  if (a.go === "depot") { keepAt({ x: spot.at[0], y: spot.at[1] }); enter("depot", { push: true }); return; }
-  if (a.go === "green") { leaveHall(); return; }
+  if (a.go === "depot" || a.go === "central") { if (here === "green") keepAt({ x: spot.at[0], y: spot.at[1] }); enter(a.go, { push: true }); return; }
+  if (a.go === "green") { leavePlace(); return; }
   const href = HREF[a.go];
   if (!href) return;
   if (here === "green") keepAt({ x: spot.at[0], y: spot.at[1] });
@@ -257,14 +334,16 @@ function paintAct(s) {
   if (s) {
     const a = s.action;
     actBtn.textContent = a.places ? "Places" : a.go === "green" ? "Go out" : a.stand === "all" ? "Search every stand" : a.stand ? `Open ${s.name}` : a.show ? "See it"
-      : s.id === "stall" && !STALL_OPEN ? "Read the sign" : s.id === "lot" ? "Go inside" : `Enter the ${s.name.replace(/^The /, "")}`;
+      : a.panel === "missions" ? "Open Missions" : a.panel === "map" ? "Open the map room"
+      : s.id === "stall" && !STALL_OPEN ? "Read the sign" : s.id === "lot" ? "Go inside" : s.id === "central" ? "Enter Guerilla Central" : `Enter the ${s.name.replace(/^The /, "")}`;
   }
   actBtn.onclick = s ? () => (s.id === "stall" && !STALL_OPEN ? say(STALL_WORDS) : go(s)) : null;
 }
-/* out of the hall: Back, when the green is the page before (it opens where the gorilla stood); else to the green by the address */
-function leaveHall() {
-  if (history.state && history.state.town === "depot" && history.state.fromGreen) { history.back(); return; }
-  enter("green", { push: true, spot: "depot" });
+/* out of a place inside: Back, when the green is the page before (it opens where the gorilla stood); else to the green by the
+   address, at this place's door */
+function leavePlace() {
+  if (history.state && history.state.town === here && history.state.fromGreen) { history.back(); return; }
+  enter("green", { push: true, spot: here });
 }
 
 /* ---- a place entered: the old one taken down, the new one drawn, the title, the address and the names changed ---- */
@@ -290,10 +369,12 @@ async function enterNow(id, { push, spot, first }) {
   const spots = placeData.spots.slice();
   if (id === "depot") spots.push(...showroomSpots(p)); else layout = [];
   placeData = { ...placeData, spots };
-  for (const s of placeData.spots) s.words = spotWords(s);
+  const m = id === "central" ? missionsHere() : null;
+  daysDone = new Set(m ? m.campaign.marks.flatMap((mk, i) => (mk.done ? [i] : [])) : []);
+  for (const s of placeData.spots) s.words = spotWords(s, m);
   const place = bakedPlace(placeData, catalog.S || 32);
   /* where the gorilla stands first: on the green where it last stood here (or at the door it came out of, or your lot's door);
-     in the hall at its door */
+     in the hall and in Central at the door */
   let at;
   if (id === "green") {
     const kept = readAt(), want = spot && placeData.spots.find((s) => s.id === spot), lotSpot = placeData.spots.find((s) => s.id === "lot");
@@ -309,6 +390,7 @@ async function enterNow(id, { push, spot, first }) {
   if (!first) room.focus();
   const near = room.spotNow();
   if (id === "green") say(near ? `The green. ${near.words}` : "The green.");
+  else if (id === "central") say(`Guerilla Central: the mission board and the map room. ${near ? near.words : ""}`.trim());
   else say(`Supply Depot: ${n(STANDS.length)} stands, the counter, and the showroom. ${near ? near.words : ""}`.trim());
   document.documentElement.dataset.townReady = "1";
   document.documentElement.dataset.townPlace = id;
@@ -332,10 +414,12 @@ placesMenu.addEventListener("click", async (e) => {
   const b = e.target.closest("[data-place]");
   if (!b || !room) return;
   const id = b.dataset.place;
-  /* in the hall: its own row goes to its door; the green, and the shuttered stall, are on the green */
-  if (here === "depot") {
-    if (id === "depot") { const d = placeData.spots.find((s) => s.action && s.action.go); room.standAt(d.at[0], d.at[1]); room.focus(); say("Supply Depot, at the door."); return; }
+  /* inside a place: its own row goes to its door; the green, and the shuttered stall, are on the green; another place inside is
+     entered from here */
+  if (here !== "green") {
+    if (id === here) { const d = placeData.spots.find((s) => s.action && s.action.go); room.standAt(d.at[0], d.at[1]); room.focus(); say(`${PLACES[here].name}, at the door.`); return; }
     if (id === "green" || (id === "trading-post" && !STALL_OPEN)) { await enter("green", { push: true, spot: id === "green" ? "lot" : "stall" }); if (id !== "green") say(STALL_WORDS); return; }
+    if (PLACES[id]) { await enter(id, { push: true }); return; }
     const href = HREF[id];
     if (href) { say(`Going to ${nameIn(b.textContent.trim())}.`); location.assign(href); }
     return;

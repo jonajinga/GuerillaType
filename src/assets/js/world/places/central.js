@@ -28,11 +28,12 @@ const WALL_H = 3.2, WALL_T = 0.25, FRONT_H = 0.55;
 /* the door in the south wall */
 const DOOR = { x0: 5.5, x1: 7.5 };
 /* the mission board on the north wall, the pennants' rail beside it, and the low wall that sets off the map room */
-const BOARD = { x0: 3.6, x1: 8.4, z0: 0.85, z1: 2.25 };
-const RAIL = { x0: 9.4, x1: 14.2, z: 2.62 };
+/* each hangs within one stretch of the north wall (four units), so the wall behind never draws over it */
+const BOARD = { x0: 4.2, x1: 7.8, z0: 0.85, z1: 2.25 };
+const RAIL = { x0: 8.3, x1: 11.9, z: 2.62 };
 const PART = { x: 15, gap0: 5, gap1: 9, h: 1.1 };
 const TABLE = [17.5, 6, 21, 8.2];
-const MAP = { x0: 17, x1: 22, z0: 1.0, z1: 2.4 };
+const MAP = { x0: 16.3, x1: 19.7, z0: 1.0, z1: 2.4 };
 
 /* The spots: the door first (world-quick reaches every spot from the first door), then the mission board and the map room. A
    spot's action names the sheet it opens; the page fills it (the Missions panel, and the campaign with the challenges). */
@@ -45,13 +46,13 @@ export const SPOTS = [
 /* The boards the page letters: a face of a board, its middle, its width and height, and the side it faces. */
 export const SIGNS = [
   { id: "sign-board", text: "Missions", at: [6, WALL_T + 0.1, 2.5], w: 2.2, h: 0.34, face: "S", dark: true },
-  { id: "sign-rail", text: "Campaign", at: [(RAIL.x0 + RAIL.x1) / 2, WALL_T + 0.06, 1.62], w: 1.8, h: 0.32, face: "S", dark: true },
+  { id: "sign-rail", text: "Campaign", at: [(RAIL.x0 + RAIL.x1) / 2, WALL_T + 0.06, 1.64], w: 1.8, h: 0.32, face: "S", dark: true },
   { id: "sign-map", text: "Map room", at: [PART.x + 0.13, (PART.gap0 + PART.gap1) / 2, 2.48], w: 2.6, h: 0.34, face: "E", dark: true },
 ];
 
 /* Where each day's pennant hangs on the rail, Monday first: the middle of its face, its width and drop. The page draws one for
    each day of the week's campaign done, and nothing for the others. */
-export const PENNANTS = Array.from({ length: 7 }, (_, k) => ({ id: `pennant-${k}`, day: k, at: [9.85 + k * 0.65, WALL_T + 0.1, RAIL.z - 0.33], w: 0.5, h: 0.62, face: "S" }));
+export const PENNANTS = Array.from({ length: 7 }, (_, k) => ({ id: `pennant-${k}`, day: k, at: [8.6 + k * 0.5, WALL_T + 0.1, RAIL.z - 0.31], w: 0.42, h: 0.58, face: "S" }));
 
 const bx = (x, y, z, w, d, h, m, o) => box(x, y, z, w, d, h, m, o);
 /* a flat sheet on a south face at y, from (x0, z0) to (x1, z1) */
@@ -67,7 +68,7 @@ function board() {
   /* the cards: today's large in the middle, the rest in two rows */
   const fy = y + 0.065;
   p.push(face(5.25, 6.75, 1.25, 2.05, fy, "paper"), bx(5.97, fy, 1.96, 0.06, 0.03, 0.06, "red"));
-  for (const [cx, cz, m] of [[4.1, 1.75, "cream"], [4.75, 1.75, "paper"], [7.25, 1.75, "cream"], [7.9, 1.75, "paper"], [4.1, 1.12, "paper"], [4.75, 1.12, "cream"], [7.25, 1.12, "paper"], [7.9, 1.12, "cream"]]) {
+  for (const [cx, cz, m] of [[4.65, 1.75, "cream"], [7.35, 1.75, "paper"], [4.65, 1.12, "paper"], [7.35, 1.12, "cream"]]) {
     p.push(face(cx - 0.26, cx + 0.26, cz - 0.24, cz + 0.24, fy, m), bx(cx - 0.03, fy, cz + 0.16, 0.06, 0.03, 0.06, m === "cream" ? "blue" : "red"));
   }
   /* the sign's board, lettered by the page */
@@ -80,7 +81,7 @@ function rail() {
   p.push(bx(RAIL.x0, y + 0.06, RAIL.z, RAIL.x1 - RAIL.x0, 0.04, 0.04, "iron"));
   for (const x of [RAIL.x0, RAIL.x1 - 0.06]) p.push(bx(x, y, RAIL.z - 0.06, 0.06, 0.1, 0.12, "iron"));
   for (const pn of PENNANTS) p.push(bx(pn.at[0] - 0.02, y + 0.06, RAIL.z - 0.04, 0.04, 0.04, 0.05, "brass"));
-  p.push(bx((RAIL.x0 + RAIL.x1) / 2 - 0.95, y, 1.44, 1.9, 0.05, 0.36, "woodDark"));
+  p.push(bx((RAIL.x0 + RAIL.x1) / 2 - 0.95, y, 1.46, 1.9, 0.05, 0.36, "woodDark"));
   return group(p.flat(), { id: "rail" });
 }
 /* a bench facing north: a seat on two legs and a low back */
@@ -131,9 +132,9 @@ function wallMap() {
   const { x0, x1, z0, z1 } = MAP, y = WALL_T, fy = y + 0.07, p = [];
   p.push(bx(x0 - 0.08, y, z0 - 0.08, x1 - x0 + 0.16, 0.06, z1 - z0 + 0.16, "woodDark"));
   p.push(face(x0, x1, z0, z1, fy - 0.005, "cream"));
-  p.push(face(x0 + 0.2, x0 + 2.1, z0 + 0.25, z1 - 0.2, fy, "olive"), face(x0 + 2.1, x0 + 3.4, z0 + 0.5, z1 - 0.35, fy, "sand"), face(x0 + 3.4, x1 - 0.2, z0 + 0.2, z0 + 0.9, fy, "moss"));
-  p.push(face(x0 + 3.4, x1 - 0.2, z0 + 0.9, z1 - 0.15, fy, "water"), face(x0 + 1.95, x0 + 2.1, z0 + 0.1, z1 - 0.1, fy + 0.003, "water"));
-  for (const [px, pz, m] of [[x0 + 0.8, z0 + 0.9, "red"], [x0 + 1.5, z0 + 0.55, "red"], [x0 + 2.7, z0 + 0.95, "marigold"], [x0 + 3.9, z0 + 0.5, "blue"]]) p.push(bx(px - 0.04, fy, pz - 0.04, 0.08, 0.04, 0.08, m));
+  p.push(face(x0 + 0.15, x0 + 1.4, z0 + 0.2, z1 - 0.15, fy, "olive"), face(x0 + 1.4, x0 + 2.2, z0 + 0.45, z1 - 0.3, fy, "sand"), face(x0 + 2.2, x1 - 0.15, z0 + 0.15, z0 + 0.8, fy, "moss"));
+  p.push(face(x0 + 2.2, x1 - 0.15, z0 + 0.8, z1 - 0.15, fy, "water"), face(x0 + 1.3, x0 + 1.42, z0 + 0.1, z1 - 0.1, fy + 0.003, "water"));
+  for (const [px, pz, m] of [[x0 + 0.5, z0 + 0.9, "red"], [x0 + 1.0, z0 + 0.5, "red"], [x0 + 1.8, z0 + 0.95, "marigold"], [x0 + 2.7, z0 + 0.45, "blue"]]) p.push(bx(px - 0.04, fy, pz - 0.04, 0.08, 0.04, 0.08, m));
   return group(p.flat(), { id: "wall-map" });
 }
 /* the map table: four legs, a top, and the map spread on it with pins and two small flags */
@@ -185,8 +186,8 @@ export function build({ night = false } = {}) {
   for (const x of [DOOR.x0 - 0.18, DOOR.x1]) add(`door-post-${x}`, "", group([bx(x, D - WALL_T, 0, 0.18, WALL_T, 2.3, "woodDark"), ...lantern(x + 0.09, D - WALL_T - 0.12, 2.0, 0, 1.2)].flat(), { id: `door-post-${x}` }), [[x, D - WALL_T, x + 0.18, D]]);
 
   /* the briefing room: the board, the pennants' rail, the flag, the benches, the cabinets, the radio desk and the duty desk */
-  add("board", "Mission board", board(), [[BOARD.x0 - 0.1, 0, BOARD.x1 + 0.1, WALL_T + 0.25]]);
-  add("rail", "", rail(), [[RAIL.x0, 0, RAIL.x1, WALL_T + 0.12]]);
+  add("board", "Mission board", board(), [[BOARD.x0 - 0.1, WALL_T, BOARD.x1 + 0.1, WALL_T + 0.25]]);
+  add("rail", "", rail(), [[RAIL.x0, WALL_T, RAIL.x1, WALL_T + 0.12]]);
   add("flag", "", group([cyl(2.3, 0.9, 0, 0.2, 0.08, "iron"), ...pennant(2.3, 0.9, 0.08, 2.4, "olive")].flat(), { id: "flag" }), [[2.1, 0.7, 3.3, 1.1]]);
   for (const [k, y] of [4.2, 5.7, 7.2].entries()) {
     add(`bench-w-${k}`, "", bench(2.2, y, 3, `bench-w-${k}`), [[2.2, y, 5.2, y + 0.45]]);
@@ -207,7 +208,7 @@ export function build({ night = false } = {}) {
 
   /* the map room: the low wall and its opening, the map on the wall, the table, the globe and the map drawers */
   add("partition", "", partition(), [[PART.x - 0.12, WALL_T, PART.x + 0.12, PART.gap0 + 0.16], [PART.x - 0.12, PART.gap1 - 0.16, PART.x + 0.12, D - WALL_T]]);
-  add("wall-map", "Wall map", wallMap(), [[MAP.x0 - 0.1, 0, MAP.x1 + 0.1, WALL_T + 0.1]]);
+  add("wall-map", "Wall map", wallMap(), [[MAP.x0 - 0.1, WALL_T, MAP.x1 + 0.1, WALL_T + 0.1]]);
   add("map-table", "Map table", mapTable(), [TABLE]);
   add("globe", "", group([cyl(22.8, 2.2, 0, 0.25, 0.06, "woodDark"), cyl(22.8, 2.2, 0.06, 0.04, 0.7, "woodDark"), blob(22.8, 2.2, 0.72, 0.32, "blue")].flat(), { id: "globe" }), [[22.45, 1.85, 23.15, 2.55]]);
   add("map-chest", "", group([bx(17, 13.6, 0, 2.4, 0.9, 0.9, "woodDark", { courses: [0.3, 0.6] }), bx(16.95, 13.55, 0.9, 2.5, 1.0, 0.05, "wood"), ...[0.15, 0.45, 0.75].map((z) => bx(18.05, 14.5, z, 0.3, 0.03, 0.04, "brass")), barrel(20.2, 14.6, 0, 0.8, "woodDark")].flat(), { id: "map-chest" }), [[16.95, 13.55, 20.6, 14.95]]);
