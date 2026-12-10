@@ -174,3 +174,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 374 (Quarters fill the window, order 402): Quarters session cleared to ship; it asks before pushing.
 - 375 (order 403): task/menu-overhaul tip beedeb6a6 (menu part two, Library Continue row, library-shelves and page-meta gate fixes), plus task/skyline-totals b85dab28 (skyline-guard gate stand-in for /totals/run; no What's new). Menu session merging main and checking families (may be a fault on main), item-pages on a full build.
 - 376 (order 404, number set at ship): medals, miniatures and Dress, built by the ribbons session on task/medals.
+
+## December 10, 04:35 UTC
+
+- 374 live (f216710cf), 375 live (29bc97c83: menus part two, Library Continue row, gate fixes for library-shelves, page-meta, skyline-guard, families, menu-coverage).
+- 376 (medals, miniatures, Dress; task/medals 034eb348f) merged as task/train-376 on 375; Worker tests 1093/1093; gates running. Needs `npx wrangler deploy` from workers/api (profile rib type gains m and d), no migration.
+- 377 (order 405): the Quarters session's gorilla view, with the quarters gate fix and the world gate taking the middle of three timings. It merges main after 376 is live.
+- Recurring calm flake: /stats/#achievements-grid words in either build, passes alone. To be fixed (calm should wait for the grid to settle).
