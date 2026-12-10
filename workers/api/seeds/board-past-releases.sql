@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 285 new posts, one feature each, oldest first.
+-- 287 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1747,3 +1747,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-382' AND title = 'Your level, in brass' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Walk into the Supply Depot', 'The Supply Depot''s door on the green opens into its hall. The browser''s Back takes you out again, to where you stood on the green. The hall has a stand for each group the Depot sells, from hats and flags to keyboards, furniture, and kinds. Each stand has its name on a sign, and walking up to one says how many things it has on sale. Press Enter at a stand, or press the stand itself, to see what it holds. Find a thing by name or by grade, and press its card to see it and buy it. Back returns to the stand. The counter by the door searches every stand at once. The showroom stands real things for your quarters on its mats, a new choice each day. Walk up to one to hear its name, grade, and price, and press Enter to buy it. What you buy waits in your cache. Places and Look around work in the hall as they do on the green. Look around lists every stand and every thing in the showroom, and walks you to the one you choose.', 'live', '["profiles"]', NULL, NULL, 'release-384', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-384' AND title = 'Walk into the Supply Depot');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-384' AND title = 'Walk into the Supply Depot' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Walk into Guerilla Central', 'Guerilla Central''s door on the green opens into the headquarters. The browser''s Back takes you out again, to its door on the green. The mission board hangs on the north wall. Walk up to it to hear today''s mission, and press Enter, or press the board itself, to see all your missions. Each task links to where it is done. The map room shows this week''s campaign, and its operation when the week has one, with a way to the challenges. A pennant hangs on the rail beside the board for each day of this week''s campaign you have done. Places and Look around work in Guerilla Central as they do on the green and in the Supply Depot.', 'live', '["profiles"]', NULL, NULL, 'release-386', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-386' AND title = 'Walk into Guerilla Central');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-386' AND title = 'Walk into Guerilla Central' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
