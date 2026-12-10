@@ -201,3 +201,12 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Origins (Brewer's 1898): HELD by the owner until a complete, clean source exists. Gutenberg lacks it; Wikisource has 12 proofread letters only; archive.org is not reachable from the container.
 - Menu session: drawing a board for the header and the phone's bottom bar (owner asked for a redraw, December 10), on task/header-bar-board. Release 379 (task/todo-next) waits for 378.
 - Ribbons session: task/equal-height, the quiet pass's equal-height gate.
+
+## December 10, 08:35 UTC
+
+- 378 live (c91cba0b7: the town green; also fixed the gorilla-walk screen-reader fault).
+- 379 train (task/train-379): four quieter titles, calm achievements fix, equal-height gate, and stale gate fixes for 375 (task/main-gates-1210 33cb92397: ciphers, depot, missions, wide-alignment). Gates running.
+- 380: Ask the guide button in the header (task/guide-button-room b330e1df0), accounts only.
+- Owner, December 10, to the menu session: header and bar direction "B with A's look" (You as the phone bar's last tab, Search in the header, glass bar). Before building, a contents board for every section menu and your menu ("world class and best in class"); Compete's phone place goes into it.
+- Menu session also fixing five gates failing on main (settings-pages, book-stats, stats-history, book-lines, overlay-panels) at 04ea6faba.
+- Quarters session: world-town phase 4, the Supply Depot in the world.
