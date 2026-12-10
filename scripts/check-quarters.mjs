@@ -1000,7 +1000,9 @@ if (B && built) {
       if (r.width < 43.5 || r.height < 43.5) bad.push(`${b.textContent} ${r.width}x${r.height}`);
       if (!b.textContent.trim()) bad.push("a spot with no name");
     }
-    return { n: spots.length, bad, names: spots.map((b) => b.textContent) };
+    /* the name a screen reader hears: words marked aria-hidden (the Hut's short "250/250" tag) are left out */
+    const heard = (b) => { const c = b.cloneNode(true); for (const h of c.querySelectorAll('[aria-hidden="true"]')) h.remove(); return c.textContent; };
+    return { n: spots.length, bad, names: spots.map(heard) };
   }, sel);
   for (const theme of ["light", "dark"]) for (const width of [320, 390, 768, 1440]) {
     const where = `${theme}, ${width} px`;
