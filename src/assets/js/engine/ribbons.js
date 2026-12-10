@@ -76,8 +76,8 @@ export const devicesFor = (share) => DEVICE_AT.filter((s) => share + 1e-9 >= s).
 export const nextDeviceAt = (share) => DEVICE_AT.find((s) => share + 1e-9 < s) ?? null;
 
 /* What each family's ribbon stands at for one person. `catalog` is what
-   the person is shown (stats/achievements-view.js, shownTo, or the whole
-   offer on a public page); `earned` the ids they hold (an array or a
+   the person is shown (stats/achievements-view.js, shownTo), or the
+   whole catalog, whose retired achievements count only when held; `earned` the ids they hold (an array or a
    Set); `dates` their achievementDates, if known. Each ribbon is
      { id, name, family, material, held, earned, total, share, devices,
        at, secret }
@@ -92,9 +92,14 @@ export function familyRibbons(catalog, earned, dates = {}) {
     const fam = familyOfGroup(a && a.group);
     const row = fam && by.get(fam);
     if (!row) continue;
+    const got = have.has(a.id);
+    /* A retired achievement (engine/achievements.js, `retired`) is in no
+       one's total unless they hold it, as the Achievements page shows it:
+       the page and You pass the whole catalog, and four retired Endurance
+       ids kept its share below what a person had earned. */
+    if (a.retired && !got) continue;
     row.all++;
     if (a.secret) row.secret++;
-    const got = have.has(a.id);
     /* A hidden achievement counts once found. */
     if (a.secret && !got) continue;
     row.total++;

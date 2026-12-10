@@ -98,10 +98,10 @@ function drape(r, top, x0, x1, y1, inset, barW) {
   const pts = `${x0},${top} ${x1},${top} ${f2(bx1)},${y1} ${f2(bx0)},${y1}`;
   const bar = PAPER_BARS.has(r.id) ? `fill="${PAPER}"` : `fill="${INK}" style="fill:var(--fg-0,${INK})"`;
   const lean = (x) => f2(cx + (x - cx) * ((bx1 - bx0) / (x1 - x0)));
-  const stripe = (x, w) => `<polygon points="${f2(x - w / 2)},${top} ${f2(x + w / 2)},${top} ${lean(x + w / 2)},${y1} ${lean(x - w / 2)},${y1}" ${bar}/>`;
+  const band = (x, w) => `<polygon points="${f2(x - w / 2)},${top} ${f2(x + w / 2)},${top} ${lean(x + w / 2)},${y1} ${lean(x - w / 2)},${y1}" ${bar}/>`;
   const span = x1 - x0;
   return `<polygon points="${pts}" fill="${light}" style="fill:light-dark(${light},${dark})"/>`
-    + stripe(cx - span * 0.22, barW) + stripe(cx + span * 0.22, barW)
+    + band(cx - span * 0.22, barW) + band(cx + span * 0.22, barW)
     + `<polygon points="${f2(cx)},${top} ${x1},${top} ${f2(bx1)},${y1} ${f2(cx)},${y1}" fill="#000" opacity=".16"/>`
     + `<polygon points="${pts}" fill="none" stroke="${BRASS}" stroke-width="${f2(barW * 0.7)}" stroke-linejoin="round"/>`;
 }
