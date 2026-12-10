@@ -52,6 +52,7 @@
       <span class="disc disc--large" id="od-disc" aria-hidden="true" hidden></span>
       <h1 class="page-title__heading" id="od-title" tabindex="-1"></h1>
       <p class="page-title__lede" id="od-lede"></p>
+      <p class="page-title__lede" id="od-from" hidden></p>
     </header>
     <div class="invite" id="od-share" hidden>
       <div class="invite__qr" id="od-qr" role="img" aria-label="A QR code of the duel's link"></div>
@@ -71,6 +72,11 @@
     <div class="invite-page__actions">
       <a class="btn btn--primary" id="od-type" href="/practice/" hidden>Type</a>
     </div>
+    <div class="glist" id="od-passed-box" hidden>
+      <div class="glist__group"><div class="glist__rows">
+        <div class="glist__row"><span class="glist__label">Passed on</span><span class="glist__value" id="od-passed"></span></div>
+      </div></div>
+    </div>
     <div class="glist" id="od-runs-box" hidden>
       <div class="glist__group">
         <h2 class="glist__title" id="od-runs-h">Who took it</h2>
@@ -85,6 +91,6 @@
   ["Open duels", "A duel anyone can take. You type a text first, then its link works for 7 days, and anyone can type the same text and see who was faster."],
   ["The list", "Open duels you can take, newest first, each with the speed to beat. Near my speed shows the ones within about a fifth of your recent average. Friends shows those made by your friends."],
   ["Make one", "Makes a duel and takes you to type it. Once you have, it is on the list unless you turn off List my open duels in Settings, under Privacy, or take that duel off the list on its page. Its link and QR code work either way."],
-  ["Taking one", "Press a duel to take it, or open its link. It opens on the text, with its maker, their speed, and the length above it. Your first key starts the run. Signed in, your run is counted, and its maker sees your codename and speed, unless you turn Count my run off before you type. Signed out, your run stays on your device."]
+  ["Taking one", "Press a duel to take it, or open its link. It opens on the text, with its maker, their speed, and the length above it. Your first key starts the run. Signed in, your run is counted, and its maker sees your codename and speed, unless you turn Count my run off before you type. Signed out, your run stays on your device. When you have typed it, the card lists the two of you, the faster first. Pass it on makes your run your own duel on the same text, with a link to send, and Rematch asks its maker for another."]
 ]) }}
 <script type="module" src="/assets/js/pages/open-duel-page.js?v={{ cssVersion }}"></script>

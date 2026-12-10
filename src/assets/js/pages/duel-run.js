@@ -41,7 +41,8 @@ import { icon } from "../util/icons.js";
 import { roundName } from "../social/bracket.js";
 import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
-import { codenameText, setCodename } from "../social/rank-tag.js";
+import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
+import { placeList, placeTwo } from "../social/place-list.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -100,6 +101,11 @@ const DUEL = {
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
   after: (d, box, loadApi) => duelNext(d, box, loadApi),
+  /* The finish (release 406; D4): when both have typed, a list of the two
+     of you, the faster first, in place of the sentence. A handicap duel
+     keeps its line, scored by shares, not by speed. */
+  places: (d) => (d.mine && d.theirs && !d.handicap
+    ? { me: { wpm: d.mine.wpm, acc: d.mine.acc }, them: { handle: d.with || "Your friend", pic: d.pic, rankNo: d.withRankNo, wpm: d.theirs.wpm, acc: d.theirs.acc }, tie: 0.005 } : null),
   /* Shared achievements (release 62): what finishing the duel earned you
      and your friend, said on the result to the one who finished it; the
      other hears in the inbox (62.1 A). */
@@ -372,6 +378,7 @@ function openWho(d, { signedOut }) {
   }
   return box;
 }
+const openThem = (d) => ({ handle: d.maker.handle, pic: d.maker.pic, rankNo: d.maker.rankNo, wpm: d.maker.wpm, acc: d.maker.acc });
 function openVerdict(mine, d) {
   const them = (d && d.maker && d.maker.handle) || "The maker";
   const a = Number(mine) || 0, b = Number(d && d.maker && d.maker.wpm) || 0;
@@ -394,16 +401,20 @@ const OPEN = {
     : ["This duel has ended", "An open duel stays open for 7 days."]),
   name: (d) => (d && d.mine ? "Your open duel" : `Open duel${d && d.maker ? ` from ${d.maker.handle}` : ""}`),
   sent: (d) => (d.mine ? "" : `Sent. ${openVerdict(d.me && d.me.wpm, d)}${d.me && d.me.counted === false ? " Not counted, as you chose." : ""}`),
+  /* The finish (D4): the two of you, the faster first. A run not counted
+     says so in one line under the list. */
+  places: (d) => (!d.mine && d.me && d.maker ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: openThem(d), tie: 0.5, notCounted: d.me.counted === false } : null),
+  /* Signed out: the same list, from this browser's own replay. */
+  localPlaces: (v, d) => ({ me: { wpm: v.wpm, acc: v.acc }, them: openThem(d), tie: 0.5 }),
   /* The maker's run, sent: the card is the place to share it (D1). */
   share: (d, box, verdict) => (d && d.mine ? openShare(d, box, verdict) : false),
-  /* Signed out: the verdict from this browser's own replay. */
-  local: (v, d) => `${openVerdict(v.wpm, d)} Sign in to be counted.`,
   /* Open duels, part two: the maker's run as a second cursor. */
   ghostOf: (m, d, text) => openGhost(m, d, text),
   /* D3: the line above the text, and Count my run. */
   above: (d, ctx) => openWho(d, ctx),
-  /* Signed out, after the run: where Sign in belongs. */
-  signIn: true,
+  /* After the run: Pass it on, Rematch and Add friend, or signed out,
+     Type it again and Sign in to be counted. */
+  after: (d, box, loadApi, fin) => openNext(d, box, loadApi, fin),
   /* The line above the text names the maker (release 405), so the
      caption says only what the second cursor is. */
   caption: (d, g) => (g && d && d.maker ? `The second cursor is ${d.maker.handle}'s run.` : OPEN.name(d)),
@@ -413,7 +424,7 @@ const OPEN = {
    card's own block, where a sentence sent the maker to the duel's page. */
 function openShare(d, box, verdict) {
   const url = duelUrl(d.code, location.origin);
-  verdict.hidden = true;
+  if (verdict) verdict.hidden = true;
   const block = document.createElement("div");
   block.className = "duel-share";
   block.id = "tt-open-share";
@@ -435,6 +446,96 @@ function openShare(d, box, verdict) {
   });
   box.append(block);
   return true;
+}
+
+/* What comes after an open duel (D4). Signed in and counted: Pass it on
+   (the run just typed becomes your own duel, with a link to send),
+   Rematch (the maker is asked for another) and Add friend, the one the
+   speeds favor first: Pass it on after a win, Rematch after a loss or a
+   tie. A run not counted was not kept, so it offers none of them: the
+   line under the list says so. Signed out: Type it again, which a
+   signed-out run may be as often as wanted, and Sign in to be counted. */
+function openNext(d, box, loadApi, fin) {
+  if (!d || d.mine || !box) return;
+  const row = document.createElement("p");
+  row.className = "ranked-result__actions";
+  if (!fin) return;
+  if (fin.signedOut) {
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "btn";
+    again.id = "tt-open-again";
+    again.textContent = "Type it again";
+    again.addEventListener("click", () => location.reload());
+    const a = document.createElement("a");
+    a.className = "btn btn--primary";
+    a.id = "tt-open-signin";
+    a.href = "/you/account/";
+    a.textContent = "Sign in to be counted";
+    row.append(again, a);
+    box.append(row);
+    return;
+  }
+  if (!d.me || d.me.counted === false || !d.maker) return;
+  const won = fin.faster === "me";
+  const note = document.createElement("p");
+  note.className = "ranked-result__friend-note";
+  note.id = "tt-open-next-note";
+  note.setAttribute("role", "status");
+  const pass = document.createElement("button");
+  pass.type = "button";
+  pass.className = won ? "btn btn--primary" : "btn";
+  pass.id = "tt-open-pass";
+  pass.textContent = "Pass it on";
+  const re = document.createElement("button");
+  re.type = "button";
+  re.className = won ? "btn" : "btn btn--primary";
+  re.id = "tt-open-rematch";
+  re.textContent = "Rematch";
+  const both = [pass, re];
+  pass.addEventListener("click", async () => {
+    both.forEach((b) => { b.disabled = true; });
+    note.textContent = "Making your duel…";
+    try {
+      const m = await loadApi();
+      const made = await m.passOpenDuel(d.code);
+      note.textContent = "";
+      row.remove();
+      openShare({ code: made.code, endsAt: made.endsAt, maker: { wpm: d.me.wpm } }, box, null);
+    } catch (e) {
+      both.forEach((b) => { b.disabled = false; });
+      note.textContent = (await loadApi()).inboxErrorText(e);
+    }
+  });
+  re.addEventListener("click", async () => {
+    both.forEach((b) => { b.disabled = true; });
+    note.textContent = "Asking…";
+    try {
+      const m = await loadApi();
+      const made = await m.rematchOpenDuel(d.code, d.maker.handle);
+      location.assign(`/practice/?duel=${encodeURIComponent(made.id)}`);
+    } catch (e) {
+      both.forEach((b) => { b.disabled = false; });
+      note.textContent = (await loadApi()).inboxErrorText(e);
+    }
+  });
+  row.append(pass, re);
+  box.append(row, note);
+  /* Add friend, as on a friends' duel, unless you are friends already. */
+  const them = d.maker.handle;
+  if (!HANDLE_RE.test(String(them || ""))) return;
+  import("../social/met.js").then((x) => x.noteMet(them, "duel")).catch(() => {});
+  import("../social/add-friend.js").then(async (m) => {
+    const states = await m.friendStates([them]);
+    const state = states && states.get(them);
+    if (!state || state === "friends" || !m.signedInHandle() || them === m.signedInHandle() || !row.isConnected) return;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.id = "tt-open-add-friend";
+    m.wireFriendButton(b, them, state, (msg) => { note.textContent = msg; });
+    row.append(b);
+  }).catch(() => {});
 }
 
 /* The maker's run, for a challenger (open duels, part two): the maker's
@@ -583,6 +684,35 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     document.body.classList.add("is-ranked");
   }
 
+  /* The list of the two of you (D4; social/place-list.js), the faster
+     first, after the verdict. The verdict itself becomes the one polite
+     announcement for a screen reader, in words, and is not shown, so the
+     same fact is not on screen twice. A run not counted says so in one
+     short line under the list. Resolves to { faster: "me" | "them" |
+     "tie", signedOut }. */
+  async function showPlaces(box, verdict, p, local) {
+    let me = null, pic = null;
+    try {
+      const [acct, mp] = await Promise.all([import("../social/add-friend.js"), import("../social/my-picture.js")]);
+      me = acct.signedInHandle();
+      pic = mp.shownPicture();
+    } catch { /* the letter will do */ }
+    const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc };
+    const rows = placeTwo(you, p.them, p.tie);
+    const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
+    verdict.classList.add("visually-hidden");
+    verdict.textContent = faster === "tie" ? "Dead even." : faster === "me" ? "You were faster." : `${p.them.handle} was faster.`;
+    verdict.after(placeList(rows));
+    if (p.notCounted) {
+      const n = document.createElement("p");
+      n.className = "ranked-result__note";
+      n.id = `${P}-notcounted`;
+      n.textContent = "Not counted, as you chose.";
+      box.querySelector(".place-list").after(n);
+    }
+    return { faster, signedOut: local };
+  }
+
   /* The card: a line that says what happened to the run. */
   function decorateResults(resultsEl, r, { stopped } = {}) {
     if (!resultsEl || !item) return;
@@ -605,13 +735,11 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     }
     /* An open duel signed out (release 97): compared here, sent nowhere. */
     if (kind.anyone && signedOut) {
-      verdict.textContent = kind.local(v, item);
-      if (kind.signIn) {
-        const row = document.createElement("p");
-        row.className = "ranked-result__actions";
-        row.innerHTML = `<a class="btn btn--primary" id="${P}-signin" href="/you/account/">Sign in</a>`;
-        box.append(row);
-      }
+      (async () => {
+        const fin = await showPlaces(box, verdict, kind.localPlaces(v, item), true);
+        verdict.dataset.sent = "1";
+        if (kind.after) kind.after(item, box, loadApi, fin);
+      })();
       return;
     }
     verdict.textContent = "Sending…";
@@ -621,7 +749,11 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         const before = item;
         const d = await kind.send(m, item.id, toBase64Url(encodeLog(keylog, { quantum: 1 })), before);
         item = d;
-        verdict.textContent = kind.sent(d, before);
+        /* The finish (D4): a list of the two of you in place of the
+           sentence, when the kind has one and both have a run. */
+        const p = kind.places ? kind.places(d) : null;
+        const fin = p ? await showPlaces(box, verdict, p, false) : null;
+        if (!fin) verdict.textContent = kind.sent(d, before);
         verdict.dataset.sent = "1";
         if (kind.share) kind.share(d, box, verdict);
         const more = kind.details ? kind.details(d) : "";
@@ -629,7 +761,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         const won = kind.earned ? kind.earned(d) : "";
         if (won) box.insertAdjacentHTML("beforeend", `<p class="ranked-result__earned" id="${P}-earned" role="status">${icon("trophy")}<span>${htmlEscape(won)}</span></p>`);
         if (kind.friend) addFriendTo(box, d);
-        if (kind.after) kind.after(d, box, loadApi);
+        if (kind.after) kind.after(d, box, loadApi, fin);
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);

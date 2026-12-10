@@ -301,6 +301,8 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (openRematch && m === "POST") return openDuels.rematchOpen(request, env, ctx, openRematch.code!);
   const openListed = match(pathname, "/duels/open/:code/listed");
   if (openListed && m === "PUT") return openDuels.setListed(request, env, ctx, openListed.code!);
+  const openPass = match(pathname, "/duels/open/:code/pass");
+  if (openPass && m === "POST") return openDuels.pass(request, env, ctx, openPass.code!);
   const openRun = match(pathname, "/duels/open/:code/run");
   if (openRun && m === "POST") return openDuels.run(request, env, ctx, openRun.code!);
   const openDuel = match(pathname, "/duels/open/:code");

@@ -124,6 +124,10 @@ export const setRematchAny = (on) => apiFetch("/duels/rematches", { method: "PUT
    (D2): a plain duel between the maker and a taker of an open duel, on
    a fresh text, friends or not. */
 export const rematchOpenDuel = (code, who) => apiFetch(`/duels/open/${enc(code)}/rematch`, { method: "POST", body: JSON.stringify({ with: who }) });
+/* POST /duels/open/:code/pass -> { code, board, seed, endsAt, made } (D4):
+   your counted run on an open duel becomes your own open duel on the same
+   text, with your speed and your log; asking twice answers the same duel. */
+export const passOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}/pass`, { method: "POST" });
 export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quiet: true });
 /* GET /duels/open/:code/ghost -> { log, wpm, board, seed } (part two):
    the maker's run, raced as a second cursor; `log` is null for a duel

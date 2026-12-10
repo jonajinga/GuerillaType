@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 406: A finish that leads on (2026-12-10)
+
+D4 of plans/duels-and-live-races.md. The finish of an open duel led nowhere: a challenger read one sentence ("You typed 91 wpm; BrassKestrel482 typed 87 wpm. You were faster.") and had no next step, though a person who has just beaten a duel is the likeliest to make one. Now the card ends on a list of the two, the faster first, and offers what comes next. The release number is a placeholder; the coordinating session renumbers it. "Watch the replay" and the share card are later releases.
+
+- The list (`social/place-list.js`, `placeList(rows)`): one row for each person, with place, picture, codename, a "You" tag, speed and accuracy under it, and the `trophy` on the winner. A tie (0.5 wpm for an open duel, 0.005 for friends') gives both place 1 and no trophy. Each row has an `aria-label` in words. A race will end on the same list. The sentence is gone, and a screen reader hears the verdict once, in words, in the card's status line.
+- `pages/duel-run.js`: an open duel's challenger, signed in or out, and a friends' duel when both have typed (not a handicap duel) end on the list. Under it: Pass it on, Rematch and Add friend (a run counted), nothing but "Not counted, as you chose." (a run not counted), or Type it again and Sign in to be counted (signed out). Rematch asks the duel's maker for a plain duel (`rematchOpenDuel`, release 404).
+- Pass it on (`workers/api/src/social/open-duels.ts`, `POST /duels/open/:code/pass`, migration 0087): a counted challenger's keystroke log is kept beside the run (`open_duel_run_logs`, deleted with the duel). Pass it on makes a new open duel for the caller with the same board and seed, their numbers and their log, open for OPEN_DAYS, within MAX_OPEN; asking twice answers the duel already made (a unique index on `(maker_id, parent)`). `parent` is a column of open_duels, added by the migration only. `view` tells the maker `passedOn`, and anyone `from: { handle }` unless a block stands.
+- `/d/<code>`: "Passed on 3" for its maker, and "From BrassKestrel482's duel" under a passed-on duel's title.
+- Words: What's new release 406, the privacy page (the kept keystrokes, what Pass it on shows), the guide's Duel after a test, the help sheets of open duels and People.
+- Gates: `open-duels` (the list, the actions, Pass it on, signed out, the maker's page, 320 px) and the Worker tests.
+
 ## Release 405: The link opens on the text (2026-12-10)
 
 D3 of plans/duels-and-live-races.md. A visitor who came from a duel's link read a page about the duel and pressed Type once before the first key. The link now goes straight to the text. The release number is a placeholder; the coordinating session renumbers it.

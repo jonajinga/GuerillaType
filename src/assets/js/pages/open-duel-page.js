@@ -194,6 +194,14 @@ async function listView() {
   await load();
 }
 
+/* A duel passed on from another (release 406; D4) says so under its title. */
+function fromLine(d) {
+  const el = $("od-from");
+  if (!el || !d.from || !d.from.handle) return;
+  el.textContent = `From ${d.from.handle}'s duel`;
+  el.hidden = false;
+}
+
 function makerView(d) {
   if (!d.made) {
     show("Type your duel first", "Once you have typed it, anyone with its link can take it, for 7 days.");
@@ -204,6 +212,9 @@ function makerView(d) {
   }
   const url = duelUrl(d.code, location.origin);
   show(`Your open duel: ${speed(d.maker.wpm)}`, d.ended ? "It has closed." : `Anyone with its link can take it until ${day(d.endsAt)}.`);
+  fromLine(d);
+  /* How far it went: the duels made from it by Pass it on. */
+  if (Number(d.passedOn) > 0) { $("od-passed").textContent = String(d.passedOn); $("od-passed-box").hidden = false; }
   if (!d.ended) {
     /* On the list, or taken off it with its link kept. */
     const box = $("od-listed-box"), sw = $("od-listed"), note = $("od-listed-note");
@@ -260,6 +271,7 @@ function makerView(d) {
 function takerView(d) {
   const them = d.maker.handle;
   try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo); $("od-disc").hidden = false; }); } catch {}
+  fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
     show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${Math.abs(a - b) < 0.5 ? "Dead even." : a > b ? "You were faster." : `${them} was faster.`}`);

@@ -560,8 +560,8 @@ try {
   chk((await surfaceText(pB)) === duelText, "B types the same text");
   await pB.click(".tt-stage").catch(() => {});
   for (const ch of duelText) await pB.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
-  await pB.waitForFunction(() => /^Sent\. You typed /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
-  chk(true, "B's card shows the result");
+  await pB.waitForFunction(() => !!document.querySelector("#tt-duel-verdict[data-sent]") && document.querySelectorAll("#tt-duel-result .place-list > li").length === 2, null, { timeout: 15000 });
+  chk(/^(You were faster\.|.+ was faster\.|Dead even\.)$/.test(await pB.textContent("#tt-duel-verdict")), "B's card shows the result, as a list of the two, the faster first (release 406)");
   await pB.evaluate(() => document.getElementById("tt-duel-result").scrollIntoView({ block: "start" }));
   await shot(pB, "6-duel-card");
   const rA = await inboxRows(pA);

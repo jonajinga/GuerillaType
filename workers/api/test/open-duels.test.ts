@@ -394,3 +394,125 @@ describe("the maker hears at once, and may answer (D2)", () => {
     expect((await call("POST", `/duels/${r.id}/rematch`, { h: a.h, body: {} })).status).toBe(404);
   });
 });
+
+describe("Pass it on (D4)", () => {
+  type W = Awaited<ReturnType<typeof signIn>>;
+  const typed = async (maker: W) => {
+    const d = (await call("POST", "/duels/open", { h: maker.h })).body;
+    await call("POST", `/duels/open/${d.code}/run`, { h: maker.h, body: { log: logFor(d) } });
+    return d;
+  };
+  const take = (who: W, d: { code: string; board: string; seed: number }, seed = 3, count?: boolean) =>
+    call("POST", `/duels/open/${d.code}/run`, { h: who.h, body: { log: logFor(d, seed), ...(count === undefined ? {} : { count }) } });
+  const pass = (who: W, code: string) => call("POST", `/duels/open/${code}/pass`, { h: who.h });
+  beforeEach(async () => { await env.DB.prepare("DELETE FROM open_duel_run_logs").run(); await env.DB.prepare("DELETE FROM open_duel_logs").run(); });
+
+  it("makes the challenger's own duel on the same text, with their numbers and their log", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const d = await typed(a);
+    const log = logFor(d, 3);
+    await take(b, d, 3);
+    const p = await pass(b, d.code);
+    expect(p.status).toBe(200);
+    expect(p.body).toMatchObject({ board: d.board, seed: d.seed, made: true });
+    expect(p.body.code).toMatch(/^[A-Z2-9]{4}-[A-Z2-9]{4}$/);
+    expect(p.body.code).not.toBe(d.code);
+    expect(Date.parse(p.body.endsAt) - Date.now()).toBeGreaterThan(6.9 * 864e5);
+    const mine = (await call("GET", `/duels/open/${p.body.code}`, { h: b.h })).body;
+    const run = (await call("GET", `/duels/open/${d.code}`, { h: b.h })).body.me;
+    expect(mine).toMatchObject({ mine: true, made: true, board: d.board, seed: d.seed });
+    expect(mine.maker).toMatchObject({ handle: b.u.handle, wpm: run.wpm, acc: run.acc });
+    expect(mine.from).toEqual({ handle: a.u.handle });
+    expect(mine.passedOn).toBe(0);
+    /* An ordinary open duel: anyone else takes it, and sees the challenger's log as the ghost. */
+    const g = (await call("GET", `/duels/open/${p.body.code}/ghost`)).body;
+    expect(g.log).toBe(log);
+    expect(g.wpm).toBe(run.wpm);
+    expect((await take(c, { ...d, code: p.body.code }, 5)).status).toBe(200);
+    expect((await call("GET", "/duels/open", { h: c.h })).body.duels.map((x: any) => x.code)).toContain(p.body.code);
+  });
+
+  it("cannot be done with a run not counted, by the maker, or by someone who did not type it", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), s = await signIn();
+    const d = await typed(a);
+    await take(b, d, 3, false);
+    await take(c, d, 5);
+    expect((await pass(b, d.code)).status).toBe(404);
+    expect((await pass(b, d.code)).body.error).toBe("not_passable");
+    expect((await pass(s, d.code)).body.error).toBe("not_passable");
+    expect((await pass(a, d.code)).status).toBe(404);
+    expect((await call("POST", `/duels/open/${d.code}/pass`)).status).toBe(401);
+    expect((await pass(c, d.code)).status).toBe(200);
+    /* A counted run from before logs were kept has none to pass on. */
+    await env.DB.prepare("DELETE FROM open_duel_run_logs WHERE user_id = ?").bind(c.u.id).run();
+    await env.DB.prepare("DELETE FROM open_duels WHERE parent = ?").bind(d.code).run();
+    expect((await pass(c, d.code)).body.error).toBe("not_passable");
+  });
+
+  it("twice answers the duel already made, and keeps one", async () => {
+    const a = await signIn(), b = await signIn();
+    const d = await typed(a);
+    await take(b, d, 3);
+    const first = (await pass(b, d.code)).body;
+    const again = await pass(b, d.code);
+    expect(again.status).toBe(200);
+    expect(again.body).toMatchObject({ code: first.code, made: true });
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE parent = ?").bind(d.code).first<any>()).n).toBe(1);
+  });
+
+  it("holds the same three at a time, and refuses across a block or once the duel has closed", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const d = await typed(a);
+    await take(b, d, 3);
+    await take(c, d, 5);
+    for (let i = 0; i < 3; i++) await call("POST", "/duels/open", { h: b.h });
+    const full = await pass(b, d.code);
+    expect([full.status, full.body.error]).toEqual([409, "too_many"]);
+    await call("POST", `/blocks/${c.u.handle}`, { h: a.h });
+    expect((await pass(c, d.code)).status).toBe(404);
+    await call("DELETE", `/blocks/${c.u.handle}`, { h: a.h });
+    await call("POST", `/blocks/${a.u.handle}`, { h: c.h });
+    expect((await pass(c, d.code)).status).toBe(404);
+    await call("DELETE", `/blocks/${a.u.handle}`, { h: c.h });
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 1000).toISOString(), d.code).run();
+    expect((await pass(c, d.code)).status).toBe(410);
+  });
+
+  it("tells its maker how far it went, and says whose a passed-on duel came from, unless blocked", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn(), x = await signIn();
+    const d = await typed(a);
+    expect((await call("GET", `/duels/open/${d.code}`, { h: a.h })).body.passedOn).toBe(0);
+    expect((await call("GET", `/duels/open/${d.code}`, { h: a.h })).body.from).toBeUndefined();
+    await take(b, d, 3);
+    await take(c, d, 5);
+    const pb = (await pass(b, d.code)).body, pc = (await pass(c, d.code)).body;
+    expect((await call("GET", `/duels/open/${d.code}`, { h: a.h })).body.passedOn).toBe(2);
+    /* Not told to anyone else. */
+    expect((await call("GET", `/duels/open/${d.code}`, { h: b.h })).body.passedOn).toBeUndefined();
+    expect((await call("GET", `/duels/open/${pb.code}`)).body.from).toEqual({ handle: a.u.handle });
+    expect((await call("GET", `/duels/open/${pb.code}`, { h: x.h })).body.from).toEqual({ handle: a.u.handle });
+    await call("POST", `/blocks/${x.u.handle}`, { h: a.h });
+    expect((await call("GET", `/duels/open/${pb.code}`, { h: x.h })).body.from).toBeUndefined();
+    expect((await call("GET", `/duels/open/${pb.code}`, { h: x.h })).status).toBe(200);
+    await call("POST", `/blocks/${c.u.handle}`, { h: a.h });
+    expect((await call("GET", `/duels/open/${d.code}`, { h: a.h })).body.passedOn).toBe(1);
+    expect(pc.code).toBeTruthy();
+  });
+
+  it("keeps a counted run's log with the duel, and the sweep deletes it 30 days after the duel closes", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const d = await typed(a);
+    await take(b, d, 3);
+    await take(c, d, 5, false);
+    const n = async () => (await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duel_run_logs").first<any>()).n;
+    expect(await n()).toBe(1);
+    expect((await env.DB.prepare("SELECT log FROM open_duel_run_logs WHERE user_id = ?").bind(b.u.id).first<any>()).log).toBe(logFor(d, 3));
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 29 * 864e5).toISOString(), d.code).run();
+    await sweepOpenDuels(env as any);
+    expect(await n()).toBe(1);
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 31 * 864e5).toISOString(), d.code).run();
+    await sweepOpenDuels(env as any);
+    expect(await n()).toBe(0);
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE code = ?").bind(d.code).first<any>()).n).toBe(0);
+  });
+});
