@@ -261,7 +261,8 @@ if (!BASE) {
   async function ready(s, p) {
     if (s.menu) {
       await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-      await p.click("#section-button-you").catch(() => {});
+      /* 320 and 390 px at 900 px tall are phones in portrait: the bar's You tab opens the menu there (release 389). */
+      await p.click((await p.isVisible("#you-tab")) ? "#you-tab" : "#section-button-you").catch(() => {});
       await p.waitForFunction(() => document.getElementById("picture-menu") && document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
       await p.waitForTimeout(400);
     }

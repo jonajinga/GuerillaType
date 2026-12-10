@@ -465,7 +465,8 @@ const headerRow = (p) => p.evaluate(() => {
   let over = 0;
   for (let i = 1; i < items.length; i++) over = Math.max(over, R(items[i - 1]).right - R(items[i]).left);
   const t = document.getElementById("tt-mode-summary-text"), sum = t && t.closest(".test-bar__summary");
-  const pic = document.getElementById("section-button-you"), brand = document.querySelector(".site-brand");
+  /* Release 389: on a phone in portrait the header's picture is not shown (the bar has You), so the last tool shown stands for it: the picture where it is shown, else Search. */
+  const pic = [document.getElementById("section-button-you"), document.getElementById("header-search")].find((e) => e && e.getClientRects().length), brand = document.querySelector(".site-brand");
   return {
     shown: !!fab && fab.getClientRects().length > 0,
     over: Math.round(over), wide: document.documentElement.scrollWidth - innerWidth,
