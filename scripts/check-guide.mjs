@@ -25,7 +25,9 @@
      tab and the contact form still work (the owner, December 10, 2026),
      and in a tab an older release marked to hide it; on the typing page,
      shown before a run and after it, hidden during it only, and never
-     over the words or the keyboard; the panel opens as a dialog with its names, keeps
+     over the words or the keyboard; on a phone's typing page, shown
+     only when the test's controls fit beside it, so with Time but not
+     with the longest label, which moves nothing else in the header; the panel opens as a dialog with its names, keeps
      focus, and gives it back on Escape; an answer shows its sources as
      links to this site only, each to a real id; "not found" offers the
      hand-over, which fills the contact form's question; nothing moves
@@ -446,14 +448,58 @@ for (const w of [320, 390, 768, 1440]) {
 /* On the typing page: shown before a run, with the typing area focused,
    and never over the words or the keyboard; hidden while a run is on;
    back when it ends (the owner, December 9, 2026: during a run only).
-   On a phone it is not on the typing page at all, whose header holds
-   the test's controls (December 10, 2026). */
-{
-  const { ctx, p } = await open("/practice/?mode=words&words=10", { width: 390, height: 844 });
+   On a phone the header's row holds the test's controls, and the button
+   shows there only when they fit beside it at their natural width (the
+   owner, December 10, 2026: "just hide it if it were to interfere with
+   any long mode names and show it if it doesn't"). At 390, 360 and 320:
+   with Time it shows; with the longest label the site writes (The
+   phonetic alphabet, Forward) it is left out; nothing overlaps, no label
+   is cut, the page does not scroll sideways; and a label written in the
+   page (as practice-boot.js writes one when the mode changes) moves
+   neither the mark, your picture, nor the label's own start. */
+const LONG_MODE = "phonetic";
+const headerRow = (p) => p.evaluate(() => {
+  const R = (e) => e.getBoundingClientRect();
+  const fab = document.getElementById("header-guide");
+  const items = [...document.querySelectorAll(".site-brand, #tt-bar > *, .site-header__tools > *")].filter((e) => e.getClientRects().length && R(e).width > 0);
+  let over = 0;
+  for (let i = 1; i < items.length; i++) over = Math.max(over, R(items[i - 1]).right - R(items[i]).left);
+  const t = document.getElementById("tt-mode-summary-text"), sum = t && t.closest(".test-bar__summary");
+  const pic = document.getElementById("section-button-you"), brand = document.querySelector(".site-brand");
+  return {
+    shown: !!fab && fab.getClientRects().length > 0,
+    over: Math.round(over), wide: document.documentElement.scrollWidth - innerWidth,
+    cut: !!t && (t.scrollWidth > t.clientWidth + 1 || t.scrollHeight > t.clientHeight + 1 || R(t).right > R(sum).right + 0.5),
+    label: t ? t.textContent : "",
+    at: { brand: Math.round(R(brand).left), pic: Math.round(R(pic).left), label: sum ? Math.round(R(sum).left) : null },
+  };
+});
+for (const w of [390, 360, 320]) {
+  const { ctx, p } = await open("/practice/?mode=time", { width: w, height: 800 });
   await p.waitForSelector("#tt-input", { state: "attached" });
   await p.waitForTimeout(300);
-  chk(!(await shown(p)), "typing page at 390: no button, the header holding the test's controls");
+  const short = await headerRow(p);
+  chk(short.shown && short.over <= 0 && short.wide <= 0 && !short.cut, `typing page at ${w}: with Time the button is beside the test's controls, nothing overlapping or cut`, JSON.stringify(short));
+  /* The longest label, written in the page as practice-boot.js writes one. */
+  const longLabel = await p.evaluate(async (m) => {
+    const html = await (await fetch(`/practice/?mode=${m}`)).text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const row = doc.querySelector(`#tt-mode-panel [data-mode-row="${m}"]`);
+    return row ? row.textContent.trim() + " · Forward" : "";
+  }, LONG_MODE);
+  await p.evaluate((full) => { const t = document.getElementById("tt-mode-summary-text"); t.setAttribute("data-full", full); t.setAttribute("data-short", full); window.ttFitSummary(); }, longLabel);
+  await p.waitForTimeout(150);
+  const swapped = await headerRow(p);
+  chk(!swapped.shown && swapped.over <= 0 && swapped.wide <= 0 && !swapped.cut && JSON.stringify(swapped.at) === JSON.stringify(short.at),
+    `typing page at ${w}: a long label written in the page hides the button and moves nothing else in the header`, JSON.stringify({ short: short.at, long: swapped.at, shown: swapped.shown, cut: swapped.cut }));
   await ctx.close();
+  const l = await open(`/practice/?mode=${LONG_MODE}`, { width: w, height: 800 });
+  await l.p.waitForSelector("#tt-input", { state: "attached" });
+  await l.p.waitForTimeout(300);
+  const long = await headerRow(l.p);
+  chk(!long.shown && long.over <= 0 && long.wide <= 0 && !long.cut && long.at.brand === short.at.brand && long.at.pic === short.at.pic,
+    `typing page at ${w}: with the longest label ("${long.label}") the button is left out, nothing overlapping or cut, the mark and your picture where they were`, JSON.stringify(long));
+  await l.ctx.close();
 }
 for (const [w, h] of [[1440, 900]]) {
   const { ctx, p } = await open("/practice/?mode=words&words=10&kb=1", { width: w, height: h });

@@ -221,6 +221,9 @@
           if (!t) return;
           var full = t.getAttribute("data-full") || t.textContent, short = t.getAttribute("data-short") || full;
           if (t.textContent !== full) t.textContent = full;
+          /* Ask the guide's room in the header, measured with the whole
+             label (the script after this one). */
+          if (window.ttGuideRoom) window.ttGuideRoom();
           if (short !== full && window.innerWidth < 360 && t.scrollWidth > t.clientWidth + 1) t.textContent = short;
         };
         var setLabel = function (full, short) {
@@ -392,6 +395,51 @@
         /* The bar stays hidden until data-plain is set (test-bar.css). */
         try { var b = document.getElementById("tt-bar"); if (b && !b.hasAttribute("data-plain")) b.setAttribute("data-plain", "true"); } catch (e2) {}
       }
+    })();
+  {% endminscript %}</script>
+
+  {# Ask the guide on a phone (the owner, December 10, 2026: "just hide it
+     if it were to interfere with any long mode names and show it if it
+     doesn't"). Below 768 px the header's row holds the test's bar, then
+     the guide's button and your picture. The button shows only when the
+     bar at its natural width (its label whole, on one line) fits beside
+     it; otherwise it is left out and the bar keeps the room. Measured,
+     not set by a width or a list of modes: here before the first paint,
+     then each time the label is written (ttFitSummary, above), the bar's
+     contents change, the window changes size, the fonts arrive, or a run
+     ends. Never during a run, when the button only steps aside
+     (components/help.css) and nothing in the row may move. The bar's
+     label and buttons stand at its left and its actions group is empty
+     before a run, so the button coming or going moves nothing seen.
+     html[data-guide-room] is read by components/help.css. #}
+  <script>{% minscript %}
+    (function(){
+      try{
+        var d = document, root = d.documentElement, bar = d.getElementById("tt-bar"), slot = d.getElementById("header-slot"), fab = d.getElementById("header-guide");
+        if (!bar || !slot || !fab || !window.matchMedia || !fab.parentNode) return;
+        var mq = window.matchMedia("(max-width: 767px)"), sumText = d.getElementById("tt-mode-summary-text");
+        var room = window.ttGuideRoom = function () {
+          if (!mq.matches || bar.parentNode !== slot) { root.removeAttribute("data-guide-room"); return; }
+          if (d.body && d.body.hasAttribute("data-running")) return;
+          var gap = parseFloat(getComputedStyle(fab.parentNode).columnGap) || 0;
+          var shown = fab.getClientRects().length > 0;
+          var have = slot.getBoundingClientRect().width - (shown ? 0 : 44 + gap);
+          var w = bar.style.width;
+          bar.style.width = "max-content";
+          var need = bar.getBoundingClientRect().width;
+          bar.style.width = w;
+          root.toggleAttribute("data-guide-room", need <= have + 0.5);
+        };
+        var again = function () { if (window.ttFitSummary) window.ttFitSummary(); else room(); };
+        again();
+        if (window.MutationObserver) {
+          new MutationObserver(function (ms) {
+            for (var i = 0; i < ms.length; i++) if (!(sumText && sumText.contains(ms[i].target))) { again(); return; }
+          }).observe(bar, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "data-plain", "data-mode"] });
+          new MutationObserver(function () { if (!d.body.hasAttribute("data-running")) again(); }).observe(d.body, { attributes: true, attributeFilter: ["data-running"] });
+        }
+        if (mq.addEventListener) mq.addEventListener("change", again);
+      }catch(e){}
     })();
   {% endminscript %}</script>
 
