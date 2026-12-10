@@ -6,6 +6,7 @@
    mountPlace(host, o) returns { scene, look(), lookTo(id), spotNow(), walker(), standAt(x, y), focus(), destroy() }. o:
      base, file, place   the baked files, the place's file (scene.js getViews), its descriptor (place.js bakedPlace)
      only, extras        the variants of fixtures to show, and the pictures the page draws (scene.js)
+     layout              baked things the page stands in the place (the Depot's showroom), as the quarters' layout (scene.js)
      pictures, vars      the page's pictures, and the colors outdoors for a mode and an hour (scene.js)
      mode, time, band    the theme, the hour, the bandana's color
      at                  where the gorilla stands first: { x, y }
@@ -28,6 +29,8 @@ const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:cent
 export const HELP = "Arrow keys or WASD walk; up is north. Enter uses what is beside you. L looks around. Escape leaves.";
 /* how near a spot the gorilla must stand to use it, in units */
 const NEAR = 0.6;
+/* a spot's own words for itself inside a sentence, where the page gave them (a thing of the Depot's showroom: "the wood stove") */
+const inSentence = (s) => s.said || nameIn(s.name);
 /* a spot's name inside a sentence: "your quarters", "the Cache", "the Supply Depot" */
 export const nameIn = (name) => (/^your /i.test(name) ? name.replace(/^Your/, "your") : /^the /i.test(name) ? name.replace(/^The/, "the") : `the ${name}`);
 const COMPASS = (dx, dy) => {
@@ -71,7 +74,7 @@ export async function mountPlace(host, o0) {
   if (!free(st.w.x, st.w.y)) { const s = place.spots[0]; st.w.x = s.at[0]; st.w.y = s.at[1]; }
 
   const boxNow = () => [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || 600)];
-  const args = (box) => ({ canvas, tokens, base: o.base, place, placeFile: o.file, layout: [], walker: { x: st.w.x, y: st.w.y }, box, mode: o.mode, time: o.time || "day", band: o.band, camera: "house", cover: true, dpr: placeRatio(box), scale: o.scale, maxS: o.scale, pictures: o.pictures, vars: o.vars, only: o.only, extras: o.extras, catalog: o.catalog });
+  const args = (box) => ({ canvas, tokens, base: o.base, place, placeFile: o.file, layout: o.layout || [], walker: { x: st.w.x, y: st.w.y }, box, mode: o.mode, time: o.time || "day", band: o.band, camera: "house", cover: true, dpr: placeRatio(box), scale: o.scale, maxS: o.scale, pictures: o.pictures, vars: o.vars, only: o.only, extras: o.extras, catalog: o.catalog });
   async function open() {
     const box = boxNow();
     st.boxUsed = box;
@@ -140,7 +143,7 @@ export async function mountPlace(host, o0) {
   function goUse(s) {
     if (!s) return;
     if (Math.hypot(s.at[0] - st.w.x, s.at[1] - st.w.y) <= NEAR) { use(s); return; }
-    if (!walkTo(s.at[0], s.at[1], () => { lookAround(); use(s); })) say(`The way to ${nameIn(s.name)} is blocked.`);
+    if (!walkTo(s.at[0], s.at[1], () => { lookAround(); use(s); })) say(`The way to ${inSentence(s)} is blocked.`);
   }
   el.addEventListener("keydown", (e) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -170,8 +173,8 @@ export async function mountPlace(host, o0) {
     const s = spotOf(id);
     if (!s) return false;
     if (Math.hypot(s.at[0] - st.w.x, s.at[1] - st.w.y) <= NEAR) { st.said = ""; lookAround(); return true; }
-    if (walkTo(s.at[0], s.at[1], () => { st.said = ""; lookAround(); })) { say(`Walking to ${nameIn(s.name)}.`); return true; }
-    say(`The way to ${nameIn(s.name)} is blocked.`);
+    if (walkTo(s.at[0], s.at[1], () => { st.said = ""; lookAround(); })) { say(`Walking to ${inSentence(s)}.`); return true; }
+    say(`The way to ${inSentence(s)} is blocked.`);
     return false;
   }
 

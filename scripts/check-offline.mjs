@@ -25,6 +25,9 @@
      C. The lessons page lists its lessons.
      D. A page never opened online gets the offline page, not an error.
      E. No page error on any of them.
+   Then, with the server back:
+     G. The next deploy's worker taking over a home page in view does not
+        reload it; the page reloads once only after it is hidden.
    And the guide itself:
      F. The guide does not promise that every page is stored on the
         first visit, and says that pages never opened need a connection.
@@ -68,18 +71,23 @@ try { await stat(join(ROOT, "index.html")); } catch {
   console.log(`  FAIL  ${ROOT}/index.html is missing: build first`);
   console.log("\n0 passed, 1 failed"); process.exit(1);
 }
-const server = createServer(async (req, res) => {
+/* Section G serves the worker under another build's name, as the next
+   deploy would: the same file with its CACHE_VERSION changed. */
+let swVersion = "";
+async function serve(req, res) {
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname);
   const cc = cacheControl(p);
   if (p.endsWith("/")) p += "index.html";
   const file = normalize(join(ROOT, p));
   if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
   try {
-    const body = await readFile(file);
+    let body = await readFile(file);
+    if (swVersion && p === "/sw.js") body = Buffer.from(body.toString("utf8").replace(/const CACHE_VERSION = "[^"]*"/, `const CACHE_VERSION = "${swVersion}"`));
     res.writeHead(200, { "content-type": TYPES[extname(file)] || "application/octet-stream", ...(cc ? { "cache-control": cc } : {}) });
     res.end(body);
   } catch { res.writeHead(404); res.end("not found"); }
-});
+}
+const server = createServer(serve);
 await new Promise((r) => server.listen(PORT, "127.0.0.1", r));
 const B = `http://127.0.0.1:${PORT}`;
 
@@ -155,6 +163,52 @@ chk(!lessons.errors.length, "E. no page error on the lessons page", lessons.erro
 
 const never = await visit("/drills/", async (p) => ({ h1: ((await p.textContent("h1").catch(() => "")) || "").trim() }));
 chk(/offline/i.test(never.h1 || ""), "D. a page never opened online gets the offline page", JSON.stringify(never));
+
+/* G. A page someone is looking at is never reloaded by a new worker
+   taking over (the owner, December 10, 2026: "I go to the home page and
+   it refreshes twice"). A home page of one build is open and in view,
+   under that build's worker; the next deploy's worker arrives (here the
+   same file under another build's name) and takes over, as it does when
+   someone comes back to the tab. The page must stay the same page, loaded
+   once. Once it is hidden, it may reload onto the new build. */
+console.log("\na new worker takes over an open page");
+{
+  const srv = createServer(serve);
+  await new Promise((r) => srv.listen(PORT, "127.0.0.1", r));
+  const c2 = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const p = await c2.newPage();
+  const errors = [];
+  p.on("pageerror", (e) => errors.push(e.message));
+  let loads = 0;
+  p.on("load", () => { loads++; });
+  await p.goto(B + "/", { waitUntil: "load" });
+  await p.evaluate(async () => { await navigator.serviceWorker.ready; });
+  /* A returning visit: the page opens under the worker already in place. */
+  await p.reload({ waitUntil: "load" });
+  const under = await p.evaluate(() => !!navigator.serviceWorker.controller);
+  await p.evaluate(() => { window.__gtMark = 1; });
+  loads = 0;
+  swVersion = "next-deploy";
+  /* What coming back to the tab does (pwa.js, visibilitychange). */
+  await p.evaluate(async () => { const reg = await navigator.serviceWorker.getRegistration(); await reg.update(); });
+  const took = await p.waitForFunction(async () => (await caches.keys()).includes("gt-shell-next-deploy") && !(await caches.keys()).some((k) => k.startsWith("gt-shell-") && k !== "gt-shell-next-deploy"), null, { timeout: 20000, polling: 250 }).then(() => true).catch(() => false);
+  await p.waitForTimeout(2000);
+  const same = await p.evaluate(() => window.__gtMark === 1).catch(() => false);
+  chk(under && took, "G. the next deploy's worker takes over the open home page", JSON.stringify({ under, took }));
+  chk(same && loads === 0, "G. the page in view is not reloaded: it loads once", JSON.stringify({ same, loadsAfter: loads }));
+  /* Hidden (another tab, the screen off), it moves onto the new build. */
+  await p.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await p.waitForTimeout(2500);
+  const fresh = await p.evaluate(() => window.__gtMark === undefined).catch(() => false);
+  chk(fresh && loads === 1, "G. once hidden, it reloads once", JSON.stringify({ fresh, loads }));
+  chk(!errors.length, "E. no page error on the home page", errors.join(" | "));
+  await c2.close();
+  srv.closeAllConnections();
+  await new Promise((r) => srv.close(r));
+}
 
 await browser.close();
 

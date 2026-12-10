@@ -124,12 +124,16 @@ for (const w of [320, 390]) {
       const t = document.getElementById("tt-mode-summary-text");
       const slot = document.getElementById("header-slot");
       const shown = [...document.querySelectorAll("#site-header a, #site-header button")].filter((e) => { const cs = getComputedStyle(e); return cs.display !== "none" && cs.visibility !== "hidden" && e.getBoundingClientRect().width > 0 && !e.closest("[hidden], .section-panel, dialog"); }).map((e) => e.id || e.className.split(" ")[0]);
-      return { text: t.textContent, whole: t.scrollWidth <= t.clientWidth + 1, overflow: getComputedStyle(t).textOverflow, shown, inHeader: !!slot.querySelector("#tt-bar"), sw: document.documentElement.scrollWidth, vw: innerWidth };
+      return { text: t.textContent, whole: t.scrollWidth <= t.clientWidth + 1, overflow: getComputedStyle(t).textOverflow, shown, inHeader: !!slot.querySelector("#tt-bar"), sw: document.documentElement.scrollWidth, vw: innerWidth, guideRoom: document.documentElement.hasAttribute("data-guide-room") };
     });
     chk(row.inHeader && row.text === label && row.whole && row.overflow !== "ellipsis", `H.1 ${w} px: the label says "${label}" in full, never with an ellipsis`, JSON.stringify(row));
     /* Since release 200 sound is in your picture's menu, and your picture
        is the header's one tool. */
-    chk(JSON.stringify(row.shown) === JSON.stringify(["site-brand", "tt-mode-summary", "section-button-you"]) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label and your picture, and no Restart`, row.shown.join(", "));
+    /* With accounts, Ask the guide stands before your picture when the
+       label leaves it room (typing-shell.njk, html[data-guide-room];
+       check-guide measures that room). */
+    const want = ["site-brand", "tt-mode-summary", ...(row.guideRoom ? ["help-fab-button"] : []), "section-button-you"];
+    chk(JSON.stringify(row.shown) === JSON.stringify(want) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label${row.guideRoom ? ", Ask the guide" : ""} and your picture, and no Restart`, row.shown.join(", "));
     if (url.includes("time")) {
       const s0 = await shift(p);
       const before = await look(p, ["tt-mode-summary", "section-button-you", "tt-text", "site-header"]);

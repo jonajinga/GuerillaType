@@ -1196,8 +1196,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-381' AND title = 'The guide answers again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'A quicker chat with the founder', 'Your messages to me show the moment you send them, and the conversation reads more cleanly. If I step away during a conversation, your messages wait in it, and I answer when I am back. Signed in, when I reply while your box is closed, a notice comes to your Field Post and, with notifications on, to your devices at once.', 'live', '["help"]', NULL, NULL, 'release-383', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-383' AND title = 'A quicker chat with the founder');
+  SELECT 'ideas', 'A whole cursor, and a home page that loads once', 'The cursor shows whole before you start typing. The I-beam, double bar, bracket, and glow cursors were cut in half at the first letter. The home page no longer loads a second time on its own when you come back to it. Ask the guide is on the typing page on a phone too, when there is room beside the test''s controls, and steps aside while you type.', 'live', '["typing-test","help"]', NULL, NULL, 'release-383', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-383' AND title = 'A whole cursor, and a home page that loads once');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-383' AND title = 'A quicker chat with the founder' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-383' AND title = 'A whole cursor, and a home page that loads once' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

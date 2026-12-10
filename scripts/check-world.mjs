@@ -28,7 +28,7 @@
                              paint at most LIMIT.firstAt ms, a press at a thing's middle finds it, and the scene's own work in
                              each frame of three seconds of walking (the time inside draw()) has a median of at most LIMIT.workMedian
                              ms and a 95th percentile of at most LIMIT.workP95 ms
-     The green               /town/ at 390 by 844 and 1440 by 900: the first paint at most LIMIT.first ms, at most 96 MB of pixels,
+     The green               /town/ at 390 by 844 and 1440 by 900 (and at 1440, the Depot's door into its hall and Back out): the first paint at most LIMIT.first ms, at most 96 MB of pixels,
                              the scene's work in a frame of three seconds of walking as for a window, and a door from Places
      No console errors
 
@@ -685,12 +685,22 @@ try {
     chk(mem.bytes > 0 && mem.bytes <= MAX_BYTES && mem.backing <= BACKING, `${vw}x${vh}: the green holds at most 96 MB of pixels, its canvas at most ${BACKING} backing pixels`, `${(mem.bytes / MB).toFixed(1)} MB, ${mem.backing} backing pixels`);
     WIN.push({ vw, vh, dsf, first, med, p95, bytes: mem.bytes, backing: mem.backing, green: true });
     if (vw > 1000) {
-      /* a door: Places, then the Supply Depot, opens its page; the green then opens at that door */
+      /* a door: Places, then the Supply Depot, enters its hall on the same page (history.pushState, phase 4); the browser's Back
+         returns to the green at that door, and a reload of the green opens there too */
       await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
       await page.click("#town-places-btn"); await page.keyboard.press("s");
       const row = await page.evaluate(() => document.activeElement.textContent.trim());
-      await Promise.all([page.waitForURL(/\/you\/depot\//, { timeout: 15000 }).catch(() => {}), page.keyboard.press("Enter")]);
-      chk(row === "Supply Depot" && /\/you\/depot\/$/.test(page.url()), "the green: S in Places moves to the Supply Depot, and choosing it opens its page", `${row}, ${page.url()}`);
+      await page.evaluate(() => { window.__samePage = 1; });
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => document.documentElement.dataset.townPlace === "depot" && document.querySelector(".qworld[data-world-drawn]"), null, { timeout: 30000 }).catch(() => {});
+      const inHall = await page.evaluate(() => ({ same: window.__samePage === 1, title: document.title, label: document.querySelector(".qworld") && document.querySelector(".qworld").getAttribute("aria-label"), focus: !!(document.activeElement && document.activeElement.classList.contains("qworld")) }));
+      chk(row === "Supply Depot" && /\/town\/depot\/$/.test(page.url()) && inHall.same && /^Supply Depot \|/.test(inHall.title) && inHall.label === "Supply Depot" && inHall.focus, "the green: S in Places moves to the Supply Depot, and choosing it enters the hall on the same page, its address, title and stage named, the focus on the stage", `${row}, ${page.url()}, ${JSON.stringify(inHall)}`);
+      const hallMem = await page.evaluate(() => ({ bytes: document.querySelector(".qworld").worldBytes(), first: document.querySelector(".qworld").worldFirst() }));
+      chk(hallMem.bytes > 0 && hallMem.bytes <= MAX_BYTES, "the hall holds at most 96 MB of pixels", `${(hallMem.bytes / MB).toFixed(1)} MB, first paint ${r1(hallMem.first)} ms`);
+      await page.goBack();
+      await page.waitForFunction(() => document.documentElement.dataset.townPlace === "green" && document.querySelector(".qworld[data-world-drawn]"), null, { timeout: 30000 }).catch(() => {});
+      const back = await page.evaluate(() => ({ same: window.__samePage === 1, said: document.getElementById("town-status").textContent, path: location.pathname }));
+      chk(back.same && back.path === "/town/" && /Supply Depot/.test(back.said), "Back from the hall returns to the green on the same page, at the Depot's door, and says so", JSON.stringify(back));
       await page.goto(`${BASE}/town/`);
       await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
       const said = await page.evaluate(() => document.getElementById("town-status").textContent);

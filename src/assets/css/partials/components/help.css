@@ -28,10 +28,13 @@
 .help-fab__face{width:40px;height:40px;font-size:1rem}
 .help-fab__dot,.help-founder__dot{position:absolute;right:2px;bottom:2px;width:12px;height:12px;border:2px solid var(--bg-0);border-radius:50%;background:var(--good)}
 .help-founder__dot[data-here="no"]{background:var(--fg-2)}
-/* On a phone the typing page's header holds the test's controls, so the
-   button is not there (the coordinating session's choice of December
-   10, 2026); it is beside You on every other page. */
-@media (max-width:767.98px){.site-header__slot[data-test-slot] ~ .site-header__tools .help-fab{display:none}}
+/* On a phone the typing page's header holds the test's controls. The
+   button is there only when they fit beside it at their natural width
+   (the owner, December 10, 2026: hide it if it would crowd a long mode
+   name, show it if not). typing-shell.njk measures and sets
+   html[data-guide-room]; until it does, the button is left out, so it
+   never stands over the controls. It is beside You on every other page. */
+@media (max-width:767.98px){html:not([data-guide-room]) .site-header__slot[data-test-slot] ~ .site-header__tools .help-fab{display:none}}
 html[data-help="off"] .help-fab,html[data-zen] .help-fab{display:none}
 /* During a run it steps aside but keeps its box, so nothing in the
    header moves as it goes and comes back (check-quiet-header). */

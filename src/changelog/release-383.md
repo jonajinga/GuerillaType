@@ -2,10 +2,11 @@
 release: 383
 date: 2026-12-10
 order: 411
-title: "A quicker chat with the founder"
-labels: [help]
-accounts: true
+title: "A whole cursor, and a home page that loads once"
+labels: [typing-test, help]
 ---
-- Better: Your messages to me show the moment you send them, and the conversation reads more cleanly.
-- Better: If I step away during a conversation, your messages wait in it, and I answer when I am back.
-- New: Signed in, when I reply while your box is closed, a notice comes to your Field Post and, with notifications on, to your devices at once.
+- Fixed: The cursor shows whole before you start typing. The I-beam, double bar, bracket, and glow cursors were cut in half at the first letter.
+- Fixed: The home page no longer loads a second time on its own when you come back to it.
+{% if site.accounts.enabled -%}
+- Better: Ask the guide is on the typing page on a phone too, when there is room beside the test's controls, and steps aside while you type.
+{% endif -%}

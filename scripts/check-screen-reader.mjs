@@ -683,6 +683,52 @@ if (!B) {
     else chk(stall.url === "/town/" && stall.said === "Trading Post. Trading needs an account, which this site does not offer.", "without accounts, Trading Post in Places goes to the shuttered stall, and its sign is read", JSON.stringify(stall));
   }
 
+  console.log("\nT. the Supply Depot's hall (phase 4)");
+  {
+    await page.goto(B + "/town/depot/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    const stage = page.locator(".qworld");
+    chk(await stage.getAttribute("aria-label") === "Supply Depot" && await page.locator('[role="application"]').count() === 1, "the hall's stage alone is an application, named Supply Depot");
+    const arrive = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^Supply Depot: 19 stands, the counter, and the showroom\. Door to the green\. Enter goes out\.$/.test(arrive), "arriving, the polite region names the hall, what it holds, and the door beside the gorilla", arrive);
+    /* Look around lists the stands, the counter and the showroom's things */
+    await stage.focus();
+    await page.keyboard.press("l");
+    const look = (await page.locator("[data-town-pick] .more-menu__item").allTextContents()).map((x) => x.trim());
+    chk(look.length >= 40 && look[0] === "Door to the green, beside you" && look.some((x) => /^Head, to the /.test(x)) && look.some((x) => /^Kinds and styles, to the /.test(x)) && look.some((x) => /^Counter, to the /.test(x)), "L opens Look around: the door, the counter, each stand and each thing of the showroom, with the way to it", `${look.length}: ${look.slice(0, 4).join(" | ")}`);
+    await page.locator('[data-look="head"]').click();
+    await page.waitForFunction(() => /^Head\. \d+ on sale\. Enter opens it\.$/.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    const atHead = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^Head\. \d+ on sale\. Enter opens it\.$/.test(atHead), "walking up to a stand, the polite region says its name and how many things it has on sale", atHead);
+    /* Enter opens the one sheet on the stand's stock; a card shows the item with Back; Back returns to the card; Escape closes */
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#item-sheet[open]", { timeout: 15000 }).catch(() => {});
+    const sheet = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.id, cards: document.querySelectorAll("[data-stock-item]").length, search: document.querySelector("[data-stock-search]").getAttribute("aria-label"), grade: document.querySelector("label[for=stock-grade]") && document.querySelector("label[for=stock-grade]").textContent.trim() }));
+    chk(sheet.title === "Head" && sheet.focus === "item-sheet-title" && sheet.cards > 0 && sheet.search === "Find by name" && sheet.grade.startsWith("Grade"), "Enter opens the sheet on the stand's cards, the focus on its title, with a search field and a labeled Grade filter", JSON.stringify(sheet));
+    const first = page.locator("[data-stock-item]").first(), key = await first.getAttribute("data-stock-item");
+    await first.focus(); await page.keyboard.press("Enter");
+    await page.waitForTimeout(500);
+    const item = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, back: !document.querySelector("[data-item-back]").hidden, dialogs: document.querySelectorAll("dialog[open]").length }));
+    chk(item.title !== "Head" && item.back && item.dialogs === 1, "a card shows the item in the same sheet, with Back, and no second sheet opens", JSON.stringify(item));
+    await page.locator("[data-item-back]").click();
+    const again = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.dataset.stockItem }));
+    chk(again.title === "Head" && again.focus === key, "Back returns to the stand's cards, the focus on the card pressed", JSON.stringify(again));
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), stage: !!(document.activeElement && document.activeElement.classList.contains("qworld")) }));
+    chk(!closed.open && closed.stage, "Escape closes the sheet, and the focus returns to the stage", JSON.stringify(closed));
+    /* a thing of the showroom: its name, grade and price, and Enter opens it alone */
+    await page.keyboard.press("l");
+    await page.locator('[data-look="show-0"]').click();
+    await page.waitForFunction(() => /Enter opens it\.$/.test(document.getElementById("town-status").textContent) && !/^Head/.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    const show = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^[A-Z][^.]*\. (Standard|Rare|Unique)\. ([\d,]+ coins|Yours already)\. Enter opens it\.$/.test(show), "walking up to a thing of the showroom says its name, its grade and its price", show);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#item-sheet[open]", { timeout: 15000 }).catch(() => {});
+    const alone = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, back: !document.querySelector("[data-item-back]").hidden }));
+    chk(show.startsWith(alone.title + ".") && !alone.back, "Enter opens that thing's view, with no stand behind it", JSON.stringify(alone));
+    await page.keyboard.press("Escape");
+  }
+
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));
   await browser.close();
 }

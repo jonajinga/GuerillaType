@@ -27,7 +27,9 @@
    Then in three fonts the line height at its two ends moves nothing; the
    pace cursor takes the same box; the tape's cursor does; and the
    cursor's height options keep their meaning (a capital's height resting
-   on the baseline, the whole line).
+   on the baseline, the whole line). Last, in both themes, every shape
+   Settings offers, standing on the first letter before a key is pressed,
+   lies inside what the words box and its ancestors let show.
 
    A family from fonts.bunny.net that the machine cannot reach is drawn
    in the fallback stack, and is measured as drawn; the count of faces
@@ -38,6 +40,7 @@
    CURSOR_FIT_ONLY=a,b limits it to those font ids. */
 import { chromium } from "./lib/gate-browser.mjs";
 import { TYPING_FONTS } from "../src/assets/js/engine/typing-fonts.js";
+import { CURSOR_SHAPES } from "../src/assets/js/util/cursor-look.js";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 const ONLY = (process.env.CURSOR_FIT_ONLY || "").split(",").filter(Boolean);
@@ -249,6 +252,77 @@ for (const id of ["jetbrains-mono", "inter"].filter((x) => fonts.some((f) => f.i
     if (Math.abs(q.h - lh) > tol) bad.push(`the line cursor is ${q.h.toFixed(1)}px high, the line ${lh.toFixed(1)}`);
     if (Math.abs((q.top + q.bottom) / 2 - mid) > tol) bad.push(`the line cursor's middle is ${((q.top + q.bottom) / 2 - mid).toFixed(1)}px off the letters'`);
     chk(!bad.length, `C. ${id} at ${width}px: Letter height and Full line keep their meaning`, bad.join("; "));
+    await ctx.close();
+  }
+}
+
+/* D. The cursor at the first letter is seen whole (the owner's report of
+   December 10, 2026: before the first key, an I-beam at the start of the
+   text showed as a thin bracket, its left half cut off by the words box).
+   The first letter stands on the box's left edge, and the shapes centred
+   on the gap before a letter reach past it. For every shape Settings
+   offers, in both themes, the cursor's box must lie inside what every
+   ancestor lets show: an ancestor that clips an axis (overflow other than
+   visible) bounds the cursor on that axis, and a mask bounds it where the
+   mask is clipped to the box (any mask-clip but no-clip) or not tiled
+   along that axis. */
+console.log("D. The cursor at the first letter is seen whole, every shape");
+const SHAPES = CURSOR_SHAPES.filter((s) => s !== "none");
+const SEEN = async (shapes) => {
+  const t = document.getElementById("tt-text");
+  const R = window.__tt.renderer;
+  const caret = () => t.querySelector(".tt-caret:not(.tt-caret--trail)");
+  const bounds = (el) => {
+    const b = { left: -Infinity, right: Infinity, top: -Infinity, bottom: Infinity };
+    for (let a = el.parentElement; a; a = a.parentElement) {
+      const cs = getComputedStyle(a), q = a.getBoundingClientRect();
+      const mask = (cs.maskImage || cs.webkitMaskImage || "none") !== "none";
+      const noClip = /no-clip/.test(cs.maskClip || cs.webkitMaskClip || "");
+      const rep = cs.maskRepeat || cs.webkitMaskRepeat || "repeat";
+      const x = cs.overflowX !== "visible" || (mask && (!noClip || /^(repeat-y|no-repeat)/.test(rep)));
+      const y = cs.overflowY !== "visible" || (mask && (!noClip || /^(repeat-x|no-repeat)/.test(rep)));
+      if (x && a !== document.documentElement && a !== document.body) { b.left = Math.max(b.left, q.left); b.right = Math.min(b.right, q.right); }
+      if (y && a !== document.documentElement && a !== document.body) { b.top = Math.max(b.top, q.top); b.bottom = Math.min(b.bottom, q.bottom); }
+    }
+    /* The page's own sides: html and body clip at the window. */
+    b.left = Math.max(b.left, 0); b.right = Math.min(b.right, document.documentElement.clientWidth);
+    return b;
+  };
+  const out = [];
+  for (const s of shapes) {
+    R.setCaretStyle(s);
+    await new Promise((q) => requestAnimationFrame(() => requestAnimationFrame(q)));
+    const c = caret(), q = c.getBoundingClientRect(), b = bounds(c);
+    const off = [];
+    if (q.left < b.left - 0.5) off.push(`${(b.left - q.left).toFixed(1)}px cut on the left`);
+    if (q.right > b.right + 0.5) off.push(`${(q.right - b.right).toFixed(1)}px cut on the right`);
+    if (q.top < b.top - 0.5) off.push(`${(b.top - q.top).toFixed(1)}px cut at the top`);
+    if (q.bottom > b.bottom + 0.5) off.push(`${(q.bottom - b.bottom).toFixed(1)}px cut at the bottom`);
+    if (off.length) out.push(`${s}: ${off.join(", ")}`);
+  }
+  R.setCaretStyle("line");
+  return { cursor: window.__tt.cursor || 0, out };
+};
+for (const theme of ["dark", "light"]) {
+  for (const width of WIDTHS) {
+    const { ctx, p } = await openPractice(width, "/practice/?mode=words&words=30", {});
+    if (theme === "light") {
+      await ctx.addInitScript(() => { try { localStorage.setItem("tt:theme", "light"); } catch {} });
+      await p.reload();
+      await p.waitForSelector('#tt-stage[data-state="ready"]');
+      await p.waitForFunction(() => window.__tt && window.__tt.target && window.__tt.renderer);
+      await p.waitForTimeout(150);
+    }
+    const bad = [];
+    for (const id of ["jetbrains-mono", "inter", "eb-garamond"].filter((x) => fonts.some((f) => f.id === x))) {
+      for (const rem of [SIZES[1], SIZES[2]]) {
+        await settle(p, id, rem);
+        const m = await p.evaluate(SEEN, SHAPES);
+        if (m.cursor !== 0) bad.push(`the cursor was at ${m.cursor}, not the first letter`);
+        for (const o of m.out) bad.push(`${id} ${rem}rem ${o}`);
+      }
+    }
+    chk(!bad.length, `D. ${theme}, ${width}px: every cursor shape (${SHAPES.length}) at the first letter lies inside what its box lets show`, bad.slice(0, 4).join("; "));
     await ctx.close();
   }
 }
