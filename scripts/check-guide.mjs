@@ -58,6 +58,7 @@ import { fileURLToPath } from "node:url";
 import { fold, slugify, rank, ALLOWED_PAGES } from "../src/assets/js/help/terms.js";
 import { low } from "../src/assets/js/search-core.js";
 import { parse } from "./lib/command-index.mjs";
+import { FAQ } from "../src/assets/js/help/faq.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, process.env.SITE_DIR || "_site");
@@ -567,6 +568,43 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.waitForTimeout(150);
   chk(await p.evaluate(() => !document.getElementById("help-panel").open && document.activeElement === document.getElementById("help-fab-button") && document.getElementById("help-fab-button").getAttribute("aria-expanded") === "false"),
     `at ${w}: Escape closes it, and focus returns to the button`);
+  await ctx.close();
+}
+
+{
+  /* Common questions (the owner, December 10, 2026): before the first
+     question, links to this site's guide only, each landing on a real
+     id; gone once a question is asked. And Read aloud beside an answer,
+     with the device's own voice (speechSynthesis), stopped when pressed
+     again or when the panel closes. */
+  const said = [];
+  const { ctx, p } = await open("/library/", { width: 390, height: 844, init: () => {
+    window.__said = [];
+    const fake = { speak: (u) => window.__said.push(u.text), cancel: () => window.__said.push("cancel") };
+    Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
+    window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  } });
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  const rows = await p.evaluate(() => { const ul = document.querySelector(".help-panel__faq"); return { shown: !!ul && !ul.hidden && ul.getClientRects().length > 0, name: ul && ul.getAttribute("aria-label"), links: [...(ul ? ul.querySelectorAll("a") : [])].map((a) => [a.textContent, a.getAttribute("href")]) }; });
+  chk(rows.shown && rows.name === "Common questions" && JSON.stringify(rows.links) === JSON.stringify(FAQ.map((f) => [f.q, f.url])) && FAQ.length >= 4 && FAQ.every((f) => /^\/guide\/#[a-z0-9-]+$/.test(f.url)),
+    "before the first question, the common questions, each a link into the guide", JSON.stringify(rows));
+  await p.fill("#help-panel-q", "How do I turn off the background picture?");
+  await p.click(".help-panel__form button[type=submit]");
+  await p.waitForSelector(".help-panel__speak", { timeout: 8000 }).catch(() => {});
+  const sp = await p.evaluate(() => { const b = document.querySelector(".help-panel__speak"); return { faq: document.querySelector(".help-panel__faq").hidden, name: b && b.getAttribute("aria-label"), w: b ? b.getBoundingClientRect().width : 0 }; });
+  chk(sp.faq && sp.name === "Read the answer aloud" && sp.w >= 44, "once asked, the common questions go, and the answer has Read the answer aloud, 44 px", JSON.stringify(sp));
+  await p.click(".help-panel__speak");
+  const first = await p.evaluate(() => ({ said: window.__said.slice(), pressed: document.querySelector(".help-panel__speak").getAttribute("aria-pressed") }));
+  chk(first.said.includes(ANSWER.answer) && first.pressed === "true", "pressed, it reads the answer with the device's own voice", JSON.stringify(first));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  chk(await p.evaluate(() => window.__said[window.__said.length - 1] === "cancel"), "closing the panel stops it");
+  for (const f of FAQ) {
+    await p.goto(B + f.url, { waitUntil: "load" });
+    chk(await p.evaluate((id) => !!document.getElementById(id), f.url.split("#")[1]), `${f.q} lands on a real heading (${f.url})`);
+  }
+  void said;
   await ctx.close();
 }
 

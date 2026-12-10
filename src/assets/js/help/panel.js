@@ -24,6 +24,7 @@
    question, and the guide's turns go along with it. */
 import { askGuide } from "../net/help-api.js";
 import { icon } from "../util/icons.js";
+import { FAQ } from "./faq.js";
 import { currentFounder, panelOpened, panelClosed, guideReady } from "./presence.js";
 
 const CHAT = "gt:help:chat";
@@ -32,7 +33,7 @@ const KEEP = 20;
 const SEND = 4;
 
 let dialog = null, opener = null, log = null, status = null, input = null, ask = null, hooks = {};
-let tabs = {}, panes = {}, chat = null;
+let tabs = {}, panes = {}, chat = null, faq = null;
 let busy = false;
 
 const readChat = () => { try { const v = JSON.parse(sessionStorage.getItem(CHAT) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -62,10 +63,44 @@ function handOver(turn) {
   location.href = "/contact/?about=question";
 }
 
+/* Read an answer aloud (the owner, December 10, 2026), with the voice
+   the device itself has (speechSynthesis): nothing leaves the device.
+   Pressed again, or the panel closed, it stops. */
+let speaking = null;
+function stopSpeaking() {
+  try { window.speechSynthesis.cancel(); } catch {}
+  if (speaking) { speaking.setAttribute("aria-pressed", "false"); speaking = null; }
+}
+function speakButton(text) {
+  if (!("speechSynthesis" in window) || typeof window.SpeechSynthesisUtterance !== "function") return null;
+  const b = el("button", "help-panel__speak");
+  b.type = "button";
+  b.innerHTML = icon("volume-2");
+  b.setAttribute("aria-label", "Read the answer aloud");
+  b.setAttribute("aria-pressed", "false");
+  b.setAttribute("data-tip", "Read aloud");
+  b.addEventListener("click", () => {
+    const was = speaking === b;
+    stopSpeaking();
+    if (was) return;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "en-US";
+    u.onend = u.onerror = () => { if (speaking === b) { b.setAttribute("aria-pressed", "false"); speaking = null; } };
+    speaking = b;
+    b.setAttribute("aria-pressed", "true");
+    window.speechSynthesis.speak(u);
+  });
+  return b;
+}
+
 function turnNode(turn) {
   const li = el("li", "help-panel__turn");
   if (turn.q) li.append(el("p", "help-panel__q", turn.q));
-  if (turn.found && turn.a) li.append(el("p", "help-panel__a", turn.a));
+  if (turn.found && turn.a) {
+    li.append(el("p", "help-panel__a", turn.a));
+    const speak = speakButton(turn.a);
+    if (speak) li.append(speak);
+  }
   else if (turn.found) li.append(el("p", "help-panel__a", "These pages may answer it."));
   else li.append(el("p", "help-panel__a", turn.error || "The guide could not find this on the site."));
   const sources = (turn.sources || []).filter((s) => s && safePath(s.url));
@@ -152,7 +187,12 @@ function build() {
   input.rows = 1;
   input.maxLength = 500;
   input.autocomplete = "off";
-  input.placeholder = "How do I turn off sounds?";
+  /* On a phone or tablet the keyboard's own microphone key takes a
+     spoken question; the site records nothing itself (the owner,
+     December 10, 2026: the browser's own speech service would send the
+     voice to another company). The hint is the empty box's placeholder,
+     to keep the box calm. */
+  input.placeholder = matchMedia("(pointer: coarse)").matches ? "Ask, or tap the keyboard's microphone" : "Ask a question";
   ask = el("button", "btn btn--primary", "Ask");
   ask.type = "submit";
   form.append(label, input, ask);
@@ -162,16 +202,28 @@ function build() {
   });
 
   const note = el("p", "help-panel__note", "Answers come from this site's own pages.");
-  panes.guide.append(log, status, form, note);
+  /* Common questions (help/faq.js), until the first question is asked. */
+  faq = el("ul", "help-panel__faq");
+  faq.setAttribute("aria-label", "Common questions");
+  for (const f of FAQ) {
+    const a = el("a", null, f.q);
+    a.href = f.url;
+    const item = el("li");
+    item.append(a);
+    faq.append(item);
+  }
+  panes.guide.append(faq, log, status, form, note);
   body.append(panes.guide, panes.founder);
   dialog.append(head, body);
   dialog.addEventListener("close", () => {
     if (chat) chat.closeFounderTab();
+    stopSpeaking();
     panelClosed();
     if (opener) { opener.setAttribute("aria-expanded", "false"); opener.focus(); }
   });
   document.body.append(dialog);
   for (const t of readChat()) log.append(turnNode(t));
+  faq.hidden = log.children.length > 0;
 }
 
 async function send() {
@@ -197,6 +249,7 @@ async function send() {
   status.textContent = "";
   if (!turn.error) writeChat([...turns, turn]);
   log.append(turnNode(turn));
+  faq.hidden = true;
   log.lastElementChild.scrollIntoView({ block: "nearest" });
   busy = false;
   ask.disabled = false;
