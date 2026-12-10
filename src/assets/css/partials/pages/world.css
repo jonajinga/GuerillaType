@@ -45,6 +45,8 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .qbar__carry .qworld-tools{pointer-events:none}.qbar__carry .qworld-tools .btn{pointer-events:auto}
 .qbar__foot .qworld__help,.qbar__describe,.qcaption{box-sizing:border-box;max-width:min(40rem, 100%);margin:0;padding:6px 12px;border-radius:var(--radius);background:color-mix(in srgb, var(--bg-0) 90%, transparent);font-family:var(--font-sans);font-size:var(--fs-200);line-height:1.35;color:var(--fg-0);text-align:center;overflow-wrap:anywhere}
 .qbar__foot .qworld__help{order:-1}
+/* The words over the room never stop a press on what lies under them (release 374). */
+.qbar__foot :is(.qworld__help, .qbar__describe, .qcaption){pointer-events:none}
 .qbar__describe{order:-2;text-align:left}
 .qbar__describe[hidden],.qcaption:empty{display:none}
 
