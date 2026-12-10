@@ -133,7 +133,10 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
   /* The owner's order, November 28, 2026 (release 188): Practice, Compete
   (with accounts), Library, Play, Learn. */
   const NAMES = ACCOUNTS ? "Practice,Compete,Library,Play,Learn" : "Practice,Library,Play,Learn";
-  const HREFS = NAMES.split(",").map((n) => `/menu/${n.toLowerCase()}/`).join();
+  /* Each tab opens its section's page: /menu/<section>/, and for Play
+     Games itself, which is Play's page since release 374
+     (plans/menu-overhaul.md, section 10). */
+  const HREFS = NAMES.split(",").map((n) => (n === "Play" ? "/games/" : `/menu/${n.toLowerCase()}/`)).join();
   chk(tabs.map((t) => t.label).join() === NAMES, `${w}x${h}: ${ACCOUNTS ? "five" : "four"} tabs with their names, and no You`, tabs.map((t) => t.label).join(", "));
   chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= w - tabs.length, `${w}x${h}: every tab is at least 56 by 56, and they share the width`, tabs.map((t) => `${t.w}x${t.h}`).join(" "));
   /* Measured in bold, as the current tab's label is drawn. */
@@ -198,8 +201,7 @@ console.log("\nB. the current tab");
   const SAMPLE = [
     ["/menu/practice/", "practice", "page"], ["/menu/learn/", "learn", "page"], ["/menu/library/", "library", "page"], ["/menu/you/", null, null],
     ["/", "practice", "true"], ["/practice/", "practice", "true"], ["/endurance/", "practice", "true"], ["/dictation/", "practice", "true"], ["/practice/?mode=quote&quote=daily", "practice", "true"],
-    ["/custom/", "practice", "true"], ["/games/", "play", "true"], ["/practice/race/", "play", "true"], ["/practice/storm/", "play", "true"], ["/practice/star-shooter/", "play", "true"],
-    ["/menu/play/", "play", "page"],
+    ["/custom/", "practice", "true"], ["/games/", "play", "page"], ["/practice/race/", "play", "true"], ["/practice/storm/", "play", "true"], ["/practice/star-shooter/", "play", "true"],
     ["/lessons/", "learn", "true"], ["/practice/?lesson=1", "learn", "true"], ["/drills/", "learn", "true"],
     ["/practice/?drill=home-row", "learn", "true"], ["/practice/?mode=letters", "learn", "true"], ["/practice/?mode=adaptive", "learn", "true"], ["/challenges/", "learn", "true"], ["/practice/?mode=time&duration=60&challenge=sprint", "learn", "true"],
     ["/library/", "library", "true"], [`/library/${books[0]}/`, "library", "true"], ["/quotes/", "library", "true"],

@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 374: Play opens Games, and You fits the window (2026-12-10)
+
+The second release of the section pages (plans/menu-overhaul.md, section 10).
+
+- Play's section page is Games (`/games/`): the data marks it `page.own`, `navigation.menuPages` is what `src/menu.njk` builds, the tab and the menus open Games, and `/menu/play` redirects there with a 301. Missions is a row at the top of Games.
+- You's page from 1024 px: its groups in three columns (`pages/section-page.css`), each group whole, the page's order kept.
+- Gates changed with it: `check-menu-coverage` J (a page under /menu/ for each section but Play; Games holds every link Play's data lists; the redirect; You's three columns in view at 1440 by 900), `check-bottom-bar` (the Play tab opens and marks Games), `check-calm` (the menu pages it measures; `/menu/play/` is no longer one).
+
 ## Release 373: One name, one way back (2026-12-10)
 
 The first release of the section pages (plans/menu-overhaul.md, section 10), approved December 9, 2026.
