@@ -404,6 +404,8 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet--panel .item-sheet__body > :not(.item-sheet__panel):not(.item-sheet__panel-more){display:none!important}
 .item-sheet__panel,.item-sheet__panel-more{width:100%;text-align:left}
 .item-sheet__panel[hidden],.item-sheet__panel-more[hidden]{display:none}
+/* the Missions rows keep the page's own reading width inside a sheet that runs the window's width */
+.item-sheet__panel,.item-sheet__panel-more{max-width:40rem;margin-inline:auto}
 .item-sheet__panel .missions-page{max-width:none}
 .item-sheet__panel[data-town-panel="map"] .missions-today,.item-sheet__panel[data-town-panel="map"] .missions-rest{display:none}
 .item-sheet__panel-more{margin-top:var(--space-4)}
