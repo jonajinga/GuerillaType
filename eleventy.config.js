@@ -8,6 +8,7 @@ import * as lightningcss from "lightningcss";
 import { writeBookParts } from "./scripts/lib/book-parts.mjs";
 import { dialogueCollector, writeDialogue, dialogueWorkList } from "./scripts/lib/dialogue.mjs";
 import bookMetaData from "./src/_data/bookMeta.js";
+import support from "./src/_data/support.js";
 import { readingForm, smartQuotes } from "./src/assets/js/util/typeset.js";
 import { timeLine, scopedLine, typeTime, typeRowHtml, readCell, typeCell, countWords, DEFAULT_WPM } from "./src/assets/js/util/time-text.js";
 /* The books held back until their text is clean (src/_data/bookDrafts.js).
@@ -525,6 +526,22 @@ export default function (eleventyConfig) {
   eleventyConfig.ignores.add("src/assets/fonts/README.md");
   eleventyConfig.ignores.add("src/assets/fonts/og/README.md");
   eleventyConfig.addPassthroughCopy("src/assets/js");
+  /* Giving (src/_data/support.js is the one switch): its script and
+     stylesheet are copied only while the switch is on. Off, the folder
+     is not a template source either, so nothing of it is built. */
+  if (support.on) {
+    eleventyConfig.addPassthroughCopy("src/assets/support");
+    /* The old address /support/ sent people to the Dead Drop while the
+       site had no such page; with the page, the redirect must go. */
+    eleventyConfig.on("eleventy.after", async () => {
+      const file = path.resolve("_site/_redirects");
+      if (!fs.existsSync(file)) return;
+      const kept = fs.readFileSync(file, "utf8").split("\n").filter((l) => !/^\/support\/?\s/.test(l)).join("\n");
+      fs.writeFileSync(file, kept);
+    });
+  } else {
+    eleventyConfig.ignores.add("src/assets/support/**");
+  }
   /* Recorded key sounds (engine/sounds.js), fetched only when a
      profile has that set chosen. Credits: THIRD-PARTY-NOTICES.md. */
   eleventyConfig.addPassthroughCopy("src/assets/sounds");

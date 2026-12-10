@@ -18,6 +18,9 @@
      Press        a press without a drag holds a thing: it follows the mouse, Turn shows, R and the wheel turn it, a second press
                   sets it down, and its facing is saved and read back after a reload; a tap holds it on a touch screen
      One facing   a thing drawn the same at every facing (the cat's basket) shows no Turn, and R says it does not turn
+     Quiet        (release 396) no words over the stage; Leave, Step outside, More, Turn, Set down and Put back icons alone, 44 px,
+                  named, with tooltips; a thing picked up by a press stays where it stood; no flat outside painted before its drawing, on load or stepping out; How quarters work in
+                  More with the controls; a thing held drawn on every frame as a finger or the mouse moves it, the page still
      No console errors
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-quarters-arrange.mjs   (npm run quarters-arrange) */
@@ -92,6 +95,7 @@ async function run({ theme, reduced }) {
   await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
   const longHelp = await p.textContent("#qworld-help");
   chk(/^Arrow keys or WASD walk\. Escape leaves the room\.$/.test(shortHelp) && /E picks up/.test(longHelp), "help: the short line until Arrange is on, the keys for arranging while it is", `${shortHelp} | ${longHelp}`);
+  chk(await p.evaluate(() => { const h = document.getElementById("qworld-help"); return h.classList.contains("visually-hidden") && document.querySelector(".qworld").getAttribute("aria-describedby") === "qworld-help"; }), "help: the keys are the room's description for a screen reader, and never shown over the room (release 396)");
   await more(p, "[data-world-cache]"); await p.waitForTimeout(300);
   const rows = await p.evaluate(() => [...document.querySelectorAll("[data-take]")].map((b) => b.dataset.take));
   const countOf = (t) => Number((/\((\d+)\)/.exec(t) || [0, 0])[1]);
@@ -235,8 +239,8 @@ async function touchRun() {
   chk(await all(true), "touch: the three buttons show while a thing is carried");
   const heights = await p.evaluate((sels) => sels.map((q) => document.querySelector(q).getBoundingClientRect().height), BTN);
   chk(heights.every((h) => h >= 44), "touch: each button is at least 44 px tall", heights.map(Math.round).join(" "));
-  const label = await p.evaluate(() => [...document.querySelectorAll("[data-world-turn],[data-world-set],[data-world-back]")].map((b) => `${b.textContent.trim()}${b.querySelector("svg") ? "+icon" : ""}`).join(", "));
-  chk(label === "Turn+icon, Set down+icon, Put back+icon", "touch: each button has its icon and its word", label);
+  const label = await p.evaluate(() => [...document.querySelectorAll("[data-world-turn],[data-world-set],[data-world-back]")].map((b) => `${b.textContent.trim()}${b.querySelector("svg") ? "icon" : ""}:${b.getAttribute("aria-label")}:${b.dataset.tip}`).join(", "));
+  chk(label === "icon:Turn:Turn, icon:Set down:Set down, icon:Put back:Put back", "touch: each button is its icon alone, named by its aria-label and its tooltip (release 396)", label);
   await p.tap("[data-world-back]"); await p.waitForTimeout(300);
   const back = await said(p);
   chk(/back in the Cache/.test(back) && await all(false) && /\(1\)/.test(await cacheLabel()), "touch: Put back returns a thing from the Cache to the Cache, and the buttons go", `${back} | ${await cacheLabel()}`);
@@ -342,7 +346,125 @@ async function mouseRun() {
   await ctx.close();
 }
 
+/* The quiet room (release 396; the owner, December 10, 2026: "There is entirely too much text and menu items here"), on a phone by
+   touch and on a computer by mouse: no words over the stage (no help line, step, coins or caption), every control over it an icon
+   alone with a name and a tooltip, no flat picture painted before the drawing outside or in, How quarters work in More, and a
+   thing held drawn on every frame while a finger or the mouse moves it, the page never scrolling. */
+async function quietRun() {
+  for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) {
+    const tag = touch ? "quiet, touch, 390 px" : "quiet, mouse, 1440 px";
+    console.log(`\n${tag}`);
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, serviceWorkers: "block" });
+    /* every drawing of the outside put in while the outside is in view, from the first moment of the page */
+    await ctx.addInitScript(() => {
+      window.__outside = [];
+      new MutationObserver((ms) => {
+        for (const m of ms) for (const n of m.addedNodes) {
+          if (n.nodeType !== 1 || !n.matches("svg.quarters-outside__svg, svg.quarters-outside__wait")) continue;
+          const v = n.closest("[data-quarters-outside]");
+          if (v && !v.hidden) window.__outside.push(n.getAttribute("class"));
+        }
+      }).observe(document, { childList: true, subtree: true });
+    });
+    const p = await ctx.newPage(), errs = [];
+    p.on("pageerror", (e) => errs.push(String(e)));
+    p.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errs.push(c.text()); });
+    await seed(p);
+    const press = (sel) => (touch ? p.tap(sel) : p.click(sel));
+    const flat = () => p.evaluate(() => window.__outside.filter((c) => !/--iso|__wait/.test(c)));
+    /* outside first: the drawing's placeholder, then the drawing, never the flat picture */
+    await p.goto(`${B}/you/quarters/`);
+    const iso = await p.waitForFunction(() => document.querySelector("[data-quarters-outside-art]").dataset.outside === "iso", null, { timeout: 20000 }).then(() => true, () => false);
+    const seen = await p.evaluate(() => window.__outside);
+    chk(iso && !(await flat()).length, `${tag}: the outside opens on its drawing, with no flat picture painted first`, seen.join(" | "));
+    /* the words over the stage: none but the buttons' (and nothing at all of the old step, coins, caption or help line) */
+    const words = () => p.evaluate(() => {
+      const shown = (e) => e.getClientRects().length && !e.closest(".visually-hidden, [hidden], dialog:not([open])") && getComputedStyle(e).visibility !== "hidden";
+      const texts = [...document.querySelectorAll("[data-quarters-bar] *, [data-quarters-scene] *, .qbar__leave")].filter((e) => shown(e) && !e.closest(".qspot, .qmenu"))
+        .flatMap((e) => [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim()).map((n) => n.textContent.trim()));
+      const gone = [".qbar__info", "[data-quarters-coins]", "[data-quarters-caption]", ".qbar__help", ".qworld__help"].filter((q) => document.querySelector(q));
+      const step = document.querySelector("[data-quarters-step]");
+      return { texts, gone, stepHidden: !!step && !!step.closest(".visually-hidden") };
+    });
+    /* each control over the stage: an icon alone, 44 by 44 px, named, with a tooltip of its name */
+    const icons = (sels) => p.evaluate((sels) => sels.map((q) => {
+      const b = document.querySelector(q);
+      if (!b || b.hidden || !b.getClientRects().length) return `${q}: not shown`;
+      const r = b.getBoundingClientRect(), name = b.getAttribute("aria-label") || "";
+      const ok = !!b.querySelector("svg") && !b.textContent.trim() && name && b.dataset.tip === name && r.width >= 44 && r.height >= 44;
+      return ok ? "" : `${q}: "${b.textContent.trim()}" ${name} ${b.dataset.tip} ${Math.round(r.width)}x${Math.round(r.height)}`;
+    }).filter(Boolean), sels);
+    await press("[data-quarters-in]");
+    const up = await p.waitForSelector(".qworld canvas", { timeout: 20000 }).then(() => true, () => false);
+    chk(up, `${tag}: the room opens on the canvas`);
+    if (!up) { await ctx.close(); continue; }
+    await p.waitForTimeout(1200);
+    await p.focus(".qworld"); await p.keyboard.down("ArrowRight"); await p.waitForTimeout(300); await p.keyboard.up("ArrowRight"); await p.waitForTimeout(300);
+    const wd = await words();
+    chk(!wd.texts.length && !wd.gone.length && wd.stepHidden, `${tag}: no words over the room: no help line, step, coins or caption (the step is said to a screen reader alone)`, JSON.stringify(wd));
+    const bad = await icons(["[data-quarters-leave]", "[data-quarters-out]", "#quarters-more"]);
+    chk(!bad.length, `${tag}: Leave, Step outside and More are icons alone, 44 px, each with a name and a tooltip`, bad.join(" | "));
+    chk(await p.locator('[data-quarters-bar] .qbar__top > [data-opens="quarters-help"], .qbar__help').count() === 0, `${tag}: no separate help button over the room`);
+    /* How quarters work: the site's information window, from More, with the keys in it */
+    await press("#quarters-more");
+    await p.waitForSelector("#quarters-more-menu", { state: "visible" });
+    await press('#quarters-more-menu [data-opens="quarters-help"]');
+    await p.waitForSelector("#quarters-help[open]", { timeout: 3000 }).catch(() => {});
+    const help = await p.evaluate(() => { const d = document.getElementById("quarters-help"); return d && d.open ? [...d.querySelectorAll("dt")].map((x) => x.textContent.trim()) : []; });
+    chk(["Arranging", "Keys"].every((x) => help.includes(x)), `${tag}: How quarters work, in More, opens the information window with the controls (Arranging, and Keys)`, help.join(", "));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(200);
+    /* a thing held: the three carry buttons are icons alone, and it is drawn on every frame while it moves, the page still */
+    await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
+    const m = (await p.evaluate(() => document.querySelector(".qworld").worldMiddles())).find((x) => x.found && x.on && x.id === "floor-stove");
+    if (!m) { chk(false, `${tag}: the stove can be found to hold`); await ctx.close(); continue; }
+    const box0 = await p.evaluate(() => (document.querySelector(".qworld").worldDrawnNow().items.find((q) => q.id === "floor-stove") || {}).box);
+    if (touch) await p.touchscreen.tap(m.x, m.y); else await p.mouse.click(m.x, m.y);
+    await p.waitForTimeout(400);
+    const box1 = await p.evaluate(() => (document.querySelector(".qworld").worldDrawnNow().items.find((q) => q.id === "floor-stove") || {}).box);
+    chk(!!box0 && !!box1 && box0.every((v, i) => Math.abs(v - box1[i]) < 1), `${tag}: a thing picked up by a ${touch ? "tap" : "click"} stays where it stood, drawn in the same place`, `${JSON.stringify(box0)} then ${JSON.stringify(box1)}`);
+    const bad2 = await icons(["[data-world-turn]", "[data-world-set]", "[data-world-back]"]);
+    chk(!bad2.length, `${tag}: Turn, Set down and Put back show while a thing is held, icons alone, 44 px, each with a name and a tooltip`, bad2.join(" | "));
+    await p.evaluate(() => {
+      const w = (window.__held = { frames: 0, gone: 0, moved: new Set(), scrolled: 0 });
+      const tick = () => {
+        const r = document.querySelector(".qworld"), c = r.worldCarry();
+        if (c) { w.frames++; const it = r.worldDrawnNow().items.find((q) => q.id === c.id); if (!it || !it.on) w.gone++; w.moved.add(JSON.stringify(c.at)); }
+        if (scrollX || scrollY || document.scrollingElement.scrollTop || document.querySelector("[data-quarters-scene]").scrollTop) w.scrolled++;
+        w.raf = requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    const cv = await (await p.$(".qworld canvas")).boundingBox();
+    const pts = [];
+    for (let i = 0; i <= 16; i++) pts.push([cv.x + cv.width * (0.25 + 0.5 * i / 16), cv.y + cv.height * (0.4 + 0.2 * Math.sin(i / 2))]);
+    const frame = () => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+    if (touch) {
+      /* a finger drags the thing held: it follows the finger, and is set down where the finger lifts, or stays held there where it does not fit */
+      const cdp = await ctx.newCDPSession(p);
+      const t = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x: Math.round(x), y: Math.round(y) }] });
+      await t("touchStart", ...pts[0]);
+      for (const pt of pts) { await t("touchMove", ...pt); await frame(); }
+      await t("touchEnd", 0, 0);
+    } else {
+      for (const [x, y] of pts) { await p.mouse.move(x, y, { steps: 2 }); await frame(); }
+    }
+    await p.waitForTimeout(300);
+    const held = await p.evaluate(() => { cancelAnimationFrame(window.__held.raf); const w = window.__held; return { frames: w.frames, gone: w.gone, spots: w.moved.size, scrolled: w.scrolled }; });
+    chk(held.frames > 5 && !held.gone && held.spots > 2 && !held.scrolled, `${tag}: the thing held follows the ${touch ? "finger" : "mouse"}, is drawn on every frame, and the page never scrolls`, JSON.stringify(held));
+    const after = await p.evaluate(() => document.querySelector(".qworld").worldCarry());
+    if (after) await p.keyboard.press("Escape");
+    /* back out: the outside comes back as its drawing, never the flat picture */
+    await p.evaluate(() => { window.__outside = []; });
+    await press("[data-quarters-out]");
+    await p.waitForFunction(() => document.querySelector("[data-quarters-outside-art]").dataset.outside === "iso" && !document.querySelector("[data-quarters-outside]").hidden, null, { timeout: 20000 }).catch(() => {});
+    chk(!(await flat()).length, `${tag}: stepping outside shows the drawing, with no flat picture first`, (await p.evaluate(() => window.__outside)).join(" | "));
+    chk(errs.length === 0, `${tag}: no console errors`, errs.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
+}
+
 try {
+  await quietRun();
   await mouseRun();
   await touchRun();
   await run({ theme: "light", reduced: false });

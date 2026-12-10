@@ -53,23 +53,13 @@ wireOpens();
 const root = document.querySelector("[data-quarters]");
 const q = (sel) => root.querySelector(sel);
 const n = (v) => Number(v).toLocaleString("en-US");
-/* What just happened (a thing placed, a step built, where the gorilla is): said politely to a screen reader (the live region
-   #quarters-status, and the room's own), and shown as one line at the foot of the window, the caption, for a few seconds
-   (plans/world-town.md, section 5). The caption is for the eye alone, so a screen reader hears each thing once. It wraps and
-   is never cut off. */
+/* What just happened (a thing placed, a step built, where the gorilla is): said politely to a screen reader, in the live
+   region #quarters-status and the room's own. Nothing of it shows over the room (the owner, December 10, 2026: "No need to
+   show ... on screen descriptions of what the guerilla is doing"); the picture shows it. */
 const status = document.getElementById("quarters-status");
-const captionEl = document.querySelector("[data-quarters-caption]");
-let captionT = 0;
-const caption = (t) => {
-  if (!captionEl) return;
-  captionEl.textContent = t || "";
-  clearTimeout(captionT);
-  if (t) captionT = setTimeout(() => { captionEl.textContent = ""; }, 7000);
-};
 const say = (t) => {
   status.textContent = "";
   status.textContent = t;
-  caption(t);
 };
 
 /* With accounts, once the Trading Post keeps this account's coins, they
@@ -396,7 +386,7 @@ function drawHouse(a) {
   const done = () => { isoRooms(); requestAnimationFrame(() => setTimeout(() => { performance.mark("q-house:painted"); iso.painted = true; }, 0)); };
   if (iso.room) { iso.room.update(data).then(done); return; }
   if (iso.mounting) return;
-  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, caption, cover: true, tools: carryBox, menu: menuRoomRows, helpAfter: captionEl, onLook: () => openPick("look", null), escape: () => leaveEl.focus(), onExit: goGreen }).then((r) => { iso.room = r; iso.mounting = null; syncMore(); done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
+  iso.mounting = isoM.R.mountRoom(box, { ...data, save: (l) => saveLayout(l), say, cover: true, tools: carryBox, menu: menuRoomRows, onLook: () => openPick("look", null), escape: () => leaveEl.focus(), onExit: goGreen }).then((r) => { iso.room = r; iso.mounting = null; syncMore(); done(); if (iso.args !== a) { iso.key = ""; drawHouse(iso.args); } }, () => { iso.mounting = null; });
 }
 
 /* ---- the Art place's changes (release 253) ----
@@ -467,9 +457,11 @@ function wantOutsideThings(ok, out) {
       if (mod.thingsLoaded() && outIso.last && outIso.last.ok === ok) drawOutside(...outIso.last.args);
     });
 }
+/* whether the new drawing draws this step's outside as it stands (no style chosen, and every thing placed outside drawn) */
+const isNewOutside = (kind, sn, style, out) => !style && (OUTSIDE_NEW[kind.id] || []).includes(sn) && !undrawnOutside(out);
 function wantNewOutside(kind, sn, style, out) {
   const ok = kind.id + sn;
-  if (style || !(OUTSIDE_NEW[kind.id] || []).includes(sn) || undrawnOutside(out)) return null;
+  if (!isNewOutside(kind, sn, style, out)) return null;
   if (outIso.handle[ok]) return outIso.handle[ok];
   if (!outsideShown()) { outIso.pending = true; return null; }
   if (!outIso.loading[ok] && !outIso.failed[ok]) {
@@ -479,8 +471,9 @@ function wantNewOutside(kind, sn, style, out) {
       .catch(() => { outIso.failed[ok] = true; })
       .finally(() => {
         outIso.loading[ok] = false;
-        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs */
-        if (outIso.handle[ok]) { if (outIso.last && outIso.last.ok === ok) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
+        /* the outside alone is drawn again, with the last arguments the page gave it, so the inside is not drawn for a chunk that only the outside needs;
+           a chunk that failed draws it again too, as today's outside in place of the placeholder */
+        if (outIso.handle[ok] || outIso.failed[ok]) { if (outIso.last && outIso.last.ok === ok) drawOutside(...outIso.last.args); else window.dispatchEvent(new CustomEvent(QUARTERS_EVENT)); }
       });
   }
   return null;
@@ -508,6 +501,18 @@ function drawOutside(p, kind, step, places, values, nx, bal) {
   const fresh = hNew ? outIso.mod.draw(hNew, { time: clock, mode: isoMode(), season: outIso.mod.seasonNow(clock), label: htmlEscape(label), nx, fill, flag: cc, things: thingsOutside(out) }) : null;
   if (hNew) wantOutsideThings(kind.id + sn, out);
   if (fresh) performance.mark("q-outside:built");
+  /* A step the new drawing has, while its chunk is on its way: a quiet placeholder of the drawing's size in the sky's own colors,
+     with no spots, never today's flat drawing first (the owner, December 10, 2026: "it shouldn't show the 2d at all"). Only a
+     chunk that failed to load falls back to the flat drawing. */
+  const waiting = !fresh && isNewOutside(kind, sn, style, out) && !outIso.failed[kind.id + sn];
+  if (waiting) {
+    const ph = `<svg class="quarters-outside__wait" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}" aria-busy="true"></svg>`;
+    if (box._markup !== ph) { box.innerHTML = ph; box._markup = ph; }
+    box.dataset.outside = "wait";
+    outView.setAttribute("aria-label", `Outside the ${here}`);
+    redraw(q("[data-quarters-outside-spots]"), "");
+    return;
+  }
   const geo = fresh ? fresh.geo : outsideSpots(art, sn, { band, places: out, flag: cc });
   const of = fresh ? fresh.of : OUT_BOX;
   const markup = fresh ? fresh.svg : `<svg class="quarters-outside__svg" viewBox="0 0 240 150" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${htmlEscape(label)}">${atTier(1, () => sceneBody(art, sn, { band, places: out, flag: cc }))}${nx ? scaffoldSvg(geo.scaffold, fill) : ""}</svg>`;

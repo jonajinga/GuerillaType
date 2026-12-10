@@ -501,6 +501,8 @@ const map = {
     .then((m) => m.mountStats({ root: document.getElementById("main") || document.body }))
     .catch((err) => {
       console.warn("[boot] stats", err);
+      /* Show what is there (stats.njk, data-stats-drawing). */
+      document.documentElement.removeAttribute("data-stats-drawing");
       const host = document.getElementById("main");
       if (!host || host.querySelector("[data-stats-failed]")) return;
       const p = document.createElement("p");

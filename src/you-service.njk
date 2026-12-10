@@ -9,6 +9,7 @@
   eleventyExcludeFromCollections: true,
   hideBreadcrumbs: true,
   hidePageHeader: true,
+  preloadModules: "books",
 }
 ---
 {#- The Service book (release 349; plans/service-mark-and-books.md,
@@ -37,7 +38,7 @@
       <div class="ap-tile"><dt>This week</dt><dd class="ap-tile__value" data-fig="week">0</dd><dd class="ap-tile__sub" data-fig="week-sub">points</dd></div>
       <div class="ap-tile"><dt>Last week</dt><dd class="ap-tile__value" data-fig="last">0</dd><dd class="ap-tile__sub" data-fig="last-sub">points</dd></div>
       <div class="ap-tile"><dt>All time</dt><dd class="ap-tile__value" data-fig="all">0</dd><dd class="ap-tile__sub">points</dd></div>
-      <div class="ap-tile"><dt>Next milestone</dt><dd class="ap-tile__value" data-fig="next">{{ service.milestonePoints | num }}</dd><dd class="ap-tile__sub"><span class="book-goal" aria-hidden="true"><span data-fig="goal" style="width:0%"></span></span><span data-fig="next-sub">points to go</span></dd></div>
+      <div class="ap-tile"><dt>Next milestone</dt><dd class="ap-tile__value" data-fig="next">{{ service.milestonePoints | num }}</dd><dd class="ap-tile__sub"><span class="book-goal" aria-hidden="true"><span data-fig="goal" style="width:0%"></span></span><span data-fig="next-sub">points to go, +{{ service.milestoneCoins }} coins at {{ service.milestonePoints | num }}</span></dd></div>
     </dl>
 
     <figure class="svc-chart" aria-labelledby="svc-chart-title">

@@ -1,0 +1,78 @@
+---js
+{
+  eleventyExcludeFromCollections: true,
+  eleventyComputed: {
+    permalink: (data) => (data.support && data.support.on ? "/assets/support/banner.js" : false),
+  },
+}
+---
+{#- The giving note's script (plans/support.md), built only when giving is
+    switched on. The words, the address and the account service's origin
+    are written here from src/_data/support.js and the site data, so none
+    of them is in any page's HTML: the public-clean rule lets "Ko-fi" and
+    the address stand only under assets/support/ and on /support/. It
+    sets window.gtGiftConfig for support.js, then decides, before the
+    first paint, whether the note shows. -#}
+{%- set cfg = {
+  address: support.address,
+  monthly: support.monthly,
+  api: (site.accounts.api if site.accounts.enabled else ""),
+  banner: support.words.BANNER,
+  label: support.words.BANNER_LABEL,
+  link: support.words.BANNER_LINK,
+  close: support.words.BANNER_CLOSE,
+  closeLabel: support.words.BANNER_CLOSE_LABEL
+} -%}
+{% minscript %}
+(function () {
+  var C = window.gtGiftConfig = {{ cfg | dump | safe }};
+  try {
+    var box = document.getElementById("gift-note");
+    if (!box) return;
+    /* A browser driven by a gate sees nothing unless the gate asks for it
+       (window.__gtGift; window.__gtGiftDay fixes the day), so every other
+       gate measures the same page on every day of the year. */
+    if (navigator.webdriver && !window.__gtGift) return;
+    var d = new Date(), p = function (n) { return (n < 10 ? "0" : "") + n; };
+    var today = window.__gtGiftDay || (d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()));
+    var year = Number(today.slice(0, 4));
+    /* The campaign's dates, kept in step with campaignOn() and
+       givingTuesday() in assets/support/campaign.js (the same rule: from
+       Giving Tuesday to December 31, unless the desk opens or closes it). */
+    var first = new Date(Date.UTC(year, 10, 1)).getUTCDay();
+    var thursday = 1 + ((4 - first + 7) % 7) + 21;
+    var tuesday = new Date(Date.UTC(year, 10, thursday + 5)).toISOString().slice(0, 10);
+    var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
+    var set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
+    var desk = get("tt:gift-desk");
+    if (desk !== "open" && desk !== "closed") desk = "auto";
+    var open = desk === "closed" ? false : desk === "open" ? true : (today >= tuesday && today <= year + "-12-31");
+    if (!open) return;
+    /* The thank you page records the thanks here too, so the note never
+       shows on it, even for the moment before support.js runs. */
+    if (location.pathname === "/support/thanks/") set("tt:gift-thanked", String(year));
+    if (get("tt:gift-closed") === today) return;
+    if (get("tt:gift-thanked") === String(year)) return;
+    var w = null;
+    try { w = JSON.parse(get("tt:gift-wording") || "null"); } catch (e) {}
+    if (!w || w.year !== year || (w.w !== "a" && w.w !== "b")) {
+      w = { year: year, w: Math.random() < 0.5 ? "a" : "b" };
+      set("tt:gift-wording", JSON.stringify(w));
+    }
+    var words = C.banner[w.w];
+    var fresh = get("tt:gift-seen") !== today;
+    set("tt:gift-seen", today);
+    box.setAttribute("aria-label", C.label);
+    box.querySelector("[data-gift-text]").textContent = fresh ? words.full : words.short;
+    box.querySelector("[data-gift-link-text]").textContent = C.link;
+    var x = box.querySelector("[data-gift-close]");
+    x.setAttribute("aria-label", C.closeLabel);
+    x.addEventListener("click", function () {
+      set("tt:gift-closed", today);
+      box.hidden = true;
+      var m = document.getElementById("main"); if (m) { m.setAttribute("tabindex", "-1"); m.focus({ preventScroll: true }); }
+    });
+    box.hidden = false;
+  } catch (e) {}
+})();
+{% endminscript %}
