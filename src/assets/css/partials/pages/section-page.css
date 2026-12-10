@@ -176,3 +176,17 @@
 .section-page .you-rack-room[data-rows="3"]{height:56.5px}
 .section-page .you-rack-room[data-rows="4"]{height:72px}
 .section-page .you-rack-room[hidden]{display:none}
+
+/* You's page from 1024 px (the section pages, second part;
+   plans/menu-overhaul.md, section 10): its groups stand in three
+   columns, each group kept whole, so the whole page is in view on a
+   computer, where one narrow column ran more than two screens. The
+   rows are the same rows, and the page's order is unchanged, so Tab
+   and a screen reader go group by group as before. What stands over
+   the groups (who you are, Sign in, honors) keeps the narrow column. */
+@media (min-width:1024px){
+  .section-page[data-section-page="you"]{--page-col:64rem}
+  .section-page[data-section-page="you"] > .glist.ap-rows{display:block;columns:3;column-gap:var(--space-5)}
+  .section-page[data-section-page="you"] > .glist.ap-rows > .glist__group{break-inside:avoid;margin-bottom:var(--space-5)}
+  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem}
+}
