@@ -43,6 +43,7 @@ import * as rival from "./social/rival.js";
 import * as teams from "./social/teams.js";
 import * as tradingPost from "./social/trading-post.js";
 import * as partnerKeyboards from "./social/partner-keyboards.js";
+import * as support from "./support/routes.js";
 import * as testCoins from "./social/test-coins.js";
 import * as groupLeague from "./social/group-league.js";
 import * as bracket from "./social/bracket.js";
@@ -408,6 +409,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/teams") return teams.get(request, env, ctx);
   if (m === "PUT" && pathname === "/teams/me") return teams.put(request, env, ctx);
   if (m === "DELETE" && pathname === "/teams/me") return teams.leave(request, env, ctx);
+
+  // The yearly campaign: its state, set from the desk (migration 0085),
+  // and the Field Post's letter. See src/support/routes.ts.
+  if (m === "GET" && pathname === "/support/state") return support.publicState(request, env);
+  if (m === "GET" && pathname === "/desk/support") return support.deskGet(request, env, ctx);
+  if (m === "PUT" && pathname === "/desk/support") return support.deskPut(request, env, ctx);
+  if (m === "POST" && pathname === "/support/letter") return support.letter(request, env, ctx);
 
   // Keyboards made with partners (release 307, migration 0079). The list
   // on sale is public; the desk's routes are the owner's. See

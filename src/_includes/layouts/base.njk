@@ -382,7 +382,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 
 <a class="skip-link" href="{% if worldPage %}#stage{% else %}#main{% endif %}">{% if worldPage %}Skip to the scene{% else %}Skip to content{% endif %}</a>
 {% if not worldPage %}
-{% if not noAnnounce %}{% include "partials/announcement.njk" %}{% endif %}
+{% if not noAnnounce %}{% include "partials/announcement.njk" %}{% endif %}{#- Giving (plans/support.md): off, it adds nothing. Never on a typing page: the home page and /practice/ (preloadPractice), a game (gameId), or a page that sets noGift. -#}{% set giftOn = support.on and not (preloadPractice or gameId or noGift) %}{% if giftOn %}{% include "partials/support-banner.njk" %}{% endif %}
 
 {% include "partials/nav/header.njk" %}
 {#- The bottom bar comes right after the header in the source, so on a
@@ -411,7 +411,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 <script>window.__cssVersion="{{ cssVersion }}";</script>
 <script type="module" src="/assets/js/main.js?v={{ cssVersion }}"></script>
 <script type="module" src="/assets/js/tooltips.js?v={{ cssVersion }}"></script>
-<script type="module" src="/assets/js/brand-flair.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/brand-flair.js?v={{ cssVersion }}"></script>{% if giftOn %}<script type="module" src="/assets/support/support.js?v={{ cssVersion }}" defer></script>{% endif %}
 
 {# Links are prefetched on hover and touch by prefetch.js, which main.js
    imports. instant.page did the same from its own server until 31

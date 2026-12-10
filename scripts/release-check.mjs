@@ -72,6 +72,7 @@ import { fileURLToPath } from "node:url";
 import { createServer } from "node:net";
 import { get as httpGet } from "node:http";
 import { availableParallelism } from "node:os";
+import { syncTree, linkModules as linkMirrorModules } from "./lib/tree-mirror.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const STATE = join(ROOT, ".cache", "release-check");
@@ -269,6 +270,9 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
 const BOTH_BUILDS = ["equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
   "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
+  /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
+     copy it builds itself, every place and rule. */
+  "support",
   /* The tour has steps only with accounts (release 120). */
   "tour",
   /* Ask the guide (plans/live-help.md, L1): the button, the panel and
@@ -410,6 +414,7 @@ function gatesFor(files) {
     if (/^(src\/data\/|src\/_data\/|src\/assets\/js\/engine\/wordfilter)/.test(f)) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
+    if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
     /* Every script and stylesheet must minify (release-check gate "minify"). */
     if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);
@@ -521,42 +526,7 @@ function cleanup() {
    between runs and brought up to date by size and time, so a second run
    copies only what changed. Times are kept, because share-copy compares
    the build's time with its sources'. */
-const MIRROR_SKIP = new Set(["_site", "node_modules", ".git", ".cache", ".claude", "audit", ".wrangler", ".tmp-dbg"]);
-const esc = (p) => p.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const DATA_RE = new RegExp(`^(${esc(join(ROOT, "src", "data", "books"))}|${esc(join(ROOT, "src", "content"))})/`);
-function syncTree(from, to, top = true) {
-  mkdirSync(to, { recursive: true });
-  const want = new Set();
-  for (const e of readdirSync(from, { withFileTypes: true })) {
-    if (MIRROR_SKIP.has(e.name) || (top && e.name.endsWith(".log"))) continue;
-    want.add(e.name);
-    const a = join(from, e.name), b = join(to, e.name);
-    if (e.isDirectory()) { syncTree(a, b, false); continue; }
-    if (!e.isFile()) continue;
-    const sa = statSync(a);
-    let sb = null;
-    try { sb = lstatSync(b); } catch {}
-    if (sb && sb.isFile() && sb.size === sa.size && Math.abs(sb.mtimeMs - sa.mtimeMs) < 1) continue;
-    if (sb && !sb.isFile()) rmSync(b, { recursive: true, force: true });
-    /* The books (src/data/books and src/content, 350 of the tree's 390
-       MB) are only read by a build, so they are hard-linked, not copied;
-       a file git replaces is a new file, and is linked again next run. */
-    if (DATA_RE.test(a)) {
-      try { if (sb) rmSync(b, { force: true }); linkSync(a, b); continue; } catch { /* another disk: copy */ }
-    }
-    copyFileSync(a, b);
-    utimesSync(b, sa.atime, sa.mtime);
-  }
-  for (const e of readdirSync(to, { withFileTypes: true })) {
-    if (!want.has(e.name) && !MIRROR_SKIP.has(e.name)) rmSync(join(to, e.name), { recursive: true, force: true });
-  }
-}
-function linkModules(rel) {
-  const real = realpathSync(join(ROOT, rel));
-  const at = join(MIRROR, rel);
-  try { if (lstatSync(at).isSymbolicLink() && realpathSync(at) === real) return; rmSync(at, { recursive: true, force: true }); } catch {}
-  symlinkSync(real, at);
-}
+const linkModules = (rel) => linkMirrorModules(MIRROR, rel);
 
 /* ── builds ───────────────────────────────────────────────────────── */
 async function build(cwd, env, label) {

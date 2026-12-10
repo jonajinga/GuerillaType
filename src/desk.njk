@@ -57,6 +57,22 @@
 <div class="desk-page" data-desk data-screen="list" data-place="today" data-messages-api="{{ site.accounts.api }}">
   {{ apple.title("Desk", { id: "desk-title", tabindex: true, cls: "desk-head" }) }}
 
+  {% if support.on %}
+  {#- The yearly campaign (plans/support.md): By the dates, Open or Closed.
+      Hidden until the account service says this is the owner. Only built
+      once giving is on; wired by assets/support/desk.js. -#}
+  <section class="desk-section" id="desk-campaign" aria-labelledby="desk-campaign-title" hidden>
+    <h2 class="desk-pane-title" id="desk-campaign-title">Campaign</h2>
+    <div class="seg ap-seg desk-seg" id="desk-campaign-state" role="group" aria-labelledby="desk-campaign-title">
+      <button type="button" class="seg__opt" data-state="auto" aria-pressed="true"><span>By the dates</span></button>
+      <button type="button" class="seg__opt" data-state="open" aria-pressed="false"><span>Open</span></button>
+      <button type="button" class="seg__opt" data-state="closed" aria-pressed="false"><span>Closed</span></button>
+    </div>
+    <p class="desk-line" id="desk-campaign-line" aria-live="polite"></p>
+  </section>
+  <script type="module" src="/assets/support/desk.js?v={{ cssVersion }}"></script>
+  {% endif %}
+
   {#- Signed out: the account service's sign-in, back here after. -#}
   <section class="desk-section desk-gate" id="desk-out" hidden>
     <div class="glist">
