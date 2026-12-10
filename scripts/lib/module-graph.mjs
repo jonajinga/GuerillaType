@@ -1,11 +1,3 @@
-<<<<<<< HEAD
-/* A page script's static import graph, read from its import lines (the
-   same reading src/_data/practiceShell.js has used for the typing test
-   since plans/app.md, section 5), for <link rel="modulepreload">. Kept
-   here rather than in src/_data, since Eleventy reads every export of a
-   data file. Dynamic imports are left out on purpose. */
-
-=======
 /* Every module a page loads before it can draw, found by reading the
    import lines of its entry modules (static imports and bare imports;
    a dynamic import is left out unless named as an entry itself), as
@@ -14,7 +6,6 @@
    at once instead of one level of imports at a time: the typing test
    (src/_data/practiceShell.js) and the books and Stats
    (src/_data/pageModules.js, release 396). */
->>>>>>> origin/task/books-speed
 import fs from "node:fs";
 import path from "node:path";
 
