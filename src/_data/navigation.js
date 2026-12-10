@@ -935,7 +935,7 @@ for (const s of sections) {
       /* An item marked searchOnly is found by the site's search and is
          on no page of the menus (Compete's six games after the first
          two, which All games holds). */
-      items: g.items.filter((i) => !inLead(i) && !i.searchOnly),
+      items: g.items.filter((i) => !inLead(i) && !i.searchOnly && !i.panelOnly),
     }))
     .filter((g) => g.items.length);
   for (const g of groups) g.signedIn = g.items.every((i) => i.signedIn);
@@ -1012,7 +1012,10 @@ for (const s of sections) {
   };
 }
 
-const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((i) => ({ ...i, section: s }))));
+/* A row marked panelOnly belongs to its section's menu alone (Compete's
+   three named boards): it is one page with a choice made, so the search,
+   the ways back and the page's own list keep the page's one link. */
+const allItems = () => sections.flatMap((s) => s.groups.flatMap((g) => g.items.filter((i) => !i.panelOnly).map((i) => ({ ...i, section: s }))));
 
 /* The page an item page belongs to, for its one "back" link and its
    BreadcrumbList (plans/navigation.md, section 12). An item page is an
