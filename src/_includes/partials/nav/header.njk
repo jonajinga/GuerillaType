@@ -176,12 +176,13 @@
           page, so Search stays the first thing in your picture's menu.
           A press opens the site search (layouts/base.njk,
           [data-search-open]), as "/" does. -#}
+      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}</button>
       {#- Ask the guide (partials/help/button.njk), in the build with
           accounts: in the header's row since December 10, 2026, where it
           covers nothing; floating at the bottom right, it sat over words
-          and controls as a page scrolled. -#}
+          and controls as a page scrolled. The row holds Search, the guide
+          and You, in that order, at every width that shows each. -#}
       {% if site.accounts.enabled %}{% include "partials/help/button.njk" %}{% endif %}
-      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}</button>
       <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
               aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
               {% if here == "you" %}aria-current="true"{% endif %}>

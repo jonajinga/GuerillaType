@@ -408,8 +408,17 @@ for (const w of [320, 390, 768, 1440]) {
 
 /* On the typing page: shown before a run, with the typing area focused,
    and never over the words or the keyboard; hidden while a run is on;
-   back when it ends (the owner, December 9, 2026: during a run only). */
-for (const [w, h] of [[390, 844], [1440, 900]]) {
+   back when it ends (the owner, December 9, 2026: during a run only).
+   On a phone it is not on the typing page at all, whose header holds
+   the test's controls (December 10, 2026). */
+{
+  const { ctx, p } = await open("/practice/?mode=words&words=10", { width: 390, height: 844 });
+  await p.waitForSelector("#tt-input", { state: "attached" });
+  await p.waitForTimeout(300);
+  chk(!(await shown(p)), "typing page at 390: no button, the header holding the test's controls");
+  await ctx.close();
+}
+for (const [w, h] of [[1440, 900]]) {
   const { ctx, p } = await open("/practice/?mode=words&words=10&kb=1", { width: w, height: h });
   await p.waitForSelector("#tt-input", { state: "attached" });
   await p.focus("#tt-input");
@@ -543,7 +552,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
      open, the picture and the dot on the button; closed, the head again. */
   const { ctx, p, asked } = await open("/library/", { width: w, height: h, founder: FOUNDER });
   await p.waitForTimeout(5500);
-  const plain = await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && !btn.dataset.founder; });
+  const plain = await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-help-icon]").hidden && btn.querySelector("[data-help-dot]").hidden && !btn.dataset.founder; });
   chk(plain && !asked.some((a) => a.path.startsWith("/help/")), `at ${w}: before a press, no mark of the founder and no request`);
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
@@ -552,7 +561,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     const btn = document.getElementById("help-fab-button");
     const vis = (el) => !!el && !el.hidden && el.getClientRects().length > 0;
     const r = btn.getBoundingClientRect();
-    return { name: btn.getAttribute("aria-label"), face: vis(btn.querySelector("[data-help-face]")), dot: vis(btn.querySelector("[data-help-dot]")), head: vis(btn.querySelector("[data-brand-mark]")), drawn: !!btn.querySelector("[data-help-face] svg, [data-help-face][data-pic]"), w: r.width, h: r.height };
+    return { name: btn.getAttribute("aria-label"), face: vis(btn.querySelector("[data-help-face]")), dot: vis(btn.querySelector("[data-help-dot]")), head: vis(btn.querySelector("[data-help-icon]")), drawn: !!btn.querySelector("[data-help-face] svg, [data-help-face][data-pic]"), w: r.width, h: r.height };
   });
   chk(b.face && b.dot && !b.head && b.drawn && b.name === "Ask the guide or talk with the founder (the founder is online)" && b.w >= 44,
     `at ${w}: the panel open and the founder here, the button shows the founder's picture with a dot, and its name says so`, JSON.stringify(b));
@@ -560,7 +569,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   chk(pres.length >= 1 && pres.every((a) => !a.cookie), `at ${w}: the panel's read carries no cookie`);
   await p.keyboard.press("Escape");
   await p.waitForTimeout(200);
-  chk(await p.evaluate(() => !document.getElementById("help-fab-button").dataset.founder && !document.querySelector("[data-brand-mark]").hidden), `at ${w}: the panel closed, the head again`);
+  chk(await p.evaluate(() => !document.getElementById("help-fab-button").dataset.founder && !document.querySelector("#help-fab-button [data-help-icon]").hidden), `at ${w}: the panel closed, the head again`);
   await ctx.close();
 }
 
@@ -570,7 +579,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   awayLive.on = false;
   const { ctx, p, asked } = await open("/library/", { width: 390, height: 844, live: awayLive });
   await p.waitForTimeout(3000);
-  chk(await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-brand-mark]").hidden && btn.querySelector("[data-help-dot]").hidden && btn.getAttribute("aria-label") === "Ask the guide or talk with the founder"; }),
+  chk(await p.evaluate(() => { const btn = document.getElementById("help-fab-button"); return !btn.querySelector("[data-help-icon]").hidden && btn.querySelector("[data-help-dot]").hidden && btn.getAttribute("aria-label") === "Ask the guide or talk with the founder"; }),
     "the founder away, the button is the gorilla head, with no dot");
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
