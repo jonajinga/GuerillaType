@@ -1311,7 +1311,7 @@ console.log("\n## K. One name, one way back");
   const OWN_TITLE = {
     "/": "the test names its mode and length",
     "/site-book/": "the book's own title",
-    "/encyclopedia/": "The 1911 encyclopedia, with its article",
+    "/library/encyclopedia/": "The 1911 encyclopedia, with its article",
     "/games/": "All games is the row; Games is the page",
     "/lessons/": "All lessons is the row; Lessons is the page",
     "/drills/": "All drills is the row; Drills is the page",
@@ -1327,11 +1327,21 @@ console.log("\n## K. One name, one way back");
     if (!html) { missing.push(i.href); continue; }
     seen++;
     const main = html.slice(html.indexOf("<main"));
-    const back = /<a class="page-title__back" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/.exec(main);
+    /* The built page is minified: attributes lose their quotes and
+       change places, so the link is found by its class and its address
+       read from wherever it stands in the tag. */
+    const tag = /<a\b([^>]*\bpage-title__back\b[^>]*)>([\s\S]*?)<\/a>/.exec(main);
+    const addr = tag && /\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/.exec(tag[1]);
+    const back = tag && addr ? [tag[0], addr[1] ?? addr[2] ?? addr[3], tag[2]] : null;
     if (!(i.href in OWN_PARENT)) {
       /* Dialogue apart, a page is its section's. */
       if (!back) noBack.push(`${s.label}: ${i.label} (${i.href})`);
-      else if (back[1] !== s.page.href || text(back[2]) !== s.label) wrongBack.push(`${i.label}: ${text(back[2])} -> ${back[1]}, wanted ${s.label} -> ${s.page.href}`);
+      else {
+        /* Play's list is Games: a game goes back there, to the page that
+           lists the games with their modes and your bests. */
+        const want = s.id === "play" ? ["Games", "/games/"] : [s.label, s.page.href];
+        if (back[1] !== want[1] || text(back[2]) !== want[0]) wrongBack.push(`${i.label}: ${text(back[2])} -> ${back[1]}, wanted ${want[0]} -> ${want[1]}`);
+      }
     }
     if (!(i.href in OWN_TITLE)) {
       const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(main);
