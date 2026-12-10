@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 392: Missions open faster (2026-12-10)
+
+The owner, December 10, 2026: "the missions page loads slowly and shifts a lot." Measured with the processor slowed four times, at 390 and 1440 px, in both builds, signed in and out: the page shifted by 0.25 at 390 px and 0.06 at 1440 px as the missions arrived and pushed the campaign and the lists down, the content was final 0.7 to 1.2 s after the start, and its script was a chain of 50 modules eight imports deep.
+
+- The drawing is kept on the device (`gt:missions-paint`: only the parts panels/missions.js writes, about 13 KB), and an inline script in src/you-missions.njk puts it in before the first paint when it is from today, for the open profile, signed in or out as now, in the same unit and by this build. A repeat visit shows its missions in the first frame.
+- With nothing kept, the three parts hold their place unseen (`data-missions-pending`, in the markup, since the browser may draw a frame before it reaches the script), and the page is a window tall, so nothing moves when they arrive.
+- The page asks for every module of its script at once (`<link rel="modulepreload">`, from src/_data/pageModules.js; the reading of import lines moved to scripts/lib/module-graph.mjs, shared with practiceShell.js). The swap's code, engine/depot.js and its catalogs, loads only when the swap's window opens: 13 fewer modules before the missions are drawn.
+- A drawing writes only what differs, so the panel's own drawing over the kept one changes nothing on the page.
+- check-missions, L: the page's load shifts it by 0.02 at most and its content is final within 2 s with the processor slowed four times, at both widths, signed in and out, on a first and a second visit; with nothing kept the parts hold their place unseen, and on a second visit the kept drawing is shown once and every part stands where the first frame put it.
+
 ## Release 385: A quicker chat with the founder (2026-12-10)
 
 The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.

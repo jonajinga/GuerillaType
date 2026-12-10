@@ -781,6 +781,18 @@ if (built) {
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");
   const mp = readFileSync(join(SITE, "you/missions/index.html"), "utf8");
+  /* Release 392: the page asks for its modules at once, and the swap's
+     code is not among them; the inline script reads the parts the panel
+     keeps. */
+  {
+    const want = (await import("../src/_data/pageModules.js")).default.missions;
+    const pre = [...mp.matchAll(/<link\b[^>]*rel=["']?modulepreload["']?[^>]*>/g)].map((m) => (m[0].match(/href=["']?([^"'\s>?]+)/) || [])[1]);
+    const panel = read("src/assets/js/panels/missions.js");
+    const slots = (panel.match(/const SLOTS = "([^"]+)"/) || [])[1];
+    chk(want.length > 20 && want.every((m) => pre.includes(m)) && !want.includes("/assets/js/engine/depot.js") && !/^import[^\n]*engine\/depot\.js/m.test(panel),
+      "Missions asks for every module of its script at once, and loads the swap's code (engine/depot.js) only for a swap", `${pre.length} of ${want.length}`);
+    chk(!!slots && read("src/you-missions.njk").includes(`querySelectorAll("${slots}")`), "the page's first-paint script reads the same parts the panel keeps");
+  }
   chk(API ? /Signed in, your runs reach your other devices/.test(mp) : !/Signed in/.test(mp), "the help's line about other devices only with accounts");
 }
 
@@ -1294,6 +1306,77 @@ if (B && built) {
       }
     }
   }
+  /* L. The load (release 392; the owner, December 10, 2026: "the
+     missions page loads slowly and shifts a lot"), with the processor
+     slowed four times, at 390 and 1440 px, signed out and (with
+     accounts) signed in. Each width is opened twice in one browser:
+     the first visit, with no drawing kept on the device, holds the three
+     parts unseen in their place until the panel draws them; the second
+     puts in the drawing kept from the first before the first paint. Both
+     loads shift the page by 0.02 at most, the content is final within
+     LOAD_LIMIT ms, and on the second visit the parts stand where the
+     first frame put them. Measured on December 10, 2026 in a cloud
+     container, the gate alone: shifts of 0.25 and 0.06 before, 0 after;
+     content final in 0.6 to 0.9 s on a first visit (1.0 to 1.2 s
+     before) and 0.25 to 0.3 s on the second. Every load's shift is
+     checked; the time is the fastest of up to three tries, since
+     release-check runs six browsers at once and a busy machine is not
+     the page. */
+  const LOAD_LIMIT = Number(process.env.MISSIONS_LOAD_LIMIT || 1500);
+  const watchLoad = () => {
+    const W = (window.__load = { shifts: [], states: [], frame: null });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) W.shifts.push([+e.value.toFixed(4), e.sources.map((x) => (x.node && x.node.className) || (x.node && x.node.nodeName) || "?").join(",")]); }).observe({ type: "layout-shift", buffered: true });
+    const PARTS = [".missions-today", ".missions-campaign", ".missions-rest"];
+    const seen = () => { const r = document.querySelector("[data-missions]"); if (!r) return ""; return r.hasAttribute("data-missions-pending") ? "" : PARTS.map((s) => { const e = r.querySelector(s); return e ? e.innerHTML : ""; }).join("|"); };
+    const snap = () => { const t = seen(), L = W.states[W.states.length - 1]; if (!L || L[1] !== t) W.states.push([performance.now(), t]); };
+    new MutationObserver(snap).observe(document, { childList: true, subtree: true, characterData: true, attributes: true });
+    W.place = () => { const r = document.querySelector("[data-missions]"); return [...PARTS, "#missions-weekly-h", "#missions-monthly-h", "#missions-annual-h"].map((s) => { const e = r.querySelector(s); const b = e.getBoundingClientRect(); return [s, Math.round(b.top), Math.round(b.height), getComputedStyle(e).visibility]; }); };
+    /* The first frame drawn once the page is parsed past the parts. */
+    const first = () => { if (document.querySelector("#missions-swap-confirm")) { const r = document.querySelector("[data-missions]"); W.frame = { at: performance.now(), pending: r.hasAttribute("data-missions-pending"), place: W.place(), text: seen() }; } else requestAnimationFrame(first); };
+    requestAnimationFrame(first);
+  };
+  for (const signedIn of API ? [false, true] : [false]) {
+    for (const width of [390, 1440]) {
+      const where = `${width} px, ${API ? (signedIn ? "signed in" : "signed out") : "without accounts"}`;
+      const { ctx, p } = await open("/privacy/", { width, signedIn });
+      await p.evaluate(() => localStorage.removeItem("gt:missions-paint"));
+      await ctx.addInitScript(watchLoad);
+      const cdp = await ctx.newCDPSession(p);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const rounds = [];
+      for (let round = 0; round < 3; round++) {
+      if (round) await p.evaluate(() => localStorage.removeItem("gt:missions-paint"));
+      const loads = [];
+      rounds.push(loads);
+      for (const visit of ["first visit", "second visit"]) {
+        await p.goto(`${B}/you/missions/`, { waitUntil: "load" });
+        await p.waitForFunction(() => !document.querySelector("[data-missions][data-missions-pending]") && document.querySelector('[data-missions-tasks="daily"] li'), null, { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1500);
+        const L = await p.evaluate(() => {
+          const W = window.__load, fin = W.states.length ? W.states[W.states.length - 1][1] : "";
+          const fcp = (performance.getEntriesByName("first-contentful-paint")[0] || {}).startTime || 0;
+          return { shown: W.states.filter((x) => x[1]).length, fcp: Math.round(fcp), final: Math.round((W.states.find((x) => x[1] === fin) || [0])[0]), cls: +W.shifts.reduce((a, x) => a + x[0], 0).toFixed(4), shifts: W.shifts, frame: W.frame, place: W.place(), filled: !!fin, kept: (localStorage.getItem("gt:missions-paint") || "").length };
+        });
+        loads.push(L);
+        console.log(`    ${where}, ${visit}: first paint ${L.fcp} ms, content final ${L.final} ms, shift ${L.cls}, kept ${L.kept} bytes`);
+        chk(L.cls <= 0.02, `Missions load (${where}, ${visit}${round ? `, try ${round + 1}` : ""}): the page shifts by 0.02 at most`, JSON.stringify(L.shifts));
+      }
+      if (loads.every((L) => L.filled && L.final <= LOAD_LIMIT)) break;
+      }
+      ["first visit", "second visit"].forEach((visit, i) => {
+        const best = Math.min(...rounds.map((r) => (r[i].filled ? r[i].final : Infinity)));
+        chk(best <= LOAD_LIMIT, `Missions load (${where}, ${visit}): the content is final within ${LOAD_LIMIT} ms with the processor slowed four times`, `${best} ms, fastest of ${rounds.length}`);
+      });
+      const [a, b2] = rounds[0];
+      chk(a.shown === 1 && a.frame && a.frame.pending && a.frame.place.slice(0, 3).every((x) => x[3] === "hidden") && a.place.every((x) => x[3] === "visible"),
+        `Missions load (${where}): with nothing kept, the three parts hold their place unseen until drawn, then show`, JSON.stringify({ first: a.frame, end: a.place }));
+      chk(a.kept > 0 && a.kept < 30000, `Missions load (${where}): the drawing is kept on the device, and small`, `${a.kept} bytes`);
+      chk(b2.frame && !b2.frame.pending && b2.frame.text && b2.shown === 1 && JSON.stringify(b2.frame.place) === JSON.stringify(b2.place),
+        `Missions load (${where}): on the next visit the kept drawing is in the first frame drawn after the page is read, it is shown once and never redrawn, and every part and heading stands where that frame put it`, JSON.stringify({ shown: b2.shown, final: b2.final, fcp: b2.fcp, first: b2.frame && b2.frame.place, end: b2.place }));
+      await ctx.close();
+    }
+  }
+
   chk(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks E to G are skipped)");
