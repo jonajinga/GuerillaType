@@ -244,3 +244,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Quarters' phase 5a (Guerilla Central and Missions) holds 388 for now.
 - 389: the You page's picture and ribbon rack paint last (owner's screenshot); session_019d7yQzMz1LZnc9Mc4Nraaf is drawing them from a kept copy before first paint.
 - Open: the 383 cursor fix uses mask-clip:no-clip; Safari's support is unverified, so the owner should look at the first letter's cursor on the iPhone.
+
+## December 10, 16:00 UTC check-in
+
+- 386 (Compete in Play's place) pushed to main, 091581448; deploy watched.
+- Renumbered so finished work ships first: 387 Guerilla Central (Quarters 5a), 388 You picture and ribbons on first paint; train on task/train-387, gates running. Menu header and bar becomes 389, menu contents 390.
+- Plain names (394) approved by me under the owner's authority: Ideas and problems, Contact, What's new, Roadmap, Guide, Inbox, Messages, Coin history, Service points, Everyone's totals, Effort board; game names keep their names with a plain lede.
+- Origins back on hold: Wikisource has only ten proofread pages of Brewer's (about 98 entries). Owner told; awaits a source.
+- Support (fundraising) building, off until November 30, 2027; needs the owner's Ko-fi address.
