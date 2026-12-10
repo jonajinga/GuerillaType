@@ -117,6 +117,7 @@ Before D1, one small step with no release: the owner's desk gains four counts fr
   - **Rematch**: a new duel between the two (D2's rule). Primary when the person lost.
   - **Pass it on**: the run just typed, already replayed and kept by the service, becomes the person's own open duel on the same text. They get a link with their speed on it and need no second run. Primary when the person won.
   - **Add friend**, as on a friends' duel since release 83.
+- **Watch the replay** sits under the list as a quiet link. Both runs are kept as keystroke logs, so the two cursors can be played back together through the same text, with the site's replay player (`share/replay.js`). See B4a.
 - Signed out, the actions are **Type it again** (a signed-out run may be typed as often as wanted, since nothing is kept) and **Sign in to be counted**.
 - A duel made by Pass it on keeps the code of the duel it came from, so its page can say "From BrassKestrel482's duel" and the maker's page can count how far theirs went: "Passed on 3".
 - Files: `open-duels.ts` (keep a counted challenger's log beside the run, as the maker's is kept; `POST /duels/open/:code/pass`; a `parent` column), `pages/duel-run.js`, a shared `social/place-list.js`.
@@ -178,6 +179,49 @@ Before D1, one small step with no release: the owner's desk gains four counts fr
 - Text is never cut off: a codename in the place list wraps under its picture at 390 px rather than ending in dots.
 - Each release adds its What's new entry and its `CHANGELOG.md` entry in the same commit, and changes a pinned sentence with its gate.
 
+### A7. Sharing (the owner, December 10, 2026: plan on great sharing options)
+
+Sharing is how a duel finds its second person, so it is planned as part of each release above and not as a release of its own. Everything goes through the one share sheet the site has (release 94, `share/share.js`): the card on top exactly as it will be sent, Size, Share without my name, Share as the one primary action, and More ways to share. No second sheet is made.
+
+**What can be shared, and when it is offered.**
+
+| Moment | What goes out | Where the button is | With |
+|---|---|---|---|
+| A duel is made | The invitation: "Beat my 87 wpm on 25 words", the link | The results card's own block (D1) | D1 |
+| A duel is finished | The result: both rows of the place list, and the link to take it or watch it | The finish, beside Pass it on (D4) | D4 |
+| A live race is waiting | The invitation: "Race me now", the link, and a QR code | The lobby (B3) | L2 |
+| A live race is finished | The result: the whole place list, up to eight rows | The finish | L4 |
+| A replay | The link, which opens on the replay; later, the race as a video | The replay's own line of controls | D4, L5 |
+| A record | "3 to 1 against CedarHeron219" | The record's page (D6) | D6 |
+
+**The cards.** Four new kinds for the one renderer (`lib/og/card.js`): a duel's invitation, a duel's or race's result, a race's invitation, and a record. Each comes in the three sizes the sheet has (Wide, Square, Story), follows the person's theme, and carries "guerillatype.com". The Story size carries a QR code to the link, since a story's link cannot be pressed. A result card is the place list as the site draws it: place, picture, codename, speed and accuracy, with the `trophy` on the winner, and one line under it naming the test. Cards are drawn in the browser, as every card has been since release 94, so nothing is uploaded.
+
+**The lobby's QR code.** In a live lobby the link shows beside a QR code large enough to scan from across a room, so a class or a group in one place can join from their phones. It is the site's own encoder (release 96).
+
+**The link does the right thing for whoever opens it.** One address, `/d/<code>`, at every stage. Before the maker has left, it is the lobby. After, it is the duel to take. Once the opener has typed it, or the race is over, it is the result with Watch the replay. Nobody shares a different link for a different purpose.
+
+**Link previews.** The preview's words come from the duel's public facts (`lib/og/link-meta.js`, cached five minutes), one fixed sentence for each stage:
+
+- Open: "BrassKestrel482 challenges you: 87 wpm on 25 words."
+- A live race waiting: "Race BrassKestrel482 now: 25 words."
+- Finished: "CedarHeron219 won at 94 wpm. Watch the replay."
+
+The preview's picture is one of the build's cards, as now. Three are added to the 38: Duel, Live race and Replay. A card drawn for each link on the server still waits, as release 98 decided, since the free plan allows too little computing for it.
+
+**Ways out.** In the sheet's order: Share (the device's own share menu, with the card attached where the device allows it), Copy link, Copy the image, Save the image, the QR code, and the destinations the sheet already lists. The words sent with a link are a fixed sentence from the site, such as "Beat my 87 wpm on GuerillaType." The person may change them in their own app; the site carries no words of theirs.
+
+**Inside the site.** A friend chosen on the Duel sheet is told in the inbox, with a push if they allow it. That is sharing too, and it needs no link.
+
+**A race as a video.** The share sheet already makes a video of a run. With L5 it can make one of a race's replay: the text, every cursor and the place list, in the three sizes, drawn in the browser. It is the piece most worth posting and the largest to build, so it follows the replay and is not promised with it.
+
+**Other people's codenames on a card.** A result card names everyone in the race. By the owner's rule of November 23, 2026 that starts on, with a switch in Settings, under Privacy: **Show my codename on others' result cards**. Off, the person's row reads "A racer" and has no picture. Share without my name still hides the sharer's own.
+
+**Signed out.** A signed-out challenger can share the duel's link and a card of their own result drawn on their device. Their run is not kept, so there is no replay of it to share.
+
+**Counting.** The duel's pages load no analytics, since the address is the code. What sharing brings is counted from what the service already knows, on the owner's desk: duels taken for each duel made, and how many were passed on.
+
+**Gates.** `share-sheet`, `share-flow` and `share-local-png` (each new card, three sizes, two themes, byte for byte against Node), `short-links` and `open-duels` for the three previews, `pictures`, `calm` for the sheet, and a card test that a codename never shows for a person who turned the switch off.
+
 ## Part B. Live races
 
 ### B1. What is already decided (November 24, 2026)
@@ -221,6 +265,19 @@ A small mark tells the two apart wherever it matters: the `radio` icon and the w
 **The group race.** Two to eight seats. It starts from Duel with more than one friend chosen, from a camp's Races page (today's group race, release 41e, gains Live), or from a link. The lobby lists the seats; the maker presses **Start** once at least two are ready, and anyone not ready by the end of the countdown watches. The race shows every cursor on a computer. On a phone it shows the cursor just ahead of the person and the one just behind, and the place list shows everyone. The place list holds up to eight rows of one line each and never scrolls. The finish lists everyone, did-not-finish last.
 
 **Watching.** Anyone with a race's link who arrives after it has started, and anyone not ready in time, watches. The watcher sees the text, every cursor, and the place list, and has no cursor of their own. The header shows the `eye` icon and the number watching. When the race ends a watcher may take a seat for the next one if a seat is free. The room's maker has a switch in the lobby, **Open to watch**, on to begin with. At most 20 may watch one race.
+
+### B4a. Replays (the owner, December 10, 2026: people must be able to watch a race again)
+
+- Every race and every duel can be watched again for as long as its results are kept, 30 days. The finish has **Watch the replay**; so do the race's row in a record (D6), its inbox notice, and its link, which opens on the replay once the race is over.
+- The replay is the watching view of B4 played from the kept keystroke logs, not from the positions sent during the race. So it is exact: every cursor moves, slows, errs and corrects as it did, on one shared clock that starts with each racer's first key, as the result was judged. The place list reorders as the replay runs and ends on the result.
+- Controls, one line under the text: Play or Pause, a bar to move through the race, the time written 0:09 / 0:17, and a pop-up button for speed (0.5x, 1x, 2x). Space plays and pauses; the arrow keys step five seconds. With reduced motion the cursors step. A screen reader hears the place list's changes at most once every 10 seconds, as in a live race, and can read the final list at any time.
+- Nothing new is sent to make it: each racer's log already reaches the service once, to be replayed and checked. The service now keeps the log beside the result (`live_race_runs.log`, and the logs open duels already keep) and serves it to the replay.
+- Who may watch: whoever could have watched the race live. A race that was not open to watch can be replayed only by the people who were in it. A new switch in Settings, under Privacy: **Let others replay my races**, on to begin with; off, the person's cursor is left out of replays others watch, and their row shows the result alone.
+- A guest's log is kept with the race for the same 30 days, under the codename made for that visit and tied to no account. This changes one sentence of B13 and one privacy line; see the open questions.
+- A run the replay check refused is not played.
+- Sharing: the replay's link is the race's own link. The share sheet's Make a video already draws a run as a video; a race's replay could use it later, and that is not planned here.
+- It ships in two parts: the replay of a recorded duel with D4, since both logs are already there, and the replay of a live race with L5.
+- Gates: `open-duels` and `check-live` each play a replay to its end and compare the last place list with the result; `calm` measures the replay as a state of the duel's page; `screen-reader`; a Worker test that a private race's logs are refused to an outsider and that the switch leaves a cursor out.
 
 ### B5. Fair starts across network delay
 
@@ -351,7 +408,7 @@ The replay runs in the Worker, where a duel's already runs, and not in the room,
 
 **Muting and blocking in the room.** A block is read from D1 by the Worker when a socket asks to join. A person blocked by the room's maker is told the race is not open. In a group race, two people of whom one blocked the other may both be seated, and the room hides each from the other entirely: no row, no cursor, no phrase. A mute lasts for the room and stops only phrases.
 
-**A signed-out visitor.** From an invite link only. The Worker makes a codename from the site's generator, marks it as a guest's, and signs a token kept in the tab's session storage. A guest takes a seat, races, may send phrases and may race again. A guest's run is replayed so the place list is true, then forgotten with the room: no record, no board, no notice.
+**A signed-out visitor.** From an invite link only. The Worker makes a codename from the site's generator, marks it as a guest's, and signs a token kept in the tab's session storage. A guest takes a seat, races, may send phrases and may race again. A guest's run is replayed so the place list is true and is kept with the race for its replay (B4a): no record, no board, no notice.
 
 ### B14. Migrations
 
@@ -362,8 +419,8 @@ The replay runs in the Worker, where a duel's already runs, and not in the room,
 
 D1, each with the next free number:
 
-- `live_races (code, kind, board, seed, maker_id, started_at, ended_at)` and `live_race_runs (code, user_id, place, wpm, acc, ms)`, swept after 30 days with the duels.
-- Three rows for the switches in the existing `opt_outs` table: `live_presence`, `live_watch` and `duel_live`. No row means on.
+- `live_races (code, kind, board, seed, maker_id, started_at, ended_at)` and `live_race_runs (code, user_id, place, wpm, acc, ms, log)`, swept after 30 days with the duels.
+- Four rows for the switches in the existing `opt_outs` table: `live_presence`, `live_watch`, `live_replay` and `duel_live`. No row means on.
 - A day's counts in the table the other daily limits use.
 
 Inside a `RaceRoom`: `seat (n, user_id, handle, pic, rank, guest, token_hash, ready, state, first_at, last_at, wpm, acc, ms)` and `race (k, v)`. An alarm 10 minutes after the end deletes all of it.
@@ -407,7 +464,8 @@ Each inside the accounts build's condition, and each pinned by the privacy page'
 - "In a live race, your place in the text is sent about twice a second to the others in the race and to anyone watching, with your codename and picture. The letters you type are not sent while you race. When you finish, your keystroke log is sent once and replayed, as a duel's is."
 - "A race's room forgets who was in it ten minutes after the race ends. The results are kept for 30 days."
 - "Anyone with a race's link can watch it. To stop that for your races, turn off Open to watch in the race's lobby, or Let others watch my races in Settings, under Privacy."
-- "Signed out, you can join a live race from a link. The site makes a codename for that visit and forgets it when the race is over."
+- "Signed out, you can join a live race from a link. The site makes a codename for that visit. Your run is kept under that codename for 30 days, so the race can be watched again, and is tied to no account."
+- "A race can be watched again for 30 days by anyone who could have watched it. The replay plays each racer's keystrokes as they were typed, mistakes included. To keep yours out of replays others watch, turn off Let others replay my races in Settings, under Privacy."
 - With L6: "Your friends can see when you are on the site, so they can ask you to race. To stop that, turn off Show when I am here in Settings, under Privacy."
 
 ### B17. Both builds
@@ -430,7 +488,7 @@ Each inside the accounts build's condition, and each pinned by the privacy page'
 | L2 | The live duel between two signed-in people: Live on the Duel sheet, the lobby, the countdown, the race, the finish, Race again, Type it now, the fall back to a recorded duel. | Yes |
 | L3 | Signed-out guests from an invite link; phrases and muting in the lobby and at the finish. | Yes |
 | L4 | The live group race, 2 to 8, from the Duel sheet and from a camp's Races. | Yes |
-| L5 | Watching: late arrivals, the count, Open to watch. | Yes |
+| L5 | Watching: late arrivals, the count, Open to watch. Replays of live races (B4a). | Yes |
 | L6 | `UserHub`: the live inbox and presence (outline below). | Yes |
 | L7 | Race now from a friend who is here (outline below). | Yes |
 | L8 | `RaceQueue`: open races matched by speed (outline below). | Yes |
@@ -472,3 +530,7 @@ Each with my recommendation and its reason.
 12. **Watching.** Open to anyone with the link by default, with the maker's switch in the lobby? **Recommend yes,** by the rule that every feature starts on. A duel between two friends has a link only the two were given.
 13. **The free plan.** Build L1 to L5 on the free plan, and read the account service's daily request count on the dashboard before L2 ships? **Recommend yes.** The arithmetic holds with room to spare, and the one number I could not see is the one to check.
 14. **The full release run.** D1, D3 and L2 each change the typing page or the results card. **Recommend the full run on the owner's machine before each of the three,** and the chosen gates for the rest.
+15. **Replays.** Every duel and race can be watched again for 30 days from its kept keystroke logs, by whoever could have watched it live, with a switch, Let others replay my races, that starts on? **Recommend yes.** The logs already reach the service to be checked, so nothing new is sent, and a replay from logs is exact where one from positions would be rough.
+16. **A guest's keystrokes in a replay.** Keep a signed-out guest's log with the race for 30 days, under the codename made for that visit? **Recommend yes.** Without it a replay has a racer missing. It is tied to no account, and the privacy line that said a guest is forgotten when the race is over changes to say so.
+17. **Others' codenames on a shared result card.** Shown by default, with a switch, Show my codename on others' result cards, that starts on? **Recommend yes.** It follows the rule of November 23, and a result with one name on it is half a result.
+18. **A race as a video.** Build it after the replay, drawn in the browser like the run's video? **Recommend yes, as its own release after L5.** It is the most shareable thing a race can make, and nothing is uploaded.
