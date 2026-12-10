@@ -26,7 +26,7 @@
     (item 3). -#}
 
 {% import "partials/you/macros.njk" as you %}
-<div class="you-page missions-page" data-missions>
+<div class="you-page missions-page" data-missions data-missions-pending>
   {{ you.title("Missions", "Games", "/games/", "missions-help", "How missions work", "missions") }}
 
   <section class="missions-today" aria-labelledby="missions-today-h">
@@ -64,6 +64,40 @@
     <p class="glist__footnote missions-won" data-missions-won hidden></p>
     <p class="glist__footnote missions-won" data-missions-badges hidden></p>
   </div>
+  {#- Before the first paint (the owner, December 10, 2026: "the
+      missions page loads slowly and shifts a lot"): the missions as
+      panels/missions.js last drew them on this device, kept in
+      gt:missions-paint, when they were drawn today, for the open
+      profile, signed in or out as now, in the same unit and by this
+      build. The panel draws them again from the profile once its
+      modules arrive, and changes only what differs. Until then, and
+      with nothing kept, the three parts hold their place unseen
+      (data-missions-pending, in the markup, since the browser may draw
+      a frame before it reaches this script), so nothing on the page
+      moves. -#}
+  <script>{% minscript %}
+  (function () {
+    var root = document.querySelector("[data-missions]"), ok = false;
+    try {
+      var c = JSON.parse(localStorage.getItem("gt:missions-paint") || "null"), n = new Date();
+      var day = n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0");
+      var who = [localStorage.getItem("tt:active-profile") || "", document.documentElement.hasAttribute("data-signed-in") ? 1 : 0, window.__gtUnit || "wpm"].join("|");
+      var els = root.querySelectorAll("[data-missions-state],[data-missions-tasks],[data-missions-swapbtn],[data-missions-marks],[data-missions-campaign],[data-missions-op],[data-missions-dispatch],[data-missions-note],[data-missions-season],[data-missions-season-tip],[data-missions-badge],[data-missions-season-note],[data-missions-won],[data-missions-badges]");
+      if (c && c.v === 1 && c.ver === "{{ cssVersion }}" && c.day === day && c.who === who && c.s && c.s.length === els.length) {
+        ok = c.s.every(function (x) { return x && typeof x[0] === "string" && (x[3] === null || (typeof x[3] === "string" && !/<script|<iframe|<object|<embed|\son\w+\s*=|javascript:/i.test(x[3]))); });
+        if (ok) for (var i = 0; i < els.length; i++) {
+          var e = els[i], x = c.s[i];
+          if (x[3] !== null) e.innerHTML = x[3];
+          e.className = x[0];
+          e.hidden = !!x[1];
+          if (x[2]) e.setAttribute("data-met", ""); else e.removeAttribute("data-met");
+        }
+      }
+    } catch (e) { ok = false; }
+    if (ok) root.removeAttribute("data-missions-pending");
+    else setTimeout(function () { root.removeAttribute("data-missions-pending"); }, 8000);
+  })();
+  {% endminscript %}</script>
   {#- The swap's window (release 223): the second mission, that a swap
       is final for the period, Swap and Cancel, the Depot's confirm
       pattern (#depot-q-confirm). pages/missions-page.js fills it. -#}
@@ -81,7 +115,7 @@
       </div>
     </div>
   </dialog>
-  <noscript><p class="lib-empty">Missions need JavaScript: they are counted in your browser.</p></noscript>
+  <noscript><style>.missions-page[data-missions-pending]{min-height:0}</style><p class="lib-empty">Missions need JavaScript: they are counted in your browser.</p></noscript>
 
   {%- set missionsHelp = [
     ["Missions", "One for each day, week, month and year, each two or three tasks. Do every task to complete it."],
@@ -97,4 +131,11 @@
   {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
   {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}
 </div>
+{#- The page's modules, all at once (as base.njk does for the typing
+    test): every module missions-page.js imports, read from the import
+    lines at build time (src/_data/pageModules.js), so the browser asks
+    for the whole chain together rather than one level at a time. -#}
+{%- for m in pageModules.missions %}
+<link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">
+{%- endfor %}
 <script type="module" src="/assets/js/pages/missions-page.js?v={{ cssVersion }}"></script>

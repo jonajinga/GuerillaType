@@ -32,39 +32,9 @@
 
 import fs from "node:fs";
 import path from "node:path";
+import { moduleGraph } from "../../scripts/lib/module-graph.mjs";
 
-const JS_ROOT = path.resolve("src/assets/js");
 const ENTRIES = ["main.js", "pages/practice-boot.js"];
-
-/* The same three shapes the versioner rewrites, less the dynamic one. */
-const STATIC_IMPORT = /\bfrom\s+["'](\.\.?\/[^"'?]+\.js)["']/g;
-const SIDE_EFFECT_IMPORT = /^[ \t]*import\s+["'](\.\.?\/[^"'?]+\.js)["']/gm;
-
-function moduleGraph(entries) {
-  const seen = new Set();
-  const order = [];
-  const visit = (rel) => {
-    const norm = path.posix.normalize(rel);
-    if (seen.has(norm)) return;
-    seen.add(norm);
-    const file = path.join(JS_ROOT, norm);
-    if (!fs.existsSync(file)) return;
-    const src = fs.readFileSync(file, "utf8")
-      // Comments mention imports in prose; only code counts.
-      .replace(/\/\*[\s\S]*?\*\//g, "")
-      .replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
-    const deps = [];
-    for (const re of [STATIC_IMPORT, SIDE_EFFECT_IMPORT]) {
-      re.lastIndex = 0;
-      let m;
-      while ((m = re.exec(src))) deps.push(path.posix.join(path.posix.dirname(norm), m[1]));
-    }
-    order.push(norm);
-    deps.forEach(visit);
-  };
-  entries.forEach(visit);
-  return order.map((rel) => `/assets/js/${rel}`);
-}
 
 function firstWords() {
   const list = JSON.parse(fs.readFileSync(path.resolve("src/data/words/en-1k.json"), "utf8"));
