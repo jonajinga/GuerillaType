@@ -112,13 +112,13 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   });
   const plain = !/lesson/.test(path);
   const before = await state();
-  /* Release 398: on a phone in portrait the bar's You tab opens the menu and the
+  /* Release 400: on a phone in portrait the bar's You tab opens the menu and the
      header holds Search, not your picture. When a run starts the bar goes, the
      picture takes Search's place in the header and Search goes, so what is
      measured before the run is Search's box, and it must be the picture's box
      during it. */
   const pos0 = { sound: await box(p, "#header-search"), menu: await box(p, "#header-search"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link") };
-  chk(before.inHeader && !before.pause && !before.stop && !before.restart && !before.sound && before.search && !before.more && before.summary, `A. ${label}: before a run the header holds the mode button and Search (your picture is in the bar's You tab), with no Restart, Pause, End test or More (release 398)`, JSON.stringify(before));
+  chk(before.inHeader && !before.pause && !before.stop && !before.restart && !before.sound && before.search && !before.more && before.summary, `A. ${label}: before a run the header holds the mode button and Search (your picture is in the bar's You tab), with no Restart, Pause, End test or More (release 400)`, JSON.stringify(before));
   const shift0 = await p.evaluate(() => window.__headerShift);
   await p.tap("#tt-text", { position: { x: 10, y: 10 } });
   const text = await targetText(p);
@@ -126,9 +126,9 @@ for (const [w, h, path, label] of [[390, 844, "/practice/?mode=time&duration=30"
   await p.waitForTimeout(400);
   const during = await state();
   const pos1 = { sound: await box(p, "#section-button-you"), menu: await box(p, "#section-button-you"), header: await box(p, "#site-header"), text: await box(p, "#tt-text"), back: await box(p, "#tt-back-link"), pause: await box(p, "#tt-bar-pause"), stop: await box(p, "#tt-bar-stop"), restart: await box(p, "#tt-restart"), mark: await box(p, ".site-brand") };
-  chk(during.pause && during.stop && during.restart && during.sound && !during.search && !during.summary, `A. ${label}: while the run goes, Restart, Pause and End test take the mode button's room, and your picture takes Search's place (release 398)`, JSON.stringify(during));
+  chk(during.pause && during.stop && during.restart && during.sound && !during.search && !during.summary, `A. ${label}: while the run goes, Restart, Pause and End test take the mode button's room, and your picture takes Search's place (release 400)`, JSON.stringify(during));
   chk(same(pos0.sound, pos1.sound) && same(pos0.menu, pos1.menu) && same(pos0.header, pos1.header) && same(pos0.text, pos1.text),
-    `A. ${label}: your picture takes Search's place exactly, and the header and the text do not move (release 398)`, JSON.stringify({ pos0, pos1 }));
+    `A. ${label}: your picture takes Search's place exactly, and the header and the text do not move (release 400)`, JSON.stringify({ pos0, pos1 }));
   chk(pos1.pause && pos1.stop && pos1.restart && [pos1.pause, pos1.stop, pos1.restart].every((b) => b.w >= 44 && b.h >= 44) && pos1.restart.l + pos1.restart.w <= pos1.sound.l + 0.5 && pos1.stop.l + pos1.stop.w <= pos1.restart.l + 0.5 && pos1.pause.l + pos1.pause.w <= pos1.stop.l + 0.5,
     `A. ${label}: each is 44 px, in the order Pause, End test, Restart, your picture`, JSON.stringify(pos1));
   chk(during.scrollW <= during.vw && pos1.pause.l >= pos1.mark.l + pos1.mark.w - 0.5 && pos1.menu.l + pos1.menu.w <= during.vw + 0.5, `A. ${label}: nothing runs off the screen or over the mark`, JSON.stringify(during));

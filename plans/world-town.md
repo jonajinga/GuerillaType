@@ -359,6 +359,21 @@ Each follows the plan's reasoning; the owner may overrule any of them.
 7. **Pennants and the board's words are read when Central is entered.** A run in another tab while Central is open updates the sheet (the panel repaints on every save) but not the rail until the place is entered again.
 
 
+## Decided while building the Cache and the Trading Post
+
+Each follows the plan's reasoning; the owner may overrule any of them.
+
+1. **Three fixtures in the Cache, one for each part.** The Cache panel opens at a part (You, Keyboards or Quarters, its switch) and at nothing finer, so the parts are the groups a fixture stands for: a gear rack and a keyboard shelf on the north wall, and the quarters shelves on the west wall. The You part is named Gear on its rack, as the Cache counts it ("Gear 2 of 4"); "You" alone does not name a thing on a wall.
+2. **A part's count is what the Cache lists in it,** computed from the profile when the Cache is entered: gear owned that is not a keyboard, keyboards owned, and quarters things, kinds, styles and frames owned. "Gear. 3 owned. Enter opens it.", or "Nothing yet" for none.
+3. **The sheet is the whole Cache, opened at the part.** Its title is "Your cache" and the panel's switch stays, so a person can move to another part without leaving the sheet. A row opens the thing in the same sheet, to wear, place or sell back, with Back to the Cache and the focus on the row.
+4. **Six things of yours stand on the storeroom floor.** It was cheap: the Depot's showroom already stands baked things on mats. The mats hold quarters things you own and have not placed that stand on the floor and fit a mat, the first six by name; each is a spot, and Enter opens its view alone, with Place and Sell back, through the Depot's stock code. Smaller things on the shelves are drawn plainly, as the Depot's stands are; the sheet shows their own pictures.
+5. **The Trading Post is a small market hall with one spot, the counter.** A counter under an awning, shelves of goods, tables, crates and a flag. Look around lists two rows, the door and the counter; another spot would open the same sheet and add a dead end.
+6. **Without accounts there is no hall.** `/town/trading-post/` opens the green at the shuttered stall and reads its sign (section 8); once drawn, the page's title is the green's, since that is what it shows. The hall's help row in More, its help sheet and What's new's line about it are written only in the build with accounts. The place's baked file is in both builds: it holds names, not sentences.
+7. **A panel's thing shows in the same sheet, with Back.** The Cache's rows and the Trading Post's listings and offers fill the one sheet with the thing's view, as the Depot's cards do. The Trading Post's own "List an item" sheet and its confirmation still open over it, as on its page: a trade's second confirmation must stand apart from what it confirms.
+8. **Signed in or out, as on the Trading Post's page.** In the town the panel's signed-in part is shown from the account in this browser, without loading the account page's code; signed out, the one Sign in row shows.
+9. **Both places always open at their door, and are indoors,** taking the theme's colors, as the hall and Central do.
+10. **/you/cache/ and /you/trading-post/ are unchanged,** and their gates pass on them. They redirect one release after this one ships (section 8), when the owner says so.
+
 ## Quarters on a phone (release 396)
 
 The owner's report on a phone, December 10, 2026, with screenshots of the Trapper's hut: "There is entirely too much text and menu items here, I don't need it to provide detailed instructions to the user, that's for the guide and i modal. i modal goes in the ... menu. No need to show the controls or on screen descriptions of what the guerilla is doing. Reduce buttons to buttons only no text. No need to show the step it is on. Also the quarters goes from 2d then 3d it shouldn't show the 2d at all. Overall the controls for picking up and putting down seem a bit janky."
@@ -384,7 +399,17 @@ Found by driving the room with Playwright on the build of December 10, 2026: a t
 6. **The words over the room covered a third of a phone's screen** while holding (the help line, the three worded buttons and the caption, in the owner's screenshots). Gone, as above.
 7. **A thing vanishing while held,** reported earlier, was not reproduced: over about 200 frames for each of the stove, the mug, the shelf and the cat, held and swept across the room, the walls and off the canvas, and a stove dragged by a finger, it was drawn on every frame, and the page never scrolled. `check-quarters-arrange`, Quiet, now checks every frame of a held move by touch and by mouse.
 
-### Left, and questions for the owner
+### Left, and the owner's answers (December 10, 2026: "I'll take your recommendations")
 
-- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Drawing it between squares means the scene drawing a thing off the grid, with the ghost snapped below it: a change for a release of its own. Recommended next.
-- **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove.
+- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Recommended next, and **the owner agreed**: the held thing glides under the finger, with the ghost snapped below it. Done in release 399, below.
+- **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove. **The owner agreed:** Arrange stays the switch. `check-quarters-arrange`, Smooth, holds it.
+
+## Smooth motion and the outside's band (release 399)
+
+Decided December 10, 2026, under the owner's authority:
+
+1. **A thing held follows the finger or the mouse continuously.** Its picture is copied once onto a canvas of its own over the room and moved by a transform, so a move costs no drawing; the squares where it would land snap below it, green or red, on a second canvas painted only when they change; the room is not drawn again until the thing lands, and the float goes in the frame the room draws it in place. Keyboard carrying stays square by square. Measured in the slowed browser: no frame over 17 ms, no draws of the room, 0.4 to 0.6 ms for each painting of the squares, and the thing within 1 px of the pointer.
+2. **A tap picks nothing up unless Arrange is on.** Confirmed by touch and mouse, and held by the gate.
+3. **No band behind the outside.** The new outsides draw no sky of their own; the page painted their sky beside, above and below the drawing but not behind it, so the stage's ground showed through its box. The view now paints the same sky behind the drawing.
+
+While doing it, two older costs came out: the gorilla's rest redrew the whole room every frame while it held anything, and a flame's flicker redrew it during a drag.

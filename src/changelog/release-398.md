@@ -2,12 +2,13 @@
 release: 398
 date: 2026-12-10
 order: 426
-title: "A new header, and You in the bar"
-labels: [look-and-sound, accessibility]
+title: "Walk into the Cache"
+labels: [profiles]
 ---
-- New: On a phone, You is the last tab of the bar at the foot of the screen. Press it to open your menu, where your thumb already is.
-- New: On a phone, Search has a button of its own at the top of every page.
-- Better: The bar floats above the foot of the page, with the page showing softly through it. The tab you are on has a tint around the whole tab.
-- Better: On a wide screen the sections sit together in one rounded strip, and Search is a field that shows its key, the slash.
-- Better: The header lets the page show softly through it as you scroll. If your device asks for less transparency, the header and the bar are solid.
-- Better: While you type on a phone, the bar steps aside and your picture comes back to the top of the page, exactly where Search stood, so your menu and its sound switch stay in reach.
+- New: The Cache's door on the green opens into its storeroom. The browser's Back takes you out again, to its door on the green.
+- New: Gear, Keyboards, and Quarters each have a shelf. Walk up to one to hear how many things of yours it holds, and press Enter, or press the shelf itself, to see them. A thing opens in the same place, to wear, place, or sell back, and Back returns to the shelf.
+- New: Things for your quarters that you own and have not placed stand on the storeroom floor. Walk up to one to hear its name, and press Enter to see it.
+{% if site.accounts.enabled -%}
+- New: The Trading Post's stall on the green opens into a market hall. Its counter opens the Trading Post, and a listing opens in the same place, with Back to the Trading Post.
+{% endif -%}
+- Better: Places and Look around work in the Cache as they do in the other places.

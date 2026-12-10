@@ -97,7 +97,7 @@ console.log("\nA. Search in your picture's menu");
      the header for a field at the top of your picture's menu, at every
      width; what is typed there goes on into this dialog. */
   for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [768, 900, false], [390, 844, true], [700, 360, true]]) {
-    /* Release 398: a phone in portrait (390 by 844) has the bar, and the
+    /* Release 400: a phone in portrait (390 by 844) has the bar, and the
        header's tools there are Search (and Ask the guide with accounts),
        not your picture; a phone on its side (700 by 360: at 844 wide the header has Search as from 768 px) has no bar, and
        its header and menu are as they were. */
@@ -112,7 +112,7 @@ console.log("\nA. Search in your picture's menu");
     /* Ask the guide (accounts only) stands between Search and your picture where both show. */
     const hdrN = hdr.replace(/(^|,)(?!header-search(,|$)|section-button-you(,|$))[^,]+/g, "$1ask");
     const hdrOk = side ? /^(ask,)?section-button-you$/.test(hdrN) : touch ? /^header-search(,ask)?$/.test(hdrN) : /^header-search(,ask)?,section-button-you$/.test(hdrN);
-    chk(hdrOk, `at ${w} px: ${side ? "no Search in the header, whose tool is your picture" : touch ? "(release 398) Search is in the header in place of your picture, which the bar's You tab holds" : "Search is in the header, before your picture"}`, hdr);
+    chk(hdrOk, `at ${w} px: ${side ? "no Search in the header, whose tool is your picture" : touch ? "(release 400) Search is in the header in place of your picture, which the bar's You tab holds" : "Search is in the header, before your picture"}`, hdr);
     if (touch && !side) {
       /* The header's Search opens the site search with focus in its field; Escape returns focus to it. */
       await q.tap("#header-search");
@@ -121,25 +121,25 @@ console.log("\nA. Search in your picture's menu");
       await q.keyboard.press("Escape");
       await q.waitForTimeout(250);
       const backTo = await q.evaluate(() => document.activeElement.id);
-      chk(viaHeader.open && /site-search__input/.test(viaHeader.focus), `at ${w} px: (release 398) the header's Search opens the site search, focus in its field`, JSON.stringify(viaHeader));
+      chk(viaHeader.open && /site-search__input/.test(viaHeader.focus), `at ${w} px: (release 400) the header's Search opens the site search, focus in its field`, JSON.stringify(viaHeader));
       chk(backTo === "header-search", `at ${w} px: Escape from the search returns focus to the header's Search`, backTo);
       /* The menu opens from the bar's You tab and shows no second Search. */
       await q.tap("#you-tab");
       await q.waitForTimeout(300);
       const inMenu = await q.evaluate(() => ({ open: document.getElementById("picture-menu").open, exp: document.getElementById("you-tab").getAttribute("aria-expanded"), search: document.getElementById("pm-search").getClientRects().length > 0 }));
-      chk(inMenu.open && inMenu.exp === "true" && !inMenu.search, `at ${w} px: (release 398) the menu opens from the bar's You tab and shows no second Search`, JSON.stringify(inMenu));
+      chk(inMenu.open && inMenu.exp === "true" && !inMenu.search, `at ${w} px: (release 400) the menu opens from the bar's You tab and shows no second Search`, JSON.stringify(inMenu));
       await q.keyboard.press("Escape");
       const back = await q.waitForFunction(() => document.activeElement && document.activeElement.id === "you-tab", null, { timeout: 3000 }).then(() => "you-tab").catch(() => q.evaluate(() => document.activeElement.id));
       chk(back === "you-tab", `at ${w} px: Escape from the menu returns focus to the You tab`, back);
       await q.goto(B + "/practice/", { waitUntil: "load" });
       await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
       const onTest = await q.evaluate(() => ({ pic: document.getElementById("section-button-you").getClientRects().length, search: document.getElementById("header-search").getClientRects().length, bar: !!document.querySelector(".site-header #tt-bar") }));
-      chk(onTest.pic === 0 && onTest.search > 0 && onTest.bar, "on the typing test's page the header's row holds the test's controls and Search (release 398)", JSON.stringify(onTest));
+      chk(onTest.pic === 0 && onTest.search > 0 && onTest.bar, "on the typing test's page the header's row holds the test's controls and Search (release 400)", JSON.stringify(onTest));
       await q.tap("#header-search");
       await q.keyboard.type("a");
       await q.waitForTimeout(300);
       const fromHdr = await q.evaluate(() => ({ open: document.getElementById("site-search").open, value: document.querySelector(".site-search__input").value, focus: document.activeElement.className, menu: document.getElementById("picture-menu").open }));
-      chk(fromHdr.open && fromHdr.value === "a" && !fromHdr.menu && /site-search__input/.test(fromHdr.focus), "on the test's page, the header's Search opens it, and a letter typed lands in its field (release 398)", JSON.stringify(fromHdr));
+      chk(fromHdr.open && fromHdr.value === "a" && !fromHdr.menu && /site-search__input/.test(fromHdr.focus), "on the test's page, the header's Search opens it, and a letter typed lands in its field (release 400)", JSON.stringify(fromHdr));
       await c.close();
       continue;
     }
@@ -523,7 +523,7 @@ console.log("\nH. on a phone");
   const p = await ctx.newPage(); watch(p, "H");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-  /* Release 398: on a phone in portrait the header's Search opens it. */
+  /* Release 400: on a phone in portrait the header's Search opens it. */
   await p.tap("#header-search");
   await p.waitForTimeout(250);
   await p.keyboard.type("p");

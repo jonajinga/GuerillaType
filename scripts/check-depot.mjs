@@ -852,7 +852,10 @@ if (B && built) {
       await p.click('#cache-part [data-part="you"]');
       /* You, and the header's button, wear it too. */
       await p.goto(B + "/menu/you/", { waitUntil: "load" });
-      await p.waitForTimeout(600);
+      /* The dressed drawing loads its items' pictures after the page
+         (social/person.js dress), which can take more than half a second
+         on a busy machine; wait for it, up to five seconds. */
+      await p.waitForFunction(() => (document.querySelector("[data-you-disc]") || {}).dataset?.pic === "outfit", null, { timeout: 5000 }).catch(() => {});
       const you = await p.evaluate(() => ({ head: (document.querySelector("[data-you-disc]") || {}).dataset?.pic || "", row: (document.querySelector("[data-you-picture]") || {}).dataset?.pic || "", nav: !!document.querySelector("[data-you-nav] svg[data-outfit]") }));
       chk(you.head === "outfit" && you.nav, "You's head and the header's button wear it", JSON.stringify(you));
       await shot(p, "you-390-light");

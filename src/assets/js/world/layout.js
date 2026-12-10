@@ -376,9 +376,15 @@ export function carriedSpot(cat, grid, e, w, deskE = null, view = null) {
   const rm = roomOf(grid, s.room), [fx, fy] = w.facing && (w.facing[0] || w.facing[1]) ? w.facing : [0, 1];
   if (kind === "floor") {
     const r = e.r || 0, [w0, d0] = sizeAt(t, r), cw = Math.max(1, Math.ceil(w0 / 0.5 - E)), cd = Math.max(1, Math.ceil(d0 / 0.5 - E));
-    /* held from a square (w.here, a drag), the thing covers it; carried, it stands just ahead */
-    const mid = (c) => Math.floor((c - 1) / 2), hx = w.here ? 0 : fx, hy = w.here ? 0 : fy;
-    const i = hx > 0 ? s.i + 1 : hx < 0 ? s.i - cw : s.i - mid(cw), j = hy > 0 ? s.j + 1 : hy < 0 ? s.j - cd : s.j - mid(cd);
+    /* held from a point (w.here: a drag, or the pointer), the thing covers the squares whose middle is nearest it, inside the room
+       where the room is large enough (release 399: the point moves smoothly, and a square's middle gives the squares it gave
+       before); carried, it stands just ahead */
+    if (w.here) {
+      const near = (v, n, c) => { const k = Math.round(v / 0.5 - c / 2); return n >= c ? clampI(k, 0, n - c) : k; };
+      return { id: e.id, room: rm.id, at: [near(w.x - rm.x0, rm.nx, cw), near(w.y - rm.y0, rm.ny, cd)], r };
+    }
+    const mid = (c) => Math.floor((c - 1) / 2);
+    const i = fx > 0 ? s.i + 1 : fx < 0 ? s.i - cw : s.i - mid(cw), j = fy > 0 ? s.j + 1 : fy < 0 ? s.j - cd : s.j - mid(cd);
     return { id: e.id, room: rm.id, at: [i, j], r };
   }
   if (kind === "wall" || kind === "window") {
