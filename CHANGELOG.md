@@ -17,14 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 386: Common questions, and answers read aloud (2026-12-10)
+## Release 386: Common questions, and speaking with the guide (2026-12-10)
 
 The owner's choices of December 10, 2026: common questions inside the Guide tab rather than a third tab, the guide's answers read aloud, and no voice input of the site's own.
 
 - Common questions: `src/assets/js/help/faq.js`, six questions written by hand and approved by the owner, each a link to the guide's heading that answers it, shown as quiet rows until the first question, with no request and no model. The site keeps no record of questions, so the list cannot be drawn from what people ask. check-guide holds each lands on a real heading.
 - Read aloud: a speaker button beside each answer, with the device's own `speechSynthesis`, so nothing leaves the device and the privacy page names no new service; pressed again, or the panel closed, it stops.
-- Speaking: no speech recognition of the site's own, since the browser's would send the voice to another company in some browsers. On a touch device the box says the keyboard's microphone key takes a spoken question. The question box's example question gave way to "Ask a question", since the list holds it.
-- The privacy page says read aloud sends nothing and the site does not listen; the guide's section says what the box offers.
+- Speaking: a microphone button beside Ask, with the browser's own speech recognition (`SpeechRecognition`), shown only where the browser has it. The owner chose it on December 10, 2026, knowing the browser sends the recording to its maker's service, and the privacy page names them (Google in Chrome, Apple in Safari) as a second exception to the rule against naming a business; CLAUDE.md says so. It listens only while lit, fills the box, and Ask sends the words; it stops on a pause, a second press or the panel closing. Errors say what happened and what to do. The question box's example question gave way to "Ask a question", since the list holds it. Its calm ceiling rises by one more control for it.
+- The privacy page says read aloud sends nothing, and what speaking sends and to whom; the guide's section says what the box offers.
 
 ## Release 385: A quicker chat with the founder (2026-12-10)
 

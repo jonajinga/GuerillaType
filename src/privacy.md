@@ -348,7 +348,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 
 **On your device.** The questions and answers of the tab you asked in are kept in that tab's `sessionStorage`, under `gt:help:chat`, so the next page shows them; closing the tab deletes them. A question you send on to me is put in the contact form for you, and goes no further until you press Send.
 
-**Read aloud and speaking.** The speaker button beside an answer uses your device's own voice, and sends nothing anywhere. The site does not listen to you: a question you speak goes through your keyboard's own dictation, as anything you type does.
+**Read aloud and speaking.** The speaker button beside an answer uses your device's own voice, and sends nothing anywhere. The microphone button listens only while it is lit, after you press it, and only in browsers that can turn speech into words. To do that, your browser sends the recording to its maker's speech service: Google's in Chrome, and Apple's in Safari. Their handling is set out in [Google's privacy policy](https://policies.google.com/privacy) and [Apple's privacy policy](https://www.apple.com/legal/privacy/); this site does not control it. The words come back into the question box, and go no further until you press Ask. This site never receives or keeps the recording. Typing your question sends nothing to either.
 
 **Turning it off.** Settings → Look → Ask the guide button hides the button on every page of this profile.
 

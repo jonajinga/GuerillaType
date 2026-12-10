@@ -33,7 +33,7 @@ const KEEP = 20;
 const SEND = 4;
 
 let dialog = null, opener = null, log = null, status = null, input = null, ask = null, hooks = {};
-let tabs = {}, panes = {}, chat = null, faq = null;
+let tabs = {}, panes = {}, chat = null, faq = null, mic = null, hearing = null;
 let busy = false;
 
 const readChat = () => { try { const v = JSON.parse(sessionStorage.getItem(CHAT) || "[]"); return Array.isArray(v) ? v : []; } catch { return []; } };
@@ -89,6 +89,52 @@ function speakButton(text) {
     speaking = b;
     b.setAttribute("aria-pressed", "true");
     window.speechSynthesis.speak(u);
+  });
+  return b;
+}
+
+function stopHearing() {
+  if (hearing) { try { hearing.abort(); } catch {} hearing = null; }
+  if (mic) mic.setAttribute("aria-pressed", "false");
+}
+function micButton() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (typeof SR !== "function") return null;
+  const b = el("button", "help-panel__mic");
+  b.type = "button";
+  b.innerHTML = icon("mic");
+  b.setAttribute("aria-label", "Speak your question");
+  b.setAttribute("aria-pressed", "false");
+  b.setAttribute("data-tip", "Speak");
+  b.addEventListener("click", () => {
+    if (hearing) { stopHearing(); input.focus(); return; }
+    let r;
+    try { r = new SR(); } catch { status.textContent = "Speaking did not work here. Type your question instead."; return; }
+    r.lang = document.documentElement.lang || "en-US";
+    r.interimResults = true;
+    r.maxAlternatives = 1;
+    r.continuous = false;
+    const before = input.value.trim();
+    r.onresult = (e) => {
+      let words = "";
+      for (let i = 0; i < e.results.length; i++) words += e.results[i][0].transcript;
+      input.value = (before ? before + " " : "") + words.trim();
+    };
+    r.onerror = (e) => {
+      const why = e && e.error;
+      status.textContent = why === "not-allowed" || why === "service-not-allowed"
+        ? "The microphone is off for this site. Allow it in your browser, or type your question."
+        : why === "no-speech" ? "Nothing was heard. Press the microphone and speak again."
+        : why === "aborted" ? "" : "Speaking did not work. Type your question instead.";
+    };
+    r.onend = () => {
+      if (status.textContent === "Listening.") status.textContent = "";
+      if (hearing === r) { hearing = null; b.setAttribute("aria-pressed", "false"); input.focus(); }
+    };
+    status.textContent = "Listening.";
+    hearing = r;
+    b.setAttribute("aria-pressed", "true");
+    try { r.start(); } catch { stopHearing(); status.textContent = "Speaking did not work. Type your question instead."; }
   });
   return b;
 }
@@ -187,15 +233,17 @@ function build() {
   input.rows = 1;
   input.maxLength = 500;
   input.autocomplete = "off";
-  /* On a phone or tablet the keyboard's own microphone key takes a
-     spoken question; the site records nothing itself (the owner,
-     December 10, 2026: the browser's own speech service would send the
-     voice to another company). The hint is the empty box's placeholder,
-     to keep the box calm. */
-  input.placeholder = matchMedia("(pointer: coarse)").matches ? "Ask, or use your mic key" : "Ask a question";
+  input.placeholder = "Ask a question";
+  /* Speak a question (the owner, December 10, 2026): the browser's own
+     speech recognition, which sends the recording to the browser maker's
+     service, as the privacy page says. Shown only where the browser has
+     it; nothing is heard until it is pressed, and it stops on its own
+     when you pause, when pressed again, or when the panel closes. The
+     words go in the box, and Ask sends them. */
+  mic = micButton();
   ask = el("button", "btn btn--primary", "Ask");
   ask.type = "submit";
-  form.append(label, input, ask);
+  form.append(label, input, ...(mic ? [mic] : []), ask);
   form.addEventListener("submit", (e) => { e.preventDefault(); send(); });
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
@@ -218,6 +266,7 @@ function build() {
   dialog.addEventListener("close", () => {
     if (chat) chat.closeFounderTab();
     stopSpeaking();
+    stopHearing();
     panelClosed();
     if (opener) { opener.setAttribute("aria-expanded", "false"); opener.focus(); }
   });

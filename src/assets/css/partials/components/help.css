@@ -59,6 +59,12 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel__faq li{border-bottom:1px solid var(--rule)}
 .help-panel__faq a{display:flex;align-items:center;min-height:44px;color:var(--fg-0);text-decoration:none;overflow-wrap:anywhere}
 .help-panel__faq a:hover,.help-panel__faq a:focus-visible{color:var(--accent)}
+/* Speak a question: a 44 px microphone beside Ask; while it listens it
+   takes the accent, with no motion. */
+.help-panel__mic{display:inline-flex;flex:none;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:1px solid var(--rule);border-radius:var(--radius-pill);background:none;color:var(--fg-1);cursor:pointer}
+.help-panel__mic .icon{width:20px;height:20px}
+.help-panel__mic:hover,.help-panel__mic:focus-visible{color:var(--fg-0);border-color:var(--fg-2)}
+.help-panel__mic[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg-0)}
 /* Read aloud, beside an answer. */
 .help-panel__speak{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin:-6px 0 0 -10px;padding:0;border:0;border-radius:var(--radius-pill);background:none;color:var(--fg-2);cursor:pointer}
 .help-panel__speak .icon{width:18px;height:18px}

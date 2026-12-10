@@ -577,12 +577,18 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
      id; gone once a question is asked. And Read aloud beside an answer,
      with the device's own voice (speechSynthesis), stopped when pressed
      again or when the panel closes. */
-  const said = [];
   const { ctx, p } = await open("/library/", { width: 390, height: 844, init: () => {
     window.__said = [];
     const fake = { speak: (u) => window.__said.push(u.text), cancel: () => window.__said.push("cancel") };
     Object.defineProperty(window, "speechSynthesis", { value: fake, configurable: true });
     window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    window.__heard = { started: 0, last: null, say(text) { const r = this.last; r.onresult({ results: [[{ transcript: text }]] }); r.onend(); } };
+    const SR = function () { window.__heard.last = this; };
+    SR.prototype.start = function () { window.__heard.started++; };
+    SR.prototype.abort = function () { if (this.onend) this.onend(); };
+    SR.prototype.stop = SR.prototype.abort;
+    Object.defineProperty(window, "SpeechRecognition", { value: SR, configurable: true });
+    Object.defineProperty(window, "webkitSpeechRecognition", { value: SR, configurable: true });
   } });
   await p.click("#help-fab-button");
   await p.waitForSelector("#help-panel[open]");
@@ -600,11 +606,31 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
   chk(await p.evaluate(() => window.__said[window.__said.length - 1] === "cancel"), "closing the panel stops it");
+  /* Speaking a question: the browser's own recognition, stood in for. */
+  await p.goto(B + "/library/", { waitUntil: "load" });
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  const mic = await p.evaluate(() => { const b = document.querySelector(".help-panel__mic"); return b ? { name: b.getAttribute("aria-label"), w: b.getBoundingClientRect().width, pressed: b.getAttribute("aria-pressed") } : null; });
+  chk(!!mic && mic.name === "Speak your question" && mic.w >= 44 && mic.pressed === "false", "the microphone, named Speak your question, 44 px, not listening until pressed", JSON.stringify(mic));
+  await p.click(".help-panel__mic");
+  const on = await p.evaluate(() => ({ pressed: document.querySelector(".help-panel__mic").getAttribute("aria-pressed"), started: window.__heard.started, status: document.querySelector(".help-panel__status").textContent }));
+  chk(on.pressed === "true" && on.started === 1 && on.status === "Listening.", "pressed, it listens, and says so", JSON.stringify(on));
+  await p.evaluate(() => window.__heard.say("how do I turn off sounds"));
+  const got = await p.evaluate(() => ({ q: document.getElementById("help-panel-q").value, pressed: document.querySelector(".help-panel__mic").getAttribute("aria-pressed"), asked: window.__heard.asked }));
+  chk(got.q === "how do I turn off sounds" && got.pressed === "false", "the words go in the box, and it stops listening; Ask sends them", JSON.stringify(got));
+  await ctx.close();
+}
+
+{
+  /* A browser that cannot turn speech into words shows no microphone. */
+  const { ctx, p } = await open("/library/", { width: 390, height: 844, init: () => { try { delete window.SpeechRecognition; delete window.webkitSpeechRecognition; } catch {} Object.defineProperty(window, "webkitSpeechRecognition", { value: undefined, configurable: true }); Object.defineProperty(window, "SpeechRecognition", { value: undefined, configurable: true }); } });
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  chk(await p.evaluate(() => !document.querySelector(".help-panel__mic")), "a browser without speech recognition shows no microphone");
   for (const f of FAQ) {
     await p.goto(B + f.url, { waitUntil: "load" });
     chk(await p.evaluate((id) => !!document.getElementById(id), f.url.split("#")[1]), `${f.q} lands on a real heading (${f.url})`);
   }
-  void said;
   await ctx.close();
 }
 
