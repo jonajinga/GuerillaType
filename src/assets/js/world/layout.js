@@ -377,7 +377,7 @@ export function carriedSpot(cat, grid, e, w, deskE = null, view = null) {
   if (kind === "floor") {
     const r = e.r || 0, [w0, d0] = sizeAt(t, r), cw = Math.max(1, Math.ceil(w0 / 0.5 - E)), cd = Math.max(1, Math.ceil(d0 / 0.5 - E));
     /* held from a point (w.here: a drag, or the pointer), the thing covers the squares whose middle is nearest it, inside the room
-       where the room is large enough (release 400: the point moves smoothly, and a square's middle gives the squares it gave
+       where the room is large enough (release 401: the point moves smoothly, and a square's middle gives the squares it gave
        before); carried, it stands just ahead */
     if (w.here) {
       const near = (v, n, c) => { const k = Math.round(v / 0.5 - c / 2); return n >= c ? clampI(k, 0, n - c) : k; };
