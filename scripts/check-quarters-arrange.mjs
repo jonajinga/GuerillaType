@@ -463,7 +463,105 @@ async function quietRun() {
   }
 }
 
+/* Smooth (release 400): a thing held follows the finger or the mouse continuously, drawn off the squares on a canvas of its own,
+   its box a fixed distance from the pointer on every frame of a drag, within 2 px; the squares where it would land stay on
+   squares, green where it fits and red where not; it lands on those squares when let go; and the room under it is not drawn
+   again while it moves. With Arrange off, a tap or a click on a thing walks the gorilla there and lifts nothing. */
+async function smoothRun() {
+  for (const [w, h, touch] of [[390, 844, true], [1440, 900, false]]) {
+    const tag = touch ? "smooth, touch, 390 px" : "smooth, mouse, 1440 px";
+    console.log(`\n${tag}`);
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch, serviceWorkers: "block" });
+    const p = await ctx.newPage(), errs = [];
+    p.on("pageerror", (e) => errs.push(String(e)));
+    p.on("console", (c) => { if (c.type() === "error" && !/Failed to load resource/.test(c.text())) errs.push(c.text()); });
+    await seed(p);
+    await p.goto(`${B}/you/quarters/#inside`);
+    const up = await p.waitForSelector(".qworld canvas", { timeout: 20000 }).then(() => true, () => false);
+    chk(up, `${tag}: the room opens on the canvas`);
+    if (!up) { await ctx.close(); continue; }
+    await p.waitForTimeout(1500);
+    const room = (fn, ...a) => p.evaluate(([fn, a]) => document.querySelector(".qworld")[fn](...a), [fn, a]);
+    const cdp = touch ? await ctx.newCDPSession(p) : null;
+    const t = (type, x, y) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y }] });
+    const tap = async (x, y) => { if (touch) { await t("touchStart", x, y); await t("touchEnd", 0, 0); } else await p.mouse.click(x, y); };
+    const frame = () => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok))));
+
+    /* Arrange off: a tap on the stove says its name, walks the gorilla toward it, and lifts nothing */
+    const m0 = (await room("worldMiddles")).find((x) => x.found && x.on && x.id === "floor-stove");
+    if (!m0) { chk(false, `${tag}: the stove can be found`); await ctx.close(); continue; }
+    const w0 = await room("worldWalker");
+    await tap(m0.x, m0.y);
+    let lifted = false, walked = false;
+    for (let i = 0; i < 15; i++) { await p.waitForTimeout(100); if (await room("worldCarry")) lifted = true; const w1 = await room("worldWalker"); if (w1.walking || Math.hypot(w1.x - w0.x, w1.y - w0.y) > 0.2) walked = true; }
+    const words = await said(p);
+    chk(!lifted && walked && /The stove|The .*stove/i.test(words) && !(await room("worldFloat")), `${tag}: with Arrange off, a ${touch ? "tap" : "click"} on a thing walks the gorilla there and lifts nothing`, `${words}; walked ${walked}, lifted ${lifted}`);
+    await p.waitForTimeout(1500);
+
+    /* Arrange on: press the stove and drag it, frame by frame */
+    await more(p, "[data-world-arrange]"); await p.waitForTimeout(200);
+    const m = (await room("worldMiddles")).find((x) => x.found && x.on && x.id === "floor-stove");
+    if (!m) { chk(false, `${tag}: the stove can be found to hold`); await ctx.close(); continue; }
+    const box0 = ((await room("worldDrawnNow")).items.find((q) => q.id === "floor-stove") || {}).box;
+    /* the sampler: on every frame, where the pointer last was and where the float's box is */
+    await p.evaluate(() => {
+      const s = (window.__smooth = { frames: [], px: null });
+      document.addEventListener("pointermove", (e) => { s.px = [e.clientX, e.clientY]; }, true);
+      document.addEventListener("pointerdown", (e) => { s.px = [e.clientX, e.clientY]; }, true);
+      const tick = () => {
+        const r = document.querySelector(".qworld"), f = r.worldFloat(), c = r.worldCarry(), d = r.worldDrawnNow();
+        if (c && s.px) s.frames.push({ px: s.px.slice(), box: f && f.shown ? f.box : null, at: c.at, why: c.why, marks: d.marks, draws: r.worldMarksWork().draws });
+        s.raf = requestAnimationFrame(tick);
+      };
+      tick();
+    });
+    const x0 = Math.round(m.x), y0 = Math.round(m.y);
+    if (touch) await t("touchStart", x0, y0); else { await p.mouse.move(x0, y0); await p.mouse.down(); }
+    await frame();
+    const lifted0 = await room("worldFloat");
+    const boxL = lifted0 && lifted0.box;
+    const cvb = await (await p.$(".qworld canvas")).boundingBox();
+    /* a path in small steps across the room and back, as a hand moves, ending where the stove fits */
+    const pts = [];
+    for (let i = 1; i <= 40; i++) pts.push([Math.round(x0 + (cvb.width * 0.3) * Math.sin(i / 7)), Math.round(y0 + (cvb.height * 0.12) * Math.sin(i / 5))]);
+    let fitAt = null;
+    for (const [x, y] of pts) {
+      if (touch) await t("touchMove", x, y); else await p.mouse.move(x, y);
+      await frame();
+      const c = await room("worldCarry");
+      if (c && c.at && !c.why) fitAt = [x, y];
+    }
+    if (fitAt) { if (touch) await t("touchMove", ...fitAt); else await p.mouse.move(...fitAt); await frame(); await frame(); }
+    const before = await room("worldCarry");
+    const s = await p.evaluate(() => { cancelAnimationFrame(window.__smooth.raf); return window.__smooth.frames; });
+    if (touch) await t("touchEnd", 0, 0); else await p.mouse.up();
+    await p.waitForTimeout(500);
+    const after = await room("worldCarry");
+    const lay = await layoutNow(p);
+    const placed = lay && lay.things.find((e) => e.id === "floor-stove");
+
+    chk(!!box0 && !!boxL && box0.every((v, i) => Math.abs(v - (boxL[i] - (i === 0 ? cvb.x : i === 1 ? cvb.y : 0))) < 1.5), `${tag}: lifted, the thing is drawn where it stood, with no jump`, `${JSON.stringify(box0)} then ${JSON.stringify(boxL)}`);
+    const moved = s.filter((f) => f.box);
+    const off0 = moved.length ? [moved[0].box[0] - moved[0].px[0], moved[0].box[1] - moved[0].px[1]] : [0, 0];
+    const dev = moved.map((f) => Math.max(Math.abs(f.box[0] - f.px[0] - off0[0]), Math.abs(f.box[1] - f.px[1] - off0[1])));
+    const gone = s.filter((f) => !f.box).length;
+    chk(moved.length >= 30 && !gone && Math.max(...dev) <= 2, `${tag}: the thing held follows the ${touch ? "finger" : "mouse"} on every frame of a drag, its box within 2 px of where the pointer holds it`, `${moved.length} frames, ${gone} without it, worst ${Math.max(...dev).toFixed(2)} px`);
+    const spots = new Set(s.map((f) => JSON.stringify(f.at)));
+    const onSquares = s.every((f) => !f.at || (Number.isInteger(f.at.at[0]) && Number.isInteger(f.at.at[1]) && f.marks && f.marks.cells > 0 && f.marks.ok === !f.why));
+    chk(spots.size > 2 && onSquares && s.some((f) => f.why) && s.some((f) => f.at && !f.why), `${tag}: the squares where it would land stay on squares, green where it fits and red where it does not`, `${spots.size} spots, ${s.filter((f) => f.why).length} red frames of ${s.length}`);
+    const draws = s.length > 6 ? s[s.length - 1].draws - s[5].draws : -1;
+    chk(draws === 0, `${tag}: the room under it is not drawn again while it moves (only the thing and its squares)`, `${draws} draws of the room over ${s.length - 6} frames`);
+    chk(!!fitAt && !after && !!placed && JSON.stringify([placed.room, placed.at, placed.r || 0]) === JSON.stringify([before.at.room, before.at.at, before.at.r || 0]) && !(await room("worldFloat")),
+      `${tag}: let go, it lands on the squares shown under it, and the float is gone`, `${JSON.stringify(before && before.at)} then ${JSON.stringify(placed)}`);
+    const drawnAfter = (await room("worldDrawnNow")).items.filter((q) => q.id === "floor-stove");
+    chk(drawnAfter.length === 1 && !drawnAfter[0].float && drawnAfter[0].on, `${tag}: and the room draws it there, once`, JSON.stringify(drawnAfter));
+    chk(errs.length === 0, `${tag}: no console errors`, errs.slice(0, 3).join(" | "));
+    await ctx.close();
+  }
+}
+
 try {
+  await smoothRun();
   await quietRun();
   await mouseRun();
   await touchRun();
