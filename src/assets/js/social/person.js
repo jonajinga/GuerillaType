@@ -250,7 +250,6 @@ async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
     if (el.dataset.picStamp !== stamp) return;
     const px = Math.round(el.getBoundingClientRect().width) || 64;
     const svg = await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
-    if (el.dataset.picStamp !== stamp) return;
     if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") { delete el.dataset.held; plain(); } return; }
     el.innerHTML = svg;
     el.dataset.pic = "outfit";
