@@ -27,6 +27,16 @@ The first of the releases of the owner's menu decisions of December 10, 2026 (pl
 - The Games page (`src/games.njk`, `pages/games.css`): the large card for the newest game is gone, and every game is a tile in the games' own order. With accounts the page has a way back to Compete. The `newest` mark stays in `src/_data/games.js` for whatever names the newest game.
 - Gates corrected in the same commit, none weakened: `games`, `ciphers`, `missions`, `menu-coverage`, `signin-button` (which now also holds that Games, a game and Missions light Compete), `bottom-bar`, `nav-scroll`, `keyboard-paths`, and the calm measure's selectors.
 
+## Release 385: A quicker chat with the founder (2026-12-10)
+
+The owner's report of December 10, 2026: the live chat was slow, poorly laid out, and showed the founder as away mid-conversation; and new messages should be pushed to both sides. The owner's answers: chat notifications skip the 15-minute gathering but keep quiet hours; an open conversation keeps taking messages while the founder is away.
+
+- Speed: a visitor's message shows at once, faint until the service echoes it back with the client's mark (`cid`). The room reads the conversation, its block and its count in one query, where it made six reads before echoing; the founder's alert and the hub's event run after the echo. The desk's send returns as soon as the room has written.
+- Presence: a desk socket closing no longer marks the founder away (a phone pauses a tab it is not showing); the desk's "offline", or three minutes without a word, does. The desk fetches what it missed when it comes back into view or reconnects.
+- Away mid-conversation: messages are kept, the founder is notified, and the tab says messages wait. A new conversation still needs the founder here.
+- Notifications: `decideNow` in push-rules.js sends a chat's notification at once outside P.4's fifteen minutes, quiet hours still holding; `putNotice` takes `{ now }`. A new inbox kind, `chat`, in Replies, tells a signed-in visitor whose box is closed that the founder replied, one notice a conversation, opening `/?chat=<id>`, which opens the box on that conversation. The founder's own alerts go at once too.
+- Layout: a shorter head line, messages close together within one side's run and apart where the side changes, squarer corners on each side, the time in a tooltip, and the delete as a quiet button.
+
 ## Release 384: Walk into the Supply Depot (2026-12-10)
 
 Phase 4 of plans/world-town.md: the Supply Depot's hall, the second place of GuerillaTown, at /town/depot/. The release number is a placeholder; the coordinating session renumbers it at ship.

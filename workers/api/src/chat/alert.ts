@@ -32,7 +32,7 @@ export async function alertChat(env: Env, conv: string, isNew: boolean): Promise
   const owner = env.OWNER_ACCOUNT || "";
   if (!owner) return;
   try {
-    await pushNotice(env, { id: conv, user_id: owner, from_id: owner, kind: "desk", data: { chat: isNew ? "new" : "msg" }, ref: conv });
+    await pushNotice(env, { id: conv, user_id: owner, from_id: owner, kind: "desk", data: { chat: isNew ? "new" : "msg" }, ref: conv, now: true });
     if (!isNew || !env.OWNER_ALERT_TO || !env.RESEND_API_KEY) return;
     if ((await devices(env, owner)) > 0) return;
     const configured = Number(env.ALERT_DAILY_LIMIT);

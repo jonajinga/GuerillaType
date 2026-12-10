@@ -388,6 +388,20 @@ describe("how often (P.4)", () => {
     expect(sent.length).toBe(1);
   });
 
+  it("a live chat's notification goes at once, outside the 15 minutes, and waits out quiet hours", async () => {
+    const a = await signIn(), f = await signIn();
+    const dev = await subscribe(a.h);
+    await putNotice(envNow(), a.u.id, f.u.id, "chat", {}, "conv-0001abcd", { now: true });
+    clock += 60_000;
+    await putNotice(envNow(), a.u.id, f.u.id, "chat", {}, "conv-0001abcd", { now: true });
+    expect(sent.length).toBe(2);
+    expect(await dev.open(sent[1]!.body)).toMatchObject({ body: "I replied in our chat.", url: "/?chat=conv-0001abcd" });
+    const b = await signIn();
+    await subscribe(b.h, { quiet: { on: true, from: 1320, to: 480 }, tz: "America/New_York", offset: -300 });
+    await putNotice(envNow(), b.u.id, f.u.id, "chat", {}, "conv-0002abcd", { now: true });
+    expect(sent.length).toBe(2);
+  });
+
   it("quiet hours: nothing sent, and nothing later for them", async () => {
     const a = await signIn(), f = await signIn();
     await friends(a.u.id, f.u.id);

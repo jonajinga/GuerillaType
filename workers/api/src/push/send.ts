@@ -3,7 +3,7 @@ import { b64urlToBytes } from "../crypto.js";
 import { ensurePushTable } from "./store.js";
 import { encrypt, vapidHeader } from "./webpush.js";
 import {
-  OWNER_GROUP, cleanGroups, decide, flush, groupOf, payloadFor, ttlFor, WINDOW_MS,
+  OWNER_GROUP, cleanGroups, decide, decideNow, flush, groupOf, payloadFor, ttlFor, WINDOW_MS,
 } from "../../../../src/assets/js/social/push-rules.js";
 
 /* Sending (release 78; plans/boards.md, P.1 A to P.6 A).
@@ -38,7 +38,9 @@ export const pushNet = {
   fetch: (url: string, init: RequestInit): Promise<Response> => fetch(url, init),
 };
 
-export type PushNotice = { id: string; user_id: string; from_id: string; kind: string; data: unknown; ref: string | null; turn?: boolean };
+/* `now`: a live chat's, sent at once, outside the fifteen minutes
+   (push-rules.js, decideNow); quiet hours still hold. */
+export type PushNotice = { id: string; user_id: string; from_id: string; kind: string; data: unknown; ref: string | null; turn?: boolean; now?: boolean };
 export type DeviceRow = {
   endpoint: string; user_id: string; session_id: string; p256dh: string; auth: string; kinds: string;
   quiet_on: number; quiet_from: number; quiet_to: number; tz: string | null; tz_offset: number;
@@ -131,7 +133,7 @@ export async function pushNotice(env: Env, n: PushNotice): Promise<void> {
     const who = await whoFor(env, n);
     for (const d of mine) {
       try {
-        const s = await step(env, d, decide);
+        const s = await step(env, d, n.now ? decideNow : decide);
         if (s.send) await sendTo(env, d, payloadFor(n, { who, count: s.count }), pushNet.now());
       } catch (e) {
         console.error("[guerillatype-api] a notification was not sent", e);

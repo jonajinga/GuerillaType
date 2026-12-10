@@ -350,6 +350,10 @@ export function noticeText(n, titles, names) {
     case "message":
       /* My reply to a message you sent (release 46): one notice a thread. */
       return [`A reply to your message ${d.ref || ""}.`, day];
+    case "chat":
+      /* My reply in a live chat while your box was closed (plans/live-help.md,
+         L2): one notice a conversation, the newest reply's. */
+      return ["A reply in your chat with the founder.", day];
     case "desk":
       /* The owner's account only (release 77): a new message, or an
          answer in a thread, one notice a thread. */
@@ -577,6 +581,8 @@ export function mountInbox() {
       box.append(action("Open", "open", { href: `/${n.kind}/?g=${encodeURIComponent(n.group)}`, aria: n.kind === "bracket" ? "Open the bracket" : "Open the relay" }));
     } else if (n.kind === "desk" && n.desk) {
       box.append(action("Open", "open", { href: `/desk/#${encodeURIComponent(n.desk)}`, aria: "Open the message" }));
+    } else if (n.kind === "chat" && typeof n.chat === "string" && /^[A-Za-z0-9_-]{8,40}$/.test(n.chat)) {
+      box.append(action("Open", "open", { href: `/?chat=${encodeURIComponent(n.chat)}`, aria: "Open the chat" }));
     } else if (n.kind === "message" && n.message) {
       box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {

@@ -116,7 +116,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome", "owner_friend", "trade"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome", "owner_friend", "trade", "chat"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -226,12 +226,12 @@ export async function spendSend(env: Env, userId: string): Promise<void> {
 /* Every notice goes through here, and from here to the recipient's
    devices that turned notifications on (release 78, push/send.ts),
    which decides by the notice's kind whether and what to send. */
-export async function putNotice(env: Env, to: string, from: string, kind: Kind, data: unknown, ref: string | null = null) {
+export async function putNotice(env: Env, to: string, from: string, kind: Kind, data: unknown, ref: string | null = null, opts: { now?: boolean } = {}) {
   const id = randomToken(12);
   await env.DB.prepare(
     `INSERT INTO notices (id, user_id, from_id, kind, data, ref, at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
   ).bind(id, to, from, kind, JSON.stringify(data), ref, nowIso()).run();
-  await pushNotice(env, { id, user_id: to, from_id: from, kind, data, ref });
+  await pushNotice(env, { id, user_id: to, from_id: from, kind, data, ref, now: !!opts.now });
   return id;
 }
 
@@ -300,6 +300,8 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
     if (r.kind === "duel" || r.kind === "duel_result" || r.kind === "duel_declined") out.duel = r.ref;
     /* A reply to a message you sent (release 46): which thread. */
     if (r.kind === "message") out.message = r.ref;
+    /* My reply in a live chat (plans/live-help.md, L2): which conversation. */
+    if (r.kind === "chat") out.chat = r.ref;
     /* A new message on the desk, for the owner (release 77): which thread. */
     if (r.kind === "desk") out.desk = r.ref;
     /* A post you follow, or one your message asked for (release 48). */

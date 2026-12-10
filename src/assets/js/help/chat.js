@@ -28,7 +28,7 @@ const BACKOFF = [1000, 2000, 5000, 10000, 30000];
 
 let root = null, head = null, log = null, status = null, note = null, form = null, input = null, sendBtn = null, away = null, endedBox = null, del = null, announce = null;
 let ws = null, wanted = false, tries = 0, retry = 0, ping = 0, lost = false;
-let founder = null, ended = null, blocked = false, messages = [], pendingGuide = null;
+let founder = null, ended = null, blocked = false, messages = [], pendingGuide = null, sent = 0, waiting = null;
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -43,8 +43,11 @@ const setConv = (id) => { try { id ? sessionStorage.setItem(CONV, id) : sessionS
 function say(text) { announce.textContent = ""; if (text) setTimeout(() => { announce.textContent = text; }, 30); }
 
 /* The founder's name, picture and mark, with the dot while here. */
+let headStamp = 0;
 async function paintHead() {
-  head.replaceChildren();
+  /* Built aside, then put in at once: two paints at nearly the same
+     moment drew the name twice (December 10, 2026). */
+  const stamp = ++headStamp;
   const disc = el("span", "disc help-founder__disc");
   disc.setAttribute("aria-hidden", "true");
   if (founder) {
@@ -68,23 +71,46 @@ async function paintHead() {
   mark.setAttribute("aria-label", "Founder");
   mark.setAttribute("data-tip", "Founder");
   const where = el("span", "visually-hidden", founder ? ", online" : ", away");
-  head.append(wrap, name, mark, where);
+  if (stamp !== headStamp) return;
+  head.replaceChildren(wrap, name, mark, where);
 }
 
-function messageNode(m) {
+const timeOf = (at) => { try { return new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
+
+/* One message: the founder's on the left, yours on the right, its time
+   in a tooltip. Yours shows at once, faint until the service has it. */
+function messageNode(m, pending = false) {
   const li = el("li", "help-chat__msg");
   li.dataset.by = m.by === "founder" ? "founder" : "visitor";
+  if (m.id) li.dataset.m = m.id;
+  if (pending) li.dataset.pending = m.cid || "";
   const who = el("span", "visually-hidden", m.by === "founder" ? `${founder ? founder.name : "The founder"}: ` : "You: ");
   li.append(who, document.createTextNode(m.body));
+  const t = m.at ? timeOf(m.at) : "";
+  if (t) li.setAttribute("data-tip", t);
   return li;
+}
+
+/* Append a message, or settle the faint copy of one of yours. */
+function addMessage(m, cid) {
+  if (m.id && log.querySelector(`[data-m="${CSS.escape(m.id)}"]`)) return;
+  const faint = cid ? log.querySelector(`[data-pending="${CSS.escape(cid)}"]`) : null;
+  const node = messageNode(m);
+  if (faint) faint.replaceWith(node); else log.append(node);
+  messages.push(m);
+  node.scrollIntoView({ block: "nearest" });
 }
 
 /* What shows, from the state: the box while the founder is here and the
    conversation is open; the hand-over while away; the end's line. */
 function paint() {
   const open = !ended && !blocked;
-  form.hidden = !(founder && open);
-  away.hidden = !!founder || blocked;
+  const inConv = !!convId();
+  /* An open conversation keeps taking messages while the founder is
+     away (the owner, December 10, 2026); a new one needs the founder. */
+  form.hidden = !open || (!founder && !inConv);
+  away.hidden = !!founder || blocked || inConv;
+  waiting.hidden = !!founder || !inConv || !open;
   endedBox.hidden = !(ended || blocked);
   endedBox.replaceChildren();
   if (blocked) endedBox.append(el("p", "help-chat__end", "Chat is not open to you. You can still ask the guide, or use the contact form."));
@@ -128,18 +154,15 @@ function onMessage(data) {
   if (v.t === "hello") {
     ended = v.ended || null;
     messages = Array.isArray(v.messages) ? v.messages : [];
-    log.replaceChildren(...messages.map(messageNode));
+    log.replaceChildren(...messages.map((m) => messageNode(m)));
   } else if (v.t === "msg" && v.m) {
-    if (!messages.some((m) => m.id === v.m.id)) {
-      messages.push(v.m);
-      log.append(messageNode(v.m));
-      log.lastElementChild.scrollIntoView({ block: "nearest" });
-    }
+    addMessage(v.m, typeof v.cid === "string" ? v.cid : null);
   } else if (v.t === "ended") { ended = v.by || "founder"; say(ended === "founder" ? "The founder ended this conversation." : ""); }
   else if (v.t === "blocked") { blocked = true; setConv(""); }
   else if (v.t === "deleted") { setConv(""); messages = []; log.replaceChildren(); }
   else if (v.t === "error" && v.message) {
     status.textContent = v.message;
+    if (v.cid) { const faint = log.querySelector(`[data-pending="${CSS.escape(v.cid)}"]`); if (faint) faint.remove(); }
     if (v.code === "not_found") { setConv(""); messages = []; log.replaceChildren(); }
   }
   paint();
@@ -183,6 +206,7 @@ async function send() {
   status.textContent = "";
   if (!convId()) {
     sendBtn.disabled = true;
+    log.append(messageNode({ by: "visitor", body, cid: "first" }, true));
     try {
       const r = await startChat(body, pendingGuide);
       pendingGuide = null;
@@ -190,6 +214,8 @@ async function send() {
       input.value = "";
       connect();
     } catch (e) {
+      const faint = log.querySelector('[data-pending="first"]');
+      if (faint) faint.remove();
       if (e && e.code === "chat_blocked") { blocked = true; paint(); }
       if (e && e.code === "founder_away") { setFounder(null); founder = null; paint(); paintHead(); }
       status.textContent = e && e.status === 0 ? "The founder could not be reached. Check your connection, then try again." : (e && e.message) || "That did not send. Try again in a minute.";
@@ -197,7 +223,10 @@ async function send() {
     return;
   }
   if (!ws || ws.readyState !== WebSocket.OPEN) { status.textContent = "Not connected yet. Try again in a moment."; return; }
-  ws.send(JSON.stringify({ t: "say", body }));
+  const cid = "c" + (++sent) + Date.now().toString(36);
+  log.append(messageNode({ by: "visitor", body, cid }, true));
+  log.lastElementChild.scrollIntoView({ block: "nearest" });
+  ws.send(JSON.stringify({ t: "say", body, cid }));
   input.value = "";
 }
 
@@ -247,6 +276,7 @@ function build(panel) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); }
   });
 
+  waiting = el("p", "help-panel__note help-chat__waiting", "Messages wait here until the founder is back.");
   away = el("div", "help-chat__away");
   const hand = el("button", "btn btn--small", "Send to the founder's inbox");
   hand.type = "button";
@@ -255,11 +285,11 @@ function build(panel) {
   away.append(hand, note);
 
   endedBox = el("div", "help-chat__ended");
-  del = el("button", "btn btn--small help-chat__delete", "Delete this conversation");
+  del = el("button", "help-chat__delete", "Delete this conversation");
   del.type = "button";
   del.addEventListener("click", removeConversation);
 
-  root.append(head, log, endedBox, status, form, away, del, announce);
+  root.append(head, log, endedBox, status, waiting, form, away, del, announce);
   panel.append(root);
 }
 
