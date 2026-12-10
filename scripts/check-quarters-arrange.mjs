@@ -19,7 +19,7 @@
                   sets it down, and its facing is saved and read back after a reload; a tap holds it on a touch screen
      One facing   a thing drawn the same at every facing (the cat's basket) shows no Turn, and R says it does not turn
      Quiet        (release 397) no words over the stage; Leave, Step outside, More, Turn, Set down and Put back icons alone, 44 px,
-                  named, with tooltips; no flat outside painted before its drawing, on load or stepping out; How quarters work in
+                  named, with tooltips; a thing picked up by a press stays where it stood; no flat outside painted before its drawing, on load or stepping out; How quarters work in
                   More with the controls; a thing held drawn on every frame as a finger or the mouse moves it, the page still
      No console errors
 
@@ -417,8 +417,11 @@ async function quietRun() {
     await more(p, "[data-world-arrange]"); await p.waitForTimeout(150);
     const m = (await p.evaluate(() => document.querySelector(".qworld").worldMiddles())).find((x) => x.found && x.on && x.id === "floor-stove");
     if (!m) { chk(false, `${tag}: the stove can be found to hold`); await ctx.close(); continue; }
+    const box0 = await p.evaluate(() => (document.querySelector(".qworld").worldDrawnNow().items.find((q) => q.id === "floor-stove") || {}).box);
     if (touch) await p.touchscreen.tap(m.x, m.y); else await p.mouse.click(m.x, m.y);
     await p.waitForTimeout(400);
+    const box1 = await p.evaluate(() => (document.querySelector(".qworld").worldDrawnNow().items.find((q) => q.id === "floor-stove") || {}).box);
+    chk(!!box0 && !!box1 && box0.every((v, i) => Math.abs(v - box1[i]) < 1), `${tag}: a thing picked up by a ${touch ? "tap" : "click"} stays where it stood, drawn in the same place`, `${JSON.stringify(box0)} then ${JSON.stringify(box1)}`);
     const bad2 = await icons(["[data-world-turn]", "[data-world-set]", "[data-world-back]"]);
     chk(!bad2.length, `${tag}: Turn, Set down and Put back show while a thing is held, icons alone, 44 px, each with a name and a tooltip`, bad2.join(" | "));
     await p.evaluate(() => {

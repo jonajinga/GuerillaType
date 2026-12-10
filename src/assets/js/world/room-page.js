@@ -337,7 +337,8 @@ export async function mountRoom(host, o0) {
     paintCarry();
     if (!c) { st.scene.setMarks(null); return; }
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
-    c.at = snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
+    /* picked up by a press, it stays where it stood until the pointer moves it (it jumped to the gorilla's side, release 397) */
+    c.at = holder.stay ? holder.stay : snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
     if (c.at) c.shown = c.at;
     else if (!c.shown && c.from) c.shown = c.from;
@@ -347,12 +348,12 @@ export async function mountRoom(host, o0) {
   }
   /* a layout a newer version of the site made is shown as the default room and never saved over: Arrange stays off */
   const refuseNewer = () => { if (!st.newer) return false; say(NEWER); return true; };
-  function pickUp(id) {
+  function pickUp(id, { stay = false } = {}) {
     if (st.carry || o.readOnly || (cat.things[id] && cat.things[id].fixed) || refuseNewer()) return;
     const from = st.room.take(id);
     if (!from) return;
     st.carry = { id, from, base: from, turned: from.desk || from.wall ? null : from.r || 0 };
-    showCarry();
+    showCarry(stay ? { stay: from, here: true } : st.w);
     say(`Picked up the ${nameOf(id)}. Walk to carry it, R turns it, Enter sets it down, Escape puts it back.`);
   }
   function takeOut(id) {
@@ -369,7 +370,9 @@ export async function mountRoom(host, o0) {
     if ((cat.things[c.id] || {}).turns === false) { say(`The ${nameOf(c.id)} does not turn.`); return; }
     if (c.base.wall) c.base = { ...c.base, wall: turnOf(c.at || c.base).wall };
     else c.turned = ((c.turned || 0) + 1) & 3;
-    showCarry(st.holder || st.w);
+    let h = st.holder || st.w;
+    if (h.stay) { const sp = spotOf(cat, cat.grids[o.step], c.at || h.stay); h = sp ? { x: (sp.bb[0] + sp.bb[3]) / 2, y: (sp.bb[1] + sp.bb[4]) / 2, facing: [0, 1], here: true } : st.w; }
+    showCarry(h);
     say(`Turned the ${nameOf(c.id)}.`);
   }
   function setDown() {
@@ -497,7 +500,7 @@ export async function mountRoom(host, o0) {
       canvas.setPointerCapture(e.pointerId);
       return;
     }
-    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id); st.carrySq = ""; drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
+    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id, { stay: true }); drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
     if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
     if (h.square) walkTo(h.square);
   });
