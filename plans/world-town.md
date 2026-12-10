@@ -413,3 +413,19 @@ Decided December 10, 2026, under the owner's authority:
 3. **No band behind the outside.** The new outsides draw no sky of their own; the page painted their sky beside, above and below the drawing but not behind it, so the stage's ground showed through its box. The view now paints the same sky behind the drawing.
 
 While doing it, two older costs came out: the gorilla's rest redrew the whole room every frame while it held anything, and a flame's flicker redrew it during a drag.
+
+## Decided while redirecting the old pages (release 408)
+
+Each follows section 8; the owner may overrule any of them.
+
+1. **A fragment names a spot.** Besides the old pages' own fragments, a place reads a spot's id: `/town/central/#board` and `#map`, `/town/cache/#gear`, `#keyboards` and `#quarters`, `/town/depot/#<stand>` and `#counter`, and `/town/trading-post/#counter`. The gorilla stands at the spot and the spot opens, as Enter would. A fragment that names nothing opens the place at its door.
+2. **The menus land at the door; a link that asks for missions opens the board.** The menus' rows go to the places, as section 8 says. The results card's See all missions, its mission notes, the inbox, the Pay book's mission rows, the item sheet's Missions button and the Games page's row ask for the missions themselves, so they open `/town/central/#board`. A plain redirect from `/you/missions/` lands at the door, since an old address carries no fragment to say otherwise.
+3. **An item's card opens with its stand behind it.** `#item-<id>` and `#item-q-<key>` open the item's view, and Back shows its stand's cards with the focus on its card. The old parts `#you` and `#quarters` stand the gorilla beside Head or Furniture without opening a sheet, since a part is many stands; `#keyboards` is one stand, and opens.
+4. **The panels' markup lives in the town page.** Each place's page holds the Missions, Cache and (with accounts) Trading Post markup in an inert template (`partials/town/panels.njk`), which `panels/host.js` copies into the sheet. No page under /you/ is fetched any more, and no fragment file stands at an address of its own.
+5. **The Depot page's own panel went with it.** `panels/depot.js` (its shelves, See all, the sheet of country flags, the two columns and the try-on picture) had no place to mount, so it was removed, with the shelf code in `depot-quarters.js` and `depot-keyboards.js` that only it used. The hall's stands, its counter and its sheets do that work.
+6. **The inbox's finished trade opens the counter.** Its Open had no offer to land on and went to the old page; it now goes to `#counter`.
+
+Left for the owner:
+
+- **Earned things not yet yours** (the Airship, the gold keycaps, the 100-day keyboard and the like) showed under See all on the Depot's page, with how to earn them. The hall shows what is on sale or owned, so nothing shows them now. Recommended: a line on each stand's sheet listing what is earned there and how, read from the same data.
+- **The panels' help.** How missions work, How GuerillaCoin works, How outfitting works and How the Trading Post works were the old pages' information sheets; in the town the panel's title block is hidden, so they cannot be opened, and the guide holds the same facts. Recommended: fold their few rows that are not walking into each place's own help (How Guerilla Central works, and so on).
