@@ -72,18 +72,21 @@ console.log("\n## A. Every text has its source and its credit");
   const s = M.meta.source || {};
   chk(s.title === "Bulfinch’s Mythology" && s.by === "Thomas Bulfinch" && GUT.test(s.url) && s.ebook === 4928 && /public domain in the United States/.test(s.rights), "the myths credit Bulfinch, his work, its rights and its address", JSON.stringify(s).slice(0, 200));
   const trad = new Set(M.meta.traditions.map((t) => t.id));
-  const noRef = M.items.filter((x) => !(x.title && x.story && trad.has(x.tradition) && /^The Age of (Fable|Chivalry)/.test(x.chapter) && /^Project Gutenberg ebook 4928, line \d+$/.test(x.ref) && (x.parts ? x.part >= 1 && x.part <= x.parts && x.title.endsWith(`, part ${x.part} of ${x.parts}`) : !x.part)));
-  chk(M.items.length > 0 && noRef.length === 0, `each of the ${M.items.length} myths names its telling, its tradition, its chapter in Bulfinch and the line it was cut from`, noRef.slice(0, 5).map((x) => x.id).join(", "));
+  const noRef = M.items.filter((x) => !(x.title && x.story && trad.has(x.tradition) && /^The Age of (Fable|Chivalry)/.test(x.chapter) && /^Project Gutenberg ebook 4928, line \d+$/.test(x.ref) && x.story === x.title && x.part == null && x.parts == null && !/, part \d+ of \d+$/.test(x.title)));
+  chk(M.items.length > 0 && noRef.length === 0, `each of the ${M.items.length} myths names its telling, its tradition, its chapter in Bulfinch and the line it was cut from, and is one whole myth, never a part (release 393)`, noRef.slice(0, 5).map((x) => x.id).join(", "));
+  chk(new Set(M.items.map((x) => x.story)).size === M.items.length, "one myth, one entry: no telling is listed twice");
   chk(["greek", "norse", "arthurian"].every((t) => M.items.some((x) => x.tradition === t)) && trad.size === 3, "Greek and Roman, Norse and Arthurian, each with its myths");
 }
 
 console.log("\n## B. Inside their bounds, none empty");
-for (const [name, D, min, max] of [["letter", L, 30, 1000], ["myth", M, 100, 600]]) {
-  chk(D.meta.minWords === min && D.meta.maxWords === max, `the ${name}s' bounds are ${min} to ${max} words, as the import keeps them`);
+/* A myth is whole however long (release 393): it has a least, and no most. */
+for (const [name, D, min, max] of [["letter", L, 30, 1000], ["myth", M, 100, Infinity]]) {
+  const most = max === Infinity ? "" : ` to ${max}`;
+  chk(D.meta.minWords === min && D.meta.maxWords === (max === Infinity ? undefined : max), `the ${name}s' bounds are ${min}${most} words${most ? "" : " and up"}, as the import keeps them`);
   const empty = D.items.filter((x) => !Array.isArray(x.paras) || !x.paras.length || x.paras.some((p) => typeof p !== "string" || !p.trim()));
   chk(empty.length === 0, `no ${name} is empty, nor any of its paragraphs`, empty.slice(0, 5).map((x) => x.id).join(", "));
   const out = D.items.filter((x) => !Array.isArray(x.paras) || x.words !== wordCount(x.paras) || x.words < min || x.words > max);
-  chk(out.length === 0, `every ${name} is ${min} to ${max} words, and its count is its text's own`, out.slice(0, 5).map((x) => `${x.id} ${x.words}`).join(", "));
+  chk(out.length === 0, `every ${name} is ${min}${most} words${most ? "" : " or more"}, and its count is its text's own`, out.slice(0, 5).map((x) => `${x.id} ${x.words}`).join(", "));
   const keys = D.items.filter((x) => !(x.paras || []).every(typedOk));
   chk(keys.length === 0, `every character of every ${name} is one a key types`, keys.slice(0, 5).map((x) => x.id).join(", "));
   /* An elision ("...") at a paragraph's end marks a letter its editor
@@ -123,6 +126,69 @@ console.log("\n## C. The files");
   const r = pdRound("correspondence", L.items[0].id, L.items[0], L.meta.sources.find((s) => s.id === L.items[0].source));
   chk(r && r.meta.title === `To ${L.items[0].recipient}` && r.meta.author === L.items[0].writer && r.meta.year === L.items[0].dateText && r.source.url && r.reveal[0].includes(L.items[0].dateText),
     "a letter's round names the person it was written to over it, its writer and date under it, and its edition on the card", JSON.stringify(r && r.meta));
+}
+
+console.log("\n## C2. A myth's old parts (release 393)");
+{
+  /* Until release 393 a long myth was cut into parts. Each old part is
+     listed in src/data/myth-moved.json with where it lies in the whole
+     myth; the parts of one myth tile it exactly, so no word was lost. */
+  const { moved } = read("src/data/myth-moved.json");
+  const { shape, moveParts, holdsParts, WHOLE_ON } = await import("../src/assets/js/engine/myth-moved.js");
+  const { itemDoc, locate } = await import("../src/assets/js/reader/doc.js");
+  const maps = shape(moved);
+  const typedLen = (paras) => paras.reduce((t, x, i) => t + x.length + (i ? 1 : 0), 0);
+  const ids = new Set(M.meta.ids);
+  const wholes = Object.keys(maps.wholes);
+  const badWhole = wholes.filter((w) => !ids.has(w));
+  chk(Object.keys(moved).length > 0 && badWhole.length === 0, `each of the ${Object.keys(moved).length} old parts names one of the ${wholes.length} whole myths it came from`, badWhole.slice(0, 4).join(" "));
+  const untiled = wholes.filter((w) => {
+    let at = 0;
+    for (const id of maps.wholes[w].parts) { if (moved[id][1] !== at) return true; at += moved[id][2] + 1; }
+    return at - 1 !== typedLen(M.recs[w].paras) || maps.wholes[w].parts.length < 2;
+  });
+  chk(untiled.length === 0, "the parts of each myth tile the whole myth exactly, end to end", untiled.slice(0, 4).join(" "));
+  const badPara = Object.entries(moved).filter(([, e]) => locate(itemDoc("myth", { id: e[0], title: "" }, M.recs[e[0]].paras).paras, e[1]).para !== e[3]);
+  chk(badPara.length === 0, "each part's paragraph is where it begins in the reader", badPara.slice(0, 4).map(([id]) => id).join(" "));
+  const kept = Object.keys(moved).filter((id) => ids.has(id));
+  chk(kept.every((id) => moved[id][0] === id && moved[id][1] === 0 && M.recs[id].changed === WHOLE_ON) && M.items.filter((x) => x.changed).every((x) => kept.includes(x.id)),
+    `no old part's id names another myth: the ${kept.length} whole myths that kept their first part's id carry changed, ${WHOLE_ON}`, kept.join(" "));
+
+  /* What a profile kept against a part moves to the whole myth. */
+  const pp = maps.wholes["prometheus-and-pandora"].parts;
+  const e2 = moved[pp[1]], e3 = moved[pp[2]];
+  const W = maps.wholes["prometheus-and-pandora"].len;
+  const T = "2026-12-01T10:00:00.000Z", T2 = "2026-12-02T10:00:00.000Z", NOW = "2026-12-10T12:00:00.000Z";
+  let q = { resume: { [`myth:${pp[2]}`]: { at: T, offset: 40, len: e3[2] } } };
+  moveParts(q, maps, NOW);
+  chk(q.resume["myth:prometheus-and-pandora"] && q.resume["myth:prometheus-and-pandora"].offset === e3[1] + 40 && q.resume["myth:prometheus-and-pandora"].len === W && q.resume[`myth:${pp[2]}`].offset === 0 && !holdsParts(q, maps),
+    "a place saved in a part is the same place in the whole myth, and the part's is cleared", JSON.stringify(q.resume));
+  q = { corpusProgress: { myth: Object.fromEntries(pp.map((id, i) => [id, { wpm: 40 + i * 2, acc: 96, at: i === 2 ? T2 : T }])) } };
+  moveParts(q, maps, NOW);
+  const mk = q.corpusProgress.myth["prometheus-and-pandora"];
+  chk(mk && mk.at === T2 && mk.acc === 96 && Math.abs(mk.wpm - (40 + (pp.length - 1))) < 0.01 && Object.keys(q.corpusProgress.myth).length === 1 && q.resets[`corpus:myth:${pp[0]}`] === NOW,
+    "every part typed marks the whole myth typed, at the parts' mean speed and the newest date; each part's mark goes with a reset note", JSON.stringify(mk));
+  q = { corpusProgress: { myth: { [pp[0]]: { wpm: 50, acc: 97, at: T }, [pp[1]]: { wpm: 52, acc: 97, at: T2 } } } };
+  moveParts(q, maps, NOW);
+  chk(!q.corpusProgress.myth["prometheus-and-pandora"] && q.resume["myth:prometheus-and-pandora"].offset === e2[1] + e2[2] + 1 && q.resume["myth:prometheus-and-pandora"].at === T2,
+    "some parts typed: the whole is not marked typed, and its place is after the part typed last", JSON.stringify(q.resume));
+  q = { reading: { [`myth:${pp[1]}`]: { at: T2, para: 1 }, [`myth:${pp[0]}`]: { at: T, para: 0, done: T } } };
+  moveParts(q, maps, NOW);
+  chk(q.reading["myth:prometheus-and-pandora"].para === e2[3] + 1 && !q.reading["myth:prometheus-and-pandora"].done && !q.reading[`myth:${pp[1]}`],
+    "the reader's place in a part is the same paragraph in the whole myth, and a part read is not the whole read", JSON.stringify(q.reading));
+  q = { reading: Object.fromEntries(pp.map((id) => [`myth:${id}`, { at: T, para: 0, done: T }])) };
+  moveParts(q, maps, NOW);
+  chk(q.reading["myth:prometheus-and-pandora"].done === T, "every part read marks the whole myth read");
+  /* A whole myth that kept its first part's id: its own place and mark stand. */
+  const k = kept[0];
+  const KL = maps.wholes[k].len;
+  q = { resume: { [`myth:${k}`]: { at: T, offset: 9, len: KL } }, corpusProgress: { myth: { [k]: { wpm: 60, acc: 99, at: T, v: WHOLE_ON } } } };
+  const before = JSON.stringify(q);
+  chk(!holdsParts(q, maps) && moveParts(q, maps, NOW) === 0 && JSON.stringify(q) === before, `${k}: a place and a mark made on the whole myth stay as they are`);
+  q = { resume: { [`myth:${k}`]: { at: T, offset: 9, len: moved[k][2] } }, corpusProgress: { myth: { [k]: { wpm: 60, acc: 99, at: T } } } };
+  moveParts(q, maps, NOW);
+  chk(q.resume[`myth:${k}`].len === KL && q.resume[`myth:${k}`].offset === 9 && !q.corpusProgress.myth[k] && !holdsParts(q, maps),
+    `${k}: a place in its first part becomes the whole's, and its first part's typed mark is not the whole's`, JSON.stringify(q));
 }
 
 console.log("\n## D. Counts are computed");
@@ -204,6 +270,42 @@ if (B) {
   {
     const x = M.items.reduce((a, b) => (b.words < a.words ? b : a));
     await typeOne("myth", x, "/myths/", "Back to myths", x.title, ["Thomas Bulfinch"]);
+  }
+  console.log("\n## G2. A myth's old parts land on the whole myth (release 393)");
+  {
+    const { moved } = read("src/data/myth-moved.json");
+    const [part, e] = Object.entries(moved).find(([, v]) => v[1] > 0);
+    const whole = M.recs[e[0]];
+    const { ctx, p } = await page();
+    await p.goto(B + `/practice/?mode=myth&pz=${part}&from=myth`, { waitUntil: "load" });
+    await p.waitForURL((u) => new URL(u).searchParams.get("pz") === e[0], { timeout: 15000 }).catch(() => {});
+    await ready(p);
+    await p.waitForTimeout(300);
+    const st = await p.evaluate(() => ({ pz: new URLSearchParams(location.search).get("pz"), target: window.__tt.target }));
+    const rest = whole.paras.join(" ").slice(e[1]);
+    chk(st.pz === e[0] && st.target === rest, `an old part's address (${part}) opens the whole myth, typed from where the part began`, JSON.stringify({ pz: st.pz, starts: (st.target || "").slice(0, 40) }));
+    await p.goto(B + `/read/?myth=${part}`, { waitUntil: "load" });
+    await p.waitForSelector(".reader__text", { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(500);
+    const rd = await p.evaluate(() => ({ q: location.search, h: (document.querySelector("#reader-host h1, .reader h1") || {}).textContent || "" }));
+    chk(new URLSearchParams(rd.q).get("myth") === e[0] && new URLSearchParams(rd.q).get("p") === String(e[3]) && rd.h.trim() === whole.title, `in the reader, it opens the whole myth at the part's paragraph (${e[3]})`, JSON.stringify(rd));
+    /* A place saved in a part, before release 393, is that place in the whole. */
+    await p.evaluate(([k, len]) => {
+      const ps = JSON.parse(localStorage.getItem("tt:profiles"));
+      const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");
+      const a = ps.find((x) => x.id === id) || ps[0];
+      a.resume = { ...(a.resume || {}) };
+      delete a.resume[`myth:${k.whole}`];
+      a.resume[`myth:${k.part}`] = { at: new Date().toISOString(), offset: 30, len };
+      localStorage.setItem("tt:profiles", JSON.stringify(ps));
+    }, [{ part, whole: e[0] }, e[2]]);
+    await p.goto(B + `/practice/?mode=myth&pz=${e[0]}&from=myth`, { waitUntil: "load" });
+    await ready(p);
+    await p.waitForTimeout(400);
+    const after = await p.evaluate((w) => ({ target: window.__tt.target, spot: (JSON.parse(localStorage.getItem("tt:profiles")).find((x) => x.resume && x.resume[`myth:${w}`]) || {}).resume }), e[0]);
+    const want = whole.paras.join(" ").slice(e[1] + 30).replace(/^\s+/, "");
+    chk(after.target === want && after.spot && after.spot[`myth:${e[0]}`] && after.spot[`myth:${part}`].offset === 0, "a place saved in an old part is kept in the whole myth, and the part's own is cleared", JSON.stringify({ starts: (after.target || "").slice(0, 40), want: want.slice(0, 40) }));
+    await ctx.close();
   }
 
   console.log("\n## H. The lists");

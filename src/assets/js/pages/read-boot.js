@@ -831,9 +831,9 @@ async function openRhyme(kind, id) {
 /* ── A myth, a recipe or a letter (release 281) ──
    Opened as a song is, by its address: ?myth=<id>, ?recipe=<id> or
    ?correspondence=<id>. Their own pages are the lists, so the way back
-   is the list. A myth is read a part at a time, as it is typed, with the
-   part either side one press away; a recipe shows its ingredients as a
-   list, then its method. */
+   is the list. A myth is read whole, as it is typed (release 393), with
+   the myth either side one press away; a recipe shows its ingredients as
+   a list, then its method. */
 async function openPd(kind, id) {
   const m = await import("../reader/pd-items.js");
   const info = m.PD_INFO[kind];
@@ -846,10 +846,24 @@ async function openPd(kind, id) {
     say(`This ${info.one} did not load. Check your connection and reload the page, or choose another from the <a href="${info.list}">${info.listName}</a>.`);
     return;
   }
+  if (!got && kind === "myth") {
+    /* An old part of a myth (release 393, each myth whole): the whole
+       myth, open at the paragraph the part began with. */
+    const w = await import("../engine/myth-moved.js").then((x) => x.wholeAt(id)).catch(() => null);
+    if (w) {
+      q.set(kind, w.id);
+      q.set("p", String(w.para));
+      try { history.replaceState(history.state, "", `/read/?${q}`); } catch {}
+      return openPd(kind, w.id);
+    }
+  }
   if (!got) {
     say(`There is no ${info.one} at this address. Choose one from the <a href="${info.list}">${info.listName}</a>.`);
     return;
   }
+  /* What was kept against a myth's old parts moves to the whole myth
+     before its place is read (engine/myth-moved.js). */
+  if (kind === "myth") await import("../engine/myth-moved.js").then((x) => x.moveMythParts()).catch(() => 0);
   const doc = itemDoc(kind, got.item, got.target);
   document.title = `${got.item.title} (reader) | ${SITE}`;
   const para = whole(q.get("p"));

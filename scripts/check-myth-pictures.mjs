@@ -6,18 +6,18 @@
    util/picture-viewer.js, src/myths-credits.njk).
 
    Node:
-     A. 136 pictures, one for each story but the one left out
+     A. 136 pictures, one for each myth but the one left out
         (Sir Gawain's Marriage, whose rights cannot be confirmed). Every
-        picture and thumbnail is a file; every part id is a real myth;
-        every part of a story is one picture; each has alt text, a
-        credit and the rights in plain words; no review note, file or
-        repository is in the data or the words.
+        picture and thumbnail is a file; every myth id is a real myth,
+        each whole since release 393; each picture serves one myth; each
+        has alt text, a credit and the rights in plain words; no review
+        note, file or repository is in the data or the words.
    Browser (BASE_URL):
-     B. /myths/: every part with a picture shows its thumbnail, with
-        alt text, a set size and lazy loading; a part without one keeps
+     B. /myths/: every myth with a picture shows its thumbnail, with
+        alt text, a set size and lazy loading; a myth without one keeps
         the space; no 800 px picture is fetched by the list.
-     C. The reading view: the picture at the top, the same on every part
-        of its story, one line of credit and a named i button that
+     C. The reading view: the picture at the top, the same whether the
+        myth is opened by its address or by an old part's, one line of credit and a named i button that
         opens the rights; pressed, the picture viewer opens it with the
         same line and rights.
      D. The typing page shows no picture, during a run too.
@@ -49,17 +49,12 @@ console.log("\n## A. The data");
   chk(D.pictures.length === 136, "136 pictures", String(D.pictures.length));
   const missing = D.pictures.flatMap((p) => [p.src, p.thumb]).filter((f) => !fs.existsSync(path.join("src", f)) || fs.statSync(path.join("src", f)).size < 1000);
   chk(missing.length === 0, "every picture and thumbnail is a file", missing.slice(0, 4).join(" "));
-  const bad = Object.keys(D.parts).filter((id) => !ids.has(id));
-  chk(bad.length === 0, "every part id is a real myth", bad.slice(0, 4).join(" "));
-  const unpictured = meta.ids.filter((id) => D.parts[id] == null);
-  chk(unpictured.length === 3 && unpictured.every((id) => id.startsWith(`${LEFT_OUT}-`)), "only Sir Gawain's Marriage, its three parts, has no picture", unpictured.join(" "));
-  const items = Object.assign({}, ...fs.readdirSync("src/data/myths").filter((f) => /^\d+\.json$/.test(f)).map((f) => read(path.join("src/data/myths", f))));
-  const split = D.pictures.filter((p, i) => new Set(Object.entries(D.parts).filter(([, v]) => v === i).map(([id]) => items[id].story)).size !== 1);
-  chk(split.length === 0, "one picture serves one story, every part of it", split.map((p) => p.story).slice(0, 4).join(" "));
-  const parted = new Map();
-  for (const id of meta.ids) { const s = items[id].story; if (!parted.has(s)) parted.set(s, new Set()); parted.get(s).add(D.parts[id]); }
-  const mixed = [...parted].filter(([, v]) => v.size !== 1).map(([s]) => s);
-  chk(mixed.length === 0, "every part of a story shows the same picture, or none does", mixed.slice(0, 4).join(" "));
+  const bad = Object.keys(D.myths).filter((id) => !ids.has(id));
+  chk(!D.parts && bad.length === 0, "every myth id is a real myth, and no picture is listed by part", bad.slice(0, 4).join(" "));
+  const unpictured = meta.ids.filter((id) => D.myths[id] == null);
+  chk(unpictured.length === 1 && unpictured[0] === LEFT_OUT, "only Sir Gawain's Marriage has no picture", unpictured.join(" "));
+  const shared = D.pictures.filter((p, i) => Object.values(D.myths).filter((v) => v === i).length !== 1);
+  chk(shared.length === 0, "each picture serves one myth", shared.map((p) => p.story).slice(0, 4).join(" "));
   const sparse = D.pictures.filter((p) => !p.alt || p.alt.length < 20 || !p.work || !p.source || !/^https:\/\/commons\.wikimedia\.org\//.test(p.source) || !p.rights || !/^painting|print$/.test(p.kind));
   chk(sparse.length === 0, "each has alt text, its work, a source and rights, and its kind", sparse.map((p) => p.story).slice(0, 4).join(" "));
   const words = D.pictures.map((p) => [p.alt, p.work, p.artist || "", p.year || "", p.rights].join(" ")).join("\n");
@@ -78,10 +73,13 @@ if (!B) { console.log("\n(no BASE_URL: the browser sections are skipped)"); done
 
 const { browser, errors, page } = await openBrowser();
 const MAT = "rgb(239, 232, 216)";
-const withPic = meta.ids.filter((id) => D.parts[id] != null);
+const withPic = meta.ids.filter((id) => D.myths[id] != null);
 const first = D.pictures.findIndex((p) => p.kind === "painting");
 const printI = D.pictures.findIndex((p) => p.kind === "print");
-const partOf = (i, n = 0) => Object.entries(D.parts).filter(([, v]) => v === i).map(([id]) => id)[n];
+const mythOf = (i) => Object.entries(D.myths).find(([, v]) => v === i)[0];
+/* An old part's id that lands on myth `id` (release 393), or the id itself. */
+const MOVED = read("src/data/myth-moved.json").moved;
+const oldPartOf = (id) => (Object.entries(MOVED).find(([k, e]) => e[0] === id && k !== id) || [id])[0];
 const creditOf = (p) => `${p.work}, ${[p.artist || "Artist unknown", p.year].filter(Boolean).join(", ")}`;
 
 console.log("\n## B. The list");
@@ -101,9 +99,9 @@ console.log("\n## B. The list");
   const hasPic = info.filter((r) => r.img), noPic = info.filter((r) => !r.img);
   chk(info.length === meta.ids.length && hasPic.length === withPic.length, `${hasPic.length} of the ${info.length} rows show a thumbnail`, `${hasPic.length} / ${withPic.length}`);
   chk(hasPic.every((r) => r.alt.length > 20 && r.w === "40" && r.h === "40" && r.lazy === "lazy" && /-160\.webp$/.test(r.src)), "each thumbnail has alt text, a set size and lazy loading");
-  chk(noPic.length === 3 && noPic.every((r) => r.space), "a part without a picture keeps the space", String(noPic.length));
-  const same = hasPic.every((r) => r.src === D.pictures[D.parts[r.id]].thumb);
-  chk(same, "each row shows its story's thumbnail");
+  chk(noPic.length === 1 && noPic.every((r) => r.space), "a myth without a picture keeps the space", String(noPic.length));
+  const same = hasPic.every((r) => r.src === D.pictures[D.myths[r.id]].thumb);
+  chk(same, "each row shows its myth's thumbnail");
   chk(!requests.some((u) => /\/assets\/img\/myths\/(?!.*-160)/.test(u)), "the list fetches no 800 px picture");
   const rowsAligned = await p.evaluate(() => { const xs = [...document.querySelectorAll("#corpus-list .lib-item .lib-item__title")].filter((a) => a.getBoundingClientRect().width > 0).map((a) => Math.round(a.getBoundingClientRect().left)); return new Set(xs).size; });
   chk(rowsAligned === 1, "every title starts at the same place, with or without a picture", String(rowsAligned));
@@ -115,9 +113,9 @@ console.log("\n## C. The reading view");
   const { ctx, p } = await page({ width: 1440, height: 900 });
   const i = first;
   const pic = D.pictures[i];
-  const ids = Object.entries(D.parts).filter(([, v]) => v === i).map(([id]) => id);
+  const myth = mythOf(i);
   const seen = [];
-  for (const id of [ids[0], ids[ids.length - 1]]) {
+  for (const id of [myth, oldPartOf(myth)]) {
     await p.goto(B + `/read/?myth=${id}`, { waitUntil: "load" });
     await p.waitForSelector(".myth-pic__img", { timeout: 10000 }).catch(() => {});
     seen.push(await p.evaluate(() => {
@@ -127,7 +125,7 @@ console.log("\n## C. The reading view");
       return f ? { src: img.getAttribute("src"), alt: img.alt, loaded: img.complete && img.naturalWidth > 0, w: img.getAttribute("width"), h: img.getAttribute("height"), credits: f.querySelectorAll(".myth-pic__credit").length, credit: f.querySelector(".myth-pic__credit").textContent, info: (f.querySelector(".myth-pic__info") || {}).ariaLabel || "", top: first === f, right: img.getBoundingClientRect().top < (document.querySelector("#reader-host .reader, #reader-host h1") || document.body).getBoundingClientRect().top + 400 } : null;
     }));
   }
-  chk(seen.every((s) => s && s.src === pic.src && s.alt === pic.alt && s.loaded), "the first and the last part of a story show the same picture, loaded", JSON.stringify(seen));
+  chk(seen.every((s) => s && s.src === pic.src && s.alt === pic.alt && s.loaded), "a myth opened by its address and by an old part's shows the same picture, loaded", JSON.stringify(seen));
   chk(seen.every((s) => s && s.w === String(pic.w) && s.h === String(pic.h)), "its width and height are set");
   chk(seen.every((s) => s && s.credits === 1 && s.credit === creditOf(pic)), "one line of credit: the work, the artist and the year", JSON.stringify(seen[0] && seen[0].credit));
   chk(seen.every((s) => s && s.top && s.info === "About this picture's rights"), "the picture is at the top of the text, above its title, with a named i button", JSON.stringify(seen[0]));
@@ -142,14 +140,14 @@ console.log("\n## C. The reading view");
   const pv = await p.evaluate(() => ({ credit: document.querySelector(".pv__credit").textContent, src: document.querySelector(".pv__img").getAttribute("src"), rights: document.querySelector(".pv__rights").textContent, info: !document.querySelector(".pv__info").hidden, lines: document.querySelectorAll(".pv__credit").length }));
   chk(pv.credit === creditOf(pic) && pv.src === pic.src && pv.rights === pic.rights && pv.info && pv.lines === 1, "pressed, the picture opens in the viewer with the same line and rights", JSON.stringify(pv));
   await p.keyboard.press("Escape");
-  /* A part with no picture shows none. */
-  await p.goto(B + `/read/?myth=${LEFT_OUT}-1`, { waitUntil: "load" });
+  /* A myth with no picture shows none. */
+  await p.goto(B + `/read/?myth=${LEFT_OUT}`, { waitUntil: "load" });
   await p.waitForSelector("#reader-host h1, #reader-host .reader", { timeout: 10000 });
   await p.waitForTimeout(400);
   chk(!(await p.$(".myth-pic")), "a myth without a picture shows none");
   /* A thumbnail on the list opens the viewer. */
   await p.goto(B + "/myths/", { waitUntil: "load" });
-  const row = partOf(i);
+  const row = mythOf(i);
   await p.click(`.lib-item[data-id="${row}"] img.lib-item__pic`);
   await p.waitForSelector("dialog#picture-viewer[open]", { timeout: 5000 });
   await p.waitForFunction(() => document.querySelector(".pv__credit").textContent.length > 0, null, { timeout: 5000 });
@@ -163,7 +161,7 @@ console.log("\n## D. The typing page");
   const requests = [];
   const { ctx, p } = await page({ width: 1280, height: 900 });
   p.on("request", (r) => requests.push(new URL(r.url()).pathname));
-  const id = partOf(first);
+  const id = mythOf(first);
   await p.goto(B + `/practice/?mode=myth&pz=${id}&from=myth`, { waitUntil: "load" });
   await p.waitForFunction(() => window.__tt && window.__tt.target && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 20000 });
   await p.keyboard.type("T", { delay: 0 });
@@ -179,7 +177,7 @@ console.log("\n## E. The dark theme");
   const p = await ctx.newPage();
   const bgOf = (sel) => p.evaluate((s) => { const e = document.querySelector(s); return e ? getComputedStyle(e).backgroundColor : null; }, sel);
   await p.goto(B + "/myths/", { waitUntil: "load" });
-  const printRow = partOf(printI), paintRow = partOf(first);
+  const printRow = mythOf(printI), paintRow = mythOf(first);
   chk((await bgOf(`.lib-item[data-id="${printRow}"] img.lib-item__pic`)) === MAT && (await bgOf(`.lib-item[data-id="${paintRow}"] img.lib-item__pic`)) !== MAT, "in the list, a print sits on a light mat and a painting does not");
   await p.goto(B + `/read/?myth=${printRow}`, { waitUntil: "load" });
   await p.waitForSelector(".myth-pic__img");
@@ -212,7 +210,7 @@ console.log("\n## F. Credits and license");
 
 console.log("\n## G. Nothing cut off, nothing wider, nothing moves");
 {
-  const pages = [["/myths/", "the list"], [`/read/?myth=${partOf(first)}`, "the reading view"], [`/read/?myth=${partOf(printI)}`, "a print's reading view"], ["/myths/credits/", "the credits"]];
+  const pages = [["/myths/", "the list"], [`/read/?myth=${mythOf(first)}`, "the reading view"], [`/read/?myth=${mythOf(printI)}`, "a print's reading view"], ["/myths/credits/", "the credits"]];
   for (const w of [320, 390, 1440]) {
     for (const [url, name] of pages) {
       const { ctx, p } = await page({ width: w, height: 800 });

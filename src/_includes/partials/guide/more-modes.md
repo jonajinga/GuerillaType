@@ -24,7 +24,7 @@ Type one of {{ puzzleModes.counts.correspondence | num }} famous letters, each w
 
 <h3 id="myths-mode">Myths</h3>
 
-Type one of {{ puzzleModes.counts.myth | num }} myths as Thomas Bulfinch told them: Greek and Roman and Norse from *The Age of Fable* (1855), and Arthurian from *The Age of Chivalry* (1858), both in the public domain. Each is cut where Bulfinch starts a new heading, and a long one at the end of a paragraph into parts of {{ myths.minWords | num }} to {{ myths.maxWords | num }} words, such as *Cupid and Psyche, part 1 of 8*. His words are as he printed them; only his footnotes are left out. The Library menu's **Myths** lists [them all](/myths/), in the book's order: choose a tradition under Filters, search by name, and press one to type it, or **Read** to read it first. A long myth is read a part at a time, with **Next myth** and **Previous myth** under it.
+Type one of {{ puzzleModes.counts.myth | num }} myths as Thomas Bulfinch told them: Greek and Roman and Norse from *The Age of Fable* (1855), and Arthurian from *The Age of Chivalry* (1858), both in the public domain. Each is cut where Bulfinch starts a new heading, and each is one myth, typed whole however long: a long one keeps your place, as a book does, so you can stop and come back. His words are as he printed them; only his footnotes are left out. The Library menu's **Myths** lists [them all](/myths/), in the book's order: choose a tradition under Filters, search by name, and press one to type it, or **Read** to read it first. **Next myth** and **Previous myth** sit under each one you read.
 
 <h3 id="numbers-mode">Numbers and dates</h3>
 

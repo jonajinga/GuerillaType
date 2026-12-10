@@ -21,9 +21,11 @@
    tellings of them.
 
    Each chapter is cut where Bulfinch cuts it, at his headings ("APOLLO
-   AND DAPHNE"). A telling longer than MAX_WORDS is cut again at
-   paragraph breaks into parts as even as they can be, each under
-   MAX_WORDS ("Perseus and Medusa, part 1 of 2"); a telling shorter than
+   AND DAPHNE"). Each telling is one myth, however long: until release
+   393 a telling over 600 words was cut into parts ("Perseus and Medusa,
+   part 1 of 2"), and the owner asked for each to be whole (December 10,
+   2026); src/data/myth-moved.json sends each old part to its place in
+   the whole (scripts/make-myth-moved.mjs). A telling shorter than
    MIN_WORDS joins the one before it in its chapter, or is left out when
    there is none. Bulfinch's words are kept as he printed them: only the
    footnotes, set inline in this text, are taken out, and the text is set
@@ -45,7 +47,9 @@ import { writeShards, shardsCurrent } from "./lib/pd-shards.mjs";
 export const OUT = "src/data/myths";
 export const CACHE = ".cache/myths-src";
 export const MIN_WORDS = 100;
-export const MAX_WORDS = 600;
+/* Each old part of a myth and where it lies in the whole (release 393). */
+export const MOVED = "src/data/myth-moved.json";
+export const WHOLE_ON = "2026-12-10";
 export const SOURCE = {
   title: "Bulfinch’s Mythology",
   by: "Thomas Bulfinch",
@@ -80,6 +84,12 @@ export function headingTitle(h) {
    one: the alphabet of the runes, the poets of the North, Iceland, the
    games, Wagner's operas. */
 export const NOT_TELLINGS = new Set(["Runic Letters", "The Skalds", "Iceland", "Wagner’s Nibelungen Ring", "Olympic and Other Games"]);
+
+/* Tellings the parts left out, since no cut at a paragraph's end kept
+   every part under 600 words (a paragraph longer than that). Whole
+   myths need no cut, so they could come in; they wait for the owner's
+   word and pictures of their own (release 393). */
+export const HELD = new Set(["Diana and Actaeon", "Phaeton", "The Infernal Regions", "The Myrmidons", "Return of Ulysses", "Leir", "Perceval", "Sir Perceval", "Sir Palamedes", "Sir Launcelot", "Morte d’Arthur"]);
 
 const ROMAN = { I: 1, V: 5, X: 10, L: 50, C: 100 };
 const roman = (r) => [...r].reduce((t, c, i, a) => (ROMAN[c] < (ROMAN[a[i + 1]] || 0) ? t - ROMAN[c] : t + ROMAN[c]), 0);
@@ -165,54 +175,21 @@ export function cut(text) {
     seen.set(k, (seen.get(k) || 0) + 1);
     if (seen.get(k) > 1) s.title = `${s.title}, again`;
   }
+  /* Each telling is one myth, whole (the owner, December 10, 2026: "I
+     don't want myths broken into parts, one myth one entry"). A long one
+     is typed as a poem or a book is, from the place it was left
+     (release 281). */
   for (const s of all) {
     const { trad, c } = s;
-    {
-      const words = wordCount(s.paras);
-      const n = Math.ceil(words / MAX_WORDS);
-      const parts = n <= 1 ? [s.paras] : splitEven(s.paras);
-      /* A telling that no break cuts within the bounds is left out. */
-      if (!parts) { skipped.push(`${s.title} (${words} words)`); continue; }
-      parts.forEach((paras, k) => {
-        const title = parts.length > 1 ? `${s.title}, part ${k + 1} of ${parts.length}` : s.title;
-        out.push({
-          id: slugOf(parts.length > 1 ? `${s.title} ${k + 1}` : s.title, 9),
-          title, story: s.title, part: parts.length > 1 ? k + 1 : 0, parts: parts.length > 1 ? parts.length : 0,
-          tradition: trad, chapter: `${c.part === "chivalry" ? "The Age of Chivalry, King Arthur and His Knights" : "The Age of Fable"}, chapter ${c.n}`,
-          paras, words: wordCount(paras), ref: `Project Gutenberg ebook 4928, line ${s.line}`,
-        });
-      });
-    }
+    if (HELD.has(s.title)) { skipped.push(`${s.title} (${wordCount(s.paras)} words, held)`); continue; }
+    out.push({
+      id: slugOf(s.title, 9),
+      title: s.title, story: s.title,
+      tradition: trad, chapter: `${c.part === "chivalry" ? "The Age of Chivalry, King Arthur and His Knights" : "The Age of Fable"}, chapter ${c.n}`,
+      paras: s.paras, words: wordCount(s.paras), ref: `Project Gutenberg ebook 4928, line ${s.line}`,
+    });
   }
   return { myths: out, skipped };
-}
-
-/* Paragraphs into the fewest parts that each hold MIN_WORDS to
-   MAX_WORDS, and of those cuts the most even, cut only at paragraph
-   breaks; null when no cut keeps every part inside the bounds (a
-   paragraph longer than MAX_WORDS). */
-function splitEven(paras) {
-  const sizes = paras.map((p) => wordCount([p]));
-  const n = sizes.length;
-  const pre = [0];
-  for (const s of sizes) pre.push(pre[pre.length - 1] + s);
-  /* best[i]: the cut of the first i paragraphs, [parts, sum of squares]. */
-  const best = [[0, 0, -1]];
-  for (let i = 1; i <= n; i++) {
-    let b = null;
-    for (let j = i - 1; j >= 0; j--) {
-      const w = pre[i] - pre[j];
-      if (w > MAX_WORDS) break;
-      if (w < MIN_WORDS || !best[j]) continue;
-      const c = [best[j][0] + 1, best[j][1] + w * w, j];
-      if (!b || c[0] < b[0] || (c[0] === b[0] && c[1] < b[1])) b = c;
-    }
-    best[i] = b;
-  }
-  if (!best[n]) return null;
-  const out = [];
-  for (let i = n; i > 0; i = best[i][2]) out.unshift(paras.slice(best[i][2], i));
-  return out;
 }
 
 export async function build() {
@@ -225,8 +202,15 @@ export async function build() {
     m.id = id;
     ids.add(id);
   }
+  /* A whole myth whose id was its first part's (a title of nine words or
+     more, so the part's number fell off its id) is a changed text under
+     the same id: it carries `changed`, and a typed mark made on the part
+     goes quietly (engine/stale-marks.js, engine/myth-moved.js). */
+  let moved = {};
+  try { moved = JSON.parse(fs.readFileSync(MOVED, "utf8")).moved || {}; } catch {}
+  for (const m of myths) if (moved[m.id]) m.changed = WHOLE_ON;
   const bad = myths.filter((m) => !m.paras.every(typedOk));
-  return { data: { source: SOURCE, traditions: TRADITIONS, minWords: MIN_WORDS, maxWords: MAX_WORDS, myths }, bad, skipped };
+  return { data: { source: SOURCE, traditions: TRADITIONS, minWords: MIN_WORDS, myths }, bad, skipped };
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;
