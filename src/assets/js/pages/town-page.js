@@ -1,6 +1,7 @@
-/* The town's places you walk in (plans/world-town.md, phases 3b, 4 and 5a): the green, the Supply Depot's hall, and Guerilla
-   Central. They are one page in three places (partials/town/page.njk): /town/ opens on the green, /town/depot/ in the hall,
-   and /town/central/ in the headquarters. A door between them
+/* The town's places you walk in (plans/world-town.md, phases 3b, 4, 5a and 5b): the green, the Supply Depot's hall, Guerilla
+   Central, the Cache, and the Trading Post. They are one page in five places (partials/town/page.njk): /town/ opens on the
+   green, /town/depot/ in the hall, /town/central/ in the headquarters, /town/cache/ in the storeroom, and /town/trading-post/
+   in the market hall (with accounts; without them, on the green at the shuttered stall). A door between them
    changes the place, the page's title and the address with history.pushState, and keeps the focus on the stage, so the
    browser's Back returns to the green where the gorilla stood ("Decided while building 360", item 4). This page fetches each
    place's baked file (places/<id>.txt), works out what the profile in this browser puts there, and hands both to
@@ -10,9 +11,9 @@
    The green. Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own outside
    there, drawn by the quarters' own code (quarters/iso/outside.js) and fitted to the lot; every other kind, or a step with a
    style chosen, shows a fenced lot with a gate and a sign naming the kind. Where a person arrives: where they last stood in
-   this browser (localStorage, never the profile), or else at their own lot's door. The Depot's door leads into its hall and
-   Central's into the headquarters; the other doors open their pages for now: the Cache, and the Trading Post, which is
-   shuttered in the build without accounts.
+   this browser (localStorage, never the profile), or else at their own lot's door. Each building's door leads into its place;
+   the Trading Post's stall leads into its hall in the build with accounts, and is shuttered in the build without, where its
+   sign says why and no hall opens.
 
    The hall. A stand for each group the site sells (engine/depot-stands.js), each lettered with its name; beside one, the
    caption gives its name and its count, computed from the data. Enter, a tap, or the action button opens the site's one sheet
@@ -27,6 +28,18 @@
    week's campaign done, read from the profile and drawn here as a picture; a day not done has none, and nothing is taken
    away. Central always opens at its door.
 
+   The Cache. One fixture for each part the Cache shows (Gear, Keyboards, Quarters, as /you/cache/'s switch of You, Keyboards
+   and Quarters): walking up says its name and how many things of yours it holds, counted as the Cache counts them, and Enter,
+   a tap or the action button opens the site's one sheet on the Cache panel (panels/cache.js) at that part. On the storeroom's
+   mats stand quarters things of yours that are not placed in your quarters, as real baked things: walking up says the name,
+   and Enter opens its view. The Cache always opens at its door.
+
+   The Trading Post (accounts only). The counter opens the site's one sheet on the Trading Post panel (panels/trading-post.js),
+   as /you/trading-post/ shows it. It always opens at its door.
+
+   A panel's row that opens a thing (the Cache's rows, a listing of the Trading Post) shows the thing's view in the same sheet,
+   with Back to the panel, as the Depot's cards do: no sheet opens a sheet.
+
    Written fresh for the site. */
 
 import { getActive } from "../profiles.js";
@@ -35,7 +48,8 @@ import { STANDS } from "../engine/depot-stands.js";
 import { missionsNow } from "../engine/missions.js";
 import { myLedger } from "../social/my-outfit.js";
 import { myKeyboards, QUARTERS_EVENT } from "../social/my-quarters.js";
-import { countryWorn } from "../engine/depot.js";
+import { countryWorn, ownedIds, itemById } from "../engine/depot.js";
+import { sheetCore } from "../social/item-sheet.js";
 import { parsePicture } from "../og/picture.js";
 import { menuButton } from "../util/menu-button.js";
 import { wireOpens } from "../util/opens.js";
@@ -53,9 +67,12 @@ const pageEl = q("[data-town]"), stage = q("[data-town-stage]"), leaveEl = q("[d
 const actBtn = q("[data-town-act]"), placesBtn = q("#town-places-btn"), placesMenu = q("#town-places"), moreBtn = q("#town-more"), moreMenu = q("#town-more-menu"), pick = q("[data-town-pick]");
 const stallTpl = q("template[data-town-stall]"), STALL_OPEN = !!stallTpl && stallTpl.dataset.townStall === "open";
 const STALL_WORDS = stallTpl && !STALL_OPEN ? stallTpl.innerHTML.trim() : "";
-/* the places this page walks in, their names and addresses */
-const PLACES = { green: { name: "The green", path: "/town/" }, depot: { name: "Supply Depot", path: "/town/depot/" }, central: { name: "Guerilla Central", path: "/town/central/" } };
-const placeOfPath = (p) => (/^\/town\/depot\/?$/.test(p) ? "depot" : /^\/town\/central\/?$/.test(p) ? "central" : "green");
+/* the places this page walks in, their names and addresses; the Trading Post's hall only where the stall is open */
+const PLACES = { green: { name: "The green", path: "/town/" }, depot: { name: "Supply Depot", path: "/town/depot/" }, central: { name: "Guerilla Central", path: "/town/central/" }, cache: { name: "The Cache", path: "/town/cache/" } };
+if (STALL_OPEN) PLACES["trading-post"] = { name: "Trading Post", path: "/town/trading-post/" };
+const placeOfPath = (p) => { const m = /^\/town\/([a-z-]+)\/?$/.exec(p); return m && PLACES[m[1]] ? m[1] : "green"; };
+/* without accounts, /town/trading-post/ is the green at the shuttered stall */
+const atShutStall = (p) => !STALL_OPEN && /^\/town\/trading-post\/?$/.test(p);
 
 /* ---- the caption: what the live region says, for the eye, for a few seconds ---- */
 let captionT = 0;
@@ -234,17 +251,45 @@ function showroomOf(slots) {
   return [...first, ...rest].slice(0, slots.length);
 }
 let layout = [];
-function showroomSpots(p) {
-  const slots = placeData.showroom || [], ids = showroomOf(slots);
+/* the things stood on a place's mats (the Depot's showroom, the Cache's storeroom floor), each centered on its mat, and a spot
+   in front of each: words(t) says what walking up to it says */
+function matSpots(ids, room, words) {
+  const slots = placeData.showroom || [];
   layout = []; const spots = [];
-  ids.forEach((id, k) => {
+  ids.slice(0, slots.length).forEach((id, k) => {
     const s = slots[k], c = catalog.things[id], t = THINGS.find((x) => x.id === id);
-    layout.push({ key: `show-${id}`, id, room: "hall", at: [s.square[0] + Math.floor((s.size[0] - c.size[0]) / 2), s.square[1] + Math.floor((s.size[1] - c.size[1]) / 2)], r: 0 });
-    const mine = ownsThing(p, id), price = priceOfKey(PREFIX + id), grade = GRADE_NAMES[t.grade] || "";
-    spots.push({ id: `show-${k}`, name: t.name, said: `the ${t.name.toLowerCase()}`, at: s.at, faces: [s.at[0], s.mat[3]], action: { show: id }, fixtures: [id],
-      words: `${t.name}. ${grade}. ${mine ? "Yours already" : `${n(price)} coins`}. Enter opens it.` });
+    if (!c || !t) return;
+    layout.push({ key: `show-${id}`, id, room, at: [s.square[0] + Math.floor((s.size[0] - c.size[0]) / 2), s.square[1] + Math.floor((s.size[1] - c.size[1]) / 2)], r: 0 });
+    spots.push({ id: `show-${k}`, name: t.name, said: `the ${t.name.toLowerCase()}`, at: s.at, faces: [s.at[0], s.mat[3]], action: { show: id }, fixtures: [id], words: words(t) });
   });
   return spots;
+}
+function showroomSpots(p) {
+  return matSpots(showroomOf(placeData.showroom || []), "hall", (t) => {
+    const mine = ownsThing(p, t.id), price = priceOfKey(PREFIX + t.id), grade = GRADE_NAMES[t.grade] || "";
+    return `${t.name}. ${grade}. ${mine ? "Yours already" : `${n(price)} coins`}. Enter opens it.`;
+  });
+}
+
+/* ---- the Cache: what each part holds, counted as the Cache counts it, and the things of yours not placed in your quarters,
+   loaded when the Cache is first entered ---- */
+let cacheP = null, cacheMods = null;
+const cacheData = () => (cacheP ||= Promise.all([import("../panels/depot-quarters.js"), import("../panels/depot-keyboards.js")]).then(([Q, K]) => { cacheMods = { Q, K }; }));
+function cacheCounts(p) {
+  const { Q, K } = cacheMods;
+  return {
+    you: ownedIds(p).filter((id) => { const it = itemById(id); return it && it.slot !== "keyboard"; }).length,
+    keyboards: K.allEntries(p).filter((e) => e.mine).length,
+    quarters: Q.allEntries(p).filter((e) => e.mine).length,
+  };
+}
+/* the things of yours kept here: quarters things you own and have not placed, that stand on the floor and fit a mat, by name */
+function keptSpots(p) {
+  const { Q } = cacheMods;
+  const fits = (id) => { const c = catalog.things[id]; return c && c.on === "floor" && !c.page && !c.aloft && !c.pair && c.size[0] <= 5 && c.size[1] <= 4; };
+  const ids = Q.allEntries(p).filter((e) => e.mine && e.what === "thing" && fits(e.key) && !Q.stateOf(e, p).placed)
+    .sort((a, b) => a.name.localeCompare(b.name)).map((e) => e.key);
+  return matSpots(ids, "store", (t) => `${t.name}. Yours, not placed. Enter opens it.`);
 }
 
 /* ---- the stock sheet: the Depot's panel, loaded when the hall is first entered ---- */
@@ -269,34 +314,102 @@ function mapWords(m) {
   const c = m.campaign, what = c.operation ? c.operation.name : "This week's campaign";
   return `Map room. ${what}: ${c.done ? "all seven days done" : `${n(c.count)} of 7 days done`}. Enter opens it.`;
 }
-let panelP = null;
-function openPanel(kind) {
-  const dlg = q("#item-sheet"), slot = q("[data-town-panel]"), more = q("[data-town-map-more]"), title = q("#item-sheet-title");
-  if (!dlg || !slot) return;
-  panelP ||= import("../panels/missions.js").then((m) => m.mount(slot, { compact: true }).ready);
-  panelP.then(() => {
+/* The sheet's panel slot holds one panel at a time, mounted from its page as that page stands in this build: Missions (the
+   board and the map room), the Cache, or the Trading Post. A panel is mounted again only when another is wanted. */
+const PANELS = {
+  missions: { file: "missions", title: "Missions", fail: "Missions could not be opened." },
+  map: { file: "missions", title: "Map room", fail: "Missions could not be opened." },
+  cache: { file: "cache", title: "Your cache", fail: "Your cache could not be opened." },
+  trading: { file: "trading-post", title: "Trading Post", fail: "The Trading Post could not be opened." },
+};
+let panelP = null, panelFile = "", panelFrom = null;
+const loadPanel = (file, slot) => {
+  if (file === panelFile && panelP) return panelP;
+  panelFile = file;
+  return (panelP = import(`../panels/${file}.js`).then((m) => m.mount(slot, { compact: true, without: ["#item-sheet"] }).ready).then(async (inst) => {
+    /* the Trading Post's signed-in part shows with an account signed in, and the one Sign in row without, as on its page */
+    if (file === "trading-post") {
+      const A = await import("../account.js");
+      const paint = () => { const on = !!(A.getAccount() && A.getAccount().user), i = slot.querySelector("#account-signed-in"), o = slot.querySelector("#account-signed-out"); if (i) i.hidden = !on; if (o) o.hidden = on; };
+      paint(); A.onAccountChange(paint); A.bootAccount().then(paint).catch(() => {});
+    }
+    return inst;
+  }));
+};
+function openPanel(kind, a = {}) {
+  const dlg = q("#item-sheet"), slot = q("[data-town-panel]"), more = q("[data-town-map-more]"), title = q("#item-sheet-title"), P = PANELS[kind];
+  if (!dlg || !slot || !P) return;
+  loadPanel(P.file, slot).then(() => {
     slot.dataset.townPanel = kind;
-    title.textContent = kind === "map" ? "Map room" : "Missions";
-    dlg.classList.remove("item-sheet--stock");
-    dlg.classList.add("item-sheet--panel");
-    slot.hidden = false; more.hidden = kind !== "map";
-    const back = dlg.querySelector("[data-item-back]");
-    if (back) back.hidden = true;
-    if (!dlg.open) dlg.showModal();
+    /* the Cache opens at the part its fixture stands for */
+    if (kind === "cache" && a.part) { const b = slot.querySelector(`[data-part="${CSS.escape(a.part)}"]`); if (b && b.getAttribute("aria-pressed") !== "true") b.click(); }
+    showPanel(P.title);
+    more.hidden = kind !== "map";
     title.focus();
-  }).catch((e) => { panelP = null; say("Missions could not be opened. Check the connection and try again."); console.error(e); });
+  }).catch((e) => { panelP = null; panelFile = ""; say(`${P.fail} Check the connection and try again.`); console.error(e); });
+}
+/* the panel shown in the sheet, in place of a thing's view */
+function showPanel(name) {
+  const dlg = q("#item-sheet"), slot = q("[data-town-panel]"), title = q("#item-sheet-title"), back = dlg.querySelector("[data-item-back]");
+  title.textContent = name;
+  dlg.classList.remove("item-sheet--stock");
+  dlg.classList.add("item-sheet--panel");
+  slot.hidden = false;
+  if (back) back.hidden = true;
+  if (!dlg.open) dlg.showModal();
+}
+/* A row of the panel that shows a thing (the Cache's rows, a listing of the Trading Post) fills the same sheet with the thing's
+   view: the panel steps aside and Back returns to it, the focus on the row pressed. */
+{
+  const core = sheetCore(), dlg = q("#item-sheet");
+  if (core && dlg) {
+    const show = core.show;
+    core.show = (spec) => {
+      if (dlg.classList.contains("item-sheet--panel")) {
+        const a = document.activeElement, slot = q("[data-town-panel]");
+        panelFrom = { kind: slot.dataset.townPanel, el: a && slot.contains(a) ? a : null, sel: a && a.dataset ? ["more", "keyboard", "thing", "listing", "mine", "offer", "out"].map((k) => (a.dataset[k] != null ? `[data-${k}="${CSS.escape(a.dataset[k])}"]` : "")).find(Boolean) || (a.id ? `#${CSS.escape(a.id)}` : "") : "" };
+        dlg.classList.remove("item-sheet--panel");
+        slot.hidden = true; q("[data-town-map-more]").hidden = true;
+        const back = dlg.querySelector("[data-item-back]");
+        if (back) back.hidden = false;
+      }
+      return show(spec);
+    };
+    /* Back, while a panel waits behind the thing (before the Depot's own Back, which returns to a stand) */
+    dlg.addEventListener("click", (e) => {
+      if (!panelFrom || !e.target.closest("[data-item-back]")) return;
+      e.stopPropagation();
+      const from = panelFrom; panelFrom = null;
+      showPanel(PANELS[from.kind].title);
+      q("[data-town-map-more]").hidden = from.kind !== "map";
+      const slot = q("[data-town-panel]"), row = from.el && from.el.isConnected ? from.el : from.sel ? slot.querySelector(from.sel) : null;
+      (row || q("#item-sheet-title")).focus();
+    }, true);
+  }
 }
 q("#item-sheet")?.addEventListener("close", (e) => {
   const dlg = e.currentTarget;
-  if (!dlg.classList.contains("item-sheet--panel")) return;
+  if (!dlg.classList.contains("item-sheet--panel") && !panelFrom) return;
+  panelFrom = null;
   dlg.classList.remove("item-sheet--panel");
   q("[data-town-panel]").hidden = true; q("[data-town-map-more]").hidden = true;
   if (room) room.focus();
 });
 
 /* ---- the spots' words and actions ---- */
-const HREF = { quarters: "/you/quarters/#inside", cache: "/you/cache/", "trading-post": "/you/trading-post/" };
+const HREF = { quarters: "/you/quarters/#inside" };
+let counts = null;
 function spotWords(s, m) {
+  if (here === "cache") {
+    if (s.action.go) return "Door to the green. Enter goes out.";
+    if (s.action.panel === "cache") { const c = counts ? counts[s.action.part] || 0 : 0; return `${s.name}. ${c ? `${n(c)} owned` : "Nothing yet"}. Enter opens it.`; }
+    return s.words || s.name;
+  }
+  if (here === "trading-post") {
+    if (s.action.go) return "Door to the green. Enter goes out.";
+    if (s.action.panel === "trading") return "Counter. Enter opens the Trading Post.";
+    return s.name;
+  }
   if (here === "central") {
     if (s.action.go) return "Door to the green. Enter goes out.";
     if (s.action.panel === "missions") return boardWords(m);
@@ -317,11 +430,11 @@ function spotWords(s, m) {
 function go(spot) {
   const a = spot.action || {};
   if (a.places) { openPlaces(); return; }
-  if (a.panel) { openPanel(a.panel); return; }
+  if (a.panel) { openPanel(a.panel, a); return; }
   if (a.stand) { stock().then((s) => s.open(a.stand === "all" ? "all" : a.stand)); return; }
   if (a.show) { stock().then((s) => s.openItem("q", a.show)); return; }
   if (a.go === "trading-post" && !STALL_OPEN) { say(STALL_WORDS); return; }
-  if (a.go === "depot" || a.go === "central") { if (here === "green") keepAt({ x: spot.at[0], y: spot.at[1] }); enter(a.go, { push: true }); return; }
+  if (PLACES[a.go] && a.go !== "green") { if (here === "green") keepAt({ x: spot.at[0], y: spot.at[1] }); enter(a.go, { push: true }); return; }
   if (a.go === "green") { leavePlace(); return; }
   const href = HREF[a.go];
   if (!href) return;
@@ -334,7 +447,7 @@ function paintAct(s) {
   if (s) {
     const a = s.action;
     actBtn.textContent = a.places ? "Places" : a.go === "green" ? "Go out" : a.stand === "all" ? "Search every stand" : a.stand ? `Open ${s.name}` : a.show ? "See it"
-      : a.panel === "missions" ? "Open Missions" : a.panel === "map" ? "Open the map room"
+      : a.panel === "missions" ? "Open Missions" : a.panel === "map" ? "Open the map room" : a.panel === "cache" ? `Open ${s.name}` : a.panel === "trading" ? "Open the Trading Post"
       : s.id === "stall" && !STALL_OPEN ? "Read the sign" : s.id === "lot" ? "Go inside" : s.id === "central" ? "Enter Guerilla Central" : `Enter the ${s.name.replace(/^The /, "")}`;
   }
   actBtn.onclick = s ? () => (s.id === "stall" && !STALL_OPEN ? say(STALL_WORDS) : go(s)) : null;
@@ -357,6 +470,7 @@ async function enterNow(id, { push, spot, first }) {
   const p = getActive();
   const file = await fileOf(id);
   if (id === "depot") await stock();
+  if (id === "cache") await cacheData();
   if (room) { room.destroy(); room = null; }
   here = id;
   placeData = file.view(0);
@@ -367,7 +481,8 @@ async function enterNow(id, { push, spot, first }) {
   for (const b of document.querySelectorAll("[data-town-help]")) b.hidden = b.dataset.townHelp !== id;
   for (const b of placesMenu.querySelectorAll("[data-place]")) b.toggleAttribute("aria-current", b.dataset.place === id);
   const spots = placeData.spots.slice();
-  if (id === "depot") spots.push(...showroomSpots(p)); else layout = [];
+  if (id === "depot") spots.push(...showroomSpots(p)); else if (id === "cache") spots.push(...keptSpots(p)); else layout = [];
+  counts = id === "cache" ? cacheCounts(p) : null;
   placeData = { ...placeData, spots };
   const m = id === "central" ? missionsHere() : null;
   daysDone = new Set(m ? m.campaign.marks.flatMap((mk, i) => (mk.done ? [i] : [])) : []);
@@ -391,6 +506,8 @@ async function enterNow(id, { push, spot, first }) {
   const near = room.spotNow();
   if (id === "green") say(near ? `The green. ${near.words}` : "The green.");
   else if (id === "central") say(`Guerilla Central: the mission board and the map room. ${near ? near.words : ""}`.trim());
+  else if (id === "cache") say(`The Cache: your gear, keyboards, and things for your quarters. ${near ? near.words : ""}`.trim());
+  else if (id === "trading-post") say(`Trading Post: the counter. ${near ? near.words : ""}`.trim());
   else say(`Supply Depot: ${n(STANDS.length)} stands, the counter, and the showroom. ${near ? near.words : ""}`.trim());
   document.documentElement.dataset.townReady = "1";
   document.documentElement.dataset.townPlace = id;
@@ -483,12 +600,13 @@ async function start() {
   const p = getActive();
   paintCoins();
   lot = lotOf(p);
-  const first = placeOfPath(location.pathname);
+  const first = placeOfPath(location.pathname), shut = atShutStall(location.pathname);
   fileOf(first);
   const [cat, L] = await Promise.all([fetch(`${BASE}catalog.json`).then((r) => r.json()), import("../quarters/iso/art/outside/scene/lib.js")]);
   catalog = cat; lib = L;
   history.replaceState({ ...(history.state || {}), town: first }, "");
-  await enter(first, { first: true });
+  await enter(first, { first: true, spot: shut ? "stall" : null });
+  if (shut) say(STALL_WORDS);
   /* the theme changed: everything painted again in its colors */
   let mode = modeNow();
   new MutationObserver(() => { const m = modeNow(); if (m !== mode && room) { mode = m; room.repaint({ mode: m }); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });

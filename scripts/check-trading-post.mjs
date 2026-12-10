@@ -27,6 +27,10 @@
      D. Accounts off: no page, no row, and no word of the Trading Post in
         the guide, the privacy page or What's new. Accounts on: all of
         them.
+     The town (plans/world-town.md, phase 5b): /town/trading-post/ in
+        both builds. Accounts off: the green at the shuttered stall, its
+        sign's sentence, and no hall or its help. Accounts on: the hall
+        and its help, and no shuttered sign.
    Browser (BASE_URL, accounts on; the service is answered by the gate
    itself, with page.route):
      E. Signed out: the Sign in row and nothing asked. Signed in, first
@@ -37,6 +41,10 @@
         and a counter sent; a new listing, Everyone by default; rows of
         44 px or more, no text cut off, no horizontal scroll, and the
         page in Dark. TRADING_SHOTS=<dir> saves the owner's screenshots.
+        In the town's hall: the counter says it opens the Trading Post,
+        and opens it in the one sheet, signed in, with the listings; a
+        listing shows in the same sheet with Back, and Back returns to
+        the Trading Post, the focus on the listing.
 
    Usage: node scripts/check-trading-post.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-trading-post.mjs */
@@ -226,6 +234,12 @@ if (!built) {
     chk(/href="?\/you\/trading-post\/"?/.test(play), "You's page lists it in Gear");
     chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");
   }
+  /* the town's Trading Post: a hall with accounts; without them, the green at the shuttered stall, whose sign says why */
+  const town = join(SITE, "town/trading-post/index.html");
+  const th = existsSync(town) ? site("town/trading-post/index.html") : "";
+  const shut = /data-town-stall="shut">Trading Post\. Trading needs an account, which this site does not offer\.</.test(th);
+  if (!API) chk(!!th && shut && /data-town="green"/.test(th) && !/How the Trading Post works|trading-hall-help/.test(th), "the town's Trading Post is the green at the shuttered stall, its sign saying why, with no hall", th ? "" : "not built");
+  else chk(!!th && !shut && /data-town="trading-post"/.test(th) && /How the Trading Post works/.test(th) && /data-town-stall="open"/.test(th), "the town's Trading Post is its hall, with its help, and no shuttered sign", th ? "" : "not built");
 }
 
 /* ================================================================ browser */
@@ -347,6 +361,36 @@ if (B && built && API) {
     const { ctx, p, asked } = await open({ signedIn: false });
     chk(await vis(p, "#account-signed-out") && !(await vis(p, "#trading-tiles")), "signed out: the Sign in row, and nothing of the Trading Post");
     chk(!asked.length, "and nothing asked of the service", asked.join(" | "));
+    await ctx.close();
+  }
+  /* The town's hall (plans/world-town.md, phase 5b): its counter opens the Trading Post in the one sheet, and a listing shows in
+     the same sheet with Back to the Trading Post. */
+  {
+    const { ctx, p } = await open({ width: 1440, url: "/town/trading-post/" });
+    await p.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 }).catch(() => {});
+    await p.waitForFunction(() => document.documentElement.dataset.townReady === "1", null, { timeout: 30000 }).catch(() => {});
+    const arrive = await txt(p, "#town-status");
+    chk(/^Trading Post: the counter\. Door to the green\. Enter goes out\.$/.test(arrive) && await p.evaluate(() => document.documentElement.dataset.townPlace === "trading-post" && /^Trading Post \|/.test(document.title)), "the town's Trading Post opens in its hall, at its door, and says so", arrive);
+    await p.locator(".qworld").focus();
+    await p.keyboard.press("l");
+    const look = (await p.locator("[data-town-pick] .more-menu__item").allTextContents()).map((x) => x.trim());
+    chk(look.length === 2 && look[0] === "Door to the green, beside you" && /^Counter, to the /.test(look[1]), "Look around lists the door and the counter", look.join(" | "));
+    await p.locator('[data-look="counter"]').click();
+    await p.waitForFunction(() => /^Counter\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    chk(await txt(p, "#town-status") === "Counter. Enter opens the Trading Post.", "walking up to the counter says it opens the Trading Post", await txt(p, "#town-status"));
+    await p.keyboard.press("Enter");
+    await p.waitForSelector("#item-sheet[open] [data-trading-list] .trading-row", { timeout: 15000 }).catch(() => {});
+    const sh = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.id, rows: document.querySelectorAll("#item-sheet [data-trading-list] .trading-row").length, sheets: document.querySelectorAll("#item-sheet").length, signedIn: !document.querySelector("#item-sheet #account-signed-in").hidden, dialogs: document.querySelectorAll("dialog[open]").length }));
+    chk(sh.title === "Trading Post" && sh.focus === "item-sheet-title" && sh.rows === 4 && sh.sheets === 1 && sh.signedIn && sh.dialogs === 1, "Enter opens the one sheet on the Trading Post, signed in, with the open listings, and no second sheet on the page", JSON.stringify(sh));
+    await p.locator('#item-sheet [data-listing="L1aaaaaaaaaaaaaa"]').click();
+    await p.waitForTimeout(400);
+    const item = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, back: !document.querySelector("[data-item-back]").hidden, dialogs: document.querySelectorAll("dialog[open]").length, panel: !document.querySelector("[data-town-panel]").hidden }));
+    chk(item.title === "Field cap" && item.back && item.dialogs === 1 && !item.panel, "a listing shows in the same sheet, with Back", JSON.stringify(item));
+    await p.locator("[data-item-back]").click();
+    const again = await p.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.dataset.listing }));
+    chk(again.title === "Trading Post" && again.focus === "L1aaaaaaaaaaaaaa", "Back returns to the Trading Post, the focus on the listing", JSON.stringify(again));
+    await p.keyboard.press("Escape");
+    chk(await p.evaluate(() => !document.querySelector("dialog[open]") && document.activeElement.classList.contains("qworld")), "Escape closes the sheet, and the focus returns to the stage");
     await ctx.close();
   }
   for (const [width, theme] of [[390, "light"], [390, "dark"], [1440, "light"], [1440, "dark"]]) {

@@ -1,7 +1,8 @@
 {#- A place of GuerillaTown on the world layout (plans/world-town.md,
     sections 2, 5, 6 and 9): the green (src/town.njk), the Supply Depot's
-    hall (src/town-depot.njk) and Guerilla Central (src/town-central.njk)
-    are one page in three places. The page
+    hall (src/town-depot.njk), Guerilla Central (src/town-central.njk),
+    the Cache (src/town-cache.njk) and, with accounts, the Trading Post
+    (src/town-trading-post.njk) are one page in five places. The page
     opens in townPlace; a door between them changes the place, the title
     and the address (history.pushState) with no new page, so the
     browser's Back returns to where the gorilla stood. The stage is the
@@ -9,7 +10,8 @@
     and More, and on a touch screen one button for what stands beside the
     gorilla. pages/town-page.js draws each place from its baked file
     (places/<id>.txt, scripts/world-bake.mjs) with world/place-page.js. -#}
-{%- set townName = "Supply Depot" if townPlace == "depot" else ("Guerilla Central" if townPlace == "central" else "The green") %}
+{%- set townNames = { depot: "Supply Depot", central: "Guerilla Central", cache: "The Cache", "trading-post": "Trading Post" } %}
+{%- set townName = townNames[townPlace] or "The green" %}
 <div class="quarters-page town-page" data-town="{{ townPlace }}">
   <h1 class="visually-hidden" id="town-title" tabindex="-1" data-town-name>{{ townName }}</h1>
   <a class="btn btn--small qbar__leave" href="/menu/you/" data-town-leave>{% inlineSvg "chevron-left" %}<span>Leave</span></a>
@@ -36,6 +38,10 @@
           <button type="button" class="more-menu__item" data-opens="town-help" aria-haspopup="dialog" data-town-help="green"{% if townPlace != "green" %} hidden{% endif %}>How the green works</button>
           <button type="button" class="more-menu__item" data-opens="depot-hall-help" aria-haspopup="dialog" data-town-help="depot"{% if townPlace != "depot" %} hidden{% endif %}>How the Supply Depot works</button>
           <button type="button" class="more-menu__item" data-opens="central-help" aria-haspopup="dialog" data-town-help="central"{% if townPlace != "central" %} hidden{% endif %}>How Guerilla Central works</button>
+          <button type="button" class="more-menu__item" data-opens="cache-hall-help" aria-haspopup="dialog" data-town-help="cache"{% if townPlace != "cache" %} hidden{% endif %}>How the Cache works</button>
+          {%- if site.accounts.enabled %}
+          <button type="button" class="more-menu__item" data-opens="trading-hall-help" aria-haspopup="dialog" data-town-help="trading-post"{% if townPlace != "trading-post" %} hidden{% endif %}>How the Trading Post works</button>
+          {%- endif %}
           <button type="button" class="more-menu__item" data-town-fullscreen hidden>Full screen</button>
         </div>
         <div class="more-menu qmenu qmenu--pick" id="town-look" role="group" aria-label="Look around" hidden data-town-pick></div>
@@ -88,12 +94,33 @@
     ["The door", "The door in the south wall leads back to the green."]
   ] %}
   {{ you.help("central-help", "How Guerilla Central works", centralHelp, "central-about", "missions") }}
+  {%- set cacheHelp = [
+    ["Walking", "Arrow keys or WASD walk, and up is north. On a touch screen, press where to go."],
+    ["The shelves", "Gear, Keyboards, and Quarters each hold one part of your cache. Stand at one and press Enter, or press it, to see what you own there. A row opens the thing, to wear it or place it, or to sell it back. Back returns to the shelf."],
+    ["The storeroom floor", "Things for your quarters that you own and have not placed stand on the mats. Walk up to one to hear its name, and press Enter to see it."],
+    ["Look around", "L, or Look around in More, lists the shelves, the things on the mats, and the door, and walks you to the one you choose."],
+    ["The door", "The door in the south wall leads back to the green."]
+  ] %}
+  {{ you.help("cache-hall-help", "How the Cache works", cacheHelp, "cache-hall-about", "guerillacoin") }}
+  {%- if site.accounts.enabled %}
+  {%- set tradingHallHelp = [
+    ["Walking", "Arrow keys or WASD walk, and up is north. On a touch screen, press where to go."],
+    ["The counter", "Stand at the counter and press Enter, or press the counter itself, to open the Trading Post: offers to you, the open listings, and your own. A listing opens in the same sheet, and Back returns to the Trading Post."],
+    ["Look around", "L, or Look around in More, lists the counter and the door, and walks you to the one you choose."],
+    ["The door", "The door in the south wall leads back to the green."]
+  ] %}
+  {{ you.help("trading-hall-help", "How the Trading Post works", tradingHallHelp, "trading-hall-about", "trading-post") }}
+  {%- endif %}
   {#- The site's one sheet (partials/you/item-sheet.njk), with the
       Depot's stock in it: a stand opens it on its cards
       (panels/depot-stock.js), and a card shows the item's view in the
       same sheet, with Back. Guerilla Central's mission board and map
       room open the same sheet on the Missions panel (panels/missions.js),
-      the map room on its campaign alone, with a way to the challenges. -#}
+      the map room on its campaign alone, with a way to the challenges.
+      The Cache's shelves open it on the Cache panel (panels/cache.js) at
+      their part, and the Trading Post's counter on the Trading Post
+      panel (panels/trading-post.js); a row there that opens a thing
+      shows it in the same sheet, with Back to the panel. -#}
   {%- set itemSheetStock = true %}
   {% include "partials/you/item-sheet.njk" %}
 </div>

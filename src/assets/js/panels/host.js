@@ -32,7 +32,10 @@
        takes the copy out again.
 
    opts.compact means a sheet: the page's title block (its large title,
-   its way back and its information button) is hidden. Other options
+   its way back and its information button) is hidden. opts.without
+   lists selectors left out of a copy (an extra, or anything inside the
+   root): a panel mounted in the town's sheet leaves out its page's own
+   #item-sheet, since the town's is the one sheet there. Other options
    belong to each panel (which part or tab to open). A panel never reads
    location.hash itself: its page's script reads it and passes what it
    means as an option.
@@ -112,8 +115,13 @@ export function definePanel({ page, root: rootSel, extras = [], start }) {
         if (!scope.alive) return inst;
         const src = doc.querySelector(rootSel);
         if (!src) throw new Error(`${page} has no ${rootSel}`);
-        const nodes = [src, ...extras.map((id) => doc.getElementById(id)).filter(Boolean)];
-        for (const n of nodes) { const c = document.importNode(n, true); el.append(c); added.push(c); }
+        const without = opts.without || [];
+        const nodes = [src, ...extras.map((id) => doc.getElementById(id)).filter((n) => n && !without.some((s) => n.matches(s)))];
+        for (const n of nodes) {
+          const c = document.importNode(n, true);
+          for (const s of without) for (const x of c.querySelectorAll(s)) x.remove();
+          el.append(c); added.push(c);
+        }
         return begin(added[0]);
       });
     }

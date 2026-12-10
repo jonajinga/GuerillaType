@@ -679,7 +679,7 @@ if (!B) {
     await pm.locator('[data-place="trading-post"]').click();
     await page.waitForTimeout(600);
     const stall = await page.evaluate(() => ({ url: location.pathname, said: document.getElementById("town-status").textContent }));
-    if (process.env.GT_ACCOUNTS === "1") chk(stall.url === "/you/trading-post/", "with accounts, Trading Post in Places opens the Trading Post", stall.url);
+    if (process.env.GT_ACCOUNTS === "1") chk(stall.url === "/town/trading-post/", "with accounts, Trading Post in Places enters the Trading Post's hall", stall.url);
     else chk(stall.url === "/town/" && stall.said === "Trading Post. Trading needs an account, which this site does not offer.", "without accounts, Trading Post in Places goes to the shuttered stall, and its sign is read", JSON.stringify(stall));
   }
 
@@ -776,6 +776,76 @@ if (!B) {
     const room = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, heads: [...document.querySelectorAll("#item-sheet [data-missions] h2")].filter((h) => h.offsetParent).map((h) => h.textContent.trim()), challenges: [...document.querySelectorAll("#item-sheet a[href='/challenges/']")].filter((a) => a.offsetParent).length }));
     chk(room.title === "Map room" && room.heads.length === 1 && /^This week.s campaign$/.test(room.heads[0]) && room.challenges === 1, "Enter opens the sheet on the week's campaign alone, with a link to the challenges", JSON.stringify(room));
     await page.keyboard.press("Escape");
+  }
+
+  console.log("\nV. the Cache (phase 5b)");
+  {
+    /* the green's door to the Cache enters it on the same page, and Back returns to the green at that door */
+    await page.goto(B + "/town/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    await page.evaluate(() => { window.__samePage = 1; });
+    await page.locator("#town-places-btn").click();
+    await page.locator('#town-places [data-place="cache"]').click();
+    await page.waitForFunction(() => document.documentElement.dataset.townPlace === "cache" && document.querySelector(".qworld[data-world-drawn]"), null, { timeout: 30000 }).catch(() => {});
+    const inside = await page.evaluate(() => ({ same: window.__samePage === 1, path: location.pathname, title: document.title, said: document.getElementById("town-status").textContent }));
+    chk(inside.same && inside.path === "/town/cache/" && /^The Cache \|/.test(inside.title) && inside.said === "The Cache: your gear, keyboards, and things for your quarters. Door to the green. Enter goes out.", "The Cache in Places enters it on the same page, with its address and title, and the polite region names it and the door", JSON.stringify(inside));
+    await page.goBack();
+    await page.waitForFunction(() => document.documentElement.dataset.townPlace === "green" && document.querySelector(".qworld[data-world-drawn]"), null, { timeout: 30000 }).catch(() => {});
+    const out = await page.evaluate(() => ({ same: window.__samePage === 1, path: location.pathname, said: document.getElementById("town-status").textContent }));
+    chk(out.same && out.path === "/town/" && /The Cache/.test(out.said), "Back returns to the green at the Cache's door, and says so", JSON.stringify(out));
+
+    await page.goto(B + "/town/cache/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    const stage = page.locator(".qworld");
+    chk(await stage.getAttribute("aria-label") === "The Cache" && await page.locator('[role="application"]').count() === 1, "the Cache's stage alone is an application, named The Cache");
+    await stage.focus();
+    await page.keyboard.press("l");
+    const look = (await page.locator("[data-town-pick] .more-menu__item").allTextContents()).map((x) => x.trim());
+    chk(look.length >= 4 && look[0] === "Door to the green, beside you" && ["Gear", "Keyboards", "Quarters"].every((n) => look.some((x) => x.startsWith(`${n}, to the `))), "L opens Look around: the door and the Cache's three parts, Gear, Keyboards, and Quarters, with the way to each", look.join(" | "));
+    await page.locator('[data-look="gear"]').click();
+    await page.waitForFunction(() => /^Gear\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    const gear = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^Gear\. (\d[\d,]* owned|Nothing yet)\. Enter opens it\.$/.test(gear), "walking up to a part says its name and how many things of yours it holds", gear);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#item-sheet[open] [data-cache]", { timeout: 15000 }).catch(() => {});
+    const sheet = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.id, dialogs: document.querySelectorAll("dialog[open]").length, sheets: document.querySelectorAll("#item-sheet").length, part: (document.querySelector('#item-sheet [data-part][aria-pressed="true"]') || {}).dataset?.part }));
+    chk(sheet.title === "Your cache" && sheet.focus === "item-sheet-title" && sheet.dialogs === 1 && sheet.sheets === 1 && sheet.part === "you", "Enter opens the one sheet on your cache at its part, the focus on its title, and no second sheet on the page", JSON.stringify(sheet));
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), stage: !!(document.activeElement && document.activeElement.classList.contains("qworld")) }));
+    chk(!closed.open && closed.stage, "Escape closes the sheet, and the focus returns to the stage", JSON.stringify(closed));
+    await page.keyboard.press("l");
+    await page.locator('[data-look="keyboards"]').click();
+    await page.waitForFunction(() => /^Keyboards\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#item-sheet[open] [data-cache]", { timeout: 15000 }).catch(() => {});
+    const kb = await page.evaluate(() => (document.querySelector('#item-sheet [data-part][aria-pressed="true"]') || {}).dataset?.part);
+    chk(kb === "keyboards", "the keyboard shelf opens the sheet at Keyboards", kb);
+    await page.keyboard.press("Escape");
+  }
+
+  console.log("\nW. the Trading Post (phase 5b)");
+  {
+    /* with accounts, a hall whose counter opens the Trading Post; without, the green at the shuttered stall, whose sign says why */
+    await page.goto(B + "/town/trading-post/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    await page.waitForFunction(() => document.documentElement.dataset.townReady === "1", null, { timeout: 30000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const at = await page.evaluate(() => ({ place: document.documentElement.dataset.townPlace, label: document.querySelector(".qworld").getAttribute("aria-label"), said: document.getElementById("town-status").textContent }));
+    if (process.env.GT_ACCOUNTS === "1") {
+      chk(at.place === "trading-post" && at.label === "Trading Post" && at.said === "Trading Post: the counter. Door to the green. Enter goes out.", "with accounts, /town/trading-post/ opens the hall, its stage named Trading Post, and the polite region names it and the door", JSON.stringify(at));
+      await page.locator(".qworld").focus();
+      await page.keyboard.press("l");
+      await page.locator('[data-look="counter"]').click();
+      await page.waitForFunction(() => /^Counter\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+      chk(await page.evaluate(() => document.getElementById("town-status").textContent) === "Counter. Enter opens the Trading Post.", "walking up to the counter says it opens the Trading Post");
+      await page.keyboard.press("Enter");
+      await page.waitForSelector("#item-sheet[open] [data-trading]", { timeout: 15000 }).catch(() => {});
+      const sh = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.id, signIn: !!document.querySelector("#item-sheet #account-signed-out:not([hidden]) a[href='/you/account/']") }));
+      chk(sh.title === "Trading Post" && sh.focus === "item-sheet-title" && sh.signIn, "Enter opens the one sheet on the Trading Post, the focus on its title; signed out, its one Sign in row", JSON.stringify(sh));
+      await page.keyboard.press("Escape");
+    } else {
+      chk(at.place === "green" && at.label === "The green" && at.said === "Trading Post. Trading needs an account, which this site does not offer.", "without accounts, /town/trading-post/ opens the green at the shuttered stall, and its sign is read", JSON.stringify(at));
+    }
   }
 
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));

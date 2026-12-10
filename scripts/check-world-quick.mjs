@@ -15,6 +15,9 @@
                   reached from the first door, so each thing the page stands there can be walked up to
      Central      (Guerilla Central) the mission board and the map room each have a spot that opens its sheet, and the
                   pennants' rail has a place for each of the seven days of the week's campaign
+     Cache        (the Cache) each part the Cache shows (You, Keyboards, Quarters) has a spot that opens it, and every mat of
+                  the storeroom floor lies on the floor, is blocked, and can be walked up to, as the Depot's showroom
+     Trading Post (the Trading Post) the counter has a spot that opens the Trading Post's sheet
      Names        no two spots, and no two named fixtures, share a name: Look around says each once
      Footprints   no fixture's picture reaches past the box of its footprint by more than MARGIN and a tenth of its height
                   (its cast shadow); a tree or a bush, drawn by the outsides' own code, by its canopy's reach
@@ -35,8 +38,8 @@ const REPORT = process.argv.includes("--report");
    its height); a tree's or a bush's canopy reaches out about half its height, and its shadow with it */
 const MARGIN = 0.25, CAST = 0.1, CANOPY = 0.62;
 /* the most paths a place may have, its ground and fixtures by day and lit: the green measured 4,258 on December 9, 2026, and the
-   Depot's hall 3,586 and Guerilla Central 1,384 on December 10, 2026, each and a fifth more */
-const PATHS = { green: 5100, depot: 4300, central: 1700 };
+   Depot's hall 3,586, Guerilla Central 1,384, the Cache 1,036 and the Trading Post 993 on December 10, 2026, each and a fifth more */
+const PATHS = { green: 5100, depot: 4300, central: 1700, cache: 1250, "trading-post": 1200 };
 /* a place's file, compressed (plans/world-town.md, section 2) */
 const FILE_KB = 200;
 /* the places a door may go to: the town's places, and the pages that stand for them until they are built */
@@ -107,6 +110,20 @@ for (const id of ids) {
   const dupFix = fixNames.filter(([n, v], i) => fixNames.findIndex(([m, u]) => m === n && (u === v || !u || !v)) !== i).map(([n]) => n);
   chk(!dupSpots.length && !dupFix.length, "names are unique within the place", [...dupSpots, ...dupFix].join(", ") || `${names.length} names`);
 
+  /* the mats a place stands the page's things on (the Depot's showroom, the Cache's storeroom floor): on the floor, blocked, and
+     each with a square in front of it reached from the first door */
+  const mats = (least, what) => {
+    const show = data.showroom || [], badShow = [];
+    for (const m of show) {
+      const [x0, y0, x1, y1] = m.mat;
+      if (x0 < 0 || y0 < 0 || x1 > W || y1 > D) { badShow.push(`${m.id} off the floor`); continue; }
+      const inside = [[x0 + 0.25, y0 + 0.25], [x1 - 0.25, y1 - 0.25]].some(([x, y]) => free(x, y));
+      if (inside) badShow.push(`${m.id} not blocked`);
+      if (!free(m.at[0], m.at[1]) || !reach({ at: m.at })) badShow.push(`${m.id} cannot be walked up to`);
+    }
+    chk(show.length >= least && !badShow.length, `${what} lies on the floor, is blocked, and has a square in front of it reached from the first door`, badShow.join(", ") || `${show.length} mats`);
+  };
+
   /* ---- the Supply Depot: every group sold has a stand, and every showroom mat can be walked up to ---- */
   if (id === "depot") {
     const { STANDS } = await import("../src/assets/js/engine/depot-stands.js");
@@ -124,15 +141,7 @@ for (const id of ids) {
     const standSpots = new Set(spots.filter((s) => s.action && s.action.stand).map((s) => s.action.stand));
     const noSpot = STANDS.filter((s) => !standSpots.has(s.id)).map((s) => s.id);
     chk(!lost.length && !noSpot.length && standSpots.has("all"), "every group the Depot sells has a stand with a spot, and the counter searches them all", [...lost, ...noSpot].join(", ") || `${STANDS.length} stands, ${soldSlots.size} gear slots and ${qNeeded.size} quarters shelves`);
-    const show = data.showroom || [], badShow = [];
-    for (const m of show) {
-      const [x0, y0, x1, y1] = m.mat;
-      if (x0 < 0 || y0 < 0 || x1 > W || y1 > D) { badShow.push(`${m.id} off the floor`); continue; }
-      const inside = [[x0 + 0.25, y0 + 0.25], [x1 - 0.25, y1 - 0.25]].some(([x, y]) => free(x, y));
-      if (inside) badShow.push(`${m.id} not blocked`);
-      if (!free(m.at[0], m.at[1]) || !reach({ at: m.at })) badShow.push(`${m.id} cannot be walked up to`);
-    }
-    chk(show.length >= 20 && !badShow.length, "every showroom mat lies on the floor, is blocked, and has a square in front of it reached from the first door", badShow.join(", ") || `${show.length} mats`);
+    mats(20, "every showroom mat");
   }
 
   /* ---- Guerilla Central: the mission board and the map room each have a spot that opens its sheet, and the rail holds a place
@@ -142,6 +151,19 @@ for (const id of ids) {
     chk(sheets.length === 2, "the mission board and the map room each have a spot that opens its sheet", sheets.join(", ") || "none");
     const pn = data.pennants || [], badPn = pn.filter((p, k) => p.day !== k || p.at[0] - p.w / 2 < 0 || p.at[0] + p.w / 2 > W || p.at[1] > 0.6 || p.at[2] - p.h / 2 < 0).map((p) => p.id);
     chk(pn.length === 7 && !badPn.length, "seven pennant places, one for each day of the week's campaign, on the north wall", badPn.join(", ") || `${pn.length} places`);
+  }
+
+  /* ---- the Cache: each part of /you/cache/ has a spot that opens it, and the storeroom's mats can be walked up to ---- */
+  if (id === "cache") {
+    const parts = ["you", "keyboards", "quarters"].filter((k) => spots.some((s) => s.action && s.action.panel === "cache" && s.action.part === k));
+    chk(parts.length === 3, "each part the Cache shows (You, Keyboards, Quarters) has a spot that opens it", parts.join(", ") || "none");
+    mats(6, "every mat of the storeroom floor");
+  }
+
+  /* ---- the Trading Post: the counter opens its sheet ---- */
+  if (id === "trading-post") {
+    const counter = spots.find((s) => s.action && s.action.panel === "trading");
+    chk(!!counter, "the counter has a spot that opens the Trading Post's sheet", counter ? counter.name : "none");
   }
 
   /* ---- footprints ---- */
