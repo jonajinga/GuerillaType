@@ -1,0 +1,84 @@
+/* Scratch only: three directions for the header and the phone's bar,
+   chosen by html[data-nav]. Never shipped. */
+.tab-bar__you{display:none}
+.header-search__label,.header-search__key{display:none}
+
+/* ================= A: lifted glass ================= */
+html[data-nav="a"] .site-header{
+  background:color-mix(in srgb, var(--bg-0) 74%, transparent);
+  -webkit-backdrop-filter:saturate(1.8) blur(20px);backdrop-filter:saturate(1.8) blur(20px);
+  border-bottom-color:var(--sep);
+}
+@media (min-width:768px){
+  html[data-nav="a"] .section-nav{margin-inline:auto}
+  html[data-nav="a"] .site-header__tools{margin-left:0;min-width:152px;justify-content:flex-end}
+  html[data-nav="a"] .section-nav__list{gap:0;border-radius:999px;background:color-mix(in srgb, var(--fg-0) 6%, transparent)}
+  html[data-nav="a"] .section-nav__button{padding:0 4px;border-radius:999px}
+  html[data-nav="a"] .section-nav__label{padding:8px 14px;border-radius:999px;transition:background var(--t-fast) var(--ease)}
+  html[data-nav="a"] .section-nav__button:hover .section-nav__label,
+  html[data-nav="a"] .section-nav__button[aria-expanded="true"] .section-nav__label{background:color-mix(in srgb, var(--fg-0) 8%, transparent)}
+  html[data-nav="a"] .section-nav__button[aria-current="true"] .section-nav__label{background:var(--bg-0);box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 1px var(--sep)}
+}
+@media (max-width:767.98px) and (min-height:500px){
+  html[data-nav="a"] .tab-bar{
+    left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));
+    bottom:calc(10px + env(safe-area-inset-bottom));padding:4px;
+    border:1px solid var(--sep);border-radius:32px;
+    background:color-mix(in srgb, var(--bg-0) 70%, transparent);
+    -webkit-backdrop-filter:saturate(1.8) blur(22px);backdrop-filter:saturate(1.8) blur(22px);
+    box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
+  }
+  html[data-nav="a"] .tab-bar__tab{min-width:0;min-height:54px;border-radius:28px;gap:1px}
+  html[data-nav="a"] .tab-bar__icon{height:26px;background:none!important}
+  html[data-nav="a"] .tab-bar__label{font-size:.75rem}
+  html[data-nav="a"] .tab-bar__tab[aria-current]{background:color-mix(in srgb, var(--fg-0) 10%, transparent)}
+  html[data-nav="a"] body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  html[data-nav="a"] .toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  html[data-nav="a"] .help-fab{bottom:calc(86px + env(safe-area-inset-bottom))!important}
+}
+
+/* ================= B: you in the bar ================= */
+html[data-nav="b"] .site-header{border-bottom-color:var(--sep)}
+@media (min-width:768px){
+  html[data-nav="b"] .section-nav__button[aria-current="true"]::after{content:"";position:absolute;left:.7rem;right:.7rem;bottom:-7px;height:2px;border-radius:2px 2px 0 0;background:var(--fg-0)}
+  html[data-nav="b"] .header-search{width:232px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:8px;height:36px;border-radius:10px;background:var(--bg-1);color:var(--fg-2);position:relative}
+  html[data-nav="b"] .header-search::before{content:"";position:absolute;inset:-4px 0}
+  html[data-nav="b"] .header-search:hover{background:var(--bg-2)}
+  html[data-nav="b"] .header-search .icon{width:16px;height:16px;flex:none}
+  html[data-nav="b"] .header-search__label{display:block;flex:1;text-align:left;font-size:.9375rem}
+  html[data-nav="b"] .header-search__key{font-style:normal;display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--bg-0);box-shadow:0 0 0 1px var(--sep);font-family:var(--font-sans);font-size:.8125rem;color:var(--fg-1)}
+}
+@media (max-width:767.98px) and (min-height:500px){
+  html[data-nav="b"] .header-search{display:inline-flex;margin-right:calc((20px - 44px) / 2)}
+  html[data-nav="b"] .header-pic{display:none}
+  html[data-nav="b"] .picture-menu .pm-search{display:none}
+  html[data-nav="b"] .tab-bar{grid-template-columns:repeat(5, minmax(0, 1fr));background:var(--bg-0);border-top-color:var(--sep)}
+  html[data-nav="b"] .tab-bar [data-tab="compete"]{display:none}
+  html[data-nav="b"] .tab-bar__you{display:flex}
+  html[data-nav="b"] .tab-bar__tab{position:relative;min-width:0}
+  html[data-nav="b"] .tab-bar__tab[aria-current] .tab-bar__icon{background:none}
+  html[data-nav="b"] .tab-bar__tab[aria-current]::before,
+  html[data-nav="b"] .tab-bar__you[aria-expanded="true"]::before{content:"";position:absolute;top:-1px;left:50%;width:36px;margin-left:-18px;height:3px;border-radius:0 0 3px 3px;background:var(--fg-0)}
+  html[data-nav="b"] .tab-bar__you .you-disc{width:26px;height:26px;box-shadow:0 0 0 1.5px var(--bg-0), 0 0 0 3px var(--sep)}
+  html[data-nav="b"] .tab-bar__you:is([aria-current],[aria-expanded="true"]) .you-disc{box-shadow:0 0 0 1.5px var(--bg-0), 0 0 0 3.5px var(--fg-0)}
+  html[data-nav="b"] .tab-bar__you .notice-dot{top:1px;right:10px}
+}
+
+/* ================= C: ink and words ================= */
+html[data-nav="c"] .site-header{border-bottom:2px solid var(--fg-0)}
+@media (min-width:768px){
+  html[data-nav="c"] .section-nav__list{gap:0}
+  html[data-nav="c"] .section-nav__button{padding:0 3px}
+  html[data-nav="c"] .section-nav__label{padding:7px 12px;border-radius:999px}
+  html[data-nav="c"] .section-nav__button:hover .section-nav__label,
+  html[data-nav="c"] .section-nav__button[aria-expanded="true"] .section-nav__label{background:var(--bg-2)}
+  html[data-nav="c"] .section-nav__button[aria-current="true"] .section-nav__label{background:var(--fg-0);color:var(--bg-0)}
+}
+@media (max-width:767.98px) and (min-height:500px){
+  html[data-nav="c"] .tab-bar{display:flex;justify-content:space-between;padding:0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));background:var(--fg-0);border-top:0}
+  html[data-nav="c"] .tab-bar__icon{display:none}
+  html[data-nav="c"] .tab-bar__tab{flex:1 1 auto;min-width:44px;min-height:52px;padding:0;color:color-mix(in srgb, var(--bg-0) 78%, var(--fg-0))}
+  html[data-nav="c"] .tab-bar__label{font-size:.875rem;font-weight:var(--fw-medium);padding:7px 9px;border-radius:999px;overflow-wrap:normal;white-space:nowrap}
+  html[data-nav="c"] .tab-bar__tab[aria-current] .tab-bar__label{background:var(--bg-0);color:var(--fg-0);font-weight:var(--fw-semibold)}
+  html[data-nav="c"] body{padding-bottom:calc(52px + env(safe-area-inset-bottom))}
+}

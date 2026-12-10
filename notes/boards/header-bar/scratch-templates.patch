@@ -1,0 +1,37 @@
+diff --git a/src/_includes/partials/nav/header.njk b/src/_includes/partials/nav/header.njk
+index a858a0e16..6cfb194a0 100644
+--- a/src/_includes/partials/nav/header.njk
++++ b/src/_includes/partials/nav/header.njk
+@@ -116,6 +116,7 @@
+             </div>
+           </div>
+ {%- endmacro -%}
++<script>try{var n=new URLSearchParams(location.search).get("nav")||sessionStorage.getItem("gt-nav");if(n){document.documentElement.dataset.nav=n;sessionStorage.setItem("gt-nav",n)}}catch(e){}</script>
+ <header class="site-header" id="site-header">
+   {#- data-test-page: as on the slot below, and here too, since the mark
+       and the name are drawn before the parser reaches the slot. -#}
+@@ -176,7 +177,7 @@
+           page, so Search stays the first thing in your picture's menu.
+           A press opens the site search (layouts/base.njk,
+           [data-search-open]), as "/" does. -#}
+-      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}</button>
++      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}<span class="header-search__label">Search</span><kbd class="header-search__key" aria-hidden="true">/</kbd></button>
+       <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
+               aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
+               {% if here == "you" %}aria-current="true"{% endif %}>
+diff --git a/src/_includes/partials/nav/tab-bar.njk b/src/_includes/partials/nav/tab-bar.njk
+index 078f0f695..8bd07eb35 100644
+--- a/src/_includes/partials/nav/tab-bar.njk
++++ b/src/_includes/partials/nav/tab-bar.njk
+@@ -36,4 +36,11 @@
+     <span class="tab-bar__label">{{ s.label }}</span>
+   </a>
+   {%- endfor %}
++  <button type="button" class="tab-bar__tab tab-bar__you" data-tab="you" aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-tab
++          {% if here == "you" %}aria-current="true"{% endif %}>
++    <span class="tab-bar__icon"><span class="you-icon">{% inlineSvg "circle-user" %}</span><span class="you-disc" data-you-nav aria-hidden="true"></span>
++      {%- if site.accounts.enabled %}<span class="notice-dot" data-notice-dot hidden></span>{% endif %}</span>
++    <span class="tab-bar__label">You</span>
++  </button>
+ </nav>
++<script>document.querySelector("[data-you-tab]").addEventListener("click",function(){document.getElementById("section-button-you").click()})</script>
