@@ -34,6 +34,9 @@
       worn it is gone; the family ribbons are kept in this browser, so a
       second visit loads no catalog; and the room the rack took is held
       before the first paint.
+   K. In a browser, You's head on a second visit (release 388): the
+      dressed picture and the rack paint in the first frame, with the
+      nameplate, and nothing shifts as the script draws them again.
 
    Usage: node scripts/check-ribbons.mjs
           BASE_URL=http://127.0.0.1:PORT node scripts/check-ribbons.mjs */
@@ -340,6 +343,9 @@ if (!B) {
     /* The room before the first paint: with the head's script held back,
        the room the rack took last time is there. */
     await p.route(/pages\/you-head\.js/, (r) => r.abort());
+    /* With the head kept whole (release 388, K below) the rack itself is
+       put back; the room is for a visit with no kept head. */
+    await p.evaluate(() => localStorage.removeItem("tt:you-head-kept"));
     await p.reload({ waitUntil: "load" });
     const room = await p.evaluate(() => { const r = document.querySelector("[data-you-rack-room]"); return { shown: !r.hidden, rows: r.dataset.rows, h: Math.round(r.getBoundingClientRect().height) }; });
     chk(room.shown && room.rows === "1" && room.h === 44, `${width} px: before the head is drawn, the rack's room is held`, JSON.stringify(room));
@@ -355,6 +361,84 @@ if (!B) {
     await p.waitForTimeout(500);
     const none = await p.evaluate(() => ({ rack: document.querySelector("[data-you-rack]").hidden, room: document.querySelector("[data-you-rack-room]").hidden, text: document.querySelector("[data-you-rack]").textContent, kept: localStorage.getItem("tt:you-rack") }));
     chk(none.rack && none.room && none.text === "" && none.kept === "0", `${width} px: with none worn, no rack and no room`, JSON.stringify(none));
+    chk(errors.length === 0, `${width} px: no error on You`, errors.join(" | "));
+    await ctx.close();
+  }
+
+  /* K. The head arrives whole (release 388; the owner, December 10,
+     2026: "The profile pic and ribbons load last here"). A profile with
+     a picture that wears gear, a background and a nameplate (with the
+     level on it, as no account is signed in here), and ribbons: on a second visit, with
+     the head kept from the first, the dressed picture and the rack
+     first paint in the same frame as the nameplate, the background and
+     the words, that frame is the first that shows the head, they stay through the
+     script's own drawing (never the undressed mark, never no rack), and
+     nothing in the head or under it shifts. */
+  console.log("\nK. in a browser: You's head paints whole on a second visit");
+  const WATCH = () => {
+    const seen = {}, gone = {};
+    let frame = 0;
+    const has = {
+      head: () => { const h = document.querySelector("[data-you-head]"); return !!h && !h.hidden && h.getBoundingClientRect().height > 0; },
+      words: () => { const n = document.querySelector("[data-you-handle]"); return !!n && n.textContent.trim().length > 0; },
+      plate: () => !!document.querySelector("[data-you-plate]:not([hidden]) svg"),
+      bg: () => !!document.querySelector("[data-you-bg]:not([hidden]) svg"),
+      picture: () => !!document.querySelector("[data-you-head]:not([hidden]) [data-you-disc] > svg[data-outfit]"),
+      rack: () => !!document.querySelector("[data-you-rack]:not([hidden]) svg"),
+    };
+    const tick = () => {
+      frame++;
+      for (const k in has) { const on = has[k](); if (on && !(k in seen)) seen[k] = frame; if (!on && k in seen) gone[k] = frame; }
+      if (frame < 240) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+    window.__head = { seen, gone, shifts: [] };
+    /* A shift in the head or under it; the site's header above is not the head's doing. */
+    const ours = (n) => { const h = document.querySelector("[data-you-head]"); return !!h && !!n && (h.contains(n) || !!(h.compareDocumentPosition(n) & 4)); };
+    try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { const src = e.sources.filter((x) => ours(x.node)); if (src.length) window.__head.shifts.push({ v: Math.round(e.value * 1e4) / 1e4, at: src.map((x) => x.node.nodeType === 1 ? x.node.className || x.node.nodeName : "").join(",") }); } }).observe({ type: "layout-shift", buffered: true }); } catch {}
+  };
+  for (const width of [390, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    await p.goto(B + "/menu/you/", { waitUntil: "networkidle" });
+    await p.evaluate(async (prof) => {
+      const m = await import("/assets/js/profiles.js");
+      m.updateActive((x) => {
+        const at = new Date().toISOString();
+        const items = ["nameplate-brass", "background-desk", "frame-laurel", "neck-tags"];
+        x.depot = { ...(x.depot || {}), bought: Object.fromEntries(items.map((i) => [i, { at, price: 1 }])) };
+        x.preferences = { ...(x.preferences || {}), picture: "m:head:grin:teal", outfit: items };
+        x.skill = { peak: 19, days: {}, tracks: { "qwerty|keyboard": { cur: { x: 1, w: 90, l: 19, p: [0, 0, 0, 0], at: 1 } } } };
+        return Object.assign(x, prof);
+      });
+    }, seed);
+    /* The first visit with all of it: drawn after load, and kept. */
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector("[data-you-disc] > svg[data-outfit]", { timeout: 15000 }).catch(() => {});
+    await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(900);
+    const kept = await p.evaluate(() => { try { const k = JSON.parse(localStorage.getItem("tt:you-head-kept") || "null"); return { ok: !!k && /data-outfit/.test(k.html) && /you-rack__grid/.test(k.html), size: k ? k.html.length : 0 }; } catch { return { ok: false }; } });
+    chk(kept.ok && kept.size < 400000, `${width} px: the head as drawn is kept for the next visit, under 400,000 characters`, JSON.stringify(kept));
+    await p.addInitScript(WATCH);
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForTimeout(1500);
+    const h = await p.evaluate(() => ({ ...window.__head, final: { picture: !!document.querySelector("[data-you-disc] > svg[data-outfit]"), patch: !!document.querySelector("[data-you-disc] > .disc__patch"), rack: document.querySelectorAll("[data-you-rack] svg").length, held: document.querySelector("[data-you-disc]").dataset.held || "" } }));
+    const f = h.seen;
+    chk(f.head >= 1 && f.plate === f.head && f.words === f.head && f.bg === f.head, `${width} px: the nameplate, the background and the words are in the first frame that shows the head`, JSON.stringify(f));
+    chk(f.picture === f.plate && f.rack === f.plate, `${width} px: the dressed picture and the rack first paint in the same frame as the nameplate`, JSON.stringify(f));
+    chk(Object.keys(h.gone).length === 0, `${width} px: none of them leaves while the script draws them again (no undressed picture, no empty rack)`, JSON.stringify(h.gone));
+    chk(h.shifts.length === 0, `${width} px: nothing in the head or under it shifts as they arrive`, JSON.stringify(h.shifts));
+    chk(h.final.picture && h.final.rack > 0 && /frame-laurel/.test(h.final.held), `${width} px: and the script's own drawing is in place after`, JSON.stringify(h.final));
+    /* Another profile's copy, or another build's, is not used. */
+    await p.evaluate(() => { const k = JSON.parse(localStorage.getItem("tt:you-head-kept")); k.v = "0"; localStorage.setItem("tt:you-head-kept", JSON.stringify(k)); });
+    await p.route(/pages\/you-head\.js/, (r) => r.abort());
+    await p.reload({ waitUntil: "load" });
+    const stale = await p.evaluate(() => ({ kept: document.querySelector("[data-you-head]").hasAttribute("data-kept"), pic: !!document.querySelector("[data-you-disc] > svg[data-outfit]") }));
+    chk(!stale.kept && !stale.pic, `${width} px: a copy kept by another build is not put back`, JSON.stringify(stale));
+    await p.unroute(/pages\/you-head\.js/);
     chk(errors.length === 0, `${width} px: no error on You`, errors.join(" | "));
     await ctx.close();
   }

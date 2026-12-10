@@ -345,3 +345,16 @@ Each follows the plan's reasoning; the owner may overrule any of them.
 10. **No zoom yet.** At the green's scales (44, 56 and 64 pixels a unit) every stand's sign reads on a phone and on a computer (screenshots of December 10, 2026), so near and far wait for a place that needs them.
 11. **The hall is indoors:** it takes the theme's own colors, not the outdoor hour's, and its lanterns light from dusk as the green's do.
 12. **Stands are drawn plainly:** a shelf or a table with a few small goods in the group's colors (hats, pots, cloths, flags, frames, boards, little houses), not the items' own pictures, which the sheet shows. The showroom holds the real baked things.
+
+## Decided while building Central
+
+Each follows the plan's reasoning; the owner may overrule any of them.
+
+1. **One room, not three.** The plan's table names a briefing room, a wall of ranks and a map room. Central is one headquarters of 24 by 16 units: the briefing room with the mission board, and the map room set off by a low wall with an opening. The wall of ranks waits for a phase that has something to show on it; a fixture with nothing to do would be a dead end.
+2. **Only the board and the map room have spots.** The benches, the flag, the cabinets, the radio desk, the duty desk, the globe and the map drawers are plain fixtures, as the Depot's crates and barrels are. Look around lists three rows: the door, the board and the map room.
+3. **The sheets are the Missions panel.** The board opens the site's one sheet on `panels/missions.js` as /you/missions/ shows it in each build. The map room opens the same panel showing only its campaign section, which holds the week's operation (from December 14, 2026) and the seven marks. Challenges have no panel, so the map room's sheet links to /challenges/ instead of building one.
+4. **Pennants are only for days done.** Seven hooks hang on the rail every day; a pennant hangs from a hook only when that day's mission is done. A missed day shows an empty hook, nothing taken down, and the rail is the week's, so it starts empty each Monday as the campaign does.
+5. **Central always opens at its door,** as the hall does, and is indoors: it takes the theme's colors, not the outdoor hour's.
+6. **The board's sentence names the tasks in full** ("Today: Finish five runs and finish a run at your usual speed or faster."), since the short names on the Missions page ("Usual speed, 1 run") do not read as a sentence.
+7. **Pennants and the board's words are read when Central is entered.** A run in another tab while Central is open updates the sheet (the panel repaints on every save) but not the rail until the place is entered again.
+
