@@ -9,6 +9,10 @@
                   door, goes to a place the town has, and one leads out of this place
      Spots        every spot has a name, a free square to stand on, and a way to it from the first door (world/path.js, the
                   search tap-to-walk uses)
+     Stock        (the Supply Depot) every group the Depot sells has a stand, so nothing sold is out of reach: each gear slot
+                  with an item for sale, the keyboards, and each shelf of quarters things; each stand opens its own stock
+     Showroom     (the Supply Depot) every mat lies on the floor and is blocked, and the square in front of it is free and
+                  reached from the first door, so each thing the page stands there can be walked up to
      Names        no two spots, and no two named fixtures, share a name: Look around says each once
      Footprints   no fixture's picture reaches past the box of its footprint by more than MARGIN and a tenth of its height
                   (its cast shadow); a tree or a bush, drawn by the outsides' own code, by its canopy's reach
@@ -28,8 +32,9 @@ const REPORT = process.argv.includes("--report");
 /* how far a fixture's picture may reach past its footprint's box: an outline and a soft edge, and its cast shadow (a tenth of
    its height); a tree's or a bush's canopy reaches out about half its height, and its shadow with it */
 const MARGIN = 0.25, CAST = 0.1, CANOPY = 0.62;
-/* the most paths a place may have, its ground and fixtures by day and lit: the green measured 4,258 on December 9, 2026, and a fifth more */
-const PATHS = { green: 5100 };
+/* the most paths a place may have, its ground and fixtures by day and lit: the green measured 4,258 on December 9, 2026, and the
+   Depot's hall 3,586 on December 10, 2026, each and a fifth more */
+const PATHS = { green: 5100, depot: 4300 };
 /* a place's file, compressed (plans/world-town.md, section 2) */
 const FILE_KB = 200;
 /* the places a door may go to: the town's places, and the pages that stand for them until they are built */
@@ -80,6 +85,7 @@ for (const id of ids) {
   const day = M.build({ night: false });
   const blocks = day.fixtures.flatMap((f) => (f.block || []).map(([a, b, c, d]) => [a, b, 0, c, d, 0.9]));
   if (M.LOT) blocks.push([M.LOT.x0, M.LOT.y0, 0, M.LOT.x1, M.LOT.y1, 0.9]);
+  for (const [a, b, c, d] of M.BLOCKS || []) blocks.push([a, b, 0, c, d, 0.9]);
   const now = G.gridOf({ step: 0, rooms: M.ROOMS, openings: [], blocks, tent: true });
   chk(JSON.stringify(now) === JSON.stringify(grid), "the baked grid is the grid the place's module makes now");
 
@@ -98,6 +104,34 @@ for (const id of ids) {
   const fixNames = data.walls.filter((w) => w.name).map((w) => [w.name.toLowerCase(), w.only || ""]);
   const dupFix = fixNames.filter(([n, v], i) => fixNames.findIndex(([m, u]) => m === n && (u === v || !u || !v)) !== i).map(([n]) => n);
   chk(!dupSpots.length && !dupFix.length, "names are unique within the place", [...dupSpots, ...dupFix].join(", ") || `${names.length} names`);
+
+  /* ---- the Supply Depot: every group sold has a stand, and every showroom mat can be walked up to ---- */
+  if (id === "depot") {
+    const { STANDS } = await import("../src/assets/js/engine/depot-stands.js");
+    const Dp = await import("../src/assets/js/engine/depot.js");
+    const Q = await import("../src/assets/js/engine/quarters.js");
+    const days = [0, 60, 120, 180, 240, 300].map((d) => new Date(2026, 0, 1 + d, 12));
+    const soldSlots = new Set(Dp.ITEMS.filter((it) => days.some((d) => Dp.forSale(it, d))).map((it) => it.slot));
+    const covered = new Set(STANDS.flatMap((s) => s.slots || (s.kb ? ["keyboard"] : [])));
+    const lost = [...soldSlots].filter((sl) => !covered.has(sl));
+    /* the quarters' shelves, by the places of things sold, and the kinds, styles and art frames */
+    const shelfOfPlace = { shelf: "q-furniture", library: "q-furniture", desk: "q-furniture", wall: "q-furniture", window: "q-furniture", floor: "q-furniture", light: "q-furniture", wallpaper: "q-walls", flooring: "q-walls", door: "q-outside", roof: "q-outside", yard: "q-outside", pet: "q-pets", home: "q-pets" };
+    const qNeeded = new Set([...Q.THINGS.filter((t) => !t.earn && t.grade !== "free").map((t) => shelfOfPlace[t.place] || `(no shelf for ${t.place})`), "q-kinds", "q-art"]);
+    const qCovered = new Set(STANDS.filter((s) => s.q).map((s) => s.q));
+    lost.push(...[...qNeeded].filter((q) => !qCovered.has(q)));
+    const standSpots = new Set(spots.filter((s) => s.action && s.action.stand).map((s) => s.action.stand));
+    const noSpot = STANDS.filter((s) => !standSpots.has(s.id)).map((s) => s.id);
+    chk(!lost.length && !noSpot.length && standSpots.has("all"), "every group the Depot sells has a stand with a spot, and the counter searches them all", [...lost, ...noSpot].join(", ") || `${STANDS.length} stands, ${soldSlots.size} gear slots and ${qNeeded.size} quarters shelves`);
+    const show = data.showroom || [], badShow = [];
+    for (const m of show) {
+      const [x0, y0, x1, y1] = m.mat;
+      if (x0 < 0 || y0 < 0 || x1 > W || y1 > D) { badShow.push(`${m.id} off the floor`); continue; }
+      const inside = [[x0 + 0.25, y0 + 0.25], [x1 - 0.25, y1 - 0.25]].some(([x, y]) => free(x, y));
+      if (inside) badShow.push(`${m.id} not blocked`);
+      if (!free(m.at[0], m.at[1]) || !reach({ at: m.at })) badShow.push(`${m.id} cannot be walked up to`);
+    }
+    chk(show.length >= 20 && !badShow.length, "every showroom mat lies on the floor, is blocked, and has a square in front of it reached from the first door", badShow.join(", ") || `${show.length} mats`);
+  }
 
   /* ---- footprints ---- */
   const S = 32, origin = { W, D, ox: 0, oy: 0 };

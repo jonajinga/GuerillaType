@@ -45,7 +45,7 @@ const FORCE = process.argv.includes("--force");
 const CACHE = join(ROOT, ".cache", "world-bake");
 
 /* ---- the sources the output depends on, hashed ---- */
-const SOURCES = ["art/avatars/body.mjs", "art/avatars/body-iso.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/places", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "lib/og"];
+const SOURCES = ["art/avatars/body.mjs", "art/avatars/body-iso.mjs", "src/assets/js/quarters", "src/assets/js/world/grid.js", "src/assets/js/world/places", "src/assets/js/world/layout.js", "scripts/world-bake.mjs", "scripts/lib/world-walk.mjs", "scripts/lib/world-node.mjs", "scripts/lib/world-defaults.mjs", "src/assets/js/engine/quarters.js", "src/assets/js/engine/quarters-catalog.js", "src/assets/js/engine/depot-stands.js", "lib/og"];
 function filesOf(p) {
   const abs = join(ROOT, p);
   if (!existsSync(abs)) return [];
@@ -329,7 +329,7 @@ export async function bake(dir) {
 }
 
 /* ---- the places of the town (plans/world-town.md, section 6): each one file, one view ---- */
-export const PLACE_IDS = ["green"];
+export const PLACE_IDS = ["green", "depot"];
 /* An SVG drawing's paths (the outsides' trees and bushes, outside/nature.js) as the painter's drawn paths, kind "p". Each
    path's d starts with one absolute move and goes on in relative steps (nature.js pb and ellD), so a translate moves the
    first point alone. */
@@ -401,11 +401,13 @@ async function bakePlaces(dir, { W, G, S }) {
     /* the grid: one room for the green, its squares under each fixture's own blocks, and the lot, blocked */
     const blocks = day.fixtures.flatMap((f) => (f.block || []).map(([a, b, c, d]) => [a, b, 0, c, d, 0.9]));
     if (M.LOT) blocks.push([M.LOT.x0, M.LOT.y0, 0, M.LOT.x1, M.LOT.y1, 0.9]);
+    /* what the place blocks with no fixture drawn there (the Depot's showroom mats, which hold the page's things) */
+    for (const [a, b, c, d] of M.BLOCKS || []) blocks.push([a, b, 0, c, d, 0.9]);
     const grid = G.gridOf({ step: 0, rooms: M.ROOMS, openings: [], blocks, tent: true });
     const sq = (x, y) => G.squareAt(grid, x, y);
     const spots = M.SPOTS.map((s) => ({ ...s, square: (({ room, i, j }) => [room, i, j])(sq(s.at[0], s.at[1]) || { room: null, i: -1, j: -1 }) }));
     const pad = 0.5 * S, frame = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((v) => Math.round(v * 100) / 100);
-    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.LOT || null, patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
+    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.LOT || null, ...(M.SHOWROOM ? { showroom: M.SHOWROOM } : {}), patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
     writeFileSync(join(dir, "places", `${id}.txt`), JSON.stringify(data));
     out[id] = { paths, fixtures: walls.length };
   }
