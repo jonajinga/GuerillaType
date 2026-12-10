@@ -1402,7 +1402,7 @@ if (B && built) {
       for (let i = 0; i < 2; i++) { await p.keyboard.press("Tab"); order.push(await active(p)); }
       chk(JSON.stringify(order) === JSON.stringify(["out", "more"]), `${where}: Tab runs from the room to Step outside and More`, order.join());
       chk(await p.locator("[data-quarters-spots-toggle]").isHidden(), `${where}: Hide spots is not shown inside, where there are no spots`);
-      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
+      await p.keyboard.press("Shift+Tab"); await p.keyboard.press("Shift+Tab");
       chk((await active(p)) === "room-canvas", `${where}: and Shift+Tab goes back to the room`, await active(p));
       /* the arrow keys walk, and the room says where the gorilla is */
       let heard = "";
