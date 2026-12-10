@@ -167,3 +167,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - global.css limit raised to 46 KB (theme-grid H); session_019d7yQztgTffvv8YubphTJ7 is moving results-card.css into the typing pages' bundles on task/results-css-split and will lower it back.
 - Quarters session takes 372 (quarters fill the window); menu session's section pages are 373 and up (decisions: Play merges into Games, a way back on every page, Continue row on the Library, no You sidebar).
 - After a container restart, background watchers are lost; re-run waitdeploy.sh.
+
+## December 10, 02:30 UTC
+
+- 372 (section pages, part one) and 373 (three gate fixes) live at c7fac0ae4.
+- 374 (Quarters fill the window, order 402): Quarters session cleared to ship; it asks before pushing.
+- 375 (order 403): task/menu-overhaul tip beedeb6a6 (menu part two, Library Continue row, library-shelves and page-meta gate fixes), plus task/skyline-totals b85dab28 (skyline-guard gate stand-in for /totals/run; no What's new). Menu session merging main and checking families (may be a fault on main), item-pages on a full build.
+- 376 (order 404, number set at ship): medals, miniatures and Dress, built by the ribbons session on task/medals.
