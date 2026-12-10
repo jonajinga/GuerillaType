@@ -1,6 +1,6 @@
 # Duels and live races
 
-Written December 10, 2026, from a survey of main at release 394. Nothing here is built. The owner asked for two things, in this order of urgency: make the duels the site has today better, more used and easier to find (Part A), and plan the live races decided in principle on November 24, 2026 (Part B). Part A ships first. The board for this plan is a private page; the coordinating session holds its link.
+Written December 10, 2026, from a survey of main at release 394. The owner approved it the same day (the answers are at the end); building starts with D1. The owner asked for two things, in this order of urgency: make the duels the site has today better, more used and easier to find (Part A), and plan the live races decided in principle on November 24, 2026 (Part B). Part A ships first. The board for this plan is a private page; the coordinating session holds its link.
 
 Release labels here (D1 to D10, L1 to L9) are working names. Each takes the next free number when it is built.
 
@@ -512,9 +512,11 @@ Each inside the accounts build's condition, and each pinned by the privacy page'
 - Signed in only, since an open race has no invite link. Results count toward the record's Daily duels row or a row of their own; that is the owner's to choose then.
 - To settle before building: whether open races have a board of their own, and the day's limit.
 
-## The owner's open questions
+## The owner's questions, answered
 
-Each with my recommendation and its reason.
+**The owner answered all eighteen on December 10, 2026: yes to every recommendation below, and build it all.** Each recommendation is therefore the decision. In short: D1 to D4 first, then D5 and D6; Duel in the results card's quiet row; Send to a friend folded into Duel; rematch between people who dueled, with a switch that starts on; Pass it on; a run's words as numbers; the record seen by the two only; the duel of the day, daily, with no streak; duel for recorded and race for live; the live clock starts with the first key; guests may send phrases and race again; watching open by default; the free plan, with the dashboard read before the live duel ships; the full release run before D1, D3 and the live duel; replays for 30 days; a guest's log kept with the race; others' codenames on a result card by default; a race as a video after replays.
+
+Each question as it was asked, with the recommendation and its reason.
 
 1. **Order of Part A.** D1 to D4 first, then D5 and D6, as ranked? **Recommend yes.** D1 to D4 each remove one of the four reasons a duel stops today, in the order a person meets them: finding it, hearing back, arriving, and going on.
 2. **Where Duel sits on the results card.** In the quiet row beside Repeat, or as a third large button beside Next test and Share? **Recommend the quiet row.** The card's two large buttons are the two things everyone wants, and the calm ceiling for the card rises by one control either way.
