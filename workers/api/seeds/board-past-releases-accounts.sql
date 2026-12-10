@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 194 new posts, one feature each, oldest first.
+-- 196 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1201,3 +1201,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-383' AND title = 'A whole cursor, and a home page that loads once' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A quicker chat with the founder', 'Your messages to me show the moment you send them, and the conversation reads more cleanly. If I step away during a conversation, your messages wait in it, and I answer when I am back. Signed in, when I reply while your box is closed, a notice comes to your Field Post and, with notifications on, to your devices at once.', 'live', '["help"]', NULL, NULL, 'release-385', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-385' AND title = 'A quicker chat with the founder');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-385' AND title = 'A quicker chat with the founder' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Plain names', 'Pages have plain names that say what they are for. The Assembly is now Ideas and problems, the Dead Drop is Contact, The Wire is What''s new, the Battle Plans are the Roadmap, and the Field Manual is the Guide. Under You, Dispatches is now Messages, the Pay book is Coin history, and the Service book is Service points. The Field Post is now your Inbox, and its dispatches are notices. Strength in Numbers is now Everyone''s totals.', 'live', '["help","profiles"]', NULL, NULL, 'release-394', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-394' AND title = 'Plain names');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-394' AND title = 'Plain names' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
