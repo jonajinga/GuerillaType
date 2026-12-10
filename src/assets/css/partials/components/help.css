@@ -84,4 +84,5 @@ body[data-running] .help-fab{visibility:hidden}
 .help-chat__ended{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-2)}
 .help-chat__away[hidden],.help-chat__ended[hidden],.help-chat__delete[hidden],.help-chat__waiting[hidden],.help-panel__form[hidden]{display:none}
 .help-chat__end{margin:0;color:var(--fg-0)}
-.help-chat__delete{align-self:center;color:var(--fg-2)}
+.help-chat__delete{align-self:center;min-height:44px;padding:0 var(--space-2);border:0;background:none;color:var(--fg-2);font:inherit;font-size:var(--fs-200);text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+.help-chat__delete:hover,.help-chat__delete:focus-visible{color:var(--fg-0)}

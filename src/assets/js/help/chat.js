@@ -43,8 +43,11 @@ const setConv = (id) => { try { id ? sessionStorage.setItem(CONV, id) : sessionS
 function say(text) { announce.textContent = ""; if (text) setTimeout(() => { announce.textContent = text; }, 30); }
 
 /* The founder's name, picture and mark, with the dot while here. */
+let headStamp = 0;
 async function paintHead() {
-  head.replaceChildren();
+  /* Built aside, then put in at once: two paints at nearly the same
+     moment drew the name twice (December 10, 2026). */
+  const stamp = ++headStamp;
   const disc = el("span", "disc help-founder__disc");
   disc.setAttribute("aria-hidden", "true");
   if (founder) {
@@ -68,7 +71,8 @@ async function paintHead() {
   mark.setAttribute("aria-label", "Founder");
   mark.setAttribute("data-tip", "Founder");
   const where = el("span", "visually-hidden", founder ? ", online" : ", away");
-  head.append(wrap, name, mark, where);
+  if (stamp !== headStamp) return;
+  head.replaceChildren(wrap, name, mark, where);
 }
 
 const timeOf = (at) => { try { return new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }); } catch { return ""; } };
@@ -281,7 +285,7 @@ function build(panel) {
   away.append(hand, note);
 
   endedBox = el("div", "help-chat__ended");
-  del = el("button", "btn btn--quiet btn--small help-chat__delete", "Delete this conversation");
+  del = el("button", "help-chat__delete", "Delete this conversation");
   del.type = "button";
   del.addEventListener("click", removeConversation);
 
