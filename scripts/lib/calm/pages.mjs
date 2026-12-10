@@ -391,17 +391,20 @@ const quartersMore = { press: "#quarters-more", opens: "#quarters-more-menu:not(
 /* Your picture at the top right of the header, at every width (release
    200): its menu, and the Settings window in it. */
 const pictureMenu = { press: "#section-button-you", opens: "#picture-menu[open]" };
+/* On a phone held upright the header has no picture: You, in the bar,
+   opens the same menu (release 398). */
+const youTab = { press: "#you-tab", opens: "#picture-menu[open]" };
 const settingsWindow = { press: "#pm-settings-open", opens: "#pm-settings[open]" };
 
 export const STATES = [
   /* Your picture's menu (release 200), which took the phone menu's place
      and You's panel's. */
   { slug: "open-picture-menu", name: "your picture's menu", url: "/privacy/", builds: BOTH, scope: "#picture-menu",
-    at: { 390: { depth: 1, steps: [pictureMenu] }, 1440: { depth: 1, steps: [pictureMenu] } } },
+    at: { 390: { depth: 1, steps: [youTab] }, 1440: { depth: 1, steps: [pictureMenu] } } },
   { slug: "open-settings-window", name: "the Settings window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-settings",
-    at: { 390: { depth: 2, steps: [pictureMenu, settingsWindow] }, 1440: { depth: 2, steps: [pictureMenu, settingsWindow] } } },
+    at: { 390: { depth: 2, steps: [youTab, settingsWindow] }, 1440: { depth: 2, steps: [pictureMenu, settingsWindow] } } },
   { slug: "open-sound-window", name: "the Sound window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-sound",
-    at: { 390: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] }, 1440: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] } } },
+    at: { 390: { depth: 2, steps: [youTab, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] }, 1440: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] } } },
   /* Search: "/" and Ctrl K open it at once (release 371; from release
      200 "/" went by way of your picture's menu). */
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
@@ -465,7 +468,7 @@ export const STATES = [
       /* Since release 200: your picture, Settings, then All settings at
          the window's foot, which closes the window and the menu as
          Settings opens over the page: one level down. */
-      390: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
+      390: { depth: 1, steps: [youTab, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
       1440: { depth: 1, steps: [pictureMenu, settingsWindow, { press: "#pm-settings [data-pm-all]", opens: "#gt-panel[open][data-panel='settings'][data-ready]", closes: 2 }] },
     } },
   /* A book's details (plans/quiet.md, section 7, answer 1): the cover
