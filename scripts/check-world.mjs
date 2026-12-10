@@ -373,20 +373,33 @@ async function open(ctx, url, slow = true) {
   await page.waitForFunction(() => window.__world && window.__world.ready, null, { timeout: 30000 });
   return page;
 }
+/* A time to first paint is the middle of three openings of the page: one opening slowed by other work on the machine (another
+   session's build, say) is set aside, and the limits stay what a visitor is promised. Six runs on a quiet machine on December 10,
+   2026 measured first paint 190 to 380 ms and a full draw 345 to 580 ms; single openings beside other work reached 640 and 830. The
+   last page opened is kept for the checks that follow. */
+async function steady(ctx, url) {
+  const ts = [];
+  let page;
+  for (let i = 0; i < 3; i++) {
+    if (page) await page.close();
+    page = await open(ctx, url);
+    ts.push(await page.evaluate(() => window.__world.t));
+  }
+  const mid = [...ts].sort((a, b) => a.built - b.built)[1];
+  return { page, t: mid, all: ts.map((x) => r1(x.built)).join(", ") };
+}
 const sums = {};
 try {
   for (const [vw, vh] of [[1280, 800], [390, 844]]) {
     console.log(`\nThe world at ${vw} px, the CPU slowed ${SLOW} times`);
     const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: 1, serviceWorkers: "block" });
     /* every thing at once */
-    let page = await open(ctx, "/world-gate/?lazy=0");
-    let t = await page.evaluate(() => window.__world.t);
-    chk(t.firstThings === COUNT && t.built <= LIMIT.full, `first full draw of ${COUNT} things at most ${LIMIT.full} ms`, `${r1(t.built)} ms (files in ${r1(t.fetched)} ms, S ${t.S}, ${t.walls} front walls)`);
+    let { page, t, all } = await steady(ctx, "/world-gate/?lazy=0");
+    chk(t.firstThings === COUNT && t.built <= LIMIT.full, `first full draw of ${COUNT} things at most ${LIMIT.full} ms (the middle of three)`, `${r1(t.built)} ms of ${all} (files in ${r1(t.fetched)} ms, S ${t.S}, ${t.walls} front walls)`);
     await page.close();
     /* the walker's room first */
-    page = await open(ctx, "/world-gate/");
-    t = await page.evaluate(() => window.__world.t);
-    chk(t.firstThings < t.things && t.built <= LIMIT.first, `lazy first paint: the walker's room first, at most ${LIMIT.first} ms`, `${r1(t.built)} ms with ${t.firstThings} of ${t.things} things`);
+    ({ page, t, all } = await steady(ctx, "/world-gate/"));
+    chk(t.firstThings < t.things && t.built <= LIMIT.first, `lazy first paint: the walker's room first, at most ${LIMIT.first} ms (the middle of three)`, `${r1(t.built)} ms of ${all} with ${t.firstThings} of ${t.things} things`);
     await page.waitForFunction(() => window.__world.done, null, { timeout: 30000 });
     t = await page.evaluate(() => window.__world.t);
     chk(t.allDrawn > t.built, "the rest are painted after, while the page is idle", `every thing by ${r1(t.allDrawn)} ms`);
@@ -470,9 +483,8 @@ try {
   for (const [vw, vh, dsf, firstMax] of SIZES) {
     console.log(`\nA window of ${vw} by ${vh} at device scale ${dsf}, the CPU slowed ${SLOW} times`);
     const ctx = await browser.newContext({ viewport: { width: vw, height: vh }, deviceScaleFactor: dsf, serviceWorkers: "block" });
-    const page = await open(ctx, "/world-gate/?cover=1");
-    const t = await page.evaluate(() => window.__world.t);
-    chk(t.firstThings < t.things && t.built <= firstMax, `${vw}x${vh}: first paint at most ${firstMax} ms`, `${r1(t.built)} ms with ${t.firstThings} of ${t.things} things (files in ${r1(t.fetched)} ms, S ${t.S})`);
+    const { page, t, all } = await steady(ctx, "/world-gate/?cover=1");
+    chk(t.firstThings < t.things && t.built <= firstMax, `${vw}x${vh}: first paint at most ${firstMax} ms (the middle of three)`, `${r1(t.built)} ms of ${all} with ${t.firstThings} of ${t.things} things (files in ${r1(t.fetched)} ms, S ${t.S})`);
     await page.waitForFunction(() => window.__world.done, null, { timeout: 60000 });
     /* three seconds of walking */
     const walk = await page.evaluate(() => window.__world.walk(3000));
