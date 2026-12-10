@@ -126,16 +126,16 @@ console.log("\nC. your picture's closed menu is out of the Tab order");
   let inPanel = 0;
   for (let i = 0; i < 40; i++) { await p.keyboard.press("Tab"); const a = await active(p); if (a && a.inPanel) inPanel++; }
   chk(inPanel === 0, "forty Tabs from the top never land inside it", `${inPanel} did`);
-  await p.focus("#section-button-you");
+  await p.focus("#you-tab");
   await p.keyboard.press("Enter");
   await until(p, () => document.getElementById("picture-menu").open);
   const opened = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, modal: document.getElementById("picture-menu").matches(":modal") }));
   chk(opened.open && opened.modal, "open, it is a modal dialog", JSON.stringify(opened));
   chk(opened.focus === "picture-menu", "and focus starts on the dialog itself, so no field raises the keyboard", opened.focus);
   await p.keyboard.press("Escape");
-  await until(p, () => !document.getElementById("picture-menu").open && document.activeElement.id === "section-button-you");
-  const closed = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, back: document.activeElement.id === "section-button-you" }));
-  chk(!closed.open && closed.back, "Escape closes it and focus is back on your picture", JSON.stringify(closed));
+  await until(p, () => !document.getElementById("picture-menu").open && document.activeElement.id === "you-tab");
+  const closed = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, back: document.activeElement.id === "you-tab" }));
+  chk(!closed.open && closed.back, "Escape closes it and focus is back on the You tab (release 389: on a phone in portrait the bar's You tab opens the menu)", JSON.stringify(closed));
   await ctx.close();
 }
 

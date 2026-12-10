@@ -239,7 +239,11 @@
    reach, and Search is the first thing in that menu. */
 @media (max-width:767.98px) and (min-height:500px){
   .header-pic{display:none}
-  body[data-running] .header-pic,body.has-vkbd .header-pic{display:inline-flex}
+  /* It stands exactly where Search stood: first of the tools, with
+     Search's margins and none of its own hang, so nothing in the
+     header moves when a run begins or ends. */
+  body[data-running] .site-header .site-header__tools .header-pic.header-pic,
+  body.has-vkbd .site-header .site-header__tools .header-pic.header-pic{display:inline-flex;order:-1;margin-right:0}
   body[data-running] .header-search,body.has-vkbd .header-search{display:none}
   body[data-running] .picture-menu .pm-search,body.has-vkbd .picture-menu .pm-search{display:flex}
 }

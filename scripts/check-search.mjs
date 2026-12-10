@@ -480,7 +480,11 @@ console.log("\nE. every kind of result, each opening its own page");
     const rows = await p.$$eval("#site-search [role=option]", (els) => els.map((a) => ({ href: a.getAttribute("href"), sub: a.querySelector(".site-search__sub")?.textContent || "" })));
     games.push((rows.find((r) => r.href === url) || { href: url, sub: "missing" }));
   }
-  chk(games.every((g) => g.sub === "Play"), "E. the games page and the games the menus name say Play, the section they are in", JSON.stringify(games));
+  /* Without accounts the games are Play's; with them Compete holds the
+     games as its last group and there is no Play (release 386), which
+     the page says by having a Compete section in its header. */
+  const SECTION = await p.evaluate(() => (document.querySelector('.section-nav__item[data-section="play"]') ? "Play" : "Compete"));
+  chk(games.every((g) => g.sub === SECTION), `E. the games page and the games the menus name say ${SECTION}, the section they are in`, JSON.stringify(games));
   /* Release 185 (art/more-modes/plan.md, decision 16): search finds
      each mode the Practice menu names by its name, opening it in the
      typing test, under Practice. */
