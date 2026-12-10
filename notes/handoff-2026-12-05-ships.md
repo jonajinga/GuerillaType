@@ -236,3 +236,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 383 is live (c87e5afae): a whole cursor at the first letter (.tt-text clips only top and bottom); a page in view is never reloaded by a new worker (pwa.js waits until hidden); Ask the guide on a phone's typing page when the bar fits (html[data-guide-room]). The upgrade gate could not run: neither this container nor the cloud sessions reach the live site.
 - 384, the Supply Depot's hall, pushed by the Quarters session (5a4ad2cb0), deploying.
 - Next: the menu work at 385, once the owner answers the Compete board's questions.
+
+### 13:50 UTC, December 10
+
+- 384 is live (5a4ad2cb0, the Supply Depot's hall).
+- The owner approved the Compete and menus board ("I accept all recommendations, execute"). The menu session builds 385 (Compete in Play's place, games last, no large Games card), 386 (header and bar, B's arrangement with A's look), 387 (menu contents with quick choices); then Ranked runs, Leaderboards and the other boards.
+- Quarters' phase 5a (Guerilla Central and Missions) holds 388 for now.
+- 389: the You page's picture and ribbon rack paint last (owner's screenshot); session_019d7yQzMz1LZnc9Mc4Nraaf is drawing them from a kept copy before first paint.
+- Open: the 383 cursor fix uses mask-clip:no-clip; Safari's support is unverified, so the owner should look at the first letter's cursor on the iPhone.
