@@ -23,6 +23,11 @@ describe("the ribbons part of a summary", () => {
     expect(cleanSummary(base("speed")).rib).toBeUndefined();
   });
 
+  it("keeps the medals held and Dress, only with a medal among the ribbons held", () => {
+    expect(cleanSummary(base({ o: "mine", w: [["speed", 4]], h: ["speed", "games"], m: ["speed", "accuracy", "y2026"], d: true })).rib).toEqual({ o: "mine", w: [["speed", 4]], h: ["speed", "games"], m: ["speed"], d: true });
+    expect(cleanSummary(base({ o: "mine", w: [["speed", 4]], h: ["speed"], m: [], d: true })).rib).toEqual({ o: "mine", w: [["speed", 4]], h: ["speed"] });
+  });
+
   it("reads an unknown order as the site's", () => {
     expect(cleanSummary(base({ o: "loudest", w: [["speed", 1]], h: ["speed"] })).rib?.o).toBe("site");
   });

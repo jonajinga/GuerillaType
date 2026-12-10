@@ -537,7 +537,8 @@ async function paintRibbons(rib) {
   const [{ cleanPublicRibbons, ribbonOf, WEAR_MAX }, { rackHtml }] = await Promise.all([import("../engine/ribbons.js"), import("../honors/ribbon-art.js")]);
   const r = cleanPublicRibbons(rib);
   if (!r || !r.w.length) return;
-  let list = r.w.map(([id, n]) => ({ ...ribbonOf(id), devices: n }));
+  const medals = new Set(r.m || []);
+  let list = r.w.map(([id, n]) => ({ ...ribbonOf(id), devices: n, medal: medals.has(id) }));
   if (r.o === "rarest") {
     const rare = await import("../net/api.js").then((m) => m.getRibbonRarity()).catch(() => null);
     import("../honors/rack-cache.js").then((m) => m.writeRarity(rare)).catch(() => {});
@@ -546,7 +547,11 @@ async function paintRibbons(rib) {
     list = list.map((x, i) => ({ x, i })).sort((a, b) => n(a.x.id) - n(b.x.id) || a.i - b.i).map(({ x }) => x);
   }
   const box = $("u-ribbons");
-  box.innerHTML = rackHtml(list.slice(0, WEAR_MAX), { wear: true });
+  /* Dress (the board, section 3a): the miniatures of the medals among
+     the ribbons worn, in their order, in place of the ribbons. */
+  const worn = list.slice(0, WEAR_MAX);
+  const minis = r.d ? worn.filter((x) => x.medal) : [];
+  box.innerHTML = minis.length ? (await import("../honors/medal-art.js")).dressHtml(minis) : rackHtml(worn, { wear: true });
   box.hidden = false;
 }
 

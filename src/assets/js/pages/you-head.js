@@ -109,7 +109,7 @@ function paintRack(head, p) {
   }
   import("../honors/you-rack.js").then(async (m) => {
     const worn = await m.wornOf(p, { accounts: ACCOUNTS });
-    if (key === rackKey) m.drawRack(box, worn);
+    if (key === rackKey) m.drawRack(box, worn, { dress: m.dressOf(p) });
   }).catch(() => {});
 }
 

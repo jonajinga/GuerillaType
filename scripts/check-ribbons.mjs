@@ -18,6 +18,9 @@
       hidden, the devices drawn, a campaign's year, no color emoji.
    F. A run's gains, for the results card (ribbonGains).
    G. The family list has no imports, so the account service can read it.
+   I. Medals and Dress: the medal at 90 percent, none on a campaign, a
+      run's medal, Dress chosen and kept, the public part, eleven shapes
+      in two sizes, no gorilla.
    H. In a browser (needs BASE_URL and a built _site), at 390 and 1440 px:
       a newcomer's Achievements page has no ribbons; a profile with
       achievements shows the rack, its count, the ribbon in each family
@@ -171,6 +174,40 @@ console.log("\nG. the family list stands alone");
   chk(eng.split("\n").filter((l) => /^import/.test(l)).every((l) => /achievement-family-list\.js/.test(l)), "engine/ribbons.js imports the family list and nothing else");
 }
 
+console.log("\nI. medals and Dress (the second release of the board)");
+{
+  const MA = await mod("src/assets/js/honors/medal-art.js");
+  const famIds = R.RIBBONS.map((r) => r.id);
+  const endu = ofFamily("endurance").filter((a) => !a.secret).map((a) => a.id);
+  const nearly = Math.ceil(endu.length * 0.9) - 1;
+  const below = R.familyRibbons(catalog, endu.slice(0, nearly)).find((r) => r.id === "endurance");
+  const at = R.familyRibbons(catalog, endu.slice(0, nearly + 1)).find((r) => r.id === "endurance");
+  chk(!below.medal && at.medal && at.devices === 4, `the medal comes at 90 percent (${nearly + 1} of ${endu.length} Endurance), not a step before`, JSON.stringify([below.share, at.share]));
+  chk(R.campaignRibbons([{ year: 2026, months: 12 }], 2026).every((r) => !r.medal), "a campaign carries no medal");
+  const gain = R.ribbonGains(catalog, endu.slice(0, nearly + 1), [endu[nearly]]);
+  chk(gain.length === 1 && gain[0].kind === "medal" && gain[0].id === "endurance", "the run that reaches 90 percent gains the medal, which says more than its device", JSON.stringify(gain));
+  chk(R.cleanHonors({ dress: true }).dress === true && R.cleanHonors({ dress: "yes" }).dress === false && R.cleanHonors(null).dress === false, "Dress is chosen, never assumed");
+  chk(R.setDress(R.setWorn(null, "games", false), true).off.join() === "games" && R.setDress(null, true).dress, "choosing Dress keeps what is worn");
+  const worn = [{ id: "speed", medal: true }, { id: "y2026", year: 2026, medal: true }, { id: "games", medal: false }, { id: "endurance", medal: true }];
+  chk(R.medalsWorn(worn).map((r) => r.id).join() === "speed,endurance", "Dress wears the medals among the ribbons worn, in their order");
+  const pub = R.cleanPublicRibbons({ o: "mine", w: [["speed", 4]], h: ["speed", "games"], m: ["speed", "games", "y2026", "accuracy"], d: true });
+  chk(pub.m.join() === "speed,games" && pub.d === true, "the public part keeps the medals held and Dress", JSON.stringify(pub));
+  chk(!("m" in R.cleanPublicRibbons({ o: "mine", w: [], h: ["speed"], m: [], d: true })) && !("d" in R.cleanPublicRibbons({ o: "mine", w: [], h: ["speed"], m: ["speed"] })), "no medals, no Dress; Dress only when chosen");
+  const prof = { achievements: endu, preferences: { honors: { dress: true } } };
+  const sum = H.withRibbons({ show: { achievements: true } }, prof, catalog, new Date("2026-12-10T12:00:00Z"));
+  chk(sum.rib.m.join() === "endurance" && sum.rib.d === true, "the publisher sends the medals held and Dress", JSON.stringify(sum.rib));
+  for (const id of famIds) {
+    const m = MA.medalSvg(id), n = MA.miniSvg(id);
+    chk(/viewBox="0 0 48 64"/.test(m) && /aria-hidden="true"/.test(m) && /viewBox="0 0 20 28"/.test(n) && /aria-hidden="true"/.test(n) && /#A27A0C/.test(m) && /#A27A0C/.test(n) && /light-dark\(/.test(m), `${id}: a full medal (48 by 64) and a miniature (20 by 28), brass, hung from its ribbon`);
+  }
+  const bodies = famIds.map((id) => MA.miniSvg(id).replace(/data-mini="[^"]*"/, "").replace(/<polygon points="[^"]*" fill="[^"]*" style="fill:light-dark[^>]*>/g, ""));
+  chk(new Set(bodies).size === famIds.length, "eleven shapes, no two alike");
+  chk(MA.medalSvg("y2026") === "" && MA.miniSvg("nope") === "", "no medal for a campaign or an unknown id");
+  const src = readFileSync(resolve(ROOT, "src/assets/js/honors/medal-art.js"), "utf8");
+  chk(!/honor-art|HONOR_SVG/.test(src) && !/\p{Extended_Pictographic}/u.test(src), "no gorilla (the achievements' own mark) and no color emoji on a medal");
+  chk(/Medals worn: Speed medal; Endurance medal/.test(MA.dressHtml([{ ...R.ribbonOf("speed") }, { ...R.ribbonOf("endurance") }])), "the row of miniatures is named for each medal");
+}
+
 console.log("\nH. in a browser: the Achievements page");
 const B = process.env.BASE_URL;
 if (!B) {
@@ -316,6 +353,52 @@ if (!B) {
     const none = await p.evaluate(() => ({ rack: document.querySelector("[data-you-rack]").hidden, room: document.querySelector("[data-you-rack-room]").hidden, text: document.querySelector("[data-you-rack]").textContent, kept: localStorage.getItem("tt:you-rack") }));
     chk(none.rack && none.room && none.text === "" && none.kept === "0", `${width} px: with none worn, no rack and no room`, JSON.stringify(none));
     chk(errors.length === 0, `${width} px: no error on You`, errors.join(" | "));
+    await ctx.close();
+  }
+
+  /* J. Medals and Dress: Endurance whole gives its medal; Medals opens
+     every medal; Dress wears the miniature on Achievements and on You,
+     and is kept. */
+  console.log("\nJ. in a browser: medals and Dress");
+  const endu = ofFamily("endurance").filter((a) => !a.secret).map((a) => a.id);
+  for (const width of [390, 1440]) {
+    const ctx = await browser.newContext({ viewport: { width, height: 900 }, serviceWorkers: "block" });
+    const p = await ctx.newPage();
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(String(e)));
+    p.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+    await p.goto(B + "/stats/#achievements-grid", { waitUntil: "networkidle" });
+    const before = await p.evaluate(() => ({ dress: document.getElementById("achievements-dress").hidden, medals: document.getElementById("achievements-medals").hidden }));
+    await p.evaluate(async (prof) => { const m = await import("/assets/js/profiles.js"); m.updateActive((x) => Object.assign(x, prof)); }, { achievements: [...seed.achievements, ...endu] });
+    await p.reload({ waitUntil: "networkidle" });
+    await p.waitForSelector("#achievements-medals-grid .medal-cell", { state: "attached", timeout: 15000 }).catch(() => {});
+    await p.click("#achievements-medals summary").catch(() => {});
+    const got = await p.evaluate(() => ({
+      dress: !document.getElementById("achievements-dress").hidden,
+      pressed: [...document.querySelectorAll("#achievements-dress [data-dress]")].map((b) => b.getAttribute("aria-pressed")).join(),
+      count: (document.querySelector("#achievements-medals-count [aria-hidden]") || {}).textContent || "",
+      said: (document.querySelector("#achievements-medals-count .visually-hidden") || {}).textContent || "",
+      cells: document.querySelectorAll("#achievements-medals-grid .medal-cell").length,
+      held: [...document.querySelectorAll("#achievements-medals-grid .medal-cell:not(.rib-cell--off)")].map((c) => c.dataset.medal).join(),
+      tip: (document.querySelector('#achievements-medals-grid [data-medal="speed"]') || { dataset: {} }).dataset.tip || "",
+      names: [...document.querySelectorAll("#achievements-medals-grid .rib-cell__name")].every((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 30),
+    }));
+    chk(before.dress && before.medals, `${width} px: without a medal, no Medals row and no Dress`, JSON.stringify(before));
+    chk(got.dress && got.pressed === "true,false", `${width} px: with a medal, Everyday and Dress, Everyday first`, JSON.stringify(got));
+    chk(got.count === "1/11" && /1 of 11 medals earned/.test(got.said) && got.cells === 11 && got.held === "endurance", `${width} px: Medals 1/11, every medal, the one held in full color`, JSON.stringify(got));
+    chk(/Comes at 90% of Speed\./.test(got.tip) && got.names, `${width} px: a medal not held says when it comes; names on one line`, got.tip);
+    await p.click('#achievements-dress [data-dress="1"]');
+    await p.waitForTimeout(200);
+    const dressed = await p.evaluate(async () => {
+      const m = await import("/assets/js/profiles.js");
+      return { minis: [...document.querySelectorAll("#achievements-worn-rack .dress svg")].map((s) => s.dataset.mini).join(), ribbons: document.querySelectorAll("#achievements-worn-rack .rib").length, pref: (m.getActive().preferences.honors || {}).dress, focus: document.activeElement && document.activeElement.dataset.dress };
+    });
+    chk(dressed.minis === "endurance" && dressed.ribbons === 0 && dressed.pref === true && dressed.focus === "1", `${width} px: Dress wears the miniature in place of the ribbons, and is kept`, JSON.stringify(dressed));
+    await p.goto(B + "/menu/you/", { waitUntil: "networkidle" });
+    await p.waitForSelector("[data-you-rack]:not([hidden]) svg", { timeout: 15000 }).catch(() => {});
+    const you = await p.evaluate(() => { const r = document.querySelector("[data-you-rack]"); return { minis: [...r.querySelectorAll("svg.mini")].map((s) => s.dataset.mini).join(), name: r.getAttribute("aria-label"), href: r.getAttribute("href"), tall: r.getBoundingClientRect().height >= 44 }; });
+    chk(you.minis === "endurance" && you.name === "Medals worn: Endurance medal" && you.href === "/stats/#achievements-ribbons" && you.tall, `${width} px: You wears Dress too, the rack still one link`, JSON.stringify(you));
+    chk(errors.length === 0, `${width} px: no error`, errors.join(" | "));
     await ctx.close();
   }
   await browser.close();

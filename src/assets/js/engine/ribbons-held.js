@@ -7,7 +7,9 @@
 
      rib: { o: "rarest" | "site" | "mine",
             w: [[<id>, <devices>], ...]   the ribbons worn, in order
-            h: [<id>, ...] }              every ribbon held
+            h: [<id>, ...]                every ribbon held
+            m: [<family id>, ...]         the medals held, if any
+            d: true }                     while Dress is worn
 
    Ids from the site's own lists and small numbers, never words. Sent
    only while Show my achievements is on, since ribbons are made of
@@ -49,5 +51,8 @@ export function withRibbons(summary, profile, catalog, now = new Date()) {
   const pref = cleanHonors(profile && profile.preferences && profile.preferences.honors);
   const wear = wearOf(held, pref, { accounts: true, rarity: null });
   const on = wear.order === "rarest" ? wear.list.filter((r) => !pref.off.includes(r.id)) : wear.worn;
-  return { ...summary, rib: { o: wear.order, w: on.slice(0, wear.order === "rarest" ? 24 : WEAR_MAX).map((r) => [r.id, r.devices]), h: held.map((r) => r.id) } };
+  /* The medals held, and Dress while it is worn (both only with a
+     medal held), so a public page can wear them as You does. */
+  const m = held.filter((r) => r.medal && !r.year).map((r) => r.id);
+  return { ...summary, rib: { o: wear.order, w: on.slice(0, wear.order === "rarest" ? 24 : WEAR_MAX).map((r) => [r.id, r.devices]), h: held.map((r) => r.id), ...(m.length ? { m, ...(pref.dress ? { d: true } : {}) } : {}) } };
 }

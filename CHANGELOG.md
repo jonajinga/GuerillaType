@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 376: Medals, miniatures and Dress (2026-12-10)
+
+The second of the two ribbons and medals releases (plans/ranks-and-honors.md, the board approved on December 9, 2026). The case of full medals in the quarters' trophy hall is not in it.
+
+- A family's medal at 90 percent of its achievements (`engine/ribbons.js`, `MEDAL_AT`; each family ribbon now carries `medal`). Campaigns have none. A run that reaches it gains the medal, which `ribbonGains` reports in place of the fourth device that came with it.
+- The drawings (`honors/medal-art.js`): eleven shapes (round, keycap, hexagon, star, lozenge, plaque, book, compass, shield, octagon, four-point sparkle), each with its emblem; the full medal (48 by 64) hung from the family's ribbon by a tapered drape with one soft fold, a brass bar and a ring, in three tones of the rank brass; the miniature (20 by 28) drawn for 16 to 32 px with a dark edge and a dark emblem. The drape takes the ribbon's material with `light-dark()`. No gorilla on a family medal.
+- Achievements, Ribbons: once a medal is held, **Everyday | Dress** (a segmented control) over the rack, and a **Medals** row with its count ("2/11") opening every medal, faded in a dashed frame until earned, the share and the rule in each tooltip, Hidden for Special until held. Dress wears the miniatures of the medals among the ribbons worn, in their order, in place of the ribbons. The choice is `preferences.honors.dress` (`setDress`), so it syncs. A ribbon with all four devices says when its medal comes. Nothing changes for a profile without a medal.
+- You: the rack wears Dress too, one row of miniatures, still the one link to the Ribbons section (`honors/you-rack.js`, `dressOf`). The You page's cache of family ribbons (`tt:ribbon-rack:<id>`) is version 2, with a medal flag on each ribbon; an older one is worked out again.
+- With accounts: the public summary's `rib` carries `m` (the medals held) and `d` (Dress), kept by `cleanPublicRibbons` only with a medal held; /u/ wears the miniatures when `d` is set. The privacy page names them.
+- The results card: a medal gained shows as its miniature, with the family's short name, in the Earned section's row of ribbons; a screen reader hears "A Speed medal".
+- The guide: Stats, Ribbons, on medals and Dress.
+- Gates: `check-ribbons` I (the rule at 90 percent, campaigns, a run's medal, Dress, the public part, eleven distinct shapes in two sizes, no gorilla) and J (in a browser, Medals, Everyday and Dress, Dress kept, and You wearing it); Worker test `ribbons.test.ts` (medals and Dress in the public part).
+
 ## Release 373: Signed out, Stats asks nothing (2026-12-10)
 
 Three faults the gates found on main.

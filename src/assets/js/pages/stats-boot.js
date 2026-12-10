@@ -1157,6 +1157,10 @@ part("#achievements-grid", () => {
         ribbonsGrid: document.getElementById("achievements-ribbons-grid"),
         ribbonsCount: document.getElementById("achievements-ribbons-count"),
         wornRack: document.getElementById("achievements-worn-rack"),
+        dress: document.getElementById("achievements-dress"),
+        medals: document.getElementById("achievements-medals"),
+        medalsGrid: document.getElementById("achievements-medals-grid"),
+        medalsCount: document.getElementById("achievements-medals-count"),
         choose: document.getElementById("achievements-worn-choose"),
         families: $("#achievements-grid"),
       }, catalog, profile, { accounts: accountsBuild(), save: (pref) => writePreference("honors", pref) });

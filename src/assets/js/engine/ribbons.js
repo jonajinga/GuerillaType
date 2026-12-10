@@ -5,9 +5,10 @@
    (engine/achievement-families.js), and one campaign ribbon for each
    year. A family's ribbon comes with its first achievement. A brass
    keycap device is added on it at 10, 25, 50 and 75 percent of the
-   family's achievements, so a ribbon carries one to four. (The family's
-   medal, at 90 percent, is the next release; MEDAL_AT is here so the two
-   never disagree.) A hidden achievement counts toward the share only once
+   family's achievements, so a ribbon carries one to four. At 90 percent
+   comes the family's medal (MEDAL_AT; honors/medal-art.js draws it),
+   worn as a miniature in place of the ribbons while Dress is chosen. A
+   hidden achievement counts toward the share only once
    it is found, so a family's total grows when one is found, and never
    counts against a person before.
 
@@ -107,7 +108,7 @@ export function familyRibbons(catalog, earned, dates = {}) {
     const row = by.get(r.id);
     const share = row.total ? row.n / row.total : 0;
     const held = row.n > 0;
-    return { ...r, held, earned: row.n, total: row.total, share, devices: held ? devicesFor(share) : 0, at: row.at, secret: !held && row.all > 0 && row.secret * 2 > row.all };
+    return { ...r, held, earned: row.n, total: row.total, share, devices: held ? devicesFor(share) : 0, medal: held && share + 1e-9 >= MEDAL_AT, at: row.at, secret: !held && row.all > 0 && row.secret * 2 > row.all };
   }).filter((r) => r.total > 0 || r.secret);
 }
 
@@ -149,7 +150,7 @@ export const ORDERS = ["rarest", "site", "mine"];
 export function cleanHonors(v) {
   const o = v && typeof v === "object" ? v : {};
   const ids = (list) => (Array.isArray(list) ? [...new Set(list.filter(isRibbonId))].slice(0, 64) : []);
-  return { order: ORDERS.includes(o.order) ? o.order : null, mine: ids(o.mine), off: ids(o.off) };
+  return { order: ORDERS.includes(o.order) ? o.order : null, mine: ids(o.mine), off: ids(o.off), dress: o.dress === true };
 }
 /* The order in force: the person's, else rarest first with accounts and
    the site's order without. Rarest first falls back to the site's order
@@ -205,6 +206,15 @@ export function setWorn(pref, id, on) {
 }
 /* Choose the order: "rarest" or "site" (whichever the build offers) or
    "mine". */
+/* Everyday (the ribbons) or Dress (the miniature medals, in the same
+   order, where a family's medal is held). Everyday unless chosen. */
+export function setDress(pref, on) {
+  return { ...cleanHonors(pref), dress: !!on };
+}
+/* The ribbons worn that carry a medal, in their order: what Dress
+   shows. */
+export const medalsWorn = (worn) => (worn || []).filter((r) => r && r.medal && !r.year);
+
 export function setOrder(pref, order, list) {
   const p = cleanHonors(pref);
   if (order === "mine" && !p.mine.length) return { ...p, order, mine: list.map((r) => r.id) };
@@ -214,7 +224,8 @@ export function setOrder(pref, order, list) {
 /* The public part (engine/ribbons-held.js, withRibbons), checked: the
    account service keeps only this, and a public page reads only this.
      { o: an order, w: [[id, devices 0 to 4], ...] at most 24, each id
-       once and each one held, h: [id, ...] at most 64, each once }
+       once and each one held, h: [id, ...] at most 64, each once,
+       m: [family id, ...] the medals held, d: true while Dress is worn }
    A campaign carries no devices. Anything else is dropped; with nothing
    held there is no part. */
 export function cleanPublicRibbons(v) {
@@ -230,14 +241,17 @@ export function cleanPublicRibbons(v) {
     seen.add(x[0]);
     w.push([x[0], isCampaignId(x[0]) || !Number.isInteger(n) ? 0 : Math.max(0, Math.min(4, n))]);
   }
-  return { o: ORDERS.includes(v.o) ? v.o : "site", w, h };
+  /* The medals held (family ids among those held) and whether Dress is
+     worn; both only when some medal is held. */
+  const m = Array.isArray(v.m) ? [...new Set(v.m.filter((id) => RIBBON_OF.has(id) && h.includes(id)))] : [];
+  return { o: ORDERS.includes(v.o) ? v.o : "site", w, h, ...(m.length ? { m, ...(v.d === true ? { d: true } : {}) } : {}) };
 }
 
 /* What one run added to the ribbons (the results card, board section
    3d): each family whose ribbon is new, and each whose devices rose.
    `catalog` is what the person is shown, `after` every id held now and
    `added` the ids this run earned. Each gain is
-     { id, name, family, devices, kind: "ribbon" | "device" }
+     { id, name, family, devices, kind: "ribbon" | "device" | "medal" }
    in the families' order. The campaign ribbon comes with the month's
    goal, which the challenges page shows; the card leaves it out. */
 export function ribbonGains(catalog, after, added) {
@@ -249,6 +263,8 @@ export function ribbonGains(catalog, after, added) {
     const b = before.get(r.id);
     if (!r.held) continue;
     if (!b || !b.held) out.push({ id: r.id, name: r.name, family: r.family, devices: r.devices, kind: "ribbon" });
+    /* A medal says more than the device that came with it. */
+    else if (r.medal && !b.medal) out.push({ id: r.id, name: r.name, family: r.family, devices: r.devices, kind: "medal" });
     else if (r.devices > b.devices) out.push({ id: r.id, name: r.name, family: r.family, devices: r.devices, kind: "device" });
   }
   return out;

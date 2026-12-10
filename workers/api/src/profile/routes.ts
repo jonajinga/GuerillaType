@@ -108,7 +108,7 @@ export interface Summary {
      devices, and every ribbon held, all ids of the site's own list. Kept
      only while Show my achievements is on, since ribbons are made of
      achievements. */
-  rib?: { o: string; w: [string, number][]; h: string[] };
+  rib?: { o: string; w: [string, number][]; h: string[]; m?: string[]; d?: true };
 }
 /* The Art place (release 253): the site's background pictures by id, a
    frame of the list, and how often the art changes. */
