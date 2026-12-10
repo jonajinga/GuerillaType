@@ -425,6 +425,26 @@ let measureIsSound = false;
   measureIsSound = chk(off.length === 0, `scripts/lib/calm/fixture.mjs reads as written: ${Object.entries(EXPECT).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     off.map((k) => `${k} came out ${got[k]}, not ${EXPECT[k]}`).join("; "));
 }
+/* Layers (release 370): a dialog inside another is one layer with it
+   only when it takes the outer's place. Three small pages prove the
+   rule both ways, so it cannot loosen: the inner one in the outer's
+   place (the outer's rows hidden, its Close left) is 1; the same two
+   with one of the outer's rows still shown and usable is 2; and two
+   dialogs side by side are 2. */
+{
+  const ctx = await browser.newContext({ ...SIZES[390] });
+  const page = await ctx.newPage();
+  const doc = (rows, nested) => `<!doctype html><title>layers</title><dialog id="outer"><button aria-label="Close">x</button><div id="rows"${rows ? "" : " hidden"}><a href="#a">A row of the outer</a></div>${nested ? '<dialog id="inner"><button>Inside</button></dialog>' : ""}</dialog>${nested ? "" : '<dialog id="inner"><button>Inside</button></dialog>'}`;
+  const layersOf = async (rows, nested) => {
+    await page.setContent(doc(rows, nested));
+    await page.evaluate((nested) => { document.getElementById("outer").showModal(); const i = document.getElementById("inner"); if (nested) i.show(); else i.showModal(); }, nested);
+    return (await page.evaluate(measureInPage, { content: CONTENT, cardRules: CARD_RULES, bar: BAR })).layers;
+  };
+  const inPlace = await layersOf(false, true), bothUsable = await layersOf(true, true), stacked = await layersOf(true, false);
+  await ctx.close();
+  measureIsSound = chk(inPlace === 1 && bothUsable === 2 && stacked === 2, "layers: a dialog in another's place is one layer; the same two with the outer still usable are two; two stacked are two",
+    `in place ${inPlace}, both usable ${bothUsable}, stacked ${stacked}`) && measureIsSound;
+}
 /* And the browser sets text as wide as the font says (fixture.mjs, TEXT):
    where a line breaks decides how tall a title is, so a browser that
    rounds each letter to a pixel gives other numbers on every long page. */

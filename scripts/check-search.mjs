@@ -96,22 +96,52 @@ console.log("\nA. Search in your picture's menu");
   /* Release 200 (the owner's design of November 28, 2026): Search left
      the header for a field at the top of your picture's menu, at every
      width; what is typed there goes on into this dialog. */
-  for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [390, 844, true]]) {
+  for (const [w, h, touch] of [[1440, 900, false], [1023, 800, false], [768, 900, false], [390, 844, true]]) {
     const c = touch ? await phone() : await desk(w, h);
     const q = await c.newPage(); watch(q, `A ${w}`);
     await q.goto(B + "/privacy/", { waitUntil: "load" });
     await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-    const gone = await q.evaluate(() => !document.getElementById("header-search") && [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id).join() === "section-button-you");
-    chk(gone, `at ${w} px: no Search in the header, whose one tool is your picture`);
+    /* Release 371: from 768 px Search is a button in the header, and the
+       menu's own Search is not shown; below, the menu's is. */
+    const hdr = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id).join());
+    chk(hdr === (touch ? "section-button-you" : "header-search,section-button-you"), `at ${w} px: ${touch ? "no Search in the header, whose one tool is your picture" : "Search is in the header, before your picture"}`, hdr);
+    if (!touch) {
+      await q.click("#header-search");
+      await q.waitForTimeout(250);
+      const viaHeader = await q.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, focus: document.activeElement.className }));
+      await q.keyboard.press("Escape");
+      await q.waitForTimeout(200);
+      await q.click("#section-button-you");
+      await q.waitForTimeout(300);
+      const inMenu = await q.evaluate(() => document.getElementById("pm-search").getClientRects().length > 0);
+      chk(viaHeader.open && /site-search__input/.test(viaHeader.focus) && !inMenu, `at ${w} px: the header's Search opens the site search, and the menu shows no second Search`, JSON.stringify({ ...viaHeader, inMenu }));
+      await c.close();
+      continue;
+    }
     if (touch) await q.tap("#section-button-you"); else await q.click("#section-button-you");
     await q.waitForTimeout(300);
     const f = await q.evaluate(() => {
       const i = document.getElementById("pm-search");
-      const r = i.closest(".pm-search").getBoundingClientRect();
-      const k = i.parentElement.querySelector(".pm-search__key");
-      return { name: i.getAttribute("aria-label"), type: i.type, h: Math.round(r.height), key: k && getComputedStyle(k).display !== "none" ? k.textContent.trim() : "", first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top" && c !== "pm-card")[0] };
+      const r = i.getBoundingClientRect();
+      const k = i.querySelector(".pm-search__key");
+      /* A button drawn as a field since release 371: its name is its
+         words, and a press opens the search itself. */
+      return { name: i.querySelector(".pm-search__label").textContent.trim(), type: i.tagName === "BUTTON" ? i.type : i.tagName, keys: i.getAttribute("aria-keyshortcuts"), icon: i.querySelectorAll("svg").length, h: Math.round(r.height), key: k && getComputedStyle(k).display !== "none" ? k.textContent.trim() : "", first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top" && c !== "pm-card")[0] };
     });
-    chk(f.name === "Search the site" && f.type === "search" && f.h >= 44 && f.first === "pm-search" && (touch ? f.key === "" : f.key === "/"), `at ${w} px: the menu starts with a search field named Search the site, 44 px tall${touch ? "" : ", showing its key, /"}`, JSON.stringify(f));
+    chk(f.name === "Search the site" && f.type === "button" && f.keys === "/" && f.icon === 1 && f.h >= 44 && f.first === "pm-search" && (touch ? f.key === "" : f.key === "/"), `at ${w} px: the menu starts with Search, a button named Search the site, 44 px tall, with its icon${touch ? "" : ", showing its key, /"}`, JSON.stringify(f));
+    {
+      /* One press, one surface (release 371): the search is open with
+         focus in its field before anything is typed, and the menu is
+         closed. */
+      if (touch) await q.tap("#pm-search"); else await q.click("#pm-search");
+      await q.waitForTimeout(250);
+      const one = await q.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className, dialogs: document.querySelectorAll("dialog[open]").length }));
+      chk(one.open && !one.menu && /site-search__input/.test(one.focus) && one.dialogs === 1, `at ${w} px: a press on it opens the search at once, focus in its field, with the menu closed`, JSON.stringify(one));
+      await q.keyboard.press("Escape");
+      await q.waitForTimeout(200);
+      const backTo = await q.evaluate(() => document.activeElement.id);
+      chk(backTo === "section-button-you", `at ${w} px: Escape there returns focus to your picture`, backTo);
+    }
     if (touch) {
       await q.goto(B + "/practice/", { waitUntil: "load" });
       await q.waitForFunction(() => window.__tt && window.__tt.target, null, { timeout: 15000 });
@@ -123,7 +153,7 @@ console.log("\nA. Search in your picture's menu");
       await q.keyboard.type("a");
       await q.waitForTimeout(300);
       const fromMenu = await q.evaluate(() => ({ open: document.getElementById("site-search").open, value: document.querySelector(".site-search__input").value, focus: document.activeElement.className, menu: document.getElementById("picture-menu").open }));
-      chk(fromMenu.open && fromMenu.value === "a" && !fromMenu.menu && /site-search__input/.test(fromMenu.focus), "on the test's page, typing in the menu's field opens it with the letter, focus in its field", JSON.stringify(fromMenu));
+      chk(fromMenu.open && fromMenu.value === "a" && !fromMenu.menu && /site-search__input/.test(fromMenu.focus), "on the test's page, the menu's Search opens it, and a letter typed lands in its field", JSON.stringify(fromMenu));
     }
     await c.close();
   }
@@ -561,10 +591,10 @@ console.log("\nJ. no key lost on a slow machine");
   /* Since release 200 a press on your picture before the page's script
      has run opens its menu once the script arrives (layouts/base.njk);
      the word is then typed into its field, which passes it on. */
-  const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["your picture, then its field", async (p) => {
-    await p.click("#section-button-you", { noWaitAfter: true });
-    await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 15000 }).catch(() => {});
-    await p.click("#pm-search");
+  const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["the header's Search button", async (p) => {
+    /* From 768 px Search is a button in the header (release 371), taken
+       from the first frame by the early script (layouts/base.njk). */
+    await p.click("#header-search", { noWaitAfter: true });
   }]];
   for (const later of [false, true]) {
     for (const [name, open] of ways) {

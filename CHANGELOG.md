@@ -28,6 +28,41 @@ Phase 3a of plans/world-town.md: the quarters page is a full-window world (layou
 - quarters-perf: `sky.js` `tokens()` read a computed color and wrote one in turn, about 140 forced style passes of 6 ms under the gate's slowed CPU once the view sat in a size container; it now reads all, then writes. The house paints at about 2.2 s (limit 2.5 s, main about 2.3 s).
 - A layout made by a newer version of the site is shown and never saved over (`readLayout` answers `newer`).
 - Gates: world and quarters-arrange measure the scene's work per frame (median at most 8 ms, p95 at most 16 ms), since the container has no GPU; calm measures world pages at 844 by 390 and 1920 by 1080 as well.
+## Release 373: Signed out, Stats asks nothing (2026-12-10)
+
+Three faults the gates found on main.
+
+- Signed out, the Ribbons section on Stats asked the account service for `/ribbons/rarity` (release 362), which broke sync-e2e's "no request goes to the API after signing out". `honors/ribbons-view.js` now asks only when `signedInAccount()` is set; signed out it uses the count kept in `tt:ribbon-rarity`, or the site's order. Signed in, rarest first works as before. The public page (/u/) still asks, since it is read from the service anyway.
+- The privacy page and the guide said "leaves your device" without Share in two places from release 363 (the Ask the guide heading and its guide line); both now say "What is sent". The signed-out promise on /privacy/ and in the guide's About and Privacy sections now names asking the guide and writing in chat; share-copy's two pins follow.
+- letters-myths read raw `textContent`, so a row's short words (aria-hidden) and full words (visually hidden) ran together. A screen reader already heard only the full words; the gate now reads the heard text, and checks that a letter's row shows its year and is heard with its full date, never both.
+
+## Release 372: One name, one way back (2026-12-10)
+
+The first release of the section pages (plans/menu-overhaul.md, section 10), approved December 9, 2026.
+
+- A way back to its section above the title of every page a section's data links to (`page-title__back`): Your texts, Endurance, Dictation, 911 dispatcher and Every mode to Practice; Open duels and Endless boards to Compete; Books to the Library; each game to Games (`partials/game-shell.njk`); Lessons, Drills and Challenges to Learn (`lc.head` takes a way back); Highlights and notes to You. Camps, Teams, Classes and Families go back to You, not Learn, and Camp league to Camps.
+- Titles: `/library/` is Books, `/modes/` is Every mode, `/parables/` is Fables and parables; the Compete row is Open duels. Labels that named those pages elsewhere follow (`newsLines.js`, the site map, search).
+- Gate: `check-menu-coverage` K reads every page the data links to, in the built site, for its way back and its title, with a named list of the pages left out and why. `check-sequences`, `check-signin-button` and `check-menu-coverage` follow the new words.
+- Also: the results card's styles (`pages/results-card.css`) are out of `global.css`, which every page loads. They ride in the page bundles of the typing page (and the home page), Stats, Settings (the After a run preview) and a shared run, which now has its own `share` bundle so Privacy and Terms do not carry them. `global.css` went from 45.5 to 39.9 KB compressed; the limit in `check-theme-grid.mjs` (H) is back down, to 41 KB. Nothing a visitor sees changes.
+
+## Release 371: Search in one step (2026-12-09)
+
+The third release of the menu overhaul (plans/menu-overhaul.md).
+
+- "/" opens the site search directly (`shortcuts.js`), as Ctrl or Cmd and K always did. From release 200 it opened your picture's menu with focus in a field, and the first key typed closed the menu and opened the search.
+- The menu's search is a button drawn as a field (`#pm-search`, same id; `button.pm-search`): a press closes the menu and opens the search, with your picture as the way back. `openPictureMenu({ search: true })` still works and opens the search itself.
+- From 768 px the header has a Search button before your picture (`#header-search`, `[data-search-open]`, taken from the first frame by the early script in `layouts/base.njk`), and the menu's own Search is not shown there. Approved December 9, 2026, with a rise of exactly 1 in calm's `first` at 1440: 306 ceilings on 174 pages, and no other rise (plans/quiet.md).
+- Gates changed with it: `check-search`, `check-picture-menu` A to D, `check-keyboard-paths`, `check-command-line`, `check-bottom-bar`, `check-header-panels`, `check-nav-scroll`, `check-quiet-header`.
+
+## Release 370: A menu that fits the hand (2026-12-09)
+
+The second release of the menu overhaul (plans/menu-overhaul.md).
+
+- On a phone your picture's menu is a sheet as tall as its content (`navigation.css`: `inset:auto 0 0 0`, a height of its own, a cap just under the screen's top, round top corners, a grabber drawn by `.pm__top::before`). It was the whole screen since November 29, 2026.
+- `picture-menu.js`: `dismissPictureMenu()` plays `pm-out` or `pm-sheet-out` for 160 ms and then closes; Escape, a press outside, Close and your picture use it, a followed link and the search still close at once, and reduced motion closes at once. The top strip takes a drag: the sheet follows the pointer, closes past a third of its height or on a flick, and settles back otherwise.
+- Settings and Sound on a phone (`picture-menu-windows.js`): the window is moved inside the menu and opened with `show()`, the menu's rows hidden by `[data-view]`; its Close becomes "Back to the menu" with a chevron; Escape goes back, then closes the menu. One modal dialog where there were two. From 768 px nothing changes.
+- Arrow keys by geometry in the menu (Up, Down, Left, Right, Home, End), and Left and Right between the columns of a header panel (`nav.js`).
+- Gates changed with it: `check-picture-menu` C (arrow keys, the closing motion, reduced motion) and G (the sheet's fit, Settings and Sound in place, the drag, Close, the sheet held sideways).
 
 ## Release 369: Ribbons on You (2026-12-09)
 

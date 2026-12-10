@@ -16,11 +16,13 @@
     test, the test's controls take the middle of the row and the name
     gives way to them.
 
-    Your picture is the header's one tool at every width (release 200,
-    the owner's design of November 28, 2026): it opens your menu, with
-    search, Settings and Sound, and what is yours
-    (partials/nav/picture-menu.njk). Search, the Settings gear, Sign in
-    and the phone's Menu button left the header with it.
+    Your picture opens your menu at every width (release 200, the
+    owner's design of November 28, 2026), with Settings and Sound, and
+    what is yours (partials/nav/picture-menu.njk). The Settings gear,
+    Sign in and the phone's Menu button left the header with it. From
+    768 px Search has a button of its own beside it again (release 371,
+    approved December 9, 2026 with every menu decision open); below, it
+    is the first thing in the menu.
 
     The header never scrolls away, during a run or otherwise: letting it
     go moved the page when a run began. From 768 px, on a page with a
@@ -166,6 +168,15 @@
         social/you-button.js), and a generic picture before there is one.
         The inbox's dot is on it (social/notice-dot.js). -#}
     <div class="site-header__tools">
+      {#- Search, from 768 px (release 371; plans/menu-overhaul.md): search
+          is the whole site's, not what is yours, so on a wide screen it
+          has a button of its own beside your picture, and the menu's
+          Search is not shown there (navigation.css). Below 768 px the
+          header's row belongs to the test's controls on the typing
+          page, so Search stays the first thing in your picture's menu.
+          A press opens the site search (layouts/base.njk,
+          [data-search-open]), as "/" does. -#}
+      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}</button>
       <button type="button" class="header-button header-pic" id="section-button-you" aria-label="You" data-tip="You"
               aria-haspopup="dialog" aria-expanded="false" aria-controls="picture-menu" data-you-button data-picture-open
               {% if here == "you" %}aria-current="true"{% endif %}>

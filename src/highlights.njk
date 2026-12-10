@@ -12,7 +12,7 @@ permalink: /highlights/
     themselves. -#}
 <div class="hl-page">
   {%- import "partials/apple.njk" as apple %}
-  {{ apple.title("Highlights and notes") }}
+  {{ apple.title("Highlights and notes", { back: "You", backHref: "/menu/you/" }) }}
 
   <div class="hl-page__tools" role="search" id="hl-tools" hidden>
     <div class="hl-page__search">

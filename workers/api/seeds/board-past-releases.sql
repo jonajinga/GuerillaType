@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 279 new posts, one feature each, oldest first.
+-- 280 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1706,8 +1706,14 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-366' AND title = 'A tidier results card, and its settings' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Your quarters fill the window', 'Your quarters fill the whole window, outside and in, with the sky of the hour behind them. Leave, Step outside, Help, and More sit in a bar along the top. Look around lists what is in the room you stand in. Choose a thing and your gorilla walks to it. L opens it from the keyboard. A small room, such as the Tent, grows to fill the window, and a large one lets you walk to its far side. On a phone, the bar takes one row and leaves the rest of the screen to your room. Your quarters open faster on a slow phone.', 'live', '["profiles"]', NULL, NULL, 'release-370', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-370' AND title = 'Your quarters fill the window');
+  SELECT 'ideas', 'A menu that fits the hand', 'On a phone, the menu your picture opens is a sheet as tall as what it holds, rising from the bottom, so its rows and Close are near your thumb. It used to fill the screen. On a phone, drag the sheet down by its top to close it. Close, a press outside it, and Escape close it too. On a phone, Settings and Sound open in the sheet''s own place, with a way back, not as a second sheet on top. The menu closes with a short motion, and at once if you ask for reduced motion. In the menu, the arrow keys move by what you see: Up and Down within a column, Left and Right between columns. Left and Right also move between the columns of a section''s list in the header.', 'live', '["profiles","accessibility"]', NULL, NULL, 'release-370', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-370' AND title = 'A menu that fits the hand');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-370' AND title = 'Your quarters fill the window' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-370' AND title = 'A menu that fits the hand' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search in one step', 'Pressing <kbd>/</kbd> opens search at once, ready for your words. It used to open the menu first, and the menu gave way to search at your first letter. Search in the menu your picture opens is one press: it opens search itself. On a wide screen, Search has a button of its own at the top of every page, beside your picture.', 'live', '["help","accessibility"]', NULL, NULL, 'release-371', 0, NULL, NULL, '2026-12-09T12:00:00.000Z', '2026-12-09T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-371' AND title = 'Search in one step');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-09T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-371' AND title = 'Search in one step' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

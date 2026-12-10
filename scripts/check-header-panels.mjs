@@ -50,11 +50,28 @@ await p.goto(B + "/privacy/", { waitUntil: "load" });
 console.log("\n## A. The header's tools");
 const tools = await p.evaluate(() => ({
   shown: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id || e.className),
-  old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet", "header-search", "header-settings", "header-sound", "header-theme", "header-menu", "section-panel-you"].filter((id) => document.getElementById(id)),
+  search: (() => { const e = document.getElementById("header-search"); if (!e) return null; const r = e.getBoundingClientRect(); return { shown: e.getClientRects().length > 0, tag: e.tagName, name: e.getAttribute("aria-label"), keys: e.getAttribute("aria-keyshortcuts"), w: Math.round(r.width), h: Math.round(r.height), svgs: e.querySelectorAll("svg").length, text: e.textContent.trim() }; })(),
+  old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet", "header-settings", "header-sound", "header-theme", "header-menu", "section-panel-you"].filter((id) => document.getElementById(id)),
   pops: document.querySelectorAll("[data-header-pop], .hpanel").length,
 }));
-chk(tools.shown.join() === "section-button-you", "your picture, and nothing else (release 200)", tools.shown.join(" "));
-chk(tools.old.length === 0 && tools.pops === 0, "no Search, Settings, Sound or Theme button, and no panel of theirs", JSON.stringify(tools));
+/* Release 371 (plans/menu-overhaul.md, approved December 9, 2026):
+   from 768 px Search has a button of its own before your picture. */
+chk(tools.shown.join() === "header-search,section-button-you", "Search, then your picture, and nothing else (release 371; your picture alone from release 200)", tools.shown.join(" "));
+chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 44 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.text === "", "Search is a 44 px icon button named Search, with its key, /", JSON.stringify(tools.search));
+{
+  await p.click("#header-search");
+  await p.waitForFunction(() => !!document.getElementById("site-search")?.open, null, { timeout: 5000 }).catch(() => {});
+  const o = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(200);
+  const backTo = await p.evaluate(() => document.activeElement.id);
+  chk(o.open && !o.menu && /site-search__input/.test(o.focus) && backTo === "header-search", "a press opens the site search, focus in its field, and Escape returns focus to the button", JSON.stringify({ ...o, backTo }));
+  await p.focus("#header-search");
+  await p.keyboard.press("Tab");
+  const next = await p.evaluate(() => document.activeElement.id);
+  chk(next === "section-button-you", "Tab goes from Search to your picture", next);
+}
+chk(tools.old.length === 0 && tools.pops === 0, "no Settings, Sound or Theme button, and no panel of theirs", JSON.stringify(tools));
 await ctx.close();
 
 console.log("\n## F. The sections' panels");

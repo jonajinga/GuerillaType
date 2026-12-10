@@ -617,7 +617,24 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
     screens: Math.round((tall / vh) * 10) / 10,
     tabs,
     barShown: !!barEl && barEl.checkVisibility(VIS),
-    layers: document.querySelectorAll("dialog[open], [popover]:popover-open").length,
+    /* Dialogs open at once. A dialog opened inside another counts as
+       one layer with it only when it takes the outer's place: outside
+       the inner one, the outer shows no control a person can use but
+       its own Close (Settings and Sound in the place of your picture's
+       menu on a phone, release 370). Where the outer still shows any
+       other usable control, the two are two layers, however they are
+       nested. check-calm proves both cases (A). */
+    layers: (() => {
+      const usable = (c) => c.getClientRects().length > 0 && getComputedStyle(c).visibility !== "hidden" && !c.disabled && !c.closest("[inert]");
+      const takesPlace = (inner) => {
+        const outer = inner.parentElement && inner.parentElement.closest("dialog[open]");
+        if (!outer) return false;
+        return [...outer.querySelectorAll("a[href], button, input, select, textarea, [tabindex]:not([tabindex='-1'])")]
+          .filter((c) => !inner.contains(c) && c !== inner && usable(c))
+          .every((c) => /^close$/i.test((c.getAttribute("aria-label") || c.textContent || "").trim()));
+      };
+      return [...document.querySelectorAll("dialog[open], [popover]:popover-open")].filter((d) => !takesPlace(d)).length;
+    })(),
     wrapped: found.wrapped.length,
     counts: found.counts.length,
     twice: found.twice.length,

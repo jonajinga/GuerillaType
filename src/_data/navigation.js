@@ -285,7 +285,7 @@ const sections = [
         label: "Duels",
         line: "Make a duel anyone can take",
         items: [
-          { label: "Open duel", href: "/d/", panel: "Run and race", at: 2, big: 4, keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
+          { label: "Open duels", href: "/d/", panel: "Run and race", at: 2, big: 4, keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
         ],
       },
       {

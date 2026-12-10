@@ -87,9 +87,27 @@ if (!ON) {
     });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     const a = await look();
-    const link = await p.evaluate(() => { window.openPictureMenu(); const e = document.getElementById("header-signin"); const f = document.getElementById("pm-search"); const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height), card: !!e.closest("[data-pm-card]"), top: !!f && e.getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1, before: !!f && !!(e.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING), said: /Signed out/i.test(document.getElementById("picture-menu").innerText) } : null; window.closePictureMenu(); return r; });
-    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && link.card && link.top && link.before && !link.said && a.pic && !a.plain && !a.check && !a.letter,
-      `${w} px: signed out, a labeled Sign in in the card at the top of your picture's menu, above and before the search field, 44 px tall, that carries the page it was pressed on, and no "Signed out" (releases 106, 200 and 371); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
+    /* Both checks are kept (the merge of December 10, 2026). From main:
+       from 768 px the menu shows no search field, and Sign in is the
+       card's first control after your picture. From the menu overhaul:
+       Sign in stands above and before whatever is under the card, which
+       is Settings and Sound from 768 px and the search field on a phone. */
+    const link = await p.evaluate(() => {
+      window.openPictureMenu();
+      const e = document.getElementById("header-signin");
+      const field = document.getElementById("pm-search");
+      const searchShown = !!field && field.getClientRects().length > 0;
+      const under = [field, document.querySelector("#picture-menu .pm-pair")].find((x) => x && x.getClientRects().length > 0);
+      const card = e && e.closest("[data-pm-card]");
+      const first = card && [...card.querySelectorAll("a[href], button")].find((x) => x.getClientRects().length > 0 && !x.matches(".pm-card__pic"));
+      const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height), card: !!card, searchShown, first: first === e,
+        top: !!under && e.getBoundingClientRect().bottom <= under.getBoundingClientRect().top + 1, before: !!under && !!(e.compareDocumentPosition(under) & Node.DOCUMENT_POSITION_FOLLOWING),
+        said: /Signed out/i.test(document.getElementById("picture-menu").innerText) } : null;
+      window.closePictureMenu();
+      return r;
+    });
+    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && link.card && link.first && link.searchShown === (w < 768) && link.top && link.before && !link.said && a.pic && !a.plain && !a.check && !a.letter,
+      `${w} px: signed out, a labeled Sign in in the card at the top of your picture's menu, the card's first control after your picture, above and before what stands under the card, with no search field in the menu from 768 px (the header holds Search since release 371), 44 px tall, that carries the page it was pressed on, and no "Signed out" (releases 106, 200, 367 and 371); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
@@ -111,7 +129,7 @@ if (!ON) {
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     await p.tap("#section-button-you");
     await p.waitForTimeout(300);
-    const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); const f = document.getElementById("pm-search"); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu [data-pm-card]"), top: !!f && r.bottom <= f.getBoundingClientRect().top + 1 } : null; });
+    const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); /* What stands under the card: the search field on a phone, and Settings and Sound from 768 px, where Search is the header's (release 372). */ const f = [document.getElementById("pm-search"), document.querySelector("#picture-menu .pm-pair")].find((e) => e && e.getClientRects().length > 0); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu [data-pm-card]"), top: !!f && r.bottom <= f.getBoundingClientRect().top + 1 } : null; });
     chk(!!inMenu && inMenu.inMenu && inMenu.top && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is in the card at the top of your picture's menu, above the search field, and fits (release 367)`, JSON.stringify(inMenu));
     await p.goto(B + "/practice/", { waitUntil: "load" });
     const onTest = await p.evaluate(() => { const e = document.getElementById("header-signin"); return !!e && !!e.closest(".site-header") && e.getBoundingClientRect().width > 0; });
@@ -164,7 +182,7 @@ if (!ON) {
   chk(c.button && c.cbutton && c.order.join() === "practice,compete,library,play,learn" && c.pic && JSON.stringify(c.groups) === JSON.stringify(["Games"]) && c.lgroups.join() === "Lessons,Training,Drills,Challenges"
     && JSON.stringify(c.play) === JSON.stringify(["Missions", ...(await import("../src/_data/games.js")).default.map((g) => g.title), "All games"]) && !c.you.includes("Missions"),
     "Play is in the header after Library: Missions and every game under Games, then All games at the foot, then Learn, then your picture", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duel", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Everything in Compete"]),
     "Compete, second in the header: Run and race, Boards and This week, and Everything in Compete at the foot (release 188; every other link is on its page)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* Together is You's, beside People, since the owner's answer to the
      menu review (22 November 2026). */

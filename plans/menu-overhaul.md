@@ -131,8 +131,8 @@ No assertion is weakened; each change below lands in the commit that changes the
 Each is one commit on `task/menu-overhaul`, with its gates, its What's new entry and its CHANGELOG lines.
 
 1. **Release 367: who you are, first.** The data (`src/_data/navigation.js`: the news pair, Progress, the columns, Account), the card in both builds, Sign in at the top, the rows a signed-out person cannot use left out, the Pay book and Service book rows out of the menu without accounts. Problems 1, 2, 3, 5, 6 and 11.
-2. **Release 372: a sheet that fits the hand.** The sheet as tall as its content, the grabber, the drag, the closing motion, Settings and Sound in place on a phone, Left and Right in the menu and the panels. Problems 4, 8, 9 and 10.
-3. **Release 373: search in one step.** "/" and the menu's field open the site search directly; the Search button in the header from 768 px if question 2 is yes. Problem 7.
+2. **Release 370: a sheet that fits the hand.** The sheet as tall as its content, the grabber, the drag, the closing motion, Settings and Sound in place on a phone, Left and Right in the menu and the panels. Problems 4, 8, 9 and 10.
+3. **Release 371: search in one step.** "/" and the menu's field open the site search directly; the Search button in the header from 768 px if question 2 is yes. Problem 7.
 
 The layout reaches every page, so `npm run release-check -- --changed` runs before the last report, and each release runs the gates of section 5 in both builds.
 
@@ -175,3 +175,82 @@ The owner added on December 9, 2026: "Your agent can feel free to adjust anythin
 - **Hover opens a section's panel on a computer, and the panels' layout.** Measured whole and in view at 1280 by 720; nothing to gain.
 
 Questions 2 and 3 in section 8 no longer weigh against an earlier decision; their recommendations are the same.
+
+## 10. The section menus and the section pages
+
+The owner added on December 9, 2026: "I want a complete overhaul of the section menus and section pages on mobile and desktop as well." This is the plan for it, to follow the three releases above. Nothing in it is built. Its pictures are on the board, under "Section pages"; the audit's are in `notes/screens-menu-overhaul/sections-before/`.
+
+### The audit
+
+Every page a menu leads to was opened as a visitor at 390 px in the build with accounts: 81 pages (31 more links open the typing test in a mode, or a part of a page). Each section's page, and the front of each area, was also opened at 390 and 1440 px in both builds.
+
+| # | Problem | Measured |
+|---|---|---|
+| S1 | A page inside a section often has no way back to the section. | 22 of 81 pages show none: all nine of Play's, all three of Learn's (Lessons, Drills, Challenges), six of Practice's seven, and Books, Open duel, Endless boards, and Highlights and notes. |
+| S2 | Some ways back lead to the wrong section. | Camps, Teams, Classes and Families go back to Learn, which they left on November 22; they are You's. Dialogue is listed under Practice, marks the Library's tab, and goes back to the Library. |
+| S3 | A page's title is not the name the menu gave it. | Books opens a page titled "Library", the same title as the section's own page. Every mode opens "More modes"; Fables and parables opens "Parables"; Open duel opens "Open duels". |
+| S4 | Play has two pages for one list. | `/menu/play/` lists the nine games as plain links; `/games/`, its last row, lists the same nine as tiles with their modes and your bests. The tab opens the poorer one. |
+| S5 | On a computer a section's page leaves most of the window empty, or runs long in one narrow column. | Play's page uses a third of the width. You's page is one column 544 px wide and 2.3 screens tall at 1440 by 900. The Library's four columns hold 4, 6, 9 and 7 links. |
+| S6 | On a phone a section's page ends under the bar. | Practice and the Library are 970 px in an 844 px screen, 1.15 screens, with the last rows behind the bar until the page is scrolled. |
+| S7 | A section's page knows nothing of the person. | The Library's page does not say which book is open; Learn's alone points at the next lesson. |
+
+What was found sound: the Settings list and its pages on a phone and its sidebar on a computer; the Stats page's own controls; the Games page; the Library's front of shelves; no control under 44 px on any section's page.
+
+### The proposal
+
+**One name, one way back.**
+
+- Every page a section's menu leads to carries the same small link above its title, the section's name with a chevron, to the section's page (`apple.title`'s `back`). The 22 pages without one gain it; the five that point elsewhere are corrected. A page two levels down (a book, a lesson, a board) keeps its own parent as now. Reason: on a phone the bar marks the section but does not say how to get back to its list from where you are; one rule everywhere is learned once.
+- A page's title is the menu's name for it: Books, Every mode, Fables and parables, Open duels in both places. "Library" is then the title of one page only.
+- Dialogue is the Library's, where its tab and its way back already put it; Practice's page keeps a link to it, since a person looks for it in both.
+
+**Section pages that use the page.**
+
+- Play's tab and its name in the header open Games (`/games/`), and `/menu/play/` sends there (a redirect, as the old group pages have). Missions, which Play's list holds, becomes a row at the top of Games. Reason: one list, the better one (S4).
+- Practice, the Library, Learn and Compete keep their two sizes of plain link: the main places large, then the groups under small titles. The groups are laid out by a rule, not by hand: two even columns on a phone and three from 1024 px, each group kept whole, the columns within one row of each other in height. The page is as wide as the site's column, so the right half is no longer empty (S5).
+- On a phone Practice and the Library still scroll a little (S6). This was measured on the board and cannot be helped honestly: 26 links at 44 px each, in two columns under four large places, need about 800 px, and a phone has 729 px between the header and the bar. Rows under 44 px would break the standard, so the short scroll stays, and the page's last row clears the bar when scrolled, as now.
+- You's page keeps its grouped rows, one link to a row, as Settings looks. From 1024 px its groups stand in three columns, so the whole page is in view at 1440 by 900, where it was 2.3 screens (S5).
+
+**Where you left off.**
+
+- The Library's page opens with one row, Continue, naming the book or text this browser has open, where there is one; Learn's keeps Next lesson in the same place. Practice and Compete have nothing of the kind and show none. The row is written by the browser and holds its room, so nothing moves. Reason: the commonest reason to open a section is to go on with something (S7).
+
+**What is not proposed.**
+
+- No sidebar of the section beside every page on a computer, as Settings has. It would add 20 to 28 controls to the first screen of every page of You and the Library, and the header's panel already puts every sibling one move away.
+- No menu of siblings hung from a page's title. It would be a third way to the same list, after the header's panel and the section's page.
+
+### How it meets the standard
+
+One row and one title part for every page (plans/quiet.md, standard 8). One word for one thing (plans/copy.md): a page is called what its link calls it. Nothing is removed: `/menu/play/` redirects, and every link stays on a section's page. No count is written that is not computed, and the Continue row names a title, not a status.
+
+### Accessibility
+
+The way back is the first link in the page's main part, named for where it goes ("Library"), with the chevron hidden from a screen reader. The columns keep the page's order, so Tab and a screen reader read group by group. The Continue row is a link, absent when there is nothing to continue, never an empty placeholder with a role. Each group stays a region named by its title.
+
+### Gates
+
+- **check-menu-coverage.** New: every page a section's data links to (not a mode of the test, not a part of a page) has a way back whose address is that section's page; a page's `h1` is its link's label, or the label the data names as its title. J: no column of groups is more than one group taller than another at 390 and 1440; the sections that fit one phone screen today (Play, Learn, Compete) still do; You's page is one screen at 1440 by 900. `/menu/play/` redirects to `/games/`, and Games holds every link Play's data lists.
+- **check-bottom-bar and check-header-panels.** Play's tab and name open Games and mark it.
+- **check-anchors.** `/menu/play/#games` and its siblings land on Games.
+- **check-apple and check-screen-reader.** The way back's shape and name on a sample of each section.
+- **check-no-cut.** The renamed titles at 320, 390 and 1440 px.
+
+### Calm
+
+- A way back adds one control to the first screen of 22 pages and two or three words. That is a rise in `first` and `words` on those pages; the measured numbers and the list go to the coordinating session before any ceiling moves.
+- The section pages' `screens` go down at 1440, and You's from 2.3 to 1 there. At 390 the Library's page may rise by the Continue row's height, about 0.1 of a screen; that number goes to the coordinating session with question 8.
+- `/menu/play/` leaves the list of pages calm measures.
+
+### The releases
+
+4. **Release 374: one name, one way back.** The titles, the 22 ways back, the five corrected, Dialogue's section.
+5. **Release 375: section pages that use the page.** The columns by rule at both widths, You's page in three columns, Play's page merged into Games.
+6. **Release 376: where you left off.** The Continue row on the Library's page.
+
+### Open questions
+
+6. **Merge Play's page into Games?** Recommended: yes. The other choice keeps `/menu/play/` and makes it match the other sections' pages.
+7. **A way back on every page, with the calm rise it needs (one control on 22 pages)?** Recommended: yes. The other choice corrects the five wrong ones only.
+8. **Continue on the Library's page?** Recommended: yes, one row, only when there is something to continue. The other choice leaves section pages the same for everyone.
+9. **A sidebar of the section on a computer, as Settings has, for You?** Recommended: no, for the controls it adds to every page. If the owner wants it, it is a release of its own after these.

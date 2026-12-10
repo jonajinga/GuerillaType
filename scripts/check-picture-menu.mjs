@@ -31,7 +31,9 @@
      C. Closing: Escape closes it and focus is back on your picture; so
         does a press outside it. Tab never leaves it while it is open.
         Up and Down move between its rows.
-     D. Search: "/" opens it with focus in its field; what is typed goes
+     D. Search (release 371): "/" opens the site search itself, in one
+        step, and the menu's Search is a button that does the same.
+        Until then: "/" opens it with focus in its field; what is typed goes
         on into the site search, with the menu closed, and Escape there
         returns to your picture.
      E. The Settings window: Theme (Light, Dark, System), Keyboard
@@ -40,8 +42,11 @@
         focus back on its button.
      F. The Sound window: the Sound switch, Key sound, its volume and the
         background sound change the same preferences Settings does.
-     G. On a phone: the whole screen, square, with Close at its top (the
-        owner, November 29, 2026); every
+     G. On a phone: a sheet as tall as what it holds, rising from the
+        bottom, with a grabber and Close at its top (release 370; the
+        whole screen from November 29, 2026 until then); a drag down by
+        its top closes it, as Close, Escape and a press outside do;
+        Settings and Sound open in its place, one dialog; every
         label on one line at 360 and 390 px and every row at least 44 px;
         the picture stays in the header on the typing test's page; held
         sideways, the sections are in the menu.
@@ -101,11 +106,11 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
     return {
       tools: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id),
       popup: b.getAttribute("aria-haspopup"), exp: b.getAttribute("aria-expanded"), controls: b.getAttribute("aria-controls"), name: b.getAttribute("aria-label"),
-      gone: ["header-search", "header-settings", "header-menu", "header-you", "phone-menu", "section-panel-you"].filter((id) => document.getElementById(id) && document.getElementById(id).closest(".site-header, #phone-menu")),
+      gone: ["header-settings", "header-menu", "header-you", "phone-menu", "section-panel-you"].filter((id) => document.getElementById(id) && document.getElementById(id).closest(".site-header, #phone-menu")),
       phone: !!document.getElementById("phone-menu"),
     };
   });
-  chk(a.tools.join() === "section-button-you", "your picture is the header's one tool", a.tools.join(" "));
+  chk(a.tools.join() === "header-search,section-button-you", "from 768 px the header's tools are Search, then your picture (release 371)", a.tools.join(" "));
   chk(a.popup === "dialog" && a.exp === "false" && a.controls === "picture-menu" && a.name === "You", "it is a menu button named You, collapsed, that controls the menu", JSON.stringify(a));
   chk(a.gone.length === 0 && !a.phone, "no Search, Settings gear, Menu button, phone menu or old You panel", a.gone.join(" "));
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
@@ -164,8 +169,9 @@ console.log("\n## B. Opening");
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
-  const wantKids = ["pm-card", "pm-search", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
-  chk(b.kids.join() === wantKids.join(), "in order: the card, search, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
+  /* From 768 px Search is the header's (release 371), so the menu shows none. */
+  const wantKids = ["pm-card", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
+  chk(b.kids.join() === wantKids.join(), "in order: the card, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
   /* The Field Post (release 227): one press from the menu, with the count
      of what waits there; the count left Everything in You. */
   const fp = await p.evaluate(async () => {
@@ -315,20 +321,60 @@ console.log("\n## C. Closing");
   const inside = [];
   for (let i = 0; i < 30; i++) { await p.keyboard.press("Tab"); inside.push(await p.evaluate(() => !!document.activeElement.closest("#picture-menu"))); }
   chk(inside.every(Boolean), "thirty Tabs never leave it while it is open", `${inside.filter((x) => !x).length} left`);
-  await p.focus("#pm-search");
+  await p.focus("#picture-menu .pm-card__pic");
   await p.keyboard.press("ArrowDown");
   const down = await p.evaluate(() => document.activeElement.id);
+  chk(down === "pm-settings-open", "Down moves from the card's picture to Settings, under it", `${down}`);
+  /* Release 370: the arrow keys move by what is seen. Right and Left go
+     between the columns of a row; Down stays in its column, so from the
+     last row of the first group it goes on to the group under it, not
+     to the top of the group beside it. */
+  await p.keyboard.press("ArrowRight");
+  const right = await p.evaluate(() => document.activeElement.id);
+  await p.keyboard.press("ArrowLeft");
+  const left = await p.evaluate(() => document.activeElement.id);
   await p.keyboard.press("ArrowDown");
-  const down2 = await p.evaluate(() => document.activeElement.id);
-  chk(down === "pm-settings-open" && down2 === "pm-sound-open", "Down moves from the field to Settings, then to Sound", `${down} ${down2}`);
+  const down2 = await p.evaluate(() => { const a = document.activeElement; return { id: a.id, inNews: !!a.closest(".pm-post") }; });
+  chk(right === "pm-sound-open" && left === "pm-settings-open" && down2.id !== "pm-sound-open" && down2.inNews, "Right moves from Settings to Sound and Left back, and Down from Settings goes to the row under it, not sideways to Sound", `${right} ${left} ${JSON.stringify(down2)}`);
+  const cols = await p.evaluate(async () => {
+    const m = document.getElementById("picture-menu");
+    const key = (k) => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }));
+    const at = () => { const a = document.activeElement; return a.getAttribute("href") || a.id; };
+    const g = [...m.querySelectorAll(".pm-groups > .pm-group")].map((x) => [...x.querySelectorAll("a.pm-row")].filter((a) => a.getClientRects().length));
+    const out = {};
+    g[0][0].focus(); key("ArrowRight"); out.right = at(); out.wantRight = g[1][0].getAttribute("href");
+    key("ArrowLeft"); out.left = at(); out.wantLeft = g[0][0].getAttribute("href");
+    const last = g[0][g[0].length - 1]; last.focus(); key("ArrowDown"); out.down = at();
+    const lr = last.getBoundingClientRect(), now = document.activeElement.getBoundingClientRect();
+    out.sameColumn = Math.abs(now.left - lr.left) < 2 && now.top >= lr.bottom - 1;
+    out.notBeside = out.down !== g[1][0].getAttribute("href");
+    key("ArrowUp"); out.up = at(); out.wantUp = last.getAttribute("href");
+    key("End"); out.end = at(); key("Home"); out.home = at();
+    return out;
+  });
+  chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/you/picture/" && cols.end === "/menu/you/",
+    "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first and last control", JSON.stringify(cols));
+  /* A dismissal plays the way in backward, in 160 ms (release 370). */
   await p.keyboard.press("Escape");
-  await p.waitForTimeout(150);
+  const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
+  chk(going.open && going.closing && going.name === "pm-out" && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.16, "Escape starts a 160 ms closing motion", JSON.stringify(going));
+  await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
   const e = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, exp: document.getElementById("section-button-you").getAttribute("aria-expanded") }));
   chk(!e.open && e.focus === "section-button-you" && e.exp === "false", "Escape closes it, and focus is back on your picture", JSON.stringify(e));
+  chk(await p.evaluate(() => !document.getElementById("picture-menu").hasAttribute("data-closing") && !document.getElementById("picture-menu").style.transform), "and leaves nothing of the motion behind");
   await p.click("#section-button-you");
   await p.mouse.click(200, 700);
-  await p.waitForTimeout(150);
+  await p.waitForTimeout(350);
   chk(!(await isOpen(p)), "a press outside it closes it");
+  {
+    const r = await context({ reducedMotion: "reduce" });
+    const q = await page(r);
+    await q.click("#section-button-you");
+    await q.keyboard.press("Escape");
+    const now = await q.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id }));
+    chk(!now.open && now.focus === "section-button-you", "with reduced motion Escape closes it at once", JSON.stringify(now));
+    await r.close();
+  }
   /* A section's panel open under it closes. */
   await p.click("#section-button-library");
   await p.click("#section-button-you");
@@ -341,14 +387,26 @@ console.log("\n## D. Search");
 {
   const c = await context();
   const p = await page(c);
+  /* Release 371: one step. "/" opens the site search itself, and the
+     menu never opens on the way. */
+  const sawMenu = await p.evaluate(() => { window.__sawMenu = false; new MutationObserver(() => { if (document.getElementById("picture-menu").open) window.__sawMenu = true; }).observe(document.getElementById("picture-menu"), { attributes: true }); });
   await p.keyboard.press("Slash");
-  await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
-  const s = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id }));
-  chk(s.open && s.focus === "pm-search", "\"/\" opens it with focus in the search field", JSON.stringify(s));
+  await p.waitForFunction(() => !!document.getElementById("site-search")?.open, null, { timeout: 5000 }).catch(() => {});
+  const s = await p.evaluate(() => ({ search: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, saw: window.__sawMenu, focus: document.activeElement.className, dialogs: document.querySelectorAll("dialog[open]").length }));
+  chk(s.search && !s.menu && !s.saw && /site-search__input/.test(s.focus) && s.dialogs === 1, "\"/\" opens the site search itself, focus in its field, and the menu never opens on the way", JSON.stringify(s));
   await p.keyboard.type("frost");
   await p.waitForTimeout(200);
-  const t = await p.evaluate(() => { const d = document.getElementById("site-search"); return { search: !!(d && d.open), value: d ? d.querySelector(".site-search__input").value : "", menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }; });
-  chk(t.search && t.value === "frost" && !t.menu && /site-search__input/.test(t.focus), "what is typed goes on into the site search, with the menu closed", JSON.stringify(t));
+  const t = await p.evaluate(() => document.querySelector(".site-search__input").value);
+  chk(t === "frost", "what is typed is typed there", t);
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(150);
+  /* The menu's own Search, shown below 768 px: a button drawn as a field. */
+  await p.setViewportSize({ width: 700, height: 900 });
+  await p.click("#section-button-you");
+  await p.click("#pm-search");
+  await p.waitForTimeout(250);
+  const viaMenu = await p.evaluate(() => { const b = document.getElementById("pm-search"); return { tag: b.tagName, search: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }; });
+  chk(viaMenu.tag === "BUTTON" && viaMenu.search && !viaMenu.menu && /site-search__input/.test(viaMenu.focus), "the menu's Search is a button; a press opens the site search with the menu closed", JSON.stringify(viaMenu));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
   const back = await p.evaluate(() => ({ search: document.getElementById("site-search").open, focus: document.activeElement.id }));
@@ -463,15 +521,33 @@ console.log("\n## G. On a phone");
       const texts = [...m.querySelectorAll(".pm-row__label, .pm-btn__label, .pm-group__title")].filter((e) => e.getClientRects().length);
       const rows = [...m.querySelectorAll(".pm-row, .pm-btn, .pm-search")].filter((e) => e.getClientRects().length);
       const close = m.querySelector("[data-pm-close]").getBoundingClientRect();
-      return { sheet: Math.abs(r.left) < 1 && Math.abs(r.right - innerWidth) < 1 && Math.abs(r.bottom - innerHeight) < 2 && Math.abs(r.top) < 1 && parseFloat(getComputedStyle(m).borderTopLeftRadius) === 0 && close.top >= 0 && close.bottom <= innerHeight / 3, wrap: texts.filter((e) => !one(e)).map((e) => e.textContent.trim()), short: rows.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      /* Release 370: a sheet as tall as what it holds, from the bottom
+         edge, under the header, with round top corners, a grabber, and
+         Close in its top strip; nothing in it scrolls, and no room is
+         left empty under its last row. */
+      const head = document.getElementById("site-header").getBoundingClientRect();
+      const kids = [...m.querySelectorAll(".pm__inner > *")].filter((e) => e.getClientRects().length);
+      const lastBottom = Math.max(...kids.map((e) => e.getBoundingClientRect().bottom));
+      const grab = getComputedStyle(m.querySelector(".pm__top"), "::before");
+      const fit = { edges: Math.abs(r.left) < 1 && Math.abs(r.right - innerWidth) < 1 && Math.abs(r.bottom - innerHeight) < 2, under: r.top >= head.bottom, round: parseFloat(getComputedStyle(m).borderTopLeftRadius) >= 12, close: close.top >= r.top && close.bottom <= r.top + 60 && close.width >= 44 && close.height >= 44, still: m.scrollHeight <= m.clientHeight + 1, snug: r.bottom - lastBottom <= 40 && r.bottom - lastBottom >= 0, grabber: parseFloat(grab.width) === 36 && grab.content !== "none", dim: getComputedStyle(m, "::backdrop").backgroundColor !== "rgba(0, 0, 0, 0)" };
+      return { fit, sheet: Object.values(fit).every(Boolean), wrap: texts.filter((e) => !one(e)).map((e) => e.textContent.trim()), short: rows.filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.textContent.trim()), sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
-    if (!g.sheet) bad.push(`${w}: does not fill the screen, square, with Close at its top`);
+    if (!g.sheet) bad.push(`${w}: not a sheet as tall as what it holds ${JSON.stringify(g.fit)}`);
     if (g.wrap.length) bad.push(`${w}: ${g.wrap.join(", ")} wrap or are cut`);
     if (g.sideways > 0) bad.push(`${w}: scrolls sideways`);
     short.push(...g.short.map((s) => `${w}: ${s}`));
     await p.tap("#pm-settings-open");
     await p.waitForFunction(() => document.getElementById("pm-settings").open, null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(300);
+    /* Release 370: Settings opens in the sheet's own place, not as a
+       sheet over the sheet (plans/quiet.md, standard 6). */
+    const place = await p.evaluate(() => {
+      const m = document.getElementById("picture-menu"), d = document.getElementById("pm-settings"), x = d.querySelector("[data-pm-window-close]");
+      const shown = (e) => !!e && e.getClientRects().length > 0;
+      const mr = m.getBoundingClientRect(), dr = d.getBoundingClientRect();
+      return { modals: document.querySelectorAll("dialog:modal").length, inside: d.parentElement === m && !d.matches(":modal"), view: m.dataset.view, rowsGone: !shown(m.querySelector(".pm-search")) && !shown(m.querySelector(".pm-groups")) && !shown(m.querySelector(".pm-card")), within: dr.top >= mr.top && dr.bottom <= mr.bottom + 1 && Math.abs(mr.bottom - innerHeight) < 2, back: x.getAttribute("aria-label"), focus: document.activeElement === x, chevron: shown(x.querySelector("svg")) && [...x.querySelectorAll("svg")].filter(shown).length === 1, close: shown(m.querySelector("[data-pm-close]")), title: shown(d.querySelector(".pm-window__title")) && d.getAttribute("aria-labelledby") === "pm-settings-title", still: m.scrollHeight <= m.clientHeight + 1 };
+    });
+    if (!(place.modals === 1 && place.inside && place.view === "settings" && place.rowsGone && place.within && place.back === "Back to the menu" && place.focus && place.chevron && place.close && place.title && place.still)) bad.push(`${w} Settings is not in the sheet's place: ${JSON.stringify(place)}`);
     const win = await p.evaluate(() => {
       const d = document.getElementById("pm-settings");
       const one = (el) => { const rg = document.createRange(); rg.selectNodeContents(el); return new Set([...rg.getClientRects()].filter((x) => x.width > 0).map((x) => Math.round(x.top / 4))).size <= 1 && el.scrollWidth <= el.clientWidth + 1; };
@@ -479,9 +555,52 @@ console.log("\n## G. On a phone");
     });
     if (win.wrap.length) bad.push(`${w} Settings: ${win.wrap.join(", ")}`);
     short.push(...win.short.map((s) => `${w} Settings: ${s}`));
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(100);
+    const back = await p.evaluate(() => { const m = document.getElementById("picture-menu"); return { win: document.getElementById("pm-settings").open, menu: m.open, view: m.dataset.view || "", focus: document.activeElement.id, rows: m.querySelector(".pm-groups").getClientRects().length > 0, label: document.querySelector("#pm-settings [data-pm-window-close]").getAttribute("aria-label") }; });
+    if (!(!back.win && back.menu && !back.view && back.focus === "pm-settings-open" && back.rows && back.label === "Close Settings")) bad.push(`${w} Escape does not go back to the menu: ${JSON.stringify(back)}`);
+    await p.tap("#pm-sound-open");
+    await p.waitForFunction(() => document.getElementById("pm-sound").open, null, { timeout: 5000 }).catch(() => {});
+    await p.tap("#pm-sound [data-pm-window-close]");
+    await p.waitForTimeout(100);
+    const back2 = await p.evaluate(() => ({ win: document.getElementById("pm-sound").open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.id, modals: document.querySelectorAll("dialog:modal").length }));
+    if (!(!back2.win && back2.menu && back2.focus === "pm-sound-open" && back2.modals === 1)) bad.push(`${w} Back from Sound does not return to the menu: ${JSON.stringify(back2)}`);
+    await p.keyboard.press("Escape");
+    await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
+    if (await isOpen(p)) bad.push(`${w}: a second Escape does not close the menu`);
+    /* The drag (release 370): by the grabber's strip. A short pull
+       settles back; a pull past a third of the sheet closes it, and
+       focus is back on your picture. Never the only way: Close is
+       checked here too. */
+    const pull = async (dy, ms) => p.evaluate(async ([dy, ms]) => {
+      const m = document.getElementById("picture-menu"), g = m.querySelector(".pm__top"), r = g.getBoundingClientRect();
+      const ev = (type, y) => g.dispatchEvent(new PointerEvent(type, { pointerId: 7, isPrimary: true, pointerType: "touch", clientX: r.left + 40, clientY: y, bubbles: true, cancelable: true }));
+      const y0 = r.top + 10;
+      ev("pointerdown", y0);
+      for (let i = 1; i <= 5; i++) { ev("pointermove", y0 + (dy * i) / 5); await new Promise((f) => setTimeout(f, ms / 5)); }
+      const moved = Math.round(m.getBoundingClientRect().top - (r.top));
+      ev("pointerup", y0 + dy);
+      return { moved, h: Math.round(m.offsetHeight) };
+    }, [dy, ms]);
+    await p.tap("#section-button-you");
+    await p.waitForTimeout(350);
+    const small = await pull(60, 400);
+    await p.waitForTimeout(400);
+    const stays = await p.evaluate(() => { const m = document.getElementById("picture-menu"); return { open: m.open, bottom: Math.round(innerHeight - m.getBoundingClientRect().bottom), transform: m.style.transform }; });
+    if (!(small.moved >= 55 && small.moved <= 65 && stays.open && stays.bottom === 0 && !stays.transform)) bad.push(`${w}: a short pull does not follow the finger and settle back ${JSON.stringify({ small, stays })}`);
+    const sheetH = await p.evaluate(() => document.getElementById("picture-menu").offsetHeight);
+    const big = await pull(Math.round(sheetH / 3) + 30, 400);
+    await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
+    const gone = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, bar: !document.getElementById("tab-bar").matches("[data-hide*='dialog']") }));
+    if (gone.open || gone.focus !== "section-button-you") bad.push(`${w}: a long pull does not close it ${JSON.stringify({ big, gone })}`);
+    await p.tap("#section-button-you");
+    await p.waitForTimeout(350);
+    await p.tap("#picture-menu [data-pm-close]");
+    await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
+    if (await isOpen(p)) bad.push(`${w}: Close does not close it`);
     await c.close();
   }
-  chk(bad.length === 0, "at 360 and 390 px the menu fills the screen, with Close at its top, and every label is on one line", bad.join(" | "));
+  chk(bad.length === 0, "at 360 and 390 px the menu is a sheet as tall as what it holds, with a grabber and Close at its top; every label is on one line; Settings and Sound open in its place and Escape or Back returns; a short pull settles, a long pull closes, and Close closes", bad.join(" | "));
   chk(short.length === 0, "and every row is at least 44 px tall", short.join(" | "));
   const c = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await page(c, "/");
@@ -495,6 +614,10 @@ console.log("\n## G. On a phone");
   await q.waitForTimeout(300);
   const secs = await q.evaluate(() => [...document.querySelectorAll("#picture-menu [data-menu-section]")].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")));
   chk(JSON.stringify(secs) === JSON.stringify(nav.barSections.map((s) => s.page.href)), "held sideways, where the bar is not, the sections are in the menu", JSON.stringify(secs));
+  /* Taller than the screen, it stops short of the top and scrolls
+     inside, and Close stays in view at its top (release 370). */
+  const tall = await q.evaluate(() => { const m = document.getElementById("picture-menu"); m.scrollTop = m.scrollHeight; const r = m.getBoundingClientRect(), x = m.querySelector("[data-pm-close]").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(innerHeight - r.bottom), scrolls: m.scrollHeight > m.clientHeight + 1, close: x.top >= r.top - 1 && x.bottom <= r.top + 60 }; });
+  chk(tall.top >= 8 && tall.bottom === 0 && tall.scrolls && tall.close, "held sideways it stops short of the top, scrolls inside, and Close stays at its top", JSON.stringify(tall));
   await l.close();
 }
 

@@ -390,8 +390,8 @@ export const STATES = [
     at: { 390: { depth: 2, steps: [pictureMenu, settingsWindow] }, 1440: { depth: 2, steps: [pictureMenu, settingsWindow] } } },
   { slug: "open-sound-window", name: "the Sound window of your picture's menu", url: "/privacy/", builds: BOTH, scope: "#pm-sound",
     at: { 390: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] }, 1440: { depth: 2, steps: [pictureMenu, { press: "#pm-sound-open", opens: "#pm-sound[open]" }] } } },
-  /* Search: "/" opens your picture's menu with its field, and a key typed
-     there opens the search; Ctrl K opens it at once. */
+  /* Search: "/" and Ctrl K open it at once (release 371; from release
+     200 "/" went by way of your picture's menu). */
   { slug: "open-search", name: "search", url: "/privacy/", builds: BOTH, scope: "#site-search",
     at: {
       390: { depth: 1, steps: [{ key: "Control+KeyK", opens: "#site-search[open]" }] },

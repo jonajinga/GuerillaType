@@ -25,8 +25,11 @@
    not above the list. `caller`, when given, is one short line under
    the title.
      {{ lc.head("Quotes", "quotes-idioms-parables-and-poems", "the quotes") }} #}
-{% macro head(title, guide, about, id) %}
+{% macro head(title, guide, about, id, back, backHref) %}
 <header class="page-title ap-title lc-head">
+  {%- if back %}
+  <a class="page-title__back" href="{{ backHref }}">{% inlineSvg "chevron-left" %}<span>{{ back }}</span></a>
+  {%- endif %}
   <h1 class="page-title__heading"{% if id %} id="{{ id }}"{% endif %}>{{ title }}</h1>
   {%- if guide %}
   <div class="page-title__actions"><a class="info-btn" href="/guide/#{{ guide }}" aria-label="About {{ about }}" data-tip="About {{ about }}">{% inlineSvg "info" %}</a></div>

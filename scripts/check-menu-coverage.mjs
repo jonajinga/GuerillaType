@@ -178,6 +178,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
+import { existsSync, readFileSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -537,7 +538,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
        two each (G, below). */
     const WANT = {
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
-      ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duel"], null] } : {}),
+      ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
       play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
@@ -1022,7 +1023,7 @@ const ROWS = [
   ["learn", "Training", ["Letter practice", "Adaptive practice", "Training"]],
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
-    ["compete", "Duels", ["Open duel"]],
+    ["compete", "Duels", ["Open duels"]],
     ["compete", "Leaderboards", ["Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
     ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
@@ -1279,6 +1280,79 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));
+}
+
+/* ------------------------------------------------------------ K */
+/* One name, one way back (release 372; plans/menu-overhaul.md, section
+   10). Every page a section's data links to (not a mode of the typing
+   test, not a part of a page) shows, above its title, a link back to
+   its section's page, named for the section; and its title is the
+   name its link has. The pages left out are named here, each with why. */
+console.log("\n## K. One name, one way back");
+{
+  const read = (path) => { const f = join(ROOT, path, "index.html"); return existsSync(f) ? readFileSync(f, "utf8") : null; };
+  const text = (h) => h.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").replace(/&#39;|’|&rsquo;/g, "'").replace(/\s+/g, " ").trim();
+  /* A page whose way back is its own parent, one level nearer, or which
+     is the place itself. */
+  const OWN_PARENT = {
+    "/": "the typing test: the mark and the bar lead everywhere",
+    "/games/": "Play's own list; the Play tab opens it once Play's page is merged into it (release 374)",
+    "/stats/": "its way back goes to its own summary",
+    "/settings/": "Settings opens over the page, and its list is its own way back",
+    "/you/progress-link/": "a report of Stats: back to Stats",
+    "/you/friends/discover/": "a part of Friends: back to Friends",
+    "/keyboard/": "the Workbench is reached from Settings, Keyboard too: back there",
+    "/leaderboards/": "Compete's first page, whose way back is Compete's page already or none where it is the board itself",
+    "/leaderboards/games/": "a kind of board: back to the boards",
+    "/dialogue/": "listed under Practice too, it is the Library's: back to the Library",
+    "/site-book/": "the season's book opens as a book does",
+  };
+  /* A title that is not the link's label, and why. */
+  const OWN_TITLE = {
+    "/": "the test names its mode and length",
+    "/site-book/": "the book's own title",
+    "/library/encyclopedia/": "The 1911 encyclopedia, with its article",
+    "/games/": "All games is the row; Games is the page",
+    "/lessons/": "All lessons is the row; Lessons is the page",
+    "/drills/": "All drills is the row; Drills is the page",
+    "/challenges/": "All challenges is the row; Challenges is the page",
+    "/stats/": "Your stats",
+    "/settings/": "the first group of Settings",
+  };
+  const noBack = [], wrongBack = [], wrongTitle = [], missing = [];
+  let seen = 0;
+  for (const s of nav.sections) for (const g of s.groups) for (const i of g.items) {
+    if (/[?#]/.test(i.href)) continue;
+    const html = read(i.href);
+    if (!html) { missing.push(i.href); continue; }
+    seen++;
+    const main = html.slice(html.indexOf("<main"));
+    /* The built page is minified: attributes lose their quotes and
+       change places, so the link is found by its class and its address
+       read from wherever it stands in the tag. */
+    const tag = /<a\b([^>]*\bpage-title__back\b[^>]*)>([\s\S]*?)<\/a>/.exec(main);
+    const addr = tag && /\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/.exec(tag[1]);
+    const back = tag && addr ? [tag[0], addr[1] ?? addr[2] ?? addr[3], tag[2]] : null;
+    if (!(i.href in OWN_PARENT)) {
+      /* Dialogue apart, a page is its section's. */
+      if (!back) noBack.push(`${s.label}: ${i.label} (${i.href})`);
+      else {
+        /* Play's list is Games: a game goes back there, to the page that
+           lists the games with their modes and your bests. */
+        const want = s.id === "play" ? ["Games", "/games/"] : [s.label, s.page.href];
+        if (back[1] !== want[1] || text(back[2]) !== want[0]) wrongBack.push(`${i.label}: ${text(back[2])} -> ${back[1]}, wanted ${want[0]} -> ${want[1]}`);
+      }
+    }
+    if (!(i.href in OWN_TITLE)) {
+      const h1 = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(main);
+      if (!h1 || text(h1[1]) !== text(i.label)) wrongTitle.push(`${i.label} (${i.href}) is titled "${h1 ? text(h1[1]) : "nothing"}"`);
+    }
+  }
+  chk(missing.length === 0 && seen >= (site.accounts.enabled ? 70 : 45), `K. every page the menus' data links to was built and read (${seen})`, missing.join(" "));
+  chk(noBack.length === 0, "K. each shows a way back above its title", noBack.join(" | "));
+  chk(wrongBack.length === 0, "K. the way back goes to the page's own section, and is named for it", wrongBack.join(" | "));
+  chk(wrongTitle.length === 0, "K. each page is titled what its link calls it", wrongTitle.join(" | "));
+  chk(Object.keys(OWN_PARENT).length <= 11 && Object.keys(OWN_TITLE).length <= 9, "K. the pages left out stay few, each with its reason", `${Object.keys(OWN_PARENT).length} and ${Object.keys(OWN_TITLE).length}`);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -20,7 +20,7 @@
       setting switches to the person's theme of that kind, live and
       between visits; a side chosen by hand stays until the system changes
       again; switching it on in Settings acts at once.
-   H. Page weight: global.css is under 46 KB compressed (45 KB until the coordinator raised it under the owner's authority on December 9, 2026, when releases 366 and 367 had brought it to 45.5, with the results card's styles to move to the typing pages' own file; 44 KB until the owner raised it on December 8, 2026, when it had reached 44.3; 40 KB until the owner raised it on 15 November 2026, when it had reached 40.9; 42 KB until releases 182 to 185 brought the test bar's choices and the quizzes' styles, 42.8, on November 28, 2026, under the owner's approval of that day) and holds only
+   H. Page weight: global.css is under 41 KB compressed (46 KB until the results card's styles, about 5.6 KB compressed, moved out of it into the page bundles of the typing page, Stats, Settings and a shared run, on December 9, 2026, leaving 39.9; 45 KB until the coordinator raised it under the owner's authority on December 9, 2026, when releases 366 and 367 had brought it to 45.5, with the results card's styles to move to the typing pages' own file; 44 KB until the owner raised it on December 8, 2026, when it had reached 44.3; 40 KB until the owner raised it on 15 November 2026, when it had reached 40.9; 42 KB until releases 182 to 185 brought the test bar's choices and the quizzes' styles, 42.8, on November 28, 2026, under the owner's approval of that day) and holds only
       Light and Dark; every other theme is a file of its own, which a page
       in Light never asks for. The theme a page opens in is in its very
       first frame, even with its file held back. The other side of the
@@ -359,7 +359,7 @@ console.log("\nH. page weight, the first paint, and offline");
   const { ctx, page } = await fresh();
   const globalCss = await (await ctx.request.get(`${B}/assets/css/global.css`)).body();
   const gz = zlib.gzipSync(globalCss).length;
-  chk(gz < 46 * 1024, "global.css is under 46 KB compressed", `${(gz / 1024).toFixed(1)} KB`);
+  chk(gz < 41 * 1024, "global.css is under 41 KB compressed", `${(gz / 1024).toFixed(1)} KB`);
   const strays = ["nord", "dracula", "bond-paper", "neon-alley"].filter((id) => new RegExp(`data-theme="?${id}"?\\]`).test(globalCss.toString()));
   chk(strays.length === 0, "and carries no theme but Light and Dark", strays.join(", "));
   const missing = [];

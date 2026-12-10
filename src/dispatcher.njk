@@ -15,7 +15,7 @@ description: "A made-up caller reports an emergency in your device's voice, and 
    section). #}
 {% import "partials/apple.njk" as apple %}
 <div class="section-page dispatcher">
-  {{ apple.title("911 dispatcher", { info: { label: "About 911 dispatcher", guide: "dispatcher", opens: "dispatcher-about" }, id: "dispatcher-title" }) }}
+  {{ apple.title("911 dispatcher", { back: "Practice", backHref: "/menu/practice/", info: { label: "About 911 dispatcher", guide: "dispatcher", opens: "dispatcher-about" }, id: "dispatcher-title" }) }}
 
   <section id="dispatcher-setup" aria-label="Choices">
     <form class="dispatcher__start" id="dispatcher-start">

@@ -401,11 +401,10 @@ console.log("\nF. the one-key shortcuts");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  /* Since release 200 "/" opens your picture's menu with focus in its
-     search field, and the first key typed there opens Search. */
+  /* Since release 371 "/" opens Search itself, focus in its field. */
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
-  const field = await p.evaluate(() => document.activeElement && document.activeElement.id === "pm-search");
+  const field = await p.evaluate(() => !!document.getElementById("site-search")?.open && /site-search__input/.test(document.activeElement.className));
   await p.keyboard.type("o");
   await p.waitForTimeout(200);
   const slash = field && await p.evaluate(() => !!document.getElementById("site-search")?.open);

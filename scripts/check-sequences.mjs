@@ -262,7 +262,7 @@ console.log("\n## F. The site's source");
      mode's name alone; the line under the title gives way to the
      guide's opening, and the line under each row is in the one i box the title's button opens, each group's name
      leading its modes' names and lines, so nothing is lost. */
-  chk(!/glist__sub|page-title__lede/.test(modes) && /apple\.title\("More modes", \{ info: \{ label: "About these modes", guide: "more-modes", opens: "modes-about" \} \}\)/.test(modes)
+  chk(!/glist__sub|page-title__lede/.test(modes) && /apple\.title\("Every mode", \{ back: "Practice", backHref: "\/menu\/practice\/", info: \{ label: "About these modes", guide: "more-modes", opens: "modes-about" \} \}\)/.test(modes)
     && /\{% infoSheet "modes-about", "About these modes", "more-modes" %\}/.test(modes) && !/Short runs with a twist, each with a best/.test(modes)
     && /<span data-guide-opening="more-modes"><\/span>/.test(modes) && /\{%- for g in modeGroups %\}[\s\S]*\{\{ g\.title \}\}[\s\S]*\{%- for r in g\.rows %\}[\s\S]*<dt>\{\{ r\.name \}\}<\/dt><dd>\{\{ r\.line \}\}<\/dd>/.test(modes)
     && groups.every((g) => g.rows.every((r) => r.line)),
