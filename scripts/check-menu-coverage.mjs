@@ -1236,12 +1236,13 @@ chk(JSON.stringify(footShown.map((i) => [i.label, i.href])) === JSON.stringify(F
      offered; Sign in is in the card, in the name's place. */
   const offered = (i) => !i.signedIn;
   const menuWant = [...youP.panel.news.filter(offered).map((i) => i.href), ...youP.panel.blocks.flatMap((b) => b.items.filter(offered).map((i) => i.href)), youP.panel.last.href];
-  /* In both builds since release 367 the card's picture opens Your
-     picture, before all of them (the owner, November 29, 2026), then,
+  /* In both builds since release 367 the card's picture comes before
+     all of them, and opens Everything in You (the owner, December 10,
+     2026; Your picture from November 29), then,
      signed out with accounts, Sign in, and its coin the Pay book
      (release 349; the owner, December 8, 2026). Its logbook, which opens
      the Service book, shows only once there are service points. */
-  const cardLink = ["/you/picture/", ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : []), "/you/pay/"];
+  const cardLink = ["/menu/you/", ...(site.accounts.enabled ? ["/you/account/?from=%2Fprivacy%2F"] : []), "/you/pay/"];
   const bar = firstByWidth["390x844"], side = firstByWidth["740x360"];
   chk(JSON.stringify(bar.tabs) === JSON.stringify(secHrefs) && bar.barButtons === 0,
     "H. the bar's tabs are the section pages but You's, one for each, and no tab is a button or has a sheet", `${bar.tabs.join(" ")}; ${bar.barButtons} buttons or sheets`);

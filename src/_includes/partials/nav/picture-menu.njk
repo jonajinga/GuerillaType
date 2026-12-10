@@ -60,8 +60,10 @@
       components/social.css). Without accounts: the rank and level this
       browser holds. No state is written as a sentence. -#}
   <div class="pm-card" data-pm-card>
-    {#- Your picture opens Your picture (the owner, November 29, 2026). -#}
-    <a class="pm-card__pic" href="/you/picture/" aria-label="Your picture"{% if page.url == "/you/picture/" %} aria-current="page"{% endif %}><span class="disc disc--you" data-pm-disc aria-hidden="true"></span></a>
+    {#- Your picture opens Everything in You, You's page (the owner,
+        December 10, 2026; until then it opened Your picture, which You's
+        page leads to by your picture there). -#}
+    <a class="pm-card__pic" href="/menu/you/" aria-label="Everything in You"{% if page.url == "/menu/you/" %} aria-current="page"{% endif %}><span class="disc disc--you" data-pm-disc aria-hidden="true"></span></a>
     <div class="pm-card__text">
       {%- if site.accounts.enabled and page.url != "/you/account/" %}
       <a class="pm-card__signin" id="header-signin" href="/you/account/?from={{ page.url | urlencode }}" data-signed-out-only>Sign in{% inlineSvg "chevron-right" %}</a>

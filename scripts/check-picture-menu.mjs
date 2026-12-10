@@ -208,7 +208,7 @@ console.log("\n## B. Opening");
   chk(b.card && b.card.coinRole === "img" && b.card.coinName === "GuerillaCoin" && b.card.svg && /^\d[\d,]*$/.test(b.card.num) && !b.card.word, "the card's coins are the coin's drawing, named GuerillaCoin, and the number, with no word written", JSON.stringify(b.card));
   if (ACCOUNTS) {
     const s2 = b.card.second;
-    chk(b.signin === true && b.card.links[0] === "/you/picture/" && !!s2 && s2.id === "header-signin" && s2.text === "Sign in" && s2.h >= 44 && s2.svgs === 1 && s2.from && !b.card.nameShown,
+    chk(b.signin === true && b.card.links[0] === "/menu/you/" && !!s2 && s2.id === "header-signin" && s2.text === "Sign in" && s2.h >= 44 && s2.svgs === 1 && s2.from && !b.card.nameShown,
       "signed out, Sign in stands in the name's place at the top: the card's second link after your picture, 44 px, with a chevron, carrying the page it was pressed on", JSON.stringify(b.card));
   } else {
     chk(b.signin === null && b.card.nameShown && b.card.name === "You", "without accounts there is no Sign in, and the card of a new visitor says You", JSON.stringify({ card: b.card, signin: b.signin }));
@@ -259,24 +259,25 @@ console.log("\n## B. Opening");
     chk(si.foot.hrefs.join() === [you.page.panel.last.href, "/you/account/"].join() && si.foot.under && si.foot.h >= 44 && si.foot.icon === 1, "Account has a row of its own under Everything in You, 44 px, with its icon, each as wide as the menu", JSON.stringify(si.foot));
     chk(si.foot.chevron === b.chevron.gap, "the chevron of Everything in You sits where it sits signed out, at the right edge", `${si.foot.chevron} signed in, ${b.chevron.gap} signed out`);
     chk(si.cols.length === 2 && Math.abs(si.cols[0] - si.cols[1]) <= 1, "signed in too, the first two groups differ by one row at most", JSON.stringify(si.cols));
-    /* Your picture opens Your picture (the owner, November 29, 2026). */
+    /* Your picture opens Everything in You (the owner, December 10, 2026;
+       it opened Your picture from November 29). */
     const link = await t.evaluate(() => {
       const a = document.querySelector("[data-pm-card] a.pm-card__pic");
       if (!a) return null;
       const r = a.getBoundingClientRect(), d = a.querySelector("[data-pm-disc]");
       return { href: a.getAttribute("href"), name: a.getAttribute("aria-label"), hidden: d && d.getAttribute("aria-hidden"), painted: !!(d && (d.querySelector("svg") || d.dataset.pic || d.textContent.trim())), w: r.width, h: r.height };
     });
-    chk(!!link && link.href === "/you/picture/" && link.name === "Your picture" && link.hidden === "true" && link.painted && link.w >= 44 && link.h >= 44,
-      "the card's picture is a link named Your picture, 44 px or more, its painted disc hidden inside", JSON.stringify(link));
+    chk(!!link && link.href === "/menu/you/" && link.name === "Everything in You" && link.hidden === "true" && link.painted && link.w >= 44 && link.h >= 44,
+      "the card's picture is a link named Everything in You, 44 px or more, its painted disc hidden inside", JSON.stringify(link));
     /* From the keyboard: the menu itself, then Tab, lands on it first. */
     await t.evaluate(() => document.getElementById("picture-menu").focus());
     await t.keyboard.press("Tab");
     const ring = await t.evaluate(() => { const a = document.activeElement; const cs = getComputedStyle(a); return { on: a.matches("a.pm-card__pic:focus-visible"), style: cs.outlineStyle, w: parseFloat(cs.outlineWidth) }; });
     chk(ring.on && ring.style !== "none" && ring.w >= 2, "Tab reaches it first, with a focus ring, as the menu's links have", JSON.stringify(ring));
     await t.click("[data-pm-card] a.pm-card__pic");
-    await t.waitForURL(/\/you\/picture\/$/, { timeout: 8000 }).catch(() => {});
+    await t.waitForURL(/\/menu\/you\/$/, { timeout: 8000 }).catch(() => {});
     const went = await t.evaluate(() => ({ path: location.pathname, open: document.getElementById("picture-menu").open }));
-    chk(went.path === "/you/picture/" && !went.open, "a press opens Your picture, with the menu closed", JSON.stringify(went));
+    chk(went.path === "/menu/you/" && !went.open, "a press opens Everything in You, with the menu closed", JSON.stringify(went));
     await s.close();
     /* The codename is never cut (the owner, November 29, 2026): the
        longest form, a two-word rank and the longest generated handle,

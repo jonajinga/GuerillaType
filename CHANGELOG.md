@@ -17,6 +17,13 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 381: The You line as marks, and the menu's picture to You (2026-12-10)
+
+The owner's choice of December 10, 2026 (option A of the mockup, notes/you-sub-options.png).
+
+- The line under the codename or nameplate on You (`pages/you-head.js`, `paintMarks`) was "Level 16 · 12-day streak · Typing at Squad Leader pace this week", which wrapped at 390 px and said the streak the tile below shows. It is now marks: the level on a brass keycap with the word LEVEL, and, only when the week's pace is another rank than the one kept, the pace rank's insignia (`og/rank-art.js`, 20 px) with a brass arrow, up for faster and down for slower, and THIS WEEK. Each mark's sentence ("Level 16", "Typing at Squad Leader pace this week") is its tooltip and its hidden words for a screen reader. The streak leaves this line. A head with no rank yet keeps its old words.
+- Your picture's menu: the card's picture opens Everything in You (/menu/you/), named so, where it opened Your picture (`partials/nav/picture-menu.njk`); You's page still leads to Your picture by the picture there. `check-picture-menu`, `check-keyboard-paths` and `check-menu-coverage` change with it.
+
 ## Release 379: Four quieter titles (2026-12-10)
 
 The lede release (211) moved the line under a title into the information window for every page that uses the title macro. Five headers written by hand were left on a waiting list in `check-voice` for the quiet pass. Four of them move now: Dictation, Endurance, Strength in Numbers, and the start screen of every game (`partials/game-shell.njk`). Each information button opens a window of the page's own (`page-about`), whose first words are the old line, with More in the guide under it. The Assembly keeps its line: it is the page's three ways on (suggest, report, what is next), not an explanation, and `check-board` holds it by the rule of December 9.

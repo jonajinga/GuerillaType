@@ -438,15 +438,15 @@ console.log("\nK. the header's sections are disclosures");
   const youOpen = await p.evaluate(() => ({ exp: document.getElementById("section-button-you").getAttribute("aria-expanded"), shown: document.getElementById("picture-menu").open, popup: document.getElementById("section-button-you").getAttribute("aria-haspopup") }));
   chk(youOpen.exp === "true" && youOpen.shown && youOpen.popup === "dialog", "Space on your picture opens its menu and says so", JSON.stringify(youOpen));
   await p.keyboard.press("Tab");
-  /* The card's picture comes first, a link to Your picture (the owner,
-     November 29, 2026), in both builds since release 367
+  /* The card's picture comes first, a link to Everything in You (the
+     owner, December 10, 2026; Your picture from November 29), in both builds since release 367
      (plans/menu-overhaul.md). Signed out with accounts, Down goes on to
      Sign in, which stands in the name's place; then, in both builds, to
      the coin, a link to the Pay book since release 349 (the logbook
      beside it is hidden until there are service points, and Down skips
      what is hidden); then to the search field, and on to Settings. */
   const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
-  chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
+  chk(pic.href === "/menu/you/" && pic.name === "Everything in You", "Tab reaches the card's picture first, a link named Everything in You", JSON.stringify(pic));
   /* Since release 370 the arrow keys move by what is seen: the card is
      one row, so Right goes from the picture to Sign in (signed out, with
      accounts) and on to the coin; Down from there reaches the search
