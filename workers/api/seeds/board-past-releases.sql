@@ -1754,7 +1754,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-384' AND title = 'Walk into the Supply Depot' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Each myth whole', 'Each myth is one entry, typed whole, where some were split into parts. A long one keeps your place, so you can stop and come back. A link to a part, and a place you saved in one, now open the whole myth at that spot. The typing page keeps up better with your keys on a long text.', 'live', '["library"]', NULL, NULL, 'release-393', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  SELECT 'ideas', 'Each myth whole', 'Each myth is one entry, typed whole, where some were split into parts. A long one keeps your place, so you can stop and come back. Myths that were left off the list, such as Phaeton, Diana and Actaeon, and Morte d’Arthur, are on it now. A link to a part, and a place you saved in one, now open the whole myth at that spot. The typing page keeps up better with your keys on a long text.', 'live', '["library"]', NULL, NULL, 'release-393', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-393' AND title = 'Each myth whole');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
