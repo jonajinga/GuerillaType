@@ -205,7 +205,7 @@ console.log("\n## B. Opening");
   chk(needAccount.every((l) => !b.shownRows.includes(l)) && (!ACCOUNTS || needAccount.length >= 3), `signed out, no row that needs an account is offered${ACCOUNTS ? " (" + needAccount.join(", ") + ")" : ""}`, b.shownRows.join(" | "));
   chk(b.footShown.length === 0, "signed out, the foot offers nothing", b.footShown.join(" "));
   chk(b.twice === 0, "no row goes to Everything in You, which the card's picture opens", String(b.twice));
-  chk(!b.shownRows.includes("Coin history") && !b.shownRows.includes("Service points") && b.card && b.card.links.includes("/you/pay/"), "your coin history and your service points are the card's coin and logbook, not rows", JSON.stringify({ rows: b.shownRows, card: b.card && b.card.links }));
+  chk(!b.shownRows.includes("Pay book") && !b.shownRows.includes("Service book") && b.card && b.card.links.includes("/you/pay/"), "the Pay book and the Service book are the card's coin and logbook, not rows", JSON.stringify({ rows: b.shownRows, card: b.card && b.card.links }));
   chk(JSON.stringify(b.links) === JSON.stringify(wantLinks) && b.icons, "each group's links in the data's order, each with its icon", JSON.stringify(b.links));
   chk(b.card && b.card.coinRole === "img" && b.card.coinName === "GuerillaCoin" && b.card.svg && /^\d[\d,]*$/.test(b.card.num) && !b.card.word, "the card's coins are the coin's drawing, named GuerillaCoin, and the number, with no word written", JSON.stringify(b.card));
   if (ACCOUNTS) {

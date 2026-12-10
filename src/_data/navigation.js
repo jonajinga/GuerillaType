@@ -664,8 +664,8 @@ const sections = [
              rows of You's page, together, after Personal bests (the
              owner, December 8, 2026). */
           ...(ACCOUNTS ? [] : [
-            { label: "Coin history", href: "/you/pay/", icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
-            { label: "Service points", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
+            { label: "Pay book", href: "/you/pay/", icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
+            { label: "Service book", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
           ]),
           { label: "Achievements", href: "/stats/#achievements-grid", panel: "Progress", at: 3, icon: "medal", keywords: "badges achievements" },
           /* The ranks (release 211): every rank, what it takes, and your

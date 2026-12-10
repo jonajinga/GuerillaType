@@ -918,7 +918,7 @@
   "accounts": true
  },
  "/you/pay/": {
-  "title": "Coin history",
+  "title": "Pay book",
   "description": "See every GuerillaCoin you earned and spent, by day, with your balance after each, and download it as a CSV file."
  },
  "/you/picture/": {
@@ -944,7 +944,7 @@
   "accounts": true
  },
  "/you/service/": {
-  "title": "Service points",
+  "title": "Service book",
   "description": "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file."
  },
  "/you/trading-post/": {

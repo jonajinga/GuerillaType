@@ -1,7 +1,7 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Coin history",
+  title: "Pay book",
   description: "See every GuerillaCoin you earned and spent, by day, with your balance after each, and download it as a CSV file.",
   pageSlug: "you-pay",
   permalink: "/you/pay/",
@@ -26,9 +26,9 @@
 <div class="you-page book-page" data-book="pay">
   <header class="page-title ap-title book-title">
     <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
-    <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.coin(48) | safe }}</span><span>Coin history</span></h1>
+    <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.coin(48) | safe }}</span><span>Pay book</span></h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#guerillacoin" aria-label="How coin history works" aria-haspopup="dialog" data-opens="pay-help">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#guerillacoin" aria-label="How the Pay book works" aria-haspopup="dialog" data-opens="pay-help">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -66,7 +66,7 @@
     <p class="book-none" data-book-none hidden>Nothing matches this filter.</p>
   </div>
   {{ apple.empty("Your coins show here.", "Take a test", { href: "/", id: "pay-empty", hidden: true }) }}
-  <noscript><p class="lib-empty">Coin history needs JavaScript: it is worked out in your browser.</p></noscript>
+  <noscript><p class="lib-empty">The Pay book needs JavaScript: it is worked out in your browser.</p></noscript>
 
   {#- The kinds' marks, which the script copies into each row: the medal
       for an achievement, the logbook for a Service milestone, and Lucide
@@ -89,6 +89,6 @@
     ["Balance after", "The figure under each amount is your balance once that entry was counted."],
     ["Counted here", "In your browser, from your profile. Export CSV downloads the entries the filter shows."]
   ] %}
-  {{ you.help("pay-help", "How coin history works", payHelp, "pay-about", "guerillacoin") }}
+  {{ you.help("pay-help", "How the Pay book works", payHelp, "pay-about", "guerillacoin") }}
 </div>
 <script type="module" src="/assets/js/pages/books-page.js?v={{ cssVersion }}"></script>

@@ -1076,7 +1076,7 @@ const ROWS = [
      missions go into play?"), the first of its large places. */
   /* Without accounts, the Pay book and the Service book after Personal
      bests (release 349; the owner, December 8, 2026). */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Coin history", "Service points", "Achievements", "Ranks"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Ranks"]],
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench", "Settings"]],

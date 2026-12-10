@@ -460,7 +460,7 @@ console.log("\nK. the header's sections are disclosures");
   }
   await p.keyboard.press("ArrowRight");
   const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
-  chk(coin.inPanel && coin.href === "/you/pay/", "Right goes on to the coin, a link to your coin history", JSON.stringify(coin));
+  chk(coin.inPanel && coin.href === "/you/pay/", "Right goes on to the coin, a link to the Pay book", JSON.stringify(coin));
   /* From 768 px Search is the header's (release 371), so under the card
      come Settings and Sound: Down from the coin, at the right, reaches
      Sound, and Left from there Settings. */

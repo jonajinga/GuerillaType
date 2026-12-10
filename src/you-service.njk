@@ -1,7 +1,7 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "Service points",
+  title: "Service book",
   description: "See your service points run by run and week by week, the last twelve weeks as a chart, and download them as a CSV file.",
   pageSlug: "you-service",
   permalink: "/you/service/",
@@ -26,9 +26,9 @@
 <div class="you-page book-page" data-book="service">
   <header class="page-title ap-title book-title">
     <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
-    <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.logbook(48) | safe }}</span><span>Service points</span></h1>
+    <h1 class="page-title__heading" id="you-title" tabindex="-1"><span class="book-title__mark">{{ depotArt.logbook(48) | safe }}</span><span>Service book</span></h1>
     <div class="page-title__actions">
-      <a class="info-btn" href="/guide/#service" aria-label="How service points work" aria-haspopup="dialog" data-opens="service-help">{% inlineSvg "info" %}</a>
+      <a class="info-btn" href="/guide/#service" aria-label="How the Service book works" aria-haspopup="dialog" data-opens="service-help">{% inlineSvg "info" %}</a>
     </div>
   </header>
 
@@ -59,7 +59,7 @@
     <div class="glist book-list" data-book-list></div>
   </div>
   {{ apple.empty("Your service points show here.", "Take a test", { href: "/", id: "service-empty", hidden: true }) }}
-  <noscript><p class="lib-empty">Service points need JavaScript: they are worked out in your browser.</p></noscript>
+  <noscript><p class="lib-empty">The Service book needs JavaScript: it is worked out in your browser.</p></noscript>
   <template data-mark="chevron">{% inlineSvg "chevron-right" %}</template>
 
   {%- set serviceHelp = [
@@ -70,6 +70,6 @@
     ["Older runs", "Runs from before the book kept their points show by the week, one row a week."],
     ["Counted here", "In your browser, from your profile. Export CSV downloads every run and week."]
   ] %}
-  {{ you.help("service-help", "How service points work", serviceHelp, "service-about", "service") }}
+  {{ you.help("service-help", "How the Service book works", serviceHelp, "service-about", "service") }}
 </div>
 <script type="module" src="/assets/js/pages/books-page.js?v={{ cssVersion }}"></script>

@@ -205,7 +205,7 @@ const nav = read("src/_data/navigation.js");
    coin and logbook open the books without accounts too, and the two rows
    are rows of You's page alone (no `panel`), after Personal bests. */
 chk(!/\{%-? if site\.accounts\.enabled %\}\s*<div class="pm-card"/.test(pm) && /<div class="pm-card" data-pm-card>/.test(pm), "your picture's menu shows its card, and so the two ways in, in both builds");
-chk(/label: "Personal bests"[^\n]*\n[\s\S]{0,700}?\.\.\.\(ACCOUNTS \? \[\] : \[\s*\{ label: "Coin history", href: "\/you\/pay\/", icon: "scroll-text",[^\n]*\n\s*\{ label: "Service points", href: "\/you\/service\/", icon: "notebook-pen",/.test(nav), "without accounts, You's page lists both books after Personal bests");
+chk(/label: "Personal bests"[^\n]*\n[\s\S]{0,700}?\.\.\.\(ACCOUNTS \? \[\] : \[\s*\{ label: "Pay book", href: "\/you\/pay\/", icon: "scroll-text",[^\n]*\n\s*\{ label: "Service book", href: "\/you\/service\/", icon: "notebook-pen",/.test(nav), "without accounts, You's page lists both books after Personal bests");
 chk(/const BOTH_BUILDS = \[[^\]]*"books"/.test(read("scripts/release-check.mjs")), "release-check runs this gate in both builds");
 
 /* ------------------------------------------------------------ build */
@@ -223,7 +223,7 @@ if (built) {
   const pay = existsSync(join(SITE, "you/pay/index.html")) ? unq(readFileSync(join(SITE, "you/pay/index.html"), "utf8")) : "";
   const svc = existsSync(join(SITE, "you/service/index.html")) ? unq(readFileSync(join(SITE, "you/service/index.html"), "utf8")) : "";
   chk(pay && svc, "both books are built");
-  chk(/<title>Coin history/.test(pay) && /<title>Service points/.test(svc), "each has its title");
+  chk(/<title>Pay book/.test(pay) && /<title>Service book/.test(svc), "each has its title");
   chk(/id=pay-help/.test(pay) && /id=service-help/.test(svc) && /data-opens=pay-help/.test(pay) && /data-opens=service-help/.test(svc), "each has its help sheet, opened by the title's button");
   chk(API ? /<option value=trade>Trades/.test(pay) : !/value=trade/.test(pay), "the Trades kind only with accounts");
   chk(API ? />Traded or sold</.test(pay) : />Sold back</.test(pay) && !/Traded or sold/.test(pay), "the fourth figure says trades only with accounts");
@@ -231,7 +231,7 @@ if (built) {
   chk(/page-books\.css/.test(pay) && existsSync(join(SITE, "assets/css/page-books.css")), "the books' own CSS bundle");
   const menu = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
   chk(/href=\/you\/pay\/[^>]*>/.test(menu) && /href=\/you\/service\/[^>]*>/.test(menu), "You's page links both books (its head's coin and logbook)");
-  chk(API ? !/>Coin history</.test(menu) : />Coin history</.test(menu) && />Service points</.test(menu), API ? "with accounts, You's page has no rows of its own for them" : "without accounts, You's page lists both books as rows");
+  chk(API ? !/>Pay book</.test(menu) : />Pay book</.test(menu) && />Service book</.test(menu), API ? "with accounts, You's page has no rows of its own for them" : "without accounts, You's page lists both books as rows");
 }
 
 /* ------------------------------------------------------------ E-H */
@@ -327,7 +327,7 @@ if (B && built) {
         const n = (v) => Math.abs(v).toLocaleString("en-US");
         chk(got.figs.balance === n(got.l.balance) && got.figs.earned === n(got.l.earned) && got.figs.spent === n(got.l.spent) && got.figs.traded === (got.l.traded ? `+${n(got.l.traded)}` : "0"), `Pay book (${at}): the four figures are ledgerOf's`, JSON.stringify(got.figs) + " " + JSON.stringify(got.l));
         chk(got.topBal === got.figs.balance, `Pay book (${at}): the newest row's balance after is the Balance figure`, `${got.topBal} vs ${got.figs.balance}`);
-        chk(got.full && got.h1 === "Coin history" && got.n >= 8, `Pay book (${at}): the book shows, with its entries`, `${got.n} rows`);
+        chk(got.full && got.h1 === "Pay book" && got.n >= 8, `Pay book (${at}): the book shows, with its entries`, `${got.n} rows`);
         chk(got.hrefs.every((h) => /^\/(you\/(missions|service|quarters|trading-post)\/|you\/depot\/#item-[a-z0-9-]+|stats\/(\?run=[A-Za-z0-9_-]+|#achievements-grid|#contribution))$/.test(h)), `Pay book (${at}): every row is a link to its source`, got.hrefs.filter((h) => !/^\/(you|stats)\//.test(h)).join(" "));
         chk(got.structure && got.figHidden && /^, [\d,]+ coins? (earned|spent), balance [\d,]+ after$/.test(got.sr) && got.heads[0] === "Today" && got.heads[got.heads.length - 1] === "Earlier", `Pay book (${at}): for a screen reader, a heading for each day, a list of links, the figures in words`, `${got.sr} | ${got.heads.join(", ")}`);
         chk((await wide(p)) <= 0, `Pay book (${at}): no sideways scroll`);
