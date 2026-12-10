@@ -164,7 +164,7 @@ console.log("\n## B. The account service");
   chk(/audience = 'everyone' OR \(SELECT COUNT\(\*\) FROM follows/.test(src) && /NOT EXISTS \(SELECT 1 FROM blocks/.test(src), "a listing is seen by everyone, or by friends only, never across a block");
   const idx = read("workers/api/src/index.ts");
   chk(['pathname === "/trade") return tradingPost.get', 'pathname === "/trade/start") return tradingPost.start', 'pathname === "/trade/earn"', 'pathname === "/trade/buy"', 'pathname === "/trade/listings") return tradingPost.list', '"/trade/listings/:id/offer"', '"/trade/offers/:id/:answer"'].every((s) => idx.includes(s)), "the routes");
-  chk(/"owner_friend", "trade"\] as const/.test(read("workers/api/src/social/inbox.ts")) && KIND_GROUP.trade === "asks", "a dispatch kind, trade, in the group Asks and friend requests");
+  chk(/"owner_friend", "trade"[,\]]/.test(read("workers/api/src/social/inbox.ts")) && KIND_GROUP.trade === "asks", "a dispatch kind, trade, in the group Asks and friend requests");
   chk(lineFor({ kind: "trade", data: { what: "offer", item: "frame-rope" } }, "BrassKestrel482") === "BrassKestrel482 made an offer on your listing."
     && lineFor({ kind: "trade", data: { what: "done" } }, null) === "Your trade with another trader is done." && !/Rope|coin/i.test(lineFor({ kind: "trade", data: { what: "counter", item: "frame-rope" } }, "X-1")),
   "a notification says who and what, never the item or the coins");
