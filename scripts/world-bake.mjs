@@ -329,7 +329,7 @@ export async function bake(dir) {
 }
 
 /* ---- the places of the town (plans/world-town.md, section 6): each one file, one view ---- */
-export const PLACE_IDS = ["green", "depot"];
+export const PLACE_IDS = ["green", "depot", "central"];
 /* An SVG drawing's paths (the outsides' trees and bushes, outside/nature.js) as the painter's drawn paths, kind "p". Each
    path's d starts with one absolute move and goes on in relative steps (nature.js pb and ellD), so a translate moves the
    first point alone. */
@@ -407,7 +407,7 @@ async function bakePlaces(dir, { W, G, S }) {
     const sq = (x, y) => G.squareAt(grid, x, y);
     const spots = M.SPOTS.map((s) => ({ ...s, square: (({ room, i, j }) => [room, i, j])(sq(s.at[0], s.at[1]) || { room: null, i: -1, j: -1 }) }));
     const pad = 0.5 * S, frame = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((v) => Math.round(v * 100) / 100);
-    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.LOT || null, ...(M.SHOWROOM ? { showroom: M.SHOWROOM } : {}), patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
+    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.LOT || null, ...(M.SHOWROOM ? { showroom: M.SHOWROOM } : {}), ...(M.PENNANTS ? { pennants: M.PENNANTS } : {}), patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
     writeFileSync(join(dir, "places", `${id}.txt`), JSON.stringify(data));
     out[id] = { paths, fixtures: walls.length };
   }
