@@ -275,3 +275,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Duels plan: plans/duels-and-live-races.md on task/duels-plan (bf24f38b). Owner, December 10: build D1 to D4 first; rematch open to anyone who took a duel, switch starts on; plan the live duel in full after D1 to D4 ship; "duel" recorded, "race" live. The free plan holds for 200 races of five a day by the plan's arithmetic; read the account service's daily requests before the live duel ships.
 - Guide API limits answered for the owner: 6 a minute per address, 40 a day signed in, 15 signed out, 2,000 a day in total, 500-character questions, 1,024-token answers, Haiku 5.5. Recommended a monthly spend limit in the Console.
 - Sent to task/gate-fixes: overlay-panels (Achievements link lands below the window), small-settings G (slide now a mask position), combinations 320 px dialogue word too wide.
+
+## December 10, late (check-in 23:50 UTC)
+
+- Live: 397 (63d7343bc), 398 Cache and Trading Post and 399 smooth hold (f1e024488; renumbered from the Quarters session's 400 and 401 because they were ready first).
+- Renumbered plan: 400 header and bar (task/header-bar 51367f554, being checked here: gear-room, cls, signin-button, you-picture, upgrade), 401 menus' contents (menu session, building), 402 gate-fixes (Lessons hides; Stats empty mode list over report; dialogue long word at 320 px), 403 to 406 duels D1 to D4 (stacked task/duels-d1..d4; results card "first" with accounts 11 to 12 approved), 407 visits and 408 old /you/ pages move into /town/ (Quarters session; 408 waits for 401 before touching navigation.js).
+- Depot gate now waits up to 5 s for the dressed You picture (f1e024488); gear-room's "nothing worn covers a line of text" flake is likely the same timing.
+- typing-perf keyboard-on p99 reported failing on plain main by the gate-fixes session; asked for the measured value alone at an idle moment.
