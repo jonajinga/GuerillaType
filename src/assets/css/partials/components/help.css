@@ -32,7 +32,10 @@
    button is not there (the coordinating session's choice of December
    10, 2026); it is beside You on every other page. */
 @media (max-width:767.98px){.site-header__slot[data-test-slot] ~ .site-header__tools .help-fab{display:none}}
-html[data-help="off"] .help-fab,html[data-help-ready="no"] .help-fab,html[data-zen] .help-fab,body[data-running] .help-fab{display:none}
+html[data-help="off"] .help-fab,html[data-help-ready="no"] .help-fab,html[data-zen] .help-fab{display:none}
+/* During a run it steps aside but keeps its box, so nothing in the
+   header moves as it goes and comes back (check-quiet-header). */
+body[data-running] .help-fab{visibility:hidden}
 @media print{.help-fab{display:none !important}}
 
 .help-panel .dialog__body{display:flex;flex-direction:column;gap:var(--space-3)}

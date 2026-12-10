@@ -384,14 +384,15 @@ console.log("\nK. the header's sections are disclosures");
   const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
   /* From 768 px Search has a button of its own before your picture
      (release 371). */
-  const ORDER = [...SECTIONS, "header-search", "section-button-you"];
+  /* With accounts, Ask the guide between them (release 380). */
+  const ORDER = [...SECTIONS, "header-search", ...(ACCOUNTS ? ["help-fab-button"] : []), "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
     stops.push(await p.evaluate(() => { const a = document.activeElement; return a.id || a.className.split(" ")[0] || a.tagName; }));
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, Search, your picture`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, Search, ${ACCOUNTS ? "Ask the guide, " : ""}your picture`, stops.join(" > "));
   /* With a mouse, resting on a section's name opens its panel, as
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */
