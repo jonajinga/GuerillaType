@@ -492,6 +492,31 @@ export class Renderer {
     if (this._followRoom) { this._followRoom.remove(); this._followRoom = null; }
   }
 
+  /* A word is one unit that never wraps, and one wider than the room on
+     its line (a long word at a large size and the widest letter spacing,
+     on a phone) would push the page sideways, or be cut. That word alone may
+     break anywhere: it is marked data-wide, and the style lets it wrap.
+     Every other word stays whole. Not on the tape, a single line made to
+     run past its box. Run before the positions are measured, so they are
+     measured on the lines as drawn. */
+  _breakWide() {
+    const w = this.container.clientWidth;
+    if (!w || this.container.classList.contains("tt-text--tape")) return;
+    if (this._wide && this._wide.length) {
+      for (const el of this._wide) el.removeAttribute("data-wide");
+      this._wide = null;
+    }
+    if (this.inner.scrollWidth <= w + 1) return;
+    /* Wider than the room it has, not only than the box: a line that is
+       indented (dialogue) leaves a word as wide as the box less room still. */
+    const box = this.container.getBoundingClientRect(), hit = [];
+    for (const el of this.inner.querySelectorAll(".tt-word")) {
+      const r = el.getBoundingClientRect();
+      if (r.right > box.right + 1 || r.left < box.left - 1) { el.setAttribute("data-wide", ""); hit.push(el); }
+    }
+    this._wide = hit;
+  }
+
   _measure(from = 0) {
     const n = this.chars.length;
     if (!n) { this._posCount = 0; this._dirty = false; return; }
@@ -504,6 +529,7 @@ export class Renderer {
        then draws text and caret mirrored together. Only when the cache
        is rebuilt, never on a keystroke. */
     const flipped = this.container.classList.contains("tt-text--flipped");
+    if (from === 0) this._breakWide();
     /* Which way the text runs. Read here, where the cache is rebuilt
        (a new text, a resize), never on a key. */
     const cs = getComputedStyle(this.container);
