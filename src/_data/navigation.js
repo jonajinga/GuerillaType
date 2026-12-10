@@ -693,7 +693,7 @@ const sections = [
             { label: "Pay book", href: "/you/pay/", icon: "scroll-text", keywords: "pay book guerillacoin coins coin balance earned spent log ledger history missions drops trades purchases csv" },
             { label: "Service book", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
           ]),
-          { label: "Achievements", href: "/stats/#achievements-grid", panel: "Progress", at: 3, icon: "medal", keywords: "badges achievements" },
+          { label: "Achievements", href: "/stats/#achievements", panel: "Progress", at: 3, icon: "medal", keywords: "badges achievements" },
           /* The ranks (release 211): every rank, what it takes, and your
              own, beside Stats, where your level shows. */
           { label: "Ranks", href: "/ranks/", keywords: `ranks rank insignia level levels next rank promotion ${RANKS.map((r) => r.name.toLowerCase()).join(" ")}` },
