@@ -29,7 +29,12 @@
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-header-panels.mjs */
 
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+
+/* With accounts, Ask the guide stands between Search and your picture (release 380). */
+const ACCOUNTS = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default.accounts.enabled;
 
 const B = process.env.BASE_URL || "http://127.0.0.1:8765";
 let pass = 0, fail = 0;
@@ -50,14 +55,18 @@ await p.goto(B + "/privacy/", { waitUntil: "load" });
 console.log("\n## A. The header's tools");
 const tools = await p.evaluate(() => ({
   shown: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length > 0).map((e) => e.id || e.className),
-  search: (() => { const e = document.getElementById("header-search"); if (!e) return null; const r = e.getBoundingClientRect(); return { shown: e.getClientRects().length > 0, tag: e.tagName, name: e.getAttribute("aria-label"), keys: e.getAttribute("aria-keyshortcuts"), w: Math.round(r.width), h: Math.round(r.height), svgs: e.querySelectorAll("svg").length, text: e.textContent.trim() }; })(),
+  search: (() => { const e = document.getElementById("header-search"); if (!e) return null; const r = e.getBoundingClientRect(); return { shown: e.getClientRects().length > 0, tag: e.tagName, name: e.getAttribute("aria-label"), keys: e.getAttribute("aria-keyshortcuts"), w: Math.round(r.width), h: Math.round(r.height), svgs: e.querySelectorAll("svg").length, text: e.textContent.trim(),
+    label: (e.querySelector(".header-search__label") || { textContent: "" }).textContent.trim(), key: (e.querySelector(".header-search__key") || { textContent: "" }).textContent.trim(),
+    labelHidden: !!e.querySelector(".header-search__label[aria-hidden='true']"), keyHidden: !!e.querySelector(".header-search__key[aria-hidden='true']") }; })(),
   old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet", "header-settings", "header-sound", "header-theme", "header-menu", "section-panel-you"].filter((id) => document.getElementById(id)),
   pops: document.querySelectorAll("[data-header-pop], .hpanel").length,
 }));
 /* Release 371 (plans/menu-overhaul.md, approved December 9, 2026):
    from 768 px Search has a button of its own before your picture. */
-chk(tools.shown.join() === "header-search,section-button-you", "Search, then your picture, and nothing else (release 371; your picture alone from release 200)", tools.shown.join(" "));
-chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 44 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.text === "", "Search is a 44 px icon button named Search, with its key, /", JSON.stringify(tools.search));
+chk(tools.shown.join() === (ACCOUNTS ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), `Search, ${ACCOUNTS ? "Ask the guide (release 380), " : ""}then your picture, and nothing else (release 371; your picture alone from release 200)`, tools.shown.join(" "));
+/* Release 389: from 1024 px Search is a field, about 210 px wide, with its
+   icon, the word Search and its key, /; its name is still Search. */
+chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 190 && tools.search.w <= 230 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.label === "Search" && tools.search.key === "/" && tools.search.labelHidden && tools.search.keyHidden, "Search is a field about 210 px wide and a 44 px target, with its icon, the word Search and its key, /, named Search (release 389)", JSON.stringify(tools.search));
 {
   await p.click("#header-search");
   await p.waitForFunction(() => !!document.getElementById("site-search")?.open, null, { timeout: 5000 }).catch(() => {});
@@ -69,7 +78,12 @@ chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Se
   await p.focus("#header-search");
   await p.keyboard.press("Tab");
   const next = await p.evaluate(() => document.activeElement.id);
-  chk(next === "section-button-you", "Tab goes from Search to your picture", next);
+  chk(next === (ACCOUNTS ? "help-fab-button" : "section-button-you"), `Tab goes from Search to ${ACCOUNTS ? "Ask the guide" : "your picture"}`, next);
+  if (ACCOUNTS) {
+    await p.keyboard.press("Tab");
+    const after = await p.evaluate(() => document.activeElement.id);
+    chk(after === "section-button-you", "and on to your picture", after);
+  }
 }
 chk(tools.old.length === 0 && tools.pops === 0, "no Settings, Sound or Theme button, and no panel of theirs", JSON.stringify(tools));
 await ctx.close();
