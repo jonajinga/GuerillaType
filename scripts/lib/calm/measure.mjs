@@ -655,7 +655,11 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
    before it is counted. For a part of the page (a dialog), the box that
    scrolls it is stepped through instead: the part itself, or the first
    box inside it that scrolls. In the page. */
-export async function scrollThrough(scope) {
+export async function scrollThrough(opt) {
+  /* `opt` is the part's selector (or null), or { scope, land }: `land`
+     for a page measured where its address lands it (pages.mjs). */
+  const scope = opt && typeof opt === "object" ? opt.scope || null : opt;
+  const land = !!(opt && typeof opt === "object" && opt.land);
   /* nextFrame, above, written out again: this function travels alone. */
   const frame = () => new Promise((done) => {
     const io = new IntersectionObserver(() => { io.disconnect(); done(true); });
@@ -679,14 +683,14 @@ export async function scrollThrough(scope) {
   /* Sixty screens down at most, then straight to the end: the site map
      is some 250 screens tall on a phone, and draws nothing late. */
   const step = Math.max(200, view);
-  /* Back where the page had put itself, not to the top: an address that
-     names a part (/stats/#achievements-grid) lands on that part, and the
-     words above the window are not counted. Sent to the top, such a page
-     came back to its part only if its own timers to go there were still
-     to run, so a busy machine measured it from the top and a quiet one
-     at its part, 19 words apart (December 10, 2026). A page without one
-     was at the top before, as it is after. */
-  const was = box ? box.scrollTop : window.scrollY;
+  /* Then to the top; or, for a page marked `land` (pages.mjs), back to
+     where the page had put itself. /stats/#achievements-grid lands on
+     its grid, with the header and Next up above the window, whose words
+     are not counted. Sent to the top, it came back to the grid only when
+     its own timers to go there were still to run: a busy machine
+     measured it from the top and a quiet one at the grid, 19 or 20 words
+     apart (December 10, 2026). Its ceilings were set at the grid. */
+  const was = land ? (box ? box.scrollTop : window.scrollY) : 0;
   for (let y = step, n = 0; y < height() && n < 60; y += step, n++) { scroller.scrollTo({ top: y, behavior: "instant" }); await frame(); }
   scroller.scrollTo({ top: height(), behavior: "instant" });
   await frame();
