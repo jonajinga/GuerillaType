@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 405: The link opens on the text (2026-12-10)
+
+D3 of plans/duels-and-live-races.md. A visitor who came from a duel's link read a page about the duel and pressed Type once before the first key. The link now goes straight to the text. The release number is a placeholder; the coordinating session renumbers it.
+
+- `/d/<code>` (`pages/open-duel-page.js`): for anyone but the maker, with the duel open and not typed by them, `location.replace` to `/practice/?open=<code>`, so Back does not bounce. The maker's page, a duel this viewer has typed, an ended duel and an unknown code keep the page. The Count my run box and Sign in button left `src/d.njk`.
+- The run (`pages/duel-run.js`, `openWho`): one line above the text, id `tt-open-who`, built in script and placed before `#tt-text`: picture, codename, speed to beat, length, joined with "·", wrapping between facts and never inside a codename. Signed in, Count my run under it (on, or the address's `count=0`), with its sentence; the run sends the switch's state when it is sent, and the first key disables it. Signed out, "Signed out, your run stays on this device."; after the run, a Sign in button beside the verdict. The line is hidden when the results card shows.
+- Link preview (`lib/og/link-meta.js`): the description reads "BrassKestrel482 challenges you: 87.40 wpm on 25 words." and a duel of 10, 25, 50 or 100 words is recognized (it was 25 only). `scripts/lib/link-previews.mjs` pins the sentence.
+- Words: What's new release 405, the guide's Duel after a test paragraph, the help sheet's Taking one.
+- Gates: `open-duels` section J.
+
 ## Release 404: The maker hears at once, and may answer (2026-12-10)
 
 D2 of plans/duels-and-live-races.md. A maker of an open duel heard once, when it closed, up to seven days after the first person took it, and could rematch only a friend. The release number is a placeholder; the coordinating session renumbers it.

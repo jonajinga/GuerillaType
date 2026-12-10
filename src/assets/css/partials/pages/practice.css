@@ -179,6 +179,21 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .ranked-panel__note{color:var(--fg-0)}
 .ranked-panel__status{margin:0;color:var(--fg-2)}
 .ranked-panel__actions,.ranked-result__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 0}
+/* The line above a challenger's text (release 405; pages/duel-run.js,
+   openWho): the maker's picture, codename, speed and length on one line
+   where it fits, wrapping between the facts, never inside a codename. Under
+   it Count my run, or where a signed-out run stays. The results card takes
+   its place. */
+.od-who{max-width:62ch;margin:0 auto var(--space-3);padding:0;font-family:var(--font-sans);text-align:center}
+.od-who__line{margin:0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+.od-who__item{display:inline-block;max-width:100%;white-space:nowrap}
+.od-who__who{display:inline-flex;align-items:center;vertical-align:middle;margin-right:.4em}
+.od-who__who .disc{width:24px;height:24px;flex:none;font-size:.75rem;margin:0}
+.od-who__name{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.od-who__count{display:flex;align-items:center;justify-content:center;gap:var(--space-3);min-height:var(--tap-target, 44px);margin:var(--space-1) 0 0;cursor:pointer}
+.od-who__count-label{font-size:var(--fs-300);color:var(--fg-0)}
+.od-who__note{margin:0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.tt-stage[data-state="done"] #tt-open-who,.tt-stage[data-results] #tt-open-who{display:none}
 /* The Submit block, first thing on a ranked run's card. */
 .ranked-result{margin:var(--space-4) 0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 .ranked-result__eyebrow{margin:0 0 .35rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}

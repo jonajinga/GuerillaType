@@ -290,6 +290,88 @@ const RELAY = {
    and, unless the address says count=0, counted under your handle;
    signed out, it is compared here and sent nowhere. */
 const countParam = () => new URLSearchParams(location.search).get("count") !== "0";
+/* Count my run (release 405; plans/duels-and-live-races.md, D3): the
+   switch above the text. The address's count=0 is its starting state;
+   once the switch is on the page, its state at the moment the run is
+   sent is the choice (the owner's answer Q11: made before the run). */
+let openCount = null;
+const countNow = () => (openCount === null ? countParam() : openCount);
+const countSentence = (them, on) => (on ? `${them} will see your codename and speed.` : "Your run is compared, and not kept.");
+
+/* The line above a challenger's text, id tt-open-who: the maker's
+   picture, codename, the speed to beat and the length, one line where it
+   fits, and wrapping between the facts, never inside a codename. Under
+   it, signed in, Count my run and its sentence, and signed out, where
+   the run stays. Built in script, placed by createReplayRun above the
+   text; hidden by CSS once the results card takes over. */
+function openWho(d, { signedOut }) {
+  if (!d || d.mine || !d.maker) return null;
+  const them = d.maker.handle;
+  const box = document.createElement("div");
+  box.id = "tt-open-who";
+  box.className = "od-who";
+  const line = document.createElement("p");
+  line.className = "od-who__line";
+  line.id = "tt-open-who-line";
+  const facts = [];
+  const disc = document.createElement("span");
+  disc.className = "od-who__who";
+  const name = document.createElement("span");
+  name.className = "od-who__name";
+  setCodename(name, them, d.maker.rankNo);
+  facts.push([disc, name], [document.createTextNode(speed(d.maker.wpm))], [document.createTextNode(`${wordsOfBoard(d.board)} words`)]);
+  facts.forEach((nodes, i) => {
+    const item = document.createElement("span");
+    item.className = "od-who__item";
+    item.append(...nodes);
+    if (i < facts.length - 1) {
+      const dot = document.createElement("span");
+      dot.className = "od-who__dot";
+      dot.setAttribute("aria-hidden", "true");
+      dot.textContent = "\u00a0\u00b7";
+      item.append(dot);
+    }
+    line.append(item);
+    if (i < facts.length - 1) line.append(" ");
+  });
+  box.append(line);
+  import("../social/person.js").then((m) => {
+    const dc = m.discNode(them, "od-who__disc", d.maker.pic, d.maker.rankNo, { patch: false });
+    facts[0][0].prepend(dc);
+  }).catch(() => {});
+  if (signedOut) {
+    const note = document.createElement("p");
+    note.className = "od-who__note";
+    note.id = "tt-open-note";
+    note.textContent = "Signed out, your run stays on this device.";
+    box.append(note);
+    return box;
+  }
+  if (openCount === null) openCount = countParam();
+  const row = document.createElement("label");
+  row.className = "od-who__count";
+  row.innerHTML = `<span class="od-who__count-label">Count my run</span><span class="switch"><input type="checkbox" id="tt-open-count"><span class="switch__track"></span></span>`;
+  const sw = row.querySelector("input");
+  sw.checked = openCount;
+  const sub = document.createElement("p");
+  sub.className = "od-who__note";
+  sub.id = "tt-open-count-sub";
+  sub.textContent = countSentence(them, openCount);
+  sw.addEventListener("change", () => { openCount = sw.checked; sub.textContent = countSentence(them, openCount); });
+  /* A press on the switch leaves the keys with the text, so the first
+     key still starts the run; a keyboard user's Space keeps the focus. */
+  row.addEventListener("click", (e) => {
+    if (e.detail > 0) { const inp = document.getElementById("tt-input"); if (inp) inp.focus({ preventScroll: true }); }
+  });
+  box.append(row, sub);
+  /* The choice is made before the run: the first key locks the switch. */
+  const stage = document.getElementById("tt-stage");
+  if (stage && typeof MutationObserver === "function") {
+    const lock = () => { const st = stage.dataset.state; sw.disabled = st === "running" || st === "done"; };
+    new MutationObserver(() => { if (!box.isConnected) return; lock(); }).observe(stage, { attributes: true, attributeFilter: ["data-state"] });
+  }
+  return box;
+}
 function openVerdict(mine, d) {
   const them = (d && d.maker && d.maker.handle) || "The maker";
   const a = Number(mine) || 0, b = Number(d && d.maker && d.maker.wpm) || 0;
@@ -301,7 +383,7 @@ const OPEN = {
   prefix: "tt-open", label: "Open duel", anyone: true,
   api: () => import("../net/inbox-api.js"),
   load: (m, id) => m.getOpenDuel(id),
-  send: (m, id, log) => m.sendOpenRun(id, log, countParam()),
+  send: (m, id, log) => m.sendOpenRun(id, log, countNow()),
   errorText: (m, e) => m.inboxErrorText(e),
   back: (d) => `<a class="btn btn--primary" href="/d/${d && d.code ? encodeURIComponent(d.code) : ""}">Open the duel</a>`,
   notHere: ["Open duels are not available here", "Open duels are not part of this version of the site."],
@@ -318,7 +400,13 @@ const OPEN = {
   local: (v, d) => `${openVerdict(v.wpm, d)} Sign in to be counted.`,
   /* Open duels, part two: the maker's run as a second cursor. */
   ghostOf: (m, d, text) => openGhost(m, d, text),
-  caption: (d, g) => (g && d && d.maker ? `Open duel from ${d.maker.handle}. The second cursor is ${d.maker.handle}'s run.` : OPEN.name(d)),
+  /* D3: the line above the text, and Count my run. */
+  above: (d, ctx) => openWho(d, ctx),
+  /* Signed out, after the run: where Sign in belongs. */
+  signIn: true,
+  /* The line above the text names the maker (release 405), so the
+     caption says only what the second cursor is. */
+  caption: (d, g) => (g && d && d.maker ? `The second cursor is ${d.maker.handle}'s run.` : OPEN.name(d)),
 };
 
 /* The maker's run is sent: the duel's link, Share and Copy link, in the
@@ -420,6 +508,8 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     item = null;
     text = "";
     ghost = null;
+    const old = document.getElementById("tt-open-who");
+    if (old) old.remove();
     show("", "Starting…");
     const who = await signedIn();
     if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
@@ -458,6 +548,12 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     panel.hidden = true;
     panel.innerHTML = "";
     stage.hidden = false;
+    const above = kind.above ? kind.above(d, { signedOut }) : null;
+    if (above) {
+      const textEl = stage.querySelector("#tt-text");
+      if (textEl && textEl.parentNode) textEl.parentNode.insertBefore(above, textEl);
+      else stage.prepend(above);
+    }
     return text;
   }
 
@@ -510,6 +606,12 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     /* An open duel signed out (release 97): compared here, sent nowhere. */
     if (kind.anyone && signedOut) {
       verdict.textContent = kind.local(v, item);
+      if (kind.signIn) {
+        const row = document.createElement("p");
+        row.className = "ranked-result__actions";
+        row.innerHTML = `<a class="btn btn--primary" id="${P}-signin" href="/you/account/">Sign in</a>`;
+        box.append(row);
+      }
       return;
     }
     verdict.textContent = "Sending…";

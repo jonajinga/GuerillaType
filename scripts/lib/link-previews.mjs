@@ -138,6 +138,10 @@ export async function checkPreviews(chk, prefix, { label = "", shell = null } = 
   const route = prefix === "d" ? `${API}/duels/open/${code}/preview` : `${API}/friends/invite/${code}/preview`;
   chk(asked.length === 1 && q.u === route && !(q.init && q.init.headers && (q.init.headers.Cookie || q.init.headers.cookie)) && q.init.cf && q.init.cf.cacheTtl === 300,
     L("the service is asked once, for that code's preview, with no cookie, cached at the edge"), q && q.u);
+  if (prefix === "d") {
+    const dsc = contentOf(body, "property", "og:description");
+    chk(dsc.startsWith(`${handle} challenges you: 87.40 wpm on 25 words. `), L("its description says the length: \"challenges you: 87.40 wpm on 25 words.\""), dsc);
+  }
   const words = [contentOf(body, "property", "og:description"), contentOf(body, "property", "og:image:alt"), want].join(" ");
   chk(!/[–—]/.test(words) && !/\bsession\b/i.test(words), L("its words have no dash and no \"session\""), words.slice(0, 160));
 

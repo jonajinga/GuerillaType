@@ -43,6 +43,14 @@
         its log, it moves while the run goes, the caption says whose it
         is, and the service is asked for the duel and its ghost only; a
         duel with no log keeps the maker's speed.
+     J. The link opens on the text (release 405; plans/duels-and-live-races.md,
+        D3), the same stub: /d/<code> for a challenger lands on the text
+        with the maker's codename, speed and length above it; signed out,
+        "Signed out, your run stays on this device.", no switch, the second
+        cursor, and Sign in after the run; signed in, Count my run, on,
+        with its sentence, locked by the first key, sent as count: false
+        when turned off; the maker, a typed, an ended and an unknown code
+        keep the page.
 
    Usage: node scripts/check-open-duels.mjs (npm run open-duels)
           BASE_URL=http://127.0.0.1:8765 npm run open-duels */
@@ -349,6 +357,153 @@ if (BASE && on) {
     await page.waitForFunction(() => /^(Link copied\.|The link could not be copied\.)$/.test(document.getElementById("tt-open-share-status").textContent), null, { timeout: 5000 });
     chk(!!ranBody && !errors.length, "the run was sent to the duel, with no page errors", errors.join(" | "));
     await ctx.close();
+  }
+
+  /* ---- J. The link opens on the text (release 405; D3) ---- */
+  console.log("\n## J. A browser: the link opens on the text");
+  {
+    const ME = "SwiftWren204", MAKER = "BrassKestrel482", JC = "JKMN-2345", SEED2 = 4242;
+    const shell = readFileSync(join(SITE, "d", "index.html"), "utf8");
+    const mk = (over = {}) => ({ id: JC, code: JC, board: "words-25", seed: SEED2, endsAt: new Date(Date.now() + 864e5).toISOString(), ended: false, mine: false, made: true,
+      maker: { handle: MAKER, pic: null, wpm: 118.2, acc: 100 }, me: null, open: true, ...over });
+    const session = (me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} };
+    /* A visit: the account service is this gate's, and /d/<code> is the built /d/ page, as the Function serves it. */
+    const visit = async ({ signed = false, duel, status = 200, to = /\/practice\/\?open=/ }) => {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      const page = await ctx.newPage();
+      const out = { page, ctx, runBody: null, errors: [], landed: false };
+      page.on("pageerror", (e) => out.errors.push(String(e)));
+      await page.route(`${BASE}/d/${JC}`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: shell }));
+      await page.route((u) => API && u.href.startsWith(API), async (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        const send = (st, body) => route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+        if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+        if (signed && u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (req.method() === "GET" && u.pathname === `/duels/open/${JC}`) return status === 200 ? send(200, duel) : send(status, { error: "not_found", message: "Not here." });
+        if (req.method() === "GET" && u.pathname === `/duels/open/${JC}/ghost`) return send(200, { log: null, wpm: 118.2, board: duel && duel.board, seed: SEED2 });
+        if (req.method() === "POST" && u.pathname === `/duels/open/${JC}/run`) { out.runBody = JSON.parse(req.postData() || "{}"); return send(200, { ...duel, me: { wpm: 71.4, acc: 100, counted: out.runBody.count !== false } }); }
+        /* Signed in, an unknown route is not found: a 401 would sign the page out. */
+        return signed ? send(404, { error: "not_found", message: "Not here." }) : send(401, { error: "unauthenticated", message: "Sign in." });
+      });
+      if (signed) await page.addInitScript(session, ME);
+      await page.goto(`${BASE}/d/${JC}`, { waitUntil: "load" });
+      if (to) await page.waitForURL(to, { timeout: 15000 }).then(() => { out.landed = true; }).catch(() => {});
+      else await page.waitForFunction(() => { const t = document.getElementById("od-title"); return !!t && t.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+      return out;
+    };
+    const surfaceIs = (page, t) => page.waitForFunction((x) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim() === x, t, { timeout: 15000 }).catch(() => {});
+    /* Gaps spread as a hand's do (the Worker refuses a narrow band). */
+    const human = async (page, t) => { for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) }); };
+
+    /* Signed out, a duel of 25 words, on a phone. */
+    {
+      const v = await visit({ duel: mk() });
+      const { page } = v;
+      chk(v.landed && new URL(page.url()).pathname === "/practice/" && new URL(page.url()).searchParams.get("open") === JC, "signed out, /d/<code> lands on /practice/?open=<code>", page.url());
+      await page.waitForSelector("#tt-open-who", { timeout: 20000 }).catch(() => {});
+      await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+      const w = await page.evaluate(() => {
+        const box = document.getElementById("tt-open-who");
+        if (!box) return null;
+        const line = document.getElementById("tt-open-who-line");
+        const lh = parseFloat(getComputedStyle(line).lineHeight) || 24;
+        return { line: line.textContent.replace(/\s+/g, " ").trim(), oneLine: line.getBoundingClientRect().height <= lh * 1.6,
+          above: !!(box.compareDocumentPosition(document.getElementById("tt-text")) & Node.DOCUMENT_POSITION_FOLLOWING), inStage: !!box.closest("#tt-stage"),
+          note: (document.getElementById("tt-open-note") || {}).textContent || "", sw: !!document.getElementById("tt-open-count"), signin: !!box.querySelector("a"),
+          wide: document.documentElement.scrollWidth - innerWidth,
+          tiny: [...box.querySelectorAll("*")].some((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12),
+          name: (box.querySelector(".codename") || {}).textContent || "" };
+      });
+      chk(!!w && /BrassKestrel482 · 118(\.\d+)? wpm · 25 words$/.test(w.line), "the line holds the codename, the speed to beat and the length, joined as the site joins facts", w && w.line);
+      chk(!!w && w.above && w.inStage && w.oneLine && w.name === MAKER, "above the text, inside the stage, on one line at 390 px", JSON.stringify(w));
+      chk(!!w && w.note === "Signed out, your run stays on this device." && !w.sw && !w.signin, "signed out: the one sentence, no Count my run, no Sign in before the run", JSON.stringify(w));
+      chk(!!w && w.wide <= 0 && !w.tiny, "nothing is wide, and nothing is under 12 px", JSON.stringify(w));
+      await page.click(".tt-stage").catch(() => {});
+      await human(page, "abcd");
+      const cur = await page.evaluate(() => { const p = window.__ttPaceCaret; return p ? { on: p.el.getAttribute("data-on") } : null; });
+      chk(!!cur && cur.on === "true", "the second cursor is there", JSON.stringify(cur));
+      chk(!v.errors.length, "no page errors", v.errors.join(" | "));
+      await v.ctx.close();
+    }
+
+    /* Signed out, a short run: Sign in comes after it. */
+    {
+      const v = await visit({ duel: mk({ board: "words-10" }) });
+      const { page } = v;
+      await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+      const want = rankedText("words-10", SEED2);
+      await surfaceIs(page, want);
+      await page.click(".tt-stage").catch(() => {});
+      await human(page, want);
+      await page.waitForSelector("#tt-open-verdict", { timeout: 20000 });
+      const r = await page.evaluate(() => { const a = document.getElementById("tt-open-signin"); return { verdict: document.getElementById("tt-open-verdict").textContent, link: a && a.getAttribute("href"), gone: getComputedStyle(document.getElementById("tt-open-who")).display === "none" }; });
+      chk(/Sign in to be counted\.$/.test(r.verdict) && r.link === "/you/account/", "after the run, the verdict keeps \"Sign in to be counted.\" and a Sign in link button comes with it", JSON.stringify(r));
+      chk(r.gone, "the line is gone once the results card shows", JSON.stringify(r));
+      await v.ctx.close();
+    }
+
+    /* Signed in: Count my run. */
+    {
+      const v = await visit({ signed: true, duel: mk({ board: "words-10" }) });
+      const { page } = v;
+      await page.waitForSelector("#tt-open-count", { timeout: 20000 });
+      const sw0 = await page.evaluate(() => { const c = document.getElementById("tt-open-count"); return { on: c.checked, sub: document.getElementById("tt-open-count-sub").textContent, note: !!document.getElementById("tt-open-note"), h: Math.round(c.closest("label").getBoundingClientRect().height) }; });
+      chk(sw0.on && sw0.sub === "BrassKestrel482 will see your codename and speed." && !sw0.note && sw0.h >= 44, "signed in: Count my run is there, on, with its sentence, a target 44 px tall", JSON.stringify(sw0));
+      await page.click(".od-who__count");
+      const sw1 = await page.evaluate(() => ({ on: document.getElementById("tt-open-count").checked, sub: document.getElementById("tt-open-count-sub").textContent }));
+      chk(!sw1.on && sw1.sub === "Your run is compared, and not kept.", "turned off, it says \"Your run is compared, and not kept.\"", JSON.stringify(sw1));
+      const want = rankedText("words-10", SEED2);
+      await surfaceIs(page, want);
+      await human(page, want.slice(0, 1));
+      chk(await page.evaluate(() => document.getElementById("tt-open-count").disabled), "the first key locks the switch");
+      await human(page, want.slice(1));
+      await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+      chk(!!v.runBody && v.runBody.count === false, "the run is sent with count: false", JSON.stringify(v.runBody && { count: v.runBody.count }));
+      chk(!v.errors.length, "no page errors", v.errors.join(" | "));
+      await v.ctx.close();
+    }
+
+    /* The address's count=0 is the switch's starting state. */
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      const page = await ctx.newPage();
+      await page.route((u) => API && u.href.startsWith(API), async (route) => {
+        const u = new URL(route.request().url());
+        const send = (st, body) => route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+        if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type" } });
+        if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (u.pathname === `/duels/open/${JC}`) return send(200, mk({ board: "words-10" }));
+        if (u.pathname === `/duels/open/${JC}/ghost`) return send(200, { log: null, wpm: 118.2, board: "words-10", seed: SEED2 });
+        return send(401, { error: "unauthenticated", message: "Sign in." });
+      });
+      await page.addInitScript(session, ME);
+      await page.goto(`${BASE}/practice/?open=${JC}&count=0`, { waitUntil: "load" });
+      await page.waitForSelector("#tt-open-count", { timeout: 20000 });
+      const st = await page.evaluate(() => ({ on: document.getElementById("tt-open-count").checked, sub: document.getElementById("tt-open-count-sub").textContent }));
+      chk(!st.on && st.sub === "Your run is compared, and not kept.", "the address's count=0 is the switch's starting state", JSON.stringify(st));
+      await ctx.close();
+    }
+
+    /* The maker keeps their page. */
+    {
+      const v = await visit({ signed: true, to: null, duel: mk({ mine: true, runs: [] }) });
+      const t = await v.page.evaluate(() => document.getElementById("od-title").textContent);
+      chk(new URL(v.page.url()).pathname === `/d/${JC}` && /^Your open duel: /.test(t), "the maker opening their own /d/<code> still sees the maker's page", `${v.page.url()} ${t}`);
+      await v.ctx.close();
+    }
+    /* A typed, an ended and an unknown code keep the page. */
+    for (const [what, opts, want] of [
+      ["a duel already typed by this viewer", { signed: true, duel: mk({ me: { wpm: 90, acc: 99, counted: true } }) }, /^You typed /],
+      ["an ended duel", { duel: mk({ open: false, ended: true }) }, /^This duel has ended$/],
+      ["an unknown code", { duel: null, status: 404 }, /^This duel is not open$/],
+    ]) {
+      const v = await visit({ ...opts, to: null });
+      const t = await v.page.evaluate(() => document.getElementById("od-title").textContent);
+      chk(new URL(v.page.url()).pathname === `/d/${JC}` && want.test(t), `${what}: the page stays, and says so`, `${v.page.url()} ${t}`);
+      await v.ctx.close();
+    }
+    chk(/location\.replace\(`\/practice\/\?open=/.test(read("src/assets/js/pages/open-duel-page.js")), "the redirect replaces the page, so Back does not bounce");
   }
   await browser.close();
 } else if (BASE) {
