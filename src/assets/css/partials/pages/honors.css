@@ -12,7 +12,7 @@
 .rib-cell{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--space-3) var(--space-1);border:1px solid transparent;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-align:center}
 .rib-cell__name{white-space:nowrap}
 .rib-cell--off{background:transparent;border:1px dashed var(--rule)}
-.rib-cell--off .rib{opacity:.38;filter:grayscale(.6)}
+.rib-cell--off :is(.rib,.medal){opacity:.38;filter:grayscale(.6)}
 .rib-cell--off .rib-cell__name{color:var(--fg-2);font-weight:var(--fw-regular,400)}
 .rib-cell:focus-visible,.rib-rack__item:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rib-panel{padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
