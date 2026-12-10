@@ -80,6 +80,8 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
   .qbar__long,.qbar__word{display:none}
   .qbar__short{display:inline}
   .qbar__more > .btn{width:44px;padding-inline:0;justify-content:center}
+  /* the green's Places keeps its word: it is how the town is crossed */
+  .qbar__more > .btn.qbar__named{width:auto;padding-inline:12px}
   .qbar__top{flex-wrap:nowrap}
   .qbar__top .qscene__out{flex:0 1 auto;min-width:0}
   .qbar__info{flex-wrap:nowrap}

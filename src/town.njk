@@ -27,7 +27,7 @@
   <div class="qbar" data-town-bar>
     <div class="qbar__top">
       <div class="menu-anchor qbar__more">
-        <button type="button" class="btn btn--small" id="town-places-btn" aria-expanded="false" aria-controls="town-places" aria-haspopup="true">{% inlineSvg "map-pin" %}<span>Places</span></button>
+        <button type="button" class="btn btn--small qbar__named" id="town-places-btn" aria-expanded="false" aria-controls="town-places" aria-haspopup="true">{% inlineSvg "map-pin" %}<span>Places</span></button>
         <div class="more-menu qmenu" id="town-places" role="group" aria-label="Places" hidden data-town-places>
           <button type="button" class="more-menu__item" data-place="quarters">Your quarters</button>
           <button type="button" class="more-menu__item" data-place="green">The green</button>
@@ -38,7 +38,7 @@
         </div>
       </div>
       <div class="menu-anchor qbar__more">
-        <button type="button" class="btn btn--small" id="town-more" aria-expanded="false" aria-controls="town-more-menu" aria-haspopup="true">{% inlineSvg "ellipsis" %}<span>More</span></button>
+        <button type="button" class="btn btn--small" id="town-more" aria-expanded="false" aria-controls="town-more-menu" aria-haspopup="true" aria-label="More" title="More">{% inlineSvg "ellipsis" %}<span class="qbar__word">More</span></button>
         <div class="more-menu qmenu" id="town-more-menu" role="group" aria-label="More" hidden>
           <button type="button" class="more-menu__item" data-town-look>Look around</button>
           <button type="button" class="more-menu__item" data-opens="town-help" aria-haspopup="dialog">How the green works</button>
