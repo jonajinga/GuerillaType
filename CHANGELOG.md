@@ -17,9 +17,9 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 386: Walk into Guerilla Central (2026-12-10)
+## Release 388: Walk into Guerilla Central (2026-12-10)
 
-Phase 5a of plans/world-town.md: Guerilla Central, the third place of GuerillaTown, at /town/central/. The release number (386, order 414) is a placeholder; the coordinating session renumbers it at ship.
+Phase 5a of plans/world-town.md: Guerilla Central, the third place of GuerillaTown, at /town/central/. The release number (388, order 416) is a placeholder; the coordinating session renumbers it at ship.
 
 - `world/places/central.js`: a headquarters of 24 by 16 units, built as the Depot's hall is. The briefing room holds the mission board (cork, pinned cards, a "Missions" sign), the pennants' rail with a "Campaign" plaque, a flag, six benches, filing cabinets, a radio desk and a duty desk; behind a low wall with a lettered opening, the map room holds a map table, a wall map, a globe and map drawers. Three spots: the door, the board (`action: { panel: "missions" }`) and the map room (`{ panel: "map" }`), each with a `said`. 1,368 paths, 13 KB compressed. Things hung on the north wall start their footprint at the wall's face and stay within one four-unit stretch of it, or the wall draws over them.
 - `PENNANTS`: seven places on the rail, Monday first, baked into `places/central.txt` as `pennants`. The page draws a pennant, a picture of its own (`pennantPicture`, through a shared `facePicture` that the signs now use too), for each day of the week's campaign done, from `missionsNow(...).campaign.marks`; a day not done shows nothing.

@@ -1,7 +1,7 @@
 ---
-release: 386
+release: 388
 date: 2026-12-10
-order: 414
+order: 416
 title: "Walk into Guerilla Central"
 labels: [profiles]
 ---
