@@ -58,7 +58,7 @@ const named = new Map(STANDS.map((s) => [s.id, s.name]));
 export const SPOTS = [
   { id: "door", name: "Door to the green", at: [8.25, 19.25], faces: [8.5, 20], action: { go: "green" } },
   { id: COUNTER.id, name: COUNTER.name, at: [7.25, 15.75], faces: [7, 14.9], action: { stand: "all" }, fixtures: ["counter", "sign-counter"] },
-  ...Object.entries(STAND_AT).map(([id, s]) => ({ id, name: named.get(id), at: s.at, faces: s.face === "S" ? [s.at[0], s.R[3]] : [s.R[2], s.at[1]], action: { stand: id }, fixtures: [`stand-${id}`, `sign-${id}`] })),
+  ...Object.entries(STAND_AT).map(([id, s]) => ({ id, name: named.get(id), said: `the ${named.get(id)} stand`, at: s.at, faces: s.face === "S" ? [s.at[0], s.R[3]] : [s.R[2], s.at[1]], action: { stand: id }, fixtures: [`stand-${id}`, `sign-${id}`] })),
 ];
 
 /* The boards the page letters with each stand's name: a face of a board, its middle, its width and height, and the side it

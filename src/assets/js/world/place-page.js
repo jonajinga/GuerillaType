@@ -29,9 +29,9 @@ const CSS = ".qworld{position:relative;height:100%;display:flex;align-items:cent
 export const HELP = "Arrow keys or WASD walk; up is north. Enter uses what is beside you. L looks around. Escape leaves.";
 /* how near a spot the gorilla must stand to use it, in units */
 const NEAR = 0.6;
-/* a spot's name inside a sentence: "your quarters", "the Cache", "the Supply Depot" */
 /* a spot's own words for itself inside a sentence, where the page gave them (a thing of the Depot's showroom: "the wood stove") */
 const inSentence = (s) => s.said || nameIn(s.name);
+/* a spot's name inside a sentence: "your quarters", "the Cache", "the Supply Depot" */
 export const nameIn = (name) => (/^your /i.test(name) ? name.replace(/^Your/, "your") : /^the /i.test(name) ? name.replace(/^The/, "the") : `the ${name}`);
 const COMPASS = (dx, dy) => {
   const ns = dy < -1.5 ? "north" : dy > 1.5 ? "south" : "", we = dx < -1.5 ? "west" : dx > 1.5 ? "east" : "";
