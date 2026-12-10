@@ -219,6 +219,7 @@
     "weekly-leagues",
     "weekly-hour",
     "strength-in-numbers",
+    "everyones-totals",
     "the-sites-book",
     "progress-link",
     "ask-the-guide",
@@ -263,7 +264,8 @@
     "tags-presets-and-favorites": "tags-pins-and-favorites",
     "notifications": "your-notifications",
     "people-like-you": "people-like-you-in-stats",
-    "site-totals": "strength-in-numbers",
+    "site-totals": "everyones-totals",
+    "strength-in-numbers": "everyones-totals",
     "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats"
   }
 }

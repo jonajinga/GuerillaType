@@ -143,7 +143,7 @@ export const STEPS = Object.freeze([
     id: "guide",
     path: "/guide/",
     targets: ["#guide-search-input"],
-    title: "The Field Manual",
+    title: "The guide",
     text: "Everything on the site is told in full here. Search it, or press an information button on any page to open its part. That is the tour.",
     guide: "",
   },

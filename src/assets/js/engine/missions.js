@@ -935,6 +935,19 @@ export function progressOf(mission, idx, now = null) {
     const c = count1(task);
     if (c.met && !tasks[task.at].met) tasks[task.at] = c;
   }
+  /* A task shown as its fallback that would then read as another task
+     of the same mission ("Finish 5 runs" beside "Finish 1 run", the
+     owner's report of December 10, 2026) keeps its own name instead,
+     "Usual speed, 1 run", and its note still says what counts for now
+     (release 391). Only the words change: the count and what meets it
+     stay the fallback's. */
+  const kindOf = (x) => { const s = x.fallback || x; return `${s.t}:${s.mode || ""}:${s.game || ""}`; };
+  tasks.forEach((x, i) => {
+    if (!x.fallback || !tasks.some((y, j) => j !== i && kindOf(y) === kindOf(x))) return;
+    const own = { t: x.t, n: x.n, ...(x.mode ? { mode: x.mode } : {}), ...(x.acc ? { acc: x.acc } : {}), ...(x.game ? { game: x.game } : {}) };
+    tasks[i] = { ...x, text: taskText(own), full: taskLong(own), unit: unitOf(own, x.n), href: taskHref(own),
+      progress: x.met ? "Done" : `${x.count.toLocaleString("en-US")} of ${x.n.toLocaleString("en-US")} ${unitOf(own, x.n)}` };
+  });
   const met = tasks.filter((t) => t.met).length;
   const banked = !!(idx.banked && idx.banked.has(mission.id));
   return { ...mission, tasks, done: mission.all ? met === tasks.length || banked : met > 0 || banked };

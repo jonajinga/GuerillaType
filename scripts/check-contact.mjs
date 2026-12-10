@@ -269,7 +269,7 @@ console.log("\nH. the old addresses");
 }
 
 chk(errors.length === 0, "no page errors", errors.slice(0, 2).join(" | "));
-console.log("\nJ. the Dead Drop's line");
+console.log("\nJ. the contact form's line");
 {
   const nunjucks = (await import("nunjucks")).default;
   const src = readFileSync(join(ROOT, "src", "contact.njk"), "utf8");
