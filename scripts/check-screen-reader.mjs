@@ -502,9 +502,9 @@ if (!B) {
     }
     chk(/Beside/i.test(beside), "walking, the room says what is beside", beside);
 
-    /* the caption: one line at the foot that shows what was said, for the eye alone (the live regions speak it once) */
-    const cap = await page.evaluate(() => { const c = document.querySelector("[data-quarters-caption]"), r = c.getBoundingClientRect(), st = document.getElementById("quarters-status"); return { text: c.textContent, aria: c.getAttribute("aria-hidden"), shown: r.width > 0 && r.height > 0, foot: r.bottom > innerHeight * 0.7, cut: c.scrollWidth > c.clientWidth + 1 || getComputedStyle(c).textOverflow === "ellipsis", statusRole: st.getAttribute("role"), statusLive: st.getAttribute("aria-live"), statusHidden: st.classList.contains("visually-hidden") }; });
-    chk(cap.text === beside && cap.shown && cap.foot && !cap.cut && cap.aria === "true", "the caption at the foot of the window shows the words the room said, whole, and is not read twice", JSON.stringify(cap));
+    /* no caption over the room (release 397, the owner, December 10, 2026): the words the room says are in the live regions alone */
+    const cap = await page.evaluate(() => { const st = document.getElementById("quarters-status"), room = document.querySelector(".qworld"), live = room && room.parentElement.querySelector("[aria-live]"); const words = [...document.querySelectorAll("body *")].filter((e) => e.children.length === 0 && e.getClientRects().length && !e.closest(".visually-hidden") && /Beside the/.test(e.textContent)).length; return { caption: !!document.querySelector("[data-quarters-caption]"), shown: words, live: live ? live.textContent : "", liveHidden: !!live && live.classList.contains("visually-hidden"), statusRole: st.getAttribute("role"), statusLive: st.getAttribute("aria-live"), statusHidden: st.classList.contains("visually-hidden") }; });
+    chk(!cap.caption && cap.shown === 0 && cap.live === beside && cap.liveHidden, "no caption shows what the room said; the same words are in the room's visually hidden live region", JSON.stringify(cap));
     chk(cap.statusRole === "status" && cap.statusLive === "polite" && cap.statusHidden, "the page's own words (#quarters-status) stay a polite live region for a screen reader");
 
     /* More: a button that says it opens a menu, with the rest of the page's controls as named rows */

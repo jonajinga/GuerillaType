@@ -73,19 +73,22 @@ export async function mountRoom(host, o0) {
   canvas.setAttribute("aria-hidden", "true");
   tokens.className = "qart"; tokens.hidden = true;
   el.append(canvas, tokens);
+  /* the keys, said when the room takes the focus (aria-describedby) and never shown over it: how the room works is the
+     page's information window and the guide's (the owner, December 10, 2026) */
   const help = document.createElement("p");
-  help.className = "qworld__help"; help.id = "qworld-help";
+  help.className = "visually-hidden"; help.id = "qworld-help";
   /* the room's own words, said politely as the gorilla walks; a save is said by the page (o.say), with its note */
   const live = document.createElement("p");
   live.className = "visually-hidden"; live.setAttribute("aria-live", "polite");
   host.replaceChildren(el, live);
-  /* the help line sits under the page's bar (o.helpAfter), never inside the picture's box, so it is never cut off */
   (o.helpAfter || host).after(help);
 
   /* the Arrange and Cache buttons, with the page's own tools */
   const tools = document.createElement("div");
   tools.className = "qworld-tools";
-  const carryHtml = `<button type="button" class="btn btn--small" data-world-turn hidden>${icon("rotate-cw")}<span>Turn</span></button><button type="button" class="btn btn--small" data-world-set hidden>${icon("check")}<span>Set down</span></button><button type="button" class="btn btn--small" data-world-back hidden>${icon("undo-2")}<span>Put back</span></button>`;
+  /* icons alone, each named by its aria-label and its tooltip (the owner, December 10, 2026: "buttons only no text") */
+  const carryBtn = (k, name, ic) => `<button type="button" class="btn btn--small btn--icon" data-world-${k} aria-label="${name}" data-tip="${name}" data-tip-quiet hidden>${icon(ic)}</button>`;
+  const carryHtml = carryBtn("turn", "Turn", "rotate-cw") + carryBtn("set", "Set down", "check") + carryBtn("back", "Put back", "undo-2");
   /* with a menu, Arrange and Cache are its rows and the carry buttons are the tools'; without one, all five are the tools' */
   const menuBox = o.menu ? document.createElement("div") : null;
   if (menuBox) {
@@ -329,10 +332,13 @@ export async function mountRoom(host, o0) {
     const c = st.carry, g = cat.grids[o.step], deskE = deskOf(st.room.entries());
     /* where it was held from last (the gorilla, or the pointer), so a turn keeps it there */
     st.holder = holder;
+    /* held from anywhere but the pointer (the gorilla walking, the Cache), the next press or move puts it under the pointer again */
+    if (!holder.here) st.carrySq = "";
     paintCarry();
     if (!c) { st.scene.setMarks(null); return; }
     const shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
-    c.at = snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
+    /* picked up by a press, it stays where it stood until the pointer moves it (it jumped to the gorilla's side, release 397) */
+    c.at = holder.stay ? holder.stay : snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
     if (c.at) c.shown = c.at;
     else if (!c.shown && c.from) c.shown = c.from;
@@ -342,12 +348,12 @@ export async function mountRoom(host, o0) {
   }
   /* a layout a newer version of the site made is shown as the default room and never saved over: Arrange stays off */
   const refuseNewer = () => { if (!st.newer) return false; say(NEWER); return true; };
-  function pickUp(id) {
+  function pickUp(id, { stay = false } = {}) {
     if (st.carry || o.readOnly || (cat.things[id] && cat.things[id].fixed) || refuseNewer()) return;
     const from = st.room.take(id);
     if (!from) return;
     st.carry = { id, from, base: from, turned: from.desk || from.wall ? null : from.r || 0 };
-    showCarry();
+    showCarry(stay ? { stay: from, here: true } : st.w);
     say(`Picked up the ${nameOf(id)}. Walk to carry it, R turns it, Enter sets it down, Escape puts it back.`);
   }
   function takeOut(id) {
@@ -364,7 +370,9 @@ export async function mountRoom(host, o0) {
     if ((cat.things[c.id] || {}).turns === false) { say(`The ${nameOf(c.id)} does not turn.`); return; }
     if (c.base.wall) c.base = { ...c.base, wall: turnOf(c.at || c.base).wall };
     else c.turned = ((c.turned || 0) + 1) & 3;
-    showCarry(st.holder || st.w);
+    let h = st.holder || st.w;
+    if (h.stay) { const sp = spotOf(cat, cat.grids[o.step], c.at || h.stay); h = sp ? { x: (sp.bb[0] + sp.bb[3]) / 2, y: (sp.bb[1] + sp.bb[4]) / 2, facing: [0, 1], here: true } : st.w; }
+    showCarry(h);
     say(`Turned the ${nameOf(c.id)}.`);
   }
   function setDown() {
@@ -452,39 +460,72 @@ export async function mountRoom(host, o0) {
   }
   /* A press: with Arrange on, a thing is picked up. Dragged, it follows the pointer and is set down where it is let go. Pressed
      and let go without a drag (a click, or a tap on a touch screen), it stays held: it follows the mouse, the Turn, Set down
-     and Put back buttons show, R or the wheel turns it, and a second press sets it down there. With Arrange off, the gorilla
-     walks to the square pressed, over free squares. */
+     and Put back buttons show, R or the wheel turns it. While it is held, a press on the floor moves it there and a drag
+     carries it under the finger or the mouse; it is set down where it is let go if it fits there, and otherwise it stays
+     held where it is, its squares red, so nothing jumps back across the room (release 397). A press off the floor (a wall,
+     the sky) leaves it where it is. With Arrange off, the gorilla walks to the square pressed, over free squares. */
   let drag = null, held = false;
-  const carryTo = (e) => {
+  /* the floor square under a pointer, as a key, or "" off the floor */
+  const squareAt = (e) => {
     const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
-    if (!h.square) return;
-    const rm = cat.grids[o.step].rooms.find((x) => x.id === h.square.room);
-    /* the thing goes where the pointer is, held from the square under it */
-    showCarry({ x: rm.x0 + (h.square.i + 0.5) * 0.5, y: rm.y0 + (h.square.j + 0.5) * 0.5, facing: [0, 1], here: true });
+    return h.square ? { key: `${h.square.room}:${h.square.i}:${h.square.j}`, sq: h.square } : null;
+  };
+  /* the thing goes where the pointer is, held from the square under it; only when that square changes, so a move within one
+     square costs nothing */
+  const carryTo = (e) => {
+    const s0 = squareAt(e);
+    if (!s0) return false;
+    if (s0.key === st.carrySq) return true;
+    st.carrySq = s0.key;
+    const rm = cat.grids[o.step].rooms.find((x) => x.id === s0.sq.room);
+    showCarry({ x: rm.x0 + (s0.sq.i + 0.5) * 0.5, y: rm.y0 + (s0.sq.j + 0.5) * 0.5, facing: [0, 1], here: true });
+    return true;
+  };
+  /* let go of a thing held under the pointer: set down where it fits; where it does not, it stays held there, and why is said */
+  const letGo = () => {
+    const c = st.carry;
+    if (!c) { held = false; return; }
+    if (!c.why && c.at) { setDown(); if (!st.carry) held = false; return; }
+    held = true;
+    say(whyWords(c.why === "desk" ? "" : c.why, nameOf(c.id)) || `Take the ${nameOf(c.id)} to the desk.`);
   };
   el.addEventListener("pointerdown", (e) => {
     if (e.target !== canvas) return;
     const r = canvas.getBoundingClientRect(), h = st.scene.hitAt(e.clientX - r.left, e.clientY - r.top);
     el.focus({ preventScroll: true });
     if (held && !st.carry) held = false;
-    if (held && st.arranging) { carryTo(e); setDown(); if (!st.carry) held = false; return; }
-    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id); drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
+    if (held && st.arranging) {
+      /* a press while holding: the thing moves under the pointer, and the press's end decides */
+      drag = { id: st.carry.id, x: e.clientX, y: e.clientY, moved: true, held: true, floor: carryTo(e) };
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id, { stay: true }); drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
     if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
     if (h.square) walkTo(h.square);
   });
   el.addEventListener("pointermove", (e) => {
     if (!st.carry) return;
-    if (drag) { if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return; drag.moved = true; carryTo(e); return; }
+    if (drag) {
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+      drag.moved = true;
+      if (carryTo(e)) drag.floor = true;
+      return;
+    }
     if (held && e.pointerType === "mouse" && e.target === canvas) carryTo(e);
   });
-  el.addEventListener("pointerup", () => {
+  const endDrag = (e) => {
     if (!drag) return;
     const d = drag;
     drag = null;
     if (!st.carry) return;
+    if (e.type === "pointercancel") { held = true; return; }
+    if (d.held) { if (d.floor) letGo(); return; }
     if (!d.moved) { held = true; say(`Holding the ${nameOf(st.carry.id)}. Move it where it goes and press again to set it down${(cat.things[st.carry.id] || {}).turns === false ? "" : "; R or the mouse wheel turns it"}.`); return; }
-    if (st.carry.why) { say(whyWords(st.carry.why === "desk" ? "" : st.carry.why, nameOf(st.carry.id)) || `Take the ${nameOf(st.carry.id)} to the desk.`); putBack(); } else setDown();
-  });
+    letGo();
+  };
+  el.addEventListener("pointerup", endDrag);
+  el.addEventListener("pointercancel", endDrag);
   /* the wheel turns a thing held or dragged, a quarter at a time */
   let wheelAt = 0;
   el.addEventListener("wheel", (e) => {
@@ -555,8 +596,7 @@ export async function mountRoom(host, o0) {
   if (typeof IntersectionObserver === "function") { st.io = new IntersectionObserver((es) => { st.seen = es.some((x) => x.isIntersecting); if (st.seen) wake(); }); st.io.observe(el); }
   const onVisible = () => { if (!document.hidden) wake(); };
   document.addEventListener("visibilitychange", onVisible);
-  el.addEventListener("focus", () => { lookAround(); paintHelp(); });
-  el.addEventListener("blur", () => paintHelp());
+  el.addEventListener("focus", () => lookAround());
 
   /* ---- a refit: when the host's box changes (a window resized, a phone turned) the scene is opened again at the new size,
      keeping the walker, a thing carried, the view and Arrange; the picture shown is held, as in a turn, until the new one is ready ---- */
@@ -629,9 +669,6 @@ export async function mountRoom(host, o0) {
   /* the short line until Arrange is on; the keys for arranging, and the Cache, only while arranging (plans/quiet.md) */
   function paintHelp() {
     help.textContent = st.arranging && !o.readOnly ? HELP : HELP_VISIT;
-    /* the help is the room's description (aria-describedby, read when the room takes the focus) and shows on screen only
-       while the room has the focus or Arrange is on (plans/quiet.md) */
-    help.hidden = !(st.arranging || document.activeElement === el);
     cacheBtn.hidden = !st.arranging;
   }
   paintHelp();
