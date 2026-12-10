@@ -78,7 +78,7 @@ import { spawn } from "node:child_process";
 import * as words from "../src/assets/support/words.js";
 import support from "../src/_data/support.js";
 import site from "../src/_data/site.js";
-import { chromium } from "./lib/gate-browser.mjs";
+import { chromium, THIRD_PARTY_HOSTS } from "./lib/gate-browser.mjs";
 import { syncTree, linkModules } from "./lib/tree-mirror.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -630,6 +630,10 @@ async function partBBrowser(base) {
         asked++;
         route.fulfill({ status: 200, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(answer) });
       });
+      /* A context with a route of its own is left to its own routes by
+         gate-browser.mjs, so the third-party hosts it would answer with
+         an empty reply are answered here the same way. */
+      await c.ctx.route((u) => THIRD_PARTY_HOSTS.has(u.hostname) && !u.href.startsWith(api), (route) => route.fulfill({ status: 204, body: "" }));
       note(`the account service is at ${api}; the answer is stubbed`);
       await c.go("/guide/", 800);
       chk(asked === 1, "the browser asks the account service once on the first page", String(asked));

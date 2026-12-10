@@ -157,7 +157,7 @@ Umami can be turned off for your device in Settings, under Privacy: with Count m
 
 **A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
 
-{% if support.on %}{{ support.words.PRIVACY }}{% endif %}
+{% if support.on %}<p data-help-skip>{{ support.words.PRIVACY }}</p>{% endif %}
 
 {% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
 
