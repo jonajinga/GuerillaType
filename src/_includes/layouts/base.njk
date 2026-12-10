@@ -310,6 +310,12 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     the credentials of a same-origin fetch(), so the preload is used. #}
 {%- if preloadData %}{% for href in preloadData %}
 <link rel="preload" href="{{ href }}" as="fetch" crossorigin>{% endfor %}{% endif %}
+{#- A page drawn by its scripts names its modules (preloadModules: "stats";
+    src/_data/pageModules.js), so the whole chain is fetched at once,
+    after the stylesheets, rather than one level of imports at a time
+    (release 396). Each carries the build's ?v=, as the imports do. #}
+{%- if preloadModules %}{% for m in pageModules[preloadModules] %}
+<link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">{% endfor %}{% endif %}
 {# The fonts' own stylesheet, added once the first frame has been drawn:
    the page shows at once in the size-matched fallbacks (tokens.css) and
    swaps to the fonts when they arrive, and on a slow phone the fonts do

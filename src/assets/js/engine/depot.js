@@ -77,7 +77,7 @@
 import { ITEMS as GEAR, SEASON_NAMES } from "./depot-catalog.js";
 import { KEYBOARDS } from "./keyboard-catalog.js";
 import { partnerItem, partnerOnSale } from "./partner-keyboards.js";
-import { indexProfile, missionOf, progressOf, campaignOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
+import { indexProfile, missionOf, progressOf, campaignOf, dailyDone, doneOf, weekStart, usualSpeed, hash, KINDS, periodsOf, SWAP_ID } from "./missions.js";
 import { localDayIso } from "../util/format.js";
 import { readSessionCache } from "../util/session-cache.js";
 import { spentOf as quartersSpent, refundedOf as quartersRefunded, SELL_SHARE, COOLDOWN_MS, sellPriceOfKey, isSellableKey, purchasesQ, tradesQ, heldKeys, PREFIX as Q_PREFIX } from "./quarters.js";
@@ -376,7 +376,14 @@ export function idKind(id, today) {
 /* Every mission and campaign done, counted from the profile as of `now`:
    a Set of ids. Each day the profile keeps, each week, month and year
    that holds one of them. */
-export function missionIdsDone(profile, now = new Date()) {
+/* `skip` (optional): ids not to work out, such as those already banked.
+   ledgerOf passes the banked ids, since a banked id is counted whether
+   or not it is found again and is never fresh, so the ledger comes out
+   the same; working out a year of missions on every page that shows the
+   purse was most of the time the Pay book and Stats took to open
+   (release 396). An id skipped is left out of the Set returned. */
+export function missionIdsDone(profile, now = new Date(), skip = null) {
+  const has = skip ? (id) => skip.has(id) : () => false;
   const idx = indexProfile(profile);
   const today = localDayIso(now);
   const days = [...idx.days.keys()].filter((d) => d <= today && idx.days.get(d).runs > 0).sort();
@@ -390,21 +397,25 @@ export function missionIdsDone(profile, now = new Date()) {
     years.add(d.slice(0, 4));
   }
   for (const d of days) {
-    const m = progressOf(missionOf({ kind: "daily", key: d, id: `daily:${d}`, from: d, to: d }, false, idx), idx, at(d));
-    if (m.done) ids.add(m.id);
+    if (has(`daily:${d}`)) continue;
+    /* A past day through dailyDone, the same question asked the same
+       way, so its answer is kept in the index for the week's campaign,
+       which asks about the same seven days. */
+    const done = d < today ? dailyDone(idx, d) : doneOf(missionOf({ kind: "daily", key: d, id: `daily:${d}`, from: d, to: d }, false, idx), idx, at(d));
+    if (done) ids.add(`daily:${d}`);
   }
   for (const w of weeks) {
     const end = localDayIso(new Date(dayOf(w).getFullYear(), dayOf(w).getMonth(), dayOf(w).getDate() + 6));
-    if (progressOf(missionOf({ kind: "weekly", key: w, id: `weekly:${w}`, from: w, to: end }, false, idx), idx, at(end)).done) ids.add(`weekly:${w}`);
-    if (campaignOf(idx, w, end < today ? dayOf(end) : now).done) ids.add(`campaign:${w}`);
+    if (!has(`weekly:${w}`) && doneOf(missionOf({ kind: "weekly", key: w, id: `weekly:${w}`, from: w, to: end }, false, idx), idx, at(end))) ids.add(`weekly:${w}`);
+    if (!has(`campaign:${w}`) && campaignOf(idx, w, end < today ? dayOf(end) : now).done) ids.add(`campaign:${w}`);
   }
   for (const mo of months) {
     const [y, m] = mo.split("-").map(Number);
     const end = localDayIso(new Date(y, m, 0));
-    if (progressOf(missionOf({ kind: "monthly", key: mo, id: `monthly:${mo}`, from: `${mo}-01`, to: end }, false, idx), idx, at(end)).done) ids.add(`monthly:${mo}`);
+    if (!has(`monthly:${mo}`) && doneOf(missionOf({ kind: "monthly", key: mo, id: `monthly:${mo}`, from: `${mo}-01`, to: end }, false, idx), idx, at(end))) ids.add(`monthly:${mo}`);
   }
   for (const y of years) {
-    if (progressOf(missionOf({ kind: "annual", key: y, id: `annual:${y}`, from: `${y}-01-01`, to: `${y}-12-31` }, false, idx), idx, at(`${y}-12-31`)).done) ids.add(`annual:${y}`);
+    if (!has(`annual:${y}`) && doneOf(missionOf({ kind: "annual", key: y, id: `annual:${y}`, from: `${y}-01-01`, to: `${y}-12-31` }, false, idx), idx, at(`${y}-12-31`))) ids.add(`annual:${y}`);
   }
   return ids;
 }
@@ -455,7 +466,7 @@ function grantedHere() {
 export function ledgerOf(profile, now = new Date()) {
   const dep = depotOf(profile);
   const today = localDayIso(now);
-  const counted = missionIdsDone(profile, now);
+  const counted = missionIdsDone(profile, now, new Set(Object.keys(dep.banked).filter((id) => dep.banked[id])));
   for (const id of achievementIdsEarned(profile)) counted.add(id);
   /* Service milestones (release 311), from the profile's weeks. */
   for (const id of serviceIdsEarned(profile)) counted.add(id);
