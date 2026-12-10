@@ -201,15 +201,20 @@ function runWaiting(list, view) {
     w.run();
   }
 }
+/* As many parts as fit in each idle moment, and at least one: a page
+   that keeps the browser busy (Stats open over the typing test) still
+   gets one part every 150 ms. */
 function drainWaiting(list, signal) {
   const idle = typeof requestIdleCallback === "function"
-    ? (f) => requestIdleCallback(f, { timeout: 400 })
-    : (f) => setTimeout(f, 16);
-  const step = () => {
+    ? (f) => requestIdleCallback(f, { timeout: 150 })
+    : (f) => setTimeout(() => f(null), 16);
+  const step = (deadline) => {
     if (signal && signal.aborted) { list.length = 0; return; }
-    const w = list.shift();
-    if (!w) return;
-    w.run();
+    do {
+      const w = list.shift();
+      if (!w) return;
+      w.run();
+    } while (list.length && deadline && !deadline.didTimeout && deadline.timeRemaining() > 8);
     if (list.length) idle(step);
   };
   if (list.length) idle(step);

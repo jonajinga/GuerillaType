@@ -13,7 +13,8 @@
    a second try before the page hears of it (src/sw.njk).
 
    With a profile of 2,000 runs, put in through the real recorder:
-     A. Every way in shows Stats, whole: the header's You menu, the
+     A. Every way in shows Stats, whole (the report shown at once, the
+        others while the browser is idle, release 396): the header's You menu, the
         phone's menu, /stats/ itself, Back and Forward, after a run,
         and open, close and open again; with the processor slowed six
         times and the network slowed.
@@ -108,6 +109,14 @@ const look = (p) => p.evaluate(() => {
   };
 });
 const whole = (v, runs) => v.runs === String(runs) && /^\d+$/.test(v.level.replace(/,/g, "")) && v.levelState === "ready" && /runs/.test(v.history) && v.ach > 10 && v.keys > 0 && v.games === "" && !v.parts.length && !v.status;
+/* Stats draws the report shown first and the others while the browser
+   is idle (release 396), so whole is waited for, up to 30 seconds. */
+const waitWhole = (p, runs, t = 30000) => p.waitForFunction((runs) => {
+  const d = document.getElementById("gt-panel");
+  const root = d && d.open ? d : document;
+  const q = (s) => root.querySelector(s);
+  return /runs/.test((q("#history-root [data-history-count]") || {}).textContent || "") && (q("#achievements-grid") ? q("#achievements-grid").childElementCount : 0) > 10 && (q("#kb-svg") ? q("#kb-svg").childElementCount : 0) > 0;
+}, runs, { timeout: t }).catch(() => {});
 const waitDialog = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); return d && d.open && (d.dataset.ready === "true" || d.dataset.failed === "true"); }, null, { timeout: t }).catch(() => {});
 const waitLevel = (p, t = 60000) => p.waitForFunction(() => { const d = document.getElementById("gt-panel"); const root = d && d.open ? d : document; const s = root.querySelector("#level"); return s && s.dataset.state && s.dataset.state !== "loading"; }, null, { timeout: t }).catch(() => {});
 /* Your picture's menu (release 200), opened again if a slowed page had
@@ -121,6 +130,7 @@ async function openFromMenu(p) {
   await p.click(link);
   await waitDialog(p);
   await waitLevel(p);
+  await waitWhole(p);
 }
 
 /* ------------------------------------------------------------------ */
@@ -149,6 +159,7 @@ for (const [label, cpu, net] of [["at full speed", 1, false], ["with the process
   await p.goForward();
   await waitDialog(p);
   await waitLevel(p);
+  await waitWhole(p);
   v = await look(p);
   chk(v.inDialog && whole(v, runs), `${label}: Back, then Forward`, JSON.stringify(v));
   await p.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
@@ -186,6 +197,7 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await q.click('#picture-menu a.pm-row[href="/stats/"]');
   await waitDialog(q);
   await waitLevel(q);
+  await waitWhole(q);
   const v = await look(q);
   chk(v.inDialog && whole(v, runs + 1), "on a phone, your picture, then its Stats row", JSON.stringify(v));
   await phone.close();
@@ -265,10 +277,14 @@ console.log("\nD. /stats/ as a page whose module fails twice");
 {
   const c = await context({ storageState: state });
   const q = await page(c);
-  let n = 0;
-  await q.route("**/assets/js/pages/stats-boot.js*", (route) => { if (n < 2) { n++; return route.abort("connectionreset"); } return route.continue(); });
+  /* Every request for it fails until the line shows: the page's first
+     try and its second, and the page's preload of it (release 396),
+     which would otherwise take one of the failures. */
+  let down = true;
+  await q.route("**/assets/js/pages/stats-boot.js*", (route) => (down ? route.abort("connectionreset") : route.continue()));
   await q.goto(B + "/stats/", { waitUntil: "domcontentloaded" });
   await q.waitForSelector("[data-stats-failed]", { timeout: 20000 }).catch(() => {});
+  down = false;
   const v = await q.evaluate(() => { const e = document.querySelector("[data-stats-failed]"); return e ? { text: e.textContent, button: !!e.querySelector("button") } : null; });
   chk(!!v && /^Stats did not load, because part of it did not arrive\. Check your connection, then Try again$/.test(v.text) && v.button, "a line says so, with a button that loads it again", JSON.stringify(v));
   await Promise.all([q.waitForLoadState("domcontentloaded"), q.click("[data-stats-failed] button")]);

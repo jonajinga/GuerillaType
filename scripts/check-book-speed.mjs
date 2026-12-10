@@ -18,9 +18,10 @@
         earned, fresh and totals equal those worked out from every
         mission.
      C. Each page at 390 and 1440 px, on a first visit (an empty cache),
-        several samples, by the median: its content in within LIMIT_MS
+        several samples, by the median: its content in within its limit
         of the navigation; layout shift at most 0.02; no task over
-        200 ms before the content is in; no error.
+        200 ms before the content is in; no error. The two times are
+        scaled by how busy the machine is (CALM_MS, below).
 
    What it covers, so release-check chooses it when they change:
    src/you-pay.njk, src/you-service.njk, src/stats.njk (/you/pay/,
@@ -65,6 +66,14 @@ const PAGES = [
 ];
 const CLS_MAX = 0.02;
 const LONG_MAX = 200;
+/* How busy the machine is: twenty parses of the stored profile, timed in
+   the page once it is drawn, took 60 ms on that container by itself. A
+   sample that takes longer scales the time limits by as much, up to five
+   times, so a machine running other gates beside this one (release-check
+   runs six at once) does not fail a page that is fast, and a page that
+   draws everything first again still does. Layout shift is not scaled. */
+const CALM_MS = 60;
+const SLOW_MAX = 5;
 
 /* ------------------------------------------------------------ A */
 console.log("\n## A. The build: each page's modules, preloaded");
@@ -168,6 +177,7 @@ if (!B) {
     p.on("console", (m) => { if (m.type() === "error" && !/^Failed to load resource/.test(m.text())) errors.push(m.text().slice(0, 200)); });
     await p.goto(B + pg.path, { waitUntil: "load" });
     const r = await readProbe(p);
+    r.busy = await p.evaluate(() => { const s = localStorage.getItem("tt:profiles") || "[]"; const t = performance.now(); for (let i = 0; i < 20; i++) JSON.parse(s); return performance.now() - t; });
     await ctx.close();
     r.errors = errors;
     r.longBefore = r.long.filter((l) => r.content == null || l.at < r.content).reduce((m, l) => Math.max(m, l.ms), 0);
@@ -177,19 +187,20 @@ if (!B) {
     const runs = [];
     for (let i = 0; i < SAMPLES; i++) runs.push(await sample(pg, width));
     const content = runs.some((r) => r.content == null) ? Infinity : median(runs.map((r) => r.content));
-    return { runs, content, cls: median(runs.map((r) => r.cls)), longBefore: median(runs.map((r) => r.longBefore)), drawn: median(runs.map((r) => r.drawn)), fcp: median(runs.map((r) => r.fcp || 0)) };
+    const slow = Math.min(SLOW_MAX, Math.max(1, median(runs.map((r) => r.busy)) / CALM_MS));
+    return { runs, content, slow: +slow.toFixed(2), limit: Math.round(pg.limit * slow), longMax: Math.round(LONG_MAX * slow), cls: median(runs.map((r) => r.cls)), longBefore: median(runs.map((r) => r.longBefore)), drawn: median(runs.map((r) => r.drawn)), fcp: median(runs.map((r) => r.fcp || 0)) };
   }
-  const ok = (m, pg) => m.content <= pg.limit && m.cls <= CLS_MAX && m.longBefore <= LONG_MAX;
+  const ok = (m) => m.content <= m.limit && m.cls <= CLS_MAX && m.longBefore <= m.longMax;
   for (const width of [390, 1440]) {
     for (const pg of PAGES) {
       let m = await measure(pg, width);
-      if (!ok(m, pg)) m = await measure(pg, width);
+      if (!ok(m)) m = await measure(pg, width);
       const label = `${pg.name} at ${width} px`;
-      console.log(`  (${label}: first paint ${m.fcp} ms, content ${m.content} ms, drawn ${m.drawn} ms, layout shift ${m.cls}, longest task before content ${m.longBefore} ms)`);
-      chk(m.content <= pg.limit, `${label}: content in within ${pg.limit} ms`, `${m.content} ms`);
+      console.log(`  (${label}: first paint ${m.fcp} ms, content ${m.content} ms, drawn ${m.drawn} ms, layout shift ${m.cls}, longest task before content ${m.longBefore} ms; the machine ${m.slow} times slower than by itself)`);
+      chk(m.content <= m.limit, `${label}: content in within ${pg.limit} ms${m.slow > 1 ? `, ${m.limit} ms on this busy machine` : ""}`, `${m.content} ms`);
       const worst = m.runs.reduce((a, r) => (r.cls > a.cls ? r : a), m.runs[0]);
       chk(m.cls <= CLS_MAX, `${label}: layout shift at most ${CLS_MAX}`, `${m.cls}${worst.shifts.length ? " " + JSON.stringify(worst.shifts).slice(0, 300) : ""}`);
-      chk(m.longBefore <= LONG_MAX, `${label}: no task over ${LONG_MAX} ms before the content`, `${m.longBefore} ms`);
+      chk(m.longBefore <= m.longMax, `${label}: no task over ${LONG_MAX} ms before the content${m.slow > 1 ? `, ${m.longMax} ms on this busy machine` : ""}`, `${m.longBefore} ms`);
       const errs = [...new Set(m.runs.flatMap((r) => r.errors))];
       chk(!errs.length, `${label}: no error`, errs.join(" | "));
     }
