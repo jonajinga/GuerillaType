@@ -1,7 +1,7 @@
 ---
-release: 372
+release: 370
 date: 2026-12-09
-order: 400
+order: 398
 title: "A menu that fits the hand"
 labels: [profiles, accessibility]
 ---

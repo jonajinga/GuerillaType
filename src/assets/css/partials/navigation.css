@@ -203,7 +203,7 @@
 .header-button:hover{background:var(--bg-1);color:var(--fg-0)}
 .header-button .icon{width:20px;height:20px}
 /* Search has its own button from 768 px, and the menu's is not shown
-   there; below, the other way round (release 373). */
+   there; below, the other way round (release 371). */
 .header-search{display:none}
 @media (min-width:768px){.header-search{display:inline-flex}.picture-menu .pm-search{display:none}}
 .header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
@@ -404,7 +404,7 @@ html:has(.tab-sheet[open]){overflow:hidden}
 @keyframes pm-sheet-in{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:no-preference){
   .picture-menu[open]{animation:pm-in 220ms var(--ease)}
-  /* A dismissal plays the way in backward, in 160 ms (release 372). */
+  /* A dismissal plays the way in backward, in 160 ms (release 370). */
   .picture-menu[open][data-closing]{animation:pm-out 160ms var(--ease) forwards}
 }
 @keyframes pm-out{to{opacity:0;transform:translateY(-6px)}}
@@ -439,7 +439,7 @@ a.pm-card__coins{min-height:44px;min-width:44px;justify-content:flex-end}
 .pm-coin .coin,.pm-logbook .logbook{display:block}
 .pm-search{position:relative;display:flex;align-items:center;gap:var(--space-2);min-height:44px;padding:0 var(--space-3);border-radius:var(--radius);background:var(--bg-2);color:var(--fg-2)}
 .pm-search .icon{flex:none;width:18px;height:18px}
-/* A button drawn as a field (release 373): a press opens the site search. */
+/* A button drawn as a field (release 371): a press opens the site search. */
 button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans);font-size:1rem;text-align:left}
 .pm-search__label{flex:1 1 auto;min-width:0}
 .pm-search__key{flex:none;padding:0 .4rem;border:1px solid var(--rule-soft);border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:var(--fs-100);line-height:1.5;color:var(--fg-2)}
@@ -499,7 +499,7 @@ button.pm-search{width:100%;border:0;cursor:pointer;font-family:var(--font-sans)
    brings them: they are not on the page until a window first opens. */
 
 @media (max-width:767.98px){
-  /* A sheet as tall as what it holds (release 372; plans/menu-overhaul.md;
+  /* A sheet as tall as what it holds (release 370; plans/menu-overhaul.md;
      the whole screen from November 29, 2026 until then), rising from
      the bottom, the page dimmed above it; what runs longer than the
      screen scrolls inside it, under the grabber and Close. */

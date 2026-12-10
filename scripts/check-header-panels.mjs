@@ -54,9 +54,9 @@ const tools = await p.evaluate(() => ({
   old: ["header-sound-panel", "header-theme-panel", "hpanel-sheet", "header-settings", "header-sound", "header-theme", "header-menu", "section-panel-you"].filter((id) => document.getElementById(id)),
   pops: document.querySelectorAll("[data-header-pop], .hpanel").length,
 }));
-/* Release 373 (plans/menu-overhaul.md, approved December 9, 2026):
+/* Release 371 (plans/menu-overhaul.md, approved December 9, 2026):
    from 768 px Search has a button of its own before your picture. */
-chk(tools.shown.join() === "header-search,section-button-you", "Search, then your picture, and nothing else (release 373; your picture alone from release 200)", tools.shown.join(" "));
+chk(tools.shown.join() === "header-search,section-button-you", "Search, then your picture, and nothing else (release 371; your picture alone from release 200)", tools.shown.join(" "));
 chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 44 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.text === "", "Search is a 44 px icon button named Search, with its key, /", JSON.stringify(tools.search));
 {
   await p.click("#header-search");

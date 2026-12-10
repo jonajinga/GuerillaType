@@ -336,7 +336,7 @@ console.log("\nI. shortcuts");
     await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 });
     await p.focus("#tt-input");
     await p.keyboard.press("Slash");
-    /* Since release 373 "/" opens the site search itself, in one step
+    /* Since release 371 "/" opens the site search itself, in one step
        (from release 200 it opened your picture's menu with a field). */
     await until(p, () => !!document.getElementById("site-search")?.open && /site-search__input/.test((document.activeElement && document.activeElement.className) || ""));
     sl = await p.evaluate(() => ({ open: !!document.getElementById("site-search")?.open && !document.getElementById("picture-menu").open, running: document.body.hasAttribute("data-running"), focus: document.activeElement && document.activeElement.className }));
@@ -383,7 +383,7 @@ console.log("\nK. the header's sections are disclosures");
      200: Search, Settings and Sign in are in its menu. */
   const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
   /* From 768 px Search has a button of its own before your picture
-     (release 373). */
+     (release 371). */
   const ORDER = [...SECTIONS, "header-search", "section-button-you"];
   for (let i = 0; i < ORDER.length + 3; i++) {
     await p.keyboard.press("Tab");
@@ -447,7 +447,7 @@ console.log("\nK. the header's sections are disclosures");
      what is hidden); then to the search field, and on to Settings. */
   const pic = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), name: document.activeElement.getAttribute("aria-label") }));
   chk(pic.href === "/you/picture/" && pic.name === "Your picture", "Tab reaches the card's picture first, a link named Your picture", JSON.stringify(pic));
-  /* Since release 372 the arrow keys move by what is seen: the card is
+  /* Since release 370 the arrow keys move by what is seen: the card is
      one row, so Right goes from the picture to Sign in (signed out, with
      accounts) and on to the coin; Down from there reaches the search
      field under the card, and Down again Settings, the first of the two
@@ -460,7 +460,7 @@ console.log("\nK. the header's sections are disclosures");
   await p.keyboard.press("ArrowRight");
   const coin = await p.evaluate(() => ({ href: document.activeElement.getAttribute("href"), inPanel: !!document.activeElement.closest("#picture-menu") }));
   chk(coin.inPanel && coin.href === "/you/pay/", "Right goes on to the coin, a link to the Pay book", JSON.stringify(coin));
-  /* From 768 px Search is the header's (release 373), so under the card
+  /* From 768 px Search is the header's (release 371), so under the card
      come Settings and Sound: Down from the coin, at the right, reaches
      Sound, and Left from there Settings. */
   await p.keyboard.press("ArrowDown");

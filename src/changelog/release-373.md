@@ -1,10 +1,13 @@
 ---
 release: 373
-date: 2026-12-09
-order: 401
-title: "Search in one step"
+date: 2026-12-10
+order: 400
+title: "One name, one way back"
 labels: [help, accessibility]
 ---
-- Better: Pressing <kbd>/</kbd> opens search at once, ready for your words. It used to open the menu first, and the menu gave way to search at your first letter.
-- Better: Search in the menu your picture opens is one press: it opens search itself.
-- New: On a wide screen, Search has a button of its own at the top of every page, beside your picture.
+- Better: Every page a menu leads to has a way back to its section above its title. Lessons, Drills, Challenges, every game, Your texts, Endurance, Dictation, and others had none.
+- Fixed: A page is now called what its menu link calls it: Books, Every mode, and Fables and parables.
+{% if site.accounts.enabled -%}
+- Fixed: Camps, Teams, Classes, and Families go back to You, where they live. They went back to Learn.
+- Better: Open duels has the same name in the menu and on its page.
+{% endif -%}

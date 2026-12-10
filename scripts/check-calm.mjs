@@ -425,7 +425,7 @@ let measureIsSound = false;
   measureIsSound = chk(off.length === 0, `scripts/lib/calm/fixture.mjs reads as written: ${Object.entries(EXPECT).map(([k, v]) => `${k} ${v}`).join(", ")}`,
     off.map((k) => `${k} came out ${got[k]}, not ${EXPECT[k]}`).join("; "));
 }
-/* Layers (release 372): a dialog inside another is one layer with it
+/* Layers (release 370): a dialog inside another is one layer with it
    only when it takes the outer's place. Three small pages prove the
    rule both ways, so it cannot loosen: the inner one in the outer's
    place (the outer's rows hidden, its Close left) is 1; the same two

@@ -31,7 +31,7 @@
      C. Closing: Escape closes it and focus is back on your picture; so
         does a press outside it. Tab never leaves it while it is open.
         Up and Down move between its rows.
-     D. Search (release 373): "/" opens the site search itself, in one
+     D. Search (release 371): "/" opens the site search itself, in one
         step, and the menu's Search is a button that does the same.
         Until then: "/" opens it with focus in its field; what is typed goes
         on into the site search, with the menu closed, and Escape there
@@ -43,7 +43,7 @@
      F. The Sound window: the Sound switch, Key sound, its volume and the
         background sound change the same preferences Settings does.
      G. On a phone: a sheet as tall as what it holds, rising from the
-        bottom, with a grabber and Close at its top (release 372; the
+        bottom, with a grabber and Close at its top (release 370; the
         whole screen from November 29, 2026 until then); a drag down by
         its top closes it, as Close, Escape and a press outside do;
         Settings and Sound open in its place, one dialog; every
@@ -110,7 +110,7 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
       phone: !!document.getElementById("phone-menu"),
     };
   });
-  chk(a.tools.join() === "header-search,section-button-you", "from 768 px the header's tools are Search, then your picture (release 373)", a.tools.join(" "));
+  chk(a.tools.join() === "header-search,section-button-you", "from 768 px the header's tools are Search, then your picture (release 371)", a.tools.join(" "));
   chk(a.popup === "dialog" && a.exp === "false" && a.controls === "picture-menu" && a.name === "You", "it is a menu button named You, collapsed, that controls the menu", JSON.stringify(a));
   chk(a.gone.length === 0 && !a.phone, "no Search, Settings gear, Menu button, phone menu or old You panel", a.gone.join(" "));
   await p.goto(B + "/practice/?mode=time&duration=30", { waitUntil: "load" });
@@ -169,7 +169,7 @@ console.log("\n## B. Opening");
   chk(b.under && b.right && b.inside, "it hangs from your picture, under the header, inside the window", JSON.stringify({ under: b.under, right: b.right, inside: b.inside }));
   const secs = parseFloat(b.anim) * (b.anim.includes("ms") ? 0.001 : 1);
   chk(secs >= 0.2 && secs <= 0.25, "it opens in about 220 ms", b.anim);
-  /* From 768 px Search is the header's (release 373), so the menu shows none. */
+  /* From 768 px Search is the header's (release 371), so the menu shows none. */
   const wantKids = ["pm-card", "pm-pair", "pm-post", "pm-groups", "pm-foot"];
   chk(b.kids.join() === wantKids.join(), "in order: the card, Settings and Sound, what has arrived, the groups, and the foot", b.kids.join(" "));
   /* The Field Post (release 227): one press from the menu, with the count
@@ -325,7 +325,7 @@ console.log("\n## C. Closing");
   await p.keyboard.press("ArrowDown");
   const down = await p.evaluate(() => document.activeElement.id);
   chk(down === "pm-settings-open", "Down moves from the card's picture to Settings, under it", `${down}`);
-  /* Release 372: the arrow keys move by what is seen. Right and Left go
+  /* Release 370: the arrow keys move by what is seen. Right and Left go
      between the columns of a row; Down stays in its column, so from the
      last row of the first group it goes on to the group under it, not
      to the top of the group beside it. */
@@ -354,7 +354,7 @@ console.log("\n## C. Closing");
   });
   chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/you/picture/" && cols.end === "/menu/you/",
     "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first and last control", JSON.stringify(cols));
-  /* A dismissal plays the way in backward, in 160 ms (release 372). */
+  /* A dismissal plays the way in backward, in 160 ms (release 370). */
   await p.keyboard.press("Escape");
   const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
   chk(going.open && going.closing && going.name === "pm-out" && parseFloat(going.dur) * (going.dur.includes("ms") ? 0.001 : 1) === 0.16, "Escape starts a 160 ms closing motion", JSON.stringify(going));
@@ -387,7 +387,7 @@ console.log("\n## D. Search");
 {
   const c = await context();
   const p = await page(c);
-  /* Release 373: one step. "/" opens the site search itself, and the
+  /* Release 371: one step. "/" opens the site search itself, and the
      menu never opens on the way. */
   const sawMenu = await p.evaluate(() => { window.__sawMenu = false; new MutationObserver(() => { if (document.getElementById("picture-menu").open) window.__sawMenu = true; }).observe(document.getElementById("picture-menu"), { attributes: true }); });
   await p.keyboard.press("Slash");
@@ -521,7 +521,7 @@ console.log("\n## G. On a phone");
       const texts = [...m.querySelectorAll(".pm-row__label, .pm-btn__label, .pm-group__title")].filter((e) => e.getClientRects().length);
       const rows = [...m.querySelectorAll(".pm-row, .pm-btn, .pm-search")].filter((e) => e.getClientRects().length);
       const close = m.querySelector("[data-pm-close]").getBoundingClientRect();
-      /* Release 372: a sheet as tall as what it holds, from the bottom
+      /* Release 370: a sheet as tall as what it holds, from the bottom
          edge, under the header, with round top corners, a grabber, and
          Close in its top strip; nothing in it scrolls, and no room is
          left empty under its last row. */
@@ -539,7 +539,7 @@ console.log("\n## G. On a phone");
     await p.tap("#pm-settings-open");
     await p.waitForFunction(() => document.getElementById("pm-settings").open, null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(300);
-    /* Release 372: Settings opens in the sheet's own place, not as a
+    /* Release 370: Settings opens in the sheet's own place, not as a
        sheet over the sheet (plans/quiet.md, standard 6). */
     const place = await p.evaluate(() => {
       const m = document.getElementById("picture-menu"), d = document.getElementById("pm-settings"), x = d.querySelector("[data-pm-window-close]");
@@ -568,7 +568,7 @@ console.log("\n## G. On a phone");
     await p.keyboard.press("Escape");
     await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
     if (await isOpen(p)) bad.push(`${w}: a second Escape does not close the menu`);
-    /* The drag (release 372): by the grabber's strip. A short pull
+    /* The drag (release 370): by the grabber's strip. A short pull
        settles back; a pull past a third of the sheet closes it, and
        focus is back on your picture. Never the only way: Close is
        checked here too. */
@@ -615,7 +615,7 @@ console.log("\n## G. On a phone");
   const secs = await q.evaluate(() => [...document.querySelectorAll("#picture-menu [data-menu-section]")].filter((a) => a.getClientRects().length).map((a) => a.getAttribute("href")));
   chk(JSON.stringify(secs) === JSON.stringify(nav.barSections.map((s) => s.page.href)), "held sideways, where the bar is not, the sections are in the menu", JSON.stringify(secs));
   /* Taller than the screen, it stops short of the top and scrolls
-     inside, and Close stays in view at its top (release 372). */
+     inside, and Close stays in view at its top (release 370). */
   const tall = await q.evaluate(() => { const m = document.getElementById("picture-menu"); m.scrollTop = m.scrollHeight; const r = m.getBoundingClientRect(), x = m.querySelector("[data-pm-close]").getBoundingClientRect(); return { top: Math.round(r.top), bottom: Math.round(innerHeight - r.bottom), scrolls: m.scrollHeight > m.clientHeight + 1, close: x.top >= r.top - 1 && x.bottom <= r.top + 60 }; });
   chk(tall.top >= 8 && tall.bottom === 0 && tall.scrolls && tall.close, "held sideways it stops short of the top, scrolls inside, and Close stays at its top", JSON.stringify(tall));
   await l.close();

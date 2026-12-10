@@ -401,7 +401,7 @@ console.log("\nF. the one-key shortcuts");
 {
   const { p, ctx } = await fresh();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
-  /* Since release 373 "/" opens Search itself, focus in its field. */
+  /* Since release 371 "/" opens Search itself, focus in its field. */
   await p.keyboard.press("Slash");
   await p.waitForTimeout(200);
   const field = await p.evaluate(() => !!document.getElementById("site-search")?.open && /site-search__input/.test(document.activeElement.className));

@@ -101,7 +101,7 @@ console.log("\nA. Search in your picture's menu");
     const q = await c.newPage(); watch(q, `A ${w}`);
     await q.goto(B + "/privacy/", { waitUntil: "load" });
     await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-    /* Release 373: from 768 px Search is a button in the header, and the
+    /* Release 371: from 768 px Search is a button in the header, and the
        menu's own Search is not shown; below, the menu's is. */
     const hdr = await q.evaluate(() => [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id).join());
     chk(hdr === (touch ? "section-button-you" : "header-search,section-button-you"), `at ${w} px: ${touch ? "no Search in the header, whose one tool is your picture" : "Search is in the header, before your picture"}`, hdr);
@@ -124,13 +124,13 @@ console.log("\nA. Search in your picture's menu");
       const i = document.getElementById("pm-search");
       const r = i.getBoundingClientRect();
       const k = i.querySelector(".pm-search__key");
-      /* A button drawn as a field since release 373: its name is its
+      /* A button drawn as a field since release 371: its name is its
          words, and a press opens the search itself. */
       return { name: i.querySelector(".pm-search__label").textContent.trim(), type: i.tagName === "BUTTON" ? i.type : i.tagName, keys: i.getAttribute("aria-keyshortcuts"), icon: i.querySelectorAll("svg").length, h: Math.round(r.height), key: k && getComputedStyle(k).display !== "none" ? k.textContent.trim() : "", first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top" && c !== "pm-card")[0] };
     });
     chk(f.name === "Search the site" && f.type === "button" && f.keys === "/" && f.icon === 1 && f.h >= 44 && f.first === "pm-search" && (touch ? f.key === "" : f.key === "/"), `at ${w} px: the menu starts with Search, a button named Search the site, 44 px tall, with its icon${touch ? "" : ", showing its key, /"}`, JSON.stringify(f));
     {
-      /* One press, one surface (release 373): the search is open with
+      /* One press, one surface (release 371): the search is open with
          focus in its field before anything is typed, and the menu is
          closed. */
       if (touch) await q.tap("#pm-search"); else await q.click("#pm-search");
@@ -592,7 +592,7 @@ console.log("\nJ. no key lost on a slow machine");
      has run opens its menu once the script arrives (layouts/base.njk);
      the word is then typed into its field, which passes it on. */
   const ways = [["\"/\"", (p) => p.keyboard.press("Slash")], ["Ctrl+K", (p) => p.keyboard.press("Control+KeyK")], ["the header's Search button", async (p) => {
-    /* From 768 px Search is a button in the header (release 373), taken
+    /* From 768 px Search is a button in the header (release 371), taken
        from the first frame by the early script (layouts/base.njk). */
     await p.click("#header-search", { noWaitAfter: true });
   }]];

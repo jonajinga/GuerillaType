@@ -87,9 +87,27 @@ if (!ON) {
     });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
     const a = await look();
-    const link = await p.evaluate(() => { window.openPictureMenu(); const e = document.getElementById("header-signin"); /* What stands under the card: the search field on a phone, and Settings and Sound from 768 px, where Search is the header's (release 373). */ const f = [document.getElementById("pm-search"), document.querySelector("#picture-menu .pm-pair")].find((e) => e && e.getClientRects().length > 0); const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height), card: !!e.closest("[data-pm-card]"), top: !!f && e.getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1, before: !!f && !!(e.compareDocumentPosition(f) & Node.DOCUMENT_POSITION_FOLLOWING), said: /Signed out/i.test(document.getElementById("picture-menu").innerText) } : null; window.closePictureMenu(); return r; });
-    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && link.card && link.top && link.before && !link.said && a.pic && !a.plain && !a.check && !a.letter,
-      `${w} px: signed out, a labeled Sign in in the card at the top of your picture's menu, above and before what stands under the card (the search field, or Settings and Sound from 768 px), 44 px tall, that carries the page it was pressed on, and no "Signed out" (releases 106, 200 and 371); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
+    /* Both checks are kept (the merge of December 10, 2026). From main:
+       from 768 px the menu shows no search field, and Sign in is the
+       card's first control after your picture. From the menu overhaul:
+       Sign in stands above and before whatever is under the card, which
+       is Settings and Sound from 768 px and the search field on a phone. */
+    const link = await p.evaluate(() => {
+      window.openPictureMenu();
+      const e = document.getElementById("header-signin");
+      const field = document.getElementById("pm-search");
+      const searchShown = !!field && field.getClientRects().length > 0;
+      const under = [field, document.querySelector("#picture-menu .pm-pair")].find((x) => x && x.getClientRects().length > 0);
+      const card = e && e.closest("[data-pm-card]");
+      const first = card && [...card.querySelectorAll("a[href], button")].find((x) => x.getClientRects().length > 0 && !x.matches(".pm-card__pic"));
+      const r = e ? { text: e.textContent.trim(), href: e.getAttribute("href"), h: Math.round(e.getBoundingClientRect().height), card: !!card, searchShown, first: first === e,
+        top: !!under && e.getBoundingClientRect().bottom <= under.getBoundingClientRect().top + 1, before: !!under && !!(e.compareDocumentPosition(under) & Node.DOCUMENT_POSITION_FOLLOWING),
+        said: /Signed out/i.test(document.getElementById("picture-menu").innerText) } : null;
+      window.closePictureMenu();
+      return r;
+    });
+    chk(a.signin > 0 && a.inMenu && !a.inHeader && link && link.text === "Sign in" && link.href === "/you/account/?from=%2F" && link.h >= 44 && link.card && link.first && link.searchShown === (w < 768) && link.top && link.before && !link.said && a.pic && !a.plain && !a.check && !a.letter,
+      `${w} px: signed out, a labeled Sign in in the card at the top of your picture's menu, the card's first control after your picture, above and before what stands under the card, with no search field in the menu from 768 px (the header holds Search since release 371), 44 px tall, that carries the page it was pressed on, and no "Signed out" (releases 106, 200, 367 and 371); your picture shows the default one at first`, JSON.stringify({ ...a, link }));
     await p.evaluate(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: Date.now() + 864e5 })));
     await p.reload({ waitUntil: "load" });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
