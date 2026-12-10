@@ -192,7 +192,7 @@ function build() {
      December 10, 2026: the browser's own speech service would send the
      voice to another company). The hint is the empty box's placeholder,
      to keep the box calm. */
-  input.placeholder = matchMedia("(pointer: coarse)").matches ? "Ask, or tap the keyboard's microphone" : "Ask a question";
+  input.placeholder = matchMedia("(pointer: coarse)").matches ? "Ask, or use your mic key" : "Ask a question";
   ask = el("button", "btn btn--primary", "Ask");
   ask.type = "submit";
   form.append(label, input, ask);
