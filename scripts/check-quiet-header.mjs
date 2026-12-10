@@ -132,11 +132,11 @@ for (const w of [320, 390]) {
     /* With accounts, Ask the guide stands before your picture when the
        label leaves it room (typing-shell.njk, html[data-guide-room];
        check-guide measures that room). */
-    /* Release 400: on a phone in portrait the bar's You tab holds your
+    /* Release 395: on a phone in portrait the bar's You tab holds your
        picture; before a run the header holds Search (and Ask the guide
        after it) where your picture stood. */
     const want = ["site-brand", "tt-mode-summary", "header-search", ...(row.guideRoom ? ["help-fab-button"] : [])];
-    chk(JSON.stringify(row.shown) === JSON.stringify(want) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label, Search${row.guideRoom ? " and Ask the guide" : ""}, not your picture, and no Restart (release 400)`, row.shown.join(", "));
+    chk(JSON.stringify(row.shown) === JSON.stringify(want) && row.sw <= row.vw, `H.1 ${w} px: before a run the header holds the mark, the label, Search${row.guideRoom ? " and Ask the guide" : ""}, not your picture, and no Restart (release 395)`, row.shown.join(", "));
     if (url.includes("time")) {
       const s0 = await shift(p);
       const before = await look(p, ["tt-mode-summary", "section-button-you", "header-search", "help-fab-button", "tt-text", "site-header"]);
@@ -147,7 +147,7 @@ for (const w of [320, 390]) {
       chk(/0\.2s/.test(fade) && !during["tt-mode-summary"].shown && during["tt-restart"].shown && during["tt-bar-pause"].shown && during["tt-bar-stop"].shown, `H.1 ${w} px: at the first key the label fades over 200 ms, and Restart, Pause and End test show`, JSON.stringify({ fade, during }));
       const mark = await p.evaluate(() => Math.round(document.querySelector(".site-brand").getBoundingClientRect().right));
       const trio = [during["tt-bar-pause"], during["tt-bar-stop"], during["tt-restart"]];
-      chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["section-button-you"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and your picture (back in the header during a run, in Search's place: release 400)`, JSON.stringify({ mark, trio, pic: during["section-button-you"] }));
+      chk(trio.every((b) => b.l >= mark - 1 && b.r <= during["section-button-you"].l + 1) && trio[0].r <= trio[1].l + 1 && trio[1].r <= trio[2].l + 1, `H.1 ${w} px: they stand in the room the label left, between the mark and your picture (back in the header during a run, in Search's place: release 395)`, JSON.stringify({ mark, trio, pic: during["section-button-you"] }));
       const same = (a, b) => a && b && a.l === b.l && a.t === b.t && a.r === b.r && a.b === b.b;
       /* The grey strip a phone's Safari left at the label's left edge
          (21 November 2026): the faded label has its own layer and no
@@ -174,7 +174,7 @@ for (const w of [320, 390]) {
         return off;
       }, png.toString("base64"));
       chk(/opacity/.test(faded.will) && faded.bg === "rgba(0, 0, 0, 0)" && faded.vis === "hidden" && flat === 0, `H.1 ${w} px: the faded label leaves nothing behind at its left edge: its own layer, no background, and the header's color there`, JSON.stringify({ faded, flat }));
-      chk(same(before["header-search"], during["section-button-you"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: your picture stands exactly where Search stood before the run (release 400), the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
+      chk(same(before["header-search"], during["section-button-you"]) && same(before["tt-text"], during["tt-text"]) && same(before["site-header"], during["site-header"]) && (await shift(p)) - s0 === 0, `H.1 ${w} px: your picture stands exactly where Search stood before the run (release 395), the header and the text do not move, and nothing shifts`, `${(await shift(p)) - s0} ${await shiftBy(p)}`);
       chk(during["section-button-you"].shown && !during["tt-live-restart"].shown, `H.5 ${w} px: your picture, and sound in its menu, stay in the header during the run (and the computer's run line is not drawn)`, JSON.stringify(during["section-button-you"]));
       const faint = await p.evaluate(() => ({ header: Number(getComputedStyle(document.getElementById("site-header")).opacity), timer: Number(getComputedStyle(document.getElementById("tt-live")).opacity), text: Number(getComputedStyle(document.getElementById("tt-text")).opacity), events: getComputedStyle(document.getElementById("tt-bar-pause")).pointerEvents }));
       chk(Math.abs(faint.header - 0.12) < 0.01 && Math.abs(faint.timer - 0.5) < 0.01 && faint.text === 1 && faint.events !== "none", `H.1 ${w} px: while the run goes the header is faint and still pressable, the timer at half strength, the text whole`, JSON.stringify(faint));
@@ -212,7 +212,7 @@ for (const w of [320, 390]) {
      menu (release 200). */
   {
     const { ctx, p } = await open(phone(w), "/practice/?mode=time&duration=15");
-    await p.tap("#you-tab"); /* release 400: the bar's You tab opens the menu on a phone in portrait */
+    await p.tap("#you-tab"); /* release 395: the bar's You tab opens the menu on a phone in portrait */
     await p.waitForSelector("#picture-menu[open]", { timeout: 5000 });
     const m = await p.evaluate(() => ({ search: !!document.querySelector("#picture-menu #pm-search"), settings: !!document.querySelector("#picture-menu #pm-settings-open"), sound: !!document.querySelector("#picture-menu #pm-sound-open"), bar: !!document.querySelector("#tt-bar [data-sound-switch], #tt-bar [data-bg-control]") }));
     chk(m.search && m.settings && m.sound && !m.bar, `H.2 ${w} px: search, Settings and Sound are in your picture's menu, and the test bar has no sound button`, JSON.stringify(m));

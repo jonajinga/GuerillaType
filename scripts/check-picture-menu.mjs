@@ -120,7 +120,7 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
   const bar = await p.evaluate(() => ({ sound: !!document.querySelector("#tt-bar #tt-sound, #tt-bar #tt-bg-btn, #tt-bar [data-sound-switch]"), pic: document.getElementById("section-button-you").getClientRects().length > 0 }));
   chk(!bar.sound && bar.pic, "the test bar has no sound button, and your picture is in the header on the test's page", JSON.stringify(bar));
   await c.close();
-  /* A phone in portrait (release 400): the header holds Search (and Ask the
+  /* A phone in portrait (release 395): the header holds Search (and Ask the
      guide with accounts); your picture is in the page but not shown, and
      the bar's fifth tab, You, opens the menu. */
   const pc = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -135,9 +135,9 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
       search: (() => { const s = document.getElementById("header-search"); const r = s.getBoundingClientRect(); return { name: s.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height) }; })(),
     };
   });
-  chk(ph.tools.join() === (ACCOUNTS ? "header-search,header-guide" : "header-search"), "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 400)", ph.tools.join(" "));
-  chk(ph.inPage && !ph.shown && ph.search.name === "Search" && ph.search.w === 44 && ph.search.h >= 44, "your picture is in the page but not shown, and Search is a 44 px icon button named Search (release 400)", JSON.stringify(ph));
-  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 56, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, 56 px tall (release 400)", JSON.stringify(ph));
+  chk(ph.tools.join() === (ACCOUNTS ? "header-search,header-guide" : "header-search"), "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 395)", ph.tools.join(" "));
+  chk(ph.inPage && !ph.shown && ph.search.name === "Search" && ph.search.w === 44 && ph.search.h >= 44, "your picture is in the page but not shown, and Search is a 44 px icon button named Search (release 395)", JSON.stringify(ph));
+  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 56, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, 56 px tall (release 395)", JSON.stringify(ph));
   await pc.close();
 }
 
@@ -430,19 +430,19 @@ console.log("\n## D. Search");
   /* The menu's own Search, shown on a phone on its side (under 768 px wide
      and under 500 px tall, no bar, no header Search): a button drawn as a
      field. On a phone in portrait the header has Search and the menu shows
-     none (release 400); checked below. */
+     none (release 395); checked below. */
   await p.setViewportSize({ width: 700, height: 900 });
   await p.click("#you-tab");
   await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
   const portrait = await p.evaluate(() => { const sh = (id) => document.getElementById(id).getClientRects().length > 0; return { pm: sh("pm-search"), header: sh("header-search"), pic: sh("section-button-you"), exp: document.getElementById("you-tab").getAttribute("aria-expanded"), first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top")[0] }; });
-  chk(!portrait.pm && portrait.header && !portrait.pic && portrait.exp === "true" && portrait.first === "pm-card", "on a phone in portrait the menu has no Search (the header has it), the You tab says it is expanded, and the menu starts with the card (release 400)", JSON.stringify(portrait));
+  chk(!portrait.pm && portrait.header && !portrait.pic && portrait.exp === "true" && portrait.first === "pm-card", "on a phone in portrait the menu has no Search (the header has it), the You tab says it is expanded, and the menu starts with the card (release 395)", JSON.stringify(portrait));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(350);
   await p.setViewportSize({ width: 700, height: 390 });
   await p.click("#section-button-you");
   await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
   const sideFirst = await p.evaluate(() => [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top")[0]);
-  chk(sideFirst === "pm-search" || sideFirst === "pm-card", "on a phone on its side the menu shows its Search (release 400)", sideFirst);
+  chk(sideFirst === "pm-search" || sideFirst === "pm-card", "on a phone on its side the menu shows its Search (release 395)", sideFirst);
   await p.click("#pm-search");
   await p.waitForTimeout(250);
   const viaMenu = await p.evaluate(() => { const b = document.getElementById("pm-search"); return { tag: b.tagName, search: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }; });
@@ -549,7 +549,7 @@ console.log("\n## G. On a phone");
   for (const [w, h] of [[360, 740], [390, 844]]) {
     const c = await context({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
     const p = await page(c);
-    /* Release 400: on a phone in portrait the bar's You tab opens the menu. */
+    /* Release 395: on a phone in portrait the bar's You tab opens the menu. */
     await p.tap("#you-tab");
     await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(350);
@@ -632,7 +632,7 @@ console.log("\n## G. On a phone");
     const sheetH = await p.evaluate(() => document.getElementById("picture-menu").offsetHeight);
     const big = await pull(Math.round(sheetH / 3) + 30, 400);
     await p.waitForFunction(() => !document.getElementById("picture-menu").open, null, { timeout: 1000 }).catch(() => {});
-    /* The bar is hidden while a dialog is open, so focus reaches the You tab a frame or two late (release 400). */
+    /* The bar is hidden while a dialog is open, so focus reaches the You tab a frame or two late (release 395). */
     await p.waitForFunction(() => document.activeElement.id === "you-tab", null, { timeout: 2000 }).catch(() => {});
     const gone = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, focus: document.activeElement.id, bar: !document.getElementById("tab-bar").matches("[data-hide*='dialog']") }));
     if (gone.open || gone.focus !== "you-tab") bad.push(`${w}: a long pull does not close it ${JSON.stringify({ big, gone })}`);
@@ -648,7 +648,7 @@ console.log("\n## G. On a phone");
   const c = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const p = await page(c, "/");
   await p.waitForSelector(".site-header #tt-bar", { timeout: 15000 }).catch(() => {});
-  /* Release 400: with the bar showing, the You tab is the way in and the
+  /* Release 395: with the bar showing, the You tab is the way in and the
      header's picture is not shown; during a run or with the tap-to-type
      keyboard on, the bar is hidden and the picture is in the header again,
      with Search not shown there. */
@@ -664,14 +664,14 @@ console.log("\n## G. On a phone");
   await p.waitForTimeout(150);
   const t1 = { pic: await shown("section-button-you"), tab: await shown("you-tab"), search: await shown("header-search"), pm: null };
   await p.evaluate(() => document.body.removeAttribute("data-running"));
-  chk(t0.bar && !t0.pic && t0.tab && t0.search, "on the typing test's page the You tab is in the bar, and the header holds Search beside the test's controls, not the picture (release 400)", JSON.stringify(t0));
-  chk(t1.pic && !t1.tab && !t1.search && t2.pic && !t2.tab && !t2.search, "during a run, or with the tap-to-type keyboard on, the bar is hidden and the picture is in the header again, with no header Search (release 400)", JSON.stringify({ run: t1, vkbd: t2 }));
+  chk(t0.bar && !t0.pic && t0.tab && t0.search, "on the typing test's page the You tab is in the bar, and the header holds Search beside the test's controls, not the picture (release 395)", JSON.stringify(t0));
+  chk(t1.pic && !t1.tab && !t1.search && t2.pic && !t2.tab && !t2.search, "during a run, or with the tap-to-type keyboard on, the bar is hidden and the picture is in the header again, with no header Search (release 395)", JSON.stringify({ run: t1, vkbd: t2 }));
   await p.evaluate(() => document.body.setAttribute("data-running", ""));
   await p.waitForTimeout(150);
   await p.evaluate(() => window.openPictureMenu());
   await p.waitForTimeout(350);
   const pmRun = await p.evaluate(() => document.getElementById("pm-search").getClientRects().length > 0);
-  chk(pmRun, "and then the menu shows its Search (release 400)", String(pmRun));
+  chk(pmRun, "and then the menu shows its Search (release 395)", String(pmRun));
   await c.close();
   const l = await context({ viewport: { width: 740, height: 360 }, isMobile: true, hasTouch: true });
   const q = await page(l);

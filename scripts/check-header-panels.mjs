@@ -64,9 +64,9 @@ const tools = await p.evaluate(() => ({
 /* Release 371 (plans/menu-overhaul.md, approved December 9, 2026):
    from 768 px Search has a button of its own before your picture. */
 chk(tools.shown.join() === (ACCOUNTS ? "header-search,header-guide,section-button-you" : "header-search,section-button-you"), `Search, ${ACCOUNTS ? "Ask the guide (release 380), " : ""}then your picture, and nothing else (release 371; your picture alone from release 200)`, tools.shown.join(" "));
-/* Release 400: from 1024 px Search is a field, about 210 px wide, with its
+/* Release 395: from 1024 px Search is a field, about 210 px wide, with its
    icon, the word Search and its key, /; its name is still Search. */
-chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 190 && tools.search.w <= 230 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.label === "Search" && tools.search.key === "/" && tools.search.labelHidden && tools.search.keyHidden, "Search is a field about 210 px wide and a 44 px target, with its icon, the word Search and its key, /, named Search (release 400)", JSON.stringify(tools.search));
+chk(!!tools.search && tools.search.tag === "BUTTON" && tools.search.name === "Search" && tools.search.keys === "/" && tools.search.w >= 190 && tools.search.w <= 230 && tools.search.h >= 44 && tools.search.svgs === 1 && tools.search.label === "Search" && tools.search.key === "/" && tools.search.labelHidden && tools.search.keyHidden, "Search is a field about 210 px wide and a 44 px target, with its icon, the word Search and its key, /, named Search (release 395)", JSON.stringify(tools.search));
 {
   await p.click("#header-search");
   await p.waitForFunction(() => !!document.getElementById("site-search")?.open, null, { timeout: 5000 }).catch(() => {});
