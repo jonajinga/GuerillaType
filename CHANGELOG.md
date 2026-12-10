@@ -28,7 +28,16 @@ Phase 5b of plans/world-town.md: the Cache at /town/cache/ in both builds, and t
 - Walking up: "Gear. 3 owned. Enter opens it." (or "Nothing yet"), counted as the Cache counts each part; a kept thing says "Hammock. Yours, not placed. Enter opens it."; the counter says "Counter. Enter opens the Trading Post."
 - Gates: world-quick checks the Cache's three parts and its mats, the counter's spot, and both places' path ceilings (1,250 and 1,200); screen-reader sections V and W, and the stall's line with accounts now expects the hall; trading-post checks `/town/trading-post/` in both builds and, with accounts, the counter, the sheet, a listing with Back, and Escape; calm measures both new pages.
 
-## Release 389: Walk into Guerilla Central (2026-12-10)
+## Release 388: Your picture arrives with the page (2026-12-10)
+
+The owner's phone, December 10, 2026, accounts build, signed in: on You, the picture and the ribbon rack painted after the rest of the head. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- Cause: every part of You's head is drawn by `pages/you-head.js`, which loads after the page. The words and the plain picture came with it, but the dressed picture waited on `og/outfit-lazy.js` and each worn item's drawing, the nameplate and background on the same, and the rack on `honors/you-rack.js` and its imports, each a further round of module loads. The gear room the picture takes also arrived with the script and moved the rows below.
+- Fix: `you-head.js` keeps the head as last drawn in `tt:you-head-kept` (the build's version, the profile id and the codename, the head's HTML and three attributes; under 400,000 characters; written 400 ms after the head is still). The line under the head in `partials/you/header.njk` puts it back before the first paint, only for the same build, profile and codename, and only when it holds no script, frame, form, event handler, `javascript:` or link off the site. `social/person.js fillDisc` takes `hold`: a disc already showing the same picture, gear and flag (`data-held`) keeps it while the new drawing is made, so it never passes through the letter or the undressed mark. With nothing kept, the room the rack took is still held as before.
+- Measured in the gate browser, accounts build, second visit, warm cache: before, the plain picture and the codename in frame 6 to 16, the nameplate and dressed picture 1 to 3 frames later, the rack 1 to 2 frames after that, and two layout shifts under the head; after, all of them in frame 1, at 390 and 1440 px, with no layout shift.
+- `check-ribbons` K: on a second visit the dressed picture, the rack, the nameplate, the background and the words first paint in the first frame, none of them leaves while the script draws again, nothing shifts, the copy is kept and is under the limit, and a copy from another build is not used. Section I's room check now clears the kept head first, since the room is for a visit with none.
+
+## Release 387: Walk into Guerilla Central (2026-12-10)
 
 Phase 5a of plans/world-town.md: Guerilla Central, the third place of GuerillaTown, at /town/central/. The release number (389, order 417) is a placeholder; the coordinating session renumbers it at ship.
 

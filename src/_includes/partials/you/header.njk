@@ -77,9 +77,19 @@
     empty head the last time
     (tt:you-head, kept by pages/you-head.js), it starts hidden, so the
     rows under it do not move up when the script arrives. A head that
-    last showed its two numbers ("2") holds their room the same way. -#}
+    last showed its two numbers ("2") holds their room the same way.
+    Since release 388 the head as last drawn (tt:you-head-kept, kept by
+    pages/you-head.js) is put back first, whole, for this build, this
+    profile and this codename only: your picture, its gear, the plate,
+    the background and the ribbons then paint with the words, not after
+    them, and nothing under them moves when the script draws them
+    again. A copy that holds anything but drawings and the site's own
+    links is not used. -#}
 <script>{% minscript %}
-(function () { try { var h = document.querySelector("[data-you-head]"), k = document.documentElement.getAttribute("data-you-key") || "", was = localStorage.getItem("tt:you-head"); if (h && was === "2") h.setAttribute("data-runs", ""); var rr = Number(localStorage.getItem("tt:you-rack")) || 0, room = h && h.querySelector("[data-you-rack-room]"); if (room && rr >= 1 && rr <= 4) { room.setAttribute("data-rows", String(rr)); room.hidden = false; } if (h && !document.documentElement.hasAttribute("data-signed-in") && (!k || /^p:m:head:original:[a-z]+$/.test(k)) && was !== "1" && was !== "2") h.hidden = true; } catch (e) {} })();
+(function () { try { var h = document.querySelector("[data-you-head]"), d = document.documentElement, ls = localStorage, k = d.getAttribute("data-you-key") || "", was = ls.getItem("tt:you-head"), K = null, a = "", hd = "", n; try { K = JSON.parse(ls.getItem("tt:you-head-kept") || "null"); a = JSON.parse(ls.getItem("tt:active-profile") || "null") || ""; } catch (e) {}
+{%- if site.accounts.enabled %} if (d.hasAttribute("data-signed-in")) { try { var s = JSON.parse(ls.getItem("tt:session.v1") || "null"); hd = s && s.user && typeof s.user.handle === "string" ? s.user.handle : ""; } catch (e) {} }{% endif %}
+if (h && K && K.v === "{{ cssVersion }}" && K.k === a + "|" + hd && typeof K.html === "string" && K.html.length < 400000 && !/<(?:script|iframe|object|embed|foreignObject|link|meta|base|form|input|textarea)\b|\son\w+\s*=|javascript:|(?:href|src)\s*=\s*["'](?!#|\/(?!\/))/i.test(K.html)) { h.innerHTML = K.html; for (n in K.at) if (/^data-(?:who|runs|bg)$/.test(n)) h.setAttribute(n, String(K.at[n])); h.hidden = false; h.setAttribute("data-kept", ""); return; }
+if (h && was === "2") h.setAttribute("data-runs", ""); var rr = Number(localStorage.getItem("tt:you-rack")) || 0, room = h && h.querySelector("[data-you-rack-room]"); if (room && rr >= 1 && rr <= 4) { room.setAttribute("data-rows", String(rr)); room.hidden = false; } if (h && !document.documentElement.hasAttribute("data-signed-in") && (!k || /^p:m:head:original:[a-z]+$/.test(k)) && was !== "1" && was !== "2") h.hidden = true; } catch (e) {} })();
 {% endminscript %}</script>
 {#- With scripts off nothing writes the head, and an empty disc would be a
     second, nameless way to the picture page above Your picture: it
