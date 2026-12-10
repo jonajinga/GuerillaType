@@ -195,3 +195,9 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 378 (order 406, set at ship): the Quarters session's town green, doors and Places, full release run going (it changes eleventy.config.js).
 - Ribbons session: task/calm-achievements, so calm waits for the Stats achievements grid to settle (the recurring flake).
 - Menu session: task/todo-next. Sort TODO.md's stale Next sections (blur shipped as 221), then build "a picture's gear never covers the words under it", else "a page's lede goes in its i box". Entry 379 for now.
+
+## December 10, 07:00 UTC
+
+- Origins (Brewer's 1898): HELD by the owner until a complete, clean source exists. Gutenberg lacks it; Wikisource has 12 proofread letters only; archive.org is not reachable from the container.
+- Menu session: drawing a board for the header and the phone's bottom bar (owner asked for a redraw, December 10), on task/header-bar-board. Release 379 (task/todo-next) waits for 378.
+- Ribbons session: task/equal-height, the quiet pass's equal-height gate.
