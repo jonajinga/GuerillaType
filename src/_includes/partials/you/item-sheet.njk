@@ -16,7 +16,8 @@
     itemSheetStock, which adds the Depot's stock and a Back button: a
     stand of the hall opens the sheet on its cards, and a card shows the
     item here, with Back to the cards; Guerilla Central's board and map
-    room open it on the Missions panel. -#}
+    room open it on the Missions panel, the Cache's shelves on the Cache
+    panel, and the Trading Post's counter on the Trading Post panel. -#}
 <dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state">
   <div class="sheet__grip" aria-hidden="true"></div>
   <div class="sheet__head dialog__head">
@@ -56,11 +57,14 @@
       <p class="stock__status" role="status" data-stock-status></p>
       <ul class="stock__grid" data-stock-grid></ul>
     </div>
-    {#- Guerilla Central's sheets (pages/town-page.js): the Missions panel
-        (panels/missions.js), mounted here from /you/missions/ as it
-        stands in that build. The mission board shows all of it; the map
-        room shows the week's campaign and its operation, and a row to
-        the challenges, which have no panel of their own. -#}
+    {#- The town's panels (pages/town-page.js), one at a time, each
+        mounted here from its page as it stands in that build: the
+        Missions panel (panels/missions.js) for Guerilla Central, whose
+        mission board shows all of it and whose map room shows the
+        week's campaign and its operation, with a row to the challenges,
+        which have no panel of their own; the Cache panel
+        (panels/cache.js) for the Cache's shelves; and the Trading Post
+        panel (panels/trading-post.js) for its counter. -#}
     <div class="item-sheet__panel" data-town-panel hidden></div>
     <div class="glist ap-rows item-sheet__panel-more" data-town-map-more hidden>
       <section class="glist__group" aria-label="Challenges">

@@ -329,7 +329,7 @@ export async function bake(dir) {
 }
 
 /* ---- the places of the town (plans/world-town.md, section 6): each one file, one view ---- */
-export const PLACE_IDS = ["green", "depot", "central"];
+export const PLACE_IDS = ["green", "depot", "central", "cache", "trading-post"];
 /* An SVG drawing's paths (the outsides' trees and bushes, outside/nature.js) as the painter's drawn paths, kind "p". Each
    path's d starts with one absolute move and goes on in relative steps (nature.js pb and ellD), so a translate moves the
    first point alone. */
