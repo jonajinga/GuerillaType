@@ -307,10 +307,6 @@
   "title": "Library menu",
   "description": "Browse books, short stories, quotes, speeches, plays, poems, songs, word lists, the dictionary, and facts to read and type."
  },
- "/menu/play/": {
-  "title": "Play menu",
-  "description": "Choose missions or a game, from Catch the Word and Typing Race to Boss Battle and Typing Golf, all in one list."
- },
  "/menu/practice/": {
   "title": "Practice menu",
   "description": "Choose how to type a test: today's quote, your texts, dialogue, endurance, dictation, and modes from pi to Morse code."

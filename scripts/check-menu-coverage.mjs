@@ -450,14 +450,25 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
 // ------------------------------------------------- J. the section pages
 {
   const { readdir } = await import("node:fs/promises");
-  const secPages = nav.sectionPages || [];
+  /* Since release 375 (plans/menu-overhaul.md, section 10) Play's page
+     is Games itself, a page of its own; every other section's page is
+     built under /menu/, and the checks of those pages' shape below read
+     them alone. */
+  const allSecs = nav.sectionPages || [];
+  const secPages = nav.menuPages || [];
+  const play = allSecs.find((s) => s.id === "play");
   const built = (await readdir(join(ROOT, "menu"), { withFileTypes: true }).catch(() => []))
     .filter((d) => d.isDirectory()).map((d) => `/menu/${d.name}/`).sort();
   const want = secPages.map((s) => s.page.href).sort();
-  chk(secPages.length === (site.accounts.enabled ? 6 : 5) && JSON.stringify(built) === JSON.stringify(want),
-    `J. a page for each of the ${site.accounts.enabled ? "six" : "five"} sections, You's included, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
-  chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === !!site.accounts.enabled && built.includes("/menu/play/"),
-    "J. each is at /menu/<section>/; Play is built in both builds, and /menu/compete/ with accounts only (release 125)");
+  chk(allSecs.length === (site.accounts.enabled ? 6 : 5) && secPages.length === allSecs.length - 1 && JSON.stringify(built) === JSON.stringify(want),
+    `J. a page for each of the ${site.accounts.enabled ? "six" : "five"} sections but Play, You's included, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
+  chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === !!site.accounts.enabled && !built.includes("/menu/play/") && !!play && play.page.href === "/games/" && play.page.own === true && linksOf.has("/games/"),
+    "J. each is at /menu/<section>/, /menu/compete/ with accounts only (release 125); Play's page is Games, built in both builds, and nothing is built at /menu/play/ (release 375)");
+  {
+    const onGames = linksOf.get("/games/") || new Set();
+    const lost = play.groups.flatMap((g) => g.items).map((i) => norm(i.href, "/games/")).filter((h) => h && h !== "/games/" && !onGames.has(h));
+    chk(lost.length === 0 && onGames.has("/you/missions/"), "J. Games holds every link Play's data lists, Missions among them", lost.join(" "));
+  }
   /* The group pages of release 119 are gone (release 125): nothing is
      built under a section's page, the data names none, and each old
      address redirects to its group on the section's page. */
@@ -478,9 +489,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       play: ["games", "duels", "leaderboards", "week", "together"], you: ["messages", "progress", "people", "yours", "account"] };
     const MOVED = { "play/duels": "compete", "play/leaderboards": "compete", "play/week": "compete", "play/together": "you" };
     const unsent = Object.entries(OLD).flatMap(([sec, ids]) => ids.flatMap((g) => [`/menu/${sec}/${g}`, `/menu/${sec}/${g}/`]
-      .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([`/menu/${MOVED[sec + "/" + g] || sec}/#${g}`, "301"]))));
-    chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
-    chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && !rules.has("/menu/play") && !rules.has("/menu/play/"), "J. /menu/play/ and /menu/compete/ are pages, and no rule sends one to the other", "");
+      .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([sec === "play" && g === "games" ? "/games/" : `/menu/${MOVED[sec + "/" + g] || sec}/#${g}`, "301"]))));
+    chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Play's Games to Games itself; Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
+    chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && JSON.stringify(rules.get("/menu/play")) === JSON.stringify(["/games/", "301"]) && JSON.stringify(rules.get("/menu/play/")) === JSON.stringify(["/games/", "301"]),
+      "J. /menu/compete/ is a page with no rule of its own, and /menu/play, with and without its slash, redirects with a 301 to Games (release 375)", JSON.stringify([rules.get("/menu/play"), rules.get("/menu/play/")]));
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
     /* Release 185 adds Practice's Endless runs, Numbers, Quizzes and
        Words and sayings: new groups, with no old page to redirect. So
@@ -490,7 +502,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
   }
 
-  const byId = Object.fromEntries(secPages.map((s) => [s.id, s]));
+  /* By id, every section: Play's data keeps its large places and its
+     groups, which the header's panel and the checks of the data read,
+     though its page is Games. */
+  const byId = Object.fromEntries(allSecs.map((s) => [s.id, s]));
   /* You, with accounts on, as a visitor who is not signed in sees it
      (plans/quiet.md, the profiles board; partials/you/header.njk): one
      quiet Sign in row, where the header would name
@@ -543,7 +558,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       play: ["Play", ["Missions", "Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"],
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
     };
-    const got = Object.fromEntries(secPages.map((s) => [s.id, leadOf(s.id)]));
+    const got = Object.fromEntries(allSecs.map((s) => [s.id, leadOf(s.id)]));
     chk(JSON.stringify(got) === JSON.stringify({ ...WANT, you: null }) && byId.practice.page.lead.items[0].href === "/" && byId.learn.page.lead.items[0].id === "next-lesson",
       "J. each bar section leads with its large places, in order, and one small link under them (the Apple way); Start typing opens the test and Next lesson comes first on Learn; You has none", JSON.stringify(got));
     chk(secPages.every((s) => !s.page.lead || (s.page.lead.items.length >= 4 && s.page.lead.items.length <= 6)), "J. four to six large places a section");
@@ -717,7 +732,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
            2026: no cut off text or wrapping). */
         const wantText = r.label + r.sub + (r.value ? " " + r.value : "");
         if (!(r.tag === "A" && r.visible && r.text === wantText && r.icons === 0 && r.chevrons === 1 && (r.menu || r.label === "Sign in"))) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.icons} icons, ${r.chevrons} chevrons`);
-        if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && Math.abs(r.listW - got.glistW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
+        if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && (size.viewport.width >= 1024
+          /* From 1024 px a row is in one of the three columns; the one
+             Sign in row over the groups keeps the narrow column. */
+          ? (r.listW >= 240 && r.listW <= 360) || (r.label === "Sign in" && r.listW > 360 && r.listW <= 545)
+          : Math.abs(r.listW - got.glistW) < 1) && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
         if (size.name === "390x844") {
           rowsAt390++;
           if (r.wraps || r.cut) bad.rowFit.push(`${where} ${r.label}${r.value ? " / " + r.value : ""}: ${r.wraps ? "wraps" : "cut short"}`);
@@ -740,7 +759,28 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels", bad.words.slice(0, 2).join(" | "));
   chk(bad.groups.length === 0, "J. each group is a region named by its title, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
   chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. on You's page every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
-  chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
+  chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's below 1024 px and one of three columns from there, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
+  /* You's page on a computer (the section pages, second part): its
+     groups in three columns, each group whole, the page's order kept,
+     and all of it in view at 1440 by 900. */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
+    const yp = await ctx.newPage();
+    await yp.goto(B + "/menu/you/", { waitUntil: "load" });
+    await yp.waitForTimeout(400);
+    const y = await yp.evaluate(() => {
+      const groups = [...document.querySelectorAll("[data-section-page='you'] > .glist.ap-rows > .glist__group")].filter((g) => g.getClientRects().length);
+      const xs = [...new Set(groups.map((g) => Math.round(g.getBoundingClientRect().left)))].sort((a, b) => a - b);
+      const whole = groups.every((g) => g.getClientRects().length === 1);
+      const order = groups.map((g) => [Math.round(g.getBoundingClientRect().left), Math.round(g.getBoundingClientRect().top)]);
+      const reads = order.every((o, i) => i === 0 || o[0] > order[i - 1][0] || (o[0] === order[i - 1][0] && o[1] > order[i - 1][1]));
+      const bottoms = xs.map((x) => Math.max(...groups.filter((g) => Math.round(g.getBoundingClientRect().left) === x).map((g) => g.getBoundingClientRect().bottom)));
+      return { n: groups.length, cols: xs.length, whole, reads, lastBottom: Math.round(Math.max(...bottoms)), tallest: Math.round(Math.max(...bottoms) - Math.min(...bottoms)), vh: innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
+    });
+    await ctx.close();
+    chk(y.n >= 4 && y.cols === 3 && y.whole && y.reads && y.sideways <= 0, "J. at 1440 px You's groups stand in three columns, each group whole, in the page's order", JSON.stringify(y));
+    chk(y.lastBottom <= y.vh, "J. and every group is in view at 1440 by 900, with nothing to scroll for", JSON.stringify(y));
+  }
   chk(rowsAt390 > 8 && bad.rowFit.length === 0, `J. at 390 px (and 320 on the bar's pages) no label wraps and no value is cut short (${rowsAt390} rows of You's)`, bad.rowFit.slice(0, 4).join(" | "));
   chk(bad.big.length === 0, "J. on the bar's pages the large places come first, each at least 22 px, and every other link is smaller; each is a 44 px target", bad.big.slice(0, 2).join(" | "));
   chk(bad.fit.length === 0, "J. at 390 by 844 each bar's page but Practice and Library fit one screen: nothing to scroll, and every link above the bar", bad.fit.slice(0, 3).join(" | "));
@@ -852,7 +892,7 @@ chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from 
   const human = await readFile(join(ROOT, "sitemap/index.html"), "utf8");
   const notListed = menuPages.filter((p) => !sitemap.includes(p));
   const notLinked = menuPages.filter((p) => !new RegExp(`href=["']?${p}["'\\s>]`).test(human));
-  chk(notListed.length === 0 && sitemap.filter((p) => p.startsWith("/menu/")).length === menuPages.length, "J. sitemap.xml lists the section pages, and nothing else under /menu/", notListed.join(" "));
+  chk(notListed.length === 0 && sitemap.filter((p) => p.startsWith("/menu/")).length === (nav.menuPages || []).length, "J. sitemap.xml lists the section pages, Games for Play, and nothing under /menu/ but the pages built there", notListed.join(" "));
   chk(notLinked.length === 0, "J. the site map links every section page", notLinked.join(" "));
 }
 
@@ -1134,11 +1174,13 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
   let seen = 0;
   const hrefsIn = (html) => new Set([...html.matchAll(/<a\b[^>]*?\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&")));
   for (const sec of nav.sections) {
-    const html = await readFile(join(ROOT, "menu", sec.id, "index.html"), "utf8");
+    /* The section's page: /menu/<section>/, and Games for Play (release
+       374). A link to the page itself (Play's All games) is that page. */
+    const html = await readFile(join(ROOT, sec.page.href, "index.html"), "utf8");
     const there = hrefsIn(html);
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
-      if (!there.has(i.href)) missingFrom.push(`/menu/${sec.id}/ lacks ${i.label} (${i.href})`);
+      if (i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
   chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's page /menu/<section>/`, missingFrom.slice(0, 4).join(" | "));
@@ -1296,7 +1338,7 @@ console.log("\n## K. One name, one way back");
      is the place itself. */
   const OWN_PARENT = {
     "/": "the typing test: the mark and the bar lead everywhere",
-    "/games/": "Play's own list; the Play tab opens it once Play's page is merged into it (release 374)",
+    "/games/": "Play's own page since release 375: the Play tab opens it",
     "/stats/": "its way back goes to its own summary",
     "/settings/": "Settings opens over the page, and its list is its own way back",
     "/you/progress-link/": "a report of Stats: back to Stats",

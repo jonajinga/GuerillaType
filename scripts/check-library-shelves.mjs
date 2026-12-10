@@ -54,7 +54,10 @@ if (!SITE) {
 } else {
   const html = readFileSync(`${SITE}/library/index.html`, "utf8");
   const at = (re) => { const m = re.exec(html); return m ? m.index : -1; };
-  const iTitle = at(/<h1[^>]*>Library<\/h1>/), iSearch = at(/id="?library-search/), iFront = at(/id="?library-front/), iList = at(/id="?library-list/);
+  /* The page is titled Books, as its menu link calls it, since the
+     section pages' first part (plans/menu-overhaul.md, section 10);
+     Library is the section's own page. */
+  const iTitle = at(/<h1[^>]*>Books<\/h1>/), iSearch = at(/id="?library-search/), iFront = at(/id="?library-front/), iList = at(/id="?library-list/);
   chk(iTitle >= 0 && iTitle < iSearch && iSearch < iFront && iFront < iList, "A1 the title, the search, the front, then the list", [iTitle, iSearch, iFront, iList].join(" "));
   chk(/<section[^>]*id="?library-reading"?[^>]*\bhidden/.test(html) || /<section[^>]*\bhidden[^>]*id="?library-reading/.test(html), "A2 Continue reading is in the page, hidden until this browser has a book to continue");
   const front = html.slice(iFront, iList);
@@ -295,6 +298,84 @@ try {
     const small = await p.evaluate(() => [...document.querySelectorAll("#library-front a, #library-front button")].filter((e) => e.offsetParent).map((e) => { const r = e.getBoundingClientRect(); return [e.className, Math.round(r.width), Math.round(r.height)]; }).filter(([, w, h]) => w < 44 || h < 44));
     chk(small.length === 0, `F1 ${name}: every target on the front is at least 44 px`, JSON.stringify(small.slice(0, 4)));
     await ctx.close();
+  }
+
+  /* Continue, on the Library's page (/menu/library/; the section pages,
+     third part; plans/menu-overhaul.md, section 10): one row naming the
+     book typed in last and not typed to its end, from this browser
+     alone, drawn before the first paint from what was kept the last
+     time, so nothing moves. */
+  console.log("\n## Continue, on the Library's page");
+  {
+    const ctx = await browser.newContext(PHONE);
+    const p = await ctx.newPage();
+    await p.addInitScript(OBSERVE);
+    const asked = [];
+    p.on("request", (r) => { if (/\/data\/library-list\.json/.test(r.url())) asked.push(r.url()); });
+    const look = () => p.evaluate(() => {
+      const a = document.querySelector("[data-library-continue]"), main = document.querySelector("main");
+      const shown = !!a && a.getClientRects().length > 0;
+      const r = shown ? a.getBoundingClientRect() : null;
+      const firstLink = [...main.querySelectorAll("a[href]")].filter((x) => x.getClientRects().length)[0];
+      const title = a && a.querySelector("[data-continue-title]");
+      return { there: !!a, shown, href: a && a.getAttribute("href"), kicker: a ? a.querySelector(".section-continue__kicker").textContent.trim() : "", title: title ? title.textContent : "", h: r ? Math.round(r.height) : 0, first: shown && firstLink === a,
+        whole: !!title && title.scrollWidth <= title.clientWidth + 1 && getComputedStyle(title).textOverflow !== "ellipsis", icons: a ? a.querySelectorAll("svg").length : 0,
+        kept: localStorage.getItem("tt:library-continue"), cls: Math.round((window.__cls || 0) * 1000) / 1000, sideways: document.documentElement.scrollWidth - innerWidth };
+    });
+    await p.goto(B + "/menu/library/", { waitUntil: "load" });
+    await p.waitForTimeout(700);
+    const fresh = await look();
+    chk(fresh.there && !fresh.shown && !fresh.kept && asked.length === 0, "a new visitor sees no Continue row, nothing is kept, and the list of books is not asked for", JSON.stringify({ ...fresh, asked: asked.length }));
+    const [older, latest, done] = listData.books.filter((b) => Number(b[6]) > 5 && Number(b[6]) < 400).slice(0, 3).map((b) => b[0]);
+    const titleOf = (slug) => listData.books.find((b) => b[0] === slug)[1];
+    /* Two books begun, the second typed in more lately, and a third typed
+       to its end most lately of all. */
+    await SEED(p, [[older, 3, 2 * 864e5], [latest, 2, 36e5], [done, parasOf(done), 6e4]]);
+    await p.reload({ waitUntil: "load" });
+    await p.waitForFunction(() => !!localStorage.getItem("tt:library-continue"), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const first = await look();
+    const keptFirst = JSON.parse(first.kept || "null");
+    chk(!first.shown && !!keptFirst && keptFirst.href === `/library/${latest}/` && keptFirst.title === titleOf(latest) && first.cls <= 0.02 && asked.length === 1,
+      "the visit after a book is begun: the book typed in last and not finished is worked out and kept, the row is not drawn yet, and nothing moves", JSON.stringify({ ...first, asked: asked.length }));
+    await p.reload({ waitUntil: "load" });
+    const early = await look();
+    await p.waitForTimeout(700);
+    const next = await look();
+    chk(early.shown && next.shown && next.href === `/library/${latest}/` && next.kicker === "Continue" && next.title === titleOf(latest) && next.h >= 44 && next.first && next.whole && next.icons === 2 && next.sideways <= 0,
+      "the next visit: the row is there when the page loads, Continue and the book's title, whole, a 44 px link with its two icons, the first link of the page", JSON.stringify({ early: early.shown, ...next }));
+    chk(next.cls <= 0.02, "and it is drawn before the first paint: nothing on the page moves", String(next.cls));
+    await Promise.all([p.waitForURL((u) => u.pathname === `/library/${latest}/`, { timeout: 10000 }).catch(() => {}), p.tap("[data-library-continue]")]);
+    chk(new URL(p.url()).pathname === `/library/${latest}/`, "a press opens that book", p.url());
+    /* Nothing left to continue: the row is taken away, and what was kept
+       with it. */
+    await p.goto(B + "/menu/library/", { waitUntil: "load" });
+    await SEED(p, [[done, parasOf(done), 6e4]]);
+    await p.reload({ waitUntil: "load" });
+    await p.waitForFunction(() => !localStorage.getItem("tt:library-continue"), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const none = await look();
+    chk(!none.shown && !none.kept, "with every book begun typed to its end, the row goes and nothing is kept", JSON.stringify(none));
+    /* What was kept is read as data, never trusted: an address that is
+       not a book's draws no row. */
+    await p.evaluate(() => localStorage.setItem("tt:library-continue", JSON.stringify({ href: "https://example.com/", title: "Elsewhere" })));
+    await p.reload({ waitUntil: "load" });
+    const bad = await p.evaluate(() => document.querySelector("[data-library-continue]").getClientRects().length > 0);
+    chk(!bad, "a kept address that is not a book's own page draws no row");
+    await ctx.close();
+    const dctx = await browser.newContext(DESK);
+    const d = await dctx.newPage();
+    await d.goto(B + "/menu/library/", { waitUntil: "load" });
+    await SEED(d, [[latest, 2, 36e5]]);
+    await d.reload({ waitUntil: "load" });
+    await d.waitForFunction(() => !!localStorage.getItem("tt:library-continue"), null, { timeout: 8000 }).catch(() => {});
+    await d.reload({ waitUntil: "load" });
+    await d.waitForTimeout(600);
+    /* The row is shown with the book's own title; a far longer one is
+       then written into it, to see the row's own measure and wrapping. */
+    const wide = await d.evaluate(() => { const a = document.querySelector("[data-library-continue]"), t = a.querySelector("[data-continue-title]"); const shown = a.getClientRects().length > 0; t.textContent = "A Title Long Enough to Need a Second Line in a Narrow Row, and Then Some More Words After It"; const r = a.getBoundingClientRect(); return { shown, w: Math.round(r.width), whole: t.scrollWidth <= t.clientWidth + 1 && getComputedStyle(t).overflow !== "hidden" && getComputedStyle(t).textOverflow !== "ellipsis", lines: Math.round(t.getBoundingClientRect().height / parseFloat(getComputedStyle(t).lineHeight)) }; });
+    chk(wide.shown && wide.w <= 420 && wide.whole && wide.lines >= 2, "at 1440 px the row keeps a narrow measure, and a long title wraps and is never cut", JSON.stringify(wide));
+    await dctx.close();
   }
 } finally {
   await browser.close();
