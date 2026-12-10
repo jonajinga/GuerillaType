@@ -288,7 +288,7 @@ export class Renderer {
     if (!this._phoneMq) {
       try {
         this._phoneMq = window.matchMedia("(max-width:639.98px)");
-        this._phoneMq.addEventListener("change", () => { this.scrollPx = 0; this.inner.style.transform = ""; this._dirty = true; });
+        this._phoneMq.addEventListener("change", () => { this.scrollPx = 0; this._slide(0); this._dirty = true; });
       } catch { return false; }
     }
     return this._phoneMq.matches;
@@ -720,7 +720,7 @@ export class Renderer {
       cancelAnimationFrame(this._tapeAnimHandle);
       this._tapeAnimHandle = null;
     }
-    this.inner.style.transform = "";
+    this._slide(0);
     // Every span is new, so every cached position is meaningless.
     // _measure (via moveCaretTo -> _sync) does its own reads, which
     // implicitly flushes the pending layout for the spans we just
@@ -1046,7 +1046,7 @@ export class Renderer {
     if ((cont.classList.contains("tt-text--full") || cont.classList.contains("tt-text--reader")) && !this._phoneWindow(cont)) {
       if (this.scrollPx !== 0) {
         this.scrollPx = 0;
-        this.inner.style.transform = "";
+        this._slide(0);
       }
       /* Before the style writes below, so reading scrollY cannot be
          forced to flush them. */
@@ -1127,7 +1127,7 @@ export class Renderer {
       const want = Math.max(0, Math.round(prevTop - this._innerOffY));
       if (want !== this.scrollPx) {
         this.scrollPx = want;
-        this.inner.style.transform = want > 0 ? `translateY(-${want}px)` : "";
+        this._slide(want);
       }
       this.caret.style.left = contX + "px";
       this.caret.style.top = (contY - this.scrollPx) + "px";
@@ -1152,12 +1152,20 @@ export class Renderer {
       caretViewportTop += delta;
       scrolled = true;
     }
-    if (scrolled) {
-      this.inner.style.transform = this.scrollPx > 0 ? `translateY(-${this.scrollPx}px)` : "";
-    }
+    if (scrolled) this._slide(this.scrollPx);
 
     this.caret.style.left = contX + "px";
     this.caret.style.top = caretViewportTop + "px";
+  }
+
+  /* Slide the lines up by px (0 for none). The fade over the last line
+     is a mask on the inner element (components/typing-surface.css), not
+     on the box that holds the cursor, so it must move the other way by
+     the same amount to stay on the last line in view: --tt-scroll. */
+  _slide(px) {
+    this.inner.style.transform = px > 0 ? `translateY(-${px}px)` : "";
+    if (px > 0) this.inner.style.setProperty("--tt-scroll", px + "px");
+    else this.inner.style.removeProperty("--tt-scroll");
   }
 
   /* The word the cursor is in. A word's trailing space lives inside it
