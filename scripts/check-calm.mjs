@@ -385,7 +385,7 @@ async function measure(task) {
       }
       await quiet(200);
     }
-    await page.evaluate(scrollThrough, task.scope || null);
+    await page.evaluate(scrollThrough, task.land ? { scope: task.scope || null, land: true } : task.scope || null);
     await rest(page, quiet, task.typed);
     if (task.steady) await page.evaluate((m) => { for (const [sel, text] of Object.entries(m)) for (const el of document.querySelectorAll(sel)) el.textContent = text; }, task.steady);
     const m = await measureAtRest(page, { content: CONTENT, cardRules: CARD_RULES, bar: BAR, scope: task.scope || null, keep: WORST });
@@ -468,7 +468,7 @@ const tasks = [];
 const brief = (url) => (url.length > 44 ? `${url.slice(0, 43)}…` : url);
 for (const p of PAGES) {
   if (!p.builds.includes(BUILD) || (ONLY && !ONLY.includes(p.slug))) continue;
-  for (const size of [...BASE_SIZES, ...(p.world ? WORLD_SIZES : [])]) tasks.push({ world: !!p.world, slug: p.slug, url: p.url, size, seed: p.seed || null, wait: p.wait || null, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
+  for (const size of [...BASE_SIZES, ...(p.world ? WORLD_SIZES : [])]) tasks.push({ world: !!p.world, slug: p.slug, url: p.url, size, seed: p.seed || null, wait: p.wait || null, land: !!p.land, test: !!p.test, grows: !!p.grows, steady: p.steady || null, label: `${brief(p.url)} at ${size}`, shown: p.url });
 }
 for (const s of STATES) {
   if (!s.builds.includes(BUILD) || (ONLY && !ONLY.includes(s.slug))) continue;

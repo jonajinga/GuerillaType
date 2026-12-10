@@ -650,12 +650,16 @@ export function measureInPage({ content = [], cardRules = null, scope = null, ba
   };
 }
 
-/* Step down the page a screen at a time and come back, so what a page
+/* Step down the page a screen at a time and come back to where it was, so what a page
    draws only as it nears the window (the pictures in Settings) is drawn
    before it is counted. For a part of the page (a dialog), the box that
    scrolls it is stepped through instead: the part itself, or the first
    box inside it that scrolls. In the page. */
-export async function scrollThrough(scope) {
+export async function scrollThrough(opt) {
+  /* `opt` is the part's selector (or null), or { scope, land }: `land`
+     for a page measured where its address lands it (pages.mjs). */
+  const scope = opt && typeof opt === "object" ? opt.scope || null : opt;
+  const land = !!(opt && typeof opt === "object" && opt.land);
   /* nextFrame, above, written out again: this function travels alone. */
   const frame = () => new Promise((done) => {
     const io = new IntersectionObserver(() => { io.disconnect(); done(true); });
@@ -679,10 +683,18 @@ export async function scrollThrough(scope) {
   /* Sixty screens down at most, then straight to the end: the site map
      is some 250 screens tall on a phone, and draws nothing late. */
   const step = Math.max(200, view);
+  /* Then to the top; or, for a page marked `land` (pages.mjs), back to
+     where the page had put itself. /stats/#achievements-grid lands on
+     its grid, with the header and Next up above the window, whose words
+     are not counted. Sent to the top, it came back to the grid only when
+     its own timers to go there were still to run: a busy machine
+     measured it from the top and a quiet one at the grid, 19 or 20 words
+     apart (December 10, 2026). Its ceilings were set at the grid. */
+  const was = land ? (box ? box.scrollTop : window.scrollY) : 0;
   for (let y = step, n = 0; y < height() && n < 60; y += step, n++) { scroller.scrollTo({ top: y, behavior: "instant" }); await frame(); }
   scroller.scrollTo({ top: height(), behavior: "instant" });
   await frame();
-  scroller.scrollTo({ top: 0, behavior: "instant" });
+  scroller.scrollTo({ top: was, behavior: "instant" });
   await frame();
   await frame();
 }

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 190 new posts, one feature each, oldest first.
+-- 192 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1177,3 +1177,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-376' AND title = 'Medals' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Step out onto the green', 'The green is the first place of GuerillaTown outside your quarters. Walk its paths past the lamps, the trees, and the fences, with the arrow keys, WASD, or a tap. Your lot stands on the green. If your kind has its new outside, your own quarters stand there as you built them; otherwise a fenced lot with a sign names your kind. Guerilla Central, the Supply Depot, and the Cache stand on the green. Walk to a door and press Enter, or press the building, to open its page. Places lists every place in the town, and Look around lists what stands on the green and which way it lies. Choose one to go there. The door of your quarters leads out to the green. If you came in from the green, Step outside takes you back to it. The green opens where you last stood, kept in this browser. The green has night and the seasons, as your quarters have outside: the lamps light up at dusk, and the leaves turn in autumn. In your quarters, choosing a thing in Look around walks your gorilla there again. Since the last release it stayed where it stood. The Trading Post''s stall stands on the green, and opens the Trading Post.', 'live', '["profiles"]', NULL, NULL, 'release-378', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-378' AND title = 'Step out onto the green');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-378' AND title = 'Step out onto the green' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The guide moves to the top, and two pages hold still', 'Ask the guide no longer floats at the bottom right, where it covered words and links as a page scrolled. It is a question mark at the top of every page, beside Search and your picture. On a phone it is not on the typing page, whose top holds the test''s controls. Today''s list no longer grows shorter as its picks arrive. Each row kept room for a second line that is no longer shown, so the rows closed up and the page moved. The guide keeps its look after Stats or Settings has been opened over it. Its column used to narrow, and a rule appeared above every heading, until the page was loaded again.', 'live', '["help","library","accessibility"]', NULL, NULL, 'release-380', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-380' AND title = 'The guide moves to the top, and two pages hold still');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-380' AND title = 'The guide moves to the top, and two pages hold still' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -397,7 +397,6 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 </main>
 
 {% include "partials/footer/site-footer.njk" %}
-{% if site.accounts.enabled %}{% include "partials/help/button.njk" %}{% endif %}
 
 <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">↑</button>
 {% else %}

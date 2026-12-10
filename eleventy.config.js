@@ -139,7 +139,6 @@ const CSS_ORDER = [
   "components/theme-toggle.css",
   "components/typing-surface.css",
   "components/live-stats.css",
-  "pages/results-card.css",
   "components/run-detail.css",
   "components/test-bar.css",
   /* Pinned (release 43): the row of pins and Recent, Pin elsewhere,
@@ -160,6 +159,19 @@ const CSS_ORDER = [
   "components/library-extras.css",
   "components/backdrop.css",
   "components/panel.css",
+  /* The results card, a page partial since December 9, 2026. It stands
+     here, after the last partial every page shares, and not where it
+     stood among them (after live-stats.css). A bundle copies every
+     shared partial that comes after its first page partial, so from
+     its old place the card carried sixteen of them (toc.css among
+     them) into the bundles of Stats, Settings and the rest. When one
+     of those opened as a panel over the guide, the copy of toc.css
+     landed after the guide's own rules and won: the guide's column
+     went from 672 to 599 px, a rule appeared over every heading, and
+     it stayed so after the panel closed (check-overlay-panels, K).
+     Every rule of the card is scoped to .results, and none of the
+     sixteen addresses the card, so the card's look is as it was. */
+  "pages/results-card.css",
   /* The Apple way's shared parts (plans/apple-sitewide.md, "Every page";
      notes/apple-parts.md): a page partial in every bundle, ahead of the
      others, so global.css keeps its budget and a page's own rules win. */

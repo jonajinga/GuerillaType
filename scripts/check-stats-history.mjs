@@ -373,7 +373,10 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
       prof.updateActive((x) => { x.testBests = testBests; x.lifetime = { ...(x.lifetime || {}), sessions: 3, bestTestWpm: 88, bestTestAcc: 99 }; Object.assign(x, extra); return x; });
     }, { testBests, extra });
     await p.reload({ waitUntil: "domcontentloaded" });
-    await p.waitForSelector("#mode-bests", { timeout: 15000 });
+    /* With no best the section is left out (below), so there the wait
+       is for the page to have drawn Runs and bests at all. */
+    if (Object.keys(testBests).length) await p.waitForSelector("#mode-bests", { timeout: 15000 });
+    else await p.waitForFunction(() => { const h = document.getElementById("history-root"); return !!h && h.textContent.trim() !== ""; }, null, { timeout: 15000 });
     await p.waitForTimeout(300);
     return p.evaluate(() => ({
       title: (document.querySelector("#personal-bests h3") || {}).textContent || "",   // a report under Runs and bests since 7 November 2026
@@ -386,6 +389,8 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
         more: [...g.querySelectorAll(".mode-best__more")].map((e) => e.textContent.trim()),
       })),
       empty: document.getElementById("mode-bests").classList.contains("stats-empty") ? document.getElementById("mode-bests").textContent.trim() : "",
+      out: (() => { const s = document.getElementById("personal-bests"); return !s || s.hidden || s.getClientRects().length === 0; })(),
+      words: document.getElementById("mode-bests").textContent.trim(),
       tiles: [document.querySelector('[data-tile="bestWpm"]').textContent, document.querySelector('[data-tile="avgAcc"]').textContent],
     }));
   };
@@ -427,7 +432,9 @@ console.log("\n## Personal bests: one per setup, by kind and length, named in wo
   v = await panel(quoteBests);
   chk(v.groups.length === 1 && v.groups[0].kind === "Quotes" && v.groups[0].byQuote.length === 3 && !v.empty, "with only quote bests, the panel shows them under Quotes", JSON.stringify(v.groups.map((g) => [g.kind, g.byQuote.length])));
   v = await panel({}, { modeBests: { "time:60": { wpm: 150, acc: 99, at: "2026-01-01T00:00:00.000Z" } } });
-  chk(v.groups.length === 0 && /^No personal bests yet\./.test(v.empty), "with none it says how one is set, and old mode bests are not shown", v.empty);
+  /* Since December 9, 2026 (the quieter You area) the section is left
+     out until a best is set, with no sentence in its place. */
+  chk(v.groups.length === 0 && v.out && v.words === "", "with none the section is left out, with no sentence in its place, and old mode bests are not shown", JSON.stringify([v.out, v.words]));
 }
 
 console.log("\n## Empty profile");

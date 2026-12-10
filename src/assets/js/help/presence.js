@@ -30,7 +30,7 @@ async function paint() {
   if (!button) return;
   const face = button.querySelector("[data-help-face]");
   const dot = button.querySelector("[data-help-dot]");
-  const mark = button.querySelector("[data-brand-mark]");
+  const mark = button.querySelector("[data-help-icon]");
   if (founder) {
     if (face) {
       try {
