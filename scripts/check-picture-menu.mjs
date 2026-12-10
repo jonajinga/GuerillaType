@@ -120,6 +120,25 @@ console.log(`\n## A. The header${ACCOUNTS ? " (accounts on)" : ""}`);
   const bar = await p.evaluate(() => ({ sound: !!document.querySelector("#tt-bar #tt-sound, #tt-bar #tt-bg-btn, #tt-bar [data-sound-switch]"), pic: document.getElementById("section-button-you").getClientRects().length > 0 }));
   chk(!bar.sound && bar.pic, "the test bar has no sound button, and your picture is in the header on the test's page", JSON.stringify(bar));
   await c.close();
+  /* A phone in portrait (release 389): the header holds Search (and Ask the
+     guide with accounts); your picture is in the page but not shown, and
+     the bar's fifth tab, You, opens the menu. */
+  const pc = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const pp = await page(pc);
+  const ph = await pp.evaluate(() => {
+    const t = document.getElementById("you-tab"), bar = document.getElementById("tab-bar");
+    return {
+      tools: [...document.querySelectorAll(".site-header__tools > *")].filter((e) => e.getClientRects().length).map((e) => e.id),
+      inPage: !!document.getElementById("section-button-you"), shown: document.getElementById("section-button-you").getClientRects().length > 0,
+      tabs: bar.getAttribute("data-tabs"), n: bar.querySelectorAll(".tab-bar__tab").length,
+      you: t && { tag: t.tagName, label: t.textContent.trim(), popup: t.getAttribute("aria-haspopup"), controls: t.getAttribute("aria-controls"), exp: t.getAttribute("aria-expanded"), h: Math.round(t.getBoundingClientRect().height) },
+      search: (() => { const s = document.getElementById("header-search"); const r = s.getBoundingClientRect(); return { name: s.getAttribute("aria-label"), w: Math.round(r.width), h: Math.round(r.height) }; })(),
+    };
+  });
+  chk(ph.tools.join() === "header-search", "on a phone in portrait the header's tools are Search (and Ask the guide with accounts), and not your picture (release 389)", ph.tools.join(" "));
+  chk(ph.inPage && !ph.shown && ph.search.name === "Search" && ph.search.w === 44 && ph.search.h >= 44, "your picture is in the page but not shown, and Search is a 44 px icon button named Search (release 389)", JSON.stringify(ph));
+  chk(ph.tabs === "5" && ph.n === 5 && ph.you && ph.you.tag === "BUTTON" && ph.you.label === "You" && ph.you.popup === "dialog" && ph.you.controls === "picture-menu" && ph.you.exp === "false" && ph.you.h >= 56, "the bar has five tabs, the fifth a button named You that controls the menu, collapsed, 56 px tall (release 389)", JSON.stringify(ph));
+  await pc.close();
 }
 
 console.log("\n## B. Opening");
@@ -408,9 +427,22 @@ console.log("\n## D. Search");
   chk(t === "frost", "what is typed is typed there", t);
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
-  /* The menu's own Search, shown below 768 px: a button drawn as a field. */
+  /* The menu's own Search, shown on a phone on its side (under 768 px wide
+     and under 500 px tall, no bar, no header Search): a button drawn as a
+     field. On a phone in portrait the header has Search and the menu shows
+     none (release 389); checked below. */
   await p.setViewportSize({ width: 700, height: 900 });
+  await p.click("#you-tab");
+  await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
+  const portrait = await p.evaluate(() => { const sh = (id) => document.getElementById(id).getClientRects().length > 0; return { pm: sh("pm-search"), header: sh("header-search"), pic: sh("section-button-you"), exp: document.getElementById("you-tab").getAttribute("aria-expanded"), first: [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top")[0] }; });
+  chk(!portrait.pm && portrait.header && !portrait.pic && portrait.exp === "true" && portrait.first === "pm-card", "on a phone in portrait the menu has no Search (the header has it), the You tab says it is expanded, and the menu starts with the card (release 389)", JSON.stringify(portrait));
+  await p.keyboard.press("Escape");
+  await p.waitForTimeout(350);
+  await p.setViewportSize({ width: 700, height: 390 });
   await p.click("#section-button-you");
+  await p.waitForFunction(() => document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
+  const sideFirst = await p.evaluate(() => [...document.querySelectorAll("#picture-menu .pm__inner > *")].filter((e) => e.getClientRects().length).map((e) => e.className.split(" ")[0]).filter((c) => c !== "pm__top")[0]);
+  chk(sideFirst === "pm-search" || sideFirst === "pm-card", "on a phone on its side the menu shows its Search (release 389)", sideFirst);
   await p.click("#pm-search");
   await p.waitForTimeout(250);
   const viaMenu = await p.evaluate(() => { const b = document.getElementById("pm-search"); return { tag: b.tagName, search: !!document.getElementById("site-search")?.open, menu: document.getElementById("picture-menu").open, focus: document.activeElement.className }; });
