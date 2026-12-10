@@ -248,7 +248,7 @@ export function openHelpPanel(button, h = {}) {
   if (dialog.open) return;
   button.setAttribute("aria-expanded", "true");
   dialog.showModal();
-  if (!panes.founder.hidden) showTab("founder");
+  if (h.tab === "founder" || !panes.founder.hidden) showTab("founder");
   else input.focus();
   checkReady();
 }

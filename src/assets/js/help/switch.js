@@ -34,8 +34,21 @@ export function initHelpButton(prefs) {
   if (!button) return;
   syncHelpSwitch(prefs);
   let loading = null;
-  button.addEventListener("click", () => {
+  const open = (opts = {}) => {
     loading = loading || import("./presence.js").then((m) => { m.attachPresence(button, { markReady }); return import("./panel.js"); });
-    loading.then((m) => m.openHelpPanel(button, { markReady })).catch(() => { loading = null; });
-  });
+    loading.then((m) => m.openHelpPanel(button, { markReady, ...opts })).catch(() => { loading = null; });
+  };
+  button.addEventListener("click", () => open());
+  /* A notice of my reply in a live chat links here with ?chat=<id>
+     (push-rules.js, urlFor; the Field Post): the box opens on that
+     conversation's Founder tab, and the address loses the id. Pressing
+     the notice is the first press, so nothing is asked before it. */
+  const chat = new URLSearchParams(location.search).get("chat");
+  if (chat && /^[A-Za-z0-9_-]{8,40}$/.test(chat)) {
+    try { sessionStorage.setItem("gt:help:chat-id", chat); } catch {}
+    const u = new URL(location.href);
+    u.searchParams.delete("chat");
+    history.replaceState(history.state, "", u.pathname + u.search + u.hash);
+    open({ tab: "founder" });
+  }
 }

@@ -7,8 +7,9 @@ import { expireIdle, founderNow, markOffline, markSeen } from "./presence.js";
 
    It holds two kinds of socket, with the hibernation API:
    - "desk": the desk's chat panel. Its opening marks the founder online,
-     each "seen" it sends (every 45 seconds) keeps them so, and the last
-     desk socket closing, or an "offline" from it, marks them offline. It
+     each "seen" it sends (every 45 seconds) keeps them so, and an
+     "offline" from it, or three minutes with no word, marks them
+     offline; a socket closing alone does not (December 10, 2026). It
      hears every new conversation and message ("new", "msg", "end",
      "gone").
    - "watch": a visitor's panel, open, before a conversation starts. It
@@ -59,12 +60,14 @@ export class FounderHub extends DurableObject<Env> {
     else if (msg.t === "offline") { await markOffline(this.env); await this.broadcastPresence(); }
   }
 
+  /* A desk's socket closing is silence, not leaving (December 10, 2026):
+     a phone pauses a tab it is not showing, and that closed the socket
+     and marked the founder away mid-conversation. The founder is away
+     once the desk says "offline", or after three minutes with no word
+     from it (the alarm, presence.ts). */
   async webSocketClose(ws: WebSocket, code: number): Promise<void> {
     try { ws.close(code === 1005 || code === 1006 ? 1000 : code, "closed"); } catch { /* already closed */ }
-    if (this.ctx.getTags(ws).includes("desk") && !this.open("desk", ws).length) {
-      await markOffline(this.env);
-      await this.broadcastPresence();
-    }
+    if (this.ctx.getTags(ws).includes("desk")) await this.ctx.storage.setAlarm(Date.now() + MINUTE);
   }
 
   async webSocketError(ws: WebSocket): Promise<void> { await this.webSocketClose(ws, 1011); }

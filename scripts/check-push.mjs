@@ -134,6 +134,19 @@ console.log("\n## L. How often (P.4)");
     "quiet hours wrap past midnight; off, or the same hour twice, is none");
   chk(R.localMinute(NOON, "America/New_York", 0) === 7 * 60 && R.localMinute(Date.UTC(2026, 6, 16, 12), "America/New_York", 0) === 8 * 60 && R.localMinute(NOON, null, 330) === 17 * 60 + 30 && R.localMinute(NOON, null, -300) === 7 * 60,
     "the device's own time: its time zone, with summer time, or else its offset");
+  /* A live chat's notification goes at once, outside the fifteen
+     minutes, and quiet hours still hold (the owner, December 10, 2026). */
+  {
+    const st = { last: NOON - M, held: 2 };
+    const now = R.decideNow({ now: NOON, state: st, quiet: Q, tz: "UTC", offset: 0 });
+    const hush = R.decideNow({ now: NOON, state: st, quiet: R.QUIET_DEFAULT, tz: "America/New_York", offset: 0 });
+    chk(now.send && now.count === 1 && now.state.held === 2 && !hush.send && hush.state.held === 2,
+      "a live chat's notification goes at once, keeps what the fifteen minutes hold, and waits out quiet hours", JSON.stringify([now, hush]));
+    chk(R.KIND_GROUP.chat === "replies" && R.payloadFor({ id: "abcdefgh1234", kind: "chat", data: {}, ref: "conv-0001abcd" }).body === "I replied in our chat."
+      && R.payloadFor({ id: "abcdefgh1234", kind: "chat", data: {}, ref: "conv-0001abcd" }).url === "/?chat=conv-0001abcd"
+      && R.payloadFor({ id: "abcdefgh1234", kind: "desk", data: { chat: "msg" }, ref: "conv-0001abcd" }, {}).url === "/desk/#chat",
+      "a reply in a live chat says so, in Replies, and opens the box on it; the founder's opens the desk's Chat");
+  }
   chk(R.cleanZone("Europe/London") === "Europe/London" && R.cleanZone("Mars/Olympus") === null && R.cleanZone("../x") === null && R.cleanOffset(9999) === 0, "a time zone or offset that is not one is not kept");
   chk(R.ttlFor({ now: NOON, quiet: { on: true, from: 12 * 60 + 10, to: 13 * 60 }, tz: "UTC" }) === 600 && R.ttlFor({ now: NOON, quiet: Q, tz: "UTC" }) === R.TTL_MAX && R.ttlFor({ now: NOON + 30000, quiet: { on: true, from: 12 * 60 + 1, to: 13 * 60 }, tz: "UTC" }) === 60,
     "a push service may hold one only until quiet hours begin, four hours at most, a minute at least");
@@ -175,7 +188,7 @@ console.log("\n## S. The service's source");
 {
   const inbox = read("workers/api/src/social/inbox.ts");
   const put = (/export async function putNotice[^]*?\n\}/.exec(inbox) || [""])[0];
-  chk(/await pushNotice\(env, \{ id, user_id: to, from_id: from, kind, data, ref \}\)/.test(put), "every notice put in an inbox goes to the push hook (putNotice)");
+  chk(/await pushNotice\(env, \{ id, user_id: to, from_id: from, kind, data, ref, now: !!opts\.now \}\)/.test(put), "every notice put in an inbox goes to the push hook (putNotice)");
   chk(/await clearHeld\(env, user\.id\)/.test(inbox), "opening the inbox clears what was held");
   chk(/await pushStored\(env, \{ kind: "board"/.test(read("workers/api/src/board/votes.ts")) && /await pushStored\(env, \{ kind, ref, userIds, turn: true \}\)/.test(read("workers/api/src/social/group-games.ts")), "and so do the notices written in bulk: the board's news, a bracket's or relay's turn");
   const writes = [];

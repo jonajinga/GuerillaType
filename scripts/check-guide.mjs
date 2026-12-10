@@ -534,7 +534,7 @@ console.log("\n## Talk with the founder");
 
 /* A stand-in for the account service's sockets: the hub, then a room. */
 function liveService() {
-  const L = { here: () => L.on, on: true, started: [], urls: [], firsts: [], said: [], rooms: [], watchers: [] };
+  const L = { here: () => L.on, on: true, started: [], urls: [], firsts: [], said: [], rooms: [], watchers: [], cids: [] };
   L.connect = (ws) => {
     L.urls.push(ws.url());
     const room = /[?&]c=/.test(ws.url());
@@ -547,7 +547,8 @@ function liveService() {
       if (room && v.t === "key") ws.send(JSON.stringify({ t: "hello", id: "conv-0001abcd", founder: L.on ? FOUNDER : null, ended: null, messages: [{ id: "m1", by: "visitor", body: L.started.length ? L.started[0].body : "", at: new Date().toISOString() }] }));
       if (room && v.t === "say") {
         L.said.push(v.body);
-        ws.send(JSON.stringify({ t: "msg", m: { id: "m" + (L.said.length + 1), by: "visitor", body: v.body, at: new Date().toISOString() } }));
+        L.cids.push(v.cid);
+        ws.send(JSON.stringify({ t: "msg", m: { id: "m" + (L.said.length + 1), by: "visitor", body: v.body, at: new Date().toISOString() }, cid: v.cid }));
         ws.send(JSON.stringify({ t: "msg", m: { id: "f" + L.said.length, by: "founder", body: "Yes, Settings, Look, Cursor blink.", at: new Date().toISOString() } }));
       }
     });
@@ -636,10 +637,13 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   const browserNo = live.started[0] ? live.started[0].browser : "none";
   chk(live.firsts.length >= 1 && live.firsts[0].t === "key" && live.firsts[0].browser === browserNo && live.urls.every((u) => !u.includes(browserNo)),
     "signed out, the browser's number is the socket's first message, never in its address", JSON.stringify(live.urls));
+  chk(live.cids.length === 1 && typeof live.cids[0] === "string" && conv.msgs.filter(([by, t]) => by === "visitor" && /Thank you\./.test(t)).length === 1,
+    "a message goes with its own mark, and shows once when the service has it", JSON.stringify(live.cids));
   live.leave();
-  await p.waitForFunction(() => !document.querySelector(".help-chat__away").hidden, null, { timeout: 8000 }).catch(() => {});
-  const after = await p.evaluate(() => ({ away: !document.querySelector(".help-chat__away").hidden, box: document.querySelector("#help-pane-founder .help-panel__form").hidden, button: document.getElementById("help-fab-button").dataset.founder || "" }));
-  chk(after.away && after.box && after.button === "", "the founder leaving reaches the open tab and the button at once", JSON.stringify(after));
+  await p.waitForFunction(() => !document.querySelector(".help-chat__waiting").hidden, null, { timeout: 8000 }).catch(() => {});
+  const after = await p.evaluate(() => ({ waiting: !document.querySelector(".help-chat__waiting").hidden, box: !document.querySelector("#help-pane-founder .help-panel__form").hidden, inbox: !document.querySelector(".help-chat__away").hidden, button: document.getElementById("help-fab-button").dataset.founder || "" }));
+  chk(after.waiting && after.box && !after.inbox && after.button === "",
+    "the founder leaving reaches the open tab and the button at once; the conversation keeps its box, and says messages wait", JSON.stringify(after));
   const cut = await p.evaluate(() => [...document.querySelectorAll("#help-panel .help-chat__msg, #help-panel .help-founder__name, #help-panel button, #help-panel .help-panel__note")]
     .filter((el) => el.getClientRects().length && (el.scrollWidth > el.clientWidth + 1 || getComputedStyle(el).textOverflow === "ellipsis")).map((el) => el.className || el.tagName));
   chk(!cut.length, "no text in the Founder tab is cut off", cut.join(", "));
