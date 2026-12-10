@@ -73,6 +73,9 @@ const LONG_MAX = 200;
    runs six at once) does not fail a page that is fast, and a page that
    draws everything first again still does. Layout shift is not scaled. */
 const CALM_MS = 60;
+/* And the first paint, which waits on none of the page's own scripts:
+   110 ms on that container by itself. The slower of the two counts. */
+const CALM_FCP = 110;
 const SLOW_MAX = 5;
 
 /* ------------------------------------------------------------ A */
@@ -187,7 +190,7 @@ if (!B) {
     const runs = [];
     for (let i = 0; i < SAMPLES; i++) runs.push(await sample(pg, width));
     const content = runs.some((r) => r.content == null) ? Infinity : median(runs.map((r) => r.content));
-    const slow = Math.min(SLOW_MAX, Math.max(1, median(runs.map((r) => r.busy)) / CALM_MS));
+    const slow = Math.min(SLOW_MAX, Math.max(1, median(runs.map((r) => r.busy)) / CALM_MS, median(runs.map((r) => r.fcp || 0)) / CALM_FCP));
     return { runs, content, slow: +slow.toFixed(2), limit: Math.round(pg.limit * slow), longMax: Math.round(LONG_MAX * slow), cls: median(runs.map((r) => r.cls)), longBefore: median(runs.map((r) => r.longBefore)), drawn: median(runs.map((r) => r.drawn)), fcp: median(runs.map((r) => r.fcp || 0)) };
   }
   const ok = (m) => m.content <= m.limit && m.cls <= CLS_MAX && m.longBefore <= m.longMax;
