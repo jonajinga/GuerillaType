@@ -12,6 +12,7 @@ labels: [profiles]
 - New: The door of your quarters leads out to the green. If you came in from the green, Step outside takes you back to it.
 - Better: The green opens where you last stood, kept in this browser.
 - Better: The green has night and the seasons, as your quarters have outside: the lamps light up at dusk, and the leaves turn in autumn.
+- Fixed: In your quarters, choosing a thing in Look around walks your gorilla there again. Since the last release it stayed where it stood.
 {% if site.accounts.enabled -%}
 - New: The Trading Post's stall stands on the green, and opens the Trading Post.
 {% endif -%}

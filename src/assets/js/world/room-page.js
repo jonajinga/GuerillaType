@@ -532,7 +532,9 @@ export async function mountRoom(host, o0) {
     if (d) { if (move(st.w, st.free, d[0], d[1], dt)) moved(); busy = true; }
     else if (st.path && st.path.length) {
       const [tx, ty] = st.path[0], dx = tx - st.w.x, dy = ty - st.w.y, len = Math.hypot(dx, dy);
+      /* the first frame after a rest has no time in it: no step is taken, and that is not a blocked way */
       if (len < 0.05) st.path.shift();
+      else if (dt <= 0) { /* wait for the next frame */ }
       else if (!move(st.w, st.free, dx / len, dy / len, Math.min(dt, len / 2.2))) st.path = null;
       else moved();
       busy = true;

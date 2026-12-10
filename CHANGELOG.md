@@ -28,6 +28,7 @@ Phase 3b of plans/world-town.md: the first place of GuerillaTown outside the qua
 - The room's outside door says "Enter goes out to the green"; Step outside goes back to the green when the person came in from it (sessionStorage), and otherwise shows the outside as before.
 - Tap-to-walk on a place searches squares in typed arrays (`src/assets/js/world/path.js`, A* with smoothing), with no cap.
 - Speed: a place splits its sheets at 2 million pixels, paints only the fixtures its backdrop covers (the gorilla's surroundings first, the rest once idle, in one batch), keeps a backdrop a tenth of a viewport wider, and draws at most 1.25 device pixels a CSS pixel. Measured on the slowed gate browser: first paint 160 ms at 390 by 844 and 280 to 500 ms at 1440 by 900, about 1 ms of work a frame, 18 and 39 MB.
+- Fix for release 377: the first frame of a walk from rest has no time in it, so `move()` takes no step; the room read that as a blocked way and dropped the walk, so Look around never walked the gorilla anywhere. A frame with no time now waits (room-page.js, and the same guard in place-page.js).
 - `npm run world-quick -- --place=<id>`: floor, doors, spots, unique names, footprints, paths (green ceiling 5,100) and the file's compressed size (at most 200 KB; the green is 49 KB). `BAKED_MAX` is 300.
 ## Release 377: The gorilla in the room's own view (2026-12-10)
 

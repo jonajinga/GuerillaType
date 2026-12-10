@@ -123,7 +123,7 @@ export async function mountPlace(host, o0) {
     else if (st.path && st.path.length) {
       const [tx, ty] = st.path[0], dx = tx - st.w.x, dy = ty - st.w.y, len = Math.hypot(dx, dy);
       if (len < 0.05) { st.path.shift(); if (!st.path.length) { st.path = null; keep(); arrived(); } }
-      else if (!move(st.w, free, dx / len, dy / len, Math.min(dt, len / 2.2))) { st.path = null; st.arrive = null; }
+      else if (dt > 0 && !move(st.w, free, dx / len, dy / len, Math.min(dt, len / 2.2))) { st.path = null; st.arrive = null; }
       else moved();
       busy = true;
     } else st.scene.rest();
