@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 398: The header and the bar, B's arrangement in A's look (2026-12-10)
 
-The second release of the owner's menu decisions of December 10, 2026 ("I'm going with B with As look"; plans/menu-overhaul.md, sections 12 and 14). The number is a placeholder; the coordinating session renumbers it at merge.
+The second release of the owner's menu decisions of December 10, 2026 ("I'm going with B with As look"; plans/menu-overhaul.md, sections 12 and 14).
 
 - On a phone in portrait your picture is the bar's last tab, a button (`#you-tab`, `partials/nav/tab-bar.njk`) that opens the same dialog the header's picture opens (`picture-menu.js` takes either as its opener, and focus returns to whichever opened it). The bar has five tabs in both builds. The header shows Search there, and the menu's own Search is not shown beside it.
 - While the bar is away for anything but a dialog (a run, the tap-to-type keyboard, a focused text field; `nav.js` marks the page `data-bar-away`), your picture is back in the header, first of the tools with Search's margins, so it stands exactly where Search stood and nothing shifts. A phone on its side has no bar and keeps the header as it was.
@@ -27,6 +27,8 @@ The second release of the owner's menu decisions of December 10, 2026 ("I'm goin
 - The bar keeps 84 px clear at the page's foot (`--bar-clear`) where the old bar kept 56 px; seven stylesheets that hard-coded 56 px read the variable.
 - Faults the gates found in the draft, fixed before review: the Search field ran off the header at 768 px; the menu was out of reach during a run; your picture came back 8 px off and shifted the header; and in a narrow window with a mouse the typing page's focused field hid the bar and left no way to the menu.
 - Gates corrected in the same commits, none weakened: bottom-bar, nav-scroll, header-panels, signin-button, search, keyboard-paths, quiet-header, you-picture, picture-menu, quick-menu, overlay-panels, menu-subtext, menu-coverage, stats-load, one-insignia, gear-room, guide.
+- Faults the whole release run found, fixed on the branch: the tour's Your menu step had no target on a phone and now points at You in the bar there (`tour/steps.js`, `phoneTargets`); a press on the header's picture while a text field held focus took focus, brought the bar back and removed the picture before the click, so the press now leaves focus where it is (`picture-menu.js`); the guide gate measured the header's tools in page order where it now measures in the order drawn; and the calm gate opens the picture's menu from You in the bar at 390 px.
+- Calm ceilings raised, 363 values in 131 files, each by what was measured and approved by the coordinating session; nothing was lowered. The You tab: without accounts at 390 px, tabs 4 to 5 on 130 pages, first-screen controls by 1 on 127, words by 1 on 89; with accounts at 390 px, /games/ first 24 to 25 and /menu/compete/ words 45 to 46, first 21 to 22. The bar's 84 px of clearance: screens at 390 px, /menu/practice/ and /menu/library/ 1 to 1.2 in both builds, /you/cache/ 2 to 2.2 with accounts. The word Search in the search field: words by 1 at 1440 px without accounts on nine pages. Recorded in plans/quiet.md.
 
 ## Release 397: Common questions, and speaking with the guide (2026-12-10)
 
