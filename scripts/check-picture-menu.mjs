@@ -348,14 +348,20 @@ console.log("\n## C. Closing");
     key("ArrowLeft"); out.left = at(); out.wantLeft = g[0][0].getAttribute("href");
     const last = g[0][g[0].length - 1]; last.focus(); key("ArrowDown"); out.down = at();
     const lr = last.getBoundingClientRect(), now = document.activeElement.getBoundingClientRect();
-    out.sameColumn = Math.abs(now.left - lr.left) < 2 && now.top >= lr.bottom - 1;
+    /* Since release 381 nothing may sit under the first column (the foot
+       row Everything in You is gone, and Account is offered only signed
+       in): then Down stays where it is, and Up goes to the row above. */
+    out.stayed = out.down === last.getAttribute("href");
+    out.sameColumn = out.stayed || (Math.abs(now.left - lr.left) < 2 && now.top >= lr.bottom - 1);
     out.notBeside = out.down !== g[1][0].getAttribute("href");
-    key("ArrowUp"); out.up = at(); out.wantUp = last.getAttribute("href");
+    key("ArrowUp"); out.up = at(); out.wantUp = (out.stayed ? g[0][g[0].length - 2] : last).getAttribute("href");
+    const rows = [...m.querySelectorAll("a.pm-row")].filter((a) => a.getClientRects().length);
+    out.wantEnd = rows[rows.length - 1].getAttribute("href");
     key("End"); out.end = at(); key("Home"); out.home = at();
     return out;
   });
-  chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/you/picture/" && cols.end === "/menu/you/",
-    "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first and last control", JSON.stringify(cols));
+  chk(cols.right === cols.wantRight && cols.left === cols.wantLeft && cols.sameColumn && cols.notBeside && cols.up === cols.wantUp && cols.home === "/menu/you/" && cols.end === cols.wantEnd,
+    "in the groups, Right and Left cross the columns on a row, Down and Up keep to a column, and Home and End reach the first control (the card's picture) and the last row", JSON.stringify(cols));
   /* A dismissal plays the way in backward, in 160 ms (release 370). */
   await p.keyboard.press("Escape");
   const going = await p.evaluate(() => { const m = document.getElementById("picture-menu"); const cs = getComputedStyle(m); return { open: m.open, closing: m.hasAttribute("data-closing"), name: cs.animationName, dur: cs.animationDuration }; });
