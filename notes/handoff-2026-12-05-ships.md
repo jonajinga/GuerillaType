@@ -160,3 +160,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Train in /home/user/gt-train (ship/train-365 branch name, holds 366 to 369): 366 results card audit (with the service gate fix folded in, no entry of its own), 367 menu (was 371), 368 presence fix, 369 ribbons on You (owner's board decided under overnight authority: one link, no year at wear size, profile rack at wear size, Dress in the Ribbons section later). Rebuilding with every gate; results-card now has 35 minutes in release-check.
 - Open: theme-grid's global.css cap (45.5 KB against 45 KB) — decide after the rebuild measures it: raise to 46 KB, or move the Settings CSS out of global.css.
 - Menu session: 372 (phone sheet) waits on task/menu-overhaul at 280778a1; asked to merge main for stats-load and to prove the calm layer rule both ways.
+
+### December 10, about 00:25 UTC
+
+- Live: 366 to 369 (670483d49): results card audit, menu begins with you, help button asks nothing until pressed, ribbons on You. Then 370 and 371 (41ca25f0a): the menu's phone sheet, Search in the header from 768 px (calm +1 `first` at 1440 on every page, approved; calm's layer rule counts a dialog that takes another's place as one layer, proven both ways). signin-button updated for the menu without search from 768 px.
+- global.css limit raised to 46 KB (theme-grid H); session_019d7yQztgTffvv8YubphTJ7 is moving results-card.css into the typing pages' bundles on task/results-css-split and will lower it back.
+- Quarters session takes 372 (quarters fill the window); menu session's section pages are 373 and up (decisions: Play merges into Games, a way back on every page, Continue row on the Library, no You sidebar).
+- After a container restart, background watchers are lost; re-run waitdeploy.sh.
