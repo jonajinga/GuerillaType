@@ -1,7 +1,7 @@
 ---
 release: 408
 date: 2026-12-10
-order: 429
+order: 436
 title: "The Supply Depot, Missions, and your cache open in GuerillaTown"
 labels: [profiles]
 ---
