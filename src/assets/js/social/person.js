@@ -164,25 +164,37 @@ let stamps = 0;
    (social/my-outfit.js), drawn over the mark's head by lib/og/outfit.js,
    which is loaded only when something is worn. The disc's size decides
    what shows: gear that breaks the circle only from 96 px up. */
-export function fillDisc(el, handle, pic, rankNo, worn, { patch = true } = {}) {
+export function fillDisc(el, handle, pic, rankNo, worn, { patch = true, hold = false } = {}) {
   if (!el) return;
   rankNo = rankFor(handle, rankNo);
   if (patch) patchOff.delete(el); else patchOff.set(el, true);
   const stamp = String(++stamps);
   el.dataset.picStamp = stamp;
-  clearRoom(el);
-  el.removeAttribute("style");
-  delete el.dataset.pic;
-  el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
   let cc = "";
   try { cc = handle ? flagFor(handle) : ""; } catch { cc = ""; }
-  if (cc) { poleOf.set(el, cc); el.dataset.poleHandle = String(handle); } else { poleOf.delete(el); delete el.dataset.poleHandle; }
   /* The flag a person wears is the pole beside the picture (the owner,
      December 7, 2026: it must not be drawn again, on a second pole,
      inside the dressed picture). Where a pole is drawn, the flag leaves
      the gear: no drawing of it, no room kept for it. Where none is (the
      Depot's and Quarters' previews), the flag stays in the gear. */
   if (cc && Array.isArray(worn)) worn = worn.filter((id) => !flagCode(id));
+  /* What this disc will show, written on it once drawn (data-held). With
+     `hold` (You's head, release 388), a disc that already shows this very
+     picture, as You's head kept it for the first paint
+     (partials/you/header.njk), keeps showing it while it is drawn again,
+     so it never passes through the letter or the undressed mark. */
+  const heldKey = [String(pic || ""), Array.isArray(worn) ? worn.join(",") : "", cc].join("|");
+  const held = hold && el.dataset.held === heldKey && el.childElementCount > 0;
+  /* Kept while the held drawing shows, so a second paint before the new
+     one is ready holds it too. */
+  if (!held) delete el.dataset.held;
+  clearRoom(el);
+  if (!held) {
+    el.removeAttribute("style");
+    delete el.dataset.pic;
+    el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase();
+  }
+  if (cc) { poleOf.set(el, cc); el.dataset.poleHandle = String(handle); } else { poleOf.delete(el); delete el.dataset.poleHandle; }
   el.dataset.tone = String(tone(handle));
   delete el.dataset.rankPatch;
   /* An id the account service sent, or one already checked by
@@ -192,45 +204,62 @@ export function fillDisc(el, handle, pic, rankNo, worn, { patch = true } = {}) {
      then draws. No link or profile can carry it: parsePicture refuses it. */
   if (cc) giveRoom(el, []);
   const p = parseServedPicture(pic);
-  if (!p) { addPatch(el, rankNo); return; }
+  if (!p) {
+    if (held) { delete el.dataset.held; el.removeAttribute("style"); delete el.dataset.pic; el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase(); }
+    addPatch(el, rankNo);
+    return;
+  }
   if (p.kind === "owner") {
     el.dataset.pic = "mark";
     el.innerHTML = ownerSvg({ size: 64, base: p.base });
     addPatch(el, rankNo);
+    el.dataset.held = heldKey;
     return;
   }
   if (p.kind === "mark") {
-    el.dataset.pic = "mark";
-    el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 });
-    addPatch(el, rankNo);
-    if (Array.isArray(worn) && worn.length && p.cut !== "whole") { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo); }
+    const plain = () => { el.dataset.pic = "mark"; el.innerHTML = markSvg({ cut: p.cut, face: p.face, band: p.band, who: p.who, size: 64 }); addPatch(el, rankNo); };
+    const dressed = Array.isArray(worn) && worn.length && p.cut !== "whole";
+    /* Held: the kept drawing stays until dress() has the new one. */
+    if (held && dressed) addPatch(el, rankNo);
+    else plain();
+    if (dressed) { giveRoom(el, worn); dress(el, p, worn, stamp, rankNo, heldKey, plain); }
+    else el.dataset.held = heldKey;
     return;
   }
   addPatch(el, rankNo);
   backgroundPictureCss(p.id).then((css) => {
     /* A newer fill since this one began wins; an unknown picture keeps
        the letter. */
-    if (!css || el.dataset.picStamp !== stamp) return;
+    if (el.dataset.picStamp !== stamp) return;
+    if (!css) {
+      if (held) { delete el.dataset.held; el.removeAttribute("style"); delete el.dataset.pic; el.textContent = ((String(handle || "").match(/[A-Za-z0-9]/) || [""])[0]).toUpperCase(); addPatch(el, rankNo); }
+      return;
+    }
     el.textContent = "";
     el.dataset.pic = "bg";
     el.setAttribute("style", css);
     addPatch(el, rankNo);
+    el.dataset.held = heldKey;
   });
 }
 
-async function dress(el, p, worn, stamp, rankNo) {
+async function dress(el, p, worn, stamp, rankNo, heldKey, plain) {
   try {
     /* Only the worn items' drawings load (lib/og/outfit-lazy.js). */
     const { outfitSvgLazy } = await import("../og/outfit-lazy.js");
     if (el.dataset.picStamp !== stamp) return;
     const px = Math.round(el.getBoundingClientRect().width) || 64;
     const svg = await outfitSvgLazy({ cut: p.cut, face: p.face, band: p.band, who: p.who, worn, size: px, seed: "d" });
-    if (!/data-outfit/.test(svg)) return;
+    if (!/data-outfit/.test(svg)) { if (el.dataset.pic !== "mark") { delete el.dataset.held; plain(); } return; }
     el.innerHTML = svg;
     el.dataset.pic = "outfit";
     addPatch(el, rankNo);
     placeRoom(el);
-  } catch { /* the plain picture stays */ }
+    el.dataset.held = heldKey;
+  } catch {
+    /* the plain picture stays, or takes the kept one's place */
+    if (el.dataset.picStamp === stamp && el.dataset.pic !== "mark") { delete el.dataset.held; plain(); }
+  }
 }
 
 /* Draw or take away the patch on a disc already filled, as the words

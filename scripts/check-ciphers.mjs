@@ -26,9 +26,10 @@
    BOTH_BUILDS):
      5. The page: /practice/ciphers/ is the game, in the games' shell,
         with Classic, Sprint and Daily, and no console errors; the games
-        page shows it, the newest game, with a row for each mode; the
-        guide, the site map and Play's panel list it, and it is not
-        one of Play's large places.
+        page shows it, a tile like the rest, with a row for each mode;
+        the guide and the site map list it, and Play's panel does
+        (without accounts; with them Compete's panel keeps All games),
+        and it is not a large place anywhere.
      6. Playing Classic at 1440 and at 390: the cipher on the stage is
         the sentence's; a wrong key costs 5 points and moves nothing; a
         hidden letter typed shows in every place and joins the key;
@@ -238,22 +239,30 @@ console.log("\n## 5. The page");
   chk(d.modes.join() === "classic,sprint,daily" && d.howto === "#ciphers", "three modes, Classic, Sprint and Daily, and How to play in the guide", JSON.stringify(d.modes));
   chk(JSON.stringify(d.lines) === JSON.stringify(POOL), "the page carries the game's lines, the ones Node made");
   await p.goto(B + "/games/", { waitUntil: "load" });
-  const g = await p.evaluate(() => ({ feature: (document.querySelector(".game-feature") || {}).dataset?.gameId, rows: [...document.querySelectorAll('.game-item[data-game-id="ciphers"] .game-mode')].map((a) => a.getAttribute("href")) }));
-  chk(g.feature === "ciphers" && g.rows.join() === "/practice/ciphers/,/practice/ciphers/?mode=sprint,/practice/ciphers/?mode=daily", "the games page shows it as the newest game, with a row for each mode", JSON.stringify(g));
+  const g = await p.evaluate(() => ({ feature: document.querySelectorAll(".game-feature").length, tile: !!document.querySelector('.game-grid > .game-tile[data-game-id="ciphers"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="ciphers"] .game-mode')].map((a) => a.getAttribute("href")) }));
+  chk(g.feature === 0 && g.tile && g.rows.join() === "/practice/ciphers/,/practice/ciphers/?mode=sprint,/practice/ciphers/?mode=daily", "the games page shows it as a tile like the rest, never large, with a row for each mode", JSON.stringify(g));
   await p.goto(B + "/guide/", { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("ciphers"); const n = h && h.nextElementSibling; return { h: !!h, d: !!(n && n.matches("details.article-more")), text: n ? n.textContent : "" }; });
   chk(gd.h && gd.d && /cipher letter/.test(gd.text) && /Enter/.test(gd.text) && /midnight UTC/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");
   chk(/href="?\/practice\/ciphers\/"?[ >]/.test(html), "the site map links it");
   /* Play's page is Games itself since release 375, checked above, and
-     /menu/play/ is a redirect. Play's panel in the header lists the
-     game as a row of its Games group, not among large places (the
-     panels have had none since release 188). */
+     /menu/play/ is a redirect. Without accounts Play's panel in the
+     header lists the game as a row of its Games group, not among large
+     places (the panels have had none since release 188). With accounts
+     the games are Compete's last group (release 385): its panel names
+     the first two and All games, which holds this one, so the panel
+     lists Ciphers nowhere and All games once, and there is no Play. */
   const m = await p.evaluate(() => {
+    const play = document.getElementById("section-panel-play");
     const a = [...document.querySelectorAll('#section-panel-play a[href="/practice/ciphers/"]')];
-    return { n: a.length, big: a.some((x) => x.closest("[class*='lead'], [class*='big']")), group: a.map((x) => { const l = x.closest("ul").getAttribute("aria-labelledby"); const h = l && document.getElementById(l); return h ? h.textContent.trim() : ""; }) };
+    const group = (x) => { const l = x.closest("ul").getAttribute("aria-labelledby"); const h = l && document.getElementById(l); return h ? h.textContent.trim() : ""; };
+    return { play: !!play, n: a.length, big: a.some((x) => x.closest("[class*='lead'], [class*='big']")), group: a.map(group),
+      inCompete: document.querySelectorAll('#section-panel-compete a[href="/practice/ciphers/"]').length,
+      all: [...document.querySelectorAll('#section-panel-compete a[href="/games/"]')].map(group) };
   });
-  chk(m.n === 1 && !m.big && m.group.join() === "Games", "Play's panel lists it once, a row of its Games group, not among large places", JSON.stringify(m));
+  if (m.play) chk(m.n === 1 && !m.big && m.group.join() === "Games", "Play's panel lists it once, a row of its Games group, not among large places", JSON.stringify(m));
+  else chk(m.inCompete === 0 && m.all.join() === "Games", "with accounts there is no Play: Compete's panel keeps All games, which holds it, in its Games group, and does not name it", JSON.stringify(m));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }

@@ -729,6 +729,55 @@ if (!B) {
     await page.keyboard.press("Escape");
   }
 
+  console.log("\nU. Guerilla Central (phase 5a)");
+  {
+    /* the green's door to Central enters it on the same page, and Back returns to the green at that door */
+    await page.goto(B + "/town/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    await page.evaluate(() => { window.__samePage = 1; });
+    await page.locator("#town-places-btn").click();
+    await page.locator('#town-places [data-place="central"]').click();
+    await page.waitForFunction(() => document.documentElement.dataset.townPlace === "central" && document.querySelector(".qworld[data-world-drawn]"), null, { timeout: 30000 }).catch(() => {});
+    const inside = await page.evaluate(() => ({ same: window.__samePage === 1, path: location.pathname, title: document.title, said: document.getElementById("town-status").textContent }));
+    chk(inside.same && inside.path === "/town/central/" && /^Guerilla Central \|/.test(inside.title) && /^Guerilla Central: the mission board and the map room\. Door to the green\. Enter goes out\.$/.test(inside.said), "Guerilla Central in Places enters it on the same page, with its address and title, and the polite region names it and the door", JSON.stringify(inside));
+    await page.goBack();
+    await page.waitForFunction(() => document.documentElement.dataset.townPlace === "green" && document.querySelector(".qworld[data-world-drawn]"), null, { timeout: 30000 }).catch(() => {});
+    const out = await page.evaluate(() => ({ same: window.__samePage === 1, path: location.pathname, said: document.getElementById("town-status").textContent }));
+    chk(out.same && out.path === "/town/" && /Guerilla Central/.test(out.said), "Back returns to the green at Central's door, and says so", JSON.stringify(out));
+
+    await page.goto(B + "/town/central/", { waitUntil: "load" });
+    await page.waitForSelector(".qworld[data-world-drawn]", { timeout: 30000 });
+    const stage = page.locator(".qworld");
+    chk(await stage.getAttribute("aria-label") === "Guerilla Central" && await page.locator('[role="application"]').count() === 1, "Central's stage alone is an application, named Guerilla Central");
+    await stage.focus();
+    await page.keyboard.press("l");
+    const look = (await page.locator("[data-town-pick] .more-menu__item").allTextContents()).map((x) => x.trim());
+    chk(look.length === 3 && look[0] === "Door to the green, beside you" && /^Mission board, to the /.test(look[1]) && /^Map room, to the /.test(look[2]), "L opens Look around: the door, the mission board and the map room, with the way to each", look.join(" | "));
+    await page.locator('[data-look="board"]').click();
+    await page.waitForFunction(() => /^Mission board\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    const board = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^Mission board\. (Today: [A-Z][^]*\.( \d+ of \d+ done\.)?|Today's mission is done\.) Enter opens Missions\.$/.test(board), "walking up to the board says today's mission in a sentence", board);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#item-sheet[open] [data-missions]", { timeout: 15000 }).catch(() => {});
+    await page.waitForFunction(() => document.querySelector('#item-sheet [data-missions-tasks="daily"] > li'), null, { timeout: 15000 }).catch(() => {});
+    const sheet = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, focus: document.activeElement && document.activeElement.id, dialogs: document.querySelectorAll("dialog[open]").length, today: document.querySelectorAll('#item-sheet [data-missions-tasks="daily"] > li a[href]').length, heads: [...document.querySelectorAll("#item-sheet [data-missions] h2")].filter((h) => h.offsetParent).map((h) => h.textContent.trim()) }));
+    chk(sheet.title === "Missions" && sheet.focus === "item-sheet-title" && sheet.dialogs === 1 && sheet.today > 0 && sheet.heads.includes("Today") && sheet.heads.some((h) => /^This week.s campaign$/.test(h)), "Enter opens the one sheet on Missions, the focus on its title: today's tasks, each a link to where it is done, and the campaign", JSON.stringify(sheet));
+    await page.keyboard.press("Escape");
+    const closed = await page.evaluate(() => ({ open: !!document.querySelector("dialog[open]"), stage: !!(document.activeElement && document.activeElement.classList.contains("qworld")) }));
+    chk(!closed.open && closed.stage, "Escape closes the sheet, and the focus returns to the stage", JSON.stringify(closed));
+    await page.keyboard.press("l");
+    await page.locator('[data-look="map"]').click();
+    await page.waitForFunction(() => /^Map room\./.test(document.getElementById("town-status").textContent), null, { timeout: 30000 }).catch(() => {});
+    const map = await page.evaluate(() => document.getElementById("town-status").textContent);
+    chk(/^Map room\. (This week's campaign|Operation [A-Z][a-z ]+): (all seven|\d of 7) days done\. Enter opens it\.$/.test(map), "walking up to the map room says the week's campaign and the days done", map);
+    await page.keyboard.press("Enter");
+    await page.waitForSelector("#item-sheet[open]", { timeout: 15000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const room = await page.evaluate(() => ({ title: document.getElementById("item-sheet-title").textContent, heads: [...document.querySelectorAll("#item-sheet [data-missions] h2")].filter((h) => h.offsetParent).map((h) => h.textContent.trim()), challenges: [...document.querySelectorAll("#item-sheet a[href='/challenges/']")].filter((a) => a.offsetParent).length }));
+    chk(room.title === "Map room" && room.heads.length === 1 && /^This week.s campaign$/.test(room.heads[0]) && room.challenges === 1, "Enter opens the sheet on the week's campaign alone, with a link to the challenges", JSON.stringify(room));
+    await page.keyboard.press("Escape");
+  }
+
   chk(errors.length === 0, "no script errors on the way", errors.slice(0, 3).join(" | "));
   await browser.close();
 }

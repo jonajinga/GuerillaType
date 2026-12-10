@@ -378,10 +378,12 @@ console.log("\nK. the header's sections are disclosures");
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   const stops = [];
-  /* Practice, (Compete,) Library, Play, Learn (the owner's order since
-     release 188), then your picture, the header's one tool since release
-     200: Search, Settings and Sign in are in its menu. */
-  const SECTIONS = ["practice", ...(ACCOUNTS ? ["compete"] : []), "library", "play", "learn"].map((x) => `section-button-${x}`);
+  /* Practice, Library, Play, Learn (the owner's order since release
+     188); with accounts Practice, Compete, Library, Learn, Compete
+     standing where Play stood (release 385). Then your picture, the
+     header's one tool since release 200: Search, Settings and Sign in
+     are in its menu. */
+  const SECTIONS = (ACCOUNTS ? ["practice", "compete", "library", "learn"] : ["practice", "library", "play", "learn"]).map((x) => `section-button-${x}`);
   /* From 768 px Search has a button of its own before your picture
      (release 371). */
   /* With accounts, Ask the guide between them (release 380). */
@@ -392,7 +394,7 @@ console.log("\nK. the header's sections are disclosures");
   }
   const header = await p.evaluate(() => !!document.activeElement.closest(".site-header, .skip-link"));
   chk(stops.slice(2, ORDER.length + 2).join() === ORDER.join() && !header,
-    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, Search, ${ACCOUNTS ? "Ask the guide, " : ""}your picture`, stops.join(" > "));
+    `${ORDER.length + 2} Tab stops before the page: skip link, logo, Practice, ${ACCOUNTS ? "Compete, Library" : "Library, Play"}, Learn, Search, ${ACCOUNTS ? "Ask the guide, " : ""}your picture`, stops.join(" > "));
   /* With a mouse, resting on a section's name opens its panel, as
      Apple's do (the owner, 22 November 2026); moving off it closes
      it. The keys below work as before. */

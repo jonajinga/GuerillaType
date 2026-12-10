@@ -278,3 +278,76 @@ What changed from the plan as it was built:
 - **Gates found stale after a release was reported,** each fixed in a commit of its own: `check-signin-button` (the menu has no search field from 768 px), `check-library-shelves` (the books page is titled Books), `check-page-meta` (`/menu/play/` is no longer a page). The lesson is in the working method already: run the gate of every page a change touches, not only the menu's own.
 
 Not done, and why: the hand tests with a screen reader named in section 4 (VoiceOver on a phone, NVDA on a computer) cannot be run in a container; they are for the owner's machine.
+## 12. The header and the bar redrawn, and the menus' contents (December 10, 2026)
+
+The owner asked for the header and the phone's bottom bar to be redrawn, not kept. The board is `notes/boards/header-bar-board.html`, with three directions: A, Lifted glass; B, You in the bar; C, Ink and words.
+
+**The owner's decision, December 10, 2026:** "I'm going with B with As look." So the arrangement is B's and the look is A's:
+
+- On a phone, your picture is the bar's last tab and opens your menu from the bar; Search has a button in the header; the bar has five tabs in both builds (Practice, Library, Play, Learn, You), and Compete leaves the bar.
+- The bar is A's floating capsule with the page blurred behind it, and the current tab is a tint around the whole tab. The header is the same glass. On a wide screen the sections sit in one capsule and Search is a field.
+
+**Before any of it is built,** the owner asked for the contents of every submenu to be redesigned: "I'm not happy with where it is now, we need to make it world class and best in class." Asked what was wrong, the owner chose all four: too many links, no clear first step, the grouping and names, and the plain look; asked for every menu; and added: "Present a minimal links, medium links, and maximal links design too."
+
+The contents board is `notes/boards/menu-contents-board.html`. Each menu (Practice, Compete, Library, Play, Learn, and your own) is drawn as it is and in three densities, inside B's arrangement in A's look, from two scratch builds. The scratch data, component, stylesheet and template patch are kept in `notes/boards/menu-contents/`. In all three densities a menu opens with one first step as a card, its groups are named for what a person wants, every row has an icon, and one last row leads to the rest.
+
+Recommended to the owner: medium in every menu, and Compete as one row at the top of Games on a phone.
+
+### Open questions, waiting on the owner
+
+11. **Which density?** Recommended: medium everywhere.
+12. **Are the first steps right?** Start typing, Ranked runs, Today's picks (or the open book), Missions, the next lesson.
+13. **Are the group names right?** Texts, Skills, Numbers, Quizzes, Word puzzles; Race, Standings, Yours; Long reads, Short reads, Verse, Look up, Browse; Arcade, Race and puzzle, Against people; Lessons, Weak spots, Drills, Challenges.
+14. **Compete on a phone.** Recommended: one row at the top of Games, under Missions.
+15. **Icons in the panels,** which overturn the plain words of November 22. Recommended: keep them.
+
+These were answered on December 10, 2026; see section 14.
+
+## 13. Medium, Compete brought forward, and the ranked pages (December 10, 2026)
+
+**The owner's answers to the contents board,** in their words:
+
+- "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. Compete/leaderboards need to be prominent as I want folks to compete with each other and I want to take over as the typing website with the best ranked runs and leaderboards. Also conduct a full evaluation and redesign of the ranked and leaderboards pages. I need that world class/best in class as this drives a lot of user traffic. Also 911 dispatcher shouldn't be a more prominent mode. For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom, etc. and for other modes too in a clean nice way. Don't start work until this is redesigned"
+- "Base it all on reasoned estimates as it is mostly me on the website right now. Make compete prominent and it's ok to list our games last in the compete submenu if that makes sense."
+- "I'd like to steer users without accounts to join with accounts and compete on leaderboards, so perhaps keep compete on that menu"
+- "Also for games I don't want a huge ciphers card anywhere"
+
+**What was drawn in answer** (`notes/boards/compete-menus-board.html`, scratch sources in `notes/boards/compete-menus/`):
+
+- Compete takes Play's place, second in the header and on the phone's bar (Practice, Compete, Library, Learn, You). The games are Compete's last group. The build without accounts keeps Play there, with the games alone.
+- Each menu at medium density, ordered by expected use on reasoned estimate: quick choices or one first step, then three small groups. Practice opens on Time, Words and Quote choices; Compete on ranked choices; Learn has choices for Drills and Challenges. Look up is References. 911 dispatcher is reached through Every mode.
+- Signed out, Compete's menu shows one action, Sign in to get ranked. Nothing is locked.
+- The Games page with the newest game as an ordinary entry.
+- An evaluation of the eleven competitive pages, from the code, and a redesign of Ranked runs and of Leaderboards as scratch pages in the site's own styles with sample rows; their scripts are not wired.
+
+### Open questions, waiting on the owner
+
+16. Compete in Play's place, with the games last? Recommended: yes.
+17. The menus' second pass: quick choices, order and groups.
+18. The Ranked runs page as drawn? Recommended: yes.
+19. The Leaderboards page as drawn, with the chooser in the open and a podium? Recommended: yes; it overturns release 319's pop-ups and the Filters sheet rule of November 14.
+20. One page and one table for every board (games, endless, Service)? Recommended: yes.
+21. Rating's tiers and the leagues share names. Recommended: leave for now.
+22. Order of building. Recommended: header, bar and menus; then Ranked runs; then Leaderboards; then the other boards.
+
+All seven were answered on December 10, 2026; see section 14.
+
+## 14. Accepted, and the order of building (December 10, 2026)
+
+**The owner's decision, December 10, 2026:** "I accept all recommendations, execute". That answers questions 16 to 22 of section 13 as recommended, and with them the questions section 12 left open. Two more words of the owner's shaped what is built:
+
+- "I'd like to steer users without accounts to join with accounts and compete on leaderboards, so perhaps keep compete on that menu." So Compete stays in the menus for a visitor who is not signed in, with one quiet "Sign in to get ranked" beside its ranked choices, and nothing locked: the same test starts unranked.
+- "Also for games I don't want a huge ciphers card anywhere." So no game stands large on the Games page or in a menu.
+
+The work ships as six releases, each reviewed before the next:
+
+1. **Release 385, Compete takes Play's place.** With accounts Play is no section: Compete stands where it stood, in the header and on the phone's bar, and the games are its last group (Missions, the first two games, All games; the other six are found by search and on Games). Without accounts Play stays, with the games alone. On the Games page every game is a tile of one size.
+2. **Release 386, the header and the bar.** Direction B's arrangement in A's look: on a phone your picture is the bar's last tab and opens your menu from the bar, and Search is a button in the header; on a wide screen the sections sit in one capsule and Search is a field with its key.
+3. **Release 387, the menus' contents.** Medium density, ordered by expected use on a reasoned estimate, an icon on every row, quick choices (Time, Words, Quote; the ranked lengths; Drills and Challenges), "Look up" renamed References, and 911 dispatcher under Every mode only.
+4. **Ranked runs**, redrawn and wired to the routes it has.
+5. **Leaderboards**, redrawn: the chooser in the open, one period control, your place above a podium, one table, and one set of start words.
+6. **The other boards** (games, endless, Service) on the same page and table.
+
+The shared names of rating's tiers and the leagues stay as they are for now (question 21).
+
+The three boards named in sections 12 and 13 (`notes/boards/header-bar-board.html`, `menu-contents-board.html` and `compete-menus-board.html`, with their scratch sources) are kept on the branch `task/header-bar-board`, not on main.

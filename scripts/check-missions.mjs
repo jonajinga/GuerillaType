@@ -767,13 +767,26 @@ const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   chk(existsSync(join(SITE, "you/missions/index.html")), "Missions is built");
-  /* Play's page is Games itself since release 375: Missions is its
-     first row, above every game, and the first row of Play's panel. */
+  /* The Games page (Play's own page without accounts, since release
+     375): Missions is its first row, above every game. Without accounts
+     it is the first row of Play's panel too; with accounts the games
+     are Compete's last group (release 385), and Missions is the first
+     row of that group in Compete's panel and on Compete's page. */
   const play = unq(readFileSync(join(SITE, "games/index.html"), "utf8"));
   const playMain = (play.match(/<main\b[\s\S]*?<\/main>/) || [""])[0], firstGame = playMain.search(/class="?[^">]*\bgame-(feature|item)\b/);
-  const playPanel = (play.match(/id=section-panel-play\b[\s\S]*?<\/ul>/) || [""])[0];
-  chk(/href=\/you\/missions\/[^>]*>[\s\S]{0,200}?Missions</.test(playMain) && firstGame > 0 && playMain.search(/href=\/you\/missions\//) < firstGame
-    && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>Missions</.test(playPanel), "Play leads with Missions, on its page, Games, and in its panel (the owner, 23 November 2026)");
+  const onGames = /href=\/you\/missions\/[^>]*>[\s\S]{0,200}?Missions</.test(playMain) && firstGame > 0 && playMain.search(/href=\/you\/missions\//) < firstGame;
+  if (API) {
+    const col = (play.match(/id=section-group-compete-games\b[\s\S]*?<\/ul>/) || [""])[0];
+    const page = unq(readFileSync(join(SITE, "menu/compete/index.html"), "utf8"));
+    const group = (page.match(/<section\b[^>]*\bid=games\b[\s\S]*?<\/section>/) || [""])[0];
+    chk(onGames && !/id=section-panel-play\b/.test(play)
+      && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>Missions</.test(col)
+      && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>[\s\S]{0,80}?Missions</.test(group),
+      "with accounts, Missions leads the Games page and the Games group of Compete, in its panel and on its page, and there is no Play panel (release 385)");
+  } else {
+    const playPanel = (play.match(/id=section-panel-play\b[\s\S]*?<\/ul>/) || [""])[0];
+    chk(onGames && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>Missions</.test(playPanel), "Play leads with Missions, on its page, Games, and in its panel (the owner, 23 November 2026)");
+  }
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");

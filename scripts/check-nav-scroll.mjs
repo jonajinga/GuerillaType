@@ -41,11 +41,13 @@ import { chromium } from "./lib/gate-browser.mjs";
 
 const site = (await import(pathToFileURL(resolve("src/_data/site.js")).href)).default;
 const ACCOUNTS = site.accounts.enabled;
-/* The header's sections: Practice, Compete (with accounts), Library,
-   Play, Learn. Your picture opens a menu of its own since release 200
-   (check-picture-menu). */
-const SECTIONS = ACCOUNTS ? 5 : 4;
-const SECTIONS_SAID = ACCOUNTS ? "five section buttons, Play and Compete among them" : "four section buttons, Play among them";
+/* The header's sections: Practice, Library, Play and Learn without
+   accounts; with them Practice, Compete, Library and Learn, since
+   Compete stands where Play stood and holds the games (release 385,
+   the owner, December 10, 2026). Four in either build. Your picture
+   opens a menu of its own since release 200 (check-picture-menu). */
+const SECTIONS = 4;
+const SECTIONS_SAID = ACCOUNTS ? "four section buttons, Compete among them and no Play" : "four section buttons, Play among them";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -179,8 +181,8 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
       const r = await p.evaluate(HEADER_FIT);
       const scheme = await p.evaluate(() => getComputedStyle(document.documentElement).colorScheme);
       const running = where === "a run" ? await p.evaluate(() => document.body.hasAttribute("data-running")) : true;
-      chk(running && scheme.includes(theme) && r.order === "section-button-learn,header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") && r.ids.includes("section-button-compete") === ACCOUNTS && r.ids.length === SECTIONS + 3,
-        `${label}, ${where}: the header shows Practice, ${ACCOUNTS ? "Compete, " : ""}Library, Play, Learn, then Search (release 371) and your picture, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
+      chk(running && scheme.includes(theme) && r.order === "section-button-learn,header-search,section-button-you" && r.ids.includes("section-button-practice") && r.ids.includes("section-button-play") === !ACCOUNTS && r.ids.includes("section-button-compete") === ACCOUNTS && r.ids.length === SECTIONS + 3,
+        `${label}, ${where}: the header shows Practice, ${ACCOUNTS ? "Compete, Library" : "Library, Play"}, Learn, then Search (release 371) and your picture, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
     }
