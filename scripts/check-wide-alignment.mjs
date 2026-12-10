@@ -50,7 +50,8 @@ const PAGES = [
   ["book", "/library/a-tale-of-two-cities/"],
   ["lessons", "/lessons/"],
   ["menu-learn", "/menu/learn/"],
-  ["menu-play", "/menu/play/"],
+  /* Play's page is Games itself since release 375. */
+  ["games", "/games/"],
   ["you", "/menu/you/"],
   /* Your quarters is the whole window (layouts/world.njk, plans/world-town.md, section 5): it has no page column to align. */
   ["depot", "/you/depot/"],

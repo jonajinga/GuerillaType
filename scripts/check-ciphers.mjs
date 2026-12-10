@@ -27,7 +27,7 @@
      5. The page: /practice/ciphers/ is the game, in the games' shell,
         with Classic, Sprint and Daily, and no console errors; the games
         page shows it, the newest game, with a row for each mode; the
-        guide, the site map and Play's More games list it, and it is not
+        guide, the site map and Play's panel list it, and it is not
         one of Play's large places.
      6. Playing Classic at 1440 and at 390: the cipher on the stage is
         the sentence's; a wrong key costs 5 points and moves nothing; a
@@ -245,12 +245,15 @@ console.log("\n## 5. The page");
   chk(gd.h && gd.d && /cipher letter/.test(gd.text) && /Enter/.test(gd.text) && /midnight UTC/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");
   chk(/href="?\/practice\/ciphers\/"?[ >]/.test(html), "the site map links it");
-  await p.goto(B + "/menu/play/", { waitUntil: "load" });
+  /* Play's page is Games itself since release 375, checked above, and
+     /menu/play/ is a redirect. Play's panel in the header lists the
+     game as a row of its Games group, not among large places (the
+     panels have had none since release 188). */
   const m = await p.evaluate(() => {
-    const a = [...document.querySelectorAll('main a[href="/practice/ciphers/"]')];
-    return { n: a.length, big: a.some((x) => x.closest("[class*='lead'], [class*='big']")), group: a.map((x) => { const s = x.closest("section, div"); const h = s && s.querySelector("h2, h3"); return h ? h.textContent.trim() : ""; }) };
+    const a = [...document.querySelectorAll('#section-panel-play a[href="/practice/ciphers/"]')];
+    return { n: a.length, big: a.some((x) => x.closest("[class*='lead'], [class*='big']")), group: a.map((x) => { const l = x.closest("ul").getAttribute("aria-labelledby"); const h = l && document.getElementById(l); return h ? h.textContent.trim() : ""; }) };
   });
-  chk(m.n >= 1 && !m.big && m.group.includes("More games"), "Play lists it under More games, not among the large places", JSON.stringify(m));
+  chk(m.n === 1 && !m.big && m.group.join() === "Games", "Play's panel lists it once, a row of its Games group, not among large places", JSON.stringify(m));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();
 }
