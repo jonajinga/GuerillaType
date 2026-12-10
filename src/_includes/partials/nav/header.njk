@@ -168,15 +168,18 @@
         social/you-button.js), and a generic picture before there is one.
         The inbox's dot is on it (social/notice-dot.js). -#}
     <div class="site-header__tools">
-      {#- Search, from 768 px (release 371; plans/menu-overhaul.md): search
-          is the whole site's, not what is yours, so on a wide screen it
-          has a button of its own beside your picture, and the menu's
-          Search is not shown there (navigation.css). Below 768 px the
-          header's row belongs to the test's controls on the typing
-          page, so Search stays the first thing in your picture's menu.
-          A press opens the site search (layouts/base.njk,
-          [data-search-open]), as "/" does. -#}
-      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}</button>
+      {#- Search is the whole site's, not what is yours, so it has a
+          button of its own (release 371 from 768 px). Since the header
+          and bar of December 10, 2026 (the owner's choice: direction B
+          in A's look; plans/menu-overhaul.md, section 12) it shows at
+          every width: from 768 px as a field with its key, and on a
+          phone as a button where your picture stood, your picture being
+          the bar's last tab there. The menu's own Search shows only
+          where this one does not (a phone on its side, where there is
+          no bar). A press opens the site search (layouts/base.njk,
+          [data-search-open]), as "/" does. The word and the key are
+          drawn, and the button's name is its aria-label. -#}
+      <button type="button" class="header-button header-search" id="header-search" aria-label="Search" aria-keyshortcuts="/" data-tip="Search ( / )" data-search-open>{% inlineSvg "search" %}<span class="header-search__label" aria-hidden="true">Search</span><kbd class="header-search__key" aria-hidden="true">/</kbd></button>
       {#- Ask the guide (partials/help/button.njk), in the build with
           accounts: in the header's row since December 10, 2026, where it
           covers nothing; floating at the bottom right, it sat over words

@@ -33,6 +33,15 @@
 const doc = document;
 const menu = doc.getElementById("picture-menu");
 const button = doc.getElementById("section-button-you");
+/* On a phone your picture is the bar's last tab (the owner's choice of
+   December 10, 2026: direction B, plans/menu-overhaul.md, section 12),
+   and the header's button is not shown while the bar is. Either opens
+   the menu; the one that did is where the focus returns. */
+const tab = doc.querySelector("[data-you-tab]");
+const openers = [button, tab].filter(Boolean);
+const seen = (el) => !!el && el.isConnected && el.getClientRects().length > 0;
+let openedBy = null;
+const opener = () => (seen(openedBy) ? openedBy : openers.find(seen) || button);
 const wide = window.matchMedia ? window.matchMedia("(min-width: 768px)") : { matches: true, addEventListener() {} };
 const V = window.__cssVersion ? "?v=" + window.__cssVersion : "";
 
@@ -83,10 +92,9 @@ export function openPictureMenu({ search = false } = {}) {
   if (!menu.open) {
     /* A header panel open under it closes first. */
     doc.dispatchEvent(new Event("gt:close-panels"));
+    openedBy = openers.includes(doc.activeElement) && seen(doc.activeElement) ? doc.activeElement : seen(openedBy) ? openedBy : openers.find(seen) || button;
     menu.showModal();
-    button.setAttribute("aria-expanded", "true");
-    const tip = button._tippy;
-    if (tip) tip.hide();
+    for (const o of openers) { o.setAttribute("aria-expanded", "true"); if (o._tippy) o._tippy.hide(); }
     place();
     place();
     menu.scrollTop = 0;
@@ -156,7 +164,7 @@ function syncInstall() { if (install) install.hidden = !(window.gtInstall && win
 if (menu && button) {
   menu.tabIndex = -1;
   keepTabInside(menu);
-  button.addEventListener("click", () => { if (menu.open) dismissPictureMenu(); else openPictureMenu(); });
+  for (const o of openers) o.addEventListener("click", () => { if (menu.open) dismissPictureMenu(); else { openedBy = o; openPictureMenu(); } });
   /* Escape: with Settings or Sound open in the sheet's place, back to
      the menu (the window closes itself, picture-menu-windows.js);
      otherwise the menu goes, with its motion. */
@@ -170,14 +178,17 @@ if (menu && button) {
   /* The card's code and the windows' are fetched the moment the menu
      looks wanted. */
   for (const ev of ["pointerenter", "focus", "touchstart"]) {
-    button.addEventListener(ev, () => { loadCard().catch(() => {}); }, { once: true, passive: true });
+    for (const o of openers) o.addEventListener(ev, () => { loadCard().catch(() => {}); }, { once: true, passive: true });
   }
   menu.addEventListener("close", () => {
     endClosing();
     for (const w of menu.querySelectorAll(":scope > .pm-window[open]")) w.close();
-    button.setAttribute("aria-expanded", "false");
+    for (const o of openers) o.setAttribute("aria-expanded", "false");
     if (handing) { handing = false; return; }
-    if (button.isConnected && button.getClientRects().length) button.focus({ preventScroll: true });
+    /* The bar steps aside while a dialog is open and is back a frame
+       after this one closes, so the tab is focused then. */
+    const back = () => { const o = opener(); if (seen(o)) { o.focus({ preventScroll: true }); return true; } return false; };
+    if (!back()) requestAnimationFrame(() => { if (!back()) setTimeout(back, 60); });
   });
   menu.addEventListener("click", (e) => {
     /* A press on the dimmed page around it lands on the dialog itself. */
@@ -188,7 +199,7 @@ if (menu && button) {
     if (e.target.closest("[data-pm-search]")) {
       handing = true;
       closePictureMenu();
-      if (window.openSearch) window.openSearch({ opener: button });
+      if (window.openSearch) window.openSearch({ opener: opener() });
       return;
     }
     const w = e.target.closest("[data-pm-window]");
@@ -204,7 +215,7 @@ if (menu && button) {
        over the page (panel-links.js), with your picture as the way back. */
     handing = true;
     closePictureMenu();
-    if (window.gtOpenPanel && window.gtOpenPanel(a.href, button)) e.preventDefault();
+    if (window.gtOpenPanel && window.gtOpenPanel(a.href, opener())) e.preventDefault();
   });
   window.addEventListener("gt:install-change", syncInstall);
   /* Widened or narrowed past a phone, it is placed again. */

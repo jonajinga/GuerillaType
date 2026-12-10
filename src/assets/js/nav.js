@@ -96,7 +96,10 @@ function markCurrent() {
      every other page of the section. */
   doc.querySelectorAll(".tab-bar__tab[data-tab], .picture-menu [data-menu-section]").forEach((tab) => {
     if ((tab.dataset.tab || tab.dataset.menuSection) !== here) { tab.removeAttribute("aria-current"); return; }
-    tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
+    /* You's tab is a button that opens your menu and has no address:
+       it is current on a page of yours, never the page itself. */
+    const href = tab.getAttribute("href");
+    tab.setAttribute("aria-current", href && pageKey(href, location.href) === key ? "page" : "true");
   });
   /* A link is the current page when it names this path and query, and
      the same #part or none: /stats/ is Stats, /stats/#mode-bests is

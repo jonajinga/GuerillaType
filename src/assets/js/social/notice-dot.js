@@ -49,7 +49,7 @@ export function paintNoticeCount(n) {
   const count = served + local;
   for (const dot of document.querySelectorAll("[data-notice-dot]")) {
     dot.hidden = !count;
-    const owner = dot.closest("[data-you-button], [data-you-phone], [data-menu-button]");
+    const owner = dot.closest("[data-you-button], [data-you-tab], [data-you-phone], [data-menu-button]");
     if (!owner) continue;
     /* The dot is drawn, so its meaning is said in the name too. */
     if (!owner.hasAttribute("data-menu-button")) owner.setAttribute("aria-label", count ? "You, new in your Field Post" : "You");

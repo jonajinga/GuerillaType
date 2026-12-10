@@ -15,10 +15,15 @@
    show, the menu lists the sections too. */
 
 /* ---- The header ---- */
+/* Glass (the owner's choice of December 10, 2026: direction B in A's
+   look): the page shows softly through the header and the phone's bar.
+   --glass is set solid for someone who asks for less transparency. */
+:root{--bar-clear:84px;--glass:color-mix(in srgb, var(--bg-0) 74%, transparent);--glass-blur:saturate(1.8) blur(20px);--tint:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+@media (prefers-reduced-transparency:reduce){:root{--glass:var(--bg-0);--glass-blur:none}}
 .site-header{
   position:sticky;top:0;z-index:var(--z-header);
-  background:var(--bg-0);
-  border-bottom:1px solid var(--rule-soft);
+  background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  border-bottom:1px solid var(--sep);
 }
 .site-header__inner{
   display:flex;align-items:center;gap:var(--space-4);
@@ -52,11 +57,12 @@
 
 /* ---- The section buttons (768 px and wider) ---- */
 .section-nav{display:none}
-.section-nav__list{display:flex;align-items:center;gap:var(--space-1);margin:0;padding:0;list-style:none}
+.section-nav{margin-inline:auto}
+.section-nav__list{display:flex;align-items:center;gap:0;margin:0;padding:0;list-style:none;border-radius:var(--radius-pill);background:var(--tint)}
 .section-nav__item{position:relative}
 .section-nav__button{
   position:relative;display:inline-flex;align-items:center;gap:.3rem;
-  height:44px;padding:0 .7rem;border:0;border-radius:var(--radius);
+  height:44px;padding:0 4px;border:0;border-radius:var(--radius-pill);
   background:transparent;color:var(--fg-1);cursor:pointer;
   font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);white-space:nowrap;
   transition:background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
@@ -71,7 +77,13 @@
 .section-nav__button:hover,
 .section-nav__button[aria-expanded="true"]{color:var(--fg-0)}
 .section-nav__button[aria-current="true"]{color:var(--fg-0);font-weight:var(--fw-semibold)}
-.section-nav__label{display:inline-grid}
+/* One capsule holds the row; the section this page is in sits on a
+   raised chip, and a name under the pointer or with its panel open on a
+   tint. The button is 44 px; the chip is drawn on the name inside it. */
+.section-nav__label{display:inline-grid;padding:8px 14px;border-radius:var(--radius-pill);transition:background var(--t-fast) var(--ease)}
+.section-nav__button:hover .section-nav__label,
+.section-nav__button[aria-expanded="true"] .section-nav__label{background:var(--tint)}
+.section-nav__button[aria-current="true"] .section-nav__label{background:var(--bg-0);box-shadow:0 1px 3px rgba(0,0,0,.14), 0 0 0 1px var(--sep)}
 .section-nav__label::after{content:attr(data-text);height:0;visibility:hidden;overflow:hidden;font-weight:var(--fw-semibold)}
 
 /* ---- A section's panel ---- */
@@ -204,8 +216,22 @@
 .header-button .icon{width:20px;height:20px}
 /* Search has its own button from 768 px, and the menu's is not shown
    there; below, the other way round (release 371). */
-.header-search{display:none}
-@media (min-width:768px){.header-search{display:inline-flex}.picture-menu .pm-search{display:none}}
+.header-search__label,.header-search__key{display:none}
+.picture-menu .pm-search{display:none}
+/* From 768 px: a field to look at, a button to press. */
+@media (min-width:768px){
+  .header-search{position:relative;width:210px;height:36px;justify-content:flex-start;gap:8px;padding:0 6px 0 12px;margin-right:var(--space-2);border-radius:var(--radius-pill);background:var(--tint);color:var(--fg-2)}
+  .header-search::before{content:"";position:absolute;inset:-4px 0}
+  .header-search:hover{background:color-mix(in srgb, var(--fg-0) 11%, transparent)}
+  .header-search .icon{width:16px;height:16px;flex:none}
+  .header-search__label{display:block;flex:1;text-align:left;font-size:.9375rem}
+  .header-search__key{display:grid;place-items:center;min-width:24px;height:24px;border-radius:6px;background:var(--bg-0);box-shadow:0 0 0 1px var(--sep);font-family:var(--font-sans);font-size:.8125rem;font-style:normal;color:var(--fg-1)}
+}
+/* A phone on its side has no bar, so the header keeps your picture
+   there and Search is the first thing in its menu, as before. */
+@media (max-width:767.98px) and (max-height:499.98px){.header-search{display:none}.picture-menu .pm-search{display:flex}}
+/* Where the bar shows, your picture is its last tab. */
+@media (max-width:767.98px) and (min-height:500px){.header-pic{display:none}}
 .header-pic{position:relative;flex:none;margin-right:calc((20px - 44px) / 2)}
 html[data-you] .header-pic{margin-right:calc((28px - 44px) / 2)}
 .header-pic[aria-expanded="true"]{background:var(--bg-1);color:var(--fg-0)}
@@ -295,12 +321,14 @@ html[data-you] .you-disc{
 .tab-bar{display:none}
 @media (max-width:767.98px) and (min-height:500px){
   .tab-bar{
-    position:fixed;left:0;right:0;bottom:0;z-index:var(--z-bar);
-    /* Five tabs, or four with accounts off (no Compete), You being in
-       the phone menu since release 125: equal columns across the width. */
+    /* A capsule that floats over the page's foot, the page blurred
+       behind it. Five tabs in both builds, You the last: equal columns. */
+    position:fixed;z-index:var(--z-bar);
+    left:max(12px, env(safe-area-inset-left));right:max(12px, env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));
     display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0, 1fr);
-    padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
-    background:var(--bg-1);border-top:1px solid var(--rule-soft);
+    padding:4px;border:1px solid var(--sep);border-radius:32px;
+    background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+    box-shadow:0 10px 30px rgba(0,0,0,.16), 0 1px 2px rgba(0,0,0,.10);
   }
   /* Any reason to step aside (nav.js) hides it at once, with no slide. */
   /* As many columns as tab-bar.njk says it has, from the first paint. */
@@ -311,11 +339,11 @@ html[data-you] .you-disc{
   /* Room for the bar, so nothing is ever behind it, and focus is never
      hidden under it (WCAG 2.4.11). Kept while it steps aside, so the
      page does not jump when it comes back. */
-  body{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
-  html{scroll-padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  body{padding-bottom:calc(var(--bar-clear) + env(safe-area-inset-bottom))}
+  html{scroll-padding-bottom:calc(var(--bar-clear) + env(safe-area-inset-bottom))}
   /* The toast lifts clear of it; the back-to-top button gives way to it
      (pressing the current tab again scrolls to the top). */
-  html body .toast{bottom:calc(56px + env(safe-area-inset-bottom) + var(--space-3))}
+  html body .toast{bottom:calc(var(--bar-clear) + env(safe-area-inset-bottom) + var(--space-3))}
   #back-to-top{display:none!important}
 }
 @media (prefers-reduced-motion:reduce){
@@ -324,19 +352,23 @@ html[data-you] .you-disc{
 @keyframes tab-bar-in{from{transform:translateY(100%)}to{transform:none}}
 .tab-bar__tab{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-width:56px;min-height:56px;padding:4px 2px;border:0;
+  min-width:0;min-height:56px;padding:4px 2px;border:0;border-radius:28px;
   background:transparent;color:var(--fg-2);cursor:pointer;text-decoration:none;
   font-family:var(--font-sans);
 }
 .tab-bar__tab:hover{color:var(--fg-0)}
-.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:32px;border-radius:var(--radius)}
+.tab-bar__icon{position:relative;display:flex;align-items:center;justify-content:center;width:min(56px, 100%);height:26px}
 .tab-bar__icon .icon{width:24px;height:24px}
-.tab-bar__label{font-size:.8125rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
+.tab-bar__label{font-size:.75rem;line-height:1.15;text-align:center;overflow-wrap:anywhere}
 .tab-bar__tab[aria-current]{color:var(--fg-0)}
 .tab-bar__tab[aria-current] .tab-bar__label{font-weight:var(--fw-semibold)}
-.tab-bar__tab[aria-current] .tab-bar__icon{background:var(--bg-3)}
+/* The tab you are on, and You while its menu is open: a tint around the whole tab. */
+.tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent)}
+.tab-bar__you .you-disc{width:26px;height:26px}
+.tab-bar__you .notice-dot{top:-1px;right:calc(50% - 18px)}
 @media (forced-colors:active){
-  .tab-bar__tab[aria-current] .tab-bar__icon{outline:2px solid CanvasText}
+  .tab-bar{border-color:CanvasText}
+  .tab-bar__tab[aria-current],.tab-bar__you[aria-expanded="true"]{outline:2px solid CanvasText;outline-offset:-2px}
   .section-nav__button[aria-current="true"]{text-decoration:underline}
   .header-pic[aria-current]::after{background:CanvasText}
 }
