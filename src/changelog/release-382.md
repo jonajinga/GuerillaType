@@ -1,7 +1,7 @@
 ---
-release: 381
+release: 382
 date: 2026-12-10
-order: 409
+order: 410
 title: "Your level, in brass"
 labels: [profiles]
 ---
