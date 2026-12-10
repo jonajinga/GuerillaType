@@ -43,6 +43,10 @@ export function clearSession() {
   /* The notices the inbox last showed, kept for this account so the
      page opens with them (pages/you-boot.js): they go with the session. */
   try { localStorage.removeItem("tt:inbox-kept"); } catch {}
+  /* You's head as last drawn (pages/you-head.js, release 390), which
+     holds the codename: it goes with the session, and is drawn again,
+     signed out, on the next visit. */
+  try { localStorage.removeItem("tt:you-head-kept"); } catch {}
   /* Whether the account is in a group, for the Group race row
      (social/in-group.js, release 41e): it goes with the session too. */
   try { localStorage.removeItem("gt:in-group"); } catch {}
