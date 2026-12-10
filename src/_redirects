@@ -45,8 +45,10 @@
 /menu/library/verse/ /menu/library/#verse 301
 /menu/library/words /menu/library/#words 301
 /menu/library/words/ /menu/library/#words 301
-/menu/play/games /menu/play/#games 301
-/menu/play/games/ /menu/play/#games 301
+/menu/play /games/ 301
+/menu/play/ /games/ 301
+/menu/play/games /games/ 301
+/menu/play/games/ /games/ 301
 /menu/play/duels /menu/compete/#duels 301
 /menu/play/duels/ /menu/compete/#duels 301
 /menu/play/leaderboards /menu/compete/#leaderboards 301

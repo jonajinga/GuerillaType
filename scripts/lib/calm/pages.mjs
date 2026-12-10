@@ -311,7 +311,7 @@ export const PAGES = [
   { slug: "menu-practice", url: "/menu/practice/", builds: BOTH },
   { slug: "menu-learn", url: "/menu/learn/", builds: BOTH },
   { slug: "menu-library", url: "/menu/library/", builds: BOTH },
-  { slug: "menu-play", url: "/menu/play/", builds: BOTH },
+  /* Play's page is Games itself since release 375; /menu/play/ redirects. */
   /* Compete (release 125, back): with accounts only. */
   { slug: "menu-compete", url: "/menu/compete/", builds: ON },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },

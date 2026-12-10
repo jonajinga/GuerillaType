@@ -15,7 +15,8 @@
    honors/rack-cache.js keeps; only when that is out of date is the
    catalog loaded, and what it gives is kept for next time. */
 
-import { ribbonOf, familyRibbons, wearOf, cleanHonors, WEAR_MAX, WEAR_ROW } from "../engine/ribbons.js";
+import { ribbonOf, familyRibbons, wearOf, cleanHonors, medalsWorn, WEAR_MAX, WEAR_ROW } from "../engine/ribbons.js";
+import { miniSvg, medalSaid } from "./medal-art.js";
 import { campaignsFor } from "../engine/ribbons-held.js";
 import { ribbonSvg, ribbonSaid } from "./ribbon-art.js";
 import { readRack, writeRack, readRarity, writeRows } from "./rack-cache.js";
@@ -23,7 +24,7 @@ import { htmlEscape } from "../util/dom.js";
 
 async function families(p) {
   const kept = readRack(p);
-  if (kept) return kept.filter(([id]) => ribbonOf(id)).map(([id, n]) => ({ ...ribbonOf(id), held: true, devices: n }));
+  if (kept) return kept.filter(([id]) => ribbonOf(id)).map(([id, n, m]) => ({ ...ribbonOf(id), held: true, devices: n, medal: m === 1 }));
   const { ACHIEVEMENTS } = await import("../engine/achievements.js");
   const catalog = [...new Map(ACHIEVEMENTS.map((a) => [a.id, a])).values()];
   const fams = familyRibbons(catalog, p.achievements || [], p.achievementDates || {});
@@ -40,8 +41,27 @@ export async function wornOf(p, { accounts = false, now = new Date() } = {}) {
   return wearOf(held, pref, { accounts, rarity: accounts ? readRarity() : null }).worn.slice(0, WEAR_MAX);
 }
 
-/* Draw the rack into `box` (the link), or hide it. Returns the rows. */
-export function drawRack(box, worn) {
+/* Whether the person wears Dress (engine/ribbons.js, setDress). */
+export const dressOf = (p) => cleanHonors(p && p.preferences && p.preferences.honors).dress;
+
+/* Draw the rack into `box` (the link), or hide it. Returns the rows.
+   With Dress chosen and a medal among the ribbons worn, the miniatures
+   of those medals stand in one row in place of the ribbons, in the same
+   order (the board, section 3a); the link stays the same link. */
+export function drawRack(box, worn, { dress = false } = {}) {
+  const minis = dress ? medalsWorn(worn) : [];
+  if (minis.length) {
+    const room = box.parentElement && box.parentElement.querySelector("[data-you-rack-room]");
+    if (room) room.hidden = true;
+    const said = minis.map(medalSaid);
+    box.innerHTML = `<span class="you-rack__grid you-rack__grid--dress">${minis.map((r, i) => `<span class="you-rack__mini" data-tip="${htmlEscape(said[i])}">${miniSvg(r.id)}</span>`).join("")}</span>`;
+    box.setAttribute("aria-label", `Medals worn: ${said.join("; ")}`);
+    box.setAttribute("data-tip", said.join("; "));
+    box.setAttribute("data-tip-quiet", "");
+    box.hidden = false;
+    writeRows(1);
+    return 1;
+  }
   const room = box.parentElement && box.parentElement.querySelector("[data-you-rack-room]");
   if (room) room.hidden = true;
   if (!worn.length) { box.hidden = true; box.textContent = ""; box.removeAttribute("aria-label"); box.removeAttribute("data-tip"); writeRows(0); return 0; }

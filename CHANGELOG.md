@@ -25,6 +25,36 @@ The gorilla who walks the quarters and the town was a stand-in: the mark's flat 
 - Arrange sets the carry pose while a thing is carried (`room-page.js`, through `scene.carry`).
 - `art/avatars/iso-check.mjs` (run by `npm run world` too) checks every pose in every heading: drawn, the G board and the face toward the viewer, nothing outside the pose's box, standing on the ground, only the page's colors, and each picture under 24 KB.
 - Worn items (hat, face, neck, back) are not on the walking gorilla, as they were not on the stand-in; drawing them in four headings is work still to do.
+## Release 376: Medals, miniatures and Dress (2026-12-10)
+
+The second of the two ribbons and medals releases (plans/ranks-and-honors.md, the board approved on December 9, 2026). The case of full medals in the quarters' trophy hall is not in it.
+
+- A family's medal at 90 percent of its achievements (`engine/ribbons.js`, `MEDAL_AT`; each family ribbon now carries `medal`). Campaigns have none. A run that reaches it gains the medal, which `ribbonGains` reports in place of the fourth device that came with it.
+- The drawings (`honors/medal-art.js`): eleven shapes (round, keycap, hexagon, star, lozenge, plaque, book, compass, shield, octagon, four-point sparkle), each with its emblem; the full medal (48 by 64) hung from the family's ribbon by a tapered drape with one soft fold, a brass bar and a ring, in three tones of the rank brass; the miniature (20 by 28) drawn for 16 to 32 px with a dark edge and a dark emblem. The drape takes the ribbon's material with `light-dark()`. No gorilla on a family medal.
+- Achievements, Ribbons: once a medal is held, **Everyday | Dress** (a segmented control) over the rack, and a **Medals** row with its count ("2/11") opening every medal, faded in a dashed frame until earned, the share and the rule in each tooltip, Hidden for Special until held. Dress wears the miniatures of the medals among the ribbons worn, in their order, in place of the ribbons. The choice is `preferences.honors.dress` (`setDress`), so it syncs. A ribbon with all four devices says when its medal comes. Nothing changes for a profile without a medal.
+- You: the rack wears Dress too, one row of miniatures, still the one link to the Ribbons section (`honors/you-rack.js`, `dressOf`). The You page's cache of family ribbons (`tt:ribbon-rack:<id>`) is version 2, with a medal flag on each ribbon; an older one is worked out again.
+- With accounts: the public summary's `rib` carries `m` (the medals held) and `d` (Dress), kept by `cleanPublicRibbons` only with a medal held; /u/ wears the miniatures when `d` is set. The privacy page names them.
+- The results card: a medal gained shows as its miniature, with the family's short name, in the Earned section's row of ribbons; a screen reader hears "A Speed medal".
+- The guide: Stats, Ribbons, on medals and Dress.
+- Gates: `check-ribbons` I (the rule at 90 percent, campaigns, a run's medal, Dress, the public part, eleven distinct shapes in two sizes, no gorilla) and J (in a browser, Medals, Everyday and Dress, Dress kept, and You wearing it); Worker test `ribbons.test.ts` (medals and Dress in the public part).
+
+
+## Release 375: Play opens Games, You fits the window, and the Library remembers your book (2026-12-10)
+
+The second and third parts of the section pages (plans/menu-overhaul.md, section 10), shipped as one release.
+
+The Library's Continue row (question 8):
+
+- `/menu/library/` opens with a Continue row (`[data-library-continue]`, `pages/library-continue.js`): the book the active profile typed in last and has not typed to its end, by the same rule as the Library front's Continue reading shelf (`inProgress`). Read from this browser alone; `/data/library-list.json` is asked for only when the profile has typed in a book.
+- Nothing moves: an inline script draws the row before the first paint from what the module kept the last time (`tt:library-continue`, an address and a title, checked before use). A book begun since the last visit shows from the visit after; a row no longer true goes at once.
+- Gate: `check-library-shelves` gains the Continue checks (a new visitor, the first visit and the next, a press, nothing left to continue, a kept address that is not a book's, a long title at 1440 px).
+
+Play's page and You's page (questions 6 and 9):
+
+- Play's section page is Games (`/games/`): the data marks it `page.own`, `navigation.menuPages` is what `src/menu.njk` builds, the tab and the menus open Games, and `/menu/play` redirects there with a 301. Missions is a row at the top of Games.
+- You's page from 1024 px: its groups in three columns (`pages/section-page.css`), each group whole, the page's order kept.
+- Gates changed with it: `check-menu-coverage` J (a page under /menu/ for each section but Play; Games holds every link Play's data lists; the redirect; You's three columns in view at 1440 by 900), `check-bottom-bar` (the Play tab opens and marks Games), `check-calm` (the menu pages it measures; `/menu/play/` is no longer one).
+
 
 ## Release 374: Your quarters fill the window (2026-12-10)
 

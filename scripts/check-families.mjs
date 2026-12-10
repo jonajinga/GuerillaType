@@ -214,7 +214,11 @@ const keptIn = (p, kind) => p.evaluate((k) => {
     chk(!r || r.status() === 404 || !(await p.$("#families-made")), "no Families page");
     await p.evaluate(([k, w]) => localStorage.setItem(k, JSON.stringify({ v: 1, places: { default: { family: "f1", member: "m".repeat(16), key: "k".repeat(43), name: "Bright Lantern", me: "Calm Finch", goal: 60, work: w } } })), [STORE, WORK]);
     const asked = [];
-    p.on("request", (q) => { if (/famil/.test(q.url())) asked.push(q.url()); });
+    /* The Families feature's code and requests, not the achievement
+       families: since release 353 Practice imports engine/achievement-
+       tiers.js, which reads engine/achievement-family-list.js, so the
+       results card can name the tier and ribbon a run earned. */
+    p.on("request", (q) => { if (/famil/.test(q.url()) && !/\/engine\/achievement-famil/.test(q.url())) asked.push(q.url()); });
     await p.goto(`${B}/practice/`, { waitUntil: "load" });
     await p.waitForTimeout(800);
     chk(!(await p.$("#family-work")) && !asked.length, "a place kept loads nothing on Practice, and asks nothing", J(asked));

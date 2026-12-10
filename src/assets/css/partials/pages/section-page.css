@@ -172,7 +172,38 @@
 .you-rack__grid{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;width:112px}
 .you-rack__rib{display:block;line-height:0}
 .you-rack .rib{display:block;width:36px;height:auto;aspect-ratio:8/3}
+/* Dress: the miniature medals, 20 by 28, in one row in place of the
+   ribbons (honors/you-rack.js); one row fits the 44 px room. */
+.you-rack__grid--dress{width:auto;gap:4px}
+.you-rack__mini{display:block;line-height:0}
+.you-rack .mini{display:block;width:20px;height:auto;aspect-ratio:5/7}
 .section-page .you-rack-room{display:block;height:44px}
 .section-page .you-rack-room[data-rows="3"]{height:56.5px}
 .section-page .you-rack-room[data-rows="4"]{height:72px}
 .section-page .you-rack-room[hidden]{display:none}
+
+/* You's page from 1024 px (the section pages, second part;
+   plans/menu-overhaul.md, section 10): its groups stand in three
+   columns, each group kept whole, so the whole page is in view on a
+   computer, where one narrow column ran more than two screens. The
+   rows are the same rows, and the page's order is unchanged, so Tab
+   and a screen reader go group by group as before. What stands over
+   the groups (who you are, Sign in, honors) keeps the narrow column. */
+@media (min-width:1024px){
+  .section-page[data-section-page="you"]{--page-col:64rem}
+  .section-page[data-section-page="you"] > .glist.ap-rows{display:block;columns:3;column-gap:var(--space-5)}
+  .section-page[data-section-page="you"] > .glist.ap-rows > .glist__group{break-inside:avoid;margin-bottom:var(--space-5)}
+  .section-page[data-section-page="you"] > :is(.you-head, .you-partner, .you-honors, .you-head-signin){max-width:34rem}
+}
+
+/* Continue, on the Library's page (the section pages, third part): one
+   row over the places, the book this browser has open. A 56 px target;
+   its title wraps and is never cut. */
+.section-continue{display:flex;align-items:center;gap:var(--space-3);min-height:56px;max-width:26rem;margin:0 0 var(--space-4);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-1);color:var(--fg-0);text-decoration:none;font-family:var(--font-sans)}
+.section-continue[hidden]{display:none}
+.section-continue:hover{background:var(--bg-2)}
+.section-continue .icon{flex:none;width:20px;height:20px;color:var(--fg-1)}
+.section-continue__text{display:flex;flex-direction:column;flex:1 1 auto;min-width:0;line-height:1.3}
+.section-continue__kicker{font-size:var(--fs-100);color:var(--fg-2)}
+.section-continue__title{font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:anywhere}
+@media (forced-colors:active){.section-continue{border:1px solid ButtonText}}

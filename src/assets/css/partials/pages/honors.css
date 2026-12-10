@@ -12,7 +12,7 @@
 .rib-cell{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0;padding:var(--space-3) var(--space-1);border:1px solid transparent;border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans);font-weight:var(--fw-semibold);text-align:center}
 .rib-cell__name{white-space:nowrap}
 .rib-cell--off{background:transparent;border:1px dashed var(--rule)}
-.rib-cell--off .rib{opacity:.38;filter:grayscale(.6)}
+.rib-cell--off :is(.rib,.medal){opacity:.38;filter:grayscale(.6)}
 .rib-cell--off .rib-cell__name{color:var(--fg-2);font-weight:var(--fw-regular,400)}
 .rib-cell:focus-visible,.rib-rack__item:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 .rib-panel{padding:var(--space-2) var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
@@ -47,3 +47,15 @@
 .rib-grid--in{padding:0 var(--space-3) var(--space-3)}
 .rib-grid--in .rib-cell{background:var(--bg-2)}
 .rib-grid--in .rib-cell--off{background:transparent}
+/* Medals (honors/medal-art.js): a full medal in each cell of Medals,
+   48 by 64; the miniatures worn in Dress, in one row in place of the
+   ribbons, 32 px wide on the Achievements page and 20 px (wear size) on
+   a public page. */
+.medal{display:block;width:48px;height:auto;aspect-ratio:3/4}
+.rib-dress{margin:0 0 var(--space-2)}
+.dress{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:44px;margin:0 auto;border-radius:var(--radius)}
+.dress:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.dress__mini{display:block;line-height:0}
+.dress .mini{display:block;width:20px;height:auto;aspect-ratio:5/7}
+.dress--big{gap:var(--space-3)}
+.dress--big .mini{width:32px}

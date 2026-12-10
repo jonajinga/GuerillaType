@@ -618,7 +618,7 @@ console.log("\nF. the menus");
   /* A seeded page is a second look at a page with something in it
      (menu-you-ribbons), not another menu page. */
   const measured = PAGES.filter((p) => p.builds.includes(BUILD) && !p.seed).map((p) => p.url).filter((u) => MENU_PAGE.test(u));
-  chk(!("groupPages" in nav) && JSON.stringify(measured.sort()) === JSON.stringify(nav.sectionPages.map((s) => s.page.href).sort()),
+  chk(!("groupPages" in nav) && JSON.stringify(measured.sort()) === JSON.stringify(nav.menuPages.map((s) => s.page.href).sort()) && nav.sectionPages.filter((s) => s.page.own).every((s) => PAGES.some((p) => p.url === s.page.href)),
     `the menu pages measured are the section pages, and no group page (${measured.length})`, measured.join(" "));
 }
 

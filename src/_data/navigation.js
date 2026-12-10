@@ -495,7 +495,13 @@ const sections = [
        missions go into play?"); the page keeps its address under You. */
     lead: "Play",
     page: {
-      href: "/menu/play/",
+      /* Play's page is Games itself (the section pages, second part;
+         plans/menu-overhaul.md, section 10): /menu/play/ listed the same
+         games as plain links, and its last row opened this page. One
+         list, the richer one. `own` keeps src/menu.njk from building a
+         page here; /menu/play/ redirects (src/_redirects). */
+      href: "/games/",
+      own: true,
       description: "Missions and every game here, in one list.",
     },
     groups: [
@@ -997,6 +1003,9 @@ export default {
      site map and the gates: Practice, Learn, Library, Play, Compete
      with accounts, and You. */
   sectionPages: sections.filter((s) => s.page),
+  /* The section pages src/menu.njk builds: every one but a section whose
+     page is a page of its own (Play's is Games). */
+  menuPages: sections.filter((s) => s.page && !s.page.own),
   /* The phone's bar (release 125, the owner, 22 November 2026): every
      section page but You's, whose links are in the phone menu: Practice,
      Learn, Library, Play and, with accounts, Compete. */
