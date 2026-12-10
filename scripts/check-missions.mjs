@@ -284,11 +284,11 @@ console.log("\n## C. The field report");
   const cpm = F.fieldReport(prof, iso(mon), { now, unit: "cpm", speed: (w) => `${Math.round(w * 5)} cpm` });
   chk(/Courier begins at 200 cpm/.test(cpm.body[2]) && /185 cpm/.test(cpm.body[1]), "every speed in the person's unit");
   const listed = F.fieldReports(prof, { now });
-  chk(listed.length === 1 && listed[0].week === "2026-11-16", "the Field Post shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
+  chk(listed.length === 1 && listed[0].week === "2026-11-16", "the inbox shows the finished weeks with typing, within 30 days", listed.map((x) => x.week).join(","));
   chk(F.fieldReports({ ...prof, preferences: { fieldReport: false } }, { now }).length === 0, "none with Field reports off");
   const gone = F.markGone(JSON.parse(JSON.stringify(prof)), "2026-11-16");
   chk(F.fieldReports(gone, { now }).length === 0 && gone.preferences.fieldReportsGone.join() === "2026-11-16", "a deleted report stays gone");
-  chk(F.unseenReports(prof, now) === 1 && F.unseenReports(F.markSeen(JSON.parse(JSON.stringify(prof)), listed), now) === 0, "new until the Field Post is opened");
+  chk(F.unseenReports(prof, now) === 1 && F.unseenReports(F.markSeen(JSON.parse(JSON.stringify(prof)), listed), now) === 0, "new until the inbox is opened");
   chk(F.fieldReports(prof, { now: new Date(2026, 11, 24) }).length === 0, "after 30 days it is no longer shown, as any dispatch");
   const down = { ...prof, skill: { ...skill, days: { [iso(add(mon, -2))]: { [tid]: [5000, 41, 9, atMin] }, [iso(add(mon, 4))]: { [tid]: [5000, 36, 8, atMin] } } } };
   chk(/^Your pace is Scout now, down from Courier\. Your rank is kept\./.test(F.fieldReport(down, iso(mon), { now }).body[2]), "a pace that fell says so plainly, and that the rank is kept");
@@ -510,7 +510,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
     chk(marks.length === 3 && /rewards\.daily/.test(page) && /rewards\.campaign/.test(page) && /rewards\[m\[0\]\]/.test(page) && !/>\s*(10|50|200|1,000|100)\s*</.test(page),
       "Missions: the coin drawing and the number beside today's mission, the campaign, and the week's, the month's and the year's, none written by hand", marks.length);
     chk(["daily", "weekly", "monthly", "annual", "campaign"].every((k) => guide.includes(`{{ rewards.${k} | num }}`)) && (guide.match(/depotArt\.coin\(16, "GuerillaCoin"\)/g) || []).length === 5,
-      "the Field Manual's table: the drawing and the number of each, from the table");
+      "the guide's table: the drawing and the number of each, from the table");
     chk(/freshIds\(missionsBefore, after\)\.reduce\(\(n, id\) => n \+ \(REWARDS\[id\.split\(":"\)\[0\]\] \|\| 0\), 0\)/.test(read("src/assets/js/pages/practice-boot.js")), "the results card's mission line: what it earns, from the table");
   }
 
@@ -638,7 +638,7 @@ console.log("\n## D. The words");
   const goal = read("src/assets/js/engine/daily-goal.js");
   chk(!/mission/i.test(goal), "the daily goal is untouched");
   const inbox = read("src/you-inbox.njk");
-  chk(/id="inbox-fieldreport" checked/.test(inbox) && /\["Field reports", /.test(inbox), "the Field Post's switch and its help");
+  chk(/id="inbox-fieldreport" checked/.test(inbox) && /\["Field reports", /.test(inbox), "the inbox's switch and its help");
   chk(![guide, page, entry].some((s) => DASH.test(s.replace(/\{#[^]*?#\}/g, ""))), "no dash in the site's words");
 }
 

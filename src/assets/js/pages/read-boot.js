@@ -624,7 +624,7 @@ async function openEb(id) {
     + `<p>A reference work of 1911: later knowledge has overtaken it in places.</p>`
     + `<p data-eb-length data-chars="${a.chars}">${a.chars.toLocaleString("en-US")} characters in ${sections}: ${m.ebLength(a.chars, sp.wpm)} to type at ${sp.speed}${sp.own ? ", your recent speed" : ""}.</p>`
     + `<p data-eb-progress data-done="${share.done}" data-total="${share.total}">${esc(progress)}</p>`
-    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the Field Manual</a></p></div>`;
+    + `</div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#the-1911-encyclopedia">More in the guide</a></p></div>`;
   document.body.appendChild(sheet);
   const foot = document.createElement("p");
   foot.className = "reader__source";

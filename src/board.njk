@@ -1,8 +1,8 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "The Assembly",
-  description: "The Assembly: the ideas, problems and requests for things to type that I have published, each with its status and my response.",
+  title: "Feedback",
+  description: "Feedback: the ideas, problems and requests for things to type that I have published, each with its status and my response.",
   pageSlug: "board",
   permalink: "/board/",
   hideBreadcrumbs: true,
@@ -33,7 +33,7 @@
 <div class="board-page" data-board data-messages-api="{{ site.accounts.api }}" data-board-copy="{{ boardPosts.at }}">
 <header class="page-title ap-title lc-head">
   <a class="page-title__back" href="/menu/you/">{% inlineSvg "chevron-left" %}<span>You</span></a>
-  <h1 class="page-title__heading" id="board-title">The Assembly</h1>
+  <h1 class="page-title__heading" id="board-title">Feedback</h1>
   <div class="page-title__actions"><a class="info-btn" href="/guide/#contact-and-suggestions" aria-label="How the board works" aria-haspopup="dialog" data-opens="board-help">{% inlineSvg "info" %}</a></div>
   <p class="page-title__lede" id="assembly-line"><a href="/contact/?about=idea">Suggest an idea</a>, <a href="/contact/?about=problem">report a problem</a>, and {% if site.accounts.enabled %}vote on{% else %}see{% endif %} <a href="/roadmap/">what I build next</a>.</p>
 </header>
@@ -87,19 +87,19 @@
 </div>
 {{ lc.tail(cfg) }}
 </div>
-<p class="board-foot">A post never shows who sent it. <a href="/contact/">Add yours from the Dead Drop</a>.</p>
+<p class="board-foot">A post never shows who sent it. <a href="/contact/">Add yours from the contact form</a>.</p>
 
 <script type="application/json" id="board-labels">{{ 0 | boardLabelMap | dump | safe }}</script>
 
 {% import "partials/you/macros.njk" as you %}
 {%- if site.accounts.enabled %}
-{% set votesHelp = [["Votes", "With an account at least a day old, Vote counts you once for a post, and pressing it again takes the vote back. A vote follows the post, so your Field Post tells you when it changes, unless you turn Follow off on the post or Posts you follow off in the Field Post. Each post shows how many voted and how many follow it, never who. Voting closes when a post is Live or Not planned."]] %}
+{% set votesHelp = [["Votes", "With an account at least a day old, Vote counts you once for a post, and pressing it again takes the vote back. A vote follows the post, so your inbox tells you when it changes, unless you turn Follow off on the post or Posts you follow off in the inbox. Each post shows how many voted and how many follow it, never who. Voting closes when a post is Live or Not planned."]] %}
 {%- else %}{% set votesHelp = [] %}{% endif %}
 {{ you.help("board-help", "How the board works", [
-  ["What is here", "Ideas, problems and requests for things to type that people sent from the Dead Drop, and work I plan myself. I write each post in my words, or in the sender's if they ticked the box that allows it."],
+  ["What is here", "Ideas, problems and requests for things to type that people sent from the contact form, and work I plan myself. I write each post in my words, or in the sender's if they ticked the box that allows it."],
   ["Who sent it", "A post never shows who sent it. A problem about security or privacy is never published."],
-  ["Statuses", "Under review, Planned, Building, Live and Not planned. Not planned always says why, and Live links to its entry in The Wire."],
-  ["Add yours", "Write to me from the <a href=\"/contact/\">Dead Drop</a>. Your message stays private, under You, then Dispatches, and shows the post if I publish one."]
+  ["Statuses", "Under review, Planned, Building, Live and Not planned. Not planned always says why, and Live links to its entry in What's new."],
+  ["Add yours", "Write to me from the <a href=\"/contact/\">contact form</a>. Your message stays private, under You, then Messages, and shows the post if I publish one."]
 ].concat(votesHelp), "", "contact-and-suggestions") }}
 </div>
 <script type="module" src="/assets/js/pages/board-page.js?v={{ cssVersion }}"></script>

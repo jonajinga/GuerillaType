@@ -339,7 +339,7 @@ try {
     chk(w.paras[0] === "You have joined the ranks. Your account keeps your runs, your personal bests, and your settings in step on every device you use. Every part of the site is free."
       && w.paras.includes("GuerillaType is a maximalist typing site, and we hope to offer you the tyranny of choice: tests, lessons, games, a library of books, duels and boards.")
       && w.paras.includes("Type well, Comrade. The keyboard is the people's instrument.") && w.paras.includes("GuerillaType"), "its body is the approved text", JSON.stringify(w.paras));
-    chk(w.items.length === 4 && w.items[3] === "Dispatches like this one arrive here, at the Field Post. Every kind starts on, and you can turn off any of them. Open your Field Post and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
+    chk(w.items.length === 4 && w.items[3] === "Notices like this one arrive here, in your inbox. Every kind starts on, and you can turn off any of them. Open your inbox and look under What can reach you." && !w.items.some((t) => /in Settings/.test(t)), "its list holds the four true lines, the switches where they are", JSON.stringify(w.items));
     chk(w.ps === `P.S. I am ${OWNER_HANDLE}, and I built this place. You start out as my friend, so you can send me a duel. You can remove me from your friends at any time, the same as anyone, under You → Friends → People.`, "the P.S. names the owner by handle and says the two start out as friends", w.ps);
     chk(!w.beret, "and beside it the owner's own picture, if any, never the beret (November 29, 2026)");
     chk(JSON.stringify(w.buttons.map((x) => [x[0], x[1]])) === JSON.stringify([["welcome-duel", "Send a duel"]]) && w.buttons.every((x) => x[2] >= 44),
@@ -412,8 +412,8 @@ try {
   await pA.waitForFunction(() => !document.querySelector("[data-you-button] [data-notice-dot]").hidden, null, { timeout: 10000 }).catch(() => {});
   const dot = await dotState(pA);
   await shot(pA, "1-you-page-with-dot");
-  chk(dot.tab && dot.button, "A has a dot on your picture, and the Field Post's row in its menu counts what is new (release 227)", JSON.stringify(dot));
-  chk(dot.label === "You, new in your Field Post", "and your picture's name says so", dot.label);
+  chk(dot.tab && dot.button, "A has a dot on your picture, and the inbox's row in its menu counts what is new (release 227)", JSON.stringify(dot));
+  chk(dot.label === "You, new in your inbox", "and your picture's name says so", dot.label);
   /* Since release 125 You lists every link again; the Inbox row,
      first in Messages, carries the count at its right, inside the link. */
   await pA.waitForFunction(() => { const v = document.querySelector('.section-page a.glist__row[href="/you/inbox/"] [data-notice-count]'); return !!v && /new/.test(v.textContent); }, null, { timeout: 10000 }).catch(() => {});
@@ -422,7 +422,7 @@ try {
     const v = row && row.querySelector("[data-notice-count]");
     return { text: v && v.textContent, shown: !!row && row.getClientRects().length > 0 && !!v && v.getClientRects().length > 0, name: row && row.textContent.replace(/\s+/g, " ").trim() };
   });
-  chk(count.shown && count.text === "1 new" && count.name === "Field Post 1 new", "the Inbox row, first in You's Messages, says 1 new, and its name says so", JSON.stringify(count));
+  chk(count.shown && count.text === "1 new" && count.name === "Inbox 1 new", "the Inbox row, first in You's Messages, says 1 new, and its name says so", JSON.stringify(count));
   let rowsA = await inboxRows(pA);
   chk(rowsA.length === 1 && rowsA[0].kind === "race" && /^Someone raced your run: /.test(rowsA[0].text), "the notice is from Someone: they are not friends", JSON.stringify(rowsA));
   chk(!rowsA[0].actions.includes("react"), "and Someone cannot be reacted to");

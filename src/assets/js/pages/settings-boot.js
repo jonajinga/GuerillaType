@@ -1147,7 +1147,7 @@ export async function mountSettings({ signal } = {}) {
           <h2 class="dialog__title info-sheet__title" id="bg-rights-title">About this picture</h2>
           <button type="button" class="dialog__close info-sheet__close" data-closes>${icon("x")}<span class="visually-hidden">Close</span></button>
         </div>
-        <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="bg-rights__text"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#settings">More in the Field Manual</a></p></div>`;
+        <div class="dialog__body info-sheet__body"><div class="info-sheet__text"><p class="bg-rights__text"></p></div><p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#settings">More in the guide</a></p></div>`;
       sheet.querySelector(".bg-rights__text").append(...rights);
       box.append(line, sheet);
       const own = document.getElementById("own-picture");

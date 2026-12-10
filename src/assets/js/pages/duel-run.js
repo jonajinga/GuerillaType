@@ -71,14 +71,14 @@ const DUEL = {
   load: (m, id) => m.getDuel(id),
   send: (m, id, log) => m.sendDuelRun(id, log),
   errorText: (m, e) => m.inboxErrorText(e),
-  back: `<a class="btn btn--primary" href="/you/inbox/">Open your Field Post</a>`,
+  back: `<a class="btn btn--primary" href="/you/inbox/">Open your inbox</a>`,
   notHere: ["Duels are not available here", "Duels are not part of this version of the site."],
   needAccount: ["Duels need an account", "A duel is between two friends, so the site has to know who is who."],
   gone: ["This duel is gone", "Its link is not one the site made.", "It was deleted, or one of you blocked the other.", "Its text is not one this version of the site has."],
   closed: (d) => (d.handicap && d.handicap.declined
     ? ["This duel has ended", d.handicap.asked ? "You declined the handicap." : `${d.with || "Your friend"} declined the handicap.`]
     : d.mine
-    ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your Field Post once ${d.with || "your friend"} has typed it.`]
+    ? ["You have typed this duel", d.theirs ? duelResult(d) : `Its result reaches your inbox once ${d.with || "your friend"} has typed it.`]
     : ["This duel has ended", "A duel stays open for 24 hours."]),
   /* The friend by rank and codename (social/rank-tag.js). */
   name: (d) => (d && d.series ? `Round ${d.series.round} of a best of three${d.with ? ` with ${codenameText(d.with, d.withRankNo)}` : ""}`
@@ -86,11 +86,11 @@ const DUEL = {
   /* The score of a best of three is the series block's own first line
      (seriesHtml, below), so the sentence leaves it out: it showed twice
      (the owner's screenshot, 23 November 2026). */
-  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}` : `Sent. Its result reaches your Field Post once ${d.with || "your friend"} has typed it.`),
+  sent: (d) => (d.theirs ? `Sent. ${duelResult(d)}` : `Sent. Its result reaches your inbox once ${d.with || "your friend"} has typed it.`),
   /* A handicap duel the one asked has not accepted yet (release 58): it
      is accepted in the inbox, and only then typed. */
   blocked: (d) => (d.handicap && d.handicap.asked && !d.handicap.accepted
-    ? ["Accept the handicap first", "This is a handicap duel. Accept it in your Field Post, then type it."] : null),
+    ? ["Accept the handicap first", "This is a handicap duel. Accept it in your inbox, then type it."] : null),
   details: (d) => handicapDetails(d) + seriesDetails(d),
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
@@ -269,7 +269,7 @@ const RELAY = {
     ? ["This relay has ended", d.finished ? `Every part is typed: ${timeText(d.totalMs)} in all.` : "It ended before every part was typed."]
     : (d.list || []).some((p) => p.typed && p.holder && p.holder.me)
     ? ["You have typed your part", `The total so far is ${timeText(d.totalMs)}.`]
-    : ["It is not your turn yet", "Your part opens when the one before it is typed, and your Field Post says so."]),
+    : ["It is not your turn yet", "Your part opens when the one before it is typed, and your inbox says so."]),
   name: (d) => (d && d.group ? (d.part != null ? `Part ${d.part + 1} of ${d.parts} of the relay in ${d.group.name}` : `Relay in ${d.group.name}`) : "Relay"),
   sent: (d, before) => {
     const p = before && before.part != null && (d.list || [])[before.part];

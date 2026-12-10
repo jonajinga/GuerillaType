@@ -44,7 +44,7 @@ const PAGES = [
   { title: "Your texts", url: "/custom/", section: "Practice" },
   { title: "Lessons", url: "/lessons/", section: "Learn" },
   { title: "Drills", url: "/drills/", section: "Learn" },
-  { title: "Field Manual", url: "/guide/", section: "More", keywords: "guide help user guide" },
+  { title: "Guide", url: "/guide/", section: "More", keywords: "guide help user guide" },
   { title: "Questions and answers", url: "/guide/#faq", section: "More", keywords: "faq questions common answered" },
   { title: "Quotes", url: "/quotes/", section: "Library" },
   { title: "Books", url: "/library/", section: "Library" },
@@ -120,7 +120,7 @@ const PAGES = [
   /* Terrain and the Dead Drop since 22 November 2026 (the owner's
      renames), found by their old names too. */
   { title: "Terrain", url: "/sitemap/", section: "More", keywords: "site map sitemap every page" },
-  { title: "Dead Drop", url: "/contact/", section: "More", keywords: "contact feedback write to me" },
+  { title: "Contact", url: "/contact/", section: "More", keywords: "contact feedback write to me" },
 ];
 
 /* How many results the dialog lists; the search page lists them all. */
