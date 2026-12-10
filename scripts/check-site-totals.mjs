@@ -266,7 +266,8 @@ if (B) {
       }));
       const got = await read();
       const extra = await p.evaluate(() => ({
-        paragraphs: [...document.querySelectorAll("[data-totals] p")].filter((e) => !e.matches("[data-totals-status], [aria-hidden], .page-title__lede") && e.textContent.trim()).length,
+        paragraphs: [...document.querySelectorAll("[data-totals] p")].filter((e) => !e.matches("[data-totals-status], [aria-hidden]") && e.textContent.trim()).length,
+        about: [(document.querySelector("[data-totals] .info-btn") || {}).dataset?.opens || "", ((document.querySelector("#page-about .info-sheet__lede") || {}).textContent || "").trim()],
         info: (document.querySelector("[data-totals] .info-btn") || {}).href || "",
         targets: [...document.querySelectorAll("[data-period-pick], [data-span-from], [data-span-to], .totals__show")].map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim() || e.name, Math.round(r.width), Math.round(r.height)]; }),
         labels: [...document.querySelectorAll("[data-span-from], [data-span-to]")].map((e) => (e.labels && e.labels[0] ? e.labels[0].textContent : "")).join(),
@@ -278,7 +279,8 @@ if (B) {
       chk(got.from === SINCE && got.to === TODAY, `${w}px: From and To show the span`, `${got.from} ${got.to}`);
       chk(got.status === "Counting since July 10, 2025.", `${w}px: the first day counted`, got.status);
       chk(got.title === "Runs by month" && got.bars === 17, `${w}px: all time draws a bar a month`, `${got.title} ${got.bars}`);
-      chk(extra.paragraphs === 0 && /\/guide\/#strength-in-numbers$/.test(extra.info), `${w}px: no paragraph of explanation; the information button leads to the guide`, `${extra.paragraphs} ${extra.info}`);
+      chk(extra.paragraphs === 0 && /\/guide\/#strength-in-numbers$/.test(extra.info), `${w}px: no paragraph of explanation, and none under the title; the information button leads to the guide`, `${extra.paragraphs} ${extra.info}`);
+      chk(extra.about[0] === "page-about" && extra.about[1] === "What everyone has typed together.", `${w}px: the page's line is the first words of its information window`, JSON.stringify(extra.about));
       chk(/^Timed tests/.test(got.modes[0] || "") && /100%$/.test(got.modes[0] || ""), `${w}px: the kinds of practice by name and share`, got.modes.join(" | "));
       chk(/^English 1k/.test(got.langs[0] || ""), `${w}px: word lists by their names`, got.langs.join(" | "));
       chk(got.speed.length === 16 && got.speed[6] === "60 to 69 wpm: 100%." && got.speed[0] === "0 to 9 wpm: no runs.", `${w}px: the speed chart has a bar a band, each said in words`, got.speed.slice(5, 8).join(" | "));
