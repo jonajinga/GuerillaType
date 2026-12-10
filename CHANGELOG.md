@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 401: Things you hold in your quarters follow your hand (2026-12-10)
+## Release 399: Things you hold in your quarters follow your hand (2026-12-10)
 
 Three decisions made under the owner's authority on December 10, 2026, after the quiet quarters (release 396) left "the thing held moves a square at a time" for a release of its own. The release number is a placeholder; the coordinating session renumbers it at ship.
 
@@ -28,7 +28,7 @@ Three decisions made under the owner's authority on December 10, 2026, after the
 - The band behind the outside (`pages/world.css`): the new outsides draw no sky of their own (`sky.js` reads the color they name, `--vb-campSky`, and sets it as `--q-sky` and `--q-sky-low` on the view), and the page painted that sky only on the pseudo-elements beside, above and below the drawing's box, so the box itself showed the stage's `--bg-1`: `#1b1b1b` against `#1b263a` in the dark theme, and a light gray against the pale blue in the light. `.world-page .qscene__view--outside` now paints the same gradient behind the drawing.
 - Gates: `check-quarters-arrange` gains Smooth (by touch at 390 px and by mouse at 1440 px: with Arrange off a tap walks and lifts nothing; lifted, the thing is drawn where it stood; on every frame of a drag its box is within 2 px of where the pointer holds it (measured 0 px); the marks stay on squares, green or red; the room is not drawn during the move; let go, it lands on the squares shown and is drawn there once). `check-quarters-perf` moves a held thing for a second and a half in the slowed browser: no frame over 50 ms, no draws of the room, the marks' layer at most 8 ms a painting (measured 0.4 to 0.6 ms), within 2 px of the pointer. `check-quarters`, section J, reads the screen's pixels: the drawing's empty corners match the sky around them and the sky the page sets, in both themes, by day, at dusk and at night, at 390 by 844, 844 by 390 and 1440 by 900. New hooks: `worldFloat`, `worldMarksWork`, `worldWalker`; `worldDrawnNow` lists the float.
 
-## Release 400: Walk into the Cache (2026-12-10)
+## Release 398: Walk into the Cache (2026-12-10)
 
 Phase 5b of plans/world-town.md: the Cache at /town/cache/ in both builds, and the Trading Post's hall at /town/trading-post/ with accounts. The release number (398, order 426) is a placeholder; the coordinating session renumbers it at ship.
 

@@ -1127,7 +1127,7 @@ if (B && built) {
     }
     await ctx.close();
   }
-  /* No band behind the new outside (release 401): the drawing has no sky of its own, and its box showed the stage's ground, a
+  /* No band behind the new outside (release 399): the drawing has no sky of its own, and its box showed the stage's ground, a
      near-black band across a phone in the dark theme. Read from the screen's own pixels: where the drawing is empty sky (its
      left corners), the pixels just inside its box match those just outside it, above, below and beside, in both themes, by day,
      at dusk and at night, at 390 by 844, 844 by 390 and 1440 by 900. */

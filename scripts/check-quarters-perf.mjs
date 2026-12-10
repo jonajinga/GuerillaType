@@ -16,7 +16,7 @@
                              most WORK.median ms and a 95th percentile of at most WORK.p95 ms: this machine has no graphics
                              card, so the gap between frames measures its software drawing as much as the site
      The four views          drawn ahead, the pictures of each and the one canvas shown, hold at most MEMORY_MB MB
-     A thing held            (release 401) moved by the mouse for a second and a half: drawn on every frame, no frame over WALK_FRAME
+     A thing held            (release 399) moved by the mouse for a second and a half: drawn on every frame, no frame over WALK_FRAME
                              ms, no draws of the room, its squares' layer at most WORK.median ms a painting, within 2 px of the pointer
 
    Since phase 6 the worst case also holds the largest keyboard (full size, with the build's underglow, mat, cable and rest) on
@@ -190,7 +190,7 @@ for (const width of [390, 1280]) {
   });
   for (const k of ["ArrowRight", "ArrowLeft"]) { await cold.keyboard.down(k); await cold.waitForTimeout(1500); await cold.keyboard.up(k); }
   const [walkFrames, walkWork] = await cold.evaluate(() => { window.__go = false; return [window.__f, window.__w]; });
-  /* a thing held and moved (release 401): Arrange on, a thing on the floor pressed and moved a few pixels a frame for a second and
+  /* a thing held and moved (release 399): Arrange on, a thing on the floor pressed and moved a few pixels a frame for a second and
      a half; its frames, the room's draws while it moves (none: only the thing's own canvas moves, and the layer of its squares is
      painted again when they change), the time each painting of that layer took, and how far the thing strays from the pointer */
   await more(cold, "[data-world-arrange]"); await cold.waitForTimeout(300);

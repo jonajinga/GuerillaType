@@ -21,7 +21,7 @@
      Quiet        (release 396) no words over the stage; Leave, Step outside, More, Turn, Set down and Put back icons alone, 44 px,
                   named, with tooltips; a thing picked up by a press stays where it stood; no flat outside painted before its drawing, on load or stepping out; How quarters work in
                   More with the controls; a thing held drawn on every frame as a finger or the mouse moves it, the page still
-     Smooth       (release 401) a thing held follows a finger or the mouse on every frame of a drag, within 2 px of where it is
+     Smooth       (release 399) a thing held follows a finger or the mouse on every frame of a drag, within 2 px of where it is
                   held, its squares snapped below it, green or red; it lands on those squares; the room is not drawn again while it
                   moves; and with Arrange off, a tap or a click on a thing walks the gorilla there and lifts nothing
      No console errors
@@ -466,7 +466,7 @@ async function quietRun() {
   }
 }
 
-/* Smooth (release 401): a thing held follows the finger or the mouse continuously, drawn off the squares on a canvas of its own,
+/* Smooth (release 399): a thing held follows the finger or the mouse continuously, drawn off the squares on a canvas of its own,
    its box a fixed distance from the pointer on every frame of a drag, within 2 px; the squares where it would land stay on
    squares, green where it fits and red where not; it lands on those squares when let go; and the room under it is not drawn
    again while it moves. With Arrange off, a tap or a click on a thing walks the gorilla there and lifts nothing. */

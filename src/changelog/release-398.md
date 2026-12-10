@@ -1,7 +1,7 @@
 ---
-release: 400
+release: 398
 date: 2026-12-10
-order: 428
+order: 426
 title: "Walk into the Cache"
 labels: [profiles]
 ---

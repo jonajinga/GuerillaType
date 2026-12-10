@@ -401,10 +401,10 @@ Found by driving the room with Playwright on the build of December 10, 2026: a t
 
 ### Left, and the owner's answers (December 10, 2026: "I'll take your recommendations")
 
-- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Recommended next, and **the owner agreed**: the held thing glides under the finger, with the ghost snapped below it. Done in release 401, below.
+- **The thing held moves a square at a time,** half a unit, not continuously under the finger. Recommended next, and **the owner agreed**: the held thing glides under the finger, with the ghost snapped below it. Done in release 399, below.
 - **Should a tap pick a thing up without Arrange?** Recommended: no. A tap on a thing walks the gorilla to it, which is how a phone walks; one switch in More keeps a stray tap from lifting the stove. **The owner agreed:** Arrange stays the switch. `check-quarters-arrange`, Smooth, holds it.
 
-## Smooth motion and the outside's band (release 401)
+## Smooth motion and the outside's band (release 399)
 
 Decided December 10, 2026, under the owner's authority:
 

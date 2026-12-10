@@ -405,7 +405,7 @@ export async function openScene(o) {
   }
   /* the squares under a thing carried, free or taken, drawn over the room (setMarks) */
   let marks = null;
-  /* While a thing is held under the pointer (release 401), the marks are drawn on a layer of their own over the canvas, the page's
+  /* While a thing is held under the pointer (release 399), the marks are drawn on a layer of their own over the canvas, the page's
      (marksOn): a new square repaints that layer alone, and the room under it is not drawn again. */
   let mlayer = null, mcam = null;
   function drawMarks(x = ctx) {
@@ -694,7 +694,7 @@ export async function openScene(o) {
     },
     /* the gorilla stopped: it stands; or it sits to type at the desk */
     /* only when the pose changes: a gorilla standing with a thing held is already at rest, and the room is not drawn again for it
-       on every frame (it was while anything in the room moved, release 401) */
+       on every frame (it was while anything in the room moved, release 399) */
     rest() { if (walker.gait.pose === (walker.gait.carrying ? "carry" : "idle")) return; restGait(walker.gait); redraw(); },
     sit() { sitGait(walker.gait); redraw(); },
     /* it carries a thing in Arrange, standing with its arms held out, or sets it down */
@@ -743,7 +743,7 @@ export async function openScene(o) {
     },
     /* the squares to show under a thing carried: { cells: [[x0, y0, x1, y1]], z, ok }, or null for none */
     setMarks(m) { marks = m; if (mlayer) paintLayer(); else redraw(); },
-    /* a canvas over this one for the marks alone, or null: they are drawn in the room again (release 401) */
+    /* a canvas over this one for the marks alone, or null: they are drawn in the room again (release 399) */
     marksOn(cv) { if (mlayer === (cv || null)) return; if (mlayer) { mlayer.getContext("2d").clearRect(0, 0, mlayer.width, mlayer.height); } mlayer = cv || null; mcam = null; mbox = null; if (mlayer) paintLayer(); redraw(); },
     /* Hold a thing out of the room's drawing (the page draws it at the pointer), or null to draw it in its place again. */
     hold(id) { if (heldId === (id || null)) return; heldId = id || null; redraw(); },

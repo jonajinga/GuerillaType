@@ -1,7 +1,7 @@
 ---
-release: 401
+release: 399
 date: 2026-12-10
-order: 429
+order: 427
 title: "Things you hold in your quarters follow your hand"
 labels: [profiles]
 ---

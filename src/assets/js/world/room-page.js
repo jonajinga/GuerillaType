@@ -503,7 +503,7 @@ export async function mountRoom(host, o0) {
     showCarry({ x: rm.x0 + (s0.sq.i + 0.5) * 0.5, y: rm.y0 + (s0.sq.j + 0.5) * 0.5, facing: [0, 1], here: true });
     return true;
   };
-  /* ---- a thing held under the pointer (release 401): its picture, on a canvas of its own over the room, follows the finger or the
+  /* ---- a thing held under the pointer (release 399): its picture, on a canvas of its own over the room, follows the finger or the
      mouse continuously, moved by a transform and never drawn again while it moves; the squares where it would land (the marks)
      snap to the nearest that it covers, green where it fits and red where it does not, on a second canvas over the room that is
      painted again only when they change. The room under them is not drawn again until the thing lands: set down, put back, or
@@ -722,7 +722,7 @@ export async function mountRoom(host, o0) {
     } else st.scene.rest();
     if (st.scene.follow(dt, { reduced: reducedNow() })) busy = true;
     /* a flame or a hung thing moving: a dozen frames a second is enough for it, while the room is on screen; it waits while a thing
-       is held under the pointer, so only the thing and its squares are drawn as it moves (release 401) */
+       is held under the pointer, so only the thing and its squares are drawn as it moves (release 399) */
     if (st.seen && !fl && !document.hidden && !reducedNow() && st.scene.moving) {
       if (now - (st.animAt || 0) >= 80) { st.animAt = now; st.scene.animate(now / 1000); }
       busy = true;

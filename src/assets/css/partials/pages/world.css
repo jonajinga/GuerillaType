@@ -15,7 +15,7 @@ body.world-page{margin:0;padding:0;height:100vh;height:100dvh;min-height:0;overf
 .world-page .qscene__stage,.world-page .qscene[data-view="inside"] .qscene__stage{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0;container-type:size;touch-action:none;overscroll-behavior:none;background:var(--bg-1)}
 /* The drawing's own box is painted in its sky too: the new outsides draw no sky of their own (sky.js reads the color they name,
    --vb-campSky, and sets it as --q-sky), so the box was left clear and the stage's ground showed through it as a dark band
-   across a phone in the dark theme (release 401). A drawing that does paint a sky covers this. */
+   across a phone in the dark theme (release 399). A drawing that does paint a sky covers this. */
 .world-page .qscene__view--outside{inset:0;margin:auto;width:min(100cqw, 160cqh);height:min(100cqh, 62.5cqw);background:linear-gradient(180deg, var(--q-sky, var(--bg-1)) 0%, var(--q-sky-low, var(--q-sky, var(--bg-1))) 82%)}
 /* what lies beside the drawing is its sky, continued (the same gradient, so no seam); above and below it, the sky's top and its
    low color. quarters/sky.js sets --q-sky and --q-sky-low on the view. They are behind everything and the stage clips them. */
