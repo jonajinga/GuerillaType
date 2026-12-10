@@ -351,3 +351,16 @@ The work ships as six releases, each reviewed before the next:
 The shared names of rating's tiers and the leagues stay as they are for now (question 21).
 
 The three boards named in sections 12 and 13 (`notes/boards/header-bar-board.html`, `menu-contents-board.html` and `compete-menus-board.html`, with their scratch sources) are kept on the branch `task/header-bar-board`, not on main.
+
+## 15. Missions move out of Compete (December 10, 2026)
+
+The owner, December 10, 2026: "Do you think we have missions in the right place, seems like we don't?" A mission is a set of tasks for the day, the week, the month or the year, drawn from the whole site and done alone against your own practice; it is neither a game nor a contest. It reached Play on November 23 ("Shouldn't missions go into play?") and was carried into Compete's Games group with the games in release 386. Its address has always been `/you/missions/`.
+
+**The owner's decision, December 10, 2026:** "Yes, go with your recommendation, daily goal stays." The recommendation:
+
+- Practice's menu leads with today's mission and its count (as "1/3"), the first step of a visit.
+- Missions' home is You, in Progress, beside Stats, Personal bests and Achievements; its way back reads You.
+- It leaves Compete's Games group, which becomes Catch the Word, Typing Race and All games, and the row at the top of the Games page goes.
+- The daily goal stays exactly where it is.
+
+It is built with the menus' contents (release 388), which already rewrites each menu's lead and groups; the missions and menu-coverage gates change in that commit.
