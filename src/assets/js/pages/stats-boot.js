@@ -1211,6 +1211,9 @@ part("#achievements-grid", () => {
     next: document.getElementById("achievements-next"),
     groups: document.getElementById("achievements-groups"),
   }, catalog, profile, UNIT);
+  /* Its row's figure in the list of reports: written here, since this
+     part may be drawn after the summary (release 396). */
+  preview("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
   /* Ribbons and what is worn (honors/ribbons-view.js), drawn after the
      families, whose rows hold a slot for each ribbon. */
   if (document.getElementById("achievements-ribbons")) {
@@ -1714,7 +1717,7 @@ part("#summary-svg", () => {
   pv("runs-and-bests", best > 0 ? `Best: ${sp(best)}` : "");
   const rounds = gameRounds(profile);
   pv("games", rounds ? `${rounds.toLocaleString("en-US")} ${rounds === 1 ? "round" : "rounds"}` : "");
-  pv("achievements", achCount ? `${achCount.earned} of ${achCount.total}` : "");
+  if (achCount) pv("achievements", `${achCount.earned} of ${achCount.total}`);
 });
 /* Keys you mix up (release 260; engine/confusions.js): the pairs worth a
    drill, most first, each a link to its drill. From every run since
