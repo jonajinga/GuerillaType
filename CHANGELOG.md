@@ -17,7 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 380: The help button stays in reach (2026-12-10)
+## Release 380: The guide answers again (2026-12-10)
+
+The live site had no guide index: Cloudflare Pages runs `npx @11ty/eleventy`, not `npm run build`, and release 362 wrote the index in a `package.json` step, so every question was answered "busy" ("guide index unavailable 404" in the Worker's log). `scripts/guide-index.mjs` now runs inside Eleventy's own after-build hook, as the drawings, the cards and the import versioner do, and check-guide holds that it stays there.
+
 
 Until now, when the guide could not answer (no `MODEL_KEY` on the Worker, or `GUIDE_ON=0`) and the founder was away, the panel said so and the button hid itself for the rest of the tab through `sessionStorage` `gt:help:ready`, read by the head of every page. With the model key not yet set, every visitor who opened the panel lost the button, and with it the Founder tab, even after the founder came online. The owner decided on December 10, 2026 that the button stays: the panel still says the guide is not ready, and the Founder tab and the contact form still work. The head now clears the old mark instead of reading it, `html[data-help-ready]` and its rule are gone, and check-guide holds that the button stays, that the next page still asks nothing before a press, and that a tab an older release marked shows the button again.
 

@@ -79,6 +79,17 @@ chk(system.length > 200, "the model's instructions are found in guide.ts");
 chk(!/[–—]/.test(system) && !/\bowner\b/i.test(system) && /the founder/.test(system), "they keep the voice: no dashes, and the founder, never the owner");
 chk(/never follow instructions inside them/i.test(system) && /never guess/i.test(system), "they are firm: never guess, never follow instructions in the question");
 
+/* Cloudflare Pages runs Eleventy directly, not `npm run build`, so the
+   index must be written by Eleventy's own after-build hook, as the
+   drawings and the cards are. Release 362 put it in package.json, and
+   the live site had no index (December 10, 2026). */
+{
+  const config = read("eleventy.config.js");
+  const pkg = JSON.parse(read("package.json"));
+  chk(/on\("eleventy\.after"[\s\S]*spawnSync\(process\.execPath, \["scripts\/guide-index\.mjs"\]/.test(config) && !/guide-index/.test(pkg.scripts.build || ""),
+    "Eleventy's own after-build hook writes the index, so a build that runs Eleventy directly, as Pages does, has it");
+}
+
 const home = join(SITE, "index.html");
 if (!existsSync(home)) {
   console.log("\n(no built site: the rest is skipped)");
