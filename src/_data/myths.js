@@ -13,7 +13,7 @@ const DIR = path.resolve("src/data/myths");
 /* The pictures of the myths (release 293, scripts/make-myth-pictures.mjs):
    one for each myth. A myth with none (one whose picture could not be
    confirmed free) has `picture: null`. Each myth is one entry, whole,
-   since release 393 (the owner, December 10, 2026). */
+   since release 392 (the owner, December 10, 2026). */
 function pictures() {
   try {
     const d = JSON.parse(fs.readFileSync(path.resolve("src/data/myth-pictures.json"), "utf8"));

@@ -939,7 +939,7 @@ export function progressOf(mission, idx, now = null) {
      of the same mission ("Finish 5 runs" beside "Finish 1 run", the
      owner's report of December 10, 2026) keeps its own name instead,
      "Usual speed, 1 run", and its note still says what counts for now
-     (release 392). Only the words change: the count and what meets it
+     (release 391). Only the words change: the count and what meets it
      stay the fallback's. */
   const kindOf = (x) => { const s = x.fallback || x; return `${s.t}:${s.mode || ""}:${s.game || ""}`; };
   tasks.forEach((x, i) => {

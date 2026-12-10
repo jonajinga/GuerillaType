@@ -753,7 +753,7 @@ console.log("## R350. Missions on the results card (release 350)");
   chk(lay.SECTIONS.join() === "earned,missions,words,chart,keys,compared,run" && lay.SECTION_NAMES.missions === "Missions" && /RESULT_SECTIONS = \[\["earned", "Earned"\], \["missions", "Missions"\]/.test(read("src/assets/js/util/results-card-view.js")) && /RESULT_SECTIONS\b.*from "\.\.\/util\/results-card-view\.js"/.test(boot) && /pref-cardSection-missions/.test(read("src/_includes/partials/settings/after-a-run.njk")) && /"pref-cardSection-missions": true/.test(read("src/assets/js/util/settings-meta.js")), "Missions is a section of its own after Earned, and Settings can hide it like the rest");
 }
 
-/* Release 392 (the owner, December 10, 2026: "Finish 5 runs" and
+/* Release 391 (the owner, December 10, 2026: "Finish 5 runs" and
    "Finish 1 run" on one day): over two years of days from December 7,
    2026, with no runs, with three, and with a month of practice, no
    mission of a day, a week, a month, a year or a season shows two tasks
@@ -825,7 +825,7 @@ if (built) {
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");
   const mp = readFileSync(join(SITE, "you/missions/index.html"), "utf8");
-  /* Release 392: the page asks for its modules at once, and the swap's
+  /* Release 391: the page asks for its modules at once, and the swap's
      code is not among them; the inline script reads the parts the panel
      keeps. */
   {
@@ -1350,7 +1350,7 @@ if (B && built) {
       }
     }
   }
-  /* L. The load (release 392; the owner, December 10, 2026: "the
+  /* L. The load (release 391; the owner, December 10, 2026: "the
      missions page loads slowly and shifts a lot"), with the processor
      slowed four times, at 390 and 1440 px, signed out and (with
      accounts) signed in. Each width is opened twice in one browser:

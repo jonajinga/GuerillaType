@@ -20,7 +20,7 @@
    Release 270 (M2): the week's operation and its dispatch, and the
    season's mission with its badge and the badges earned.
 
-   Release 392 (the owner, December 10, 2026: "the missions page loads
+   Release 391 (the owner, December 10, 2026: "the missions page loads
    slowly and shifts a lot"): each drawing is kept on this device
    (gt:missions-paint), and the page's inline script puts it in before
    the first paint when it is still today's (src/you-missions.njk).

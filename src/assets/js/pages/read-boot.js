@@ -831,7 +831,7 @@ async function openRhyme(kind, id) {
 /* ── A myth, a recipe or a letter (release 281) ──
    Opened as a song is, by its address: ?myth=<id>, ?recipe=<id> or
    ?correspondence=<id>. Their own pages are the lists, so the way back
-   is the list. A myth is read whole, as it is typed (release 393), with
+   is the list. A myth is read whole, as it is typed (release 392), with
    the myth either side one press away; a recipe shows its ingredients as
    a list, then its method. */
 async function openPd(kind, id) {
@@ -847,7 +847,7 @@ async function openPd(kind, id) {
     return;
   }
   if (!got && kind === "myth") {
-    /* An old part of a myth (release 393, each myth whole): the whole
+    /* An old part of a myth (release 392, each myth whole): the whole
        myth, open at the paragraph the part began with. */
     const w = await import("../engine/myth-moved.js").then((x) => x.wholeAt(id)).catch(() => null);
     if (w) {

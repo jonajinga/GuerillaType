@@ -53,7 +53,7 @@ function load(url) {
 /* A letter or a myth (release 262; puzzles/pd-texts.js): the one the
    address names, else one of every id at random, never the one just
    typed; its record from the one file that holds it. An address that
-   names a part of a myth, as myths were cut until release 393, goes to
+   names a part of a myth, as myths were cut until release 392, goes to
    the whole myth at that part's place (engine/myth-moved.js). */
 async function pdText(kind, pinned, last) {
   const set = PD_TEXTS[kind];
@@ -61,7 +61,7 @@ async function pdText(kind, pinned, last) {
   const ids = (meta && meta.ids) || [];
   if (kind === "myth") {
     const moves = await import("../engine/myth-moved.js");
-    /* An old part's address (release 393, each myth whole): the whole
+    /* An old part's address (release 392, each myth whole): the whole
        myth, from where the part began. */
     if (pinned && !ids.includes(pinned)) {
       const w = await moves.wholeAt(pinned);

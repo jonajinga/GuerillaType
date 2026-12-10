@@ -73,13 +73,13 @@ console.log("\n## A. Every text has its source and its credit");
   chk(s.title === "Bulfinch’s Mythology" && s.by === "Thomas Bulfinch" && GUT.test(s.url) && s.ebook === 4928 && /public domain in the United States/.test(s.rights), "the myths credit Bulfinch, his work, its rights and its address", JSON.stringify(s).slice(0, 200));
   const trad = new Set(M.meta.traditions.map((t) => t.id));
   const noRef = M.items.filter((x) => !(x.title && x.story && trad.has(x.tradition) && /^The Age of (Fable|Chivalry)/.test(x.chapter) && /^Project Gutenberg ebook 4928, line \d+$/.test(x.ref) && x.story === x.title && x.part == null && x.parts == null && !/, part \d+ of \d+$/.test(x.title)));
-  chk(M.items.length > 0 && noRef.length === 0, `each of the ${M.items.length} myths names its telling, its tradition, its chapter in Bulfinch and the line it was cut from, and is one whole myth, never a part (release 393)`, noRef.slice(0, 5).map((x) => x.id).join(", "));
+  chk(M.items.length > 0 && noRef.length === 0, `each of the ${M.items.length} myths names its telling, its tradition, its chapter in Bulfinch and the line it was cut from, and is one whole myth, never a part (release 392)`, noRef.slice(0, 5).map((x) => x.id).join(", "));
   chk(new Set(M.items.map((x) => x.story)).size === M.items.length, "one myth, one entry: no telling is listed twice");
   chk(["greek", "norse", "arthurian"].every((t) => M.items.some((x) => x.tradition === t)) && trad.size === 3, "Greek and Roman, Norse and Arthurian, each with its myths");
 }
 
 console.log("\n## B. Inside their bounds, none empty");
-/* A myth is whole however long (release 393): it has a least, and no most. */
+/* A myth is whole however long (release 392): it has a least, and no most. */
 for (const [name, D, min, max] of [["letter", L, 30, 1000], ["myth", M, 100, Infinity]]) {
   const most = max === Infinity ? "" : ` to ${max}`;
   chk(D.meta.minWords === min && D.meta.maxWords === (max === Infinity ? undefined : max), `the ${name}s' bounds are ${min}${most} words${most ? "" : " and up"}, as the import keeps them`);
@@ -128,9 +128,9 @@ console.log("\n## C. The files");
     "a letter's round names the person it was written to over it, its writer and date under it, and its edition on the card", JSON.stringify(r && r.meta));
 }
 
-console.log("\n## C2. A myth's old parts (release 393)");
+console.log("\n## C2. A myth's old parts (release 392)");
 {
-  /* Until release 393 a long myth was cut into parts. Each old part is
+  /* Until release 392 a long myth was cut into parts. Each old part is
      listed in src/data/myth-moved.json with where it lies in the whole
      myth; the parts of one myth tile it exactly, so no word was lost. */
   const { moved } = read("src/data/myth-moved.json");
@@ -271,7 +271,7 @@ if (B) {
     const x = M.items.reduce((a, b) => (b.words < a.words ? b : a));
     await typeOne("myth", x, "/myths/", "Back to myths", x.title, ["Thomas Bulfinch"]);
   }
-  console.log("\n## G2. A myth's old parts land on the whole myth (release 393)");
+  console.log("\n## G2. A myth's old parts land on the whole myth (release 392)");
   {
     const { moved } = read("src/data/myth-moved.json");
     const [part, e] = Object.entries(moved).find(([, v]) => v[1] > 0);
@@ -289,7 +289,7 @@ if (B) {
     await p.waitForTimeout(500);
     const rd = await p.evaluate(() => ({ q: location.search, h: (document.querySelector("#reader-host h1, .reader h1") || {}).textContent || "" }));
     chk(new URLSearchParams(rd.q).get("myth") === e[0] && new URLSearchParams(rd.q).get("p") === String(e[3]) && rd.h.trim() === whole.title, `in the reader, it opens the whole myth at the part's paragraph (${e[3]})`, JSON.stringify(rd));
-    /* A place saved in a part, before release 393, is that place in the whole. */
+    /* A place saved in a part, before release 392, is that place in the whole. */
     await p.evaluate(([k, len]) => {
       const ps = JSON.parse(localStorage.getItem("tt:profiles"));
       const id = JSON.parse(localStorage.getItem("tt:active-profile") || "null");

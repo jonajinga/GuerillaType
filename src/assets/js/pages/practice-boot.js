@@ -657,7 +657,7 @@ const resultsEl = $("#tt-results");
    carries data-results while the card shows. The rule used to ask
    .practice-page:has(> #tt-results:not([hidden])) itself, and Chrome
    checked it again on every key over every letter of the text: a myth
-   of 33,000 characters spent 40 ms a key on style alone (release 393). */
+   of 33,000 characters spent 40 ms a key on style alone (release 392). */
 if (resultsEl && stage) {
   const mirror = () => stage.toggleAttribute("data-results", !resultsEl.hidden);
   mirror();

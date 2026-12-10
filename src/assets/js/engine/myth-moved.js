@@ -1,8 +1,8 @@
-/* The parts of a myth, moved into the whole myth (release 393; the
+/* The parts of a myth, moved into the whole myth (release 392; the
    owner, December 10, 2026: "I don't want myths broken into parts, one
    myth one entry").
 
-   Until release 393 a long myth was cut into parts, each typed and read
+   Until release 392 a long myth was cut into parts, each typed and read
    as its own entry ("Perseus and Medusa, part 1 of 2", id
    perseus-and-medusa-1). Each myth is whole now. /data/myth-moved.json
    (scripts/make-myth-moved.mjs) lists every old part as

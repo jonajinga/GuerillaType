@@ -52,7 +52,7 @@ export const GUIDE_ALIASES = {
      owner's rename), and its heading says so. */
   "site-totals": "everyones-totals",
   /* December 10, 2026: Strength in Numbers became Everyone's totals
-     (plain names, release 394), and its heading says so. */
+     (plain names, release 393), and its heading says so. */
   "strength-in-numbers": "everyones-totals",
   /* Release 255: Stats merged parts (Recent runs into History, the
      Records timeline into Personal bests, Keys at a glance and the

@@ -35,7 +35,7 @@ function size(buf) { // a WebP's width and height, from its header
 }
 
 /* A record names the parts its picture showed (part_ids) as the myths
-   were cut before release 393; each now names its whole myth
+   were cut before release 392; each now names its whole myth
    (src/data/myth-moved.json). */
 const MOVED = JSON.parse(fs.readFileSync("src/data/myth-moved.json", "utf8")).moved;
 const pictures = [], myths = {};

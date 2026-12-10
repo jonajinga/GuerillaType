@@ -9,7 +9,7 @@
      A. 136 pictures, one for each myth but the one left out
         (Sir Gawain's Marriage, whose rights cannot be confirmed). Every
         picture and thumbnail is a file; every myth id is a real myth,
-        each whole since release 393; each picture serves one myth; each
+        each whole since release 392; each picture serves one myth; each
         has alt text, a credit and the rights in plain words; no review
         note, file or repository is in the data or the words.
    Browser (BASE_URL):
@@ -42,7 +42,7 @@ const read = (f) => JSON.parse(fs.readFileSync(f, "utf8"));
 const D = read("src/data/myth-pictures.json");
 const meta = read("src/data/myths/meta.json");
 const LEFT_OUT = "sir-gawains-marriage";
-/* The tellings that came in whole in release 393 (a paragraph over 600
+/* The tellings that came in whole in release 392 (a paragraph over 600
    words had kept them out of the parts): no picture yet. */
 const NOT_YET = ["diana-and-actaeon", "phaeton", "the-myrmidons", "return-of-ulysses", "the-infernal-regions", "leir", "sir-launcelot", "sir-palamedes", "perceval", "sir-perceval", "morte-darthur"];
 
@@ -55,7 +55,7 @@ console.log("\n## A. The data");
   const bad = Object.keys(D.myths).filter((id) => !ids.has(id));
   chk(!D.parts && bad.length === 0, "every myth id is a real myth, and no picture is listed by part", bad.slice(0, 4).join(" "));
   const unpictured = meta.ids.filter((id) => D.myths[id] == null);
-  chk(unpictured.sort().join() === [LEFT_OUT, ...NOT_YET].sort().join(), "only Sir Gawain's Marriage and the eleven myths new in release 393 have no picture", unpictured.join(" "));
+  chk(unpictured.sort().join() === [LEFT_OUT, ...NOT_YET].sort().join(), "only Sir Gawain's Marriage and the eleven myths new in release 392 have no picture", unpictured.join(" "));
   const shared = D.pictures.filter((p, i) => Object.values(D.myths).filter((v) => v === i).length !== 1);
   chk(shared.length === 0, "each picture serves one myth", shared.map((p) => p.story).slice(0, 4).join(" "));
   const sparse = D.pictures.filter((p) => !p.alt || p.alt.length < 20 || !p.work || !p.source || !/^https:\/\/commons\.wikimedia\.org\//.test(p.source) || !p.rights || !/^painting|print$/.test(p.kind));
@@ -80,7 +80,7 @@ const withPic = meta.ids.filter((id) => D.myths[id] != null);
 const first = D.pictures.findIndex((p) => p.kind === "painting");
 const printI = D.pictures.findIndex((p) => p.kind === "print");
 const mythOf = (i) => Object.entries(D.myths).find(([, v]) => v === i)[0];
-/* An old part's id that lands on myth `id` (release 393), or the id itself. */
+/* An old part's id that lands on myth `id` (release 392), or the id itself. */
 const MOVED = read("src/data/myth-moved.json").moved;
 const oldPartOf = (id) => (Object.entries(MOVED).find(([k, e]) => e[0] === id && k !== id) || [id])[0];
 const creditOf = (p) => `${p.work}, ${[p.artist || "Artist unknown", p.year].filter(Boolean).join(", ")}`;

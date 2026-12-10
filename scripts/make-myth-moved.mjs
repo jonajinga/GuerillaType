@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-/* Writes src/data/myth-moved.json (release 393): where each part of a
+/* Writes src/data/myth-moved.json (release 392): where each part of a
    myth that was cut into parts now lies in the whole myth.
 
-   Until release 393 a myth over 600 words was cut into parts, each its
+   Until release 392 a myth over 600 words was cut into parts, each its
    own entry ("Perseus and Medusa, part 1 of 2", id perseus-and-medusa-1).
    The owner asked for one myth, one entry (December 10, 2026), and
    scripts/import-myths.mjs now writes each myth whole. An old part's
@@ -22,7 +22,7 @@
    scripts/check-letters-myths.mjs checks.
 
    The old parts are read from a copy of src/data/myths as it stood
-   before release 393 (git show <commit>:src/data/myths/<n>.json), so the
+   before release 392 (git show <commit>:src/data/myths/<n>.json), so the
    list never changes again once written:
 
      node scripts/make-myth-moved.mjs <folder of the old files>
@@ -81,7 +81,7 @@ for (const id of old.meta.ids) {
 }
 if (bad.length) { console.error(bad.join("\n")); process.exit(1); }
 fs.writeFileSync("src/data/myth-moved.json", JSON.stringify({
-  note: "Written by scripts/make-myth-moved.mjs (release 393): each old part of a myth, and where it lies in the whole myth: [id, start, length, paragraph].",
+  note: "Written by scripts/make-myth-moved.mjs (release 392): each old part of a myth, and where it lies in the whole myth: [id, start, length, paragraph].",
   moved,
 }) + "\n");
 console.log(`${Object.keys(moved).length} parts of ${stories.size} myths moved into their whole myth`);

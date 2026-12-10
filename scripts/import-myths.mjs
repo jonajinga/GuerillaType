@@ -49,7 +49,7 @@ import { writeShards, shardsCurrent } from "./lib/pd-shards.mjs";
 export const OUT = "src/data/myths";
 export const CACHE = ".cache/myths-src";
 export const MIN_WORDS = 100;
-/* Each old part of a myth and where it lies in the whole (release 393). */
+/* Each old part of a myth and where it lies in the whole (release 392). */
 export const MOVED = "src/data/myth-moved.json";
 export const WHOLE_ON = "2026-12-10";
 export const SOURCE = {

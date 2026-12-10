@@ -207,7 +207,7 @@ export function pdRound(kind, id, r, source) {
       author: letter ? r.writer : "Thomas Bulfinch",
       year: letter ? r.dateText : null,
       source: src.title || "",
-      /* A myth whose text changed under its id (release 393): a typed
+      /* A myth whose text changed under its id (release 392): a typed
          mark records which text was typed (engine/stale-marks.js). */
       ...(r.changed ? { changed: r.changed } : {}),
     },

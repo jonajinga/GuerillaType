@@ -1,6 +1,6 @@
 /* A myth's picture at the top of its reading view (release 293; the
    owner's answer of December 5, 2026): one picture for each myth (whole
-   since release 393), large, with one line of credit under it
+   since release 392), large, with one line of credit under it
    (the work in italics, the artist and the year) and an i button for the
    rights. Pressed, it opens in the picture viewer (util/picture-viewer.js,
    loaded by main.js on the first press), which shows the same line and

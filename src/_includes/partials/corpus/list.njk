@@ -57,7 +57,7 @@
   {#- The myths (release 262), browsed by tradition as the parables are by length. -#}
   {%- set tradOpts = [] %}{% for t in myths.traditions %}{% set tradOpts = (tradOpts.push([t.id, t.name]), tradOpts) %}{% endfor %}
   {%- set filters = (filters.push({ key: "tradition", label: "Tradition", all: "Every tradition", options: tradOpts }), filters) %}
-  {#- Each myth is whole since release 393, from 100 words to a few thousand. -#}
+  {#- Each myth is whole since release 392, from 100 words to a few thousand. -#}
   {%- set filters = (filters.push({ key: "length", label: "Length", all: "Any length", options: [["short", "Under 600 words"], ["medium", "600 to 1,499 words"], ["long", "1,500 words or more"]] }), filters) %}
 {%- endif %}
 {%- if lib.kind == "proverb" or lib.kind == "riddle" or lib.kind == "correspondence" or lib.kind == "myth" or lib.kind == "recipe" %}

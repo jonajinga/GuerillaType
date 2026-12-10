@@ -192,7 +192,7 @@ html[data-age13="no"] .signin-under{display:flex}
 /* Before the first drawing, when this device keeps none from today
    (src/you-missions.njk): the three parts hold their place unseen, and
    the page is a window tall, so nothing below them moves when they
-   arrive (release 392). */
+   arrive (release 391). */
 .missions-page[data-missions-pending]{min-height:100vh}
 .missions-page[data-missions-pending] > :is(.missions-today,.missions-campaign,.missions-rest){visibility:hidden}
 .missions-won[hidden]{display:none}

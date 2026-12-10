@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 399: The gorilla has the logo's face (2026-12-10)
+## Release 394: The gorilla has the logo's face (2026-12-10)
 
 The owner, December 10, 2026: "I like the new gorilla but it's face doesn't look anything like the site logos face." The release number is a placeholder; the coordinating session renumbers it at ship.
 
@@ -27,7 +27,7 @@ The owner, December 10, 2026: "I like the new gorilla but it's face doesn't look
 - A form may now name the form it lies on (`over`), and is always drawn after it: the face on the head.
 - The pictures: 197 KB for all twenty before the pack, where they were 180 KB; the largest is 11.9 KB against a limit of 24 KB. `art/avatars/iso-check.mjs` passes unchanged, 156 of 156.
 
-## Release 394: Plain names (2026-12-10)
+## Release 393: Plain names (2026-12-10)
 
 The owner, December 10, 2026: "go ahead and change things like Dead Drop and The Assembly to plain language terms so people actually know what they're for and use them." The coordinating session's decisions on the inventory: rename eight names that hid their purpose, keep the Pay book, the Service book and Service (the owner, December 10, 2026), keep the names of the game world (Supply Depot, Your cache, Trading Post, Your quarters, Camps, Guerilla Central, Workbench) where the page already says plainly what it is, and keep codename.
 
@@ -37,7 +37,7 @@ The owner, December 10, 2026: "go ahead and change things like Dead Drop and The
 - The Supply Depot's information window opens with one plain line: the site's shop, paid for in GuerillaCoin.
 - Left as they were, by the owner's word: the Pay book, the Service book and the Service board. Also code identifiers and comments; old What's new entries, which are a record.
 
-## Release 393: Each myth whole (2026-12-10)
+## Release 392: Each myth whole (2026-12-10)
 
 The owner, December 10, 2026: "I don't want myths broken into parts, one myth one entry."
 
@@ -49,7 +49,7 @@ The owner, December 10, 2026: "I don't want myths broken into parts, one myth on
 - Words: the myths' i box, the guide and the credits page no longer speak of parts; the list's length filter is under 600, 600 to 1,499, and 1,500 words or more.
 - Speed: the rule that hides the text while the results card shows (test-bar.css) asked `.practice-page:has(> #tt-results:not([hidden]))`, and Chrome checked it again on every key over every letter of the text. The stage now carries `data-results`, mirrored from the card by practice-boot.js. Per key on a myth of 33,000 characters, style work fell from about 45 ms to 3 ms; a myth of 2,500 characters went from 13 ms to 3 ms in all.
 
-## Release 392: Missions open faster (2026-12-10)
+## Release 391: Missions open faster (2026-12-10)
 
 The owner, December 10, 2026: "the missions page loads slowly and shifts a lot." Measured with the processor slowed four times, at 390 and 1440 px, in both builds, signed in and out: the page shifted by 0.25 at 390 px and 0.06 at 1440 px as the missions arrived and pushed the campaign and the lists down, the content was final 0.7 to 1.2 s after the start, and its script was a chain of 50 modules eight imports deep.
 
