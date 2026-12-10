@@ -230,3 +230,9 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 382 is live (fcac5a505): the You line as marks; the menu card's picture opens Everything in You.
 - 383 (session_019d7yQyjhT629KLjn8dQAX1): the cursor at index 0, the home page that loads twice, and Ask the guide on the typing page on a phone when it fits beside the test bar (measured, html[data-guide-room]). Quarters' Depot is 384; the menu work starts at 385.
 - The menu session's Compete and menus board is reviewed and with the owner: Compete in Play's place (Play kept without accounts), quick choices, References, ranked and leaderboards pages redrawn, seven questions. My notes: confirm seasons exist before offering "This season"; signed-out ranked choices start the test unranked; 44 px quick choices that wrap at 320; retire the eleven start labels with their gates.
+
+### 12:50 UTC, December 10
+
+- 383 is live (c87e5afae): a whole cursor at the first letter (.tt-text clips only top and bottom); a page in view is never reloaded by a new worker (pwa.js waits until hidden); Ask the guide on a phone's typing page when the bar fits (html[data-guide-room]). The upgrade gate could not run: neither this container nor the cloud sessions reach the live site.
+- 384, the Supply Depot's hall, pushed by the Quarters session (5a4ad2cb0), deploying.
+- Next: the menu work at 385, once the owner answers the Compete board's questions.
