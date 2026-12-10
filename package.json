@@ -273,6 +273,7 @@
     "screen-reader": "node scripts/check-screen-reader.mjs",
     "results-card": "node scripts/check-results-card.mjs",
     "ribbons": "node scripts/check-ribbons.mjs",
+    "equal-height": "node scripts/check-equal-height.mjs",
     "results-settings": "node scripts/check-results-settings.mjs",
     "no-email": "node scripts/check-no-email.mjs",
     "results-guard": "node scripts/check-results-guard.mjs",

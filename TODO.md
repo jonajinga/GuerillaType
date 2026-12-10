@@ -85,6 +85,8 @@ The owner, November 29, 2026, with a screenshot of the test showing "Click or pr
 
 The owner said yes on November 29, 2026: Settings, the menus, Lessons, Word lists, the Depot, Missions and Quarters introductions, and Your picture, one release each, with cards of a row the same height everywhere and the i box the only place for a page's explanation ([plans/quiet.md](plans/quiet.md), "The quiet pass"). After the lede release.
 
+Cards of a row the same height: check-equal-height (December 10, 2026) holds the library's shelves, Games, Achievements and the boards, beside the Depot's (208), the quarters grid's (230) and the ranked cards' (235) own checks. The site already met the rule.
+
 ## Next: Quarters, world class (29 November 2026)
 
 The owner: Quarters must be a mainstay that brings people back, front and center, entered through its door, with a living night sky ([plans/quarters.md](plans/quarters.md), "World class"; replaces Q3 to Q5). QW1 to QW5 right after the releases in progress, the Word chain fix and the ranks page, ahead of the dictionary page and the quiet pass.
