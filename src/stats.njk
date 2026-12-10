@@ -1,5 +1,6 @@
 ---
 layout: layouts/base.njk
+preloadModules: stats
 title: "Stats"
 description: "Your progress: your speed over time, a calendar of the days you practiced, the keys that slow you down, and your achievements."
 ---
@@ -83,8 +84,13 @@ description: "Your progress: your speed over time, a calendar of the days you pr
 {#- Before anything of Stats is drawn: somebody with no runs gets the one
     line and the one button. It runs ahead of the markup, so a browser
     that paints part of the page early never paints the summary first
-    (the page moved as it loaded, check-alignment). -#}
-<script>(function(){try{var main=document.getElementById("main")||document.body;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null;for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];if(!(p&&p.lifetime&&p.lifetime.sessions>0))main.classList.add("stats-empty-mode");}catch(e){}})();</script>
+    (the page moved as it loaded, check-alignment). Somebody with runs
+    gets html[data-stats-drawing] until pages/stats-boot.js has drawn the
+    report shown (release 395): its heading shows at once, and what its
+    figures and charts fill in appears in place, without first showing
+    zeros that then move the page; five seconds at most, should the
+    script never come. -#}
+<script>(function(){try{var main=document.getElementById("main")||document.body;var ps=JSON.parse(localStorage.getItem("tt:profiles")||"[]"),id=JSON.parse(localStorage.getItem("tt:active-profile")||"null"),p=null;for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].id===id){p=ps[i];break;}}p=p||ps[0];if(!(p&&p.lifetime&&p.lifetime.sessions>0))main.classList.add("stats-empty-mode");else{var r=document.documentElement;r.setAttribute("data-stats-drawing","");setTimeout(function(){r.removeAttribute("data-stats-drawing")},5000);}}catch(e){}})();</script>
 <div class="stats-app" id="stats-main" data-stats data-view="summary">
 
 {# Print-only cover page. Hidden in normal layout via .print-only;

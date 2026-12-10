@@ -175,7 +175,7 @@ const WAYS = {
     return "settings";
   },
   async altS(p) { await p.keyboard.press("Alt+s"); return "stats"; },
-  /* A phone in portrait (release 395): the bar's You tab opens the menu. */
+  /* A phone in portrait (release 398): the bar's You tab opens the menu. */
   async phoneMenuSettings(p) { await openSettingsWindow(p, "#you-tab"); await p.click("#pm-settings [data-pm-all]"); return "settings"; },
 };
 async function openSettingsWindow(p, opener = "#section-button-you") {

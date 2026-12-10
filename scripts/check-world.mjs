@@ -638,7 +638,7 @@ try {
     const m = await page.evaluate(() => {
       const box = (el) => { const r = el.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, r: r.right, b: r.bottom }; };
       const stage = document.querySelector(".qscene__stage"), view = document.querySelector("[data-quarters-room]"), root = document.documentElement;
-      const six = { Leave: "[data-quarters-leave]", coins: "[data-quarters-coins]", step: "[data-quarters-step]", "Step outside": "[data-quarters-out]", More: "#quarters-more", room: ".qworld" };
+      const six = { Leave: "[data-quarters-leave]", "Step outside": "[data-quarters-out]", More: "#quarters-more", room: ".qworld" };
       const out = {};
       for (const [k, sel] of Object.entries(six)) { const el = document.querySelector(sel); const b = el && !el.hidden && el.offsetParent !== null ? box(el) : null; out[k] = !!b && b.w > 0 && b.h > 0 && b.x >= -0.5 && b.y >= -0.5 && b.r <= innerWidth + 0.5 && b.b <= innerHeight + 0.5; }
       return { vw: innerWidth, vh: innerHeight, stage: box(stage), view: box(view), sx: window.scrollX, sy: window.scrollY, ow: root.scrollWidth, oh: root.scrollHeight, bodyOw: document.body.scrollWidth, bodyOh: document.body.scrollHeight, six: out, headers: document.querySelectorAll("header, footer, .site-header, .tab-bar, nav.breadcrumbs").length };
@@ -646,7 +646,7 @@ try {
     const fills = (b) => Math.abs(b.x) <= 0.5 && Math.abs(b.y) <= 0.5 && Math.abs(b.w - m.vw) <= 0.5 && Math.abs(b.h - m.vh) <= 0.5;
     chk(fills(m.stage) && fills(m.view), `${w} by ${h}: the stage and the room's view fill the viewport to the pixel`, JSON.stringify([m.stage, m.view]));
     chk(m.sx === 0 && m.sy === 0 && m.ow <= m.vw && m.oh <= m.vh && m.bodyOw <= m.vw && m.bodyOh <= m.vh, `${w} by ${h}: the page does not scroll`, JSON.stringify([m.sx, m.sy, m.ow, m.oh, m.bodyOw, m.bodyOh]));
-    chk(Object.values(m.six).every(Boolean), `${w} by ${h}: Leave, the coins, the step, Step outside, More and the room are inside the viewport`, JSON.stringify(m.six));
+    chk(Object.values(m.six).every(Boolean), `${w} by ${h}: Leave, Step outside, More and the room are inside the viewport`, JSON.stringify(m.six));
     chk(m.headers === 0, `${w} by ${h}: no header, tab bar, breadcrumbs or footer`, m.headers);
     await page.click("#quarters-more");
     await page.waitForTimeout(600);
@@ -684,6 +684,17 @@ try {
     const mem = await page.evaluate(() => ({ bytes: document.querySelector(".qworld").worldBytes(), backing: document.querySelector(".qworld").worldBacking() }));
     chk(mem.bytes > 0 && mem.bytes <= MAX_BYTES && mem.backing <= BACKING, `${vw}x${vh}: the green holds at most 96 MB of pixels, its canvas at most ${BACKING} backing pixels`, `${(mem.bytes / MB).toFixed(1)} MB, ${mem.backing} backing pixels`);
     WIN.push({ vw, vh, dsf, first, med, p95, bytes: mem.bytes, backing: mem.backing, green: true });
+    /* the quiet bar (release 396): no name, coins or caption over the green; Leave, Places and More are icons alone, 44 px,
+       each named, with a tooltip of its name; the place's name stays in the page's heading and title */
+    {
+      const q = await page.evaluate(() => {
+        const bad = ["[data-town] .qbar__info", "[data-town-caption]", "[data-town-balance]"].filter((x) => document.querySelector(x));
+        const icons = ["[data-town-leave]", "#town-places-btn", "#town-more"].map((x) => { const b = document.querySelector(x), r = b.getBoundingClientRect(), n = b.getAttribute("aria-label"); return !!b.querySelector("svg") && !b.textContent.trim() && n && b.dataset.tip === n && r.width >= 44 && r.height >= 44 ? "" : `${x}: "${b.textContent.trim()}" ${n} ${Math.round(r.width)}x${Math.round(r.height)}`; }).filter(Boolean);
+        const h1 = document.getElementById("town-title");
+        return { bad, icons, named: !!h1 && h1.textContent.trim() === "The green" && h1.classList.contains("visually-hidden") };
+      });
+      chk(!q.bad.length && !q.icons.length && q.named, `${vw}x${vh}: the green shows no name, coins or caption; Leave, Places and More are named icons alone, 44 px; the heading names the place`, JSON.stringify(q));
+    }
     if (vw > 1000) {
       /* a door: Places, then the Supply Depot, enters its hall on the same page (history.pushState, phase 4); the browser's Back
          returns to the green at that door, and a reload of the green opens there too */

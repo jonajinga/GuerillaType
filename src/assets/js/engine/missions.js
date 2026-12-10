@@ -561,7 +561,10 @@ const SHORT_MODE = {
   wikipedia: ["Wikipedia part", "Wikipedia parts"], numbers: ["number set", "number sets"],
   numpad: ["number pad run", "number pad runs"], rhyme: ["rhyme", "rhymes"], twister: ["tongue twister", "tongue twisters"], fact: ["fact", "facts"],
 };
-const fig = (n) => Math.floor(n).toLocaleString("en-US");
+/* One formatter for every figure: the same text as toLocaleString("en-US"),
+   without building a formatter for each number (release 395). */
+const NUM = new Intl.NumberFormat("en-US");
+const fig = (n) => NUM.format(Math.floor(n));
 export function taskText(task) {
   const n = task.n;
   switch (task.t) {
@@ -753,7 +756,7 @@ function dayPeriod(day) {
 export function dailyDone(idx, day) {
   const k = `d:${day}`;
   if (idx.cache.has(k)) return idx.cache.get(k);
-  const done = progressOf(missionOf(dayPeriod(day), false, idx), idx).done;
+  const done = doneOf(missionOf(dayPeriod(day), false, idx), idx);
   idx.cache.set(k, done);
   return done;
 }
@@ -951,6 +954,20 @@ export function progressOf(mission, idx, now = null) {
   const met = tasks.filter((t) => t.met).length;
   const banked = !!(idx.banked && idx.banked.has(mission.id));
   return { ...mission, tasks, done: mission.all ? met === tasks.length || banked : met > 0 || banked };
+}
+
+/* Whether a mission is done, exactly as progressOf's `done`, without the
+   words for each task: the coin ledger asks it of every day, week, month
+   and year a profile holds, and writing the words took most of that
+   time (release 395). A banked mission is done without counting. */
+export function doneOf(mission, idx, now = null) {
+  if (idx.banked && idx.banked.has(mission.id)) return true;
+  const at = now || dayOf(mission.to);
+  const metOf = (task) => Math.floor(countTask(task, mission, idx, at).count) >= task.n;
+  const met = mission.tasks.map(metOf);
+  for (const task of mission.also || []) if (!met[task.at] && metOf(task)) met[task.at] = true;
+  const n = met.filter(Boolean).length;
+  return mission.all ? n === met.length : n > 0;
 }
 
 /* Everything the Missions page shows, as of `now`: the four missions,

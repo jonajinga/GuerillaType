@@ -117,6 +117,7 @@
    without them, so no page, menu or count can mention them. */
 
 import site from "./site.js";
+import support from "./support.js";
 import lessons from "./lessons.js";
 import { courseOrder } from "../assets/js/engine/course.js";
 import games from "./games.js";
@@ -828,6 +829,7 @@ const footer = [
   { label: "Guide", href: "/guide/", menuOnly: true, keywords: "field manual guide help how to use everything you need to know about faq questions answered" },
   { label: "What's new", href: "/changelog/", keywords: "the wire what's new whats new changelog changes updates recent release notes news feed rss" },
   { label: "Contact", href: "/contact/", keywords: "dead drop contact email feedback bug feature hello report support" },
+  ...(support.on ? [{ label: "Support", href: "/support/", icon: "heart", pictureMenu: true, keywords: "support give gift help the site" }] : []),
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   /* Site totals (release 19), in the footer since 22 November 2026 (the
      owner): what everyone typed together, with accounts only. */

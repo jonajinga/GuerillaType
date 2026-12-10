@@ -11,7 +11,7 @@
         22 November 2026: You's links went into the phone menu, and Play
         and Compete are two tabs); each is a plain link to its section's
         page, at least 56 by 56, and the tabs share the width. Since
-        release 395 (the owner, December 10, 2026) there is a fifth tab,
+        release 398 (the owner, December 10, 2026) there is a fifth tab,
         You, a button that opens the menu, and the bar is a capsule inset
         from the window's sides, so the tabs share the bar's inner width.
         It is never
@@ -20,7 +20,7 @@
         (320x256). With the bar showing, the header's tools are Search, a
         44 px button named Search, and with accounts Ask the guide, and
         your picture is the bar's last tab, a button named You that opens
-        your menu (release 395; before it, your picture was the header's
+        your menu (release 398; before it, your picture was the header's
         one tool from release 200). Without the bar under 768 px the
         header's tools are Ask the guide (with accounts) and your picture
         (the owner's design of November 28, 2026); Menu, the Settings gear
@@ -33,7 +33,7 @@
         mark none, and nor does an old group page's address (release 125:
         it redirects to its section's page). Pages of yours (Stats,
         Settings, Highlights, and with accounts Teams and Camps) mark the
-        You tab (release 395). The games mark Play since
+        You tab (release 398). The games mark Play since
         release 119 (Learn's from 1 November until then). With accounts
         on, the leaderboards, a ranked run, the weekly hour and your
         rival mark Compete, groups and teams Learn (release 125), and the
@@ -149,21 +149,21 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
      Games itself, which is Play's page since release 375
      (plans/menu-overhaul.md, section 10). */
   const HREFS = NAMES.split(",").map((n) => (n === "Play" ? "/games/" : `/menu/${n.toLowerCase()}/`)).join();
-  /* Release 395: five tabs, the four sections and You last. */
-  chk(tabs.map((t) => t.label).join() === NAMES + ",You", `${w}x${h}: five tabs with their names (${ACCOUNTS ? "Compete where Play stood" : "Play among them"}), and You last (release 395)`, tabs.map((t) => t.label).join(", "));
-  /* The bar is a capsule inset from the window (release 395): the tabs
+  /* Release 398: five tabs, the four sections and You last. */
+  chk(tabs.map((t) => t.label).join() === NAMES + ",You", `${w}x${h}: five tabs with their names (${ACCOUNTS ? "Compete where Play stood" : "Play among them"}), and You last (release 398)`, tabs.map((t) => t.label).join(", "));
+  /* The bar is a capsule inset from the window (release 398): the tabs
      share its inner width, not the window's. Measured, not assumed. */
   const inner = await p.evaluate(() => { const b = document.getElementById("tab-bar"), cs = getComputedStyle(b), r = b.getBoundingClientRect(); return { w: r.width - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - parseFloat(cs.borderLeftWidth) - parseFloat(cs.borderRightWidth), left: Math.round(r.left), right: Math.round(innerWidth - r.right), tabs: b.dataset.tabs }; });
-  chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= inner.w - tabs.length && tabs.reduce((a, t) => a + t.w, 0) <= inner.w + 1 && inner.tabs === "5", `${w}x${h}: every tab is at least 56 by 56, and they share the bar's inner width (release 395)`, tabs.map((t) => `${t.w}x${t.h}`).join(" ") + " " + JSON.stringify(inner));
+  chk(tabs.every((t) => t.w >= 56 && t.h >= 56) && Math.max(...tabs.map((t) => t.w)) - Math.min(...tabs.map((t) => t.w)) <= 1 && tabs.reduce((a, t) => a + t.w, 0) >= inner.w - tabs.length && tabs.reduce((a, t) => a + t.w, 0) <= inner.w + 1 && inner.tabs === "5", `${w}x${h}: every tab is at least 56 by 56, and they share the bar's inner width (release 398)`, tabs.map((t) => `${t.w}x${t.h}`).join(" ") + " " + JSON.stringify(inner));
   /* Measured in bold, as the current tab's label is drawn. */
   const clipped = await p.$$eval("#tab-bar .tab-bar__label", (els) => els.map((l) => { l.style.fontWeight = "600"; return l; }).filter((l) => l.scrollWidth > l.clientWidth + 1 || l.getClientRects().length > 1 || l.offsetHeight > 20).map((l) => l.textContent.trim()));
   chk(clipped.length === 0, `${w}x${h}: every label fits on one line, in bold too`, clipped.join(", "));
   await p.$$eval("#tab-bar .tab-bar__label", (els) => els.forEach((l) => { l.style.fontWeight = ""; }));
   const youTab = await p.evaluate(() => { const t = document.getElementById("you-tab"); return t && { tag: t.tagName, last: t === document.querySelector("#tab-bar .tab-bar__tab:last-child"), popup: t.getAttribute("aria-haspopup"), controls: t.getAttribute("aria-controls"), exp: t.getAttribute("aria-expanded"), data: t.dataset.tab, name: t.querySelector(".tab-bar__label").textContent.trim() }; });
-  chk(tabs.slice(0, 4).every((t) => t.tag === "A") && tabs.slice(0, 4).map((t) => t.href).join() === HREFS && !!youTab && youTab.tag === "BUTTON" && youTab.last && youTab.popup === "dialog" && youTab.controls === "picture-menu" && youTab.exp === "false" && youTab.data === "you" && youTab.name === "You", `${w}x${h}: the first four tabs are plain links to their sections' pages, and the fifth is the You button (release 395)`, tabs.map((t) => `${t.tag} ${t.href}`).join(", ") + " " + JSON.stringify(youTab));
+  chk(tabs.slice(0, 4).every((t) => t.tag === "A") && tabs.slice(0, 4).map((t) => t.href).join() === HREFS && !!youTab && youTab.tag === "BUTTON" && youTab.last && youTab.popup === "dialog" && youTab.controls === "picture-menu" && youTab.exp === "false" && youTab.data === "you" && youTab.name === "You", `${w}x${h}: the first four tabs are plain links to their sections' pages, and the fifth is the You button (release 398)`, tabs.map((t) => `${t.tag} ${t.href}`).join(", ") + " " + JSON.stringify(youTab));
   const landmark = await p.evaluate(() => { const b = document.getElementById("tab-bar"); return b.tagName === "NAV" && b.getAttribute("aria-label") === "Primary"; });
   chk(landmark, `${w}x${h}: it is the Primary navigation landmark`);
-  /* Release 395 (the owner, December 10, 2026): with the bar showing, the
+  /* Release 398 (the owner, December 10, 2026): with the bar showing, the
      header's tools are Search, a 44 px icon button named Search, and with
      accounts Ask the guide; your picture is not shown there (it is in
      the page, hidden) and is the bar's last tab, You. Menu, the gear and
@@ -174,11 +174,11 @@ for (const [w, h] of [[390, 844], [360, 740]]) {
     const tools = [...b.closest(".site-header__tools").children].filter((c) => c.getClientRects().length > 0);
     const s = document.getElementById("header-search");
     const sr = s.getBoundingClientRect();
-    /* With accounts, Ask the guide stands after Search (release 395). */
+    /* With accounts, Ask the guide stands after Search (release 398). */
     return { w: Math.round(sr.width), h: Math.round(sr.height), only: tools.map((c) => c.id).join() === (ACCOUNTS ? "header-search,header-guide" : "header-search"), name: s.getAttribute("aria-label"), tag: s.tagName, picShown: b.getClientRects().length > 0, picInPage: !!b,
       gone: ["header-menu", "header-you", "header-settings", "header-signin"].filter((id) => { const e = document.getElementById(id); return e && e.closest(".site-header"); }), wide: document.documentElement.scrollWidth > window.innerWidth };
   }, ACCOUNTS);
-  chk(pic.w >= 44 && pic.h >= 44 && pic.only && pic.name === "Search" && pic.tag === "BUTTON" && !pic.picShown && pic.picInPage && pic.gone.length === 0 && !pic.wide, `${w}x${h}: the header's tools are Search, a 44 px button named Search${ACCOUNTS ? ", and Ask the guide" : ""}, your picture is not shown there (it is the You tab), and the page does not scroll sideways (release 395)`, JSON.stringify(pic));
+  chk(pic.w >= 44 && pic.h >= 44 && pic.only && pic.name === "Search" && pic.tag === "BUTTON" && !pic.picShown && pic.picInPage && pic.gone.length === 0 && !pic.wide, `${w}x${h}: the header's tools are Search, a 44 px button named Search${ACCOUNTS ? ", and Ask the guide" : ""}, your picture is not shown there (it is the You tab), and the page does not scroll sideways (release 398)`, JSON.stringify(pic));
   await ctx.close();
 }
 for (const [w, h, touch] of [[768, 1024, true], [1024, 768, false], [1440, 900, false], [844, 390, true], [740, 360, true], [667, 375, true], [568, 320, true], [320, 256, true]]) {
@@ -244,7 +244,7 @@ console.log("\nB. the current tab");
     ["/stats/", "you", "true"], ["/settings/", "you", "true"], ["/highlights/", "you", "true"],
     ["/guide/", null, null], ["/privacy/", null, null],
   ];
-  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "you", "true"], ["/camps/", "you", "true"] /* You's since 22 November 2026, and since release 395 they mark the You tab */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
+  if (ACCOUNTS) SAMPLE.push(["/menu/compete/", "compete", "page"], ["/leaderboards/", "compete", "true"], ["/ranked/", "compete", "true"], ["/practice/?ranked=daily", "compete", "true"], ["/totals/", "library", "true"], ["/weekly-hour/", "compete", "true"], ["/teams/", "you", "true"], ["/camps/", "you", "true"] /* You's since 22 November 2026, and since release 398 they mark the You tab */, ["/you/rival/", "compete", "true"], ["/d/", "compete", "true"]);
   const ctx = await phoneCtx();
   const p = await ctx.newPage(); watch(p, "B");
   const wrong = [];
@@ -260,11 +260,11 @@ console.log("\nB. the current tab");
   const cur = await p.evaluate(() => {
     const t = document.querySelector('#tab-bar [data-tab="learn"]');
     const o = document.querySelector('#tab-bar [data-tab="library"]');
-    /* Release 395: the current tab's tint is around the whole tab (a capsule), no longer on its icon. */
+    /* Release 398: the current tab's tint is around the whole tab (a capsule), no longer on its icon. */
     const pill = (el) => getComputedStyle(el).backgroundColor;
     return { weight: getComputedStyle(t.querySelector(".tab-bar__label")).fontWeight, otherWeight: getComputedStyle(o.querySelector(".tab-bar__label")).fontWeight, pill: pill(t), otherPill: pill(o) };
   });
-  chk(Number(cur.weight) > Number(cur.otherWeight) && cur.pill !== cur.otherPill, "the current tab differs in weight and by a tint around the tab, not by color alone (release 395)", JSON.stringify(cur));
+  chk(Number(cur.weight) > Number(cur.otherWeight) && cur.pill !== cur.otherPill, "the current tab differs in weight and by a tint around the tab, not by color alone (release 398)", JSON.stringify(cur));
   await ctx.close();
 }
 
@@ -298,10 +298,10 @@ console.log("\nC. when it steps aside");
   await p.keyboard.type("the", { delay: 50 });
   const running = await p.evaluate(() => document.body.hasAttribute("data-running") && document.getElementById("tt-stage").dataset.state === "running");
   chk(running, "the first key marks a run in progress on <body>");
-  /* Release 395: during a run the bar is gone, so your picture is back in
+  /* Release 398: during a run the bar is gone, so your picture is back in
      the header and Search is not shown there. */
   const runHeader = await p.evaluate(() => { const shown = (id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }; return { pic: shown("section-button-you"), search: shown("header-search") }; });
-  chk(runHeader.pic && !runHeader.search, "during a run your picture is back in the header and Search is not shown (release 395)", JSON.stringify(runHeader));
+  chk(runHeader.pic && !runHeader.search, "during a run your picture is back in the header and Search is not shown (release 398)", JSON.stringify(runHeader));
   await p.evaluate(() => document.getElementById("tt-input").blur());
   await until(p, () => !/focus/.test(document.getElementById("tab-bar").dataset.hide || ""));
   st = await barState(p);
@@ -351,11 +351,11 @@ console.log("\nC. when it steps aside");
   await p.evaluate(() => document.body.classList.remove("has-vkbd"));
   await barIs(p, true);
 
-  /* Release 395: the You tab opens the menu on a phone with the bar. */
+  /* Release 398: the You tab opens the menu on a phone with the bar. */
   await p.click("#you-tab");
   await barIs(p, false, "dialog");
   st = await barState(p);
-  chk(!st.shown && /dialog/.test(st.hide), "the You tab opened your picture's menu: the bar is under it (release 395)", JSON.stringify(st));
+  chk(!st.shown && /dialog/.test(st.hide), "the You tab opened your picture's menu: the bar is under it (release 398)", JSON.stringify(st));
   await p.keyboard.press("Escape");
   await barIs(p, true);
   await p.evaluate(() => window.openSearch());
@@ -413,12 +413,12 @@ console.log("\nD. living with it");
     const res = await fetch([...document.styleSheets].map((s) => s.href).find((h) => h && h.includes("global.css")));
     const css = await res.text();
     const rules = css.match(/\.tab-bar\{[^}]*\}/g) || [];
-    /* Release 395: the bar floats above the inset (its bottom offset
+    /* Release 398: the bar floats above the inset (its bottom offset
        carries env(safe-area-inset-bottom)) and the page still pads by it
        plus the bar's clearance. */
     return rules.some((r) => /bottom:[^;}]*env\(safe-area-inset-bottom\)/.test(r)) && /padding-bottom:calc\(var\(--bar-clear\) \+ env\(safe-area-inset-bottom\)\)/.test(css);
   });
-  chk(inset, "its CSS lifts the bar and pads the page by env(safe-area-inset-bottom) (release 395: the bar floats)");
+  chk(inset, "its CSS lifts the bar and pads the page by env(safe-area-inset-bottom) (release 398: the bar floats)");
 
   /* The inbox is gone (the owner's decision of 8 November 2026): no
      dot on Menu or on You, their plain names, and no line about
@@ -470,18 +470,18 @@ console.log("\nE. pressing a tab");
   const y = await p.evaluate(() => window.scrollY);
   chk(y0 > 20 && p.url() === before && y < 5, "on its own page it scrolls to the top instead", `${p.url()} y=${y0} -> ${y}`);
   await p.setViewportSize({ width: 390, height: 844 });
-  /* Release 395: on a phone with the bar, the You tab is the button. */
+  /* Release 398: on a phone with the bar, the You tab is the button. */
   await p.tap("#you-tab");
   await until(p, () => document.getElementById("picture-menu").open && document.getElementById("you-tab").getAttribute("aria-expanded") === "true");
   const open = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, expanded: document.getElementById("you-tab").getAttribute("aria-expanded") }));
-  chk(open.open && open.expanded === "true", "the You tab opens your picture's menu and says it is expanded while it is open (release 395)", JSON.stringify(open));
+  chk(open.open && open.expanded === "true", "the You tab opens your picture's menu and says it is expanded while it is open (release 398)", JSON.stringify(open));
   await p.tap("[data-pm-close]");
   /* The dialog hands focus back as it closes (a frame or two late, as the
      bar is hidden while any dialog is open), and its close event (which
      says it is collapsed) follows a moment later: wait for both. */
   await until(p, () => !document.getElementById("picture-menu").open && document.activeElement.id === "you-tab" && document.getElementById("you-tab").getAttribute("aria-expanded") === "false");
   const closed = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, expanded: document.getElementById("you-tab").getAttribute("aria-expanded"), focus: document.activeElement.id }));
-  chk(!closed.open && closed.expanded === "false" && closed.focus === "you-tab", "Close shuts it and focus is back on the You tab (release 395)", JSON.stringify(closed));
+  chk(!closed.open && closed.expanded === "false" && closed.focus === "you-tab", "Close shuts it and focus is back on the You tab (release 398)", JSON.stringify(closed));
   await ctx.close();
 }
 
@@ -587,10 +587,10 @@ console.log("\nH. no tab opens a sheet");
   await p.waitForTimeout(300);
   const none = await p.evaluate(() => ({
     sheets: document.querySelectorAll("dialog[data-tab-sheet], #learn-sheet, #library-sheet, #compete-sheet").length,
-    /* Release 395: the one button in the bar is You, which opens the menu. */
+    /* Release 398: the one button in the bar is You, which opens the menu. */
     buttons: document.querySelectorAll("#tab-bar button:not(#you-tab), #tab-bar [aria-expanded]:not(#you-tab), #tab-bar [data-sheet-open]").length,
   }));
-  chk(none.sheets === 0 && none.buttons === 0, "the page holds no sheet for a tab, and the bar no button but You (release 395)", JSON.stringify(none));
+  chk(none.sheets === 0 && none.buttons === 0, "the page holds no sheet for a tab, and the bar no button but You (release 398)", JSON.stringify(none));
   const len0 = await p.evaluate(() => history.length);
   await Promise.all([p.waitForURL(/\/menu\/library\/$/, { timeout: 8000 }).catch(() => {}), p.tap('#tab-bar [data-tab="library"]')]);
   await p.waitForLoadState("load");
@@ -666,7 +666,7 @@ console.log("\nI. your picture's menu on a phone");
   await p.waitForSelector("#picture-menu[open]", { timeout: 4000 }).catch(() => {});
   await p.waitForTimeout(300);
   const m = await read(p);
-  chk(m.open && m.modal && m.name === "You" && m.focus === "picture-menu" && m.dialogs === 1, "the You tab opens one modal dialog named You, with focus on the dialog (release 395)", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
+  chk(m.open && m.modal && m.name === "You" && m.focus === "picture-menu" && m.dialogs === 1, "the You tab opens one modal dialog named You, with focus on the dialog (release 398)", JSON.stringify({ open: m.open, modal: m.modal, name: m.name, focus: m.focus, dialogs: m.dialogs }));
   const asData = (t) => String(t).replace(/’/g, "'");
   chk(JSON.stringify(m.rows.map((r) => [asData(r.label), r.href])) === JSON.stringify(wantRows), `it holds what has arrived and You's ${pm.blocks.map((b) => b.label).join(", ")}, and no row that needs an account`, JSON.stringify(m.rows.map((r) => r.label)));
   chk(!m.rows.some((r) => r.section), "with the bar showing it does not list the sections", JSON.stringify(m.rows.filter((r) => r.section).map((r) => r.label)));
@@ -702,24 +702,24 @@ console.log("\nI. your picture's menu on a phone");
   await p.tap("#pm-settings [data-pm-window-close]");
   await p.waitForTimeout(200);
 
-  /* Release 395: with the bar showing, the header has Search, so the menu
+  /* Release 398: with the bar showing, the header has Search, so the menu
      does not show its own search field. */
   const noField = await p.evaluate(() => { const f = document.getElementById("pm-search"); return !!f && f.getClientRects().length > 0; });
-  chk(!noField, "with the bar showing, the menu's own search field is not shown (the header has Search; release 395)", String(noField));
+  chk(!noField, "with the bar showing, the menu's own search field is not shown (the header has Search; release 398)", String(noField));
   await p.tap("[data-pm-close]");
   await until(p, () => !document.getElementById("picture-menu").open);
   /* Search takes the menu's place. With the tap-to-type keyboard on, the
      bar is gone, your picture is back in the header, Search is not, and
-     the menu shows its search field (release 395). */
+     the menu shows its search field (release 398). */
   await p.evaluate(() => document.body.classList.add("has-vkbd"));
   await barIs(p, false, "vkbd");
   const vk = await p.evaluate(() => { const shown = (id) => { const e = document.getElementById(id); return !!e && e.getClientRects().length > 0; }; return { pic: shown("section-button-you"), search: shown("header-search") }; });
-  chk(vk.pic && !vk.search, "with the tap-to-type keyboard on, your picture is back in the header and Search is not shown (release 395)", JSON.stringify(vk));
+  chk(vk.pic && !vk.search, "with the tap-to-type keyboard on, your picture is back in the header and Search is not shown (release 398)", JSON.stringify(vk));
   await p.tap("#section-button-you");
   await p.waitForSelector("#picture-menu[open]", { timeout: 4000 }).catch(() => {});
   await p.waitForTimeout(300);
   const field = await p.evaluate(() => { const f = document.getElementById("pm-search"); return !!f && f.getClientRects().length > 0; });
-  chk(field, "and the menu shows its search field there (release 395)", String(field));
+  chk(field, "and the menu shows its search field there (release 398)", String(field));
   await p.tap("#pm-search");
   await p.keyboard.type("r");
   await p.waitForSelector("#site-search[open]", { timeout: 5000 }).catch(() => {});

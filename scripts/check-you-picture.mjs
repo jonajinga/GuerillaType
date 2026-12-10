@@ -102,7 +102,7 @@ const youState = (p, sel) => p.evaluate((sel) => {
   /* With accounts the header's icon is two drawings, signed out and
      signed in, and the stylesheet shows one: either is the icon. */
   const icon = host && [...host.querySelectorAll("[data-you-icon] svg, .you-icon svg")].find((s) => s.getClientRects().length > 0);
-  const isTab = sel === "[data-you-tab]" || sel === "#you-tab"; /* release 395: the bar's You tab */
+  const isTab = sel === "[data-you-tab]" || sel === "#you-tab"; /* release 398: the bar's You tab */
   const box = isTab ? host.querySelector(".tab-bar__icon") : host;
   const r = box ? box.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
   return {
@@ -190,7 +190,7 @@ const qOf = (url) => { try { return new URL(url).searchParams; } catch { return 
 console.log("\nY. Your picture in the header, on a computer and on a phone");
 {
   const { defaultPicture } = await import(pathToFileURL(join(ROOT, "src/assets/js/util/default-picture.js")).href);
-  /* Release 395: on a phone in portrait your picture is drawn in the
+  /* Release 398: on a phone in portrait your picture is drawn in the
      bar's You tab (#you-tab holds .you-icon and .you-disc[data-you-nav]),
      and the header's own is not shown, so the phone checks read the tab.
      Since release 200 one button at every width, your picture, opens

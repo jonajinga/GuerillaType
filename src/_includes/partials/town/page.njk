@@ -5,21 +5,23 @@
     opens in townPlace; a door between them changes the place, the title
     and the address (history.pushState) with no new page, so the
     browser's Back returns to where the gorilla stood. The stage is the
-    whole window; its controls float over it: Leave, the coins, Places
-    and More, and on a touch screen one button for what stands beside the
-    gorilla. pages/town-page.js draws each place from its baked file
+    whole window; its controls float over it as icons: Leave, Places and
+    More, and on a touch screen one button for what stands beside the
+    gorilla. No name, coins or caption show over the stage (the owner,
+    December 10, 2026): the drawing shows where you are, the page's title
+    and heading name it, and the live region says what is near. pages/town-page.js draws each place from its baked file
     (places/<id>.txt, scripts/world-bake.mjs) with world/place-page.js. -#}
 {%- set townName = "Supply Depot" if townPlace == "depot" else ("Guerilla Central" if townPlace == "central" else "The green") %}
 <div class="quarters-page town-page" data-town="{{ townPlace }}">
   <h1 class="visually-hidden" id="town-title" tabindex="-1" data-town-name>{{ townName }}</h1>
-  <a class="btn btn--small qbar__leave" href="/menu/you/" data-town-leave>{% inlineSvg "chevron-left" %}<span>Leave</span></a>
+  <a class="btn btn--small btn--icon qbar__leave" href="/menu/you/" data-town-leave aria-label="Leave" data-tip="Leave" data-tip-quiet>{% inlineSvg "chevron-left" %}</a>
   <div class="qscene" id="stage" tabindex="-1">
     <div class="qscene__stage qart" data-town-stage></div>
   </div>
   <div class="qbar" data-town-bar>
     <div class="qbar__top">
       <div class="menu-anchor qbar__more">
-        <button type="button" class="btn btn--small qbar__named" id="town-places-btn" aria-expanded="false" aria-controls="town-places" aria-haspopup="true">{% inlineSvg "map-pin" %}<span>Places</span></button>
+        <button type="button" class="btn btn--small btn--icon" id="town-places-btn" aria-expanded="false" aria-controls="town-places" aria-haspopup="true" aria-label="Places" data-tip="Places" data-tip-quiet>{% inlineSvg "map-pin" %}</button>
         <div class="more-menu qmenu" id="town-places" role="group" aria-label="Places" hidden data-town-places>
           <button type="button" class="more-menu__item" data-place="quarters">Your quarters</button>
           <button type="button" class="more-menu__item" data-place="green">The green</button>
@@ -30,7 +32,7 @@
         </div>
       </div>
       <div class="menu-anchor qbar__more">
-        <button type="button" class="btn btn--small" id="town-more" aria-expanded="false" aria-controls="town-more-menu" aria-haspopup="true" aria-label="More" title="More">{% inlineSvg "ellipsis" %}<span class="qbar__word">More</span></button>
+        <button type="button" class="btn btn--small btn--icon" id="town-more" aria-expanded="false" aria-controls="town-more-menu" aria-haspopup="true" aria-label="More" data-tip="More" data-tip-quiet>{% inlineSvg "ellipsis" %}</button>
         <div class="more-menu qmenu" id="town-more-menu" role="group" aria-label="More" hidden>
           <button type="button" class="more-menu__item" data-town-look>Look around</button>
           <button type="button" class="more-menu__item" data-opens="town-help" aria-haspopup="dialog" data-town-help="green"{% if townPlace != "green" %} hidden{% endif %}>How the green works</button>
@@ -41,13 +43,8 @@
         <div class="more-menu qmenu qmenu--pick" id="town-look" role="group" aria-label="Look around" hidden data-town-pick></div>
       </div>
     </div>
-    <div class="qbar__info">
-      <p class="qscene__step qbar__step" data-town-name>{{ townName }}</p>
-      <p class="qbar__coins"><span data-town-balance>0 GuerillaCoin</span></p>
-    </div>
     <div class="qbar__foot">
       <button type="button" class="btn btn--small town-act" data-town-act hidden></button>
-      <p class="qcaption" data-town-caption aria-hidden="true"></p>
     </div>
   </div>
   <p class="visually-hidden" id="town-status" role="status" aria-live="polite"></p>

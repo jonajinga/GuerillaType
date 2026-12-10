@@ -157,6 +157,8 @@ Umami can be turned off for your device in Settings, under Privacy: with Count m
 
 **A background picture from an address.** Settings can put a picture from another site behind the page, if you give its address. Your browser then loads it from that site on every page, so that site sees your IP address and when you visit, as with any picture on the web. It is off unless you choose it, the picture is asked for with no referrer, and this site never sees it.
 
+{% if support.on %}<p data-help-skip>{{ support.words.PRIVACY }}</p>{% endif %}
+
 {% if held.modifiers %}**Words said aloud.** The Hear each word and Listen only modifiers use only your device's own voices, so the words of a test are not sent anywhere to be spoken.{% endif %}
 
 Umami is the only analytics this site runs.
@@ -347,6 +349,8 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 **What is kept.** Nothing about your questions or the answers is kept by this site, and neither is logged. To allow a number of questions a day, the service counts each day's questions under your account when you are signed in, or under a hash of `gt:browser` when you are not, and deletes each day's count after two days.
 
 **On your device.** The questions and answers of the tab you asked in are kept in that tab's `sessionStorage`, under `gt:help:chat`, so the next page shows them; closing the tab deletes them. A question you send on to me is put in the contact form for you, and goes no further until you press Send.
+
+**Read aloud and speaking.** The speaker button beside an answer uses your device's own voice, and sends nothing anywhere. The microphone button listens only while it is lit, after you press it, and only in browsers that can turn speech into words. To do that, your browser sends the recording to its maker's speech service: Google's in Chrome, and Apple's in Safari. Their handling is set out in [Google's privacy policy](https://policies.google.com/privacy) and [Apple's privacy policy](https://www.apple.com/legal/privacy/); this site does not control it. The words come back into the question box, and go no further until you press Ask. This site never receives or keeps the recording. Typing your question sends nothing to either.
 
 **Turning it off.** Settings → Look → Ask the guide button hides the button on every page of this profile.
 

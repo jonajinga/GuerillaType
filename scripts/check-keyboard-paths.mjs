@@ -135,7 +135,7 @@ console.log("\nC. your picture's closed menu is out of the Tab order");
   await p.keyboard.press("Escape");
   await until(p, () => !document.getElementById("picture-menu").open && document.activeElement.id === "you-tab");
   const closed = await p.evaluate(() => ({ open: document.getElementById("picture-menu").open, back: document.activeElement.id === "you-tab" }));
-  chk(!closed.open && closed.back, "Escape closes it and focus is back on the You tab (release 395: on a phone in portrait the bar's You tab opens the menu)", JSON.stringify(closed));
+  chk(!closed.open && closed.back, "Escape closes it and focus is back on the You tab (release 398: on a phone in portrait the bar's You tab opens the menu)", JSON.stringify(closed));
   await ctx.close();
 }
 

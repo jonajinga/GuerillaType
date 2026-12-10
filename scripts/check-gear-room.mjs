@@ -261,7 +261,7 @@ if (!BASE) {
   async function ready(s, p) {
     if (s.menu) {
       await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-      /* 320 and 390 px at 900 px tall are phones in portrait: the bar's You tab opens the menu there (release 395). */
+      /* 320 and 390 px at 900 px tall are phones in portrait: the bar's You tab opens the menu there (release 398). */
       /* The page puts focus in the typing field, and a focused text field hides the bar, so here (no touch) the field is let go first, as a tap elsewhere does. */
       if (!(await p.isVisible("#section-button-you"))) {
         await p.evaluate(() => document.activeElement && document.activeElement.blur());
