@@ -1,9 +1,8 @@
 /* /games/ the Apple way (src/games.njk; plans/apple-sitewide.md, phase 7):
-   the newest game large, in the dark style of the site's filled button
-   (light in the dark theme), with its own best and Play; then every
-   other game as a soft tile with your best, three to a row on a
-   computer, two from 600 px, one on a small phone. Each game's modes
-   are plain links under it, a 44 px target each, with their best. */
+   every game a soft tile with your best, three to a row on a computer,
+   two from 600 px, one on a small phone; no game stands large (the
+   owner, December 10, 2026). Each game's modes are plain links under
+   it, a 44 px target each, with their best. */
 .games-page__random{min-height:var(--tap-target)}
 .games-page__random .icon{width:18px;height:18px}
 /* On a phone the title has the row to itself and the information button:
@@ -15,6 +14,12 @@
   /* No hang to the left: the button has its own outline now, and a hang
      put its edge off a phone's screen (the owner, November 30, 2026). */
   .games-page__random{grid-column:1 / -1;grid-row:2;justify-self:start;margin-left:0}
+  /* With accounts the page has a way back to Compete, which keeps the
+     first line, as on every page; the rest moves down one. */
+  .games-page .page-title:has(> .page-title__back) > .page-title__back{grid-row:1}
+  .games-page .page-title:has(> .page-title__back) .page-title__heading,
+  .games-page .page-title:has(> .page-title__back) .info-btn{grid-row:2}
+  .games-page .page-title:has(> .page-title__back) .games-page__random{grid-row:3}
 }
 
 
