@@ -252,3 +252,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Plain names (394) approved by me under the owner's authority: Ideas and problems, Contact, What's new, Roadmap, Guide, Inbox, Messages, Coin history, Service points, Everyone's totals, Effort board; game names keep their names with a plain lede.
 - Origins back on hold: Wikisource has only ten proofread pages of Brewer's (about 98 entries). Owner told; awaits a source.
 - Support (fundraising) building, off until November 30, 2027; needs the owner's Ko-fi address.
+
+## December 10, 17:00 UTC check-in
+
+- 387 (Guerilla Central) and 388 (You picture first paint) live, c116c8fb2.
+- Numbers are given at ship. Train 389 on task/train-389: 389 phone cursor (mask moved to .tt-text__inner; Safari ignores mask-clip:no-clip), 390 Achievements links to /stats/#achievements. Gates running.
+- Next: 391 Missions page load and shift plus the daily "Usual speed, 1 run" name (task/missions-load caac146d).
+- Building: menu header and bar (placeholder 400), menu contents (401); myths whole; plain names; support (off until Nov 30, 2027); books speed (Pay, Service, Stats); quarters quiet (Quarters 397 placeholder); Cache and Trading Post places (398); gorilla face to match the logo (art/gorilla-face, Fable, 399).
+- Approved calm raises for the floating bar: 28 px page height on phones and the You tab's one control and word, by measured amounts.
