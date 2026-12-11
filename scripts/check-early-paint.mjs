@@ -26,8 +26,12 @@
         the first frame;
      5. a copy taken on another theme than tt:theme names is not used;
      6. a damaged or hostile copy (a style with url(), a picture on
-        another site, a broken value) changes nothing, throws nothing and
-        fetches nothing from another host.
+        another site, a broken value, a soft copy of the wrong kind or
+        size) changes nothing, throws nothing and fetches nothing from
+        another host;
+     7. a picture of your own shows as its small soft copy (a data: URL
+        of at most 4 KB) from the first frame, and the picture itself
+        fades in over it once the modules run.
 
    Run it against each build; with accounts on (GT_ACCOUNTS=1) the
    account code loads too and must not undo any of it.
@@ -84,6 +88,7 @@ async function copyReady(p, want) {
       if (w.theme && c.theme !== w.theme) return false;
       if (w.pic === null && c.p) return false;
       if (w.pic && (!c.p || c.p.id !== w.pic)) return false;
+      if (w.ph && !(c.p && /^data:image\/(jpeg|webp);base64,/.test(c.p.ph || "") && c.p.ph.length <= 4200)) return false;
       if (w.bg0 && (!c.c || c.c["--bg-0"] !== w.bg0)) return false;
       return true;
     }, want, { timeout: 15000 });
@@ -260,6 +265,52 @@ try {
     await ctx.close();
   }
 
+  /* 7. A picture of your own: its small soft copy from the first frame,
+     the picture itself fading in over it once the modules run. */
+  {
+    console.log("\n7. a picture of your own");
+    const ctx = await freshContext();
+    const live = await openLive(ctx);
+    await live.evaluate(async () => {
+      const c = document.createElement("canvas");
+      c.width = 640; c.height = 400;
+      const g = c.getContext("2d");
+      const grad = g.createLinearGradient(0, 0, 640, 400);
+      grad.addColorStop(0, "#d03020"); grad.addColorStop(0.5, "#f0c020"); grad.addColorStop(1, "#2050d0");
+      g.fillStyle = grad; g.fillRect(0, 0, 640, 400);
+      const blob = await new Promise((r) => c.toBlob(r, "image/png"));
+      const own = await import("/assets/js/own-picture.js");
+      const prof = await import("/assets/js/profiles.js");
+      await own.saveOwnPicture(prof.getActiveId(), new File([blob], "mine.png", { type: "image/png" }));
+    });
+    await setPrefs(live, { themePreset: "dark", background: "own", backgroundDim: "none" });
+    await live.evaluate(() => localStorage.setItem("tt:theme", "dark"));
+    await live.reload({ waitUntil: "load" });
+    chk(await copyReady(live, { theme: "dark", pic: "own", ph: true }), "the copy keeps a soft copy of the picture, at most 4 KB");
+    await live.close();
+    const { p, release, errors, outside } = await openHeld(ctx, "/");
+    const s = await firstFrame(p);
+    const ph = await p.evaluate(() => {
+      const img = document.querySelector("body > .backdrop img.backdrop__ph");
+      return img ? { data: /^data:image\/(jpeg|webp);base64,/.test(img.getAttribute("src") || ""), drawn: img.complete && img.naturalWidth > 0, opacity: +getComputedStyle(img).opacity } : null;
+    });
+    chk(s.theme === "dark" && s.backdrop === "own" && s.firstIsLayer, "the layer of your own picture is the first thing in <body>", s);
+    chk(ph && ph.data && ph.drawn && ph.opacity > 0.5, "its soft copy is drawn before any module runs", ph);
+    const d = await pictureShows(p, s.bg);
+    chk(d > 6, "the soft copy's colors show on the screen, not the bare page color", d);
+    await release();
+    const done = await p.waitForFunction(() => {
+      const img = document.querySelector("body > .backdrop img.backdrop__img:not(.backdrop__ph)");
+      return !!(img && /^blob:/.test(img.getAttribute("src") || "") && img.classList.contains("is-loaded"));
+    }, null, { timeout: 15000 }).then(() => true, () => false);
+    chk(done, "the picture itself loads over it");
+    await p.waitForTimeout(900);
+    chk(await p.evaluate(() => !document.querySelector("body > .backdrop img.backdrop__ph") && document.querySelectorAll("body > .backdrop").length === 1), "the soft copy is taken away after the fade, and one layer stays");
+    chk(!errors.length && !outside.length, "no error and nothing fetched from another host", { errors, outside });
+    await p.close();
+    await ctx.close();
+  }
+
   /* 5. A copy taken on another theme than tt:theme names. */
   {
     console.log("\n5. a copy from another theme");
@@ -287,6 +338,8 @@ try {
       JSON.stringify({ v: 1, theme: "dark", bg: "#111111", cs: "dark", p: { id: "twilight", key: "twilight", src: "https://example.com/z.jpg", s: [], d: "0", b: "", f: 0, fit: "", css: "html[data-backdrop]{--backdrop-dim:0}" } }),
       JSON.stringify({ v: 1, theme: "dark", bg: "#111111", cs: "dark", p: { id: "twilight", key: "twilight", src: "/assets/img/backgrounds/twilight-1-wide.jpg", s: [["image/avif", "", "//example.com/w.avif"]], d: "0", b: "", f: 0, fit: "", css: "html[data-backdrop]{background:url(https://example.com/v.png)}" } }),
       JSON.stringify({ v: 1, theme: "dark", p: { id: "x\"><script>", key: 5, src: null, css: 7 } }),
+      JSON.stringify({ v: 1, theme: "dark", bg: "#111111", cs: "dark", p: { id: "own", key: "own:x", src: "", ph: "data:image/svg+xml;base64,PHN2Zy8+", s: [], d: "0", b: "", f: 0, fit: "", css: "html[data-backdrop]{--backdrop-dim:0}" } }),
+      JSON.stringify({ v: 1, theme: "dark", bg: "#111111", cs: "dark", p: { id: "own", key: "own:x", src: "", ph: "data:image/webp;base64," + "A".repeat(5000), s: [], d: "0", b: "", f: 0, fit: "", css: "html[data-backdrop]{--backdrop-dim:0}" } }),
     ];
     for (const [i, value] of bad.entries()) {
       const ctx = await freshContext();

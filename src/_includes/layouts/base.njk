@@ -95,7 +95,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
    the stylesheet and for the phone's status bar; a theme built in
    Settings; and the background picture, when it is one of the site's
    own files, fetched at once and laid in place by the script at the top
-   of <body>. The copy counts only when it was taken on the theme just
+   of <body>, or, for a picture of your own, its small soft copy (a data:
+   URL of at most 4 KB) until the picture itself has loaded. The copy counts only when it was taken on the theme just
    chosen above, so tt:theme stays the one authority for the theme.
    Every value is checked against what the page itself writes: hex
    colors, token names, numbers, and paths on this site. #}
@@ -109,8 +110,10 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     e = d.querySelector('meta[name="theme-color"]'); if (e) e.setAttribute("content", m.bg);
   }
   if (m.cs === "dark" || m.cs === "light") { e = d.querySelector('meta[name="color-scheme"]'); if (e) e.setAttribute("content", m.cs); }
-  var p = m.p, s = [], pre = null;
-  if (!p || !/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:_-]{1,80}$/i.test(p.key) || !P.test(p.src) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
+  var p = m.p, s = [], pre = null, ph;
+  if (!p) return;
+  ph = typeof p.ph == "string" && p.ph.length <= 4200 && /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/.test(p.ph) ? p.ph : "";
+  if (!/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:._-]{1,80}$/i.test(p.key) || !(P.test(p.src) || ph) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
   for (i = 0; p.s && i < p.s.length && i < 4; i++) { x = p.s[i]; if (x && /^image\/(avif|webp|jpeg)$/.test(x[0]) && /^[a-z0-9:() -]{0,40}$/i.test(x[1]) && P.test(x[2])) s.push(x); }
   r.setAttribute("data-backdrop", p.id);
   if (N.test(p.d)) r.setAttribute("data-backdrop-dim", p.d);
@@ -119,12 +122,19 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   if (p.fit === "contain" || p.fit === "stretch") r.setAttribute("data-backdrop-fit", p.fit);
   e = d.createElement("style"); e.id = "backdrop-style"; e.textContent = p.css; d.head.appendChild(e);
   for (i = 0; i < s.length && !pre; i++) if (!s[i][1] || matchMedia(s[i][1]).matches) pre = s[i];
+  var l = d.createElement("div"), img = d.createElement("img"), pic = s.length ? d.createElement("picture") : null;
+  l.className = "backdrop"; l.setAttribute("aria-hidden", "true"); l.setAttribute("data-early", ""); l.setAttribute("data-picture", p.key);
+  img.alt = ""; img.decoding = "async";
+  if (!P.test(p.src)) {
+    img.className = "backdrop__img backdrop__ph is-loaded"; img.src = ph;
+    l.setAttribute("data-picture", "ph:" + p.key); l.setAttribute("data-ph", ph); l.setAttribute("data-ph-key", p.key); l.appendChild(img);
+    window.gtEarlyBackdrop = l;
+    return;
+  }
   e = d.createElement("link"); e.rel = "preload"; e.as = "image"; e.setAttribute("fetchpriority", "high");
   if (pre) { e.type = pre[0]; e.href = pre[2]; } else e.href = p.src;
   d.head.appendChild(e);
-  var l = d.createElement("div"), img = d.createElement("img"), pic = s.length ? d.createElement("picture") : null;
-  l.className = "backdrop"; l.setAttribute("aria-hidden", "true"); l.setAttribute("data-early", ""); l.setAttribute("data-picture", p.key);
-  img.className = "backdrop__img"; img.alt = ""; img.decoding = "async"; img.setAttribute("fetchpriority", "high");
+  img.className = "backdrop__img"; img.setAttribute("fetchpriority", "high");
   img.addEventListener("load", function(){ img.classList.add("is-loaded"); }, { once: true });
   for (i = 0; i < s.length; i++) { x = d.createElement("source"); x.type = s[i][0]; if (s[i][1]) x.media = s[i][1]; x.srcset = s[i][2]; pic.appendChild(x); }
   if (pic) { pic.appendChild(img); l.appendChild(pic); } else l.appendChild(img);

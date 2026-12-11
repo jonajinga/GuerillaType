@@ -17,18 +17,21 @@
        c:     the tokens of a theme built in Settings, hex only,
        p:     the background picture, when it is one of the site's own
               files: { id, key, src, s: [[type, media, srcset]], d, b, f,
-              fit, css } }
+              fit, css, ph } }, where ph is a small soft copy of a picture
+              of your own (a data: URL of at most 4 KB) when src is empty
 
    It is read from the page itself, not from the profile, so every way a
    theme or picture changes (Settings, the header's switch, a sync, an
    import, a reset, a random pick after a run) is caught the same way:
    a watch on <html> writes the copy again shortly after any change. A
-   picture of your own (kept in this browser, shown from a blob:) or from
-   another site is not copied; it comes as before, once the modules run. */
+   picture of your own (kept in this browser, shown from a blob:) is
+   kept as its small soft copy only; a picture from another site is not
+   copied, and comes as before, once the modules run. */
 
 const KEY = "tt:paint";
 const root = document.documentElement;
 const HEX = /^#[0-9a-f]{3,8}$/i;
+const PH = /^data:image\/(jpeg|webp);base64,[A-Za-z0-9+\/]+=*$/;
 const PATH = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/;
 let timer = 0;
 let last = null;
@@ -70,14 +73,22 @@ function picture() {
   const style = document.getElementById("backdrop-style");
   if (!id || !img || !style) return null;
   const src = img.getAttribute("src") || "";
-  if (!PATH.test(src)) return null;
+  /* Your own picture: only its small soft copy (backdrop.js), which the
+     next page shows until the picture itself has loaded. */
+  /* While only the soft copy shows, the layer is named "ph:" and the
+     picture's own name (base.njk), so backdrop.js still loads the picture. */
+  const named = layer.dataset.picture || id;
+  const key = layer.dataset.phKey && named === "ph:" + layer.dataset.phKey ? layer.dataset.phKey : named;
+  const ph = layer.dataset.phKey === key && PH.test(layer.dataset.ph || "") ? layer.dataset.ph : "";
+  if (!PATH.test(src) && !ph) return null;
   const s = [...layer.querySelectorAll("source")]
     .map((el) => [el.type, el.media || "", el.getAttribute("srcset") || ""])
     .filter((x) => PATH.test(x[2]));
   return {
     id,
-    key: layer.dataset.picture || id,
-    src,
+    key,
+    src: PATH.test(src) ? src : "",
+    ph,
     s,
     d: root.getAttribute("data-backdrop-dim") || "",
     b: root.getAttribute("data-backdrop-blur") || "",
@@ -119,7 +130,7 @@ function soon() {
 export function watchPaint() {
   new MutationObserver(soon).observe(root, {
     attributes: true,
-    attributeFilter: ["data-theme", "style", "data-backdrop", "data-backdrop-dim", "data-backdrop-blur", "data-backdrop-filter", "data-backdrop-fit"],
+    attributeFilter: ["data-theme", "style", "data-backdrop", "data-backdrop-dim", "data-backdrop-blur", "data-backdrop-filter", "data-backdrop-fit", "data-backdrop-ph"],
   });
   addEventListener("pagehide", () => { if (timer) savePaint(); });
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && timer) savePaint(); });
