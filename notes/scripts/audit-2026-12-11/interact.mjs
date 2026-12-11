@@ -43,9 +43,9 @@ const sum = (d) => ({ inp: Math.max(0, ...d.events.filter((e) => e.id).map((e) =
 async function action(s, name, press, shown, shot) {
   const m = await mark(s.page);
   const t0 = Date.now();
-  await press();
   let ok = true;
-  const vis = await s.page.waitForFunction((sel) => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" ? performance.now() : false; }, shown, { timeout: 15000, polling: "raf" }).then((h) => h.jsonValue()).catch(() => { ok = false; return 0; });
+  try { await press(); } catch (e) { ok = false; }
+  const vis = await s.page.waitForFunction((sel) => { const e = document.querySelector(sel); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== "hidden" ? performance.now() : false; }, shown, { timeout: ok ? 15000 : 500, polling: "raf" }).then((h) => h.jsonValue()).catch(() => { ok = false; return 0; });
   await s.page.waitForTimeout(900);
   const d = await since(s.page, m);
   if (shot) await s.page.screenshot({ path: join(OUT, shot) }).catch(() => {});
@@ -60,17 +60,17 @@ for (const dev of ["390", "1440"]) {
   {
     const s = await open(dev, "/");
     const tag = `${TAG}-${dev}`;
-    if (s.phone) await action(s, `${tag} open your menu (the bar's You)`, () => s.page.tap("#you-tab"), "#picture-menu[open]", `${tag}-menu.png`);
-    else await action(s, `${tag} open your menu (the header's picture)`, () => s.page.click("[data-picture-open]"), "#picture-menu[open]", `${tag}-menu.png`);
+    if (s.phone) await action(s, `${tag} open your menu (the bar's You)`, () => s.page.tap("#you-tab", { timeout: 4000 }), "#picture-menu[open]", `${tag}-menu.png`);
+    else await action(s, `${tag} open your menu (the header's picture)`, () => s.page.click("[data-picture-open]", { timeout: 4000 }), "#picture-menu[open]", `${tag}-menu.png`);
     await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(500);
-    await action(s, `${tag} open search`, () => (s.phone ? s.page.tap("[data-search-open]") : s.page.keyboard.press("Control+k")), "dialog[open] input[type=search], dialog[open] input", `${tag}-search.png`);
+    await action(s, `${tag} open search`, () => (s.phone ? s.page.tap("[data-search-open]", { timeout: 4000 }) : s.page.keyboard.press("Control+k")), "dialog[open] input[type=search], dialog[open] input", `${tag}-search.png`);
     const m = await mark(s.page);
     await s.page.keyboard.type("quo", { delay: 90 });
     await s.page.waitForTimeout(1200);
     const d = await since(s.page, m);
     results.push({ name: `${tag} type three letters into search`, ...sum(d) }); console.log(JSON.stringify(results[results.length - 1]));
     await s.page.keyboard.press("Escape"); await s.page.waitForTimeout(400);
-    await action(s, `${tag} open the test's mode menu`, () => (s.phone ? s.page.tap("#tt-mode-summary") : s.page.click("#tt-mode-summary")), "#tt-mode-bar, #tt-mode-slot [role=menu], dialog[open]", `${tag}-mode.png`);
+    await action(s, `${tag} open the test's mode menu`, () => (s.phone ? s.page.tap("#tt-mode-summary", { timeout: 4000 }) : s.page.click("#tt-mode-summary", { timeout: 4000 })), "#tt-mode-bar, #tt-mode-slot [role=menu], dialog[open]", `${tag}-mode.png`);
     await s.ctx.close();
   }
   /* A run of ten words: every key, then the end. */
@@ -83,7 +83,7 @@ for (const dev of ["390", "1440"]) {
     }
     const text = await s.page.evaluate(() => [...document.querySelectorAll("#tt-text .tt-word")].map((w) => [...w.querySelectorAll(".tt-char")].map((c) => c.classList.contains("tt-char--space") ? " " : c.textContent).join("")).join(""));
     const kb = await s.page.evaluate(() => { const k = document.querySelector(".live-kb, #live-kb, [data-live-kb]"); return k ? k.getBoundingClientRect().height : 0; });
-    if (s.phone) await s.page.tap("#tt-text").catch(() => {}); else await s.page.click("#tt-text").catch(() => {});
+    if (s.phone) await s.page.tap("#tt-text", { timeout: 3000 }).catch(() => {}); else await s.page.click("#tt-text", { timeout: 3000 }).catch(() => {});
     await s.page.waitForTimeout(400);
     const m = await mark(s.page);
     const toType = text.replace(/\s+$/, "");

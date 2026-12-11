@@ -19,17 +19,18 @@ const out = [];
 const say = (o) => { out.push(o); console.log(JSON.stringify(o)); };
 
 if (WHAT === "cursor") {
-  for (const dev of ["390", "1440"]) for (const style of ["line", "block", "outline", "underline"]) for (const path of ["/", "/practice/?mode=quote", "/practice/?mode=zen", "/practice/?mode=words&words=10"]) {
+  for (const dev of ["390", "1440"]) for (const style of ["line", "thin", "thick", "ibeam", "double", "block", "half", "outline", "box", "bracket", "glow", "underline", "dot", "wedge", "spark"]) for (const path of ["/", "/practice/?mode=quote"]) {
     const ctx = await ctxOf(dev); const page = await ctx.newPage(); await quiet(page);
     await page.goto(BASE + "/settings/", { waitUntil: "load" });
-    await page.evaluate(async (s) => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.cursorStyle = s; return p; }); }, style);
+    await page.evaluate(async (s) => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.settings = p.settings || {}; p.settings.caret = s; return p; }); }, style);
     await page.goto(BASE + path, { waitUntil: "load" }); await page.waitForLoadState("networkidle").catch(() => {}); await page.waitForTimeout(1200);
     const r = await page.evaluate(() => {
       const c = document.querySelector(".tt-caret"); if (!c) return { none: true };
       const cs = getComputedStyle(c); const r = c.getBoundingClientRect();
       /* the cursor's ink: its box, plus an outline or a shadow drawn outside it */
       const ow = cs.outlineStyle !== "none" ? parseFloat(cs.outlineWidth) + parseFloat(cs.outlineOffset || 0) : 0;
-      const ink = { l: r.left - ow, t: r.top - ow, r: r.right + ow, b: r.bottom + ow };
+      const sh = (cs.boxShadow && cs.boxShadow !== "none") ? Math.max(0, ...cs.boxShadow.split(/,(?![^(]*\))/).map((x) => { const n = x.replace(/rgba?\([^)]*\)|color\([^)]*\)/g, "").match(/-?[\d.]+px/g) || []; return /inset/.test(x) ? 0 : (parseFloat(n[2]) || 0) + (parseFloat(n[3]) || 0) + Math.abs(parseFloat(n[0]) || 0); })) : 0;
+      const ink = { l: r.left - ow - sh, t: r.top - ow - sh, r: r.right + ow + sh, b: r.bottom + ow + sh };
       const cuts = [];
       for (let n = c.parentElement; n; n = n.parentElement) {
         const s = getComputedStyle(n); const b = n.getBoundingClientRect();
@@ -39,10 +40,11 @@ if (WHAT === "cursor") {
         if (cy && (ink.t < b.top - m - 0.5 || ink.b > b.bottom + m + 0.5)) cuts.push(`${n.id || n.className} cuts y: ink ${ink.t.toFixed(1)}..${ink.b.toFixed(1)} box ${b.top.toFixed(1)}..${b.bottom.toFixed(1)}`);
       }
       if (ink.l < 0 || ink.r > innerWidth) cuts.push(`window cuts x: ${ink.l.toFixed(1)}..${ink.r.toFixed(1)}`);
+      const txt = document.getElementById("tt-text").getBoundingClientRect(); if (ink.l < txt.left - 0.5) cuts.push(`left of the text by ${(txt.left - ink.l).toFixed(1)} px`);
       const ch = document.querySelector("#tt-text .tt-char"); const cr = ch ? ch.getBoundingClientRect() : null;
       return { rect: [r.left, r.top, r.width, r.height].map((v) => +v.toFixed(1)), char: cr ? [cr.left, cr.top, cr.width, cr.height].map((v) => +v.toFixed(1)) : null, cuts, cls: c.className, bg: cs.backgroundColor, outline: cs.outline, opacity: cs.opacity, anim: cs.animationName };
     });
-    if (r.rect) await page.screenshot({ path: join(OUT, `cursor-${dev}-${style}-${path.replace(/[^a-z0-9]+/gi, "_")}.png`), clip: { x: Math.max(0, r.rect[0] - 30), y: Math.max(0, r.rect[1] - 20), width: 200, height: 70 } }).catch(() => {});
+    if (r.rect) await page.screenshot({ path: join(OUT, `cursor-${dev}-${style}-${path.replace(/[^a-z0-9]+/gi, "_")}.png`), clip: { x: Math.max(0, r.rect[0] - 24), y: Math.max(0, r.rect[1] - 16), width: 110, height: 60 } }).catch(() => {});
     say({ probe: "cursor", dev, style, path, ...r });
     await ctx.close();
   }
@@ -100,7 +102,8 @@ if (WHAT === "scroll") {
     await page.goto(BASE + p, { waitUntil: "load" }); await page.waitForLoadState("networkidle").catch(() => {}); await page.waitForTimeout(1500);
     await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
     await page.evaluate(() => { window.__f = []; window.__l = []; let last = performance.now(); const t = (n) => { window.__f.push(n - last); last = n; requestAnimationFrame(t); }; requestAnimationFrame(t); new PerformanceObserver((l) => l.getEntries().forEach((e) => window.__l.push(Math.round(e.duration)))).observe({ type: "longtask" }); });
-    for (let i = 0; i < 30; i++) { await cdp.send("Input.synthesizeScrollGesture", { x: 195, y: 400, yDistance: -600, speed: 2400, gestureSourceType: "touch" }).catch(() => {}); }
+    /* the page moved 30 px a frame for four seconds, as a steady drag does */
+    await page.evaluate(() => new Promise((res) => { const t0 = performance.now(); const step = () => { window.scrollBy(0, 30); if (performance.now() - t0 < 4000) requestAnimationFrame(step); else res(); }; requestAnimationFrame(step); }));
     const r = await page.evaluate(() => { const f = window.__f.slice(2).sort((a, b) => a - b); return { frames: f.length, p50: +f[Math.floor(f.length * 0.5)].toFixed(1), p95: +f[Math.floor(f.length * 0.95)].toFixed(1), max: +f[f.length - 1].toFixed(1), over50: f.filter((x) => x > 50).length, over100: f.filter((x) => x > 100).length, long: window.__l.length, longMax: Math.max(0, ...window.__l), y: Math.round(scrollY), dom: document.getElementsByTagName("*").length }; });
     say({ probe: "scroll", state: name, path: p, ...r });
     await ctx.close();

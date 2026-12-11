@@ -62,6 +62,10 @@ http2.createSecureServer(tls, (req, res) => {
   const headers = { "Content-Type": type };
   for (const r of headerRules) if (matches(r.pattern, path)) for (const [k, v] of r.headers) headers[k] = v;
   if (!headers["Cache-Control"]) headers["Cache-Control"] = "public, max-age=0, must-revalidate";
+  /* STALE=1: scripts, styles and data as a browser holds them more than
+     five minutes after it fetched them (src/_headers gives them
+     max-age=300): each must be asked for again, and is answered 304. */
+  if (process.env.STALE === "1" && /^\/(assets\/(js|css)|data)\//.test(path)) headers["Cache-Control"] = "public, max-age=0, must-revalidate";
   const etag = '"' + crypto.createHash("sha1").update(body).digest("hex").slice(0, 16) + '"';
   headers.ETag = etag;
   if (req.headers["if-none-match"] === etag && status === 200) { res.writeHead(304, headers); return res.end(); }

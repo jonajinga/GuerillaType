@@ -12,6 +12,8 @@ const only = arg("only"); if (only) { const set = new Set(String(only).split(","
 const [si, sn] = String(arg("shard", "0/1")).split("/").map(Number);
 pages = pages.filter((_, i) => i % sn === si);
 const state = arg("state") ? JSON.parse(readFileSync(arg("state"), "utf8")) : null;
+/* A state saved on one address is used on another (the same build served with other caching rules). */
+if (state) for (const o of state.origins || []) if (/^https?:\/\/localhost:88[0-2]\d$/.test(o.origin)) o.origin = base;
 mkdirSync(out, { recursive: true });
 const file = join(out, `${tag}-${device.name}.jsonl`);
 const done = new Set(existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l).path) : []);

@@ -94,10 +94,12 @@ export async function measure(browser, opts) {
   }
   const visits = opts.visits || 1;
   let result = null;
-  for (let v = 1; v <= visits; v++) {
-    const last = v === visits;
-    const page = await ctx.newPage();
-    const cdp = await ctx.newCDPSession(page);
+  /* One tab for every visit: a second tab in the same context did not
+     find the first one's files in the browser's cache, so a "warm" load
+     measured in a new tab was a cold one. */
+  const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  {
     await cdp.send("Fetch.enable", { patterns: [...["cloud.umami.is", "gateway.umami.is", "api-gateway.umami.dev", "fonts.bunny.net", "static.cloudflareinsights.com", "api.guerillatype.com", "challenges.cloudflare.com"].map((h) => ({ urlPattern: `*://${h}/*` })), { urlPattern: "http://localhost:8802/*" }] });
     /* The account service is on plain http beside a site on https, and a
        browser keeps the session cookie from such a request; the harness
@@ -117,14 +119,15 @@ export async function measure(browser, opts) {
           : { responseCode: 204, responseHeaders: open, body: "" };
       cdp.send("Fetch.fulfillRequest", { requestId: e.requestId, ...r }).catch(() => {});
     });
-    if (!last) {
-      await page.goto(opts.base + (opts.warmPath || opts.path), { waitUntil: "load", timeout: 90000 }).catch(() => {});
-      await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
-      if (opts.sw) await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready.then(() => new Promise((r) => { if (navigator.serviceWorker.controller) r(); else { navigator.serviceWorker.addEventListener("controllerchange", () => r()); setTimeout(r, 4000); } }))).catch(() => {});
-      await page.waitForTimeout(opts.sw ? 2500 : 300);
-      await page.close();
-      continue;
-    }
+  }
+  for (let v = 1; v < visits; v++) {
+    await page.goto(opts.base + (opts.warmPath || opts.path), { waitUntil: "load", timeout: 90000 }).catch(() => {});
+    await page.waitForLoadState("networkidle", { timeout: 15000 }).catch(() => {});
+    if (opts.sw) await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready.then(() => new Promise((r) => { if (navigator.serviceWorker.controller) r(); else { navigator.serviceWorker.addEventListener("controllerchange", () => r()); setTimeout(r, 4000); } }))).catch(() => {});
+    await page.waitForTimeout(opts.sw ? 2500 : 300);
+    await page.goto("about:blank").catch(() => {});
+  }
+  {
     await cdp.send("Network.enable");
     if (dev.net) await cdp.send("Network.emulateNetworkConditions", { offline: false, ...dev.net });
     if (dev.cpu > 1) await cdp.send("Emulation.setCPUThrottlingRate", { rate: dev.cpu });
