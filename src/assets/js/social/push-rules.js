@@ -83,6 +83,10 @@ export const KIND_GROUP = Object.freeze({
   owner_friend: "replies",
   /* The Trading Post: an offer on your listing, a counter, a trade done. */
   trade: "asks",
+  /* The yearly campaign's letter (plans/support.md), put in your own Field
+     Post once a year. No push is ever sent for it (support/routes.ts), so
+     it is in a group for completeness only, like the welcome. */
+  letter: "replies",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -165,7 +169,7 @@ export function inQuiet(minute, quiet) {
      inbox; the count of held notices is cleared, so the hours never end
      in a notification about them.
    - Fifteen minutes or more since the last: tell it now. With others
-     held, they are gathered into this one ("3 new in your Field Post").
+     held, they are gathered into this one ("3 new in your inbox").
    - Sooner: hold it, to be gathered into the next.
 
    Returns { send, count, state }: `count` is how many the notification

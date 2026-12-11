@@ -301,8 +301,10 @@ describe("a notice on the device", () => {
       "A post you follow is now Planned.",
       "I replied to your message M-4821.",
     ]);
-    const all = JSON.stringify(said);
-    expect(all).not.toMatch(/zebra|quokka|marmalade|61|wpm/i);
+    /* What is read (the title and the words) never holds the speed, "61". A link and a tag end in a notice's random id, which can
+       hold any two digits, so they are checked for the typed words alone. */
+    expect(JSON.stringify(said.map((x) => [x.title, x.body]))).not.toMatch(/zebra|quokka|marmalade|61|wpm/i);
+    expect(JSON.stringify(said)).not.toMatch(/zebra|quokka|marmalade|wpm/i);
   });
 
   it("names a sender only as the inbox would: Someone, unless friends", async () => {
@@ -352,7 +354,7 @@ describe("how often (P.4)", () => {
     clock = NOON + 15 * 60_000;
     await putNotice(envNow(), a.u.id, f.u.id, "duel", {}, "d3");
     expect(sent.length).toBe(2);
-    expect(await dev.open(sent[1]!.body)).toEqual({ title: "GuerillaType", body: "3 new in your Field Post.", url: "/you/inbox/", tag: "gt-inbox" });
+    expect(await dev.open(sent[1]!.body)).toEqual({ title: "GuerillaType", body: "3 new in your inbox.", url: "/you/inbox/", tag: "gt-inbox" });
     expect((await devices(a.u.id))[0].held).toBe(0);
   });
 
@@ -370,7 +372,7 @@ describe("how often (P.4)", () => {
     clock = NOON + 16 * 60_000;
     await sweepPush(envNow(), 500);
     expect(sent.length).toBe(2);
-    expect((await dev.open(sent[1]!.body)).body).toBe("2 new in your Field Post.");
+    expect((await dev.open(sent[1]!.body)).body).toBe("2 new in your inbox.");
     await sweepPush(envNow(), 500);
     expect(sent.length).toBe(2);
   });
