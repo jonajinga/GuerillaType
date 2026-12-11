@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 412: Search, the index and the matching (2026-12-11)
+
+The first of three releases of the owner's request of December 11, 2026 ("When someone clicks into our search button they should be presented smart options: make it world class/best in class"; plans/search.md, S1). The panel looks as it did; what it loads and how it matches change.
+
+- The pages search knows are data now (`src/_data/searchPages.js`, written into `/data/search-pages.json` with the menus, games, word lists and layouts), and that file gains every lesson, every drill and every challenge ladder, and the other words for the same thing (`src/_data/searchSynonyms.js`). Its shape is `{ pages, synonyms }`.
+- Loading is in three steps. Opening search fetches the pages and the command line and nothing of the texts, where it fetched 17 files, 1.39 MB compressed. The first key fetches the titles (`/data/search-titles.json`, written at the end of the build by `scripts/lib/search-titles.mjs` from the built library files). The texts wait for three letters and a pause of 300 ms; a browser that asks to save data gets a row, Search inside the texts.
+- Matching (`search-core.js`): words in any order, a plural read as its singular, the other words, and, only when nothing matches as typed, a mistyped word set right, with a line above the list saying so. In the texts' index a short field matches only where one of its words starts.
+- One word of three letters or more is looked up in the dictionary's alphabetical files and shown as a row.
+- `check-search` gains M (forgiving matching) and N (what loads, and the two files' sizes); `check-layouts`, `check-modifiers` and `check-command-line` read the new file and wait for the new loading.
+
 ## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
 
 The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."

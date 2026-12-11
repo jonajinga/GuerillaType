@@ -2,18 +2,21 @@
 permalink: /data/search-pages.json
 eleventyExcludeFromCollections: true
 ---
-{#- Pages that site search should know about but that are too many, and
-    change too often, to keep by hand in search.js's PAGES array: every
-    registered word list (forty-odd language lists landed with M7b, and more since) and
-    every keyboard layout. search.js fetches this beside the other
-    corpora and merges it into its page index, skipping any URL the
-    hand-written list already has. Same shape as a PAGES entry.
+{#- Pages that site search should know about: the hand-written ones
+    (src/_data/searchPages.js), every place the menus name, and the many
+    that change too often to keep by hand: every registered word list
+    (forty-odd language lists landed with M7b, and more since), every
+    keyboard layout, every lesson, drill and challenge ladder. search.js
+    fetches this file once, the first time search looks wanted, and makes
+    its page index from it. Shape: { pages: [...], synonyms: [[from, to],
+    ...] }; the other words for the same thing are
+    src/_data/searchSynonyms.js.
 
-    SECTIONS. search.js scores a page as title + half its section, so a
+    SECTIONS. search scores a page as title + half its section, so a
     section is not just a label: whatever it says, a query for that word
     pulls in every entry carrying it. Two rules follow, both from review.
     Word lists say "Library", the section the hand-written word-list
-    entries in PAGES use. They used to carry their registry group, so
+    entries use. They used to carry their registry group, so
     "code" gave the twelve generated code lists a 50-point bonus the
     hand-written JavaScript, Python and HTML entries did not get, and
     those, with Code mode, fell out of the twelve-row palette. Layouts
@@ -26,16 +29,34 @@ eleventyExcludeFromCollections: true
     exist so a name ("Colemak") can be searched, and carry alias: true
     so the browse-everything list on /search/ and its page count show
     that destination once instead of thirty-two times. -#}
-{#- NAVIGATION. Every place the menus and the footer name comes first,
-    from src/_data/navigation.js, with its section ("Practice", "Learn", "Play",
+{#- NAVIGATION. Every place the menus and the footer name, from
+    src/_data/navigation.js, with its section ("Practice", "Learn", "Play",
     "Library", "You", or "More" for the footer) and the old description
     words, which the menus no longer show and whose filter box is gone:
     search still finds Privacy by "cookies" and License by "copyright".
-    search.js lets these give their section and words to a hand-written
-    entry for the same address. -#}
+    A navigation entry for an address the hand-written list has gives that
+    entry its section and adds its words, and is not listed twice. -#}
+{#- The hand-written pages come first, each taking its section and its
+    words from the navigation's entry for the same address. -#}
 {%- set entries = [] -%}
+{%- set seen = [] -%}
+{%- for p in searchPages -%}
+  {%- set hit = [] -%}
+  {%- for n in navigation.searchIndex -%}
+    {%- if n.url == p.url and hit.length == 0 -%}{%- set hit = (hit.push(n), hit) -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if hit.length -%}
+    {%- set kw = (((p.keywords or "") + " " + (hit[0].keywords or "")) | trim) -%}
+    {%- set entries = (entries.push({ title: p.title, url: p.url, section: hit[0].section, keywords: kw, w: p.w, nav: true }), entries) -%}
+  {%- else -%}
+    {%- set entries = (entries.push({ title: p.title, url: p.url, section: p.section, keywords: p.keywords, w: p.w }), entries) -%}
+  {%- endif -%}
+  {%- set seen = (seen.push(p.url), seen) -%}
+{%- endfor -%}
 {%- for n in navigation.searchIndex -%}
+  {%- if n.url not in seen -%}
   {%- set entries = (entries.push({ title: n.title, url: n.url, section: n.section, keywords: n.keywords, nav: true }), entries) -%}
+  {%- endif -%}
 {%- endfor -%}
 {#- The games (src/_data/games.js), each with its modes as words to find it by,
     under Play, where the menu has them. A game the menu links already has
@@ -43,16 +64,32 @@ eleventyExcludeFromCollections: true
 {%- set navUrls = [] -%}
 {%- for n in navigation.searchIndex -%}{%- set navUrls = (navUrls.push(n.url), navUrls) -%}{%- endfor -%}
 {%- for g in games -%}
-  {%- if g.url not in navUrls -%}
+  {%- if g.url not in navUrls and g.url not in seen -%}
   {%- set kw -%}game{% for m in g.modes %} {{ m.label }}{% endfor %}{%- endset -%}
   {%- set entries = (entries.push({ title: g.title, url: g.url, section: "Play", keywords: kw, game: true }), entries) -%}
   {%- endif -%}
 {%- endfor -%}
 {%- for list in wordlists -%}
+  {%- if list.permalink not in seen -%}
   {%- set entries = (entries.push({ title: list.name + " word list", url: list.permalink, section: "Library" }), entries) -%}
+  {%- endif -%}
 {%- endfor -%}
 {%- set entries = (entries.push({ title: "Keyboard layouts", url: "/settings/#set-layout", section: "Keyboard layout" }), entries) -%}
 {%- for l in layouts -%}
   {%- set entries = (entries.push({ title: l.name + " keyboard layout", url: "/settings/#set-layout", section: "Keyboard layout", alias: true }), entries) -%}
 {%- endfor -%}
-{{ entries | dump | safe }}
+{#- Every lesson, every drill and every challenge ladder (not each
+    challenge), each under Learn. -#}
+{%- for l in lessons -%}
+  {%- set entries = (entries.push({ title: l.title, url: "/practice/?lesson=" + l.id, section: "Learn", sub: "Lesson", keywords: ((l.tags or []) | join(" ")) | replace("-", " "), w: 0.85 }), entries) -%}
+{%- endfor -%}
+{%- for d in drills -%}
+  {%- set url = "/practice/?drill=" + d.id -%}
+  {%- if url not in seen -%}
+  {%- set entries = (entries.push({ title: d.name, url: url, section: "Learn", sub: "Drill", w: 0.8 }), entries) -%}
+  {%- endif -%}
+{%- endfor -%}
+{%- for r in modeLists.challenges.rows -%}
+  {%- set entries = (entries.push({ title: r.name, url: "/challenges/#c-" + r.id, section: "Learn", sub: "Challenge", w: 0.8 }), entries) -%}
+{%- endfor -%}
+{{ { pages: entries, synonyms: searchSynonyms } | dump | safe }}

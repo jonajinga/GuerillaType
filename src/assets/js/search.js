@@ -12,116 +12,34 @@
    to what opened it. The list has a fixed height once shown, so results
    arriving late (the texts load on first use) never move anything.
 
-   What is searched: every page (the hand-written PAGES below, then the
-   generated /data/search-pages.json, which also gives each place the
-   menus name its section, Practice, Learn, Library, You or More, and the
-   old description words), and every book, poem, idiom and fable, each
+   What is searched: every page (/data/search-pages.json, written at the
+   build from src/_data/searchPages.js, the menus, the games, the word
+   lists and layouts, and every lesson, drill and challenge ladder; it
+   gives each place its section, Practice, Learn, Library, You or More,
+   and its search words), and every book, poem, idiom and fable, each
    opening its own page, and every quote, song, rhyme, tongue twister,
-   self-talk line and fact, opening in the reader. Long texts match only where they hold the
+   self-talk line and fact, opening in the reader, and the dictionary's
+   word when the query is one. Long texts match only where they hold the
    words as typed; titles, authors and sections also match letters in
-   order, so "chrstmas" still finds A Christmas Carol.
+   order, so "chrstmas" still finds A Christmas Carol. A query is also
+   matched with its words in any order, with a plural read as its
+   singular, with the site's other words for the same thing
+   (/data/search-pages.json's synonyms), and, when nothing matches as
+   typed, with a mistyped word set right ("chirstmas carol"), which
+   one line above the list says.
+
+   What loads, and when (plans/search.md, section 5): opening search
+   fetches the pages (and the command line) and nothing of the texts; the
+   first key asks for the titles; the texts wait for three letters and a
+   pause of 300 ms (or the /search/ page's query), and a browser that
+   asks to save data gets a row to ask for them instead.
 
    The dialog is also a command line (command-line.js; plans/parity.md,
    section 8): it finds every setting and a few actions too, and a
    setting's name or value offers to change it there. Those results
    are rows like the rest, saying what Enter will do; the module and
    its index arrive the first time the dialog opens. */
-import { pageEntry, makeIndex, readFiles, textEntries, answer, KINDS } from "./search-core.js";
-
-const PAGES = [
-  { title: "Practice page", url: "/practice/", section: "Practice" },
-  { title: "Today's quote", url: "/practice/?mode=quote&quote=daily", section: "Practice" },
-  /* More modes (release 114 on), the page's own title: the menus name
-     it Every mode since release 185, and give this entry their words. */
-  { title: "Every mode", url: "/modes/", section: "Practice", keywords: "modes proverbs proverb sayings mental math arithmetic sums" },
-  { title: "30-second test", url: "/practice/?mode=time&duration=30", section: "Practice" },
-  { title: "60-second test", url: "/practice/?mode=time&duration=60", section: "Practice" },
-  { title: "Words mode", url: "/practice/?mode=words&words=25", section: "Practice" },
-  { title: "Quote mode", url: "/practice/?mode=quote", section: "Practice" },
-  { title: "Zen mode", url: "/practice/?mode=zen", section: "Practice" },
-  { title: "Adaptive practice", url: "/practice/?mode=adaptive", section: "Learn" },
-  { title: "Letter practice", url: "/practice/?mode=letters", section: "Learn", keywords: "letters unlock new letter focus letter one at a time beginner learn guided lessons" },
-  { title: "Your texts", url: "/custom/", section: "Practice" },
-  { title: "Lessons", url: "/lessons/", section: "Learn" },
-  { title: "Drills", url: "/drills/", section: "Learn" },
-  { title: "Guide", url: "/guide/", section: "More", keywords: "guide help user guide" },
-  { title: "Questions and answers", url: "/guide/#faq", section: "More", keywords: "faq questions common answered" },
-  { title: "Quotes", url: "/quotes/", section: "Library" },
-  { title: "Books", url: "/library/", section: "Library" },
-  { title: "Authors", url: "/authors/", section: "Library", keywords: "authors writers poets speakers who wrote by" },
-  { title: "Idioms", url: "/idioms/", section: "Library" },
-  { title: "Poetry", url: "/poetry/", section: "Library" },
-  { title: "Fables and parables", url: "/parables/", section: "Library" },
-  { title: "Wikipedia", url: "/wikipedia/", section: "Library" },
-  { title: "Short stories", url: "/stories/", section: "Library" },
-  { title: "Speeches", url: "/speeches/", section: "Library" },
-  { title: "Songs", url: "/songs/", section: "Library", keywords: "lyrics folk songs ballads shanties" },
-  { title: "Self-talk", url: "/self-talk/", section: "Library", keywords: "affirmations encouragement stoic marcus aurelius epictetus emerson" },
-  { title: "Facts", url: "/facts/", section: "Library", keywords: "science trivia space body animals earth oceans" },
-  { title: "Rhymes", url: "/rhymes/", section: "Library", keywords: "nursery rhymes mother goose limericks edward lear nonsense verse riddles" },
-  { title: "Tongue twisters", url: "/tongue-twisters/", section: "Library", keywords: "tongue twisters peter piper alliteration elocution" },
-  { title: "Word lists", url: "/wordlists/", section: "Library" },
-  { title: "English 1k", url: "/wordlists/en-1k/", section: "Library" },
-  { title: "English 5k", url: "/wordlists/en-5k/", section: "Library" },
-  { title: "English 10k", url: "/wordlists/en-10k/", section: "Library" },
-  { title: "English advanced vocabulary", url: "/wordlists/en-advanced/", section: "Library" },
-  { title: "English, every word", url: "/wordlists/en-every/", section: "Library", keywords: "all words every word rare webster dictionary largest biggest list" },
-  { title: "Uncommon words", url: "/wordlists/en-uncommon/", section: "Library", keywords: "rare words webster dictionary vocabulary" },
-  { title: "Long words", url: "/wordlists/en-long/", section: "Library", keywords: "long words webster dictionary ten letters" },
-  { title: "My missed words", url: "/wordlists/missed/", section: "Library" },
-  { title: "Code: JavaScript", url: "/wordlists/code-js/", section: "Library" },
-  { title: "Code: Python", url: "/wordlists/code-py/", section: "Library" },
-  { title: "Code: HTML", url: "/wordlists/code-html/", section: "Library" },
-  { title: "Code: TypeScript", url: "/wordlists/code-ts/", section: "Library" },
-  { title: "Code: Rust", url: "/wordlists/code-rust/", section: "Library" },
-  { title: "Code: SQL", url: "/wordlists/code-sql/", section: "Library" },
-  { title: "Code: Bash", url: "/wordlists/code-bash/", section: "Library" },
-  { title: "Code: CSS", url: "/wordlists/code-css/", section: "Library" },
-  { title: "Pangrams", url: "/wordlists/pangrams/", section: "Library" },
-  { title: "Commonly misspelled", url: "/wordlists/misspellings/", section: "Library" },
-  { title: "Latin phrases", url: "/wordlists/latin-phrases/", section: "Library" },
-  { title: "Countries of the world", url: "/wordlists/countries/", section: "Library" },
-  { title: "Capitals of the world", url: "/wordlists/capitals/", section: "Library" },
-  { title: "Scrabble trainer", url: "/wordlists/scrabble/", section: "Library" },
-  { title: "Punctuation drill", url: "/wordlists/punctuation/", section: "Library" },
-  { title: "Numbers drill", url: "/wordlists/numbers/", section: "Library" },
-  { title: "Numpad row drills", url: "/practice/?drill=numpad-rows", section: "Learn" },
-  { title: "Numpad mixed digits", url: "/practice/?drill=numpad-mixed", section: "Learn" },
-  { title: "Numpad decimals", url: "/practice/?drill=numpad-decimals", section: "Learn" },
-  { title: "Numpad phone numbers", url: "/practice/?drill=numpad-phone", section: "Learn" },
-  { title: "Numpad math operators", url: "/practice/?drill=numpad-math", section: "Learn" },
-  { title: "Numpad operator column", url: "/practice/?drill=numpad-operators", section: "Learn" },
-  { title: "All challenges", url: "/challenges/", section: "Learn" },
-  { title: "Sprint challenge", url: "/practice/?mode=time&duration=60&challenge=sp-60-60", section: "Learn" },
-  { title: "Marathon challenge", url: "/practice/?mode=time&duration=300&challenge=marathon", section: "Learn" },
-  { title: "Pangram run", url: "/practice/?mode=quote&challenge=pangram", section: "Learn" },
-  { title: "Mountain climb", url: "/practice/?mode=words&words=80&challenge=mountain-climb", section: "Learn" },
-  { title: "Code mode", url: "/practice/?mode=words&words=40&challenge=code-mode", section: "Learn" },
-  { title: "Your stats", url: "/stats/", section: "You" },
-  { title: "Achievements", url: "/stats/#achievements", section: "You" },
-  { title: "Errors by finger", url: "/stats/#perfinger-svg", section: "You" },
-  { title: "Every character", url: "/stats/#char-table-host", section: "You" },
-  { title: "Lesson trends", url: "/stats/#lesson-trends", section: "You" },
-  { title: "Slowest letter pairs", url: "/stats/#bigram-chord", section: "You" },
-  { title: "Missed words ranking", url: "/stats/#missed-words-section", section: "You" },
-  { title: "Daily activity", url: "/stats/#contribution", section: "You" },
-  { title: "Speed over time", url: "/stats/#trend", section: "You" },
-  { title: "Personal bests by mode", url: "/stats/#mode-bests", section: "You" },
-  { title: "Settings", url: "/settings/", section: "You" },
-  /* The test modifiers (engine/modifiers.js), under their own name and
-     the names of the best known. */
-  { title: "Test modifiers", url: "/settings/#modifiers", section: "You", keywords: "modifiers backward random capitals punctuation numbers made-up words letter held back mixed languages polyglot fade hidden one word mirrored upside down read ahead memory layout cycling layoutfluid" },
-  { title: "About this site", url: "/guide/#about", section: "More", keywords: "about why this exists free open public domain" },
-  { title: "Privacy", url: "/privacy/", section: "More" },
-  /* Off the footer since release 76 (N.3), so their old description
-     words live here now. */
-  { title: "Terms", url: "/terms/", section: "More", keywords: "terms of use plain-english" },
-  { title: "License", url: "/license/", section: "More", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
-  /* Terrain and the Dead Drop since 22 November 2026 (the owner's
-     renames), found by their old names too. */
-  { title: "Terrain", url: "/sitemap/", section: "More", keywords: "site map sitemap every page" },
-  { title: "Contact", url: "/contact/", section: "More", keywords: "contact feedback write to me" },
-];
+import { pageEntry, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low } from "./search-core.js";
 
 /* How many results the dialog lists; the search page lists them all. */
 const SHOWN = 12;
@@ -132,44 +50,55 @@ const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&":
  * The index                                                        *
  * ---------------------------------------------------------------- */
 /* Two halves (owner, 17 November 2026: "Search still takes too long on
-   second key press"). The pages (PAGES above and the generated ones)
-   are a few hundred entries, kept and scored here, so they are drawn at
-   once on every key, as are the commands. The ~13,000 texts are kept,
-   scored and sorted by search-worker.js, off the page's thread; their
-   results join the list when it answers, if the field still holds what
-   they answer. The fold, the entries and the scoring are one module,
-   search-core.js, used by both. */
-let extraPages = [];
+   second key press"). The pages (a few hundred entries) are kept and
+   scored here, so they are drawn at once on every key, as are the
+   commands. The ~13,000 texts are kept, scored and sorted by
+   search-worker.js, off the page's thread; their results join the list
+   when it answers, if the field still holds what they answer. The fold,
+   the entries and the scoring are one module, search-core.js, used by
+   both. */
+let pageList = [], synonyms = [];
 let pageIdx = null;
-const pagesIndex = () => pageIdx || (pageIdx = makeIndex(PAGES.concat(extraPages).map(pageEntry)));
-/* A navigation entry for an address PAGES already has gives it the
-   menu's section and its words, and is not listed twice. */
-function takePages(generated) {
-  const byUrl = new Map(PAGES.map((p) => [p.url, p]));
-  for (const n of generated) {
-    if (!n || !n.nav || !byUrl.has(n.url)) continue;
-    const p = byUrl.get(n.url);
-    if (p.taken) continue;
-    p.taken = true;
-    p.section = n.section;
-    p.keywords = [p.keywords, n.keywords].filter(Boolean).join(" ");
-  }
-  extraPages = generated.filter((p) => p && p.title && p.url && !byUrl.has(p.url));
-  pageIdx = null;
+const pagesIndex = () => pageIdx || (pageIdx = makeIndex(pageList.map(pageEntry), synonyms));
+
+/* The pages, fetched once on this thread, the first time search looks
+   wanted (a hover over or focus on Search, or opening it). */
+let pagesLoaded = false, pagesAsking = null;
+function loadPages() {
+  if (pagesAsking) return pagesAsking;
+  pagesAsking = fetch("/data/search-pages.json")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      const pages = d && Array.isArray(d.pages) ? d.pages : [];
+      pageList = pages.filter((p) => p && p.title && p.url);
+      synonyms = d && Array.isArray(d.synonyms) ? d.synonyms.filter((s) => Array.isArray(s) && s[0] && s[1]) : [];
+      pageIdx = null;
+      pagesLoaded = true;
+      redraw();
+    })
+    .catch(() => { pagesAsking = null; });
+  return pagesAsking;
 }
 
-/* The texts and the generated pages, fetched once, on the first sign
-   that search is wanted (a hover over or focus on Search, or opening
-   it). The pages are searchable before they arrive, and the texts once
-   `loaded`. */
-let loading = null, loaded = false;
-/* The worker once its index is made; else the index made here. */
-let worker = null, here = null;
+/* The state of the texts: nothing asked, loading, ready, or held (the
+   browser asks to save data: a row asks for them). The titles come
+   first, at the first key; the texts hold them too. `gen` counts the
+   times the index changed, so an answer from an older one is asked
+   again. */
+let titlesAsked = false, titlesReady = false;
+let textsState = "idle";
+let gen = 0;
+/* The worker once started; else the index made here. */
+let worker = null, here = null, hereFull = false;
 let askSeq = 0;
 const waiting = new Map();
-/* What to draw again when the texts arrive or go. */
+/* What to draw again when the index changes. */
 const redraws = new Set();
 const redraw = () => { for (const f of redraws) f(); };
+/* What to draw again when something else arrives (the dictionary). */
+const refreshes = new Set();
+const refresh = () => { for (const f of refreshes) f(); };
+const saveData = () => { try { return !!(navigator.connection && navigator.connection.saveData); } catch { return false; } };
 
 /* A module worker runs here: the browser reads the `type` asked for
    (an older Safari runs classic workers only, and never reads it). */
@@ -181,9 +110,15 @@ function moduleWorkers() {
 /* Where a module worker cannot run, everything happens here, as before
    the worker: the files are read on this thread and the entries made a
    few milliseconds at a time, with the page free between. */
-async function loadHere() {
-  const { generated, sources } = await readFiles();
-  takePages(generated);
+async function loadHere(step) {
+  if (step === "titles") {
+    const d = await readTitles();
+    if (d && !hereFull) here = makeIndex([...titleEntries(d)]);
+    titlesReady = true;
+    gen++;
+    return;
+  }
+  const { sources } = await readFiles();
   const out = [];
   let t = performance.now();
   for (const e of textEntries(sources)) {
@@ -191,55 +126,141 @@ async function loadHere() {
     if (performance.now() - t > 8) { await new Promise((r) => setTimeout(r, 0)); t = performance.now(); }
   }
   here = makeIndex(out);
-  loaded = true;
+  hereFull = true;
+  titlesReady = true;
+  textsState = "ready";
+  gen++;
 }
-function loadTexts() {
-  if (loading) return loading;
-  loading = new Promise((done) => {
-    const fallBack = () => loadHere().then(done, done);
-    if (typeof Worker !== "function" || !moduleWorkers()) { fallBack(); return; }
-    let w, ready = false;
-    /* With this build's ?v=, as every script here has. */
-    try { w = new Worker(new URL("./search-worker.js" + new URL(import.meta.url).search, import.meta.url), { type: "module" }); } catch { fallBack(); return; }
-    /* A worker that fails: the rest happens here. Questions it had not
-       answered are answered with nothing, and asked again here. */
-    const fail = () => {
-      try { w.terminate(); } catch {}
-      worker = null;
-      for (const r of waiting.values()) r(null);
-      waiting.clear();
-      if (!ready) { fallBack(); return; }
-      loaded = false;
-      loadHere().then(redraw, redraw);
-    };
-    w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); fail(); };
-    w.onmessageerror = fail;
-    w.onmessage = (e) => {
-      const d = e.data || {};
-      if (d.id != null) {
-        const r = waiting.get(d.id);
-        waiting.delete(d.id);
-        if (r) r(d);
-      } else if (d.pages) { takePages(Array.isArray(d.pages) ? d.pages : []); redraw(); }
-      else if (d.ready) { ready = true; worker = w; loaded = true; done(); }
-      else if (d.failed) fail();
-    };
-    w.postMessage({ load: true });
-  });
-  return loading;
+const loadFallback = (step) => loadHere(step).then(redraw, redraw);
+let workerTried = false;
+function startWorker() {
+  if (worker) return worker;
+  if (workerTried) return null;
+  workerTried = true;
+  if (typeof Worker !== "function" || !moduleWorkers()) return null;
+  let w;
+  /* With this build's ?v=, as every script here has. */
+  try { w = new Worker(new URL("./search-worker.js" + new URL(import.meta.url).search, import.meta.url), { type: "module" }); } catch { return null; }
+  /* A worker that fails: the rest happens here. Questions it had not
+     answered are answered with nothing, and asked again here. */
+  const fail = () => {
+    try { w.terminate(); } catch {}
+    worker = null;
+    for (const r of waiting.values()) r(null);
+    waiting.clear();
+    titlesReady = false;
+    if (textsState === "ready") textsState = "loading";
+    loadFallback("titles");
+    if (textsState === "loading") loadFallback("texts");
+  };
+  w.onerror = (e) => { if (e && e.preventDefault) e.preventDefault(); fail(); };
+  w.onmessageerror = fail;
+  w.onmessage = (e) => {
+    const d = e.data || {};
+    if (d.id != null) {
+      const r = waiting.get(d.id);
+      waiting.delete(d.id);
+      if (r) r(d.skip ? null : d);
+    } else if (d.ready) {
+      titlesReady = true;
+      if (d.ready === "texts") textsState = "ready";
+      gen++;
+      redraw();
+    } else if (d.failed) fail();
+  };
+  worker = w;
+  return w;
 }
-/* One question to the texts' index (search-core.js, answer): a promise
-   of its answer, or of null when there is none to ask yet. */
+/* The first key: the titles. */
+function loadTitles() {
+  if (titlesAsked) return;
+  titlesAsked = true;
+  const w = startWorker();
+  if (w) w.postMessage({ load: "titles" }); else loadFallback("titles");
+}
+/* Three letters and a pause, or the search page, or the row's press. */
+function loadTexts(force) {
+  if (textsState === "loading" || textsState === "ready") return;
+  if (textsState === "held" && !force) return;
+  textsState = "loading";
+  const w = startWorker();
+  if (w) w.postMessage({ load: "texts" }); else loadFallback("texts");
+  redraw();
+}
+/* One question to the index (search-core.js, answer): a promise of its
+   answer, or of null when there is none to ask yet. */
 function ask(m) {
   if (worker) return new Promise((r) => { const id = ++askSeq; waiting.set(id, r); worker.postMessage({ id, ...m }); });
   if (here) return Promise.resolve(answer(here, m));
   return Promise.resolve(null);
 }
+/* Nothing matched as typed (or only letters in order): the query set
+   right, by the pages' words if that finds a page, else the texts', and
+   the texts' answer to it when that is where it came from. */
+async function askFix(q, m) {
+  const pf = pagesIndex().fix(q);
+  const pagesFound = pf && !weak(pagesIndex().query(pf, SHOWN));
+  const a = await ask({ q, ...m, fix: true });
+  const wc = a && a.corrected;
+  const cq = pagesFound ? pf : wc || null;
+  return { cq, a: wc && cq === wc ? a : null };
+}
+/* Whether the state of the loading lets "Nothing matches" be said for a
+   query: the pages and the titles have answered, and the texts are in
+   or held, or the query is too short to ask for them. */
+const stateOk = (q) => pagesLoaded && titlesReady && (textsState === "ready" || textsState === "held" || q.length < 3);
+
+/* ---------------------------------------------------------------- *
+ * The dictionary                                                     *
+ * ---------------------------------------------------------------- */
+/* One word of three letters or more is looked up: its letter's list of
+   pages (the first headword of each, and how many it holds), then the
+   one page that would hold it (/data/dictionary/az/). A match is a row
+   of its own, which opens the dictionary at that word. */
+const dictFiles = new Map();
+function getJson(url) {
+  let p = dictFiles.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status))))).catch((e) => { dictFiles.delete(url); throw e; });
+    dictFiles.set(url, p);
+  }
+  return p;
+}
+async function lookUp(w) {
+  const letter = w[0];
+  const list = await getJson(`/data/dictionary/az/${letter}.json`);
+  let k = 0;
+  for (let i = 0; i < list.length; i++) if (String(list[i][0]).toLowerCase() <= w) k = i;
+  const entries = await getJson(`/data/dictionary/az/${letter}-${k}.json`);
+  const e = entries.find((x) => x && x.e === w);
+  if (!e) return null;
+  const first = e.s && e.s[0] && e.s[0][1] || "";
+  return { kind: "Dictionary", title: e.w, sub: [e.p, first].filter(Boolean).join(" "), url: `/library/dictionary/#${encodeURIComponent(e.e)}`, score: 95 };
+}
+let dictFound = null, dictTimer = 0, dictWord = "";
+/* `now()` is what the field holds, folded: an answer for a word no
+   longer in it is dropped. */
+function wantDictionary(query, now) {
+  const w = low(query).trim();
+  if (!/^[a-z]{3,}$/.test(w)) { dictWord = ""; clearTimeout(dictTimer); return; }
+  if ((dictFound && dictFound.q === w) || dictWord === w) return;
+  dictWord = w;
+  clearTimeout(dictTimer);
+  dictTimer = setTimeout(async () => {
+    let row = null;
+    try { row = await lookUp(w); } catch { row = null; }
+    if (dictWord === w) dictWord = "";
+    if (now() !== w) return;
+    dictFound = { q: w, row };
+    refresh();
+  }, 150);
+}
+const dictRow = (query) => { const w = low(query).trim(); return dictFound && dictFound.q === w && dictFound.row ? dictFound.row : null; };
 
 /* ---------------------------------------------------------------- *
  * The dialog                                                         *
  * ---------------------------------------------------------------- */
-let modal = null, input = null, panel = null, listbox = null, none = null, status = null, seeAll = null;
+let modal = null, input = null, panel = null, listbox = null, none = null, note = null, status = null, seeAll = null;
 /* What had focus when the dialog opened, so focus can go back to it. */
 let opener = null;
 let shown = [];
@@ -282,6 +303,7 @@ function build() {
       <button type="button" class="site-search__close">Close</button>
     </div>
     <div class="site-search__panel" hidden>
+      <p class="site-search__note" hidden></p>
       <div class="site-search__results" id="site-search-results" role="listbox" aria-label="Results"></div>
       <p class="site-search__none" hidden></p>
       <div class="site-search__foot"><a class="site-search__see-all" href="/search/">See all results</a></div>
@@ -293,6 +315,7 @@ function build() {
   panel = el.querySelector(".site-search__panel");
   listbox = el.querySelector(".site-search__results");
   none = el.querySelector(".site-search__none");
+  note = el.querySelector(".site-search__note");
   status = el.querySelector("[role=status]");
   seeAll = el.querySelector(".site-search__see-all");
   /* Drawn at each key: a growing query scores only the last one's
@@ -353,6 +376,23 @@ const rowHtml = (r, i) => {
     : `<a class="site-search__row" ${attrs} href="${esc(r.url)}">${inner}</a>`;
 };
 
+/* The texts wait for three letters and a pause of 300 ms (or the row,
+   when the browser asks to save data). */
+let textsTimer = 0, textsTimerFor = "";
+function wantTexts(pq, stillHere) {
+  if (pq.length < 3) { clearTimeout(textsTimer); textsTimerFor = ""; return; }
+  if (textsState !== "idle" || textsTimerFor === pq) return;
+  textsTimerFor = pq;
+  clearTimeout(textsTimer);
+  textsTimer = setTimeout(() => {
+    textsTimerFor = "";
+    if (!stillHere() || textsState !== "idle") return;
+    if (saveData()) { textsState = "held"; render(); } else loadTexts();
+  }, 300);
+}
+/* The row a browser that saves data is offered, last in the list. */
+const HELD_ROW = { kind: "Command", id: "search-texts", title: "Search inside the texts", held: true };
+
 function render() {
   if (!modal) return;
   const q = input.value.trim();
@@ -364,6 +404,7 @@ function render() {
     shown = commands.menuCommands().map((c) => ({ ...c, kind: "Command" }));
     active = shown.length ? 0 : -1;
     panel.hidden = !shown.length;
+    note.hidden = true;
     listbox.innerHTML = shown.map(rowHtml).join("");
     none.hidden = true;
     input.setAttribute("aria-expanded", shown.length ? "true" : "false");
@@ -377,63 +418,134 @@ function render() {
     shown = [];
     active = -1;
     panel.hidden = true;
+    note.hidden = true;
     listbox.innerHTML = "";
     input.setAttribute("aria-expanded", "false");
     input.removeAttribute("aria-activedescendant");
     announce("");
+    wantTexts("", () => false);
     return;
   }
   const pq = pageQuery(q);
-  const pages = pagesIndex().query(pq, SHOWN);
+  const typed = () => pageQuery(input.value.trim()) === pq;
+  /* The first key asks for the titles, three letters and a pause for
+     the texts, and one word for the dictionary. */
+  loadPages();
+  loadTitles();
+  wantTexts(pq, () => modal.open && typed());
+  wantDictionary(pq, () => low(pageQuery(input.value.trim())).trim());
+  /* A query set right (below) is what is searched, as the typed one
+     found nothing. */
+  const fixed = fixOf && fixOf.q === pq && fixOf.gen === gen ? fixOf.cq : null;
+  const eq = fixed || pq;
+  const pages = pagesIndex().query(eq, SHOWN);
   /* The commands, a few among the pages by the same scores (a command
      whose name or value is the query comes first), or all the choices
      of a setting the query names. */
   /* Found once a query: the texts joining the list draw it again. */
-  if (!cmdsFound || cmdsFound.q !== q || cmdsFound.of !== commands) cmdsFound = { q, of: commands, found: commands ? commands.findCommands(q, { top: COMMANDS_SHOWN, listing: CHOICES_SHOWN }) : { list: [], listing: false } };
+  const cq = fixed || q;
+  if (!cmdsFound || cmdsFound.q !== cq || cmdsFound.of !== commands || cmdsFound.syn !== synonyms) cmdsFound = findAll(cq);
   const found = cmdsFound.found;
-  const cmds = found.list.slice(0, found.listing ? CHOICES_SHOWN : COMMANDS_SHOWN).map((c) => ({ ...c, kind: "Command" }));
-  /* The texts' best, once the worker has answered this query; asked
-     here, and drawn by this again when the answer comes, if the field
-     still holds the query. */
-  const texts = dialogTexts && dialogTexts.q === pq ? dialogTexts : null;
-  if (loaded && !texts && dialogAsked !== pq) {
-    dialogAsked = pq;
-    ask({ q: pq, top: SHOWN }).then((a) => {
-      if (!a || !modal || pageQuery(input.value.trim()) !== pq) return;
-      dialogTexts = { q: pq, results: a.results, total: a.total };
+  const cmds = cmdsFound.list;
+  /* The texts' best, once the worker has answered this query (an answer
+     of an older index stays until the newer one comes); asked here, and
+     drawn by this again when the answer comes, if the field still holds
+     the query. */
+  const texts = dialogTexts && dialogTexts.q === eq ? dialogTexts : null;
+  const fresh = !!texts && texts.gen === gen;
+  if (titlesReady && !fresh && dialogAsked !== `${eq}\0${gen}`) {
+    const g = gen;
+    dialogAsked = `${eq}\0${gen}`;
+    ask({ q: eq, top: SHOWN }).then((a) => {
+      if (!a || !modal || !typed()) return;
+      dialogTexts = { q: eq, gen: g, results: a.results, total: a.total };
       render();
     });
   }
-  const all = cmds.concat(pages.results, texts ? texts.results : []).sort((a, b) => b.score - a.score);
+  const dict = dictRow(pq);
+  /* The texts rank a little under the site's own places of the same
+     score: "poems" finds Poetry before a book of poems. */
+  const all = cmds.concat(pages.results, dict ? [dict] : [], texts ? texts.results.map((r) => ({ ...r, score: r.score * 0.95 })) : []).sort((a, b) => b.score - a.score);
   /* The texts joining the list keep the highlight where Up or Down put
      it, on the same result. */
   const was = drawnQ === q && active > 0 ? shown[active] : null;
   shown = all.slice(0, Math.max(SHOWN, found.listing ? cmds.length : 0));
+  /* Nothing matched as typed (a hit of letters in order alone is not a
+     match), and everything has answered: ask for the query set right,
+     once. */
+  const strong = cmds.some((c) => c.score >= 100) || !!dict || (pages.results[0] && pages.results[0].score >= WEAK) || (texts && texts.results[0] && texts.results[0].score >= WEAK);
+  let fixPending = false;
+  if (!strong && !fixed && fresh && stateOk(pq)) {
+    const key = `${pq}\0${gen}`;
+    if (!(fixOf && fixOf.k === key)) {
+      fixPending = true;
+      if (fixAsked !== key) {
+        fixAsked = key;
+        const g = gen;
+        askFix(pq, { top: SHOWN }).then(({ cq: c, a }) => {
+          if (!modal || !typed()) return;
+          if (a) dialogTexts = { q: c, gen: g, results: a.results, total: a.total };
+          fixOf = { k: key, q: pq, gen: g, cq: c };
+          render();
+        });
+      }
+    }
+  }
+  if (textsState === "held" && pq.length >= 3) shown.push(HELD_ROW);
   const kept = was ? shown.findIndex((r) => (r.kind === "Command" ? r.id === was.id : r.url === was.url && r.kind === was.kind)) : -1;
   active = kept > 0 ? kept : (shown.length ? 0 : -1);
   drawnQ = q;
   panel.hidden = false;
+  note.hidden = !fixed;
+  note.textContent = fixed ? `Results for “${fixed}”` : "";
   listbox.innerHTML = shown.map(rowHtml).join("");
-  /* Until the texts have answered, nothing is said yet. */
-  const done = !loaded || texts;
+  /* "Nothing matches" waits until the pages, the titles and the texts
+     (or the held row) have answered; before, "Searching…". */
+  const said = stateOk(pq) ? (fresh && !fixPending ? `Nothing matches "${q}". Try another word.` : "") : "Searching…";
   none.hidden = shown.length > 0;
-  none.textContent = shown.length || !done ? "" : (loaded ? `Nothing matches "${q}". Try another word.` : "Searching…");
+  none.textContent = shown.length ? "" : said;
   input.setAttribute("aria-expanded", shown.length ? "true" : "false");
   if (active >= 0) input.setAttribute("aria-activedescendant", `site-search-opt-${active}`);
   else input.removeAttribute("aria-activedescendant");
   if (kept > 0) listbox.children[kept].scrollIntoView({ block: "nearest" });
   else toTop();
   /* Every result counts, the texts' too. */
-  const count = cmds.length + pages.total + (texts ? texts.total : 0);
-  if (texts) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : "No results");
+  const count = cmds.length + pages.total + (dict ? 1 : 0) + (texts ? texts.total : 0);
+  if (fixed) announce(`Results for “${fixed}”`);
+  else if (texts) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : (said ? "No results" : ""));
+}
+/* The commands for a query: as typed, and each other word for the same
+   thing asked as well (a little under), so "caret" lists the cursor's
+   settings. */
+function findAll(q) {
+  const found = commands ? commands.findCommands(q, { top: COMMANDS_SHOWN, listing: CHOICES_SHOWN }) : { list: [], listing: false };
+  let list = found.list.slice(0, found.listing ? CHOICES_SHOWN : COMMANDS_SHOWN).map((c) => ({ ...c, kind: "Command" }));
+  if (commands && !found.listing) {
+    const padded = ` ${low(q).trim()} `;
+    const more = [];
+    for (const [from, to] of synonyms) {
+      const f = ` ${low(from).trim()} `;
+      if (!padded.includes(f)) continue;
+      for (const c of commands.findCommands(padded.replace(f, ` ${low(to).trim()} `).trim(), { top: COMMANDS_SHOWN, listing: CHOICES_SHOWN }).list.slice(0, COMMANDS_SHOWN)) more.push({ ...c, kind: "Command", score: c.score * 0.95 });
+    }
+    if (more.length) {
+      const by = new Map();
+      for (const c of list.concat(more)) { const was = by.get(c.id); if (!was || c.score > was.score) by.set(c.id, c); }
+      list = [...by.values()].sort((a, b) => b.score - a.score).slice(0, COMMANDS_SHOWN);
+    }
+  }
+  return { q, of: commands, syn: synonyms, found, list };
 }
 let dialogTexts = null, dialogAsked = null, drawnQ = null, cmdsFound = null;
+/* The query set right: { k, q, gen, cq } (cq null when nothing fits). */
+let fixOf = null, fixAsked = null;
 /* The list back at its top, only when it has been scrolled: setting it
    lays out the dialog there and then, which the browser otherwise does
    after the key is handled, as a task of its own. */
 let listScrolled = false;
 const toTop = () => { if (listScrolled) { listbox.scrollTop = 0; listScrolled = false; } };
-redraws.add(() => { dialogAsked = null; if (modal && modal.open) render(); });
+redraws.add(() => { dialogAsked = null; fixOf = null; fixAsked = null; if (modal && modal.open) render(); });
+refreshes.add(() => { if (modal && modal.open) render(); });
 
 /* Said once typing pauses, not at every key. */
 function announce(text) {
@@ -476,6 +588,7 @@ function onKey(e) {
    back to what opened it) and then does what it said. */
 function pick(r) {
   if (!r) return;
+  if (r.held) { loadTexts(true); return; }
   if (r.stay) {
     input.value = r.stay;
     render();
@@ -570,7 +683,7 @@ function openSearch(opts) {
   }
   input.focus();
   if (o.text) { input.value = o.text; }
-  if (!loaded) loadTexts().then(render);
+  loadPages();
   if (!commands) loadCommandLine().then(() => { if (modal && modal.open) render(); });
   render();
 }
@@ -589,10 +702,10 @@ if (early) {
 /* For the command line's "Open Settings at" on the Settings page. */
 window.gtSearchGoTo = goTo;
 
-/* The texts start loading the moment search looks wanted, so results
-   are complete by the time the first word is typed. */
+/* The pages start loading the moment search looks wanted (the texts
+   wait for typing), so the first word finds them at once. */
 for (const b of document.querySelectorAll("#section-button-you, [data-pm-search]")) {
-  for (const ev of ["pointerenter", "focus", "touchstart"]) b.addEventListener(ev, () => { loadTexts(); }, { once: true, passive: true });
+  for (const ev of ["pointerenter", "focus", "touchstart"]) b.addEventListener(ev, () => { loadPages(); }, { once: true, passive: true });
 }
 
 /* ---------------------------------------------------------------- *
@@ -611,6 +724,8 @@ if (pageInput && pageOut) {
   let texts = null, asked = null;
   /* What is drawn: its query, and the pages' whole list for Show all. */
   let drawn = { q: "", pages: [] };
+  /* The query set right, when nothing matched as typed. */
+  let pageFix = null, pageFixAsked = null;
   const group = (kind, list, count) => {
     const name = KINDS.find(([k]) => k === kind)[1];
     return `
@@ -636,21 +751,31 @@ if (pageInput && pageOut) {
       drawn = { q: "", pages: [] };
       return;
     }
-    const pages = pagesIndex().query(q).results;
-    const t = texts && texts.q === q ? texts : null;
-    if (loaded && !t) {
+    /* On this page the texts load at once for three letters, the titles
+       for fewer. */
+    loadPages();
+    if (q.length >= 3) loadTexts(true); else loadTitles();
+    wantDictionary(q, () => low(pageInput.value.trim()).trim());
+    const fixed = pageFix && pageFix.q === q && pageFix.gen === gen ? pageFix.cq : null;
+    const eq = fixed || q;
+    const pages = pagesIndex().query(eq).results;
+    const dict = dictRow(q);
+    const t = texts && texts.q === eq ? texts : null;
+    const fresh = !!t && t.gen === gen;
+    if (titlesReady && !fresh && asked !== `${eq}\0${gen}`) {
+      const g = gen;
+      asked = `${eq}\0${gen}`;
+      ask({ q: eq, per: PAGE_GROUP_SHOWN }).then((a) => {
+        if (!a || pageInput.value.trim() !== q) return;
+        texts = { q: eq, gen: g, groups: a.groups, total: a.total };
+        renderPage();
+      });
+    }
+    if (titlesReady && !t) {
       /* The pages at once, in their own group, and the texts' groups
          when the worker answers; until then the last ones stay, so
          nothing below jumps on each key. The summary waits for the
          answer too, since it counts everything. */
-      if (asked !== q) {
-        asked = q;
-        ask({ q, per: PAGE_GROUP_SHOWN }).then((a) => {
-          if (!a || pageInput.value.trim() !== q) return;
-          texts = { q, groups: a.groups, total: a.total };
-          renderPage();
-        });
-      }
       const old = pageOut.querySelector('.search-group[data-kind="Page"]');
       const html = pages.length ? group("Page", pages, pages.length) : "";
       if (old) old.outerHTML = html;
@@ -666,21 +791,45 @@ if (pageInput && pageOut) {
        draws the rest: a short query ("f") matches thousands, and drawing
        them all at each key made typing slow. The heading's count is the
        whole group's, and the summary counts every group. */
-    const groups = (pages.length ? [{ kind: "Page", results: pages, count: pages.length }] : []).concat(t ? t.groups : []);
-    const total = pages.length + (t ? t.total : 0);
-    if (pageSummary) {
-      pageSummary.textContent = total ? `${total} ${total === 1 ? "result" : "results"} for "${q}"` : (loaded ? "" : "Searching…");
+    const groups = (pages.length ? [{ kind: "Page", results: pages, count: pages.length }] : [])
+      .concat(t ? t.groups : [])
+      .concat(dict ? [{ kind: "Dictionary", results: [dict], count: 1 }] : []);
+    const total = pages.length + (dict ? 1 : 0) + (t ? t.total : 0);
+    /* Nothing matched as typed, and everything has answered: ask for the
+       query set right, once. */
+    let fixPending = false;
+    if (!total && !fixed && fresh && stateOk(q)) {
+      const key = `${q}\0${gen}`;
+      if (!(pageFix && pageFix.k === key)) {
+        fixPending = true;
+        if (pageFixAsked !== key) {
+          pageFixAsked = key;
+          const g = gen;
+          askFix(q, { per: PAGE_GROUP_SHOWN }).then(({ cq: c, a }) => {
+            if (pageInput.value.trim() !== q) return;
+            if (a) texts = { q: c, gen: g, groups: a.groups, total: a.total };
+            pageFix = { k: key, q, gen: g, cq: c };
+            renderPage();
+          });
+        }
+      }
     }
-    drawn = { q, pages };
+    const settled = stateOk(q) && fresh && !fixPending;
+    if (pageSummary) {
+      const word = total === 1 ? "result" : "results";
+      pageSummary.textContent = total ? (fixed ? `${total} ${word} for “${fixed}”` : `${total} ${word} for "${q}"`) : (stateOk(q) ? "" : "Searching…");
+    }
+    drawn = { q: eq, pages };
     if (!total) {
-      pageOut.innerHTML = loaded
+      pageOut.innerHTML = settled
         ? `<p class="search-page__empty">Nothing matches "${esc(q)}". Try another word, or look through the <a href="/sitemap/">site map</a>.</p>`
         : "";
       return;
     }
     pageOut.innerHTML = groups.map((g) => group(g.kind, g.results, g.count)).join("");
   };
-  redraws.add(() => { asked = null; renderPage(); });
+  redraws.add(() => { asked = null; pageFix = null; pageFixAsked = null; renderPage(); });
+  refreshes.add(renderPage);
   /* Show all: the pages' rest is here; a kind of text asks the worker
      for its rest. */
   pageOut.addEventListener("click", (e) => {
@@ -708,6 +857,6 @@ if (pageInput && pageOut) {
     history.replaceState(null, "", q ? `?q=${encodeURIComponent(q)}` : location.pathname);
   });
   pageInput.focus();
-  loadTexts().then(renderPage);
+  loadPages();
   renderPage();
 }

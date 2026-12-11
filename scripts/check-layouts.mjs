@@ -473,7 +473,7 @@ try {
   /* C6. Discoverability: every layout and every word list is in the
      generated search index, the search page finds them, and the human
      sitemap lists the language lists and names every layout. */
-  const index = await page.evaluate(async (base) => (await fetch(base + "/data/search-pages.json")).json(), BASE);
+  const index = (await page.evaluate(async (base) => (await fetch(base + "/data/search-pages.json")).json(), BASE)).pages;
   const urls = new Set(index.map((p) => p.url));
   /* Exact titles, not a substring of all titles joined: "Programmer
      Dvorak keyboard layout" contains "Dvorak keyboard layout", so a
@@ -496,7 +496,7 @@ try {
      layouts. */
   /* A game the menu does not link (src/search-pages.njk) is under
      Play, where the menu has the games. */
-  const gen = index.filter((p) => !p.nav && !p.game && p.url !== "/settings/#set-layout");
+  const gen = index.filter((p) => !p.nav && !p.game && p.url !== "/settings/#set-layout" && /^\/wordlists\/[^/]+\/$/.test(p.url) && / word list$/.test(p.title));
   const lay = index.filter((p) => p.url === "/settings/#set-layout");
   const navSections = new Set(index.filter((p) => p.nav).map((p) => p.section));
   /* Compete is a section of its own again in the build with accounts
