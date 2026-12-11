@@ -342,9 +342,9 @@ const sections = [
              (panelOnly), each the Leaderboards page with its board
              chosen. The page's own list and the search keep the one
              Leaderboards link. */
-          { label: "60 seconds", href: "/leaderboards/?board=time-60", panel: "Leaderboards", at: 1, icon: "trophy", panelOnly: true },
-          { label: "15 seconds", href: "/leaderboards/?board=time-15", panel: "Leaderboards", at: 2, icon: "zap", panelOnly: true },
-          { label: "Daily 50 words", href: "/leaderboards/?board=daily", panel: "Leaderboards", at: 3, icon: "sun", panelOnly: true },
+          { label: "60 seconds", href: "/leaderboards/?board=time-60", panel: "Leaderboards", at: 1, icon: "trophy", panelOnly: true, keywords: "60 seconds leaderboard board one minute ranked top speeds" },
+          { label: "15 seconds", href: "/leaderboards/?board=time-15", panel: "Leaderboards", at: 2, icon: "zap", panelOnly: true, keywords: "15 seconds leaderboard board sprint ranked top speeds" },
+          { label: "Daily 50 words", href: "/leaderboards/?board=daily", panel: "Leaderboards", at: 3, icon: "sun", panelOnly: true, keywords: "daily 50 words leaderboard board today ranked same words for everyone" },
           { label: "Leaderboards", href: "/leaderboards/", panel: "Leaderboards", at: 4, panelLabel: "All leaderboards", icon: "list-ordered", big: 2, keywords: "ranked runs leaderboard boards rank top speeds" },
           /* One row for the ranked runs (plans/quiet.md, section 7,
              answer 3): its page lists them, and a tap starts one. */
@@ -1058,7 +1058,7 @@ function parentOf(url) {
    site, and a page of You's opens none. */
 const DIRECTORY = [
   { id: "practice", label: "Practice", section: ["practice"], items: [["/"], ["/practice/?mode=quote&quote=daily"], ["/custom/"], ["/dialogue/"], ["/modes/"]] },
-  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ["/you/missions/"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
+  { id: "play", label: ACCOUNTS ? "Play and Compete" : "Play", section: ["play", "compete"], items: [["/games/", "Games"], ...(ACCOUNTS ? [["/ranked/"], ["/leaderboards/"], ["/leagues/"]] : [])] },
   { id: "library", label: "Library", section: ["library"], items: [["/library/"], ["/stories/"], ["/quotes/"], ["/poetry/"], ["/shelves/"]] },
   { id: "learn", label: "Learn", section: ["learn"], items: [["/lessons/", "Lessons"], ["/lessons/?view=training"], ["/drills/", "Drills"], ["/challenges/", "Challenges"]] },
 ];

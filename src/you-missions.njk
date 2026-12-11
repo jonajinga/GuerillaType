@@ -27,7 +27,7 @@
 
 {% import "partials/you/macros.njk" as you %}
 <div class="you-page missions-page" data-missions data-missions-pending>
-  {{ you.title("Missions", "Games", "/games/", "missions-help", "How missions work", "missions") }}
+  {{ you.title("Missions", "You", "/menu/you/", "missions-help", "How missions work", "missions") }}
 
   <section class="missions-today" aria-labelledby="missions-today-h">
     <div class="missions-head"><h2 class="missions-today__title" id="missions-today-h">Today</h2><span class="missions-head__end"><span data-missions-swapbtn="daily"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.daily | num }}</span></span></span></div>
