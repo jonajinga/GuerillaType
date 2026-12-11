@@ -303,8 +303,9 @@ export async function openScene(o) {
      then waited for it (measured December 11, 2026). */
   const SLICE_MS = 8;
   function paintSheet(list) { for (const step of sheetSteps(list)) void step; }
-  /* wait (a scene drawn ahead: its pause), or only let the page draw its frames between slices (the scene shown) */
-  const breathe = () => (o.pause ? o.pause() : new Promise((go) => setTimeout(go, 0)));
+  /* wait (a scene drawn ahead: its pause), or let the page draw a frame between slices (the scene shown): the next slice runs after
+     the next frame, since a timer alone let several slices run before the browser drew one */
+  const breathe = () => (o.pause ? o.pause() : new Promise((go) => requestAnimationFrame(() => setTimeout(go, 0))));
   async function paintSliced(list) {
     let t0 = now();
     for (const step of sheetSteps(list)) { void step; if (now() - t0 > SLICE_MS) { await breathe(); t0 = now(); } }
