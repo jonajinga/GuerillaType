@@ -121,7 +121,7 @@ export const setOpenListing = (on) => apiFetch("/duels/listing", { method: "PUT"
 export const getRematchAny = () => apiFetch("/duels/rematches", { quiet: true });
 export const setRematchAny = (on) => apiFetch("/duels/rematches", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* GET /duels/record -> { rows: [{ handle, pic, mine, theirs, ties, lastAt }] }
-   (release 413, D6): your count against each person you dueled, most
+   (release 416, D6): your count against each person you dueled, most
    recent first. GET /duels/record/:handle -> { handle, mine, theirs, ties,
    results: [{ mine, theirs, kind, at }] }, the last ten; 404 when there
    is none. GET /duels/waiting -> { duels: [{ id, with, pic, words, round,

@@ -380,7 +380,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
     /* Shared achievements (release 62): the duel counts once for the
        two, and what it earns is told to the one who is not here; the
        one who finished it reads it on the result (62.1 A). */
-    /* The record of the two (release 413, duel-record.ts), once, as the
+    /* The record of the two (release 416, duel-record.ts), once, as the
        second run is in. A handicap duel's winner is its own verdict; a
        round of a best of three is a result of its own. It never costs the
        run. */

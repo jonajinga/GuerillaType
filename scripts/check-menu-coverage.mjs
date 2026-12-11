@@ -557,7 +557,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      Friends, Books together, Your public page, Account), nor People,
      whose rows are all of them. The rows are in the page and not
      shown. Signed in, check-account-card reads the pages. */
-  /* Duels joined them in release 413 (the owner, December 11, 2026: "I
+  /* Duels joined them in release 416 (the owner, December 11, 2026: "I
      think duels should get a place in the You menu"). */
   const SIGNED_IN_ROWS = ["/you/inbox/", "/you/friends/", "/d/", "/you/friends/discover/", "/you/books/", "/you/page/", "/you/account/"];
   const ON = site.accounts.enabled;
@@ -1739,7 +1739,7 @@ console.log("\n## K. One name, one way back");
     const addr = tag && /\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/.exec(tag[1]);
     const back = tag && addr ? [tag[0], addr[1] ?? addr[2] ?? addr[3], tag[2]] : null;
     /* Duels is Compete's page, and You's menu holds a second row to it
-       (release 413, the owner, December 11, 2026): its way back is
+       (release 416, the owner, December 11, 2026): its way back is
        checked once, from Compete. */
     if (s.id === "you" && i.href === "/d/") continue;
     if (!(i.href in OWN_PARENT)) {

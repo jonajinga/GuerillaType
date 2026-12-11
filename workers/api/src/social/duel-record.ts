@@ -1,4 +1,4 @@
-/* The duel record (release 413; plans/duels-and-live-races.md, D6;
+/* The duel record (release 416; plans/duels-and-live-races.md, D6;
    migration 0088).
 
    A duel is deleted 30 days after it closes, and it left no count. This
