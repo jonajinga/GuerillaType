@@ -24,6 +24,10 @@ const followMax = (vh, line, min) => Math.max(min + line, Math.min(vh - Math.max
 export class Renderer {
   constructor(container, caretStyle = "line", options = {}) {
     this.container = container;
+    /* The text to type is never a browser translator's to change
+       (plans/languages.md, section 6.0): a translated word could not be
+       typed as the engine expects it. */
+    if (container && container.setAttribute) container.setAttribute("translate", "no");
     this.caretStyle = caretStyle;
     /* Settings -> "Auto-scroll". When off, long passages never move the
        page; the reader scrolls by hand. The 3-line modes keep sliding

@@ -69,6 +69,8 @@ export function setCodename(el, codename, rankNo) {
   if (tag) el.append(tag, " ");
   const name = document.createElement("span");
   name.className = "codename";
+  // A codename is a name: a browser's translator leaves it alone.
+  name.setAttribute("translate", "no");
   name.textContent = String(codename || "");
   el.append(name);
   if (tag) el.dataset.rank = tag.dataset.rank; else delete el.dataset.rank;
