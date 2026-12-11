@@ -196,3 +196,10 @@ Filled in as each release is ready: what was measured, and what differs from the
 - A long choice of a setting from the command line may wrap to a second line at 390 px; it is whole. Gate O leaves the Actions and Settings groups out for that reason.
 - The titles are asked for when the panel opens only if the profile holds a spot to continue; otherwise at the first key, as in S1.
 
+### S3 (release 414, placeholder number), December 11, 2026
+
+- Gates, both builds: search 197 and 200 passed; command-line 89; layouts 132; settings-parity 93; modifiers 147; anchors, voice, public-clean; calm for the search page, the panel, privacy and Settings, Accessibility, with no ceiling raised.
+- The commands are on the page, as groups Actions and Settings above the pages, without a change to the command line.
+- The page is asked to draw as each of the pages, the commands, the titles and the texts arrives. It now draws only when what it would show differs. A group is drawn when it is near the screen, so for one frame after a redraw its rows were in the page and not in the text a gate reads as drawn; `check-layouts` reads the results' own text for that reason.
+- So that each release passes alone, the branch `task/search-ordered` holds the same work with the layouts gate's restated check of "code" in a commit of its own right after S2. Its last commit has the same files as `task/search`.
+
