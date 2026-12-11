@@ -1,7 +1,7 @@
 ---
-release: 412
+release: 410
 date: 2026-12-11
-order: 440
+order: 438
 title: "Search forgives your typing"
 labels: [help, library, lessons]
 ---
