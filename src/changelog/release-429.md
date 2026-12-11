@@ -1,7 +1,7 @@
 ---
-release: 435
+release: 429
 date: 2026-12-11
-order: 463
+order: 457
 title: "Pages hold still as they load"
 labels: [profiles, library]
 ---
@@ -13,4 +13,3 @@ labels: [profiles, library]
 - Fixed: Pinned keeps room for your pins, so nothing under them moves when they appear.
 - Fixed: A myth's picture keeps its room while it loads, so the story no longer jumps down when it arrives.
 - Fixed: The page of credits for the myths' pictures uses the whole width of a wide screen again.
-- Fixed: The Supply Depot opens without freezing a slow phone.
