@@ -549,6 +549,8 @@ if (B && built) {
       p.on("request", (r) => { if (/\/og\/depot-art\.js/.test(r.url())) whole.push(r.url()); });
       await p.waitForSelector(".depot-sec", { timeout: 10000 }).catch(() => {});
       await p.waitForSelector("[data-depot-me] svg", { timeout: 5000 }).catch(() => {});
+      /* Since release 435 the parts behind the switch are drawn just after the shown one. */
+      await p.waitForSelector("[data-depot-quarters] .depot-sec__title", { state: "attached", timeout: 5000 }).catch(() => {});
       const first = await p.evaluate(() => ({
         heads: [...document.querySelectorAll("[data-depot-catalog] .depot-sec__title")].map((h) => h.textContent),
         open: document.querySelectorAll(".depot-sec[open]").length, qheads: document.querySelectorAll("[data-depot-quarters] .depot-sec__title").length,

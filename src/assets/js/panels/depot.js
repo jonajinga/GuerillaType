@@ -232,7 +232,7 @@ function drawStaleSoon() {
     if (!next) return;
     const p = getActive();
     paintSections(p, myWorn(p), next);
-  }, 300);
+  }, 30);
 }
 /* A part's markup, written only when it differs from what the part
    holds. A coin's ids are new in each copy (mark), so they are left out
@@ -240,7 +240,7 @@ function drawStaleSoon() {
 const PART_HTML = new Map();
 const stale = new Set();
 function writePart(el, key, html) {
-  const same = html.replace(/\b(coin-[gc])-c\d+\b/g, "$1");
+  const same = html.replace(/\b(coin-[gc])-c\d+\b/g, (m, base) => base);
   stale.delete(key);
   if (PART_HTML.get(key) === same && el.childElementCount) return false;
   PART_HTML.set(key, same);

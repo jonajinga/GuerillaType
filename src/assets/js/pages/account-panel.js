@@ -534,7 +534,9 @@ mounted.add(card);
       pub.link.hidden = false;
       setProfileShare(pub.share, handle, location.origin + path);
       pub.shareRow.hidden = false;
-    } else {
+    } else if (pubServer || !session) {
+      /* Before the service has answered, the rows stay as the line in
+         you-page.njk left them (release 435). */
       pub.link.hidden = true;
       pub.shareRow.hidden = true;
     }

@@ -272,6 +272,7 @@ if (ONLY.has("D")) {
   for (const dev of [PHONE, DESK]) {
     const ctx = await context(dev, { storageState: pinned });
     const r = await holds(ctx, dev, "Pinned, three pins", "/you/pinned/");
+    await r.p.waitForSelector("#pinned-list .pinned-row", { timeout: 20000 }).catch(() => {});
     const rows = await r.p.evaluate(() => document.querySelectorAll("#pinned-list .pinned-row").length);
     chk(rows >= 1, `Pinned, ${dev.name}: the pins are listed`, `${rows} rows`);
     await ctx.close();

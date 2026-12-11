@@ -443,11 +443,12 @@ html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{displ
 .rk-row__text{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
 .rk-row__name{font-weight:var(--fw-semibold);overflow-wrap:anywhere}
 .rk-row__line{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-/* A row keeps the room of its line under the name, unseen until there
-   is one, so the rows do not grow when your bests and places arrive
+/* Signed in, a row keeps the room of its line under the name, unseen
+   until there is one, so the rows do not grow when your bests and
+   places arrive
    (release 435; audit of December 11, 2026, F8). */
-.rk-row__line[hidden]{display:block;visibility:hidden}
-.rk-row__line:empty::before{content:"\00a0"}
+html[data-signed-in] .rk-row__line[hidden]{display:block;visibility:hidden}
+html[data-signed-in] .rk-row__line:empty::before{content:"\00a0"}
 .rk-row__goal[hidden]{display:none}
 .rk-row__goal{flex:0 1 auto;max-width:50%;font-size:var(--fs-300);font-weight:var(--fw-semibold);text-align:right;overflow-wrap:anywhere}
 .rk-row--choice .rk-choice{margin:0;padding:var(--space-2) var(--space-2) 0}
