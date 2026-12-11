@@ -427,14 +427,14 @@ Each release is built from origin/main on its own branch, `task/guide-w<N>`, and
 
 ## 7b. Where the work stopped, December 11, 2026
 
-The owner paused the work on December 11, 2026, near the week's usage limit. W2b and every later release wait.
+The owner paused the work on December 11, 2026, near the week's usage limit, and later the same day said to go on with the next release: W2a ships as release 416, and W2b is being built on `task/guide-w2b` (numbered 421 until renumbered), after which the work stops again. W3 and every later release wait.
 
 | Release | State | Where |
 |---|---|---|
 | W0, the corrections | Live, as release 412 | main |
 | W1, pictures in the guide | Live, as release 415 | main |
-| W2a, a page for each part | Ready, not merged; numbered 418 until renumbered | `task/guide-w2`, one commit on main at 9ffdba980 |
-| W2b, the flip | Not started | |
+| W2a, a page for each part | Shipping as release 416 | `task/guide-w2` |
+| W2b, the flip | Being built | `task/guide-w2b`, on top of `task/guide-w2` |
 | W3 to W11 | Not started | |
 
 **W2 was split in two**, with the coordinating session's agreement. W2a is additive: each of the guide's 50 parts has a page at `/guide/<article>/` (48 without accounts), in 12 topics, with breadcrumbs, `/guide/topics/`, a page for each topic and `/guide/a-z/`; `/guide/` keeps every word and id and gains one row, Topics. The articles are today's parts, not yet the 283 of the appendix: a part becomes several articles when its topic is rewritten (W3 to W10).
