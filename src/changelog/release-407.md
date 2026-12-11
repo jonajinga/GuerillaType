@@ -1,7 +1,7 @@
 ---
 release: 407
 date: 2026-12-10
-order: 428
+order: 435
 title: "Visit someone's quarters"
 labels: [profiles]
 accounts: true
