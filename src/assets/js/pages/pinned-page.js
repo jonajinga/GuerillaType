@@ -26,6 +26,8 @@ const say = (s) => { live.textContent = ""; setTimeout(() => { live.textContent 
 function render(focus) {
   const pins = pinsNow();
   list.removeAttribute("aria-busy");
+  /* The room kept by the line in you-pinned.njk, no longer needed. */
+  list.style.minHeight = "";
   if (!pins.length) {
     /* The empty state (apple.empty's part): one line, one action. */
     list.innerHTML = `<li class="ap-empty ap-empty--in pinned-empty"><p class="ap-empty__line">Nothing pinned yet. Pin, in a test's Options, keeps the test here as you set it up.</p><a class="btn btn--primary btn--big" href="/practice/">Start typing</a></li>`;

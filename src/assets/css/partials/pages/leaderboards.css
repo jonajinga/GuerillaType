@@ -17,6 +17,9 @@
 .lb{--page-col:60rem;max-width:var(--page-col);margin:0 auto var(--space-8);font-family:var(--font-sans)}
 .lb__title{margin-bottom:var(--space-3)}
 .lb__status{margin:var(--space-4) 0 0;max-width:none;font-size:var(--fs-300);color:var(--fg-1)}
+/* The games' and the endless boards: while the board loads, the line
+   that says how it ranks waits with it (release 435). */
+.glist > .lb__status:not([hidden]) ~ .glist__footnote{display:none}
 
 /* The board's name or day, how many are on it, and the reset. */
 .lb__head{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1);min-height:52px;margin-top:var(--space-3)}
@@ -255,6 +258,13 @@
    button. */
 .rk-standing{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-3);margin:0;font-variant-numeric:tabular-nums}
 .rk-standing[hidden],.rk-standing > [hidden]{display:none}
+/* Signed in, its room is kept, unseen, from the first frame until the
+   account service has answered (ranked-boot.js sets data-painted), so the
+   rows under it do not move down when it arrives (release 435; audit of
+   December 11, 2026, F8). */
+html[data-signed-in] .rk-standing[hidden]:not([data-painted]){display:grid;visibility:hidden}
+html[data-signed-in] .rk-standing:not([data-painted]) > [hidden]{display:flex}
+.rk-standing dd{min-height:1.2em}
 .rk-standing > div{display:flex;flex-direction:column-reverse;min-width:0}
 .rk-standing dd{margin:0;font-size:var(--fs-500);font-weight:var(--fw-bold);line-height:1.2;letter-spacing:-.02em;overflow-wrap:anywhere}
 .rk-standing dt{font-size:var(--fs-150);color:var(--fg-2);overflow-wrap:anywhere}
@@ -281,6 +291,15 @@
 /* Where you stand. */
 .lb-stand{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--space-3) var(--space-5);margin:0 0 var(--space-5);padding:var(--space-4);border-radius:calc(var(--radius) * 1.5);background:var(--bg-1)}
 .lb-stand[hidden],.lb-stand__main[hidden]{display:none}
+/* Signed in, Your place keeps its room, unseen, from the first frame
+   until the board has been asked for (leaderboards-boot.js sets
+   data-painted), so Your boards and the board's name under it do not
+   move down when it arrives (release 435; audit of December 11, 2026,
+   F8). */
+html[data-signed-in] .lb-stand[hidden]:not([data-painted]){display:flex;visibility:hidden}
+html[data-signed-in] .lb-stand:not([data-painted]) .lb-stand__main[hidden]{display:flex}
+.lb-stand__place{min-height:1.25em}
+.lb-stand__gap{min-height:1lh}
 .lb-stand__main{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-1);flex:1 1 18rem;min-width:0}
 .lb-stand__title{margin:0;max-width:none;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-medium);color:var(--fg-2)}
 .lb-stand__place{margin:0;max-width:none;font-size:var(--fs-500);font-weight:var(--fw-semibold);line-height:1.25;letter-spacing:-.015em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -424,7 +443,13 @@
 .rk-row__text{display:flex;flex-direction:column;gap:2px;flex:1 1 auto;min-width:0}
 .rk-row__name{font-weight:var(--fw-semibold);overflow-wrap:anywhere}
 .rk-row__line{font-size:var(--fs-200);color:var(--fg-2);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.rk-row__line[hidden],.rk-row__goal[hidden]{display:none}
+/* Signed in, a row keeps the room of its line under the name, unseen
+   until there is one, so the rows do not grow when your bests and
+   places arrive
+   (release 435; audit of December 11, 2026, F8). */
+html[data-signed-in] .rk-row__line[hidden]{display:block;visibility:hidden}
+html[data-signed-in] .rk-row__line:empty::before{content:"\00a0"}
+.rk-row__goal[hidden]{display:none}
 .rk-row__goal{flex:0 1 auto;max-width:50%;font-size:var(--fs-300);font-weight:var(--fw-semibold);text-align:right;overflow-wrap:anywhere}
 .rk-row--choice .rk-choice{margin:0;padding:var(--space-2) var(--space-2) 0}
 .rk-row--choice .rk-choice .glist__rows{background:var(--bg-0)}

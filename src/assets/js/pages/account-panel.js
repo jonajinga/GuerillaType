@@ -521,6 +521,9 @@ mounted.add(card);
   function paintPublic(session) {
     if (!pub.toggle) return;
     const on = !!(pubServer && pubServer.public);
+    /* Kept for the line in you-page.njk that shows the page's rows from
+       the first frame next time (release 435). */
+    if (pubServer) { try { localStorage.setItem("tt:pub-on", on ? "1" : "0"); } catch {} }
     pub.toggle.checked = on;
     pub.toggle.disabled = !session || !pubServer;
     const handle = (session && session.user && session.user.handle) || (pubServer && pubServer.handle) || "";
@@ -531,7 +534,9 @@ mounted.add(card);
       pub.link.hidden = false;
       setProfileShare(pub.share, handle, location.origin + path);
       pub.shareRow.hidden = false;
-    } else {
+    } else if (pubServer || !session) {
+      /* Before the service has answered, the rows stay as the line in
+         you-page.njk left them (release 435). */
       pub.link.hidden = true;
       pub.shareRow.hidden = true;
     }

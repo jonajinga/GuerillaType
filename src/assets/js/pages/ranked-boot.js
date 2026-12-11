@@ -274,7 +274,9 @@ async function paintPlaces() {
   rating = null;
   paintCards();
   paintStanding();
-  if (!who) return;
+  /* Signed in, the standing keeps its room until the service has
+     answered (leaderboards.css, data-painted; release 435). */
+  if (!who) { settleStanding(); return; }
   const lb = await import("../net/lb-api.js");
   const [p, r] = await Promise.allSettled([places(), lb.getMyRating()]);
   if (handle() !== who) return;
@@ -282,7 +284,9 @@ async function paintPlaces() {
   if (r.status === "fulfilled" && r.value && r.value.tier) rating = r.value.tier.name;
   paintCards();
   paintStanding();
+  settleStanding();
 }
+const settleStanding = () => { if (el.standing) el.standing.setAttribute("data-painted", ""); };
 
 function remember() {
   try { localStorage.setItem(CHOICE_KEY, JSON.stringify(state)); } catch {}

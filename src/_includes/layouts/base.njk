@@ -396,6 +396,14 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     2026); the mark an older release kept for that is cleared. -#}
 {%- if site.accounts.enabled %}<script>try{var r=document.documentElement;if(localStorage.getItem("gt:help")==="off")r.setAttribute("data-help","off");sessionStorage.removeItem("gt:help:ready")}catch(e){}</script>{% endif %}
 {%- if site.accounts.enabled %}<script>try{var s=JSON.parse(localStorage.getItem("tt:session.v1")||"null");if(s&&s.user&&!(s.expiresAt&&Date.parse(s.expiresAt)<=Date.now())){document.documentElement.setAttribute("data-signed-in","");var g=JSON.parse(localStorage.getItem("gt:in-group")||"null");if(g&&g.uid===s.user.id&&g.n>0)document.documentElement.setAttribute("data-in-group","")}}catch(e){}</script>{% endif %}
+{#- The header and the bottom bar paint whole or not at all (release
+    435; audit of December 11, 2026, F6). On a slow connection the
+    browser painted whatever markup had arrived, and the first frame
+    showed half a header and a bar with one icon in it. Their contents
+    are held unseen, with their room kept (navigation.css), until the
+    line after the bar in the body says they are complete. Set by a
+    script, so a browser without scripts never holds them. -#}
+{%- if not worldPage %}<script>document.documentElement.setAttribute("data-shell-wait","")</script>{% endif %}
 {#- With fonts.css, at the same moment and ahead of it, the faces the
     first screen is drawn in (src/_data/firstFonts.js, release 433): the
     interface's Inter, and on the typing test JetBrains Mono unless
@@ -476,6 +484,8 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     phone its five tabs are where the header's section buttons are on a
     computer in the Tab order. -#}
 {% include "partials/nav/tab-bar.njk" %}
+{#- The header and the bar are whole: they show from here (release 435). -#}
+<script>document.documentElement.removeAttribute("data-shell-wait")</script>
 {% include "partials/nav/you-early.njk" %}
 {% include "partials/nav/picture-menu.njk" %}
 

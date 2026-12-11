@@ -1,4 +1,5 @@
 import { DateTime } from "luxon";
+import crypto from "node:crypto";
 import nunjucks from "nunjucks";
 import fs from "node:fs";
 import path from "node:path";
@@ -1102,6 +1103,16 @@ export default function (eleventyConfig) {
   // stale module landing in a fresh module chain.
   const BUILD_VERSION = String(Date.now());
   eleventyConfig.addGlobalData("cssVersion", () => BUILD_VERSION);
+
+  // The You head's kept copy (partials/you/header.njk, pages/you-head.js)
+  // is tied to this, not to the build: a hash of the partial that holds
+  // the head's markup, so a copy kept before a release is still put back
+  // after it, and only a change to the head itself throws it away. Tied
+  // to cssVersion until release 435, the head was drawn late and the
+  // rows under it moved on the first visit after every release (audit
+  // of December 11, 2026, F5).
+  const YOU_HEAD_VERSION = crypto.createHash("sha256").update(fs.readFileSync("src/_includes/partials/you/header.njk")).digest("hex").slice(0, 12);
+  eleventyConfig.addGlobalData("youHeadVersion", () => YOU_HEAD_VERSION);
 
   // Expose the build version to post-build scripts (postbuild npm
   // hook). The versioner runs as a separate process AFTER 11ty's

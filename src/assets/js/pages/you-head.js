@@ -146,7 +146,8 @@ function paintMarks(sub, level, shown, days = "") {
    each wait on drawings and modules that load after the page, so they
    came in after the codename. The line under the head in
    partials/you/header.njk puts this copy back before the first paint,
-   for this build, this profile and this codename only; the drawings
+   for this profile and this codename only, and across releases while
+   the head's markup is the same (data-head-v, release 435); the drawings
    made here then take its place where they differ, and the picture is
    held while it is drawn again (social/person.js, fillDisc's hold). */
 const KEPT = "tt:you-head-kept";
@@ -161,7 +162,9 @@ function keepSoon(head, key) {
 function keepHead(head) {
   try {
     if (head.hidden) { localStorage.removeItem(KEPT); return; }
-    const v = (document.querySelector('script[src*="/assets/js/main.js?v="]') || { src: "" }).src.split("?v=")[1] || "";
+    /* The head's own version (data-head-v, a hash of its partial since
+       release 435), not the build's, so the copy outlives a release. */
+    const v = head.getAttribute("data-head-v") || "";
     /* A tooltip's link to its bubble is not kept: the bubble is not. */
     const html = head.innerHTML.replace(/\saria-describedby="[^"]*"/g, "");
     if (!v || html.length > KEPT_MAX) { localStorage.removeItem(KEPT); return; }
