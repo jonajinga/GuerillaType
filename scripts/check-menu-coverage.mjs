@@ -1307,7 +1307,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
      and no other item anywhere is. */
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
   chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : []), "G. the only items kept off a section's page are Compete's games after the first two, which All games holds (release 385)", quiet.join(" "));
-  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
+  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.some((h) => h.startsWith("/town/central/")) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 407; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
   /* What the header's menu shows of the games (release 407): Compete's Games
      block is Catch the Word, Typing Race and All games, three rows; Play's two
