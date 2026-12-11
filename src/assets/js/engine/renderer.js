@@ -564,8 +564,9 @@ export class Renderer {
     /* The box's height, and whether it holds fewer lines than the text
        has: a box of two lines that clips (a phone on its side) puts the
        cursor's line on top; one that grows with its text (zen) does not. */
-    this._boxH = cr.height;
-    this._boxClips = this.inner.offsetHeight > cr.height + 1;
+    this._boxTop = parseFloat(cs.paddingTop) || 0;
+    this._boxH = cr.height - this._boxTop;
+    this._boxClips = this.inner.offsetHeight > this._boxH + 1;
     // ir is post-transform; add back the shift we applied so the caret
     // math stays correct when measured mid-scroll or mid-tape-slide.
     this._innerOffX = (ir.left - cr.left) + (this._tapeShift || 0);
@@ -1161,7 +1162,7 @@ export class Renderer {
          then the line just typed is given up, never the next (the
          owner's report of December 11, 2026). */
       const below = this._lineBelow(at, y);
-      if (below != null && this._boxH > 0 && this._innerOffY + below + (h || lineHeight) - want > this._boxH * 0.75 + 1) {
+      if (below != null && this._boxH > 0 && this._innerOffY + below + (h || lineHeight) - want > (this._boxTop || 0) + this._boxH * 0.75 + 1) {
         want = Math.max(0, Math.round(y));
       }
       if (want !== this.scrollPx) {

@@ -33,7 +33,8 @@
    Pixel 7 and an iPhone 14 as Playwright describes them, the left edge of
    every shape that has ink there is painted, compared on the screen. And
    on a phone with its keyboard open, the cursor's line and the next line
-   stay whole in view, and one cursor shows (F).
+   stay whole in view, and one cursor shows (F). And at the start of the
+   text, in every font and every cursor height, no shape is cut (G).
 
    A family from fonts.bunny.net that the machine cannot reach is drawn
    in the fallback stack, and is measured as drawn; the count of faces
@@ -44,7 +45,7 @@
    CURSOR_FIT_ONLY=a,b limits it to those font ids. */
 import { chromium } from "./lib/gate-browser.mjs";
 import { TYPING_FONTS } from "../src/assets/js/engine/typing-fonts.js";
-import { CURSOR_SHAPES } from "../src/assets/js/util/cursor-look.js";
+import { CURSOR_SHAPES, CURSOR_HEIGHTS } from "../src/assets/js/util/cursor-look.js";
 
 const BASE = process.env.BASE_URL || "http://localhost:8765";
 const ONLY = (process.env.CURSOR_FIT_ONLY || "").split(",").filter(Boolean);
@@ -393,7 +394,9 @@ for (const name of ["Pixel 7", "iPhone 14"]) {
        last line, and above the keyboard;
      - no line is cut by the box's top: the box's top falls between two
        lines (the lines slide by a whole line, not by a letter's height);
-     - one cursor shows, and no ancestor of it carries a mask. */
+     - the typist's cursor shows once (a ghost or pace cursor is a second
+       cursor by choice and not counted), and no ancestor of it carries a
+       mask. */
 console.log("F. With the phone's keyboard open, the cursor's line and the next are in view");
 const F_CASES = [[320, 568, 300], [375, 667, 300], [390, 844, 300], [320, 568, 380]];
 const F_MODES = [["words", "/practice/?mode=time&duration=60"], ["quote", "/practice/?mode=quote"], ["poem", "/practice/?mode=poem"], ["zen", "/practice/?mode=zen"]];
@@ -422,7 +425,9 @@ for (const [w, h, kb] of F_CASES) {
     await p.waitForTimeout(500);
     const look = () => p.evaluate(() => {
       const vvh = window.visualViewport.height;
-      const box = document.querySelector("#tt-text").getBoundingClientRect();
+      /* The lines show inside the still layer that holds them (the box
+         keeps room above it for a tall cursor). */
+      const box = (document.querySelector("#tt-text .tt-text__view") || document.querySelector("#tt-text")).getBoundingClientRect();
       const head = document.querySelector(".site-header");
       const hb = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
       const caret = document.querySelector("#tt-text .tt-caret:not(.tt-caret--trail)");
@@ -438,8 +443,9 @@ for (const [w, h, kb] of F_CASES) {
       const ci = lines.findIndex((l) => mid >= l.top - 4 && mid <= l.bottom + 4);
       const cur = lines[ci], next = lines[ci + 1];
       const fadeTop = box.top + box.height * 0.75;
-      const seen = [...document.querySelectorAll("#tt-text .tt-caret, #tt-text .tt-pace-caret, #tt-text .tt-ghost-caret, .tt-stage .tt-caret")]
-        .filter((e, k, all) => all.indexOf(e) === k)
+      /* The typist's own cursor: a ghost or pace cursor, a second cursor
+         racing by choice, is not counted (the owner, December 11, 2026). */
+      const seen = [...document.querySelectorAll(".tt-stage .tt-caret:not(.tt-caret--trail)")]
         .filter((e) => { const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05 && r.width > 0 && r.height > 0; });
       let masked = false;
       for (let a = caret.parentElement; a; a = a.parentElement) {
@@ -461,7 +467,7 @@ for (const [w, h, kb] of F_CASES) {
     const name = `F. ${w}x${h}, keyboard ${kb}, ${mode}`;
     let o = await look();
     chk(o.curOk && o.nextOk, `${name}, before the first key: the cursor's line and the next lie whole in view`, JSON.stringify({ cur: o.cur, next: o.next }) + "; " + o.where);
-    chk(o.shown === 1 && !o.masked, `${name}, before the first key: one cursor shows, with no mask above it`, `${o.shown} shown, masked ${o.masked}`);
+    chk(o.shown === 1 && !o.masked, `${name}, before the first key: the typist's cursor shows once, with no mask above it`, `${o.shown} shown, masked ${o.masked}`);
     const target = await p.evaluate(() => window.__tt.target);
     const lineLen = Math.max(12, Math.floor((w - 32) / 14));
     const typeN = Math.min(target.length - 2, lineLen * 4);
@@ -470,9 +476,39 @@ for (const [w, h, kb] of F_CASES) {
     o = await look();
     chk(o.curOk && o.nextOk, `${name}, after ${typeN} letters: the cursor's line and the next lie whole in view`, JSON.stringify({ cur: o.cur, next: o.next }) + "; " + o.where);
     chk(o.cut == null, `${name}, after ${typeN} letters: no line is cut by the box's top`, `a line from ${o.cut}; ${o.where}`);
-    chk(o.shown === 1 && !o.masked, `${name}, after ${typeN} letters: one cursor shows, with no mask above it`, `${o.shown} shown, masked ${o.masked}`);
+    chk(o.shown === 1 && !o.masked, `${name}, after ${typeN} letters: the typist's cursor shows once, with no mask above it`, `${o.shown} shown, masked ${o.masked}`);
     await ctx.close();
   }
+}
+
+/* G. At the start of the text, in every height (the owner's report of the
+   cursor cut off at its starting position; the audit of December 11,
+   2026, F12: with Cursor height at the whole line, the cursor and the
+   glow reached above the first line's top, where the box clipped them).
+   For every typing font the site offers, at the default size, 390 and
+   1440 wide, and each height Settings offers (text, letter, whole line),
+   every shape standing on the first letter lies inside what the words
+   box and its ancestors let show, by the rule of D. */
+console.log(`G. At the start of the text, every font (${fonts.length}), every cursor height`);
+for (const width of WIDTHS) {
+  const { ctx, p } = await openPractice(width, "/practice/?mode=words&words=30", {});
+  const bad = [];
+  for (const f of fonts) {
+    await settle(p, f.id, SIZES[1]);
+    for (const hgt of CURSOR_HEIGHTS) {
+      await p.evaluate((hgt) => {
+        const st = document.getElementById("tt-stage");
+        const toks = (st.getAttribute("data-cursor-look") || "").split(/\s+/).filter((t) => t && !/^h-/.test(t));
+        if (hgt !== "text") toks.push("h-" + hgt);
+        if (toks.length) st.setAttribute("data-cursor-look", toks.join(" ")); else st.removeAttribute("data-cursor-look");
+      }, hgt);
+      const m = await p.evaluate(SEEN, SHAPES);
+      if (m.cursor !== 0) bad.push(`the cursor was at ${m.cursor}, not the first letter`);
+      for (const o of m.out) bad.push(`${f.id}, height ${hgt}, ${o}`);
+    }
+  }
+  chk(!bad.length, `G. ${width}px: in every font and every cursor height, every shape (${SHAPES.length}) at the first letter lies inside what its box lets show`, `${bad.length} cut: ` + bad.slice(0, 5).join("; "));
+  await ctx.close();
 }
 
 await browser.close();
