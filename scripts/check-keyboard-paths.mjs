@@ -41,9 +41,11 @@
       Tab stops before the page: skip link, logo, Practice, Compete
       (accounts), Library, Play, Learn, and your picture (release 200:
       Search, Settings and Sign in are in its menu); Enter opens a panel and nothing opens on
-      hover; Down opens and moves to the first link; every group shows
-      side by side, as columns (M.6, back since release 125), and Up,
-      Down, Home and End move through the links; Escape closes and
+      hover; Down opens and moves to the first link (release 401: the first
+      step, today's mission in Practice, then the quick title, the chips,
+      the rows and the last row); the groups show side by side (M.6,
+      back since release 125), and Up, Down, Home and End move through
+      the links; Escape closes and
       returns focus to the button; Tab past the last link closes the
       panel and goes on to the next. Your picture at the right opens
       its menu, a dialog, by Space or Enter; Down moves inside it and
@@ -409,20 +411,33 @@ console.log("\nK. the header's sections are disclosures");
   chk(await p.evaluate(() => document.getElementById("section-button-practice").getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden), "Enter opens the panel and says so");
   await p.keyboard.press("Enter");
   chk(await p.evaluate(() => document.getElementById("section-panel-practice").hidden), "Enter again closes it");
+  /* Release 401 (the menus' contents, the owner, December 10, 2026): the
+     arrow keys walk the panel's links in the page's order (nav.js reads
+     .section-panel__link): the first step, today's mission, with its
+     count once the browser has written it, so its name is its label; the
+     quick choices' title link; the chips, each named by its aria-label;
+     the groups' rows; and the last row, Every mode. The expected
+     first, second and last come from the data (the label of the first
+     step, the quick title, the last row), and the chip after the title
+     from the data's first chip. */
+  const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
+  const pn = nav.sections.find((x) => x.id === "practice").page.panel;
+  const typo = (t) => t.replace(/'/g, "\u2019");
+  const r0 = pn.quick.rows[0], c0 = r0.chips[0];
+  const wantFirst = typo(pn.first.label), wantSecond = typo(pn.quick.title), wantThird = typo(`${r0.label}, ${c0[0]}${r0.unit && c0[0] !== "Custom" ? " " + r0.unit : ""}`), wantLast = typo(pn.last.label);
+  const nameOf = () => document.activeElement.querySelector(".mc-lead__label")?.textContent.trim() || document.activeElement.getAttribute("aria-label") || document.activeElement.textContent.trim();
   await p.keyboard.press("ArrowDown");
-  const first = await p.evaluate(() => document.activeElement.textContent.trim());
-  chk(first === "Start typing", "Down opens it and moves to the first link", first);
+  const first = await p.evaluate(nameOf);
+  chk(first === wantFirst && wantFirst === "Today\u2019s mission", "Down opens it and moves to the first link, the first step", first);
   await p.keyboard.press("End");
-  const last = await p.evaluate(() => document.activeElement.textContent.trim());
+  const last = await p.evaluate(nameOf);
   await p.keyboard.press("Home");
-  const home = await p.evaluate(() => document.activeElement.textContent.trim());
+  const home = await p.evaluate(nameOf);
   await p.keyboard.press("ArrowDown");
-  const second = await p.evaluate(() => document.activeElement.textContent.trim());
-  /* The Practice panel ends at Everything in Practice since release 188
-     (the owner, November 28, 2026): its two large places, a short list,
-     and the row that opens its page. Its labels are set with curly
-     quotes by the build (the style review's curly-copy). */
-  chk(last === "Everything in Practice" && home === "Start typing" && second === "Today\u2019s quote", "End, Home and Down move inside the panel", `${last} / ${home} / ${second}`);
+  const second = await p.evaluate(nameOf);
+  await p.keyboard.press("ArrowDown");
+  const third = await p.evaluate(nameOf);
+  chk(last === wantLast && wantLast === "Every mode" && home === wantFirst && second === wantSecond && third === wantThird, "End, Home and Down move inside the panel: Home the first step, Down the quick title, then its first chip, End the last row, Every mode", `${last} / ${home} / ${second} / ${third}`);
   await p.keyboard.press("Escape");
   const esc = await p.evaluate(() => ({ hidden: document.getElementById("section-panel-practice").hidden, focus: document.activeElement.id }));
   chk(esc.hidden && esc.focus === "section-button-practice", "Escape closes it and focus returns to its button", JSON.stringify(esc));

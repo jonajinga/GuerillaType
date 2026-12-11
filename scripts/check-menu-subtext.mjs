@@ -9,35 +9,42 @@
 
    What must hold:
      A. No description element is rendered in either menu, on any page:
-        a panel link holds its label and nothing else, and a row of the
-        phone menu its label and a chevron or a switch, with no second
-        line or footnote (You's rows, in the menu since release 125,
-        keep their values at their right, as on the You page).
+        a row of a section's menu is an icon and its label and nothing
+        else (release 401), and a row of your picture's menu its label
+        and a chevron or a switch, with no second line or footnote
+        (You's rows, in the menu since release 125, keep their values at
+        their right, as on the You page).
      B. Every navigation link carries keywords richer than its label, and
         the site search finds a page by one of its old description words
         (copyright, License; cookies, Privacy; answered, Guide, which
         holds the FAQ since 8 November 2026).
-     C. A panel link is one line, its label alone, with no icon in it:
-        a large place at 22 px or more, every other link of a section's
-        panel in small type, each a 44 px target (the Apple way, 22
-        November 2026).
+     C. A panel's links (release 401, the menus' contents, the owner,
+        December 10, 2026; plans/menu-overhaul.md, sections 13 to 15):
+        each at least 44 px tall and wide; a block's row an icon and its
+        label, the label the only words (aria-label is for chips alone);
+        a label may wrap but is never cut, with no ellipsis and no
+        clipped overflow; a chip's visible words are its data words and
+        its name is "<row label>, <words>[ <unit>]"; the Practice panel
+        holds the links the data lists, counted from the data; and the
+        section's page, which the last row opens, holds the menu's links
+        and, inside Everything in Practice, the section's page.links.
      D. The phone menu's rows are at least 48 px tall at 375 px, and
         every one of its rows can be reached by scrolling the menu on a
         landscape phone (568x320).
      E. Nothing else in the menus changed: the same labels and hrefs as
-        the navigation data, in the same order, in the panels and in the
-        phone menu (the section pages, shown only where the bar is not;
+        the navigation data, in the same order (the first step, the quick
+        choices' title and chips, the sign-in line, the blocks' rows, the
+        last row), in the panels and in the phone menu (the section pages, shown only where the bar is not;
         with accounts, the Sign in row; You's rows, since release 125;
         then the footer's links under More: plans/quiet.md, N4).
         A link the header shows as a button of its own (Settings, from
         7 November 2026 to N6, and again since release 125) is that
         button, named by its label, and not in its section's panel.
-     F. A group's title (release 125, back to release 76's columns, M.6):
-        each panel shows all its groups side by side, each a plain title
-        over its links, as the data names them, in order, after the
-        section's large places under their own title (the Apple way); no
-        group is a button and no group has a line under it (release
-        119's lines went with its two-pane panels; the data keeps them).
+     F. A block's title (release 401): each panel shows its blocks, the
+        data's panelCols in order, each a plain <p> naming its list
+        through aria-labelledby, after the first step and the quick
+        choices, whose title is a plain <p> naming its choices; no group
+        is a button and no group has a line under it.
 
    Usage:
      OG_SKIP=1 npm run build                    # or GT_ACCOUNTS=1 ...
@@ -108,9 +115,11 @@ async function walk(dir, out = []) {
 const pages = await walk(ROOT);
 let withPanels = 0, withMenu = 0, extra = 0;
 const extraOn = [];
-/* A menu link whose text is followed by an element before </a>. */
-/* Release 188: the last row of a section's panel has a chevron after its label. */
-const NOT_ALONE = /<a class="section-panel__link"[^>]*>[^<]*<(?!\/a>|svg)/;
+/* Release 401: a row of a section's menu is an icon and its label, and
+   nothing else, with no name of its own (aria-label is for chips). */
+const ROW = /<a class="mc-row[^"]*"([^>]*)>([\s\S]*?)<\/a>/g;
+const ROW_BODY = /^<svg[\s\S]*<\/svg><span class="mc-row__label">[^<]*<\/span>$/;
+const notAlone = (h) => [...h.matchAll(ROW)].some((m) => /aria-label/.test(m[1]) || !ROW_BODY.test(m[2].trim()));
 /* The phone menu, whole: its rows are the grouped list's, and none has
    the list's second line or footnote. Since release 125 it holds You's
    rows, whose values (the Inbox's count, Stats' line, who is signed
@@ -125,10 +134,10 @@ for (const f of pages) {
   if (h.includes("section-panel__link")) withPanels++;
   const menu = (h.match(PHONE_MENU) || [""])[0];
   if (menu.includes("pm-row")) withMenu++;
-  if (NOT_ALONE.test(h) || MORE_WORDS.test(menu) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
+  if (notAlone(h) || MORE_WORDS.test(menu) || h.includes("mega__desc") || h.includes("nav-panel__item-desc")) { extra++; if (extraOn.length < 3) extraOn.push(f.slice(ROOT.length)); }
 }
 chk(withPanels > 100 && withMenu > 100, "A. the section panels and your picture's menu are on the pages (sanity)", `${pages.length} pages, panels on ${withPanels}, your picture's menu on ${withMenu}`);
-chk(extra === 0, "A. no page renders anything but the label inside a panel link, or a second line in a row of your picture's menu", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
+chk(extra === 0, "A. no page renders anything but an icon and the label inside a row of a section's menu, or a second line in a row of your picture's menu", extra ? `${extra} pages, e.g. ${extraOn.join(" ")}` : "");
 
 // ------------------------------------------------------------ browser
 const browser = await chromium.launch();
@@ -149,28 +158,45 @@ const curly = (t) => smartQuotes(" " + t).slice(1);
 /* The sections of the header's row; You's is your picture's menu
    (release 200), checked below. */
 const panelSections = nav.sections.filter((s) => s.page && !s.tool);
-const leadLinks = (l) => (l ? [...l.items, ...(l.under ? [l.under] : [])] : []);
-/* Release 188 (the owner, November 28, 2026): a section of the header's
-   row shows titled columns of up to four links and its last row; You's
-   panel keeps its groups. */
-const expected = panelSections.flatMap((s) => (s.page.panel.blocks ? [...s.page.panel.blocks.flatMap((b) => b.items), s.page.panel.last] : [...leadLinks(s.page.panel.lead), ...s.page.panel.groups.flatMap((g) => g.items)]))
-  .filter((i) => !i.headerButton).map((i) => [curly(i.label), i.href]);
-const rendered = await page.$$eval(":is(.section-panel__lead, .section-panel__groups) .section-panel__link", (els) => els.map((a) => [a.textContent.trim(), a.getAttribute("href")]));
-chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render the links the data flags for them (the rest are on each section's page: check-menu-coverage, G)", `${rendered.length} links of ${expected.length}`);
-chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same labels and hrefs, same order, in the panels");
+/* Release 401: a panel's links in the order Tab takes them: the first
+   step, the quick choices' title, each chip (named "<row label>, <words>
+   [<unit>]", at its signed-out address), the sign-in line, the blocks'
+   rows (the words the menu shows), then the last row. A link the header
+   shows as a button of its own is that button and not in a panel. */
+const chipName = (r, c) => `${r.label}, ${c[0]}${r.unit && c[0] !== "Custom" ? " " + r.unit : ""}`;
+const panelWant = (s) => {
+  const pn = s.page.panel, out = [];
+  if (pn.first) out.push([curly(pn.first.label), pn.first.href]);
+  if (pn.quick) {
+    if (pn.quick.title) out.push([curly(pn.quick.title), pn.quick.href]);
+    for (const r of pn.quick.rows) for (const c of r.chips) out.push([curly(chipName(r, c)), c[2] || c[1]]);
+    if (pn.quick.join) out.push(["Sign in to get ranked", "/you/account/"]);
+  }
+  for (const i of pn.blocks.flatMap((b) => b.items).filter((i) => !i.headerButton)) out.push([curly(i.panelLabel || i.label), i.href]);
+  out.push([curly(pn.last.label), pn.last.href]);
+  return out;
+};
+const expected = panelSections.flatMap(panelWant);
+/* The name a link has: a chip's aria-label, the first step's label (the
+   mission's count follows it once the browser writes it), else its words. */
+const rendered = await page.$$eval("[data-section-panel] .section-panel__link", (els) => els.map((a) => [a.getAttribute("aria-label") || (a.querySelector(".mc-lead__label") || a).textContent.trim(), a.getAttribute("href")]));
+chk(expected.length >= 20 && rendered.length === expected.length, "E. the section panels render the links the data flags for them (the rest are on each section's page, inside Everything: check-menu-coverage, G)", `${rendered.length} links of ${expected.length}`);
+chk(JSON.stringify(rendered) === JSON.stringify(expected), "E. same names and hrefs, same order, in the panels", rendered.length === expected.length ? JSON.stringify(rendered.filter((r, n) => JSON.stringify(r) !== JSON.stringify(expected[n])).slice(0, 3)) : "");
 {
-  /* Release 188: a section of the row shows columns, each a plain title over
-     its list of links, as the data names them; You's panel keeps its groups
-     (it is made again in a later release). */
-  const titlesWant = panelSections.flatMap((s) => (s.page.panel.blocks ? s.page.panel.blocks : [...(s.page.panel.lead ? [s.page.panel.lead] : []), ...s.page.panel.groups]).map((g) => curly(g.label)));
-  const titles = await page.$$eval("[data-section-panel] :is(.section-panel__lead, .section-panel__group)", (els) => els.map((g) => {
-    const t = g.querySelector(":scope > .section-panel__label");
-    const list = g.querySelector(":scope > .section-panel__list");
-    return { title: t ? t.textContent.trim() : "", tag: t ? t.tagName : "", named: !!t && !!list && list.getAttribute("aria-labelledby") === t.id, kids: g.children.length };
+  /* Release 401: each panel's blocks are the data's panelCols, each a
+     plain <p> naming its list; the quick choices' title likewise. */
+  const titlesWant = panelSections.flatMap((s) => s.page.panel.blocks.map((g) => curly(g.label)));
+  const titles = await page.$$eval("[data-section-panel] .mc-group", (els) => els.map((g) => {
+    const t = g.querySelector(":scope > .mc-group__title");
+    const list = g.querySelector(":scope > ul");
+    return { title: t ? t.textContent.trim() : "", tag: t ? t.tagName : "", named: !!t && !!list && list.getAttribute("aria-labelledby") === t.id && g.getAttribute("aria-labelledby") === t.id, kids: g.children.length };
   }));
   chk(JSON.stringify(titles.map((t) => t.title)) === JSON.stringify(titlesWant) && titles.every((t) => t.tag === "P" && t.named && t.kids === 2),
-    "F. each panel's columns are its data's, in order, each a plain title naming its list of links (M.6, back since release 125; release 188)", `${titles.length} of ${titlesWant.length}`);
-  chk(await page.evaluate(() => !document.querySelector("[data-panel-head], .section-panel__line, .section-panel__head, [data-panel-links]")), "F. no group is a button, and no group has a line under it");
+    "F. each panel's blocks are its data's panelCols, in order, each a plain <p> naming its list of links (release 401)", `${titles.length} of ${titlesWant.length}`);
+  const startWant = panelSections.filter((s) => s.page.panel.quick && s.page.panel.quick.title).map((s) => curly(s.page.panel.quick.title));
+  const starts = await page.$$eval("[data-section-panel] .mc-start", (els) => els.map((e) => { const t = e.querySelector(".mc-start__title"); return { title: t ? t.textContent.trim() : "", tag: t ? t.tagName : "", named: !!t && e.getAttribute("aria-labelledby") === t.id }; }).filter((x) => x.title));
+  chk(JSON.stringify(starts.map((t) => t.title)) === JSON.stringify(startWant) && starts.every((t) => t.tag === "P" && t.named), "F. a quick choices' title is a plain <p> naming its choices (release 401)", JSON.stringify(starts));
+  chk(await page.evaluate(() => !document.querySelector("[data-panel-head], .section-panel__line, .section-panel__head, [data-panel-links], [data-section-panel] :is(h1, h2, h3, h4, h5, h6)")), "F. no group is a button, no group has a line under it, and the panel holds no heading");
 }
 const buttonsRendered = await page.$$eval("[data-header-link]", (els) => els.map((a) => [a.getAttribute("aria-label"), a.getAttribute("href")]));
 chk(buttonsRendered.length === 0 && items.filter((i) => i.headerButton).length === 0, "E. the header has no link of its own: Settings is a button in your picture's menu (release 200)", JSON.stringify(buttonsRendered));
@@ -209,33 +235,53 @@ for (const [word, label] of [["copyright", "License"], ["cookies", "Privacy"], [
 }
 await page.keyboard.press("Escape");
 
-// C. one row, label alone, no icon
+// C. the Practice panel's links (release 401)
 await page.click("#section-button-practice");
 await page.waitForTimeout(250);
-const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].filter((a) => a.offsetParent !== null).map((a) => {
+const geom = await page.evaluate(() => [...document.querySelectorAll("#section-panel-practice .section-panel__link")].filter((a) => a.getClientRects().length > 0).map((a) => {
   const r = a.getBoundingClientRect();
-  const lh = parseFloat(getComputedStyle(a).lineHeight) || 20;
-  const range = document.createRange(); range.selectNodeContents(a.querySelector(".section-panel__text") || a);
-  const lines = new Set([...range.getClientRects()].map((x) => Math.round(x.top / 4))).size;
-  return { h: r.height, lines, lh, icons: a.querySelectorAll("svg, img, .icon").length, kids: a.children.length, big: !!a.closest(".section-panel__row--big"), px: parseFloat(getComputedStyle(a).fontSize) };
+  const isRow = a.classList.contains("mc-row"), isChip = a.classList.contains("mc-chip");
+  /* A label may wrap but is never cut: no ellipsis, and no overflow
+     hidden or clipped that hides any of it. */
+  const cut = [a, ...a.querySelectorAll("*")].some((e) => {
+    const cs = getComputedStyle(e);
+    const clips = /hidden|clip/.test(cs.overflowX) || /hidden|clip/.test(cs.overflowY);
+    /* A visually hidden span (the mission's " tasks done") is 1 px by design. */
+    const sr = e.clientWidth <= 1 || e.clientHeight <= 1;
+    return cs.textOverflow === "ellipsis" || (clips && !sr && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1));
+  });
+  const label = a.querySelector(".mc-row__label");
+  return { w: r.width, h: r.height, row: isRow, chip: isChip, cut, kids: a.children.length, svgs: a.querySelectorAll(":scope > svg").length, label: label ? label.textContent.trim() : "", aria: a.getAttribute("aria-label"), text: a.textContent.trim().replace(/\s+/g, " ") };
 }));
 chk(geom.length > 0, "C. the Practice panel opens on a click", `${geom.length} links`);
-chk(geom.every((g) => (g.h >= 35.5 || (g.px <= 12 && g.h >= 16)) && g.h <= 52 && g.px <= 16), "C. every link of the panel is a 36 px row in small type, 15 px (the owner's drawing, release 188)", JSON.stringify(geom.map((g) => [Math.round(g.h), g.px])));
-chk(geom.every((g) => g.lines === 1), "C. and its label is on one line", JSON.stringify(geom.map((g) => g.lines)));
-chk(geom.every((g) => g.kids === 0 || (g.icons === 1 && g.kids === 1)) && geom.filter((g) => g.icons).length === 1, "C. a panel link is its label alone, but the last, which has its chevron (release 188)");
+chk(geom.every((g) => g.h >= 43.5 && g.w >= 43.5), "C. every link of the panel is at least 44 px tall and wide (release 401)", JSON.stringify(geom.filter((g) => !(g.h >= 43.5 && g.w >= 43.5)).map((g) => [g.text, Math.round(g.w), Math.round(g.h)])));
+chk(geom.every((g) => !g.cut), "C. no label is cut: no ellipsis and no clipped overflow, a label may wrap onto another line (release 401)", JSON.stringify(geom.filter((g) => g.cut).map((g) => g.text)));
+chk(geom.filter((g) => g.row).length > 0 && geom.filter((g) => g.row).every((g) => g.kids === 2 && g.svgs === 1 && g.label !== "" && g.text === g.label && g.aria === null), "C. a block's row is an icon and its label, the label the only words, with no aria-label of its own (release 401)");
+chk(geom.filter((g) => g.aria !== null).every((g) => g.chip), "C. aria-label is used only on chips (release 401)");
 /* Release 185 (art/more-modes/plan.md, decision 16): the modes brought
-   forward are links like the rest, each its label alone, opening its
-   mode in the typing test. */
+   forward are links like the rest, opening their mode in the typing
+   test. Release 401: what the panel holds is counted from the data. */
 {
   const practice = nav.sections.find((s) => s.id === "practice");
   const pn = practice.page.panel;
-  const want = [...pn.blocks.flatMap((b) => b.items), pn.last].map((i) => [curly(i.label), i.href]);
-  const got = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.filter((a) => a.offsetParent !== null).map((a) => [a.textContent, a.getAttribute("href")]));
-  chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 19 && want[18][1] === "/menu/practice/", "C. the Practice panel holds its nineteen links, the last Everything in Practice (release 188; Proverbs and Riddles went to the Library as lists in release 215; the 911 dispatcher, release 265)", `${got.length} links`);
-  const pageHrefs = [...(((await (await fetch(`${B}/menu/practice/`)).text()).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]).matchAll(/<a\b[^>]*?\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&"));
-  const modes = pageHrefs.filter((h) => /^\/practice\/\?mode=[a-z0-9]+$/.test(h) && !/mode=(quote|dialogue)\b/.test(h));
-  chk(practice.page.links.length === 24 && practice.page.links.every((i) => pageHrefs.includes(i.href)) && modes.length === 16,
-    "C. its section page, which that row opens, holds the 24 links, 16 of them modes, each opening the mode in the typing test (release 185; less Proverbs and Riddles, release 215; Number pad, release 217; Word ladder, release 263; the 911 dispatcher, release 265)", `${practice.page.links.length} links, ${modes.length} modes`);
+  const want = panelWant(practice);
+  const got = await page.$$eval("#section-panel-practice .section-panel__link", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.getAttribute("aria-label") || (a.querySelector(".mc-lead__label") || a).textContent.trim(), a.getAttribute("href")]));
+  const chips = await page.$$eval("#section-panel-practice .mc-chip", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => [a.textContent.trim(), a.getAttribute("aria-label")]));
+  const chipsWant = pn.quick.rows.flatMap((r) => r.chips.map((c) => [curly(c[0]), curly(chipName(r, c))]));
+  chk(JSON.stringify(got) === JSON.stringify(want) && want.length === 1 + 1 + pn.quick.rows.reduce((n, r) => n + r.chips.length, 0) + pn.blocks.reduce((n, b) => n + b.items.length, 0) + 1 && want[want.length - 1][1] === "/modes/",
+    "C. the Practice panel holds the first step, the quick title, every chip, every block row and, last, Every mode, counted from the data (release 401; the 911 dispatcher is on the page, release 265)", `${got.length} links of ${want.length}`);
+  chk(JSON.stringify(chips) === JSON.stringify(chipsWant) && chips.length > 0, "C. a chip's visible words are its data words, and its name is \"<row label>, <words>[ <unit>]\" (release 401)", JSON.stringify(chips.slice(0, 4)));
+  const html = await (await fetch(`${B}/menu/practice/`)).text();
+  const main = (html.match(/<main\b[\s\S]*?<\/main>/) || [""])[0];
+  const hrefsOf = (t) => [...t.matchAll(/<a\b[^>]*?\bhref=(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g)].map((m) => (m[1] ?? m[2] ?? m[3]).replace(/&amp;/g, "&"));
+  const menuHtml = (main.match(/<div class="mc mc--page"[\s\S]*?(?=<details\b)/) || [""])[0];
+  const everyHtml = (main.match(/<details\b[\s\S]*?<\/details>/) || [""])[0];
+  const menuHrefs = hrefsOf(menuHtml), everyHrefs = hrefsOf(everyHtml);
+  const menuWant = [pn.first.href, pn.quick.href, ...pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])), ...pn.blocks.flatMap((b) => b.items.map((i) => i.href)), pn.last.href];
+  const isMode = (h) => /^\/practice\/\?mode=[a-z0-9]+$/.test(h) && !/mode=(quote|dialogue)\b/.test(h);
+  const modesWant = practice.page.links.filter((i) => isMode(i.href)).length;
+  chk(menuWant.every((h) => menuHrefs.includes(h)) && practice.page.links.every((i) => everyHrefs.includes(i.href)) && everyHrefs.filter(isMode).length === modesWant && modesWant > 0,
+    "C. Practice's page, which Everything in Practice and the last row open, holds the menu's links from the data and, inside Everything, each of the section's page.links, every mode opening in the typing test (release 401; release 185)", `${practice.page.links.length} links, ${modesWant} modes, menu ${menuHrefs.length}, everything ${everyHrefs.length}`);
 }
 await page.close();
 
