@@ -350,6 +350,11 @@ export function openHelpPanel(button, h = {}) {
   button.setAttribute("aria-expanded", "true");
   dialog.showModal();
   if (h.tab === "founder" || !panes.founder.hidden) showTab("founder");
-  else input.focus();
+  else {
+    /* Words from Search's "Ask the guide" (search.js): put in the field,
+       never sent; the person reads them and presses Ask. */
+    if (typeof h.question === "string" && h.question && !input.value) input.value = h.question.slice(0, 500);
+    input.focus();
+  }
   checkReady();
 }

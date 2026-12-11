@@ -108,6 +108,7 @@ export const DEFAULTS = {
   "pref-glarses": false,
   "pref-bestFireworks": true,
   "pref-commandList": "flat",
+  "pref-recentSearches": true,
   "pref-countVisits": true,
   "pref-countPassages": true,
   "pref-backgroundUrl": "",
@@ -533,6 +534,7 @@ export const KEYWORDS = {
   "pref-glarses": "glarses hide results console blind",
   "pref-bestFireworks": "fireworks celebrate celebration personal best new best confetti",
   "pref-commandList": "command line single list menus submenus palette",
+  "pref-recentSearches": "recent searches history search panel",
   "pref-countVisits": "analytics umami tracking counting cookies consent privacy",
   "pref-countPassages": "popular passages highlights count books privacy",
   /* The results card's layout: the group, and each of its controls. */

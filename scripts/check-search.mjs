@@ -19,10 +19,10 @@
         it starts; during a run it types, and in a game being played it is a key of the game.
         With the one-key shortcuts turned off it does nothing; a "/"
         typed in a field is typed.
-     C. Quiet. Until something is typed the dialog is the field and its
-        Close button, nothing else; no border round the dialog, no
-        outline or ring round the field (its focus is a line under it),
-        no key caps, no clear button inside the field.
+     C. Quiet. Since the owner's approval of December 11, 2026
+        (plans/search.md, section 8) the dialog opens on its groups: Start
+        and Places for a new visitor, nothing else; no border round the
+        dialog, no ring round the field, no key caps, no clear button.
      D. A combobox over a listbox. The field is role=combobox naming the
         list in aria-controls; aria-expanded says whether there are
         results; Up and Down move aria-activedescendant and the one
@@ -77,6 +77,29 @@
         requested, a last row, "Search inside the texts", shows, and
         picking it requests them. The pages file is under 40 KB
         compressed and the titles file under 160 KB (read from _site).
+
+     K. The empty panel (release S2). A new visitor: exactly the groups
+        Start (Start typing, First lesson, Today's quote) and Places
+        (Today, Stats, Settings, Guide), no row highlighted, Enter does
+        nothing. With a profile seeded with a spot in a real book, a passed
+        lesson and no runs today: Continue shows the book's title and
+        author, Next lesson with its title, and Today's mission, each
+        opening the right address; a mission done, or every lesson
+        passed, leaves its row out. Recent: results opened from the
+        dialog are listed newest first, at most three, Clear empties the
+        list, with Recent searches off nothing is kept and the key is
+        gone; the list is not in the profile and in no request. With no
+        results: Nothing matches, and the group Try (Terrain, Ask the
+        guide only with accounts, Contact).
+     L. Groups. Every group is role=group named by its title; typing
+        shows at most three options a group and twelve in all, the first
+        highlighted; Down, Up, Home and End; Left and Right at 1440
+        before typing, and none of them at 390.
+     O. One line. At 390 and 1440, in the empty panel (new and seeded)
+        and for four queries: every group title, Close, See all results
+        and every title the site writes is on one line; nothing is cut
+        (no ellipsis, no clipping); every option and button is at least
+        44 by 44 px; the page does not scroll sideways.
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-search.mjs
    (npm run search; needs _site served; an OG_SKIP=1 build is fine; set
@@ -348,14 +371,16 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
     const fs = getComputedStyle(field);
     const dc = getComputedStyle(d);
     const shown = [...d.querySelectorAll("a, button, input, kbd, p, [role=listbox]")].filter(vis).filter((el) => !el.classList.contains("sr-only")).map((el) => el.className || el.tagName);
+    const groups = [...d.querySelectorAll("[role=group]")].map((g) => document.getElementById(g.getAttribute("aria-labelledby")).textContent);
     return {
+      groups,
       shown, kbd: d.querySelectorAll("kbd").length, dialogBorder: dc.borderTopWidth,
       field: { border: fs.borderTopWidth, outline: fs.outlineStyle, shadow: fs.boxShadow, bg: fs.backgroundColor },
       underline: getComputedStyle(d.querySelector(".site-search__head")).boxShadow,
       height: Math.round(d.getBoundingClientRect().height),
     };
   });
-  chk(empty.shown.length === 2 && empty.shown.some((c) => /site-search__input/.test(c)) && empty.shown.some((c) => /site-search__close/.test(c)), "C. before anything is typed: the field and Close, nothing else", JSON.stringify(empty.shown));
+  chk(JSON.stringify(empty.groups) === '["Start","Places"]' && empty.shown.some((c) => /site-search__input/.test(c)) && empty.shown.some((c) => /site-search__close/.test(c)) && !empty.shown.some((c) => /site-search__(note|none|see-all)/.test(c)), "C. before anything is typed: the field, Close and the groups Start and Places, nothing else", JSON.stringify({ groups: empty.groups, shown: empty.shown.filter((c) => !/site-search__(row|text)/.test(c)) }));
   chk(empty.kbd === 0 && empty.dialogBorder === "0px", "C. no key caps and no border round the dialog", JSON.stringify({ kbd: empty.kbd, border: empty.dialogBorder }));
   chk(empty.field.border === "0px" && empty.field.outline === "none" && empty.field.shadow === "none" && empty.field.bg === "rgba(0, 0, 0, 0)", "C. no border, outline or ring round the field", JSON.stringify(empty.field));
   chk(/2px/.test(empty.underline), "C. its focus is a 2 px line under it", empty.underline);
@@ -372,7 +397,7 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
     const lb = document.getElementById(i.getAttribute("aria-controls"));
     return { role: i.getAttribute("role"), lbRole: lb && lb.getAttribute("role"), expanded: i.getAttribute("aria-expanded"), auto: i.getAttribute("aria-autocomplete"), label: i.getAttribute("aria-label") };
   });
-  chk(combo.role === "combobox" && combo.lbRole === "listbox" && combo.expanded === "false" && combo.auto === "list" && !!combo.label, "D. the field is a named combobox naming its listbox, collapsed while empty", JSON.stringify(combo));
+  chk(combo.role === "combobox" && combo.lbRole === "listbox" && combo.expanded === "true" && combo.auto === "list" && !!combo.label, "D. the field is a named combobox naming its listbox, expanded while the panel lists its rows", JSON.stringify(combo));
 
   await p.keyboard.type("love", { delay: 30 });
   await p.waitForTimeout(1500);
@@ -383,7 +408,7 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
       expanded: i.getAttribute("aria-expanded"), active: i.getAttribute("aria-activedescendant"),
       selected: opts.filter((o) => o.getAttribute("aria-selected") === "true").map((o) => o.id),
       tabbable: opts.filter((o) => o.tabIndex >= 0).length, n: opts.length,
-      rows: opts.slice(0, 3).map((o) => [o.querySelector(".site-search__title")?.textContent, o.querySelector(".site-search__sub")?.textContent, o.children.length]),
+      rows: opts.slice(0, 3).map((o) => [o.querySelector(".site-search__title")?.textContent, o.querySelector(".site-search__sub")?.textContent, o.querySelector(".site-search__text").children.length]),
       status: document.querySelector("#site-search [role=status]").textContent,
       height: Math.round(document.getElementById("site-search").getBoundingClientRect().height),
     };
@@ -848,6 +873,310 @@ console.log("\nN. what loads");
     else {
       chk(pages < 40 * 1024, `N. /data/search-pages.json is under 40 KB with gzip`, `${(pages / 1024).toFixed(1)} KB`);
       chk(titles < 160 * 1024, `N. /data/search-titles.json is under 160 KB with gzip`, `${(titles / 1024).toFixed(1)} KB`);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- K */
+console.log("\nK. the empty panel");
+const ACCOUNTS_BUILD = process.env.GT_ACCOUNTS === "1";
+/* The panel's groups as the page draws them. */
+const groupsOf = (p) => p.evaluate(() => [...document.querySelectorAll("#site-search [role=group]")].map((g) => ({
+  title: (document.getElementById(g.getAttribute("aria-labelledby")) || {}).textContent,
+  rows: [...g.querySelectorAll("[role=option]")].map((o) => ({ title: o.querySelector(".site-search__title").textContent, sub: o.querySelector(".site-search__sub") ? o.querySelector(".site-search__sub").textContent : null, href: o.getAttribute("href"), cmd: o.getAttribute("data-cmd") })),
+})));
+const openPanel = async (p) => {
+  await p.evaluate(() => window.openSearch());
+  await p.waitForSelector("#site-search [role=group]", { timeout: 8000 });
+  await p.waitForTimeout(600);
+};
+const closePanel = async (p) => { await p.keyboard.press("Escape"); await p.waitForTimeout(150); };
+/* A profile seeded the way the app keeps it. */
+const seedProfile = (p, o) => p.evaluate(async (o) => {
+  const m = await import("/assets/js/profiles.js");
+  m.updateActive((q) => {
+    if (o.resume) q.resume = o.resume;
+    if (o.passed) q.lessonBests = o.passed;
+    if (o.banked) { q.depot = q.depot || {}; q.depot.banked = o.banked; }
+    return q;
+  });
+}, o);
+const order = json("course-order.json");
+const pagesFile = json("search-pages.json").pages;
+const lessonName = (id) => (pagesFile.find((x) => x.url === `/practice/?lesson=${id}` && /^(Lesson|Drill|Challenge)$/.test(x.sub || "")) || pagesFile.find((x) => x.url === `/practice/?lesson=${id}`) || {}).title;
+const books = json("library.json");
+const book = books.find((b) => /christmas carol/i.test(b.title) && b.author) || books.find((b) => b.author && /^[a-z0-9-]+$/.test(b.slug));
+const nowIso = () => new Date().toISOString();
+{
+  const ctx = await desk();
+  const p = await ctx.newPage(); watch(p, "K new");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await openPanel(p);
+  const g = await groupsOf(p);
+  chk(JSON.stringify(g.map((x) => x.title)) === '["Start","Places"]', "K. a new visitor sees exactly the groups Start and Places", JSON.stringify(g.map((x) => x.title)));
+  chk(JSON.stringify(g[0] && g[0].rows.map((r) => r.title)) === JSON.stringify(["Start typing", "First lesson", "Today's quote"]) && g[0].rows[0].href === "/" && g[0].rows[1].href === `/practice/?lesson=${order[0]}` && g[0].rows[1].sub === lessonName(order[0]) && g[0].rows[2].href === "/practice/?mode=quote&quote=daily", "K. Start: Start typing, First lesson (its title under it) and Today's quote, each opening the right address", JSON.stringify(g[0] && g[0].rows));
+  chk(/^30 seconds$/.test(g[0].rows[0].sub || ""), "K. Start typing says the person's own test, 30 seconds for a new visitor", g[0].rows[0].sub);
+  chk(JSON.stringify(g[1] && g[1].rows.map((r) => [r.title, r.href])) === JSON.stringify([["Today", "/today/"], ["Stats", "/stats/"], ["Settings", "/settings/"], ["Guide", "/guide/"]]), "K. Places: Today, Stats, Settings, Guide", JSON.stringify(g[1] && g[1].rows));
+  const idle = await p.evaluate(() => ({ active: document.querySelector(".site-search__input").hasAttribute("aria-activedescendant"), selected: document.querySelectorAll("#site-search [aria-selected=true]").length }));
+  chk(!idle.active && idle.selected === 0, "K. before typing no row is highlighted and aria-activedescendant is absent", JSON.stringify(idle));
+  await p.keyboard.press("Enter");
+  await p.waitForTimeout(300);
+  chk(await p.evaluate(() => document.getElementById("site-search").open) && p.url().endsWith("/privacy/"), "K. Enter in the empty field does nothing");
+  await p.keyboard.press("ArrowDown");
+  const down = await p.evaluate(() => document.querySelector(".site-search__input").getAttribute("aria-activedescendant"));
+  chk(down === "site-search-opt-0", "K. Down goes to the first row", down);
+  await p.keyboard.press("Escape");
+  await p.keyboard.press("Control+KeyK");
+  await p.waitForTimeout(400);
+  await p.keyboard.press("ArrowUp");
+  const up = await p.evaluate(() => ({ a: document.querySelector(".site-search__input").getAttribute("aria-activedescendant"), n: document.querySelectorAll("#site-search [role=option]").length }));
+  chk(up.a === `site-search-opt-${up.n - 1}`, "K. Up goes to the last row", JSON.stringify(up));
+  await ctx.close();
+}
+{
+  /* A profile with a spot in a real book, a passed lesson and no runs today. */
+  const ctx = await desk();
+  const reqs = [];
+  ctx.on("request", (r) => { reqs.push(decodeURIComponent(r.url()) + " " + (r.postData() || "")); });
+  const p = await ctx.newPage(); watch(p, "K seeded");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await seedProfile(p, { resume: { [`b:${book.slug}:0:p1`]: { at: nowIso(), offset: 120, len: 4000 }, "b:custom:abc:s:0": { at: new Date(Date.now() + 1000).toISOString(), offset: 5, len: 90 } }, passed: { [order[0]]: { wpm: 30, acc: 96, at: nowIso() } } });
+  await openPanel(p);
+  await p.waitForFunction((t) => [...document.querySelectorAll("#site-search .site-search__title")].some((e) => e.textContent === t), book.title, { timeout: 8000 }).catch(() => {});
+  await p.waitForFunction(() => [...document.querySelectorAll("#site-search [role=group]")][0]?.querySelectorAll(".site-search__sub:not(:empty)").length >= 2, null, { timeout: 8000 }).catch(() => {});
+  let g = await groupsOf(p);
+  const cont = g.find((x) => x.title === "Continue");
+  chk(g.map((x) => x.title).join() === "Continue,Start,Places", "K. with a spot, a passed lesson and no runs today the groups are Continue, Start and Places", g.map((x) => x.title).join());
+  chk(!!cont && cont.rows[0].title === book.title && cont.rows[0].sub === `Continue · ${book.author}` && cont.rows[0].href === `/library/${encodeURIComponent(book.slug)}/`, "K. Continue: the book's real title, \"Continue · author\", opening its page", JSON.stringify(cont && cont.rows[0]));
+  chk(!!cont && cont.rows[1].title === "Next lesson" && cont.rows[1].sub === lessonName(order[1]) && cont.rows[1].href === `/practice/?lesson=${order[1]}`, "K. Next lesson: the first lesson not passed, with its title", JSON.stringify(cont && cont.rows[1]));
+  chk(!!cont && cont.rows[2] && cont.rows[2].title === "Today's mission" && !!cont.rows[2].sub && cont.rows[2].sub.length > 10 && !!cont.rows[2].href && !!cont.rows[2].href.startsWith("/"), "K. Today's mission: its own sentence under it, opening where its first task is done", JSON.stringify(cont && cont.rows[2]));
+  chk(!g.find((x) => x.title === "Start").rows.some((r) => r.title === "First lesson"), "K. a passed lesson takes First lesson out of Start");
+  await closePanel(p);
+  /* A mission done: its row goes. */
+  const dailyId = await p.evaluate(async () => { const m = await import("/assets/js/engine/missions.js"); const pr = await import("/assets/js/profiles.js"); return m.missionsNow(pr.getActive(), new Date()).daily.id; });
+  await seedProfile(p, { banked: { [dailyId]: true } });
+  await openPanel(p);
+  await p.waitForTimeout(400);
+  g = await groupsOf(p);
+  chk(!JSON.stringify(g).includes("Today's mission") && JSON.stringify(g).includes("Next lesson"), "K. with the mission done its row is out", dailyId);
+  await closePanel(p);
+  await seedProfile(p, { passed: Object.fromEntries(order.map((id) => [id, { wpm: 30, acc: 96, at: nowIso() }])) });
+  await openPanel(p);
+  await p.waitForTimeout(400);
+  g = await groupsOf(p);
+  chk(!JSON.stringify(g).includes("Next lesson") && !JSON.stringify(g).includes("First lesson"), "K. with every lesson passed there is no Next lesson row");
+  await closePanel(p);
+  await ctx.close();
+}
+{
+  /* Recent. */
+  const ctx = await desk();
+  const reqs = [];
+  ctx.on("request", (r) => { reqs.push(decodeURIComponent(r.url()) + " " + (r.postData() || "")); });
+  const p = await ctx.newPage(); watch(p, "K recent");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  const openFirst = async (q) => {
+    await p.evaluate(() => window.openSearch());
+    await p.fill(".site-search__input", q);
+    await p.waitForTimeout(900);
+    const sel = await p.evaluate(() => { const o = document.querySelector("#site-search [aria-selected=true]"); return o && !o.hasAttribute("data-cmd") ? { title: o.querySelector(".site-search__title").textContent, sub: o.querySelector(".site-search__sub") ? o.querySelector(".site-search__sub").textContent : "", href: o.getAttribute("href") } : null; });
+    if (!sel) return null;
+    await Promise.all([p.waitForURL((u) => u.pathname + u.search + u.hash === sel.href || u.pathname === sel.href.split("?")[0].split("#")[0], { timeout: 8000 }).catch(() => {}), p.keyboard.press("Enter")]);
+    await p.waitForTimeout(600);
+    await p.waitForLoadState("load");
+    return sel;
+  };
+  const recent = async () => { await p.evaluate(() => window.openSearch()); await p.waitForSelector("#site-search [role=group]"); await p.waitForTimeout(400); const g = (await groupsOf(p)).find((x) => x.title === "Recent"); await closePanel(p); return g ? g.rows : null; };
+  chk((await recent()) === null, "K. no Recent group until something has been opened");
+  const a = await openFirst("short stories");
+  const b = await openFirst("privacy policy");
+  let r = await recent();
+  chk(!!a && !!b && r && r.length === 3 && r[0].title === b.title && r[0].sub === (b.sub || null) && r[0].href === b.href && r[1].title === a.title && r[1].href === a.href && r[2].cmd === "clear-recent" && r[2].title === "Clear recent searches", "K. two results opened from the dialog are listed newest first, then Clear recent searches", JSON.stringify({ a, b, r }));
+  const c = await openFirst("poetry");
+  const d = await openFirst("terms of use");
+  r = await recent();
+  chk(!!c && !!d && r && r.length === 4 && r.slice(0, 3).map((x) => x.href).join() === [d.href, c.href, b.href].join() , "K. a fourth pushes the oldest out: three are kept", JSON.stringify(r && r.map((x) => x.href)));
+  await openFirst("privacy policy");
+  r = await recent();
+  chk(r && r[0].href === b.href && r.slice(0, 3).filter((x) => x.href === b.href).length === 1, "K. opening the same address again moves it to the front", JSON.stringify(r && r.map((x) => x.href)));
+  const stored = await p.evaluate(() => ({ recent: localStorage.getItem("gt:search-recent"), profiles: localStorage.getItem("tt:profiles") || "" }));
+  chk(!!stored.recent && !stored.profiles.includes(b.title + '"') && !stored.profiles.includes("gt:search-recent") && !stored.profiles.includes("search-recent"), "K. gt:search-recent is not inside tt:profiles", stored.recent);
+  chk(!reqs.some((u) => [a, b, c, d].some((x) => u.includes(x.title))), "K. no request made carries a recorded title", reqs.filter((u) => [a, b, c, d].some((x) => u.includes(x.title))).join(" | "));
+  /* Clear. */
+  await p.evaluate(() => window.openSearch());
+  await p.waitForSelector("#site-search [role=group]");
+  await p.waitForTimeout(300);
+  await p.click('#site-search [data-cmd="clear-recent"]');
+  await p.waitForTimeout(300);
+  const cleared = await p.evaluate(() => ({ open: document.getElementById("site-search").open, focus: document.activeElement.className, key: localStorage.getItem("gt:search-recent"), groups: [...document.querySelectorAll("#site-search [role=group]")].map((g) => document.getElementById(g.getAttribute("aria-labelledby")).textContent), active: document.querySelector(".site-search__input").hasAttribute("aria-activedescendant") }));
+  chk(cleared.open && /site-search__input/.test(cleared.focus) && !cleared.key && !cleared.groups.includes("Recent") && !cleared.active, "K. Clear recent searches empties the list and redraws the panel, focus kept in the field", JSON.stringify(cleared));
+  await closePanel(p);
+  /* Off: nothing kept, the key gone. */
+  await openFirst("privacy policy");
+  const had = await p.evaluate(() => localStorage.getItem("gt:search-recent"));
+  await p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); await m.writePreference("recentSearches", false); });
+  const gone = await p.evaluate(() => localStorage.getItem("gt:search-recent"));
+  chk(!!had && gone === null, "K. turning Recent searches off removes the stored list at once", JSON.stringify({ had: !!had, gone }));
+  await openFirst("short stories");
+  const off = await p.evaluate(() => localStorage.getItem("gt:search-recent"));
+  r = await recent();
+  chk(off === null && r === null, "K. with it off nothing is recorded and no Recent group shows", JSON.stringify({ off, r }));
+  await ctx.close();
+}
+{
+  /* No results. */
+  const ctx = await desk();
+  const p = await ctx.newPage(); watch(p, "K none");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await p.evaluate(() => window.openSearch());
+  await p.fill(".site-search__input", "zzqxv");
+  await p.waitForFunction(() => /^Nothing matches/.test(document.querySelector("#site-search .site-search__none").textContent), null, { timeout: 15000 }).catch(() => {});
+  const n = await p.evaluate(() => ({ none: document.querySelector("#site-search .site-search__none").textContent, hidden: document.querySelector("#site-search .site-search__none").hidden, sel: document.querySelectorAll("#site-search [aria-selected=true]").length, active: document.querySelector(".site-search__input").hasAttribute("aria-activedescendant") }));
+  const g = await groupsOf(p);
+  chk(n.none === "Nothing matches “zzqxv”." && !n.hidden, "K. no results: the sentence says Nothing matches with the query in curly quotes", n.none);
+  const want = ["Terrain", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+  chk(g.length === 1 && g[0].title === "Try" && JSON.stringify(g[0].rows.map((x) => x.title)) === JSON.stringify(want), `K. and one group, Try: ${want.join(", ")} (Ask the guide only in the build with accounts)`, JSON.stringify(g));
+  chk(g[0].rows[0].href === "/sitemap/" && g[0].rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || g[0].rows[1].sub === "About “zzqxv”"), "K. Terrain opens the site map, Contact the contact page, Ask the guide says About the query", JSON.stringify(g[0].rows));
+  chk(n.sel === 0 && !n.active, "K. none of them is highlighted at first");
+  await p.keyboard.press("ArrowDown");
+  const dn = await p.evaluate(() => document.querySelector(".site-search__input").getAttribute("aria-activedescendant"));
+  chk(dn === "site-search-opt-0", "K. the arrows reach them", dn);
+  if (ACCOUNTS_BUILD) {
+    await p.keyboard.press("ArrowDown");
+    const asked = [];
+    p.on("request", (r) => { if (/\/help\/|guide/i.test(r.url()) && r.method() !== "GET") asked.push(r.url()); });
+    await p.keyboard.press("Enter");
+    await p.waitForFunction(() => !!document.querySelector(".help-panel__input") && document.querySelector(".help-panel__input").value !== "", null, { timeout: 8000 }).catch(() => {});
+    const gd = await p.evaluate(() => ({ value: (document.querySelector(".help-panel__input") || {}).value, turns: document.querySelectorAll(".help-panel__log > *").length }));
+    chk(gd.value === "zzqxv" && gd.turns === 0 && asked.length === 0, "K. Ask the guide opens the box with the words in its field, not sent", JSON.stringify({ ...gd, asked }));
+  }
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- L */
+console.log("\nL. groups");
+{
+  const ctx = await desk();
+  const p = await ctx.newPage(); watch(p, "L");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await p.evaluate(() => window.openSearch());
+  const read = () => p.evaluate(() => {
+    const gs = [...document.querySelectorAll("#site-search [role=group]")];
+    return {
+      groups: gs.map((g) => ({ title: (document.getElementById(g.getAttribute("aria-labelledby")) || {}).textContent, n: g.querySelectorAll("[role=option]").length })),
+      total: document.querySelectorAll("#site-search [role=option]").length,
+      outside: [...document.querySelectorAll("#site-search [role=option]")].filter((o) => !o.closest("[role=group]")).length,
+      first: document.querySelector("#site-search [role=option]")?.getAttribute("aria-selected"),
+      active: document.querySelector(".site-search__input").getAttribute("aria-activedescendant"),
+      selected: [...document.querySelectorAll("#site-search [aria-selected=true]")].map((o) => o.id),
+    };
+  });
+  for (const q of ["quote", "dark", "home row", "the"]) {
+    await p.fill(".site-search__input", q);
+    await p.waitForTimeout(1600);
+    const r = await read();
+    const names = r.groups.map((g) => g.title);
+    const fixedOrder = ["Actions", "Settings", "Pages", "Guide", "Lessons", "Library", "Games", "Dictionary"];
+    chk(r.groups.length > 0 && r.groups.every((g) => g.title && g.n >= 1 && g.n <= 3) && r.total <= 12 && r.outside === 0 && names.every((n) => fixedOrder.includes(n)), `L. "${q}": groups named by their titles, at most 3 options each and 12 in all`, JSON.stringify(r.groups));
+    chk(r.first === "true" && r.active === "site-search-opt-0" && r.selected.length === 1, `L. "${q}": the first option of the first group is the selected one`, JSON.stringify({ active: r.active, selected: r.selected }));
+  }
+  await p.fill(".site-search__input", "quote");
+  await p.waitForTimeout(1400);
+  const act = () => p.evaluate(() => document.querySelector(".site-search__input").getAttribute("aria-activedescendant"));
+  const total = (await read()).total;
+  await p.keyboard.press("Home");
+  const caret = await p.evaluate(() => document.querySelector(".site-search__input").selectionStart);
+  chk(caret === 0 && (await act()) === "site-search-opt-0", "L. Home, before a row is chosen, moves the text cursor and not the list", caret);
+  await p.keyboard.press("End");
+  const caret2 = await p.evaluate(() => document.querySelector(".site-search__input").selectionStart);
+  chk(caret2 === 5 && (await act()) === "site-search-opt-0", "L. and so does End", caret2);
+  await p.keyboard.press("ArrowDown");
+  chk((await act()) === "site-search-opt-1", "L. Down goes to the next row, across groups", await act());
+  await p.keyboard.press("End");
+  chk((await act()) === `site-search-opt-${total - 1}`, "L. End, with a row chosen, goes to the last row", await act());
+  await p.keyboard.press("ArrowDown");
+  chk((await act()) === "site-search-opt-0", "L. Down from the last wraps to the first", await act());
+  await p.keyboard.press("ArrowUp");
+  chk((await act()) === `site-search-opt-${total - 1}`, "L. Up from the first wraps to the last", await act());
+  await p.keyboard.press("Home");
+  chk((await act()) === "site-search-opt-0", "L. Home goes to the first row", await act());
+  /* Left and Right, before typing, at 1440. */
+  await p.fill(".site-search__input", "");
+  await p.waitForTimeout(400);
+  await p.keyboard.press("ArrowRight");
+  const col = () => p.evaluate(() => { const o = document.querySelector("#site-search [aria-selected=true]"); return o ? { col: o.dataset.col, title: o.querySelector(".site-search__title").textContent } : null; });
+  const right = await col();
+  await p.keyboard.press("ArrowLeft");
+  const left = await col();
+  chk(right && right.col === "1" && left && left.col === "0", "L. at 1440 Right goes to the right column and Left back to the left, before typing", JSON.stringify({ right, left }));
+  await p.keyboard.press("End");
+  const end = await act();
+  await p.keyboard.press("Home");
+  chk(end === `site-search-opt-${(await p.evaluate(() => document.querySelectorAll("#site-search [role=option]").length)) - 1}` && (await act()) === "site-search-opt-0", "L. Home and End go to the first and last row of the empty panel");
+  await ctx.close();
+  const ph = await phone();
+  const q = await ph.newPage(); watch(q, "L 390");
+  await q.goto(B + "/privacy/", { waitUntil: "load" });
+  await q.evaluate(() => window.openSearch());
+  await q.waitForSelector("#site-search [role=group]");
+  await q.waitForTimeout(500);
+  await q.keyboard.press("ArrowRight");
+  await q.keyboard.press("ArrowLeft");
+  const none = await q.evaluate(() => ({ sel: document.querySelectorAll("#site-search [aria-selected=true]").length, cols: getComputedStyle(document.querySelector(".site-search__cols")).display }));
+  chk(none.sel === 0 && none.cols === "block", "L. at 390 the panel is one column and Left and Right do nothing", JSON.stringify(none));
+  await ph.close();
+}
+
+/* ---------------------------------------------------------------- O */
+console.log("\nO. one line");
+{
+  const measure = (p) => p.evaluate(() => {
+    const d = document.getElementById("site-search");
+    const vis = (e) => e.getClientRects().length > 0 && !e.closest("[hidden]");
+    const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top / 6))).size; };
+    const wrapped = [];
+    for (const e of d.querySelectorAll(".site-search__group-title, .site-search__close, .site-search__see-all")) if (vis(e) && lines(e) > 1) wrapped.push(e.textContent);
+    for (const g of d.querySelectorAll("[role=group]")) {
+      const name = document.getElementById(g.getAttribute("aria-labelledby")).textContent;
+      /* A text's own title, and a setting's own name (a choice such as "Random picture after each run: A dark picture"), are names: they wrap onto another line and are never cut. */
+      if (name === "Library" || name === "Dictionary" || name === "Recent" || name === "Actions" || name === "Settings") continue;
+      g.querySelectorAll("[role=option]").forEach((o, i) => {
+        const t = o.querySelector(".site-search__title");
+        const own = name === "Continue" && /^\/(library|poetry|parables)\//.test(o.getAttribute("href") || "");
+        if (!own && vis(t) && lines(t) > 1) wrapped.push(t.textContent);
+      });
+    }
+    const cut = [];
+    for (const e of d.querySelectorAll("*")) {
+      const s = getComputedStyle(e);
+      if (s.textOverflow === "ellipsis") cut.push("ellipsis " + e.className);
+      if (e.matches(".site-search__row, .site-search__text, .site-search__title, .site-search__sub, .site-search__group-title, .site-search__close") && vis(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && s.overflow !== "visible") cut.push("clip " + e.className);
+    }
+    const small = [...d.querySelectorAll("[role=option], button, .site-search__see-all")].filter((e) => vis(e)).filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map((e) => e.className + " " + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height));
+    const res = d.querySelector(".site-search__results");
+    return { wrapped, cut, small, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, inner: res.scrollWidth - res.clientWidth, rows: d.querySelectorAll("[role=option]").length };
+  });
+  for (const [label, mk] of [["1440", () => desk()], ["390", () => phone()]]) {
+    for (const seeded of [false, true]) {
+      const ctx = await mk();
+      const p = await ctx.newPage(); watch(p, `O ${label}`);
+      await p.goto(B + "/privacy/", { waitUntil: "load" });
+      if (seeded) await seedProfile(p, { resume: { [`b:${book.slug}:0:p1`]: { at: nowIso(), offset: 120, len: 4000 } }, passed: { [order[0]]: { wpm: 30, acc: 96, at: nowIso() } } });
+      await p.evaluate(() => window.openSearch());
+      await p.waitForSelector("#site-search [role=group]");
+      await p.waitForFunction(() => !document.querySelector("#site-search .site-search__sub:empty"), null, { timeout: 8000 }).catch(() => {});
+      await p.waitForTimeout(500);
+      let m = await measure(p);
+      chk(m.wrapped.length === 0 && m.cut.length === 0 && m.small.length === 0 && m.side <= 0 && m.inner <= 0, `O. ${label}, the empty panel (${seeded ? "seeded" : "new visitor"}): one line each, nothing cut, every option 44 px, no sideways scroll`, JSON.stringify(m));
+      const qs = seeded ? [] : ["quote", "dark", "home row", "zzqxv"];
+      for (const q of qs) {
+        await p.fill(".site-search__input", q);
+        if (q === "zzqxv") await p.waitForFunction(() => /^Nothing matches/.test(document.querySelector("#site-search .site-search__none").textContent), null, { timeout: 15000 }).catch(() => {});
+        else await p.waitForTimeout(1600);
+        m = await measure(p);
+        chk(m.rows > 0 && m.wrapped.length === 0 && m.cut.length === 0 && m.small.length === 0 && m.side <= 0 && m.inner <= 0, `O. ${label}, "${q}": one line each, nothing cut, every option 44 px, no sideways scroll`, JSON.stringify(m));
+      }
+      await ctx.close();
     }
   }
 }

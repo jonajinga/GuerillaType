@@ -34,6 +34,10 @@ export function initHelpButton(prefs) {
     loading.then((m) => m.openHelpPanel(button, opts)).catch(() => { loading = null; });
   };
   button.addEventListener("click", () => open());
+  /* Search's no-results row, Ask the guide (search.js): opens the box
+     with the person's words in its field. They are sent only if the
+     person presses Ask there. */
+  window.gtAskTheGuide = (question) => open({ question });
   /* A notice of my reply in a live chat links here with ?chat=<id>
      (push-rules.js, urlFor; the Field Post): the box opens on that
      conversation's Founder tab, and the address loses the id. Pressing

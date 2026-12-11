@@ -368,6 +368,8 @@ export async function mountSettings({ signal } = {}) {
     "showDecimals", "graphsFromZero", "statsSummary",
     /* The configurable test's remaining settings (9 November 2026), each
        off unless noted: showKeyTips and quickEnd are on (DEFAULT_ON). */
+    /* Search's list of recent results (release S2), on. */
+    "recentSearches",
     "lockCorrectWords", "ignoreLeadSpace", "quickEnd", "hideExtraLetters",
     "timerFlash", "showKeyTips", "focusWarning", "glarses",
     /* The words blurred until the text has the keyboard (release 221), on. */
@@ -480,7 +482,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "crowdGhosts", "helpButton", "focusBlur", "soundRelease"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "recentSearches", "crowdGhosts", "helpButton", "focusBlur", "soundRelease"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;

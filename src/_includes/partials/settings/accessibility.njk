@@ -29,6 +29,7 @@
   {{ row.group("shortcuts") }}
     {{ row.toggle("pref-singleKeyShortcutsOff") }}
     {{ row.select("pref-commandList", { selected: "flat" }) }}
+    {{ row.toggle("pref-recentSearches", { checked: true }) }}
   {{ row.endgroup("shortcuts") }}
 
   {#- Links, not copies: every setting lives in one place, and these

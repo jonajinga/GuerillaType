@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 413: Search, the panel (2026-12-11)
+
+The second search release (plans/search.md, S2), after the owner's approval of the board on December 11, 2026 and the answers in the plan's section 8. It overturns "search lists nothing until something is typed" (November 14) for the dialog; `check-search`, C, is restated.
+
+- Before typing the dialog shows groups inside its one listbox: Continue (the newest resume spot in a book, poem or fable, by its title from the titles file; the next lesson; today's mission, once the browser holds some history, until it is done), Start (Start typing with the person's test, First lesson until one is passed, Today's quote), Recent, Places (Today, Stats, Settings, Guide), and Settings when the command line's "menus" choice is on. Two columns from 768 px. No row is highlighted until Down is pressed.
+- While typing, results are in groups of at most three, twelve in all, the group with the best match first: Actions, Settings, Pages, Guide (for the guide's articles, when they come), Lessons, Library, Games, Dictionary. A setting's choices still list whole.
+- Recent is `gt:search-recent` in localStorage, three results at most, outside the profile. A new preference, `recentSearches`, on by default, is a switch after Command line list; off clears the list. The privacy page says so.
+- With nothing found: a sentence and a group, Try: Terrain, Ask the guide with accounts (`window.gtAskTheGuide(q)` fills the guide's field and sends nothing), Contact.
+- Icons come from `util/icons.js`, which gains the ones it lacked. "Searching…" is said to screen readers and no longer shown, since a line above the list moved it.
+- `check-search` gains K (the empty panel and Recent), L (groups and keys) and O (one line, 44 px, nothing cut, at 390 and 1440).
+
 ## Release 412: Search, the index and the matching (2026-12-11)
 
 The first of three releases of the owner's request of December 11, 2026 ("When someone clicks into our search button they should be presented smart options: make it world class/best in class"; plans/search.md, S1). The panel looks as it did; what it loads and how it matches change.
