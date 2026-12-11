@@ -558,7 +558,9 @@ const backdropState = (page) => page.evaluate(() => {
 
   /* It survives a reload, on another page too. */
   await page.goto(BASE + "/practice/");
-  await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 15000 }).catch(() => {});
+  /* Since release 426 a small soft copy paints first, from tt:paint, and
+     the picture itself replaces it once loaded: wait for the picture. */
+  await page.waitForFunction(() => { const i = document.querySelector(".backdrop__img"); return i && i.complete && i.naturalWidth > 0 && i.src.startsWith("blob:"); }, null, { timeout: 15000 }).catch(() => {});
   await page.waitForTimeout(600);
   bd = await backdropState(page);
   chk(bd.opacity === "1" && bd.attr === "own" && bd.src.startsWith("blob:") && bd.nw === 2560, "D. after a reload, on the practice page, it is still behind the page", JSON.stringify(bd));
