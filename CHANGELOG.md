@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 430: Quarters that keep up on a wide screen (2026-12-11)
+
+Placeholder number, set at ship. `quarters-perf` failed on main in the room at 1280 px. Measured in this container (CPU slowed four times, as the gate does), with traces and profiles, the causes and the fixes:
+
+- Reading the layout (`world/layout.js` `arrange`): `keepsWay` walked the house once for every spot tried, building a text key for each square, and worked out the way before the thing again for each spot. The walk now numbers the squares once and keeps the way before until something is put or taken. Same answers for all 56,823 checks compared against the old code; every step's layout in 3.1 ms against 13.0 ms in node.
+- The room's files (`world/room-page.js`): the shell and the gorilla were fetched twice, and the things only once the layout was read. They are now asked for once, before the layout is read, and shared by the scenes of that kind and step.
+- The moving things (a flame, a hung thing) redrew the hidden canvas a dozen times a second while a copy of the picture glided over it, and each draw cost a commit of the whole canvas, about 18 ms at 1280 by 900. They wait while the copy stands.
+- Views drawn ahead painted in one task of 130 to 320 ms, and a walk begun then waited for it. They now pause until the room is idle and paint in slices of 8 ms, with sheets of at most a quarter of a million pixels. A scene opened under a copy (a reframe, a turn, a refit) paints in slices too, its backdrop a band at a time; the scene shown paints its rest in slices.
+- Choosing the view already shown (Whole house when the whole house shows) no longer glides and paints the same picture again.
+
+Figures, quarters-perf at 1280 px. Main before: build to painted 594, 691 and 719 ms; reframes 16.3, 23.7 and 14.9 percent; a walking frame of 50.1 ms. Main and this branch in alternation, same build: builds 608, 614, 486, 599 against 442, 484, 522, 514 ms; reframes 13.9, 12.0, 11.0, 16.6 against 10.6, 9.7, 11.7, 9.2 percent. Final three lone runs on the merged tree, under heavy load on the machine: builds 646, 500 and 555 ms; reframes 9.3, 7.6 and 9.2 percent; walking worst 50, 33.4 and 33.4 ms. At 390 px: builds 456, 398 and 452 ms (main 666, 647 and 483), and reframes 9.0, 12.7 and 12.1 percent, over the limit in two runs.
+
+Still open: the gate does not yet pass reliably here. The build at 1280 px is about 100 ms quicker than main but near the limit when the machine is loaded, and the 390 px reframe needs a look. `world`'s first-paint check fails on main in this container too (main 673 to 927 ms, this branch 485 to 795 ms in alternation).
+
 ## Release 415: Pictures in the guide (2026-12-11)
 
 Release W1 of plans/guide-wiki.md: the guide's media and the gate that keeps it true, used first in seven parts of today's guide. No address, heading or id changes.
