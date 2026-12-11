@@ -14,7 +14,7 @@ Two plans this one fits were not on main when it was written, and were read from
 4. Ask the guide
 5. What the change touches
 6. Releases, in order
-7. Open questions, each with a recommendation
+7. Open questions, each with a recommendation (decided: section 7a)
 8. Appendix: the article map
 
 ## 1. The inventory and the gap
@@ -397,6 +397,29 @@ Each release is cut from main, ships by itself, runs the gates named in both bui
 | **W11. Things that move** | Drawn animations, and recordings if question 4 allows | `guide-media`, `screen-reader`, `calm`, `typing-perf` if a typing page is touched |
 
 W3 to W10 may be built side by side by agents from exact briefs, one topic each, since each topic is its own files; the session reviews every diff and every sentence against the source before it ships.
+
+## 7a. Decisions, December 11, 2026
+
+The owner approved the board as drawn on December 11, 2026, and chose an answer of up to five sentences for Ask the guide (question 8). The coordinating session, deciding for the owner, settled the rest on the recommendations of section 7:
+
+| Question | Decision |
+|---|---|
+| 1. Addresses | `/guide/<article>/`, without the topic |
+| 2. The whole guide on one page | Kept, at `/guide/all/` |
+| 3. Where pictures are kept | In the repository |
+| 4. Recordings | Steps and drawn animation first; video is decided at W11 |
+| 5. Flow charts | The site's own drawer |
+| 6. The specimen profile | Yes: made up, in one file |
+| 7. Other themes | The light or the dark picture, in a frame |
+| 8. How long an answer may be | Up to five sentences (the owner) |
+| 9. Offline | The articles a person opened, plus the front page and A to Z |
+| 10. Limits the service can change | Left out |
+| 11. Short articles | Decided by the questions file |
+| 12. Giving | Free says only what is true today |
+| 13. W0 first | Yes: W0 is release 418 |
+| 14. A group for the guide in search | Open: the search plan's to decide |
+
+Each release is built from origin/main on its own branch, `task/guide-w<N>`, and numbered 418 onward until the coordinating session renumbers at ship.
 
 ## 7. Open questions, each with a recommendation
 
