@@ -1814,8 +1814,8 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-400' AND title = 'A new header, and You in the bar' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'problems', 'Small fixes in Stats and typing', 'Stats hides the Lessons section until you have taken a lesson. On a wide screen, Stats with no runs yet opens a report at its title, with no list of reports over it. In dialogue at the narrowest widths, a long word breaks onto the next line instead of pushing the page sideways.', 'live', '["stats","typing-test"]', NULL, NULL, 'release-402', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-402' AND title = 'Small fixes in Stats and typing');
+  SELECT 'problems', 'Small fixes in Stats and typing', 'Stats hides the Lessons section until you have taken a lesson. On a wide screen, Stats with no runs yet opens a report at its title, with no list of reports over it. In dialogue at the narrowest widths, a long word breaks onto the next line instead of pushing the page sideways.', 'live', '["stats","typing-test"]', NULL, NULL, 'release-401', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-401' AND title = 'Small fixes in Stats and typing');
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-402' AND title = 'Small fixes in Stats and typing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  WHERE changelog = 'release-401' AND title = 'Small fixes in Stats and typing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
