@@ -144,17 +144,55 @@ function showOwn(rec) {
   const key = "own:" + (rec.at || "");
   if (el.dataset.picture === key) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = key;
   ownUrl = URL.createObjectURL(rec.blob);
   const img = pictureImg();
+  /* The small soft copy laid in place before the first frame (base.njk)
+     stays under the picture while it loads, and the picture fades in
+     over it. A new picture gets a new copy, made once it has loaded. */
+  const ph = el.dataset.phKey === key ? el.querySelector("img.backdrop__ph") : null;
+  if (el.dataset.phKey !== key) { delete el.dataset.ph; delete el.dataset.phKey; }
+  img.addEventListener("load", () => {
+    if (ph) setTimeout(() => ph.remove(), 600);
+    if (el.dataset.phKey !== key) {
+      const url = placeholderOf(img);
+      if (url && el.dataset.picture === key) { el.dataset.ph = url; el.dataset.phKey = key; root.setAttribute("data-backdrop-ph", key); }
+    }
+  }, { once: true });
   img.src = ownUrl;
-  el.replaceChildren(img);
+  el.replaceChildren(...(ph ? [ph, img] : [img]));
+}
+
+/* A copy of your own picture small enough to keep with the page's look
+   (util/paint-mirror.js, at most 4 KB): a few dozen pixels wide and
+   blurred, so it reads as the picture's colors while the real one
+   loads. WebP where the browser can write it, JPEG elsewhere. */
+export const PLACEHOLDER_MAX = 4096;
+function placeholderOf(img) {
+  try {
+    const w0 = img.naturalWidth, h0 = img.naturalHeight;
+    if (!w0 || !h0) return null;
+    for (const w of [32, 24, 16]) {
+      const h = Math.max(1, Math.round((w * h0) / w0));
+      const c = document.createElement("canvas");
+      c.width = w; c.height = Math.min(h, 64);
+      const ctx = c.getContext("2d");
+      ctx.filter = "blur(1px)";
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      let url = c.toDataURL("image/webp", 0.5);
+      if (!/^data:image\/webp;/.test(url)) url = c.toDataURL("image/jpeg", 0.5);
+      if (/^data:image\/(jpeg|webp);base64,/.test(url) && url.length <= PLACEHOLDER_MAX) return url;
+    }
+  } catch {}
+  return null;
 }
 
 function showPicture(b) {
   const el = layer();
   if (el.dataset.picture === b.id) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = b.id;
   const f = backgroundFiles(b);
   const picture = document.createElement("picture");
@@ -184,6 +222,7 @@ function showCover(id, url) {
   const el = layer();
   if (el.dataset.picture === id) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = id;
   const img = pictureImg();
   img.src = url;
@@ -196,6 +235,7 @@ function showUrl(url) {
   const key = "url:" + url;
   if (el.dataset.picture === key) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = key;
   const img = pictureImg();
   img.referrerPolicy = "no-referrer";
@@ -228,6 +268,7 @@ function clear() {
   root.removeAttribute("data-backdrop-dim");
   root.removeAttribute("data-backdrop-blur");
   root.removeAttribute("data-backdrop-filter");
+  root.removeAttribute("data-backdrop-ph");
 }
 
 /* prefs: the profile's preferences. An unknown id (a picture since

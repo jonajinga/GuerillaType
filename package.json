@@ -41,6 +41,7 @@
     "caret-follow": "node scripts/check-caret-follow.mjs",
     "cursor-options": "node scripts/check-cursor-options.mjs",
     "cursor-fit": "node scripts/check-cursor-fit.mjs",
+    "early-paint": "node scripts/check-early-paint.mjs",
     "word-effects": "node scripts/check-word-effects.mjs",
     "input-extras": "node scripts/check-input-extras.mjs",
     "idioms": "node scripts/check-idioms.mjs",
