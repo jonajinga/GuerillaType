@@ -425,6 +425,40 @@ W2 ships on today's search and takes the search plan's index when its release S1
 
 Each release is built from origin/main on its own branch, `task/guide-w<N>`, and numbered 418 onward until the coordinating session renumbers at ship.
 
+## 7b. Where the work stopped, December 11, 2026
+
+The owner paused the work on December 11, 2026, near the week's usage limit. W2b and every later release wait.
+
+| Release | State | Where |
+|---|---|---|
+| W0, the corrections | Live, as release 412 | main |
+| W1, pictures in the guide | Live, as release 415 | main |
+| W2a, a page for each part | Ready, not merged; numbered 418 until renumbered | `task/guide-w2`, one commit on main at 9ffdba980 |
+| W2b, the flip | Not started | |
+| W3 to W11 | Not started | |
+
+**W2 was split in two**, with the coordinating session's agreement. W2a is additive: each of the guide's 50 parts has a page at `/guide/<article>/` (48 without accounts), in 12 topics, with breadcrumbs, `/guide/topics/`, a page for each topic and `/guide/a-z/`; `/guide/` keeps every word and id and gains one row, Topics. The articles are today's parts, not yet the 283 of the appendix: a part becomes several articles when its topic is rewritten (W3 to W10).
+
+**What W2b still has to do**, in the order that keeps each step small:
+
+1. Move the whole guide to `/guide/all/` and make `/guide/` the front page (search, the tour, the topics, A to Z).
+2. Forward old addresses: `src/_data/guideWiki.js` already works out `idMap`, every heading id of the old page and the address it now has.
+3. Change `check-anchors` in the same commit, so every kept id must be on its article.
+4. Point the site's links (about 144), the information sheets (`scripts/lib/guide-sheets.mjs`, `eleventy.after` in `eleventy.config.js`) and the contact page's list (`src/_data/faqIndex.js`) at articles.
+5. Let Ask the guide read articles: `ALLOWED_PAGES` in `src/assets/js/help/terms.js` becomes the article addresses, and `/guide/all/` stays out so nothing is indexed twice.
+6. Repoint the gates that open `/guide/` for its text (about 53) at `/guide/all/`, through one helper.
+7. calm: `/guide/all/` takes the old page's ceilings and `grows`; `/guide/` gets new, lower ones.
+
+The coordinating session will run the whole release check for W2b itself.
+
+**Smaller things left open**
+
+- Settings' pictures: the gates' browser lays Settings out as one page, so `scripts/lib/guide/capture.mjs` must open Settings a visitor's way before it is photographed.
+- Two sentences of section 1.4 were left for a look at the page: the count of places in a quarters room, and About's sentence on themes still being fixed.
+- `src/_data/faqIndex.js` does not read `{% if site.accounts.enabled -%}` (with the trailing dash) as a build condition, so the contact page may offer a section the build does not show. Found while building W2a and not changed.
+- The search plan's second release adds the Guide group to the panel; the articles' entries already carry `sub: "Guide"`.
+- The two new gates of section 4 (`guide-coverage`, `guide-questions`) are not built; they come with W3.
+
 ## 7. Open questions, each with a recommendation
 
 1. **Addresses.** `/guide/<article>/`, with the topic left out of the address, or `/guide/<topic>/<article>/`? **Recommended: without the topic.** An article can then change topic without changing address, and an address is a promise the anchors gate keeps for good.

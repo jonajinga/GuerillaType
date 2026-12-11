@@ -2,21 +2,24 @@
 
 A session of its own, under a coordinating session that decides for the owner. The owner's request of December 11: rebuild the guide as a wiki, thorough enough for Ask the guide to answer any question, with screenshots, charts, flow charts and tabs.
 
-## State
+## State: paused December 11, 2026
 
-- Phase 1 is approved. The owner approved the board on December 11, 2026 and chose answers of up to five sentences for Ask the guide; the coordinating session settled the other questions (plans/guide-wiki.md, section 7a). A Guide group in the search panel is agreed with the search session, and the entry format is recorded there.
-- **W0, the corrections: accepted** by the coordinating session and taken into its release train as release 412 (order 440). Branch `task/guide-w0`.
-- **W1, pictures in the guide: ready, not merged.** `task/guide-w1`, two commits on main at 0ad8e37b, numbered 418 (order 446) until renumbered. It holds the picture maker (`npm run guide-shots`), the `guide-media` gate, tabs, a chart and a flow chart, used in seven parts of the guide; 28 pictures, 939 KB. The guide's calm `pace` was raised to the measured values with the coordinating session's approval. All its gates pass in both builds but `changelog`, which waits for 408 to 417.
-  - Computer pictures are taken at 1024 by 640, not 1440, and pictures show the page below the site's header; both accepted.
-  - Settings' pictures are held back: the gates' browser (`scripts/lib/gate-browser.mjs`) lays Settings out as one page, so the maker must open Settings a visitor's way first.
-  - To make pictures: build both ways, serve each, then `BASE_URL_OFF=... BASE_URL_ON=... npm run guide-shots` (`--stale` retakes only the ones the gate would fail).
-- **W2, the addresses: next.** Not started.
-- W2 ships on today's search and takes the search plan's index when it lands.
-- The board's pictures were made by the scripts in `notes/guide-wiki-proto/`.
+The owner paused the work near the week's usage limit. Start again from `plans/guide-wiki.md`, section 7b, which lists what is live, what is ready and what W2b still has to do.
+
+- **Live:** W0 as release 412, W1 as release 415.
+- **Ready, not merged:** W2a on `task/guide-w2` (one commit on main at 9ffdba980, numbered 418 until renumbered). Its gates pass in both builds but `changelog`, which waits for 416 and 417.
+- **Not started:** W2b and W3 to W11.
+- Decisions are in the plan's section 7a. The coordinating session approved each calm raise; each commit names its approval.
+
+## How the work was done here
+
+- An agent on a smaller model built each release from an exact brief in its own worktree; the session reviewed the diff, looked at the pictures, ran the gates and wrote the entries.
+- Both builds were built side by side with `OG_SKIP=1` (about six minutes), the accounts build in a copy of the tree, each served with `python3 -m http.server`.
+- Pictures: `BASE_URL_OFF=... BASE_URL_ON=... npm run guide-shots` (`--stale` retakes only what `guide-media` would fail).
+- The worktrees of this container (`../gt-w1`, `../gt-w2`, `../gt-plan` and their accounts copies) do not outlive it; everything needed is on the branches.
 
 ## Not verified
 
-- calm has not measured the prototype; neither have screen-reader or no-cut.
-- The picture gate's fingerprint is designed, not built.
+- The size the 283 articles will add to the search index is an estimate; with 48 articles the file is 21.3 KB compressed against a ceiling of 40.
 - `plans/search.md` and `plans/live-help.md` were read from their branches (`task/search-plan`, `claude/festive-euler-qfpj8d`); the plan's section 2.7 fits the search plan's site index. The size the guide adds to that index is an estimate until measured.
 - Two items of the plan's section 1.4 need a look at the page before they are changed: the count of places in a quarters room, and the sentence about themes still being fixed.
