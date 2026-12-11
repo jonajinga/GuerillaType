@@ -4,6 +4,29 @@ Written December 11, 2026, on `task/motion-plan`. Nothing here is built. The boa
 
 The owner's request (December 11, 2026): "Should we incorporate Motion into the website for smooth transitions? I feel it would be a nice addition." Motion is an animation library, MIT licensed, the successor of Framer Motion for plain JavaScript.
 
+## The owner's answers (December 11, 2026)
+
+Given through the coordinating session after the board was shown. They override the recommendations below where they differ.
+
+1. **The browser alone, with the library's feel.** In the owner's words: "I actually like the smoother less jolty transitions of the motion library, can we get that effect with the browser only build?" Yes. The library's spring is a curve, and CSS follows any curve with `linear()`. The spring of the recorded prototype (bounce 0.2, 350 ms) is sampled from the library's own code into 26 points and becomes the token `--ease-spring`; every opening rides it, and every closing is the 130 ms fade the prototype used. The board plays the library and the browser build side by side at the same speeds, with the two curves drawn over each other.
+2. **The page change is a soft cross-fade**, as recommended.
+3. **The switch** is Settings, Accessibility, "Motion", starting on. Off, or the device asking for less motion, stills everything, the pictures included.
+4. The rest is settled on the recommendations: no slide on boards, no sections that slide open, the values tuned to the spring, the count-up's library noted in TODO.md, the typing speed failures treated as load.
+
+The tokens, as decided (they replace the table in section 2):
+
+| Token | Value | For |
+|---|---|---|
+| `--t-fast` (kept) | 150 ms | a state changing in place |
+| `--t-enter` | 350 ms, on `--ease-spring` | something arriving: a menu, a panel, a dialog, a sheet, a toast, the results card |
+| `--t-exit` | 130 ms, `ease-out` | the same thing leaving, a plain fade |
+| `--t-page` | 180 ms, `--ease` | a page change, a cross-fade |
+| `--ease-spring` | `linear(0, 0.053, 0.176, 0.324, 0.474, 0.609, 0.723, 0.815, 0.884, 0.934, 0.969, 0.991, 1.005, 1.012, 1.015, 1.015, 1.014, 1.012, 1.009, 1.007, 1.005, 1.004, 1.002, 1.001, 1.001, 1)` | the library's spring, bounce 0.2 |
+
+A browser without `linear()` (before Chrome 113, Safari 17.2 and Firefox 112) drops the declaration, so each rule names `--ease` first and the spring after it.
+
+Release 1 is being built on `task/motion-switch` as release 431 (a placeholder until it ships). The meter's preview waits on the coordinating session: the hosting project builds no previews of branches.
+
 ## The short answer
 
 Yes to smooth transitions. No to the library. The browser now does the one thing the site lacks, a smooth change from page to page, with no script at all, and the rest of the site's motion is already drawn in CSS. The work is to give that motion one feel, add the closings it lacks, add the page change, and put one switch in Settings over all of it.
