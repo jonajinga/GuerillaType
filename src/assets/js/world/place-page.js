@@ -6,6 +6,7 @@
    mountPlace(host, o) returns { scene, look(), lookTo(id), spotNow(), walker(), standAt(x, y), focus(), destroy() }. o:
      base, file, place   the baked files, the place's file (scene.js getViews), its descriptor (place.js bakedPlace)
      only, extras        the variants of fixtures to show, and the pictures the page draws (scene.js)
+     addWalls            baked fixtures the page adds to the place, each with its own colors (scene.js): your house on its lot
      layout              baked things the page stands in the place (the Depot's showroom), as the quarters' layout (scene.js)
      pictures, vars      the page's pictures, and the colors outdoors for a mode and an hour (scene.js)
      mode, time, band    the theme, the hour, the bandana's color
@@ -74,7 +75,7 @@ export async function mountPlace(host, o0) {
   if (!free(st.w.x, st.w.y)) { const s = place.spots[0]; st.w.x = s.at[0]; st.w.y = s.at[1]; }
 
   const boxNow = () => [Math.max(240, host.clientWidth || 360), Math.max(200, host.clientHeight || 600)];
-  const args = (box) => ({ canvas, tokens, base: o.base, place, placeFile: o.file, layout: o.layout || [], walker: { x: st.w.x, y: st.w.y }, box, mode: o.mode, time: o.time || "day", band: o.band, camera: "house", cover: true, dpr: placeRatio(box), scale: o.scale, maxS: o.scale, pictures: o.pictures, vars: o.vars, only: o.only, extras: o.extras, catalog: o.catalog });
+  const args = (box) => ({ canvas, tokens, base: o.base, place, placeFile: o.file, layout: o.layout || [], walker: { x: st.w.x, y: st.w.y }, box, mode: o.mode, time: o.time || "day", band: o.band, camera: "house", cover: true, dpr: placeRatio(box), scale: o.scale, maxS: o.scale, pictures: o.pictures, vars: o.vars, only: o.only, extras: o.extras, addWalls: o.addWalls, catalog: o.catalog });
   async function open() {
     const box = boxNow();
     st.boxUsed = box;

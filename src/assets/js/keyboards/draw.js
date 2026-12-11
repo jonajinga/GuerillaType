@@ -118,6 +118,7 @@ export async function fillKeyboards(root = document) {
     if (!el.isConnected) continue;
     const key = `${el.dataset.kb}|${el.dataset.kbView || "card"}|${el.dataset.kbWidth || ""}|${mode}`;
     if (el.dataset.kbDone === key) continue;
+    el.setAttribute("translate", "no");
     el.innerHTML = unique(keyboardMarkup(el.dataset.kb, el.dataset.kbView || "card", { width: el.dataset.kbWidth, mode }));
     el.dataset.kbDone = key;
   }

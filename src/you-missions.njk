@@ -126,7 +126,7 @@
     ["Seasons", "Each season has a long mission. It earns a badge, not coins."],
     ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
     ["Your own record", "Some tasks measure you against yourself. Until you have the runs to measure, a fixed task stands in, and says so."],
-    ["Counted here", "In your browser, from your last 1,000 runs and each day's totals. No mission is sent anywhere."]
+    ["Counted here", "In your browser, from your last 1,000 runs and each day's totals." ~ ("" if site.accounts.enabled else " No mission is sent anywhere.")]
   ] %}
   {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
   {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}

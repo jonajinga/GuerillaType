@@ -245,7 +245,7 @@ console.log("\nG. defaults");
     "six groups, as data, and only Motion keeps a footnote: its warning");
   chk(/for m in g\.items[\s\S]{0,80}\{\{ m\.hint \}\}/.test(read("src/_includes/partials/guide/test-modifiers.md")), "the guide prints every modifier's hint in a loop");
   chk(/"modifiers":\s*"node scripts\/check-modifiers\.mjs"/.test(read("package.json")), "npm run modifiers runs this gate");
-  chk(/\/settings\/#modifiers/.test(read("src/assets/js/search.js")), "site search finds the modifiers");
+  chk(/\/settings\/#modifiers/.test(read("src/_data/searchPages.js")), "site search finds the modifiers");
   chk(/## .*[Mm]odifiers/.test(pageSource("src/guide.md")), "the guide has a section on them");
   chk(/^## .*[Mm]odifiers/m.test(read("CHANGELOG.md")), "the changelog has an entry for them");
 }

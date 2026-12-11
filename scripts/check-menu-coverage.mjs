@@ -1048,6 +1048,107 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   }
 }
 
+/* L. Custom in a menu (release 409; the owner, December 11, 2026: "The
+   custom buttons here should allow users to enter custom word and time
+   counts"). In Practice's menu, on the section's page at 390 px and in
+   the header's panel at 1440 px, a press on Custom in Time or in Words
+   turns that row into a number field with its label, Start and a close
+   button, each 44 px, with focus in the field and the number keypad
+   asked for; nothing runs past the screen. A value the test would not
+   take, or none, starts nothing and says the test's own limits in one
+   line (engine/custom-length.js). Escape puts the choices back with
+   focus on Custom, and in the panel leaves the panel open. A count
+   typed and Enter or Start begins the test at that length, and the
+   length is kept as the person's own: it is the length the typing page
+   opens on next. */
+{
+  console.log("\nL. Custom in a menu (release 409)");
+  const { CUSTOM_LIMITS, limitLine } = await import(pathToFileURL(resolve("src/assets/js/engine/custom-length.js")).href);
+  const quick = nav.sections.find((x) => x.id === "practice").page.panel.quick;
+  const customs = quick.rows.flatMap((r) => r.chips.filter((c) => /[?&]custom=(duration|words)\b/.test(c[1])).map((c) => ({ row: r.label, kind: /custom=(duration|words)/.exec(c[1])[1] })));
+  chk(JSON.stringify(customs.map((c) => c.kind)) === JSON.stringify(["duration", "words"]) && nav.sections.every((x) => x.id === "practice" || !(x.page && x.page.panel && x.page.panel.quick && x.page.panel.quick.rows.some((r) => r.chips.some((c) => c[0] === "Custom")))),
+    "L. Practice's quick choices have Custom in Time and in Words, and no other menu has a Custom", JSON.stringify(customs));
+  const PLACES = [
+    { name: "the section's page at 390 px", viewport: { width: 390, height: 844 }, touch: true, url: "/menu/practice/", scope: "main .mc--page", open: null },
+    { name: "the header's panel at 1440 px", viewport: { width: 1440, height: 900 }, touch: false, url: "/privacy/", scope: "#section-panel-practice", open: "#section-button-practice" },
+  ];
+  const TRY = { duration: { bad: String(CUSTOM_LIMITS.duration[0] - 1), good: 45, mode: "time" }, words: { bad: String(CUSTOM_LIMITS.words[1] + 1), good: 37, mode: "words" } };
+  for (const place of PLACES) {
+    for (const { kind, row } of customs) {
+      const c = await browser.newContext({ viewport: place.viewport, hasTouch: place.touch, isMobile: place.touch, serviceWorkers: "block" });
+      const p = await c.newPage();
+      const errs = [];
+      p.on("pageerror", (e) => errs.push(String(e).slice(0, 160)));
+      await p.goto(B + place.url, { waitUntil: "load" });
+      const chip = `${place.scope} a.mc-chip[data-custom="${kind}"]`;
+      const press = async (sel) => (place.touch ? p.tap(sel) : p.click(sel));
+      const openIt = async () => {
+        if (place.open && !(await p.isVisible(chip))) { await p.click(place.open); await p.waitForSelector(chip, { state: "visible", timeout: 5000 }).catch(() => {}); }
+        await press(chip);
+        await p.waitForSelector(`${place.scope} .mc-custom input`, { state: "visible", timeout: 8000 }).catch(() => {});
+      };
+      await openIt();
+      const opened = await p.evaluate(([scope, kind]) => {
+        const f = document.querySelector(`${scope} .mc-custom`);
+        if (!f) return null;
+        const box = (e) => { const r = e.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right), top: Math.round(r.top) }; };
+        const inp = f.querySelector("input"), lab = document.querySelector(`label[for="${inp.id}"]`);
+        const parts = [inp, f.querySelector(".mc-custom__start"), f.querySelector(".mc-custom__close")];
+        return { focus: document.activeElement === inp, keypad: inp.inputMode, label: lab ? lab.textContent.trim() : "", closeName: parts[2].getAttribute("aria-label"), start: parts[1].textContent.trim(), boxes: parts.map(box),
+          oneLine: new Set(parts.map((e) => Math.round(e.getBoundingClientRect().top / 8))).size === 1, chipsShown: !!f.parentNode.querySelector(".mc-choice__chips").getClientRects().length,
+          limit: f.querySelector(".mc-custom__limit").textContent, limitShown: !!f.querySelector(".mc-custom__limit").getClientRects().length, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, W: innerWidth, kind: f.getAttribute("data-custom-form") === kind };
+      }, [place.scope, kind]);
+      chk(!!opened && opened.kind && opened.focus && opened.keypad === "numeric" && /seconds|words/.test(opened.label) && opened.start === "Start" && opened.closeName === "Close" && !opened.chipsShown && opened.limit === "" && !opened.limitShown
+        && opened.boxes.every((b) => b.h >= 43.5 && b.w >= 43.5 && b.right <= opened.W + 0.5) && opened.oneLine && opened.sideways <= 0,
+        `L. ${row}, ${place.name}: Custom turns its row into a labeled number field, Start and Close, each 44 px and on one line, with focus in the field, the number keypad asked for, and nothing past the screen`, JSON.stringify(opened));
+      /* None, then a value outside the limits: nothing starts, and the limits are said. */
+      const said = [];
+      for (const v of ["", TRY[kind].bad]) {
+        await p.fill(`${place.scope} .mc-custom input`, v);
+        await p.keyboard.press("Enter");
+        await p.waitForTimeout(250);
+        said.push(await p.evaluate((scope) => { const f = document.querySelector(`${scope} .mc-custom`); return f ? { line: f.querySelector(".mc-custom__limit").textContent, shown: !!f.querySelector(".mc-custom__limit").getClientRects().length, invalid: f.querySelector("input").getAttribute("aria-invalid"), status: f.querySelector(".mc-custom__limit").getAttribute("role"), path: location.pathname, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth } : null; }, place.scope));
+      }
+      chk(said.every((x) => x && x.line === limitLine(kind) && x.shown && x.invalid === "true" && x.status === "status" && x.path === place.url && x.sideways <= 0),
+        `L. ${row}, ${place.name}: an empty field, and ${TRY[kind].bad}, start nothing and say "${limitLine(kind)}"`, JSON.stringify(said));
+      /* Escape: the choices come back, focus is on Custom, and the panel stays open. */
+      await p.keyboard.press("Escape");
+      await p.waitForTimeout(200);
+      const closed = await p.evaluate(([scope, chip]) => ({ form: !!document.querySelector(`${scope} .mc-custom`), focus: document.activeElement === document.querySelector(chip), chips: !!document.querySelector(chip).getClientRects().length, panel: scope.startsWith("#") ? !document.querySelector(scope).hidden : true }), [place.scope, chip]);
+      chk(!closed.form && closed.focus && closed.chips && closed.panel, `L. ${row}, ${place.name}: Escape puts the choices back with focus on Custom${place.open ? ", and the panel stays open" : ""}`, JSON.stringify(closed));
+      /* The close button does the same. */
+      await openIt();
+      await press(`${place.scope} .mc-custom__close`);
+      await p.waitForTimeout(200);
+      const closed2 = await p.evaluate(([scope, chip]) => ({ form: !!document.querySelector(`${scope} .mc-custom`), focus: document.activeElement === document.querySelector(chip) }), [place.scope, chip]);
+      /* A count, then Start on the page and Enter in the panel: the test starts at that length. */
+      await openIt();
+      await p.fill(`${place.scope} .mc-custom input`, String(TRY[kind].good));
+      if (place.touch) await press(`${place.scope} .mc-custom__start`); else await p.keyboard.press("Enter");
+      await p.waitForURL(/\/practice\//, { timeout: 15000 }).catch(() => {});
+      await p.waitForFunction(([kind, n]) => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char") && new URLSearchParams(location.search).get(kind) === String(n), [kind, TRY[kind].good], { timeout: 20000 }).catch(() => {});
+      const started = await p.evaluate(([kind]) => { const q = new URLSearchParams(location.search); const inp = document.querySelector(`.mode-bar__custom[data-custom="${kind}"]`); return { path: location.pathname, mode: q.get("mode"), length: q.get(kind), leftover: q.has("custom") || q.has("length"), field: inp ? inp.value : null, words: window.__tt && window.__tt.target ? window.__tt.target.trim().split(/\s+/).length : 0, ranked: !!document.getElementById("tt-ranked") }; }, [kind]);
+      chk(!closed2.form && closed2.focus && started.path === "/practice/" && started.mode === TRY[kind].mode && started.length === String(TRY[kind].good) && !started.leftover && started.field === String(TRY[kind].good) && (kind !== "words" || started.words === TRY[kind].good) && !started.ranked,
+        `L. ${row}, ${place.name}: the close button puts the choices back, and ${TRY[kind].good} with ${place.touch ? "Start" : "Enter"} begins the ${TRY[kind].mode} test at that length, shown in the test's own Custom field`, JSON.stringify({ closed2, started }));
+      /* Kept as the person's own length: the typing page opens on it next. */
+      await p.goto(B + "/", { waitUntil: "load" });
+      await p.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 }).catch(() => {});
+      const next = await p.evaluate(([kind]) => { const inp = document.querySelector(`.mode-bar__custom[data-custom="${kind}"]`); return { field: inp ? inp.value : null, words: window.__tt && window.__tt.target ? window.__tt.target.trim().split(/\s+/).length : 0 }; }, [kind]);
+      chk(next.field === String(TRY[kind].good) && (kind !== "words" || next.words === TRY[kind].good) && errs.length === 0, `L. ${row}, ${place.name}: the length is kept, and the typing page opens on it next, with no page errors`, JSON.stringify({ next, errs }));
+      await c.close();
+    }
+  }
+  /* With scripts off Custom is the plain link of release 407. */
+  {
+    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, javaScriptEnabled: false, serviceWorkers: "block" });
+    const p = await c.newPage();
+    await p.goto(B + "/menu/practice/", { waitUntil: "load" });
+    const hrefs = await p.$$eval("main .mc--page a.mc-chip[data-custom]", (as) => as.map((a) => a.getAttribute("href")));
+    chk(JSON.stringify(hrefs) === JSON.stringify(["/practice/?mode=time&custom=duration", "/practice/?mode=words&custom=words"]), "L. with scripts off Custom is a plain link to the typing page with that length's field ready", JSON.stringify(hrefs));
+    await c.close();
+  }
+}
+
 await browser.close();
 server.close();
 const reachPaths = new Set([...two].map(pathOf));

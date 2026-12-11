@@ -29,6 +29,64 @@ D6 of plans/duels-and-live-races.md. A duel left no count: its rows went 30 days
 - Words: What's new release 413, the privacy page, the guide's Duels paragraph (no heading renamed), the help sheet.
 - Gates: `open-duels` section M, `menu-coverage` and `signin-button` (the label), Worker tests (`duel-record.test.ts`).
 
+## Release 412: The guide, corrected (2026-12-11)
+
+Release W0 of plans/guide-wiki.md: the guide's sentences that three surveys of the source found untrue, put right before the guide is rebuilt as a wiki. No address, id or layout changes.
+
+- `challenges.md`: the list of ten named challenges was an older catalog's. It is now the fourteen families of `CHALLENGE_FAMILIES` (engine/catalog.js), each with the lengths and accuracies the data holds; the five named tiers of Speed, 1 minute are 40, 70, 90, 110 and 130 wpm, each at 95%.
+- `games.md`: the games are under Compete with accounts and Play without; the large card went on December 10.
+- `mobile.md`: the bar is Practice, Compete, Library, Learn with accounts and Practice, Library, Play, Learn without, with You last; the menu holds Settings, Sound and Messages, then Progress, People (with accounts) and Gear.
+- `search.md`, `keyboard-shortcuts.md`: `/` opens search at once (since release 371); search's kinds are the seventeen of `search-core.js`; a whole word goes back with Ctrl, Alt or Command.
+- `profiles.md`: texts belong to the browser (storage.js), not to a profile.
+- `settings.md`: `KEEP_ON_RESET` (profiles.js) in full; a group's row does not say what the group holds.
+- `missions.md`, `you-missions.njk`: "No mission is sent anywhere" is true only without accounts. With them, earned missions go to the account service once the Trading Post is opened (POST /trade/earn).
+- `supply-depot.md`: the gear earned by feats includes the three keyboard things.
+- `facts.md`: the topics are counted from the data.
+- Left for a look at the page before any change: the count of places in a quarters room ("ten"; the engine lists twelve inside and four outside), and the sentence in About on themes still being fixed. The sentences on payments stay: they are true while the gift link is off, and gates pin them.
+
+## Release 411: Safe for a browser's translator (2026-12-11)
+
+The owner, December 11, 2026, on the languages plan (plans/languages.md, section 6.0): "ship item 1 but hold back on executing everything else." Many visitors read the site through their browser's own translator, and only two places on the site told it what to leave alone.
+
+- The text to type says `translate="no"`: the typing page's text box from its first paint, and every box the renderer draws in (`engine/renderer.js`), which covers a replay and a share card; the lines of an endless run, a puzzle's prompt and a quiz's answer.
+- So do the keyboard under the text, the hand guide, the typing keyboard on a touch screen, every drawn keyboard (`keyboards/draw.js`), a game's field and what is typed in it, a word list's words, and a codename (`social/rank-tag.js`).
+- The build marks every `<kbd>`, `<code>`, `<pre>` and `<samp>` on every page (`keepUntranslated` in `eleventy.config.js`, the "no-translate" transform), passing over scripts and styles.
+- Not marked, on purpose: the pages of the library, where a reader may want a book's page translated to read it. The text is marked where it is typed.
+- Not yet: a `<kbd>` that a script writes after the page loads (13 scripts), which a later release can mark where each is made.
+- Gate: `translate-safe`, new, node only; its third part reads the built site.
+
+## Release 410: Search, the index and the matching (2026-12-11)
+
+The first of three releases of the owner's request of December 11, 2026 ("When someone clicks into our search button they should be presented smart options: make it world class/best in class"; plans/search.md, S1). The panel looks as it did; what it loads and how it matches change.
+
+- The pages search knows are data now (`src/_data/searchPages.js`, written into `/data/search-pages.json` with the menus, games, word lists and layouts), and that file gains every lesson, every drill and every challenge ladder, and the other words for the same thing (`src/_data/searchSynonyms.js`). Its shape is `{ pages, synonyms }`.
+- Loading is in three steps. Opening search fetches the pages and the command line and nothing of the texts, where it fetched 17 files, 1.39 MB compressed. The first key fetches the titles (`/data/search-titles.json`, written at the end of the build by `scripts/lib/search-titles.mjs` from the built library files). The texts wait for three letters and a pause of 300 ms; a browser that asks to save data gets a row, Search inside the texts.
+- Matching (`search-core.js`): words in any order, a plural read as its singular, the other words, and, only when nothing matches as typed, a mistyped word set right, with a line above the list saying so. In the texts' index a short field matches only where one of its words starts.
+- One word of three letters or more is looked up in the dictionary's alphabetical files and shown as a row.
+- `check-search` gains M (forgiving matching) and N (what loads, and the two files' sizes); `check-layouts`, `check-modifiers` and `check-command-line` read the new file and wait for the new loading.
+
+## Release 409: Custom in a menu takes the count there (2026-12-11)
+
+The owner, December 11, 2026, on Practice's menu on a phone: "The custom buttons here should allow users to enter custom word and time counts." The number is a placeholder; the coordinating session gives it at ship.
+
+- A press on Custom in Time or in Words turns that row, in place, into a number field (`inputmode="numeric"`), Start and a close button, in the header's panel and on the section's page (`menu-custom.js`, fetched by `nav.js` at the first press). Enter or Start goes to `/practice/?mode=<time|words>&custom=<kind>&length=<n>`; the typing page applies the length as its own Custom field would (`readyCustomField` calls `applyChoice`), so it is kept as the person's own length and the address is rewritten.
+- One rule for a custom length, in `engine/custom-length.js`: the limits (5 to 3,600 seconds, 1 to 1,000 words), the reading of the field, and the one line that says the limits. The test's own field reads through it now; nothing about that field changed. A time is in seconds, as the test's field has always taken it.
+- An empty field or a number outside the limits starts nothing and says the limits. Escape or the close button puts the choices back with focus on Custom; in the panel Escape closes the field and leaves the panel open (`nav.js` lets the key through), and a press on Custom no longer closes the panel.
+- With scripts off Custom is the plain link of release 407.
+- Gate: menu-coverage, section L, 22 checks: in each place and each row it opens the field, tries none and a value outside the limits, closes it both ways, starts a test at a typed length, and checks the length is the one the typing page opens on next.
+
+## Release 408: Your house on the green, full size (2026-12-11)
+
+Phase 6 of plans/world-town.md, as the owner answered decision 360, item 1: "phase 6 bakes each house alone at full scale for the green, as section 2 proposes, and the lot grows to fit." The release number (409, order 437) is a placeholder; the coordinating session renumbers it at ship.
+
+- `scripts/world-bake.mjs` bakes each kind's step with the new outside as a house alone, at the green's own scale in its one view: `houses/<kind>-<step>.txt`, 25 files (Field, the Treehouse village, the Houseboat, the Mountain cabin and the Desert outpost, steps 1 to 5), each one line `{ t, fb, h, door, yard, p, on }` with its picture by day and lit. The plot, its paths and lawns, and the scenery the outside frames the house with are left out (the Mountain cabin's ridge and rocks; Field's trees, bushes, fences, hedges and its flagpole; the Treehouse village's corner ferns). The Houseboat keeps a pond of its own water cut to the hull. Field keeps its garden bed. From dusk the porch lights, the lamps and the lit windows glow, drawn as the outsides draw them. The bake goes from 186 to 211 files (ceiling 300); the largest house is 23.6 KB compressed.
+- The green grows from 20 to 25 units deep. Your lot lies in a band along the south (`BAND`, 25.2 by 11 units), beside a new lane down the east side; the avenue now stops at the stall's lane, which runs on to the new one. The lamps, trees, bushes, flowers and the south and east fences moved to suit. The fenced lot with its sign, for a kind with no new outside, moved into the band with its gate on the lane.
+- `world/lot.js` (new) places a house against the lane and the band's north edge, works out the lot it needs (the house and a margin of 0.3), and the gate on the lane beside its way in. `pages/town-page.js` fetches the person's one house file, hands it to the scene as a fixture with its own colors (`addWalls`, new in `world/scene.js` and `world/place-page.js`), blocks only the lot's squares, and stands the person's yard thing, a baked thing, in front of the house. The fitted picture drawn from `quarters/iso/outside.js` at 0.6 of the green's scale is gone from the green. The gate says "Your quarters, the Two trees. Enter goes in."
+- The lot stays unwalkable, its gate the door (decision 360, item 2). Night and seasons are colors (item 8): each house is drawn in summer and the green's tokens turn its leaves and grass.
+- Speed (`world/scene.js`). A house at full scale first cost a frame 22 to 35 ms at 1440 by 900 on the gate's slowed browser, against a mark of 8. A frame that draws from more than about 32 MB of bitmaps, or draws at a lower `globalAlpha`, makes this software canvas paint the whole frame at once. So: a house added by the page is cut into tiles of 320 points, cut from one painting of the whole, painted together after the first paint, and kept; a place's sheets hold 250,000 pixels where they held 2 million; the green's long new fences are built in runs of 6 units; the gorilla seen through a fence or a lamp is drawn from a faint copy of its sheet, made once; in a place the gorilla counts as covered only where a picture's own pixels cover it; and the backdrop, painted seven times before first paint because the camera at the green's far edge lay a fraction of a pixel past it, takes a device pixel of tolerance. The house file is fetched with the green's.
+- Figures, the world gate's way (CPU slowed four times, three seconds of walking, the middle of three runs), main and then this release. A fresh profile (the Tent): 390 by 844, first paint 168 and 242 ms, a frame's work 0.5 and 0.6 ms at the median, 1.2 and 1.5 at the 95th percentile, 17.5 and 13.3 MB; 1440 by 900, 262 and 275 ms, 0.5 and 0.5 ms, 1.4 and 1.6 ms, 39.2 and 37.4 MB. The Treetop village, the largest house: 390 by 844, 143 and 170 ms, 0.4 and 0.6 ms, 1.1 and 1.4 ms, 15.4 and 19.0 MB; 1440 by 900, 270 and 257 ms, 0.5 and 0.8 ms, 1.3 and 1.8 ms, 35.8 and 44.5 MB. Field headquarters, the Paddle steamer, the Lookout and the Oasis fort at 1440 by 900: 311 to 346 ms, a median of 0.6 to 0.8 ms, a 95th percentile of 1.7 to 2.2 ms, 40 to 42 MB. The marks: 500 ms, 8 ms, 16 ms and 96 MB.
+- Gates: world-quick checks that all 25 houses are baked, that each fits the band, that the gate of each house's lot and of the fenced lot is a free square reached from the first door, and that each house file is at most 36 KB compressed.
+
 ## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
 
 The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."
