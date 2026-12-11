@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 411: Custom in a menu takes the count there (2026-12-11)
+
+The owner, December 11, 2026, on Practice's menu on a phone: "The custom buttons here should allow users to enter custom word and time counts." The number is a placeholder; the coordinating session gives it at ship.
+
+- A press on Custom in Time or in Words turns that row, in place, into a number field (`inputmode="numeric"`), Start and a close button, in the header's panel and on the section's page (`menu-custom.js`, fetched by `nav.js` at the first press). Enter or Start goes to `/practice/?mode=<time|words>&custom=<kind>&length=<n>`; the typing page applies the length as its own Custom field would (`readyCustomField` calls `applyChoice`), so it is kept as the person's own length and the address is rewritten.
+- One rule for a custom length, in `engine/custom-length.js`: the limits (5 to 3,600 seconds, 1 to 1,000 words), the reading of the field, and the one line that says the limits. The test's own field reads through it now; nothing about that field changed. A time is in seconds, as the test's field has always taken it.
+- An empty field or a number outside the limits starts nothing and says the limits. Escape or the close button puts the choices back with focus on Custom; in the panel Escape closes the field and leaves the panel open (`nav.js` lets the key through), and a press on Custom no longer closes the panel.
+- With scripts off Custom is the plain link of release 407.
+- Gate: menu-coverage, section L, 22 checks: in each place and each row it opens the field, tries none and a value outside the limits, closes it both ways, starts a test at a typed length, and checks the length is the one the typing page opens on next.
+
 ## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
 
 The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."
