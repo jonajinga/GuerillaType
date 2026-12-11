@@ -155,7 +155,7 @@ console.log("\n## E. The usual speed, with fewer than five runs before");
   const p = { daily: { "2026-11-30": { sessions: 1, timeMs: 60000, chars: 300 } }, sessions: [run(atDay(2026, 11, 30), { wpm: 20 })] };
   const m = { kind: "daily", key: "2026-11-30", id: "daily:2026-11-30", from: "2026-11-30", to: "2026-11-30", tasks: [{ t: "usual", n: 1 }], all: true };
   const t = M.progressOf(m, M.indexProfile(p), new Date(2026, 10, 30, 12)).tasks[0];
-  chk(t.met && t.fallback && t.fallback.t === "runs" && t.text === "Finish one run" && /usual speed shows after five runs, so any run counts for now/.test(t.note || ""), "the task falls back to any run and says so, as the weak-keys task does", `${t.text} | ${t.note}`);
+  chk(t.met && t.fallback && t.fallback.t === "runs" && t.text === "Finish 1 run" && t.full === "Finish one run" && /usual speed shows after five runs, so any run counts for now/.test(t.note || ""), "the task falls back to any run and says so, as the weak-keys task does", `${t.text} | ${t.note}`);
 }
 
 /* ---------------------------------------------------------------- F */

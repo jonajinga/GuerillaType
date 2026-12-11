@@ -877,7 +877,24 @@ try {
   await vp.waitForTimeout(600);
   chk((await qview(vp)).view === "inside", "pressing the door goes inside");
   const edit = await vp.evaluate(() => { const sec = document.querySelector(".u-quarters").closest("section"); return { buttons: [...sec.querySelectorAll("button, a, input, select, [tabindex]")].map((e) => e.id || e.className), spots: document.querySelectorAll(".qspot, [data-quarters-spots-toggle], [data-quarters-build], #quarters-sheet, #quarters-look").length }; });
-  chk(JSON.stringify(edit.buttons) === '["qworld","u-quarters-toggle"]' && edit.spots === 0, "to look at only: the room to walk in and one button, no spots, no sheets, no Build", JSON.stringify(edit));
+  chk(JSON.stringify(edit.buttons) === '["qworld","u-quarters-toggle","u-quarters-visit"]' && edit.spots === 0, "to look at only: the room to walk in, one button, and Visit (plans/world-town.md, section 7), no spots, no sheets, no Build", JSON.stringify(edit));
+  /* Visit opens the same room, filling the window, at /town/visit/ with the codename */
+  const visitHref = await vp.evaluate(() => { const a = document.getElementById("u-quarters-visit"); return a && !a.hidden ? a.getAttribute("href") : ""; });
+  chk(visitHref === `/town/visit/?u=${encodeURIComponent(handle)}`, "Visit beside the room leads to /town/visit/ with the codename", visitHref);
+  {
+    /* the visit itself, drawn from the same public data by the local account service: read only, named, and its ways out */
+    const vv = await v2.newPage();
+    await vv.goto(`${B}/town/visit/?u=${encodeURIComponent(handle)}`, { waitUntil: "load" });
+    await vv.waitForFunction(() => document.documentElement.dataset.visitReady, null, { timeout: 20000 }).catch(() => {});
+    const seenV = await vv.evaluate(() => ({ ready: document.documentElement.dataset.visitReady || "", title: document.title, h1: document.querySelector("h1").textContent, room: !!document.querySelector("[data-visit-stage] .qworld canvas"), label: (document.querySelector(".qworld") || { getAttribute: () => "" }).getAttribute("aria-label"), arrange: document.querySelectorAll("[data-world-arrange], [data-world-cache]").length, leave: document.querySelector("[data-visit-leave]").getAttribute("href"), out: document.querySelector("[data-visit-out]").getAttribute("href") }));
+    chk(seenV.ready === "1" && seenV.room && seenV.title.startsWith(`${handle}'s quarters |`) && seenV.h1 === `${handle}'s quarters` && seenV.label.startsWith(`${handle}'s quarters, the Tent.`) && seenV.arrange === 0 && seenV.leave === `/u/${handle}` && seenV.out === "/town/",
+      "a visit draws the same room, named for its owner, with no Arrange and no Cache; Leave goes to the profile and the door to your green", JSON.stringify(seenV));
+    await vv.goto(`${B}/town/visit/?u=NoSuchCodename1`, { waitUntil: "load" });
+    await vv.waitForFunction(() => document.documentElement.dataset.visitReady, null, { timeout: 20000 }).catch(() => {});
+    const noneV = await vv.evaluate(() => ({ ready: document.documentElement.dataset.visitReady || "", text: document.querySelector("[data-visit-none-text]").textContent, back: document.querySelector("[data-visit-back]").getAttribute("href") }));
+    chk(noneV.ready === "none" && noneV.text === "No one shows quarters under the codename NoSuchCodename1." && noneV.back === "/town/", "an unknown codename gets one sentence and a way back to your green", JSON.stringify(noneV));
+    await vv.close();
+  }
   await vp.emulateMedia({ reducedMotion: "reduce" });
   await vp.locator("#u-quarters-toggle").click();
   /* The site's reduced-motion rule (reset.css) leaves every transition

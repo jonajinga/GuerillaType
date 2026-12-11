@@ -36,6 +36,8 @@ html[data-you] .stats-you .you-disc{width:40px;height:40px;font-size:var(--fs-40
   .stats-app{display:grid;grid-template-columns:17rem minmax(0,1fr);gap:var(--space-6);align-items:start}
   .stats-nav{order:0;position:sticky;top:calc(var(--header-h, 4rem) + var(--space-4));max-height:calc(100vh - var(--header-h, 4rem) - var(--space-5));overflow-y:auto}
   .stats-app:not([data-view="summary"]) > .stats-nav{display:block}
+  /* With no runs there is no sidebar (below): the rule above must not bring it back, or the list of reports stands over the report. */
+  .stats-empty-mode .stats-app > .stats-nav{display:none}
   .stats-nav__title{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
   .stats-nav__summary{display:block}
   /* The sidebar's rows stand on the page's own paper: no tint, no

@@ -163,7 +163,7 @@
         the first large places, not filled buttons. Each page fits one
         screen at 390 by 844, between the header and the bar, with
         nothing to scroll, and no label wraps there or at 320 px.
-        Release 401 (the menus' contents, the owner, December 10, 2026;
+        Release 407 (the menus' contents, the owner, December 10, 2026;
         plans/menu-overhaul.md, sections 13 to 15): a section's page,
         You's aside, now opens with its menu (`.mc--page`, the macro the
         header's panel uses, so the two hold the same links), and the
@@ -332,7 +332,7 @@ for (const w of WIDTHS) {
       /* Release 125 (back to release 76's columns, M.6): every group of
          the section side by side, every link in view at once; since the
          Apple way (22 November 2026) after the large places. */
-      /* Release 401 (the menus' contents, the owner, December 10, 2026): a
+      /* Release 407 (the menus' contents, the owner, December 10, 2026): a
          panel is one menu (partials/nav/menu-contents.njk): the first
          step, the start link, the quick choices, the join link, the
          blocks' rows and the last row, which are its links in document
@@ -509,9 +509,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const onGames = linksOf.get("/games/") || new Set();
     const held = PLAY ? play.groups.flatMap((g) => g.items) : gamesGroup.items;
     const lost = held.map((i) => norm(i.href, "/games/")).filter((h) => h && h !== "/games/" && !onGames.has(h));
-    /* Release 401: Missions is You's now (Your progress); /games/ has no
+    /* Release 407: Missions is You's now (Your progress); /games/ has no
        Missions row, and the games group names none. */
-    chk(held.length >= 9 && lost.length === 0 && !onGames.has("/you/missions/") && !held.some((i) => i.href === "/you/missions/"), `J. Games holds every link ${PLAY ? "Play's data lists" : "of Compete's Games group, the six games Compete's page leaves to it among them"}, and no Missions row (it is You's, release 401)`, lost.join(" "));
+    chk(held.length >= 9 && lost.length === 0 && !onGames.has("/you/missions/") && !held.some((i) => i.href === "/you/missions/"), `J. Games holds every link ${PLAY ? "Play's data lists" : "of Compete's Games group, the six games Compete's page leaves to it among them"}, and no Missions row (it is You's, release 407)`, lost.join(" "));
   }
   /* The group pages of release 119 are gone (release 125): nothing is
      built under a section's page, the data names none, and each old
@@ -599,7 +599,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       practice: ["Type a test", ["Start typing", "Today's quote", "Your texts", "Dialogue"], "Every mode"],
       ...(ON ? { compete: ["Compete with others", ["Ranked runs", "Leaderboards", "Weekly leagues", "Open duels"], null] } : {}),
       library: ["Explore the Library", ["Books", "Short stories", "Quotes", "Speeches"], null],
-      ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),  // Missions left it for You (release 401)
+      ...(ON ? {} : { play: ["Play", ["Catch the Word", "Star Shooter", "Typing Race", "Boss Battle", "Skyline Guard"], "All games"] }),  // Missions left it for You (release 407)
       learn: ["Learn to type", ["Start lessons", "All lessons", "All drills", "All challenges"], null],
     };
     const got = Object.fromEntries(allSecs.map((s) => [s.id, leadOf(s.id)]));
@@ -611,7 +611,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
      in the order of the data (release 125). */
   const sorted = (a) => JSON.stringify([...a].sort());
   chk(secPages.every((s) => sorted(s.page.links.map((i) => i.href)) === sorted(s.groups.flatMap((g) => g.items).filter((i) => !i.searchOnly && !i.panelOnly).map((i) => i.href)) && s.page.groups.every((g) => !!g.label && !!g.line)),
-    "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 401)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
+    "J. every link of a section is in one of its titled groups, each with its line (the menu's own rows, panelOnly, are in none: release 407)", secPages.map((s) => `${s.id} ${s.page.links.length} in ${s.page.groups.length}`).join(", "));
   chk(JSON.stringify(byId.learn.page.groups.map((g) => [g.label, g.items.map((i) => i.label)])) === JSON.stringify([["Training", ["Letter practice", "Adaptive practice", "Training"]], ["Drills", ["Home row", "Top row", "Bottom row"]], ["Challenges", ["Sprint", "Distance", "Accuracy", "Stamina", "No fixing"]]]) && byId.learn.page.lead.id === "lessons",
     "J. Learn: the large places, then Training whole, and what is left of Drills and Challenges; the games are Play's (release 119), and Together is You's (the owner, 22 November 2026); the lead takes Lessons' anchor", JSON.stringify(byId.learn.page.groups.map((g) => g.label)));
   /* Browse (The whole site until release 125) comes first (N.1): since
@@ -636,7 +636,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const strayData = secPages.flatMap((s) => s.page.links.filter((i) => !panelItems.some((x) => x.section === s.id && x.href === i.href)).map((i) => `${s.id} ${i.href}`));
   chk(strayData.length === 0, "J. every link on a menu page is one of its section's own in the menus", strayData.join(" "));
 
-  /* Release 401 (the menus' contents, the owner, December 10, 2026): a
+  /* Release 407 (the menus' contents, the owner, December 10, 2026): a
      section's page (but You's) opens with its menu, `.mc--page`, the same
      macro as the header's panel, and then `details#everything`, closed on a
      phone until pressed, which holds the lists above. From 768 px, with
@@ -779,7 +779,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         await pg.waitForFunction(() => /\bOriginal\b/.test(document.body.innerText), null, { timeout: 5000 }).catch(() => {});
       }
       let got = await readPage(pg);
-      /* Release 401: on a phone the page opens with its menu and then
+      /* Release 407: on a phone the page opens with its menu and then
          Everything, a details closed until pressed. From 768 px a script
          opens it from the first paint and sets data-everything-alone on the
          page, and the style hides the menu and the row's summary: the page
@@ -891,9 +891,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await c.close();
   }
   chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages has one h1, its section's name`, bad.h1.slice(0, 3).join(" | "));
-  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control (on a phone the menu's, then Everything's; from 768 px Everything's alone) (release 401)", bad.links.slice(0, 2).join(" | "));
+  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control (on a phone the menu's, then Everything's; from 768 px Everything's alone) (release 407)", bad.links.slice(0, 2).join(" | "));
   chk(bad.repeat.length === 0, "J. no address twice on a menu page", bad.repeat.join(" | "));
-  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels (from 768 px the title and the full list's words only: no menu words, no Everything row) (release 401)", bad.words.slice(0, 2).join(" | "));
+  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels (from 768 px the title and the full list's words only: no menu words, no Everything row) (release 407)", bad.words.slice(0, 2).join(" | "));
   chk(bad.groups.length === 0, "J. each group is a region named by its title, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
   chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. on You's page every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
   chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's below 1024 px and one of three columns from there, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
@@ -921,15 +921,15 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   chk(rowsAt390 > 8 && bad.rowFit.length === 0, `J. at 390 px (and 320 on the bar's pages) no label wraps and no value is cut short (${rowsAt390} rows of You's)`, bad.rowFit.slice(0, 4).join(" | "));
   chk(bad.big.length === 0, "J. on the bar's pages the large places come first, each at least 22 px, and every other link is smaller; each is a 44 px target", bad.big.slice(0, 2).join(" | "));
   console.log(`  ....  at 390 by 844, Everything closed: ${JSON.stringify(fitReport)}`);
-  /* Measured on the built pages in release 401, Everything closed: Learn's
+  /* Measured on the built pages in release 407, Everything closed: Learn's
      menu and its Everything row end above the bar with nothing to scroll;
      Practice, Compete and the Library are longer than one screen and
      scroll (the row ends past the bar until scrolled to). The rule is what
      is true: only Learn fits. */
   const FITS = ["/menu/learn/"];
   chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => (r.scroll <= 0 && r.rowEnds <= r.barTop) === FITS.includes(r.href) && (r.scroll > 0) === !FITS.includes(r.href)),
-    "J. at 390 by 844, Everything closed, Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (release 401)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
-  chk(bad.everything.length === 0, "J. on a phone a section's page opens with its menu and then one closed row, Everything in <section>, which opens by being pressed and by the address #everything; from 768 px the page is the full list alone: Everything is open, the page has data-everything-alone, and neither the menu nor the row is shown (release 401)", bad.everything.slice(0, 3).join(" | "));
+    "J. at 390 by 844, Everything closed, Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (release 407)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
+  chk(bad.everything.length === 0, "J. on a phone a section's page opens with its menu and then one closed row, Everything in <section>, which opens by being pressed and by the address #everything; from 768 px the page is the full list alone: Everything is open, the page has data-everything-alone, and neither the menu nor the row is shown (release 407)", bad.everything.slice(0, 3).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page: Start typing and Next lesson are large places (the Apple way)", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
@@ -945,7 +945,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, isMobile: !!vp.touch, javaScriptEnabled: false, serviceWorkers: "block" });
     await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
     const pg = await c.newPage();
-    /* Release 401: with scripts off the page is its menu and one row. The
+    /* Release 407: with scripts off the page is its menu and one row. The
        details is closed at every width (a script opens it), so the menu's
        links are there, each at least 44 px tall and wide, ranked chips as
        the build writes them (nav.js changes them for a visitor who is not
@@ -975,7 +975,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     }
     await c.close();
     }
-    chk(off.length === 0, "J. with scripts off, Everything is closed at 390 and 1440 px (the attribute is absent, the menu shows), the menu's links are there and can be pressed (44 px and over each way), and pressing its row opens Everything with its links as large (release 401)", off.slice(0, 2).join(" | "));
+    chk(off.length === 0, "J. with scripts off, Everything is closed at 390 and 1440 px (the attribute is absent, the menu shows), the menu's links are there and can be pressed (44 px and over each way), and pressing its row opens Everything with its links as large (release 407)", off.slice(0, 2).join(" | "));
   }
 
   /* Next lesson follows this browser's progress, by the menus' own code
@@ -1008,7 +1008,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await seed(order, {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction(() => document.querySelector('main a.mc-lead[data-nav-item="next-lesson"]').hidden, null, { timeout: 8000 }).catch(() => {});
-    /* Release 401: the card of the menu goes (nav.js hides it), and so does
+    /* Release 407: the card of the menu goes (nav.js hides it), and so does
        the row in Everything; the lists in Everything, opened, stay, and
        begin with All lessons. */
     await pg.click("details#everything > summary").catch(() => {});
@@ -1102,7 +1102,7 @@ chk(stray.length === 0, "E. the menus and the footer link none of the pages take
 function repeats(list) { return list.filter((u, i) => list.indexOf(u) !== i); }
 const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
-/* Release 401: an address is twice in no one menu. Two menus share an
+/* Release 407: an address is twice in no one menu. Two menus share an
    address in two ways, both meant: Today's mission is Practice's first step
    and a row of You's Progress, and a signed-out visitor's ranked chip in
    Compete's menu is the unranked test, the address of the same choice in
@@ -1111,7 +1111,7 @@ const inOnePanel = Object.entries(desk.panels || {}).flatMap(([id, ls]) => repea
 const acrossPanels = [...new Set(repeats(Object.values(desk.panels || {}).flatMap((ls) => [...new Set(ls.map((l) => l.href))])))];
 const sharedOk = new Set(["/you/missions/", ...nav.sectionPages.flatMap((x) => (x.page.panel.quick ? x.page.panel.quick.rows.flatMap((r) => r.chips.map((c) => c[2]).filter(Boolean)) : []))]);
 chk(inOnePanel.length === 0 && acrossPanels.includes("/you/missions/") && acrossPanels.every((h) => sharedOk.has(h)) && repeats(desk.header).length === 0,
-  "F. no address twice in one header panel, and in two only Missions (Practice's first step, a row of You's Progress) and the unranked tests Compete's ranked chips become for a visitor not signed in (release 401)", `${inOnePanel.join(" ")}; in two panels: ${acrossPanels.join(" ")}`);
+  "F. no address twice in one header panel, and in two only Missions (Practice's first step, a row of You's Progress) and the unranked tests Compete's ranked chips become for a visitor not signed in (release 407)", `${inOnePanel.join(" ")}; in two panels: ${acrossPanels.join(" ")}`);
 const buttonItems = panelItems.filter((i) => i.headerButton);
 /* Release 200 (the owner's design of November 28, 2026): the header has
    no link of its own, your picture being its one tool; Settings is a
@@ -1133,7 +1133,7 @@ const twoPlaces = [...labelTo].filter(([, v]) => v.size > 1).map(([k]) => k);
 chk(twoPlaces.length === 0, "F. no label leads to two places", twoPlaces.join(", "));
 
 // ----------------------------------------------------------- G. counts
-/* Release 401 (the menus' contents, the owner, December 10, 2026): an item
+/* Release 407 (the menus' contents, the owner, December 10, 2026): an item
    marked panelOnly (Compete's 60 seconds, 15 seconds and Daily 50 words)
    is a row of the header's menu alone, on no section page. */
 const perSection = nav.sections.map((s) => [s.label, s.groups.reduce((n, g) => n + g.items.filter((i) => !i.headerButton && !i.panelOnly).length, 0), s.groups.length, Math.max(...s.groups.map((g) => g.items.filter((i) => !i.panelOnly).length))]);
@@ -1210,7 +1210,7 @@ const MAX_GROUPS = 6, MAX_LINKS = 6;
    for Endless boards (the owner, 24 November 2026, answer A4 of
    notes/decisions-2026-11-24.md: "raise Compete cap by one"). */
 chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS + (s.id === "you" ? 1 : 0) && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && shown(g).length >= 1 && (shown(g).length <= MAX_LINKS || (s.id === "play" && g.id === "games") || (s.id === "compete" && g.id === "leaderboards" && shown(g).length <= MAX_LINKS + 1) || (s.id === "you" && g.id === "progress" && shown(g).length <= MAX_LINKS + (site.accounts.enabled ? 0 : 1))))),
-  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (a row of the menu alone, panelOnly, is no link of a section), Play's Games aside, Compete's Leaderboards at seven (releases 119, 125, 185) and, without accounts, You's Your progress at seven, Missions having come into it (release 401)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
+  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (a row of the menu alone, panelOnly, is no link of a section), Play's Games aside, Compete's Leaderboards at seven (releases 119, 125, 185) and, without accounts, You's Your progress at seven, Missions having come into it (release 407)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
 /* A group's line says what it holds in a few plain words: no count,
    which a line could not keep true, and short enough for two lines on
    a phone. */
@@ -1261,7 +1261,7 @@ const ROWS = [
   ["library", "Browse", site.accounts.enabled ? ["Today", "Shelves", "This season's book"] : ["Today", "Shelves"]],
   ...(site.accounts.enabled ? [
     ["compete", "Duels", ["Open duels"]],
-    /* Release 401: the menu's three rows alone come first (panelOnly). */
+    /* Release 407: the menu's three rows alone come first (panelOnly). */
     ["compete", "Leaderboards", ["60 seconds", "15 seconds", "Daily 50 words", "Leaderboards", "Ranked runs", "Rating", "Most improved", "Weekly leagues", "Game boards", "Endless boards"]],
     ["compete", "This week", ["Weekly hour", "Your rival"]],
     ["you", "Together", ["Camps", "Teams", "Classes", "Families"]],
@@ -1271,11 +1271,11 @@ const ROWS = [
      a row of You's as well as the footer's first link. */
   ["you", "News", site.accounts.enabled ? ["Inbox", "Messages", "Feedback"] : ["Messages", "Feedback"]],
   /* Missions were Play's from 23 November 2026 (the owner: "Shouldn't
-     missions go into play?"); release 401 (the menus' contents, the
+     missions go into play?"); release 407 (the menus' contents, the
      owner, December 10, 2026) puts them in You's Your progress, fourth. */
   /* Without accounts, the Pay book and the Service book after Personal
      bests (release 349; the owner, December 8, 2026). */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Missions", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Missions", "Ranks"]],  // Missions since release 401: it left Games for You's Your progress
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Missions", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Missions", "Ranks"]],  // Missions since release 407: it left Games for You's Your progress
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench", "Settings"]],
@@ -1299,13 +1299,13 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
   const want = games;
   const gamesRows = rowsOf(HOLDER, "Games");
   /* With accounts the group shows the first two games and All games (Missions
-     left it for You, release 401); the other games are marked searchOnly,
+     left it for You, release 407); the other games are marked searchOnly,
      and no other item anywhere is. */
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
   chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : []), "G. the only items kept off a section's page are Compete's games after the first two, which All games holds (release 385)", quiet.join(" "));
   chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
-    `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 401; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
-  /* What the header's menu shows of the games (release 401): Compete's Games
+    `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 407; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
+  /* What the header's menu shows of the games (release 407): Compete's Games
      block is Catch the Word, Typing Race and All games, three rows; Play's two
      blocks, Arcade and Race and puzzle, hold the eight games in games.js's
      titles and end with All games. */
@@ -1316,11 +1316,11 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
     : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
   chk(blockRows(wantBlocks.map((b) => b[0])) === JSON.stringify(wantBlocks)
     && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.href : games.length === 8 && games.every((g) => wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
-    `G. ${HOLDER === "play" ? "Play's menu holds the eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 401)`, blockRows(wantBlocks.map((b) => b[0])));
+    `G. ${HOLDER === "play" ? "Play's menu holds the eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 407)`, blockRows(wantBlocks.map((b) => b[0])));
 }
 chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,
   `G. Camp race is not a menu row (M.4), Site totals is in the footer (the owner, 22 November 2026), ${site.accounts.enabled ? "Your rival is Compete's, and Compete is a section" : "and there is no Compete"}`);
-/* Release 401 (the menus' contents, the owner, December 10, 2026): a
+/* Release 407 (the menus' contents, the owner, December 10, 2026): a
    section's panel is its menu (partials/nav/menu-contents.njk). Its links,
    in order, as a visitor who is not signed in sees them: the first step, if
    the section has one; the quick title's link, if it has one; every chip of
@@ -1353,7 +1353,7 @@ const inPanels = Object.values(PANEL_WANT).reduce((n, l) => n + l.length, 0);
    and puzzle, hold four each), and a last row; every section but You has
    a title for each block, which the data names in `panelCols`. */
 chk(nav.sectionPages.filter((s) => s.id !== "you").every((s) => s.page.panel.blocks.length >= 1 && s.page.panel.blocks.length <= 3 && s.page.panel.blocks.every((b) => b.label && b.items.length >= 1 && b.items.length <= 4) && s.page.panel.last && s.page.panel.last.href),
-  "G. a section's panel is up to three titled blocks of up to four rows, and a last row (release 401; the owner, December 10, 2026)", Object.entries(PANEL_WANT).map(([k, v]) => `${k} ${v.length}`).join(", "));
+  "G. a section's panel is up to three titled blocks of up to four rows, and a last row (release 407; the owner, December 10, 2026)", Object.entries(PANEL_WANT).map(([k, v]) => `${k} ${v.length}`).join(", "));
 /* The last row (partials/nav/menu-contents.njk): Practice's is Every mode,
    Play's (without accounts) All games, and Compete's, Library's, Learn's
    and You's Everything in <section>, to the section's page. */
@@ -1362,7 +1362,7 @@ chk(nav.sectionPages.filter((s) => !["you", "play", "practice"].includes(s.id)).
   && nav.sectionPages.filter((s) => s.id === "play").every((s) => s.page.panel.last.label === "All games" && s.page.panel.last.href === "/games/") && nav.sectionPages.some((s) => s.id === "play") === !site.accounts.enabled,
   "G. the last row of a panel is Everything in <section>, to its page; Practice's is Every mode, and Play's, where there is a Play, is All games");
 /* Each link of a panel is the kind the menu draws, with the sizes the
-   owner set (release 401): every one carries section-panel__link for the
+   owner set (release 407): every one carries section-panel__link for the
    arrow keys and is at least 44 px tall and wide; a row is an icon and its
    label, a chip is its words alone, and the first step, the start link, the
    join link and the last row each hold their icon or chevron. */
@@ -1374,7 +1374,7 @@ const kindsWant = (id) => {
 };
 chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").length === nav.sectionPages.length - 1
     && Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").every(([id, ls]) => JSON.stringify(ls.map((l) => l.kind)) === JSON.stringify(kindsWant(id)) && ls.every((l) => l.hasText && l.arrow && l.icons === KIND_ICONS[l.kind] && l.h >= 43.5 && l.w >= 43.5))),
-  "G. each link of a section's panel is the kind the menu draws, in order (first step, start link, chips, join link, rows with an icon, last row with its chevron), every one an arrow-key link at least 44 px tall and wide (release 401)");
+  "G. each link of a section's panel is the kind the menu draws, in order (first step, start link, chips, join link, rows with an icon, last row with its chevron), every one an arrow-key link at least 44 px tall and wide (release 407)");
 {
   /* Each panel holds exactly what the data lists for it, in order, and its
      last row, at every width; every column's title is the data's. */
@@ -1391,7 +1391,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
         const titlesWant = sec.page.panel.blocks.map((b) => b.label);
         const titles = (f.titles[id] || []).map((t) => t.text);
         if (JSON.stringify(titles) !== JSON.stringify(titlesWant)) bad.push(`${w.name} ${id} titles: ${titles.join("|")}`);
-        /* Never cut and never past the window (release 401: a row's label
+        /* Never cut and never past the window (release 407: a row's label
            may wrap onto a second line, but a chip, the start link, the join
            link, the first step's name and the last row stay on one line),
            and the foot link overlaps no link and no title. */

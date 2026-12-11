@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 401: The menus' contents, medium density with quick choices (2026-12-11)
+## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
 
 The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."
 
@@ -29,6 +29,69 @@ The third release of the owner's menu decisions of December 10, 2026 (plans/menu
 - `?custom=duration` and `?custom=words` on the typing page focus that length's field (`practice-boot.js`, `readyCustomField`).
 - Every panel is one height, 355 px from 900 px, the tallest's (the owner's rule of November 28, 2026).
 - New item fields in `navigation.js`: `panelOnly` (a row of the menu alone, out of the search and the page's list) and `panelLabel` (the menu's words for it).
+
+## Release 406: Visit someone's quarters (2026-12-10)
+
+Plan section 7 of plans/world-town.md, in the build with accounts. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `/town/visit/?u=<handle>` (`src/town-visit.njk`, `pages/visit-page.js`), written only when accounts are on: the person's room fills the window on the world layout, drawn by `publicWorld` (quarters/public-room.js) on `mountRoom` with `readOnly`, so walking and Look around work and Arrange, the Cache and saving do not exist. Its data is the public profile (`GET /u/<handle>`, without credentials, as the profile asks it when the page has no copy); nothing new is sent or stored. The title, the hidden heading and the live region name whose quarters these are.
+- The bar: Leave (back to `/u/<handle>`), Out to your green (`door-open`, to `/town/`) and More (Look around, Full screen). Enter in the room's doorway also leads to `/town/`: `room-page.js` now lets a read-only room's door call `onExit`, which only the visit passes.
+- Hidden quarters, an unknown codename, an address with none, or a service out of reach each get one sentence and a way back (the profile when there is one, else your green).
+- `publicParts` (quarters/public-room.js) is the profile's old code for the Art place's piece, the desk keyboard and the pet, moved so the profile and a visit draw the same things. The 128-thing limit is `engine/layout-public.js`'s, unchanged.
+- The profile's quarters part gains a Visit link beside Go inside (`#u-quarters-visit`).
+- Calm: `town-visit` measured with accounts on, as the page meets an address with no codename; its ceiling is its first measurement.
+
+## Release 405: A finish that leads on (2026-12-10)
+
+D4 of plans/duels-and-live-races.md. The finish of an open duel led nowhere: a challenger read one sentence ("You typed 91 wpm; BrassKestrel482 typed 87 wpm. You were faster.") and had no next step, though a person who has just beaten a duel is the likeliest to make one. Now the card ends on a list of the two, the faster first, and offers what comes next. The release number is a placeholder; the coordinating session renumbers it. "Watch the replay" and the share card are later releases.
+
+- The list (`social/place-list.js`, `placeList(rows)`): one row for each person, with place, picture, codename, a "You" tag, speed and accuracy under it, and the `trophy` on the winner. A tie (0.5 wpm for an open duel, 0.005 for friends') gives both place 1 and no trophy. Each row has an `aria-label` in words. A race will end on the same list. The sentence is gone, and a screen reader hears the verdict once, in words, in the card's status line.
+- `pages/duel-run.js`: an open duel's challenger, signed in or out, and a friends' duel when both have typed (not a handicap duel) end on the list. Under it: Pass it on, Rematch and Add friend (a run counted), nothing but "Not counted, as you chose." (a run not counted), or Type it again and Sign in to be counted (signed out). Rematch asks the duel's maker for a plain duel (`rematchOpenDuel`, release 403).
+- Pass it on (`workers/api/src/social/open-duels.ts`, `POST /duels/open/:code/pass`, migration 0087): a counted challenger's keystroke log is kept beside the run (`open_duel_run_logs`, deleted with the duel). Pass it on makes a new open duel for the caller with the same board and seed, their numbers and their log, open for OPEN_DAYS, within MAX_OPEN; asking twice answers the duel already made (a unique index on `(maker_id, parent)`). `parent` is a column of open_duels, added by the migration only. `view` tells the maker `passedOn`, and anyone `from: { handle }` unless a block stands.
+- `/d/<code>`: "Passed on 3" for its maker, and "From BrassKestrel482's duel" under a passed-on duel's title.
+- Words: What's new release 405, the privacy page (the kept keystrokes, what Pass it on shows), the guide's Duel after a test, the help sheets of open duels and People.
+- Gates: `open-duels` (the list, the actions, Pass it on, signed out, the maker's page, 320 px) and the Worker tests.
+
+## Release 404: The link opens on the text (2026-12-10)
+
+D3 of plans/duels-and-live-races.md. A visitor who came from a duel's link read a page about the duel and pressed Type once before the first key. The link now goes straight to the text. The release number is a placeholder; the coordinating session renumbers it.
+
+- `/d/<code>` (`pages/open-duel-page.js`): for anyone but the maker, with the duel open and not typed by them, `location.replace` to `/practice/?open=<code>`, so Back does not bounce. The maker's page, a duel this viewer has typed, an ended duel and an unknown code keep the page. The Count my run box and Sign in button left `src/d.njk`.
+- The run (`pages/duel-run.js`, `openWho`): one line above the text, id `tt-open-who`, built in script and placed before `#tt-text`: picture, codename, speed to beat, length, joined with "·", wrapping between facts and never inside a codename. Signed in, Count my run under it (on, or the address's `count=0`), with its sentence; the run sends the switch's state when it is sent, and the first key disables it. Signed out, "Signed out, your run stays on this device."; after the run, a Sign in button beside the verdict. The line is hidden when the results card shows.
+- Link preview (`lib/og/link-meta.js`): the description reads "BrassKestrel482 challenges you: 87.40 wpm on 25 words." and a duel of 10, 25, 50 or 100 words is recognized (it was 25 only). `scripts/lib/link-previews.mjs` pins the sentence.
+- Words: What's new release 404, the guide's Duel after a test paragraph, the help sheet's Taking one.
+- Gates: `open-duels` section J.
+
+## Release 403: The maker hears at once, and may answer (2026-12-10)
+
+D2 of plans/duels-and-live-races.md. A maker of an open duel heard once, when it closed, up to seven days after the first person took it, and could rematch only a friend. The release number is a placeholder; the coordinating session renumbers it.
+
+- Notices (`open-duels.ts`): a counted run tells the maker at once, kind `open_duel_taken` with `{ handle, wpm, theirs }`, from the challenger, ref the duel's code. Migration 0086 adds `told_takers` and `told_at` (also added on first use): the first take sets `told_takers` to 1, and the hourly sweep gathers the takers after it into one `open_duel_more` notice, `{ more, best }`, at most once a day for each duel, while it is open. A run not counted tells nobody; a taker blocked either way is left out. The closing notice is unchanged, and gains Make another in the inbox when nobody took it. Both kinds are in the `duels` push group.
+- Rematch (`duels.ts`, `open-duels.ts`): `POST /duels/open/:code/rematch { with }`, the maker to a counted taker or a taker to the maker, makes a plain duel on a fresh text of the same board. The friend check is waived by one parameter of `askDuel` (`unfriended`), and `rematch` also takes it for two who share a counted open duel from the last 30 days. Blocks, Duels off, the one-open-at-a-time rule and the day's sends still hold. Its notice carries `openRematch` so the inbox shows it to someone who is not a friend.
+- Switch: Rematches from people I dueled (`duel_rematch_any`, an opt_outs row only when off; `GET` and `PUT /duels/rematches`; Settings, Privacy; the privacy page). Off, only friends can ask.
+- Inbox (`pages/inbox-page.js`): "CedarHeron219 took your duel: 91 wpm to your 87 wpm." with Rematch and Add friend (not for a friend); "4 more people took your duel. CedarHeron219 is fastest." with Open.
+- Words: What's new release 403, the privacy page.
+- Gates: `open-duels` and `inbox` read the new words and actions; Worker tests for the notices, the gather, blocks, and the rematch with its refusals.
+
+## Release 402: Duel on the results card (2026-12-10)
+
+D1 of plans/duels-and-live-races.md, the owner's answers of December 10, 2026. A duel took five presses and three pages from a finished test (More, Send to a friend; or Friends, People, a friend's three dots, Duel, Send duel; or Open duels, Make one, then type, then the duel's page to share). It is now Duel on the card, one row, the run, and Share. The release number is a placeholder; the coordinating session renumbers it.
+
+- The quiet row (`results-card.css`, the owner, December 10, 2026: "these buttons are different sizes and different alignment and one uses an icon and the rest don't"): Repeat, Duel, Practice my mistakes, More and their like are one button in every mode, words only, one size, no border, in two equal columns under Next test and Share; a long label wraps inside its button at 320 px.
+- Results card (`pages/practice-boot.js`): a quiet-row button, Duel (`#tt-duel`), right after Repeat, for a saved plain words or timed test in a build with accounts. It opens `social/duel-sheet.js`, one dialog on the site's own `dialog` and grouped list: the test ("25 words"), Anyone with the link, up to five friends (latest first), All friends. Signed out it says a duel needs an account and offers Sign in. Send to a friend is gone from More (`#tt-send-friend`, `social/send-run.js`, the `send` icon); the inbox still reads old "run" notices and `POST /inbox/run` stays.
+- Lengths: a duel may be `words-10`, `words-25`, `words-50` or `words-100` (`DUEL_BOARDS` in `duels.ts`). `POST /duels/open` reads an optional `{ board }` (none is still 25 words; another board is a 400 `bad_board`); `POST /duels` takes a words board as well as a quote board; a best of three keeps its rule (not a quote, not a handicap). The list, the maker's own rows and the link preview answer the board's real length, not 25. `duel-run.js` and `open-duel-page.js` say it too.
+- The maker's card (`duel-run.js`, `results-card.css`): "Sent. Your duel is open for 7 days: share its link from the duel's page." is replaced by the share block: Your duel, Open until a date, the link in a box that wraps, Share and Copy link. A friend's duel keeps its sentence.
+- Words: guide (Duel after a test), privacy (Send to a friend is described as the button it was, in two places), What's new release 402.
+- Gates: `open-duels` gains G (the source) and H (a browser, signed in with the service answered by the gate: Duel after Repeat, the sheet, Anyone with the link asks for the board of the test typed, the maker's card holds the link, Share and Copy link); `results-card` expects Duel in the accounts build; `inbox` sends its run through `POST /inbox/run` where the button used to; `share-copy` follows the two privacy sentences. Worker tests: each board, a bad board, the default, `words` in the list and preview.
+
+## Release 401: Small fixes in Stats and typing (2026-12-10)
+
+The quiet redesign of December 9 removed the sentence under Lessons on Stats but left the section on the page, so a person with no lessons saw a bare heading. Every other empty report hides itself.
+
+- Stats hides the Lessons section until you have taken a lesson (`stats-boot.js` passes the section to `renderLessonTrends`, which hides it when there are no lessons).
+- On a wide screen, Stats with no runs yet no longer shows its list of reports over an open report (`stats-summary.css`: empty mode has no sidebar).
+- In dialogue at the narrowest widths, a word that reaches past its box breaks onto the next line (`renderer.js` marks it, `typing-surface.css` lets it wrap), where it pushed the page sideways.
+- The gates `lesson-trends` and `progress-math` follow the quiet redesign and release 391. The release number is a placeholder; the coordinating session renumbers it at ship.
 
 ## Release 400: The header and the bar, B's arrangement in A's look (2026-12-10)
 

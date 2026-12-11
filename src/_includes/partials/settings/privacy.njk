@@ -25,12 +25,13 @@
       old id leads to this group (scripts/lib/anchors/settings-ids.json). -#}
   {{ row.endgroup("privacy-counting") }}
   {%- if site.accounts.enabled %}
-  {#- What shows you to other people (release 203): two switches the
+  {#- What shows you to other people (release 203): switches the
       account service keeps, on from the start. Signed in only; the page
       script reads and saves them (pages/privacy-switches.js). -#}
   {{ row.group("privacy-people", { row: "data-signed-in-only" }) }}
     {{ row.toggle("privacy-discover", { checked: true, attrs: "disabled" }) }}
     {{ row.toggle("privacy-open-listed", { checked: true, attrs: "disabled" }) }}
+    {{ row.toggle("privacy-rematch-any", { checked: true, attrs: "disabled" }) }}
     {{ row.toggle("privacy-honors", { checked: true, attrs: "disabled" }) }}
   {{ row.endgroup("privacy-people") }}
   {%- endif %}

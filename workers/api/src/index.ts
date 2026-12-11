@@ -294,8 +294,15 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
   if (m === "GET" && pathname === "/duels/listing") return openDuels.getListing(request, env, ctx);
   if (m === "PUT" && pathname === "/duels/listing") return openDuels.setListing(request, env, ctx);
+  // Rematches from people I dueled (D2), and a rematch on an open duel.
+  if (m === "GET" && pathname === "/duels/rematches") return openDuels.getRematches(request, env, ctx);
+  if (m === "PUT" && pathname === "/duels/rematches") return openDuels.setRematches(request, env, ctx);
+  const openRematch = match(pathname, "/duels/open/:code/rematch");
+  if (openRematch && m === "POST") return openDuels.rematchOpen(request, env, ctx, openRematch.code!);
   const openListed = match(pathname, "/duels/open/:code/listed");
   if (openListed && m === "PUT") return openDuels.setListed(request, env, ctx, openListed.code!);
+  const openPass = match(pathname, "/duels/open/:code/pass");
+  if (openPass && m === "POST") return openDuels.pass(request, env, ctx, openPass.code!);
   const openRun = match(pathname, "/duels/open/:code/run");
   if (openRun && m === "POST") return openDuels.run(request, env, ctx, openRun.code!);
   const openDuel = match(pathname, "/duels/open/:code");

@@ -317,11 +317,12 @@ console.log("\nC. links to a part open there, with focus there");
   await p.waitForTimeout(500);
   const s = await p.evaluate(() => {
     const a = document.activeElement;
-    const sec = document.getElementById("achievements-grid");
+    /* Release 390: the link goes to the Achievements view (#achievements), and the focus is on its title. */
+    const sec = document.getElementById("achievements"), title = document.getElementById("achievements-title");
     const sc = document.querySelector("#gt-panel [data-panel-scroll]").getBoundingClientRect();
-    return { hash: location.hash, focusIn: !!(a && (a === sec || sec.contains(a) || a.closest("#achievements") || (a.id === "achievements"))), focus: a && (a.id || a.className), top: Math.round(sec.getBoundingClientRect().top - sc.top), h: sc.height };
+    return { hash: location.hash, focusIn: !!(a && (a === sec || sec.contains(a) || a.closest("#achievements") || (a.id === "achievements"))), focus: a && (a.id || a.className), top: Math.round(sec.getBoundingClientRect().top - sc.top), titleTop: Math.round(title.getBoundingClientRect().top - sc.top), h: sc.height };
   });
-  chk(s.hash === "#achievements-grid" && s.focusIn && s.top >= -4 && s.top < s.h / 2, "the You menu's Achievements opens Stats at the achievements, with focus there", JSON.stringify(s));
+  chk(s.hash === "#achievements" && s.focusIn && s.top >= -4 && s.top < s.h / 2 && s.titleTop >= -4 && s.titleTop < s.h / 2, "the You menu's Achievements opens Stats at the achievements, with focus there", JSON.stringify(s));
   await closeWith(p, "x");
   const f = await p.evaluate(() => document.activeElement && document.activeElement.id);
   chk(f === "section-button-you", "closed, focus is back on You (its menu has closed)", f);

@@ -798,7 +798,7 @@ const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   chk(existsSync(join(SITE, "you/missions/index.html")), "Missions is built");
-  /* Release 401 (the menus' contents, the owner, December 10, 2026):
+  /* Release 407 (the menus' contents, the owner, December 10, 2026):
      Missions left Compete's Games and Play's Games and the top of the
      Games page. It is You's, in Progress (your picture's menu and You's
      page), and the first step of Practice's menu, in its panel and on
@@ -814,16 +814,16 @@ if (built) {
   const pmMenu = home.slice(home.search(/id=picture-menu\b/));
   const pmProgress = (pmMenu.match(/id=pm-group-progress>[\s\S]*?<\/section>/) || [""])[0];
   chk(MISSIONS.test(pmProgress) && /<a href=\/you\/missions\/[^>]*>[\s\S]*?Missions<\/span>/.test(pmProgress) && MISSIONS.test(main(youPage)),
-    "Missions is in You's Progress: in your picture's menu, and on /menu/you/ (release 401)");
+    "Missions is in You's Progress: in your picture's menu, and on /menu/you/ (release 407)");
   const practicePanel = panelOf(home, "practice"), practiceFirst = (main(practicePage).match(/<div class=mc-first>[\s\S]*?<a\b[^>]*>/) || [""])[0];
   chk(/<div class=mc-first>\s*<a href=\/you\/missions\/[^>]*data-menu-first=mission/.test(practicePanel.slice(practicePanel.indexOf("<div class=mc-first>"))) && /<a href=\/you\/missions\/[^>]*data-menu-first=mission/.test(practiceFirst) && /data-mission-count/.test(practicePanel) && /data-mission-count/.test(main(practicePage)),
-    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot (release 401)");
+    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot (release 407)");
   chk(!MISSIONS.test(main(games)) && !MISSIONS.test(panelOf(home, "compete")) && !MISSIONS.test(panelOf(home, "play")) && (!API || !MISSIONS.test(main(page("menu/compete")))),
-    "Missions is not in Compete's Games or Play's, not in Compete's page, and not on /games/ (release 401)");
+    "Missions is not in Compete's Games or Play's, not in Compete's page, and not on /games/ (release 407)");
   chk(new RegExp("<a href=/menu/you/ class=page-title__back>[\\s\\S]{0,1500}?You<").test(main(missionsPage)) && !/href=\/games\/ class=page-title__back/.test(missionsPage),
-    "Missions' page's way back reads You and goes to /menu/you/ (release 401)", (main(missionsPage).match(/<a href=[^>]* class=page-title__back>[\s\S]*?<\/a>/) || [""])[0].replace(/<svg[\s\S]*?<\/svg>/, "").slice(0, 120));
+    "Missions' page's way back reads You and goes to /menu/you/ (release 407)", (main(missionsPage).match(/<a href=[^>]* class=page-title__back>[\s\S]*?<\/a>/) || [""])[0].replace(/<svg[\s\S]*?<\/svg>/, "").slice(0, 120));
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
-    API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 401)");
+    API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
@@ -971,7 +971,7 @@ if (B && built) {
     await p.waitForTimeout(400);
   };
 
-  /* Release 401: the count beside today's mission in Practice's menu,
+  /* Release 407: the count beside today's mission in Practice's menu,
      written once the page is idle, as "<done>/<tasks>" with " tasks done"
      said to a screen reader, and equal to what the engine counts. */
   for (const [path, width] of [["/menu/practice/", 390], ["/", 1440]]) {
@@ -987,7 +987,7 @@ if (B && built) {
       return { want: `${d.tasks.filter((t) => t.met).length}/${d.tasks.length}`, text: inMenu ? inMenu.textContent.replace(/\s+/g, " ").trim() : null, hidden: inMenu ? inMenu.hidden : null, said: inMenu ? (inMenu.querySelector(".visually-hidden") || {}).textContent : null, n: spots.length };
     });
     chk(got.text === `${got.want} tasks done` && got.hidden === false && got.said === " tasks done" && /^\d+\/\d+$/.test(got.want),
-      `Practice's menu (${path === "/" ? "the panel" : "its page"}, ${width} px) says today's mission's count as <done>/<tasks> once the page is idle (release 401)`, JSON.stringify(got));
+      `Practice's menu (${path === "/" ? "the panel" : "its page"}, ${width} px) says today's mission's count as <done>/<tasks> once the page is idle (release 407)`, JSON.stringify(got));
     await ctx.close();
   }
 

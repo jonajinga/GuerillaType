@@ -18,7 +18,7 @@
         picture chosen, which check-you-picture holds), and the button
         does not move.
      C. There is no Play: Compete stands where it stood (release 385,
-        the owner, December 10, 2026) and, since release 401 (the menus'
+        the owner, December 10, 2026) and, since release 407 (the menus'
         contents, the owner, December 10, 2026), holds the Ranked runs
         choices, then Leaderboards, Head to head and, last, Games
         (Catch the Word, Typing Race and All games); a game's page lights Compete in the
@@ -28,7 +28,7 @@
         there was no You tab).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
-   E. (release 401) Signed out, each ranked quick choice, in Compete's
+   E. (release 407) Signed out, each ranked quick choice, in Compete's
       panel and on /menu/compete/, opens an ordinary test (its
       data-unranked-href as its href), "Sign in to get ranked" shows and
       goes to /you/account/, the weekly challenge is not shown, and a
@@ -37,7 +37,7 @@
       and the join link does not.
    Accounts OFF: no button, no Account row, no Compete, and Play is the
    games alone: the eight games in Arcade and Race and puzzle, then All
-   games (release 401).
+   games (release 407).
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
           (a build with the same GT_ACCOUNTS as this run) */
@@ -63,7 +63,7 @@ if (!ON) {
   const tag = html.slice(html.lastIndexOf("<div", at), html.indexOf(">", at) + 1);
   const nextPanel = html.indexOf("data-section-panel", html.indexOf(">", at));
   const play = html.slice(at, nextPanel > 0 ? nextPanel : html.indexOf("</nav>", at));
-  /* Release 401 (the menus' contents, the owner, December 10, 2026): Play's
+  /* Release 407 (the menus' contents, the owner, December 10, 2026): Play's
      panel is the eight games in two blocks, Arcade (Catch the Word, Star
      Shooter, Skyline Guard, Punctuation Storm) and Race and puzzle
      (Typing Race, Boss Battle, Typing Golf, Ciphers), then All games at
@@ -75,7 +75,7 @@ if (!ON) {
   const gameTitles = (await import("../src/_data/games.js")).default.map((g) => g.title);
   const eight = ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm", "Typing Race", "Boss Battle", "Typing Golf", "Ciphers"];
   chk(!/leaderboards/.test(play) && !/href="?\/you\/depot\/"?/.test(play) && !/href="?\/you\/missions\/"?/.test(play) && JSON.stringify(playGroups) === JSON.stringify(["Arcade", "Race and puzzle"]) && JSON.stringify(playRows) === JSON.stringify(eight) && eight.every((t) => gameTitles.includes(t)) && eight.length === gameTitles.length && playAll === "All games",
-    "Play's panel is the eight games in Arcade and Race and puzzle, then All games at the foot, with no Missions, no leaderboard and no Supply Depot (release 401)", JSON.stringify({ playGroups, playRows, playAll }));
+    "Play's panel is the eight games in Arcade and Race and puzzle, then All games at the foot, with no Missions, no leaderboard and no Supply Depot (release 407)", JSON.stringify({ playGroups, playRows, playAll }));
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
   const you = await (await fetch(B + "/menu/you/")).text();
   chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
@@ -181,7 +181,7 @@ if (!ON) {
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   const c = await p.evaluate(() => {
-    /* Release 401: a panel's rows are .mc-row labels and its last row .mc-all; its groups' titles are .mc-group__title. */
+    /* Release 407: a panel's rows are .mc-row labels and its last row .mc-all; its groups' titles are .mc-group__title. */
     const links = (id) => [...document.querySelectorAll(`#section-panel-${id} :is(.mc-row__label, .mc-all)`)].map((a) => a.textContent.trim());
     const groups = (id) => [...document.querySelectorAll(`#section-panel-${id} .mc-group__title`)].map((l) => l.textContent.trim());
     return { play: links("play"), compete: links("compete"), cquick: { title: (document.querySelector("#section-panel-compete .mc-start__title")?.textContent || "").trim(), rows: [...document.querySelectorAll("#section-panel-compete .mc-choice__label")].map((l) => l.textContent.trim()) }, learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), yougroups: groups("you"), you: links("you"),
@@ -202,7 +202,7 @@ if (!ON) {
      and it's ok to list our games last in the compete submenu"): with
      accounts Compete stands where Play stood, and Play is no section;
      the games are Compete's last column, the first two games and All
-     games, which holds every game. Release 401 (the menus' contents):
+     games, which holds every game. Release 407 (the menus' contents):
      Missions left it for You's Progress. */
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(!c.button && c.cbutton && c.order.join() === "practice,compete,library,learn" && c.pic && c.play.length === 0 && c.groups.length === 0 && c.lgroups.join() === "Lessons,Weak spots" && !c.you.includes("Missions") && !c.compete.includes("Missions"),
@@ -210,7 +210,7 @@ if (!ON) {
   chk(JSON.stringify(c.cgroups) === JSON.stringify(["Leaderboards", "Head to head", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["60 seconds", "15 seconds", "Daily 50 words", "All leaderboards", "Open duels", "Weekly leagues", "Weekly hour", "Your rival", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]) && GAMES[0].title === "Catch the Word" && GAMES[1].title === "Typing Race" && c.cquick.title === "Ranked runs" && JSON.stringify(c.cquick.rows) === JSON.stringify(["Today", "Time", "Words"]),
     "Compete, second in the header: the Ranked runs choices (Today, Time, Words), then Leaderboards, Head to head and, last, Games (Catch the Word, Typing Race and All games), and Everything in Compete at the foot (releases 188, 385 and 401; every other link is on its page or on Games)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* A game's page and the Games page light Compete in the header, since
-     no Play is there to light; Missions is You's since release 401. */
+     no Play is there to light; Missions is You's since release 407. */
   for (const at of ["/games/", GAMES[0].url]) {
     await p.goto(B + at, { waitUntil: "load" });
     await p.waitForFunction(() => !!document.querySelector('.section-nav__item [data-section-button][aria-current]'), null, { timeout: 5000 }).catch(() => {});
@@ -235,7 +235,7 @@ if (!ON) {
     await ctx.close();
   }
 
-  console.log("\nE. ranked quick choices, signed out and signed in (release 401)");
+  console.log("\nE. ranked quick choices, signed out and signed in (release 407)");
   {
     /* The ranked choices of Compete's menu, in its panel and on its page. */
     const read = (scope) => document.querySelectorAll(scope).length && ({

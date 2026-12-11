@@ -3,6 +3,7 @@ import { requireUser } from "../auth/session.js";
 import { nowIso, randomToken } from "../crypto.js";
 import { limitUser, readJsonObject, userIdByHandle } from "./common.js";
 import { areFriends, blockedEitherWay, prefsOf, putNotice, spendSend } from "./inbox.js";
+import { optedOut } from "./defaults.js";
 import { pictureFor } from "./pictures.js";
 import { duelFinished, tell } from "./shared.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
@@ -52,6 +53,9 @@ import type { Env } from "../env.js";
    that (58.3). A plain duel is unchanged. */
 
 export const DUEL_BOARD = "words-25";
+/* The lengths a duel may be (D1): 10, 25, 50 or 100 words. */
+export const DUEL_BOARDS = ["words-10", "words-25", "words-50", "words-100"] as const;
+export const isDuelBoard = (b: unknown): boolean => typeof b === "string" && (DUEL_BOARDS as readonly string[]).includes(b);
 export const DUEL_HOURS = 24;
 const MAX_WPM = 400;
 
@@ -110,7 +114,8 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
 }
 
 /* POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
-   `board`, when given, is a quote's own board; without it, DUEL_BOARD.
+   `board`, when given, is a quote's own board or one of DUEL_BOARDS;
+   without it, DUEL_BOARD.
    `handicap: true` makes it a handicap duel; `avg` is the browser's own
    average of its last 30 runs, used only when the server has too few
    replayed runs of yours. `best: 3` makes it a best of three
@@ -123,7 +128,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const body = await readJsonObject(request, 512, "Too much to send.");
   let board = DUEL_BOARD;
   if (body.board !== undefined) {
-    if (typeof body.board !== "string" || !isQuoteBoard(body.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
+    if (typeof body.board !== "string" || !(isQuoteBoard(body.board) || isDuelBoard(body.board))) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = body.board;
   }
   if (body.handicap !== undefined && typeof body.handicap !== "boolean") throw new HttpError(400, "bad_handicap", "The handicap is on or off.");
@@ -139,19 +144,24 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
 function bestOf(raw: unknown, handicap: boolean, board: string): 1 | 3 {
   if (raw === undefined || raw === 1) return 1;
   if (raw !== BEST_OF) throw new HttpError(400, "bad_best", "A duel is one round or the best of three.");
-  if (handicap || board !== DUEL_BOARD) throw new HttpError(400, "bad_best", "A best of three is plain duels on fresh texts, with no handicap.");
+  if (handicap || isQuoteBoard(board)) throw new HttpError(400, "bad_best", "A best of three is plain duels on fresh texts, with no handicap.");
   return BEST_OF;
 }
 
 /* Ask a friend to a duel, as POST /duels and a rematch both do: the
    checks, the averages for a handicap, one of the day's sends, the duel
    and, for a best of three, its series; and the friend's notice. */
-async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean }) {
+async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean }) {
   const { board, handicap, best } = o;
-  if (!target || !(await areFriends(env, me, target)) || (await blockedEitherWay(env, me, target))) {
+  /* `unfriended` (D2) is set only by a rematch between two who shared a
+     counted open duel: it waives the friend check, and nothing else. */
+  if (!target || !(o.unfriended || (await areFriends(env, me, target))) || (await blockedEitherWay(env, me, target))) {
     throw new HttpError(404, "not_friend", "You can duel only a friend.");
   }
   if (!(await prefsOf(env, target)).duels) throw new HttpError(409, "off", "They have duels turned off.");
+  if (o.unfriended && (await optedOut(env, target, "duel_rematch_any"))) {
+    throw new HttpError(409, "rematch_off", "They have turned off rematches from people they dueled.");
+  }
   const now = nowIso();
   const open = await env.DB.prepare(
     `SELECT 1 FROM duels WHERE ends_at > ? AND ((a_id = ? AND b_id = ?) OR (a_id = ? AND b_id = ?))
@@ -190,8 +200,27 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (handicap) data.handicap = true;
   if (series) Object.assign(data, { best: BEST_OF, round: 1 });
   if (o.rematch) data.rematch = true;
+  if (o.unfriended) data.openRematch = true;
   await putNotice(env, target, me, "duel", data, id);
   return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}) };
+}
+
+/* Two who shared a counted open duel in the last 30 days: one made it,
+   the other has a counted run on it (D2). */
+export const OPEN_REMATCH_DAYS = 30;
+export async function sharedOpenDuel(env: Env, a: string, b: string): Promise<boolean> {
+  const since = new Date(Date.now() - OPEN_REMATCH_DAYS * 86400_000).toISOString();
+  return !!(await env.DB.prepare(
+    `SELECT 1 FROM open_duel_runs r JOIN open_duels d ON d.code = r.code
+      WHERE r.at >= ?1 AND ((d.maker_id = ?2 AND r.user_id = ?3) OR (d.maker_id = ?3 AND r.user_id = ?2)) LIMIT 1`,
+  ).bind(since, a, b).first().catch(() => null));
+}
+
+/* A plain duel between two who shared a counted open duel, as the open
+   duel's rematch asks for it (open-duels.ts rematchOpen): friends or not. */
+export async function askOpenRematch(env: Env, me: string, target: string, board: string) {
+  const friends = await areFriends(env, me, target);
+  return askDuel(env, me, target, { board, handicap: false, avg: undefined, best: 1, rematch: true, unfriended: !friends });
 }
 
 async function mine(env: Env, userId: string, id: string): Promise<DuelRow> {
@@ -242,7 +271,9 @@ function handicapView(d: DuelRow, me: string) {
 
 async function otherHandle(env: Env, d: DuelRow, me: string): Promise<string | null> {
   const other = d.a_id === me ? d.b_id : d.a_id;
-  if (!(await areFriends(env, me, other))) return null;
+  /* Two who shared a counted open duel know each other's codename from
+     it, so their rematch names them too (release 403). */
+  if (!(await areFriends(env, me, other)) && !(await sharedOpenDuel(env, me, other))) return null;
   const r = await env.DB.prepare(`SELECT handle FROM users WHERE id = ?`).bind(other).first<{ handle: string }>();
   return r?.handle ?? null;
 }
@@ -339,8 +370,11 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
       const st = await afterRound(env, series.id);
       if (st.next) await nextRound(env, series.id, series.a_id, series.b_id, st.round);
     }
-    await putNotice(env, after.a_id, after.b_id, "duel_result", { mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha), ...(await told(after.a_id)) }, id);
-    await putNotice(env, after.b_id, after.a_id, "duel_result", { mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb), ...(await told(after.b_id)) }, id);
+    /* The result of a rematch between two who are not friends names the
+       other, as its ask did (inbox.ts, openRematch). */
+    const open = !(await areFriends(env, after.a_id, after.b_id)) && (await sharedOpenDuel(env, after.a_id, after.b_id)) ? { openRematch: true } : {};
+    await putNotice(env, after.a_id, after.b_id, "duel_result", { ...open, mine: { wpm: after.a_wpm, acc: after.a_acc }, theirs: { wpm: after.b_wpm, acc: after.b_acc }, ...extra(ha), ...(await told(after.a_id)) }, id);
+    await putNotice(env, after.b_id, after.a_id, "duel_result", { ...open, mine: { wpm: after.b_wpm, acc: after.b_acc }, theirs: { wpm: after.a_wpm, acc: after.a_acc }, ...extra(hb), ...(await told(after.b_id)) }, id);
     /* Shared achievements (release 62): the duel counts once for the
        two, and what it earns is told to the one who is not here; the
        one who finished it reads it on the result (62.1 A). */
@@ -364,7 +398,12 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
    a best of three is over when the series is. Every rule of a new duel
    holds: friends, not blocked, duels on, one open at a time, and one of
    the day's sends. `avg` is the browser's own average, for a handicap
-   rematch, as for a new one. */
+   rematch, as for a new one.
+
+   Release 403 (D2): two who are not friends may rematch too, while they
+   share a counted open duel from the last 30 days, unless the other
+   turned off Rematches from people I dueled. The friend check is waived
+   by the `unfriended` option of askDuel and nowhere else. */
 export async function rematch(request: Request, env: Env, ctx: ExecutionContext, id: string): Promise<Response> {
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
@@ -376,8 +415,11 @@ export async function rematch(request: Request, env: Env, ctx: ExecutionContext,
   const seriesDone = series ? (await afterRound(env, series.id)).done : true;
   if (!over || !seriesDone) throw new HttpError(409, "not_over", "Finish this duel first.");
   const target = d.a_id === user.id ? d.b_id : d.a_id;
+  /* Two who are not friends may rematch when they shared a counted open
+     duel (D2), which their first duel came from. */
+  const unfriended = !(await areFriends(env, user.id, target)) && (await sharedOpenDuel(env, user.id, target));
   const out = await askDuel(env, user.id, target, {
-    board: d.board, handicap: !!d.handicap, avg: body.avg, best: series ? BEST_OF : 1, rematch: true,
+    board: d.board, handicap: !!d.handicap, avg: body.avg, best: series ? BEST_OF : 1, rematch: true, unfriended,
   });
   return json(out, request, env);
 }

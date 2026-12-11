@@ -168,6 +168,8 @@ const MEASURE = () => {
   const W = innerWidth, H = innerHeight;
   const touch = document.documentElement.getAttribute("data-touch") === "true";
   const out = { W, H, scrollW: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth), items: [], buttons: [], line: null };
+  /* What reaches past the window, for the message when the page scrolls sideways. */
+  if (out.scrollW > W + 0.5) out.over = [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().right > W + 0.5 && e.getClientRects().length).slice(0, 4).map((e) => `${e.tagName.toLowerCase()}${e.id ? "#" + e.id : ""}.${String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className).split(" ")[0]} ${Math.round(e.getBoundingClientRect().left)}..${Math.round(e.getBoundingClientRect().right)} "${(e.textContent || "").trim().slice(0, 24)}"`);
   const add = (el, kind) => { if (vis(el)) out.items.push({ el, kind }); };
   document.querySelectorAll("#tt-live .live-stats__metric").forEach((e) => add(e, "readout"));
   const caps = document.getElementById("tt-caps");
@@ -305,7 +307,7 @@ async function runCase(page, vp, combo, theme, test) {
   if (problems.length) fails.push(label);
 }
 function checkMeasure(m, problems, when, vp) {
-  if (m.scrollW > m.W + 0.5) problems.push(`${when}: the page scrolls sideways (${m.scrollW} > ${m.W})`);
+  if (m.scrollW > m.W + 0.5) problems.push(`${when}: the page scrolls sideways (${m.scrollW} > ${m.W})${m.over ? " by " + m.over.join("; ") : ""}`);
   for (const it of m.items) {
     if (it.kind !== "text" && (it.box.l < -0.5 || it.box.r > m.W + 0.5)) problems.push(`${when}: ${it.name} runs off the screen (${Math.round(it.box.l)}..${Math.round(it.box.r)} of ${m.W})`);
     if (it.clip) problems.push(`${when}: ${it.name} is cut off by ${it.clip}`);

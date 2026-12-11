@@ -55,8 +55,19 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
 let fails = 0, passes = 0;
+/* GT_TIMING=1 stamps every section's heading with the seconds since the gate began, to see where a long run goes. */
+if (process.env.GT_TIMING) {
+  const t0 = Date.now(), log = console.log.bind(console);
+  console.log = (...a) => log(typeof a[0] === "string" && /^\n## /.test(a[0]) ? `${a[0]}  [t=${Math.round((Date.now() - t0) / 1000)} s]` : a[0], ...a.slice(1));
+  globalThis.__gtT = () => `  [t=${Math.round((Date.now() - t0) / 1000)}]`;
+  process.on("exit", () => log(`[t=${Math.round((Date.now() - t0) / 1000)} s] end`));
+}
+/* Run fn over items, at most n at a time. Each task opens its own context, so only the order of the output changes. */
+const PAR = Math.max(1, +process.env.GT_PAR || 4);
+const par = async (items, n, fn) => { const q = [...items]; await Promise.all(Array.from({ length: Math.min(n, q.length) }, async () => { for (let it = q.shift(); it !== undefined; it = q.shift()) await fn(it); })); };
+const cross = (a, b) => a.flatMap((x) => b.map((y) => [x, y]));
 const chk = (ok, name, extra = "") => {
-  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${!ok && extra !== "" && extra != null ? "  " + String(extra).slice(0, 400) : ""}`);
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${globalThis.__gtT ? globalThis.__gtT() : ""}${!ok && extra !== "" && extra != null ? "  " + String(extra).slice(0, 400) : ""}`);
   if (ok) passes++; else fails++;
 };
 
@@ -766,9 +777,13 @@ if (B && built) {
     await more(p, "[data-quarters-listview]");
     const row = p.locator('[data-quarters-places] [data-place="shelf"]');
     await row.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
-    await row.focus();
-    await p.keyboard.press("Enter");
-    await p.waitForSelector("#quarters-sheet[open]", { timeout: 4000 }).catch(() => {});
+    /* On a loaded machine the list can be redrawn after the row has the focus, and the key then goes nowhere: focus the row and press
+       Enter again, up to three times. A row that never opens its choices still fails. */
+    for (let tries = 0; tries < 3 && await p.locator("#quarters-sheet[open]").count() !== 1; tries++) {
+      await row.focus();
+      await p.keyboard.press("Enter");
+      await p.waitForSelector("#quarters-sheet[open]", { timeout: 4000 }).catch(() => {});
+    }
     chk(await p.locator("#quarters-sheet[open]").count() === 1, "Enter on the Trophy shelf's row in List view opens its choices");
     const radio = p.locator('#quarters-sheet input[value="shelf-bamboo"]');
     const sh = await p.evaluate(() => { const cards = [...document.querySelectorAll("#quarters-sheet .qgrid > .qcard")]; return { first: cards[0] && cards[0].querySelector('input[value=""]') && cards[0].textContent.trim(), none: cards[0] && !!cards[0].querySelector(".qcard__pic--none"), radios: document.querySelectorAll("#quarters-sheet fieldset input[type=radio][name=quarters-choice]").length, sale: [...document.querySelectorAll("#quarters-sheet [data-q-see]")].map((b) => b.dataset.qSee + ":" + b.querySelector(".qcard__badge").textContent.trim()), shop: (document.querySelector("#quarters-sheet .qsheet__shop") || {}).className || "" }; });
@@ -1636,7 +1651,7 @@ if (B && built) {
     });
     const iso = (p) => p.waitForFunction(() => document.querySelector("[data-quarters-outside-art]").dataset.outside === "iso", null, { timeout: 20000 }).catch(() => {});
     const asks = (p) => p.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/quarters\/iso\//.test(n)).map((n) => n.replace(/^.*\/quarters\/iso\//, "").replace(/\?.*$/, "")));
-    for (const width of [390, 1280]) for (const step of STEPS5) {
+    await par(cross([390, 1280], STEPS5), PAR, async ([width, step]) => {
       const where = `step ${step}, ${width} px`;
       const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width, seedWith: { own: OWN(step) } });
       await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
@@ -1683,7 +1698,7 @@ if (B && built) {
           await p.waitForTimeout(100);
         }
         await p.locator("[data-quarters-in]").click();
-        await p.waitForTimeout(800);
+        await p.waitForFunction(() => location.hash === "#inside" && document.querySelector("[data-quarters-outside]").hidden && !document.querySelector("[data-quarters-room]").hidden, null, { timeout: 10000 }).catch(() => {});
         chk(await p.evaluate(() => location.hash === "#inside" && document.querySelector("[data-quarters-outside]").hidden && !document.querySelector("[data-quarters-room]").hidden), `${where}: the way in takes the view inside`);
       }
       /* nothing cut off: each spot's name, shown on focus, wraps and stays in the window */
@@ -1710,7 +1725,7 @@ if (B && built) {
       });
       chk(!covered.length, `${where}: no spot's dot is over any spot's name`, covered.join(" | "));
       await ctx.close();
-    }
+    });
     /* the clock: day, dusk and night as the art clock says, the lights on from dusk */
     for (const step of [1, 2, 4, 5]) for (const [word, qs, tz, cls, lit] of [["night", "?qdate=2026-06-21&qtime=23:30", undefined, "t-night", true], ["dusk", "?qdate=2026-12-25&qtime=16:40", "America/New_York", "t-dusk", true], ["day", "?qdate=2026-12-25&qtime=12:00", "America/New_York", "t-day", false]]) {
       const { ctx, p } = await open(`/you/quarters/${qs}`, { width: 1280, tz, seedWith: { own: OWN(step) } });
@@ -1755,7 +1770,7 @@ if (B && built) {
     }, ids);
     for (const step of STEPS5) {
       const bad = [], fetched = [];
-      for (const [place, ids] of Object.entries(THINGS15)) for (const id of ids) {
+      await par(Object.entries(THINGS15).flatMap(([place, ids]) => ids.map((id) => [place, id])), PAR, async ([place, id]) => {
         const { ctx, p } = await open("/you/quarters/?qdate=2026-06-21&qtime=12:00", { width: 1280, seedWith: { own: [...OWN(step), `q:${id}`], places: { [place]: id } } });
         await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
         await iso(p);
@@ -1767,7 +1782,7 @@ if (B && built) {
         fetched.push(n);
         if (n !== 1) bad.push(`${id}: the things' chunk fetched ${n} times`);
         await ctx.close();
-      }
+      });
       chk(!bad.length, `step ${step}: each of the fifteen things placed alone is drawn on the new outside, at most 1,600 svg elements, and the things' chunk is fetched exactly once`, bad.join(" | ") || fetched.join(","));
     }
     {
@@ -1781,7 +1796,7 @@ if (B && built) {
     }
     /* the fullest outside (a door, a roof and a yard thing) at every step and both widths: drawn with all three, each place's
        spot opens its own sheet, and no spot's dot is over any spot's name */
-    for (const width of [390, 1280]) for (const step of STEPS5) {
+    await par(cross([390, 1280], STEPS5), PAR, async ([width, step]) => {
       const where = `step ${step}, ${width} px, a door, a roof and a yard thing`, set = { door: "door-bell", roof: "roof-gorilla", yard: "yard-swing" };
       const { ctx, p } = await open("/you/quarters/?qdate=2026-04-10&qtime=12:00", { width, tz: "America/New_York", seedWith: { own: [...OWN(step), ...Object.values(set).map((id) => `q:${id}`)], places: set } });
       await p.waitForSelector(".quarters-outside__svg", { timeout: 15000 }).catch(() => {});
@@ -1794,7 +1809,7 @@ if (B && built) {
       for (const [place, title] of [["door", "Door"], ["roof", "Roof"], ["yard", "Yard"]]) {
         /* a real pointer press, so a person can reach each spot (no other spot's hit area lies over it) */
         await p.locator(`.qspot[data-place="${place}"]`).click({ timeout: 5000 });
-        await p.waitForTimeout(250);
+        await p.waitForFunction((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title, { timeout: 5000 }).catch(() => {});
         sheets.push(await p.evaluate((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title) ? place : `${place} (not opened)`);
         await p.keyboard.press("Escape");
         await p.waitForTimeout(150);
@@ -1811,7 +1826,7 @@ if (B && built) {
       });
       chk(!covered.length, `${where}: no spot's dot is over any spot's name`, covered.join(" | "));
       await ctx.close();
-    }
+    });
     /* M2. The Treehouse village's, the Houseboat's, the Mountain cabin's and the Desert outpost's outsides in the new drawing (plans/wq10-phase7-outside.md, the second release).
        Each kind at each of its five steps, at 390 and 1280 px: the drawing is named, the way in, Door, Roof, Yard and the Country
        flag are spots (and the scaffolding while there is a next step), each at least 44 px, over the drawing, no two hit areas
@@ -1845,7 +1860,7 @@ if (B && built) {
       return bad;
     });
     const pools = (p) => p.evaluate(() => document.querySelectorAll("[data-quarters-outside-art] svg .pool").length);
-    for (const kind of Object.keys(K2)) {
+    await par(Object.keys(K2), PAR, async (kind) => {
       const K = K2[kind];
       for (const width of [390, 1280]) for (const step of STEPS5) {
         const where = `${K.name}, step ${step}, ${width} px`;
@@ -1879,7 +1894,7 @@ if (B && built) {
           const opened = [];
           for (const place of ["door", "roof", "yard", "flag"]) {
             await p.locator(`.qspot[data-place="${place}"]`).click({ timeout: 5000 });
-            await p.waitForTimeout(200);
+            await p.waitForFunction(() => document.getElementById("quarters-sheet").open, null, { timeout: 5000 }).catch(() => {});
             opened.push(await p.evaluate(() => document.getElementById("quarters-sheet").open) ? place : `${place} (not opened)`);
             await p.keyboard.press("Escape");
             await p.waitForTimeout(100);
@@ -1893,7 +1908,7 @@ if (B && built) {
             await p.waitForTimeout(100);
           }
           await p.locator("[data-quarters-in]").click();
-          await p.waitForTimeout(800);
+          await p.waitForFunction(() => location.hash === "#inside" && document.querySelector("[data-quarters-outside]").hidden, null, { timeout: 10000 }).catch(() => {});
           chk(await p.evaluate(() => location.hash === "#inside" && document.querySelector("[data-quarters-outside]").hidden), `${where}: the way in takes the view inside`);
         }
         await ctx.close();
@@ -1948,7 +1963,7 @@ if (B && built) {
         const sheets = [];
         for (const [place, title] of [["door", "Door"], ["roof", "Roof"], ["yard", "Yard"]]) {
           await p.locator(`.qspot[data-place="${place}"]`).click({ timeout: 5000 });
-          await p.waitForTimeout(250);
+          await p.waitForFunction((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title, { timeout: 5000 }).catch(() => {});
           sheets.push(await p.evaluate((t) => document.getElementById("quarters-sheet").open && document.getElementById("quarters-sheet-title").textContent === t, title) ? place : `${place} (not opened)`);
           await p.keyboard.press("Escape");
           await p.waitForTimeout(150);
@@ -1957,7 +1972,7 @@ if (B && built) {
         chk(ok && r.mode === "iso" && found && r.els <= 1600 && sheets.every((x) => !/not/.test(x)) && !meet.length && !covered.length, `${where}: all three are drawn (at most 1,600 svg elements), the Door, Roof and Yard spots open their sheets with a real press, no hit areas meet, no dot over a name`, JSON.stringify({ ...r, sheets, meet, covered }));
         await ctx.close();
       }
-    }
+    });
     /* a failed load leaves today's outside, with no error (a style is Field's alone, so none is chosen for these kinds) */
     {
       for (const kind of Object.keys(K2)) for (const [what, re] of [["its chunk", new RegExp(`/outside/outside-${kind}\\.js`)], ["the shared part", /\/outside\/outside-17-lib\.js/], ...(K2[kind].shared18 ? [["the part Mountain and Desert share", /\/outside\/outside-18-lib\.js/]] : [])]) {

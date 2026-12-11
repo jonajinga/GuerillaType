@@ -41,7 +41,7 @@
       Tab stops before the page: skip link, logo, Practice, Compete
       (accounts), Library, Play, Learn, and your picture (release 200:
       Search, Settings and Sign in are in its menu); Enter opens a panel and nothing opens on
-      hover; Down opens and moves to the first link (release 401: the first
+      hover; Down opens and moves to the first link (release 407: the first
       step, today's mission in Practice, then the quick title, the chips,
       the rows and the last row); the groups show side by side (M.6,
       back since release 125), and Up, Down, Home and End move through
@@ -411,7 +411,7 @@ console.log("\nK. the header's sections are disclosures");
   chk(await p.evaluate(() => document.getElementById("section-button-practice").getAttribute("aria-expanded") === "true" && !document.getElementById("section-panel-practice").hidden), "Enter opens the panel and says so");
   await p.keyboard.press("Enter");
   chk(await p.evaluate(() => document.getElementById("section-panel-practice").hidden), "Enter again closes it");
-  /* Release 401 (the menus' contents, the owner, December 10, 2026): the
+  /* Release 407 (the menus' contents, the owner, December 10, 2026): the
      arrow keys walk the panel's links in the page's order (nav.js reads
      .section-panel__link): the first step, today's mission, with its
      count once the browser has written it, so its name is its label; the

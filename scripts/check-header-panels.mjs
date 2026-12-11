@@ -10,7 +10,7 @@
      A. The header's tools are your picture and nothing else; no Search,
         Settings, Sound or Theme button, and no panel of theirs, is in
         the page.
-     F. The sections' panels (release 401, the menus' contents, the
+     F. The sections' panels (release 407, the menus' contents, the
         owner, December 10, 2026; plans/menu-overhaul.md, sections 13
         to 15): each is as wide as the window, right under the header;
         it opens with its first step or its quick choices where the
@@ -115,7 +115,7 @@ console.log("\n## F. The sections' panels");
         });
         return { left: r.left, right: r.right, width: document.documentElement.clientWidth, top: r.top, headBottom: head.bottom, bottom: r.bottom, h: innerHeight, scrolls: el.scrollHeight - el.clientHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, links };
       }, s.id);
-      /* Release 401: where the data gives a first step or quick choices, the
+      /* Release 407: where the data gives a first step or quick choices, the
          panel opens with them: its first link is the first step, or else
          the quick choices' title or first choice. */
       const problems = [];

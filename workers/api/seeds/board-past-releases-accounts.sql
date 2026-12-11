@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 201 new posts, one feature each, oldest first.
+-- 205 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1238,8 +1238,32 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-398' AND title = 'Walk into the Cache' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Shorter menus, with a first step', 'Each menu opens with a first step. Practice shows today''s mission and how far along it is, the Library shows today''s picks, and Learn shows your next lesson. Practice''s menu starts a test in one press. Choose a time, a number of words, or a quote of the length you want. Custom opens the test with the length field ready. Learn''s menu has the same quick choices for drills and challenges. Compete''s menu starts a ranked run in one press, and names the three leaderboards people look at most. If you are not signed in, the same test starts unranked. Every menu is shorter: a few small groups, an icon on each row, and one last row that leads to everything else. On a phone, the rest of a section sits under Everything, one press further. In the Library''s menu, the dictionary, the word lists, the encyclopedia, and the facts are under References. Missions are in your own menu now, under Progress, beside your stats and achievements.', 'live', '["typing-test","look-and-sound"]', NULL, NULL, 'release-401', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-401' AND title = 'Shorter menus, with a first step');
+  SELECT 'ideas', 'A tidier results card', 'The buttons under Next test and Share are one size, with no icons, in two even columns. Duel on the results card. Challenge a friend, or anyone with a link, right after a test. A duel can be 10, 25, 50, or 100 words, to match the test you just typed. Your duel''s link is on the card as soon as you have typed it, with Share and Copy link. Send to a friend has left the More menu, since Duel does the same work in fewer presses.', 'live', '["typing-test","compete","friends"]', NULL, NULL, 'release-402', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-402' AND title = 'A tidier results card');
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-401' AND title = 'Shorter menus, with a first step' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-402' AND title = 'A tidier results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'You hear when someone takes your duel', 'You hear as soon as someone takes your open duel, with their speed and yours. Rematch works with anyone you have dueled, not only friends. Turn it off in Settings, under Privacy. Later takers of the same duel come in one notice a day. When nobody took your duel, its closing notice offers Make another.', 'live', '["compete","friends"]', NULL, NULL, 'release-403', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-403' AND title = 'You hear when someone takes your duel');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-403' AND title = 'You hear when someone takes your duel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A duel''s link opens on the text', 'A duel''s link opens on the text. You see who made it, their speed, and the length, and your first key starts the run. Count my run is on the same screen as the text. A duel''s link preview says how long the text is.', 'live', '["compete","friends"]', NULL, NULL, 'release-404', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-404' AND title = 'A duel''s link opens on the text');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-404' AND title = 'A duel''s link opens on the text' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'A duel ends on a list, and leads on', 'Pass it on. Beat a duel, and your run becomes your own duel on the same text, with a link to send, and no second run. after a duel you took from a link, Rematch asks its maker for another. a duel ends on a list of the two of you, the faster first, in place of a sentence. a duel you passed on says whose it came from, and its maker''s page says how many were passed on.', 'live', '["compete","friends"]', NULL, NULL, 'release-405', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-405' AND title = 'A duel ends on a list, and leads on');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-405' AND title = 'A duel ends on a list, and leads on' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Visit someone''s quarters', 'A public profile that shows its quarters has a Visit link. It opens their room to fill the window, where you walk and look around as they set it out. Their door leads out to your own green.', 'live', '["profiles"]', NULL, NULL, 'release-406', 0, NULL, NULL, '2026-12-10T12:00:00.000Z', '2026-12-10T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-406' AND title = 'Visit someone''s quarters');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-406' AND title = 'Visit someone''s quarters' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
