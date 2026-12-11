@@ -46,7 +46,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
    has something to show (the stock shows a stand), and the fragment that opens it in its place's page. The Cache shows the
    part last chosen in this visit, so any part's items or its empty line count. */
 const PANELS = [
-  { name: "depot-stock", page: "/town/depot/", root: "[data-depot-stock]", main: "[data-stock-grid] > li", opts: { stand: "head" }, hash: "#head", own: "[data-depot-stock]:not([hidden]) [data-stock-grid] > li" },
+  { name: "depot-stock", page: "/town/depot/", root: "[data-depot-stock]", main: "[data-stock-grid] > li", opts: { stand: "head", inSheet: "/town/depot/" }, hash: "#head", own: "[data-depot-stock]:not([hidden]) [data-stock-grid] > li" },
   { name: "cache", opts: { without: ["#item-sheet"] }, page: "/town/cache/", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)", hash: "#gear", panel: "cache" },
   { name: "trading-post", opts: { without: ["#item-sheet"] }, page: "/town/trading-post/", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", hash: "#counter", panel: "trading", accounts: true },
   { name: "missions", opts: { without: ["#item-sheet"] }, page: "/town/central/", root: "[data-missions]", main: '[data-missions-tasks="daily"] > li', hash: "#board", panel: "missions" },
@@ -73,7 +73,7 @@ if (!existsSync(join(SITE, "town", "depot", "index.html"))) {
   console.log(`\n${pass} passed, ${fail + 1} failed`);
   process.exit(1);
 }
-const built = existsSync(join(SITE, "town", "trading-post", "index.html")) && /data-panel="\/town\/trading-post\/"/.test(readFileSync(join(SITE, "town", "trading-post", "index.html"), "utf8"));
+const built = existsSync(join(SITE, "town", "trading-post", "index.html")) && /data-panel="?\/town\/trading-post\//.test(readFileSync(join(SITE, "town", "trading-post", "index.html"), "utf8"));
 console.log("\nThe builds");
 chk(built === ACCOUNTS, ACCOUNTS ? "the Trading Post is built with accounts" : "the Trading Post is not built without accounts");
 

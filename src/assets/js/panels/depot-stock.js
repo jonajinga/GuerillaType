@@ -31,6 +31,7 @@ import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-laz
 import { flagSrc } from "../og/flags.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { knowPartnerKeyboards } from "../keyboards/draw.js";
 
 const ACCOUNTS = typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
 const n = (v) => Number(v).toLocaleString("en-US");
@@ -128,6 +129,10 @@ function start(root, opts, scope) {
   let stand = opts.stand || "all", list = [], from = null, mode = "stock";
   sync = null; purse = null;
   if (ACCOUNTS) loadSync().then(async (m) => { purse = m.keptPurse(); if (purse) { await m.refreshFromService().catch(() => {}); purse = m.keptPurse(); } }).catch(() => {});
+
+  /* Keyboards made with partners (release 307): sold at the Keyboards stand once the service has told this page of them, as the
+     Depot's page did. */
+  knowPartnerKeyboards().then((count) => { if (count && scope.alive && mode === "stock" && dlg.open) paint(); }).catch(() => {});
 
   /* ---- the item's view, in the same sheet ---- */
   const changed = () => { if (mode === "stock") paint(); };

@@ -69,7 +69,7 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8").replace(/\r\n/g, "\n");
 /* The Trading Post panel's markup: its template in the town's panels file, built only with accounts (it was a page,
    src/you-trading-post.njk, until its address redirected to /town/trading-post/). */
 const tradingPanels = read("src/_includes/partials/town/panels.njk");
-const tradingTemplate = () => { const a = tradingPanels.indexOf('<template data-panel="/town/trading-post/">'); return a < 0 ? "" : tradingPanels.slice(a, tradingPanels.indexOf("</template>", a)); };
+const tradingTemplate = () => { const a = tradingPanels.indexOf('<template data-panel="/town/trading-post/">'); return a < 0 ? "" : tradingPanels.slice(a, tradingPanels.lastIndexOf("</template>")); };
 const squash = (s) => s.replace(/\s+/g, " ");
 const DASH = /[–—]/;
 
@@ -234,7 +234,12 @@ if (!built) {
   } else {
     chk(existsSync(page) && panelIn(site("town/trading-post/index.html")), "the town's Trading Post carries its panel's template");
     const html = existsSync(page) ? site("town/trading-post/index.html") : "";
-    const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
+    /* the panel's template alone: the town page holds more than one panel, each with ids of its own */
+    let start = html.search(/<template[^>]*data-panel="?\/town\/trading-post\//), depth = 0, end = start;
+    for (const m of start < 0 ? [] : html.slice(start).matchAll(/<template\b|<\/template>/g)) { depth += m[0] === "</template>" ? -1 : 1; end = start + m.index + m[0].length; if (depth === 0) break; }
+    const ids = [...html.slice(Math.max(start, 0), end).matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
+    const panelHtml = html.slice(Math.max(start, 0), end);
+    chk(!/undefined|\[object/.test(panelHtml) && new RegExp(`arrive ${T.HOLD_DAYS} days later`).test(panelHtml) && new RegExp(`of ${T.LISTING_CAP} open`).test(panelHtml), "the built panel's numbers are filled in from the rules (the limits, the days a trade's coins take), none left blank or undefined");
     chk(ids.length === new Set(ids).size, "no id twice in the page, the panel's template included", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
     chk(/href="?\/you\/trading-post\/"?/.test(play), "You's page lists it in Gear");
     chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");

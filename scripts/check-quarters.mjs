@@ -338,7 +338,7 @@ chk(!Q.placesOf(kb, []).keyboard && Q.placesOf(kb, ["kb-test"]).keyboard === "kb
   const pub = QP0.quartersPart({ ...withArt, lifetime: { sessions: 3 } });
   chk(pub && JSON.stringify(pub.places.art) === JSON.stringify(set.places.art) && !("art" in (QP0.quartersPart({ ...base, lifetime: { sessions: 3 } }) || { places: {} }).places), "the public part carries the Art place whole, and nothing when no picture is chosen", JSON.stringify(pub && pub.places));
   chk(/if \(pl\.id === ART_PLACE\)/.test(readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8")) && /cleanArt\(id\)/.test(readFileSync(join(ROOT, "workers/api/src/profile/routes.ts"), "utf8")), "the account service keeps only the site's pictures and frames in the Art place (its tests: workers/api/test/profile.test.ts)");
-  chk(/buyQuartersFrame/.test(dq) && !/buyQuartersFrame/.test(qpage), "frames are bought in the Depot alone, beside the things");
+  chk(/buyQuartersFrame/.test(dpage) && !/buyQuartersFrame/.test(qpage), "frames are bought in the Depot alone, beside the things");
 }
 
 /* Q2b: your quarters on your public page (decisions 10, 11, 19, 26). */
@@ -723,14 +723,17 @@ if (B && built) {
     await p.waitForSelector("#item-sheet[open] [data-stock-item^='q:']", { timeout: 15000 }).catch(() => {});
     const ledgerNow = () => p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
     /* each stand opens from its own address; Escape closes the one sheet first, so the address is read again */
+    /* what the town's live region has said since now: the hall also speaks when the gorilla stands at a stand, so the sentences are read as they come */
+    await p.evaluate(() => { window.__said = []; const el = document.getElementById("town-status"); new MutationObserver(() => window.__said.push(el.textContent)).observe(el, { childList: true, characterData: true, subtree: true }); });
+    const saidNow = () => p.evaluate(() => window.__said);
     const stand = async (hash) => { await p.keyboard.press("Escape"); await p.waitForTimeout(100); await p.evaluate((h) => { location.hash = h; }, hash); await p.waitForSelector("#item-sheet[open] [data-stock-item]", { timeout: 15000 }).catch(() => {}); };
     const heads = await p.evaluate(async () => { const m = await import("/assets/js/panels/depot-stock.js"), st = await import("/assets/js/engine/depot-stands.js"); return { secs: m.standsWithCounts().filter((x) => st.standById(x.id).q).map((x) => x.name), state: m.standsWithCounts().filter((x) => st.standById(x.id).q).map((x) => x.count) }; });
     chk(JSON.stringify(heads.secs) === JSON.stringify(["Furniture", "Walls and floors", "Outside", "Pets", "Art frames", "Kinds and styles"]), "the Supply Depot sells quarters at six stands: Furniture, Walls and floors, Outside, Pets, Art frames, and Kinds and styles, and asks in the one sheet, with no confirmation of its own", JSON.stringify(heads));
     const FURNITURE = ["shelf", "library", "desk", "wall", "window", "floor", "light"];
     const sold = Q.THINGS.filter((t) => FURNITURE.includes(t.place)).length;
     chk(heads.state[0] === sold, "each stand counts what is on sale at it, from the data", heads.state[0]);
-    await p.waitForSelector('[data-stock-item="q:shelf-bamboo"] svg', { timeout: 15000 }).catch(() => {});
-    chk(await p.locator('[data-stock-item="q:shelf-bamboo"] svg').count() === 1, "each quarters card draws its thing as its stand opens");
+    await p.waitForSelector('[data-stock-item="q:shelf-bamboo"] .depot-item__art svg', { timeout: 15000 }).catch(() => {});
+    chk(await p.locator('[data-stock-item="q:shelf-bamboo"] .depot-item__art svg').count() === 1, "each quarters card draws its thing as its stand opens");
     await stand("#outside");
     await p.waitForSelector('[data-stock-item="q:roof-gorilla"] svg', { timeout: 15000 }).catch(() => {});
     chk(await p.locator('[data-stock-item="q:roof-gorilla"] svg mask').count() >= 1, "the gorilla weather vane is sold, cut from the site's own mark");
@@ -747,24 +750,24 @@ if (B && built) {
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
     const after = await ledgerNow();
-    await stand("#furniture");
-    chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("#town-status").textContent()) && await p.locator('[data-stock-item="q:shelf-bamboo"]').evaluate((b) => !!b.closest("[data-owned]")) === true, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
+    await stand("#depot-sec-q-furniture");
+    chk(after === before - 50 && (await saidNow()).some((t) => /^Bought: bamboo shelf\./.test(t)) && await p.locator('[data-stock-item="q:shelf-bamboo"]').evaluate((b) => !!b.closest("[data-owned]")) === true, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
     /* Place it from the sheet: Place in your quarters, then Move and Put away. */
     await p.locator('[data-stock-item="q:shelf-bamboo"]').click();
     await p.waitForSelector("#item-sheet[open] [data-act='place']", { timeout: 3000 }).catch(() => {});
     await p.locator("#item-sheet [data-act='place']").click();
     await p.waitForTimeout(150);
-    chk(/^Bamboo shelf stands in the trophy shelf place\.$/.test(await p.locator("#town-status").textContent()), "Place in your quarters puts it in its place", await p.locator("#town-status").textContent());
+    chk((await saidNow()).some((t) => /^Bamboo shelf stands in the trophy shelf place\.$/.test(t)), "Place in your quarters puts it in its place", JSON.stringify(await saidNow()));
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
-    await stand("#depot-sec-q-furniture");
+    await stand("#furniture");
     await p.locator('[data-stock-item="q:shelf-bamboo"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     const mv = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), href: (d.querySelector("[data-item-buttons] a") || {}).href || "" }; });
     chk(mv.state === "On your trophy shelf" && JSON.stringify(mv.buttons) === '["Move in your quarters","Put away"]' && /\/you\/quarters\/$/.test(mv.href), "a placed thing says where it is, and has Move in your quarters and Put away", JSON.stringify(mv));
     await p.locator("#item-sheet [data-act='away']").click();
     await p.waitForTimeout(150);
-    chk(/^The trophy shelf place is empty\.$/.test(await p.locator("#town-status").textContent()), "Put away empties the place", await p.locator("#town-status").textContent());
+    chk((await saidNow()).some((t) => /^The trophy shelf place is empty\.$/.test(t)), "Put away empties the place", JSON.stringify(await saidNow()));
     await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
     await p.waitForSelector(".quarters-outside__svg", { state: "attached" });
     await goIn(p);
@@ -834,8 +837,18 @@ if (B && built) {
     const sheet = () => p.evaluate(() => { const d = document.getElementById("item-sheet"), t = (s) => { const e = d.querySelector(s); return e && !e.hidden ? e.textContent.replace(/\s+/g, " ").trim() : ""; }; return { open: d.open, name: t("#item-sheet-title"), state: t("[data-item-state]"), line: t("[data-item-line]"), note: t("[data-item-note]"), buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
     const rowState = (key) => p.locator(`[data-thing="${key}"] .cache-row__state`).textContent();
     const ledger = () => p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ledgerOf((await import("/assets/js/profiles.js")).getActive()).balance);
+    /* A thing's view fills the same sheet with Back to the rows; an action that finishes closes the sheet, and the address opens the Cache's Quarters part again. */
+    const again = async () => {
+      if (await p.evaluate(() => document.getElementById("item-sheet").open)) {
+        if (await p.evaluate(() => { const b = document.querySelector("#item-sheet [data-item-back]"); return !!b && !b.hidden; })) { await p.click("#item-sheet [data-item-back]"); await p.waitForTimeout(150); }
+        return;
+      }
+      await p.evaluate(() => { location.hash = location.hash === "#quarters" ? "#q-shelf-bamboo" : "#quarters"; });
+      await p.waitForSelector("#item-sheet[open] [data-thing]", { timeout: 10000 }).catch(() => {});
+      await p.waitForTimeout(150);
+    };
     /* Place, move, put away. */
-    await p.locator('[data-thing="desk-mug"]').click();
+    await again(); await p.locator('[data-thing="desk-mug"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     const sellLinks = API ? ["Sell back for 25 GuerillaCoin", "List on the Trading Post"] : ["Sell back for 25 GuerillaCoin"];
     let sh = await sheet();
@@ -843,7 +856,7 @@ if (B && built) {
     await p.locator("#item-sheet [data-act='place']").click();
     await p.waitForTimeout(250);
     chk((await rowState("desk-mug")) === "On your desk", `${width} px: Place in your quarters, and the row says On your desk`, await rowState("desk-mug"));
-    await p.locator('[data-thing="desk-mug"]').click();
+    await again(); await p.locator('[data-thing="desk-mug"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     sh = await sheet();
     chk(sh.state === "On your desk" && JSON.stringify(sh.buttons) === '["Move in your quarters","Put away"]', `${width} px: a thing placed has Move in your quarters and Put away`, JSON.stringify(sh));
@@ -852,7 +865,7 @@ if (B && built) {
     chk((await rowState("desk-mug")) === "Not placed", `${width} px: Put away, and the row says Not placed`);
     /* A kind, a style and an earned kind say why they are never sold back, in one line, and offer no link. */
     for (const [key, line] of [["kind-tree", "A kind shapes every step of your quarters, so it is never sold back."], ["style-treehut", "A style shapes the outside of a step, so it is never sold back."], ["kind-airship", "Earned things are never sold back."]]) {
-      await p.locator(`[data-thing="${key}"]`).click();
+      await again(); await p.locator(`[data-thing="${key}"]`).click();
       await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
       sh = await sheet();
       chk(sh.note === line && !sh.links.length, `${width} px: ${key} says in one line why it is never sold back, and offers no link`, JSON.stringify(sh));
@@ -860,12 +873,12 @@ if (B && built) {
       await p.waitForTimeout(150);
     }
     /* Selling a placed thing takes it out of its place, pays half, and a second purchase loses coins. */
-    await p.locator('[data-thing="desk-mug"]').click();
+    await again(); await p.locator('[data-thing="desk-mug"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     await p.locator("#item-sheet [data-act='place']").click();
     await p.waitForTimeout(250);
     const before = await ledger();
-    await p.locator('[data-thing="desk-mug"]').click();
+    await again(); await p.locator('[data-thing="desk-mug"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     await p.locator("#item-sheet [data-act='sell']").click();
     await p.waitForTimeout(150);
@@ -1238,7 +1251,7 @@ if (B && built) {
     await p.waitForTimeout(150);
     const fp = await p.evaluate(() => { const d = document.getElementById("quarters-art"); return { panel: !d.querySelector("[data-q-frames]").hidden, main: !d.querySelector("[data-q-main]").hidden, focus: document.activeElement && document.activeElement.matches(".qframes__title") }; });
     chk(fp.panel && !fp.main && fp.focus, "Frame opens the frames in the sheet, the focus on its title", JSON.stringify(fp));
-    chk(a0.lead === "" && JSON.stringify(a0.radios) === JSON.stringify(["frame-wood:true", "frame-oak:false"]) && JSON.stringify(a0.locked) === JSON.stringify(sold.filter((f) => f.id !== "frame-oak").map((f) => `${f.id}:${Q.priceOfKey(`q:${f.id}`)}`)) && a0.shop === "/you/depot/#depot-sec-q-art",
+    chk(a0.lead === "" && JSON.stringify(a0.radios) === JSON.stringify(["frame-wood:true", "frame-oak:false"]) && JSON.stringify(a0.locked) === JSON.stringify(sold.filter((f) => f.id !== "frame-oak").map((f) => `${f.id}:${Q.priceOfKey(`q:${f.id}`)}`)) && a0.shop === "/town/depot/#depot-sec-q-art",
       "the Art sheet opens from its row; its frames: those you own as choices, the plain wood one chosen, the rest with their prices, and the Depot's frames a link away", JSON.stringify(a0));
     await p.locator('#quarters-art label.qcard:has(input[value="frame-oak"])').click();
     await p.waitForTimeout(150);

@@ -536,8 +536,11 @@ async function fromFragment(hash) {
   if (here === "depot") {
     const stand = (x) => spots.find((s) => s.action && s.action.stand === x) || null;
     if (DEPOT_PARTS[id]) { spot = stand(DEPOT_PARTS[id]); open = false; }
-    else if (/^(item|depot-sec)-/.test(id)) { const got = (await import("../panels/depot-stock.js")).fromAddress(id); if (got) { spot = stand(got.stand); item = got.item || null; } }
-    else spot = byId(id);
+    else if (/^(item|depot-sec)-/.test(id)) {
+      /* a partner's keyboard is known only once the service has said so */
+      if (/^item-/.test(id) && !itemById(id.slice(5))) await (await import("../keyboards/draw.js")).knowPartnerKeyboards();
+      const got = (await import("../panels/depot-stock.js")).fromAddress(id); if (got) { spot = stand(got.stand); item = got.item || null; }
+    } else spot = byId(id);
   } else if (here === "cache") {
     const P = (part) => spots.find((s) => s.action && s.action.panel === "cache" && s.action.part === part) || null;
     if (id === "you") spot = P("you");
