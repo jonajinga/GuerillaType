@@ -1,8 +1,8 @@
 # The Coach
 
-Written December 11, 2026, at the owner's request of that day: a Coach "that helps coach all types of users and can smartly use their stats information and the modes they use etc. to help users improve their typing", which may use a model "as we do with the ask the guide feature we have". Nothing here is built. The design board comes first; the releases in section 9 follow its approval.
+Written December 11, 2026, at the owner's request of that day: a Coach "that helps coach all types of users and can smartly use their stats information and the modes they use etc. to help users improve their typing", which may use a model "as we do with the ask the guide feature we have". The owner approved the design board the same day, with one change; the decisions are in section 10. The releases in section 9 are built in order.
 
-The site already holds most of what a coach needs. It measures a great deal and says little: the advice is scattered over the results card, Stats, Missions and the lessons, and no place puts it together, chooses what matters most this week, and checks afterward whether it helped. The Coach is that place. It adds one page, one line on the results card and, with accounts, one conversation. It adds no new measuring in its first release.
+The site already holds most of what a coach needs. It measures a great deal and says little: the advice is scattered over the results card, Stats, Missions and the lessons, and no place puts it together, chooses what matters most this week, and checks afterward whether it helped. The Coach is that place. It adds one page, one section on the results card and, with accounts, one conversation. It adds no new measuring in its first release.
 
 ## The rules this plan keeps
 
@@ -173,15 +173,17 @@ A finding never guesses at a cause the data cannot show. "Your hands are ahead o
 
 Every button is a link to the practice page that today's code already parses (`practice-boot.js`, 982 to 1097): a drill by id, a test by mode and length, a lesson, a review, the mix-ups drill, slow words, the next stamina step. The first release needs no new kind of test. An aim for a run ("96% or better") rides on the link as `coach=<step id>`, which the practice page shows as one line above the text and reads again for the results card.
 
-### The line on the results card
+### Coaching on the results card
 
-At most one line, `#tt-coach-note`, among the card's notes, and only when it has something computed from that run:
+The owner, December 11, 2026: "I want 'Coaching' as its own section in the results card and make sure it is nicely formatted not a wall of text." So the card gains a section, Coaching, among the sections of More about this run (`RESULT_SECTIONS`, `util/results-card-view.js`), first in the list and open when the list is opened. It replaces the single line first drawn.
 
-1. The run was a step of today's plan: "Coach: that was step 2 of 3 for today."
-2. The run met or missed the step's aim: "Coach: 97% on that run. The aim was 96%."
-3. The run shows a finding strongly: "Coach: mistakes took 9 wpm off that run."
-
-Otherwise there is no line. It never shows on a failed or short run, on a lesson's card (the lesson's own advice is there), or beside a new personal best. The word Coach is a link to the page.
+- Two or three items, never more. Each is a short name, one figure, and one press: "Mistakes", "4 wpm lost", "Test at 96%".
+- The sentence behind a figure is its tooltip ("You typed at 78 wpm and scored 74."), which a screen reader hears as the figure's description. The section holds no sentence of its own.
+- A count is written as "1/7", as the card's rules of December 9 ask. No fact that the card already shows is said again: accuracy and speed stand above, so Coaching gives what they cost, not the numbers themselves.
+- Every label sits on one line at 390 px and is never cut; a name too long for its line wraps.
+- An item is a finding from that run, or the run's place in today's plan ("This week's plan", "2/3 today", "Open Coach"). With no finding from the run and no plan step, the section is not drawn.
+- It does not show on a failed or short run, or on a lesson's card, where the lesson's own advice stands.
+- The section can be hidden like any other in Settings, After a run, Results card, and the switch "Coaching on the results card" (Settings, After a run) turns it off.
 
 ## 5. The conversation
 
@@ -271,8 +273,8 @@ The live help plan's fourth stage, "Questions about your stats", is this convers
 - **The page, `/coach/`.** Title "Coach", with the information button that holds the page's one explanation. Then "Working on" (the pop-up button), the findings (three rows and "More findings"), the week (the filled button and up to three rows), last week's result in one line when there is one, and, with accounts, "Ask the coach". No tiles, no chart: Stats has those, and each finding links to its report there.
 - **The menus.** One row, Coach, in Learn's Training group, first, with the `clipboard-list` icon (`src/_data/navigation.js`). Training holds three links today and a group may hold six. Reason: Learn is where a person goes to get better, and the Coach's buttons lead to Learn's own pages. It is two presses from the bar. You's Progress group is full, and the Coach is advice, not a record. The search index takes the row from the same data (plans/search.md).
 - **Stats.** The summary's "Work on next" row opens the Coach in place of the list of slowest keys, which stays one press further in its report. No control is added. The trend's sentence stays as it is.
-- **The results card.** The one line of section 4.
-- **Settings.** After a run: "Coach's line" (a switch, on). Profile and data, Privacy, with accounts: "Ask the coach" (a switch, on). Each has one home.
+- **The results card.** The Coaching section of section 4.
+- **Settings.** After a run: "Coaching on the results card" (a switch, on). Profile and data, Privacy, with accounts: "Ask the coach" (a switch, on). Each has one home.
 - **Not added:** no button in the header, no tab in the bar, no badge, no notice, no card on the home page, no row in your picture's menu.
 
 ### The guide
@@ -290,7 +292,7 @@ Raises to ask for, each to be measured when built and reported with its numbers 
 | `/menu/learn/`, Learn's panel | the Coach row | one word and one control |
 | Settings, After a run | the switch | two words and one control |
 | Settings, Profile and data, with accounts | the switch | three words and one control |
-| The results card | none: the gate's ten-word run by a new visitor shows no line | 0 |
+| The results card's Details | none expected: the gate's ten-word run by a new visitor has no finding, so no section is drawn | 0 |
 | Stats | none: the row changes its address only | 0 |
 | The guide | the closed section, offset by a cut of the same length | 0 |
 
@@ -300,7 +302,7 @@ Raises to ask for, each to be measured when built and reported with its numbers 
 2. **Floors.** No finding from too few runs or presses, and none from a difference inside the person's ordinary spread. Rates are shrunk toward the person's own average, as `engine/weak-keys.js` already does.
 3. **Like with like.** One layout, one kind of input, and runs that count (not flagged, not failed).
 4. **Sample histories.** `scripts/lib/coach/histories/` holds made-up profiles, one or more for each kind and each finding, and for each a file of what the Coach must say and must not say: the new visitor with 3 runs (no claims), the learner at lesson 37, the improver whose mistakes cost 7 wpm, the fast typist at 96 wpm with a flat line, the person back after 34 days, the person 12 days into another layout, the phone typist, the person who types 15 seconds at a time, and near misses for each floor (nine runs, a difference one run wide). The histories are generated from a seed by a small script, so they hold no real person's typing.
-5. **The gate, `npm run coach`** (`scripts/check-coach.mjs`). In node: every history gives exactly its expected kind, findings and plan; every figure in every sentence equals the figure recomputed from the profile by Stats' own functions (`stats/key-numbers.js`, the progress snapshot, the measured trend), so the Coach and Stats cannot disagree; every sentence passes the voice rules; every practice link is one the practice page parses. In the browser, in both builds: the page for three seeded profiles at 390 and 1440 px, the one-press links start the right test, the line on the results card shows and hides by its rules, the switches, nothing cut, every target 44 px, and no request leaves the page in the build without accounts.
+5. **The gate, `npm run coach`** (`scripts/check-coach.mjs`). In node: every history gives exactly its expected kind, findings and plan; every figure in every sentence equals the figure recomputed from the profile by Stats' own functions (`stats/key-numbers.js`, the progress snapshot, the measured trend), so the Coach and Stats cannot disagree; every sentence passes the voice rules; every practice link is one the practice page parses. In the browser, in both builds: the page for three seeded profiles at 390 and 1440 px, the one-press links start the right test, the Coaching section shows and hides by its rules, each label on one line at 390 px, the switches, nothing cut, every target 44 px, and no request leaves the page in the build without accounts.
 6. **No raw text reaches the model.** The gate seeds a profile whose missed words, slow words, your texts, book titles, profile name and keystroke logs all hold marked words that appear nowhere else, asks a question, and reads the request the page sends: none of the marked words is in it, every string in the summary is one character, two characters or an id on the fixed list, and it is under 2 KB. A test in `workers/api/test/coach.test.ts` does the same at the service: a field not on the list never reaches the model's message, nothing about the question is stored or logged, and the limits hold.
 7. **The model's answers are checked.** The page rejects an answer that states a number the summary did not hold. A fixed set of questions with recorded summaries (`scripts/lib/coach/questions.json`) is run against the real model before a release that changes the instructions, by hand, and the answers are read for truth and voice; the result is noted in the handoff.
 8. **Advice is checked against what follows.** Each step of a plan names its measure and stores the measure's value at the start: accuracy on the drilled keys, accuracy over the week's tests, usual speed, the late half's rate of mistakes. At the week's end the Coach computes the same measure from the week's runs and says one of three things: followed and better ("b went from 88% to 93%"), followed and no better, or not followed (said without blame: "Last week's plan is still good"). After two followed weeks with no gain on a measure, the rule gives its second prescription and says so: "Two weeks of drills did not move b and y. This week they come inside real words." The log of the last 12 weeks stays in the profile. The sample histories include later runs, so the gate tests each of these turns.
@@ -312,7 +314,7 @@ Whether to learn across people which advice helps (a count for each rule: follow
 
 - `src/_data/navigation.js`: the Coach row (C1). `check-menu-coverage`, `check-menu-subtext`, `check-bottom-bar` and calm's section F read it.
 - `src/assets/js/profiles.js`: `coach` in a new profile, and its preferences. `sync/merge.js`: `coach` merges whole by the newer week (C2).
-- `practice-boot.js`: the `coach=` link (C1), the note on the card (C2). `typing-perf` runs for both.
+- `practice-boot.js` and `util/results-card-view.js`: the `coach=` link and the Coaching section (C1), its plan item (C2). `typing-perf` runs for both.
 - `src/stats.njk`: the row's address (C2).
 - Settings: `after-a-run.njk`, `privacy.njk`, `util/settings-meta.js`, `util/settings-copy.js`, `pages/settings-boot.js` (C2, C3). `settings-parity`, `settings-copy`, `settings-page` and `anchors` read them.
 - `src/privacy.md` (C1 one sentence, C3 the part). `privacy-switches` reads it.
@@ -323,14 +325,36 @@ Whether to learn across people which advice helps (a count for each rule: follow
 
 Each is built from origin/main on its own branch, with its What's new entry (numbers given at ship), its CHANGELOG lines, and its gates in both builds.
 
-1. **C1. The Coach reads your stats.** The engine (summary, kinds, findings, words), the page with findings and one-press practice, the Coach row in Learn, the information window, the guide's closed section, the sample histories and `npm run coach`. Both builds. Gates: `coach`, `calm`, `voice`, `public-clean`, `menu-coverage`, `menu-subtext`, `screen-reader`, `no-cut`, `targets`, `anchors`, `typing-perf` (the link's line), `changelog`.
-2. **C2. A plan for the week.** "Working on", the plan, progress read from runs, last week's result and the second prescription, the line on the results card, Stats' row, and the switch in After a run. Both builds. Gates: `coach`, `calm`, `voice`, `settings-parity`, `settings-copy`, `settings-page`, `privacy-switches`, `sync-e2e` (the plan on a second device), `typing-perf`, `stats-numbers`, `changelog`.
+1. **C1. The Coach reads your stats.** The engine (summary, kinds, findings, words), the page with findings and one-press practice, the Coaching section on the results card with its switch, the Coach row in Learn, the information window, the guide's closed section, the sample histories and `npm run coach`. Both builds. Gates: `coach`, `calm`, `voice`, `public-clean`, `menu-coverage`, `menu-subtext`, `screen-reader`, `no-cut`, `targets`, `anchors`, `typing-perf` (the link's line), `changelog`.
+2. **C2. A plan for the week.** "Working on", the plan, progress read from runs, last week's result and the second prescription, the Coaching section's plan item, Stats' row, and the switch in After a run. Both builds. Gates: `coach`, `calm`, `voice`, `settings-parity`, `settings-copy`, `settings-page`, `privacy-switches`, `sync-e2e` (the plan on a second device), `typing-perf`, `stats-numbers`, `changelog`.
 3. **C3. Ask the coach.** The route, the limits, the field and the conversation, "What is sent", the switch, the privacy part, the guide's hand-over. The build with accounts only; the entry is `accounts: true`, and the build without accounts is checked to hold no word of it. Gates: `coach` (the marked-words half), the service's tests, `guide`, `help-button`, `calm`, `voice`, `privacy-switches`, `public-clean`, `no-email`, `screen-reader`, `changelog`.
 4. **C4. The week in your field report, and tests by quarter.** One line of the week's result in the weekly field report (accounts), and, if open question 9 is answered yes, the speed of each quarter of a run saved with it, so `late-mistakes` and a new `fades` finding can speak of speed as well as mistakes.
 
 C1 is useful alone. C2 and C3 do not depend on each other and may ship in either order.
 
-## 10. Open questions
+## 10. Decisions (December 11, 2026)
+
+The owner's, on the board:
+
+1. **Coaching is a section of its own on the results card**, well set out and not a wall of text (section 4).
+2. **Ask the coach starts on for everyone and needs no account.** The first press shows what is sent.
+3. **The speed of each quarter of a run is saved** with the run, in C4.
+
+Settled for the owner by the coordinating session, each as recommended:
+
+4. The row sits in Learn's Training group.
+5. The name is Coach; the field is "Ask the coach".
+6. The limits are 20 questions a day signed in, 8 signed out, and 1,000 answers a day in all.
+7. The model is the guide's, through the same setting, with answers of up to five sentences.
+8. The live help plan's fourth stage, "Questions about your stats", is folded into the Coach. The guide hands such questions over and never receives stats.
+9. No learning across people which advice helps, for now.
+10. Plans are kept apart from missions and coins.
+11. The Coach never shows on a public page or a progress link.
+
+Still open: nothing. The reasons for each choice follow, as they were put to the owner.
+
+## 11. The questions as they were put
+
 
 Each with the choice recommended and the reason.
 
