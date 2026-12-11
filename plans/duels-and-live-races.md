@@ -133,6 +133,8 @@ Before D1, one small step with no release: the owner's desk gains four counts fr
 - Files: a new `engine/word-numbers.js` shared with the Worker, `open-duels.ts` and `duels.ts` (a `words` field in place of a seed; the text is stored as numbers), `social/duel-sheet.js`.
 - Gates: `open-duels`, a Worker test for a word outside the list, a wrong count and a forged log, `typing-perf`.
 
+**Shelved, December 11, 2026.** D5 was built (branch `task/duels-d5`, never merged) and then set aside, for two reasons its first gate run and its review brought out. The frozen ranked list holds only 500 of the practice list's 1,000 words, so the numbers had to index a copy of the current list. And when the browser chooses the numbers, a person can compose a text of their own from those thousand words, type it, and send it as a duel, which the rule that no free text travels does not allow; the recommendation in question 6 missed this. The duels that are live cannot do it, since the service picks every text from a seed. The way back is to draw a plain test from a seed the service can rebuild, so the run just typed needs no numbers at all. That changes how every plain test is drawn and is to be weighed after D10. Until then Duel keeps its one extra run.
+
 #### D6. Duels, one page
 
 - `/d/` is titled **Duels** and holds, in this order: **Waiting for you** (duels to type, rematches asked), **Your duels** (open ones, each with its speed, how many took it and Copy link), **Your record**, and **Open duels** (today's list, with its one line of controls).

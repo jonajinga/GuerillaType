@@ -30,6 +30,7 @@ import * as codenameFlag from "./social/codename-flag.js";
 import * as inbox from "./social/inbox.js";
 import * as friendAsks from "./social/friend-asks.js";
 import * as duels from "./social/duels.js";
+import * as duelRecord from "./social/duel-record.js";
 import * as suggest from "./social/suggest.js";
 import * as feed from "./social/feed.js";
 import * as groups from "./social/groups.js";
@@ -294,6 +295,13 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
   if (m === "GET" && pathname === "/duels/listing") return openDuels.getListing(request, env, ctx);
   if (m === "PUT" && pathname === "/duels/listing") return openDuels.setListing(request, env, ctx);
+  // The duel record, what waits for you, and Keep my duel record (release 410, D6): above /duels/:id.
+  if (m === "GET" && pathname === "/duels/record") return duelRecord.list(request, env, ctx);
+  const recordWith = match(pathname, "/duels/record/:handle");
+  if (recordWith && m === "GET") return duelRecord.withPerson(request, env, ctx, recordWith.handle!);
+  if (m === "GET" && pathname === "/duels/waiting") return duelRecord.waiting(request, env, ctx);
+  if (m === "GET" && pathname === "/duels/recording") return duelRecord.getRecording(request, env, ctx);
+  if (m === "PUT" && pathname === "/duels/recording") return duelRecord.setRecording(request, env, ctx);
   // Rematches from people I dueled (D2), and a rematch on an open duel.
   if (m === "GET" && pathname === "/duels/rematches") return openDuels.getRematches(request, env, ctx);
   if (m === "PUT" && pathname === "/duels/rematches") return openDuels.setRematches(request, env, ctx);

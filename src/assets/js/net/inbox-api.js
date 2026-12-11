@@ -120,6 +120,19 @@ export const setOpenListing = (on) => apiFetch("/duels/listing", { method: "PUT"
    (D2), on from the start. Off, only friends can ask for a rematch. */
 export const getRematchAny = () => apiFetch("/duels/rematches", { quiet: true });
 export const setRematchAny = (on) => apiFetch("/duels/rematches", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* GET /duels/record -> { rows: [{ handle, pic, mine, theirs, ties, lastAt }] }
+   (release 410, D6): your count against each person you dueled, most
+   recent first. GET /duels/record/:handle -> { handle, mine, theirs, ties,
+   results: [{ mine, theirs, kind, at }] }, the last ten; 404 when there
+   is none. GET /duels/waiting -> { duels: [{ id, with, pic, words, round,
+   best, rematch, handicap, endsAt }] }: friends' duels you have not typed.
+   GET and PUT /duels/recording -> { on }: Keep my duel record, on from the
+   start; off, the record is deleted. */
+export const getDuelRecord = () => apiFetch("/duels/record", { quiet: true });
+export const getDuelRecordWith = (handle) => apiFetch(`/duels/record/${enc(handle)}`, { quiet: true });
+export const getDuelsWaiting = () => apiFetch("/duels/waiting", { quiet: true });
+export const getDuelRecording = () => apiFetch("/duels/recording", { quiet: true });
+export const setDuelRecording = (on) => apiFetch("/duels/recording", { method: "PUT", body: JSON.stringify({ on: !!on }) });
 /* POST /duels/open/:code/rematch { with } -> { id, board, seed, endsAt }
    (D2): a plain duel between the maker and a taker of an open duel, on
    a fresh text, friends or not. */

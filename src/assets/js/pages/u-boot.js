@@ -850,6 +850,36 @@ async function boot() {
   show("u-card");
 }
 
+/* Your duels with this person (release 410, D6): one row, "3 to 1", only
+   when you are signed in and have a record with them (GET /duels/record/
+   :handle answers). It is made here and never sits in the page, so nobody
+   else's copy of it holds anything about it. A press opens the last ten. */
+async function paintDuelRecord(handle) {
+  try {
+    const sheet = await import("../social/duel-record-sheet.js");
+    const r = await sheet.recordWith(handle);
+    if (!r || document.getElementById("u-duels")) return;
+    const anchor = document.querySelector(".u-figs");
+    if (!anchor) return;
+    const box = document.createElement("div");
+    box.className = "glist u-figs";
+    box.id = "u-duels";
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "glist__row";
+    row.setAttribute("aria-haspopup", "dialog");
+    row.innerHTML = '<span class="glist__label"></span><span class="glist__value"></span>';
+    row.firstChild.textContent = `Your duels with ${handle}`;
+    row.lastChild.textContent = sheet.scoreText(r.mine, r.theirs);
+    row.addEventListener("click", () => sheet.openRecordSheet(r, { opener: row }));
+    const rows = document.createElement("div");
+    rows.className = "glist__rows";
+    rows.append(row);
+    box.append(rows);
+    anchor.after(box);
+  } catch { /* no record to show */ }
+}
+
 /* Share, Add friend, and Block.
 
    Share is for anybody: the page is public, and what is shared is its
@@ -874,6 +904,7 @@ function paintPeople(handle, pic) {
     share.dataset.shareText = `${handle} on GuerillaType.`;
   }
   if (!me || me === handle) return;
+  paintDuelRecord(handle);
   const note = $("u-follow-note");
   mountAddFriend($("u-follow"), handle, note);
   const more = $("u-more");

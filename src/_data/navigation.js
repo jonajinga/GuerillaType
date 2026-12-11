@@ -276,7 +276,7 @@ const sections = [
     lead: "Compete with others",
     page: {
       href: "/menu/compete/",
-      description: "Open duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
+      description: "Duels, the leaderboards, ranked runs, the rating, the weekly leagues, the weekly hour, and your rival.",
     },
     groups: [
       /* An open duel (release 97), whose page makes one when it is
@@ -284,9 +284,11 @@ const sections = [
       {
         id: "duels",
         label: "Duels",
-        line: "Make a duel anyone can take",
+        line: "Your duels, your record, and duels anyone can take",
         items: [
-          { label: "Open duels", href: "/d/", panel: "Run and race", at: 2, big: 4, keywords: "open duel duels challenge link anyone race the same text faster seven days qr code" },
+          /* Duels (release 410, D6): what waits for you, your duels, your
+             record and the open duels. It was Open duels. */
+          { label: "Duels", href: "/d/", panel: "Run and race", at: 2, big: 4, keywords: "open duels open duel duels challenge link anyone race the same text faster seven days qr code record rival waiting new duel" },
         ],
       },
       {
@@ -712,10 +714,14 @@ const sections = [
       ...(ACCOUNTS ? [{
         id: "people",
         label: "People",
-        line: "Friends, Discover, books together, and your public page",
+        line: "Friends, duels, Discover, books together, and your public page",
         items: [
           { label: "Friends", href: "/you/friends/", signedIn: true, panel: "People", at: 1, icon: "users", keywords: "friends feed share follow following followers people block blocked codename handle rank" },
           /* Discover (release 203): people to add, each with a reason. */
+          /* Duels (release 410), on You's menu too, by the owner's word of
+             December 11, 2026: "I think duels should get a place in the
+             You menu". The page is Compete's and goes back there. */
+          { label: "Duels", href: "/d/", signedIn: true, keywords: "duels duel waiting for you your duels your record rival open duels new duel" },
           { label: "Discover", href: "/you/friends/discover/", signedIn: true, keywords: "discover people suggestions find friends add friend suggested near your speed met in duels races camps reading the same book" },
           /* Books together (release 39, F10). */
           { label: "Books together", href: "/you/books/", signedIn: true, keywords: "books together type a book with a friend chapters reading together" },

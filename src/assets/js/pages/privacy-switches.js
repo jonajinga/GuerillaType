@@ -1,9 +1,9 @@
 /* Settings, Privacy, What shows you to other people (release 203):
    Show me in Discover and List my open duels, and Show my season honors
-   (release 270), and Rematches from people I dueled (release 403). Each
+   (release 270), and Rematches from people I dueled (release 403), and Keep my duel record (release 410). Each
    is on from the start and kept by the account service (GET and PUT
    /friends/discover/pref, GET and PUT /duels/listing, GET and PUT
-   /duels/rematches), so a switch here and the same switch on
+   /duels/rematches, GET and PUT /duels/recording), so a switch here and the same switch on
    Discover are one. With accounts only, signed in only; each is put back
    if its save fails. */
 
@@ -14,6 +14,8 @@ const SWITCHES = [
   { id: "privacy-open-listed", read: (m) => m.getOpenListing, write: (m) => m.setOpenListing, api: "../net/inbox-api.js" },
   /* Release 403: Rematches from people I dueled (GET and PUT /duels/rematches). */
   { id: "privacy-rematch-any", read: (m) => m.getRematchAny, write: (m) => m.setRematchAny, api: "../net/inbox-api.js" },
+  /* Release 410: Keep my duel record (GET and PUT /duels/recording). */
+  { id: "privacy-duel-record", read: (m) => m.getDuelRecording, write: (m) => m.setDuelRecording, api: "../net/inbox-api.js" },
   /* Release 270: Show my season honors, the switch on Your public page. */
   { id: "privacy-honors", read: (m) => m.getMyHonors, write: (m) => m.setHonorsPublic, api: "../net/lb-api.js" },
 ];

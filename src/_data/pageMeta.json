@@ -98,8 +98,8 @@
   "description": "Type your own texts by pasting a chapter or adding a Word, EPUB, PDF, Markdown, or plain-text file, and whole books work by chapter or in short parts."
  },
  "/d/": {
-  "title": "Open duel",
-  "description": "Type the same text as the duel's maker and see who was faster, then share the link or make a duel of your own.",
+  "title": "Duels",
+  "description": "Your duels, your record, and the open duels anyone can take: type the same text as its maker and see who was faster.",
   "accounts": true
  },
  "/dialogue/": {
@@ -296,7 +296,7 @@
  },
  "/menu/compete/": {
   "title": "Compete menu",
-  "description": "Open duels, leaderboards, ranked runs, your rating, weekly leagues, the weekly hour, and your rival.",
+  "description": "Duels, leaderboards, ranked runs, your rating, weekly leagues, the weekly hour, and your rival.",
   "accounts": true
  },
  "/menu/learn/": {

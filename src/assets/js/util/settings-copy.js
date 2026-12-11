@@ -2246,6 +2246,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 410 (plans/duels-and-live-races.md, D6): kept by the
+           account service (GET and PUT /duels/recording). */
+        "privacy-duel-record": {
+          label: "Keep my duel record",
+          hint: "On, the site keeps your count against each person you duel, and the speeds of your last ten duels with them, for the two of you to see. Off, that is deleted at once and no more is kept.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

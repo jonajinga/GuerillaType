@@ -63,6 +63,14 @@
      L. The source of K: migration 0087, the route and the Worker's rules,
         the place list, the actions, the words.
 
+     M. Duels, one page (release 410; D6): the source, in Node, and a
+        browser at 390 and 320 px with the service answered here: /d/
+        alone is titled Duels; signed in it holds Waiting for you, Your
+        duels, Your record and Open duels in that order, each left out
+        while it is empty (the last never); the record's rows read "3 to
+        1" and open the last ten results; signed out it is the list and
+        Sign in; every button 44 px tall; nothing cut off or under 12 px.
+
    Usage: node scripts/check-open-duels.mjs (npm run open-duels)
           BASE_URL=http://127.0.0.1:8765 npm run open-duels */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
@@ -244,6 +252,44 @@ console.log("\n## L. A finish that leads on (the source; release 405, D4)");
   const priv = read("src/privacy.md");
   chk(/its keystrokes and their timing are kept with the duel for as long as the duel is, so that you can press Pass it on/.test(priv) && /Pass it on makes a duel of your own on the same text/.test(priv), "the privacy page says what is kept and what Pass it on shows");
   chk(existsSync(join(ROOT, "src/changelog/release-405.md")) && /New: Pass it on\./.test(read("src/changelog/release-405.md")), "What's new release 405 is there");
+}
+
+console.log("\n## M. Duels, one page (the source; release 410, D6)");
+{
+  const idx = read("workers/api/src/index.ts");
+  const at = (x) => idx.indexOf(x);
+  const mig = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0088_/.test(f));
+  const sql = mig ? read(`workers/api/migrations/${mig}`) : "";
+  chk(/CREATE TABLE IF NOT EXISTS duel_record[\s\S]*a_id[\s\S]*REFERENCES users\(id\) ON DELETE CASCADE[\s\S]*b_id[\s\S]*REFERENCES users\(id\) ON DELETE CASCADE[\s\S]*PRIMARY KEY \(a_id, b_id\)/.test(sql)
+    && /CREATE TABLE IF NOT EXISTS duel_results[\s\S]*INTEGER PRIMARY KEY AUTOINCREMENT[\s\S]*ON DELETE CASCADE/.test(sql) && !/\bALTER TABLE\b/i.test(sql), "migration 0088 makes duel_record and duel_results, each deleted with either account", mig);
+  chk(at('"/duels/record"') > 0 && at('"/duels/record/:handle"') > at('"/duels/record"') && at('"/duels/waiting"') > 0 && at('"/duels/recording"') > 0
+    && at('"/duels/record"') < at('match(pathname, "/duels/:id")') && at('"/duels/waiting"') < at('match(pathname, "/duels/:id")'), "the routes: /duels/record, /duels/record/:handle, /duels/waiting and /duels/recording, all above /duels/:id");
+  const dr = read("workers/api/src/social/duel-record.ts");
+  chk(/o\.a > o\.b/.test(dr) && /optedOut\(env, o\.a, "duel_record"\)/.test(dr) && /optedOut\(env, o\.b, "duel_record"\)/.test(dr) && /FROM blocks WHERE/.test(dr) && /ORDER BY id DESC LIMIT \$\{KEEP_RESULTS\}/.test(dr) && /KEEP_RESULTS = 10/.test(dr),
+    "a result orders the pair by id, is skipped for a block or the switch off, and keeps ten");
+  chk(/DELETE FROM duel_record WHERE a_id = \?1 OR b_id = \?1/.test(dr) && /DELETE FROM duel_results WHERE a_id = \?1 OR b_id = \?1/.test(dr) && /if \(!body\.on\) await forget\(env, user\.id\)/.test(dr), "turning Keep my duel record off deletes every row the person is in");
+  chk(/"duel_record"/.test(read("workers/api/src/social/defaults.ts")) && /MAX_ROWS = 50/.test(dr) && /LIMIT \$\{MAX_ROWS\}/.test(dr), "the switch is an opt_outs row, on until turned off, and the list holds 50 at most");
+  const ds = read("workers/api/src/social/duels.ts"), od = read("workers/api/src/social/open-duels.ts");
+  chk(/recordResult\(env, \{[\s\S]{0,260}kind: series \? "round" : "duel"/.test(ds) && /winnerOf\(ha\.shares\.mine, ha\.shares\.theirs\)/.test(ds) && /roundWinner\(after\.a_wpm, after\.b_wpm\)/.test(ds), "a friends' duel records when both have typed it, a handicap duel by its own verdict, a round on its own");
+  chk(/recordResult\(env, \{[\s\S]{0,300}kind: "open"/.test(od) && od.indexOf("recordResult(env") > od.indexOf("INSERT INTO open_duel_runs") && od.indexOf("recordResult(env") < od.indexOf("INSERT INTO open_duel_run_logs"), "an open duel records when a challenger's run is counted");
+  chk(/takers: x\.takers \?\? 0, passedOn: x\.passed \?\? 0/.test(od), "the list of open duels tells each of yours how many took it and how many passed it on");
+  const t = existsSync(join(ROOT, "workers/api/test/duel-record.test.ts")) ? read("workers/api/test/duel-record.test.ts") : "";
+  chk(t.includes('describe("the duel record"') && t.includes('describe("what waits for you"'), "the Worker tests are there (duel-record.test.ts)");
+  const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js"), api = read("src/assets/js/net/inbox-api.js");
+  chk(/"privacy-duel-record": \{\s+label: "Keep my duel record"/.test(sc) && /id: "privacy-duel-record", read: \(m\) => m\.getDuelRecording, write: \(m\) => m\.setDuelRecording/.test(sw) && /row\.toggle\("privacy-duel-record"/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Keep my duel record, wired to the service");
+  chk(/getDuelRecording = \(\) => apiFetch\("\/duels\/recording"/.test(api) && /setDuelRecording = \(on\) => apiFetch\("\/duels\/recording", \{ method: "PUT"/.test(api) && /getDuelsWaiting = \(\) => apiFetch\("\/duels\/waiting"/.test(api) && /getDuelRecord = \(\) => apiFetch\("\/duels\/record"/.test(api), "the site's calls");
+  const njk = read("src/d.njk");
+  const heads = [...njk.matchAll(/<h2 class="glist__title"[^>]*>([^<]+)<\/h2>/g)].map((m) => m[1]);
+  chk(/\btitle: "Duels",/.test(njk) && heads.slice(0, 3).join("|") === "Waiting for you|Your duels|Your record" && /id="od-open-h">Open duels<\/h2>/.test(njk) && njk.indexOf("od-record-h") < njk.indexOf("od-open-h") && /apple\.title\("Duels"/.test(njk) && />New duel<\/button>/.test(njk) && !/Make one|An open duel"/.test(njk), "/d/ is titled Duels, with the four parts in order and New duel", heads.join("|"));
+  const nav = read("src/_data/navigation.js");
+  chk(/label: "Duels", href: "\/d\/", panel: "Run and race"[^}]*open duels/.test(nav) && /line: "Your duels, your record, and duels anyone can take"/.test(nav) && /label: "Duels", href: "\/d\/", signedIn: true/.test(nav) && !/label: "Open duels"/.test(nav), "Compete's row reads Duels, with the old words as keywords, and You's menu has a Duels row among People");
+  const priv = read("src/privacy.md");
+  chk(/\*\*Your duel record\.\*\* It starts on: while Keep my duel record is on/.test(priv) && /no keystrokes and no text/.test(priv) && /Only the two of you see it/.test(priv) && /It outlives the duels themselves/.test(priv) && /every record you are in is deleted at once/.test(priv)
+    && priv.indexOf("**Your duel record.**") > priv.indexOf("**Rematches from people I dueled.**"), "the privacy page says what the record keeps, who sees it, how long, and how to turn it off");
+  chk(/The record of your duels with a person, three counts and the last ten results, is not deleted with the duels/.test(priv), "and the 30 days it says of duels stays true");
+  const u = read("src/assets/js/pages/u-boot.js");
+  chk(/async function paintDuelRecord\(handle\)/.test(u) && /Your duels with \$\{handle\}/.test(u) && /if \(!me \|\| me === handle\) return;\s+paintDuelRecord\(handle\)/.test(u) && !/Your duels with/.test(read("src/u.njk")), "a public page shows the viewer their own record in one row, made in script, never in the page");
+  chk(existsSync(join(ROOT, "src/changelog/release-410.md")) && /New: Duels is one page/.test(read("src/changelog/release-410.md")), "What's new release 410 is there");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
@@ -676,6 +722,129 @@ if (BASE && on) {
 
     chk(/location\.replace\(`\/practice\/\?open=/.test(read("src/assets/js/pages/open-duel-page.js")), "the redirect replaces the page, so Back does not bounce");
   }
+  /* ---- M. Duels, one page (release 410; D6), signed in, the service answered here ---- */
+  console.log("\n## M. A browser: Duels, one page");
+  {
+    const ME = "SwiftWren204", ONE = "CedarHeron219", TWO = "BrassKestrel482", LONG = "AmberHeronGlacier4821";
+    const ago = (h) => new Date(Date.now() - h * 36e5).toISOString();
+    const open = [{ code: "OPEN-2345", handle: TWO, pic: null, wpm: 101.5, words: 25, at: ago(2), endsAt: new Date(Date.now() + 6 * 864e5).toISOString() }];
+    const FULL = {
+      waiting: [
+        { id: "DuelAAAA1111", with: ONE, pic: null, words: 25, round: 2, best: 3, endsAt: new Date(Date.now() + 864e5).toISOString() },
+        { id: "DuelBBBB2222", with: LONG, pic: null, words: 25, rematch: true, endsAt: new Date(Date.now() + 864e5).toISOString() },
+      ],
+      mine: [
+        { code: "MINE-2345", words: 25, wpm: 87.3, made: true, endsAt: new Date(Date.now() + 5 * 864e5).toISOString(), listed: true, takers: 3, passedOn: 1 },
+        { code: "MINE-3456", words: 25, wpm: 92, made: true, endsAt: new Date(Date.now() + 5 * 864e5).toISOString(), listed: true, takers: 0, passedOn: 0 },
+        { code: "MINE-4567", words: 10, wpm: 80, made: true, endsAt: new Date(Date.now() + 5 * 864e5).toISOString(), listed: true, takers: 2, passedOn: 0 },
+        { code: "MINE-5678", words: 25, wpm: null, made: false, endsAt: new Date(Date.now() + 5 * 864e5).toISOString(), listed: true, takers: 0, passedOn: 0 },
+      ],
+      rows: [
+        { handle: ONE, pic: null, mine: 3, theirs: 1, ties: 1, lastAt: "2026-12-09T12:00:00.000Z" },
+        { handle: LONG, pic: null, mine: 0, theirs: 2, ties: 0, lastAt: "2026-12-08T12:00:00.000Z" },
+      ],
+    };
+    const RESULTS = { handle: ONE, mine: 3, theirs: 1, ties: 1, results: [
+      { mine: 87.3, theirs: 74.1, kind: "duel", at: "2026-12-09T12:00:00.000Z" },
+      { mine: 80, theirs: 91.5, kind: "open", at: "2026-12-05T12:00:00.000Z" },
+    ] };
+    const visit = async ({ signed = true, width = 390, data = FULL }) => {
+      const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+      const page = await ctx.newPage();
+      const out = { page, ctx, asked: [], errors: [] };
+      page.on("pageerror", (e) => out.errors.push(String(e)));
+      await page.route((u) => API && u.href.startsWith(API), async (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        out.asked.push(`${req.method()} ${u.pathname}`);
+        const send = (st, body) => route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+        if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+        if (signed && u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (req.method() === "GET" && u.pathname === "/duels/open") return send(200, { duels: open, mine: signed ? data.mine : [] });
+        if (signed && req.method() === "GET" && u.pathname === "/duels/waiting") return send(200, { duels: data.waiting });
+        if (signed && req.method() === "GET" && u.pathname === "/duels/record") return send(200, { rows: data.rows });
+        if (signed && req.method() === "GET" && u.pathname === `/duels/record/${ONE}`) return send(200, RESULTS);
+        /* Signed in, an unknown route is not found: a 401 would sign the page out. */
+        return signed ? send(404, { error: "not_found", message: "Not here." }) : send(401, { error: "unauthenticated", message: "Sign in." });
+      });
+      if (signed) await page.addInitScript((me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} }, ME);
+      await page.goto(`${BASE}/d/`, { waitUntil: "load" });
+      await page.waitForFunction(() => { const l = document.getElementById("od-list"); return !!l && !l.hasAttribute("aria-busy"); }, null, { timeout: 15000 }).catch(() => {});
+      await new Promise((r) => setTimeout(r, 400));
+      return out;
+    };
+    /* What the page shows: the title, each part's title and rows, the buttons, and anything cut off. */
+    const look = (page) => page.evaluate(() => {
+      const shown = (el) => !!el && !el.hidden && !el.closest("[hidden]") && el.getClientRects().length > 0;
+      const rows = (id) => [...document.querySelectorAll(`#${id} > li`)].map((li) => ({ text: [...li.querySelectorAll(".plist__name, .plist__sub, .od-speed")].map((e) => e.textContent.trim()).join(" | "), sub: (li.querySelector(".plist__sub") || {}).textContent || "",
+        btns: [...li.querySelectorAll(".btn")].map((b) => ({ t: b.textContent.trim(), href: b.getAttribute("href") || "", h: Math.round(b.getBoundingClientRect().height) })), value: (li.querySelector(".od-speed") || {}).textContent || "" }));
+      const parts = [...document.querySelectorAll("#od-list-view h2.glist__title")].filter(shown).map((h) => h.textContent.trim());
+      const btns = [...document.querySelectorAll("#od-list-view .btn, #od-list-view .seg__opt")].filter(shown).map((b) => ({ t: b.textContent.trim() || b.getAttribute("aria-label"), h: Math.round(b.getBoundingClientRect().height) }));
+      const view = document.getElementById("od-list-view");
+      const clipped = [...view.querySelectorAll("*")].filter((e) => shown(e) && e.scrollWidth > e.clientWidth + 1 && !["inline", "contents"].includes(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== "visible").map((e) => e.className);
+      const tiny = [...view.querySelectorAll("*")].filter((e) => shown(e) && e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.className);
+      const ell = [...view.querySelectorAll("*")].some((e) => shown(e) && getComputedStyle(e).textOverflow === "ellipsis");
+      const h1 = document.querySelector("#od-list-view h1");
+      return { title: h1 ? h1.textContent.trim() : "", docTitle: document.title, parts, waiting: rows("od-waiting"), mine: rows("od-mine"), record: rows("od-record"), btns, clipped, tiny, ell,
+        boxes: ["od-waiting-box", "od-mine-box", "od-record-box"].map((id) => !document.getElementById(id).hidden), wide: document.documentElement.scrollWidth - innerWidth,
+        signin: shown(document.getElementById("od-list-signin")), openRows: document.querySelectorAll("#od-list > li").length };
+    });
+
+    for (const width of [390, 320]) {
+      const v = await visit({ width });
+      const c = await look(v.page);
+      const w = `${width} px: `;
+      if (process.env.OD_SHOTS) await v.page.screenshot({ path: join(process.env.OD_SHOTS, `duels-${width}.png`), fullPage: true }).catch(() => {});
+      chk(c.title.startsWith("Duels") && /^Duels\b/.test(c.docTitle), `${w}/d/ is titled Duels`, JSON.stringify([c.title, c.docTitle]));
+      chk(c.parts.join("|") === "Waiting for you|Your duels|Your record|Open duels", `${w}the four parts, in order`, c.parts.join("|"));
+      chk(c.waiting.length === 2 && c.waiting[0].sub === "Round 2 of 3 · 25 words" && c.waiting[1].sub === "Rematch · 25 words", `${w}Waiting for you: a picture, a codename and the facts, joined as the site joins them`, JSON.stringify(c.waiting.map((r) => r.sub)));
+      chk(c.waiting[0].btns.length === 1 && c.waiting[0].btns[0].t === "Type" && c.waiting[0].btns[0].href === "/practice/?duel=DuelAAAA1111" && c.waiting[1].btns[0].href === "/practice/?duel=DuelBBBB2222", `${w}each has a Type button to its duel`, JSON.stringify(c.waiting.map((r) => r.btns)));
+      chk(c.mine.length === 4 && /^87\.30? wpm · 25 words/.test(c.mine[0].text) && c.mine[0].sub === "Taken 3 · passed on 1" && c.mine[1].sub === "Not taken yet" && c.mine[2].sub === "Taken 2", `${w}Your duels: the speed and length, then "Taken 3 · passed on 1", a part that is 0 left out, and "Not taken yet"`, JSON.stringify(c.mine.map((r) => [r.text, r.sub])));
+      chk(c.mine.slice(0, 3).every((r) => r.btns.length === 1 && r.btns[0].t === "Copy link") && c.mine[3].btns[0].t === "Type" && c.mine[3].btns[0].href === "/practice/?open=MINE-5678", `${w}Copy link on a duel typed, Type on one that is not`, JSON.stringify(c.mine.map((r) => r.btns)));
+      chk(c.record.length === 2 && c.record[0].value === "3 to 1" && c.record[1].value === "0 to 2" && /^CedarHeron219/.test(c.record[0].text), `${w}Your record: a row for each person, the count written "3 to 1", yours first`, JSON.stringify(c.record.map((r) => r.text)));
+      chk(c.openRows === 1, `${w}Open duels is the list as it was`, String(c.openRows));
+      chk(c.btns.length > 0 && c.btns.every((b) => b.h >= 44), `${w}every button is 44 px tall at least`, JSON.stringify(c.btns));
+      chk(!c.clipped.length && !c.tiny.length && !c.ell && c.wide <= 0, `${w}nothing is cut off, wide or under 12 px`, JSON.stringify([c.clipped, c.tiny, c.ell, c.wide]));
+      /* A press on a record's row opens the last ten, yours first. */
+      await v.page.click('#od-record > li:first-child .od-rec__hit');
+      await v.page.waitForSelector("#od-record-sheet[open]", { timeout: 10000 });
+      const sheet = await v.page.evaluate(() => {
+        const d = document.getElementById("od-record-sheet");
+        const lines = [...d.querySelectorAll("#od-record-sheet-list > li")].map((li) => [li.querySelector(".glist__label").textContent, li.querySelector(".glist__value").textContent]);
+        return { title: d.querySelector(".dialog__title").textContent.trim(), score: d.querySelector("#od-record-sheet-score").textContent, ties: d.querySelector("#od-record-sheet-ties").textContent, tiesShown: !d.querySelector("#od-record-sheet-ties-row").hidden, lines,
+          clipped: [...d.querySelectorAll("*")].filter((e) => e.scrollWidth > e.clientWidth + 1 && !["inline", "contents"].includes(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== "visible").map((e) => e.className),
+          tiny: [...d.querySelectorAll("*")].some((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12),
+          closeH: Math.round(d.querySelector(".dialog__close").getBoundingClientRect().height) };
+      });
+      chk(/CedarHeron219/.test(sheet.title) && sheet.score === "3 to 1" && sheet.tiesShown && sheet.ties === "1", `${w}the detail names the person and the count, and the ties`, JSON.stringify(sheet));
+      chk(sheet.lines.length === 2 && /^87\.30? wpm to 74\.10? wpm$/.test(sheet.lines[0][0]) && /^December \d{1,2}$/.test(sheet.lines[0][1]) && /^80(\.00)? wpm to 91\.50? wpm$/.test(sheet.lines[1][0]), `${w}each line has the two speeds, yours first, and the date`, JSON.stringify(sheet.lines));
+      chk(!sheet.clipped.length && !sheet.tiny && sheet.closeH >= 44, `${w}the detail is not cut off, and its Close is 44 px tall`, JSON.stringify([sheet.clipped, sheet.tiny, sheet.closeH]));
+      chk(!v.errors.length, `${w}no page errors`, v.errors.join(" | "));
+      await v.ctx.close();
+    }
+
+    /* Empty parts are left out; Open duels stays. */
+    {
+      const v = await visit({ data: { waiting: [], mine: [], rows: [] } });
+      const c = await look(v.page);
+      chk(c.parts.join("|") === "Open duels" && c.boxes.every((b) => !b), "with nothing waiting, no duels of yours and no record, only Open duels is there", JSON.stringify([c.parts, c.boxes]));
+      const some = await visit({ data: { waiting: [], mine: [FULL.mine[0]], rows: [] } });
+      const d = await look(some.page);
+      chk(d.parts.join("|") === "Your duels|Open duels", "a part with rows is there, and the others are not", d.parts.join("|"));
+      await v.ctx.close();
+      await some.ctx.close();
+    }
+
+    /* Signed out: today's list, and Sign in; nothing of the signed-in parts is asked. */
+    {
+      const v = await visit({ signed: false });
+      const c = await look(v.page);
+      chk(c.title.startsWith("Duels") && c.signin && c.parts.join("|") === "Open duels" && c.boxes.every((b) => !b) && c.openRows === 1, "signed out: titled Duels, the list, and Sign in", JSON.stringify([c.title, c.signin, c.parts]));
+      chk(!v.asked.some((a) => /\/duels\/(waiting|record)/.test(a)), "and the service is not asked for what waits or the record", v.asked.join(", "));
+      await v.ctx.close();
+    }
+  }
+
   await browser.close();
 } else if (BASE) {
   console.log("\n(accounts off: the browser checks F need a build with accounts on)");

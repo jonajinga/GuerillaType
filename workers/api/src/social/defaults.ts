@@ -18,14 +18,15 @@ import type { Env } from "../env.js";
    social/open-duels.ts), each a row only when turned off. Release 270
    adds Show my season honors (`honors`, lb/honors.ts), on the same rule,
    and release 403 Rematches from people I dueled (`duel_rematch_any`,
-   social/duels.ts).
+   social/duels.ts), and release 410 Keep my duel record (`duel_record`,
+   social/duel-record.ts).
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as
    written since everything started on, so its values are all theirs.
    A row from before holds every switch, the untouched ones at their
    old default; one at its old default of off is read as on. */
 
-export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any";
+export type OptOut = "public_page" | "rating" | "known" | "leagues" | "boards" | "camp_totals" | "discover" | "open_duels_listed" | "honors" | "duel_rematch_any" | "duel_record";
 export type PrefsTable = "inbox" | "feed";
 
 const CREATE = [

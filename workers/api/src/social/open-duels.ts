@@ -57,6 +57,7 @@ import { NO_STORE, limitClient, limitUser, readJsonObject, userIdByHandle } from
 import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js";
 import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
+import { recordResult } from "./duel-record.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
 import { DUEL_BOARD, askOpenRematch, isDuelBoard, sharedOpenDuel } from "./duels.js";
 import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
@@ -243,15 +244,19 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ).bind(nowIso(), viewer, near ? 1 : 0, mine - band, mine + band, show === "friends" ? 1 : 0)
     .all<{ code: string; board: string; wpm: number; at: string; endsAt: string; handle: string; pic: string | null }>();
   /* Your own, open: what the page's one line, Your open duel, says. */
-  let mineRows: { code: string; words: number; wpm: number | null; made: boolean; endsAt: string; listed: boolean }[] = [];
+  let mineRows: { code: string; words: number; wpm: number | null; made: boolean; endsAt: string; listed: boolean; takers: number; passedOn: number }[] = [];
   if (viewer) {
     const off = await optedOut(env, viewer, "open_duels_listed");
     const m = await env.DB.prepare(
       `SELECT d.code, d.board, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt,
-              EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code) AS unlisted
-         FROM open_duels d WHERE d.maker_id = ? AND d.ends_at > ? ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
-    ).bind(viewer, nowIso()).all<{ code: string; board: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number }>();
-    mineRows = (m.results ?? []).map((x) => ({ code: x.code, words: wordsOf(x.board), wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, listed: !x.unlisted && !off }));
+              EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code) AS unlisted,
+              (SELECT COUNT(*) FROM open_duel_runs r WHERE r.code = d.code
+                  AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = r.user_id) OR (b.user_id = r.user_id AND b.blocked_id = ?1))) AS takers,
+              (SELECT COUNT(*) FROM open_duels c WHERE c.parent = d.code
+                  AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?1 AND b.blocked_id = c.maker_id) OR (b.user_id = c.maker_id AND b.blocked_id = ?1))) AS passed
+         FROM open_duels d WHERE d.maker_id = ?1 AND d.ends_at > ?2 ORDER BY d.created_at DESC LIMIT ${MAX_OPEN}`,
+    ).bind(viewer, nowIso()).all<{ code: string; board: string; wpm: number | null; at: string | null; endsAt: string; unlisted: number; takers: number; passed: number }>();
+    mineRows = (m.results ?? []).map((x) => ({ code: x.code, words: wordsOf(x.board), wpm: x.wpm, made: !!x.at, endsAt: x.endsAt, listed: !x.unlisted && !off, takers: x.takers ?? 0, passedOn: x.passed ?? 0 }));
   }
   return json({
     duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: wordsOf(x.board), at: x.at, endsAt: x.endsAt })),
@@ -355,6 +360,17 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
     /* The run is kept whatever becomes of its notice. */
     try { await tellFirstTaker(env, d, user.id, user.handle, wpm, at); } catch (e) { console.error("[guerillatype-api] an open duel's first notice failed", e); }
+    /* The pair's record (release 410, duel-record.ts): the maker and this
+       counted challenger. A run not counted is never recorded. */
+    try {
+      if (d.maker_wpm != null) {
+        const gap = wpm - d.maker_wpm;
+        await recordResult(env, {
+          a: d.maker_id, b: user.id, aWpm: d.maker_wpm, bWpm: wpm,
+          winner: Math.abs(gap) < 0.5 ? "tie" : gap > 0 ? "b" : "a", kind: "open", at,
+        });
+      }
+    } catch (e) { console.error("[guerillatype-api] an open duel's record failed", e); }
     /* The log the replay accepted, so the run can be passed on (D4). */
     await env.DB.prepare(`INSERT INTO open_duel_run_logs (code, user_id, log) VALUES (?, ?, ?) ON CONFLICT DO NOTHING`).bind(d.code, user.id, body.log).run();
   }

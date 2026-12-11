@@ -1,7 +1,7 @@
 ---js
 {
   layout: "layouts/base.njk",
-  title: "An open duel",
+  title: "Duels",
   description: "Someone challenges you to type the same text, faster, on GuerillaType, a free typing tutor.",
   pageSlug: "open-duel",
   noindex: true,
@@ -17,11 +17,12 @@
 }
 ---
 {#- An open duel (release 97; plans/sharing-friends-duels.md, release
-    97). /d/ alone is the list of open duels anyone can take (release
-    203; the owner's answers of 28 November 2026): newest first, each
-    with its maker, how long ago and the speed to beat, one line of
-    controls (All, Near my speed, Friends, and Any test), and a way to
-    make one. /d/<code> shows one: to its maker, its link, QR code and
+    97). /d/ alone is Duels (release 410, D6): signed in, Waiting for
+    you, Your duels and Your record, each left out while it is empty,
+    then Open duels, the list anyone can take (release 203; the owner's
+    answers of 28 November 2026): newest first, each with its maker,
+    how long ago and the speed to beat, one line of controls (All, Near
+    my speed, Friends, and Any test), and a way to make one, New duel. /d/<code> shows one: to its maker, its link, QR code and
     everyone counted, and whether it is on the list; to anyone else, the link
     goes straight to the text (release 404), and this page shows a duel
     they have typed, an ended one, or an unknown code.
@@ -30,11 +31,29 @@
 <div class="you-page invite-page od-page" id="od-root">
   <p class="glist__footnote" id="od-loading">Loading&hellip;</p>
   <div id="od-list-view" hidden>
-    {% call apple.title("Open duels", { back: "Compete", backHref: "/menu/compete/", id: "od-list-title", tabindex: true, info: { label: "How open duels work", guide: "accounts-leaderboards-and-public-profiles", opens: "od-help" } }) %}
-    <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="Make an open duel" data-tip="Make an open duel" hidden>{% inlineSvg "plus" %}</button>
-    <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>Make one</button>
+    {% call apple.title("Duels", { back: "Compete", backHref: "/menu/compete/", id: "od-list-title", tabindex: true, info: { label: "How duels work", guide: "accounts-leaderboards-and-public-profiles", opens: "od-help" } }) %}
+    <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="New duel" data-tip="New duel" hidden>{% inlineSvg "plus" %}</button>
+    <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>New duel</button>
     {% endcall %}
-    <div id="od-mine"></div>
+    <div class="glist od-part" id="od-waiting-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-waiting-h">Waiting for you</h2>
+        <ul class="glist__rows plist" id="od-waiting" aria-labelledby="od-waiting-h"></ul>
+      </div>
+    </div>
+    <div class="glist od-part" id="od-mine-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-mine-h">Your duels</h2>
+        <ul class="glist__rows plist" id="od-mine" aria-labelledby="od-mine-h"></ul>
+      </div>
+    </div>
+    <div class="glist od-part" id="od-record-box" hidden>
+      <div class="glist__group">
+        <h2 class="glist__title" id="od-record-h">Your record</h2>
+        <ul class="glist__rows plist" id="od-record" aria-labelledby="od-record-h"></ul>
+      </div>
+    </div>
+    <h2 class="glist__title od-open-title" id="od-open-h">Open duels</h2>
     <div class="od-bar" id="od-bar" hidden>
       <div class="seg" role="group" aria-label="Show" id="od-seg" hidden>
         <button type="button" class="seg__opt" data-od-show="all" aria-pressed="true">All</button>
@@ -43,7 +62,7 @@
       </div>
       <span id="od-test-pop"></span>
     </div>
-    <ul class="glist__rows plist od-list" id="od-list" aria-label="Open duels" aria-busy="true"></ul>
+    <ul class="glist__rows plist od-list" id="od-list" aria-labelledby="od-open-h" aria-busy="true"></ul>
     <p class="glist__footnote" id="od-list-empty" hidden></p>
     <a class="btn od-signin-btn" id="od-list-signin" href="/you/account/" hidden>Sign in</a>
   </div>
@@ -87,10 +106,12 @@
   </div>
 </div>
 {% import "partials/you/macros.njk" as you %}
-{{ you.help("od-help", "How open duels work", [
-  ["Open duels", "A duel anyone can take. You type a text first, then its link works for 7 days, and anyone can type the same text and see who was faster."],
-  ["The list", "Open duels you can take, newest first, each with the speed to beat. Near my speed shows the ones within about a fifth of your recent average. Friends shows those made by your friends."],
-  ["Make one", "Makes a duel and takes you to type it. Once you have, it is on the list unless you turn off List my open duels in Settings, under Privacy, or take that duel off the list on its page. Its link and QR code work either way."],
+{{ you.help("od-help", "How duels work", [
+  ["Duels", "One page for your duels. Signed in, it shows the duels waiting for you, your own open duels, your record, and the open duels anyone can take. A part with nothing in it is left out."],
+  ["Waiting for you", "Duels a friend sent you, and rematches, that you have not typed yet. Type opens the text."],
+  ["Your duels", "Your open duels, each with its speed, how many people took it, and how many passed it on. Copy link copies its link. One you have not typed yet has Type instead."],
+  ["Your record", "Your count against each person you have dueled, yours first, so 3 to 1 means you won three and they won one. Press a row for the speeds of your last ten duels with them. Only the two of you see it. Keep my duel record, in Settings under Privacy, turns it off and deletes it."],
+  ["Open duels", "A duel anyone can take. You type a text first, then its link works for 7 days, and anyone can type the same text and see who was faster. The list shows the ones you can take, newest first, each with the speed to beat. Near me shows the ones within about a fifth of your recent average. Friends shows those made by your friends. New duel makes one and takes you to type it. Once you have, it is on the list unless you turn off List my open duels in Settings, under Privacy, or take that duel off the list on its page. Its link and QR code work either way."],
   ["Taking one", "Press a duel to take it, or open its link. It opens on the text, with its maker, their speed, and the length above it. Your first key starts the run. Signed in, your run is counted, and its maker sees your codename and speed, unless you turn Count my run off before you type. Signed out, your run stays on your device. When you have typed it, the card lists the two of you, the faster first. Pass it on makes your run your own duel on the same text, with a link to send, and Rematch asks its maker for another."]
 ]) }}
 <script type="module" src="/assets/js/pages/open-duel-page.js?v={{ cssVersion }}"></script>

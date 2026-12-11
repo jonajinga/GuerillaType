@@ -189,7 +189,7 @@ if (!ON) {
   const GAMES = (await import("../src/_data/games.js")).default;
   chk(!c.button && c.cbutton && c.order.join() === "practice,compete,library,learn" && c.pic && c.play.length === 0 && c.groups.length === 0 && c.lgroups.join() === "Lessons,Training,Drills,Challenges" && !c.you.includes("Missions"),
     "the header has four sections, Practice, Compete, Library and Learn, then your picture, and no Play (release 385)", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Missions", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]),
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Missions", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]),
     "Compete, second in the header: Run and race, Boards, This week and, last, Games (Missions, the first two games and All games), and Everything in Compete at the foot (releases 188 and 385; every other link is on its page or on Games)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
   /* A game's page, the Games page and Missions light Compete in the
      header, since no Play is there to light. */
