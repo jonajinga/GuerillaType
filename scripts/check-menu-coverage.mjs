@@ -1644,8 +1644,8 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   await walk(ROOT, "/");
   const text = (h) => h.replace(/<svg[\s\S]*?<\/svg>/g, "").replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
   const attr = (tag, name) => { const m = tag.match(new RegExp(`\\b${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`)); return m ? (m[1] ?? m[2] ?? m[3]) : null; };
-  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [];
-  let items = 0;
+  const wrongItem = [], strayCrumb = [], wrongLd = [], strayLd = [], wrongGuide = [];
+  let items = 0, guidePages = 0;
   for (const u of pages) {
     const html = await readFile(join(ROOT, u, "index.html"), "utf8");
     const navs = [...html.matchAll(/<nav\b([^>]*)>([\s\S]*?)<\/nav>/g)].filter((m) => /\bbreadcrumbs\b/.test(attr(m[1], "class") || "") || attr(m[1], "aria-label") === "Breadcrumb");
@@ -1670,6 +1670,23 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
       const e = list && list.itemListElement || [];
       if (!(e.length === 3 && e[0].name === "Home" && e[0].item === "https://guerillatype.com/" && e[1].name === parent.label && e[1].item === `https://guerillatype.com${parent.href}` && e[2].name && !e[2].item
         && web && web.breadcrumb && web.breadcrumb["@id"] === list["@id"])) wrongLd.push(`${u} ${JSON.stringify(e.map((x) => x.name))}`);
+    } else if (/^\/guide\/[^/]+\/$/.test(u)) {
+      /* The guide's own pages (plans/guide-wiki.md): an article, the topics,
+         and the A to Z give their own trail, Guide and then the topic (or
+         Topics), as links; the BreadcrumbList is Home, those links, and the
+         page. The topics page's trail is Guide alone. */
+      guidePages++;
+      const links = navs.length === 1 ? [...navs[0][2].matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((l) => ({ href: attr(l[1], "href"), label: text(l[2]) })) : [];
+      const want = u === "/guide/topics/" ? 1 : 2;
+      const e = list && list.itemListElement || [];
+      const ok = navs.length === 1 && attr(navs[0][1], "aria-label") === "Breadcrumb" && links.length === want
+        && links[0].href === "/guide/" && links[0].label === "Guide"
+        && (want === 1 || /^\/guide\/topics\//.test(links[1].href))
+        && e.length === links.length + 2 && e[0].name === "Home"
+        && links.every((l, k) => e[k + 1].name === l.label && e[k + 1].item === `https://guerillatype.com${l.href}`)
+        && e[e.length - 1].name && !e[e.length - 1].item
+        && web && web.breadcrumb && web.breadcrumb["@id"] === list["@id"];
+      if (!ok) wrongGuide.push(`${u} ${links.map((l) => `${l.href}="${l.label}"`).join(" ")}`);
     } else {
       if (navs.length) strayCrumb.push(u);
       if (list || (web && web.breadcrumb)) strayLd.push(u);
@@ -1680,6 +1697,7 @@ for (const w of WIDTHS.filter((x) => x.how === "panels")) {
   chk(strayCrumb.length === 0, "I. no other page has a breadcrumb", strayCrumb.slice(0, 8).join(" "));
   chk(wrongLd.length === 0, "I. every item page's BreadcrumbList is Home, its collection and the item", wrongLd.slice(0, 4).join(" | "));
   chk(strayLd.length === 0, "I. no other page carries a BreadcrumbList", strayLd.slice(0, 8).join(" "));
+  chk(guidePages >= 40 && wrongGuide.length === 0, "I. each page of the guide's own (an article, the topics, the A to Z) has a trail of links from Guide, and a BreadcrumbList that says the same", `${guidePages} pages; ${wrongGuide.slice(0, 4).join(" | ")}`);
 }
 
 /* ------------------------------------------------------------ K */

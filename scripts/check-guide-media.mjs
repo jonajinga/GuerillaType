@@ -111,9 +111,9 @@ for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
   if (px) for (const sel of m[1].split(",")) for (const c of sel.matchAll(/\.([\w-]+)/g)) sizes.set(c[1], Number(px[1]));
 }
 const toks = tokens(html);
-{
-  const imgs = toks.filter((t) => t.name === "img" && !t.close && (t.attrs.class || "").includes("gw-shot__img"));
-  chk(imgs.length >= 1, "the guide has pictures", `${imgs.length}`);
+/* What is wrong with a set of picture tags: an address that is not the lock's,
+   a stale hash, no size, no lazy loading, no words. */
+function pictureProblems(imgs) {
   const bad = [];
   for (const t of imgs) {
     const a = t.attrs, m = /^\/assets\/guide\/shots\/([^?]+)\?v=([0-9a-f]{8})$/.exec(a.src || "");
@@ -125,6 +125,13 @@ const toks = tokens(html);
     if (a.loading !== "lazy") bad.push(`${m[1]} is not lazy`);
     if (!String(a.alt || "").trim()) bad.push(`${m[1]} has no alt`);
   }
+  return bad;
+}
+const pictureTags = (tk) => tk.filter((t) => t.name === "img" && !t.close && (t.attrs.class || "").includes("gw-shot__img"));
+{
+  const imgs = pictureTags(toks);
+  chk(imgs.length >= 1, "the guide has pictures", `${imgs.length}`);
+  const bad = pictureProblems(imgs);
   chk(!bad.length, "every picture points at the lock, with its hash, size, lazy loading and words", few(bad));
   const pairs = new Set(imgs.map((t) => (/shots\/(.+)-(light|dark)(-on)?\.webp/.exec(t.attrs.src) || []).slice(1, 2).join("")));
   const both = [...pairs].filter((p) => imgs.some((t) => t.attrs.src.includes(`/${p}-light`)) && imgs.some((t) => t.attrs.src.includes(`/${p}-dark`)));
@@ -158,18 +165,18 @@ for (const [cls, what] of [["gw-chart", "chart"], ["gw-flow", "flow chart"]]) {
   chk(!small.length, `no text in a ${what} is under 12 px`, few([...new Set(small)]));
   chk(fs.every((f) => /<figcaption/.test(f.html) && /<svg\b[^>]*\bviewBox/.test(f.html)), `every ${what} has its drawing and its caption`);
 }
-{
-  const roots = toks.filter((t) => !t.close && t.name === "div" && "data-gw-tabs" in t.attrs);
-  chk(roots.length >= 1, "the guide has tabs", `${roots.length}`);
+/* What is wrong with the tabs of a page's tokens. */
+function tabProblems(tk) {
+  const roots = tk.filter((t) => !t.close && t.name === "div" && "data-gw-tabs" in t.attrs);
   const bad = [];
   roots.forEach((r, k) => {
-    let depth = 0, end = toks.length;
-    for (let j = toks.indexOf(r); j < toks.length; j++) {
-      if (toks[j].name !== "div") continue;
-      depth += toks[j].close ? -1 : 1;
+    let depth = 0, end = tk.length;
+    for (let j = tk.indexOf(r); j < tk.length; j++) {
+      if (tk[j].name !== "div") continue;
+      depth += tk[j].close ? -1 : 1;
       if (depth === 0) { end = j; break; }
     }
-    const inside = toks.slice(toks.indexOf(r), end);
+    const inside = tk.slice(tk.indexOf(r), end);
     const tabs = inside.filter((t) => !t.close && t.attrs.role === "tab");
     const panels = inside.filter((t) => !t.close && t.attrs.role === "tabpanel");
     const label = `the tabs "${inside.find((t) => t.attrs.role === "tablist")?.attrs["aria-label"] || k + 1}"`;
@@ -182,10 +189,66 @@ for (const [cls, what] of [["gw-chart", "chart"], ["gw-flow", "flow chart"]]) {
     }
     for (const p of panels) if ("hidden" in p.attrs) bad.push(`${label}: a panel is hidden in the HTML`);
   });
+  return { roots, bad };
+}
+const dupIds = (tk) => {
+  const ids = tk.filter((t) => !t.close && t.attrs.id).map((t) => t.attrs.id);
+  return [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
+};
+{
+  const { roots, bad } = tabProblems(toks);
+  chk(roots.length >= 1, "the guide has tabs", `${roots.length}`);
   chk(!bad.length, "every set of tabs has two to five tabs, matching ids, and no panel hidden in the HTML", few(bad));
-  const ids = toks.filter((t) => !t.close && t.attrs.id).map((t) => t.attrs.id);
-  const dup = [...new Set(ids.filter((x, i) => ids.indexOf(x) !== i))];
+  const dup = dupIds(toks);
   chk(!dup.length, "no id is on the guide twice", few(dup));
+}
+
+/* The guide's articles (plans/guide-wiki.md, W2): every part of the guide is
+   also a page of its own, so its pictures, tabs, charts and flow charts are
+   on the article pages too, in the same markup, with the same rules. */
+const articlePages = existsSync(join(SITE, "guide"))
+  ? readdirSync(join(SITE, "guide"), { withFileTypes: true })
+    .filter((e) => e.isDirectory() && !["topics", "a-z"].includes(e.name) && existsSync(join(SITE, "guide", e.name, "index.html")))
+    .map((e) => e.name)
+  : [];
+const articleHtml = new Map(articlePages.map((n) => [n, readFileSync(join(SITE, "guide", n, "index.html"), "utf8")]));
+console.log("\nB2. the guide's articles");
+{
+  chk(articlePages.length >= 40, "the articles are built", `${articlePages.length}`);
+  const bad = [], tabBad = [], dups = [];
+  const seen = new Set(), seenFigures = { "gw-chart": 0, "gw-flow": 0 };
+  let tabSets = 0, figs = 0, noAlt = 0;
+  for (const [n, h] of articleHtml) {
+    const tk = tokens(h);
+    const imgs = pictureTags(tk);
+    for (const t of imgs) seen.add(t.attrs.src);
+    bad.push(...pictureProblems(imgs).map((x) => `${n}: ${x}`));
+    const tp = tabProblems(tk);
+    tabSets += tp.roots.length;
+    tabBad.push(...tp.bad.map((x) => `${n}: ${x}`));
+    dups.push(...dupIds(tk).map((x) => `${n}: ${x}`));
+    tk.forEach((t, i) => {
+      if (t.close || t.name !== "figure") return;
+      for (const c of ["gw-chart", "gw-flow"]) if (hasClass(t, c)) {
+        seenFigures[c]++; figs++;
+        let depth = 0, j = i;
+        for (; j < tk.length; j++) { if (tk[j].name !== "figure") continue; depth += tk[j].close ? -1 : 1; if (depth === 0) break; }
+        const next = tk[j + 1];
+        if (!(next && next.name === "details" && hasClass(next, "gw-alt"))) noAlt++;
+      }
+    });
+  }
+  const onGuide = new Set(pictureTags(toks).map((t) => t.attrs.src));
+  const lost = [...onGuide].filter((x) => !seen.has(x));
+  chk(!lost.length, "every picture on /guide/ is on an article page", few(lost));
+  chk(!bad.length, "every picture on an article points at the lock, with its hash, size, lazy loading and words", few(bad));
+  const guideTabs = tabProblems(toks).roots.length;
+  chk(tabSets === guideTabs, "the articles hold as many sets of tabs as /guide/", `${tabSets} and ${guideTabs}`);
+  chk(!tabBad.length, "every set of tabs on an article is whole", few(tabBad));
+  chk(!dups.length, "no id is on an article twice", few(dups));
+  const guideFigs = figures("gw-chart").length + figures("gw-flow").length;
+  chk(figs === guideFigs, "the articles hold as many charts and flow charts as /guide/", `${figs} and ${guideFigs}`);
+  chk(noAlt === 0, "every chart and flow chart on an article is followed by the words that say the same", `${noAlt}`);
 }
 
 /* ------------------------------------------------------------ C, D */
@@ -272,6 +335,44 @@ if (!B) {
         chk((await chosen()).every((n) => n === "On a phone"), `${label}: choosing On a phone moves them back`);
       }
       chk(!errors.length, `${label} ${theme}: no page errors`, few(errors));
+      await ctx.close();
+    }
+  }
+  /* An article that has tabs: they come ready, an arrow key moves between
+     them, a picture for the theme in use is fetched and no page error. */
+  {
+    const withTabs = articlePages.filter((n) => /data-gw-tabs/.test(articleHtml.get(n)));
+    chk(withTabs.length >= 1, "an article has tabs", `${withTabs.length}`);
+    for (const [label, viewport, mobile] of sizesD) {
+      const ctx = await browser.newContext({ viewport, isMobile: mobile, hasTouch: mobile, colorScheme: "light", reducedMotion: "reduce", serviceWorkers: "block" });
+      await ctx.addInitScript(() => { try { localStorage.setItem("tt:theme", "light"); localStorage.setItem("gt:help", "off"); } catch (e) {} });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on("pageerror", (e) => errors.push(e.message));
+      const bad = [];
+      for (const n of withTabs) {
+        await page.goto(`${B}/guide/${n}/`, { waitUntil: "networkidle" });
+        const t = await page.evaluate(() => {
+          const root = document.querySelector("[data-gw-tabs]");
+          const tabs = [...root.querySelectorAll("[role=tab]")];
+          return { ready: root.hasAttribute("data-ready"), n: tabs.length, sel: tabs.findIndex((x) => x.getAttribute("aria-selected") === "true") };
+        });
+        if (!(t.ready && t.n >= 2 && t.sel >= 0)) { bad.push(`${n}: ${JSON.stringify(t)}`); continue; }
+        const tab = page.locator("[data-gw-tabs] [role=tab]").nth(t.sel);
+        await tab.scrollIntoViewIfNeeded();
+        await tab.focus();
+        await page.keyboard.press("ArrowRight");
+        const ok = await page.evaluate((from) => {
+          const tabs = [...document.querySelector("[data-gw-tabs]").querySelectorAll("[role=tab]")];
+          const sel = tabs.findIndex((x) => x.getAttribute("aria-selected") === "true");
+          return sel === (from + 1) % tabs.length && document.activeElement === tabs[sel];
+        }, t.sel);
+        if (!ok) bad.push(`${n}: ArrowRight did not move to the next tab`);
+        const sw = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+        if (sw[0] > sw[1]) bad.push(`${n}: scrolls sideways, ${sw[0]} in ${sw[1]}`);
+      }
+      chk(!bad.length, `${label}: on an article the tabs are ready and an arrow key moves between them, with no sideways scroll`, few(bad));
+      chk(!errors.length, `${label}: no page errors on the articles with tabs`, few(errors));
       await ctx.close();
     }
   }

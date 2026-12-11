@@ -92,4 +92,10 @@ eleventyExcludeFromCollections: true
 {%- for r in modeLists.challenges.rows -%}
   {%- set entries = (entries.push({ title: r.name, url: "/challenges/#c-" + r.id, section: "Learn", sub: "Challenge", w: 0.8 }), entries) -%}
 {%- endfor -%}
+{#- The guide's articles (plans/guide-wiki.md, 2.7), one entry each, with
+    the topic as the section and "Guide" under the title. A little under
+    a page of the same name, so "games" finds the games first. -#}
+{%- for a in guideWiki.articles -%}
+  {%- set entries = (entries.push({ title: a.title, url: a.url, section: a.topic.title, sub: "Guide", w: 0.9 }), entries) -%}
+{%- endfor -%}
 {{ { pages: entries, synonyms: searchSynonyms } | dump | safe }}

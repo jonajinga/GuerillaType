@@ -1,12 +1,14 @@
 ---
 layout: layouts/base.njk
 ---
-<div class="article-layout{% if cta %} has-cta{% endif %}">
+{#- noToc: true leaves out "On this page" and sets the page in one
+    reading column (the guide's topics and A to Z pages, plans/guide-wiki.md). -#}
+<div class="article-layout{% if cta %} has-cta{% endif %}{% if noToc %} article-layout--plain{% endif %}">
 
-  <aside class="article-toc" aria-label="On this page">
+  {% if not noToc %}<aside class="article-toc" aria-label="On this page">
     <div class="article-toc__title">On this page</div>
     <nav class="article-toc__list"></nav>
-  </aside>
+  </aside>{% endif %}
 
   <article class="article-body">
     {# Title only (the owner's decision of 31 October 2026: pages keep
@@ -32,4 +34,4 @@ layout: layouts/base.njk
 
 </div>
 
-<script type="module" src="/assets/js/auto-toc.js?v={{ cssVersion }}"></script>
+{% if not noToc %}<script type="module" src="/assets/js/auto-toc.js?v={{ cssVersion }}"></script>{% endif %}
