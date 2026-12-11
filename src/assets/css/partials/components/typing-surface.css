@@ -111,8 +111,8 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      text (the owner's report; the audit of December 11, 2026, F12). A
      clip-path, not overflow, so the box itself does not grow over what
      stands above it. The lines slid up out of the box stay hidden in that
-     room: the layer that holds them clips at its own top
-     (.tt-text__view). */
+     room, and the lines below it add nothing to the page's height: the
+     layer that holds them clips (.tt-text__view). */
   display:flow-root;
   --tt-room:.35em;
   overflow:visible;
@@ -126,7 +126,11 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    the box's top lines showed (the owner's report of December 11, 2026).
    Not for a text shown whole, the tape or zen, which have no fade. */
 .tt-text__view{display:block}
-.tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__view{clip-path:inset(0 -100vw)}
+/* The layer clips the lines above and below (overflow, so the lines
+   beyond the box add nothing to the page's height); the cursor, outside
+   it, has the box's own room above. Zen's box grows to a ceiling, and
+   the layer takes the same one. */
+.tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__view{overflow-x:visible;overflow-y:clip;max-height:inherit}
 .tt-stage:not([data-mode="zen"]) .tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__view{
   height:100%;
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
@@ -868,7 +872,7 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
   /* Its fade, on the lines as above, so the cursor at a line's start is
      whole here too. */
   html .tt-stage:not([data-mode="zen"]) .tt-text:is(.tt-text--full, .tt-text--reader):not(.tt-text--all-lines):not(.tt-text--tape) > .tt-text__view{
-    height:100%;clip-path:inset(0 -100vw);
+    height:100%;overflow-x:visible;overflow-y:clip;
     -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;

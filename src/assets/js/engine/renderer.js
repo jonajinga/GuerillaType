@@ -1310,6 +1310,10 @@ export class Renderer {
     if (!args || !this.autoScroll || !this.container.isConnected) return;
     const cont = this.container;
     if (cont.classList.contains("tt-text--tape") || cont.classList.contains("tt-text--all-lines")) return;
+    /* Only while the person types here: a page just opened is left where
+       it is (the phone's keyboard opens with the focus anyway). */
+    const ae = document.activeElement, stage = cont.closest(".tt-stage") || cont.parentElement;
+    if (!ae || ae === document.body || !stage || !stage.contains(ae)) return;
     const vv = window.visualViewport;
     const ih = window.innerHeight || 0;
     const vTop = vv ? Math.max(0, vv.offsetTop || 0) : 0;
