@@ -466,7 +466,8 @@ if (B && built && API) {
       const owned = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).ownedIds((await import("/assets/js/profiles.js")).getActive()).sort());
       chk(owned.includes("head-cap"), "and the profile keeps the trade, so Your cache shows it", JSON.stringify(owned));
     } else {
-      await p.keyboard.press("Escape");
+      /* Back to the Trading Post: in town the listing shares the panel's sheet, and Escape would close them both. */
+      await p.locator("[data-item-back]").click();
     }
     /* An offer to you. */
     await p.click('[data-offer="O1wwwwwwwwwwwwww"]');
