@@ -1,5 +1,6 @@
-/* Missions, /you/missions/ (src/you-missions.njk; plans/guerrilla-
-   theme.md, item 3). Both builds.
+/* Missions, opened at Guerilla Central's board and map room
+   (/town/central/; its markup in partials/town/panels.njk; plans/
+   guerrilla-theme.md, item 3). Both builds.
 
    Writes in what engine/missions.js works out from the open profile:
    today's mission large, each task a row with its count ("7 of 15
@@ -21,15 +22,14 @@
    season's mission with its badge and the badges earned.
 
    Release 391 (the owner, December 10, 2026: "the missions page loads
-   slowly and shifts a lot"): each drawing is kept on this device
-   (gt:missions-paint), and the page's inline script puts it in before
-   the first paint when it is still today's (src/you-missions.njk).
-   A drawing changes only the parts that differ, and the swap's code
-   (engine/depot.js and its catalogs) loads only when a swap is asked. */
+   slowly and shifts a lot"): a drawing changes only the parts that
+   differ, and the swap's code (engine/depot.js and its catalogs) loads
+   only when a swap is asked. The first paint kept on the device for the
+   page's own inline script went with the page, when /you/missions/
+   became Guerilla Central (plans/world-town.md, section 8). */
 
 import { getActive, updateActive } from "../profiles.js";
 import { missionsNow, DAY_NAMES, USUAL_MIN, GAMES } from "../engine/missions.js";
-import { localDayIso } from "../util/format.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
 import { htmlEscape } from "../util/dom.js";
 import { icon } from "../util/icons.js";
@@ -106,22 +106,6 @@ function put(el, html) {
 }
 function say(el, text) { if (el.textContent !== text) el.textContent = text; }
 
-/* The drawing, kept for the next visit's first paint (read by the
-   inline script in src/you-missions.njk, which checks the same day,
-   profile, sign-in, unit and build). Only the parts this file writes are
-   kept, in the page's order: each one's class, hidden and data-met, and
-   its markup when no other such part is inside it. Only on the page
-   itself. */
-const SLOTS = "[data-missions-state],[data-missions-tasks],[data-missions-swapbtn],[data-missions-marks],[data-missions-campaign],[data-missions-op],[data-missions-dispatch],[data-missions-note],[data-missions-season],[data-missions-season-tip],[data-missions-badge],[data-missions-season-note],[data-missions-won],[data-missions-badges]";
-function keep() {
-  if (!root.matches("main [data-missions]")) return;
-  try {
-    const s = [...root.querySelectorAll(SLOTS)].map((el) => [el.className, el.hidden ? 1 : 0, el.hasAttribute("data-met") ? 1 : 0, el.querySelector(SLOTS) ? null : el.innerHTML]);
-    const who = [localStorage.getItem("tt:active-profile") || "", document.documentElement.hasAttribute("data-signed-in") ? 1 : 0, window.__gtUnit || "wpm"].join("|");
-    localStorage.setItem("gt:missions-paint", JSON.stringify({ v: 1, ver: window.__cssVersion || "", day: localDayIso(new Date()), who, s }));
-  } catch { /* storage full or off: the next visit waits for the drawing */ }
-}
-
 function paint() {
   others = {};
   const p = getActive();
@@ -186,8 +170,6 @@ function paint() {
   say(won, m.campaignsWon ? `Campaigns completed: ${m.campaignsWon.toLocaleString("en-US")}.` : "");
   won.hidden = !m.campaignsWon;
 
-  root.removeAttribute("data-missions-pending");
-  keep();
 }
 
 /* The week's operation (release 270; plans/missions.md, M2): its name
@@ -261,7 +243,7 @@ function ask(kind) {
 }
 
 /* The panel: draws the page and keeps it drawn. */
-export const mount = definePanel({ page: "/you/missions/", root: "[data-missions]", start });
+export const mount = definePanel({ page: "/town/central/", root: "[data-missions]", start });
 
 function start(el, opts, scope) {
   root = el;
@@ -286,9 +268,7 @@ function start(el, opts, scope) {
   }
   let raf = 0;
   const again = () => { if (!raf) raf = scope.frame(() => { raf = 0; paint(); }); };
-  /* The kept drawing (keep) is no reason to draw again, so two open
-     Missions tabs never answer each other. */
-  for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) scope.on(window, ev, (e) => { if (!(e && e.key === "gt:missions-paint")) again(); });
+  for (const ev of ["gt:profiles-saved", "gt:synced", "storage"]) scope.on(window, ev, () => again());
   scope.on(document, "visibilitychange", () => { if (document.visibilityState === "visible") again(); });
   /* Signing in or out shows a ranked task or its equal. */
   try { scope.observe(new MutationObserver(again)).observe(document.documentElement, { attributes: true, attributeFilter: ["data-signed-in"] }); } catch {}

@@ -171,7 +171,7 @@ const sections = [
        typing page with that length's own field ready (`custom`). Today's
        mission leads Practice with its count, which the browser writes
        (plans/menu-overhaul.md, section 15). */
-    first: { id: "mission", label: "Today's mission", href: "/you/missions/", icon: "target" },
+    first: { id: "mission", label: "Today's mission", href: "/town/central/#board", icon: "target" },
     quick: {
       title: "Start a test", href: "/",
       rows: [
@@ -753,12 +753,6 @@ const sections = [
             { label: "Service book", href: "/you/service/", icon: "notebook-pen", keywords: "service book service points log week weekly milestones runs history csv" },
           ]),
           { label: "Achievements", href: "/stats/#achievements", panel: "Progress", at: 3, icon: "medal", keywords: "badges achievements" },
-          /* Missions (plans/guerrilla-theme.md, item 3; in Play from November
-             23, 2026 and in Compete's Games from release 386): a day's, a
-             week's, a month's and a year's tasks, done alone against your
-             own practice, so their home is your progress (the owner,
-             December 10, 2026; plans/menu-overhaul.md, section 15). */
-          { label: "Missions", href: "/you/missions/", panel: "Progress", at: 4, icon: "target", keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           /* The ranks (release 211): every rank, what it takes, and your
              own, beside Stats, where your level shows. */
           { label: "Ranks", href: "/ranks/", keywords: `ranks rank insignia level levels next rank promotion ${RANKS.map((r) => r.name.toLowerCase()).join(" ")}` },
@@ -845,17 +839,24 @@ const sections = [
       {
         id: "gear",
         label: "Gear",
-        line: ACCOUNTS ? "Supply Depot, your cache, your quarters, and the Trading Post" : "The Supply Depot, your cache, and your quarters",
+        line: "Your quarters and the places of GuerillaTown",
         items: [
-          { label: "Supply Depot", href: "/you/depot/", panel: "Gear", at: 2, icon: "store", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
-          { label: "Your cache", href: "/you/cache/", panel: "Gear", at: 3, icon: "package", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
+          { label: "Supply Depot", href: "/town/depot/", panel: "Gear", at: 2, icon: "store", keywords: "supply depot shop store guerillacoin coins coin gear flair buy hats frames bandanas face paint holiday gear" },
+          { label: "Your cache", href: "/town/cache/", panel: "Gear", at: 3, icon: "package", keywords: "your cache the cache inventory gear owned outfit outfitting wear kits loadout equip picture items" },
           /* Your quarters (plans/quarters.md, phase Q1), in both builds: a
              place of your own that grows in five steps, furnished from the
              Supply Depot. */
           { label: "Your quarters", href: "/you/quarters/", panel: "Gear", at: 1, icon: "house", keywords: "your quarters quarters room home house tent hut bungalow lodge headquarters furnishings furniture trophy shelf library shelf decorate build step" },
+          /* Missions (plans/guerrilla-theme.md, item 3): a day's, a week's, a
+             month's and a year's tasks, done alone against your own
+             practice. In Play from November 23, 2026, in Compete's Games
+             from release 386, and in You's Progress in release 407; since
+             release 431 it is the board of Guerilla Central, so it stands
+             with the town's places (plans/world-town.md, section 8). */
+          { label: "Missions", href: "/town/central/", panel: "Gear", at: 5, icon: "target", keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           /* The Trading Post (plans/guerrilla-theme.md), with accounts
              only: gear changes hands between accounts. */
-          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/you/trading-post/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
+          ...(ACCOUNTS ? [{ label: "Trading Post", href: "/town/trading-post/", panel: "Gear", at: 4, icon: "arrow-left-right", keywords: "trading post trade trades swap barter exchange offer offers listing listings sell gear guerillacoin rare unique revolutionary" }] : []),
         ],
       },
       /* The account, with accounts only. */

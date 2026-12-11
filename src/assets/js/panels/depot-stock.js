@@ -3,33 +3,35 @@
    filter, and a grid of picture cards for what the stand sells (engine/depot-stands.js); the counter's sheet searches every
    stand. A card opens the item's own view in the same sheet, the one every place of the site uses (social/item-sheet.js for
    gear, panels/depot-quarters.js openQuarters for a quarters thing, panels/depot-keyboards.js openKeyboard for a keyboard), with
-   Back to the stock: no sheet opens a sheet. Buy is there, as on /you/depot/.
+   Back to the stock: no sheet opens a sheet. Buy is there, as on the Depot's old page.
 
    mount(el, opts) (panels/host.js): el holds [data-depot-stock], inside the dialog #item-sheet. opts:
      stand     a stand's id, or "all" for the counter
      item      open this item's view at once, with no stock behind it (a thing of the showroom): { kind: "q", key }
      say(t)    the page's caption and live region: what was bought, and that it waits in your cache
      onClose   the sheet closed
-   The api: { open(stand), openItem(kind, key), close() }.
+   The api: { open(stand), openItem(kind, key, stand), close() }. openItem with a stand opens the item's view with that stand's
+   cards behind it, so Back returns to them; without, the view stands alone.
 
    Pure of the page: it reads the profile in this browser, and the account service's coins once the Trading Post keeps them,
-   as panels/depot.js does. Written fresh for the site. */
+   as the Depot page did. Written fresh for the site. */
 
 import { definePanel } from "./host.js";
 import { getActive } from "../profiles.js";
 import { ITEMS, priceOf, owns, forSale, itemById, GRADE_NAMES } from "../engine/depot.js";
 import { PREFIX } from "../engine/quarters.js";
-import { STANDS, standById } from "../engine/depot-stands.js";
+import { STANDS, standById, standOfSlot } from "../engine/depot-stands.js";
 import { myLedger, buyItem, recordBought, myWorn } from "../social/my-outfit.js";
 import { mountItemSheet, sellBackWhereKept, sheetCore } from "../social/item-sheet.js";
 import { buyQuartersThing, buyQuartersLook, buyQuartersFrame } from "../social/my-quarters.js";
-import { entriesOf as qEntries, findEntry as qFind, openQuarters, drawEntry, priceOf as qPrice, square } from "./depot-quarters.js";
+import { entriesOf as qEntries, findEntry as qFind, openQuarters, drawEntry, priceOf as qPrice, square, shelfOf } from "./depot-quarters.js";
 import { allEntries as kEntries, openKeyboard, priceOf as kPrice } from "./depot-keyboards.js";
 import { parsePicture } from "../og/picture.js";
 import { loadDepotItems, itemArtLoaded, outfitSvgLoaded } from "../og/outfit-lazy.js";
 import { flagSrc } from "../og/flags.js";
 import { flagOfText } from "../engine/countries.js";
 import { htmlEscape } from "../util/dom.js";
+import { knowPartnerKeyboards } from "../keyboards/draw.js";
 
 const ACCOUNTS = typeof document !== "undefined" && !!document.querySelector('meta[name="gt-api"]');
 const n = (v) => Number(v).toLocaleString("en-US");
@@ -53,7 +55,28 @@ function entriesOf(stand, p = getActive(), now = new Date()) {
 export function countOf(stand, p = getActive(), now = new Date()) { return entriesOf(stand, p, now).filter((e) => e.sale).length; }
 export const standsWithCounts = (p = getActive(), now = new Date()) => STANDS.map((s) => ({ id: s.id, name: s.name, count: countOf(s.id, p, now) }));
 
-/* ---- coins: kept here, or the account service's once the Trading Post keeps them (as panels/depot.js) ---- */
+/* ---- what an old Depot address names (plans/world-town.md, section 8): /you/depot/ redirects to the hall, and its fragment
+   comes with it. #item-<id> is a gear item's or a keyboard's card, #item-q-<key> a quarters thing's, and #depot-sec-<shelf> a
+   shelf (#depot-sec-flag, #depot-sec-q-window, #depot-sec-k-<group>). Each gives the stand that sells it, and the item to open
+   there; anything else gives null. ---- */
+const standOfShelf = (slot) => STANDS.find((s) => s.q === slot) || null;
+export function fromAddress(id) {
+  let m;
+  if ((m = /^item-q-([a-z0-9:-]+)$/.exec(id))) {
+    const e = qFind(m[1]), s = e && standOfShelf(e.slot);
+    return s ? { stand: s.id, item: { kind: "q", key: e.key } } : null;
+  }
+  if ((m = /^item-([a-z0-9-]+)$/.exec(id))) {
+    const it = itemById(m[1]), s = it && standOfSlot(it.slot);
+    return s ? { stand: s.id, item: { kind: it.slot === "keyboard" ? "k" : "g", key: it.id } } : null;
+  }
+  if ((m = /^depot-sec-(q-[a-z0-9-]+)$/.exec(id))) { const s = standOfShelf(shelfOf(m[1])); return s ? { stand: s.id } : null; }
+  if (/^depot-sec-k-[a-z0-9-]+$/.test(id)) return { stand: "keyboards" };
+  if ((m = /^depot-sec-([a-z0-9]+)$/.exec(id))) { const s = standOfSlot(m[1]); return s ? { stand: s.id } : null; }
+  return null;
+}
+
+/* ---- coins: kept here, or the account service's once the Trading Post keeps them ---- */
 let sync = null, purse = null;
 const loadSync = () => (sync ||= import("../social/trade-sync.js"));
 const balanceNow = () => (purse ? purse.coins : (myLedger() || { balance: 0 }).balance);
@@ -106,6 +129,10 @@ function start(root, opts, scope) {
   let stand = opts.stand || "all", list = [], from = null, mode = "stock";
   sync = null; purse = null;
   if (ACCOUNTS) loadSync().then(async (m) => { purse = m.keptPurse(); if (purse) { await m.refreshFromService().catch(() => {}); purse = m.keptPurse(); } }).catch(() => {});
+
+  /* Keyboards made with partners (release 307): sold at the Keyboards stand once the service has told this page of them, as the
+     Depot's page did. */
+  knowPartnerKeyboards().then((count) => { if (count && scope.alive && mode === "stock" && dlg.open) paint(); }).catch(() => {});
 
   /* ---- the item's view, in the same sheet ---- */
   const changed = () => { if (mode === "stock") paint(); };
@@ -190,7 +217,11 @@ function start(root, opts, scope) {
 
   const api = {
     open(next) { stand = next || "all"; search.value = ""; grade.value = "all"; showStock(); },
-    openItem(kind, key) { showItem(kind, key, { alone: true }); },
+    openItem(kind, key, at = "") {
+      if (!at) { showItem(kind, key, { alone: true }); return; }
+      stand = at; search.value = ""; grade.value = "all";
+      showItem(kind, key);
+    },
     close() { if (dlg.open) dlg.close(); },
   };
   if (opts.item) api.openItem(opts.item.kind, opts.item.key);

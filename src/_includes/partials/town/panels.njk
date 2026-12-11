@@ -1,0 +1,345 @@
+{#- The markup of the panels the town's sheet holds (plans/world-town.md,
+    section 3, "Panels", and section 8): Missions for Guerilla Central,
+    the Cache, and with accounts the Trading Post. Each was its own page
+    under /you/ until those addresses redirected to their places; the
+    markup lives here now, once, in an inert template that panels/host.js
+    copies into the sheet when a spot opens it. Nothing inside a template
+    is drawn or read by a screen reader until then. -#}
+{% import "partials/you/macros.njk" as you %}
+{% import "partials/apple.njk" as apple %}
+<template data-panel="/town/central/">
+  <div class="you-page missions-page" data-missions>
+    {{ you.title("Missions", "You", "/menu/you/", "missions-help", "How missions work", "missions") }}
+
+    <section class="missions-today" aria-labelledby="missions-today-h">
+      <div class="missions-head"><h2 class="missions-today__title" id="missions-today-h">Today</h2><span class="missions-head__end"><span data-missions-swapbtn="daily"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.daily | num }}</span></span></span></div>
+      <p class="missions-today__state" id="missions-today-state" data-missions-state></p>
+      <ul class="missions-today__tasks" data-missions-tasks="daily" aria-labelledby="missions-today-h"></ul>
+    </section>
+
+    <section class="missions-campaign" aria-labelledby="missions-campaign-h">
+      <div class="missions-head"><h2 class="missions-campaign__title" id="missions-campaign-h">This week's campaign</h2><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards.campaign | num }}</span></span></div>
+      {#- The week's operation (release 270; plans/missions.md, M2): its
+          name and shape under the heading, from December 14, 2026, and
+          its dispatch once the seven days are done. -#}
+      <p class="missions-campaign__op" data-missions-op hidden></p>
+      <ol class="missions-campaign__marks" data-missions-marks aria-labelledby="missions-campaign-h"></ol>
+      <p class="missions-campaign__text" data-missions-campaign></p>
+      <p class="missions-campaign__dispatch" data-missions-dispatch hidden></p>
+    </section>
+
+    <div class="glist ap-rows missions-rest">
+      {%- for m in [["weekly", "This week"], ["monthly", "This month"], ["annual", "This year"]] %}
+      <section class="glist__group" aria-labelledby="missions-{{ m[0] }}-h">
+        <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-{{ m[0] }}-h">{{ m[1] }}</h2><span class="missions-head__end"><span data-missions-swapbtn="{{ m[0] }}"></span><span class="missions-reward" data-missions-reward>{{ depotArt.coin(16, "GuerillaCoin") | safe }}<span>{{ rewards[m[0]] | num }}</span></span></span></div>
+        <ul class="glist__rows" data-missions-tasks="{{ m[0] }}" aria-labelledby="missions-{{ m[0] }}-h"></ul>
+        <p class="glist__footnote" data-missions-note="{{ m[0] }}"></p>
+      </section>
+      {%- endfor %}
+      {#- The season's mission (release 270; M2): long, for a badge and
+          not coins, in both builds. Hidden until the page writes it. -#}
+      <section class="glist__group" aria-labelledby="missions-season-h" data-missions-season hidden>
+        <div class="missions-head missions-head--rows"><h2 class="glist__title" id="missions-season-h">This season</h2><span class="missions-head__end"><span data-missions-season-tip></span><span class="missions-reward" data-missions-badge></span></span></div>
+        <ul class="glist__rows" data-missions-tasks="season" aria-labelledby="missions-season-h"></ul>
+        <p class="glist__footnote visually-hidden" data-missions-season-note></p>
+      </section>
+      <p class="glist__footnote missions-won" data-missions-won hidden></p>
+      <p class="glist__footnote missions-won" data-missions-badges hidden></p>
+    </div>
+    {#- The swap's window (release 223): the second mission, that a swap
+        is final for the period, Swap and Cancel, the Depot's confirm
+        pattern (#depot-q-confirm). panels/missions.js fills it. -#}
+    <dialog class="dialog missions-confirm" id="missions-swap-confirm" aria-labelledby="missions-swap-title" aria-describedby="missions-swap-other missions-swap-text">
+      <div class="dialog__head">
+        <h2 class="dialog__title" id="missions-swap-title" tabindex="-1">Swap this mission?</h2>
+        <button type="button" class="dialog__close" aria-label="Close" data-swap-cancel>{% inlineSvg "x" %}</button>
+      </div>
+      <div class="dialog__body">
+        <p class="missions-confirm__mission" id="missions-swap-other"></p>
+        <p class="missions-confirm__text" id="missions-swap-text"></p>
+        <div class="missions-confirm__actions">
+          <button type="button" class="btn btn--primary" id="missions-swap-go">Swap</button>
+          <button type="button" class="btn" data-swap-cancel>Cancel</button>
+        </div>
+      </div>
+    </dialog>
+
+    {%- set missionsHelp = [
+      ["Missions", "One for each day, week, month and year, each two or three tasks. Do every task to complete it."],
+      ["The same for everyone", "The date chooses each mission and its second, so everyone has the same pair."],
+      ["Swap", "Once for each mission, before it is done, swap it for the second. The reward stays the same."],
+      ["When they begin", "At midnight by your device's clock. A week runs from Monday to Sunday."],
+      ["Campaigns", "Finish the daily mission on all seven days of a week to complete its campaign."],
+      ["Seasons", "Each season has a long mission. It earns a badge, not coins."],
+      ["What counts", "Every run you save and every round of a game. A run counts when it lasts 15 seconds, types 10 words, or finishes a whole text."],
+      ["Your own record", "Some tasks measure you against yourself. Until you have the runs to measure, a fixed task stands in, and says so."],
+      ["Counted here", "In your browser, from your last 1,000 runs and each day's totals." ~ ("" if site.accounts.enabled else " No mission is sent anywhere.")]
+    ] %}
+    {%- if site.accounts.enabled %}{% set missionsHelp = missionsHelp.concat([["Your devices", "Signed in, your runs reach your other devices, so your missions count there too."]]) %}{% endif %}
+    {{ you.help("missions-help", "How missions work", missionsHelp, "missions-about", "missions") }}
+  </div>
+</template>
+<template data-panel="/town/cache/">
+  <div class="you-page cache-page" data-cache>
+    {{ you.title("Your cache", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
+
+    <figure class="cache-wear">
+      <span class="disc cache-wear__pic" data-cache-preview aria-hidden="true"></span>
+      <figcaption class="cache-wear__text">
+        <span class="cache-wear__count" data-cache-count>Gear 0 of 4</span>
+        <span class="cache-wear__list" data-cache-worn>Nothing worn.</span>
+      </figcaption>
+    </figure>
+    <p class="cache-note" data-cache-nopic hidden>Gear is worn on a character's head. <a href="/you/picture/">Choose one on Your picture</a> to see it on you.</p>
+    <p class="you-notice" id="cache-status" role="status" hidden></p>
+    {%- if site.accounts.enabled %}
+
+    {#- Show my flag beside my codename (release flags; plans/guerrilla-
+        theme.md, "Country flags"): shown once you own a country flag, on
+        unless turned off (every feature starts on), kept in the profile
+        (social/my-outfit.js) and sent with your picture
+        (social/picture-account.js). Only with accounts: only an account
+        has a codename. -#}
+    <div class="glist cache-flag" data-cache-flag hidden>
+      <div class="glist__group">
+        <ul class="glist__rows">
+          <li>
+            <label class="glist__row">
+              <span class="glist__label" id="cache-flag-name">Show my flag beside my codename</span>
+              <span class="switch"><input type="checkbox" id="cache-flag-toggle" data-cache-flag-toggle aria-labelledby="cache-flag-name" aria-describedby="cache-flag-note" checked><span class="switch__track"></span></span>
+            </label>
+          </li>
+        </ul>
+        <p class="glist__footnote" id="cache-flag-note">While you wear a country flag, anyone who sees your codename sees a small flag beside it.</p>
+      </div>
+    </div>
+    {%- endif %}
+
+    {#- The switch (release 301, WQ4): You or Quarters, in place of the slot
+        filter (a quiet row holding a list). The one shown is kept for the
+        visit and shared with the Supply Depot. A thing's row opens the one
+        sheet for every thing, so a row has no chevron. -#}
+    {{ apple.seg("Part of your cache", [["you", "You"], ["keyboards", "Keyboards"], ["quarters", "Quarters"]], "you", "part", { id: "cache-part", cls: "cache-part" }) }}
+    <div data-cache-panel="you">
+      <div class="cache-items" data-cache-items></div>
+      {{ apple.empty("Nothing here yet. The Supply Depot sells gear for the GuerillaCoin your missions earn.", "Supply Depot", { href: "/town/depot/", hidden: true, cls: "ap-empty--in cache-empty", attrs: "data-cache-empty" }) }}
+      <section class="glist cache-kits" data-cache-kits hidden aria-labelledby="cache-kits-h">
+        <div class="glist__group">
+          <h2 class="glist__title" id="cache-kits-h">Kits</h2>
+          <ul class="glist__rows" data-cache-kit-rows></ul>
+          <form class="cache-kits__save" data-cache-kit-form>
+            <label for="cache-kit-name" class="visually-hidden">Name for this outfit</label>
+            <input type="text" id="cache-kit-name" maxlength="24" autocomplete="off" placeholder="Name this outfit">
+            <button type="submit" class="btn">Save as a kit</button>
+          </form>
+          <p class="glist__footnote" data-cache-kit-note>Save what you wear now, then wear it again with one press. Up to six kits.</p>
+        </div>
+      </section>
+    </div>
+    {#- Keyboards (release 303, WQ6): the keyboards you own, by their groups,
+        each row its drawing, its name and whether it is on your desk. -#}
+    <div data-cache-panel="keyboards" hidden>
+      <div class="cache-items" data-cache-keyboards></div>
+      <p class="cache-note" data-cache-keyboards-empty hidden>You own no keyboard yet. The Supply Depot sells them.</p>
+    </div>
+    <div data-cache-panel="quarters" hidden>
+      <div class="cache-items" data-cache-quarters></div>
+      <p class="cache-note" data-cache-quarters-empty hidden>You own nothing for your quarters yet. The Supply Depot sells things for them.</p>
+    </div>
+
+    {#- Where to go from here: the Supply Depot, and with accounts the
+        Trading Post. A row that goes to another page has a chevron right. -#}
+    <div class="glist ap-rows cache-foot">
+      <div class="glist__group">
+        <ul class="glist__rows">
+          <li><a class="glist__row" href="/town/depot/"><span class="glist__label">Supply Depot</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+          {%- if site.accounts.enabled %}
+          <li><a class="glist__row" href="/town/trading-post/"><span class="glist__label">Trading Post</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+          {%- endif %}
+        </ul>
+      </div>
+    </div>
+
+    {%- set cacheHelp = [
+      ["Your cache", "Every item you bought in the Supply Depot. The switch at the top shows You, Keyboards or Quarters. Press a thing to open it: wear it on your picture or take it off, or sell it back."],
+      ["Keyboards", "The keyboards you own, each with whether it is on your desk. Press one to put it on the desk of your quarters or take it off, or to sell it back. One keyboard sits on the desk at a time, and your gorilla keeps its own."],
+      ["Quarters", "The things, kinds, styles and frames you own for your quarters, each with where it is. Press one to place it in your quarters or put it away, or to sell back a thing or frame you bought."],
+      ["Gear", "Hats, glasses, things at the neck and on the back, and flags: a camp flag or a country flag. Four pieces at most, worn at once, plus a frame, a bandana and your rank's patch."],
+      ["Country flags", "A country flag flies in place of a camp flag, one flag at a time. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on."],
+      ["Small pictures", "Gear that breaks the circle shows on pictures of 96 pixels and up, such as Your picture and the head of You. A frame, a bandana, face paint and the face-and-body details show everywhere, even on the You button."],
+      ["Other characters", "Every item fits every character. Things on the face move to that head's eyes and mouth."],
+      ["Kits", "An outfit saved with a name, worn again with one press. Up to six."],
+      ["Who sees it", "Only you, wherever this browser draws your own picture. " + ("Friends, your public page and the runs you share" if site.accounts.enabled else "The runs you share") + " show your picture without its gear for now."]
+    ] %}
+    {%- if site.accounts.enabled %}{% set cacheHelp = cacheHelp.concat([["Your devices", "Signed in, what you own and what you wear reach your other devices with your profile."], ["Your flag and codename", "While you wear a country flag, a small flag shows beside your codename wherever it is shown, on a flagpole beside your picture where that shows too. Turn off Show my flag beside my codename, here in the Cache, to show none."]]) %}{% endif %}
+    {{ you.help("cache-help", "How outfitting works", cacheHelp, "cache-about", "guerillacoin") }}
+  </div>
+</template>
+{%- if site.accounts.enabled %}
+<template data-panel="/town/trading-post/">
+  {%- set tradingGroups = [
+    ["You", [["head", "Head"], ["face", "Face"], ["neck", "Neck"], ["back", "Back"], ["flag", "Flag"], ["look", "Looks"]]],
+    ["Your picture", [["frame", "Frame"], ["bandana", "Bandana"], ["background", "Background"], ["nameplate", "Nameplate"]]],
+    ["Typing", [["cursor", "Cursor"], ["effect", "Effects"]]],
+    ["Keyboards", [["keyboard", "All keyboards"]]],
+    ["Quarters", [["q-furniture", "Furniture"], ["q-walls", "Walls and floors"], ["q-outside", "Outside"], ["q-pets", "Pets"], ["q-art", "Art frames"]]]
+  ] %}
+  <div class="you-page trading-page" data-account-root data-trading>
+    {{ you.title("Trading Post", "You", "/menu/you/", "trading-help", "How the Trading Post works", "trading-post") }}
+
+    {{ you.signedOut("Gear changes hands between accounts, so the Trading Post needs one. The Supply Depot and your cache work without.") }}
+
+    <div id="account-signed-in" class="glist trading-body" hidden>
+      {% call apple.tiles({ cls: "trading-tiles", id: "trading-tiles" }) %}
+        {{ apple.tile("Your coins", depotArt.coin(24, "GuerillaCoin") + '<span data-trading-coins>0</span>', "", '<a href="/town/depot/">Supply Depot</a>') }}
+        {{ apple.tile("Your listings", '<span data-trading-open>0</span>', "", '<span data-trading-cap>of ' + tradingRules.cap + ' open</span>') }}
+        {{ apple.tile("Offers to you", '<span data-trading-to-me-count>0</span>', "", '<span data-trading-to-me-sub>&nbsp;</span>') }}
+      {% endcall %}
+
+      <p class="you-notice" id="trading-status" role="status" hidden></p>
+
+      {#- Coins on their way (release 246): a trade's arrive {{ tradingRules.holdDays }} days after it. -#}
+      <section class="glist ap-rows trading-group" id="trading-way" aria-labelledby="trading-way-h" hidden>
+        <div class="glist__group">
+          <h2 class="glist__title" id="trading-way-h">Coins on the way</h2>
+          <ul class="glist__rows" data-trading-way-rows></ul>
+          <p class="glist__footnote">Coins you receive in a trade arrive {{ tradingRules.holdDays }} days later, and until then they cannot be spent or traded.</p>
+        </div>
+      </section>
+
+      <section class="glist ap-rows trading-group" id="trading-to-me" aria-labelledby="trading-to-me-h" hidden>
+        <div class="glist__group">
+          <h2 class="glist__title" id="trading-to-me-h">Offers to you</h2>
+          <ul class="glist__rows" data-trading-to-me-rows></ul>
+        </div>
+      </section>
+
+      <section class="glist ap-rows trading-group" id="trading-open" aria-labelledby="trading-open-h">
+        <div class="glist__group">
+          <h2 class="glist__title" id="trading-open-h">Open offers</h2>
+          <div class="glist__rows trading-filters" data-trading-filters>
+            <label class="glist__row"><span class="glist__label">Slot</span><select id="trading-slot" name="trading-slot" data-trading-slot>
+              <option value="all">All</option>
+              {#- The Supply Depot's groups, in its order (release 301, WQ4). -#}
+              {%- for g in tradingGroups %}<optgroup label="{{ g[0] }}">{% for s in g[1] %}<option value="{{ s[0] }}">{{ s[1] }}</option>{% endfor %}</optgroup>{% endfor %}
+            </select></label>
+            <label class="glist__row"><span class="glist__label">Grade</span><select id="trading-grade" name="trading-grade" data-trading-grade>
+              <option value="all">All</option>
+              {%- for g in tradingRules.grades %}<option value="{{ g.id }}">{{ g.name }}</option>{% endfor %}
+            </select></label>
+          </div>
+          <ul class="glist__rows trading-list" data-trading-list aria-busy="true"></ul>
+          <p class="glist__footnote" data-trading-list-note hidden></p>
+        </div>
+      </section>
+      {{ apple.empty("Nothing is listed yet. List a piece of your gear and see what others offer for it.", "List an item", { button: "trading-empty-list", hidden: true, cls: "ap-empty--in trading-empty", attrs: "data-trading-empty" }) }}
+
+      <section class="glist ap-rows trading-group" id="trading-mine" aria-labelledby="trading-mine-h">
+        <div class="glist__group">
+          <h2 class="glist__title" id="trading-mine-h">Your listings</h2>
+          <ul class="glist__rows" data-trading-mine-rows></ul>
+          <div class="glist__rows">
+            <button type="button" class="glist__row" id="trading-new-open"><span class="glist__icon">{% inlineSvg "plus" %}</span><span class="glist__label">List an item</span></button>
+          </div>
+          <dl class="figs" aria-label="Limits on listings">
+            <div><dt>listings at once</dt><dd>{{ tradingRules.cap }}</dd></div>
+            <div><dt>hours before gear you received can be listed</dt><dd>{{ tradingRules.cooldownHours }}</dd></div>
+            <div><dt>days before the coins from a trade arrive</dt><dd>{{ tradingRules.holdDays }}</dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section class="glist ap-rows trading-group" id="trading-out" aria-labelledby="trading-out-h" hidden>
+        <div class="glist__group">
+          <h2 class="glist__title" id="trading-out-h">Your offers</h2>
+          <ul class="glist__rows" data-trading-out-rows></ul>
+        </div>
+      </section>
+    </div>
+
+    {#- The marks rows and sheets copy (panels/trading-post.js). -#}
+    <template id="trading-marks">
+      <span data-mark="coin">{{ depotArt.coin(16, "GuerillaCoin") | safe }}</span>
+      {%- for g in tradingRules.grades %}
+      <span data-mark="{{ g.id }}">{{ depotArt.grade(g.id, 14) | safe }}</span>
+      {%- endfor %}
+    </template>
+
+    {#- A listing, and an offer, open the one sheet for every thing
+        (partials/you/item-sheet.njk): Take it and Offer, Take it and
+        Decline, Offer alone, or Withdraw alone. These two forms stand in
+        it when an offer or a counter is made (panels/trading-post.js
+        moves them in and puts them back). -#}
+    <div hidden data-trading-forms>
+      <form class="trading-form" id="trading-offer-form" hidden>
+        <fieldset class="glist glist--inset">
+          <legend class="glist__title">Your offer</legend>
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">An item of yours</span><input type="radio" name="offer-kind" value="item" checked></label>
+            <label class="glist__row"><span class="glist__label">GuerillaCoin</span><input type="radio" name="offer-kind" value="coins"></label>
+            <label class="glist__row" data-kind-item><span class="glist__label">Item</span><select id="trading-offer-item" name="trading-offer-item"></select></label>
+            <label class="glist__row" data-kind-coins hidden><span class="glist__label">Coins</span><input type="number" id="trading-offer-coins" name="trading-offer-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric"></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn btn--primary btn--block">Send the offer</button>
+      </form>
+      <form class="trading-form" id="trading-counter-form" hidden>
+        <fieldset class="glist glist--inset">
+          <legend class="glist__title">Your counter, once</legend>
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">GuerillaCoin</span><input type="radio" name="counter-kind" value="coins" checked></label>
+            <label class="glist__row"><span class="glist__label">An item of theirs</span><input type="radio" name="counter-kind" value="item"></label>
+            <label class="glist__row" data-kind-coins><span class="glist__label">Coins</span><input type="number" id="trading-counter-coins" name="trading-counter-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric"></label>
+            <label class="glist__row" data-kind-item hidden><span class="glist__label">Item</span><select id="trading-counter-item" name="trading-counter-item"></select></label>
+          </div>
+        </fieldset>
+        <button type="submit" class="btn btn--primary btn--block">Send the counter</button>
+      </form>
+    </div>
+
+    {#- A new listing: one of your items, what you want for it, and who
+        sees it (everyone, unless you choose friends only). -#}
+    {% call apple.sheet("trading-new", "List an item", { cls: "trading-sheet" }) %}
+      <form class="trading-form" id="trading-new-form">
+        <div class="glist glist--inset">
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Item</span><select id="trading-new-item" name="trading-new-item" required></select></label>
+          </div>
+        </div>
+        <fieldset class="glist glist--inset">
+          <legend class="glist__title">You want</legend>
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">GuerillaCoin</span><input type="radio" name="want-kind" value="coins" checked></label>
+            <label class="glist__row"><span class="glist__label">Another item</span><input type="radio" name="want-kind" value="item"></label>
+            <label class="glist__row" data-kind-coins><span class="glist__label">Coins</span><input type="number" id="trading-new-coins" name="trading-new-coins" min="1" max="{{ tradingRules.maxCoins }}" step="1" inputmode="numeric" value="50"></label>
+            <label class="glist__row" data-kind-item hidden><span class="glist__label">Item</span><select id="trading-new-want" name="trading-new-want"></select></label>
+          </div>
+        </fieldset>
+        <fieldset class="glist glist--inset">
+          <legend class="glist__title">Who sees it</legend>
+          <div class="glist__rows">
+            <label class="glist__row"><span class="glist__label">Everyone</span><input type="radio" name="audience" value="everyone" checked></label>
+            <label class="glist__row"><span class="glist__label">Friends only</span><input type="radio" name="audience" value="friends"></label>
+          </div>
+        </fieldset>
+        <p class="trading-form__note" data-new-note></p>
+        <button type="submit" class="btn btn--primary btn--block">List it</button>
+      </form>
+    {% endcall %}
+
+    {#- Both sides confirm: this is the second. -#}
+    {{ apple.confirm("trading-confirm", "Make this trade?", "", { label: "Trade", id: "trading-confirm-yes" }) }}
+
+    {%- set tradingHelp = [
+      ["The Trading Post", "Trade your gear with other people, item for item or item for GuerillaCoin. Coins are earned, never bought, and nothing here is ever sold for money."],
+      ["A listing", "One item of yours, what you want for it, and who sees it: everyone, or friends only. Others see the item, its grade, what you want, and your codename and rank. Up to " + tradingRules.cap + " open at once."],
+      ["Offers", "Take a listing as it is, or offer something else. The trader takes your offer, counters it once with an item or an amount of coins, or declines. There is no chat."],
+      ["The trade", "Both sides confirm, and the items change hands at once, all together, or not at all. Coins you receive arrive " + tradingRules.holdDays + " days later, and until then they cannot be spent or traded."],
+      ["Just received", "An item that just came to you, from a trade or the Supply Depot, can be traded " + tradingRules.cooldownHours + " hours after it arrived."],
+      ["Grades", "Standard, Rare, Unique and Revolutionary, each with its mark."],
+      ["Counted by the service", "The first time you open the Trading Post, the gear and coins your browser counted come with you, once. A new account gets up to " + tradingRules.importStart + " of those coins at first and " + tradingRules.importDay + " more each day until all have arrived. From then on the account service keeps what you own and checks every purchase, coin and trade."]
+    ] %}
+    {{ you.help("trading-help", "How the Trading Post works", tradingHelp, "trading-about", "trading-post") }}
+  </div>
+</template>
+{%- endif %}

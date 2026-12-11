@@ -559,7 +559,7 @@ function missionRow(hasHistory) {
   } catch { return null; }
   if (!d || d.done || !d.tasks || !d.tasks.length) return null;
   const t = d.tasks.find((x) => !x.met);
-  return { key: "mission", title: "Today's mission", line: missionMod.missionText(d.tasks, d.all !== false), url: (t && t.href) || "/you/missions/", icon: "target" };
+  return { key: "mission", title: "Today's mission", line: missionMod.missionText(d.tasks, d.all !== false), url: (t && t.href) || "/town/central/#board", icon: "target" };
 }
 /* The person's own test, as the typing page keeps it (tt:first-test):
    "60 seconds" or "25 words"; nothing for any other kind of test. */

@@ -143,7 +143,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
       /* Likewise a mission is done inside its period. */
       const endAt = periodEnd(e.kind, key, now);
       const when = at && at <= endAt ? at : endAt;
-      push({ key: e.id, kind: "mission", at: when, coins: e.coins, what: missionWhat(e.kind, key, when), href: "/you/missions/" });
+      push({ key: e.id, kind: "mission", at: when, coins: e.coins, what: missionWhat(e.kind, key, when), href: "/town/central/#board" });
     }
   }
   for (const d of l.drops) {
@@ -152,11 +152,11 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
   }
   for (const b of l.bought) {
     const it = itemById(b.id);
-    push({ key: `buy:${b.key}`, kind: "depot", at: b.at, coins: -(b.paid || b.price), what: `Bought ${the(it && it.name)}`, href: `/you/depot/#item-${b.id}` });
+    push({ key: `buy:${b.key}`, kind: "depot", at: b.at, coins: -(b.paid || b.price), what: `Bought ${the(it && it.name)}`, href: `/town/depot/#item-${b.id}` });
   }
   for (const x of l.sold) {
     const it = itemById(x.id);
-    push({ key: `sold:${x.key}`, kind: "depot", at: x.at, coins: x.coins, what: `Sold back ${the(it && it.name)}`, href: `/you/depot/#item-${x.id}` });
+    push({ key: `sold:${x.key}`, kind: "depot", at: x.at, coins: x.coins, what: `Sold back ${the(it && it.name)}`, href: `/town/depot/#item-${x.id}` });
   }
   /* Your quarters: every step, kind, style, thing and frame bought, each
      purchase of one after a sale back, and each sale back. */
@@ -181,7 +181,7 @@ export function payBook(profile, now = new Date(), { names = {}, modeName } = {}
     const gave = t.out.map(anyName).filter(Boolean).map((n) => `the ${n}`);
     const got = t.in.map(anyName).filter(Boolean).map((n) => `the ${n}`);
     const sub = [gave.length ? `Gave ${listOf(gave)}` : "", got.length ? `${gave.length ? "got" : "Got"} ${listOf(got)}` : ""].filter(Boolean).join(", ");
-    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/you/trading-post/" });
+    push({ key: `trade:${tid}`, kind: "trade", at: t.at, coins: t.coins, what: t.handle ? `Trade with ${t.handle}` : "Trade", sub, href: "/town/trading-post/" });
   }
 
   /* Newest first; an undated entry last. Entries at the same moment keep

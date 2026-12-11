@@ -114,6 +114,20 @@
 /thank-you /contact-thanks/ 301
 /thank-you/ /contact-thanks/ 301
 
+# The Supply Depot, Missions, the Cache and the Trading Post became places
+# of GuerillaTown (plans/world-town.md, section 8), each a release after
+# its place shipped. Cloudflare keeps an address's fragment on a
+# redirect, so #quarters, a shelf or a card lands on its stand or panel
+# there (pages/town-page.js). Your quarters stay at /you/quarters/.
+/you/depot /town/depot/ 301
+/you/depot/ /town/depot/ 301
+/you/missions /town/central/ 301
+/you/missions/ /town/central/ 301
+/you/cache /town/cache/ 301
+/you/cache/ /town/cache/ 301
+/you/trading-post /town/trading-post/ 301
+/you/trading-post/ /town/trading-post/ 301
+
 # Library books that became others (notes/standard-ebooks.md, 2026-11-07):
 # The Oresteia file held Agamemnon alone, and Standard Ebooks has the three
 # plays as three books; turn-of-screw was turn-of-the-screw filed twice.

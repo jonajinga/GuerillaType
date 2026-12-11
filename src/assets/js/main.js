@@ -551,8 +551,6 @@ const map = {
   "you-rival": () => import("./pages/you-boot.js" + _v),
   /* Teams (release 65), under Play, wired as the You pages are. */
   "teams": () => import("./pages/you-boot.js" + _v),
-  /* The Trading Post, in You's Gear group, wired as the You pages are. */
-  "you-trading-post": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),
   /* Groups (release 39, F7): under Play, wired as the You pages are. */

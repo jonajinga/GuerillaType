@@ -53,8 +53,7 @@ const PAGES = [
   /* Play's page is Games itself since release 375. */
   ["games", "/games/"],
   ["you", "/menu/you/"],
-  /* Your quarters is the whole window (layouts/world.njk, plans/world-town.md, section 5): it has no page column to align. */
-  ["depot", "/you/depot/"],
+  /* Your quarters and the town's places are the whole window (layouts/world.njk, plans/world-town.md, section 5): they have no page column to align. */
   ["guide", "/guide/"],
   ["changelog", "/changelog/"],
   ["mode", "/modes/capitals/"],

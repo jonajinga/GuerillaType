@@ -1,6 +1,6 @@
 /* The Supply Depot's coin and grade marks, and the earned marks (the
    logbook, the compass and the medal), for the pages to draw at
-   build time (src/you-depot.njk, src/you-cache.njk). From
+   build time (partials/town/panels.njk, the item sheet). From
    lib/og/depot-art.js, which scripts/depot-art.mjs writes from the
    approved board. The coin is brass in both themes, a fixed color; a
    grade mark's ink and paper follow the theme. `flags` is the number of

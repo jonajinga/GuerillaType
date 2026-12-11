@@ -383,7 +383,7 @@ try {
         head: vis(h), disc: h ? h.querySelector("[data-you-disc]").textContent : "", pic: h ? h.querySelector("[data-you-disc]").dataset.pic || "" : "", handle: h ? h.querySelector("[data-you-handle]").textContent : "",
         signin: [...document.querySelectorAll(".you-head-signin a")].filter(vis).map((a) => `${a.textContent.replace(/\s+/g, " ").trim()} ${a.getAttribute("href")}`).join(),
         /* The You pages, and the Assembly at /board/ (release 47). */
-        rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x === "/board/").join(),
+        rows: [...document.querySelectorAll("main .glist__group a.glist__row")].filter(vis).map((a) => a.getAttribute("href")).filter((x) => x.startsWith("/you/") || x.startsWith("/town/") || x === "/board/").join(),
       };
     });
   };
@@ -392,7 +392,7 @@ try {
      where the handle's first letter used to be. */
   chk(you.head && you.pic === "mark" && you.handle === firstHandle, "signed in, the You page opens with a disc holding your picture (the default one, release 151), and the handle", JSON.stringify(you));
   /* Inbox first (release 35, plans/boards.md, R1). */
-  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/friends/discover/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/you/depot/,/you/cache/,/you/quarters/,/you/trading-post/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, Feedback (Feedback until 22 November 2026), Share my progress, Friends, Discover (release 203), Books together, Your public page, Pinned, Your collections, Your picture, then Gear: the Supply Depot, your cache, your quarters and the Trading Post, and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
+  chk(you.signin === "" && you.rows === "/you/inbox/,/you/messages/,/board/,/you/progress-link/,/you/friends/,/you/friends/discover/,/you/books/,/you/page/,/you/pinned/,/you/collections/,/you/picture/,/town/depot/,/town/cache/,/you/quarters/,/town/central/,/town/trading-post/,/you/account/", "and lists, in the groups of release 76, on its own page again since release 125, Inbox, Messages, Feedback (Feedback until 22 November 2026), Share my progress, Friends, Discover (release 203), Books together, Your public page, Pinned, Your collections, Your picture, then Gear: the Supply Depot, your cache, your quarters, Missions and the Trading Post, the town's places at their own addresses (release 431), and Account (Your rival moved to Compete), with no Sign in row", JSON.stringify(you));
 
   await openSettings();
   st = await cardState();
@@ -492,7 +492,7 @@ try {
   await openSettings();
   chk((await cardState()).signedOut && apiRequests.length === 0, "and the next visit is anonymous again: signed out, no API request", apiRequests.join(", "));
   you = await youPage();
-  chk(!you.head && you.signin === "Sign in /you/account/" && you.rows === "/you/messages/,/board/,/you/progress-link/,/you/pinned/,/you/collections/,/you/picture/,/you/depot/,/you/cache/,/you/quarters/,/you/trading-post/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Messages, Feedback, Share my progress, Pinned, Your collections, Your picture and Gear, which need no account, stay), and asks the API nothing", JSON.stringify(you));
+  chk(!you.head && you.signin === "Sign in /you/account/" && you.rows === "/you/messages/,/board/,/you/progress-link/,/you/pinned/,/you/collections/,/you/picture/,/town/depot/,/town/cache/,/you/quarters/,/town/central/,/town/trading-post/" && apiRequests.length === 0, "signed out, the You page has one quiet Sign in row in place of the header and the account's rows (Messages, Feedback, Share my progress, Pinned, Your collections, Your picture and Gear, which need no account, stay), and asks the API nothing", JSON.stringify(you));
   await openSettings();
   const meAfterSignout = await page.evaluate(async (api) => (await fetch(api + "/auth/me", { credentials: "include" })).status, API);
   chk(meAfterSignout === 401, "the server agrees the session is gone", String(meAfterSignout));

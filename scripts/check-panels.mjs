@@ -1,15 +1,17 @@
 #!/usr/bin/env node
-/* The panels (plans/world-town.md, section 3, "Panels"): the Supply Depot (with its Keyboards and Quarters parts), Your
-   cache, the Trading Post and Missions, each made to mount anywhere: mount(el, opts) in src/assets/js/panels/, with the
-   page's own script a thin wrapper that mounts it on the page.
+/* The panels (plans/world-town.md, section 3, "Panels"): the Supply Depot's stock, Your cache, the Trading Post and
+   Missions, each made to mount anywhere: mount(el, opts) in src/assets/js/panels/. The markup of the last three lives in
+   src/_includes/partials/town/panels.njk, each in a <template data-panel="<place>">, and the town's page script
+   (pages/town-page.js) mounts them in the town's one sheet.
 
-   The node half reads the files: each panel exports mount; no panel reads location.hash (its page's script reads it and
-   passes what it means as an option); and each page's script mounts its panel.
+   The node half reads the files: each panel exports mount; no panel reads location.hash (the town's page script reads it
+   and passes what it means as an option); the town's page script mounts each panel; and each template is in the town's
+   panels file.
 
    The browser half serves the built site with a test page that is not part of it (scripts/fixtures/panels/page.js) at
    /panels-gate/, on its own port, only while it runs. For each panel the test page opens a sheet, a <dialog>, and:
 
-     Mounts in the sheet        mount(el, { compact: true }) fetches the panel's page once, copies its markup in, and
+     Mounts in the sheet        mount(el, { compact: true }) reads the panel's place once, copies its markup in, and
                                 shows its main content, with the page's title block hidden
      Leaves nothing behind      every listener, interval and observer added from the mount on is gone after destroy():
                                 on the window, the document, a media query, or any node still in the page; and the sheet
@@ -17,7 +19,7 @@
      Mounts again               a second mount after a destroy shows the main content again
      Mounts twice               a mount on an element that already holds the panel destroys the first: one copy, and
                                 after its destroy nothing is left either
-     Its own page               the page itself still mounts its panel on its own markup, with its title
+     Its own place              the place's page opens the panel in the town's sheet from its address's fragment
      No console errors
 
    The Trading Post is built only with accounts: without them, the gate checks it is absent and leaves it out.
@@ -40,15 +42,14 @@ let pass = 0, fail = 0;
 const chk = (ok, name, extra = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${extra !== "" ? "  " + String(extra).slice(0, 300) : ""}`); if (ok) pass++; else fail++; };
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
 
-/* Each panel: its page, its page's script, its own element, and what its main content is. The Cache shows the part last
-   chosen in this visit, which the Depot shares, so any part's items or its empty line count. */
+/* Each panel: the place it comes from, its own element, what its main content is, the options the test page gives it so it
+   has something to show (the stock shows a stand), and the fragment that opens it in its place's page. The Cache shows the
+   part last chosen in this visit, so any part's items or its empty line count. */
 const PANELS = [
-  { name: "depot", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="you"] [data-depot-catalog] .depot-sec' },
-  { name: "depot-keyboards", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="keyboards"] [data-depot-keyboards] .depot-sec' },
-  { name: "depot-quarters", page: "/you/depot/", script: "depot-page.js", root: "[data-depot]", main: '[data-depot-panel="quarters"] [data-depot-quarters] .depot-sec' },
-  { name: "cache", page: "/you/cache/", script: "cache-page.js", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)" },
-  { name: "trading-post", page: "/you/trading-post/", script: "trading-post-page.js", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", accounts: true },
-  { name: "missions", page: "/you/missions/", script: "missions-page.js", root: "[data-missions]", main: '[data-missions-tasks="daily"] > li' },
+  { name: "depot-stock", page: "/town/depot/", root: "[data-depot-stock]", main: "[data-stock-grid] > li", opts: { stand: "head", inSheet: "/town/depot/" }, hash: "#head", own: "[data-depot-stock]:not([hidden]) [data-stock-grid] > li" },
+  { name: "cache", opts: { without: ["#item-sheet"] }, page: "/town/cache/", root: "[data-cache]", main: "[data-cache-panel] :is(.cache-items > *, [data-cache-empty], .cache-note)", hash: "#gear", panel: "cache" },
+  { name: "trading-post", opts: { without: ["#item-sheet"] }, page: "/town/trading-post/", root: "[data-trading]", main: "[data-trading] :is(.trading-list, [data-trading-way-rows], #account-signed-out)", hash: "#counter", panel: "trading", accounts: true },
+  { name: "missions", opts: { without: ["#item-sheet"] }, page: "/town/central/", root: "[data-missions]", main: '[data-missions-tasks="daily"] > li', hash: "#board", panel: "missions" },
 ];
 
 /* ================= the node half ================= */
@@ -61,26 +62,25 @@ for (const p of PANELS) {
 }
 const readsHash = panelFiles.filter((f) => /location\.hash/.test(read(`src/assets/js/panels/${f}`).replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, "")));
 chk(readsHash.length === 0, "no panel reads location.hash; its page's script passes what it means", readsHash.join(", "));
-for (const s of [...new Set(PANELS.map((p) => p.script))]) {
-  const t = read(`src/assets/js/pages/${s}`);
-  const panel = PANELS.find((p) => p.script === s).name;
-  chk(new RegExp(`from "\\.\\./panels/${panel}\\.js"`).test(t) && t.split("\n").length < 60, `pages/${s} is a thin wrapper that mounts panels/${panel}.js`);
-}
+const town = read("src/assets/js/pages/town-page.js"), tpl = read("src/_includes/partials/town/panels.njk");
+for (const f of ["missions", "cache", "trading-post"]) chk(new RegExp(`panels/\\$\\{|panels/${f}\\.js|"${f}"`).test(town), `pages/town-page.js mounts panels/${f}.js`);
+chk(/panels\/depot-stock\.js/.test(town), "pages/town-page.js mounts panels/depot-stock.js");
+for (const p of PANELS.filter((x) => x.name !== "depot-stock")) chk(tpl.includes(`<template data-panel="${p.page}">`), `partials/town/panels.njk holds the template for ${p.page}`);
 
 /* ================= the browser half ================= */
-if (!existsSync(join(SITE, "you", "depot", "index.html"))) {
+if (!existsSync(join(SITE, "town", "depot", "index.html"))) {
   console.log("\n  No built site in _site: build it first (npm run build). The browser half needs it.");
   console.log(`\n${pass} passed, ${fail + 1} failed`);
   process.exit(1);
 }
-const built = existsSync(join(SITE, "you", "trading-post", "index.html"));
+const built = existsSync(join(SITE, "town", "trading-post", "index.html")) && /data-panel="?\/town\/trading-post\//.test(readFileSync(join(SITE, "town", "trading-post", "index.html"), "utf8"));
 console.log("\nThe builds");
 chk(built === ACCOUNTS, ACCOUNTS ? "the Trading Post is built with accounts" : "the Trading Post is not built without accounts");
 
-/* The test page: the depot page's head (its stylesheets and, with accounts, the service's address), an empty body, and the
+/* The test page: the Depot hall's head (its stylesheets and, with accounts, the service's address), an empty body, and the
    test page's script. */
 /* the built page is minified, with no <head> tag: what comes before <body is its head */
-const depotHtml = readFileSync(join(SITE, "you", "depot", "index.html"), "utf8");
+const depotHtml = readFileSync(join(SITE, "town", "depot", "index.html"), "utf8");
 const head = depotHtml.slice(0, Math.max(0, depotHtml.search(/<body\b/)) || depotHtml.length);
 const keep = [...head.matchAll(/<link\b[^>]*\brel="?stylesheet\b[^>]*>|<meta\b[^>]*\bname="?gt-api\b[^>]*>/g)].map((m) => m[0]).filter((t) => !t.includes("'"));
 const pageHtml = `<!doctype html><html lang="en" data-theme="light"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Panels test page</title>
@@ -124,9 +124,9 @@ try {
   for (const p of PANELS) {
     if (p.accounts && !built) { console.log(`\n${p.name}: built only with accounts, left out`); continue; }
     console.log(`\n${p.name}, in a sheet`);
-    const r = await page.evaluate(async ([name, main, root]) => {
-      try { return await window.__panels.run(name, main, root); } catch (e) { return { error: String(e && e.stack || e) }; }
-    }, [p.name, p.main, p.root]);
+    const r = await page.evaluate(async ([name, main, root, opts]) => {
+      try { return await window.__panels.run(name, main, root, opts); } catch (e) { return { error: String(e && e.stack || e) }; }
+    }, [p.name, p.main, p.root, p.opts || {}]);
     if (r.error) { chk(false, "mounts in the sheet", r.error); continue; }
     chk(r.roots === 1 && r.content > 0, "mounts in the sheet and shows its main content", `${r.content} shown`);
     chk(r.titleHidden, "compact: the page's title block is hidden");
@@ -138,16 +138,23 @@ try {
   }
   await page.close();
 
-  console.log("\nEach page, mounting its own panel");
-  for (const p of PANELS.filter((x, i, a) => a.findIndex((y) => y.page === x.page) === i)) {
+  console.log("\nEach place, opening its panel from its address");
+  for (const p of PANELS) {
     if (p.accounts && !built) continue;
-    const pg = await open(ctx, p.page);
+    const pg = await open(ctx, p.page + p.hash);
+    await pg.waitForFunction(() => document.documentElement.dataset.townReady === "1", null, { timeout: 20000 }).catch(() => {});
+    await pg.waitForSelector("#item-sheet[open]", { timeout: 10000 }).catch(() => {});
     await pg.waitForTimeout(1500);
-    const r = await pg.evaluate(([root, main]) => ({
-      content: [...document.querySelectorAll(main)].filter((e) => e.getClientRects().length).length,
-      title: !!document.querySelector(`${root} :is(.ap-title, header.page-title)`)?.getClientRects().length,
-    }), [p.root, p.main]);
-    chk(r.title && (r.content > 0 || p.accounts), `${p.page} shows its title and its main content`, JSON.stringify(r));
+    const r = await pg.evaluate(([panel, main, own]) => {
+      const sheet = document.querySelector("#item-sheet"), slot = document.querySelector("[data-town-panel]");
+      const sel = own || main;
+      return {
+        open: !!sheet && sheet.open,
+        panel: panel ? (slot && slot.dataset.townPanel) : "stock",
+        content: [...document.querySelectorAll(sel)].filter((e) => e.getClientRects().length).length,
+      };
+    }, [p.panel || "", p.main, p.own || ""]);
+    chk(r.open && (!p.panel || r.panel === p.panel) && (r.content > 0 || p.accounts), `${p.page}${p.hash} opens the sheet on its panel with its main content`, JSON.stringify(r));
     await pg.close();
   }
   await ctx.close();
