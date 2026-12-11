@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 418: Pictures in the guide (2026-12-11)
+
+Release W1 of plans/guide-wiki.md: the guide's media and the gate that keeps it true, used first in seven parts of today's guide. No address, heading or id changes.
+
+- Shortcodes (`scripts/lib/guide/shortcodes.mjs`): `guideShot`, `guideTabs` and `guideTab`, `guideChart`, `guideFlow`. A chart and a flow chart are SVG written at build time (`chart.mjs`, `flow.mjs`), with no script and the theme's own ink; each is followed by the same thing in words (a table, or steps), which is also what Ask the guide reads.
+- Tabs are the segmented control with the roles of tabs (`guide-tabs.js`). With scripts off every panel shows under its name. The choice is kept for the visit.
+- Pictures: `npm run guide-shots` photographs the pages named in `scripts/lib/guide/shots.mjs` from both built sites, light and dark, a phone (390 by 844) and a computer (1024 by 640, since a wider page is too small to read in the guide's column), as WebP at twice the size, into `src/assets/guide/shots/`. A picture shows the page below the site's header, without the phone's bar, so the two builds share a file unless the page itself differs. 28 files, 939 KB.
+- `scripts/lib/guide/shots.lock.json` records each file and a fingerprint of what was photographed (each element's tag, words, box and colors). `npm run guide-media` fails when a picture is missing, too heavy, or no longer matches its page, and checks the tabs by keyboard and with scripts off, that the other theme's picture is never fetched, and that every chart has its words. It runs in both builds.
+- A dark theme's own file hides the light picture (`src/_data/themes.js`), as it does the theme button's sun.
+- The styles are in the article pages' bundle only (`pages/guide-media.css`).
+- Used in: Practice modes, Lessons, Games, Library, Missions, GuerillaCoin (a chart, a flow chart and the Supply Depot's picture) and XP and levels (the ranks' chart).
+- Not in this release: Settings' pictures. The gates' browser lays Settings out as one page, which is not what a visitor sees, so the maker must open Settings a visitor's way first.
+
 ## Release 414: Search, the search page (2026-12-11)
 
 The third search release (plans/search.md, S3; the owner's answer of December 11, 2026, section 8, item 11, which replaces the Quick links of November 23).

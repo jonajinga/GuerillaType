@@ -37,6 +37,7 @@ description: "How to use GuerillaType, and what it is: every kind of practice, t
   <span class="guide-search__count" id="guide-search-count" aria-live="polite"></span>
 </div>
 <script type="module" src="/assets/js/guide-search.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/guide-tabs.js?v={{ cssVersion }}"></script>
 
 {% include "partials/guide/quick-start.md" %}
 {% include "partials/guide/about.md" %}
