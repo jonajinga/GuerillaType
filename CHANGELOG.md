@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 401: The menus' contents, medium density with quick choices (2026-12-11)
+
+The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."
+
+- One component draws a section's menu in both places, the header's panel and the top of the section's page (`partials/nav/menu-contents.njk`), from `page.panel` in `navigation.js`: a first step (`first`), quick choices (`quick`), three blocks at most of four rows at most (`panelCols`, each row with an `icon`), and the last row.
+- Practice: today's mission with its count, then Time, Words and Quote. Compete: Ranked runs as choices, then Leaderboards (60 seconds, 15 seconds, Daily 50 words, All leaderboards), Head to head, and Games. The Library: today's picks, then Long reads, Short reads and References. Learn: the next lesson, Drills and Challenges as choices, then Lessons and Weak spots. Play, without accounts: the eight games as Arcade and Race and puzzle. 911 dispatcher is under Every mode and Everything in Practice only.
+- On a section's page every other link follows under one closed row, Everything in <section> (`details#everything`, `src/menu.njk`), open from the first paint at 768 px and wider.
+- Missions moved to You's Progress (section 15): the page's way back reads You, it lights You, and the row at the top of Games is gone.
+- Signed out, a ranked choice starts the same test unranked: `nav.js` puts each choice's `data-unranked-href` in its `href` before anything can be pressed, and one line offers to sign in. The weekly challenge's passage has no unranked address, so that one choice shows to someone signed in only.
+- `?custom=duration` and `?custom=words` on the typing page focus that length's field (`practice-boot.js`, `readyCustomField`).
+- Every panel is one height, 355 px from 900 px, the tallest's (the owner's rule of November 28, 2026).
+- New item fields in `navigation.js`: `panelOnly` (a row of the menu alone, out of the search and the page's list) and `panelLabel` (the menu's words for it).
+
 ## Release 400: The header and the bar, B's arrangement in A's look (2026-12-10)
 
 The second release of the owner's menu decisions of December 10, 2026 ("I'm going with B with As look"; plans/menu-overhaul.md, sections 12 and 14).
