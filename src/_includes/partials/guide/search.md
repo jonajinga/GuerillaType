@@ -1,8 +1,8 @@
 ## Search
 
-The [search page](/search/) looks through the whole site at once: pages, quotes, books, short stories, speeches, songs, rhymes, tongue twisters, self-talk lines, facts, idioms, parables, and poems. `Ctrl + K` opens a quick search on any page.
+The [search page](/search/) looks through the whole site at once: pages, authors, quotes, books, short stories, speeches, poems, songs, encyclopedia articles, rhymes, tongue twisters, self-talk lines, facts, letters, myths, parables, and idioms. `Ctrl + K` opens a quick search on any page.
 
-Search is also the field at the top of your menu: press your picture at the top right of any page, or press `/` whenever no test or game is going, which opens the menu with the field ready. What you type there goes on into the quick search.
+Search is in the header of every page. Press it, or press `/` whenever no test or game is going, and the quick search opens.
 
 A page, a book, or a poem opens its own page, where you can read it and type it; a quote, a song, a rhyme, a tongue twister, a self-talk line, or a fact opens in the reader. The [site map](/sitemap/), at the foot of every page, lists every page and section in one place.
 

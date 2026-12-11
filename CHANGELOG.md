@@ -17,6 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 418: The guide, corrected (2026-12-11)
+
+Release W0 of plans/guide-wiki.md: the guide's sentences that three surveys of the source found untrue, put right before the guide is rebuilt as a wiki. No address, id or layout changes.
+
+- `challenges.md`: the list of ten named challenges was an older catalog's. It is now the fourteen families of `CHALLENGE_FAMILIES` (engine/catalog.js), each with the lengths and accuracies the data holds; the five named tiers of Speed, 1 minute are 40, 70, 90, 110 and 130 wpm, each at 95%.
+- `games.md`: the games are under Compete with accounts and Play without; the large card went on December 10.
+- `mobile.md`: the bar is Practice, Compete, Library, Learn with accounts and Practice, Library, Play, Learn without, with You last; the menu holds Settings, Sound and Messages, then Progress, People (with accounts) and Gear.
+- `search.md`, `keyboard-shortcuts.md`: `/` opens search at once (since release 371); search's kinds are the seventeen of `search-core.js`; a whole word goes back with Ctrl, Alt or Command.
+- `profiles.md`: texts belong to the browser (storage.js), not to a profile.
+- `settings.md`: `KEEP_ON_RESET` (profiles.js) in full; a group's row does not say what the group holds.
+- `missions.md`, `you-missions.njk`: "No mission is sent anywhere" is true only without accounts. With them, earned missions go to the account service once the Trading Post is opened (POST /trade/earn).
+- `supply-depot.md`: the gear earned by feats includes the three keyboard things.
+- `facts.md`: the topics are counted from the data.
+- Left for a look at the page before any change: the count of places in a quarters room ("ten"; the engine lists twelve inside and four outside), and the sentence in About on themes still being fixed. The sentences on payments stay: they are true while the gift link is off, and gates pin them.
+
 ## Release 411: Safe for a browser's translator (2026-12-11)
 
 The owner, December 11, 2026, on the languages plan (plans/languages.md, section 6.0): "ship item 1 but hold back on executing everything else." Many visitors read the site through their browser's own translator, and only two places on the site told it what to leave alone.
