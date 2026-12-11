@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 430: The Test sheet fits its rows, and Tape is a full row (2026-12-11)
+
+The owner, December 11, 2026, of the typing page's Test sheet on a phone: "I feel like tape should be the same width as auto advance. Also how would you fill that unused white space there?" The number is a placeholder; the coordinating session gives it at ship.
+
+- Auto-advance and Tape are one card, a row each the full width with a hairline between, as Word list, Rules and Modifiers are (`pages/practice.css`). Tape had shared a row with Pin until Pin left for its own menu in release 228, and had stood in half a row since, in every mode that shows both.
+- The empty room is not filled. Under 800 px of height the sheet covered the screen whatever it held (the owner's request of November 22, 2026, so that nothing scrolled); it now rises only as high as its rows at every height, with the page dimmed behind it, and takes the whole screen, scrolling inside itself, only for a test with more rows than fit. At 390 by 664 the time test's sheet is 535 px tall where it was 664 with 150 px empty.
+- Punctuation and Numbers keep their side-by-side pair under 800 px of height, and one of them alone takes the whole row.
+- No control and no word was added or removed. Desktop is unchanged: the panel there drops from Options and had no such gap.
+- Gate: mode-bar, section R, restated and extended (490 checks where 474 were): the sheet rises from the bottom as high as its rows with at most 32 px under its last control, and the setup switches are one card of rows as wide as the rows above.
+
 ## Release 412: The guide, corrected (2026-12-11)
 
 Release W0 of plans/guide-wiki.md: the guide's sentences that three surveys of the source found untrue, put right before the guide is rebuilt as a wiki. No address, id or layout changes.
