@@ -94,19 +94,34 @@ console.log("\nG. every script and stylesheet address carries the build's ?v=");
      own sheet) is not a literal and is read where it is built. */
   const ABS = /["'`(](\/assets\/(?:js|css)\/[^"'`()\s?#<>{}$]+\.(?:js|css))(.?.?.?)/g;
   const REL = /(?:\bfrom\s*|\bimport\s*\(\s*|^[ \t]*import\s*)["'](\.\.?\/[^"'?]+\.js)(.?.?.?)/gm;
-  const bad = [];
-  let seen = 0;
+  /* Two ways the version is added as the page runs, each checked here
+     instead: the head's list of modules to preload once the first frame
+     is drawn (base.njk, data-late-modules), whose script adds "?v=" to
+     each; and a script's import of a path plus its version variable,
+     read from window.__cssVersion (or Stats' VQ, made from it), which
+     every page that loads the scripts sets before them. */
+  const bad = [], noVersion = [], lateBad = [];
+  let seen = 0, late = 0;
   for (const f of files) {
-    const text = readFileSync(f, "utf8");
+    let text = readFileSync(f, "utf8");
     const isJs = f.endsWith(".js") && f.startsWith(join(SITE, "assets", "js"));
+    if (f.endsWith(".html")) {
+      text = text.replace(/<script data-late-modules>([\s\S]*?)<\/script>/g, (all, body) => { late++; if (!/v="\?v=[\w.-]+"/.test(body) || !/l\.href=m\[i\]\+v/.test(body)) lateBad.push(f.slice(SITE.length)); return ""; });
+      if (/<script type="module" src="\/assets\/js\/main\.js/.test(text) && !/window\.__cssVersion="[\w.-]+"/.test(text)) noVersion.push(f.slice(SITE.length));
+    }
+    const runtime = isJs && /window\.__cssVersion|\bVQ\b/.test(text);
     for (const re of isJs ? [ABS, REL] : [ABS]) {
       for (const m of text.matchAll(re)) {
         seen++;
-        if (!m[2].startsWith("?v=")) bad.push(`${f.slice(SITE.length)}: ${m[1]}${m[2]}`);
+        if (m[2].startsWith("?v=")) continue;
+        if (runtime && /^"\s*\+/.test(m[2])) continue;
+        bad.push(`${f.slice(SITE.length)}: ${m[1]}${m[2]}`);
       }
     }
   }
-  chk(seen > 1000 && !bad.length, `${seen} addresses in ${files.length} files carry ?v=`, bad.slice(0, 8).join("  |  "));
+  chk(seen > 1000 && !bad.length, `${seen} addresses in ${files.length} files carry ?v=, or a version read as the page runs`, bad.slice(0, 8).join("  |  "));
+  chk(late > 0 && !lateBad.length, `each of ${late} pages' late module lists adds the build's ?v= to every module`, lateBad.slice(0, 5).join(" "));
+  chk(!noVersion.length, "every page that loads main.js sets window.__cssVersion", noVersion.slice(0, 5).join(" "));
   const headers = readFileSync("src/_headers", "utf8");
   chk(/\/assets\/js\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/.test(headers) && /\/assets\/css\/\*\n\s+Cache-Control: public, max-age=31536000, immutable/.test(headers), "src/_headers keeps scripts and stylesheets a year, immutable");
 }

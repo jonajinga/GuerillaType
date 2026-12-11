@@ -17,6 +17,14 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 433: Pages open sooner on a phone (2026-12-11)
+
+Release R1 of the loading work, from the audit of December 11 (`notes/audit-2026-12-11.md`, findings F2, F3 and F7). Release 434 (`plans/bundling.md`) bundles the scripts and waits for the owner.
+
+- Scripts and stylesheets (`/assets/js/*`, `/assets/css/*`) are kept a year, immutable, where they were kept five minutes and then asked for again, all hundred or more of a page's files. Every address of one carries the build's `?v=`, so a file at an address never changes. `/data/*` and the pages keep their five minutes. `site-hygiene` gains section G: every address in every built page, script and stylesheet carries `?v=`, or a version read as the page runs (`window.__cssVersion`, set by `base.njk` on every page that loads the scripts), and `src/_headers` says a year.
+- The module preloads of Stats, the Pay book and the Service book (`preloadModules`, release 395) are added once the first frame is drawn, by the same script the typing test's use (`base.njk`, `data-late-modules`). In the head they shared a slow phone's connection with the stylesheet and held the first paint. `book-speed` section A reads the list from that script, and checks that no module is preloaded in the head.
+- Inter at 400 (every page) and, on the typing test, JetBrains Mono at 400 are preloaded and declared in the head (`src/_data/firstFonts.js`, which reads the rules from `fonts-site.css`), so they arrive with the stylesheet and ahead of the scripts. The typing face is preloaded only when `tt:look` names no other font. `font-display: swap` and the size-matched fallbacks are unchanged, so text is readable from the first frame and nothing moves.
+
 ## Release 415: Pictures in the guide (2026-12-11)
 
 Release W1 of plans/guide-wiki.md: the guide's media and the gate that keeps it true, used first in seven parts of today's guide. No address, heading or id changes.
