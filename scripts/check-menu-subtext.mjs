@@ -245,7 +245,8 @@ phone.on("pageerror", (e) => console.log("  PAGEERROR:", String(e).slice(0, 160)
 await phone.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
 await phone.goto(`${B}/`, { waitUntil: "load" });
 await phone.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-await phone.click("#section-button-you");
+/* Release 400: on a phone in portrait the bar's You tab opens the menu. */
+await phone.click("#you-tab");
 await phone.waitForTimeout(400);
 const rows = await phone.$$eval("#picture-menu .pm-row", (els) => els.filter((a) => a.getClientRects().length > 0).map((a) => Math.round(a.getBoundingClientRect().height)));
 /* You's groups; Everything in You is the card's picture (release 381). */

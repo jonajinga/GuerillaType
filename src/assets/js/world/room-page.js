@@ -34,7 +34,7 @@
 import { openScene, fetchBaked, framing } from "./scene.js";
 import { occupancy, doorAt } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
-import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf, snapToPair } from "./layout.js";
+import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFree, spotOf, snapToPair, kindOf } from "./layout.js";
 import { makePictures, leftOut } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
@@ -191,6 +191,8 @@ export async function mountRoom(host, o0) {
   async function open({ keepAhead = false } = {}) {
     /* the box the picture fills: the page's stage (taller than wide on a narrow screen, quarters.css) */
     const box = boxNow();
+    /* a new scene draws the thing held where it would land; the float over the old one goes */
+    dropFloat();
     const camera = st.camera ?? (box[0] < NARROW ? "room" : "house");
     if (!st.w) { const d = deskOf(st.layout.things), s = d ? spotOf(cat, cat.grids[o.step], d) : null; st.w = createWalker(s ? s.bb[0] + 0.25 : 1, s ? s.bb[4] + 0.3 : 1); if (!st.free(st.w.x, st.w.y)) placeWalker(); }
     const old = st.scene;
@@ -282,9 +284,19 @@ export async function mountRoom(host, o0) {
   /* the time the shown scene has spent inside draw() in all, in ms (for the gates: the work of a frame is the change between frames) */
   el.worldWork = () => (st.scene ? st.scene.t.drawMs : 0);
   /* for the gates: what the scene drew in its last frame (scene.js drawnNow), and the thing carried */
-  el.worldDrawnNow = () => (st.scene ? st.scene.drawnNow() : { items: [], marks: null });
+  /* the thing held under the pointer is drawn by its own canvas, and listed with its box there */
+  el.worldDrawnNow = () => {
+    const d = st.scene ? st.scene.drawnNow() : { items: [], marks: null };
+    if (fl && fl.cv.isConnected) {
+      const b = fl.cv.getBoundingClientRect(), r = canvas.getBoundingClientRect(), x = b.left - r.left, y = b.top - r.top;
+      d.items.push({ key: fl.id, id: fl.id, box: [x, y, b.width, b.height], on: x < r.width && y < r.height && x + b.width > 0 && y + b.height > 0, float: true });
+    }
+    return d;
+  };
   /* a page point where a press finds the thing id, searched over the box it was drawn in, or null */
   el.worldFind = (id) => {
+    /* the thing held: the middle of its picture */
+    if (fl && fl.id === id) { const b = fl.cv.getBoundingClientRect(); return { x: b.left + b.width / 2, y: b.top + b.height / 2 }; }
     const d = st.scene ? st.scene.drawnNow().items.find((q) => q.id === id) : null, r = canvas.getBoundingClientRect();
     if (!d) return null;
     const [x0, y0, w, h] = d.box;
@@ -294,7 +306,12 @@ export async function mountRoom(host, o0) {
     }
     return null;
   };
-  el.worldCarry = () => (st.carry ? { id: st.carry.id, at: st.carry.at, why: st.carry.why, turned: st.carry.turned, held, turnShown: !carryBtns[0].hidden } : null);
+  el.worldCarry = () => (st.carry ? { id: st.carry.id, at: st.carry.at, why: st.carry.why, turned: st.carry.turned, held, turnShown: !carryBtns[0].hidden, float: !!fl } : null);
+  /* where the gorilla stands, and whether it is on its way somewhere (for the gates) */
+  el.worldWalker = () => (st.w ? { x: st.w.x, y: st.w.y, walking: !!(st.path && st.path.length) } : null);
+  /* the thing held under the pointer, for the gates: its picture's box on the page, and the work of the marks' layer */
+  el.worldFloat = () => { if (!fl) return null; const b = fl.cv.getBoundingClientRect(); return { id: fl.id, box: [b.left, b.top, b.width, b.height], shown: fl.cv.isConnected && b.width > 0 && b.height > 0 }; };
+  el.worldMarksWork = () => (st.scene ? { ms: st.scene.t.marksMs || 0, paints: st.scene.t.marksPaints || 0, draws: st.scene.t.draws } : null);
   el.worldBytes = () => [st.scene, ...[...ready.values()].map((r) => r.scene)].reduce((n, sc) => n + (sc ? sc.bytes : 0), 0);
 
   /* the walker on the free square nearest the room's middle */
@@ -329,6 +346,8 @@ export async function mountRoom(host, o0) {
      carry: { id, from, base, turned, at, why }: from is the entry it was picked up from (null from the Cache), base the entry
      whose surface it goes on (from, or the thing's default), at where it would go now, and why not, or "". */
   function showCarry(holder = st.w) {
+    /* carried by the gorilla, or anywhere but under the pointer, the thing is drawn in the room again */
+    if (fl && !holder.float) land();
     const c = st.carry, g = cat.grids[o.step], deskE = deskOf(st.room.entries());
     /* where it was held from last (the gorilla, or the pointer), so a turn keeps it there */
     st.holder = holder;
@@ -342,7 +361,7 @@ export async function mountRoom(host, o0) {
     c.why = c.at ? st.room.whyNot(c.at) : "desk";
     if (c.at) c.shown = c.at;
     else if (!c.shown && c.from) c.shown = c.from;
-    invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
+    invalidate(); lay();
     const m = c.at || c.shown;
     st.scene.setMarks(m ? { ...marksOf(cat, g, m, deskE), ok: !c.why } : null);
   }
@@ -370,6 +389,7 @@ export async function mountRoom(host, o0) {
     if ((cat.things[c.id] || {}).turns === false) { say(`The ${nameOf(c.id)} does not turn.`); return; }
     if (c.base.wall) c.base = { ...c.base, wall: turnOf(c.at || c.base).wall };
     else c.turned = ((c.turned || 0) + 1) & 3;
+    if (fl) { fl.key = null; aim(holderNow()); lay(() => paintFloat()); say(`Turned the ${nameOf(c.id)}.`); return; }
     let h = st.holder || st.w;
     if (h.stay) { const sp = spotOf(cat, cat.grids[o.step], c.at || h.stay); h = sp ? { x: (sp.bb[0] + sp.bb[3]) / 2, y: (sp.bb[1] + sp.bb[4]) / 2, facing: [0, 1], here: true } : st.w; }
     showCarry(h);
@@ -391,21 +411,23 @@ export async function mountRoom(host, o0) {
     if (!c) return false;
     st.carry = null;
     paintCarry();
+    if (fl) fl.landing = true;
     if (c.from) st.room.put(c.from);
     st.scene.setMarks(null);
-    invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
+    invalidate(); lay();
     say(c.from ? `Put the ${nameOf(c.id)} back.` : `The ${nameOf(c.id)} is back in the Cache.`);
     return true;
   }
   function commit(words) {
     if (st.newer) { say(NEWER); return; }
+    if (fl) fl.landing = true;
     st.layout = { ...st.layout, things: st.room.entries() };
     const placed = new Set(st.layout.things.map((e) => e.id));
     st.cache = st.cache.filter((id) => !placed.has(id));
     freeNow();
     if (!st.free(st.w.x, st.w.y)) placeWalker();
     st.scene.setMarks(null);
-    invalidate(); st.scene.relayout(shownLayout()).then(schedulePrep, () => {});
+    invalidate(); lay();
     const ok = o.save(st.layout);
     o.say(ok ? `${words} Saved.` : `${words} It could not be saved on this device.`);
     paintCache();
@@ -481,6 +503,121 @@ export async function mountRoom(host, o0) {
     showCarry({ x: rm.x0 + (s0.sq.i + 0.5) * 0.5, y: rm.y0 + (s0.sq.j + 0.5) * 0.5, facing: [0, 1], here: true });
     return true;
   };
+  /* ---- a thing held under the pointer (release 399): its picture, on a canvas of its own over the room, follows the finger or the
+     mouse continuously, moved by a transform and never drawn again while it moves; the squares where it would land (the marks)
+     snap to the nearest that it covers, green where it fits and red where it does not, on a second canvas over the room that is
+     painted again only when they change. The room under them is not drawn again until the thing lands: set down, put back, or
+     carried by the gorilla, when the room draws it in its place and the float goes in the same frame. ---- */
+  let fl = null;
+  const local = (e) => { const r = fl ? fl.rect : canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  const overlay = () => {
+    const c = document.createElement("canvas");
+    c.setAttribute("aria-hidden", "true");
+    Object.assign(c.style, { position: "absolute", left: `${canvas.offsetLeft}px`, top: `${canvas.offsetTop}px`, pointerEvents: "none" });
+    return c;
+  };
+  /* the entry the room holds for the thing, and the point on the screen of its middle, where the pointer holds it */
+  const heldEntry = () => st.carry && (st.carry.at || st.carry.shown || st.carry.from);
+  const middleOf = (e) => {
+    const sp = e && spotOf(cat, cat.grids[o.step], e, deskOf(st.room.entries()));
+    return sp ? { a: st.scene.screenOf((sp.bb[0] + sp.bb[3]) / 2, (sp.bb[1] + sp.bb[4]) / 2, sp.bb[2]), z: sp.bb[2] } : null;
+  };
+  /* the thing's picture, drawn into the float, placed with its middle at the point held */
+  function paintFloat() {
+    if (!fl || !st.scene) return false;
+    const pic = st.scene.pictureOf(fl.id), m = middleOf(heldEntry());
+    if (!pic || !m) return false;
+    const cv = fl.cv;
+    if (cv.width !== pic.w || cv.height !== pic.h) { cv.width = pic.w; cv.height = pic.h; }
+    const x = cv.getContext("2d");
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.drawImage(pic.bmp, pic.src[0], pic.src[1], pic.src[2], pic.src[3], 0, 0, pic.w, pic.h);
+    cv.style.width = `${pic.box[2]}px`; cv.style.height = `${pic.box[3]}px`;
+    fl.off = [pic.box[0] - m.a[0], pic.box[1] - m.a[1]];
+    fl.z = m.z;
+    placeFloat();
+    return true;
+  }
+  /* at a whole device pixel, as the room draws its pictures, so the thing is as sharp held as it was standing */
+  const placeFloat = () => {
+    const d = Math.max(1, window.devicePixelRatio || 1), px = (v) => Math.round(v * d) / d;
+    fl.cv.style.transform = `translate(${px(fl.a[0] + fl.off[0])}px, ${px(fl.a[1] + fl.off[1])}px)`;
+  };
+  /* the float begins where the room drew the thing, so nothing moves when it is lifted */
+  function startFloat() {
+    if (fl || !st.carry || !st.scene) return !!fl;
+    const m = middleOf(heldEntry());
+    if (!m) return false;
+    fl = { id: st.carry.id, cv: overlay(), ml: overlay(), a: m.a.slice(), a0: m.a.slice(), p0: [0, 0], off: [0, 0], z: m.z, key: null, holder: null, landing: false, rect: canvas.getBoundingClientRect() };
+    Object.assign(fl.ml.style, { width: canvas.style.width, height: canvas.style.height });
+    fl.cv.style.willChange = "transform"; fl.cv.style.transformOrigin = "0 0";
+    if (!paintFloat()) { fl = null; return false; }
+    el.append(fl.ml, fl.cv);
+    st.scene.marksOn(fl.ml);
+    st.scene.hold(fl.id);
+    const c = st.carry, g = cat.grids[o.step], at = heldEntry();
+    fl.key = JSON.stringify(c.at || null);
+    if (at) st.scene.setMarks({ ...marksOf(cat, g, at, deskOf(st.room.entries())), ok: !c.why });
+    return true;
+  }
+  /* the float goes: the room draws the thing again (when it lands, the room has already drawn it where it lands) */
+  function dropFloat() {
+    if (!fl) return;
+    const f = fl;
+    fl = null;
+    if (st.scene) { st.scene.marksOn(null); st.scene.hold(null); }
+    f.cv.remove(); f.ml.remove();
+    wake();
+  }
+  /* the thing lands: the room is laid out with it where it is now, and the float goes once that is drawn (lay) */
+  function land() { if (fl) { fl.landing = true; lay(); } }
+  /* where the thing would land, held at the point a (the canvas's CSS pixels): only when that changes are the marks drawn again */
+  function aim(holder) {
+    const c = st.carry, g = cat.grids[o.step];
+    if (!c || !holder) return false;
+    fl.holder = holder;
+    const deskE = deskOf(st.room.entries()), shape = { ...c.base, ...(c.turned != null && !c.base.desk && !c.base.wall ? { r: c.turned } : {}) };
+    const sp = snapToPair(st.room, cat, carriedSpot(cat, g, shape, holder, deskE, st.view));
+    /* off the floor, a floor or wall thing keeps the squares it had; a desk thing away from the desk has none */
+    if (!sp && kindOf(shape, cat) !== "desk") return false;
+    const key = JSON.stringify(sp);
+    if (key === fl.key) return true;
+    fl.key = key;
+    c.at = sp; c.why = sp ? st.room.whyNot(sp) : "desk";
+    if (sp) c.shown = sp;
+    const m = c.at || c.shown;
+    st.scene.setMarks(m ? { ...marksOf(cat, g, m, deskE), ok: !c.why } : null);
+    return true;
+  }
+  /* the pointer moved: the picture follows it exactly, and the squares below it snap; true when the pointer is over the floor */
+  function floatTo(e) {
+    const p = local(e);
+    fl.a[0] = fl.a0[0] + p[0] - fl.p0[0]; fl.a[1] = fl.a0[1] + p[1] - fl.p0[1];
+    placeFloat();
+    return aim(holderNow());
+  }
+  /* the point held, in the world, at the height of the thing's foot */
+  const holderNow = () => { const [x, y] = st.scene.worldAt(fl.a[0], fl.a[1], fl.z); return { x, y, facing: [0, 1], here: true, float: true }; };
+  /* a press holds the thing from where it is pressed: on its picture, by that point; beside it, its middle comes to the pointer */
+  function grab(e, onIt = false) {
+    if (!fl && !startFloat()) return carryTo(e);
+    fl.rect = canvas.getBoundingClientRect();
+    const p = local(e), b = fl.cv.getBoundingClientRect();
+    const inside = onIt || (e.clientX >= b.left && e.clientX <= b.right && e.clientY >= b.top && e.clientY <= b.bottom);
+    fl.p0 = p; fl.a0 = inside ? fl.a.slice() : p.slice();
+    return floatTo(e);
+  }
+  /* every relayout of the room; when the latest is drawn, a float that has landed goes, and then the work after it */
+  let layN = 0;
+  function lay(after = null) {
+    const n = ++layN;
+    return st.scene.relayout(shownLayout()).then(() => {
+      if (n !== layN) return;
+      if (fl && fl.landing) dropFloat();
+      if (after) after();
+      schedulePrep();
+    }, () => {});
+  }
   /* let go of a thing held under the pointer: set down where it fits; where it does not, it stays held there, and why is said */
   const letGo = () => {
     const c = st.carry;
@@ -496,23 +633,26 @@ export async function mountRoom(host, o0) {
     if (held && !st.carry) held = false;
     if (held && st.arranging) {
       /* a press while holding: the thing moves under the pointer, and the press's end decides */
-      drag = { id: st.carry.id, x: e.clientX, y: e.clientY, moved: true, held: true, floor: carryTo(e) };
+      drag = { id: st.carry.id, x: e.clientX, y: e.clientY, moved: true, held: true, floor: grab(e) };
       canvas.setPointerCapture(e.pointerId);
       return;
     }
-    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id, { stay: true }); drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
+    if (st.arranging && !o.readOnly && h.thing && !st.carry) { pickUp(h.thing.id, { stay: true }); if (st.carry) grab(e, true); drag = { id: h.thing.id, x: e.clientX, y: e.clientY, moved: false }; canvas.setPointerCapture(e.pointerId); return; }
     if (h.thing && !st.arranging) say(`The ${nameOf(h.thing.id)}.`);
     if (h.square) walkTo(h.square);
   });
   el.addEventListener("pointermove", (e) => {
     if (!st.carry) return;
     if (drag) {
+      /* a float follows from the first pixel, so nothing jumps; a press must move 6 px to count as a drag rather than a press
+         that holds */
+      const onFloor = fl ? floatTo(e) : false;
       if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
       drag.moved = true;
-      if (carryTo(e)) drag.floor = true;
+      if (fl ? onFloor : carryTo(e)) drag.floor = true;
       return;
     }
-    if (held && e.pointerType === "mouse" && e.target === canvas) carryTo(e);
+    if (held && e.pointerType === "mouse" && e.target === canvas) { if (fl) floatTo(e); else carryTo(e); }
   });
   const endDrag = (e) => {
     if (!drag) return;
@@ -581,8 +721,9 @@ export async function mountRoom(host, o0) {
       busy = true;
     } else st.scene.rest();
     if (st.scene.follow(dt, { reduced: reducedNow() })) busy = true;
-    /* a flame or a hung thing moving: a dozen frames a second is enough for it, while the room is on screen */
-    if (st.seen && !document.hidden && !reducedNow() && st.scene.moving) {
+    /* a flame or a hung thing moving: a dozen frames a second is enough for it, while the room is on screen; it waits while a thing
+       is held under the pointer, so only the thing and its squares are drawn as it moves (release 399) */
+    if (st.seen && !fl && !document.hidden && !reducedNow() && st.scene.moving) {
       if (now - (st.animAt || 0) >= 80) { st.animAt = now; st.scene.animate(now / 1000); }
       busy = true;
     }
@@ -598,6 +739,8 @@ export async function mountRoom(host, o0) {
   document.addEventListener("visibilitychange", onVisible);
   el.addEventListener("focus", () => lookAround());
 
+  /* after a refit, a thing held under the pointer stays where it was held; one the gorilla carries stays beside it */
+  const stayHolder = () => (held && st.carry && (st.carry.at || st.carry.shown) ? { stay: st.carry.at || st.carry.shown, here: true } : st.w);
   /* ---- a refit: when the host's box changes (a window resized, a phone turned) the scene is opened again at the new size,
      keeping the walker, a thing carried, the view and Arrange; the picture shown is held, as in a turn, until the new one is ready ---- */
   let refitTimer = 0, refitting = false;
@@ -610,18 +753,21 @@ export async function mountRoom(host, o0) {
       /* a window: a small change moves the window over the same pictures; a large one (the scale, the camera, the pixel ratio)
          opens the scene again behind the picture held */
       if (w === uw && h === uh) return;
+      /* a thing held under the pointer lands where it would land, and is held there still (the next press takes it up again) */
+      if (fl) fl.landing = true;
       if ((st.camera ?? (w < NARROW ? "room" : "house")) === st.cameraUsed && st.scene.resize([w, h])) {
         for (const r of [...ready.values()]) if (!r.scene.resize([w, h])) { invalidate(); break; }
         st.boxUsed = [w, h]; st.keepS = st.scene.S;
-        if (st.carry) showCarry();
+        if (st.carry) showCarry(stayHolder());
         return;
       }
+      dropFloat();
     } else if (Math.abs(w - uw) <= 24 && Math.abs(h - uh) <= 24) return;
     refitting = true;
     const mine = (st.framing = {});
     holdCopy();
     st.keepS = null;
-    try { await open(); if (st.alive && st.carry) showCarry(); } catch { /* the held picture goes when the box next changes */ } finally { refitting = false; if (st.framing === mine) unghost(); }
+    try { await open(); if (st.alive && st.carry) showCarry(stayHolder()); } catch { /* the held picture goes when the box next changes */ } finally { refitting = false; if (st.framing === mine) unghost(); }
   }
   if (typeof ResizeObserver === "function") { st.ro = new ResizeObserver(() => { clearTimeout(refitTimer); refitTimer = setTimeout(refit, 150); }); st.ro.observe(host); }
 
@@ -719,7 +865,7 @@ export async function mountRoom(host, o0) {
     putBack,
     arranging: () => st.arranging,
     focus: () => el.focus(),
-    destroy() { st.alive = false; clearTimeout(refitTimer); if (st.ro) st.ro.disconnect(); document.removeEventListener("visibilitychange", onVisible); document.removeEventListener("pointerdown", touched, true); document.removeEventListener("keydown", touched, true); if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); if (menuBox) menuBox.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
+    destroy() { dropFloat(); st.alive = false; clearTimeout(refitTimer); if (st.ro) st.ro.disconnect(); document.removeEventListener("visibilitychange", onVisible); document.removeEventListener("pointerdown", touched, true); document.removeEventListener("keydown", touched, true); if (st.io) st.io.disconnect(); st.keys.stop(); if (st.raf) cancelAnimationFrame(st.raf); tools.remove(); if (menuBox) menuBox.remove(); dlg.remove(); help.remove(); host.replaceChildren(); },
     said: () => live.textContent,
     nearestFree: (id) => nearestFree(st.room, cat, cat.grids[o.step], { id, ...(cat.defaults[o.step][id] || {}) }),
   };

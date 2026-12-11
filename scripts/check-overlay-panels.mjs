@@ -175,11 +175,12 @@ const WAYS = {
     return "settings";
   },
   async altS(p) { await p.keyboard.press("Alt+s"); return "stats"; },
-  async phoneMenuSettings(p) { await openSettingsWindow(p); await p.click("#pm-settings [data-pm-all]"); return "settings"; },
+  /* A phone in portrait (release 400): the bar's You tab opens the menu. */
+  async phoneMenuSettings(p) { await openSettingsWindow(p, "#you-tab"); await p.click("#pm-settings [data-pm-all]"); return "settings"; },
 };
-async function openSettingsWindow(p) {
+async function openSettingsWindow(p, opener = "#section-button-you") {
   await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-  if (!(await p.evaluate(() => document.getElementById("picture-menu").open))) await p.click("#section-button-you");
+  if (!(await p.evaluate(() => document.getElementById("picture-menu").open))) await p.click(opener);
   await p.waitForSelector("#picture-menu[open] #pm-settings-open");
   await p.click("#pm-settings-open");
   await p.waitForSelector("#pm-settings[open] [data-pm-all]");

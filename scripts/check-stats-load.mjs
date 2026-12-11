@@ -192,7 +192,8 @@ await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   /* Since release 200 You's links are in your picture's menu: your
      picture, then its Stats row, which opens Stats over the page. */
   await q.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-  await q.click("#section-button-you");
+  /* On a phone in portrait the bar's You tab opens the menu (release 400); the header's picture is not shown there. */
+  await q.click("#you-tab");
   await q.waitForSelector("#picture-menu[open]", { timeout: 8000 });
   await q.click('#picture-menu a.pm-row[href="/stats/"]');
   await waitDialog(q);

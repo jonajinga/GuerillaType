@@ -101,8 +101,9 @@ const youState = (p, sel) => p.evaluate((sel) => {
   const disc = host && host.querySelector("[data-you-nav]");
   /* With accounts the header's icon is two drawings, signed out and
      signed in, and the stylesheet shows one: either is the icon. */
-  const icon = host && [...host.querySelectorAll("[data-you-icon] svg")].find((s) => s.getClientRects().length > 0);
-  const box = sel === "[data-you-tab]" ? host.querySelector(".tab-bar__icon") : host;
+  const icon = host && [...host.querySelectorAll("[data-you-icon] svg, .you-icon svg")].find((s) => s.getClientRects().length > 0);
+  const isTab = sel === "[data-you-tab]" || sel === "#you-tab"; /* release 400: the bar's You tab */
+  const box = isTab ? host.querySelector(".tab-bar__icon") : host;
   const r = box ? box.getBoundingClientRect() : { x: 0, y: 0, width: 0, height: 0 };
   return {
     you: document.documentElement.getAttribute("data-you"),
@@ -112,7 +113,7 @@ const youState = (p, sel) => p.evaluate((sel) => {
     svg: !!disc && !!disc.querySelector("svg"),
     letter: disc && !disc.querySelector("svg") ? disc.textContent : "",
     icon: !!icon && icon.getClientRects().length > 0,
-    label: sel === "[data-you-tab]" ? host.querySelector(".tab-bar__label").textContent.trim() : host.getAttribute("aria-label"),
+    label: isTab ? host.querySelector(".tab-bar__label").textContent.trim() : host.getAttribute("aria-label"),
     box: [r.x, r.y, r.width, r.height].map(Math.round).join(","),
     log: window.__youLog || [],
   };
@@ -189,9 +190,12 @@ const qOf = (url) => { try { return new URL(url).searchParams; } catch { return 
 console.log("\nY. Your picture in the header, on a computer and on a phone");
 {
   const { defaultPicture } = await import(pathToFileURL(join(ROOT, "src/assets/js/util/default-picture.js")).href);
-  /* Since release 200 one button at every width, your picture, opens
+  /* Release 400: on a phone in portrait your picture is drawn in the
+     bar's You tab (#you-tab holds .you-icon and .you-disc[data-you-nav]),
+     and the header's own is not shown, so the phone checks read the tab.
+     Since release 200 one button at every width, your picture, opens
      your menu: the phone's link to You's page went with the Menu button. */
-  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"], [390, 844, "[data-you-button]", "phone header"], [320, 640, "[data-you-button]", "320 px header"]]) {
+  for (const [w, h, sel, where] of [[1280, 800, "[data-you-button]", "header"], [390, 844, "#you-tab", "phone header"], [320, 640, "#you-tab", "320 px header"]]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     await ctx.addInitScript(WATCH);
     const p = await ctx.newPage();

@@ -96,7 +96,10 @@ function markCurrent() {
      every other page of the section. */
   doc.querySelectorAll(".tab-bar__tab[data-tab], .picture-menu [data-menu-section]").forEach((tab) => {
     if ((tab.dataset.tab || tab.dataset.menuSection) !== here) { tab.removeAttribute("aria-current"); return; }
-    tab.setAttribute("aria-current", pageKey(tab.getAttribute("href"), location.href) === key ? "page" : "true");
+    /* You's tab is a button that opens your menu and has no address:
+       it is current on a page of yours, never the page itself. */
+    const href = tab.getAttribute("href");
+    tab.setAttribute("aria-current", href && pageKey(href, location.href) === key ? "page" : "true");
   });
   /* A link is the current page when it names this path and query, and
      the same #part or none: /stats/ is Stats, /stats/#mode-bests is
@@ -494,6 +497,15 @@ function setHidden(reason, on) {
   const value = Array.from(hideReasons).join(" ");
   if (bar.dataset.hide === value) return;
   bar.dataset.hide = value;
+  /* Your picture is the bar's last tab on a phone, so while the bar is
+     away your picture is back in the header, in Search's place
+     (navigation.css, html[data-bar-away]): during a run, with the
+     tap-to-type keyboard on, and while a text field has focus, which in
+     a narrow window with a mouse is the whole time on the typing page.
+     Not while a dialog is open: it covers the header, and the control
+     that opened it must still be there to take focus back. */
+  if (hideReasons.size && !hideReasons.has("dialog")) doc.documentElement.dataset.barAway = "";
+  else delete doc.documentElement.dataset.barAway;
   /* It leaves at once, so it never races a rising keyboard; it comes
      back with a short slide (none with reduced motion, navigation.css). */
   if (before > 0 && hideReasons.size === 0) {

@@ -21,8 +21,9 @@
         the owner, December 10, 2026) and holds Run and race, Boards,
         This week and, last, Games; a game's page lights Compete in the
         header; You does not list the boards; the phone's bottom bar
-        has four tabs, Practice, Compete, Library and Learn, and no You
-        tab (You's links are in your picture's menu).
+        has five tabs, Practice, Compete, Library and Learn, then You,
+        a button that opens your picture's menu (release 400; before it
+        there was no You tab).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
    Accounts OFF: no button, no Account row, no Compete, and Play is the
@@ -127,7 +128,8 @@ if (!ON) {
     /* A page without a typing test: on one with a test, Sign in gives way to its controls. */
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-    await p.tap("#section-button-you");
+    /* Release 400: on a phone with the bar, the You tab opens the menu. */
+    await p.tap("#you-tab");
     await p.waitForTimeout(300);
     const inMenu = await p.evaluate(() => { const e = document.getElementById("header-signin"); const r = e && e.getBoundingClientRect(); /* What stands under the card: the search field on a phone, and Settings and Sound from 768 px, where Search is the header's (release 372). */ const f = [document.getElementById("pm-search"), document.querySelector("#picture-menu .pm-pair")].find((e) => e && e.getClientRects().length > 0); return r ? { w: r.width, right: Math.round(r.right), vw: innerWidth, h: Math.round(r.height), inMenu: !!e.closest("#picture-menu [data-pm-card]"), top: !!f && r.bottom <= f.getBoundingClientRect().top + 1 } : null; });
     chk(!!inMenu && inMenu.inMenu && inMenu.top && inMenu.w > 0 && inMenu.right <= inMenu.vw && inMenu.h >= 44, `${w} px: signed out, Sign in is in the card at the top of your picture's menu, above the search field, and fits (release 367)`, JSON.stringify(inMenu));
@@ -211,7 +213,7 @@ if (!ON) {
     const p = await ctx.newPage();
     await p.goto(B + "/privacy/", { waitUntil: "load" });
     const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab));
-    chk(tabs.join() === "practice,compete,library,learn", "the bottom bar has four tabs, Practice, Compete, Library and Learn (release 385: Compete stands where Play stood), and no You tab", tabs.join());
+    chk(tabs.join() === "practice,compete,library,learn,you", "the bottom bar has five tabs, Practice, Compete, Library and Learn (release 385: Compete stands where Play stood), then You, the button for your picture's menu (release 400)", tabs.join());
     await ctx.close();
   }
 

@@ -227,7 +227,7 @@
 }
 /* Clear of the site's tab bar on a phone. */
 @media (max-width:767.98px) and (min-height:500px){
-  .desk-savebar{bottom:calc(56px + env(safe-area-inset-bottom))}
+  .desk-savebar{bottom:calc(var(--bar-clear, 84px) + env(safe-area-inset-bottom))}
 }
 
 /* 64rem and wider: three columns, each list on its own scroll. */
