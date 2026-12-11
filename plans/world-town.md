@@ -430,6 +430,13 @@ Left for the owner:
 - **Earned things not yet yours** (the Airship, the gold keycaps, the 100-day keyboard and the like) showed under See all on the Depot's page, with how to earn them. The hall shows what is on sale or owned, so nothing shows them now. Recommended: a line on each stand's sheet listing what is earned there and how, read from the same data.
 - **The panels' help.** How missions work, How GuerillaCoin works, How outfitting works and How the Trading Post works were the old pages' information sheets; in the town the panel's title block is hidden, so they cannot be opened, and the guide holds the same facts. Recommended: fold their few rows that are not walking into each place's own help (How Guerilla Central works, and so on).
 
+## Later, after the week resets
+
+- The friends' signpost on the green.
+- Moving /you/quarters/ to /town/quarters/, with its redirect.
+- The quarters room's speed at 1280, if the quarters-speed release does not fully fix it.
+- Rows for the eight outsides as they are drawn.
+
 ## Decided while building the lot (release 408)
 
 The owner's answer to decision 360, item 1: "phase 6 bakes each house alone at full scale for the green, as section 2 proposes, and the lot grows to fit." Each choice below follows the plan's reasoning; the owner may overrule any of them.
