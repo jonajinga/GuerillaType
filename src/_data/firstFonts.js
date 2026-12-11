@@ -1,12 +1,13 @@
-/* The faces the first screen is drawn in, for base.njk to preload and
-   declare in the head (release 433), so they arrive with the stylesheet
-   and ahead of the page's scripts rather than after them. Every page's
+/* The faces the first screen is drawn in, for base.njk to ask for and
+   declare the moment the first frame is drawn (release 433), ahead of
+   fonts.css and of the page's module preloads, so they arrive soon after
+   the page rather than behind its scripts. Every page's
    interface is Inter at 400; the typing test's text is JetBrains Mono at
    400 unless a person chose another font. Latin only: the other ranges
    are asked for by fonts.css when a page uses them.
 
    Each rule is read from partials/fonts-site.css (written by
-   scripts/fetch-site-fonts.mjs), so the head's copy never differs from
+   scripts/fetch-site-fonts.mjs), so the early copy never differs from
    the one fonts.css adds later: the same face, the same file, the same
    font-display: swap, which keeps the size-matched fallback (tokens.css)
    on screen until the face arrives. */
