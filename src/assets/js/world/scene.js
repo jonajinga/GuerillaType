@@ -16,6 +16,7 @@
 
    Written fresh for the site. */
 
+import { reducedMotion } from "../util/motion.js";
 import { decode, paint, patternsOf, clearGradients, BAKE_S, STREAK_S } from "./paint.js";
 import { SQ, squareAt, roomOf } from "./grid.js";
 import { spotOf, shownIn } from "./layout.js";
@@ -364,7 +365,7 @@ export async function openScene(o) {
   /* ---- what moves (plans/world.md, part 3): a flame flickers, a thing hung on a wall or a window sways. Such a thing is kept
      out of the two layers and painted each frame in its place in the order, before the walker or after it; with reduced
      motion it is painted still, in the layers, like any other. ---- */
-  const stillOnly = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const stillOnly = reducedMotion();
   /* a flame flickers only while it burns: a light or the stove from dusk to dawn */
   const moves = (it) => { const th = cat.things[it.id]; return !stillOnly && !!(it.sprite && it.sprite.bmp && th && th.motion) && !(th.motion === "flicker" && th.lit && !litNow(it.id)); };
   let animT = 0;

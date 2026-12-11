@@ -36,6 +36,7 @@
    spam challenge is Cloudflare Turnstile, loaded once a topic is
    chosen, and only when the build has its site key (46.7). */
 
+import { reducedMotion } from "../util/motion.js";
 import * as msgs from "../messages/api.js";
 import { TOPICS } from "../messages/fields.js";
 import { STATUSES, VOTES_CLOSED, similarPosts } from "../board/fields.js";
@@ -165,7 +166,7 @@ if (form) {
     const group = form.querySelector(`[data-for="${CSS.escape(c)}"]`);
     return group && [...group.querySelectorAll("input, textarea, select")].find((el) => !el.disabled && el.type !== "hidden" && el.offsetParent !== null);
   };
-  const reduceMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const reduceMotion = () => reducedMotion();
 
   /* Move the cursor to the chosen type's first field. The fields are
      scrolled up only when their top is not already in the upper half of

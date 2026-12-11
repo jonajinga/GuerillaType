@@ -79,6 +79,7 @@
 @media (prefers-reduced-motion:reduce){
   .tippy-box[data-theme~="touch"][data-state="hidden"]{transform:none}
 }
+:root[data-motion="off"] .tippy-box[data-theme~="touch"][data-state="hidden"]{transform:none}
 @media (forced-colors:active){
   .tippy-box[data-theme~="touch"]{border-color:CanvasText}
   [data-tip-open]{outline-color:Highlight}

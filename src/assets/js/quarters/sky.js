@@ -32,6 +32,8 @@
    For testing, ?qtime=21:30 and ?qdate=2026-12-25 set the clock this
    page reads. They do nothing else. */
 
+import { reducedMotion } from "../util/motion.js";
+
 export const SYNODIC = 29.530588853;
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
 const DAY = 864e5;
@@ -150,7 +152,7 @@ const OWN_SKY = new Set(["view-stars", "view-city", "view-deep", "view-falls"]);
    here), or a face's eyes. */
 export const materialsOf = (light) => Object.keys(light).filter((k) => k.startsWith("vb-") && /^#[0-9a-f]{6}$/i.test(light[k]) && !/^vb-(lit|campSky|sun|disc|flat|eye|star|glow)/.test(k));
 
-const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedNow = () => reducedMotion();
 const pct = (v, of) => `${(Math.round((v / of) * 10000) / 100)}%`;
 const paperMix = (hex, p) => `color-mix(in srgb, ${hex}, var(--q-paper) ${p}%)`;
 

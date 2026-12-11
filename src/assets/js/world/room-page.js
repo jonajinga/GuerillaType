@@ -31,6 +31,7 @@
 
    Written fresh for the site. */
 
+import { reducedMotion } from "../util/motion.js";
 import { openScene, fetchBaked, framing } from "./scene.js";
 import { occupancy, doorAt } from "./grid.js";
 import { walkable, move, stepSquare, bindKeys, createWalker } from "./walker.js";
@@ -38,7 +39,7 @@ import { readLayout, carriedSpot, besideOf, marksOf, whyWords, turnOf, nearestFr
 import { makePictures, leftOut } from "./pictures.js";
 import { icon } from "../util/icons.js";
 
-const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedNow = () => reducedMotion();
 const NARROW = 700;
 /* what a scene's views drawn ahead may hold in all, with the one shown: the pixels of canvas, backdrop and sheets, in bytes
    (plans/world-town.md, "Drawing speed"); drawing ahead stops when the next view would pass it */

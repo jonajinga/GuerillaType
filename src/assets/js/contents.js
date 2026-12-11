@@ -33,11 +33,12 @@
    panels.js mounts the component itself, with a signal that takes every
    listener on the window off again when the dialog closes. */
 
+import { reducedMotion } from "./util/motion.js";
 import { swipeToClose } from "./util/sheet-swipe.js";
 import { scrollerOf, addressHash } from "./util/scroller.js";
 
 const wide = window.matchMedia("(min-width: 1024px)");
-const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () => reducedMotion();
 const FOCUSABLE = "a[href], button, input, select, textarea, summary, [tabindex]";
 
 export function contentsOf(root, { signal } = {}) {

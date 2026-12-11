@@ -38,6 +38,7 @@
      body[data-running] is the one mark of a run in progress
      (util/run-state.js). */
 
+import { reducedMotion } from "./util/motion.js";
 import { sectionOf, pageKey } from "./nav-current.js";
 import { getActive } from "./profiles.js";
 import { mainTrack } from "./engine/skill-summary.js";
@@ -49,7 +50,7 @@ import { speedUnit, speedText } from "./util/speed-unit.js";
 const doc = document;
 const body = doc.body;
 const header = doc.getElementById("site-header");
-const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduceMotion = () => reducedMotion();
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform || "");
 
 /* ---------------------------------------------------------------- *

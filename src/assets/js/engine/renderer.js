@@ -1,3 +1,4 @@
+import { reducedMotion } from "../util/motion.js";
 import { fitCursor } from "./cursor-fit.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
 
@@ -448,7 +449,7 @@ export class Renderer {
      Reduced-motion users get the instant jump they asked for. */
   _startFollowAnim() {
     if (this._reducedMotion == null) {
-      try { this._reducedMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+      try { this._reducedMotion = reducedMotion(); }
       catch { this._reducedMotion = false; }
     }
     if (this._reducedMotion) {

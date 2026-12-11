@@ -21,6 +21,7 @@
    marks a new personal best on the end screen, and not with reduced
    motion either. */
 
+import { reducedMotion } from "../util/motion.js";
 import { getActive } from "../profiles.js";
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import { isBlocked } from "../engine/wordfilter.js";
@@ -33,7 +34,6 @@ import {
 export const ANIME_URL = "/assets/vendor/animejs-4.5.0/anime.js";
 export const FIREWORKS_URL = "/assets/vendor/fireworks-2.10.8/fireworks.js";
 
-const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 let animeP = null;
 function loadAnime() {
   if (!animeP) animeP = import(ANIME_URL).catch(() => { animeP = null; return null; });

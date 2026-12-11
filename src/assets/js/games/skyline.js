@@ -21,6 +21,7 @@
    fall in steps rather than gliding. A new personal best has the
    shell's fireworks (fx/best-fireworks.js), never with reduced motion. */
 
+import { reducedMotion } from "../util/motion.js";
 import { loadWords, makePicker, typesLetter, firstKey } from "./words.js";
 import {
   CITIES, SPRINT_MS, BONUS_EVERY, REBUILD_MS, WAVE_REST_MS,
@@ -29,7 +30,6 @@ import {
 
 export const ANIME_URL = "/assets/vendor/animejs-4.5.0/anime.js";
 
-const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 let animeP = null;
 function loadAnime() {
   if (!animeP) animeP = import(ANIME_URL).catch(() => { animeP = null; return null; });

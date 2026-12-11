@@ -454,6 +454,14 @@
   .results__achievements > summary > .results__icon:last-child,
   .results__details > summary > .results__icon:last-child{transition:none}
 }
+:root[data-motion="off"] .results__pr{animation:none}
+:root[data-motion="off"] #tt-results:not([hidden]){animation:results-in 160ms linear both}
+:root[data-motion="off"] #tt-results :is(.results__actions, .results__more){transition:none}
+:root[data-motion="off"] .results__btn,
+:root[data-motion="off"] .results__achievements > summary,
+:root[data-motion="off"] .results__details > summary,
+:root[data-motion="off"] .results__achievements > summary > .results__icon:last-child,
+:root[data-motion="off"] .results__details > summary > .results__icon:last-child{transition:none}
 
 /* ---- The board's card (plans/apple-sitewide.md, phase 3; 22 November
    2026) ----
