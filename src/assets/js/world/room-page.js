@@ -884,7 +884,11 @@ export async function mountRoom(host, o0) {
     },
     /* the camera: a room's id fills the box with that room, "" shows the whole house, null the default for the width */
     async frame(id) {
-      const camera = id === "" ? "house" : id, mine = (st.framing = {});
+      const camera = id === "" ? "house" : id;
+      /* the view already shown, at its own scale and with no other move under way: nothing to glide or paint again (on a wide
+         screen, Whole house when the whole house shows glided a copy for 600 ms and painted the same picture again) */
+      if (!ghost && st.scene && camera === st.cameraUsed && st.keepS == null) { st.camera = camera; return; }
+      const mine = (st.framing = {});
       await glide(camera);
       if (st.framing !== mine) return;
       st.camera = camera; st.keepS = null;

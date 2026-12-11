@@ -301,7 +301,7 @@ export async function openScene(o) {
      have run (breathe): a scene drawn ahead waits at its pause, and the scene shown only lets the page draw its frames. Painted
      whole, a view's other pictures took one task of 130 to 320 ms at 1280 by 900 on the gate's slowed browser, and a walk begun
      then waited for it (measured December 11, 2026). */
-  const SLICE_MS = 8;
+  const SLICE_MS = 8, slicedSheets = !!(o.pause || o.sliced);
   function paintSheet(list) { for (const step of sheetSteps(list)) void step; }
   /* wait (a scene drawn ahead: its pause), or let the page draw a frame between slices (the scene shown): the next slice runs after
      the next frame, since a timer alone let several slices run before the browser drew one */
@@ -321,6 +321,9 @@ export async function openScene(o) {
       if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
       /* a tile of a larger picture keeps a sheet of its own, so a frame never draws from a sheet it shares */
       if (regional && cur.length && (e.crop || cur[cur.length - 1].crop || Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS)) close();
+      /* a scene painted in slices keeps its sheets to the same size: the browser draws a sheet's whole painting when the sheet is
+         made, and one sheet of a room's walls and things took one task of 110 to 210 ms at 1280 by 900 (measured December 11, 2026) */
+      else if (slicedSheets && cur.length && Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS) close();
       e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
       cur.push(e);
     }
@@ -335,6 +338,7 @@ export async function openScene(o) {
       }
       const bmp = c.transferToImageBitmap();
       for (const e of sh.list) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
+      yield;
     }
     for (const e of list) if (e.uncut) e.uncut();
   }
