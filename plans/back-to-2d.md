@@ -4,6 +4,8 @@ Written December 11, 2026, from the code, the git history, CHANGELOG.md and the 
 
 The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board (missions board can simply be the website page like it is without the 3D version.)"
 
+The board, with pictures of each proposed page at 390 and 1440 wide in both themes, is a private page: https://claude.ai/artifact/Mr88A8y5E2aPiJducoDws9
+
 ## Settled by the owner (December 11, 2026)
 
 Relayed by the coordinating session, in the owner's words: "Get rid of the walking gorilla entirely as well as town and remove entirely whatever quarters people had, I don't have many users right now anyway. Remove the 3D code entirely." And: "Two separate pages and I don't want what someone owns to be shown in the supply depot."
@@ -53,7 +55,7 @@ On December 10 the owner called the flat picture "2d" and the angled drawing "3d
 - `src/assets/js/pages/town-page.js`, `visit-page.js`, and most of `quarters-page.js` (1,321 lines).
 - `src/town.njk`, `town-depot.njk`, `town-central.njk`, `town-cache.njk`, `town-trading-post.njk`, `town-visit.njk`, `partials/town/`, `layouts/world.njk`, `pages/world.css`.
 - `panels/depot-stock.js`, `engine/depot-stands.js`, `engine/layout-public.js`.
-- `scripts/world-bake.mjs` and its helpers. It runs in every build and writes `_site/assets/world/baked/`: 211 files, about 10 MB (the catalog, 115 things, 65 shells, 5 places and 25 houses).
+- `scripts/world-bake.mjs` and its helpers. It runs in every build and writes `_site/assets/world/baked/`: 211 files, 11 MB (the catalog, 115 things, 65 shells, 5 places and 25 houses).
 - Gates: `world`, `world-quick`, `quarters-arrange`, `quarters-quick`, `room-rules`, and the world halves of `quarters`, `quarters-items`, `quarters-perf`, `pets`, `public-profile`, `screen-reader`, `sync-e2e`, `panels`, `info-sheets`, `depot`, `missions`, `trading-post` and `calm`.
 
 ## 2. The 2D versions, and whether each comes back as it was
@@ -195,7 +197,7 @@ Waits on decisions 1, 2 and 4. Written here for the Flat stage, which I recommen
 
 ### Release four: the town closes, and the 3D code goes
 
-**What.** Every town page, all the world's code, the bake and their gates are deleted. `/town/` redirects to `/you/quarters/`. The build no longer runs `world-bake.mjs`, and `_site` loses 211 files and about 10 MB. The search index and the command index lose the town's rows. `world.md` and `world-town.md` gain a line at the top saying this plan replaced them. No switch is kept.
+**What.** Every town page, all the world's code, the bake and their gates are deleted. `/town/` redirects to `/you/quarters/`. The build no longer runs `world-bake.mjs`, and `_site` loses 211 files and 11 MB. The search index and the command index lose the town's rows. `world.md` and `world-town.md` gain a line at the top saying this plan replaced them. No switch is kept.
 
 **Files removed.** `src/town.njk`, `town-depot.njk`, `town-central.njk`, `town-cache.njk`, `town-trading-post.njk`, `partials/town/`, `layouts/world.njk`, `pages/world.css`, the `worldPage` branches of `base.njk` and the `world` style group in `eleventy.config.js`; `src/assets/js/world/` whole (the gorilla's sprite code with it); `pages/town-page.js`; `panels/depot-stock.js`, `engine/depot-stands.js`, `engine/layout-public.js`; `scripts/world-bake.mjs` with its `houses/` output, `scripts/lib/world-*.mjs`, `scripts/fixtures/world/`, the bake step in `eleventy.config.js`, `.cache/world-bake`; the gates `world`, `world-quick`, `quarters-arrange`, `quarters-quick` and `room-rules` with their npm scripts and their rows in `release-check.mjs`; every `town*.json` calm ceiling and the town's rows in `calm/pages.mjs`; `art/quarters/world/` and the gorilla's walking drawings. If decision 1 is Flat: `quarters/iso/house.js`, `grid.js`, `camera.js`, `outside.js`, `outside-site.js` and the house's art chunks too, with `art/quarters/iso/`. **No library goes:** the 3D work was drawn on the browser's own canvas, so `package.json` and `src/assets/vendor/` hold nothing of it. **Kept:** `panels/host.js` and the panels, which the pages use.
 
@@ -241,7 +243,7 @@ Waits on decisions 1, 2 and 4. Written here for the Flat stage, which I recommen
 | `quarters-quick`'s hold on the site's file count (under 19,000 of the host's 20,000) | Leaves with the gate; the count check moves into `menu-coverage`, which already reads the redirects | Four |
 | The account service | No table for the town. A public summary may carry `quarters.layout`; one migration clears it and the places (section 4) | Three |
 | Achievements, missions, coins | None is tied to the town, walking or Arrange (checked in `engine/achievements.js` and `engine/missions.js`) | Nothing to do |
-| The build | The bake adds 211 files and about 10 MB to `_site`, about 1.5 seconds when the art changed and 0.1 when it did not | Four |
+| The build | The bake adds 211 files and 11 MB to `_site`, about 1.5 seconds when the art changed and 0.1 when it did not | Four |
 | The profile's Visit button and `/town/visit/` | Accounts only | Three |
 | TODO.md's quarters section | Speaks of the angled outsides | Three |
 
