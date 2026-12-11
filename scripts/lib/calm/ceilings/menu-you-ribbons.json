@@ -2,7 +2,7 @@
   "page": "/menu/you/",
   "final": false,
   "off": {
-    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 88, "first": 14, "screens": 2.6, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 4 },
+    "390": { "sideways": 0, "small": 2, "tiny": 0, "words": 88, "first": 15, "screens": 2.6, "wrapped": 0, "counts": 0, "twice": 0, "tabs": 5 },
     "1440": { "sideways": 0, "small": 2, "tiny": 0, "words": 121, "first": 24, "screens": 1.8, "wrapped": 0, "counts": 0, "twice": 0 }
   },
   "on": {

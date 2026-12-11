@@ -73,6 +73,9 @@ export const KIND_GROUP = Object.freeze({
   lb_reset: "boards",
   /* Your open duel closed (release 97). */
   open_duel: "duels",
+  /* Someone took your open duel, and the later ones in one notice a day (D2). */
+  open_duel_taken: "duels",
+  open_duel_more: "duels",
   /* The welcome dispatch (22 November 2026), in my words like a reply.
      It is made with the account, before any device can turn
      notifications on, so it is in a group for completeness only. */
@@ -83,6 +86,10 @@ export const KIND_GROUP = Object.freeze({
   owner_friend: "replies",
   /* The Trading Post: an offer on your listing, a counter, a trade done. */
   trade: "asks",
+  /* The yearly campaign's letter (plans/support.md), put in your own Field
+     Post once a year. No push is ever sent for it (support/routes.ts), so
+     it is in a group for completeness only, like the welcome. */
+  letter: "replies",
 });
 
 export const groupOf = (kind) => (Object.prototype.hasOwnProperty.call(KIND_GROUP, kind) ? KIND_GROUP[kind] : null);
@@ -165,7 +172,7 @@ export function inQuiet(minute, quiet) {
      inbox; the count of held notices is cleared, so the hours never end
      in a notification about them.
    - Fifteen minutes or more since the last: tell it now. With others
-     held, they are gathered into this one ("3 new in your Field Post").
+     held, they are gathered into this one ("3 new in your inbox").
    - Sooner: hold it, to be gathered into the next.
 
    Returns { send, count, state }: `count` is how many the notification
@@ -258,6 +265,11 @@ export function lineFor(n, who) {
       if (d.what === "counter") return `${by} countered your offer.`;
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new at the Trading Post.";
+    case "open_duel_taken": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} took your open duel.`;
+    case "open_duel_more": {
+      const m = Number(d.more) || 0;
+      return m === 1 ? "1 more person took your open duel." : `${m > 1 ? m : "More"} people took your open duel.`;
+    }
     case "open_duel": {
       const t = Number(d.takers) || 0;
       return t ? `Your open duel has closed: ${t} ${t === 1 ? "person" : "people"} took it.` : "Your open duel has closed.";

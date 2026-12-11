@@ -55,7 +55,7 @@ import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 
-/* The Missions panel's markup: its template in the town's panels file (it was a page, src/you-missions.njk, until release 391's successor). */
+/* The Missions panel's markup: its template in the town's panels file (it was a page, src/you-missions.njk, until release 408). */
 const missionsTemplate = () => { const s = readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "src/_includes/partials/town/panels.njk"), "utf8"), a = s.indexOf('<template data-panel="/town/central/">'); return s.slice(a, s.indexOf("</template>", a)); };
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");

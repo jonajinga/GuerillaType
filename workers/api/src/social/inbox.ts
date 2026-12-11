@@ -116,7 +116,7 @@ export const NOTICE_TTL_DAYS = 30;
 const MAX_NOTICES = 200;
 const MAX_WPM = 400;
 
-export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "welcome", "owner_friend", "trade", "chat", "letter"] as const;
+export const KINDS = ["race", "reaction", "run", "duel", "duel_result", "phrase", "group_invite", "partner_ask", "book_ask", "group_race", "message", "suggest", "duel_declined", "board", "shared", "bracket", "relay", "desk", "friend_ask", "lb_reset", "open_duel", "open_duel_taken", "open_duel_more", "welcome", "owner_friend", "trade", "chat", "letter"] as const;
 export type Kind = typeof KINDS[number];
 
 /* Asks that wait for an answer elsewhere: an invitation to a group, an
@@ -284,11 +284,14 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   /* A trade's dispatch (the Trading Post) names the other trader too:
      a listing shows its trader's codename, and an offer is a choice to
      be known to them. */
-  const named = (r: any) => r.ties === 2 || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade";
+  /* A rematch between two who shared an open duel (D2) names its asker,
+     whose codename the other has seen on that duel already. */
+  const openRematch = (r: any) => (r.kind === "duel" || r.kind === "duel_result") && typeof r.data === "string" && r.data.includes('"openRematch":true');
+  const named = (r: any) => r.ties === 2 || openRematch(r) || r.kind === "group_race" || r.kind === "bracket" || r.kind === "relay" || r.kind === "friend_ask" || r.kind === "trade";
   const pics = await picturesFor(env, user.id, (rows.results ?? []).filter(named).map((r: any) => r.handle));
   for (const r of rows.results ?? []) {
     const friend = r.ties === 2;
-    if (!friend && (r.kind === "reaction" || r.kind === "owner_friend" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared"
+    if (!friend && !openRematch(r) && (r.kind === "reaction" || r.kind === "owner_friend" || r.kind === "run" || r.kind === "duel" || r.kind === "phrase" || r.kind === "suggest" || r.kind === "duel_declined" || r.kind === "shared"
       || (ASK_KINDS as readonly string[]).includes(r.kind))) continue;
     let data: any = {};
     try { data = JSON.parse(r.data); } catch {}
@@ -313,7 +316,7 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
        its words, with the owner's handle as it is now. */
     if (r.kind === "owner_friend") out.ownerFriend = ownerFriendDispatch(r.handle);
     /* An open duel that closed (release 97): which one. */
-    if (r.kind === "open_duel") out.openDuel = r.ref;
+    if (r.kind === "open_duel" || r.kind === "open_duel_taken" || r.kind === "open_duel_more") out.openDuel = r.ref;
     /* The Trading Post: the offer or listing it is about. */
     if (r.kind === "trade") out.trade = r.ref;
     if (r.kind === "duel") {

@@ -117,8 +117,12 @@ export const STEPS = Object.freeze([
     id: "search",
     path: "/settings/",
     targets: ["#section-button-you"],
+    /* On a phone held upright the header has no picture: You, in the
+       bar, opens the menu, and the picture is the target only where
+       it shows (a phone on its side). */
+    phoneTargets: ["#you-tab", "#section-button-you"],
     title: "Your menu",
-    text: "Your picture opens your menu: search, Settings, Sound and what is yours. Search finds any page, text or setting by name; press / or Ctrl K on any page.",
+    text: "Your menu holds Settings, Sound and what is yours. Your picture opens it, or You in the bar on a phone. Search finds any page, text or setting by name; press / or Ctrl K on any page.",
     guide: "search",
   },
   {

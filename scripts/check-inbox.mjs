@@ -31,8 +31,10 @@
         and A is told; with Duels on again, Send duel opens the duel at once,
         A types it, B gets the ask, types it, and both inboxes hold the
         result.
-     F. Send to a friend: in a finished run's More; B has Runs from
-        friends on; A sends; B's inbox has the run, with Race.
+     F. A run sent to a friend (the button left More in release 402):
+        More has no Send to a friend; B has Runs from friends on; A sends
+        the run through the account service; B's inbox has the run, with
+        Race.
      A. Asks: a group invitation, an ask to be study partners and an ask
         to type a book together each show in the inbox with Open, and go
         once answered (15 November 2026).
@@ -41,6 +43,16 @@
         chapter, which the friend sees and the line says; Start a book
         together offers every book of the library, the ones typed in
         first.
+     N. Open duels (release 403; plans/duels-and-live-races.md, D2): the
+        words of the two new notices, "CedarHeron219 took your duel: 91
+        wpm to your 87 wpm." with Rematch and Add friend (none for a
+        friend) and "4 more people took your duel. CedarHeron219 is
+        fastest." with Open; the closing notice's Make another when
+        nobody took it; Rematch asks the service for a duel with the
+        taker and goes to it. The source is read always; the rows are
+        drawn in a browser from an inbox this gate answers itself, and
+        the Settings switch Rematches from people I dueled is on the
+        page and says so on the privacy page.
      B. B blocks A: nothing from A is left in B's inbox.
      M. The Field Post is a plain mail list (the Apple way, family H):
         each dispatch a row, who it is from, the subject and a quiet
@@ -72,6 +84,20 @@ process.on("unhandledRejection", (err) => {
   console.log(`\nRUN ABORTED, the counts are partial.\n${pass} passed, ${fail + 1} failed`);
   process.exit(1);
 });
+
+/* N, the source (release 403): read always, with or without a build. */
+console.log("## N. Open duel notices (the source)");
+{
+  const rd = (f) => readFileSync(join(ROOT, f), "utf8");
+  const page = rd("src/assets/js/pages/inbox-page.js");
+  chk(/took your duel: \$\{speed\(d\.wpm\)\} to your \$\{speed\(d\.theirs\)\}\./.test(page), "the first take reads \"CedarHeron219 took your duel: 91 wpm to your 87 wpm.\", with the page's own speed()");
+  chk(/\$\{m\} more \$\{m === 1 \? "person" : "people"\} took your duel\./.test(page) && /\$\{d\.best\.handle\} is fastest\./.test(page), "the gathered one reads \"4 more people took your duel. CedarHeron219 is fastest.\", and \"1 more person\"");
+  chk(/action\("Rematch", "rematch"[\s\S]{0,900}rematchOpenDuel\(n\.openDuel, them\)/.test(page) && /action\("Add friend", "addfriend"/.test(page) && /if \(!n\.from\) \{/.test(page), "Rematch and Add friend, and Add friend only for someone who is not a friend");
+  chk(/action\("Make another", "another", \{ href: "\/d\/"/.test(page), "the closing notice has Make another");
+  const priv = rd("src/privacy.md");
+  chk(/\*\*Rematches from people I dueled\.\*\* It starts on: while Rematches from people I dueled is on[^\n]*Turn it off, in Settings under Privacy, and only friends can ask\./.test(priv), "the privacy page says what Rematches from people I dueled does and how to turn it off");
+  chk(/label: "Rematches from people I dueled"/.test(rd("src/assets/js/util/settings-copy.js")) && /row\.toggle\("privacy-rematch-any"/.test(rd("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has the switch");
+}
 
 const SETTINGS = join(ROOT, "_site", "settings", "index.html");
 if (!existsSync(SETTINGS)) die("_site/settings/index.html is missing. Build first.");
@@ -534,8 +560,8 @@ try {
   chk((await surfaceText(pB)) === duelText, "B types the same text");
   await pB.click(".tt-stage").catch(() => {});
   for (const ch of duelText) await pB.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
-  await pB.waitForFunction(() => /^Sent\. You typed /.test((document.getElementById("tt-duel-verdict") || {}).textContent || ""), null, { timeout: 15000 });
-  chk(true, "B's card shows the result");
+  await pB.waitForFunction(() => !!document.querySelector("#tt-duel-verdict[data-sent]") && document.querySelectorAll("#tt-duel-result .place-list > li").length === 2, null, { timeout: 15000 });
+  chk(/^(You were faster\.|.+ was faster\.|Dead even\.)$/.test(await pB.textContent("#tt-duel-verdict")), "B's card shows the result, as a list of the two, the faster first (release 405)");
   await pB.evaluate(() => document.getElementById("tt-duel-result").scrollIntoView({ block: "start" }));
   await shot(pB, "6-duel-card");
   const rA = await inboxRows(pA);
@@ -543,18 +569,21 @@ try {
   chk(rA.some((r) => r.kind === "duel_result" && /^Duel: you .+, .+\. (You won|.+ won|A tie)/.test(r.text)), "A's inbox has the result", JSON.stringify(rA));
   chk(rB.some((r) => r.kind === "duel_result") && !rB.some((r) => r.kind === "duel"), "B's inbox has the result, and the ask is gone", JSON.stringify(rB));
 
-  console.log("\n## F. Send to a friend");
+  console.log("\n## F. A run sent to a friend");
+  /* The button is gone since release 402 (Duel on the results card does
+     its work), but the account service still takes the call and the
+     inbox still reads the notice, so this sends the run as the button
+     did: its link's query and fragment, through POST /inbox/run. */
   await setSwitch(pB, "inbox-runs", true);
   await typeRun(pA, "/practice/?mode=words&words=10");
-  await pA.waitForSelector("#tt-send-friend:not([hidden])", { state: "attached", timeout: 10000 });
   await openMore(pA);
-  chk(await pA.isVisible("#tt-send-friend"), "Send to a friend is in the card's More");
-  await pA.click("#tt-send-friend");
-  await pA.waitForSelector(`#send-run[open] [data-handle="${b.handle}"]`, { timeout: 10000 });
-  await shot(pA, "7-send-sheet");
-  await pA.click(`#send-run [data-handle="${b.handle}"]`);
-  const sent = await pA.waitForFunction((h) => document.getElementById("send-run-status").textContent === `Sent to ${h}.`, b.handle, { timeout: 10000 }).then(() => true, () => false);
-  chk(sent, "the sheet says the run was sent", await pA.textContent("#send-run-status"));
+  chk(!(await pA.$("#tt-send-friend")), "Send to a friend is no longer in the card's More");
+  await pA.keyboard.press("Escape");
+  const shareUrl = await pA.getAttribute("#tt-share", "data-share-url");
+  const { canonicalQuery } = await import(join(ROOT, "lib/og/r-meta.js"));
+  const su = new URL(shareUrl, B);
+  const sent = await apiCall(pA, "POST", "/inbox/run", { to: b.handle, q: canonicalQuery(su.search.replace(/^\?/, "")), f: su.hash.replace(/^#/, "") });
+  chk(sent.status === 200, "the run is sent through the account service", JSON.stringify(sent));
   rB = await inboxRows(pB);
   const run = rB.find((r) => r.kind === "run");
   chk(run && run.text.startsWith(`${a.handle} sent you a run to beat: `) && run.actions.includes("race"), "B's inbox has the run, with Race", JSON.stringify(rB));
@@ -736,6 +765,72 @@ try {
   await pB.waitForSelector("#inbox-switches-sheet[open]", { timeout: 15000 }).catch(() => {});
   chk(await pB.evaluate(() => document.getElementById("inbox-switches-sheet").open && document.activeElement && document.activeElement.id === "inbox-duels"), "/you/inbox/#inbox-duels opens the sheet at that switch");
   await pB.keyboard.press("Escape");
+
+  console.log("\n## N. Open duel notices (release 403), in B's inbox as this gate answers it");
+  {
+    const CODE = "ABCD-EFGH", NEWDUEL = "gateduel0001";
+    const FRIEND = "CedarHeron219", STRANGER = "SwiftWren204";
+    const stamp = new Date().toISOString();
+    const note = (id, kind, from, data) => ({ id, kind, from, pic: null, at: stamp, seen: true, data, reply: null, canReply: false, openDuel: CODE });
+    const notices = [
+      note("n1", "open_duel_taken", null, { handle: STRANGER, wpm: 91, theirs: 87 }),
+      note("n2", "open_duel_taken", FRIEND, { handle: FRIEND, wpm: 70, theirs: 80 }),
+      note("n3", "open_duel_more", null, { more: 4, best: { handle: FRIEND, wpm: 95 } }),
+      note("n4", "open_duel_more", null, { more: 1, best: { handle: STRANGER, wpm: 60 } }),
+      note("n5", "open_duel", null, { takers: 0, best: null }),
+      note("n6", "open_duel", null, { takers: 2, best: { handle: FRIEND, wpm: 88 } }),
+    ];
+    const cors = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true" };
+    let asked = null;
+    /* Kept by name, so the same two are taken off again below: a route
+       is removed only by the function it was added with. */
+    const isApi = (u) => u.href.startsWith(API);
+    const standIn = async (route) => {
+      const req = route.request();
+      const u = new URL(req.url());
+      const send = (status, body) => route.fulfill({ status, contentType: "application/json", headers: cors, body: JSON.stringify(body) });
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { ...cors, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+      if (req.method() === "GET" && u.pathname === "/inbox") {
+        return send(200, { notices, unseen: 0, prefs: { race: true, reactions: true, runs: true, duels: true, suggestions: true, posts: true, boards: true, trades: true } });
+      }
+      if (req.method() === "GET" && u.pathname === "/friends/state") return send(200, { states: { [STRANGER]: "none", [FRIEND]: "friends" } });
+      if (req.method() === "POST" && u.pathname === `/duels/open/${CODE}/rematch`) { asked = JSON.parse(req.postData() || "{}"); return send(200, { id: NEWDUEL, board: "words-25", seed: 1, endsAt: stamp, handicap: false }); }
+      return route.fallback();
+    };
+    await pB.route(isApi, standIn);
+    await pB.goto(B + "/you/inbox/", { waitUntil: "load" });
+    await pB.waitForSelector("#account-signed-in:not([hidden])", { timeout: 15000 });
+    await pB.waitForFunction(() => !document.getElementById("inbox-list").hasAttribute("aria-busy"), null, { timeout: 15000 });
+    await pB.evaluate(() => document.querySelectorAll('#inbox-list .inbox__head[aria-expanded="false"]').forEach((b) => b.click()));
+    const rows = await pB.$$eval("#inbox-list .inbox__row", (els) => Object.fromEntries(els.map((li) => [li.dataset.id, {
+      text: li.querySelector(".inbox__line").textContent.trim(),
+      actions: [...li.querySelectorAll("[data-action]")].filter((b) => !b.hidden).map((b) => b.dataset.action),
+      href: Object.fromEntries([...li.querySelectorAll("a[data-action]")].map((a) => [a.dataset.action, a.getAttribute("href")])),
+    }])));
+    /* The page's own speed(): two places, in the person's unit. */
+    chk(rows.n1 && new RegExp(`^${STRANGER} took your duel: 91(\\.00)? wpm to your 87(\\.00)? wpm\\.$`).test(rows.n1.text), "a take reads \"<codename> took your duel: 91 wpm to your 87 wpm.\"", JSON.stringify(rows.n1));
+    await pB.waitForFunction(() => !!document.querySelector('[data-id="n1"] [data-action="addfriend"]:not([hidden])'), null, { timeout: 10000 }).catch(() => {});
+    const acts = (id) => pB.$$eval(`[data-id="${id}"] [data-action]`, (bs) => bs.filter((b) => !b.hidden).map((b) => b.dataset.action));
+    const a1 = await acts("n1"), a2 = await acts("n2");
+    chk(a1.slice(0, 3).join() === "rematch,addfriend,delete", "a stranger's take has Rematch and Add friend", a1.join());
+    chk(a2.includes("rematch") && !a2.includes("addfriend"), "a friend's take has Rematch and no Add friend", a2.join());
+    chk(rows.n3 && rows.n3.text === `4 more people took your duel. ${FRIEND} is fastest.` && rows.n4 && rows.n4.text === "1 more person took your duel. " + STRANGER + " is fastest.", "the gathered notice reads \"4 more people took your duel. <codename> is fastest.\", and \"1 more person\"", JSON.stringify([rows.n3, rows.n4]));
+    chk(rows.n3.actions.includes("open") && rows.n3.href.open === `/d/${CODE}`, "and has Open, to the duel", JSON.stringify(rows.n3));
+    chk(rows.n5.actions.includes("another") && rows.n5.href.another === "/d/" && rows.n5.actions.includes("open"), "the closing notice with no takers has Open and Make another", JSON.stringify(rows.n5));
+    chk(!rows.n6.actions.includes("another"), "and none when somebody took the duel", JSON.stringify(rows.n6));
+    await Promise.all([
+      pB.waitForURL((u) => u.pathname === "/practice/" && u.searchParams.get("duel") === NEWDUEL, { timeout: 15000 }),
+      pB.click('[data-id="n1"] [data-action="rematch"]'),
+    ]);
+    chk(!!asked && asked.with === STRANGER, "Rematch asks the service for a duel with the taker and goes to it", JSON.stringify(asked));
+    await pB.unroute(isApi, standIn);
+    await pB.goto(B + "/settings/", { waitUntil: "load" });
+    const sw = await pB.evaluate(() => { const el = document.getElementById("privacy-rematch-any"); return { there: !!el, label: el ? (el.closest(".glist__row") || el.closest("label") || el.parentElement.parentElement).textContent.replace(/\s+/g, " ") : "" }; });
+    chk(sw.there && /Rematches from people I dueled/.test(sw.label), "Settings, under Privacy, has Rematches from people I dueled", JSON.stringify(sw));
+    await pB.goto(B + "/privacy/", { waitUntil: "load" });
+    const priv = await pB.evaluate(() => document.querySelector("main").textContent.replace(/\s+/g, " "));
+    chk(/Rematches from people I dueled is on[^.]*\./.test(priv) && /Turn it off, in Settings under Privacy, and only friends can ask\./.test(priv), "and the privacy page says what it does and how to turn it off");
+  }
 
   console.log("\n## B. Blocking");
   await apiCall(pB, "POST", `/blocks/${a.handle}`);

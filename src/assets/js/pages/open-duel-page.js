@@ -12,11 +12,14 @@
 
    /d/<code>, to its maker: before they type it, Type it; after, its
    link with a QR code, Share and Copy, when it closes, and everyone
-   counted, by handle and speed. To anyone else: the maker's speed and
-   Type it, against the maker's run as a second cursor (part two);
-   signed in, Count my run, on to begin with, which says that
-   the maker will see their handle (the owner's answer Q11); signed out,
-   that the run stays on this device. */
+   counted, by handle and speed. To anyone else who has not typed it, while
+   it is open (release 404, D3): the link goes straight to the text,
+   /practice/?open=<code>, where the maker's picture, codename, speed
+   and length stand above it, against the maker's run as a second cursor
+   (part two), with Count my run, signed in, on to begin with (the
+   owner's answer Q11), or where a signed-out run stays (pages/duel-run.js).
+   This page shows the other states: a duel this viewer has typed, an ended
+   one, an unknown code. */
 
 import { normalizeInvite } from "../social/invites.js";
 import { duelUrl, OPEN_DAYS } from "../social/open-duels.js";
@@ -27,10 +30,13 @@ import { setCodename } from "../social/rank-tag.js";
 import { personRow, joinLine } from "../social/people-row.js";
 import { popupButton } from "../util/popup-button.js";
 import { browserAverage } from "../social/my-average.js";
+import { boardSpec } from "../engine/ranked.js";
 
 const $ = (id) => document.getElementById(id);
 const api = () => import("../net/inbox-api.js");
 const speed = (w) => speedText(Number(w) || 0, speedUnit());
+/* The length of a duel's text, from its board. */
+const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
 const day = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
 function show(title, lede) {
@@ -188,6 +194,14 @@ async function listView() {
   await load();
 }
 
+/* A duel passed on from another (release 405; D4) says so under its title. */
+function fromLine(d) {
+  const el = $("od-from");
+  if (!el || !d.from || !d.from.handle) return;
+  el.textContent = `From ${d.from.handle}'s duel`;
+  el.hidden = false;
+}
+
 function makerView(d) {
   if (!d.made) {
     show("Type your duel first", "Once you have typed it, anyone with its link can take it, for 7 days.");
@@ -198,6 +212,9 @@ function makerView(d) {
   }
   const url = duelUrl(d.code, location.origin);
   show(`Your open duel: ${speed(d.maker.wpm)}`, d.ended ? "It has closed." : `Anyone with its link can take it until ${day(d.endsAt)}.`);
+  fromLine(d);
+  /* How far it went: the duels made from it by Pass it on. */
+  if (Number(d.passedOn) > 0) { $("od-passed").textContent = String(d.passedOn); $("od-passed-box").hidden = false; }
   if (!d.ended) {
     /* On the list, or taken off it with its link kept. */
     const box = $("od-listed-box"), sw = $("od-listed"), note = $("od-listed-note");
@@ -254,29 +271,19 @@ function makerView(d) {
 function takerView(d) {
   const them = d.maker.handle;
   try { import("../social/person.js").then((m) => { m.fillDisc($("od-disc"), them, d.maker.pic, d.maker.rankNo); $("od-disc").hidden = false; }); } catch {}
+  fromLine(d);
   if (d.me) {
     const a = Number(d.me.wpm) || 0, b = Number(d.maker.wpm) || 0;
     show(`You typed ${speed(a)}`, `${them} typed ${speed(b)}. ${Math.abs(a - b) < 0.5 ? "Dead even." : a > b ? "You were faster." : `${them} was faster.`}`);
     return;
   }
   if (!d.open) { show("This duel has ended", `An open duel stays open for ${OPEN_DAYS} days.`); return; }
-  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on 25 words. Type the same words against ${them}'s run, a second cursor, and see who was faster.`);
+  /* An open duel for a viewer who has not typed it goes to the text
+     (boot); this is only the fallback if the page is drawn for one. */
+  show(`${them} challenges you`, `${them} typed ${speed(d.maker.wpm)} on ${wordsOfBoard(d.board)} words.`);
   const type = $("od-type");
-  const go = (count) => { type.href = `/practice/?open=${encodeURIComponent(d.code)}${count ? "" : "&count=0"}`; };
+  type.href = `/practice/?open=${encodeURIComponent(d.code)}`;
   type.hidden = false;
-  if (signedInHandle()) {
-    $("od-count-box").hidden = false;
-    $("od-count-sub").textContent = `${them} will see your codename and speed.`;
-    go(true);
-    $("od-count").addEventListener("change", (e) => {
-      go(e.target.checked);
-      $("od-count-sub").textContent = e.target.checked ? `${them} will see your codename and speed.` : "Your run is compared, and not kept.";
-    });
-  } else {
-    go(false);
-    status("Signed out, your run stays on this device. Sign in to be counted.");
-    $("od-signin").hidden = false;
-  }
 }
 
 async function boot() {
@@ -286,6 +293,11 @@ async function boot() {
   let d = null;
   try { if (code) d = await (await api()).getOpenDuel(code); } catch { d = null; }
   if (!d) { show("This duel is not open", "It may have ended, or the link is not one the site made."); return; }
+  /* The link opens on the text (release 404; plans/duels-and-live-races.md,
+     D3): anyone but its maker, with the duel open and not typed yet, goes
+     straight to the run, and Back does not bounce. Every other state
+     keeps this page. */
+  if (!d.mine && d.open && !d.me) { location.replace(`/practice/?open=${encodeURIComponent(d.code || code)}`); return; }
   if (d.mine) makerView(d); else takerView(d);
 }
 

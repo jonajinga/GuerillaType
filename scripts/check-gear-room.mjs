@@ -267,7 +267,13 @@ if (!BASE) {
     }
     if (s.menu) {
       await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
-      await p.click("#section-button-you").catch(() => {});
+      /* 320 and 390 px at 900 px tall are phones in portrait: the bar's You tab opens the menu there (release 400). */
+      /* The page puts focus in the typing field, and a focused text field hides the bar, so here (no touch) the field is let go first, as a tap elsewhere does. */
+      if (!(await p.isVisible("#section-button-you"))) {
+        await p.evaluate(() => document.activeElement && document.activeElement.blur());
+        await p.waitForSelector("#you-tab", { state: "visible", timeout: 3000 }).catch(() => {});
+      }
+      await p.click((await p.isVisible("#you-tab")) ? "#you-tab" : "#section-button-you").catch(() => {});
       await p.waitForFunction(() => document.getElementById("picture-menu") && document.getElementById("picture-menu").open, null, { timeout: 5000 }).catch(() => {});
       await p.waitForTimeout(400);
     }

@@ -20,8 +20,12 @@
    way (the mark too) and clear of every other, the name beside the
    mark is not cut short, and the page does not scroll sideways. On a
    phone (390x844 and 360x640, touch) it holds the mark and the name,
-   and your picture, which opens your menu (release 200), each 44 px;
-   on the test's page the test's controls take the place of the name.
+   and Search (and Ask the guide with accounts), each 44 px; your picture
+   is the bar's last tab, You, there (release 400; before it, the header's
+   picture opened your menu, release 200). On the test's page the test's
+   controls take the place of the name, and during a run your picture is
+   back in the header and Search is not shown. At 768 px Search is an
+   icon button; from 1024 px it is a field (release 400).
    Held sideways (568x320, 740x360), your picture's menu opens as a
    sheet that scrolls to its last row, its top row staying put.
 
@@ -158,6 +162,9 @@ const HEADER_FIT = () => {
     nameWhole: !!name && vis(name) && name.scrollWidth <= name.clientWidth + 1,
     scrollX: document.documentElement.scrollWidth > W + 1,
     order: ids.slice(-3).join(),
+    searchW: Math.round((boxes.find((x) => x.id === "header-search") || { w: 0 }).w),
+    guide: !!vis(header.querySelector("#header-guide")),
+    pic: vis(header.querySelector("#section-button-you")),
   };
 };
 for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, height: 768 }, { width: 1280, height: 800 }, { width: 1600, height: 900 }]) {
@@ -185,31 +192,47 @@ for (const size of [{ width: 768, height: 1024, touch: true }, { width: 1024, he
         `${label}, ${where}: the header shows Practice, ${ACCOUNTS ? "Compete, Library" : "Library, Play"}, Learn, then Search (release 371) and your picture, and nothing else`, `${scheme} ${running} ${r.ids.join(" ")}`);
       chk(!r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, ${where}: nothing in the header runs off the window or overlaps`, JSON.stringify({ outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
       chk(!r.small.length && r.nameWhole, `${label}, ${where}: every button is at least 44 px and the name is whole`, JSON.stringify({ small: r.small, name: r.nameWhole }));
+      /* Release 400: Search is an icon button at 768 px and a field from 1024 px. */
+      chk(size.width < 1024 ? r.searchW >= 44 && r.searchW <= 60 : r.searchW >= 150, `${label}, ${where}: Search is ${size.width < 1024 ? "an icon button" : "a field"} (release 400)`, String(r.searchW));
     }
     await ctx.close();
   }
 }
 
-/* A phone's header (decision 5): the mark and the name, and your
-   picture, which opens your menu (release 200). On the test's page the
-   test's bar is in the row, so the mark stands alone beside it. */
+/* A phone's header (decision 5): the mark and the name, and Search (and
+   Ask the guide with accounts); since release 400 your picture is the
+   bar's last tab, You, and is not shown here (it opened your menu from
+   release 200). On the test's page the test's bar is in the row, so the
+   mark stands alone beside it; during a run your picture is back and
+   Search is not shown. */
 for (const size of [{ width: 390, height: 844 }, { width: 360, height: 640 }]) {
   const label = `${size.width}x${size.height}`;
   const ctx = await b.newContext({ viewport: size, hasTouch: true, isMobile: true, serviceWorkers: "block" });
   const p = await ctx.newPage();
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   let r = await p.evaluate(HEADER_FIT);
-  chk(r.ids.join() === "site-brand,section-button-you" && r.nameWhole, `${label}: the header holds the mark and the name, and your picture`, `${r.ids.join(" ")} name ${r.nameWhole}`);
+  chk(r.ids.join() === "site-brand,header-search" && r.nameWhole && r.guide === ACCOUNTS && !r.pic, `${label}: the header holds the mark and the name, and Search${ACCOUNTS ? " and Ask the guide" : ""}, not your picture (release 400)`, `${r.ids.join(" ")} name ${r.nameWhole} guide ${r.guide} pic ${r.pic}`);
   chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}: each is at least 44 px, whole and clear of the others`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX }));
   const wired = await p.evaluate(() => { const m = document.getElementById("section-button-you"); const s = document.getElementById("header-signin"); return { controls: m.getAttribute("aria-controls"), exp: m.getAttribute("aria-expanded"), name: m.getAttribute("aria-label"), popup: m.getAttribute("aria-haspopup"), signinInHeader: !!(s && s.closest(".site-header")), menu: !!document.getElementById("header-menu") }; });
   chk(wired.controls === "picture-menu" && wired.exp === "false" && wired.name === "You" && wired.popup === "dialog" && !wired.signinInHeader && !wired.menu, `${label}: your picture is the menu's button; there is no Menu button and no Sign in in the header`, JSON.stringify(wired));
+  const youTab = await p.evaluate(() => { const t = document.getElementById("you-tab"); return t && { tag: t.tagName, name: t.querySelector(".tab-bar__label").textContent.trim(), controls: t.getAttribute("aria-controls"), popup: t.getAttribute("aria-haspopup"), shown: t.getClientRects().length > 0 }; });
+  chk(!!youTab && youTab.tag === "BUTTON" && youTab.name === "You" && youTab.controls === "picture-menu" && youTab.popup === "dialog" && youTab.shown, `${label}: the bar's last tab is You, the menu's button (release 400)`, JSON.stringify(youTab));
   await p.goto(B + "/practice/?mode=time&duration=60", { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 }).catch(() => {});
   await p.waitForTimeout(300);
   r = await p.evaluate(HEADER_FIT);
   const bar = await p.evaluate(() => { const s = document.getElementById("header-slot"), bar = s.querySelector(".test-bar"); if (!bar) return null; const W = document.documentElement.clientWidth; const bad = [...bar.querySelectorAll("button, a[href], select, input")].filter((e) => e.getClientRects().length > 0).map((e) => e.getBoundingClientRect()).filter((q) => q.left < -0.5 || q.right > W + 0.5).length; return { bad }; });
-  chk(r.ids.join() === "site-brand,section-button-you" && !r.nameShown && !!bar, `${label}, the test's page: the mark, the test's controls and your picture`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar}`);
-  chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and your picture are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
+  chk(r.ids.join() === "site-brand,header-search" && !r.nameShown && !!bar && r.guide === ACCOUNTS && !r.pic, `${label}, the test's page: the mark, the test's controls and Search${ACCOUNTS ? " and Ask the guide" : ""}, not your picture (release 400)`, `${r.ids.join(" ")} name ${r.nameShown} bar ${!!bar} guide ${r.guide} pic ${r.pic}`);
+  chk(!r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX && bar && bar.bad === 0, `${label}, the test's page: nothing runs off the window, and the mark and Search are 44 px`, JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX, bar }));
+  /* During a run the bar is gone: your picture is back and Search is not shown. */
+  await p.waitForFunction(() => window.__tt && document.getElementById("tt-stage").dataset.state === "ready", null, { timeout: 15000 }).catch(() => {});
+  await p.tap("#tt-text").catch(() => {});
+  await p.waitForFunction(() => document.activeElement && document.activeElement.id === "tt-input", null, { timeout: 5000 }).catch(() => {});
+  await p.keyboard.type("the ", { delay: 50 });
+  await p.waitForTimeout(300);
+  r = await p.evaluate(HEADER_FIT);
+  const runs = await p.evaluate(() => document.body.hasAttribute("data-running"));
+  chk(runs && r.ids.join() === "site-brand,section-button-you" && r.pic && !r.small.length && !r.outside.length && !r.overlaps.length && !r.scrollX, `${label}, during a run: your picture is back in the header and Search is not shown (release 400)`, `${runs} ${r.ids.join(" ")} guide ${r.guide} ${JSON.stringify({ small: r.small, outside: r.outside, overlaps: r.overlaps, scrollX: r.scrollX })}`);
   await ctx.close();
 }
 

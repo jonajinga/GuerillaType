@@ -71,6 +71,8 @@ let api = null;
 const loadApi = () => (api ||= import("../net/inbox-api.js"));
 
 const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
+/* A codename as the service makes it (a notice's own data, drawn as text). */
+const TAKER = /^[A-Za-z0-9-]{3,64}$/;
 
 function dayText(iso) {
   const d = new Date(iso);
@@ -370,6 +372,18 @@ export function noticeText(n, titles, names) {
       const s = suggestion(n, names);
       return [s ? s[0] : `${who} suggested something this site no longer has.`, day];
     }
+    case "open_duel_taken": {
+      /* Someone took your open duel and was counted (D2): who, their
+         speed and yours. */
+      const h = typeof d.handle === "string" && TAKER.test(d.handle) ? d.handle : "Someone";
+      return [`${h} took your duel: ${speed(d.wpm)} to your ${speed(d.theirs)}.`, day];
+    }
+    case "open_duel_more": {
+      /* The takers since, gathered into one notice a day (D2). */
+      const m = Math.max(1, Math.floor(Number(d.more)) || 1);
+      const best = d.best && typeof d.best.handle === "string" && TAKER.test(d.best.handle) ? `${d.best.handle} is fastest.` : "";
+      return [`${m} more ${m === 1 ? "person" : "people"} took your duel.${best ? " " + best : ""}`, day];
+    }
     case "open_duel": {
       /* Your open duel closed (release 97): how many took it, and the
          best run, by handle as the duel's page shows them. */
@@ -592,8 +606,44 @@ export function mountInbox() {
       box.append(action("Open", "open", { href: `/you/messages/#${encodeURIComponent(n.message)}`, aria: "Open the message and the reply" }));
     } else if (n.kind === "board" && Number.isInteger(n.post) && n.post > 0) {
       box.append(action("Open", "open", { href: `/board/${n.post}/`, aria: "Open the post" }));
+    } else if (n.kind === "open_duel_taken" && typeof n.openDuel === "string" && n.data && TAKER.test(String(n.data.handle || ""))) {
+      /* Someone took your open duel (D2): Rematch, a plain duel between
+         the two on a fresh text, friends or not, and Add friend, which a
+         friend does not need (the inbox names a friend). */
+      const them = n.data.handle;
+      box.append(action("Rematch", "rematch", {
+        aria: `Rematch ${them}`,
+        onClick: async (ev) => {
+          const b = ev.currentTarget;
+          b.disabled = true;
+          try {
+            const m = await loadApi();
+            const re = await m.rematchOpenDuel(n.openDuel, them);
+            location.assign(`/practice/?duel=${encodeURIComponent(re.id)}`);
+          } catch (e) {
+            b.disabled = false;
+            b.focus();
+            say((await loadApi()).inboxErrorText(e));
+          }
+        },
+      }));
+      if (!n.from) {
+        const add = action("Add friend", "addfriend", {});
+        add.hidden = true;
+        box.append(add);
+        import("../social/add-friend.js").then(async (m) => {
+          const states = await m.friendStates([them]);
+          const state = states ? states.get(them) : "none";
+          if (!state || state === "friends") { add.remove(); return; }
+          m.wireFriendButton(add, them, state, say);
+        }).catch(() => add.remove());
+      }
+    } else if (n.kind === "open_duel_more" && typeof n.openDuel === "string") {
+      box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
     } else if (n.kind === "open_duel" && typeof n.openDuel === "string") {
       box.append(action("Open", "open", { href: `/d/${encodeURIComponent(n.openDuel)}`, aria: "Open the duel" }));
+      /* Nobody took it: a new one is made from the duels page (D2). */
+      if (!(Number(n.data && n.data.takers) > 0)) box.append(action("Make another", "another", { href: "/d/", aria: "Make another open duel" }));
     } else if (n.kind === "trade") {
       const at = typeof n.trade === "string" && /^[A-Za-z0-9_-]{4,64}$/.test(n.trade) && n.data && n.data.what !== "done"
         ? `#${n.data.what === "counter" ? "out" : "offer"}-${encodeURIComponent(n.trade)}` : "#counter";

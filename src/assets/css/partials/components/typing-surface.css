@@ -352,6 +352,9 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
    the gap; an extra margin would push the caret past the last
    character of the word when the cursor lands on the space. */
 .tt-word{display:inline-block;white-space:nowrap}
+/* A word wider than the room on its line is the one word that may break (engine/renderer.js _breakWide). It is inline, not an
+   inline-block, so it wraps at what is left of the line (an indent takes some) and not at the whole box. */
+.tt-word[data-wide]{display:inline;white-space:normal;overflow-wrap:anywhere}
 
 .tt-char{position:relative;color:var(--fg-2);transition:color 60ms linear}
 .tt-char--correct{color:var(--fg-0)}

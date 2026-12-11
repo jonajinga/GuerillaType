@@ -29,6 +29,82 @@ Section 8 of plans/world-town.md, approved by the owner: each place has been liv
 - The guide: Missions are on the mission board in Guerilla Central; the Supply Depot is a hall with a stand for each group, the counter and the showroom, and the Flags stand finds a flag by name; the Cache is a storeroom whose shelves open your cache at each part; the Trading Post is a market hall whose counter opens it. "Wait under See all" is gone, since nothing shows earned things not yet yours in the hall.
 - Gates that read the old pages read the places and their sheets instead; checks of the Depot page's own layout went with it. Calm: the old pages' entries and ceilings are gone, and the sheets are measured in the places.
 
+## Release 406: Visit someone's quarters (2026-12-10)
+
+Plan section 7 of plans/world-town.md, in the build with accounts. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `/town/visit/?u=<handle>` (`src/town-visit.njk`, `pages/visit-page.js`), written only when accounts are on: the person's room fills the window on the world layout, drawn by `publicWorld` (quarters/public-room.js) on `mountRoom` with `readOnly`, so walking and Look around work and Arrange, the Cache and saving do not exist. Its data is the public profile (`GET /u/<handle>`, without credentials, as the profile asks it when the page has no copy); nothing new is sent or stored. The title, the hidden heading and the live region name whose quarters these are.
+- The bar: Leave (back to `/u/<handle>`), Out to your green (`door-open`, to `/town/`) and More (Look around, Full screen). Enter in the room's doorway also leads to `/town/`: `room-page.js` now lets a read-only room's door call `onExit`, which only the visit passes.
+- Hidden quarters, an unknown codename, an address with none, or a service out of reach each get one sentence and a way back (the profile when there is one, else your green).
+- `publicParts` (quarters/public-room.js) is the profile's old code for the Art place's piece, the desk keyboard and the pet, moved so the profile and a visit draw the same things. The 128-thing limit is `engine/layout-public.js`'s, unchanged.
+- The profile's quarters part gains a Visit link beside Go inside (`#u-quarters-visit`).
+- Calm: `town-visit` measured with accounts on, as the page meets an address with no codename; its ceiling is its first measurement.
+
+## Release 405: A finish that leads on (2026-12-10)
+
+D4 of plans/duels-and-live-races.md. The finish of an open duel led nowhere: a challenger read one sentence ("You typed 91 wpm; BrassKestrel482 typed 87 wpm. You were faster.") and had no next step, though a person who has just beaten a duel is the likeliest to make one. Now the card ends on a list of the two, the faster first, and offers what comes next. The release number is a placeholder; the coordinating session renumbers it. "Watch the replay" and the share card are later releases.
+
+- The list (`social/place-list.js`, `placeList(rows)`): one row for each person, with place, picture, codename, a "You" tag, speed and accuracy under it, and the `trophy` on the winner. A tie (0.5 wpm for an open duel, 0.005 for friends') gives both place 1 and no trophy. Each row has an `aria-label` in words. A race will end on the same list. The sentence is gone, and a screen reader hears the verdict once, in words, in the card's status line.
+- `pages/duel-run.js`: an open duel's challenger, signed in or out, and a friends' duel when both have typed (not a handicap duel) end on the list. Under it: Pass it on, Rematch and Add friend (a run counted), nothing but "Not counted, as you chose." (a run not counted), or Type it again and Sign in to be counted (signed out). Rematch asks the duel's maker for a plain duel (`rematchOpenDuel`, release 403).
+- Pass it on (`workers/api/src/social/open-duels.ts`, `POST /duels/open/:code/pass`, migration 0087): a counted challenger's keystroke log is kept beside the run (`open_duel_run_logs`, deleted with the duel). Pass it on makes a new open duel for the caller with the same board and seed, their numbers and their log, open for OPEN_DAYS, within MAX_OPEN; asking twice answers the duel already made (a unique index on `(maker_id, parent)`). `parent` is a column of open_duels, added by the migration only. `view` tells the maker `passedOn`, and anyone `from: { handle }` unless a block stands.
+- `/d/<code>`: "Passed on 3" for its maker, and "From BrassKestrel482's duel" under a passed-on duel's title.
+- Words: What's new release 405, the privacy page (the kept keystrokes, what Pass it on shows), the guide's Duel after a test, the help sheets of open duels and People.
+- Gates: `open-duels` (the list, the actions, Pass it on, signed out, the maker's page, 320 px) and the Worker tests.
+
+## Release 404: The link opens on the text (2026-12-10)
+
+D3 of plans/duels-and-live-races.md. A visitor who came from a duel's link read a page about the duel and pressed Type once before the first key. The link now goes straight to the text. The release number is a placeholder; the coordinating session renumbers it.
+
+- `/d/<code>` (`pages/open-duel-page.js`): for anyone but the maker, with the duel open and not typed by them, `location.replace` to `/practice/?open=<code>`, so Back does not bounce. The maker's page, a duel this viewer has typed, an ended duel and an unknown code keep the page. The Count my run box and Sign in button left `src/d.njk`.
+- The run (`pages/duel-run.js`, `openWho`): one line above the text, id `tt-open-who`, built in script and placed before `#tt-text`: picture, codename, speed to beat, length, joined with "·", wrapping between facts and never inside a codename. Signed in, Count my run under it (on, or the address's `count=0`), with its sentence; the run sends the switch's state when it is sent, and the first key disables it. Signed out, "Signed out, your run stays on this device."; after the run, a Sign in button beside the verdict. The line is hidden when the results card shows.
+- Link preview (`lib/og/link-meta.js`): the description reads "BrassKestrel482 challenges you: 87.40 wpm on 25 words." and a duel of 10, 25, 50 or 100 words is recognized (it was 25 only). `scripts/lib/link-previews.mjs` pins the sentence.
+- Words: What's new release 404, the guide's Duel after a test paragraph, the help sheet's Taking one.
+- Gates: `open-duels` section J.
+
+## Release 403: The maker hears at once, and may answer (2026-12-10)
+
+D2 of plans/duels-and-live-races.md. A maker of an open duel heard once, when it closed, up to seven days after the first person took it, and could rematch only a friend. The release number is a placeholder; the coordinating session renumbers it.
+
+- Notices (`open-duels.ts`): a counted run tells the maker at once, kind `open_duel_taken` with `{ handle, wpm, theirs }`, from the challenger, ref the duel's code. Migration 0086 adds `told_takers` and `told_at` (also added on first use): the first take sets `told_takers` to 1, and the hourly sweep gathers the takers after it into one `open_duel_more` notice, `{ more, best }`, at most once a day for each duel, while it is open. A run not counted tells nobody; a taker blocked either way is left out. The closing notice is unchanged, and gains Make another in the inbox when nobody took it. Both kinds are in the `duels` push group.
+- Rematch (`duels.ts`, `open-duels.ts`): `POST /duels/open/:code/rematch { with }`, the maker to a counted taker or a taker to the maker, makes a plain duel on a fresh text of the same board. The friend check is waived by one parameter of `askDuel` (`unfriended`), and `rematch` also takes it for two who share a counted open duel from the last 30 days. Blocks, Duels off, the one-open-at-a-time rule and the day's sends still hold. Its notice carries `openRematch` so the inbox shows it to someone who is not a friend.
+- Switch: Rematches from people I dueled (`duel_rematch_any`, an opt_outs row only when off; `GET` and `PUT /duels/rematches`; Settings, Privacy; the privacy page). Off, only friends can ask.
+- Inbox (`pages/inbox-page.js`): "CedarHeron219 took your duel: 91 wpm to your 87 wpm." with Rematch and Add friend (not for a friend); "4 more people took your duel. CedarHeron219 is fastest." with Open.
+- Words: What's new release 403, the privacy page.
+- Gates: `open-duels` and `inbox` read the new words and actions; Worker tests for the notices, the gather, blocks, and the rematch with its refusals.
+
+## Release 402: Duel on the results card (2026-12-10)
+
+D1 of plans/duels-and-live-races.md, the owner's answers of December 10, 2026. A duel took five presses and three pages from a finished test (More, Send to a friend; or Friends, People, a friend's three dots, Duel, Send duel; or Open duels, Make one, then type, then the duel's page to share). It is now Duel on the card, one row, the run, and Share. The release number is a placeholder; the coordinating session renumbers it.
+
+- The quiet row (`results-card.css`, the owner, December 10, 2026: "these buttons are different sizes and different alignment and one uses an icon and the rest don't"): Repeat, Duel, Practice my mistakes, More and their like are one button in every mode, words only, one size, no border, in two equal columns under Next test and Share; a long label wraps inside its button at 320 px.
+- Results card (`pages/practice-boot.js`): a quiet-row button, Duel (`#tt-duel`), right after Repeat, for a saved plain words or timed test in a build with accounts. It opens `social/duel-sheet.js`, one dialog on the site's own `dialog` and grouped list: the test ("25 words"), Anyone with the link, up to five friends (latest first), All friends. Signed out it says a duel needs an account and offers Sign in. Send to a friend is gone from More (`#tt-send-friend`, `social/send-run.js`, the `send` icon); the inbox still reads old "run" notices and `POST /inbox/run` stays.
+- Lengths: a duel may be `words-10`, `words-25`, `words-50` or `words-100` (`DUEL_BOARDS` in `duels.ts`). `POST /duels/open` reads an optional `{ board }` (none is still 25 words; another board is a 400 `bad_board`); `POST /duels` takes a words board as well as a quote board; a best of three keeps its rule (not a quote, not a handicap). The list, the maker's own rows and the link preview answer the board's real length, not 25. `duel-run.js` and `open-duel-page.js` say it too.
+- The maker's card (`duel-run.js`, `results-card.css`): "Sent. Your duel is open for 7 days: share its link from the duel's page." is replaced by the share block: Your duel, Open until a date, the link in a box that wraps, Share and Copy link. A friend's duel keeps its sentence.
+- Words: guide (Duel after a test), privacy (Send to a friend is described as the button it was, in two places), What's new release 402.
+- Gates: `open-duels` gains G (the source) and H (a browser, signed in with the service answered by the gate: Duel after Repeat, the sheet, Anyone with the link asks for the board of the test typed, the maker's card holds the link, Share and Copy link); `results-card` expects Duel in the accounts build; `inbox` sends its run through `POST /inbox/run` where the button used to; `share-copy` follows the two privacy sentences. Worker tests: each board, a bad board, the default, `words` in the list and preview.
+
+## Release 401: Small fixes in Stats and typing (2026-12-10)
+
+The quiet redesign of December 9 removed the sentence under Lessons on Stats but left the section on the page, so a person with no lessons saw a bare heading. Every other empty report hides itself.
+
+- Stats hides the Lessons section until you have taken a lesson (`stats-boot.js` passes the section to `renderLessonTrends`, which hides it when there are no lessons).
+- On a wide screen, Stats with no runs yet no longer shows its list of reports over an open report (`stats-summary.css`: empty mode has no sidebar).
+- In dialogue at the narrowest widths, a word that reaches past its box breaks onto the next line (`renderer.js` marks it, `typing-surface.css` lets it wrap), where it pushed the page sideways.
+- The gates `lesson-trends` and `progress-math` follow the quiet redesign and release 391. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+## Release 400: The header and the bar, B's arrangement in A's look (2026-12-10)
+
+The second release of the owner's menu decisions of December 10, 2026 ("I'm going with B with As look"; plans/menu-overhaul.md, sections 12 and 14).
+
+- On a phone in portrait your picture is the bar's last tab, a button (`#you-tab`, `partials/nav/tab-bar.njk`) that opens the same dialog the header's picture opens (`picture-menu.js` takes either as its opener, and focus returns to whichever opened it). The bar has five tabs in both builds. The header shows Search there, and the menu's own Search is not shown beside it.
+- While the bar is away for anything but a dialog (a run, the tap-to-type keyboard, a focused text field; `nav.js` marks the page `data-bar-away`), your picture is back in the header, first of the tools with Search's margins, so it stands exactly where Search stood and nothing shifts. A phone on its side has no bar and keeps the header as it was.
+- The look (`navigation.css`): `--glass` and `--glass-blur` for the header and the bar, solid under `prefers-reduced-transparency`; the bar a floating capsule, the current tab a tint around the whole tab, outlined in forced colors; the sections in one capsule with the current one on a raised chip; Search a field with its key from 1024 px and an icon below.
+- The bar keeps 84 px clear at the page's foot (`--bar-clear`) where the old bar kept 56 px; seven stylesheets that hard-coded 56 px read the variable.
+- Faults the gates found in the draft, fixed before review: the Search field ran off the header at 768 px; the menu was out of reach during a run; your picture came back 8 px off and shifted the header; and in a narrow window with a mouse the typing page's focused field hid the bar and left no way to the menu.
+- Gates corrected in the same commits, none weakened: bottom-bar, nav-scroll, header-panels, signin-button, search, keyboard-paths, quiet-header, you-picture, picture-menu, quick-menu, overlay-panels, menu-subtext, menu-coverage, stats-load, one-insignia, gear-room, guide.
+- Faults the whole release run found, fixed on the branch: the tour's Your menu step had no target on a phone and now points at You in the bar there (`tour/steps.js`, `phoneTargets`); a press on the header's picture while a text field held focus took focus, brought the bar back and removed the picture before the click, so the press now leaves focus where it is (`picture-menu.js`); the guide gate measured the header's tools in page order where it now measures in the order drawn; and the calm gate opens the picture's menu from You in the bar at 390 px.
+- Calm ceilings raised, 363 values in 131 files, each by what was measured and approved by the coordinating session; nothing was lowered. The You tab: without accounts at 390 px, tabs 4 to 5 on 130 pages, first-screen controls by 1 on 127, words by 1 on 89; with accounts at 390 px, /games/ first 24 to 25 and /menu/compete/ words 45 to 46, first 21 to 22. The bar's 84 px of clearance: screens at 390 px, /menu/practice/ and /menu/library/ 1 to 1.2 in both builds, /you/cache/ 2 to 2.2 with accounts. The word Search in the search field: words by 1 at 1440 px without accounts on nine pages. Recorded in plans/quiet.md.
+
 ## Release 399: Things you hold in your quarters follow your hand (2026-12-10)
 
 Three decisions made under the owner's authority on December 10, 2026, after the quiet quarters (release 396) left "the thing held moves a square at a time" for a release of its own. The release number is a placeholder; the coordinating session renumbers it at ship.

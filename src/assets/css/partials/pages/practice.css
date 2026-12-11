@@ -179,11 +179,53 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .ranked-panel__note{color:var(--fg-0)}
 .ranked-panel__status{margin:0;color:var(--fg-2)}
 .ranked-panel__actions,.ranked-result__actions{display:flex;flex-wrap:wrap;gap:var(--space-2);margin:var(--space-4) 0 0}
+/* The line above a challenger's text (release 404; pages/duel-run.js,
+   openWho): the maker's picture, codename, speed and length on one line
+   where it fits, wrapping between the facts, never inside a codename. Under
+   it Count my run, or where a signed-out run stays. The results card takes
+   its place. */
+.od-who{max-width:62ch;margin:0 auto var(--space-3);padding:0;font-family:var(--font-sans);text-align:center}
+.od-who__line{margin:0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-1)}
+.od-who__item{display:inline-block;max-width:100%;white-space:nowrap}
+.od-who__who{display:inline-flex;align-items:center;vertical-align:middle;margin-right:.4em}
+.od-who__who .disc{width:24px;height:24px;flex:none;font-size:.75rem;margin:0}
+.od-who__name{color:var(--fg-0);font-weight:var(--fw-semibold)}
+.od-who__count{display:flex;align-items:center;justify-content:center;gap:var(--space-3);min-height:var(--tap-target, 44px);margin:var(--space-1) 0 0;cursor:pointer}
+.od-who__count-label{font-size:var(--fs-300);color:var(--fg-0)}
+.od-who__note{margin:0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.tt-stage[data-state="done"] #tt-open-who,.tt-stage[data-results] #tt-open-who{display:none}
 /* The Submit block, first thing on a ranked run's card. */
 .ranked-result{margin:var(--space-4) 0;padding:var(--space-4);border-radius:var(--radius);background:var(--bg-1)}
 .ranked-result__eyebrow{margin:0 0 .35rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-2)}
 .ranked-result__verdict{margin:0;max-width:62ch;line-height:1.5;color:var(--fg-1)}
 .ranked-result__verdict[data-accepted="1"]{color:var(--fg-0);font-weight:var(--fw-medium)}
+/* The place list (release 405; social/place-list.js): one row for each
+   person, the faster first. A row is at least 44 px tall; the codename is
+   whole and wraps onto a line of its own before it is cut; the speed has
+   the accuracy under it, smaller; figures are tabular. A race ends on the
+   same list. */
+.place-list{list-style:none;margin:0 auto;padding:0;max-width:28rem;display:grid;gap:var(--space-2);text-align:left;font-family:var(--font-sans)}
+.place-list__row{display:grid;grid-template-columns:1.25rem minmax(0,1fr) auto;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-height:var(--tap-target, 44px);padding:var(--space-2) var(--space-3);border-radius:var(--radius);background:var(--bg-2)}
+.place-list__place{font-variant-numeric:tabular-nums;font-weight:var(--fw-semibold);color:var(--fg-2);text-align:center}
+.place-list__who{display:flex;flex-wrap:wrap;align-items:center;column-gap:var(--space-2);row-gap:var(--space-1);min-width:0}
+.place-list__disc{width:28px;height:28px;flex:none;font-size:.8rem;margin:0}
+.place-list__name{color:var(--fg-0);font-size:var(--fs-200);font-weight:var(--fw-semibold);overflow-wrap:break-word;max-width:100%}
+.place-list__you{font-size:var(--fs-200);font-weight:var(--fw-semibold);color:var(--fg-1);padding:0 .4em;border:1px solid var(--sep);border-radius:var(--radius)}
+.place-list__figures{display:grid;justify-items:end;text-align:right;font-variant-numeric:tabular-nums;line-height:1.3}
+.place-list__wpm{font-size:var(--fs-300);font-weight:var(--fw-semibold);color:var(--fg-0);white-space:nowrap}
+.place-list__acc{font-size:var(--fs-200);color:var(--fg-2)}
+.place-list__trophy{display:inline-flex;justify-content:center;color:var(--fg-0)}
+.place-list__trophy .icon{width:20px;height:20px}
+.place-list__note{grid-column:2 / -1;font-size:var(--fs-200);color:var(--fg-2)}
+.ranked-result__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+/* On a phone the figures go under the name, so a long codename has the
+   whole row to itself and is not broken. */
+@media (max-width:26.25em){
+  .place-list__who{flex-wrap:wrap}
+  .place-list__figures{grid-column:2;display:flex;align-items:baseline;justify-items:start;gap:var(--space-2);text-align:left}
+}
+.ranked-result .place-list + .ranked-result__actions{justify-content:center;flex-wrap:nowrap;max-width:28rem;margin-inline:auto}
+.ranked-result .place-list + .ranked-result__actions > .btn{flex:1 1 0;min-width:0;min-height:var(--tap-target, 44px);padding-inline:.35rem;font-size:var(--fs-200);white-space:normal;overflow-wrap:anywhere}
 /* The daily result's picture (release 56; share/daily-share.js): the
    square the Share button sends, shown in its sheet (release 346; no
    longer on the card), at most 12rem across, holding its room before it

@@ -444,6 +444,7 @@ const PAGE_CSS_RULES = [
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
   [/^\/you\/quarters\/$/, "world"],
   [/^\/town\/$/, "world"],
+  [/^\/town\/visit\/$/, "world"],
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],
   [/^\/you\/(pay|service)\/$/, "books"],
