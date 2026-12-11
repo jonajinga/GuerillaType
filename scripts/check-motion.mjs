@@ -360,7 +360,7 @@ const switchState = (p) => p.evaluate(() => {
   const checked = el.type === "checkbox" ? el.checked : el.getAttribute("aria-checked") === "true";
   const disabled = !!el.disabled || el.getAttribute("aria-disabled") === "true";
   let stored = null; try { stored = localStorage.getItem("gt:motion"); } catch {}
-  return { checked, disabled, note: note ? note.textContent.trim() : null, attr: document.documentElement.getAttribute("data-motion"), stored };
+  return { checked, disabled, note: note ? note.textContent.trim() : null, noteShown: !!(note && note.getClientRects().length), tip: (el && (el.closest("label") || el).getAttribute("title")) || "", describedby: (el && el.getAttribute("aria-describedby")) || "", attr: document.documentElement.getAttribute("data-motion"), stored };
 });
 async function openSettings(p) {
   await p.goto(`${BASE}/settings/accessibility/`, { waitUntil: "load" });
@@ -398,7 +398,7 @@ async function partS(browser) {
   await attempt("S. device", () => withPage(browser, { ...SIZES[0], reduce: true }, async (p) => {
     await openSettings(p);
     const s = await switchState(p);
-    chk(!!s && !s.checked && s.disabled && s.note === NOTE, "S. with the device asking for less motion, the switch shows off, is disabled, and the note says why", JSON.stringify(s));
+    chk(!!s && !s.checked && s.disabled && s.note === NOTE && !s.noteShown && s.tip === NOTE && s.describedby === "pref-motion-note", "S. with the device asking for less motion, the switch shows off and is disabled; why is its tooltip and its description, and no sentence shows on the page", JSON.stringify(s));
   }));
 }
 
