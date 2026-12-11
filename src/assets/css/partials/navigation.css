@@ -837,3 +837,8 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .section-everything[open] > .section-everything__summary .icon{transform:rotate(180deg)}
 .section-everything[open] > .section-everything__summary{margin-bottom:var(--space-4)}
 @media (prefers-reduced-motion:reduce){.section-everything__summary .icon{transition:none}}
+/* On a wide screen the section's page is the full list alone (src/menu.njk
+   marks it): the menu is the header's panel there, and showing both would
+   say everything twice. */
+[data-everything-alone] > .mc--page,[data-everything-alone] > .section-everything > .section-everything__summary{display:none}
+[data-everything-alone] > .section-everything{margin-top:0}

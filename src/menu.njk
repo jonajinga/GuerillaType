@@ -133,10 +133,15 @@ eleventyComputed:
   {%- if section.id != "you" and section.everything %}
   </details>
   {#- On a wide screen the page is reached by the panel's last row, which
-      asks for everything, so the row is open there from the first paint;
-      on a phone it opens when pressed, or by its address. -#}
+      asks for everything, and the menu itself is in the header's panel.
+      So there the page is the full list alone, as it was before the
+      menus' contents: the script opens the row and marks the page
+      (data-everything-alone), and the stylesheet then leaves out the
+      menu and the row's own summary. With scripts off the page keeps
+      the menu and the closed row at every width. On a phone the row
+      opens when pressed, or by its address. -#}
   <script>{% minscript %}
-(function () { var d = document.getElementById("everything"); if (d && (location.hash === "#everything" || (window.matchMedia && matchMedia("(min-width: 768px)").matches))) d.open = true; })();
+(function () { var d = document.getElementById("everything"); if (!d) return; var wide = !!(window.matchMedia && matchMedia("(min-width: 768px)").matches); if (wide || location.hash === "#everything") d.open = true; if (wide) d.parentNode.setAttribute("data-everything-alone", ""); })();
   {% endminscript %}</script>
   {%- endif %}
 </div>
