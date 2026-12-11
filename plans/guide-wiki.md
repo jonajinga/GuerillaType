@@ -4,7 +4,7 @@ Written December 11, 2026. The owner asked for an overhaul of the guide: built a
 
 This plan is phase 1: the inventory, the shape, the media, how Ask the guide is fed, the releases and the open questions. Nothing on the site has changed. The board that goes with it shows real pictures of a prototype, made inside the built site's own page shell at 390 and 1440 px, in both themes and both builds.
 
-Two files the brief named were not on main when this was written: `plans/live-help.md` and `plans/search.md`. Ask the guide is described here from its code. For search, section 2.7 sets a small contract the search plan can take or change.
+Two plans this one fits were not on main when it was written, and were read from their branches: `plans/search.md` (on `task/search-plan`, approved by the owner on December 11 and being built on `task/search`) and `plans/live-help.md` (Ask the guide). Section 2.7 fits the first and section 4 the second.
 
 ## Contents
 
@@ -242,9 +242,18 @@ One component, used wherever a passage differs by device, by build or by layout:
 
 Today the guide has its own field, which hides the sections that do not match (`guide-search.js`), and the site search knows the guide as one page.
 
-The contract this plan offers the search plan: the build writes `/data/guide/articles.json` in both builds, one record for each article (`url`, `title`, `topic`, `summary`, the `asks` and other key words) and one for each heading (`url` with its `#id`, `title`, the article's title). The site search takes them as a kind of their own, Guide, and the guide's field is the site search with that kind chosen. If the search plan wants another shape, only the writer of that one file changes.
+The search plan (`plans/search.md`, release S1) replaces the hand-written list of pages with one site index, `/data/search-index.json`, written at build time from the site's own data by `src/search-index.njk`: every page, setting, action, lesson, drill, game and word list, 1,454 entries and 27 KB compressed with accounts, held under 40 KB by `check-search`, section N. It matches a title word whole, as a plural or by its start, then an entry's search words, then its section, and sets a mistyped word right. Results are grouped (Actions, Settings, Pages, Lessons, Library, Games, Dictionary), three rows to a group and twelve in all.
 
-On `/guide/all/` the field keeps today's behavior, since there the whole text is on the page.
+The wiki fits it this way:
+
+- **Articles are entries of the site index.** `src/search-index.njk` reads `src/guide/` as it reads the menus: an entry for each article with its title, its address, its topic as the section, and its `asks` and key words as search words. So an article is found from anywhere on the site, with the same forgiving matching, and nothing is listed by hand. About 283 short entries add an estimated 6 to 8 KB compressed, which stays under the ceiling; the number is measured before W2 ships.
+- **A group of their own.** The guide's articles show under a group named Guide, so "coins" gives the Supply Depot under Pages and GuerillaCoin under Guide. Whether that is an eighth group or a part of Pages is the search plan's to say (question 14).
+- **Headings stay out of the site index.** About 1,500 headings would break its ceiling. They go in a file of the guide's own, `/data/guide/headings.json`, fetched at the first key typed into the guide's field, the way the search plan fetches the titles.
+- **The guide's field is the site's search, with Guide first.** On the front page and on every article it searches articles and headings with the search plan's matcher (`search-core.js`), so the two never disagree about what a word finds. On `/guide/all/` the field keeps today's behavior, since there the whole text is on the page.
+- **No results.** The search plan already offers Ask the guide when nothing is found, with accounts. The guide's field does the same.
+- **Other words for the same thing.** The search plan's table (`src/_data/searchSynonyms.js`) and an article's `asks` do the same job in two places. The guide's index for Ask the guide reads the table too, so "caret" finds the cursor's article in both.
+
+W2 therefore waits for S1, or ships with today's search and takes the site index when S1 lands; the order is the coordinating session's to set.
 
 ## 3. Media, and how each stays true
 
@@ -326,6 +335,8 @@ Ask the guide cuts each allowed page at its h2 and h3 headings into passages of 
 5. **Tables.** Today a table row reaches the model as bare cells. The index will write each row as its headers and cells together ("Grade: Rare. Price: 150. Sell back: 75.").
 6. **Pictures.** The index skips figures, so each one's steps or table, which sit outside the figure, are what it reads.
 
+`plans/live-help.md` plans three more things the guide may answer from: changing a setting (L3), a person's own stats (L4) and the books (L5). None changes how the guide's own pages are indexed. L3 depends on the ids of Settings' controls, which the wiki also links to, so the anchors gate guards both.
+
 The index grows with the guide. At the guide's present size it is 1.16 MB; the account service reads it once every ten minutes and holds it in memory, and a guide of twice the words stays well within what it can hold. The build prints the size, and `check-guide` gets a ceiling for it.
 
 ### 4.2 The gate that lists features with no article
@@ -402,6 +413,7 @@ W3 to W10 may be built side by side by agents from exact briefs, one topic each,
 11. **Short articles.** The map has articles that will be a paragraph, such as Pi Day or Selling back. **Recommended: keep them when they answer a question a person asks by that name, and fold them into their neighbor otherwise**; the questions file decides, not a word count.
 12. **Giving.** The gift link is off until the campaign. **Recommended: the article Free says only what is true today**, behind the same gate as the gift lines, and gains its part when the campaign turns on.
 13. **W0 before the board.** The untrue sentences of section 1.4 could ship now, apart from the wiki. **Recommended: yes**, since the rule they break never bends.
+14. **A group for the guide in search.** Should the guide's articles be a group of their own in the search panel, or rows under Pages? **Recommended: a group of their own, shown after Pages**, so a person can tell the page that does a thing from the article that explains it. This is the search plan's decision, and has been put to that session.
 
 ## 8. Appendix: the article map
 

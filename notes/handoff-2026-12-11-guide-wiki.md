@@ -4,7 +4,7 @@ A session of its own, under a coordinating session that decides for the owner. T
 
 ## State
 
-- Phase 1 is done and waits for the board's approval: `plans/guide-wiki.md` on `task/guide-wiki-plan`, with the inventory, the gap, the shape, the media, the gates, twelve releases (W0 to W11) and thirteen open questions.
+- Phase 1 is done and waits for the board's approval: `plans/guide-wiki.md` on `task/guide-wiki-plan`, with the inventory, the gap, the shape, the media, the gates, twelve releases (W0 to W11) and fourteen open questions.
 - Nothing on the site has changed. Phase 2 starts only when the coordinating session says the board is approved, and builds from origin/main in the plan's order.
 - The board's pictures were made by the scripts in `notes/guide-wiki-proto/`, which write prototype pages into two built sites and photograph them.
 
@@ -12,5 +12,5 @@ A session of its own, under a coordinating session that decides for the owner. T
 
 - calm has not measured the prototype; neither have screen-reader or no-cut.
 - The picture gate's fingerprint is designed, not built.
-- `plans/live-help.md` and `plans/search.md` were not on main, and origin had no `task/search-plan`. Ask the guide is described from its code; search is offered a contract (plan, section 2.7).
+- `plans/search.md` and `plans/live-help.md` were read from their branches (`task/search-plan`, `claude/festive-euler-qfpj8d`); the plan's section 2.7 fits the search plan's site index. The size the guide adds to that index is an estimate until measured.
 - Two items of the plan's section 1.4 need a look at the page before they are changed: the count of places in a quarters room, and the sentence about themes still being fixed.
