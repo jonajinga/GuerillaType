@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 408: Safe for a browser's translator (2026-12-11)
+## Release 417: Safe for a browser's translator (2026-12-11)
 
 The owner, December 11, 2026, on the languages plan (plans/languages.md, section 6.0): "ship item 1 but hold back on executing everything else." Many visitors read the site through their browser's own translator, and only two places on the site told it what to leave alone.
 

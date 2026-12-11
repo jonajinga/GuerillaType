@@ -1,7 +1,7 @@
 ---
-release: 408
+release: 417
 date: 2026-12-11
-order: 436
+order: 445
 title: "Safe to read through your browser's translator"
 labels: [languages, typing-test]
 ---
