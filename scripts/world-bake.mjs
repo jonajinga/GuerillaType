@@ -17,10 +17,12 @@
      shell/<step>-<wall>-<floor>.txt   the shell of a kind's step, four lines in the same way, each { t, frame, shell, walls,
                                    patterns, tiles, sky }: its front walls, and its wallpaper's and flooring's tiles
      places/<id>.txt               a place of the town (src/assets/js/world/places/<id>.js), one line, for its one view:
-                                   { t, id, name, size, frame, shell, shellOn, walls, ground, grid, spots, signs, lot, patterns,
+                                   { t, id, name, size, frame, shell, shellOn, walls, ground, grid, spots, signs, lot, band, patterns,
                                    tiles, sky }: the ground and the paths as the shell (shellOn, the ground lit from dusk, with the
                                    lamps' pools), each fixture a picture in walls with its box (and
                                    its lit drawing, on, where the hour changes it, and only, where the page chooses it)
+     houses/<kind>-<step>.txt      your house on the green (phase 6): each kind's step with the new outside, the house alone
+                                   at the green's scale, one line { t, fb, h, door, yard, p, on } (bakeHouses says more)
    A view is a line of its own so the page parses only the view it shows, and the others only when it turns.
 
    Files are packed so for a reason: Cloudflare Pages takes at most 20,000 files in a deployment, and the site is near it
