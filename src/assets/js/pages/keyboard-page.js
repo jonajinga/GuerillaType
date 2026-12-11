@@ -184,7 +184,7 @@ const PARTS = {
    Supply Depot with its price. A build keeps the id of a light it no longer
    owns, so buying it back wears it again (keyboards/parts.js). */
 /* Where a part is in the Supply Depot: its card, or for a part that is earned and not on sale, its shelf (it waits under See all with how it is earned). */
-const depotHref = (id) => (FEATS[id] ? `/town/depot/#depot-sec-k-${(itemById(id) || {}).group}` : `/town/depot/#item-${id}`);
+const depotHref = (id) => (FEATS[id] ? `/you/depot/#depot-sec-k-${(itemById(id) || {}).group}` : `/you/depot/#item-${id}`);
 const soldPart = (mode) => partsOfKind("lights").find((p) => p.value === mode) || null;
 /* The light a partner keyboard on the desk names plays with it, owned or not, while the build leaves its light unset. */
 const deskLight = (mode) => !!(deskBuild && deskBuild.lights && deskBuild.lights.mode === mode && soldPart(mode));

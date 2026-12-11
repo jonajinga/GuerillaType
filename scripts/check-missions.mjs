@@ -27,16 +27,16 @@
         fixed tasks without one, the swap (fixed by the date, once, the
         same id, folded by sync), each game's rounds in the day's totals,
         the mission log, and each reward read from the rewards table.
-     D. The words: the guide, the Missions panel's help, What's new, the
+     D. The words: the guide, the Missions page's help, What's new, the
         navigation, and the daily goal untouched.
-   The build (_site): Guerilla Central, which holds the Missions panel, in
-   both builds; the field report's words only with accounts.
+   The build (_site): the Missions page in both builds, under You's
+   progress; the field report's words only with accounts.
    Browser (BASE_URL):
-     E. Missions, opened at /town/central/#board, with practice seeded, light and dark, 390 and 1440 px:
+     E. Missions with practice seeded, light and dark, 390 and 1440 px:
         today's mission large, each task's count from the data, the
         campaign's seven marks, 44 px targets, no sideways scroll; each
         reward beside its mission, and the swap (release 223).
-     F. The results card: one line, linking to Missions (/town/central/#board), when a run
+     F. The results card: one line, linking to Missions, when a run
         completes today's mission, and none for a run that completes
         nothing.
      G. With accounts, against a stand-in service: the field report in
@@ -56,8 +56,6 @@ import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
-/* The Missions panel's markup: its template in the town's panels file (it was a page, src/you-missions.njk, until release 431). */
-const missionsTemplate = () => { const s = readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "src/_includes/partials/town/panels.njk"), "utf8"), a = s.indexOf('<template data-panel="/town/central/">'); return s.slice(a, s.indexOf("</template>", a)); };
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -507,7 +505,7 @@ console.log("\n## M1. Missions widened (release 223, plans/missions.md)");
 
   /* 6. Each mission shows its reward, from the rewards table. */
   {
-    const page = missionsTemplate(), guide = read("src/_includes/partials/guide/missions.md"), data = read("src/_data/rewards.js");
+    const page = read("src/you-missions.njk"), guide = read("src/_includes/partials/guide/missions.md"), data = read("src/_data/rewards.js");
     chk(/import \{ REWARDS \} from "\.\.\/assets\/js\/engine\/depot\.js";\s*export default REWARDS;/.test(data), "the pages read the rewards table itself (src/_data/rewards.js)");
     const marks = page.match(/depotArt\.coin\(16, "GuerillaCoin"\) \| safe \}\}<span>\{\{ rewards[.[]/g) || [];
     chk(marks.length === 3 && /rewards\.daily/.test(page) && /rewards\.campaign/.test(page) && /rewards\[m\[0\]\]/.test(page) && !/>\s*(10|50|200|1,000|100)\s*</.test(page),
@@ -634,8 +632,8 @@ console.log("\n## D. The words");
   chk(/^## Missions/.test(guide) && read("src/guide.md").includes('{% include "partials/guide/missions.md" %}'), "the guide has Missions, in both builds");
   chk(/\{% if site\.accounts\.enabled %\}[^]*\*\*The field report\.\*\*[^]*\{% endif %\}/.test(guide), "the guide's field report is inside the build with accounts");
   chk(/"Type for 15 minutes, and type three quotes at 95% accuracy or better"/.test(guide) && /a mission is done when all its tasks are done/.test(guide) && guide.includes(M.missionLine({ ids: new Set() }, { ids: new Set(["daily:x"]), campaign: { count: 4 } })), "the guide quotes the missions and the card as they are written");
-  const page = missionsTemplate();
-  chk(page.length > 500 && !/\{%-?\s*if\b/.test(read("src/_includes/partials/town/panels.njk").split('<template data-panel="/town/central/">')[0]) && !/site\.accounts\.enabled \?/.test(page), "the Missions panel's markup is in Guerilla Central's template in both builds");
+  const page = read("src/you-missions.njk");
+  chk(/permalink: "\/you\/missions\/"/.test(page) && !/site\.accounts\.enabled \?/.test(page), "Missions is built in both builds");
   const entry = read("src/changelog/release-144.md");
   chk(/\{% if site\.accounts\.enabled -%\}\n- New: Each Monday your Field Post has a field report/.test(entry), "What's new: the field report only with accounts");
   const goal = read("src/assets/js/engine/daily-goal.js");
@@ -715,7 +713,7 @@ console.log("## R350. Missions on the results card (release 350)");
   /* The rows as HTML (util/results-missions.js). */
   const H = await import("../src/assets/js/util/results-missions.js");
   const html = H.missionRowsHtml({ rows: r.rows, arrow: "<svg></svg>" });
-  chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/town\/central\/#board">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
+  chk((html.match(/results__mission-finish/g) || []).length === 1 && (html.match(/class="results__row results__mission"/g) || []).length === 3 && (html.match(/role="img"/g) || []).length === 3 && /<a href="\/you\/missions\/">See all missions<\/a>/.test(html), "the HTML: three rows, each bar a picture with a label, one finishing link, and the foot link to Missions");
   chk(/aria-label="Type 15 minutes: 14 of 15 minutes, up 2 this run, 1 to go\."/.test(html) && /results__mission-gain" aria-hidden="true">\+2</.test(html) && /1 to go<\/span>/.test(html), "a bar's label says the figures, this run's part and how many are left; +N and the tag are drawn", html.slice(0, 700));
   const figs = [...html.matchAll(/results__mission-fig">([^<]*)</g)].map((m) => m[1]);
   chk(figs.length === r.rows.length && figs.every((f) => f === "Done" || /^\d[\d,]*\/\d[\d,]*$/.test(f)) && figs.includes("14/15"), "every figure is whole digits in the count form, \"14/15\", with no decimal point", JSON.stringify(figs));
@@ -800,33 +798,31 @@ const unq = (html) => html.replace(/="([^"\s>]*)"/g, "=$1");
 const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null;
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
-  chk(existsSync(join(SITE, "town/central/index.html")) && !existsSync(join(SITE, "you/missions/index.html")), "Guerilla Central, which holds Missions, is built, and Missions has no page of its own (release 431)");
+  chk(existsSync(join(SITE, "you/missions/index.html")), "Missions is built");
   /* Release 407 (the menus' contents, the owner, December 10, 2026):
      Missions left Compete's Games and Play's Games and the top of the
-     Games page, and became the first step of Practice's menu, in its
-     panel and on its page. Since release 431 Missions is the board of
-     Guerilla Central: You's row stands in Gear, beside the town's other
-     places, and goes to the place; Practice's first step opens the
-     board (/town/central/#board). With accounts there is no Play panel;
-     without, there is one, with no Missions in it. */
-  const MISSIONS = /href=\/town\/central\//;
+     Games page. It is You's, in Progress (your picture's menu and You's
+     page), and the first step of Practice's menu, in its panel and on
+     its page. Its page's way back reads You. With accounts there is no
+     Play panel; without, there is one, with no Missions in it. */
+  const MISSIONS = /href=\/you\/missions\//;
   const main = (h) => (h.match(/<main\b[\s\S]*?<\/main>/) || [""])[0];
   const panelOf = (h, id) => { const at = h.search(new RegExp(`id=section-panel-${id}\\b`)); if (at < 0) return ""; const next = h.indexOf("data-section-panel", h.indexOf(">", at)); return h.slice(at, next > 0 ? next : h.indexOf("</nav>", at)); };
   const page = (path) => unq(readFileSync(join(SITE, path, "index.html"), "utf8"));
   const home = unq(readFileSync(join(SITE, "index.html"), "utf8"));
-  const games = page("games"), youPage = page("menu/you"), practicePage = page("menu/practice");
+  const games = page("games"), youPage = page("menu/you"), practicePage = page("menu/practice"), missionsPage = page("you/missions");
   const firstLink = (h) => (h.match(/<a\b[^>]*>/) || [""])[0];
   const pmMenu = home.slice(home.search(/id=picture-menu\b/));
-  const pmProgress = (pmMenu.match(/id=pm-group-progress>[\s\S]*?<\/section>/) || [""])[0], pmGear = (pmMenu.match(/id=pm-group-gear>[\s\S]*?<\/section>/) || [""])[0];
-  chk(!/Missions</.test(pmProgress) && /<a href=\/town\/central\/[^>]*>[\s\S]*?Missions<\/span>/.test(pmGear) && MISSIONS.test(main(youPage)),
-    "Missions is in You's Gear, not Progress: in your picture's menu, and on /menu/you/, going to Guerilla Central (releases 407 and 431)");
+  const pmProgress = (pmMenu.match(/id=pm-group-progress>[\s\S]*?<\/section>/) || [""])[0];
+  chk(MISSIONS.test(pmProgress) && /<a href=\/you\/missions\/[^>]*>[\s\S]*?Missions<\/span>/.test(pmProgress) && MISSIONS.test(main(youPage)),
+    "Missions is in You's Progress: in your picture's menu, and on /menu/you/ (release 407)");
   const practicePanel = panelOf(home, "practice"), practiceFirst = (main(practicePage).match(/<div class=mc-first>[\s\S]*?<a\b[^>]*>/) || [""])[0];
-  chk(/<div class=mc-first>\s*<a href=\/town\/central\/#board[^>]*data-menu-first=mission/.test(practicePanel.slice(practicePanel.indexOf("<div class=mc-first>"))) && /<a href=\/town\/central\/#board[^>]*data-menu-first=mission/.test(practiceFirst) && /data-mission-count/.test(practicePanel) && /data-mission-count/.test(main(practicePage)),
-    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot, and opens the mission board (releases 407 and 431)");
+  chk(/<div class=mc-first>\s*<a href=\/you\/missions\/[^>]*data-menu-first=mission/.test(practicePanel.slice(practicePanel.indexOf("<div class=mc-first>"))) && /<a href=\/you\/missions\/[^>]*data-menu-first=mission/.test(practiceFirst) && /data-mission-count/.test(practicePanel) && /data-mission-count/.test(main(practicePage)),
+    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot (release 407)");
   chk(!MISSIONS.test(main(games)) && !MISSIONS.test(panelOf(home, "compete")) && !MISSIONS.test(panelOf(home, "play")) && (!API || !MISSIONS.test(main(page("menu/compete")))),
     "Missions is not in Compete's Games or Play's, not in Compete's page, and not on /games/ (release 407)");
-  /* The panel's own title (hidden in the sheet) names You as its way back, as release 407 made the page's (release 431). */
-  chk(/you\.title\("Missions", "You", "\/menu\/you\/"/.test(missionsTemplate()), "the Missions panel's title names You as its way back (release 407)");
+  chk(new RegExp("<a href=/menu/you/ class=page-title__back>[\\s\\S]{0,1500}?You<").test(main(missionsPage)) && !/href=\/games\/ class=page-title__back/.test(missionsPage),
+    "Missions' page's way back reads You and goes to /menu/you/ (release 407)", (main(missionsPage).match(/<a href=[^>]* class=page-title__back>[\s\S]*?<\/a>/) || [""])[0].replace(/<svg[\s\S]*?<\/svg>/, "").slice(0, 120));
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
   const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
@@ -835,8 +831,19 @@ if (built) {
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");
   chk(API ? /field report on the week before/.test(changes) : !/field report/i.test(changes), API ? "What's new names the field report" : "without accounts What's new does not");
-  const mp = readFileSync(join(SITE, "town/central/index.html"), "utf8");
-  /* Release 391's first-paint script and its module list left with the page: Missions is a panel in the town's sheet. */
+  const mp = readFileSync(join(SITE, "you/missions/index.html"), "utf8");
+  /* Release 391: the page asks for its modules at once, and the swap's
+     code is not among them; the inline script reads the parts the panel
+     keeps. */
+  {
+    const want = (await import("../src/_data/pageModules.js")).default.missions;
+    const pre = [...mp.matchAll(/<link\b[^>]*rel=["']?modulepreload["']?[^>]*>/g)].map((m) => (m[0].match(/href=["']?([^"'\s>?]+)/) || [])[1]);
+    const panel = read("src/assets/js/panels/missions.js");
+    const slots = (panel.match(/const SLOTS = "([^"]+)"/) || [])[1];
+    chk(want.length > 20 && want.every((m) => pre.includes(m)) && !want.includes("/assets/js/engine/depot.js") && !/^import[^\n]*engine\/depot\.js/m.test(panel),
+      "Missions asks for every module of its script at once, and loads the swap's code (engine/depot.js) only for a swap", `${pre.length} of ${want.length}`);
+    chk(!!slots && read("src/you-missions.njk").includes(`querySelectorAll("${slots}")`), "the page's first-paint script reads the same parts the panel keeps");
+  }
   chk(API ? /Signed in, your runs reach your other devices/.test(mp) : !/Signed in/.test(mp), "the help's line about other devices only with accounts");
 }
 
@@ -912,11 +919,6 @@ if (B && built) {
     if (signedIn) await p.evaluate((me) => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })), ME);
     await seed(p, seedWith);
     await p.goto(B + path, { waitUntil: "load" });
-    /* A town place opens its sheet from the address's fragment: wait for the sheet and the panel in it. */
-    if (path.startsWith("/town/")) {
-      await p.waitForFunction(() => document.documentElement.dataset.townReady === "1", null, { timeout: 30000 }).catch(() => {});
-      await p.waitForSelector("#item-sheet[open] [data-missions]", { timeout: 15000 }).catch(() => {});
-    }
     return { ctx, p };
   }
 
@@ -994,7 +996,7 @@ if (B && built) {
   for (const theme of ["light", "dark"]) {
     for (const width of [390, 1440]) {
       const where = `${theme}, ${width} px`;
-      const { ctx, p } = await open("/town/central/#board", { width, theme });
+      const { ctx, p } = await open("/you/missions/", { width, theme });
       await p.waitForSelector('[data-missions-tasks="daily"] li', { timeout: 10000 }).catch(() => {});
       const want = await p.evaluate(async () => {
         const m = await import("/assets/js/engine/missions.js");
@@ -1192,7 +1194,7 @@ if (B && built) {
       const weekday = await p.evaluate(() => new Date().toLocaleDateString("en-US", { weekday: "long" }));
       /* One line when the daily alone was finished ("Wednesday's campaign day done."); both lines when other missions finished too, or the campaign did. */
       const only = new RegExp(`^${weekday}'s campaign day done\\.`).test(cr.noteText);
-      chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/town/central/#board" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
+      chk(only ? !cr.day : cr.day && cr.day.text === `${weekday}'s campaign day done.` && cr.day.href === "/you/missions/" && /^Daily and |Campaign complete/.test(cr.noteText), `the card: the daily alone finished is one line, "${weekday}'s campaign day done.", and no second line; with other missions or the campaign finished, both lines`, JSON.stringify([cr.noteText, cr.day]));
       chk(JSON.stringify(cr.got ? cr.got.rows.map((x) => [x.name, x.figure, x.gain, x.said]) : []) === JSON.stringify(cr.expected.rows.slice(0, 3).map((x) => [x.name, x.figure, x.gain, x.said])) && (!cr.got || (cr.got.rows.length <= 3 && cr.got.finish.length <= 1 && cr.got.title === "Missions" && cr.got.afterEarned && !cr.got.mark)) && (cr.expected.rows.length > 0) === !!cr.got,
         "the card: the Missions section is there when the run moved a mission, with the engine's rows, three at most, one link at most, and none when it moved none", JSON.stringify(cr));
       const note = await p.evaluate(() => {
@@ -1207,7 +1209,7 @@ if (B && built) {
       const rewards = await p.evaluate(async () => (await import("/assets/js/engine/depot.js")).REWARDS);
       chk(note && note.coin === "GuerillaCoin" && Number(note.n.replace(/,/g, "")) >= rewards.daily && Number(note.n.replace(/,/g, "")) % 10 === 0 && !/coin/i.test(note.text.replace(note.link, "")),
         `the card's mission line: the coin drawing and what the missions earn, from the table`, JSON.stringify(note));
-      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/town/central/#board" && note.lines <= 1,
+      chk(note && /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)'s campaign day done\.|^Daily (and weekly )?missions? done|^Daily mission done\. Campaign complete/.test(note.text) && !/^Daily mission done: \d of 7 days/.test(note.text) && note.href === "/you/missions/" && note.lines <= 1,
         `the card (task ${t.t} ${n}): one line, linking to Missions`, JSON.stringify(note));
       /* Release 201 (the owner's approval of 28 November 2026): a run that raises the coin balance shows one line under the numbers, the coin drawing, "+N" and the reason, in both builds. */
       const coin = await p.evaluate(() => {
@@ -1272,7 +1274,7 @@ if (B && built) {
     await typeRun(p, "/practice/?mode=words&words=25");
     const cr = await cardRow(p);
     const g = cr.got;
-    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/town/central/#board See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
+    chk(g && !g.hidden && g.afterEarned && g.title === "Missions" && !g.mark && g.chevron && g.rows.length === 3 && g.foot === "/you/missions/ See all missions" && g.rows.every((x) => x.barH === 6 && x.said),
       "a run that moves missions: a Missions section after Earned, its heading just the word Missions, with no icon, and its chevron, three rows each with a slim bar, and the foot link to Missions", JSON.stringify(cr));
     chk(g && g.rows[0].name === "Type 10 minutes" && g.rows[0].figure === "9/10" && g.rows[0].gain === 1 && !g.rows[0].tag && g.rows[0].said === "Type 10 minutes: 9 of 10 minutes, up 1 this run, 1 to go." && g.rows[1].name === "Set 3 personal bests" && g.rows[1].figure === "1/3" && g.rows[1].gain === 1 && !g.rows[1].tag && g.rows[2].name === "Finish 20 runs" && g.rows[2].figure === "18/20" && g.rows.every((x) => x.gainBar),
       "the rows: the close one first, with the finishing link and no chip, each in the page's words and units, each with a +N and this run's part on its bar", JSON.stringify(g && g.rows));
@@ -1375,6 +1377,77 @@ if (B && built) {
       }
     }
   }
+  /* L. The load (release 391; the owner, December 10, 2026: "the
+     missions page loads slowly and shifts a lot"), with the processor
+     slowed four times, at 390 and 1440 px, signed out and (with
+     accounts) signed in. Each width is opened twice in one browser:
+     the first visit, with no drawing kept on the device, holds the three
+     parts unseen in their place until the panel draws them; the second
+     puts in the drawing kept from the first before the first paint. Both
+     loads shift the page by 0.02 at most, the content is final within
+     LOAD_LIMIT ms, and on the second visit the parts stand where the
+     first frame put them. Measured on December 10, 2026 in a cloud
+     container, the gate alone: shifts of 0.25 and 0.06 before, 0 after;
+     content final in 0.6 to 0.9 s on a first visit (1.0 to 1.2 s
+     before) and 0.25 to 0.3 s on the second. Every load's shift is
+     checked; the time is the fastest of up to three tries, since
+     release-check runs six browsers at once and a busy machine is not
+     the page. */
+  const LOAD_LIMIT = Number(process.env.MISSIONS_LOAD_LIMIT || 1500);
+  const watchLoad = () => {
+    const W = (window.__load = { shifts: [], states: [], frame: null });
+    new PerformanceObserver((l) => { for (const e of l.getEntries()) if (!e.hadRecentInput) W.shifts.push([+e.value.toFixed(4), e.sources.map((x) => (x.node && x.node.className) || (x.node && x.node.nodeName) || "?").join(",")]); }).observe({ type: "layout-shift", buffered: true });
+    const PARTS = [".missions-today", ".missions-campaign", ".missions-rest"];
+    const seen = () => { const r = document.querySelector("[data-missions]"); if (!r) return ""; return r.hasAttribute("data-missions-pending") ? "" : PARTS.map((s) => { const e = r.querySelector(s); return e ? e.innerHTML : ""; }).join("|"); };
+    const snap = () => { const t = seen(), L = W.states[W.states.length - 1]; if (!L || L[1] !== t) W.states.push([performance.now(), t]); };
+    new MutationObserver(snap).observe(document, { childList: true, subtree: true, characterData: true, attributes: true });
+    W.place = () => { const r = document.querySelector("[data-missions]"); return [...PARTS, "#missions-weekly-h", "#missions-monthly-h", "#missions-annual-h"].map((s) => { const e = r.querySelector(s); const b = e.getBoundingClientRect(); return [s, Math.round(b.top), Math.round(b.height), getComputedStyle(e).visibility]; }); };
+    /* The first frame drawn once the page is parsed past the parts. */
+    const first = () => { if (document.querySelector("#missions-swap-confirm")) { const r = document.querySelector("[data-missions]"); W.frame = { at: performance.now(), pending: r.hasAttribute("data-missions-pending"), place: W.place(), text: seen() }; } else requestAnimationFrame(first); };
+    requestAnimationFrame(first);
+  };
+  for (const signedIn of API ? [false, true] : [false]) {
+    for (const width of [390, 1440]) {
+      const where = `${width} px, ${API ? (signedIn ? "signed in" : "signed out") : "without accounts"}`;
+      const { ctx, p } = await open("/privacy/", { width, signedIn });
+      await p.evaluate(() => localStorage.removeItem("gt:missions-paint"));
+      await ctx.addInitScript(watchLoad);
+      const cdp = await ctx.newCDPSession(p);
+      await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+      const rounds = [];
+      for (let round = 0; round < 3; round++) {
+      if (round) await p.evaluate(() => localStorage.removeItem("gt:missions-paint"));
+      const loads = [];
+      rounds.push(loads);
+      for (const visit of ["first visit", "second visit"]) {
+        await p.goto(`${B}/you/missions/`, { waitUntil: "load" });
+        await p.waitForFunction(() => !document.querySelector("[data-missions][data-missions-pending]") && document.querySelector('[data-missions-tasks="daily"] li'), null, { timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(1500);
+        const L = await p.evaluate(() => {
+          const W = window.__load, fin = W.states.length ? W.states[W.states.length - 1][1] : "";
+          const fcp = (performance.getEntriesByName("first-contentful-paint")[0] || {}).startTime || 0;
+          return { shown: W.states.filter((x) => x[1]).length, fcp: Math.round(fcp), final: Math.round((W.states.find((x) => x[1] === fin) || [0])[0]), cls: +W.shifts.reduce((a, x) => a + x[0], 0).toFixed(4), shifts: W.shifts, frame: W.frame, place: W.place(), filled: !!fin, kept: (localStorage.getItem("gt:missions-paint") || "").length };
+        });
+        loads.push(L);
+        console.log(`    ${where}, ${visit}: first paint ${L.fcp} ms, content final ${L.final} ms, shift ${L.cls}, kept ${L.kept} bytes`);
+        chk(L.cls <= 0.02, `Missions load (${where}, ${visit}${round ? `, try ${round + 1}` : ""}): the page shifts by 0.02 at most`, JSON.stringify(L.shifts));
+      }
+      if (loads.every((L) => L.filled && L.final <= LOAD_LIMIT)) break;
+      }
+      ["first visit", "second visit"].forEach((visit, i) => {
+        const best = Math.min(...rounds.map((r) => (r[i].filled ? r[i].final : Infinity)));
+        chk(best <= LOAD_LIMIT, `Missions load (${where}, ${visit}): the content is final within ${LOAD_LIMIT} ms with the processor slowed four times`, `${best} ms, fastest of ${rounds.length}`);
+      });
+      const [a, b2] = rounds[0];
+      chk(a.shown === 1 && a.frame && a.frame.pending && a.frame.place.slice(0, 3).every((x) => x[3] === "hidden") && a.place.every((x) => x[3] === "visible"),
+        `Missions load (${where}): with nothing kept, the three parts hold their place unseen until drawn, then show`, JSON.stringify({ first: a.frame, end: a.place }));
+      chk(a.kept > 0 && a.kept < 30000, `Missions load (${where}): the drawing is kept on the device, and small`, `${a.kept} bytes`);
+      chk(b2.frame && !b2.frame.pending && b2.frame.text && b2.shown === 1 && JSON.stringify(b2.frame.place) === JSON.stringify(b2.place),
+        `Missions load (${where}): on the next visit the kept drawing is in the first frame drawn after the page is read, it is shown once and never redrawn, and every part and heading stands where that frame put it`, JSON.stringify({ shown: b2.shown, final: b2.final, fcp: b2.fcp, first: b2.frame && b2.frame.place, end: b2.place }));
+      await ctx.close();
+    }
+  }
+
   chk(!errors.length, "no script errors", errors.slice(0, 3).join(" | "));
   await browser.close();
 } else if (!B) console.log("\n(no BASE_URL: the browser checks E to G are skipped)");

@@ -941,7 +941,7 @@ function paintSheet(place) {
   if (isFlag) {
     const have = ownedIds(p).some((id) => /^flag-cc-[a-z]{2}$/.test(id));
     lead = cc ? `Your flag is ${htmlEscape(flagOfText(cc))}, the one you wear in your picture.`
-      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/town/cache/">Your cache</a> holds the flags you own.` : `<a href="/town/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
+      : `Wear a country flag in your picture and it flies here. ${have ? `<a href="/you/cache/">Your cache</a> holds the flags you own.` : `<a href="/you/depot/#depot-sec-flag">The Supply Depot</a> sells them.`}`;
   }
   sheet.querySelector("[data-quarters-sheet-lead]").innerHTML = [where, lead].filter(Boolean).join(" ");
   /* Pressing the trophy shelf or the library still opens the sheet that
@@ -955,7 +955,7 @@ function paintSheet(place) {
     : isKey ? `<a class="btn qsheet__go" href="/keyboard/">Build your keyboard</a>`
     : rd ? `<a class="btn qsheet__go" href="${htmlEscape(rd.href)}">Open your book at your place</a>` : "";
   sheet.querySelector("[data-quarters-sheet-foot]").innerHTML = (sale.length
-    ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/town/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
+    ? `<a class="btn${mine.length ? "" : " btn--primary"} qsheet__shop" href="/you/depot/#depot-sec-q-${place}">Shop ${SHOP[place] || "more"} in the Supply Depot</a>`
     : "") + go;
 }
 /* The spots and rows are drawn again as you choose, so on closing, the
@@ -1085,7 +1085,7 @@ function paintArt(full) {
   entries.sort((a, b) => (a.mine === b.mine ? 0 : a.mine ? -1 : 1));
   fillGrid(artSheet, artSheet.querySelector("[data-quarters-art-frames]"), entries, "quarters-frame");
   artSheet.querySelector("[data-quarters-art-shop]").innerHTML = entries.some((e) => !e.mine)
-    ? `<a class="btn qsheet__shop" href="/town/depot/#depot-sec-q-art">Shop frames in the Supply Depot</a>` : "";
+    ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-art">Shop frames in the Supply Depot</a>` : "";
   const fname = frameById(art.frame).name;
   artSheet.querySelector("[data-quarters-art-frame-name]").textContent = fname;
   artSheet.querySelector("[data-quarters-art-frame-swatch]").innerHTML = `<svg viewBox="4 6 40 36" width="32" height="29" aria-hidden="true" focusable="false">${framePreview(art.frame)}</svg>`;
@@ -1208,7 +1208,7 @@ function paintPet() {
   petDlg.querySelector("[data-quarters-pet-fields]").innerHTML = fields.join("");
   if (was) { const f = petDlg.querySelector(`[data-pet-field="${was}"]`); if (f) f.focus({ preventScroll: true }); }
   const more = PET_ANIMALS.some((x) => !owned.includes(x.id));
-  petDlg.querySelector("[data-quarters-pet-foot]").innerHTML = more ? `<a class="btn qsheet__shop" href="/town/depot/#depot-sec-q-pets">Shop pets and homes in the Supply Depot</a>` : "";
+  petDlg.querySelector("[data-quarters-pet-foot]").innerHTML = more ? `<a class="btn qsheet__shop" href="/you/depot/#depot-sec-q-pets">Shop pets and homes in the Supply Depot</a>` : "";
 }
 petDlg.addEventListener("change", (e) => {
   const f = e.target.closest("[data-pet-field]");
@@ -1283,7 +1283,7 @@ function openDetail(d, key) {
     name: e.name, grade: e.earn ? "" : GRADE[e.grade], price: e.earn ? null : e.price,
     priceText: e.earn ? `Earned with ${NEED_NAMES[e.earn] || "an achievement"}` : "",
     where: e.line || "", state: "Not yours yet", pic: e.pic, wide: !!e.scene,
-    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Supply Depot", href: `/town/depot/#item-q-${e.key}` }],
+    buttons: [e.earn ? { label: "See achievements", href: "/stats/#achievements" } : { label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` }],
   });
 }
 for (const d of [sheet, look, artSheet]) {

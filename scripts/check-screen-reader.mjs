@@ -625,7 +625,7 @@ if (!B) {
       return out;
     });
     let total = 0;
-    for (const path of ["/town/central/#board", "/town/depot/#head", "/stats/#progress", "/you/quarters/", "/settings/after-a-run/"]) {
+    for (const path of ["/you/missions/", "/you/depot/", "/stats/#progress", "/you/quarters/", "/settings/after-a-run/"]) {
       await rp.goto(B + path, { waitUntil: "load" });
       await rp.waitForTimeout(1200);
       const r = await scan();
