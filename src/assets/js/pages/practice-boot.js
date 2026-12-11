@@ -8947,7 +8947,7 @@ function openModeSheet() {
 function readyCustomField() {
   const kind = params.get("custom");
   if (!modeBar || (kind !== "duration" && kind !== "words")) return;
-  /* With a length (release 411: Custom in a menu takes the count there,
+  /* With a length (release 409: Custom in a menu takes the count there,
      /practice/?mode=time&custom=duration&length=45), the test starts at
      that length as if it had been typed in this page's own field: the
      same choice is applied, so it is kept as the person's own length

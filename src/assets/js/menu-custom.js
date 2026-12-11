@@ -1,4 +1,4 @@
-/* Custom in a menu (release 411; the owner, December 11, 2026: "The
+/* Custom in a menu (release 409; the owner, December 11, 2026: "The
    custom buttons here should allow users to enter custom word and time
    counts"). A press on Custom, in Time or in Words, turns that row of
    quick choices into a number field and a Start button, in place: in

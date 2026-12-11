@@ -1046,7 +1046,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   }
 }
 
-/* L. Custom in a menu (release 411; the owner, December 11, 2026: "The
+/* L. Custom in a menu (release 409; the owner, December 11, 2026: "The
    custom buttons here should allow users to enter custom word and time
    counts"). In Practice's menu, on the section's page at 390 px and in
    the header's panel at 1440 px, a press on Custom in Time or in Words
@@ -1060,7 +1060,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
    length is kept as the person's own: it is the length the typing page
    opens on next. */
 {
-  console.log("\nL. Custom in a menu (release 411)");
+  console.log("\nL. Custom in a menu (release 409)");
   const { CUSTOM_LIMITS, limitLine } = await import(pathToFileURL(resolve("src/assets/js/engine/custom-length.js")).href);
   const quick = nav.sections.find((x) => x.id === "practice").page.panel.quick;
   const customs = quick.rows.flatMap((r) => r.chips.filter((c) => /[?&]custom=(duration|words)\b/.test(c[1])).map((c) => ({ row: r.label, kind: /custom=(duration|words)/.exec(c[1])[1] })));
