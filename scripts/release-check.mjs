@@ -117,8 +117,11 @@ const gatePorts = [];
 for (let p = PORT_LO + 3; p <= PORT_HI; p++) gatePorts.push(p);
 
 /* ── the gates ────────────────────────────────────────────────────── */
+/* Gates whose page is gone: the quarters went back to a flat picture on December 11, 2026 (plans/back-to-2d.md), so Arrange
+   and the room's rules have nothing to test. Their files stay until the 3D code is deleted (release four). */
+const RETIRED = new Set(["quarters-arrange", "room-rules"]);
 const ALL = readdirSync(join(ROOT, "scripts"))
-  .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter(Boolean).sort();
+  .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter((g) => g && !RETIRED.has(g)).sort();
 const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8");
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
@@ -345,9 +348,6 @@ const BOTH_BUILDS = ["equal-height", "ribbons", "workbench", "panels", "page-met
   /* Every thing quarters can hold, drawn, in its place and moving
      (release 240): the page and its stand-in service differ by build. */
   "quarters-items",
-  /* Arrange in your quarters (plans/world.md, phase 2): the room, the
-     Cache and the saved layout, in both builds, as the plan asks. */
-  "quarters-arrange",
   /* The arithmetic of Stats (release 242): the page it reads is built
      in both, with People like you only in the one with accounts. */
   "stats-math",

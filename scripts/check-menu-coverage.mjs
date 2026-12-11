@@ -1728,7 +1728,6 @@ console.log("\n## K. One name, one way back");
     "/leaderboards/games/": "a kind of board: back to the boards",
     "/dialogue/": "listed under Practice too, it is the Library's: back to the Library",
     "/site-book/": "the season's book opens as a book does",
-    "/you/quarters/": "the room fills the window since release 374: Leave, at its top left, goes back to You",
   };
   /* A title that is not the link's label, and why. */
   const OWN_TITLE = {

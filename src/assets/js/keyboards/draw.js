@@ -106,6 +106,14 @@ export async function keyboardSvg(id, view = "card", o = {}) {
   const m = keyboardMarkup(id, view, o);
   return view === "desk" ? m : unique(m);
 }
+/* The desk keyboard for a room, once the code is here; "" until then, and
+   `again` is called when it has loaded. */
+export function deskMarkup(id, again, extras, worn) {
+  if (!id || (id !== PLAIN_ID && !isKeyboardId(id))) return "";
+  if (!views) { loadKeyboardArt().then(() => again && again()).catch(() => {}); return ""; }
+  return keyboardMarkup(id, "desk", { extras, worn });
+}
+
 /* Fill every mark under `root`. */
 export async function fillKeyboards(root = document) {
   const marks = [...root.querySelectorAll("[data-kb]")];

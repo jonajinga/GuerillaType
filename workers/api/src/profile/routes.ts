@@ -12,7 +12,6 @@ import { REGISTRY } from "../../../../src/assets/js/engine/layout-registry.js";
 import { ensureDefaults, optedOut, setOptOut } from "../social/defaults.js";
 import { THINGS, KINDS, STYLES, PLACES, OUTSIDE, KEYBOARD_PLACE, FLAG_PLACE, ART_PLACE, PET_PLACE, petOfThing, petLook } from "../../../../src/assets/js/engine/quarters.js";
 import { cleanArt } from "../../../../src/assets/js/engine/quarters-art.js";
-import { publicLayout } from "../../../../src/assets/js/engine/layout-public.js";
 import { itemById } from "../../../../src/assets/js/engine/depot.js";
 import { ensureService } from "../lb/service.js";
 import { weekOf } from "../../../../src/assets/js/engine/service.js";
@@ -93,7 +92,7 @@ export interface Summary {
   pic?: string;
   /* Release 196 on (plans/quarters.md, Q2b; engine/quarters-public.js):
      your quarters, as ids from the quarters' own lists and two dates. */
-  quarters?: { step: number; kind: string; style?: string; places: Record<string, string | QuartersArt>; pet?: PetLook; layout?: unknown; since?: string; day?: string };
+  quarters?: { step: number; kind: string; style?: string; places: Record<string, string | QuartersArt>; pet?: PetLook; since?: string; day?: string };
   /* Release 303 (WQ6; plans/keyboards.md): the keyboard on the desk of
      their quarters, a keyboard of the Supply Depot by id. Kept only
      while Show my keyboard is on, and then in the room's desk too. */
@@ -284,9 +283,6 @@ export function cleanQuarters(v: unknown): Summary["quarters"] | undefined {
   const petId = out.places[PET_PLACE];
   const animal = typeof petId === "string" ? petOfThing(petId) : null;
   if (animal) out.pet = petLook(v.pet, animal.id);
-  /* where each thing stands (plans/world.md, phase 2): ids and small whole numbers, as the browser cleans them */
-  const layout = publicLayout(v.layout);
-  if (layout) out.layout = layout;
   if (isDay(v.since)) out.since = v.since as string;
   if (isDay(v.day)) out.day = v.day as string;
   return out;

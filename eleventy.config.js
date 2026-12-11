@@ -451,9 +451,7 @@ const PAGE_CSS_RULES = [
   // An open duel (release 97), with the You pages' rows.
   [/^\/d\/$/, "profile"],
   // The You pages: Account, Passkeys, Friends, Your public page (accounts builds).
-  [/^\/you\/quarters\/$/, "world"],
   [/^\/town\/$/, "world"],
-  [/^\/town\/visit\/$/, "world"],
   [/^\/you\/picture\/$/, "picture"],
   [/^\/you\/messages\/$/, "messages"],
   [/^\/you\/(pay|service)\/$/, "books"],

@@ -129,6 +129,14 @@
 /town/trading-post /you/trading-post/?p=1 302
 /town/trading-post/ /you/trading-post/?p=1 302
 
+# A visit to somebody's quarters is gone with the walking gorilla (plans/
+# back-to-2d.md, release three): their quarters are a picture on their
+# page. A person's page takes its handle in the path (/u/<handle>) and the
+# visit took it in the query (?u=<handle>), which this file cannot move
+# from one to the other, so both go to the boards, where people are found.
+/town/visit /leaderboards/ 302
+/town/visit/ /leaderboards/ 302
+
 # Library books that became others (notes/standard-ebooks.md, 2026-11-07):
 # The Oresteia file held Agamemnon alone, and Standard Ebooks has the three
 # plays as three books; turn-of-screw was turn-of-the-screw filed twice.

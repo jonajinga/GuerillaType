@@ -853,17 +853,14 @@ try {
   await vp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
   await vp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
   await vp.waitForSelector('[data-u-part="achievements"]:not([hidden]) .u-badge', { timeout: 15000 }).catch(() => {});
-  /* the room and the trophy shelf are painted after the figures, once the room's own parts have loaded */
-  await vp.waitForSelector("#u-quarters-art .qworld canvas, #u-quarters-art svg, #u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
-  await vp.waitForSelector("#u-quarters-art .qworld canvas", { state: "attached", timeout: 15000 }).catch(() => {});
   await vp.waitForSelector("#u-trophy-list .u-badge__name", { state: "attached", timeout: 15000 }).catch(() => {});
   const seen = await vp.evaluate(() => ({
     parts: Object.fromEntries([...document.querySelectorAll("[data-u-part]")].map((s) => [s.dataset.uPart, !s.hidden])),
     pinned: [...document.querySelectorAll("#u-pinned .u-badge__name")].map((x) => x.textContent),
     badges: document.querySelectorAll("#u-ach .u-badge").length,
     fav: document.getElementById("u-fav").textContent,
-    room: !!document.querySelector("#u-quarters-art .qworld canvas"),
-    roomLabel: (document.querySelector("#u-quarters-art .qworld") || { getAttribute: () => "" }).getAttribute("aria-label"),
+    room: !!document.querySelector("#u-quarters-art svg.quarters-room__svg"),
+    roomLabel: (document.querySelector("#u-quarters-art svg") || { getAttribute: () => "" }).getAttribute("aria-label"),
     step: document.getElementById("u-quarters-step").textContent,
     trophies: [...document.querySelectorAll("#u-trophy-list .u-badge__name")].map((x) => x.textContent),
     trophiesShown: !document.getElementById("u-trophies").hidden,
@@ -898,45 +895,32 @@ try {
      tent is up; the first trophy of the shelf is the pin, and the
      library shelf stays hidden with Show my library off. */
   chk(seen.room && /quarters, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
-  /* The room (plans/world.md, phase 2): the room on the world's canvas, one control a visitor may walk in, named in words
-     of what stands in it, with its help line for walking alone: no Arrange, no Cache and no turn buttons. If the room will
-     not load, the house's picture stands in, with the same words. */
+  /* The quarters on a profile are the flat picture, as on Your quarters (the owner, December 11, 2026): the room is one
+     picture, an img with the words of what stands in it, nothing in it to focus; no canvas, no walking, no house, no turn
+     buttons; and the profile fetches nothing from /world/ or /quarters/iso/. */
   {
-    const look = () => {
-      const art = document.getElementById("u-quarters-art"), r = art.querySelector(".qworld"), svg = art.querySelector("svg.quarters-room__svg");
-      const tools = [...document.querySelectorAll("[data-world-arrange], [data-world-cache]")].filter((b) => !b.closest("[hidden]") && !b.hidden).length;
+    const room = await vp.evaluate(() => {
+      const art = document.getElementById("u-quarters-art"), svg = art.querySelector("svg.quarters-room__svg");
       return {
-        role: r ? r.getAttribute("role") : svg && svg.getAttribute("role"), label: r ? r.getAttribute("aria-label") : svg && svg.getAttribute("aria-label"),
-        canvas: !!(r && r.querySelector("canvas")), house: !!svg && svg.classList.contains("hs"), tools,
-        help: (document.getElementById("qworld-help") || {}).textContent || "",
-        turns: document.querySelectorAll("[data-quarters-turn], [data-quarters-turn-box]").length,
+        role: svg && svg.getAttribute("role"), label: svg && svg.getAttribute("aria-label"), canvas: art.querySelectorAll("canvas, .qworld").length,
+        focusable: art.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [role="button"], [role="application"]').length,
+        turns: document.querySelectorAll("[data-quarters-turn], [data-quarters-turn-box], [data-quarters-grid], .hgrid__hit").length,
       };
-    };
-    const room = await vp.evaluate(look);
-    chk(room.canvas && room.role === "application" && room.label === seen.roomLabel && room.tools === 0 && room.turns === 0 && room.help === "Arrow keys or WASD walk. Escape leaves the room.",
-      "a visitor sees the room on its canvas, one control to walk in with the same words, its help for walking alone, and no Arrange, Cache or turn buttons", JSON.stringify(room));
-    const asked = await vp.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/world\/room-page\.js/.test(n)).length);
-    chk(asked > 0, "the profile loads the room from /world/", asked);
-    /* a visitor walks: the arrow keys move the gorilla, and the room's words change with where it is */
-    await vp.focus("#u-quarters-art .qworld").catch(() => {});
-    const before = await vp.evaluate(() => (document.querySelector("#u-quarters-art .qworld").parentElement.querySelector("[aria-live]") || {}).textContent || "");
-    for (const k of ["ArrowRight", "ArrowDown", "ArrowLeft"]) { await vp.keyboard.down(k); await vp.waitForTimeout(500); await vp.keyboard.up(k); }
-    await vp.keyboard.press("e");
-    await vp.waitForTimeout(300);
-    const after = await vp.evaluate(() => (document.querySelector("#u-quarters-art .qworld").parentElement.querySelector("[aria-live]") || {}).textContent || "");
-    chk(!/Picked up/.test(after), "a visitor may walk, and E picks nothing up", JSON.stringify([before, after]));
-    for (const [name, query] of [["with ?iso=1 in the address the page is the same", "?iso=1"], ["when the room will not load, the house's picture is drawn instead, with the same words", "?noroom=1"]]) {
-      const iv = await v2.newPage();
-      await iv.route((u) => u.pathname === `/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
-      if (query === "?noroom=1") await iv.route((u) => /\/world\/room-page\.js/.test(u.pathname), (route) => route.abort());
-      await iv.goto(`${B}/u/${handle}${query}`, { waitUntil: "load" });
-      await iv.waitForSelector("#u-quarters-art .qworld canvas, #u-quarters-art svg.quarters-room__svg", { timeout: 15000 }).catch(() => {});
-      const got = await iv.evaluate(look);
-      chk(got.label === seen.roomLabel && (query === "?iso=1" ? got.canvas : got.house && got.role === "img"), name, JSON.stringify(got));
-      await iv.close();
-    }
+    });
+    chk(room.role === "img" && room.label === seen.roomLabel && room.canvas === 0 && room.focusable === 0 && room.turns === 0, "a visitor sees the room as one picture, an img with the words of what stands in it, nothing in it to focus, no canvas and no turn buttons", JSON.stringify(room));
+    const asked = await vp.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/(world|quarters\/iso)\//.test(n)).length);
+    chk(asked === 0, "and the profile fetches nothing under /world/ or /quarters/iso/", asked);
+    /* ?iso=1 in the address changes nothing */
+    const iv = await v2.newPage();
+    await iv.route((u) => u.pathname === `/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
+    await iv.goto(`${B}/u/${handle}?iso=1`, { waitUntil: "load" });
+    await iv.waitForSelector("#u-quarters-art svg.quarters-room__svg", { timeout: 15000 }).catch(() => {});
+    const same = await iv.evaluate(() => { const svg = document.querySelector("#u-quarters-art svg.quarters-room__svg"); return { label: svg && svg.getAttribute("aria-label"), hs: !!document.querySelector("#u-quarters-art svg.hs") }; });
+    chk(same.label === seen.roomLabel && !same.hs, "with ?iso=1 in the address the page is the same flat picture", JSON.stringify(same));
+    await iv.close();
   }
-  /* A profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard. */
+  /* A profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard. An arrangement
+     the summary may still carry (an old copy) is ignored. */
   {
     const m = /<script type="application\/json" id="gt-u-data">([\s\S]*?)<\/script>/.exec(fn2.html);
     const data = JSON.parse(m[1]);
@@ -946,9 +930,9 @@ try {
     const pv = await v2.newPage();
     await pv.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: html }));
     await pv.goto(`${B}/u/${handle}`, { waitUntil: "load" });
-    await pv.waitForFunction(() => /(^| )animal-cat( |$)/.test(((document.querySelector("#u-quarters-art .qworld") || {}).dataset || {}).worldDrawn || ""), null, { timeout: 15000 }).catch(() => {});
-    const got = await pv.evaluate(() => { const r = document.querySelector("#u-quarters-art .qworld"); return { label: r ? r.getAttribute("aria-label") : "", drawn: r ? r.dataset.worldDrawn || "" : "" }; });
-    chk(/(^| )animal-cat( |$)/.test(got.drawn) && / is (asleep|awake)\./.test(got.label) && /On the desk:/.test(got.label), "a profile with a pet and a desk keyboard: the room draws the pet where the layout sets it, and its words name the pet and the keyboard", JSON.stringify(got));
+    await pv.waitForFunction(() => { const s = document.querySelector("#u-quarters-art svg.quarters-room__svg"); return !!s && !!s.querySelector("[data-desk-keyboard]") && !!s.querySelector('[data-q-place="pet"]'); }, null, { timeout: 15000 }).catch(() => {});
+    const got = await pv.evaluate(() => { const s = document.querySelector("#u-quarters-art svg.quarters-room__svg"); return { label: s ? s.getAttribute("aria-label") : "", pet: s ? s.querySelectorAll('[data-q-place="pet"]').length : 0, desk: s ? s.querySelectorAll("[data-desk-keyboard]").length : 0 }; });
+    chk(got.pet > 0 && got.desk > 0 && / is (asleep|awake)\./.test(got.label) && /On the desk:/.test(got.label), "a profile with a pet and a desk keyboard: the room draws both, and its words name the pet and the keyboard", JSON.stringify(got));
     await pv.close();
   }
   chk(seen.trophiesShown && seen.trophies.length === 2 && seen.trophies[0] === seen.pinned[0] && !seen.shelfShown, "the trophy shelf's first three, the pin first, with Show my achievements on; no library shelf with Show my library off", JSON.stringify(seen.trophies));
@@ -999,24 +983,8 @@ try {
   await vp.waitForTimeout(600);
   chk((await qview(vp)).view === "inside", "pressing the door goes inside");
   const edit = await vp.evaluate(() => { const sec = document.querySelector(".u-quarters").closest("section"); return { buttons: [...sec.querySelectorAll("button, a, input, select, [tabindex]")].map((e) => e.id || e.className), spots: document.querySelectorAll(".qspot, [data-quarters-spots-toggle], [data-quarters-build], #quarters-sheet, #quarters-look").length }; });
-  chk(JSON.stringify(edit.buttons) === '["qworld","u-quarters-toggle","u-quarters-visit"]' && edit.spots === 0, "to look at only: the room to walk in, one button, and Visit (plans/world-town.md, section 7), no spots, no sheets, no Build", JSON.stringify(edit));
-  /* Visit opens the same room, filling the window, at /town/visit/ with the codename */
-  const visitHref = await vp.evaluate(() => { const a = document.getElementById("u-quarters-visit"); return a && !a.hidden ? a.getAttribute("href") : ""; });
-  chk(visitHref === `/town/visit/?u=${encodeURIComponent(handle)}`, "Visit beside the room leads to /town/visit/ with the codename", visitHref);
-  {
-    /* the visit itself, drawn from the same public data by the local account service: read only, named, and its ways out */
-    const vv = await v2.newPage();
-    await vv.goto(`${B}/town/visit/?u=${encodeURIComponent(handle)}`, { waitUntil: "load" });
-    await vv.waitForFunction(() => document.documentElement.dataset.visitReady, null, { timeout: 20000 }).catch(() => {});
-    const seenV = await vv.evaluate(() => ({ ready: document.documentElement.dataset.visitReady || "", title: document.title, h1: document.querySelector("h1").textContent, room: !!document.querySelector("[data-visit-stage] .qworld canvas"), label: (document.querySelector(".qworld") || { getAttribute: () => "" }).getAttribute("aria-label"), arrange: document.querySelectorAll("[data-world-arrange], [data-world-cache]").length, leave: document.querySelector("[data-visit-leave]").getAttribute("href"), out: document.querySelector("[data-visit-out]").getAttribute("href") }));
-    chk(seenV.ready === "1" && seenV.room && seenV.title.startsWith(`${handle}'s quarters |`) && seenV.h1 === `${handle}'s quarters` && seenV.label.startsWith(`${handle}'s quarters, the Tent.`) && seenV.arrange === 0 && seenV.leave === `/u/${handle}` && seenV.out === "/town/",
-      "a visit draws the same room, named for its owner, with no Arrange and no Cache; Leave goes to the profile and the door to your green", JSON.stringify(seenV));
-    await vv.goto(`${B}/town/visit/?u=NoSuchCodename1`, { waitUntil: "load" });
-    await vv.waitForFunction(() => document.documentElement.dataset.visitReady, null, { timeout: 20000 }).catch(() => {});
-    const noneV = await vv.evaluate(() => ({ ready: document.documentElement.dataset.visitReady || "", text: document.querySelector("[data-visit-none-text]").textContent, back: document.querySelector("[data-visit-back]").getAttribute("href") }));
-    chk(noneV.ready === "none" && noneV.text === "No one shows quarters under the codename NoSuchCodename1." && noneV.back === "/town/", "an unknown codename gets one sentence and a way back to your green", JSON.stringify(noneV));
-    await vv.close();
-  }
+  chk(JSON.stringify(edit.buttons) === '["u-quarters-toggle"]' && edit.spots === 0, "to look at only: one button, no spots, no sheets, no Build, and no Visit", JSON.stringify(edit));
+  chk(await vp.evaluate(() => !document.getElementById("u-quarters-visit") && !document.querySelector('a[href*="/town/"]')), "and no link to the town: the walk to a person's quarters is gone");
   await vp.emulateMedia({ reducedMotion: "reduce" });
   await vp.locator("#u-quarters-toggle").click();
   /* The site's reduced-motion rule (reset.css) leaves every transition
