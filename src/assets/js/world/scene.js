@@ -546,10 +546,13 @@ export async function openScene(o) {
   /* a wall, or a place's fixture; a fixture with a lit drawing (on) shows it from dusk to dawn */
   /* A fixture's list is decoded when it is first painted; its place and size come from its bounds alone (decode's own sums), so a
      place's fixtures off the screen cost nothing before the first frame. */
-  const wallsOf = () => sh.walls.filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).map((wl, n) => {
+  /* A fixture the page adds (addWalls: your house on its lot, from houses/<kind>-<step>.txt) carries its own colors (t) and is
+     moved by at, a point of the place its own origin stands on: its picture shifts by that point's place on the screen. */
+  const wallsOf = () => [...sh.walls, ...(o.addWalls || [])].filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).map((wl, n) => {
     const p = wl.on && timeName(time) !== "day" ? wl.on : wl.p, [x0, y0, x1, y1] = p.b.map((v) => v / 10), pad = 3, r1 = (v) => Math.round(v * 10) / 10;
-    const vx = r1(x0 * k - pad), vy = r1(y0 * k - pad);
-    const sprite = { ox: 0, oy: 0, bmp: null, m: { w: Math.ceil((x1 - x0) * k + 2 * pad), h: Math.ceil((y1 - y0) * k + 2 * pad) }, _b: null, get b() { return this._b || (this._b = decode(p, sh.t, { k, weights: cat.weights, ns: "s:" })); } };
+    const [mx, my] = wl.at ? pj(wl.at[0], wl.at[1], 0).map((v) => v / k) : [0, 0];
+    const vx = r1((x0 + mx) * k - pad), vy = r1((y0 + my) * k - pad), tk = wl.t || sh.t;
+    const sprite = { ox: 0, oy: 0, bmp: null, m: { w: Math.ceil((x1 - x0) * k + 2 * pad), h: Math.ceil((y1 - y0) * k + 2 * pad) }, _b: null, get b() { return this._b || (this._b = decode(p, tk, { k, weights: cat.weights, ns: wl.t ? `h:${wl.id}:` : "s:" })); } };
     return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite, sx: vx - frame[0], sy: vy - frame[1] };
   });
   walls = wallsOf();
@@ -782,7 +785,7 @@ export async function openScene(o) {
       if (sh.shellOn) shell = shellOf();
       paintShell();
       /* a place's fixtures with a lit drawing take the one for the hour */
-      if (sh.walls.some((wl) => wl.on)) { for (const w of walls) if (w.sprite.bmp) w.sprite.bmp.close(); walls = wallsOf(); }
+      if ([...sh.walls, ...(o.addWalls || [])].some((wl) => wl.on)) { for (const w of walls) if (w.sprite.bmp) w.sprite.bmp.close(); walls = wallsOf(); }
       const list = [...new Set([...pics.values(), ...(regional ? [] : walls.map((w) => w.sprite))])];
       paintSheet(list);
       if (regional) { for (const w of walls) if (w.sprite.bmp) { w.sprite.bmp.close(); w.sprite.bmp = null; masks.delete(w.sprite); } paintBackdrop(); regionWalls(); reorder(); }

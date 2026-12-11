@@ -8,9 +8,11 @@
    world/place-page.js, which draws the place and walks the gorilla. Over the stage, as icons: Leave, Places and More, and on
    a touch screen one button for the spot beside the gorilla.
 
-   The green. Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own outside
-   there, drawn by the quarters' own code (quarters/iso/outside.js) and fitted to the lot; every other kind, or a step with a
-   style chosen, shows a fenced lot with a gate and a sign naming the kind. Where a person arrives: where they last stood in
+   The green. Your lot: the five kinds with the new outside drawing (field, tree, boat, mountain, desert) show their own house
+   there at the green's own scale, baked alone for each kind and step (houses/<kind>-<step>.txt, scripts/world-bake.mjs), set
+   against the lane on the east, with the lot grown to fit it and your yard thing standing in front of it; every other kind, or
+   a step with a style chosen, shows a fenced lot with a gate and a sign naming the kind. The lot is not walked into: its gate
+   on the lane is its door ("Decided while building the lot"). Where a person arrives: where they last stood in
    this browser (localStorage, never the profile), or else at their own lot's door. Each building's door leads into its place;
    the Trading Post's stall leads into its hall in the build with accounts, and is shuttered in the build without, where its
    sign says why and no hall opens.
@@ -43,7 +45,7 @@
    Written fresh for the site. */
 
 import { getActive } from "../profiles.js";
-import { kindOf, stepOf, styleOf, placesOf, THINGS, PREFIX, GRADE_NAMES, priceOfKey, ownsThing } from "../engine/quarters.js";
+import { kindOf, stepOf, styleOf, placesOf, STEPS, THINGS, PREFIX, GRADE_NAMES, priceOfKey, ownsThing } from "../engine/quarters.js";
 import { STANDS } from "../engine/depot-stands.js";
 import { missionsNow } from "../engine/missions.js";
 import { myKeyboards } from "../social/my-quarters.js";
@@ -58,6 +60,8 @@ import { bakedPlace } from "../world/place.js";
 import { getViews } from "../world/scene.js";
 import { mountPlace, nameIn } from "../world/place-page.js";
 import { COS } from "../quarters/iso/art/kit.js";
+import { squareAt, SQ } from "../world/grid.js";
+import { lotFor, blockLot, MARGIN } from "../world/lot.js";
 
 wireOpens();
 const BASE = "/assets/world/baked/";
@@ -120,51 +124,30 @@ function lotOf(p) {
 }
 
 /* ---- the place shown now, and each place's baked file, fetched once ---- */
-let here = null, placeData = null, lot = null, outsideMod = null, catalog = null, room = null;
+let here = null, placeData = null, lot = null, catalog = null, room = null;
 const files = {};
 const fileOf = (id) => (files[id] ||= getViews(`${BASE}places/${id}.txt`));
 
-/* ---- the pictures the page draws: your outside on its lot, and each sign's words ---- */
-const OUT_THINGS = ["door", "roof", "yard"];
-/* the outside's drawing as SVG, from the quarters' own code, at the hour and season */
-async function outsideSvg(p, mode) {
-  const O = outsideMod || (outsideMod = await import("../quarters/iso/outside.js"));
-  const h = await O.load(lot.kind.id, lot.sn), cc = countryWorn(p);
-  const places = placesOf(p, myKeyboards(p), cc), things = OUT_THINGS.map((k) => places[k]).filter((id) => id && O.THING_IDS.includes(id));
-  if (things.length) await O.loadThings().catch(() => {});
-  const t = clock();
-  return { svg: O.draw(h, { time: t, mode, season: O.seasonNow(t), label: "", nx: null, fill: 0, flag: places.flag ? cc : "", things }).svg, unit: h.kind === "field" ? 40 : 32 };
+/* ---- your house on its lot: its baked file, fetched once (null for a kind with no new outside) ---- */
+let houseP = null;
+const houseOf = () => (houseP ||= lot.drawn ? fetch(`${BASE}houses/${lot.kind.id}-${lot.sn}.txt`).then((r) => (r.ok ? r.json() : null)).catch(() => null) : Promise.resolve(null));
+/* Where the house stands and the lot it needs (world/lot.js), and your yard thing (the place outside you set at the Yard), a
+   baked thing, in front of the house at its yard's place, where the lot then reaches to hold it. */
+function lotPlan(h, p) {
+  const B = placeData.band, plan = lotFor(h, B), L = { ...plan.L };
+  let yard = null;
+  const id = placesOf(p, myKeyboards(p), countryWorn(p)).yard, c = id && catalog.things[id];
+  if (c && c.on === "floor" && !c.page) {
+    const room0 = placeData.grid.rooms[0], x = plan.ox + (h.yard ? h.yard[0] : (h.fb[0] + h.fb[2]) / 2), y = plan.oy + h.fb[3] + MARGIN;
+    const i = Math.max(Math.ceil((L.x0 - room0.x0) / SQ), Math.min(Math.floor((L.x1 - room0.x0) / SQ) - c.size[0], Math.round((x - room0.x0) / SQ - c.size[0] / 2))), j = Math.ceil((y - room0.y0) / SQ);
+    if (room0.y0 + (j + c.size[1]) * SQ <= B.y1) {
+      yard = { key: `yard-${id}`, id, room: room0.id, at: [i, j], r: 0 };
+      L.y1 = Math.max(L.y1, room0.y0 + (j + c.size[1]) * SQ + MARGIN / 2);
+    }
+  }
+  return { ...plan, L, yard };
 }
-const imageOf = async (svg, w, h) => {
-  const img = new Image();
-  img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg.replace("<svg", `<svg width="${w}" height="${h}"`))}`;
-  await img.decode();
-  return img;
-};
-/* the lot's picture: the outside's own drawing found within its frame (by its pixels, drawn small once), fitted to the lot's box
-   on the screen, at most 0.6 of the green's scale, centered on it and standing on its front edge */
-async function lotPicture(p, { S, dpr, mode }) {
-  const { svg, unit } = await outsideSvg(p, mode);
-  const vb = svg.match(/viewBox="([-\d.]+) ([-\d.]+) ([-\d.]+) ([-\d.]+)"/).slice(1).map(Number);
-  const small = 0.25, sw = Math.max(1, Math.round(vb[2] * small)), sh = Math.max(1, Math.round(vb[3] * small));
-  const c0 = new OffscreenCanvas(sw, sh), x0 = c0.getContext("2d", { willReadFrequently: true });
-  x0.drawImage(await imageOf(svg, sw, sh), 0, 0);
-  const a = x0.getImageData(0, 0, sw, sh).data;
-  let l = sw, t = sh, r = -1, b = -1;
-  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) if (a[(y * sw + x) * 4 + 3] > 8) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y; }
-  if (r < 0) return null;
-  const cb = [(l - 1) / small, (t - 1) / small, (r - l + 3) / small, (b - t + 3) / small];
-  /* the lot on the screen at S: its corners on the ground, and room above for a roof */
-  const L = placeData.lot, pj = (x, y) => [(x - y) * S * COS, (x + y) * S * 0.5];
-  const pts = [[L.x0, L.y0], [L.x1, L.y0], [L.x1, L.y1], [L.x0, L.y1]].map(([x, y]) => pj(x, y));
-  const lx0 = Math.min(...pts.map((v) => v[0])), lx1 = Math.max(...pts.map((v) => v[0])), ly1 = Math.max(...pts.map((v) => v[1])), ly0 = Math.min(...pts.map((v) => v[1])) - 3 * S;
-  const k = Math.min((0.6 * S) / unit, (lx1 - lx0) / cb[2], (ly1 - ly0) / cb[3]);
-  const W = Math.ceil(cb[2] * k * dpr), H = Math.ceil(cb[3] * k * dpr);
-  const img = await imageOf(svg, Math.round(vb[2] * k * dpr), Math.round(vb[3] * k * dpr));
-  const c = new OffscreenCanvas(W, H);
-  c.getContext("2d").drawImage(img, -Math.round(cb[0] * k * dpr), -Math.round(cb[1] * k * dpr));
-  return { canvas: c, left: (lx0 + lx1) / 2 - (cb[2] * k) / 2, top: ly1 - cb[3] * k };
-}
+
 /* a sign's words, lettered on its board's face as the board is seen: a south face runs down to the right on the screen, an
    east face up to the right. The green's signs name their words; the hall's carry their text (a stand's name). */
 const SIGN_WORDS = { central: "Guerilla Central", depot: "Supply Depot", cache: "The Cache", stall: "Trading Post", closed: "Closed" };
@@ -207,10 +190,10 @@ function pennantPicture(pn, opts) {
 }
 
 /* ---- what each place shows ---- */
-const only = () => (here === "green" ? new Set([lot.drawn ? "drawn-lot" : "plain-lot", STALL_OPEN ? "open" : "shut"]) : new Set());
+let shownHouse = false, addWalls = [];
+const only = () => (here === "green" ? new Set([shownHouse ? "drawn-lot" : "plain-lot", STALL_OPEN ? "open" : "shut"]) : new Set());
 function extrasOf() {
-  const L = placeData.lot, out = [];
-  if (here === "green" && lot.drawn) out.push({ key: "lot-house", id: "lot-house", x: L.x0, y: L.y0, z: 0, bb: [L.x0, L.y0, 0, L.x1, L.y1, 2.5] });
+  const out = [];
   const pennants = here === "central" ? (placeData.pennants || []).filter((pn) => daysDone.has(pn.day)) : [];
   for (const sg of [...placeData.signs, ...pennants]) {
     if (sg.only && !only().has(sg.only)) continue;
@@ -223,7 +206,6 @@ function extrasOf() {
 async function pictures(it, opts) {
   const tn = hourOf(opts.time);
   tokenNow = here === "green" ? vars(opts.mode, tn) : lib.tokens(opts.mode, "day");
-  if (it.id === "lot-house") { try { return await lotPicture(getActive(), opts); } catch { return null; } }
   const sg = placeData.signs.find((s) => s.id === it.id);
   if (sg) return signPicture(sg, opts);
   const pn = (placeData.pennants || []).find((s) => s.id === it.id);
@@ -418,7 +400,7 @@ function spotWords(s, m) {
     return s.words || s.name;
   }
   if (s.id === "stall") return STALL_OPEN ? "Trading Post. Enter opens it." : STALL_WORDS;
-  if (s.id === "lot") return `Your quarters, the ${lot.drawn ? "door" : "gate"}. Enter goes in.`;
+  if (s.id === "lot") return shownHouse ? `Your quarters, the ${(lot.kind.steps && lot.kind.steps[lot.sn - 1]) || STEPS[lot.sn - 1].name}. Enter goes in.` : "Your quarters, the gate. Enter goes in.";
   if (s.id === "signpost") return "Signpost. Enter opens Places.";
   return `${s.name}. Enter goes in.`;
 }
@@ -464,6 +446,7 @@ async function enterNow(id, { push, spot, first }) {
   if (push) history.pushState({ town: id, fromGreen: here === "green" }, "", PLACES[id].path);
   const p = getActive();
   const file = await fileOf(id);
+  const house = id === "green" ? await houseOf() : null;
   if (id === "depot") await stock();
   if (id === "cache") await cacheData();
   if (room) { room.destroy(); room = null; }
@@ -478,6 +461,22 @@ async function enterNow(id, { push, spot, first }) {
   const spots = placeData.spots.slice();
   if (id === "depot") spots.push(...showroomSpots(p)); else if (id === "cache") spots.push(...keptSpots(p)); else layout = [];
   counts = id === "cache" ? cacheCounts(p) : null;
+  /* the green: your house and the lot it needs, or the fenced lot; either is blocked, and its gate is the lot's spot */
+  addWalls = [];
+  shownHouse = !!house;
+  if (id === "green" && placeData.band) {
+    let L = placeData.lot;
+    if (house) {
+      const plan = lotPlan(house, p);
+      L = plan.L;
+      addWalls = [{ id: "lot-house", t: house.t, p: house.p, ...(house.on ? { on: house.on } : {}), at: [plan.ox, plan.oy], bb: [plan.ox + house.fb[0], plan.oy + house.fb[1], 0, plan.ox + house.fb[2], plan.oy + house.fb[3], house.h] }];
+      if (plan.yard) layout = [plan.yard];
+      const k = spots.findIndex((s) => s.id === "lot");
+      if (k >= 0) spots[k] = { ...spots[k], at: plan.gate, faces: [L.x1, plan.gate[1]] };
+    }
+    placeData = { ...placeData, grid: blockLot(placeData.grid, L) };
+    for (const s of spots) { const q = squareAt(placeData.grid, s.at[0], s.at[1]); if (q) s.square = [q.room, q.i, q.j]; }
+  }
   placeData = { ...placeData, spots };
   const m = id === "central" ? missionsHere() : null;
   daysDone = new Set(m ? m.campaign.marks.flatMap((mk, i) => (mk.done ? [i] : [])) : []);
@@ -491,7 +490,7 @@ async function enterNow(id, { push, spot, first }) {
     at = want ? { x: want.at[0], y: want.at[1] } : kept && Number.isFinite(kept.x) && Number.isFinite(kept.y) ? { x: kept.x, y: kept.y } : { x: lotSpot.at[0], y: lotSpot.at[1] };
   } else { const d = placeData.spots.find((s) => s.action && s.action.go); at = { x: d.at[0], y: d.at[1] }; }
   room = await mountPlace(stage, {
-    base: BASE, file, place, catalog, only: only(), extras: extrasOf(), pictures, vars: id === "green" ? vars : null, layout,
+    base: BASE, file, place, catalog, only: only(), extras: extrasOf(), addWalls, pictures, vars: id === "green" ? vars : null, layout,
     mode: modeNow(), time: clock(), band: bandOf(p), at, scale: scaleFor(),
     label: name, say, act: go, action: paintAct, onLook: () => openLook(null), escape: () => leaveEl.focus(),
     moved: id === "green" ? (x, y) => keepAt({ x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }) : null,

@@ -1,6 +1,7 @@
-/* The green (plans/world-town.md, sections 2 and 6): the first place of GuerillaTown outside your quarters, 28 by 20 units of
+/* The green (plans/world-town.md, sections 2 and 6): the first place of GuerillaTown outside your quarters, 28 by 25 units of
    grass with paths, lamps, fences, a signpost and trees, and five lots: your quarters' lot, the Supply Depot, Guerilla Central,
-   the Cache, and the Trading Post's stall.
+   the Cache, and the Trading Post's stall. Your lot lies along the south, beside the lane down the east side (phase 6: your house
+   stands there at the green's own scale, baked alone by scripts/world-bake.mjs, and the lot grows to fit it).
 
    A place is data and drawing, and no scene code (plans/world-town.md, section 6). The build bakes it (scripts/world-bake.mjs)
    into places/green.txt, once by day and once lit, in view 0: the ground and the paths as the shell, each fixture a picture
@@ -19,20 +20,25 @@ import * as N from "../../quarters/iso/art/outside/nature.js";
 
 export const ID = "green";
 export const NAME = "The green";
-export const W = 28, D = 20;
+export const W = 28, D = 25;
 /* the color the grass has beyond the drawing (a flat top in the kit's light) */
 export const GROUND = "var(--vb-grass-hi)";
 
-/* the lot that holds your quarters; the page draws your outside on it (the five kinds with the new outside), or the fenced lot
-   with its sign (every other kind) */
-export const LOT = { x0: 1, y0: 12.5, x1: 13.5, y1: 19.5 };
+/* Your lot (plans/world-town.md, "Decided while building the lot"). BAND is where a house may stand: the five kinds with the
+   new outside show their house there at full scale (houses/<kind>-<step>.txt), set against the lane on the east, and the page
+   blocks the lot it needs, so the lot grows to fit the house. PLAIN_LOT is the fenced lot with its sign, for every other kind.
+   Neither is blocked in the baked grid: the page blocks the one it shows. The widest house (the Treetop village, 24.5 units)
+   and the deepest (Field headquarters, 9.4) fit the band. */
+export const BAND = { x0: 0, y0: 13.4, x1: 25.2, y1: 24.4 };
+export const PLAIN_LOT = { x0: 12.7, y0: 13.4, x1: 25.2, y1: 20.4 };
+const LOT = PLAIN_LOT;
 /* the rooms of the grid: the green is one */
 export const ROOMS = [{ id: "green", name: "The green", x0: 0, y0: 0, x1: W, y1: D }];
 
 /* The places the green leads to, and what stands beside each door. A spot: a name, a square to stand on (its middle, in
    units), the thing it names, and an action: go (a place), or say (words only). Look around lists the spots. */
 export const SPOTS = [
-  { id: "lot", name: "Your quarters", at: [14.25, 15.75], faces: [13.5, 15.6], action: { go: "quarters" } },
+  { id: "lot", name: "Your quarters", at: [26.25, 16.75], faces: [25.2, 16.5], action: { go: "quarters" } },
   { id: "central", name: "Guerilla Central", at: [5.25, 6.25], faces: [5, 5.4], action: { go: "central" } },
   { id: "depot", name: "Supply Depot", at: [15.75, 5.75], faces: [15.5, 5], action: { go: "depot" } },
   { id: "cache", name: "The Cache", at: [5.75, 9.75], faces: [4.6, 9.5], action: { go: "cache" } },
@@ -47,11 +53,11 @@ export const SIGNS = [
   { id: "sign-cache", words: "cache", at: [4.66, 9.5, 2.2], w: 1.5, h: 0.36, face: "E" },
   { id: "sign-stall", words: "stall", at: [22.5, 10.92, 2.86], w: 2.4, h: 0.4, face: "S" },
   { id: "sign-closed", words: "closed", at: [22.5, 10.75, 1.55], w: 1.0, h: 0.34, face: "S", only: "shut" },
-  { id: "sign-lot", words: "lot", at: [13.86, 14.5, 1.32], w: 1.3, h: 0.42, face: "E", only: "plain-lot" },
+  { id: "sign-lot", words: "lot", at: [25.56, 15.4, 1.32], w: 1.3, h: 0.42, face: "E", only: "plain-lot" },
 ];
 
 /* the street lamps */
-const LAMPS = [[2.6, 7.6], [9.2, 7.6], [13.4, 7.6], [19.4, 7.6], [25.4, 7.6], [16.6, 11.0], [16.6, 14.6], [16.6, 18.4], [24.3, 12.9]];
+const LAMPS = [[2.6, 7.6], [9.2, 7.6], [13.4, 7.6], [19.4, 7.6], [25.4, 7.6], [16.6, 11.0], [24.3, 12.9], [27.1, 14.8], [27.1, 18.8], [27.1, 22.8]];
 const sprite = (kind, x, y, size = 1, o = {}) => ({ sprite: N[kind](x, y, size, 0, { scene: { W, D, S: 32 }, seed: o.seed ?? Math.round(x * 7 + y * 13), ...o }) });
 const bx = (x, y, z, w, d, h, m, o) => box(x, y, z, w, d, h, m, o);
 /* a run of path: a thin slab in the path's material, with its slabs' joints */
@@ -162,17 +168,17 @@ function fence(axis, c, a0, a1, id) {
 export function build({ night = false } = {}) {
   begin({ sx: 0, sy: 0, W, D, view: 0, night, season: "summer" });
   const ground = [];
-  /* the paths: the street before Guerilla Central and the Depot, the avenue south to the lots, and a way to each door */
-  ground.push(path(0, 6, W, 7.2), path(15, 7.2, 16.2, D), path(13.5, 15, 15, 16.2), path(16.2, 11.6, 23.9, 12.6), path(23.1, 10.6, 23.9, 11.6));
+  /* the paths: the street before Guerilla Central and the Depot, the avenue south to the stall's lane, the lane east past the
+     stall, the lane down the east side beside your lot, and a way to each door */
+  ground.push(path(0, 6, W, 7.2), path(15, 7.2, 16.2, 12.6), path(16.2, 11.6, 25.6, 12.6), path(23.1, 10.6, 23.9, 11.6), path(25.6, 11.6, 26.8, D - 0.4));
   ground.push(path(4.4, 5.4, 5.6, 6, "stone", 0.3), path(14.9, 5, 16.1, 6, "stone", 0.3), path(4.6, 9, 15, 10, "dirt", 0.5));
   ground.push(path(14.2, 5.6, 17.6, 7.8, "stone", 0.4));
   /* from dusk, each lamp's pool of light on the ground */
   if (night) for (const [x, y] of LAMPS) ground.push(pool(x, y, 1.6));
   /* the flowers and grass in the verges */
   const flat = [];
-  for (const [x, y, s] of [[10.6, 7.8, 1], [12.4, 10.6, 0.9], [18.6, 13.4, 1], [24.2, 13.6, 0.8], [17.2, 18.5, 1], [26.2, 10.8, 0.9], [9.8, 11.2, 1], [2.2, 6.6, 0.8], [20.8, 6.6, 0.9]]) flat.push(sprite("grass", x, y, s));
-  for (const [x, y, s] of [[11.2, 11.3, 0.9], [19.5, 17.6, 1], [25.6, 14.8, 0.9], [7.4, 7.7, 0.8], [26.8, 6.6, 1], [12.8, 8.2, 0.8]]) flat.push(sprite("flowers", x, y, s));
-  flat.push(sprite("steppingStones", 24.6, 16.2, 1));
+  for (const [x, y, s] of [[10.6, 7.8, 1], [12.4, 10.6, 0.9], [19.0, 13.0, 1], [27.1, 13.3, 0.8], [27.1, 21.0, 1], [26.2, 10.8, 0.9], [9.8, 11.2, 1], [2.2, 6.6, 0.8], [20.8, 6.6, 0.9]]) flat.push(sprite("grass", x, y, s));
+  for (const [x, y, s] of [[11.2, 11.3, 0.9], [8.0, 12.9, 1], [27.1, 24.0, 0.9], [7.4, 7.7, 0.8], [26.8, 6.6, 1], [12.8, 8.2, 0.8]]) flat.push(sprite("flowers", x, y, s));
 
   const fixtures = [];
   const add = (id, name, node, block, only) => fixtures.push({ id, name, node, block, ...(only ? { only } : {}) });
@@ -185,23 +191,23 @@ export function build({ night = false } = {}) {
   /* your lot as a fenced plot, with its gate on the path and the sign naming the kind */
   add("lot-fence-n", "", fence("x", LOT.y0, LOT.x0, LOT.x1, "lot-fence-n"), [[LOT.x0, LOT.y0 - 0.1, LOT.x1, LOT.y0 + 0.1]], "plain-lot");
   add("lot-fence-w", "", fence("y", LOT.x0, LOT.y0, LOT.y1, "lot-fence-w"), [[LOT.x0 - 0.1, LOT.y0, LOT.x0 + 0.1, LOT.y1]], "plain-lot");
-  add("lot-fence-e1", "", fence("y", LOT.x1, LOT.y0, 15.0, "lot-fence-e1"), [[LOT.x1 - 0.1, LOT.y0, LOT.x1 + 0.1, 15.0]], "plain-lot");
-  add("lot-fence-e2", "", fence("y", LOT.x1, 16.2, LOT.y1, "lot-fence-e2"), [[LOT.x1 - 0.1, 16.2, LOT.x1 + 0.1, LOT.y1]], "plain-lot");
+  add("lot-fence-e1", "", fence("y", LOT.x1, LOT.y0, 15.9, "lot-fence-e1"), [[LOT.x1 - 0.1, LOT.y0, LOT.x1 + 0.1, 15.9]], "plain-lot");
+  add("lot-fence-e2", "", fence("y", LOT.x1, 17.1, LOT.y1, "lot-fence-e2"), [[LOT.x1 - 0.1, 17.1, LOT.x1 + 0.1, LOT.y1]], "plain-lot");
   add("lot-fence-s", "", fence("x", LOT.y1, LOT.x0, LOT.x1, "lot-fence-s"), [[LOT.x0, LOT.y1 - 0.1, LOT.x1, LOT.y1 + 0.1]], "plain-lot");
-  add("lot-sign", "", group([bx(13.76, 14.46, 0, 0.1, 0.1, 1.6, "woodDark"), bx(13.82, 13.85, 1.1, 0.05, 1.3, 0.44, "cream")], { id: "lot-sign" }), [[13.6, 14.3, 13.95, 14.65]], "plain-lot");
+  add("lot-sign", "", group([bx(25.46, 15.36, 0, 0.1, 0.1, 1.6, "woodDark"), bx(25.52, 14.75, 1.1, 0.05, 1.3, 0.44, "cream")], { id: "lot-sign" }), [[25.3, 15.2, 25.65, 15.55]], "plain-lot");
   /* the lamps along the paths */
   for (const [x, y] of LAMPS) add(`lamp-${x}-${y}`, "", lamp(x, y), [[x - 0.13, y - 0.13, x + 0.13, y + 0.13]]);
   /* the fence along the east and south edges */
-  add("fence-e", "", fence("y", 27.6, 7.6, 19.6, "fence-e"), [[27.5, 7.6, 27.7, 19.6]]);
-  add("fence-s", "", fence("x", 19.6, 16.6, 27.6, "fence-s"), [[16.6, 19.5, 27.6, 19.7]]);
+  add("fence-e", "", fence("y", 27.6, 7.6, D - 0.4, "fence-e"), [[27.5, 7.6, 27.7, D - 0.4]]);
+  add("fence-s", "", fence("x", D - 0.4, 0.4, 27.6, "fence-s"), [[0.4, D - 0.5, 27.6, D - 0.3]]);
   /* the trees and bushes: the outsides' own */
   const tree = (kind, x, y, s, o = {}) => { const sp = sprite(kind, x, y, s, o); add(`${kind}-${x}-${y}`, "", null, [[x - 0.25, y - 0.25, x + 0.25, y + 0.25]]); fixtures[fixtures.length - 1].sprite = sp.sprite; };
   /* behind the buildings, along the north and west edges */
   for (const [k, x, y, s] of [["pine", -0.6, 0.4, 1.7], ["broadleaf", 3.2, -0.4, 1.8], ["pine", 7.6, -0.5, 1.6], ["broadleaf", 10.3, 0.5, 1.7], ["pine", 12.6, -0.4, 1.5], ["birch", 16.4, -0.3, 1.6],
     ["broadleaf", 20.5, 0.4, 1.8], ["pine", 23.0, -0.3, 1.7], ["broadleaf", 25.6, 0.8, 1.7], ["pine", 27.6, 2.4, 1.6], ["pine", -0.5, 4.0, 1.6], ["broadleaf", -0.6, 7.2, 1.7],
-    ["pine", -0.5, 11.5, 1.6], ["broadleaf", -0.7, 14.8, 1.6], ["pine", -0.6, 18.2, 1.5]]) tree(k, x, y, s);
+    ["pine", -0.5, 11.5, 1.6], ["broadleaf", -0.7, 14.8, 1.6], ["pine", -0.6, 18.2, 1.5], ["broadleaf", -0.7, 21.4, 1.6], ["pine", -0.6, 24.4, 1.5]]) tree(k, x, y, s);
   /* on the green and along the east edge */
-  tree("birch", 11.0, 8.1, 1.4); tree("broadleaf", 19.2, 15.9, 1.6, { fruit: "red" }); tree("birch", 25.8, 17.4, 1.4); tree("pine", 27.3, 5.6, 1.4); tree("broadleaf", 26.9, 15.4, 1.5);
-  for (const [x, y, s] of [[17.4, 19.2, 1.2], [20.4, 19.2, 1.1], [23.2, 19.2, 1.2], [26.4, 19.1, 1.1], [27.1, 9.2, 1.1], [27.1, 12.2, 1.2], [9.6, 4.6, 1], [19.6, 4.6, 1], [1.4, 11.9, 0.9], [12.6, 11.9, 1]]) tree("bush", x, y, s);
+  tree("birch", 11.0, 8.1, 1.4); tree("broadleaf", 19.4, 13.0, 1.4, { fruit: "red" }); tree("pine", 27.3, 5.6, 1.4);
+  for (const [x, y, s] of [[27.2, 24.3, 1.1], [27.1, 9.2, 1.1], [27.1, 12.2, 1.2], [9.6, 4.6, 1], [19.6, 4.6, 1], [1.4, 11.9, 0.9], [12.6, 11.9, 1]]) tree("bush", x, y, s);
   return { ground, flat, fixtures };
 }

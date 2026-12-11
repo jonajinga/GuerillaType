@@ -324,8 +324,9 @@ export async function bake(dir) {
   };
   writeFileSync(join(dir, "catalog.json"), JSON.stringify(catalog));
   const places = await bakePlaces(dir, { W, G, S });
+  const houses = await bakeHouses(dir, { W, S });
   if (failed.length) throw new Error(`world-bake: ${failed.length} things failed: ${failed.map(([id, e]) => `${id}: ${e}`).join("; ")}`);
-  return { things: Object.keys(things).length, shells: shellFiles.size, places, ms: Date.now() - t0, paths };
+  return { things: Object.keys(things).length, shells: shellFiles.size, places, houses, ms: Date.now() - t0, paths };
 }
 
 /* ---- the places of the town (plans/world-town.md, section 6): each one file, one view ---- */
@@ -407,9 +408,107 @@ async function bakePlaces(dir, { W, G, S }) {
     const sq = (x, y) => G.squareAt(grid, x, y);
     const spots = M.SPOTS.map((s) => ({ ...s, square: (({ room, i, j }) => [room, i, j])(sq(s.at[0], s.at[1]) || { room: null, i: -1, j: -1 }) }));
     const pad = 0.5 * S, frame = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad].map((v) => Math.round(v * 100) / 100);
-    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.LOT || null, ...(M.SHOWROOM ? { showroom: M.SHOWROOM } : {}), ...(M.PENNANTS ? { pennants: M.PENNANTS } : {}), patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
+    const data = { t: tb.list, id: M.ID, name: M.NAME, size: [M.W, M.D], frame, shell, ...(JSON.stringify(shellLit) !== JSON.stringify(shell) ? { shellOn: shellLit } : {}), walls, ground: M.GROUND, grid, spots, signs: M.SIGNS || [], lot: M.PLAIN_LOT || M.LOT || null, ...(M.BAND ? { band: M.BAND } : {}), ...(M.SHOWROOM ? { showroom: M.SHOWROOM } : {}), ...(M.PENNANTS ? { pennants: M.PENNANTS } : {}), patterns: {}, tiles: {}, sky: ["var(--hs-sky-top)", "var(--hs-sky-bot)"], paths };
     writeFileSync(join(dir, "places", `${id}.txt`), JSON.stringify(data));
     out[id] = { paths, fixtures: walls.length };
+  }
+  return out;
+}
+
+/* ---- the houses on the green (plans/world-town.md, phase 6, and "Decided while building the lot"): each kind's step that has
+   the new outside drawing, its house alone, with no plot, ground or sky of its own, drawn at the green's own scale in its one
+   view, so your lot shows your house as large as the buildings around it. One file each, houses/<kind>-<step>.txt, one line:
+   { t, fb, h, door, yard, p, on }. fb is the box the house stands in on the ground, [x0, y0, x1, y1] in the house's own units,
+   and h its height; door and yard are its way in and the place its yard thing stands, in the same units; p is its picture by
+   day and on its picture lit from dusk, each packed with its corner at the house's own origin, so the page moves it onto the
+   lot by the screen offset of a point. The Houseboat floats: it keeps a pond of its own water, cut to the hull. Field keeps its
+   garden bed, which the outside always draws. Seasons are colors on the green (decision 360, item 8), so each is drawn in
+   summer. ---- */
+export const HOUSE_KINDS = ["field", "tree", "boat", "mountain", "desert"];
+export const HOUSE_STEPS = [1, 2, 3, 4, 5];
+async function bakeHouses(dir, { W, S }) {
+  mkdirSync(join(dir, "houses"), { recursive: true });
+  const O = "../src/assets/js/quarters/iso/art/outside/";
+  const imp = (p) => import(new URL(O + p, import.meta.url).href);
+  const { box } = await import(new URL("../src/assets/js/quarters/iso/art/kit.js", import.meta.url).href);
+  const { P } = await import(new URL("../src/assets/js/quarters/iso/art/kit.js", import.meta.url).href);
+  const field = await imp("scene/outside.js"), hq = await imp("scene-hq/outside-hq.js");
+  const KIT = { tree: (await imp("outside-tree.js")).buildTree, boat: (await imp("outside-boat.js")).buildBoat, mountain: (await imp("outside-mountain.js")).buildMountain, desert: (await imp("outside-desert.js")).buildDesert };
+  const FIELD_STEP = { 1: "tent", 2: "hut", 3: "bungalow", 4: "lodge" };
+  const r2 = (v) => Math.round(v * 100) / 100, r3 = (v) => Math.round(v * 1000) / 1000;
+  const table = () => { const list = [], at = new Map(); return { list, tok: (s) => { if (!at.has(s)) { at.set(s, list.length); list.push(s); } return at.get(s); } }; };
+  const origin = { W: 40, D: 40, ox: 0, oy: 0 }, pj = (x, y, z) => P(x, y, z, 0, S, origin);
+  /* a glow drawn as the outsides draw theirs (outside-17-lib.js renderQ): an ellipse in the lamp's color, at an opacity */
+  const ell = (cx, cy, rx, ry, op) => ({ kind: "p", fill: "var(--vb-lit)", stroke: null, sw: 1, op, dash: null, subs: [{ d: `M${r2(cx - rx)} ${r2(cy)}a${r2(rx)} ${r2(ry)} 0 1 0 ${r2(2 * rx)} 0a${r2(rx)} ${r2(ry)} 0 1 0 ${r2(-2 * rx)} 0z` }], box: [cx - rx, cy - ry, cx + rx, cy + ry] });
+  const lampGlows = (lamps) => lamps.flatMap((l) => {
+    const [cx, cy] = pj(l.x, l.y + 0.1, l.floorZ ?? 0), k = S * (l.pool ?? 1.3), [hx, hy] = pj(l.x, l.y, l.z), q = 0.34 * S;
+    return [ell(cx, cy, 1.2247 * k, 0.7071 * k, 0.1), ell(cx, cy, 0.66 * 1.2247 * k, 0.66 * 0.7071 * k, 0.12), ell(cx, cy, 0.34 * 1.2247 * k, 0.34 * 0.7071 * k, 0.16), ell(hx, hy, q, q, 0.16), ell(hx, hy, q / 2, q / 2, 0.3)];
+  });
+  const winGlows = (wins) => wins.flatMap((w) => {
+    if (w.n && w.n[0] + w.n[1] <= 0) return [];
+    const [cx, cy] = pj(w.x, w.y, w.z), k = Math.max(w.w, w.h) * 0.62 * S + 0.1 * S;
+    return [ell(cx, cy, k * 0.9, k, 0.16), ell(cx, cy, k * 0.5, k * 0.6, 0.3)];
+  });
+  /* a picture of a house's parts, with its glows from dusk laid over it */
+  const picture = (parts, glows, tb) => {
+    const b = W.build({ W: origin.W, D: origin.D, floor: parts.floor || [], back: [], ground: parts.ground || [], solids: parts.solids }, { view: 0, S }, { streaks: true });
+    for (const e of b.out) if (e.kind === "f" && e.stroke === undefined && !e.op && /^var\(--(?:vb-glow|q-lamp-pool|vb-shadow)\)$/.test(e.fill)) e.stroke = "none";
+    for (const g of glows) { b.out.push(g); b.bounds = [Math.min(b.bounds[0], g.box[0]), Math.min(b.bounds[1], g.box[1]), Math.max(b.bounds[2], g.box[2]), Math.max(b.bounds[3], g.box[3])]; }
+    return { p: W.encode(b, [0, 0], tb.tok), paths: W.countPaths(b) };
+  };
+  /* the house alone: what the outside draws, less its plot (the slab, the paths and lawns laid on it) and the scenery it frames
+     the house with (the Mountain cabin's ridge and rocks; Field's trees, bushes, fences and hedges, and its flagpole, whose cloth
+     the outside paints apart from the drawing) */
+  const MOUNTAIN_SCENERY = /^(ridge-row|rock\d)$/;
+  function houseOf(kind, step, night) {
+    if (kind === "field") {
+      const o = step === 5 ? hq.buildOutside({ season: "summer" }) : field.buildOutside({ season: "summer", step: FIELD_STEP[step] });
+      const solids = o.nodes.map((q) => q.node).filter((n) => !n.hidden && !n.sprite && !n.raw && !/^(fence|rail[xy]|hedge|pole$)/.test(n.id || ""));
+      /* the porch lights and the lit windows, from dusk (the outside lights them by its own styles; here they are glows) */
+      const porch = ({ 1: [], 2: [1.94] }[step] || [0.46, 1.94]).map((y) => ({ x: 5.35, y, z: 1.9, floorZ: 0, pool: 1.1 }));
+      const wins = (o.wins || []).map((w) => (w.face === "x" ? { x: w.c, y: (w.a0 + w.a1) / 2, z: 1.45, w: w.a1 - w.a0, h: 0.9, n: [1, 0] } : { x: (w.a0 + w.a1) / 2, y: w.c, z: 1.45, w: w.a1 - w.a0, h: 0.9, n: [0, 1] }));
+      const door = step === 1 ? [4.1, 2.0] : [5.25, 1.2], yard = step === 1 ? [2.4, 5.9] : [7.6, 5.7];
+      return { solids, glows: night ? [...lampGlows(porch), ...winGlows(wins)] : [], door, yard };
+    }
+    const sc = KIT[kind](step, 0, { night, season: "summer" });
+    let solids = sc.solids.filter(Boolean), floor = [];
+    if (kind === "mountain") {
+      const rocks = solids.filter((n) => MOUNTAIN_SCENERY.test(n.id || "")).map((n) => n.bb);
+      /* a rock's cap of snow has no name of its own: it lies on a rock */
+      const onRock = (n) => !n.id && n.bb && rocks.some((b) => n.bb[0] >= b[0] - 0.01 && n.bb[3] <= b[3] + 0.01 && n.bb[1] >= b[1] - 0.01 && n.bb[4] <= b[4] + 0.01 && n.bb[2] >= b[5] - 0.01);
+      solids = solids.filter((n) => !MOUNTAIN_SCENERY.test(n.id || "") && !onRock(n));
+    }
+    if (kind === "tree") {
+      /* the ferns at the plot's corners are the plot's: low plants with no name of their own, away from every trunk (a trunk is
+         the part with a shadow of its own); the roots and mushrooms at a trunk's foot stay */
+      const trunks = solids.filter((n) => Array.isArray(n.shadow)).map((n) => [(n.bb[0] + n.bb[3]) / 2, (n.bb[1] + n.bb[4]) / 2]);
+      const fern = (n) => n.bb && n.bb[2] <= 0.01 && n.bb[5] <= 0.85 && !/^(mush|ladder|lamp|pen)/.test(n.id || "") && trunks.every(([x, y]) => Math.hypot((n.bb[0] + n.bb[3]) / 2 - x, (n.bb[1] + n.bb[4]) / 2 - y) > 2.2);
+      solids = solids.filter((n) => !fern(n));
+    }
+    if (kind === "boat") {
+      const fb = boxOf(solids), m = 0.8;
+      const top = box(fb[0] - m, fb[1] - m, -0.25, fb[2] - fb[0] + 2 * m, fb[3] - fb[1] + 2 * m, 0.25, "water");
+      top.polys[0].lines = [[[fb[0], fb[1] - m / 2, 0], [fb[0] + 1.2, fb[1] - m / 2, 0]], [[fb[2] - 1.6, fb[3] + m / 2, 0], [fb[2] - 0.6, fb[3] + m / 2, 0]]];
+      top.polys[0].lineMat = "glass";
+      floor = [box(fb[0] - m, fb[1] - m, -0.55, fb[2] - fb[0] + 2 * m, fb[3] - fb[1] + 2 * m, 0.3, "deep"), top];
+    }
+    return { solids, floor, ground: sc.ground || [], glows: night ? [...lampGlows(sc.lamps || []), ...winGlows(sc.wins || [])] : [], door: sc.places.enter.slice(0, 2), yard: sc.places.yard ? sc.places.yard.slice(0, 2) : null };
+  }
+  function boxOf(nodes) {
+    let b = [Infinity, Infinity, -Infinity, -Infinity];
+    for (const n of nodes) if (n && n.bb) b = [Math.min(b[0], n.bb[0]), Math.min(b[1], n.bb[1]), Math.max(b[2], n.bb[3]), Math.max(b[3], n.bb[4])];
+    return b;
+  }
+  const out = {};
+  for (const kind of HOUSE_KINDS) for (const step of HOUSE_STEPS) {
+    const day = houseOf(kind, step, false), lit = houseOf(kind, step, true), tb = table();
+    const all = [...day.solids, ...(day.floor || []), ...(day.ground || [])];
+    const fb = boxOf(all).map(r3), h = r3(Math.max(...all.filter((n) => n && n.bb).map((n) => n.bb[5])));
+    const a = picture(day, day.glows, tb), b = picture(lit, lit.glows, tb);
+    const data = { t: tb.list, fb, h, door: day.door.map(r3), yard: day.yard ? day.yard.map(r3) : null, p: a.p };
+    if (JSON.stringify(b.p) !== JSON.stringify(a.p)) data.on = b.p;
+    writeFileSync(join(dir, "houses", `${kind}-${step}.txt`), JSON.stringify(data));
+    out[`${kind}-${step}`] = { paths: a.paths + b.paths, fb };
   }
   return out;
 }
