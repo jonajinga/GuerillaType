@@ -304,7 +304,12 @@ export async function openScene(o) {
     close();
     for (const sh of sheets) {
       const c = new OffscreenCanvas(sh.w, sh.h), cx = c.getContext("2d");
-      for (const e of sh.list) paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+      for (const e of sh.list) {
+        /* a tile of a larger picture is painted within its own place on the sheet */
+        if (e.crop) { cx.save(); cx.setTransform(1, 0, 0, 1, 0, 0); cx.beginPath(); cx.rect(e.src[0], e.src[1], e.src[2], e.src[3]); cx.clip(); }
+        paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+        if (e.crop) cx.restore();
+      }
       const bmp = c.transferToImageBitmap();
       for (const e of sh.list) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
     }
@@ -548,12 +553,25 @@ export async function openScene(o) {
      place's fixtures off the screen cost nothing before the first frame. */
   /* A fixture the page adds (addWalls: your house on its lot, from houses/<kind>-<step>.txt) carries its own colors (t) and is
      moved by at, a point of the place its own origin stands on: its picture shifts by that point's place on the screen. */
-  const wallsOf = () => [...sh.walls, ...(o.addWalls || [])].filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).map((wl, n) => {
+  /* A fixture the page adds is cut into tiles of at most TILE points a side once painted, each its own picture with the
+     fixture's box, so no bitmap passes the size this software canvas copies whole on each draw (the sheets' limit above):
+     the Treetop village whole at 1440 by 900 was about 4 million pixels and cost a frame 22 ms. The tiles overlap by two
+     points so no seam shows at a fractional ratio. */
+  const TILE = 640;
+  const wallsOf = () => [...sh.walls, ...(o.addWalls || [])].filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).flatMap((wl, n) => {
     const p = wl.on && timeName(time) !== "day" ? wl.on : wl.p, [x0, y0, x1, y1] = p.b.map((v) => v / 10), pad = 3, r1 = (v) => Math.round(v * 10) / 10;
     const [mx, my] = wl.at ? pj(wl.at[0], wl.at[1], 0).map((v) => v / k) : [0, 0];
     const vx = r1((x0 + mx) * k - pad), vy = r1((y0 + my) * k - pad), tk = wl.t || sh.t;
-    const sprite = { ox: 0, oy: 0, bmp: null, m: { w: Math.ceil((x1 - x0) * k + 2 * pad), h: Math.ceil((y1 - y0) * k + 2 * pad) }, _b: null, get b() { return this._b || (this._b = decode(p, tk, { k, weights: cat.weights, ns: wl.t ? `h:${wl.id}:` : "s:" })); } };
-    return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite, sx: vx - frame[0], sy: vy - frame[1] };
+    const W0 = Math.ceil((x1 - x0) * k + 2 * pad), H0 = Math.ceil((y1 - y0) * k + 2 * pad);
+    let whole = null;
+    const full = () => whole || (whole = decode(p, tk, { k, weights: cat.weights, ns: wl.t ? `h:${wl.id}:` : "s:" }));
+    const nx = wl.at ? Math.ceil(W0 / TILE) : 1, ny = wl.at ? Math.ceil(H0 / TILE) : 1, tiled = nx * ny > 1, out = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const cx = tiled ? i * TILE : 0, cy = tiled ? j * TILE : 0, cw = tiled ? Math.min(TILE + 2, W0 - cx) : W0, ch = tiled ? Math.min(TILE + 2, H0 - cy) : H0;
+      const sprite = { ox: 0, oy: 0, bmp: null, m: { w: cw, h: ch }, crop: tiled, _b: null, get b() { if (this._b) return this._b; const b = full(); return (this._b = tiled ? { ...b, vx: b.vx + cx, vy: b.vy + cy, w: cw, h: ch } : b); } };
+      out.push({ key: `wall:${wl.id}:${n}${tiled ? `:${i},${j}` : ""}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite, sx: vx + cx - frame[0], sy: vy + cy - frame[1] });
+    }
+    return out;
   });
   walls = wallsOf();
   const attach = (list) => { for (const it of list) if (!it.sprite && !it.page) it.sprite = picOf(it.id, it.r); };
