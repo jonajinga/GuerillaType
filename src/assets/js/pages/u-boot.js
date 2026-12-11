@@ -880,6 +880,59 @@ async function paintDuelRecord(handle) {
   } catch { /* no record to show */ }
 }
 
+/* Duel, beside Friends (release 420, D8): for a friend only. One press
+   makes a plain duel, 25 fresh words, as choosing this friend in the
+   results card's Duel sheet does, and goes to its text. Handicap and
+   Best of three stay on Friends. An answer that says no is written in the
+   page's status line. */
+function wireDuel(btn, handle, note) {
+  btn.addEventListener("click", async () => {
+    if (btn.dataset.busy) return;
+    btn.dataset.busy = "1";
+    const m = await import("../net/inbox-api.js");
+    try {
+      const d = await m.startDuel(handle);
+      location.assign(`/practice/?duel=${encodeURIComponent(d.id)}`);
+      return;
+    } catch (e) {
+      note.textContent = e && e.code === "open" ? `You already have a duel open with ${handle}.`
+        : e && e.code === "off" ? `${handle} has duels turned off.`
+        : m.inboxErrorText(e);
+      note.hidden = false;
+    }
+    delete btn.dataset.busy;
+  });
+}
+
+/* An open duel of theirs you may take (release 420, D8): one row, "Open
+   duel", with the speed to beat and its length, and the whole row a link
+   to it. The service answers with what the list on Duels already shows
+   (GET /duels/open/by/:handle), so it is made here, after the page, and
+   only for someone signed in. */
+async function paintOpenDuel(handle) {
+  try {
+    const [m, units] = await Promise.all([import("../net/inbox-api.js"), import("../util/speed-unit.js")]);
+    const r = await m.listOpenDuelsBy(handle);
+    const d = r && Array.isArray(r.duels) ? r.duels[0] : null;
+    if (!d || typeof d.code !== "string" || document.getElementById("u-open-duel")) return;
+    const anchor = $("u-duels") || document.querySelector(".u-figs");
+    if (!anchor) return;
+    const box = document.createElement("div");
+    box.className = "glist u-figs";
+    box.id = "u-open-duel";
+    const rows = document.createElement("div");
+    rows.className = "glist__rows";
+    const row = document.createElement("a");
+    row.className = "glist__row";
+    row.href = `/d/${encodeURIComponent(d.code)}`;
+    row.innerHTML = '<span class="glist__label">Open duel</span><span class="glist__value"></span>';
+    row.lastChild.textContent = `${units.speedText(Number(d.wpm) || 0, units.speedUnit())} \u00b7 ${Number(d.words) || 25} words`;
+    rows.append(row);
+    box.append(rows);
+    anchor.after(box);
+  } catch { /* nothing to show */ }
+}
+
 /* Share, Add friend, and Block.
 
    Share is for anybody: the page is public, and what is shared is its
@@ -905,8 +958,15 @@ function paintPeople(handle, pic) {
   }
   if (!me || me === handle) return;
   paintDuelRecord(handle);
+  paintOpenDuel(handle);
   const note = $("u-follow-note");
-  mountAddFriend($("u-follow"), handle, note);
+  const duel = $("u-duel");
+  wireDuel(duel, handle, note);
+  const follow = $("u-follow");
+  /* Duel shows while the button beside it says Friends. */
+  const showDuel = () => { duel.hidden = follow.dataset.friendState !== "friends" || follow.hidden; };
+  new MutationObserver(showDuel).observe(follow, { attributes: true, attributeFilter: ["data-friend-state", "hidden"] });
+  mountAddFriend(follow, handle, note);
   const more = $("u-more");
   more.querySelector("[data-person-handle]").textContent = handle;
   fillDisc(more.querySelector("[data-person-disc]"), handle, pic);
@@ -926,6 +986,7 @@ function paintPeople(handle, pic) {
       const api = await import("../net/social-api.js");
       await api.blockHandle(handle);
       $("u-follow").hidden = true;
+      duel.hidden = true;
       note.textContent = `${handle} is blocked. Unblock them under You → Friends → People.`;
     } catch (e) {
       note.textContent = e && e.offline ? "The account service could not be reached. Check your connection and try again." : "That could not be changed. Please try again.";

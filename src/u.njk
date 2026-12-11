@@ -102,6 +102,9 @@
             this is not your own page and where you two stand. -#}
         <a class="btn btn--primary u-head__follow" id="u-follow-signin" href="/you/account/" data-signed-out-only>Sign in to add friends</a>
         <button type="button" class="btn btn--primary u-head__follow" id="u-follow" data-follow hidden>Add friend</button>
+        {#- Duel (release 420, D8): beside Friends, shown by u-boot.js only
+            when you two are friends. One press makes a plain duel. -#}
+        <button type="button" class="btn btn--primary u-head__duel" id="u-duel" hidden>Duel</button>
         <button type="button" class="btn btn--icon" id="u-share-btn" aria-label="Share this profile" data-share data-share-kind="profile" data-share-surface="public-profile">{% inlineSvg "share-2" %}</button>
         <button type="button" class="btn btn--icon" id="u-more-btn" aria-label="More" aria-haspopup="dialog" data-opens="u-more" hidden>{% inlineSvg "ellipsis" %}</button>
       </div>

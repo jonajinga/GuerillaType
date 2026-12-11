@@ -294,6 +294,9 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "POST" && pathname === "/duels/open") return openDuels.make(request, env, ctx);
   // The list of open duels (release 203), and List my open duels.
   if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
+  // One person's listed open duels, for their public page (release 420, D8): above /duels/open/:code.
+  const openBy = match(pathname, "/duels/open/by/:handle");
+  if (openBy && m === "GET") return openDuels.listBy(request, env, ctx, openBy.handle!);
   if (m === "GET" && pathname === "/duels/listing") return openDuels.getListing(request, env, ctx);
   if (m === "PUT" && pathname === "/duels/listing") return openDuels.setListing(request, env, ctx);
   // The duel record, what waits for you, and Keep my duel record (release 417, D6): above /duels/:id.
