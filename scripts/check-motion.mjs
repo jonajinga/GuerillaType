@@ -86,7 +86,7 @@ const frames = (p, n = 2) => p.evaluate((n) => new Promise((done) => { const f =
 
 /* ---- the words of a test, and typing them ---- */
 async function openTest(p, count) {
-  await p.goto(`${BASE}/practice/?mode=words&count=${count}`, { waitUntil: "load" });
+  await p.goto(`${BASE}/practice/?mode=words&words=${count}`, { waitUntil: "load" });
   await p.waitForSelector(".tt-char", { timeout: 15000 });
   await p.waitForTimeout(300);
   const text = await p.evaluate(() => {
@@ -113,6 +113,8 @@ const ALLOWED = [
   { what: "readouts and progress (#tt-live, .tt-progress)", test: (r) => /(tt-live|tt-progress|tt-readout|tt-stat)/.test(r.chain) && (r.type === "transition" ? FADE_PROPS.test(r.name) : true) },
   /* The header, mode row, caption, test bar and bottom bar fading while a run starts and ends. */
   { what: "header, mode row, caption, test bar and bottom bar fading", test: (r) => r.type === "transition" && /(site-header|tt-mode-row|tt-caption|test-bar|tab-bar)/.test(r.chain) && FADE_PROPS.test(r.name) },
+  /* The test bar's pause and stop buttons (and the like) arriving when a run starts. */
+  { what: "test bar run buttons arriving (tt-run-in)", test: (r) => r.type === "animation" && r.name === "tt-run-in" && /test-bar/.test(r.chain) },
   /* The on-screen keyboard and the hand guide, if shown. */
   { what: "on-screen keyboard and hand guide", test: (r) => /(live-kb|tt-live-keyboard|hand-guide|tt-hands|tt-hand)/.test(r.chain) },
 ];
@@ -176,7 +178,7 @@ async function partB(browser) {
       }
       chk(out.on && run.length > 20, `${label}: the run started (body has data-running) and ${run.length} characters were typed`, out.on ? "" : "data-running never appeared");
       chk(bad.length === 0, `${label}: ${distinct.size} distinct transitions and animations started during the run, ${bad.length} not on the allowed list`,
-        bad.map((r) => `${r.type} ${r.name} on ${r.sel}${r.pseudo} (in ${r.anc || "no id"}; ${r.n}x; chain ${r.chain})`).join(" || "));
+        bad.map((r) => `${r.type} ${r.name} on ${r.sel}${r.pseudo} (in ${r.anc || "no id"}; ${r.n}x)`).join(" || "));
       chk(!out.hasVT || out.vt === 0, `${label}: no view transition is active during the run${out.hasVT ? "" : " (this browser has no activeViewTransition)"}`, out.vt);
     }));
   }
@@ -245,7 +247,7 @@ async function panelsD(p, sz, label) {
   await attempt(`${label}: a test`, async () => {
     const text = await openTest(p, 10);
     if (!text) { chk(false, `${label}: the test's words could not be read`); return; }
-    for (const ch of text) { await p.keyboard.type(ch); await p.waitForTimeout(25); }
+    for (const ch of text) { await p.keyboard.type(ch); await p.waitForTimeout(60); }
     await p.waitForSelector("#tt-results", { state: "visible", timeout: 10000 });
     await check("a whole test typed, results shown");
   });
@@ -282,16 +284,23 @@ async function partD(browser) {
 /* The page's own measure: from the key's event, two frames, then what has focus. */
 const armFocus = (p, key, inside, closedCss) => p.evaluate(({ key, inside, closedCss }) => {
   window.__focusAfter = null;
+  /* "/" is taken by the page before any later listener sees it, so the opening is measured from the dialog's open attribute. */
   const once = (e) => {
-    if (e.key !== key) return;
+    if (e && e.key !== key) return;
     document.removeEventListener("keydown", once, true);
+    if (mo) mo.disconnect();
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const d = document.querySelector(inside);
       const ae = document.activeElement;
       window.__focusAfter = { inside: !!(d && ae && d.contains(ae)), ae: ae ? ae.tagName.toLowerCase() + (ae.id ? "#" + ae.id : "") : "none", open: !!d && d.hasAttribute("open"), closing: !!d && (d.hasAttribute("data-closing") || d.classList.contains("is-closing") || d.classList.contains("closing")) };
     }));
   };
-  document.addEventListener("keydown", once, true);
+  let mo = null;
+  if (key === "/") {
+    /* the panel may be built on first use, so the whole page is watched */
+    mo = new MutationObserver(() => { const d0 = document.querySelector(inside); if (d0 && d0.hasAttribute("open")) once(null); });
+    mo.observe(document, { subtree: true, childList: true, attributes: true, attributeFilter: ["open"] });
+  } else document.addEventListener("keydown", once, true);
 }, { key, inside, closedCss });
 
 async function partE(browser) {
