@@ -786,7 +786,10 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .section-panel--cols .section-panel__inner:has(> .mc){height:auto}
 .mc--panel{grid-template-columns:26rem minmax(0,1fr);grid-template-rows:auto 1fr;gap:.25rem 2.5rem;align-items:start}
 .mc--panel .mc-choice__label{width:4.25rem}
-@media (min-width:1100px){.mc--panel .mc-choice__chips{flex-wrap:nowrap}}
+/* Every section's panel is one height (the owner, November 28, 2026), so
+   the header does not jump from one section to the next: the height of
+   the tallest, Practice's, whose choices stay on one line from 900 px. */
+@media (min-width:900px){.mc--panel{min-height:314px}.mc--panel .mc-choice__chips{flex-wrap:nowrap}}
 .mc--panel .mc-first{grid-column:1;grid-row:1}
 .mc--panel .mc-all{grid-column:1;grid-row:2}
 .mc--panel .mc-groups{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(3,minmax(0,13rem));gap:.75rem 1.5rem;align-items:start}
@@ -795,7 +798,8 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc--panel:not(:has(.mc-first)) .mc-groups{grid-column:1;grid-row:1}
 .mc--panel:not(:has(.mc-first)) .mc-all{grid-row:2}
 @media (max-width:1099.98px){
-  .mc--panel{grid-template-columns:21rem minmax(0,1fr);gap:.25rem 1.5rem}
+  .mc--panel{grid-template-columns:24rem minmax(0,1fr);gap:.25rem 1.5rem}
+  .mc--panel .mc-chip{padding:0 .65rem}
   .mc--panel .mc-groups{gap:.75rem 1rem}
 }
 @media (max-width:899.98px){
