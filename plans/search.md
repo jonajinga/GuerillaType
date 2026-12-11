@@ -173,3 +173,14 @@ Search on the account service, searching other people, and anything that sends w
 ## 10. As built
 
 Filled in as each release is ready: what was measured, and what differs from the proposal.
+
+### S1 (release 412, placeholder number), December 11, 2026
+
+- `/data/search-pages.json`: 1,214 entries without accounts, 20.8 KB with gzip in the accounts build. It holds 84 hand-written pages (the plan said 93), 501 lessons, 250 drills and 165 challenge ladders, each ladder opening at its row on the challenges page.
+- `/data/search-titles.json`: 6,929 rows of 12 kinds, 151 KB with gzip. Larger than the board's 128 KB, because letters, myths and tongue twisters are in it too. The gate holds it under 160 KB.
+- A match of letters in order alone does not count as a match when deciding whether to set a word right; without that, "setings" matched 137 rows loosely and was never set right.
+- The command line is asked each other word too, so "caret" lists the cursor settings.
+- In the dialog a text ranks at 0.95 of its score, so a place of the site comes before a book of the same score.
+- Known and left for S3: on the search page, Show all pressed before the texts arrive is undone when they arrive.
+- Gates, both builds: search 120 and 121 passed; command-line 89; modifiers 147; layouts 131 without accounts and 130 with, the one failure ("the navigation's entries carry the menus' sections" expects Play, which the build with accounts does not have) being in a check and data this release does not change.
+

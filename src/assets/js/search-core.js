@@ -206,7 +206,7 @@ export function fieldScore(n, h, loose, noMid = false) {
   let i = h.indexOf(n);
   if (i === 0) return 100;
   if (i > 0) {
-    if (noMid && loose && h.length <= LOOSE_MAX) {
+    if (noMid && loose) {
       while (i > 0 && /[a-z0-9]/.test(h[i - 1])) i = h.indexOf(n, i + 1);
       if (i < 0) return 0;
     }
