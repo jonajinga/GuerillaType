@@ -32,6 +32,7 @@ All of it:
 - Your place in a family, if you joined one: its key if you joined without an account, the family's name, your name in it and its goal, one for each profile, kept with the profile.{% endif %}
 - The Mastodon server you share to, if you gave one.
 - Your pins, and Recent: the last five things you started.
+- Search keeps the last three results you opened, in this browser only. Clear them from the search panel, or turn Recent searches off in Settings.
 {%- if site.accounts.enabled %}
 - Whether Share without my name is on.{% endif %}
 {%- if site.accounts.enabled %}

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 207 new posts, one feature each, oldest first.
+-- 209 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1279,3 +1279,15 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-412' AND title = 'The guide, corrected' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search opens with somewhere to go', 'Search no longer opens empty. It offers the text you stopped in, your next lesson, and today''s mission, then a quick start, the last results you opened, and a few places. Results come in groups: actions, settings, pages, lessons, the Library, games, and the dictionary. The best match is on top, so Enter takes you there. Search remembers the last three results you opened, in this browser only. Clear recent searches empties the list, and Recent searches in Settings turns it off. When nothing matches, Search offers Terrain and Contact. When nothing matches, Search also offers Ask the guide, with your words ready in its field. Nothing is sent until you send it. The words you typed stand out in each result, and each row has an icon for its kind. Home and End jump to the first and last result. Before you type, Left and Right move between the two columns on a wide screen.', 'live', '["help","accessibility","settings"]', NULL, NULL, 'release-413', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-413' AND title = 'Search opens with somewhere to go');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-413' AND title = 'Search opens with somewhere to go' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'The search page matches the panel', 'The search page opens with the same choices as the search panel: what to continue, a quick start, your recent results, and a few places. They take the place of Quick links. The search page finds settings and actions too. Press one and it happens, as in the panel. Results on the search page have an icon for their kind, and the words you typed stand out. When nothing matches, the search page offers Terrain and Contact. When nothing matches, the search page also offers Ask the guide. Show all on the search page stays open when more results arrive.', 'live', '["help","accessibility"]', NULL, NULL, 'release-414', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-414' AND title = 'The search page matches the panel');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-414' AND title = 'The search page matches the panel' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

@@ -3,9 +3,13 @@
    (plans/navigation.md, section 12; the owner's request of 1 November
    for a quiet search, fast to type into).
 
-   The dialog is a field and nothing else until something is typed;
-   then a list of up to twelve results under it, each a title and one
-   line saying what it is, and "See all results" for the page. A
+   The dialog opens on its panel (release S2, plans/search.md): Continue,
+   Start, Recent, Places (and Settings with the command line's menus)
+   before anything is typed; then results in groups (Actions, Settings,
+   Pages, Guide, Lessons, Library, Games, Dictionary), three rows a group
+   and twelve in all, each an icon, a title and one line saying what it
+   is, and "See all results" for the page; with none, a sentence and the
+   group Try. A
    combobox over a listbox: focus stays in the field, Up and Down move
    the highlighted result (aria-activedescendant), Enter opens it,
    Shift+Enter opens the search page, Escape closes, and focus goes back
@@ -34,12 +38,21 @@
    pause of 300 ms (or the /search/ page's query), and a browser that
    asks to save data gets a row to ask for them instead.
 
+   The /search/ page (release S3) takes the same design: with nothing
+   typed it shows the panel's groups, made by the same functions
+   (emptyLayout and groupHtml), as ordinary links and buttons in
+   ordinary lists, not a listbox; typed, its groups by kind carry the
+   dialog's icons, marked titles and commands; with nothing found it
+   offers the dialog's Try rows.
+
    The dialog is also a command line (command-line.js; plans/parity.md,
    section 8): it finds every setting and a few actions too, and a
    setting's name or value offers to change it there. Those results
    are rows like the rest, saying what Enter will do; the module and
    its index arrive the first time the dialog opens. */
-import { pageEntry, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low } from "./search-core.js";
+import { pageEntry, makeIndex, readFiles, readTitles, textEntries, titleEntries, answer, weak, WEAK, KINDS, low, stem } from "./search-core.js";
+import { getActive } from "./profiles.js";
+import { icon } from "./util/icons.js";
 
 /* How many results the dialog lists; the search page lists them all. */
 const SHOWN = 12;
@@ -73,6 +86,7 @@ function loadPages() {
       pageList = pages.filter((p) => p && p.title && p.url);
       synonyms = d && Array.isArray(d.synonyms) ? d.synonyms.filter((s) => Array.isArray(s) && s[0] && s[1]) : [];
       pageIdx = null;
+      lessonTitles = null;
       pagesLoaded = true;
       redraw();
     })
@@ -260,7 +274,11 @@ const dictRow = (query) => { const w = low(query).trim(); return dictFound && di
 /* ---------------------------------------------------------------- *
  * The dialog                                                         *
  * ---------------------------------------------------------------- */
-let modal = null, input = null, panel = null, listbox = null, none = null, note = null, status = null, seeAll = null;
+let modal = null, input = null, panel = null, listbox = null, none = null, note = null, status = null, seeAll = null, foot = null;
+/* Whether the person has moved the highlight with the arrow keys since
+   the last key typed: Home and End then move the list, else the text
+   cursor (see onKey). */
+let chosen = false;
 /* What had focus when the dialog opened, so focus can go back to it. */
 let opener = null;
 let shown = [];
@@ -304,9 +322,9 @@ function build() {
     </div>
     <div class="site-search__panel" hidden>
       <p class="site-search__note" hidden></p>
-      <div class="site-search__results" id="site-search-results" role="listbox" aria-label="Results"></div>
       <p class="site-search__none" hidden></p>
-      <div class="site-search__foot"><a class="site-search__see-all" href="/search/">See all results</a></div>
+      <div class="site-search__results" id="site-search-results" role="listbox" aria-label="Results"></div>
+      <div class="site-search__foot" hidden><a class="site-search__see-all" href="/search/">See all results</a></div>
     </div>
     <p class="sr-only" role="status" aria-live="polite"></p>
   `;
@@ -318,10 +336,11 @@ function build() {
   note = el.querySelector(".site-search__note");
   status = el.querySelector("[role=status]");
   seeAll = el.querySelector(".site-search__see-all");
+  foot = el.querySelector(".site-search__foot");
   /* Drawn at each key: a growing query scores only the last one's
      matches (search), so this stays quick, and what is shown is always
      what was typed. */
-  input.addEventListener("input", render);
+  input.addEventListener("input", () => { chosen = false; render(); });
   input.addEventListener("keydown", onKey);
   /* Focus leaves the field in the same moment the dialog closes. Opened
      by a key with nothing focused, the browser has nothing to give focus
@@ -346,6 +365,7 @@ function build() {
     if (el.open) return;
     settleFocus();
     input.value = "";
+    active = -1; drawnQ = null; chosen = false;
     render();
     document.documentElement.style.removeProperty("--search-vh");
   });
@@ -357,8 +377,10 @@ function build() {
   listbox.addEventListener("click", (e) => {
     const row = e.target.closest(".site-search__row");
     if (row && row.hasAttribute("data-cmd")) { pick(shown[Number(row.dataset.idx)]); return; }
+    if (!row) return;
+    noteOpened(shown[Number(row.dataset.idx)]);
     // A new tab or window is the browser's business; leave it alone.
-    if (!row || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     if (goTo(row.getAttribute("href"))) e.preventDefault();
   });
   modal = el;
@@ -368,13 +390,278 @@ function build() {
 /* The line under a result's title: a page's section; for a text, its
    kind and then what else is known ("Quote · Robert Frost"). */
 const meta = (r) => (r.kind === "Page" || r.kind === "Command" ? r.sub : [r.kind, r.sub].filter(Boolean).join(" · "));
-const rowHtml = (r, i) => {
-  const inner = `<span class="site-search__title">${esc(r.title)}</span>${meta(r) ? `<span class="site-search__sub">${esc(meta(r))}</span>` : ""}`;
-  const attrs = `id="site-search-opt-${i}" role="option" aria-selected="${i === active}" tabindex="-1" data-idx="${i}"`;
-  return r.kind === "Command"
-    ? `<div class="site-search__row site-search__row--cmd" ${attrs} data-cmd="${esc(r.id)}">${inner}</div>`
-    : `<a class="site-search__row" ${attrs} href="${esc(r.url)}">${inner}</a>`;
+
+/* The matched words of a title are set heavier (<b>, weight only): a
+   word that starts with a word of the query, or equals it after stem;
+   only the letters typed when it starts with them. */
+function marked(title, q) {
+  const toks = low(q).split(/\s+/).filter(Boolean);
+  if (!toks.length) return esc(title);
+  return String(title).split(/(\s+)/).map((w) => {
+    const f = low(w);
+    const t = f && toks.find((x) => f.startsWith(x) || stem(f) === stem(x));
+    if (!t) return esc(w);
+    const k = f.startsWith(t) ? Math.min(w.length, t.length + (w.length - f.length)) : w.length;
+    return `<b>${esc(w.slice(0, k))}</b>${esc(w.slice(k))}`;
+  }).join("");
+}
+
+/* A row: its Lucide icon, then its title and, when it has one, a line
+   under it (an empty line keeps its room, so a title that arrives
+   later fills it without moving anything). Rows with an address are
+   links; the rest are commands (r.cmd). */
+const rowHtml = (r, i, q, pg) => {
+  const text = `<span class="site-search__text"><span class="site-search__title">${q ? marked(r.title, q) : esc(r.title)}</span>${r.line != null ? `<span class="site-search__sub">${esc(r.line)}</span>` : ""}</span>`;
+  const cls = `site-search__row${r.line != null ? " site-search__row--two" : ""}`;
+  const inner = `${icon(r.icon || "compass")}${text}`;
+  /* On the search page a row is an ordinary link, or a button when it has
+     no address: no role, no highlight; Tab reaches it. */
+  if (pg) {
+    const at = `data-idx="${i}" data-key="${esc(r.key || r.id || "")}"`;
+    return r.cmd
+      ? `<button type="button" class="${cls} site-search__row--cmd" ${at}>${inner}</button>`
+      : `<a class="${cls}" ${at} href="${esc(r.url)}"${r.record ? ` data-rec data-line="${esc(r.line || "")}"` : ""}>${inner}</a>`;
+  }
+  const attrs = `id="site-search-opt-${i}" role="option" aria-selected="false" tabindex="-1" data-idx="${i}" data-col="${r.col || 0}"`;
+  return r.cmd
+    ? `<div class="${cls} site-search__row--cmd" ${attrs} data-cmd="${esc(r.id || "")}">${inner}</div>`
+    : `<a class="${cls}" ${attrs} href="${esc(r.url)}">${inner}</a>`;
 };
+/* A group: its title and rows. In the dialog a role=group of options
+   (the rows join `shown`); on the page (`pg`, whose `list` the rows join)
+   a section with a heading and a list. */
+const groupHtml = (id, title, rows, q, col, pg) => {
+  const list = pg ? pg.list : shown;
+  const html = rows.map((r) => { r.col = col; const i = list.length; list.push(r); const h = rowHtml(r, i, q, pg); return pg ? `<li>${h}</li>` : h; }).join("");
+  if (pg) return `<section class="search-panel__group" aria-labelledby="search-panel-g-${id}"><h2 class="search-panel__title" id="search-panel-g-${id}">${esc(title)}</h2><ul class="search-panel__list">${html}</ul></section>`;
+  return `<div class="site-search__group" role="group" aria-labelledby="site-search-g-${id}"><div class="site-search__group-title" id="site-search-g-${id}">${esc(title)}</div>${html}</div>`;
+};
+
+/* ---------------------------------------------------------------- *
+ * The panel before typing, and its parts                             *
+ * ---------------------------------------------------------------- */
+const profile = () => { try { return getActive() || null; } catch { return null; } };
+const recentOn = () => { const p = profile(); return !(p && p.preferences && p.preferences.recentSearches === false); };
+const RECENT_KEY = "gt:search-recent";
+/* The last three results opened from search, kept in this browser alone,
+   never in the profile and never sent anywhere. */
+function readRecent() {
+  try {
+    const a = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return (Array.isArray(a) ? a : []).filter((x) => x && typeof x.title === "string" && typeof x.url === "string" && /^\/(?!\/)/.test(x.url)).slice(0, 3)
+      .map((x) => ({ title: x.title.slice(0, 600), sub: typeof x.sub === "string" ? x.sub.slice(0, 600) : "", url: x.url }));
+  } catch { return []; }
+}
+function addRecent(r) {
+  try {
+    const list = readRecent().filter((x) => x.url !== r.url);
+    list.unshift({ title: r.title, sub: r.sub || "", url: r.url });
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list.slice(0, 3)));
+  } catch {}
+}
+const clearRecent = () => { try { localStorage.removeItem(RECENT_KEY); } catch {} };
+/* A result opened: kept for Recent when it has an address of its own. */
+function noteOpened(r) {
+  if (!r || !r.record || !r.url || !recentOn()) return;
+  addRecent({ title: r.title, sub: r.line || "", url: r.url });
+}
+
+/* What the empty panel reads besides the profile: the course's order
+   and the missions' engine, fetched when the dialog opens. */
+let courseOrder = null, orderAsking = null, missionMod = null, missionAsking = null;
+function loadPanelData() {
+  if (!orderAsking) {
+    orderAsking = fetch("/data/course-order.json").then((r) => (r.ok ? r.json() : [])).then((o) => { courseOrder = Array.isArray(o) ? o : []; refresh(); }).catch(() => { orderAsking = null; });
+  }
+  if (!missionAsking) {
+    missionAsking = import("./engine/missions.js").then((m) => { missionMod = m; refresh(); }).catch(() => { missionAsking = null; });
+  }
+}
+let lessonTitles = null;
+function lessonTitle(id) {
+  if (!lessonTitles) {
+    lessonTitles = new Map();
+    for (const p of pageList) {
+      const m = /^\/practice\/\?lesson=(\d+)$/.exec(p.url);
+      if (m && (/^(Lesson|Drill|Challenge)$/.test(p.sub || "") || !lessonTitles.has(m[1]))) lessonTitles.set(m[1], p.title);
+    }
+  }
+  return lessonTitles.get(String(id)) || "";
+}
+const passedLessons = () => {
+  const p = profile();
+  return new Set(Object.keys((p && p.lessonBests) || {}).filter((k) => /^\d+$/.test(k)).map(Number));
+};
+/* The texts this profile stopped in that search can name by address,
+   newest first: a book, a poem, a fable. */
+function spotCandidates() {
+  const p = profile();
+  const res = p && p.resume && typeof p.resume === "object" ? p.resume : {};
+  const found = [];
+  for (const [k, r] of Object.entries(res)) {
+    if (!r || !(Number(r.offset) > 0) || typeof r.at !== "string") continue;
+    let m, url = null;
+    if ((m = /^b:([^:]+):/.exec(k)) && m[1] !== "custom") url = `/library/${encodeURIComponent(m[1])}/`;
+    else if ((m = /^poem:(.+)$/.exec(k))) url = `/poetry/${encodeURIComponent(m[1])}/`;
+    else if ((m = /^parable:(.+)$/.exec(k))) url = `/parables/${encodeURIComponent(m[1])}/`;
+    if (url) found.push({ url, at: r.at });
+  }
+  found.sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
+  const urls = [];
+  for (const f of found) if (!urls.includes(f.url)) urls.push(f.url);
+  return urls.slice(0, 5);
+}
+/* The index's answer for those addresses: { key, gen, entries } or null. */
+let spotAnswer = null, spotAsked = "";
+function spotRow() {
+  const urls = spotCandidates();
+  if (!urls.length) return null;
+  const key = urls.join("|");
+  loadTitles();
+  const got = spotAnswer && spotAnswer.key === key ? spotAnswer : null;
+  if (titlesReady && !(got && got.gen === gen) && spotAsked !== `${key}\0${gen}`) {
+    spotAsked = `${key}\0${gen}`;
+    const g = gen;
+    ask({ urls }).then((a) => {
+      if (!a || !(modal || pageOut)) return;
+      spotAnswer = { key, gen: g, entries: a.entries || [] };
+      refresh();
+    });
+  }
+  if (!got) return { key: "spot", title: "Continue reading", line: "", url: urls[0], icon: "book-open" };
+  for (const u of urls) {
+    const e = got.entries.find((x) => x.url === u);
+    if (e) return { key: "spot", title: e.title, line: `Continue${e.sub ? ` · ${String(e.sub).split(" · ")[0]}` : ""}`, url: u, icon: "book-open" };
+  }
+  return null;
+}
+function lessonRows() {
+  const passed = passedLessons();
+  const order = courseOrder;
+  if (passed.size) {
+    const next = order ? order.find((id) => !passed.has(Number(id))) : undefined;
+    if (order && next == null) return { next: null, first: null };
+    return { next: { key: "next-lesson", title: "Next lesson", line: next != null ? lessonTitle(next) : "", url: next != null ? `/practice/?lesson=${next}` : "/lessons/", icon: "graduation-cap" }, first: null };
+  }
+  const first = order && order.length ? order[0] : null;
+  return { next: null, first: { key: "first-lesson", title: "First lesson", line: first != null ? lessonTitle(first) : "", url: first != null ? `/practice/?lesson=${first}` : "/lessons/", icon: "graduation-cap" } };
+}
+function missionRow(hasHistory) {
+  if (!missionMod) return null;
+  let d;
+  try {
+    const accounts = !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in");
+    const m = missionMod.missionsNow(profile(), new Date(), { accounts });
+    /* A new visitor, who has typed nothing here, is not asked to continue
+       anything: the row waits for a first run, a lesson or a spot. */
+    if (!hasHistory && !(m.idx && m.idx.days && m.idx.days.size)) return null;
+    d = m.daily;
+  } catch { return null; }
+  if (!d || d.done || !d.tasks || !d.tasks.length) return null;
+  const t = d.tasks.find((x) => !x.met);
+  return { key: "mission", title: "Today's mission", line: missionMod.missionText(d.tasks, d.all !== false), url: (t && t.href) || "/you/missions/", icon: "target" };
+}
+/* The person's own test, as the typing page keeps it (tt:first-test):
+   "60 seconds" or "25 words"; nothing for any other kind of test. */
+function ownTest() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem("tt:first-test") || "{}") || {}; } catch {}
+  const m = s.m || "time";
+  const n = (v, d) => { const x = parseInt(v, 10); return x > 0 ? x : d; };
+  if (m === "time" || m === "tape") { const d = n(s.d, 30); return `${d} ${d === 1 ? "second" : "seconds"}`; }
+  if (m === "words") { const w = n(s.w, 25); return `${w} ${w === 1 ? "word" : "words"}`; }
+  return null;
+}
+const PLACES = [
+  { key: "p-today", title: "Today", url: "/today/", icon: "sparkles" },
+  { key: "p-stats", title: "Stats", url: "/stats/", icon: "chart-column" },
+  { key: "p-settings", title: "Settings", url: "/settings/", icon: "settings" },
+  { key: "p-guide", title: "Guide", url: "/guide/", icon: "compass" },
+];
+/* The groups, left column then right. */
+function emptyLayout() {
+  loadPanelData();
+  const spot = spotRow();
+  const lessons = lessonRows();
+  const cont = [spot, lessons.next, missionRow(!!spot || !!lessons.next || passedLessons().size > 0)].filter(Boolean);
+  const own = ownTest();
+  const startRow = { key: "start", title: "Start typing", url: "/", icon: "play" };
+  if (own) startRow.line = own;
+  const start = [startRow, lessons.first, { key: "quote", title: "Today's quote", url: "/practice/?mode=quote&quote=daily", icon: "quote" }].filter(Boolean);
+  const left = [], right = [];
+  if (cont.length) left.push(["continue", "Continue", cont]);
+  left.push(["start", "Start", start]);
+  const rec = recentOn() ? readRecent() : [];
+  if (rec.length) {
+    const rows = rec.map((x) => { const r = { key: "recent:" + x.url, title: x.title, url: x.url, icon: "clock", record: true }; if (x.sub) r.line = x.sub; return r; });
+    rows.push({ key: "clear", cmd: true, id: "clear-recent", clear: true, title: "Clear recent searches", icon: "trash-2" });
+    right.push(["recent", "Recent", rows]);
+  }
+  right.push(["places", "Places", PLACES.map((r) => ({ ...r }))]);
+  if (commands && commands.menusOn && commands.menusOn()) {
+    const rows = commands.menuCommands().map((c) => ({ ...c, key: "cmd:" + c.id, cmd: true, line: c.sub, icon: /^menu:/.test(c.id) ? "sliders-horizontal" : "play" }));
+    if (rows.length) right.push(["settings", "Settings", rows]);
+  }
+  return { left, right };
+}
+
+/* ---------------------------------------------------------------- *
+ * Results by group while typing                                      *
+ * ---------------------------------------------------------------- */
+/* In this order when their best results tie. */
+const GROUPS = [["actions", "Actions"], ["settings", "Settings"], ["pages", "Pages"], ["guide", "Guide"], ["lessons", "Lessons"], ["library", "Library"], ["games", "Games"], ["dictionary", "Dictionary"]];
+const PER_GROUP = 3;
+/* A command that opens Settings at a setting, or lists a setting's
+   choices, is a Settings result; one that acts or changes something at
+   once is an Action. */
+const isSettingCmd = (r) => /^(open|list|menu):/.test(r.id || "");
+function groupOf(r) {
+  if (r.kind === "Command") return isSettingCmd(r) ? "settings" : "actions";
+  if (r.kind === "Page") return r.game ? "games" : r.sub === "Guide" ? "guide" : /^(Lesson|Drill|Challenge)$/.test(r.sub || "") ? "lessons" : "pages";
+  if (r.kind === "Dictionary") return "dictionary";
+  return "library";
+}
+const PAGE_ICONS = { Practice: "keyboard", Learn: "graduation-cap", Library: "library", Play: "gamepad-2", Compete: "gamepad-2" };
+function iconOf(r) {
+  if (r.kind === "Command") {
+    if (isSettingCmd(r)) return "sliders-horizontal";
+    return /^(theme:|do:light-dark)/.test(r.id || "") ? "sun-moon" : "play";
+  }
+  if (r.kind === "Page") {
+    if (r.game) return "gamepad-2";
+    if (r.url === "/stats/") return "chart-column";
+    if (r.url === "/today/") return "sparkles";
+    if (/^\/settings\//.test(r.url)) return "settings";
+    if (r.sub === "Drill" || r.sub === "Challenge") return "target";
+    if (r.sub === "Lesson") return "graduation-cap";
+    return PAGE_ICONS[r.sub] || "compass";
+  }
+  if (r.kind === "Dictionary") return "book-open-text";
+  return r.kind === "Quote" || r.kind === "Idiom" ? "quote" : "book-open";
+}
+function groupTyped(all, listing) {
+  const by = new Map();
+  for (const r of all) { const g = groupOf(r); if (!by.has(g)) by.set(g, []); by.get(g).push(r); }
+  const gs = GROUPS.map(([id, title], i) => ({ id, title, i, rows: by.get(id) || [] })).filter((g) => g.rows.length);
+  gs.sort((a, b) => (b.rows[0].score - a.rows[0].score) || (a.i - b.i));
+  let left = SHOWN;
+  for (const g of gs) {
+    const whole = listing && (g.id === "actions" || g.id === "settings");
+    g.rows = g.rows.slice(0, whole ? g.rows.length : Math.max(0, Math.min(PER_GROUP, left)));
+    if (!whole) left -= g.rows.length;
+  }
+  return gs.filter((g) => g.rows.length);
+}
+/* What is offered when nothing matches: the site map, the guide (in the
+   build with accounts, where its button is), and the contact page. One
+   function for the dialog and the page. */
+function tryOffers(q) {
+  const offers = [{ key: "try-terrain", title: "Terrain", line: "Every page", url: "/sitemap/", icon: "map-pin" }];
+  if (helpAsked()) offers.push({ key: "try-guide", cmd: true, id: "ask-guide", ask: true, title: "Ask the guide", line: `About “${q}”`, icon: "message-square" });
+  offers.push({ key: "try-contact", title: "Contact", line: "Say what is missing", url: "/contact/", icon: "message-square-quote" });
+  return offers;
+}
+const helpAsked = () => !!document.getElementById("help-fab-button") && document.documentElement.getAttribute("data-help") !== "off";
 
 /* The texts wait for three letters and a pause of 300 ms (or the row,
    when the browser asks to save data). */
@@ -398,32 +685,35 @@ function render() {
   const q = input.value.trim();
   seeAll.href = q ? `/search/?q=${encodeURIComponent(q)}` : "/search/";
   if (!q) cmdsFound = null;
-  /* Submenus (Settings > Search, Command line list): an empty field
-     lists the sections of Settings, and the actions. */
-  if (!q && commands && commands.menusOn && commands.menusOn()) {
-    shown = commands.menuCommands().map((c) => ({ ...c, kind: "Command" }));
-    active = shown.length ? 0 : -1;
-    panel.hidden = !shown.length;
-    note.hidden = true;
-    listbox.innerHTML = shown.map(rowHtml).join("");
-    none.hidden = true;
+  /* The row the person moved to stays the highlighted one when the list
+     is drawn again (a group arriving late, a title filling in). */
+  const key = (r) => (r.cmd ? "c:" + (r.id || r.key) : r.key || `${r.kind}|${r.url}`);
+  const wasRow = active >= 0 && shown[active] ? shown[active] : null;
+  const finish = (kept, firstDefault) => {
+    active = kept >= 0 ? kept : (firstDefault && shown.length ? 0 : -1);
+    drawnQ = q;
+    panel.hidden = false;
+    const rows = listbox.querySelectorAll(".site-search__row");
+    if (rows[active]) { rows[active].setAttribute("aria-selected", "true"); }
     input.setAttribute("aria-expanded", shown.length ? "true" : "false");
     if (active >= 0) input.setAttribute("aria-activedescendant", `site-search-opt-${active}`);
     else input.removeAttribute("aria-activedescendant");
-    toTop();
-    announce(shown.length ? `${shown.length} menus and actions` : "");
-    return;
-  }
+  };
   if (!q) {
     shown = [];
+    clearTimeout(textsTimer); textsTimerFor = "";
+    const { left, right } = emptyLayout();
+    const col = (gs, c) => gs.map(([id, title, rows]) => groupHtml(id, title, rows, "", c)).join("");
+    const keep = wasRow && drawnQ === "" ? key(wasRow) : null;
     active = -1;
-    panel.hidden = true;
+    const l = col(left, 0), r = col(right, 1);
+    listbox.innerHTML = `<div class="site-search__cols" role="presentation"><div role="presentation">${l}</div><div role="presentation">${r}</div></div>`;
     note.hidden = true;
-    listbox.innerHTML = "";
-    input.setAttribute("aria-expanded", "false");
-    input.removeAttribute("aria-activedescendant");
+    none.hidden = true;
+    foot.hidden = true;
+    finish(keep ? shown.findIndex((x) => key(x) === keep) : -1, false);
+    toTop();
     announce("");
-    wantTexts("", () => false);
     return;
   }
   const pq = pageQuery(q);
@@ -441,8 +731,8 @@ function render() {
   const pages = pagesIndex().query(eq, SHOWN);
   /* The commands, a few among the pages by the same scores (a command
      whose name or value is the query comes first), or all the choices
-     of a setting the query names. */
-  /* Found once a query: the texts joining the list draw it again. */
+     of a setting the query names. Found once a query: the texts joining
+     the list draw it again. */
   const cq = fixed || q;
   if (!cmdsFound || cmdsFound.q !== cq || cmdsFound.of !== commands || cmdsFound.syn !== synonyms) cmdsFound = findAll(cq);
   const found = cmdsFound.found;
@@ -466,53 +756,61 @@ function render() {
   /* The texts rank a little under the site's own places of the same
      score: "poems" finds Poetry before a book of poems. */
   const all = cmds.concat(pages.results, dict ? [dict] : [], texts ? texts.results.map((r) => ({ ...r, score: r.score * 0.95 })) : []).sort((a, b) => b.score - a.score);
-  /* The texts joining the list keep the highlight where Up or Down put
-     it, on the same result. */
-  const was = drawnQ === q && active > 0 ? shown[active] : null;
-  shown = all.slice(0, Math.max(SHOWN, found.listing ? cmds.length : 0));
   /* Nothing matched as typed (a hit of letters in order alone is not a
      match), and everything has answered: ask for the query set right,
      once. */
   const strong = cmds.some((c) => c.score >= 100) || !!dict || (pages.results[0] && pages.results[0].score >= WEAK) || (texts && texts.results[0] && texts.results[0].score >= WEAK);
   let fixPending = false;
   if (!strong && !fixed && fresh && stateOk(pq)) {
-    const key = `${pq}\0${gen}`;
-    if (!(fixOf && fixOf.k === key)) {
+    const fkey = `${pq}\0${gen}`;
+    if (!(fixOf && fixOf.k === fkey)) {
       fixPending = true;
-      if (fixAsked !== key) {
-        fixAsked = key;
+      if (fixAsked !== fkey) {
+        fixAsked = fkey;
         const g = gen;
         askFix(pq, { top: SHOWN }).then(({ cq: c, a }) => {
           if (!modal || !typed()) return;
           if (a) dialogTexts = { q: c, gen: g, results: a.results, total: a.total };
-          fixOf = { k: key, q: pq, gen: g, cq: c };
+          fixOf = { k: fkey, q: pq, gen: g, cq: c };
           render();
         });
       }
     }
   }
-  if (textsState === "held" && pq.length >= 3) shown.push(HELD_ROW);
-  const kept = was ? shown.findIndex((r) => (r.kind === "Command" ? r.id === was.id : r.url === was.url && r.kind === was.kind)) : -1;
-  active = kept > 0 ? kept : (shown.length ? 0 : -1);
-  drawnQ = q;
-  panel.hidden = false;
+  const shownQ = fixed || pq;
+  const groups = groupTyped(all, found.listing);
+  const keep = wasRow && drawnQ === q && active > 0 ? key(wasRow) : null;
+  shown = [];
+  let html = groups.map((g) => groupHtml(g.id, g.title, g.rows.map((r) => ({ ...r, line: meta(r) || null, cmd: r.kind === "Command", record: r.kind !== "Command", icon: iconOf(r) })), shownQ, 0)).join("");
+  if (textsState === "held" && pq.length >= 3) {
+    const r = { ...HELD_ROW, cmd: true, icon: "library" };
+    const i = shown.length;
+    shown.push(r);
+    html += rowHtml(r, i, "");
+  }
+  /* Nothing matches: waits until the pages, the titles and the texts
+     (or the held row) have answered; before, "Searching…". */
+  const settled = stateOk(pq) && fresh && !fixPending;
+  let none_ = false;
+  if (!shown.length) {
+    if (settled) {
+      none_ = true;
+      html = groupHtml("try", "Try", tryOffers(q), "", 0);
+    }
+  }
+  listbox.innerHTML = html;
   note.hidden = !fixed;
   note.textContent = fixed ? `Results for “${fixed}”` : "";
-  listbox.innerHTML = shown.map(rowHtml).join("");
-  /* "Nothing matches" waits until the pages, the titles and the texts
-     (or the held row) have answered; before, "Searching…". */
-  const said = stateOk(pq) ? (fresh && !fixPending ? `Nothing matches "${q}". Try another word.` : "") : "Searching…";
-  none.hidden = shown.length > 0;
-  none.textContent = shown.length ? "" : said;
-  input.setAttribute("aria-expanded", shown.length ? "true" : "false");
-  if (active >= 0) input.setAttribute("aria-activedescendant", `site-search-opt-${active}`);
-  else input.removeAttribute("aria-activedescendant");
-  if (kept > 0) listbox.children[kept].scrollIntoView({ block: "nearest" });
+  none.hidden = !none_;
+  none.textContent = none_ ? `Nothing matches “${q}”.` : "";
+  foot.hidden = !shown.length || none_;
+  finish(keep ? shown.findIndex((x) => key(x) === keep) : -1, !none_);
+  if (active > 0) listbox.querySelectorAll(".site-search__row")[active].scrollIntoView({ block: "nearest" });
   else toTop();
   /* Every result counts, the texts' too. */
   const count = cmds.length + pages.total + (dict ? 1 : 0) + (texts ? texts.total : 0);
   if (fixed) announce(`Results for “${fixed}”`);
-  else if (texts) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : (said ? "No results" : ""));
+  else if (texts) announce(count ? `${count} ${count === 1 ? "result" : "results"}` : (settled ? "No results" : "Searching…"));
 }
 /* The commands for a query: as typed, and each other word for the same
    thing asked as well (a little under), so "caret" lists the cursor's
@@ -544,7 +842,7 @@ let fixOf = null, fixAsked = null;
    after the key is handled, as a task of its own. */
 let listScrolled = false;
 const toTop = () => { if (listScrolled) { listbox.scrollTop = 0; listScrolled = false; } };
-redraws.add(() => { dialogAsked = null; fixOf = null; fixAsked = null; if (modal && modal.open) render(); });
+redraws.add(() => { dialogAsked = null; fixOf = null; fixAsked = null; spotAsked = ""; if (modal && modal.open) render(); });
 refreshes.add(() => { if (modal && modal.open) render(); });
 
 /* Said once typing pauses, not at every key. */
@@ -564,37 +862,85 @@ function setActive(i, scroll = true) {
   if (scroll) rows[i].scrollIntoView({ block: "nearest" });
 }
 
+/* Left and Right move between the two columns of the empty panel. */
+const twoColumns = () => window.matchMedia("(min-width: 768px)").matches && !!listbox.querySelector(".site-search__cols");
 function onKey(e) {
-  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+  const k = e.key;
+  const plain = !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey;
+  if (k === "ArrowDown" || k === "ArrowUp") {
     if (!shown.length) return;
     e.preventDefault();
-    const step = e.key === "ArrowDown" ? 1 : -1;
-    setActive((active + step + shown.length) % shown.length);
-  } else if (e.key === "Enter") {
+    chosen = true;
+    const n = shown.length, down = k === "ArrowDown";
+    setActive(active < 0 ? (down ? 0 : n - 1) : (active + (down ? 1 : -1) + n) % n);
+  } else if ((k === "Home" || k === "End") && plain && shown.length && (!input.value || chosen)) {
+    /* The list's first and last row, only when the field is empty or the
+       person has already chosen a row with the arrows: otherwise Home and
+       End move the text cursor, as in any field. */
+    e.preventDefault();
+    chosen = true;
+    setActive(k === "Home" ? 0 : shown.length - 1);
+  } else if ((k === "ArrowLeft" || k === "ArrowRight") && plain && !input.value && twoColumns()) {
+    e.preventDefault();
+    const want = k === "ArrowRight" ? "1" : "0";
+    const rows = [...listbox.querySelectorAll(".site-search__row")];
+    const there = rows.filter((r) => r.dataset.col === want);
+    const cur = rows[active];
+    if (!there.length || (cur && cur.dataset.col === want)) return;
+    chosen = true;
+    if (!cur) { setActive(Number(there[0].dataset.idx)); return; }
+    const mid = (r) => { const b = r.getBoundingClientRect(); return b.top + b.height / 2; };
+    const y = mid(cur);
+    let best = there[0];
+    for (const r of there) if (Math.abs(mid(r) - y) < Math.abs(mid(best) - y)) best = r;
+    setActive(Number(best.dataset.idx));
+  } else if (k === "Enter") {
     e.preventDefault();
     const q = input.value.trim();
     if (e.shiftKey && q) { window.location.href = `/search/?q=${encodeURIComponent(q)}`; return; }
     const r = shown[active];
-    if (r && r.kind === "Command") pick(r);
-    else if (r && !goTo(r.url)) window.location.href = r.url;
-  } else if (e.key === "Escape") {
+    if (!r) return;
+    if (r.cmd) pick(r);
+    else { noteOpened(r); if (!goTo(r.url)) window.location.href = r.url; }
+  } else if (k === "Escape") {
     e.preventDefault();
     modal && modal.close();
   }
 }
 
 /* A command picked. One that lists a setting's choices puts that
-   setting's name in the field; any other closes the dialog (focus goes
+   setting's name in the field; Clear recent searches empties the list
+   and draws the panel again; any other closes the dialog (focus goes
    back to what opened it) and then does what it said. */
-function pick(r) {
+function pick(r, onPage) {
   if (!r) return;
   if (r.held) { loadTexts(true); return; }
-  if (r.stay) {
-    input.value = r.stay;
-    render();
+  /* On the search page the field is the page's own, and no dialog is open
+     to close. */
+  const field = onPage ? pageInput : input;
+  const closeDialog = () => { if (!onPage && modal && modal.open) modal.close(); };
+  if (r.clear) {
+    clearRecent();
+    if (onPage) { refresh(); pageInput.focus(); return; }
+    active = -1; drawnQ = null; render(); input.focus();
     return;
   }
-  if (modal && modal.open) modal.close();
+  if (r.stay) {
+    field.value = r.stay;
+    if (onPage) { field.dispatchEvent(new Event("input", { bubbles: true })); field.focus(); } else render();
+    return;
+  }
+  if (r.ask) {
+    /* Ask the guide, with the words typed in its field and not sent. */
+    const q = field.value.trim();
+    closeDialog();
+    setTimeout(() => {
+      if (typeof window.gtAskTheGuide === "function") window.gtAskTheGuide(q);
+      else { const b = document.getElementById("help-fab-button"); if (b) b.click(); }
+    }, 0);
+    return;
+  }
+  closeDialog();
   try { if (r.act) r.act(); } catch (e) { console.warn("[command line]", e); }
 }
 
@@ -684,6 +1030,7 @@ function openSearch(opts) {
   input.focus();
   if (o.text) { input.value = o.text; }
   loadPages();
+  loadPanelData();
   if (!commands) loadCommandLine().then(() => { if (modal && modal.open) render(); });
   render();
 }
@@ -705,7 +1052,7 @@ window.gtSearchGoTo = goTo;
 /* The pages start loading the moment search looks wanted (the texts
    wait for typing), so the first word finds them at once. */
 for (const b of document.querySelectorAll("#section-button-you, [data-pm-search]")) {
-  for (const ev of ["pointerenter", "focus", "touchstart"]) b.addEventListener(ev, () => { loadPages(); }, { once: true, passive: true });
+  for (const ev of ["pointerenter", "focus", "touchstart"]) b.addEventListener(ev, () => { loadPages(); loadPanelData(); }, { once: true, passive: true });
 }
 
 /* ---------------------------------------------------------------- *
@@ -726,31 +1073,71 @@ if (pageInput && pageOut) {
   let drawn = { q: "", pages: [] };
   /* The query set right, when nothing matched as typed. */
   let pageFix = null, pageFixAsked = null;
+  /* The groups opened with Show all, for the query drawn: a redraw (the
+     texts arriving) keeps them open. `rest` holds what a kind of text
+     sent for its rest. */
+  let more = { q: "", kinds: new Set(), rest: new Map() };
+  let lastHtml = "";
+  /* The rows of the page that are buttons (commands, Clear, Ask the
+     guide), by data-idx; the groups of the panel and Try fill it too. */
+  let pageRows = [];
+  const pg = { get list() { return pageRows; } };
   const group = (kind, list, count) => {
-    const name = KINDS.find(([k]) => k === kind)[1];
+    const name = (KINDS.find(([k]) => k === kind) || [0, kind])[1];
+    let items = list.slice(0, PAGE_GROUP_SHOWN), button = count > PAGE_GROUP_SHOWN, busy = false;
+    if (more.kinds.has(kind) && button) {
+      if (kind === "Page") { items = list; button = false; }
+      else if (more.rest.has(kind)) { items = items.concat(more.rest.get(kind)); button = false; }
+      else busy = true;
+    }
     return `
-      <section class="search-group" aria-labelledby="search-group-${kind.toLowerCase()}" data-kind="${esc(kind)}" style="contain-intrinsic-size:auto ${Math.min(count, PAGE_GROUP_SHOWN) * 64 + 100}px">
+      <section class="search-group" aria-labelledby="search-group-${kind.toLowerCase()}" data-kind="${esc(kind)}" style="contain-intrinsic-size:auto ${Math.min(count, items.length) * 64 + 100}px">
         <h2 class="search-group__title" id="search-group-${kind.toLowerCase()}">${name} <span class="search-group__count">${count}</span></h2>
         <ul class="search-group__list">
-          ${list.slice(0, PAGE_GROUP_SHOWN).map(item).join("")}
-        </ul>${count > PAGE_GROUP_SHOWN ? `
-        <button type="button" class="btn search-group__more" data-search-more="${esc(kind)}">Show all ${count.toLocaleString("en-US")}</button>` : ""}
+          ${items.map((r) => item(r, kind)).join("")}
+        </ul>${button ? `
+        <button type="button" class="btn search-group__more" data-search-more="${esc(kind)}"${busy ? ' data-busy="1"' : ""}>Show all ${count.toLocaleString("en-US")}</button>` : ""}
       </section>`;
   };
-  const quick = document.getElementById("search-quick");
+  /* The commands the dialog finds, Actions then Settings. */
+  const cmdGroups = (cmds) => [["Actions", "actions"], ["Settings", "settings"]].map(([name, id]) => {
+    const rows = cmds.filter((c) => groupOf(c) === id);
+    return rows.length ? group(name, rows, rows.length) : "";
+  }).join("");
+  /* The panel's groups, made by the dialog's functions. */
+  let panelDrawn = "";
+  const panelHtml = () => {
+    const { left, right } = emptyLayout();
+    const col = (gs) => `<div class="search-panel__col">${gs.map(([id, title, rows]) => groupHtml(id, title, rows, "", 0, pg)).join("")}</div>`;
+    return `<div class="search-panel">${col(left)}${col(right)}</div>`;
+  };
+  /* Drawn only when it differs, so the arrival of the course, the
+     missions or a title does not undo a Tab; focus stays on its row. */
+  const setPanel = (html) => {
+    if (html === panelDrawn && pageOut.querySelector(".search-panel")) return;
+    const a = document.activeElement;
+    const key = a && pageOut.contains(a) && a.dataset ? a.dataset.key : "";
+    pageOut.innerHTML = html;
+    panelDrawn = html;
+    if (key) {
+      const e = [...pageOut.querySelectorAll("[data-key]")].find((x) => x.dataset.key === key);
+      if (e) e.focus({ preventScroll: true });
+    }
+  };
   const renderPage = () => {
     const q = pageInput.value.trim();
-    /* The quick links show while the field is empty (family G). */
-    if (quick) quick.hidden = !!q;
-    /* Nothing is listed until something is typed (the owner's answer of
-       14 November 2026, plans/quiet.md section 7, stream G): the page
-       opens on its field alone. The site map lists every page. */
+    pageRows = [];
+    /* Nothing typed: the panel's own groups (the owner's decision of
+       December 11, 2026, plans/search.md, section 8, item 11). */
     if (!q) {
       if (pageSummary) pageSummary.textContent = "";
-      pageOut.innerHTML = "";
       drawn = { q: "", pages: [] };
+      more = { q: "", kinds: new Set(), rest: new Map() };
+      setPanel(panelHtml());
       return;
     }
+    panelDrawn = "";
+    if (pageOut.querySelector(".search-panel")) pageOut.innerHTML = "";
     /* On this page the texts load at once for three letters, the titles
        for fewer. */
     loadPages();
@@ -758,7 +1145,11 @@ if (pageInput && pageOut) {
     wantDictionary(q, () => low(pageInput.value.trim()).trim());
     const fixed = pageFix && pageFix.q === q && pageFix.gen === gen ? pageFix.cq : null;
     const eq = fixed || q;
+    if (more.q !== eq) more = { q: eq, kinds: new Set(), rest: new Map() };
     const pages = pagesIndex().query(eq).results;
+    const cq = fixed || q;
+    if (!cmdsFound || cmdsFound.q !== cq || cmdsFound.of !== commands || cmdsFound.syn !== synonyms) cmdsFound = findAll(cq);
+    const cmds = cmdsFound.list;
     const dict = dictRow(q);
     const t = texts && texts.q === eq ? texts : null;
     const fresh = !!t && t.gen === gen;
@@ -771,20 +1162,15 @@ if (pageInput && pageOut) {
         renderPage();
       });
     }
+    drawn = { q: eq, pages };
     if (titlesReady && !t) {
-      /* The pages at once, in their own group, and the texts' groups
-         when the worker answers; until then the last ones stay, so
-         nothing below jumps on each key. The summary waits for the
-         answer too, since it counts everything. */
-      const old = pageOut.querySelector('.search-group[data-kind="Page"]');
-      const html = pages.length ? group("Page", pages, pages.length) : "";
-      if (old) old.outerHTML = html;
-      else if (html) {
-        const empty = pageOut.querySelector(".search-page__empty");
-        if (empty) empty.remove();
-        pageOut.insertAdjacentHTML("afterbegin", html);
-      }
-      drawn = { q, pages };
+      /* The commands and the pages at once, in their own groups, and the
+         texts' groups when the worker answers; until then the last ones
+         stay, so nothing below jumps on each key. The summary waits for
+         the answer too, since it counts everything. */
+      for (const old of pageOut.querySelectorAll(':scope > .search-group[data-kind="Page"], :scope > .search-group[data-kind="Actions"], :scope > .search-group[data-kind="Settings"], :scope > .search-nothing')) old.remove();
+      const html = cmdGroups(cmds) + (pages.length ? group("Page", pages, pages.length) : "");
+      if (html) pageOut.insertAdjacentHTML("afterbegin", html);
       return;
     }
     /* A group draws its first PAGE_GROUP_SHOWN results, and Show all
@@ -794,7 +1180,7 @@ if (pageInput && pageOut) {
     const groups = (pages.length ? [{ kind: "Page", results: pages, count: pages.length }] : [])
       .concat(t ? t.groups : [])
       .concat(dict ? [{ kind: "Dictionary", results: [dict], count: 1 }] : []);
-    const total = pages.length + (dict ? 1 : 0) + (t ? t.total : 0);
+    const total = cmds.length + pages.length + (dict ? 1 : 0) + (t ? t.total : 0);
     /* Nothing matched as typed, and everything has answered: ask for the
        query set right, once. */
     let fixPending = false;
@@ -819,37 +1205,70 @@ if (pageInput && pageOut) {
       const word = total === 1 ? "result" : "results";
       pageSummary.textContent = total ? (fixed ? `${total} ${word} for “${fixed}”` : `${total} ${word} for "${q}"`) : (stateOk(q) ? "" : "Searching…");
     }
-    drawn = { q: eq, pages };
     if (!total) {
       pageOut.innerHTML = settled
-        ? `<p class="search-page__empty">Nothing matches "${esc(q)}". Try another word, or look through the <a href="/sitemap/">site map</a>.</p>`
+        ? `<div class="search-nothing"><p class="search-page__empty">Nothing matches “${esc(q)}”.</p>${groupHtml("try", "Try", tryOffers(q), "", 0, pg)}</div>`
         : "";
       return;
     }
-    pageOut.innerHTML = groups.map((g) => group(g.kind, g.results, g.count)).join("");
+    /* Drawn again only when it differs: the page is asked to draw as
+       each of the pages, the commands, the titles and the texts
+       arrives, and most of those change nothing that shows. */
+    const html = cmdGroups(cmds) + groups.map((g) => group(g.kind, g.results, g.count)).join("");
+    if (html !== lastHtml || !pageOut.querySelector(".search-group")) { pageOut.innerHTML = html; lastHtml = html; }
   };
   redraws.add(() => { asked = null; pageFix = null; pageFixAsked = null; renderPage(); });
   refreshes.add(renderPage);
   /* Show all: the pages' rest is here; a kind of text asks the worker
-     for its rest. */
+     for its rest. The group stays open across a redraw (`more`), also
+     when the press came before the texts. */
+  const addRest = (kind, results) => {
+    const ul = pageOut.querySelector(`.search-group[data-kind="${kind}"] .search-group__list`);
+    const btn = pageOut.querySelector(`.search-group[data-kind="${kind}"] .search-group__more`);
+    if (!ul || !btn) return;
+    ul.insertAdjacentHTML("beforeend", results.map((r) => item(r, kind)).join(""));
+    const next = ul.children[PAGE_GROUP_SHOWN];
+    btn.remove();
+    if (next) next.querySelector("a").focus();
+  };
   pageOut.addEventListener("click", (e) => {
-    const more = e.target.closest("[data-search-more]");
-    if (!more || more.dataset.busy) return;
-    more.dataset.busy = "1";
-    const kind = more.dataset.searchMore;
+    const cmd = e.target.closest("button[data-idx]");
+    if (cmd) { pick(pageRows[Number(cmd.dataset.idx)], true); return; }
+    const link = e.target.closest("a[data-rec]");
+    if (link) {
+      const t = link.querySelector(".site-search__title, .search-result__title");
+      noteOpened({ record: true, title: t ? t.textContent : "", line: link.dataset.line || "", url: link.getAttribute("href") });
+      return;
+    }
+    const btn = e.target.closest("[data-search-more]");
+    if (!btn || btn.dataset.busy) return;
+    btn.dataset.busy = "1";
+    const kind = btn.dataset.searchMore;
     const { q, pages } = drawn;
-    const rest = kind === "Page" ? Promise.resolve({ results: pages.slice(PAGE_GROUP_SHOWN) }) : ask({ q, kind, from: PAGE_GROUP_SHOWN });
-    rest.then((a) => {
-      if (!more.isConnected) return;
-      if (!a) { delete more.dataset.busy; return; }
-      const ul = more.parentElement.querySelector(".search-group__list");
-      ul.insertAdjacentHTML("beforeend", a.results.map(item).join(""));
-      const next = ul.children[PAGE_GROUP_SHOWN];
-      more.remove();
-      if (next) next.querySelector("a").focus();
+    more.kinds.add(kind);
+    if (kind === "Page") { addRest(kind, pages.slice(PAGE_GROUP_SHOWN)); return; }
+    ask({ q, kind, from: PAGE_GROUP_SHOWN }).then((a) => {
+      if (drawn.q !== q) return;
+      if (!a) { more.kinds.delete(kind); const cur = pageOut.querySelector(`.search-group[data-kind="${kind}"] .search-group__more`); if (cur) delete cur.dataset.busy; return; }
+      more.rest.set(kind, a.results);
+      addRest(kind, a.results);
     });
   });
-  function item(r) { return `<li><a class="search-result" href="${esc(r.url)}"><span class="search-result__title">${esc(r.title)}</span>${r.sub ? `<span class="search-result__sub">${esc(r.sub)}</span>` : ""}${r.body ? `<span class="search-result__excerpt">${esc(r.body)}</span>` : ""}</a></li>`; }
+  /* A result: its icon, its title with the words matched set heavier, a
+     line, and an excerpt for a long text. A command is a button. */
+  function item(r, kind) {
+    const k = r.kind || kind;
+    const row = { ...r, kind: k };
+    const ic = icon(iconOf(row));
+    const title = marked(r.title, drawn.q);
+    const text = `<span class="search-result__text"><span class="search-result__title">${title}</span>${r.sub ? `<span class="search-result__sub">${esc(r.sub)}</span>` : ""}${r.body ? `<span class="search-result__excerpt">${esc(r.body)}</span>` : ""}</span>`;
+    if (k === "Command") {
+      const i = pageRows.length;
+      pageRows.push(r);
+      return `<li><button type="button" class="search-result search-result--cmd" data-idx="${i}" data-key="${esc(r.id || "")}">${ic}${text}</button></li>`;
+    }
+    return `<li><a class="search-result" href="${esc(r.url)}" data-rec data-line="${esc(meta(row) || "")}">${ic}${text}</a></li>`;
+  }
 
   pageInput.addEventListener("input", () => {
     renderPage();
@@ -858,5 +1277,8 @@ if (pageInput && pageOut) {
   });
   pageInput.focus();
   loadPages();
+  /* The command line (its menus choice, and the commands a query finds)
+     comes in at once, and draws the page again. */
+  loadCommandLine().then(refresh);
   renderPage();
 }

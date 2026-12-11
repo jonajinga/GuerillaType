@@ -2164,6 +2164,12 @@ const ACCESSIBILITY = {
             { value: "menus", label: "Menus: the sections of Settings first, then their settings, then a setting's choices", short: "Menus" },
           ],
         },
+        "pref-recentSearches": {
+          label: "Recent searches",
+          hint: "Search lists the last three results you opened, so you can open one again. They are kept in this browser only, never in your profile, and never sent anywhere. Turn this off and none are kept or shown, and the list is cleared. On by default.",
+          guide: "accessibility-settings",
+          oldNames: [],
+        },
       },
     },
     {

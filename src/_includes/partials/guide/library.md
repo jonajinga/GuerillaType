@@ -2,6 +2,15 @@
 
 The [library](/library/) holds {{ books.length | num }} public-domain books to type. Each book is split into chapters, and each chapter into pages of about the same length, whole paragraphs to a page.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "library", "phone", "The library on a phone: a search box, a Filters button, and the first shelf of book covers.", "The library on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "library", "computer", "The library on a computer: a search box, a Filters button, and a shelf of book covers.", "The library on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 The library opens on shelves of covers. Each shelf scrolls sideways: swipe it, use `Tab` to move from cover to cover, or on a computer with a mouse press the arrows beside **See all**, which opens the whole shelf. **Continue reading** comes first while you have a book started and not finished, with how much of each you have typed. The themed shelves follow, and under them the rest of the library as large links, grouped as the Library menu groups them. Every book is listed below those, with the search and **Filters** at the top of the page; while a search or a filter is on, the page shows the list alone.
 
 - **Continue** goes on from the very character where you stopped typing, or from the first paragraph you have not typed yet; **Read** opens the reader in Zen, the text alone. Where you stopped part way into a paragraph, the page shows the part you typed in a quieter ink, with a short line at the spot.

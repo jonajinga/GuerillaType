@@ -37,7 +37,7 @@ const short = (t, n) => {
    and on the search page a short excerpt), where it goes, and the
    fields it is matched on, each [text in lower case, weight, loose?]. */
 export const pageEntry = (p) => ({
-  kind: "Page", title: p.title, sub: p.sub || p.section || "", url: p.url, alias: !!p.alias,
+  kind: "Page", title: p.title, sub: p.sub || p.section || "", url: p.url, alias: !!p.alias, game: !!p.game,
   f: [[low(p.title), 1, true], [low(p.section), 0.5, true]], kw: low(p.keywords), mult: p.w || 1,
 });
 
@@ -393,8 +393,17 @@ export function makeIndex(entries, synonyms = []) {
     }
     return best;
   };
+  /* The entries holding these addresses, as plain results, in the order
+     asked (the panel's Continue row asks for the text it stopped in). */
+  let byUrl = null;
   return {
     size: entries.length,
+    urls(list) {
+      if (!byUrl) { byUrl = new Map(); for (const e of entries) if (!byUrl.has(e.url)) byUrl.set(e.url, e); }
+      const out = [];
+      for (const u of list) { const e = byUrl.get(u); if (e) out.push(result(e, 0)); }
+      return { entries: out };
+    },
     /* The best `top` (all of them when top is 0), and how many matched:
        a first letter matches nearly everything, and only what is shown
        is sorted and made. */
@@ -460,6 +469,7 @@ const result = (e, score) => {
   const r = { kind: e.kind, title: e.title, sub: e.sub, url: e.url, score };
   if (e.body) r.body = e.body;
   if (e.alias) r.alias = true;
+  if (e.game) r.game = true;
   return r;
 };
 
@@ -478,6 +488,7 @@ const best = (r) => (r.results ? (r.results[0] ? r.results[0].score : 0) : Math.
 export const weak = (r) => !r.total || best(r) < WEAK;
 
 export function answer(index, m) {
+  if (m.urls) return index.urls(m.urls);
   if (m.kind) return index.rest(m.q, m.kind, m.from || 0);
   const ask = (q) => (m.per != null ? index.groups(q, m.per) : index.query(q, m.top || 0));
   const r = ask(m.q);
