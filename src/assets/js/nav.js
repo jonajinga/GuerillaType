@@ -385,7 +385,39 @@ async function workOutNextLesson() {
   markCurrent();
 }
 const whenIdle = (fn) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 1200));
-whenIdle(() => { workOutNextLesson(); });
+/* The menus' contents (December 10, 2026; partials/nav/menu-contents.njk).
+
+   A ranked choice for a visitor who is not signed in starts the same
+   test unranked: its address is changed here, at once, before anything
+   can be pressed. html[data-signed-in] is set before the first paint
+   (layouts/base.njk). Nothing waits on signing in. */
+if (!doc.documentElement.hasAttribute("data-signed-in")) {
+  doc.querySelectorAll("a[data-unranked-href]").forEach((a) => { a.setAttribute("href", a.dataset.unrankedHref); });
+}
+/* Today's mission, the first step of Practice's menu: how many of its
+   tasks are done, as "1/3", counted in this browser from the open
+   profile as the Missions page counts them. The engine is fetched when
+   the page is idle, and only where the menu is. */
+async function sayMissionCount() {
+  const spots = doc.querySelectorAll("[data-mission-count]");
+  if (!spots.length) return;
+  try {
+    const { missionsNow } = await import("./engine/missions.js");
+    const accounts = !!doc.querySelector('meta[name="gt-api"]') && doc.documentElement.hasAttribute("data-signed-in");
+    const d = missionsNow(getActive(), new Date(), { accounts }).daily;
+    const n = d.tasks.length, met = d.tasks.filter((t) => t.met).length;
+    if (!n) return;
+    spots.forEach((s) => {
+      s.textContent = `${met}/${n}`;
+      const said = doc.createElement("span");
+      said.className = "visually-hidden";
+      said.textContent = " tasks done";
+      s.appendChild(said);
+      s.hidden = false;
+    });
+  } catch {}
+}
+whenIdle(() => { workOutNextLesson(); sayMissionCount(); });
 
 /* ---------------------------------------------------------------- *
  * The line beside Stats                                              *

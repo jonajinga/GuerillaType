@@ -343,7 +343,7 @@ The work ships as six releases, each reviewed before the next:
 
 1. **Release 386, Compete takes Play's place.** With accounts Play is no section: Compete stands where it stood, in the header and on the phone's bar, and the games are its last group (Missions, the first two games, All games; the other six are found by search and on Games). Without accounts Play stays, with the games alone. On the Games page every game is a tile of one size.
 2. **Release 400, the header and the bar.** Direction B's arrangement in A's look: on a phone your picture is the bar's last tab and opens your menu from the bar, and Search is a button in the header; on a wide screen the sections sit in one capsule and Search is a field with its key.
-3. **Release 401, the menus' contents.** Medium density, ordered by expected use on a reasoned estimate, an icon on every row, quick choices (Time, Words, Quote; the ranked lengths; Drills and Challenges), "Look up" renamed References, and 911 dispatcher under Every mode only.
+3. **Release 407, the menus' contents.** Medium density, ordered by expected use on a reasoned estimate, an icon on every row, quick choices (Time, Words, Quote; the ranked lengths; Drills and Challenges), "Look up" renamed References, and 911 dispatcher under Every mode only.
 4. **Ranked runs**, redrawn and wired to the routes it has.
 5. **Leaderboards**, redrawn: the chooser in the open, one period control, your place above a podium, one table, and one set of start words.
 6. **The other boards** (games, endless, Service) on the same page and table.
@@ -363,4 +363,4 @@ The owner, December 10, 2026: "Do you think we have missions in the right place,
 - It leaves Compete's Games group, which becomes Catch the Word, Typing Race and All games, and the row at the top of the Games page goes.
 - The daily goal stays exactly where it is.
 
-It is built with the menus' contents (release 401), which already rewrites each menu's lead and groups; the missions and menu-coverage gates change in that commit.
+It is built with the menus' contents (release 407), which already rewrites each menu's lead and groups; the missions and menu-coverage gates change in that commit.

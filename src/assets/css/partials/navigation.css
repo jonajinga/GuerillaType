@@ -731,3 +731,114 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 @media (prefers-reduced-motion:reduce){
   .section-panel--cols,html[data-menu-switch] .section-panel--cols{transition:none}
 }
+
+/* The menus' contents (the owner, December 10, 2026; plans/menu-overhaul.md,
+   sections 13 and 14; partials/nav/menu-contents.njk). One component in
+   two places: the header's panel on a wide screen (.mc--panel) and the
+   top of a section's page (.mc--page). In order: a first step as a card,
+   quick choices as rows of small round links, three small groups with an
+   icon to a row, and a last row to the rest. Every link is 44 px tall at
+   least, the choices wrap and are never cut, and a label wraps onto a
+   second line before it would be clipped. */
+.mc{display:grid;min-width:0}
+.mc-first{display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.mc a{text-decoration:none}
+/* The next lesson's card goes when every lesson is passed (nav.js sets
+   hidden), and the display rules below must not bring it back. */
+.mc [hidden]{display:none !important}
+.mc .mc-lead{display:flex;align-items:center;gap:.85rem;height:auto;min-height:64px;padding:.75rem .9rem;border-radius:16px;background:color-mix(in srgb, var(--fg-0) 6%, transparent);color:var(--fg-0);line-height:1.25;white-space:normal}
+.mc .mc-lead:hover{background:color-mix(in srgb, var(--fg-0) 10%, transparent);color:var(--fg-0)}
+.mc-lead__icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fg-0);color:var(--bg-0)}
+.mc-lead__icon .icon{width:20px;height:20px}
+.mc-lead__text{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.mc-lead__label{font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em;line-height:1.2}
+.mc-lead__line{font-size:.8125rem;font-weight:var(--fw-regular);color:var(--fg-2);line-height:1.25;font-variant-numeric:tabular-nums}
+.mc-lead__go{flex:none;display:flex;color:var(--fg-2)}
+.mc-lead__go .icon{width:18px;height:18px}
+.mc-start{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mc-start__title{margin:0;font-size:1.0625rem;font-weight:var(--fw-semibold);letter-spacing:-.01em}
+.mc .mc-start__link{display:inline-flex;align-items:center;gap:.25rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-0);font-size:1.0625rem;font-weight:var(--fw-semibold);line-height:1.2;white-space:normal}
+.mc .mc-start__link:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+.mc-start__link .icon{flex:none;width:16px;height:16px;color:var(--fg-2)}
+.mc-choice{display:flex;align-items:center;gap:.5rem;min-height:48px;padding-left:.6rem}
+.mc-choice__label{flex:none;width:5.5rem;font-size:.875rem;font-weight:var(--fw-medium);color:var(--fg-2)}
+.mc-choice__chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.mc .mc-chip{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;height:auto;min-width:44px;min-height:44px;padding:0 .8rem;border-radius:999px;background:color-mix(in srgb, var(--fg-0) 6%, transparent);color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mc .mc-chip:hover{background:var(--fg-0);color:var(--bg-0)}
+.mc .mc-join{align-self:flex-start;display:inline-flex;align-items:center;gap:.5rem;height:auto;min-height:44px;margin:.25rem 0 0 .6rem;padding:0 .9rem;border-radius:999px;border:1px solid var(--rule);color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
+.mc .mc-join:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+.mc-join .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-group{min-width:0}
+.mc-group__title{margin:0;padding:.35rem .6rem .25rem;font-size:.8125rem;font-weight:var(--fw-semibold);color:var(--fg-2)}
+.mc-rows{margin:0;padding:0;list-style:none}
+.mc .mc-row{display:flex;align-items:center;gap:.7rem;height:auto;min-height:44px;padding:.3rem .6rem;border-radius:10px;color:var(--fg-0);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.25;white-space:normal}
+.mc-row .icon{flex:none;width:18px;height:18px;color:var(--fg-2)}
+.mc-row__label{min-width:0;overflow-wrap:anywhere}
+.mc .mc-row:hover{background:color-mix(in srgb, var(--fg-0) 7%, transparent);color:var(--fg-0)}
+.mc .mc-row[aria-current="page"],.mc .mc-chip[aria-current="page"]{background:color-mix(in srgb, var(--fg-0) 10%, transparent);font-weight:var(--fw-semibold)}
+.mc .mc-all{justify-self:start;display:inline-flex;align-items:center;gap:.35rem;height:auto;min-height:44px;padding:0 .6rem;border-radius:10px;color:var(--fg-1);font-size:.875rem;font-weight:var(--fw-medium);line-height:1.2;white-space:normal}
+.mc .mc-all:hover{color:var(--fg-0);background:color-mix(in srgb, var(--fg-0) 7%, transparent)}
+.mc-all .icon{flex:none;width:16px;height:16px}
+@media (forced-colors:active){
+  .mc .mc-lead,.mc .mc-chip,.mc .mc-join{border:1px solid ButtonText}
+  .mc .mc-row[aria-current="page"],.mc .mc-chip[aria-current="page"]{outline:2px solid Highlight;outline-offset:-2px}
+}
+/* In the header's panel: the first step and the choices at the left, the
+   groups beside them, and the last row under the first column. The
+   panel takes the height its menu needs. */
+.section-panel--cols .section-panel__inner:has(> .mc){height:auto}
+.mc--panel{grid-template-columns:26rem minmax(0,1fr);grid-template-rows:auto 1fr;gap:.25rem 2.5rem;align-items:start}
+.mc--panel .mc-choice__label{width:4.25rem}
+/* Every section's panel is one height (the owner, November 28, 2026), so
+   the header does not jump from one section to the next: the height of
+   the tallest, Practice's, whose choices stay on one line from 900 px. */
+@media (min-width:900px){.mc--panel{min-height:314px}.mc--panel .mc-choice__chips{flex-wrap:nowrap}}
+.mc--panel .mc-first{grid-column:1;grid-row:1}
+.mc--panel .mc-all{grid-column:1;grid-row:2}
+.mc--panel .mc-groups{grid-column:2;grid-row:1 / span 2;display:grid;grid-template-columns:repeat(3,minmax(0,13rem));gap:.75rem 1.5rem;align-items:start}
+.mc--panel .mc-groups[data-groups="2"]{grid-template-columns:repeat(2,minmax(0,13rem))}
+.mc--panel:not(:has(.mc-first)){grid-template-columns:minmax(0,1fr)}
+.mc--panel:not(:has(.mc-first)) .mc-groups{grid-column:1;grid-row:1}
+.mc--panel:not(:has(.mc-first)) .mc-all{grid-row:2}
+@media (max-width:1099.98px){
+  .mc--panel{grid-template-columns:24rem minmax(0,1fr);gap:.25rem 1.5rem}
+  .mc--panel .mc-chip{padding:0 .65rem}
+  .mc--panel .mc-groups{gap:.75rem 1rem}
+}
+@media (max-width:899.98px){
+  .mc--panel{grid-template-columns:minmax(0,1fr);grid-template-rows:auto}
+  .mc--panel .mc-groups,.mc--panel .mc-all{grid-column:1;grid-row:auto}
+}
+/* On the section's page: one column on a phone, each group a rounded
+   list with a hairline between its rows and a chevron at the right. */
+.mc--page{grid-template-columns:minmax(0,1fr);gap:var(--space-4)}
+.mc--page .mc-first{gap:var(--space-3)}
+.mc--page .mc-start{background:var(--bg-1);border-radius:16px;padding:.5rem .4rem .6rem}
+.mc--page .mc-choice{flex-direction:column;align-items:flex-start;gap:.15rem;padding:.35rem .5rem}
+.mc--page .mc-choice__label{width:auto}
+.mc--page .mc-chip{background:var(--bg-0)}
+.mc--page .mc-groups{display:grid;gap:var(--space-4)}
+.mc--page .mc-group__title{padding:0 .9rem .4rem}
+.mc--page .mc-rows{border-radius:16px;background:var(--bg-1);overflow:hidden}
+.mc--page .mc-row{position:relative;min-height:52px;padding:.4rem .9rem;border-radius:0;font-size:1rem}
+.mc--page li + li .mc-row::before{content:"";position:absolute;top:0;left:2.75rem;right:0;height:1px;background:var(--rule-soft)}
+.mc--page .mc-row::after{content:"";flex:none;margin-left:auto;width:7px;height:7px;border-right:1.5px solid var(--fg-2);border-top:1.5px solid var(--fg-2);transform:rotate(45deg);opacity:.7}
+.mc--page .mc-all{justify-self:stretch;justify-content:space-between;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem}
+@media (min-width:768px){
+  .mc--page .mc-groups{grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+  .mc--page .mc-lead,.mc--page .mc-all{max-width:24rem}
+}
+/* Everything in <section>: the rest of a section's links, closed on a
+   phone until pressed (src/menu.njk). */
+.section-everything{margin-top:var(--space-4)}
+.section-everything__summary{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:52px;padding:0 .9rem;border-radius:16px;background:var(--bg-1);color:var(--fg-0);font-size:1rem;font-weight:var(--fw-medium);cursor:pointer;list-style:none}
+.section-everything__summary::-webkit-details-marker{display:none}
+.section-everything__summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform .15s}
+.section-everything[open] > .section-everything__summary .icon{transform:rotate(180deg)}
+.section-everything[open] > .section-everything__summary{margin-bottom:var(--space-4)}
+@media (prefers-reduced-motion:reduce){.section-everything__summary .icon{transition:none}}
+/* On a wide screen the section's page is the full list alone (src/menu.njk
+   marks it): the menu is the header's panel there, and showing both would
+   say everything twice. */
+[data-everything-alone] > .mc--page,[data-everything-alone] > .section-everything > .section-everything__summary{display:none}
+[data-everything-alone] > .section-everything{margin-top:0}

@@ -42,7 +42,10 @@ const PRACTICE = /^\/(custom|endurance|dictation|dispatcher|modes)\//;
 const LEARN = /^\/(lessons|drills|challenges)\//;
 const LIBRARY = /^\/(today|shelves|site-book|totals|library|stories|speeches|plays|collections|songs|rhymes|tongue-twisters|self-talk|facts|quotes|poetry|idioms|parables|proverbs|riddles|dialogue|correspondence|myths|recipes|wikipedia|wordlists|first-lines|last-lines|authors)\//;
 const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|group-boss|teams|classes|families)\//;
-const PLAY = /^\/games\/|^\/you\/missions\/$/;
+/* Missions are You's (the owner, December 10, 2026; plans/menu-
+   overhaul.md, section 15), and no game: since release 408 they are
+   the board of Guerilla Central, a town page with no header to light. */
+const PLAY = /^\/games\//;
 const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d)\/|^\/you\/rival\/$/;
 const TRAINING = new Set(["letters", "adaptive"]);
 const SECTION_PAGE = /^\/menu\/(practice|learn|library|play|compete|you)\/$/;
