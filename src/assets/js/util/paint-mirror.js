@@ -114,10 +114,14 @@ export function savePaint() {
   /* The status bar of a phone follows the page as it changes. */
   const meta = document.querySelector('meta[name="theme-color"]');
   if (meta && copy.bg) meta.setAttribute("content", copy.bg);
-  const json = JSON.stringify(copy);
+  /* The plain light theme with no built colors and no picture is what
+     every page already paints in its first frame, so nothing is kept for
+     it (and a first visit stores nothing, as Settings promises). */
+  const empty = (x) => !x || (typeof x === "object" && !Object.keys(x).length);
+  const json = theme === "light" && empty(copy.c) && empty(copy.p) ? "" : JSON.stringify(copy);
   if (json === last) return;
   last = json;
-  try { localStorage.setItem(KEY, json); } catch {}
+  try { if (json) localStorage.setItem(KEY, json); else localStorage.removeItem(KEY); } catch {}
 }
 
 function soon() {
