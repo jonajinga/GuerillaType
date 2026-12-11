@@ -1,7 +1,7 @@
 ---
-release: 433
+release: 428
 date: 2026-12-11
-order: 461
+order: 456
 title: "Pages open sooner on a phone"
 labels: [stats, profiles, typing-test]
 ---
