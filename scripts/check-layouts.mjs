@@ -30,6 +30,8 @@
      OG_SKIP=1 npm run build
      BASE_URL=http://localhost:8080 node scripts/check-layouts.mjs
      (serve _site at BASE_URL first; SKIP_BROWSER=1 runs the data half) */
+import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 
 const BASE = (process.env.BASE_URL || "http://localhost:8080").replace(/\/$/, "");
@@ -499,10 +501,15 @@ try {
   const gen = index.filter((p) => !p.nav && !p.game && p.url !== "/settings/#set-layout" && /^\/wordlists\/[^/]+\/$/.test(p.url) && / word list$/.test(p.title));
   const lay = index.filter((p) => p.url === "/settings/#set-layout");
   const navSections = new Set(index.filter((p) => p.nav).map((p) => p.section));
-  /* Compete is a section of its own again in the build with accounts
-     (release 125), and has no entries without them. */
-  const SECTIONS = ["Practice", "Learn", "Library", "Play", "You", "More", ...(navSections.has("Compete") ? ["Compete"] : [])];
+  /* The sections are the menus' own, for the build that is served
+     (src/_data/navigation.js reads GT_ACCOUNTS when it loads): since
+     release 407 the build with accounts has Compete and no Play, and
+     the build without has Play and no Compete. A fixed list here failed
+     with accounts from that release on. */
   const accounts = await (await fetch(BASE + "/")).text().then((h) => /name="?gt-api"?/.test(h));
+  process.env.GT_ACCOUNTS = accounts ? "1" : "";
+  const navData = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href + `?accounts=${accounts ? 1 : 0}`)).default;
+  const SECTIONS = [...new Set(navData.searchIndex.map((n) => n.section))];
   chk([...navSections].every((x) => SECTIONS.includes(x)) && navSections.size === SECTIONS.length && navSections.has("Compete") === accounts,
     "the navigation's entries carry the menus' sections", [...navSections].join(", "));
   chk(gen.every((p) => p.section === "Library") && lay.every((p) => p.section === "Keyboard layout")

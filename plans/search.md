@@ -182,5 +182,5 @@ Filled in as each release is ready: what was measured, and what differs from the
 - The command line is asked each other word too, so "caret" lists the cursor settings.
 - In the dialog a text ranks at 0.95 of its score, so a place of the site comes before a book of the same score.
 - Known and left for S3: on the search page, Show all pressed before the texts arrive is undone when they arrive.
-- Gates, both builds: search 120 and 121 passed; command-line 89; modifiers 147; layouts 131 without accounts and 130 with, the one failure ("the navigation's entries carry the menus' sections" expects Play, which the build with accounts does not have) being in a check and data this release does not change.
+- Gates, both builds: search 120 and 121 passed; command-line 89; modifiers 147; layouts 131 in each. Its check of the menus' sections had failed with accounts since release 407, on main too, because it held a fixed list with Play in it; it now takes the sections from `src/_data/navigation.js` for the build that is served.
 
