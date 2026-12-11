@@ -6813,7 +6813,13 @@ function renderResults(r) {
   const duelBtn = document.getElementById("tt-duel");
   if (duelBtn) duelBtn.addEventListener("click", () => {
     const words = barMode() === "words" ? Number(state.words) : 25;
-    import("../social/duel-sheet.js").then((m) => m.openDuelSheet({ words })).catch((err) => console.warn("[duel]", err));
+    /* D5: a plain words test the service can rebuild is the duel itself,
+       with no second run; any other falls back to a fresh text. The
+       sheet checks the run again by its own replay. */
+    import("../social/duel-sheet.js").then((m) => {
+      const run = barMode() === "words" ? m.duelRunOf({ text: targetStr, keylog: r.keylog, wpm: exactWpm(r) }) : null;
+      m.openDuelSheet(run ? { words, run, card: resultsEl } : { words });
+    }).catch((err) => console.warn("[duel]", err));
   });
   /* Tags and the quote's marks. Mounted after the card is in the DOM;
      each draws from the profile and writes back through personal.js. */

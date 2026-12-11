@@ -30,7 +30,7 @@
    panel says what a duel or a race needs. */
 
 import { rankedText, boardSpec } from "../engine/ranked.js";
-import { duelUrl } from "../social/open-duels.js";
+import { openShare, reportLink } from "../social/duel-share.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
 import { RANKED_ENGINE } from "../lb/boards.js";
@@ -56,7 +56,18 @@ const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 /* The length of a duel's text, from its board (10, 25, 50 or 100 words;
    25 when the board has no count of its own, as a quote's has none). */
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
-const dayText = (iso) => new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+/* A duel made from a run just typed (D5) carries its text: a string of
+   the site's own lowercase words that the service built itself, from
+   numbers it checked against its own list. It is typed as it is, once
+   it matches this strict pattern, and its count is its words'. Any
+   other duel's text is its board's own for its seed. */
+const DUEL_TEXT = /^[a-z]+( [a-z]+){9,99}$/;
+const textOfDuel = (d) => {
+  if (d.text === undefined || d.text === null) return rankedText(d.board, d.seed);
+  if (typeof d.text !== "string" || !DUEL_TEXT.test(d.text)) throw new Error("bad text");
+  return d.text;
+};
+const wordsOfDuel = (d) => (typeof d.text === "string" && DUEL_TEXT.test(d.text) ? d.text.split(" ").length : wordsOfBoard(d.board));
 const tryAgain = `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`;
 
 /* ---- a duel ---- */
@@ -105,6 +116,10 @@ const DUEL = {
   /* Open duels, part two: Rematch once the duel is over, and the next
      round of a best of three while it goes on. */
   after: (d, box, loadApi) => duelNext(d, box, loadApi),
+  /* Report (release 419): a friend's duel made from the other's run
+     has a text the other chose, and can be reported, by the one who is
+     not its maker. */
+  reportPath: (d) => (d && d.text && !d.byMe && d.id ? `/practice/?duel=${encodeURIComponent(d.id)}` : ""),
   /* The finish (release 405; D4): when both have typed, a list of the two
      of you, the faster first, in place of the sentence. A handicap duel
      keeps its line, scored by shares, not by speed. */
@@ -314,7 +329,7 @@ const countSentence = (them, on) => (on ? `${them} will see your codename and sp
    it, signed in, Count my run and its sentence, and signed out, where
    the run stays. Built in script, placed by createReplayRun above the
    text; hidden by CSS once the results card takes over. */
-function whoBox(them, rankNo, pic, wpm, board) {
+function whoBox(them, rankNo, pic, wpm, d) {
   const box = document.createElement("div");
   box.id = "tt-open-who";
   box.className = "od-who";
@@ -327,7 +342,7 @@ function whoBox(them, rankNo, pic, wpm, board) {
   const name = document.createElement("span");
   name.className = "od-who__name";
   setCodename(name, them, rankNo);
-  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(`${wordsOfBoard(board)} words`)]);
+  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(`${wordsOfDuel(d)} words`)]);
   facts.forEach((nodes, i) => {
     const item = document.createElement("span");
     item.className = "od-who__item";
@@ -352,7 +367,7 @@ function whoBox(them, rankNo, pic, wpm, board) {
 function openWho(d, { signedOut }) {
   if (!d || d.mine || !d.maker) return null;
   const them = d.maker.handle;
-  const box = whoBox(them, d.maker.rankNo, d.maker.pic, d.maker.wpm, d.board);
+  const box = whoBox(them, d.maker.rankNo, d.maker.pic, d.maker.wpm, d);
   if (signedOut) {
     const note = document.createElement("p");
     note.className = "od-who__note";
@@ -423,38 +438,13 @@ const OPEN = {
   /* After the run: Pass it on, Rematch and Add friend, or signed out,
      Type it again and Sign in to be counted. */
   after: (d, box, loadApi, fin) => openNext(d, box, loadApi, fin),
+  /* Report (release 419): the text of a duel made from a run, by anyone
+     but its maker. */
+  reportPath: (d) => (d && d.text && !d.mine && d.code ? `/d/${encodeURIComponent(d.code)}` : ""),
   /* The line above the text names the maker (release 404), so the
      caption says only what the second cursor is. */
   caption: (d, g) => (g && d && d.maker ? `The second cursor is ${d.maker.handle}'s run.` : OPEN.name(d)),
 };
-
-/* The maker's run is sent: the duel's link, Share and Copy link, in the
-   card's own block, where a sentence sent the maker to the duel's page. */
-function openShare(d, box, verdict) {
-  const url = duelUrl(d.code, location.origin);
-  if (verdict) verdict.hidden = true;
-  const block = document.createElement("div");
-  block.className = "duel-share";
-  block.id = "tt-open-share";
-  block.innerHTML = `<p class="duel-share__eyebrow">Your duel</p>
-    <p class="duel-share__until">Open until ${htmlEscape(dayText(d.endsAt))}</p>
-    <p class="duel-share__link" id="tt-open-link"></p>
-    <p class="duel-share__actions"><button type="button" class="btn btn--primary" id="tt-open-share-btn">Share</button><button type="button" class="btn" id="tt-open-copy">Copy link</button></p>
-    <p class="duel-share__status" id="tt-open-share-status" role="status"></p>`;
-  block.querySelector("#tt-open-link").textContent = url;
-  const status = block.querySelector("#tt-open-share-status");
-  const copy = async () => {
-    try { await navigator.clipboard.writeText(url); status.textContent = "Link copied."; } catch { status.textContent = "The link could not be copied."; }
-  };
-  block.querySelector("#tt-open-copy").addEventListener("click", copy);
-  block.querySelector("#tt-open-share-btn").addEventListener("click", async () => {
-    const text = `Beat my ${speed(d.maker && d.maker.wpm)} on GuerillaType.`;
-    if (navigator.share) { try { await navigator.share({ title: "GuerillaType", text, url }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-    copy();
-  });
-  box.append(block);
-  return true;
-}
 
 /* What comes after an open duel (D4). Signed in and counted: Pass it on
    (the run just typed becomes your own duel, with a link to send),
@@ -616,7 +606,7 @@ const DAILY = {
   above: (d) => {
     if (!d || !d.opponent) return null;
     const them = d.opponent.handle;
-    const box = whoBox(them, d.opponent.rankNo, d.opponent.pic, d.opponent.wpm, d.board);
+    const box = whoBox(them, d.opponent.rankNo, d.opponent.pic, d.opponent.wpm, d);
     box.dataset.kind = "daily";
     const note = document.createElement("p");
     note.className = "od-who__note";
@@ -737,9 +727,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
       if (!ok) { show(kind.label, `The ${kind.label.toLowerCase()}'s text did not load. Check your connection and try again.`, tryAgain); return null; }
     }
     /* A relay's part (release 68) is its own slice of the text. */
-    try { text = kind.textOf ? kind.textOf(d) : rankedText(d.board, d.seed); if (!text) throw new Error("no text"); }
+    try { text = kind.textOf ? kind.textOf(d) : textOfDuel(d); if (!text) throw new Error("no text"); }
     catch { show(kind.gone[0], kind.gone[3], backOf(d)); return null; }
-    if (stateRef) stateRef.words = /^q-/.test(String(d.board || "")) || kind.textOf ? text.split(" ").length : wordsOfBoard(d.board);
+    if (stateRef) stateRef.words = /^q-/.test(String(d.board || "")) || kind.textOf ? text.split(" ").length : wordsOfDuel(d);
     if (kind.ghostOf) ghost = await kind.ghostOf(await loadApi(), d, text).catch(() => null);
     panel.hidden = true;
     panel.innerHTML = "";
@@ -766,7 +756,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     state.mode = "words";
     /* The item is loaded after this runs (nextText), which sets the
        count from its board; until then, the usual 25. */
-    state.words = item ? wordsOfBoard(item.board) : 25;
+    state.words = item ? wordsOfDuel(item) : 25;
     state.language = "en-1k";
     state.spaceSkipsWords = false;
     state.forgiveErrors = false;
@@ -838,6 +828,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         const fin = await showPlaces(box, verdict, kind.localPlaces(v, item), true);
         verdict.dataset.sent = "1";
         if (kind.after) kind.after(item, box, loadApi, fin);
+        if (kind.reportPath) reportLink(box, kind.reportPath(item));
       })();
       return;
     }
@@ -861,6 +852,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
         if (won) box.insertAdjacentHTML("beforeend", `<p class="ranked-result__earned" id="${P}-earned" role="status">${icon("trophy")}<span>${htmlEscape(won)}</span></p>`);
         if (kind.friend) addFriendTo(box, d);
         if (kind.after) kind.after(d, box, loadApi, fin);
+        if (kind.reportPath) reportLink(box, kind.reportPath(d));
       } catch (e) {
         const m = await loadApi();
         verdict.textContent = e && e.code === "refused" ? `Not sent: ${e.message}` : kind.errorText(m, e);
