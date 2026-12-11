@@ -116,6 +116,10 @@ chk(builtAccounts === ACCOUNTS, `the build is the one asked for (accounts ${ACCO
 /* The pages are minified (attributes sorted and unquoted, optional end
    tags left out), so they are read as a tree (lib/command-index.mjs). */
 function* walk(node) { for (const k of node.kids) { if (typeof k === "string") continue; yield k; yield* walk(k); } }
+/* A page's own elements: what sits inside a <template> is not in the
+   page until a script copies it out (the town's panels, release 431,
+   partials/town/panels.njk), and is checked where it shows. */
+function* walkPage(node) { for (const k of node.kids) { if (typeof k === "string" || k.tag === "template") continue; yield k; yield* walkPage(k); } }
 const cls = (n, c) => (" " + (n.attrs.class || "") + " ").includes(" " + c + " ");
 const textOf = (n) => n.kids.map((k) => (typeof k === "string" ? k : (k.tag === "script" || k.tag === "style" ? "" : textOf(k)))).join("");
 const clean = (t) => String(t || "").replace(/\s+/g, " ").trim();
@@ -130,8 +134,13 @@ for (const f of files) {
   if (!html.includes("info-btn")) continue;
   const url = urlOf(f);
   const root = parse(html);
+  /* The page, and apart from it each sheet a town panel copies in from
+     its <template> (release 431): checked as the old pages were. */
+  const units = [{ url, all: [...walkPage(root)], page: true },
+    ...[...walk(root)].filter((t) => t.tag === "template" && t.attrs["data-panel"])
+      .map((t) => ({ url: `${url} (the panel ${t.attrs["data-panel"]})`, all: [...walk(t)], page: false }))];
+  for (const { url, all, page } of units) {
   const ids = new Map();
-  const all = [...walk(root)];
   for (const n of all) if (n.attrs.id) ids.set(n.attrs.id, [...(ids.get(n.attrs.id) || []), n]);
   let n = 0;
   for (const a of all) {
@@ -182,7 +191,8 @@ for (const f of files) {
   sheets += all.filter((x) => x.tag === "dialog" && cls(x, "info-sheet")).length;
   const twice = [...ids].filter(([, v]) => v.length > 1).map(([id]) => id);
   if (twice.length) bad.dup.push(`${url}: ${few(twice, 3)}`);
-  if (n) pages.push({ url, n });
+  if (n && page) pages.push({ url, n });
+  }
 }
 chk(pages.length >= (ACCOUNTS ? 150 : 140) && buttons >= pages.length, `information buttons are found (${buttons} on ${pages.length} pages)`, String(pages.length));
 chk(!bad.link.length, "every information button is a link to a section of the guide", few(bad.link));

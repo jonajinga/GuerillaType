@@ -447,7 +447,12 @@ for (const u of menuLinks) {
   let html = "";
   try { html = await readFile(fileOf(pathOf(n)), "utf8"); } catch { missing.push(u); continue; }
   const hash = u.includes("#") ? u.split("#")[1] : "";
-  if (hash && !new RegExp(`id=["']?${hash.replace(/[-]/g, "\\-")}["'\\s>]`).test(html)) badHash.push(u);
+  /* A place in GuerillaTown names a spot, not an id: the town page
+     walks to the spot and opens it (release 431, pages/town-page.js). */
+  const place = /^\/town\/([\w-]+)\/$/.exec(pathOf(n));
+  const spot = place && hash && existsSync(resolve("src/assets/js/world/places", `${place[1]}.js`))
+    && new RegExp(`\\bid: "${hash}"`).test(readFileSync(resolve("src/assets/js/world/places", `${place[1]}.js`), "utf8"));
+  if (hash && !spot && !new RegExp(`id=["']?${hash.replace(/[-]/g, "\\-")}["'\\s>]`).test(html)) badHash.push(u);
 }
 chk(menuLinks.length >= 30, "A. the menus and the footer have their links (sanity)", `${menuLinks.length} links, ${one.size} distinct pages`);
 chk(missing.length === 0, "A. every first-click link opens a built page", missing.join(" "));
@@ -1725,6 +1730,9 @@ console.log("\n## K. One name, one way back");
     "/challenges/": "All challenges is the row; Challenges is the page",
     "/stats/": "Your stats",
     "/settings/": "the first group of Settings",
+    /* The rows that land in GuerillaTown's places (release 431): each page is titled for its place. */
+    "/town/cache/": "Your cache is the row; The Cache is the place",
+    "/town/central/": "Missions is the row; Guerilla Central, which holds the mission board, is the place",
   };
   const noBack = [], wrongBack = [], wrongTitle = [], missing = [];
   let seen = 0;
