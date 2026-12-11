@@ -97,7 +97,7 @@ export async function replayedAverage(env: Env, userId: string): Promise<{ avg: 
 /* The average recorded for a player: the replayed one when there are at
    least MIN_REPLAYED runs to it, else the browser's own figure, or null
    when there is neither. */
-async function averageFor(env: Env, userId: string, given: unknown): Promise<Average | null> {
+export async function averageFor(env: Env, userId: string, given: unknown): Promise<Average | null> {
   const r = await replayedAverage(env, userId);
   if (r.avg != null && r.runs >= MIN_REPLAYED) return { avg: r.avg, replayed: true };
   if (typeof given === "number" && Number.isFinite(given) && given > 0 && given <= MAX_WPM) return { avg: round2(given), replayed: false };

@@ -18,12 +18,18 @@
 
    Only the two see it, each from their own side:
 
-     GET /duels/record                 { rows: [{ handle, pic, mine, theirs, ties, lastAt }] }
+     GET /duels/record                 { rows: [{ handle, pic, mine, theirs, ties, lastAt }], daily?: { typed, won } }
      GET /duels/record/:handle         { handle, mine, theirs, ties, results: [{ mine, theirs, kind, at }] }
      GET /duels/waiting                { duels: [{ id, with, pic, words, round?, best?, rematch?, handicap?, endsAt }] }
      GET and PUT /duels/recording      { on }: Keep my duel record
 
-   The rows go with either account (ON DELETE CASCADE). */
+   The rows go with either account (ON DELETE CASCADE).
+
+   Today's duel (release 418, daily-duel.ts) adds a row of its own for a
+   person, daily_duel_totals: how many they typed and how many they won,
+   with no opponent, since the one chosen did not choose them. GET
+   /duels/record answers it as `daily: { typed, won }` once typed is above
+   0, and Keep my duel record off deletes it with the rest. */
 import { HttpError, assertTrustedOrigin, json } from "../http.js";
 import { requireUser } from "../auth/session.js";
 import { nowIso } from "../crypto.js";
@@ -53,6 +59,11 @@ const CREATE = [
     b_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     a_wpm REAL NOT NULL, b_wpm REAL NOT NULL, kind TEXT NOT NULL, at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_duel_results_pair ON duel_results(a_id, b_id, id)`,
+  /* Today's duel (release 418, migration 0089): one row for a person, no
+     opponent in it. */
+  `CREATE TABLE IF NOT EXISTS daily_duel_totals (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    typed INTEGER NOT NULL DEFAULT 0, won INTEGER NOT NULL DEFAULT 0) WITHOUT ROWID`,
 ];
 let made = false;
 export async function ensureRecord(env: Env): Promise<void> {
@@ -100,10 +111,31 @@ export async function recordResult(
   return true;
 }
 
+/* One typed duel of the day added to a person's totals (daily-duel.ts).
+   Nothing is kept while Keep my duel record is off. Returns whether it
+   was kept. */
+export async function recordDaily(env: Env, userId: string, won: boolean): Promise<boolean> {
+  await Promise.all([ensureRecord(env), ensureDefaults(env)]);
+  if (await optedOut(env, userId, "duel_record")) return false;
+  await env.DB.prepare(
+    `INSERT INTO daily_duel_totals (user_id, typed, won) SELECT ?1, 1, ?2 WHERE EXISTS (SELECT 1 FROM users WHERE id = ?1)
+     ON CONFLICT (user_id) DO UPDATE SET typed = typed + 1, won = won + ?2`,
+  ).bind(userId, won ? 1 : 0).run();
+  return true;
+}
+
+/* Typed and won, or null before the first. */
+export async function dailyTotals(env: Env, userId: string): Promise<{ typed: number; won: number } | null> {
+  await ensureRecord(env);
+  const r = await env.DB.prepare(`SELECT typed, won FROM daily_duel_totals WHERE user_id = ?`).bind(userId).first<{ typed: number; won: number }>();
+  return r && r.typed > 0 ? { typed: r.typed, won: r.won } : null;
+}
+
 /* Every row a person is in, deleted: Keep my duel record turned off. */
 async function forget(env: Env, userId: string): Promise<void> {
   await ensureRecord(env);
   await env.DB.batch([
+    env.DB.prepare(`DELETE FROM daily_duel_totals WHERE user_id = ?1`).bind(userId),
     env.DB.prepare(`DELETE FROM duel_record WHERE a_id = ?1 OR b_id = ?1`).bind(userId),
     env.DB.prepare(`DELETE FROM duel_results WHERE a_id = ?1 OR b_id = ?1`).bind(userId),
   ]);
@@ -144,7 +176,9 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   ).bind(user.id).all<PairRow>();
   const rows = r.results ?? [];
   const pics = await picturesFor(env, user.id, rows.map((x) => x.handle));
+  const daily = await dailyTotals(env, user.id);
   return json({
+    ...(daily ? { daily } : {}),
     rows: rows.map((x) => {
       const mineFirst = x.a_id === user.id;
       return {

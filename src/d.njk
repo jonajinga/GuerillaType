@@ -17,7 +17,7 @@
 }
 ---
 {#- An open duel (release 97; plans/sharing-friends-duels.md, release
-    97). /d/ alone is Duels (release 417, D6): signed in, Waiting for
+    97). /d/ alone is Duels (release 417, D6): signed in, Today's duel (release 418, D7: one row), Waiting for
     you, Your duels and Your record, each left out while it is empty,
     then Open duels, the list anyone can take (release 203; the owner's
     answers of 28 November 2026): newest first, each with its maker,
@@ -35,6 +35,13 @@
     <button type="button" class="btn btn--icon od-make-icon" id="od-make-icon" aria-label="New duel" data-tip="New duel" hidden>{% inlineSvg "plus" %}</button>
     <button type="button" class="btn btn--primary od-make-text" id="od-make" hidden>New duel</button>
     {% endcall %}
+    {#- Today's duel (release 418, D7): one row, with no title of its own, since
+        its label says it. -#}
+    <div class="glist od-part" id="od-daily-box" hidden>
+      <div class="glist__group">
+        <ul class="glist__rows plist" id="od-daily" aria-label="Today's duel"></ul>
+      </div>
+    </div>
     <div class="glist od-part" id="od-waiting-box" hidden>
       <div class="glist__group">
         <h2 class="glist__title" id="od-waiting-h">Waiting for you</h2>
@@ -108,9 +115,10 @@
 {% import "partials/you/macros.njk" as you %}
 {{ you.help("od-help", "How duels work", [
   ["Duels", "One page for your duels. Signed in, it shows the duels waiting for you, your own open duels, your record, and the open duels anyone can take. A part with nothing in it is left out."],
+  ["Today's duel", "A duel that needs no friend and no link. The daily text is the same for everyone, and once a day you can type it against one counted run of today's Daily, a little faster than you are, shown by codename as a second cursor. Type opens it. It is one a day, and a day you miss costs nothing. It shows as a row above the others, with the codename and speed of the one you will race, and, once you have typed it, both speeds. If nobody has typed today's text yet, the row says so: type it as a ranked run, and come back. Your run of it is sent when you finish, and is no ranked run. Let others duel my daily run, in Settings under Privacy, keeps yours from being chosen."],
   ["Waiting for you", "Duels a friend sent you, and rematches, that you have not typed yet. Type opens the text."],
   ["Your duels", "Your open duels, each with its speed, how many people took it, and how many passed it on. Copy link copies its link. One you have not typed yet has Type instead."],
-  ["Your record", "Your count against each person you have dueled, yours first, so 3 to 1 means you won three and they won one. Press a row for the speeds of your last ten duels with them. Only the two of you see it. Keep my duel record, in Settings under Privacy, turns it off and deletes it."],
+  ["Your record", "Your count against each person you have dueled, yours first, so 3 to 1 means you won three and they won one. Press a row for the speeds of your last ten duels with them. Only the two of you see it. Once you have typed Today's duel, a last row, Daily duels, reads won of typed, such as 12/20, and only you see it. Keep my duel record, in Settings under Privacy, turns it off and deletes it."],
   ["Open duels", "A duel anyone can take. You type a text first, then its link works for 7 days, and anyone can type the same text and see who was faster. The list shows the ones you can take, newest first, each with the speed to beat. Near me shows the ones within about a fifth of your recent average. Friends shows those made by your friends. New duel makes one and takes you to type it. Once you have, it is on the list unless you turn off List my open duels in Settings, under Privacy, or take that duel off the list on its page. Its link and QR code work either way."],
   ["Taking one", "Press a duel to take it, or open its link. It opens on the text, with its maker, their speed, and the length above it. Your first key starts the run. Signed in, your run is counted, and its maker sees your codename and speed, unless you turn Count my run off before you type. Signed out, your run stays on your device. When you have typed it, the card lists the two of you, the faster first. Pass it on makes your run your own duel on the same text, with a link to send, and Rematch asks its maker for another."]
 ]) }}

@@ -1,13 +1,16 @@
 /* /d/ and /d/<code>: duels and open duels (release 97; src/d.njk).
 
    /d/ alone is Duels (release 417; plans/duels-and-live-races.md, D6).
-   Signed in, it holds four parts, each a titled list that is left out
-   while it is empty: Waiting for you (GET /duels/waiting: a friend's duel
+   Signed in, it opens with one row, Today's duel (release 418, D7: GET
+   /duels/daily), then holds four parts, each a titled list that is left
+   out while it is empty: Waiting for you (GET /duels/waiting: a friend's duel
    or a rematch you have not typed, with Type), Your duels (your open
    duels, each with its speed, how many took it and passed it on, and
    Copy link, or Type before it is typed), Your record (GET /duels/record:
    a row for each person you dueled, written "3 to 1", yours first; a
-   press opens the last ten results with them in a sheet) and Open duels.
+   press opens the last ten results with them in a sheet, and, once you have
+   typed one, a last row, Daily duels, written won of typed, "12/20") and
+   Open duels.
 
    Open duels (release 203; the owner's answers of 28 November 2026): the
    open duels anyone can take, newest first (GET /duels/open), each with
@@ -192,14 +195,64 @@ function waitingRows(duels) {
   }));
 }
 
+/* Today's duel (release 418; D7): one row above Waiting for you. Not
+   chosen yet nobody can be: "Nobody has typed today's text yet"; chosen
+   and not typed: the opponent's codename and speed, with Type; typed: the
+   two speeds. It is asked for only when the page is signed in. */
+export function dailyText(d) {
+  if (!d || d.none) return "Nobody has typed today's text yet";
+  const them = d.opponent && d.opponent.handle;
+  if (d.typed) {
+    const mineTxt = d.me ? `You ${speed(d.me.wpm)}` : "You typed it";
+    return them ? joinLine(mineTxt, `${them} ${speed(d.opponent.wpm)}`) : mineTxt;
+  }
+  return them ? joinLine(them, speed(d.opponent.wpm)) : "";
+}
+function dailyRow(d) {
+  if (!d || (!d.none && !d.day)) return;
+  const typeHref = "/practice/?dailyduel=1";
+  const { li, acts } = textRow({ name: "Today's duel", sub: dailyText(d), href: d.none ? "/practice/?ranked=daily" : typeHref });
+  li.classList.add("od-item", "od-daily");
+  if (!d.none && !d.typed) {
+    const a = document.createElement("a");
+    a.className = "btn btn--primary";
+    a.id = "od-daily-type";
+    a.href = typeHref;
+    a.textContent = "Type";
+    a.setAttribute("aria-label", "Type today's duel");
+    acts.append(a);
+  }
+  part("od-daily-box", "od-daily", [li]);
+}
+
 /* Your record: "3 to 1", yours first. A press opens the last ten. */
 async function openRecord(handle, rankNo, opener) {
   const r = await recordWith(handle);
   if (!r) { listSay("That record could not be opened. Try again."); return; }
   openRecordSheet(r, { rankNo, opener });
 }
-function recordRows(rows) {
-  part("od-record-box", "od-record", (rows || []).map((x) => {
+/* "12/20": the duels of the day you won, of those you typed. */
+export const dailyScore = (daily) => `${Number(daily && daily.won) || 0}/${Number(daily && daily.typed) || 0}`;
+function dailyTotalRow(daily) {
+  const li = document.createElement("li");
+  li.className = "glist__row plist__item od-rec od-rec--daily";
+  const who = document.createElement("span");
+  who.className = "plist__who";
+  const name = document.createElement("span");
+  name.className = "plist__name";
+  name.textContent = "Daily duels";
+  who.append(name);
+  const acts = document.createElement("div");
+  acts.className = "plist__acts";
+  const v = document.createElement("span");
+  v.className = "od-speed";
+  v.textContent = dailyScore(daily);
+  acts.append(v);
+  li.append(who, acts);
+  return li;
+}
+function recordRows(rows, daily) {
+  const made = (rows || []).map((x) => {
     const { li, acts } = personRow({ handle: x.handle, pic: x.pic, rankNo: x.rankNo });
     li.classList.add("od-rec");
     const who = li.querySelector(".plist__who");
@@ -216,14 +269,17 @@ function recordRows(rows) {
     v.textContent = scoreText(x.mine, x.theirs);
     acts.append(v);
     return li;
-  }));
+  });
+  if (daily && Number(daily.typed) > 0) made.push(dailyTotalRow(daily));
+  part("od-record-box", "od-record", made);
 }
 
 async function lead() {
   const a = await api();
-  const [w, r] = await Promise.allSettled([a.getDuelsWaiting(), a.getDuelRecord()]);
+  const [w, r, t] = await Promise.allSettled([a.getDuelsWaiting(), a.getDuelRecord(), a.getDailyDuel(browserAverage() || 0)]);
   if (w.status === "fulfilled") waitingRows(w.value && w.value.duels);
-  if (r.status === "fulfilled") recordRows(r.value && r.value.rows);
+  if (r.status === "fulfilled") recordRows(r.value && r.value.rows, r.value && r.value.daily);
+  if (t.status === "fulfilled") dailyRow(t.value);
 }
 
 async function listView() {

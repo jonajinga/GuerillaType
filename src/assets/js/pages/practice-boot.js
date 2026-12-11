@@ -1253,7 +1253,9 @@ const bracketParam = duelParam || groupRaceParam ? null : params.get("bracket");
 const relayParam = duelParam || groupRaceParam || bracketParam ? null : params.get("relay");
 /* An open duel (release 97): /practice/?open=<code>. */
 const openParam = duelParam || groupRaceParam || bracketParam || relayParam ? null : params.get("open");
-const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : null);
+/* The duel of the day (release 418): /practice/?dailyduel=1. */
+const dailyDuelParam = duelParam || groupRaceParam || bracketParam || relayParam || openParam ? null : params.get("dailyduel");
+const rankedParam = params.get("ranked") || (duelParam ? "duel" : groupRaceParam ? "grouprace" : bracketParam ? "bracket" : relayParam ? "relay" : openParam ? "open" : dailyDuelParam ? "dailyduel" : null);
 let ranked = null;
 let rankedTried = false;
 async function loadRanked() {
@@ -1265,6 +1267,7 @@ async function loadRanked() {
     else if (bracketParam) ranked = (await import("./duel-run.js")).createBracketRun({ id: bracketParam, stage, hintEl });
     else if (relayParam) ranked = (await import("./duel-run.js")).createRelayRun({ id: relayParam, stage, hintEl });
     else if (openParam) ranked = (await import("./duel-run.js")).createOpenDuelRun({ id: openParam, stage, hintEl });
+    else if (dailyDuelParam) ranked = (await import("./duel-run.js")).createDailyDuelRun({ id: dailyDuelParam, stage, hintEl });
     else ranked = (await import("./ranked-run.js")).createRankedRun({ board: rankedParam, stage, hintEl });
     if (ranked) ranked.applyState(state);
   } catch (err) {
@@ -6548,13 +6551,13 @@ function renderResults(r) {
   if (shareBtn) row.splice(1, 0, shareBtn);
   /* Duel (D1; plans/duels-and-live-races.md): right after Repeat, on the
      card of a saved plain test in a build with accounts. Never after a
-     failed or unsaved run, a ranked run, a duel, an open duel, a race, a
+     failed or unsaved run, a ranked run, a duel, an open duel, the duel of the day, a race, a
      bracket, a relay, a lesson, a drill, a book, a text of your own,
      dictation, endurance, the daily or hourly text, or a short run made
      of your words. Its sheet (social/duel-sheet.js) is loaded when it is
      pressed. */
   const duelOk = !r.failed && !r._notSaved && !!document.querySelector('meta[name="gt-api"]')
-    && !rankedParam && !ranked && !duelParam && !openParam && !groupRaceParam && !bracketParam && !relayParam
+    && !rankedParam && !ranked && !duelParam && !openParam && !dailyDuelParam && !groupRaceParam && !bracketParam && !relayParam
     && plain && plainTest() && (barMode() === "words" || barMode() === "time")
     && params.get("dictation") !== "1" && params.get("endurance") !== "1" && !params.has("daily") && params.get("hour") !== "1"
     && !state._dailyText && !state._hourText && !state._wordPractice && !state.customId && state.mode !== "custom";
@@ -8123,7 +8126,7 @@ function addressFor() {
    it. A duel is one run between two people, and is not kept, nor is a
    bracket's duel or a relay's part (release 68). */
 function pinTarget() {
-  if (duelParam || bracketParam || relayParam || openParam) return null;
+  if (duelParam || bracketParam || relayParam || openParam || dailyDuelParam) return null;
   /* The daily text (release 59): its own address, which brings the day's
      words back, and its name. */
   if (state._dailyText && params.has("daily")) return { url: "/practice/" + location.search, label: state._dailyLabel || "Daily text" };

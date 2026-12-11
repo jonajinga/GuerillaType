@@ -218,6 +218,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
 .place-list__trophy .icon{width:20px;height:20px}
 .place-list__note{grid-column:2 / -1;font-size:var(--fs-200);color:var(--fg-2)}
 .ranked-result__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);line-height:1.5;color:var(--fg-2)}
+.ranked-result__duel{display:inline-flex;align-items:center;min-height:44px}
 /* On a phone the figures go under the name, so a long codename has the
    whole row to itself and is not broken. */
 @media (max-width:26.25em){

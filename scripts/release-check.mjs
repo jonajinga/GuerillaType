@@ -266,10 +266,14 @@ const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
    open-duels holds a best of three's rules, the account service's ghost,
    preview and rematch routes and migration 0058, the /d/ link preview,
    and, with accounts against a stand-in service, the maker's run as a
-   second cursor; and that a build without accounts says none of it. */
+   second cursor; and that a build without accounts says none of it;
+   daily-duel holds the duel of the day (release 418): the account
+   service's choice and its rules, the row on Duels, the run against the
+   opponent's log with a stand-in service, and, without accounts, that no
+   page names it or its switch. */
 const BOTH_BUILDS = ["equal-height", "ribbons", "workbench", "panels", "page-meta", "ranks", "missions", "depot", "books", "book-speed", "service-mark", "menu-subtext", "menu-coverage", "share-copy", "xp-levels", "online",
   "bottom-bar", "signin-button", "nav-scroll", "keyboard-paths", "calm", "no-cut", "targets", "anchors", "settings-copy", "settings-pages", "results-settings", "changelog", "pinned",
-  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels",
+  "typical-typist", "not-alone", "missed-words", "daily-result", "roadmap", "similar-posts", "most-improved", "ghost-crowd", "people-like-you", "shared-achievements", "leagues", "typing-hour", "site-book", "teams", "reading-schedules", "group-vs-group", "brackets", "shared-boss", "fixed-votes", "ticker", "progress-link", "popular-passages", "classes", "families", "desk", "push", "leaderboards-hub", "dialogue", "dialogue-page", "add-friend", "quiet-header", "qualifying-runs", "time-skill-boards", "dictionary", "dictionary-page", "friend-invites", "account-invite", "announcements", "open-duels", "daily-duel",
   /* Giving (plans/support.md): off, nothing of it is in the build; on, in a
      copy it builds itself, every place and rule. */
   "support",

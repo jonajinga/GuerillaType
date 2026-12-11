@@ -2261,6 +2261,15 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
+        /* Release 418 (plans/duels-and-live-races.md, D7): kept by the
+           account service (GET and PUT /duels/daily/sharing). */
+        "privacy-daily-duel": {
+          label: "Let others duel my daily run",
+          hint: "On, one other person a day may type the daily text against your run of it, as Today's duel, and sees your codename, picture and speed, and your run's cursor as it moved. Off, yours is never chosen. A duel already made keeps its opponent.",
+          guide: "privacy-settings",
+          oldNames: [],
+          accountsOnly: true,
+        },
         /* Release 270 (plans/coins.md, C2): the same switch as on Your
            public page (pages/honors-switch.js), kept by the account
            service (GET /honors/me, PUT /honors/public). */

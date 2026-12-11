@@ -6,7 +6,9 @@
    kind's own (DUEL and GROUP_RACE, below). So are a bracket's duel,
    /practice/?bracket=<id>, and a relay's part, /practice/?relay=<id>
    (release 68, BRACKET and RELAY): a relay's text is only your part of
-   it (social/relay.js partsOf), the slice the service replays.
+   it (social/relay.js partsOf), the slice the service replays. And the
+   duel of the day, /practice/?dailyduel=1 (release 418, DAILY): the
+   daily text typed against one counted run of today's daily board.
 
    Loaded by practice-boot.js only when the address asks for a duel or a
    group race, in place of pages/ranked-run.js, and driven by the same
@@ -43,6 +45,8 @@ import { partsOf, timeText } from "../social/relay.js";
 import { seriesLine, roundLine } from "../social/best-of.js";
 import { codenameText, setCodename, ownRankNo } from "../social/rank-tag.js";
 import { placeList, placeTwo } from "../social/place-list.js";
+import { whenText } from "../lb/countdown.js";
+import { browserAverage } from "../social/my-average.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 const ID_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -310,9 +314,7 @@ const countSentence = (them, on) => (on ? `${them} will see your codename and sp
    it, signed in, Count my run and its sentence, and signed out, where
    the run stays. Built in script, placed by createReplayRun above the
    text; hidden by CSS once the results card takes over. */
-function openWho(d, { signedOut }) {
-  if (!d || d.mine || !d.maker) return null;
-  const them = d.maker.handle;
+function whoBox(them, rankNo, pic, wpm, board) {
   const box = document.createElement("div");
   box.id = "tt-open-who";
   box.className = "od-who";
@@ -324,8 +326,8 @@ function openWho(d, { signedOut }) {
   disc.className = "od-who__who";
   const name = document.createElement("span");
   name.className = "od-who__name";
-  setCodename(name, them, d.maker.rankNo);
-  facts.push([disc, name], [document.createTextNode(speed(d.maker.wpm))], [document.createTextNode(`${wordsOfBoard(d.board)} words`)]);
+  setCodename(name, them, rankNo);
+  facts.push([disc, name], [document.createTextNode(speed(wpm))], [document.createTextNode(`${wordsOfBoard(board)} words`)]);
   facts.forEach((nodes, i) => {
     const item = document.createElement("span");
     item.className = "od-who__item";
@@ -342,9 +344,15 @@ function openWho(d, { signedOut }) {
   });
   box.append(line);
   import("../social/person.js").then((m) => {
-    const dc = m.discNode(them, "od-who__disc", d.maker.pic, d.maker.rankNo, { patch: false });
+    const dc = m.discNode(them, "od-who__disc", pic, rankNo, { patch: false });
     facts[0][0].prepend(dc);
   }).catch(() => {});
+  return box;
+}
+function openWho(d, { signedOut }) {
+  if (!d || d.mine || !d.maker) return null;
+  const them = d.maker.handle;
+  const box = whoBox(them, d.maker.rankNo, d.maker.pic, d.maker.wpm, d.board);
   if (signedOut) {
     const note = document.createElement("p");
     note.className = "od-who__note";
@@ -547,11 +555,8 @@ function openNext(d, box, loadApi, fin) {
    input. A duel made before logs were kept, or a log that does not play
    to the end, keeps the maker's speed instead. The maker types first,
    with no cursor but their own. */
-async function openGhost(m, d, text) {
-  if (!d || d.mine || !m.getOpenDuelGhost) return null;
-  let g = null;
-  try { g = await m.getOpenDuelGhost(d.code); } catch { g = null; }
-  const wpm = Number((g && g.wpm) || (d.maker && d.maker.wpm)) || 0;
+async function raceGhost(g, fallbackWpm, text) {
+  const wpm = Number((g && g.wpm) || fallbackWpm) || 0;
   if (!(wpm > 0)) return null;
   if (g && typeof g.log === "string") {
     try {
@@ -562,6 +567,93 @@ async function openGhost(m, d, text) {
     } catch { /* the maker's speed will do */ }
   }
   return { wpm, from: "pace", charsAt: null };
+}
+async function openGhost(m, d, text) {
+  if (!d || d.mine || !m.getOpenDuelGhost) return null;
+  let g = null;
+  try { g = await m.getOpenDuelGhost(d.code); } catch { g = null; }
+  return raceGhost(g, d.maker && d.maker.wpm, text);
+}
+
+/* ---- the duel of the day (release 418; plans/duels-and-live-races.md, D7) ----
+   The daily text, typed once a day against one counted run of today's
+   daily board, a little faster than you are: the service chose it when
+   you first asked, and answers the same one again. The run is the
+   second cursor, shown by codename. Typing it is the choice to send it,
+   so it has no Count my run, no Rematch and no Pass it on: its one
+   action is Add friend, when you are not friends. */
+const DAILY_RUN_URL = "/practice/?ranked=daily";
+const dailyThem = (d) => ({ handle: d.opponent.handle, pic: d.opponent.pic, rankNo: d.opponent.rankNo, wpm: d.opponent.wpm, acc: d.opponent.acc });
+const DAILY = {
+  prefix: "tt-daily", label: "Today's duel", noId: true, closedList: true,
+  api: () => import("../net/inbox-api.js"),
+  /* The service's answer as an item: open while it is not typed, and
+     `none` when nobody has typed today's text yet. */
+  load: async (m) => {
+    const d = await m.getDailyDuel(browserAverage() || 0);
+    if (d && d.none) return { none: true, open: false, day: d.day, endsAt: d.endsAt };
+    return { ...d, id: d.day, open: !d.typed };
+  },
+  send: (m, id, log) => m.sendDailyDuelRun(log),
+  errorText: (m, e) => m.inboxErrorText(e),
+  back: (d) => (d && d.none
+    ? `<a class="btn btn--primary" id="tt-daily-ranked" href="${DAILY_RUN_URL}">Type the daily ranked run</a>`
+    : `<a class="btn btn--primary" href="/d/">Open Duels</a>`),
+  notHere: ["Today's duel is not available here", "Duels are not part of this version of the site."],
+  needAccount: ["Today's duel needs an account", "It is typed against someone else's run, so the site has to know who you are."],
+  gone: ["Today's duel is gone", "Its link is not one the site made.", "It could not be found. Open Duels to ask for it again.", "Its text is not one this version of the site has."],
+  closed: (d) => (d.none
+    ? ["Nobody has typed today's text yet", "Be the first: type it as a ranked run, and come back."]
+    : ["You have typed today's duel", `A new one opens ${whenText(Date.parse(d.endsAt))}.`]),
+  name: () => "Today's duel",
+  sent: (d) => `Sent. You typed ${speed(d.me && d.me.wpm)}${d.opponent ? `; ${d.opponent.handle} typed ${speed(d.opponent.wpm)}` : ""}.`,
+  places: (d) => (d.typed && d.me && d.opponent ? { me: { wpm: d.me.wpm, acc: d.me.acc }, them: dailyThem(d), tie: 0.5 } : null),
+  ghostOf: async (m, d, text) => {
+    let g = null;
+    try { g = await m.getDailyDuelGhost(); } catch { g = null; }
+    return raceGhost(g, d.opponent && d.opponent.wpm, text);
+  },
+  above: (d) => {
+    if (!d || !d.opponent) return null;
+    const them = d.opponent.handle;
+    const box = whoBox(them, d.opponent.rankNo, d.opponent.pic, d.opponent.wpm, d.board);
+    box.dataset.kind = "daily";
+    const note = document.createElement("p");
+    note.className = "od-who__note";
+    note.id = "tt-daily-note";
+    note.textContent = `${them} typed today's text at ${speed(d.opponent.wpm)}. Your run is sent when you finish.`;
+    box.append(note);
+    return box;
+  },
+  after: (d, box, loadApi) => dailyNext(d, box, loadApi),
+  caption: (d, g) => (g && d && d.opponent ? `The second cursor is ${d.opponent.handle}'s run.` : "Today's duel"),
+};
+
+/* After the duel of the day: Add friend, the one action, unless you are
+   friends already (or the other's account is gone). */
+function dailyNext(d, box, loadApi) {
+  if (!d || !d.typed || !d.opponent || !box) return;
+  const them = d.opponent.handle;
+  if (!HANDLE_RE.test(String(them || ""))) return;
+  import("../social/met.js").then((x) => x.noteMet(them, "duel")).catch(() => {});
+  import("../social/add-friend.js").then(async (m) => {
+    const states = await m.friendStates([them]);
+    const state = states && states.get(them);
+    if (!state || state === "friends" || !m.signedInHandle() || them === m.signedInHandle() || !box.isConnected) return;
+    const row = document.createElement("p");
+    row.className = "ranked-result__actions";
+    const note = document.createElement("p");
+    note.className = "ranked-result__friend-note";
+    note.id = "tt-daily-next-note";
+    note.setAttribute("role", "status");
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "btn";
+    b.id = "tt-daily-add-friend";
+    m.wireFriendButton(b, them, state, (msg) => { note.textContent = msg; });
+    row.append(b);
+    box.append(row, note);
+  }).catch(() => {});
 }
 
 function createReplayRun(kind, { id, stage, hintEl } = {}) {
@@ -616,7 +708,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     if (who === null) { show(...kind.notHere, `<a class="btn btn--primary" href="/practice/">Take a test</a>`); return null; }
     if (!who && !kind.anyone) { show(...kind.needAccount, `<a class="btn btn--primary" href="/you/account/">Sign in</a>`); return null; }
     signedOut = !who;
-    if (!ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], backOf(null)); return null; }
+    if (!kind.noId && !ID_RE.test(String(id || ""))) { show(kind.gone[0], kind.gone[1], backOf(null)); return null; }
     let d;
     try {
       d = await kind.load(await loadApi(), id);
@@ -630,6 +722,9 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     if (!d.open) {
       const [title, body] = kind.closed(d);
       show(title, body, backOf(d), kind.details ? kind.details(d) : "");
+      /* The duel of the day, typed: the same list the finish ends on. */
+      const p = kind.closedList && kind.places ? kind.places(d) : null;
+      if (p) { const { rows } = await placeRows(p); panel.querySelector(".ranked-panel__body").after(placeList(rows)); }
       if (kind.after) kind.after(d, panel, loadApi);
       return null;
     }
@@ -690,7 +785,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
      same fact is not on screen twice. A run not counted says so in one
      short line under the list. Resolves to { faster: "me" | "them" |
      "tie", signedOut }. */
-  async function showPlaces(box, verdict, p, local) {
+  async function placeRows(p) {
     let me = null, pic = null;
     try {
       const [acct, mp] = await Promise.all([import("../social/add-friend.js"), import("../social/my-picture.js")]);
@@ -700,6 +795,10 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
     const you = { handle: me || "You", pic, rankNo: me ? ownRankNo() : undefined, you: true, wpm: p.me.wpm, acc: p.me.acc };
     const rows = placeTwo(you, p.them, p.tie);
     const faster = rows[0].place === rows[1].place ? "tie" : rows[0].you ? "me" : "them";
+    return { rows, faster };
+  }
+  async function showPlaces(box, verdict, p, local) {
+    const { rows, faster } = await placeRows(p);
     verdict.classList.add("visually-hidden");
     verdict.textContent = faster === "tie" ? "Dead even." : faster === "me" ? "You were faster." : `${p.them.handle} was faster.`;
     verdict.after(placeList(rows));
@@ -781,6 +880,7 @@ function createReplayRun(kind, { id, stage, hintEl } = {}) {
 
 export const createDuelRun = (opts) => createReplayRun(DUEL, opts);
 export const createOpenDuelRun = (opts) => createReplayRun(OPEN, opts);
+export const createDailyDuelRun = (opts) => createReplayRun(DAILY, opts);
 export const createGroupRaceRun = (opts) => createReplayRun(GROUP_RACE, opts);
 export const createBracketRun = (opts) => createReplayRun(BRACKET, opts);
 export const createRelayRun = (opts) => createReplayRun(RELAY, opts);
