@@ -57,6 +57,8 @@
        (settings-page.js, ALIASES). #}
     {# Fireworks on any new personal best (fx/best-fireworks.js): on. #}
     {{ row.toggle("pref-bestFireworks") }}
+    {# Coaching on the results card (release 408, plans/coach.md): on. #}
+    {{ row.toggle("pref-coachCard") }}
   {{ row.endgroup("results-numbers") }}
 
   {# The daily goal (engine/daily-goal.js; the owner's request of 9
@@ -127,6 +129,7 @@
       </div>
       <h4 class="card-editor__title glist__title" id="card-sections-title">More about this run</h4>
       <div class="glist__rows">
+        {{ row.toggle("pref-cardSection-coaching") }}
         {{ row.toggle("pref-cardSection-earned") }}
         {{ row.toggle("pref-cardSection-missions") }}
         {{ row.toggle("pref-cardSection-words") }}

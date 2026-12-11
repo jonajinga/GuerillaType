@@ -152,6 +152,8 @@ export const PAGES = [
   { slug: "stats", url: "/stats/", builds: BOTH },
   /* The ranks (release 211): every rank, what it takes, and your own. */
   { slug: "ranks", url: "/ranks/", builds: BOTH },
+  /* The Coach (release 408): the new visitor's page, which says how many runs it needs. */
+  { slug: "coach", url: "/coach/", builds: BOTH },
   /* The four reports of release 30 (plans/boards.md, S1 to S9), each as a
      new visitor opens it by its address. */
   { slug: "stats-errors", url: "/stats/#errors", builds: BOTH },

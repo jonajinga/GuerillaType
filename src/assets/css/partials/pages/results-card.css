@@ -762,3 +762,16 @@
 :is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]) svg,
 :is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle svg{display:none}
 @media (hover:hover){:is(#tt-results, .results--run) .results__actions > .results__btn:not(.btn--primary):not([data-main]):hover,:is(#tt-results, .results--run) .results__more-wrap > .results__more-toggle:hover{background:var(--bg-2)}}
+/* The Coaching section (release 408; plans/coach.md, section 4): each
+   item a name, one figure and one press, all on one line. From 640 px
+   the three share a row; under it the name and the figure stack at the
+   left and the button sits at the right. Nothing is cut: a name too long
+   for its line wraps. */
+.coaching{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.coaching__item{display:grid;grid-template-columns:13rem minmax(0,1fr) auto;gap:var(--space-2) var(--space-4);align-items:center;padding:var(--space-2) 0}
+.coaching__item + .coaching__item{border-top:1px solid var(--rule-soft)}
+.coaching__name{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);font-weight:var(--fw-medium);color:var(--fg-0);text-align:left}
+.coaching__fig{font-family:var(--font-sans);font-size:var(--fs-300);color:var(--fg-1);font-variant-numeric:tabular-nums;text-align:left;overflow-wrap:anywhere}
+.coaching__fig strong{font-weight:var(--fw-semibold);color:var(--fg-0)}
+.coaching__go{min-height:44px;white-space:nowrap}
+@media (max-width:640px){.coaching__item{grid-template-columns:minmax(0,1fr) auto}.coaching__name{grid-column:1}.coaching__fig{grid-column:1;grid-row:2}.coaching__go{grid-column:2;grid-row:1 / span 2}}

@@ -19,6 +19,7 @@ All of it:
 
 - Profiles, settings, runs, daily activity, your texts and your word lists.
 - Per-key and per-bigram timing data used by the adaptive engine.
+- What the Coach says. It reads the stats kept in this browser to work out what to practice, and sends nothing.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - Theme preference, keyboard layout selection.
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.
@@ -395,6 +396,7 @@ Duels, runs from friends, reactions and phrases, and suggestions from friends ar
 - **Export:** Settings → Export JSON gives you your full profile, with its highlights and notes. The [highlights page](/highlights/) also exports them, as Markdown or plain text.
 - **Import:** Settings → Import JSON brings it back on another device.
 - **Delete:** Settings → Delete everything deletes everything from this device.
+- **Coaching on the results card:** Settings → After a run → Coaching on the results card turns the section off.
 {% if site.accounts.enabled %}- **Turn off what others see:** Everything starts on, and each part has its own switch. Public page, each part under Show on my page, Show my rating, and Show my season honors are on You → Your public page; Share with friends, its three kinds, and People your friends know are on You → Friends; Post my runs to the boards is on You → Account and under More on the leaderboards page; Leave weekly leagues is on the [leagues page](/leagues/); the person who made a camp turns off Enter the camp league on the [Camp league page](/camp-league/); Count me in camp totals is at the foot of the Camps page; and What can reach you, on your inbox, turns off each kind of notice. Each stays off, on every device, until you turn it back on.
 - **Remove my entries:** On the Leaderboards page, More → Remove my entries takes every entry and keystroke log of yours off every board, immediately.
 - **Ask the guide and Talk with the founder:** Settings → Look → Ask the guide button turns the button off, with the guide and the Founder tab.

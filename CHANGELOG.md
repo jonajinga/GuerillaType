@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 430: A coach that reads your stats (2026-12-11)
+
+The first release of the Coach (plans/coach.md, section 9, C1): the page, with the engine that works out its findings.
+
+- `/coach/` (`src/coach.njk`, `pages/coach-boot.js`, `pages/coach.css`): "What your stats say" shows the three strongest findings, each opening in place to its figures, one button that starts its practice and a link to the report in Stats; the rest sit under "More findings", with their count. With fewer than 10 counted runs the page says how many it still needs and offers Start typing.
+- Everything runs in the browser from the open profile and sends nothing (`engine/coach/`); every sentence comes from the engine, and the page writes none of its own.
+- Learn's menu has Coach first in Training (`clipboard-list`, a Lucide icon); the privacy page says what the Coach reads.
+- The results card's More about this run has a Coaching section, first and open (`engine/coach/run.js`, `coachingHtml` in `util/results-card-view.js`): up to three items from the run itself, each a name, one figure with its sentence as a tooltip, and one button. None for a failed, unsaved, short or lesson run. It has a switch in Settings, After a run (`coachCard`, on) and a row in the card editor (`pref-cardSection-coaching`).
+- Not in this release: the week's plan, "Working on", last week's result, Ask the coach.
+
 ## Release 429: Pages hold still as they load (2026-12-11)
 
 Fix release C of the audit of December 11, 2026 (notes/audit-2026-12-11.md), with F6 and F11. F18, the end of a run, is split out: its cause is the run's end reading and parsing the stored profiles 77 times (730 kB with a year of runs), and one shared parse is not safe, since callers change what they read (`profiles.js`, readProfiles). Shifts measured with the CPU four times slower and slow 4G on a phone, and on a computer; before and after in the coordinator's report.
