@@ -89,6 +89,8 @@ const mixTone = (a, b, t) => { const x = hex6(a), y = hex6(b); return x && y ? `
      early            what fetchBaked returned, when the page asked early
      pause            for a scene drawn ahead: () => a promise the scene waits for before its first painting and before
                       painting the rest, so a long painting never runs while a person walks; a rejection stops the scene
+     sliced           the page holds a copy of the picture over the canvas (a reframe, a turn, a refit): the first painting
+                      is done in slices, its backdrop a band at a time, so the copy's frames are drawn meanwhile
      pictures         for a thing the bake cannot hold (catalog things marked page: the pet, drawn from the person's own
                       looks): (item, { view, S, dpr, mode, grid, time }) => a promise of { svg, left, top }, or of
                       { canvas, left, top } (drawn at S and dpr already), or null: the picture at this scale, with its corner
@@ -482,10 +484,13 @@ export async function openScene(o) {
      card) a bitmap of more than about 16 MB drawn from is copied whole inside the call that draws it, so one frame's backdrop
      would cost the frame as much as drawing it again. Bands of 8 MB do not. */
   const BAND_PIXELS = 2000000;
+  /* bands for a scene painted in slices (o.sliced): each band's first drawing is a slice of its own. Measured December 11, 2026
+     at 1280 by 977: one band took 76 to 80 ms to draw first, five bands 14 to 54 ms each and 61 to 97 ms in all. */
+  const bandPixels = o.sliced ? 300000 : BAND_PIXELS;
   function paintBackdrop() {
     const t0 = now(), g = backdropFor(), W = Math.max(1, Math.round(g.cw * cr)), H = Math.max(1, Math.round(g.ch * cr));
     if (!bd || bd.W !== W || bd.H !== H) {
-      const rows = Math.max(64, Math.floor(BAND_PIXELS / W)), bands = [];
+      const rows = Math.max(64, Math.floor(bandPixels / W)), bands = [];
       for (let y = 0; y < H; y += rows) { const c = new OffscreenCanvas(W, Math.min(rows, H - y)); bands.push({ c, x: c.getContext("2d"), y }); }
       bd = { W, H, bands };
     }
@@ -670,9 +675,17 @@ export async function openScene(o) {
   }
   attach(items.filter(first));
   if (regional) { paintSheet([...new Set(items.filter((it) => it.sprite).map((it) => it.sprite))]); paintBackdrop(); regionWalls(true); }
-  else { const all = [...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean); if (o.pause) await paintSliced(all); else paintSheet(all); }
+  else { const all = [...new Set([...items.filter((it) => it.sprite).map((it) => it.sprite), ...walls.map((w) => w.sprite)])].filter(Boolean); if (o.pause || o.sliced) await paintSliced(all); else paintSheet(all); }
   for (const it of items) if (it.sprite) place(it);
   await gorillaReady;
+  /* a scene painted in slices draws each band of its backdrop once, a band at a time, before its first frame: a canvas off the
+     page draws a band's painting only when it is first drawn from */
+  if (o.sliced && canvas && !regional) {
+    paintBackdrop();
+    const warm = new OffscreenCanvas(1, 1).getContext("2d");
+    for (const bn of bd.bands) { await breathe(); warm.drawImage(bn.c, 0, 0, 1, 1, 0, 0, 1, 1); }
+    await breathe();
+  }
   reorder(); splitAround(true); draw();
   t.firstThings = items.filter((it) => it.sprite).length; t.things = items.length; t.walls = walls.length; t.S = S;
   t.built = now() - t.start;

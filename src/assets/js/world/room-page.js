@@ -215,7 +215,9 @@ export async function mountRoom(host, o0) {
     if (camera !== st.cameraUsed || !st.boxUsed || box[0] !== st.boxUsed[0] || box[1] !== st.boxUsed[1]) st.keepS = null;
     if (!keepAhead || camera !== st.cameraUsed) invalidate();
     st.cameraUsed = camera; st.boxUsed = box;
-    st.scene = await openScene(sceneArgs(canvas, st.view));
+    /* while a copy of the picture stands over the canvas (a reframe, a turn, a refit), the new one is painted in slices, so the
+       copy's frames are drawn meanwhile; with nothing over it (the first paint) it is painted at once */
+    st.scene = await openScene({ ...sceneArgs(canvas, st.view), sliced: !!ghost });
     /* the scene shown before lets go of the canvas and its backdrop */
     if (old && old !== st.scene) { old.unmount(); old.done.catch(() => {}); }
     /* what is painted, once every picture is: the ids, for the gates to read (data-world-drawn); then the other views, ahead */
