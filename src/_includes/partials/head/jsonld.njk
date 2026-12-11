@@ -12,7 +12,8 @@
                    Book on /library/<slug>/.
 #}
 {% set canonical = canonicalUrl or (site.url + page.url) %}
-{% set crumbParent = false if hideBreadcrumbs else navigation.parentOf(page.url) %}
+{% set crumbParent = false if (hideBreadcrumbs or crumbs) else navigation.parentOf(page.url) %}
+{% set crumbTrail = crumbs if (crumbs and not hideBreadcrumbs) else false %}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -66,9 +67,32 @@
       "name": "{{ (title or site.title) | jsonString | safe }}",
       "description": "{{ (description or site.description) | jsonString | safe }}",
       "isPartOf": { "@id": "{{ site.url }}/#website" },
-      "inLanguage": "{{ site.language }}"{% if crumbParent %},
+      "inLanguage": "{{ site.language }}"{% if crumbParent or crumbTrail %},
       "breadcrumb": { "@id": "{{ canonical }}#breadcrumbs" }{% endif %}
-    }{% if crumbParent %},
+    }{% if crumbTrail %},
+    {
+      "@type": "BreadcrumbList",
+      "@id": "{{ canonical }}#breadcrumbs",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "{{ site.url }}/"
+        }{% for c in crumbTrail %},
+        {
+          "@type": "ListItem",
+          "position": {{ loop.index + 1 }},
+          "name": "{{ c.label | jsonString | safe }}",
+          "item": "{{ site.url }}{{ c.href }}"
+        }{% endfor %},
+        {
+          "@type": "ListItem",
+          "position": {{ (crumbTrail | length) + 2 }},
+          "name": "{{ (title or site.title) | jsonString | safe }}"
+        }
+      ]
+    }{% endif %}{% if crumbParent %},
     {
       "@type": "BreadcrumbList",
       "@id": "{{ canonical }}#breadcrumbs",

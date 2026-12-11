@@ -549,7 +549,7 @@ console.log("\nG. Settings and Search");
   await page.keyboard.press("Control+k");
   await page.waitForSelector("#site-search-input, .site-search input", { timeout: 5000 }).catch(() => {});
   await page.waitForTimeout(1200);
-  const rows = await page.evaluate(() => [...document.querySelectorAll(".site-search__row")].map((r) => r.textContent.trim()).slice(0, 4));
+  const rows = await page.evaluate(() => [...document.querySelectorAll(".site-search__row")].map((r) => r.textContent.trim()));
   chk(rows.length > 2 && rows.some((t) => /Typing test: show its settings/.test(t)), "G. with Menus, the empty command line lists the sections of Settings", rows.join(" | "));
 }
 

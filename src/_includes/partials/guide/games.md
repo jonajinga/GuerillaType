@@ -2,6 +2,15 @@
 
 The [games page](/games/) holds the site's typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Every game has a tile with your best in any of its modes. Under each game are its modes, each with your personal best in it: press one to play it.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "games", "phone", "The games page on a phone: a Play a random game button and a card for each game with its modes.", "The games page on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "games", "computer", "The games page on a computer: a Play a random game button and a grid of cards, one for each game with its modes.", "The games page on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 Press **Play a random game** if you cannot choose. On a game's own page, each mode's tab shows your best in it, and the information button opens the first paragraph of how to play, which is told in full below.
 
 <details class="article-more"><summary>How the games count</summary>

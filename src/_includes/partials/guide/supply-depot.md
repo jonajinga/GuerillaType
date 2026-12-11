@@ -4,11 +4,52 @@ Missions, campaigns, achievements, [Service](#service) milestones, and supply dr
 
 **Earning.** A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](#missions) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps.
 
+{% guideChart "What each mission pays", [["A daily mission", rewards.daily], ["A weekly mission", rewards.weekly], ["A week's campaign", rewards.campaign], ["A monthly mission", rewards.monthly], ["The year's mission", rewards.annual]], "coins", "What you finish" %}
+
 **Supply drops.** Now and then after a good run, a crate on the results card holds 5 to 25 coins, at most once a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words. The run itself decides how many coins the crate holds, so running the same test again cannot change it.{% if site.accounts.enabled %} If two of your devices each find a crate on the same day, the larger one is kept.{% endif %} With reduced motion turned on, the crate is shown open and nothing moves.
 
 **Buying.** Standard gear costs {{ depotPrices.standard | num }} coins, Rare gear {{ depotPrices.rare | num }}, and Unique gear {{ depotPrices.unique | num }}. Holiday gear is sold only in its season, such as Thanksgiving week or December 1 to 26. The Depot has a stand for each group it sells. For your character there are Head, Face, Neck, Back, Flags and Looks; for your picture, Frames, Bandanas, Backgrounds and Nameplates; for typing, Cursors and Effects. Keyboards holds whole keyboards for your desk and the parts of a keyboard: keycaps, cases, artisan keys, cables, wrist rests, profiles, voices, lights and desk mats, which any build in the workbench can wear. Three Unique keyboards each have something alive in them: lights that follow the time of day on your own clock, a typewriter whose carriage moves as you type and returns at the end of a line with a soft bell when Sound is on, and a board whose edge light beats with the rhythm of your keys. Put one on your desk, and it plays in the workbench and, with Effects on, under the typing text. Three keyboard things are earned and never sold: gold keycaps for clearing every lesson of the course, a keyboard for a 100-day streak, and the Afterglow light for a spotless run at 80 wpm. For your quarters there are Furniture, Walls and floors, Outside, Pets, Art frames, and Kinds and styles. Walk up to a stand and press Enter, or press the stand itself, to see its cards, and find a thing there by name or by grade. The counter searches every stand at once, and the showroom's mats hold things for your quarters, a new choice each day. Press a card and one sheet opens, the same sheet wherever you press a thing: the item large, its name, its grade, its price, a line on where it goes, and whether it is yours. Try on shows an item on your character, and nothing is saved until you buy it. Buy spends the coins at once, and what you buy waits in your cache. Besides what your picture wears, the Depot sells backgrounds for the head of the You page, cursors for the typing test, nameplates for your name, and personal best effects, which play once on the results card when you set a new best.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "depot", "phone", "The Supply Depot on a phone: your character, your coins, and the shelves under the switch.", "The Supply Depot on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "depot", "computer", "The Supply Depot on a computer: your character at the left, the shelves at the right.", "The Supply Depot on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 **Selling back.** Sell back an item you own for half of what you paid, rounded down: Standard gear gives {{ depotPrices.back.standard | num }} coins, Rare {{ depotPrices.back.rare | num }}, and Unique {{ depotPrices.back.unique | num }}. Press the item in your cache or in the Depot, then Sell back, under its buttons in the sheet. It leaves your cache, your picture and your kits, and there is no undo: buying it again costs the full price. Gear earned by a feat is never sold back. A keyboard, a thing, or a frame you bought sells back the same way, for half its price, and leaves its place; a kind, a style, and anything earned is never sold back.{% if site.accounts.enabled %} An item listed or offered at the Trading Post, or received in a trade less than a day ago, waits until it is free.{% endif %}
+
+{% guideFlow "How a coin is earned and spent" %}
+earn: Missions and campaigns | Achievements | Service milestones | Supply drops [group]
+coins: Your coins [strong]
+buy: Buy in the | Supply Depot
+cache: Your cache
+wear: Wear it or | place it
+sell: Sell back | for half
+{% if site.accounts.enabled -%}
+trade: List at the | Trading Post
+{% endif -%}
+earn -> coins
+coins -> buy
+buy -> cache
+cache -> wear
+cache -> sell
+{% if site.accounts.enabled -%}
+cache -> trade
+{% endif -%}
+sell => coins
+- Missions, campaigns, achievements, service milestones and supply drops earn coins.
+- The coins you earned, less the coins you spent, are your coins.
+- Buy spends coins in the Supply Depot at once.
+- What you buy goes to your cache.
+- From your cache, wear a piece of gear or place a thing in your quarters.
+- Or sell back what you bought for half its price, and the coins return.
+{% if site.accounts.enabled -%}
+- Or list it at the Trading Post for another item or for coins.
+{% endif -%}
+{% endguideFlow %}
 
 **Country flags.** The Supply Depot sells the flag of every country and territory in the ISO 3166-1 list, Standard grade, at {{ depotPrices.standard | num }} coins each. Open the Flags stand in the Depot and type a name to find one. A country flag flies on your picture in place of a camp flag. A flag says nothing about where you live: anyone may fly any flag, and none is shown unless you put it on.{% if site.accounts.enabled %} While you wear one, a small flag shows beside your codename wherever it is shown, on a flagpole beside your picture where your picture shows too. Turn off Show my flag beside my codename, in the Cache, to show none.{% endif %}
 

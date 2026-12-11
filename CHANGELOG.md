@@ -29,6 +29,54 @@ Section 8 of plans/world-town.md, approved by the owner: each place has been liv
 - The guide: Missions are on the mission board in Guerilla Central; the Supply Depot is a hall with a stand for each group, the counter and the showroom, and the Flags stand finds a flag by name; the Cache is a storeroom whose shelves open your cache at each part; the Trading Post is a market hall whose counter opens it. "Wait under See all" is gone, since nothing shows earned things not yet yours in the hall.
 - Gates that read the old pages read the places and their sheets instead; checks of the Depot page's own layout went with it. Calm: the old pages' entries and ceilings are gone, and the sheets are measured in the places.
 
+## Release 416: A page for each part of the guide (2026-12-11)
+
+Release W2a of plans/guide-wiki.md, the additive half of the guide's new addresses. /guide/ keeps every word and every id; one row, Topics, is added to it.
+
+- `src/_data/guideWiki.js` maps the guide's 50 parts to articles in 12 topics (48 and 11 without accounts) and fails the build if a part is left out or named twice. It also works out, for every heading id on /guide/, the address it now has as well (`idMap`), which the second half's forwarding will use.
+- An article, `/guide/<article>/` (`src/guide-article.md`), includes its part as /guide/ does. `scripts/lib/guide/article.mjs` takes the part's first heading off, since the page's title says it, moves the other headings up a level, and points a link to another part of the guide at that part's page; a link with nowhere to go fails the build.
+- `/guide/topics/`, a page for each topic, and `/guide/a-z/`, in the site's grouped list.
+- Breadcrumbs take a trail of links from a page's front matter (`crumbs`), with the same BreadcrumbList for search engines; `check-menu-coverage`, I, holds the guide's trails. The article layout takes `noToc` for a page with no sections.
+- The site map lists the topics, the A to Z and every article. The search index (`src/search-pages.njk`) has an entry for each article, marked Guide.
+- `guide-media` checks the pictures and tabs on article pages too.
+- calm: four new kinds of page with their first ceilings, and one more control in the first screen of /guide/ (the Topics row), approved in advance by the coordinating session on December 11, 2026.
+- Not yet: /guide/ as the front page, the old addresses' forwarding, the site's links and information sheets pointing at articles, and Ask the guide reading articles. That is the second half.
+
+## Release 415: Pictures in the guide (2026-12-11)
+
+Release W1 of plans/guide-wiki.md: the guide's media and the gate that keeps it true, used first in seven parts of today's guide. No address, heading or id changes.
+
+- Shortcodes (`scripts/lib/guide/shortcodes.mjs`): `guideShot`, `guideTabs` and `guideTab`, `guideChart`, `guideFlow`. A chart and a flow chart are SVG written at build time (`chart.mjs`, `flow.mjs`), with no script and the theme's own ink; each is followed by the same thing in words (a table, or steps), which is also what Ask the guide reads.
+- Tabs are the segmented control with the roles of tabs (`guide-tabs.js`). With scripts off every panel shows under its name. The choice is kept for the visit.
+- Pictures: `npm run guide-shots` photographs the pages named in `scripts/lib/guide/shots.mjs` from both built sites, light and dark, a phone (390 by 844) and a computer (1024 by 640, since a wider page is too small to read in the guide's column), as WebP at twice the size, into `src/assets/guide/shots/`. A picture shows the page below the site's header, without the phone's bar, so the two builds share a file unless the page itself differs. 28 files, 939 KB.
+- `scripts/lib/guide/shots.lock.json` records each file and a fingerprint of what was photographed (each element's tag, words, box and colors). `npm run guide-media` fails when a picture is missing, too heavy, or no longer matches its page, and checks the tabs by keyboard and with scripts off, that the other theme's picture is never fetched, and that every chart has its words. It runs in both builds.
+- A dark theme's own file hides the light picture (`src/_data/themes.js`), as it does the theme button's sun.
+- The styles are in the article pages' bundle only (`pages/guide-media.css`).
+- Used in: Practice modes, Lessons, Games, Library, Missions, GuerillaCoin (a chart, a flow chart and the Supply Depot's picture) and XP and levels (the ranks' chart).
+- Not in this release: Settings' pictures. The gates' browser lays Settings out as one page, which is not what a visitor sees, so the maker must open Settings a visitor's way first.
+
+## Release 414: Search, the search page (2026-12-11)
+
+The third search release (plans/search.md, S3; the owner's answer of December 11, 2026, section 8, item 11, which replaces the Quick links of November 23).
+
+- With nothing typed, `/search/` shows the panel's groups, made by the functions the dialog uses, as links and buttons in sections with headings; two columns from 768 px. Quick links, their note and their inline script are gone.
+- While typing, the page keeps its groups by kind with counts, excerpts and Show all, and gains the command line's Actions and Settings groups (five rows each at most; a setting's choices list whole), an icon on each result and the matched words set heavier. A result opened from the page is recorded in Recent.
+- Nothing found: the sentence and the Try rows of the dialog.
+- A group opened with Show all stays open across a redraw for the same query (it closed when the texts arrived).
+- The page's description names settings, lessons and dictionary words (`search.njk`, `pageMeta.json`).
+- `check-search`, I, is restated for the groups; `check-layouts` checks "code" in the palette's three rows and, for all four hand-written entries, on the search page.
+
+## Release 413: Search, the panel (2026-12-11)
+
+The second search release (plans/search.md, S2), after the owner's approval of the board on December 11, 2026 and the answers in the plan's section 8. It overturns "search lists nothing until something is typed" (November 14) for the dialog; `check-search`, C, is restated.
+
+- Before typing the dialog shows groups inside its one listbox: Continue (the newest resume spot in a book, poem or fable, by its title from the titles file; the next lesson; today's mission, once the browser holds some history, until it is done), Start (Start typing with the person's test, First lesson until one is passed, Today's quote), Recent, Places (Today, Stats, Settings, Guide), and Settings when the command line's "menus" choice is on. Two columns from 768 px. No row is highlighted until Down is pressed.
+- While typing, results are in groups of at most three, twelve in all, the group with the best match first: Actions, Settings, Pages, Guide (for the guide's articles, when they come), Lessons, Library, Games, Dictionary. A setting's choices still list whole.
+- Recent is `gt:search-recent` in localStorage, three results at most, outside the profile. A new preference, `recentSearches`, on by default, is a switch after Command line list; off clears the list. The privacy page says so.
+- With nothing found: a sentence and a group, Try: Terrain, Ask the guide with accounts (`window.gtAskTheGuide(q)` fills the guide's field and sends nothing), Contact.
+- Icons come from `util/icons.js`, which gains the ones it lacked. "Searching…" is said to screen readers and no longer shown, since a line above the list moved it.
+- `check-search` gains K (the empty panel and Recent), L (groups and keys) and O (one line, 44 px, nothing cut, at 390 and 1440).
+
 ## Release 412: The guide, corrected (2026-12-11)
 
 Release W0 of plans/guide-wiki.md: the guide's sentences that three surveys of the source found untrue, put right before the guide is rebuilt as a wiki. No address, id or layout changes.

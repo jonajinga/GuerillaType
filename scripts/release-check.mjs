@@ -278,6 +278,10 @@ const BOTH_BUILDS = ["equal-height", "ribbons", "workbench", "panels", "page-met
   /* Ask the guide (plans/live-help.md, L1): the button, the panel and
      the index with accounts, and none of it without. */
   "guide",
+  /* The guide's pictures, charts, flow charts and tabs (plans/guide-wiki.md):
+     a picture shows the page of the build it was made from, so each build
+     compares its own fingerprints. */
+  "guide-media",
   /* The results card holds still when late answers come (state F of
      practice-shift): the answers come only with accounts. */
   "practice-shift",
@@ -415,6 +419,7 @@ function gatesFor(files) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
+    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-tabs\.js|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
     /* Every script and stylesheet must minify (release-check gate "minify"). */
     if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);

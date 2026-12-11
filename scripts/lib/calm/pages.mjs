@@ -344,6 +344,12 @@ export const PAGES = [
      content (grows: check-calm.mjs, "pace"), not in screens, so a new
      entry does not fail calm and a looser layout still does. */
   { slug: "guide", url: "/guide/", builds: BOTH, grows: true },
+  /* The guide as pages (plans/guide-wiki.md): an article grows with its
+     part, as the guide does; the topics, a topic and the A to Z are lists. */
+  { slug: "guide-article", url: "/guide/games/", builds: BOTH, grows: true },
+  { slug: "guide-topics", url: "/guide/topics/", builds: BOTH },
+  { slug: "guide-topic", url: "/guide/topics/library-and-reading/", builds: BOTH },
+  { slug: "guide-a-z", url: "/guide/a-z/", builds: BOTH },
   { slug: "privacy", url: "/privacy/", builds: BOTH },
   { slug: "terms", url: "/terms/", builds: BOTH },
   { slug: "license", url: "/license/", builds: BOTH },

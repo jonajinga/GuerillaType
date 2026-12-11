@@ -34,6 +34,11 @@ export function writePreference(key, value, { quiet = false } = {}) {
   });
   /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
   if (key === "speedUnit" && saved) rememberUnit(value);
+  /* Recent searches (search.js, release S2): turned off, the list kept in
+     this browser goes at that moment. */
+  if (key === "recentSearches" && saved && value === false) {
+    try { localStorage.removeItem("gt:search-recent"); } catch {}
+  }
   /* Ask the guide's button: the copy the first paint reads (gt:help), and
      the page now (help/switch.js does the same on every page load). */
   if (key === "helpButton" && saved) {

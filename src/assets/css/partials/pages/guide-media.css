@@ -1,0 +1,63 @@
+/* The guide's own media (plans/guide-wiki.md, 2.5 and 3; the shortcodes
+   in scripts/lib/guide/shortcodes.mjs write every class below):
+
+     gw-shot   a screenshot of the site, a picture for each theme kind;
+               only the one for the theme in use has a box, so the other
+               is never fetched
+     gw-tabs   tabs by device, built on the segmented control; with
+               scripts off every panel shows under its own name
+     gw-chart  a bar chart drawn as SVG when the site is built
+     gw-flow   a flow chart drawn the same way
+     gw-alt    the words that say what a drawing says (a table, steps)
+     gw-table  a table that scrolls on its own when it is wider than the page
+
+   A drawing is written 340 units wide and never scaled down, so its 13 px
+   text stays 13 px on a phone (the text of a phone's page is 358 px wide).
+   Colors are the page's own tokens, so one drawing serves every theme.
+   Nothing here moves, so nothing needs a reduced-motion rule. The other
+   theme kind's picture: a theme's own file shows the dark picture for
+   every dark theme (src/_data/themes.js, themeFileCss); Dark's is below. */
+
+.article-body figure.gw-shot,
+.article-body figure.gw-chart,
+.article-body figure.gw-flow{margin:var(--space-5) 0}
+.article-body figure.gw-shot figcaption,
+.article-body figure.gw-chart figcaption,
+.article-body figure.gw-flow figcaption{font-family:var(--font-sans);font-size:.875rem;color:var(--fg-2);margin-top:var(--space-2);line-height:1.4}
+
+/* Pictures */
+.gw-shot__frame{border:1px solid var(--sep);border-radius:12px;overflow:hidden;background:var(--bg-1);line-height:0}
+.gw-shot--phone .gw-shot__frame{max-width:260px;border-radius:22px}
+.gw-shot__img{display:block;width:100%;height:auto}
+.gw-shot__img--dark{display:none}
+:root[data-theme="dark"] .gw-shot__img--light{display:none}
+:root[data-theme="dark"] .gw-shot__img--dark{display:block}
+
+/* Tabs */
+.article-body .gw-tabs{margin:var(--space-4) 0}
+.gw-tabs__list{display:inline-flex}
+.gw-tabs__panel{padding-top:var(--space-3)}
+.gw-tabs__panel:focus-visible{outline:2px solid var(--focus);outline-offset:4px;border-radius:var(--radius)}
+.gw-tabs__name{font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-semibold);color:var(--fg-0);margin:0 0 var(--space-2)}
+.gw-tabs[data-ready] .gw-tabs__name{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.gw-tabs:not([data-ready]) .gw-tabs__list{display:none}
+
+/* Charts and flow charts */
+.gw-chart svg,.gw-flow svg{display:block;max-width:100%;height:auto}
+.gw-chart text,.gw-flow text{font-family:var(--font-sans)}
+.gw-chart__label{font-size:13px;fill:var(--fg-1)}
+.gw-chart__value{font-size:13px;fill:var(--fg-0);font-weight:600;font-variant-numeric:tabular-nums}
+.gw-chart__bar{fill:var(--fg-0)}
+.gw-flow__box{fill:var(--bg-1);stroke:var(--rule-soft);stroke-width:1}
+.gw-flow__box--strong{fill:var(--fg-0);stroke:var(--fg-0)}
+.gw-flow__text{font-size:13px;fill:var(--fg-0)}
+.gw-flow__text--strong{fill:var(--bg-0);font-weight:600}
+.gw-flow__edge{fill:none;stroke:var(--fg-2);stroke-width:1.5}
+.gw-flow__head{fill:var(--fg-2)}
+
+/* The words beside a drawing */
+.article-body .gw-alt{margin:var(--space-2) 0 var(--space-4);font-family:var(--font-sans);font-size:.9375rem}
+.gw-alt summary{display:inline-flex;align-items:center;min-height:44px;cursor:pointer;color:var(--fg-1)}
+.gw-table{overflow-x:auto}
+.article-body .gw-table table{width:auto;min-width:16rem}
+.gw-table td:not(:first-child),.gw-table th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}

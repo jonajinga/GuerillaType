@@ -18,6 +18,7 @@ description: "How to use GuerillaType, and what it is: every kind of practice, t
   <div class="glist__group">
     <ul class="glist__rows">
       <li><a class="glist__row" href="/?tour" data-tour-start><span class="glist__icon">{% inlineSvg "compass" %}</span><span class="glist__label">Take the tour</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
+      <li><a class="glist__row" href="/guide/topics/"><span class="glist__icon">{% inlineSvg "book-open" %}</span><span class="glist__label">Topics</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
     </ul>
   </div>
 </div>
@@ -37,6 +38,7 @@ description: "How to use GuerillaType, and what it is: every kind of practice, t
   <span class="guide-search__count" id="guide-search-count" aria-live="polite"></span>
 </div>
 <script type="module" src="/assets/js/guide-search.js?v={{ cssVersion }}"></script>
+<script type="module" src="/assets/js/guide-tabs.js?v={{ cssVersion }}"></script>
 
 {% include "partials/guide/quick-start.md" %}
 {% include "partials/guide/about.md" %}
