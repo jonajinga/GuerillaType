@@ -5,8 +5,12 @@ A session of its own, under a coordinating session that decides for the owner. T
 ## State
 
 - Phase 1 is approved. The owner approved the board on December 11, 2026 and chose answers of up to five sentences for Ask the guide; the coordinating session settled the other questions (plans/guide-wiki.md, section 7a). A Guide group in the search panel is agreed with the search session, and the entry format is recorded there.
-- **W0, the corrections: ready, not merged.** `task/guide-w0`, release 418 (order 446), one commit on main at 0ad8e37b. Its gates pass in both builds but `changelog`, which waits for releases 408 to 417 to reach main.
-- **W1, pictures in the guide: being built** in the worktree `../gt-w1` on `task/guide-w1` (not yet committed or pushed): the drawers, the shortcodes, the picture maker, the `guide-media` gate, and first uses in eight sections. It needs a calm raise of the guide's `pace`, to be asked with measured numbers.
+- **W0, the corrections: accepted** by the coordinating session and taken into its release train as release 412 (order 440). Branch `task/guide-w0`.
+- **W1, pictures in the guide: ready, not merged.** `task/guide-w1`, two commits on main at 0ad8e37b, numbered 418 (order 446) until renumbered. It holds the picture maker (`npm run guide-shots`), the `guide-media` gate, tabs, a chart and a flow chart, used in seven parts of the guide; 28 pictures, 939 KB. The guide's calm `pace` was raised to the measured values with the coordinating session's approval. All its gates pass in both builds but `changelog`, which waits for 408 to 417.
+  - Computer pictures are taken at 1024 by 640, not 1440, and pictures show the page below the site's header; both accepted.
+  - Settings' pictures are held back: the gates' browser (`scripts/lib/gate-browser.mjs`) lays Settings out as one page, so the maker must open Settings a visitor's way first.
+  - To make pictures: build both ways, serve each, then `BASE_URL_OFF=... BASE_URL_ON=... npm run guide-shots` (`--stale` retakes only the ones the gate would fail).
+- **W2, the addresses: next.** Not started.
 - W2 ships on today's search and takes the search plan's index when it lands.
 - The board's pictures were made by the scripts in `notes/guide-wiki-proto/`.
 
