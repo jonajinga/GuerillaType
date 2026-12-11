@@ -204,6 +204,10 @@ const DEFAULT_PREFERENCES = {
      mark and the next key does not pulse. Off; a device that asks for
      less motion gets it anyway (live-aids.css). */
   keyboardStill: false,
+  /* Motion (release 431): on. Off, every fade, slide and moving picture
+     comes to rest, as a device that asks for less motion already gets
+     (util/motion.js). */
+  motion: true,
   /* Hide the keyboard while I type (release 312): out of sight from the
      first key of a run, back at a mistake until two seconds without one
      (viz/live-keyboard.js). Off: a learner who turned the keyboard on to

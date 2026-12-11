@@ -22,6 +22,7 @@ try {
   if (new URLSearchParams(location.search).get("debug") === "1" || localStorage.getItem("tt:debug") === "true") import("./debug-overlay.js");
 } catch {}
 import { applyLook } from "./look.js";
+import { setMotionPref } from "./util/motion.js";
 import { paintCustomTheme, liftCustomTheme, isCustomThemeChoice } from "./util/custom-theme.js";
 import { readPair, writePair, modeNow } from "./util/theme-pair.js";
 import { loadThemeCss, themeCssReady, themeCssUrl } from "./util/theme-css.js";
@@ -235,6 +236,13 @@ wireShareButtons();
      webfont the person chose. It also puts the background picture
      behind the page, when one is chosen. */
   applyLook(prefs);
+  /* The Motion switch (release 431): its copy for the next first paint
+     and this page now. A change made on another device, or in another
+     tab, is picked up when the profile is saved. */
+  setMotionPref(prefs.motion !== false);
+  window.addEventListener("gt:profiles-saved", () => {
+    try { setMotionPref(((getActive() || {}).preferences || {}).motion !== false); } catch {}
+  });
   // Theme preset: only override the no-flash script's choice if the
   // user explicitly picked one.
   if (prefs.themePreset) {

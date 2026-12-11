@@ -1,6 +1,18 @@
-import { reducedMotion } from "../util/motion.js";
+import { motionAllowed, onMotionChange } from "../util/motion.js";
 import { fitCursor } from "./cursor-fit.js";
 import { WordEffects, wordEffectOf, wordEffectOnOf } from "./word-effects.js";
+
+/* Whether motion is allowed, asked once and kept fresh by the helper's
+   change events (the device's setting or the Motion switch), so a
+   keystroke never asks the browser (release 431). */
+let motionNow = null;
+const reducedNow = () => {
+  if (motionNow === null) {
+    motionNow = motionAllowed();
+    onMotionChange((ok) => { motionNow = ok; });
+  }
+  return !motionNow;
+};
 
 /* Characters that run left to right even in a right-to-left text:
    digits (Western, Arabic-Indic and Persian alike) and Latin letters. */
@@ -119,7 +131,6 @@ export class Renderer {
     this._wantScrollY = null;
     this._followHandle = null;
     this._followFrames = 0;
-    this._reducedMotion = null;
     this.inner = document.createElement("div");
     this.inner.className = "tt-text__inner";
     container.innerHTML = "";
@@ -271,12 +282,7 @@ export class Renderer {
     if (typeof t.animate === "function") t.animate([{ opacity: 0.45 }, { opacity: 0 }], { duration: 320, easing: "ease-out" });
   }
   _reducedMotionNow() {
-    if (this._reducedMotion == null && typeof matchMedia === "function") {
-      const mq = matchMedia("(prefers-reduced-motion: reduce)");
-      this._reducedMotion = mq.matches;
-      if (mq.addEventListener) mq.addEventListener("change", (e) => { this._reducedMotion = e.matches; });
-    }
-    return !!this._reducedMotion;
+    return reducedNow();
   }
 
   /* On a phone a long text (a quote, a book, a story, a poem, your
@@ -448,11 +454,7 @@ export class Renderer {
      retargets each frame, so fast typing never restarts an animation.
      Reduced-motion users get the instant jump they asked for. */
   _startFollowAnim() {
-    if (this._reducedMotion == null) {
-      try { this._reducedMotion = reducedMotion(); }
-      catch { this._reducedMotion = false; }
-    }
-    if (this._reducedMotion) {
+    if (reducedNow()) {
       window.scrollTo(0, this._wantScrollY);
       this._wantScrollY = window.scrollY || window.pageYOffset || 0;
       this._settleFollow();

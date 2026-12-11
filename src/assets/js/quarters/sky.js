@@ -32,7 +32,7 @@
    For testing, ?qtime=21:30 and ?qdate=2026-12-25 set the clock this
    page reads. They do nothing else. */
 
-import { reducedMotion } from "../util/motion.js";
+import { reducedMotion, onMotionChange } from "../util/motion.js";
 
 export const SYNODIC = 29.530588853;
 const NEW_MOON = Date.UTC(2000, 0, 6, 18, 14);
@@ -338,10 +338,7 @@ export function livingSky({ scene, outView, inView, tokens: light = {}, clock = 
   if (typeof IntersectionObserver === "function") new IntersectionObserver(([e]) => hold("away", !e.isIntersecting), { threshold: 0 }).observe(scene);
   /* A new theme changes the materials' colors: draw the hour again. */
   new MutationObserver(() => frame()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  if (typeof matchMedia === "function") {
-    const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    if (mq.addEventListener) mq.addEventListener("change", () => { frame(true); plan(true); });
-  }
+  onMotionChange(() => { frame(true); plan(true); });
   frame(true);
   tick();
   plan(true);

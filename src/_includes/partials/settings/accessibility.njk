@@ -31,6 +31,12 @@
     {{ row.select("pref-commandList", { selected: "flat" }) }}
   {{ row.endgroup("shortcuts") }}
 
+  {{ row.group("motion") }}
+    {{ row.toggle("pref-motion", { checked: true, describedby: "pref-motion-note" }) }}
+    {# Says why the switch is off and still when the device asks for less motion. Filled by settings-boot.js. #}
+    <p class="settings-note" id="pref-motion-note" role="status"></p>
+  {{ row.endgroup("motion") }}
+
   {#- Links, not copies: every setting lives in one place, and these
       take you to it. -#}
   {{ row.group("easier-to-read") }}

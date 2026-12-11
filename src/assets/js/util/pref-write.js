@@ -15,6 +15,7 @@
 import { getActive, updateActive, setLiveSpeed, testConfig } from "../profiles.js";
 import { Analytics } from "../analytics.js";
 import { rememberUnit } from "./speed-unit.js";
+import { setMotionPref } from "./motion.js";
 
 /* Save one preference. Returns whether the browser kept it. `quiet`
    for a slider or a number being dragged or typed, which saves at every
@@ -34,6 +35,9 @@ export function writePreference(key, value, { quiet = false } = {}) {
   });
   /* The copy of the speed unit the first paint reads (util/speed-unit.js). */
   if (key === "speedUnit" && saved) rememberUnit(value);
+  /* Motion (release 431): the copy the first paint reads (gt:motion) and
+     the page now, so the switch takes hold with no reload. */
+  if (key === "motion" && saved) setMotionPref(value !== false);
   /* Ask the guide's button: the copy the first paint reads (gt:help), and
      the page now (help/switch.js does the same on every page load). */
   if (key === "helpButton" && saved) {
