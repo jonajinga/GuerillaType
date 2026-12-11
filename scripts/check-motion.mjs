@@ -21,8 +21,10 @@
         Anything else fails, with its record printed. And no view
         transition is active during the run.
      D. Off means off. With the device asking for reduced motion, and with
-        the switch off (gt:motion set before the page runs, so the head
-        line must set the attribute at DOMContentLoaded), the search
+        the switch turned off in Settings (the real way: the page is opened,
+        #pref-motion is flipped, and the same browser context goes on to
+        the checks, so the head line must set the attribute at
+        DOMContentLoaded on the next page), the search
         panel, the picture menu and a header section panel are opened and
         closed, and after each action, two frames later, no animation or
         transition that is still going lasts longer than 1 ms. A whole
@@ -73,11 +75,10 @@ async function withPage(browser, o, fn) {
     ...(o.reduce ? { reducedMotion: "reduce" } : { reducedMotion: "no-preference" }),
   });
   try {
-    await ctx.addInitScript(({ theme, off }) => {
+    await ctx.addInitScript(({ theme }) => {
       try { if (theme) localStorage.setItem("tt:theme", theme); } catch {}
-      try { if (off) localStorage.setItem("gt:motion", "off"); } catch {}
       document.addEventListener("DOMContentLoaded", () => { window.__dclMotion = document.documentElement.getAttribute("data-motion"); });
-    }, { theme: o.theme || "", off: !!o.off });
+    }, { theme: o.theme || "" });
     const p = await ctx.newPage();
     return await fn(p, ctx);
   } finally { await ctx.close().catch(() => {}); }
@@ -111,8 +112,8 @@ const ALLOWED = [
   { what: "typed letters taking their color (correct, wrong, current)", test: (r) => r.type === "transition" && /\btt-(char|word)\b/.test(r.sel) && FADE_PROPS.test(r.name) },
   /* The numbers and the bar under the text. */
   { what: "readouts and progress (#tt-live, .tt-progress)", test: (r) => /(tt-live|tt-progress|tt-readout|tt-stat)/.test(r.chain) && (r.type === "transition" ? FADE_PROPS.test(r.name) : true) },
-  /* The header, mode row, caption, test bar and bottom bar fading while a run starts and ends. */
-  { what: "header, mode row, caption, test bar and bottom bar fading", test: (r) => r.type === "transition" && /(site-header|tt-mode-row|tt-caption|test-bar|tab-bar)/.test(r.chain) && FADE_PROPS.test(r.name) },
+  /* The header, mode row, caption, test bar, bottom bar and the area under the test (.practice-page__bottom) fading while a run starts and ends. */
+  { what: "header, mode row, caption, test bar, bottom bar and the area under the test fading", test: (r) => r.type === "transition" && /(site-header|tt-mode-row|tt-caption|test-bar|tab-bar|practice-page__bottom)/.test(r.chain) && FADE_PROPS.test(r.name) },
   /* The test bar's pause and stop buttons (and the like) arriving when a run starts. */
   { what: "test bar run buttons arriving (tt-run-in)", test: (r) => r.type === "animation" && r.name === "tt-run-in" && /test-bar/.test(r.chain) },
   /* The on-screen keyboard and the hand guide, if shown. */
@@ -257,7 +258,13 @@ async function partD(browser) {
   console.log("D. Off means off");
   for (const sz of SIZES) {
     await attempt(`D. ${sz.name}, device`, () => withPage(browser, { ...sz, reduce: true }, (p) => panelsD(p, sz, `D. ${sz.name}, the device asks for less motion`)));
-    await attempt(`D. ${sz.name}, switch`, () => withPage(browser, { ...sz, off: true }, async (p) => {
+    await attempt(`D. ${sz.name}, switch`, () => withPage(browser, sz, async (p) => {
+      await openSettings(p);
+      const before = await switchState(p);
+      if (!before) { chk(false, `D. ${sz.name}, the switch off: #pref-motion is not on Settings, so it cannot be turned off`); return; }
+      await flip(p);
+      const mid = await switchState(p);
+      chk(!!mid && mid.attr === "off" && !mid.checked, `D. ${sz.name}, the switch is turned off in Settings`, JSON.stringify(mid));
       await p.goto(`${BASE}/lessons/`, { waitUntil: "load" });
       const dcl = await p.evaluate(() => window.__dclMotion);
       chk(dcl === "off", `D. ${sz.name}, the switch off: <html> has data-motion="off" at DOMContentLoaded, before first paint`, `saw ${JSON.stringify(dcl)}`);
