@@ -25,7 +25,14 @@ The tokens, as decided (they replace the table in section 2):
 
 A browser without `linear()` (before Chrome 113, Safari 17.2 and Firefox 112) drops the declaration, so each rule names `--ease` first and the spring after it.
 
-Release 1 is being built on `task/motion-switch` as release 431 (a placeholder until it ships). The meter's preview waits on the coordinating session: the hosting project builds no previews of branches.
+### Where the work stopped (December 11, 2026)
+
+The owner asked, near the week's usage limit, that release 431 be finished and reported and that the work then stop. Releases 2 and 3 wait.
+
+- **Release 1, the Motion switch,** is on `task/motion-switch` as release 431, order 459, both placeholders until it ships. Its state is in `notes/handoff-2026-12-11-motion.md` on that branch.
+- **Release 2, one feel,** is not begun. Start from the tokens in the table above and `notes/boards/motion/shared.css`, which still holds the first values and must take the spring.
+- **Release 3, the page change,** is not begun and waits on a reading from a real phone. The hosting project builds no previews of branches, so the meter (`notes/boards/motion/meter/`, six files) is uploaded by hand by the owner, if they choose, as a small project of its own. No session is to change anything at the host for this work.
+- A mistake to learn from: a hosting command run from `workers/api` deployed a copy of the account service and took its address for 42 seconds before it was put back. Never run that tool from `workers/api` for anything but that service.
 
 ## The short answer
 
