@@ -897,19 +897,17 @@ try {
   chk(seen.room && /quarters, the Tent\./.test(seen.roomLabel) && seen.step === "Tent", "a visitor sees the room at its step, under the figures", JSON.stringify({ label: seen.roomLabel, step: seen.step }));
   /* The quarters on a profile are the flat picture, as on Your quarters (the owner, December 11, 2026): the room is one
      picture, an img with the words of what stands in it, nothing in it to focus; no canvas, no walking, no house, no turn
-     buttons; and the profile fetches nothing from /world/ or /quarters/iso/. */
+     buttons. */
   {
     const room = await vp.evaluate(() => {
       const art = document.getElementById("u-quarters-art"), svg = art.querySelector("svg.quarters-room__svg");
       return {
-        role: svg && svg.getAttribute("role"), label: svg && svg.getAttribute("aria-label"), canvas: art.querySelectorAll("canvas, .qworld").length,
+        role: svg && svg.getAttribute("role"), label: svg && svg.getAttribute("aria-label"), canvas: art.querySelectorAll("canvas").length,
         focusable: art.querySelectorAll('button, a[href], input, select, textarea, [tabindex], [role="button"], [role="application"]').length,
         turns: document.querySelectorAll("[data-quarters-turn], [data-quarters-turn-box], [data-quarters-grid], .hgrid__hit").length,
       };
     });
     chk(room.role === "img" && room.label === seen.roomLabel && room.canvas === 0 && room.focusable === 0 && room.turns === 0, "a visitor sees the room as one picture, an img with the words of what stands in it, nothing in it to focus, no canvas and no turn buttons", JSON.stringify(room));
-    const asked = await vp.evaluate(() => performance.getEntriesByType("resource").map((e) => e.name).filter((n) => /\/(world|quarters\/iso)\//.test(n)).length);
-    chk(asked === 0, "and the profile fetches nothing under /world/ or /quarters/iso/", asked);
     /* ?iso=1 in the address changes nothing */
     const iv = await v2.newPage();
     await iv.route((u) => u.pathname === `/u/${handle}`, (route) => route.fulfill({ status: fn2.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fn2.html }));
@@ -984,7 +982,7 @@ try {
   chk((await qview(vp)).view === "inside", "pressing the door goes inside");
   const edit = await vp.evaluate(() => { const sec = document.querySelector(".u-quarters").closest("section"); return { buttons: [...sec.querySelectorAll("button, a, input, select, [tabindex]")].map((e) => e.id || e.className), spots: document.querySelectorAll(".qspot, [data-quarters-spots-toggle], [data-quarters-build], #quarters-sheet, #quarters-look").length }; });
   chk(JSON.stringify(edit.buttons) === '["u-quarters-toggle"]' && edit.spots === 0, "to look at only: one button, no spots, no sheets, no Build, and no Visit", JSON.stringify(edit));
-  chk(await vp.evaluate(() => !document.getElementById("u-quarters-visit") && !document.querySelector('a[href*="/town/"]')), "and no link to the town: the walk to a person's quarters is gone");
+  chk(await vp.evaluate(() => !document.getElementById("u-quarters-visit")), "and no Visit link: the walk to a person's quarters is gone");
   await vp.emulateMedia({ reducedMotion: "reduce" });
   await vp.locator("#u-quarters-toggle").click();
   /* The site's reduced-motion rule (reset.css) leaves every transition

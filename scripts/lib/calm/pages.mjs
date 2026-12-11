@@ -213,20 +213,6 @@ export const PAGES = [
   /* The inside, opened by its address (#inside): the flat picture of the room. It has its own ceiling, held to the page's
      first screen. */
   { slug: "you-quarters-inside", url: "/you/quarters/#inside", builds: BOTH },
-  /* The green (plans/world-town.md, phase 3b): the first place of the town outside the quarters, in both builds, as a new
-     visitor meets it, at the door of their lot. */
-  { slug: "town", url: "/town/", builds: BOTH, world: true },
-  /* The Supply Depot's hall (plans/world-town.md, phase 4): the second place of the town, in both builds, as a visitor meets it
-     on arriving by its address, at its door. */
-  { slug: "town-depot", url: "/town/depot/", builds: BOTH, world: true },
-  /* Guerilla Central (plans/world-town.md, phase 5a): the third place of the town, in both builds, as a visitor meets it on
-     arriving by its address, at its door. */
-  { slug: "town-central", url: "/town/central/", builds: BOTH, world: true },
-  /* The Cache (plans/world-town.md, phase 5b): a place of the town, in both builds, as a visitor meets it on arriving by its
-     address, at its door. */
-  { slug: "town-cache", url: "/town/cache/", builds: BOTH, world: true },
-  /* The Trading Post in the town (phase 5b): with accounts its hall, at its door; without, the green at the shuttered stall. */
-  { slug: "town-trading-post", url: "/town/trading-post/", builds: BOTH, world: true },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },

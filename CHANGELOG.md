@@ -17,6 +17,16 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 452: GuerillaTown closes (2026-12-12)
+
+Release four of plans/back-to-2d.md. The owner, December 11, 2026: "Get rid of the walking gorilla entirely as well as town ... Remove the 3D code entirely." No switch and no dormant copy is kept; git holds the last tree with it at main's 59b0dad75. Placeholder number, set at ship.
+
+- Gone: the town's five pages and `partials/town/`, `layouts/world.njk`, `pages/world.css` and every `worldPage` branch of `base.njk`; `src/assets/js/world/`, `pages/town-page.js`, `panels/depot-stock.js`, `engine/depot-stands.js`, `engine/layout-public.js`; `quarters/iso/` whole (the house, its grid and camera, the angled outsides, their art), which nothing that stays imported; `scripts/world-bake.mjs`, its helpers and fixtures, and the bake step in `eleventy.config.js`, so a build no longer writes `_site/assets/world/baked` (211 files, 11 MB); `art/quarters/world/`, `art/quarters/iso/` and `art/avatars/` (the walking gorilla's body and its poses). No library goes: the world was drawn on the browser's own canvas.
+- `panels/host.js` mounts a panel in its own page only; the path that fetched a page and copied its panel into a town sheet is gone, with `itemSheetStock` and Back in the item sheet.
+- `src/_redirects`: `/town`, `/town/` and, last, `/town/*` answer 302 to `/you/quarters/`, after the four places' own lines.
+- Gates removed: `world`, `world-quick`, `quarters-arrange`, `quarters-quick`, `room-rules`, `quarters-house`, with their npm scripts. The hold on the built site's file count (under 19,000 of the host's 20,000) moved from `quarters-quick` to `menu-coverage`. Calm lost the town's five ceilings and the two extra window sizes only world pages were measured at. The town's sections left screen-reader, trading-post, public-profile and apple; check-panels lost the half that mounted a panel in a sheet.
+- `plans/world.md` and `plans/world-town.md` say at the top that they are retired.
+
 ## Release 451: Your quarters, a picture again (2026-12-12)
 
 Release three of plans/back-to-2d.md. The owner, December 11, 2026: the Flat quarters of release 334; "Get rid of the walking gorilla entirely ... and remove entirely whatever quarters people had"; clear the arrangement and every place, keep the steps built, kinds, styles and pets. Placeholder number (451, clear of the numbers in use), set at ship.

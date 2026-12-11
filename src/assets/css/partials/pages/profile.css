@@ -389,32 +389,6 @@ html[data-age13="no"] .signin-under{display:flex}
 .item-sheet__extra{width:100%;margin:var(--space-3) 0 0;text-align:left}
 .item-sheet__extra:empty{display:none}
 .item-sheet__pair{margin:var(--space-4) auto 0}
-/* The Depot's stock in the sheet, on the town's pages (panels/depot-stock.js): while a stand is open the item's own parts are
-   hidden and the stock shows; a card shows the item in their place, with Back in the sheet's head. */
-.item-sheet--stock .item-sheet__body > :not(.item-sheet__stock){display:none!important}
-.item-sheet__stock{width:100%;text-align:left}
-.item-sheet__stock[hidden],.item-sheet__back[hidden]{display:none}
-.item-sheet__back{flex:none;min-height:44px;margin-right:var(--space-2)}
-.item-sheet__back svg{width:18px;height:18px}
-.stock__tools{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-2) var(--space-3)}
-.stock__search{flex:1 1 12rem;min-width:0;min-height:44px;box-sizing:border-box}
-.stock__grade{display:inline-flex;align-items:center;gap:var(--space-2);color:var(--fg-1)}
-.stock__grade select{min-height:44px}
-.stock__status{margin:var(--space-2) 0 0;color:var(--fg-1);font-size:var(--fs-200)}
-.stock__grid{list-style:none;margin:var(--space-3) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
-@media (max-width:599.98px){.stock__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stock__card .depot-item__art img{width:100%;height:auto;margin-top:12%}
-/* Guerilla Central's sheets (pages/town-page.js): the Missions panel in place of the item's parts; the map room shows its
-   campaign alone, and the row to the challenges under it. */
-.item-sheet--panel .item-sheet__body > :not(.item-sheet__panel):not(.item-sheet__panel-more){display:none!important}
-.item-sheet__panel,.item-sheet__panel-more{width:100%;text-align:left}
-.item-sheet__panel[hidden],.item-sheet__panel-more[hidden]{display:none}
-/* the Missions rows keep the page's own reading width inside a sheet that runs the window's width */
-.item-sheet__panel,.item-sheet__panel-more{max-width:40rem;margin-inline:auto}
-.item-sheet__panel .missions-page{max-width:none}
-.item-sheet__panel[data-town-panel="map"] .missions-today,.item-sheet__panel[data-town-panel="map"] .missions-rest{display:none}
-.item-sheet__panel-more{margin-top:var(--space-4)}
-
 .item-sheet__pair[hidden]{display:none}
 .item-sheet__pair--one{grid-template-columns:1fr}
 .item-sheet__more{display:flex;flex-direction:column;align-items:center;margin:var(--space-2) 0 0;color:var(--fg-1)}

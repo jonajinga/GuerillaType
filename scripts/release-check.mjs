@@ -117,11 +117,8 @@ const gatePorts = [];
 for (let p = PORT_LO + 3; p <= PORT_HI; p++) gatePorts.push(p);
 
 /* ── the gates ────────────────────────────────────────────────────── */
-/* Gates whose page is gone: the quarters went back to a flat picture on December 11, 2026 (plans/back-to-2d.md), so Arrange
-   and the room's rules have nothing to test. Their files stay until the 3D code is deleted (release four). */
-const RETIRED = new Set(["quarters-arrange", "room-rules", "world"]);
 const ALL = readdirSync(join(ROOT, "scripts"))
-  .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter((g) => g && !RETIRED.has(g)).sort();
+  .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter(Boolean).sort();
 const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8");
 const usesBrowser = (g) => /playwright|gate-browser\.mjs/.test(src(g));
 
@@ -377,9 +374,8 @@ const BOTH_BUILDS = ["early-paint", "coach", "equal-height", "ribbons", "workben
   /* The Motion switch (release 431): the switch in Settings, its note
      and the quiet it brings differ with accounts on (the picture menu). */
   "motion"];
-/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times a turn of the house;
-   world slows it four times and times the world's first draw and its walking) */
-const ALONE = ["typing-perf", "quarters-perf", "world"];
+/* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times the picture's draw) */
+const ALONE = ["typing-perf", "quarters-perf"];
 const LAST = "upgrade";
 const NOT_RUN = {
   lighthouse: "not part of this run: it fetches Lighthouse with npx and times pages; run `npm run lighthouse` on its own",

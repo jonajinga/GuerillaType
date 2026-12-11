@@ -56,8 +56,8 @@ import { mountKeyboards, findEntry as findKeyboardEntry } from "./depot-keyboard
 import { knowPartnerKeyboards } from "../keyboards/draw.js";
 
 /* A panel (panels/host.js): the page's script, pages/depot-page.js, mounts
-   it on the page; the world mounts it in a sheet. Everything it adds goes
-   through `scope`, so destroy() takes it all away. start() is at the foot. */
+   it on the page. Everything it adds goes through `scope`, so destroy()
+   takes it all away. start() is at the foot. */
 let scope = null;
 
 /* With accounts, once the Trading Post has started for this account,
@@ -626,4 +626,4 @@ function start(el, opts, sc) {
   return { openHash: openFromHash };
 }
 
-export const mount = definePanel({ page: "/you/depot/", root: "[data-depot]", start });
+export const mount = definePanel({ root: "[data-depot]", start });

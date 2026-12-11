@@ -12,18 +12,10 @@
 
     A box in the middle on a computer, a sheet from the bottom on a phone
     (dialog.css, sheet.css). A page that needs a form inside the sheet (the
-    Trading Post's offer) puts it in data-item-extra. A town page sets
-    itemSheetStock, which adds the Depot's stock and a Back button: a
-    stand of the hall opens the sheet on its cards, and a card shows the
-    item here, with Back to the cards; Guerilla Central's board and map
-    room open it on the Missions panel, the Cache's shelves on the Cache
-    panel, and the Trading Post's counter on the Trading Post panel. -#}
+    Trading Post's offer) puts it in data-item-extra. -#}
 <dialog class="sheet dialog item-sheet" id="item-sheet" aria-labelledby="item-sheet-title" aria-describedby="item-sheet-state">
   <div class="sheet__grip" aria-hidden="true"></div>
   <div class="sheet__head dialog__head">
-    {%- if itemSheetStock %}
-    <button type="button" class="btn btn--small item-sheet__back" data-item-back hidden>{% inlineSvg "chevron-left" %}<span>Back</span></button>
-    {%- endif %}
     <h2 class="sheet__title dialog__title" id="item-sheet-title" tabindex="-1" data-item-name>A thing</h2>
     <button type="button" class="sheet__close dialog__close" aria-label="Close" data-item-close>{% inlineSvg "x" %}</button>
   </div>
@@ -38,42 +30,6 @@
     <div class="ap-pair ap-pair--wrap item-sheet__pair" data-item-buttons></div>
     <div class="item-sheet__more" data-item-more hidden></div>
     <p class="item-sheet__note" data-item-note hidden></p>
-    {%- if itemSheetStock %}
-    {#- A stand's stock (panels/depot-stock.js), shown in place of the
-        item while a stand is open: find by name, the Grade filter, and
-        the cards. The world's town pages alone have it. -#}
-    <div class="item-sheet__stock" data-depot-stock hidden>
-      <div class="stock__tools">
-        <input type="search" class="stock__search" id="stock-search" placeholder="Find by name" aria-label="Find by name" autocomplete="off" data-stock-search>
-        <label class="stock__grade" for="stock-grade"><span>Grade</span>
-          <select id="stock-grade" data-stock-grade>
-            <option value="all">All</option>
-            <option value="standard">Standard</option>
-            <option value="rare">Rare</option>
-            <option value="unique">Unique</option>
-          </select>
-        </label>
-      </div>
-      <p class="stock__status" role="status" data-stock-status></p>
-      <ul class="stock__grid" data-stock-grid></ul>
-    </div>
-    {#- The town's panels (pages/town-page.js), one at a time, each
-        mounted here from its page as it stands in that build: the
-        Missions panel (panels/missions.js) for Guerilla Central, whose
-        mission board shows all of it and whose map room shows the
-        week's campaign and its operation, with a row to the challenges,
-        which have no panel of their own; the Cache panel
-        (panels/cache.js) for the Cache's shelves; and the Trading Post
-        panel (panels/trading-post.js) for its counter. -#}
-    <div class="item-sheet__panel" data-town-panel hidden></div>
-    <div class="glist ap-rows item-sheet__panel-more" data-town-map-more hidden>
-      <section class="glist__group" aria-label="Challenges">
-        <ul class="glist__rows">
-          <li><a class="glist__row" href="/challenges/"><span class="glist__label">Challenges</span><span class="glist__chevron" aria-hidden="true">{% inlineSvg "chevron-right" %}</span></a></li>
-        </ul>
-      </section>
-    </div>
-    {%- endif %}
   </div>
   <template data-item-marks>{{ depotArt.coin(16, "GuerillaCoin") | safe }}</template>
 </dialog>

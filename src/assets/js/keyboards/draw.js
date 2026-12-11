@@ -55,8 +55,7 @@ async function knowPartners(ids) {
 /* The definition a desk draws for a keyboard: the keyboard's own, with the
    cable, wrist rest and desk mat of the person's build laid over it (release
    K5; keyboards/parts.js) and then the whole build's parts (release K7), or
-   null for an id this page does not know. The room's desk, in 2D and in the
-   isometric house, draws this. */
+   null for an id this page does not know. The room's desk draws this. */
 export function deskDef(id, extras, worn) {
   const base = defOfId(id);
   if (!base) return null;

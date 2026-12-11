@@ -40,7 +40,7 @@ const KEY = "tt:trading-filter";
 
 /* The panel. opts.hash is the page's address fragment (#list-<item id>,
    #offer-<id>, #out-<id>): where to land once the offers are read. */
-export const mount = definePanel({ page: "/you/trading-post/", root: "[data-trading]", start });
+export const mount = definePanel({ root: "[data-trading]", start });
 
 function start(root, opts, scope) {
   const hash = opts.hash || "";

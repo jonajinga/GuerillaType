@@ -170,7 +170,7 @@ function paint() {
 /* The panel. opts.part (you, keyboards or quarters) is the part the page's
    address names; it beats the one kept for the visit. opts.focusId is the
    id of a row to bring into view and focus. */
-export const mount = definePanel({ page: "/you/cache/", root: "[data-cache]", extras: ["item-sheet"], start });
+export const mount = definePanel({ root: "[data-cache]", start });
 
 function start(el, opts, scope) {
   root = el;

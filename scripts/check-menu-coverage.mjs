@@ -193,7 +193,7 @@
 */
 import { createServer } from "node:http";
 import { readFile, stat } from "node:fs/promises";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { extname, join, normalize, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -214,6 +214,19 @@ process.on("unhandledRejection", (err) => {
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(1);
 });
+
+/* The built site stays under Cloudflare Pages' 20,000 files in one
+   deployment (scripts/check-standard-ebooks.mjs, FILE_LIMIT), with a
+   margin. This check came from check-quarters-quick.mjs, which went with
+   the town (plans/back-to-2d.md, release four). It needs no browser. */
+{
+  const SITE_MAX = 19000;
+  const filesIn = (d) => readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? filesIn(join(d, e.name)) : 1), 0);
+  if (existsSync(join(ROOT, "index.html"))) {
+    const n = filesIn(ROOT);
+    chk(n < SITE_MAX, `the built site has fewer than ${SITE_MAX.toLocaleString("en-US")} files (Cloudflare Pages takes 20,000 in a deployment)`, `${n.toLocaleString("en-US")} files`);
+  } else console.log("  (the built site's file count skipped: there is no _site. Run npm run build to check it.)");
+}
 
 /* Pages that are fine to leave out of the menu, and why. */
 const EXEMPT = {

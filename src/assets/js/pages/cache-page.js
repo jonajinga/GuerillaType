@@ -10,4 +10,4 @@ wireOpens();
 
 const partOfHash = (h) => (/^#q-/.test(h) ? "quarters" : /^#keyboard-/.test(h) ? "keyboards" : /^#[a-z]/.test(h) ? "you" : "");
 const el = document.querySelector("[data-cache]");
-if (el) mount(el, { compact: false, part: partOfHash(location.hash), focusId: location.hash ? decodeURIComponent(location.hash.slice(1)) : "" });
+if (el) mount(el, { part: partOfHash(location.hash), focusId: location.hash ? decodeURIComponent(location.hash.slice(1)) : "" });
