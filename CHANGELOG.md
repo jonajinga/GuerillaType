@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 418: The guide, corrected (2026-12-11)
+## Release 412: The guide, corrected (2026-12-11)
 
 Release W0 of plans/guide-wiki.md: the guide's sentences that three surveys of the source found untrue, put right before the guide is rebuilt as a wiki. No address, id or layout changes.
 
