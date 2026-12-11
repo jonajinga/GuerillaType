@@ -9,6 +9,7 @@
    closes. Its body is kept at the left margin, where it was when this
    file ran it at load, so its history lines up. */
 
+import { reducedMotion } from "../util/motion.js";
 import { keepsPlain, listsParts } from "../keyboards/build.js";
 import { nowSummary, plainWords, progressSeries, progressCut, periodLabel, bestHistories } from "../stats/now-view.js";
 import { quietSubs, tipOn, headingOf } from "../stats/quiet-subs.js";
@@ -582,7 +583,7 @@ function openDay(iso) {
     const gone = b && Number(b.sessions) > 0;
     if (detailSum) detailSum.textContent = "";
     detailSessions.innerHTML = `<li class="muted" style="padding:.5rem 0">${gone ? "Runs from this day are no longer kept in detail." : "No runs that day."}</li>`;
-    detailPanel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+    detailPanel.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
     return;
   }
   const rows = new Map(buildRows(sessions).map((r) => [r.id, r]));
@@ -608,7 +609,7 @@ function openDay(iso) {
     d.addEventListener("toggle", () => { if (d.open) mountDayRun(d.closest(".day-run")); });
   });
   wireRowShare(detailSessions);
-  detailPanel.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "nearest" });
+  detailPanel.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "nearest" });
 }
 
 function dayRunHtml(s, r) {

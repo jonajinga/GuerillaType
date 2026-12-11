@@ -7,7 +7,9 @@
    `close` closes the dialog it sits in. A sheet whose list is scrolled
    down scrolls back up first: the swipe only starts from its top. */
 
-const reduceMotion = () => window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+import { reducedMotion } from "./motion.js";
+
+const reduceMotion = () => reducedMotion();
 
 export function swipeToClose(inner, close, { distance = 64 } = {}) {
   let startY = null, startT = 0, dy = 0;

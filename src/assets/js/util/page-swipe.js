@@ -30,6 +30,7 @@
    ("Swipe to turn the page") and fades, once per device
    (tt:swipe-hint). */
 
+import { reducedMotion } from "./motion.js";
 import { getActive } from "../profiles.js";
 
 export const HINT_KEY = "tt:swipe-hint";
@@ -50,7 +51,7 @@ export function swipeOn(profile) {
     return !(p && p.preferences && p.preferences.swipePages === false);
   } catch { return true; }
 }
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => reducedMotion();
 const touchScreen = () => (typeof matchMedia === "function" && matchMedia("(pointer: coarse)").matches) || (navigator.maxTouchPoints || 0) > 0;
 const zoomed = () => !!(window.visualViewport && window.visualViewport.scale > 1.01);
 

@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 431: A switch for motion (2026-12-11)
+
+The first release of plans/motion.md. The owner asked on December 11, 2026 whether to bring an animation library into the site for smooth transitions, liked the library's smoother feel, and chose the browser alone with that feel copied (the plan, section 1). This release adds no motion. It puts one switch over all the motion the site has, so that the releases that follow add theirs under it.
+
+- Settings, Accessibility, a new group Motion with one switch, `pref-motion`, on from the start. Off, it sets `data-motion="off"` on the page's root and keeps `gt:motion` on this device; a line in the page's head sets the attribute before first paint.
+- `reset.css` gives `:root[data-motion="off"]` the rule the device's reduced motion has (every animation and transition 0.01 ms, one iteration, no smooth scrolling); the copy in `base.css` is gone. The reduced-motion blocks that do more than stop an animation have a twin under the attribute.
+- `util/motion.js`: `motionAllowed()`, `reducedMotion()`, `onMotionChange()` and `setMotionPref()`. The scripts that each asked the browser about reduced motion in their own words ask it instead (plans/accessibility.md, item 14).
+- When the device asks for less motion the switch shows off, cannot be turned on, and says why.
+- The privacy page names the switch among what can be turned off.
+- New gate, `npm run motion` (`scripts/check-motion.mjs`): nothing starts a transition during a typing run but what is named; with the device's setting or the switch off nothing runs longer than 1 ms and everything still opens, closes and shows; focus moves within two frames; the switch sets and clears what it should.
+
 ## Release 426: The theme and the background picture from the first frame (2026-12-11)
 
 The owner's report of December 11, 2026: "I have my settings so that it's dark mode and a background picture is in the back. However when I first open the app it is light mode and no background and it flashes to my settings about a second or two later."

@@ -2173,6 +2173,20 @@ const ACCESSIBILITY = {
       },
     },
     {
+      id: "motion",
+      title: "Motion",
+      sub: null,
+      footnote: null,
+      controls: {
+        "pref-motion": {
+          label: "Motion",
+          hint: "Fades and slides when pages, menus and windows open, and the pictures that move. Off, everything changes at once. A device set to reduce motion gets this already.",
+          guide: "accessibility-settings",
+          oldNames: [],
+        },
+      },
+    },
+    {
       id: "easier-to-read",
       title: "Easier to read",
       sub: null,

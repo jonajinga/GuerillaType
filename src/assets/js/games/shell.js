@@ -38,6 +38,7 @@
    round posts itself when it ends, under Post my runs to the boards,
    and one line under the end card's buttons says where it went. */
 
+import { reducedMotion } from "../util/motion.js";
 import { attachInput } from "../engine/input-capture.js";
 import { gameField, GAME_FIELDS } from "../engine/missions.js";
 import { plainKey } from "../engine/plain-keys.js";
@@ -75,7 +76,6 @@ const MARK = "\u0001";
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const rate = () => Math.max(1, Math.min(20, Number(window.__ttGameRate) || 1));
-const reducedMotion = () => !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
 
 /* The start screen's line about the words: null when they are English
    because the person's list is. `names` are the languages' names by

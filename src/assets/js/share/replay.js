@@ -37,6 +37,7 @@
  * writes the address bar: the log arrived in a URL fragment and stays
  * on this device.
  */
+import { reducedMotion } from "../util/motion.js";
 import { TypingEngine } from "../engine/typing-engine.js";
 import { getActive } from "../profiles.js";
 import { speedUnit } from "../util/speed-unit.js";
@@ -87,7 +88,7 @@ const isMark = (ch) => ch === MARK_BACKSPACE || ch === MARK_WORD_BACKSPACE
 
 function prefersReducedMotion() {
   try {
-    return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    return reducedMotion();
   } catch { return false; }
 }
 

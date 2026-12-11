@@ -176,6 +176,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 @media (prefers-reduced-motion:reduce){
   .settings-flash{animation:none;background-color:color-mix(in oklab, var(--focus) 18%, transparent)}
 }
+:root[data-motion="off"] .settings-flash{animation:none;background-color:color-mix(in oklab, var(--focus) 18%, transparent)}
 
 /* ---- More settings: the rare ones, folded ---- */
 .settings-more{border-top:1px solid var(--rule-soft)}
@@ -604,6 +605,7 @@ mark.settings-mark{background:var(--bg-3);color:inherit;box-shadow:inset 0 -2px 
 @media (prefers-reduced-motion: reduce){
   .card-part--dragging{box-shadow:none}
 }
+:root[data-motion="off"] .card-part--dragging{box-shadow:none}
 
 /* Letter practice: the progress line and its two buttons
    (pages/settings-letters.js). */

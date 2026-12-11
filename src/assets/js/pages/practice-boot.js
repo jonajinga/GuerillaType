@@ -7,6 +7,7 @@
    answer AND the "This device has a physical keyboard" preference:
    every decision on this page means "cannot type without a tap",
    never "has a touch screen". See physicalKeyboardOn(). */
+import { reducedMotion } from "../util/motion.js";
 import { countUp } from "../fx/count-up.js";
 import { celebrateBest } from "../fx/best-fireworks.js";
 import { offerAccount } from "../social/account-invite.js";
@@ -481,7 +482,7 @@ function paintBestEffect(r) {
     const head = resultsEl.querySelector(".results__head");
     const card = resultsEl._card;
     if (!art || art.kind !== "effect" || !head || !card || card.fx || head.querySelector(".results__fx")) return;
-    const play = !r._fxPlayed && !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const play = !r._fxPlayed && !(reducedMotion());
     r._fxPlayed = true;
     const el = document.createElement("span");
     el.className = "results__fx";
@@ -5295,7 +5296,7 @@ function scrollStageIntoView() {
     const bar = document.getElementById("tt-bar");
     const anchor = bar && bar.offsetParent && !bar.closest(".site-header") ? bar : stage;
     const top = anchor.getBoundingClientRect().top + window.scrollY - headerH - 12;
-    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     window.scrollTo({ top: Math.max(0, top), behavior: still ? "auto" : "smooth" });
   });
 }
@@ -7050,7 +7051,7 @@ function renderResults(r) {
       const need = actions.getBoundingClientRect().bottom + window.scrollY - barTop;
       if (need <= window.innerHeight - headerH - 24) top = barTop;
     }
-    const still = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const still = reducedMotion();
     window.scrollTo({ top: Math.max(0, top), behavior: still || again ? "auto" : "smooth" });
   };
   requestAnimationFrame(() => placeCard(false));
@@ -7264,7 +7265,7 @@ resultsEl.addEventListener("click", (e) => {
   details.open = true;
   sec.open = true;
   const h = sec.querySelector(".results__section-title");
-  if (h) { try { h.focus({ preventScroll: true }); } catch {} try { h.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); } catch {} }
+  if (h) { try { h.focus({ preventScroll: true }); } catch {} try { h.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); } catch {} }
 });
 
 function paintNotAlone(r) {
@@ -8993,7 +8994,7 @@ const onModePage = () => !!sheet && sheet.dataset.page === "mode";
 let sheetHeight = null;
 function openModePage() {
   if (!sheet || !modePage || onModePage()) return;
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const calm = reducedMotion();
   if (!calm) { sheetHeight = sheet.offsetHeight; sheet.style.height = `${sheetHeight}px`; void sheet.offsetHeight; }
   modePage.inert = false;
   if (modeMain) modeMain.inert = true;

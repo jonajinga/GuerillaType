@@ -369,7 +369,10 @@ const BOTH_BUILDS = ["early-paint", "equal-height", "ribbons", "workbench", "pan
   "bar-layout",
   /* Nothing moves while a main page loads (release 285): the page of
      You is checked only in the build with accounts. */
-  "cls"];
+  "cls",
+  /* The Motion switch (release 431): the switch in Settings, its note
+     and the quiet it brings differ with accounts on (the picture menu). */
+  "motion"];
 /* keystroke and frame timings: nothing else running (quarters-perf slows the CPU four times and times a turn of the house;
    world slows it four times and times the world's first draw and its walking) */
 const ALONE = ["typing-perf", "quarters-perf", "world"];

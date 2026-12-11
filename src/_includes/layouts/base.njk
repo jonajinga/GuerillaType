@@ -147,6 +147,10 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
   window.gtEarlyBackdrop = l;
 }catch(e){}})();
 {% endminscript %}</script>
+{# The Motion switch (Settings, Accessibility), copied from gt:motion to
+   data-motion="off" before first paint, so the CSS twins of the
+   reduced-motion rules apply from the first frame. #}
+<script>try{if(localStorage.getItem("gt:motion")==="off")document.documentElement.setAttribute("data-motion","off")}catch(e){}</script>
 
 {# The typing font, its size, the line width and the text layout
    (look.js), from the copy in tt:look, before anything paints: the
@@ -467,7 +471,7 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 
 {% include "partials/footer/site-footer.njk" %}
 
-<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})">↑</button>
+<button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" hidden onclick="window.scrollTo({top:0,behavior:(document.documentElement.getAttribute('data-motion')==='off'||matchMedia('(prefers-reduced-motion: reduce)').matches)?'auto':'smooth'})">↑</button>
 {% else %}
 <main id="main" class="world-main">
   {{ content | safe }}

@@ -30,6 +30,8 @@
    - On a phone, Settings and Sound open in the sheet's own place
      (picture-menu-windows.js); Escape then goes back to the menu. */
 
+import { reducedMotion } from "./util/motion.js";
+
 const doc = document;
 const menu = doc.getElementById("picture-menu");
 const button = doc.getElementById("section-button-you");
@@ -115,7 +117,6 @@ export function closePictureMenu() { if (menu && menu.open) { endClosing(); menu
    (navigation.css, [data-closing]), then the dialog closes. With
    reduced motion, or closed twice, it closes at once. `from` is how far
    a drag has already carried the sheet down. */
-const still = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: true };
 let closing = 0;
 function endClosing() {
   clearTimeout(closing);
@@ -129,7 +130,7 @@ function endClosing() {
 }
 export function dismissPictureMenu(from = 0) {
   if (!menu || !menu.open) return;
-  if (still.matches || closing) { closePictureMenu(); return; }
+  if (reducedMotion() || closing) { closePictureMenu(); return; }
   menu.style.removeProperty("animation");
   menu.style.setProperty("--pm-from", `${Math.max(0, Math.round(from))}px`);
   menu.style.removeProperty("transform");
@@ -302,7 +303,7 @@ if (menu && button) {
       drag = null;
       const flick = dy > 24 && dy / Math.max(1, e.timeStamp - t) > 0.5;
       if (e.type === "pointerup" && (dy > menu.offsetHeight / 3 || flick)) { dismissPictureMenu(dy); return; }
-      menu.style.transition = still.matches ? "none" : "transform 160ms var(--ease)";
+      menu.style.transition = reducedMotion() ? "none" : "transform 160ms var(--ease)";
       menu.style.transform = "";
       setTimeout(() => { if (!closing) { menu.style.removeProperty("transition"); menu.style.removeProperty("transform"); } }, 180);
     };

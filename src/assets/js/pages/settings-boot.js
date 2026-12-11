@@ -12,6 +12,7 @@ import { listWordLists } from "../engine/own-lists.js";
 import { ownedIds, itemById } from "../engine/depot.js";
 import { toggleItem, OUTFIT_EVENT } from "../social/my-outfit.js";
 import { quotaUsed, clearAllAppData } from "../storage.js";
+import { onMotionChange } from "../util/motion.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal, promptModal } from "../util/modal.js";
 import { Analytics } from "../analytics.js";
@@ -357,6 +358,7 @@ export async function mountSettings({ signal } = {}) {
     "paceRepeat",   // a pace cursor at the last try's speed on Repeat
     "crowdGhosts",  // ghosts on the daily text (release 59), on
     "helpButton",   // Ask the guide's button (plans/live-help.md, L1), on
+    "motion",       // fades, slides and moving pictures (release 431), on
     "repeatQuotes", // a quick restart mid-quote keeps the quote
     /* How the text looks (util/text-look.js), every one off by default.
        Highlight is a choice now, with the selects below. */
@@ -475,6 +477,28 @@ export async function mountSettings({ signal } = {}) {
       }
     }
   }
+  /* Motion (release 431): a device that asks for less motion gets it
+     whatever the switch says, so the switch shows off and cannot be
+     pressed, with a note that says why. The saved choice is not touched:
+     it comes back when the device stops asking. */
+  const deviceReduces = () => { try { return typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } };
+  function paintMotionSwitch(prefs) {
+    const el = document.getElementById("pref-motion");
+    if (!el) return;
+    const note = document.getElementById("pref-motion-note");
+    const forced = deviceReduces();
+    el.disabled = forced;
+    if (forced) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled");
+    el.checked = forced ? false : (prefs || (getActive().preferences || {})).motion !== false;
+    /* No status sentence on screen (the owner, December 9, 2026): the
+       reason is the switch's tooltip and its description, which a screen
+       reader hears. The note stays hidden; aria-describedby reads it. */
+    const why = forced ? "This device asks for less motion, so motion is off." : "";
+    if (note) note.textContent = why;
+    const hit = el.closest("label") || el;
+    if (why) hit.setAttribute("title", why); else hit.removeAttribute("title");
+  }
+  if (document.getElementById("pref-motion")) onMotionChange(() => paintMotionSwitch());
   function syncPreferences() {
     const p = getActive();
     const prefs = p.preferences || {};
@@ -482,7 +506,7 @@ export async function mountSettings({ signal } = {}) {
     // Each is true unless explicitly set to false in the profile. The
     // tap-to-type keyboard is not one: the practice page draws it only
     // when it is set true, so the switch showed on while it was off.
-    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "recentSearches", "crowdGhosts", "helpButton", "focusBlur", "soundRelease"]);
+    const DEFAULT_ON = new Set(["autoScroll", "capsLockWarning", "showDecimals", "graphsFromZero", "quickEnd", "showKeyTips", "bestFireworks", "recentSearches", "crowdGhosts", "helpButton", "focusBlur", "soundRelease", "motion"]);
     PREF_BOOLS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       if (!el) return;
@@ -492,6 +516,7 @@ export async function mountSettings({ signal } = {}) {
         el.checked = !!prefs[k];
       }
     });
+    paintMotionSwitch(prefs);
     PREF_SELECTS.forEach((k) => {
       const el = document.getElementById(`pref-${k}`);
       /* A cover chosen as the background: its option first (the list of
@@ -546,6 +571,7 @@ export async function mountSettings({ signal } = {}) {
     /* util/pref-write.js saves it, the same code Quick settings in the
        test's More menu uses, so the two cannot disagree. */
     const save = () => {
+      if (el.disabled) return;
       writePreference(key, parse(el.type === "checkbox" ? el.checked : el.value));
     };
     el.addEventListener("change", save);
