@@ -798,26 +798,32 @@ const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   chk(existsSync(join(SITE, "you/missions/index.html")), "Missions is built");
-  /* The Games page (Play's own page without accounts, since release
-     375): Missions is its first row, above every game. Without accounts
-     it is the first row of Play's panel too; with accounts the games
-     are Compete's last group (release 385), and Missions is the first
-     row of that group in Compete's panel and on Compete's page. */
-  const play = unq(readFileSync(join(SITE, "games/index.html"), "utf8"));
-  const playMain = (play.match(/<main\b[\s\S]*?<\/main>/) || [""])[0], firstGame = playMain.search(/class="?[^">]*\bgame-(feature|item)\b/);
-  const onGames = /href=\/you\/missions\/[^>]*>[\s\S]{0,200}?Missions</.test(playMain) && firstGame > 0 && playMain.search(/href=\/you\/missions\//) < firstGame;
-  if (API) {
-    const col = (play.match(/id=section-group-compete-games\b[\s\S]*?<\/ul>/) || [""])[0];
-    const page = unq(readFileSync(join(SITE, "menu/compete/index.html"), "utf8"));
-    const group = (page.match(/<section\b[^>]*\bid=games\b[\s\S]*?<\/section>/) || [""])[0];
-    chk(onGames && !/id=section-panel-play\b/.test(play)
-      && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>Missions</.test(col)
-      && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>[\s\S]{0,80}?Missions</.test(group),
-      "with accounts, Missions leads the Games page and the Games group of Compete, in its panel and on its page, and there is no Play panel (release 385)");
-  } else {
-    const playPanel = (play.match(/id=section-panel-play\b[\s\S]*?<\/ul>/) || [""])[0];
-    chk(onGames && /<ul[^>]*>\s*<li[^>]*>\s*<a href=\/you\/missions\/[^>]*>Missions</.test(playPanel), "Play leads with Missions, on its page, Games, and in its panel (the owner, 23 November 2026)");
-  }
+  /* Release 401 (the menus' contents, the owner, December 10, 2026):
+     Missions left Compete's Games and Play's Games and the top of the
+     Games page. It is You's, in Progress (your picture's menu and You's
+     page), and the first step of Practice's menu, in its panel and on
+     its page. Its page's way back reads You. With accounts there is no
+     Play panel; without, there is one, with no Missions in it. */
+  const MISSIONS = /href=\/you\/missions\//;
+  const main = (h) => (h.match(/<main\b[\s\S]*?<\/main>/) || [""])[0];
+  const panelOf = (h, id) => { const at = h.search(new RegExp(`id=section-panel-${id}\\b`)); if (at < 0) return ""; const next = h.indexOf("data-section-panel", h.indexOf(">", at)); return h.slice(at, next > 0 ? next : h.indexOf("</nav>", at)); };
+  const page = (path) => unq(readFileSync(join(SITE, path, "index.html"), "utf8"));
+  const home = unq(readFileSync(join(SITE, "index.html"), "utf8"));
+  const games = page("games"), youPage = page("menu/you"), practicePage = page("menu/practice"), missionsPage = page("you/missions");
+  const firstLink = (h) => (h.match(/<a\b[^>]*>/) || [""])[0];
+  const pmMenu = home.slice(home.search(/id=picture-menu\b/));
+  const pmProgress = (pmMenu.match(/id=pm-group-progress>[\s\S]*?<\/section>/) || [""])[0];
+  chk(MISSIONS.test(pmProgress) && /<a href=\/you\/missions\/[^>]*>[\s\S]*?Missions<\/span>/.test(pmProgress) && MISSIONS.test(main(youPage)),
+    "Missions is in You's Progress: in your picture's menu, and on /menu/you/ (release 401)");
+  const practicePanel = panelOf(home, "practice"), practiceFirst = (main(practicePage).match(/<div class=mc-first>[\s\S]*?<a\b[^>]*>/) || [""])[0];
+  chk(/<div class=mc-first>\s*<a href=\/you\/missions\/[^>]*data-menu-first=mission/.test(practicePanel.slice(practicePanel.indexOf("<div class=mc-first>"))) && /<a href=\/you\/missions\/[^>]*data-menu-first=mission/.test(practiceFirst) && /data-mission-count/.test(practicePanel) && /data-mission-count/.test(main(practicePage)),
+    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot (release 401)");
+  chk(!MISSIONS.test(main(games)) && !MISSIONS.test(panelOf(home, "compete")) && !MISSIONS.test(panelOf(home, "play")) && (!API || !MISSIONS.test(main(page("menu/compete")))),
+    "Missions is not in Compete's Games or Play's, not in Compete's page, and not on /games/ (release 401)");
+  chk(new RegExp("<a href=/menu/you/ class=page-title__back>[\\s\\S]{0,1500}?You<").test(main(missionsPage)) && !/href=\/games\/ class=page-title__back/.test(missionsPage),
+    "Missions' page's way back reads You and goes to /menu/you/ (release 401)", (main(missionsPage).match(/<a href=[^>]* class=page-title__back>[\s\S]*?<\/a>/) || [""])[0].replace(/<svg[\s\S]*?<\/svg>/, "").slice(0, 120));
+  chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
+    API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 401)");
   const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
   chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
@@ -964,6 +970,26 @@ if (B && built) {
     await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 15000 });
     await p.waitForTimeout(400);
   };
+
+  /* Release 401: the count beside today's mission in Practice's menu,
+     written once the page is idle, as "<done>/<tasks>" with " tasks done"
+     said to a screen reader, and equal to what the engine counts. */
+  for (const [path, width] of [["/menu/practice/", 390], ["/", 1440]]) {
+    const { ctx, p } = await open(path, { width, seedWith: { todayRuns: 1 } });
+    await p.waitForFunction(() => [...document.querySelectorAll("[data-mission-count]")].some((e) => !e.hidden && /\d+\/\d+/.test(e.textContent)), null, { timeout: 15000 }).catch(() => {});
+    const got = await p.evaluate(async () => {
+      const m = await import("/assets/js/engine/missions.js");
+      const { getActive } = await import("/assets/js/profiles.js");
+      const accounts = !!document.querySelector('meta[name="gt-api"]') && document.documentElement.hasAttribute("data-signed-in");
+      const d = m.missionsNow(getActive(), new Date(), { accounts }).daily;
+      const spots = document.querySelectorAll("[data-mission-count]");
+      const inMenu = document.querySelector(`${location.pathname === "/" ? "#section-panel-practice" : ".mc--page"} [data-mission-count]`);
+      return { want: `${d.tasks.filter((t) => t.met).length}/${d.tasks.length}`, text: inMenu ? inMenu.textContent.replace(/\s+/g, " ").trim() : null, hidden: inMenu ? inMenu.hidden : null, said: inMenu ? (inMenu.querySelector(".visually-hidden") || {}).textContent : null, n: spots.length };
+    });
+    chk(got.text === `${got.want} tasks done` && got.hidden === false && got.said === " tasks done" && /^\d+\/\d+$/.test(got.want),
+      `Practice's menu (${path === "/" ? "the panel" : "its page"}, ${width} px) says today's mission's count as <done>/<tasks> once the page is idle (release 401)`, JSON.stringify(got));
+    await ctx.close();
+  }
 
   /* E. The Missions page. */
   for (const theme of ["light", "dark"]) {

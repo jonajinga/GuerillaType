@@ -18,16 +18,26 @@
         picture chosen, which check-you-picture holds), and the button
         does not move.
      C. There is no Play: Compete stands where it stood (release 385,
-        the owner, December 10, 2026) and holds Run and race, Boards,
-        This week and, last, Games; a game's page lights Compete in the
+        the owner, December 10, 2026) and, since release 401 (the menus'
+        contents, the owner, December 10, 2026), holds the Ranked runs
+        choices, then Leaderboards, Head to head and, last, Games
+        (Catch the Word, Typing Race and All games); a game's page lights Compete in the
         header; You does not list the boards; the phone's bottom bar
         has five tabs, Practice, Compete, Library and Learn, then You,
         a button that opens your picture's menu (release 400; before it
         there was no You tab).
      D. /leaderboards/, /ranked/ and a ranked address belong to
         Compete, the games to Play, and groups and teams to Learn.
+   E. (release 401) Signed out, each ranked quick choice, in Compete's
+      panel and on /menu/compete/, opens an ordinary test (its
+      data-unranked-href as its href), "Sign in to get ranked" shows and
+      goes to /you/account/, the weekly challenge is not shown, and a
+      press on Time, 15 opens a test ready to type. Signed in, the
+      choices keep their ranked addresses, the weekly challenge shows
+      and the join link does not.
    Accounts OFF: no button, no Account row, no Compete, and Play is the
-   games alone, one list.
+   games alone: the eight games in Arcade and Race and puzzle, then All
+   games (release 401).
 
    Usage: BASE_URL=http://127.0.0.1:8765 node scripts/check-signin-button.mjs
           (a build with the same GT_ACCOUNTS as this run) */
@@ -53,13 +63,19 @@ if (!ON) {
   const tag = html.slice(html.lastIndexOf("<div", at), html.indexOf(">", at) + 1);
   const nextPanel = html.indexOf("data-section-panel", html.indexOf(">", at));
   const play = html.slice(at, nextPanel > 0 ? nextPanel : html.indexOf("</nav>", at));
-  /* Release 188 (the owner, November 28, 2026): Play's panel is Missions
-     and Typing Race large, four games, and All games; the Supply Depot
-     and Your cache went to You's Gear group. */
-  const playLinks = [...play.matchAll(/class="?section-panel__link"?[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+  /* Release 401 (the menus' contents, the owner, December 10, 2026): Play's
+     panel is the eight games in two blocks, Arcade (Catch the Word, Star
+     Shooter, Skyline Guard, Punctuation Storm) and Race and puzzle
+     (Typing Race, Boss Battle, Typing Golf, Ciphers), then All games at
+     the foot; no Missions (it is You's), no leaderboard, and no Supply
+     Depot (You's Gear, release 188). */
+  const playRows = [...play.matchAll(/class="?mc-row__label"?>([^<]*)</g)].map((m) => m[1].trim());
+  const playGroups = [...play.matchAll(/class="?mc-group__title"?[^>]*>([^<]*)</g)].map((m) => m[1].trim());
+  const playAll = (play.match(/class="[^"]*mc-all[^"]*"[^>]*><span>([^<]*)</) || [])[1];
   const gameTitles = (await import("../src/_data/games.js")).default.map((g) => g.title);
-  chk(!/leaderboards/.test(play) && !/href="?\/you\/depot\/"?/.test(play) && JSON.stringify(playLinks) === JSON.stringify(["Missions", ...gameTitles, "All games"]),
-    "Play's panel is Missions and every game under one title, then All games at the foot, with no leaderboard and no Supply Depot (release 188)", playLinks.join(", "));
+  const eight = ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm", "Typing Race", "Boss Battle", "Typing Golf", "Ciphers"];
+  chk(!/leaderboards/.test(play) && !/href="?\/you\/depot\/"?/.test(play) && !/href="?\/you\/missions\/"?/.test(play) && JSON.stringify(playGroups) === JSON.stringify(["Arcade", "Race and puzzle"]) && JSON.stringify(playRows) === JSON.stringify(eight) && eight.every((t) => gameTitles.includes(t)) && eight.length === gameTitles.length && playAll === "All games",
+    "Play's panel is the eight games in Arcade and Race and puzzle, then All games at the foot, with no Missions, no leaderboard and no Supply Depot (release 401)", JSON.stringify({ playGroups, playRows, playAll }));
   chk(sectionOf("/leaderboards/") === "compete", "the address still belongs to Compete in the data");
   const you = await (await fetch(B + "/menu/you/")).text();
   chk(!/data-account-line/.test(you) && !/#account-card/.test(you.split("<main")[1].split("</main>")[0]), "the You page has no Account row");
@@ -165,9 +181,10 @@ if (!ON) {
   const p = await ctx.newPage();
   await p.goto(B + "/", { waitUntil: "load" });
   const c = await p.evaluate(() => {
-    const links = (id) => [...document.querySelectorAll(`#section-panel-${id} :is(.section-panel__lead, .section-panel__groups) .section-panel__link`)].map((a) => a.textContent.trim());
-    const groups = (id) => [...document.querySelectorAll(`#section-panel-${id} .section-panel__label`)].map((l) => l.textContent.trim());
-    return { play: links("play"), compete: links("compete"), learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), yougroups: groups("you"), you: links("you"),
+    /* Release 401: a panel's rows are .mc-row labels and its last row .mc-all; its groups' titles are .mc-group__title. */
+    const links = (id) => [...document.querySelectorAll(`#section-panel-${id} :is(.mc-row__label, .mc-all)`)].map((a) => a.textContent.trim());
+    const groups = (id) => [...document.querySelectorAll(`#section-panel-${id} .mc-group__title`)].map((l) => l.textContent.trim());
+    return { play: links("play"), compete: links("compete"), cquick: { title: (document.querySelector("#section-panel-compete .mc-start__title")?.textContent || "").trim(), rows: [...document.querySelectorAll("#section-panel-compete .mc-choice__label")].map((l) => l.textContent.trim()) }, learn: links("learn"), groups: groups("play"), cgroups: groups("compete"), lgroups: groups("learn"), yougroups: groups("you"), you: links("you"),
       button: !!document.querySelector('[data-section="play"] [data-section-button]'), cbutton: !!document.querySelector('[data-section="compete"] [data-section-button]'),
       order: [...document.querySelectorAll(".section-nav__item[data-section]")].map((i) => i.dataset.section),
       /* Your picture's menu (release 200): its groups and links. */
@@ -184,16 +201,17 @@ if (!ON) {
   /* Release 385 (the owner, December 10, 2026: "Make compete prominent
      and it's ok to list our games last in the compete submenu"): with
      accounts Compete stands where Play stood, and Play is no section;
-     the games are Compete's last column, Missions, the first two games
-     and All games, which holds every game. */
+     the games are Compete's last column, the first two games and All
+     games, which holds every game. Release 401 (the menus' contents):
+     Missions left it for You's Progress. */
   const GAMES = (await import("../src/_data/games.js")).default;
-  chk(!c.button && c.cbutton && c.order.join() === "practice,compete,library,learn" && c.pic && c.play.length === 0 && c.groups.length === 0 && c.lgroups.join() === "Lessons,Training,Drills,Challenges" && !c.you.includes("Missions"),
+  chk(!c.button && c.cbutton && c.order.join() === "practice,compete,library,learn" && c.pic && c.play.length === 0 && c.groups.length === 0 && c.lgroups.join() === "Lessons,Weak spots" && !c.you.includes("Missions") && !c.compete.includes("Missions"),
     "the header has four sections, Practice, Compete, Library and Learn, then your picture, and no Play (release 385)", JSON.stringify({ order: c.order, groups: c.groups, links: c.play }));
-  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Run and race", "Boards", "This week", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["Ranked runs", "Open duels", "Weekly leagues", "Rating", "Leaderboards", "Most improved", "Game boards", "Endless boards", "Weekly hour", "Your rival", "Missions", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]),
-    "Compete, second in the header: Run and race, Boards, This week and, last, Games (Missions, the first two games and All games), and Everything in Compete at the foot (releases 188 and 385; every other link is on its page or on Games)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
-  /* A game's page, the Games page and Missions light Compete in the
-     header, since no Play is there to light. */
-  for (const at of ["/games/", GAMES[0].url, "/you/missions/"]) {
+  chk(JSON.stringify(c.cgroups) === JSON.stringify(["Leaderboards", "Head to head", "Games"]) && JSON.stringify(c.compete) === JSON.stringify(["60 seconds", "15 seconds", "Daily 50 words", "All leaderboards", "Open duels", "Weekly leagues", "Weekly hour", "Your rival", GAMES[0].title, GAMES[1].title, "All games", "Everything in Compete"]) && GAMES[0].title === "Catch the Word" && GAMES[1].title === "Typing Race" && c.cquick.title === "Ranked runs" && JSON.stringify(c.cquick.rows) === JSON.stringify(["Today", "Time", "Words"]),
+    "Compete, second in the header: the Ranked runs choices (Today, Time, Words), then Leaderboards, Head to head and, last, Games (Catch the Word, Typing Race and All games), and Everything in Compete at the foot (releases 188, 385 and 401; every other link is on its page or on Games)", JSON.stringify({ groups: c.cgroups, links: c.compete }));
+  /* A game's page and the Games page light Compete in the header, since
+     no Play is there to light; Missions is You's since release 401. */
+  for (const at of ["/games/", GAMES[0].url]) {
     await p.goto(B + at, { waitUntil: "load" });
     await p.waitForFunction(() => !!document.querySelector('.section-nav__item [data-section-button][aria-current]'), null, { timeout: 5000 }).catch(() => {});
     const lit = await p.evaluate(() => [...document.querySelectorAll(".section-nav__item")].filter((i) => i.querySelector("[data-section-button][aria-current]")).map((i) => i.dataset.section));
@@ -215,6 +233,53 @@ if (!ON) {
     const tabs = await p.evaluate(() => [...document.querySelectorAll(".tab-bar [data-tab]")].map((t) => t.dataset.tab));
     chk(tabs.join() === "practice,compete,library,learn,you", "the bottom bar has five tabs, Practice, Compete, Library and Learn (release 385: Compete stands where Play stood), then You, the button for your picture's menu (release 400)", tabs.join());
     await ctx.close();
+  }
+
+  console.log("\nE. ranked quick choices, signed out and signed in (release 401)");
+  {
+    /* The ranked choices of Compete's menu, in its panel and on its page. */
+    const read = (scope) => document.querySelectorAll(scope).length && ({
+      chips: [...document.querySelectorAll(`${scope} a[data-unranked-href]`)].map((a) => ({ label: a.getAttribute("aria-label"), href: a.getAttribute("href"), un: a.dataset.unrankedHref })),
+      weekly: [...document.querySelectorAll(`${scope} a[data-signed-in-only]`)].map((a) => a.getClientRects().length > 0),
+      join: [...document.querySelectorAll(`${scope} a.mc-join`)].map((a) => ({ shown: a.getClientRects().length > 0, href: a.getAttribute("href"), text: a.textContent.trim() })),
+    });
+    const verdict = (r, signedIn) => {
+      if (!r || !r.chips || r.chips.length !== 9) return `chips: ${r && r.chips && r.chips.length}`;
+      const bad = r.chips.filter((c) => !c.un || /ranked/.test(c.un) || !c.un.startsWith("/practice/?") || (signedIn ? !/^\/practice\/\?ranked=/.test(c.href) : c.href !== c.un));
+      if (bad.length) return "chips: " + JSON.stringify(bad[0]);
+      if (r.weekly.length !== 1 || r.weekly[0] !== signedIn) return "weekly: " + JSON.stringify(r.weekly);
+      const j = r.join[0];
+      if (r.join.length !== 1 || j.href !== "/you/account/" || j.shown === signedIn || j.text !== "Sign in to get ranked") return "join: " + JSON.stringify(r.join);
+      return "";
+    };
+    for (const signedIn of [false, true]) {
+      const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: "block" });
+      const p = await ctx.newPage();
+      if (signedIn) await p.addInitScript(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
+      const who = signedIn ? "signed in" : "signed out";
+      /* The page. */
+      await p.goto(B + "/menu/compete/", { waitUntil: "load" });
+      await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector(".mc--page a[data-unranked-href]") && (si || document.querySelector(".mc--page a[data-unranked-href]").getAttribute("href") === document.querySelector(".mc--page a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
+      const onPage = await p.evaluate(read, ".mc--page");
+      chk(verdict(onPage, signedIn) === "", `${who}, /menu/compete/: ${signedIn ? "the nine keep their /practice/?ranked= addresses, the weekly challenge is shown and the join link is not" : "each of the nine ranked choices that have an unranked address (the weekly challenge has none) has its data-unranked-href (an ordinary /practice/?mode= address, no ranked) as its href, Sign in to get ranked is shown and goes to /you/account/, and the weekly challenge is not shown"}`, verdict(onPage, signedIn));
+      /* The panel, opened. */
+      await p.goto(B + "/", { waitUntil: "load" });
+      await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector("#section-panel-compete a[data-unranked-href]") && (si || document.querySelector("#section-panel-compete a[data-unranked-href]").getAttribute("href") === document.querySelector("#section-panel-compete a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
+      await p.click('[data-section="compete"] [data-section-button]');
+      await p.waitForSelector("#section-panel-compete", { state: "visible", timeout: 5000 }).catch(() => {});
+      const inPanel = await p.evaluate(read, "#section-panel-compete");
+      chk(verdict(inPanel, signedIn) === "", `${who}, Compete's panel: ${signedIn ? "ranked addresses kept, the weekly challenge shown, no join link" : "unranked addresses, Sign in to get ranked shown, the weekly challenge hidden"}`, verdict(inPanel, signedIn));
+      if (!signedIn) {
+        /* Pressing Time, 15 opens a test ready to type, with no sign-in panel. */
+        await p.click('#section-panel-compete a[aria-label="Time, 15 seconds"]');
+        await p.waitForURL(/\/practice\//, { timeout: 10000 }).catch(() => {});
+        await p.waitForSelector("#tt-input", { state: "attached", timeout: 15000 }).catch(() => {});
+        await p.waitForTimeout(600);
+        const t = await p.evaluate(() => { const r = document.getElementById("tt-ranked"); const i = document.getElementById("tt-input"); return { url: location.pathname + location.search, ranked: !r || r.hidden || r.getClientRects().length === 0, input: !!i }; });
+        chk(/^\/practice\/\?mode=time&duration=15/.test(t.url) && t.ranked && t.input, "signed out, pressing Time, 15 in Compete's panel opens the typing page with a test ready to type, and no sign-in panel (#tt-ranked absent or hidden, #tt-input there)", JSON.stringify(t));
+      }
+      await ctx.close();
+    }
   }
 
   console.log("\nD. the section a page belongs to");
