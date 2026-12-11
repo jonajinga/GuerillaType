@@ -73,6 +73,9 @@ export const KIND_GROUP = Object.freeze({
   lb_reset: "boards",
   /* Your open duel closed (release 97). */
   open_duel: "duels",
+  /* Someone took your open duel, and the later ones in one notice a day (D2). */
+  open_duel_taken: "duels",
+  open_duel_more: "duels",
   /* The welcome dispatch (22 November 2026), in my words like a reply.
      It is made with the account, before any device can turn
      notifications on, so it is in a group for completeness only. */
@@ -262,6 +265,11 @@ export function lineFor(n, who) {
       if (d.what === "counter") return `${by} countered your offer.`;
       if (d.what === "done") return `Your trade with ${by === "Someone" ? "another trader" : by} is done.`;
       return "Something new at the Trading Post.";
+    case "open_duel_taken": return `${typeof d.handle === "string" && HANDLE.test(d.handle) ? d.handle : by} took your open duel.`;
+    case "open_duel_more": {
+      const m = Number(d.more) || 0;
+      return m === 1 ? "1 more person took your open duel." : `${m > 1 ? m : "More"} people took your open duel.`;
+    }
     case "open_duel": {
       const t = Number(d.takers) || 0;
       return t ? `Your open duel has closed: ${t} ${t === 1 ? "person" : "people"} took it.` : "Your open duel has closed.";

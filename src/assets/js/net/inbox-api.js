@@ -35,7 +35,8 @@ export const sendPhrase = (to, phrase) => apiFetch("/inbox/phrase", { method: "P
 export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST", body: JSON.stringify({ to, q, f }) });
 /* POST /duels { to, board? } -> { id, board, seed, endsAt }. `board`, a
    quote's own board, makes it a duel on that quote (release 41b, Duel on
-   this text); without it the service picks a fresh text. */
+   this text), or a words board (words-10, 25, 50, 100: D1) sets its
+   length; without it the service picks a fresh text of 25 words. */
 export const startDuel = (to, board) =>
   apiFetch("/duels", { method: "POST", body: JSON.stringify(board ? { to, board } : { to }) });
 /* POST /duels { to, handicap: true, avg? } (release 58): a handicap duel.
@@ -90,6 +91,8 @@ export function inboxErrorText(err) {
     case "not_over": return "Finish this duel first.";
     case "open": return "You already have a duel open with them.";
     case "off": return "They have duels turned off.";
+    case "rematch_off": return "They have turned off rematches from people they dueled.";
+    case "not_shared": return "You can ask for a rematch only from a duel you both took.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";
@@ -99,7 +102,9 @@ export function inboxErrorText(err) {
 }
 
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
-export const makeOpenDuel = () => apiFetch("/duels/open", { method: "POST" });
+/* `board`, one of words-10, words-25, words-50 and words-100 (D1), sets the
+   length of its text; without it, 25 words. */
+export const makeOpenDuel = (board) => apiFetch("/duels/open", board ? { method: "POST", body: JSON.stringify({ board }) } : { method: "POST" });
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
    pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
    can take, newest first, at most 50. Signed out it shows all. */
@@ -111,6 +116,18 @@ export const setOpenDuelListed = (code, listed) => apiFetch(`/duels/open/${enc(c
 /* GET and PUT /duels/listing -> { on }: List my open duels, on from the start. */
 export const getOpenListing = () => apiFetch("/duels/listing", { quiet: true });
 export const setOpenListing = (on) => apiFetch("/duels/listing", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* GET and PUT /duels/rematches -> { on }: Rematches from people I dueled
+   (D2), on from the start. Off, only friends can ask for a rematch. */
+export const getRematchAny = () => apiFetch("/duels/rematches", { quiet: true });
+export const setRematchAny = (on) => apiFetch("/duels/rematches", { method: "PUT", body: JSON.stringify({ on: !!on }) });
+/* POST /duels/open/:code/rematch { with } -> { id, board, seed, endsAt }
+   (D2): a plain duel between the maker and a taker of an open duel, on
+   a fresh text, friends or not. */
+export const rematchOpenDuel = (code, who) => apiFetch(`/duels/open/${enc(code)}/rematch`, { method: "POST", body: JSON.stringify({ with: who }) });
+/* POST /duels/open/:code/pass -> { code, board, seed, endsAt, made } (D4):
+   your counted run on an open duel becomes your own open duel on the same
+   text, with your speed and your log; asking twice answers the same duel. */
+export const passOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}/pass`, { method: "POST" });
 export const getOpenDuel = (code) => apiFetch(`/duels/open/${enc(code)}`, { quiet: true });
 /* GET /duels/open/:code/ghost -> { log, wpm, board, seed } (part two):
    the maker's run, raced as a second cursor; `log` is null for a duel

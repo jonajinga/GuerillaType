@@ -25,12 +25,43 @@
    The build (when _site is there):
      E. Accounts on: /d/ and the new-duel sheet's switch are built.
         Accounts off: neither, and no page names a best of three.
+     G. Duel on the results card (release 402; plans/duels-and-live-races.md,
+        D1), the source: the Worker holds a duel to four lengths and says
+        the real one; the button is Duel with swords after Repeat; Send to
+        a friend is gone from More; the sheet is the site's own dialog.
+     I. The maker hears at once, and may answer (release 403;
+        plans/duels-and-live-races.md, D2), the source: a counted run
+        tells the maker (open_duel_taken) and a later one only the
+        sweep's daily gather (open_duel_more); migration 0086 and the
+        columns made on first use; Rematch between two who shared a
+        counted open duel, its route above /duels/open/:code, the switch
+        Rematches from people I dueled (Worker, Settings, its copy, the
+        privacy page); the inbox's words and actions, and Make another.
    A browser (with BASE_URL, against a build with accounts on):
      F. Signed out, /practice/?open=<code> with the account service
         answered by this gate: the second cursor is the maker's run from
         its log, it moves while the run goes, the caption says whose it
         is, and the service is asked for the duel and its ghost only; a
         duel with no log keeps the maker's speed.
+     J. The link opens on the text (release 404; plans/duels-and-live-races.md,
+        D3), the same stub: /d/<code> for a challenger lands on the text
+        with the maker's codename, speed and length above it; signed out,
+        "Signed out, your run stays on this device.", no switch, the second
+        cursor, and Sign in after the run; signed in, Count my run, on,
+        with its sentence, locked by the first key, sent as count: false
+        when turned off; the maker, a typed, an ended and an unknown code
+        keep the page.
+
+     K. A finish that leads on (release 405; D4), the same stub: the card
+        ends on a list of two rows, the faster first, the trophy on the
+        winner, "You" on the viewer's row, each row labeled in words; Pass
+        it on, Rematch and Add friend, the one the speeds favor primary; a
+        run not counted offers none; signed out, Type it again and Sign in
+        to be counted; Pass it on shows the link block, with the
+        challenger's own speed in the share text; the maker's page says
+        "Passed on 3"; nothing clipped at 320 px.
+     L. The source of K: migration 0087, the route and the Worker's rules,
+        the place list, the actions, the words.
 
    Usage: node scripts/check-open-duels.mjs (npm run open-duels)
           BASE_URL=http://127.0.0.1:8765 npm run open-duels */
@@ -80,15 +111,15 @@ console.log("\n## B. The account service");
   const od = read("workers/api/src/social/open-duels.ts");
   const ds = read("workers/api/src/social/duel-series.ts");
   chk(/CREATE TABLE IF NOT EXISTS open_duel_logs/.test(od) && /CREATE TABLE IF NOT EXISTS duel_series/.test(ds) && /CREATE TABLE IF NOT EXISTS duel_rounds/.test(ds), "the Worker makes them on first use too");
-  chk(/INSERT INTO open_duel_logs[\s\S]{0,80}body\.log/.test(od) && (od.match(/INSERT INTO open_duel_logs/g) || []).length === 1, "only the maker's own run is kept as a log; a challenger's never is");
+  chk(/INSERT INTO open_duel_logs[\s\S]{0,80}body\.log/.test(od) && (od.match(/INSERT INTO open_duel_logs/g) || []).length === 2 && /INSERT INTO open_duel_logs \(code, log\) VALUES \(\?, \?\)`\)\.bind\(c, mine\.log\)/.test(od), "a duel's log is its maker's own run, or, for a passed-on duel, the challenger's counted run (release 405); a challenger's log never lands in open_duel_logs by itself");
   const ghost = od.slice(od.indexOf("export async function ghost"), od.indexOf("export const PREVIEW_CACHE"));
   chk(/!d\.maker_at \|\| d\.ends_at <= nowIso\(\)/.test(ghost) && /blockedEither\(env, viewer, d\.maker_id\)/.test(ghost), "the ghost: only once the maker typed it, while it is open, never to someone blocked");
   const prev = od.slice(od.indexOf("export async function preview"), od.indexOf("/* The hourly sweep"));
-  chk(/json\(\{ handle: d\.handle, wpm: d\.maker_wpm, words: 25 \}/.test(prev) && !/authenticate|picturesFor|open_duel_runs/.test(prev), "a preview: the handle, the speed and the length, nothing else, and no session read");
+  chk(/json\(\{ handle: d\.handle, wpm: d\.maker_wpm, words: wordsOf\(d\.board\) \}/.test(prev) && !/authenticate|picturesFor|open_duel_runs/.test(prev), "a preview: the handle, the speed and the length, nothing else, and no session read");
   chk(/PREVIEW_CACHE = "public, max-age=300"/.test(od), "cached for five minutes");
   const duels = read("workers/api/src/social/duels.ts");
   chk(/export async function rematch[\s\S]{0,1600}not_over[\s\S]{0,400}askDuel\(env, user\.id, target/.test(duels), "a rematch: only once the duel is over, then every rule of a new duel (askDuel)");
-  chk(/if \(handicap \|\| board !== DUEL_BOARD\) throw new HttpError\(400, "bad_best"/.test(duels), "a best of three is plain duels on fresh texts");
+  chk(/if \(handicap \|\| isQuoteBoard\(board\)\) throw new HttpError\(400, "bad_best"/.test(duels), "a best of three is plain duels on fresh texts");
   chk(/afterRound\(env, series\.id\)[\s\S]{0,120}nextRound\(env, series\.id/.test(duels) && /putNotice\(env, a, b, "duel"[\s\S]{0,80}putNotice\(env, b, a, "duel"/.test(duels), "a done round opens the next on a fresh text, and both are told");
   chk(/DELETE FROM duel_series WHERE \(a_id = \? AND b_id = \?\)/.test(read("workers/api/src/social/routes.ts")), "Block deletes every series between the two");
   chk(/sweepSeries\(env, noticeCutoff/.test(read("workers/api/src/sweep.ts")), "the sweep deletes a series 30 days after it began");
@@ -118,6 +149,101 @@ console.log("\n## C. The site's source");
   chk(/press Rematch/.test(priv) && /A best of three is up to three such duels/.test(priv) && /Block deletes it with the duels/.test(priv) && /a duel, or a best of three is deleted 30 days/.test(priv),
     "and what a rematch and a best of three keep, and for how long");
   chk(/Best of three plays up to three, and Rematch on a result asks for another/.test(people), "People's help says so");
+}
+
+console.log("\n## G. Duel on the results card (the source)");
+{
+  const od = read("workers/api/src/social/open-duels.ts");
+  const ds = read("workers/api/src/social/duels.ts");
+  chk(/DUEL_BOARDS = \["words-10", "words-25", "words-50", "words-100"\]/.test(ds), "a duel may be 10, 25, 50 or 100 words");
+  chk(/if \(!isDuelBoard\(raw\.board\)\) throw new HttpError\(400, "bad_board"/.test(od), "an open duel made on any other board is refused (bad_board)");
+  chk(!/words: 25/.test(od), "no answer of the open duels says 25 words by rote: each is the board's own length");
+  const boot = read("src/assets/js/pages/practice-boot.js");
+  chk(/wrap\(ICONS\.swords, "Duel", \{ attrs: `id="tt-duel"/.test(boot) && /Challenge a friend, or anyone with a link, to the same length of test\./.test(boot), "the card's quiet row has Duel, with the swords");
+  chk(/includes\(`id="tt-repeat"`\)[\s\S]{0,200}at \+ 1/.test(boot), "right after Repeat");
+  chk(/!r\.failed && !r\._notSaved && !!document\.querySelector\('meta\[name="gt-api"\]'\)/.test(boot) && /!rankedParam && !ranked && !duelParam && !openParam/.test(boot) && /plain && plainTest\(\)/.test(boot), "only after a saved plain test, in a build with accounts");
+  chk(!/tt-send-friend|send-run\.js|openSendRun/.test(boot) && !existsSync(join(ROOT, "src/assets/js/social/send-run.js")), "Send to a friend is gone from More");
+  const sheet = read("src/assets/js/social/duel-sheet.js");
+  chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /A duel needs an account, so the site knows who is who\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
+  chk(/makeOpenDuel\(board\)/.test(sheet) && /startDuel\(f\.handle, board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
+  const dr = read("src/assets/js/pages/duel-run.js");
+  chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share and Copy link, and no longer sends them to the duel's page");
+}
+
+console.log("\n## I. The maker hears at once, and may answer (the source)");
+{
+  const od = read("workers/api/src/social/open-duels.ts");
+  const ds = read("workers/api/src/social/duels.ts");
+  const idx = read("workers/api/src/index.ts");
+  const ib = read("workers/api/src/social/inbox.ts");
+  const mig = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0086_/.test(f));
+  const sql = mig ? read(`workers/api/migrations/${mig}`) : "";
+  chk(/ADD COLUMN told_takers INTEGER NOT NULL DEFAULT 0/.test(sql) && /ADD COLUMN told_at TEXT/.test(sql), "migration 0086 adds told_takers and told_at", mig);
+  chk(/UPDATE open_duels SET told_takers = \(SELECT COUNT\(\*\) FROM open_duel_runs/.test(sql), "and counts a duel's takers so far as told, so the first gather speaks only of new ones");
+  chk(/told_takers INTEGER NOT NULL DEFAULT 0, told_at TEXT\)/.test(od) && !/ALTER TABLE open_duels/.test(od), "the Worker never adds the columns itself, so the migration cannot meet them already there");
+  chk(/"open_duel_taken", "open_duel_more"/.test(ib), "both kinds are in the inbox's KINDS");
+  chk(/INSERT INTO open_duel_runs[\s\S]{0,300}"typed"[\s\S]{0,120}await tellFirstTaker\(env, d, user\.id/.test(od) && /else if \(body\.count !== false\)/.test(od), "a run that is counted tells the maker, after the insert that changed a row; a run not counted never reaches it")
+  chk(/SET told_takers = 1, told_at = \? WHERE code = \? AND told_takers = 0/.test(od) && /"open_duel_taken", \{ handle, wpm, theirs: d\.maker_wpm \}, d\.code/.test(od), "the first take sets told_takers to 1 once, and the notice holds the handle, the speed and the maker's");
+  chk(/blockedEither\(env, taker, d\.maker_id\)/.test(od) && /EXISTS \(SELECT 1 FROM blocks b/.test(od), "a block tells nobody, in the first notice or the gather");
+  chk(/d\.told_takers > 0[\s\S]{0,200}d\.told_at IS NULL OR d\.told_at <= \?2/.test(od) && /"open_duel_more", \{ more: fresh\.length, best: \{ handle: best\.handle, wpm: best\.wpm \} \}/.test(od), "the sweep gathers a still-open duel's untold takers into one open_duel_more, at most once a day");
+  chk(/"open_duel", \{ takers: n\?\.n \?\? 0, best:/.test(od), "and the closing notice stays as it was");
+  chk(/unfriended\?: boolean/.test(ds) && /o\.unfriended \|\| \(await areFriends/.test(ds) && (ds.match(/unfriended/g) || []).length >= 6 && /optedOut\(env, target, "duel_rematch_any"\)/.test(ds) && /sharedOpenDuel\(env, user\.id, target\)/.test(ds), "Rematch waives the friend check by one parameter, for two who share a counted open duel, and honors the switch");
+  chk(idx.indexOf('"/duels/open/:code/rematch"') > 0 && idx.indexOf('"/duels/open/:code/rematch"') < idx.indexOf('match(pathname, "/duels/open/:code")') && /"\/duels\/rematches"/.test(idx), "POST /duels/open/:code/rematch sits above /duels/open/:code, and /duels/rematches is there");
+  chk(/"duel_rematch_any"/.test(read("workers/api/src/social/defaults.ts")), "the switch is an opt_outs row, on until turned off");
+  const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
+  chk(t.includes('describe("the maker hears at once, and may answer (D2)"'), "the Worker tests are there");
+  const sc = read("src/assets/js/util/settings-copy.js"), sw = read("src/assets/js/pages/privacy-switches.js");
+  chk(/"privacy-rematch-any": \{\s+label: "Rematches from people I dueled"/.test(sc) && /id: "privacy-rematch-any", read: \(m\) => m\.getRematchAny, write: \(m\) => m\.setRematchAny/.test(sw)
+    && /row\.toggle\("privacy-rematch-any"/.test(read("src/_includes/partials/settings/privacy.njk")), "Settings, under Privacy, has Rematches from people I dueled, wired to the service");
+  const api = read("src/assets/js/net/inbox-api.js");
+  chk(/getRematchAny = \(\) => apiFetch\("\/duels\/rematches"/.test(api) && /setRematchAny = \(on\) => apiFetch\("\/duels\/rematches", \{ method: "PUT"/.test(api) && /rematchOpenDuel = \(code, who\) => apiFetch\(`\/duels\/open\/\$\{enc\(code\)\}\/rematch`/.test(api), "the site's calls: the switch, and the open duel's rematch");
+  const priv = read("src/privacy.md");
+  chk(/\*\*Rematches from people I dueled\.\*\* It starts on:/.test(priv) && /Turn it off, in Settings under Privacy, and only friends can ask\./.test(priv) && priv.indexOf("**Rematches from people I dueled.**") > priv.indexOf("**The list of open duels.**") && priv.indexOf("**Rematches from people I dueled.**") < priv.indexOf("**The inbox.**"),
+    "the privacy page says what the switch does and how to turn it off, beside the open duels' sentences");
+  chk(/as soon as the first counted run is in, with your codename, your speed and theirs/.test(priv), "and what the maker is told, and when");
+  const inbox = read("src/assets/js/pages/inbox-page.js");
+  chk(/took your duel: \$\{speed\(d\.wpm\)\} to your \$\{speed\(d\.theirs\)\}\./.test(inbox), "the inbox says \"CedarHeron219 took your duel: 91 wpm to your 87 wpm.\"");
+  chk(/\$\{m\} more \$\{m === 1 \? "person" : "people"\} took your duel\./.test(inbox) && /\$\{d\.best\.handle\} is fastest\./.test(inbox), "and \"4 more people took your duel. CedarHeron219 is fastest.\" (\"1 more person\")");
+  chk(/n\.kind === "open_duel_taken"[\s\S]{0,600}action\("Rematch", "rematch"[\s\S]{0,900}m\.rematchOpenDuel\(n\.openDuel, them\)[\s\S]{0,200}\/practice\/\?duel=/.test(inbox) && /action\("Add friend", "addfriend"/.test(inbox) && /if \(!n\.from\)/.test(inbox), "a taker's notice has Rematch, to the new duel, and Add friend, not for a friend");
+  chk(/n\.kind === "open_duel_more"[\s\S]{0,200}action\("Open", "open"/.test(inbox) && /action\("Make another", "another", \{ href: "\/d\/"/.test(inbox) && /!\(Number\(n\.data && n\.data\.takers\) > 0\)/.test(inbox), "the gathered notice has Open; the closing one has Make another when nobody took it");
+  const pr = read("src/assets/js/social/push-rules.js");
+  chk(/open_duel_taken: "duels"/.test(pr) && /open_duel_more: "duels"/.test(pr), "push follows Duels and races for both kinds");
+}
+
+console.log("\n## L. A finish that leads on (the source; release 405, D4)");
+{
+  const od = read("workers/api/src/social/open-duels.ts");
+  const idx = read("workers/api/src/index.ts");
+  const mig = readdirSync(join(ROOT, "workers/api/migrations")).find((f) => /^0087_/.test(f));
+  const sql = mig ? read(`workers/api/migrations/${mig}`) : "";
+  chk(/CREATE TABLE IF NOT EXISTS open_duel_run_logs[\s\S]*REFERENCES open_duels\(code\) ON DELETE CASCADE[\s\S]*REFERENCES users\(id\) ON DELETE CASCADE[\s\S]*PRIMARY KEY \(code, user_id\)/.test(sql) && /ALTER TABLE open_duels ADD COLUMN parent TEXT;/.test(sql), "migration 0087 makes open_duel_run_logs, each deleted with the duel or the account, and adds the nullable parent", mig);
+  chk(/CREATE TABLE IF NOT EXISTS open_duel_run_logs/.test(od) && !/ALTER TABLE open_duels/.test(od) && !/parent TEXT/.test(od.slice(0, od.indexOf("let made"))), "the Worker makes the table on first use, and never adds the column itself");
+  chk(idx.indexOf('"/duels/open/:code/pass"') > 0 && idx.indexOf('"/duels/open/:code/pass"') < idx.indexOf('match(pathname, "/duels/open/:code")'), "POST /duels/open/:code/pass sits above /duels/open/:code");
+  const pass = od.slice(od.indexOf("export async function pass"), od.indexOf("/* The first counted take"));
+  chk(/JOIN open_duel_run_logs l ON l\.code = r\.code AND l\.user_id = r\.user_id/.test(pass) && /"not_passable"/.test(pass), "it needs a counted run with a kept log");
+  chk(/blockedEither\(env, user\.id, d\.maker_id\)/.test(pass) && /MAX_OPEN/.test(pass) && /"too_many"/.test(pass) && /OPEN_DAYS \* DAY_MS/.test(pass), "never across a block, at most MAX_OPEN, open for OPEN_DAYS");
+  chk(/WHERE maker_id = \? AND parent = \?/.test(pass) && /CREATE UNIQUE INDEX[^;]*\(maker_id, parent\)/.test(sql), "asking twice answers the duel already made, and a unique index holds it against two presses at once");
+  chk(/INSERT INTO open_duel_run_logs \(code, user_id, log\) VALUES/.test(od) && /body\.log/.test(od.slice(od.indexOf("INSERT INTO open_duel_run_logs"), od.indexOf("INSERT INTO open_duel_run_logs") + 160)), "a counted challenger's log is kept beside the run, and nothing is kept for a run not counted");
+  chk(/out\.passedOn = n\?\.n \?\? 0/.test(od) && /out\.from = \{ handle: from\.handle \}/.test(od), "view tells the maker passedOn, and anyone from");
+  const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
+  chk(t.includes('describe("Pass it on (D4)"') && /the sweep deletes it 30 days after the duel closes/.test(t), "the Worker tests are there, the sweep's among them");
+  const pl = existsSync(join(ROOT, "src/assets/js/social/place-list.js")) ? read("src/assets/js/social/place-list.js") : "";
+  chk(/export function placeList\(rows\)/.test(pl) && /icon\("trophy"\)/.test(pl) && /setAttribute\("aria-label", "Winner"\)/.test(pl) && /\$\{ordinal\(r\.place\)\}, \$\{r\.handle\}, \$\{speed\}, \$\{accText\(r\.acc\)\}/.test(pl) && /discNode\(/.test(pl) && /setCodename\(/.test(pl) && /speedText\(/.test(pl), "the place list: an ol of rows with the trophy, labeled in words, a picture, a whole codename and the speed in the person's unit");
+  chk(!/[Dd]uel|[Rr]ace|friend/.test(pl.replace(/\/\*[\s\S]*?\*\//, "")), "and has no duel's word in its code");
+  const css = read("src/assets/css/partials/pages/practice.css");
+  chk(/\.place-list__row\{[^}]*min-height:var\(--tap-target, 44px\)/.test(css) && /\.place-list__figures\{[^}]*tabular-nums/.test(css) && /\.place-list__name\{[^}]*overflow-wrap:break-word/.test(css) && !/\.place-list[^{]*\{[^}]*(text-overflow|ellipsis)/.test(css), "its rows are 44 px tall at least, tabular, and a codename wraps; nothing is clipped");
+  const run = read("src/assets/js/pages/duel-run.js");
+  chk(/places: \(d\) => \(d\.mine && d\.theirs && !d\.handicap/.test(run) && /tie: 0\.005/.test(run) && /tie: 0\.5/.test(run), "a friends' duel (not a handicap duel) and an open duel end on the list, with the thresholds each had");
+  chk(/verdict\.classList\.add\("visually-hidden"\)/.test(run) && /"Dead even\."/.test(run) && /You were faster\./.test(run) && /\$\{p\.them\.handle\} was faster\./.test(run) && /verdict\.dataset\.sent = "1"/.test(run), "the verdict is one announcement in words, not shown, and still marks itself sent");
+  chk(/"Pass it on"/.test(run) && /m\.passOpenDuel\(d\.code\)/.test(run) && /m\.rematchOpenDuel\(d\.code, d\.maker\.handle\)/.test(run) && /\/practice\/\?duel=/.test(run) && /"Type it again"/.test(run) && /"Sign in to be counted"/.test(run) && /"Not counted, as you chose\."/.test(run), "Pass it on, Rematch, Type it again, Sign in to be counted, and the Not counted line");
+  chk(/openShare\(\{ code: made\.code, endsAt: made\.endsAt, maker: \{ wpm: d\.me\.wpm \} \}, box, null\)/.test(run), "Pass it on shows the link block, with the challenger's own speed");
+  const api = read("src/assets/js/net/inbox-api.js");
+  chk(/passOpenDuel = \(code\) => apiFetch\(`\/duels\/open\/\$\{enc\(code\)\}\/pass`, \{ method: "POST" \}\)/.test(api), "the site's call: passOpenDuel");
+  const page = read("src/assets/js/pages/open-duel-page.js");
+  chk(/d\.passedOn\) > 0/.test(page) && /From \$\{d\.from\.handle\}'s duel/.test(page), "the duel's page says Passed on and From ...'s duel");
+  const priv = read("src/privacy.md");
+  chk(/its keystrokes and their timing are kept with the duel for as long as the duel is, so that you can press Pass it on/.test(priv) && /Pass it on makes a duel of your own on the same text/.test(priv), "the privacy page says what is kept and what Pass it on shows");
+  chk(existsSync(join(ROOT, "src/changelog/release-406.md")) && /New: Pass it on\./.test(read("src/changelog/release-406.md")), "What's new release 405 is there");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
@@ -199,6 +325,356 @@ if (BASE && on) {
     chk(other.length === 0, `${withLog ? "" : "no log: "}signed out, the service is asked for the duel and its ghost only`, other.join(", "));
     chk(!errors.length, `${withLog ? "" : "no log: "}no page errors`, errors.join(" | "));
     await ctx.close();
+  }
+
+  /* ---- H. Duel on the results card, signed in, the service answered here ---- */
+  console.log("\n## H. A browser: Duel on the results card");
+  {
+    const ME = "SwiftWren204", FRIEND = "CedarHeron219", NEW = "WXYZ-2345", NEWSEED = 777;
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
+    const page = await ctx.newPage();
+    const asked = [];
+    const errors = [];
+    let makeBody = null, ranBody = null;
+    page.on("pageerror", (e) => errors.push(String(e)));
+    await page.route((u) => API && u.href.startsWith(API), async (route) => {
+      const req = route.request();
+      const u = new URL(req.url());
+      asked.push(`${req.method()} ${u.pathname}`);
+      const send = (status, body) => route.fulfill({ status, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+      if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+      if (u.pathname === "/friends") return send(200, { following: [{ handle: FRIEND, mutual: true, public: false, pic: null }], followers: [] });
+      const ends = new Date(Date.now() + 7 * 864e5).toISOString();
+      if (req.method() === "POST" && u.pathname === "/duels/open") { makeBody = req.postData(); return send(200, { code: NEW, board: JSON.parse(makeBody || "{}").board || "words-25", seed: NEWSEED, endsAt: ends }); }
+      if (req.method() === "GET" && u.pathname === `/duels/open/${NEW}`) return send(200, { id: NEW, code: NEW, board: "words-10", seed: NEWSEED, endsAt: ends, ended: false, mine: true, made: false, maker: { handle: ME, pic: null, wpm: null, acc: null }, me: null, open: true, listed: true, listing: true });
+      if (req.method() === "POST" && u.pathname === `/duels/open/${NEW}/run`) { ranBody = req.postData(); return send(200, { id: NEW, code: NEW, board: "words-10", seed: NEWSEED, endsAt: ends, ended: false, mine: true, made: true, maker: { handle: ME, pic: null, wpm: 71.4, acc: 100 }, me: null, open: false, takers: 0, runs: [] }); }
+      return send(404, { error: "not_found", message: "Not here." });
+    });
+    await page.addInitScript((me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} }, ME);
+    const surface = () => page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim());
+    const typeIt = async (t) => {
+      await page.click(".tt-stage").catch(() => {});
+      /* Gaps spread as a hand's do (the Worker refuses a narrow band). */
+      for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) });
+    };
+    await page.goto(`${BASE}/practice/?mode=words&words=10`, { waitUntil: "load" });
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+    await typeIt(await surface());
+    await page.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 20000 });
+    const duelBtn = await page.evaluate(() => {
+      const b = document.getElementById("tt-duel");
+      const labels = [...document.querySelectorAll("#tt-results .results__actions > .results__btn")].map((x) => x.getAttribute("aria-label"));
+      return b ? { label: b.getAttribute("aria-label"), after: labels[labels.indexOf("Duel") - 1], inMore: !!document.querySelector("#tt-card-menu #tt-duel"), send: !!document.getElementById("tt-send-friend"), icon: !!b.querySelector("svg") } : null;
+    });
+    chk(!!duelBtn && duelBtn.label === "Duel" && duelBtn.after === "Repeat" && !duelBtn.inMore && duelBtn.icon, "the results card of a plain test has Duel, right after Repeat", JSON.stringify(duelBtn));
+    chk(!!duelBtn && !duelBtn.send, "and no Send to a friend");
+    await page.click("#tt-duel");
+    await page.waitForSelector("#duel-sheet[open]", { timeout: 10000 });
+    await page.waitForSelector(`#duel-sheet [data-handle="${FRIEND}"]`, { timeout: 10000 });
+    const sheet = await page.evaluate(() => {
+      const d = document.getElementById("duel-sheet");
+      return { title: d.querySelector(".dialog__title").textContent, test: d.querySelector("#duel-sheet-test").textContent, rows: [...d.querySelectorAll(".glist__row")].map((r) => r.textContent.trim().replace(/\s+/g, " ")), over: d.scrollWidth > d.clientWidth + 1 };
+    });
+    chk(sheet.title === "Duel" && sheet.test === "10 words" && sheet.rows[0] === "Anyone with the link" && sheet.rows.includes("All friends") && sheet.rows.some((r) => r.includes(FRIEND)), "pressing it opens the sheet: the test, Anyone with the link, the friends, All friends", JSON.stringify(sheet));
+    chk(!sheet.over, "and nothing in it is cut off at 390 px");
+    await Promise.all([page.waitForURL(/\/practice\/\?open=/, { timeout: 15000 }), page.click("#duel-anyone")]);
+    chk(JSON.parse(makeBody || "{}").board === "words-10" && /^\/practice\/\?open=WXYZ-2345/.test(new URL(page.url()).pathname + new URL(page.url()).search), "Anyone with the link asks POST /duels/open with the board of the test typed, and lands on its text", `${makeBody} ${page.url()}`);
+    await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+    const want = rankedText("words-10", NEWSEED);
+    await page.waitForFunction((t) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim() === t, want, { timeout: 15000 }).catch(() => {});
+    chk((await surface()) === want, "the text is the duel's own, 10 words");
+    await typeIt(want);
+    await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+    await page.waitForSelector("#tt-open-share", { timeout: 5000 });
+    const share = await page.evaluate(() => {
+      const box = document.getElementById("tt-open-share");
+      const link = document.getElementById("tt-open-link");
+      const btns = [...box.querySelectorAll("button")].map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), h: Math.round(r.height), top: Math.round(r.top) }; });
+      const result = document.getElementById("tt-open-result");
+      return { eyebrow: box.querySelector(".duel-share__eyebrow").textContent, until: box.querySelector(".duel-share__until").textContent, link: link.textContent, clipped: link.scrollWidth > link.clientWidth + 1, btns,
+        links: [...result.querySelectorAll("a[href]")].map((a) => a.getAttribute("href")), sentence: /share its link from the duel's page/.test(result.textContent), wide: document.documentElement.scrollWidth - innerWidth,
+        tiny: [...box.querySelectorAll("*")].some((e) => parseFloat(getComputedStyle(e).fontSize) < 12) };
+    });
+    chk(share.eyebrow === "Your duel" && /^Open until [A-Z][a-z]+ \d{1,2}$/.test(share.until) && share.link.endsWith(`/d/${NEW}`), "after the maker's run, the card says Your duel, when it closes, and shows the link", JSON.stringify(share));
+    chk(share.btns.map((b) => b.t).join() === "Share,Copy link" && share.btns.every((b) => b.h >= 44) && share.btns[0].top === share.btns[1].top, "Share and Copy link, on one line, 44 px or taller", JSON.stringify(share.btns));
+    chk(!share.clipped && share.wide <= 0 && !share.tiny, "the link wraps and nothing is cut off, wide or under 12 px", JSON.stringify([share.clipped, share.wide, share.tiny]));
+    chk(share.links.length === 0 && !share.sentence, "no link to another page is needed", JSON.stringify(share.links));
+    await page.click("#tt-open-copy");
+    await page.waitForFunction(() => /^(Link copied\.|The link could not be copied\.)$/.test(document.getElementById("tt-open-share-status").textContent), null, { timeout: 5000 });
+    chk(!!ranBody && !errors.length, "the run was sent to the duel, with no page errors", errors.join(" | "));
+    await ctx.close();
+  }
+
+  /* ---- J. The link opens on the text (release 404; D3) ---- */
+  console.log("\n## J. A browser: the link opens on the text");
+  {
+    const ME = "SwiftWren204", MAKER = "BrassKestrel482", JC = "JKMN-2345", SEED2 = 4242, PASSED = "PASS-2345";
+    const shell = readFileSync(join(SITE, "d", "index.html"), "utf8");
+    const mk = (over = {}) => ({ id: JC, code: JC, board: "words-25", seed: SEED2, endsAt: new Date(Date.now() + 864e5).toISOString(), ended: false, mine: false, made: true,
+      maker: { handle: MAKER, pic: null, wpm: 118.2, acc: 100 }, me: null, open: true, ...over });
+    const session = (me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} };
+    /* A visit: the account service is this gate's, and /d/<code> is the built /d/ page, as the Function serves it. */
+    const visit = async ({ signed = false, duel, status = 200, to = /\/practice\/\?open=/, width = 390, runMe = { wpm: 71.4, acc: 100 }, states = "none", maker = MAKER }) => {
+      const ctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+      const page = await ctx.newPage();
+      const out = { page, ctx, runBody: null, errors: [], landed: false, passed: 0, rematch: null, shared: null };
+      page.on("pageerror", (e) => out.errors.push(String(e)));
+      await page.route(`${BASE}/d/${JC}`, (route) => route.fulfill({ status: 200, contentType: "text/html", body: shell }));
+      await page.route((u) => API && u.href.startsWith(API), async (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        const send = (st, body) => route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+        if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+        if (signed && u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (req.method() === "GET" && u.pathname === `/duels/open/${JC}`) return status === 200 ? send(200, duel) : send(status, { error: "not_found", message: "Not here." });
+        if (req.method() === "GET" && u.pathname === `/duels/open/${JC}/ghost`) return send(200, { log: null, wpm: 118.2, board: duel && duel.board, seed: SEED2 });
+        if (req.method() === "POST" && u.pathname === `/duels/open/${JC}/run`) { out.runBody = JSON.parse(req.postData() || "{}"); return send(200, { ...duel, me: { wpm: runMe.wpm, acc: runMe.acc, counted: out.runBody.count !== false } }); }
+        if (req.method() === "POST" && u.pathname === `/duels/open/${JC}/pass`) { out.passed++; return send(200, { code: PASSED, board: duel.board, seed: duel.seed, endsAt: new Date(Date.now() + 7 * 864e5).toISOString(), made: true }); }
+        if (req.method() === "POST" && u.pathname === `/duels/open/${JC}/rematch`) { out.rematch = JSON.parse(req.postData() || "{}"); return send(200, { id: "RematchDuel42", board: duel.board, seed: 99, endsAt: new Date(Date.now() + 864e5).toISOString() }); }
+        if (req.method() === "GET" && u.pathname === "/friends/state") return send(200, { states: { [maker]: states } });
+        /* Signed in, an unknown route is not found: a 401 would sign the page out. */
+        return signed ? send(404, { error: "not_found", message: "Not here." }) : send(401, { error: "unauthenticated", message: "Sign in." });
+      });
+      if (signed) await page.addInitScript(session, ME);
+      await page.addInitScript(() => { try { navigator.share = async (d) => { window.__shared = d; }; } catch {} });
+      await page.goto(`${BASE}/d/${JC}`, { waitUntil: "load" });
+      if (to) await page.waitForURL(to, { timeout: 15000 }).then(() => { out.landed = true; }).catch(() => {});
+      else await page.waitForFunction(() => { const t = document.getElementById("od-title"); return !!t && t.textContent.trim() !== ""; }, null, { timeout: 15000 }).catch(() => {});
+      return out;
+    };
+    const surfaceIs = (page, t) => page.waitForFunction((x) => [...document.querySelectorAll("#tt-text .tt-char")].map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join("").trim() === x, t, { timeout: 15000 }).catch(() => {});
+    /* Gaps spread as a hand's do (the Worker refuses a narrow band). */
+    const human = async (page, t) => { for (const ch of t) await page.keyboard.type(ch, { delay: 70 + Math.floor(Math.random() * 180) }); };
+
+    /* Signed out, a duel of 25 words, on a phone. */
+    {
+      const v = await visit({ duel: mk() });
+      const { page } = v;
+      chk(v.landed && new URL(page.url()).pathname === "/practice/" && new URL(page.url()).searchParams.get("open") === JC, "signed out, /d/<code> lands on /practice/?open=<code>", page.url());
+      await page.waitForSelector("#tt-open-who", { timeout: 20000 }).catch(() => {});
+      await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+      const w = await page.evaluate(() => {
+        const box = document.getElementById("tt-open-who");
+        if (!box) return null;
+        const line = document.getElementById("tt-open-who-line");
+        const lh = parseFloat(getComputedStyle(line).lineHeight) || 24;
+        return { line: line.textContent.replace(/\s+/g, " ").trim(), oneLine: line.getBoundingClientRect().height <= lh * 1.6,
+          above: !!(box.compareDocumentPosition(document.getElementById("tt-text")) & Node.DOCUMENT_POSITION_FOLLOWING), inStage: !!box.closest("#tt-stage"),
+          note: (document.getElementById("tt-open-note") || {}).textContent || "", sw: !!document.getElementById("tt-open-count"), signin: !!box.querySelector("a"),
+          wide: document.documentElement.scrollWidth - innerWidth,
+          tiny: [...box.querySelectorAll("*")].some((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12),
+          name: (box.querySelector(".codename") || {}).textContent || "" };
+      });
+      chk(!!w && /BrassKestrel482 · 118(\.\d+)? wpm · 25 words$/.test(w.line), "the line holds the codename, the speed to beat and the length, joined as the site joins facts", w && w.line);
+      if (process.env.OD_SHOTS) await page.screenshot({ path: join(process.env.OD_SHOTS, "link-opens-on-text.png") }).catch(() => {});
+      chk(!!w && w.above && w.inStage && w.oneLine && w.name === MAKER, "above the text, inside the stage, on one line at 390 px", JSON.stringify(w));
+      chk(!!w && w.note === "Signed out, your run stays on this device." && !w.sw && !w.signin, "signed out: the one sentence, no Count my run, no Sign in before the run", JSON.stringify(w));
+      chk(!!w && w.wide <= 0 && !w.tiny, "nothing is wide, and nothing is under 12 px", JSON.stringify(w));
+      await page.click(".tt-stage").catch(() => {});
+      await human(page, "abcd");
+      const cur = await page.evaluate(() => { const p = window.__ttPaceCaret; return p ? { on: p.el.getAttribute("data-on") } : null; });
+      chk(!!cur && cur.on === "true", "the second cursor is there", JSON.stringify(cur));
+      chk(!v.errors.length, "no page errors", v.errors.join(" | "));
+      await v.ctx.close();
+    }
+
+    /* Signed out, a short run: Sign in comes after it. */
+    {
+      const v = await visit({ duel: mk({ board: "words-10" }) });
+      const { page } = v;
+      await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+      const want = rankedText("words-10", SEED2);
+      await surfaceIs(page, want);
+      await page.click(".tt-stage").catch(() => {});
+      await human(page, want);
+      await page.waitForSelector("#tt-open-signin", { timeout: 20000 });
+      const r = await page.evaluate(() => { const a = document.getElementById("tt-open-signin"); return { verdict: document.getElementById("tt-open-verdict").textContent, link: a && a.getAttribute("href"), text: a && a.textContent, gone: getComputedStyle(document.getElementById("tt-open-who")).display === "none" }; });
+      chk(/^(You were faster\.|BrassKestrel482 was faster\.|Dead even\.)$/.test(r.verdict) && r.link === "/you/account/" && r.text === "Sign in to be counted", "after the run, the verdict is said once in words, and the Sign in link button reads \"Sign in to be counted\"", JSON.stringify(r));
+      chk(r.gone, "the line is gone once the results card shows", JSON.stringify(r));
+      await v.ctx.close();
+    }
+
+    /* Signed in: Count my run. */
+    {
+      const v = await visit({ signed: true, duel: mk({ board: "words-10" }) });
+      const { page } = v;
+      await page.waitForSelector("#tt-open-count", { timeout: 20000 });
+      const sw0 = await page.evaluate(() => { const c = document.getElementById("tt-open-count"); return { on: c.checked, sub: document.getElementById("tt-open-count-sub").textContent, note: !!document.getElementById("tt-open-note"), h: Math.round(c.closest("label").getBoundingClientRect().height) }; });
+      chk(sw0.on && sw0.sub === "BrassKestrel482 will see your codename and speed." && !sw0.note && sw0.h >= 44, "signed in: Count my run is there, on, with its sentence, a target 44 px tall", JSON.stringify(sw0));
+      await page.click(".od-who__count");
+      const sw1 = await page.evaluate(() => ({ on: document.getElementById("tt-open-count").checked, sub: document.getElementById("tt-open-count-sub").textContent }));
+      chk(!sw1.on && sw1.sub === "Your run is compared, and not kept.", "turned off, it says \"Your run is compared, and not kept.\"", JSON.stringify(sw1));
+      const want = rankedText("words-10", SEED2);
+      await surfaceIs(page, want);
+      await human(page, want.slice(0, 1));
+      chk(await page.evaluate(() => document.getElementById("tt-open-count").disabled), "the first key locks the switch");
+      await human(page, want.slice(1));
+      await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+      chk(!!v.runBody && v.runBody.count === false, "the run is sent with count: false", JSON.stringify(v.runBody && { count: v.runBody.count }));
+      chk(!v.errors.length, "no page errors", v.errors.join(" | "));
+      await v.ctx.close();
+    }
+
+    /* The address's count=0 is the switch's starting state. */
+    {
+      const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      const page = await ctx.newPage();
+      await page.route((u) => API && u.href.startsWith(API), async (route) => {
+        const u = new URL(route.request().url());
+        const send = (st, body) => route.fulfill({ status: st, contentType: "application/json", headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true" }, body: JSON.stringify(body) });
+        if (route.request().method() === "OPTIONS") return route.fulfill({ status: 204, headers: { "Access-Control-Allow-Origin": BASE, "Access-Control-Allow-Credentials": "true", "Access-Control-Allow-Headers": "content-type" } });
+        if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (u.pathname === `/duels/open/${JC}`) return send(200, mk({ board: "words-10" }));
+        if (u.pathname === `/duels/open/${JC}/ghost`) return send(200, { log: null, wpm: 118.2, board: "words-10", seed: SEED2 });
+        return send(404, { error: "not_found", message: "Not here." });
+      });
+      await page.addInitScript(session, ME);
+      await page.goto(`${BASE}/practice/?open=${JC}&count=0`, { waitUntil: "load" });
+      await page.waitForSelector("#tt-open-count", { timeout: 20000 });
+      const st = await page.evaluate(() => ({ on: document.getElementById("tt-open-count").checked, sub: document.getElementById("tt-open-count-sub").textContent }));
+      chk(!st.on && st.sub === "Your run is compared, and not kept.", "the address's count=0 is the switch's starting state", JSON.stringify(st));
+      await ctx.close();
+    }
+
+    /* The maker keeps their page. */
+    {
+      const v = await visit({ signed: true, to: null, duel: mk({ mine: true, runs: [] }) });
+      const t = await v.page.evaluate(() => document.getElementById("od-title").textContent);
+      chk(new URL(v.page.url()).pathname === `/d/${JC}` && /^Your open duel: /.test(t), "the maker opening their own /d/<code> still sees the maker's page", `${v.page.url()} ${t}`);
+      await v.ctx.close();
+    }
+    /* A typed, an ended and an unknown code keep the page. */
+    for (const [what, opts, want] of [
+      ["a duel already typed by this viewer", { signed: true, duel: mk({ me: { wpm: 90, acc: 99, counted: true } }) }, /^You typed /],
+      ["an ended duel", { duel: mk({ open: false, ended: true }) }, /^This duel has ended$/],
+      ["an unknown code", { duel: null, status: 404 }, /^This duel is not open$/],
+    ]) {
+      const v = await visit({ ...opts, to: null });
+      const t = await v.page.evaluate(() => document.getElementById("od-title").textContent);
+      chk(new URL(v.page.url()).pathname === `/d/${JC}` && want.test(t), `${what}: the page stays, and says so`, `${v.page.url()} ${t}`);
+      await v.ctx.close();
+    }
+
+    /* ---- K. A finish that leads on (release 405; D4) ---- */
+    console.log("\n## K. A browser: a finish that leads on");
+    const typeOut = async (page, board = "words-10") => {
+      const want = rankedText(board, SEED2);
+      await page.waitForSelector("#tt-text .tt-char", { timeout: 20000 });
+      await surfaceIs(page, want);
+      await page.click(".tt-stage").catch(() => {});
+      await human(page, want);
+    };
+    /* What a card shows after the run: the rows, the buttons, the lines. */
+    const card = (page) => page.evaluate(() => {
+      const box = document.getElementById("tt-open-result");
+      const list = box.querySelector(".place-list");
+      const rows = list ? [...list.children].map((li) => ({ label: li.getAttribute("aria-label"), you: !!li.querySelector(".place-list__you"), youText: (li.querySelector(".place-list__you") || {}).textContent || "",
+        trophy: [...li.querySelectorAll(".place-list__trophy")].map((t) => t.getAttribute("aria-label")), trophySvg: !!li.querySelector(".place-list__trophy svg"), h: Math.round(li.getBoundingClientRect().height),
+        figures: (li.querySelector(".place-list__wpm") || {}).textContent || "", acc: (li.querySelector(".place-list__acc") || {}).textContent || "", name: (li.querySelector(".codename") || {}).textContent || "" })) : [];
+      const verdict = document.getElementById("tt-open-verdict");
+      const vr = verdict.getBoundingClientRect();
+      const acts = [...box.querySelectorAll(".ranked-result__actions .btn")].map((b) => { const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), id: b.id, primary: b.classList.contains("btn--primary"), h: Math.round(r.height), top: Math.round(r.top) }; });
+      const clipped = list ? [...list.querySelectorAll("*")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").map((e) => e.className) : [];
+      return { rows, listTag: list ? list.tagName : "", verdict: verdict.textContent, verdictRole: verdict.getAttribute("role"), verdictHidden: vr.width <= 1 && vr.height <= 1, acts,
+        notCounted: (document.getElementById("tt-open-notcounted") || {}).textContent || "", sentence: /Sent\.|typed [\d.]+ wpm;|You typed/.test(box.textContent), clipped,
+        wide: document.documentElement.scrollWidth - innerWidth,
+        tiny: list ? [...list.querySelectorAll("*")].some((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12) : false,
+        tab: list ? getComputedStyle(list.querySelector(".place-list__wpm")).fontVariantNumeric : "" };
+    });
+
+    /* A win, signed in, counted: Pass it on is the primary one. */
+    {
+      const v = await visit({ signed: true, duel: mk({ board: "words-10" }), runMe: { wpm: 130, acc: 99.2 } });
+      const { page } = v;
+      await typeOut(page);
+      await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+      await page.waitForSelector("#tt-open-add-friend", { timeout: 10000 }).catch(() => {});
+      const c = await card(page);
+      if (process.env.OD_SHOTS) await page.screenshot({ path: join(process.env.OD_SHOTS, "finish-win.png") }).catch(() => {});
+      chk(c.listTag === "OL" && c.rows.length === 2 && c.rows[0].name === ME && c.rows[1].name === MAKER, "a win: a list of two rows, the faster first", JSON.stringify(c.rows));
+      chk(/^1st, SwiftWren204, [\d.,]+ wpm, 99\.2%$/.test(c.rows[0].label) && /^2nd, BrassKestrel482, [\d.,]+ wpm, 100%$/.test(c.rows[1].label), "each row is labeled in words: place, codename, speed, accuracy", JSON.stringify(c.rows.map((r) => r.label)));
+      chk(c.rows[0].trophy.join() === "Winner" && c.rows[0].trophySvg && c.rows[1].trophy.length === 0, "the trophy, labeled Winner, is on the winner's row alone", JSON.stringify(c.rows.map((r) => r.trophy)));
+      chk(c.rows[0].you && c.rows[0].youText === "You" && !c.rows[1].you, "\"You\" is on the viewer's row alone, in words", JSON.stringify(c.rows.map((r) => r.you)));
+      chk(c.rows.every((r) => r.h >= 44) && !c.tiny && c.tab.includes("tabular-nums") && !c.clipped.length && c.wide <= 0, "rows are 44 px tall at least, figures tabular, nothing under 12 px, nothing clipped at 390 px", JSON.stringify([c.rows.map((r) => r.h), c.tiny, c.tab, c.clipped, c.wide]));
+      chk(c.verdict === "You were faster." && c.verdictRole === "status" && c.verdictHidden && !c.sentence, "the verdict is one polite announcement in words, not shown, and the sentence is gone", JSON.stringify([c.verdict, c.verdictRole, c.verdictHidden, c.sentence]));
+      chk(c.acts.map((b) => b.t).join() === "Pass it on,Rematch,Add friend" && c.acts[0].primary && !c.acts[1].primary && !c.acts[2].primary, "three actions, and after a win Pass it on is primary", JSON.stringify(c.acts));
+      chk(c.acts.every((b) => b.h >= 44) && c.acts.every((b) => b.top === c.acts[0].top), "each is 44 px tall at least, on one line at 390 px", JSON.stringify(c.acts));
+      await page.click("#tt-open-pass");
+      await page.waitForSelector("#tt-open-share", { timeout: 10000 });
+      const sh = await page.evaluate(() => { const b = document.getElementById("tt-open-share"); return { link: document.getElementById("tt-open-link").textContent, eyebrow: b.querySelector(".duel-share__eyebrow").textContent, until: b.querySelector(".duel-share__until").textContent, pass: !!document.getElementById("tt-open-pass"), rematch: !!document.getElementById("tt-open-rematch"), list: !!document.querySelector("#tt-open-result .place-list"), btns: [...b.querySelectorAll("button")].map((x) => x.textContent.trim()) }; });
+      chk(v.passed === 1 && sh.link.endsWith(`/d/${PASSED}`) && sh.eyebrow === "Your duel" && /^Open until /.test(sh.until) && sh.btns.join() === "Share,Copy link", "Pass it on asks the service once and shows the link block", JSON.stringify([v.passed, sh]));
+      chk(!sh.pass && !sh.rematch && sh.list, "the actions are swapped for it, and the list stays", JSON.stringify(sh));
+      await page.click("#tt-open-share-btn");
+      const shared = await page.evaluate(() => window.__shared);
+      chk(!!shared && /^Beat my 130(\.\d+)? wpm on GuerillaType\.$/.test(shared.text) && shared.url.endsWith(`/d/${PASSED}`), "the share text carries the challenger's own speed", JSON.stringify(shared));
+      chk(!v.errors.length, "no page errors", v.errors.join(" | "));
+      await v.ctx.close();
+    }
+
+    /* A loss, already friends, on a phone 320 px wide, with a long codename. */
+    {
+      const LONG = "AmberHeronGlacier4821";
+      const v = await visit({ signed: true, width: 320, maker: LONG, duel: mk({ board: "words-10", maker: { handle: LONG, pic: null, wpm: 118.2, acc: 100 } }), runMe: { wpm: 71.4, acc: 98.4 }, states: "friends" });
+      const { page } = v;
+      await typeOut(page);
+      await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+      await new Promise((r) => setTimeout(r, 600));
+      const c = await card(page);
+      if (process.env.OD_SHOTS) await page.screenshot({ path: join(process.env.OD_SHOTS, "finish-loss.png") }).catch(() => {});
+      chk(c.rows[0].name === LONG && c.rows[0].trophy.join() === "Winner" && c.rows[1].you && /^2nd, SwiftWren204, [\d.,]+ wpm, 98\.4%$/.test(c.rows[1].label), "a loss: the maker is first, with the trophy, and you are second, marked You", JSON.stringify(c.rows));
+      chk(c.verdict === `${LONG} was faster.`, "the announcement names the faster one", c.verdict);
+      chk(c.acts.map((b) => b.t).join() === "Pass it on,Rematch" && !c.acts[0].primary && c.acts[1].primary, "after a loss Rematch is primary, and Add friend is not shown to a friend", JSON.stringify(c.acts));
+      chk(!c.clipped.length && c.wide <= 0 && !c.tiny && c.rows.every((r) => r.h >= 44), "nothing is cut off, wide or under 12 px at 320 px", JSON.stringify([c.clipped, c.wide, c.tiny, c.rows.map((r) => r.h)]));
+      await Promise.all([page.waitForURL(/\/practice\/\?duel=RematchDuel42/, { timeout: 15000 }).catch(() => {}), page.click("#tt-open-rematch")]);
+      chk(!!v.rematch && v.rematch.with === LONG && /duel=RematchDuel42/.test(page.url()), "Rematch asks the maker for another and goes to the new duel", JSON.stringify(v.rematch) + page.url());
+      await v.ctx.close();
+    }
+
+    /* A tie: both first, no trophy. Not counted: the line, and no actions. */
+    {
+      const v = await visit({ signed: true, duel: mk({ board: "words-10", maker: { handle: MAKER, pic: null, wpm: 118.2, acc: 100 } }), runMe: { wpm: 118.4, acc: 97 } });
+      const { page } = v;
+      await page.waitForSelector("#tt-open-count", { timeout: 20000 });
+      await page.click(".od-who__count");
+      await typeOut(page);
+      await page.waitForFunction(() => !!document.querySelector("#tt-open-verdict[data-sent]"), null, { timeout: 20000 });
+      await new Promise((r) => setTimeout(r, 500));
+      const c = await card(page);
+      chk(c.rows.length === 2 && c.rows.every((r) => /^1st, /.test(r.label)) && c.rows.every((r) => r.trophy.length === 0) && c.verdict === "Dead even.", "a tie: both are first, there is no trophy, and it says Dead even.", JSON.stringify([c.rows.map((r) => r.label), c.verdict]));
+      chk(c.notCounted === "Not counted, as you chose." && c.acts.length === 0, "a run not counted: one short line under the list, and neither Pass it on nor Rematch", JSON.stringify([c.notCounted, c.acts]));
+      chk(v.passed === 0 && !v.rematch, "nothing is asked of the service", String(v.passed));
+      await v.ctx.close();
+    }
+
+    /* Signed out: the same list from this browser's own replay. */
+    {
+      const v = await visit({ duel: mk({ board: "words-10" }) });
+      const { page } = v;
+      await typeOut(page);
+      await page.waitForSelector("#tt-open-signin", { timeout: 20000 });
+      const c = await card(page);
+      chk(c.rows.length === 2 && c.listTag === "OL" && c.rows.some((r) => r.name === MAKER) && c.rows.every((r) => /^(1st|2nd), /.test(r.label)), "signed out: the same two rows", JSON.stringify(c.rows));
+      chk(c.acts.map((b) => b.t).join() === "Type it again,Sign in to be counted" && c.acts[1].primary && !c.sentence, "Type it again and Sign in to be counted, and no sentence", JSON.stringify(c.acts));
+      await Promise.all([page.waitForNavigation({ timeout: 15000 }).catch(() => {}), page.click("#tt-open-again")]);
+      chk(new URL(page.url()).searchParams.get("open") === JC, "Type it again reloads the same address", page.url());
+      await v.ctx.close();
+    }
+
+    /* The maker's page: how far it went, and where a passed-on duel came from. */
+    {
+      const v = await visit({ signed: true, to: null, duel: mk({ mine: true, runs: [], passedOn: 3, from: { handle: MAKER } }) });
+      const m = await v.page.evaluate(() => ({ box: !document.getElementById("od-passed-box").hidden, label: document.querySelector("#od-passed-box .glist__label").textContent, value: document.getElementById("od-passed").textContent, from: document.getElementById("od-from").textContent, fromShown: !document.getElementById("od-from").hidden }));
+      chk(m.box && m.label === "Passed on" && m.value === "3", "the maker's page shows Passed on 3 as a value row", JSON.stringify(m));
+      chk(m.fromShown && m.from === "From BrassKestrel482's duel", "and a passed-on duel says \"From BrassKestrel482's duel\" under its title", JSON.stringify(m));
+      await v.ctx.close();
+      const w = await visit({ signed: true, to: null, duel: mk({ mine: true, runs: [], passedOn: 0 }) });
+      const n = await w.page.evaluate(() => ({ box: !document.getElementById("od-passed-box").hidden, from: !document.getElementById("od-from").hidden }));
+      chk(!n.box && !n.from, "with none passed on, and none from another, neither line is there", JSON.stringify(n));
+      await w.ctx.close();
+    }
+
+    chk(/location\.replace\(`\/practice\/\?open=/.test(read("src/assets/js/pages/open-duel-page.js")), "the redirect replaces the page, so Back does not bounce");
   }
   await browser.close();
 } else if (BASE) {
