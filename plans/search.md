@@ -174,7 +174,7 @@ Search on the account service, searching other people, and anything that sends w
 
 Filled in as each release is ready: what was measured, and what differs from the proposal.
 
-### S1 (release 412, placeholder number), December 11, 2026
+### S1 (release 410), December 11, 2026
 
 - `/data/search-pages.json`: 1,214 entries without accounts, 20.8 KB with gzip in the accounts build. It holds 84 hand-written pages (the plan said 93), 501 lessons, 250 drills and 165 challenge ladders, each ladder opening at its row on the challenges page.
 - `/data/search-titles.json`: 6,929 rows of 12 kinds, 151 KB with gzip. Larger than the board's 128 KB, because letters, myths and tongue twisters are in it too. The gate holds it under 160 KB.

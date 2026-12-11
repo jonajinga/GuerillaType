@@ -1,6 +1,6 @@
 # Languages: the site in other languages, and typing in them
 
-Written December 11, 2026, from the code on main at `0ad8e37b` (release 407). The owner asked, on December 11: "write a world class/best in class plan to get this project into multiple languages so I can serve a broader audience." The plan itself changed nothing in `src/`. On the same day the owner asked whether a browser's own translator would not do, then said: "ship item 1 but hold back on executing everything else." Item 1 is release 417 (section 6.0), and the interface track is recast in stages (section 10). Everything else in this plan waits for the owner's word. Every count below was made from the repository or from a build of it that day; where a figure comes from outside, its source is named in section 12.
+Written December 11, 2026, from the code on main at `0ad8e37b` (release 407). The owner asked, on December 11: "write a world class/best in class plan to get this project into multiple languages so I can serve a broader audience." The plan itself changed nothing in `src/`. On the same day the owner asked whether a browser's own translator would not do, then said: "ship item 1 but hold back on executing everything else." Item 1 is release 411 (section 6.0), and the interface track is recast in stages (section 10). Everything else in this plan waits for the owner's word. Every count below was made from the repository or from a build of it that day; where a figure comes from outside, its source is named in section 12.
 
 Other plans still hold where this one is silent: words belong to the [copy plan](copy.md), the standard of every page to [the quiet redesign](quiet.md), the course to the [lessons plan](lessons.md) and [adaptive training](adaptive-training.md), the boards to the [leaderboards plan](leaderboards.md).
 
@@ -14,7 +14,7 @@ There are two separate jobs, and the site has done most of one of them already.
 **What comes first.** The two jobs run side by side from the first week, because they share no files, but they reach visitors in this order:
 
 - **Typing content first, for the first four languages.** It is the cheaper job, the engine needs no change for it, and every piece is a release a visitor can use the day it ships: Spanish quotes, a French course, German books.
-- **The interface second, and in stages** (the owner, December 11, 2026). A browser's own translator already lets a visitor read most of the site, so the whole interface is not translated on trust. First the site is made safe for that translator (release 417, done). Then a handful of landing pages are translated for one language, to learn whether pages in a language bring visitors. Only then does the owner decide on the whole interface, which needs foundations that a visitor never sees (section 6) and upkeep that never ends.
+- **The interface second, and in stages** (the owner, December 11, 2026). A browser's own translator already lets a visitor read most of the site, so the whole interface is not translated on trust. First the site is made safe for that translator (release 411, done). Then a handful of landing pages are translated for one language, to learn whether pages in a language bring visitors. Only then does the owner decide on the whole interface, which needs foundations that a visitor never sees (section 6) and upkeep that never ends.
 - **A language's interface never opens before its typing kit is ready** (section 5, "The kit"). A translated front door that leads to an English library would be a broken promise, and the site's rule is that every sentence must be true.
 
 **The first languages** (section 9): Spanish, Portuguese as written in Brazil, French and German. Then Italian, Polish, Dutch, Turkish, Russian and Indonesian. Then Arabic, Hebrew and Persian, once the layout can run right to left. Then the languages that need new engine work: Hindi, Korean, Japanese and Chinese, in that order.
@@ -261,7 +261,7 @@ Lesson ids are permanent (they key saved bests, achievements and share links), s
 Most browsers offer to translate a page. That is a fair way to read the site in another language, it costs the project nothing, and it covers every language at once. The owner asked on December 11, 2026 what a translation of the site's own would add. Three things, and the rest is polish:
 
 1. **It brings people to the site.** A search engine shows a Spanish speaker Spanish pages. With no Spanish page the site does not appear for a search made in Spanish, and the visitor never arrives to press Translate. This is the main gain, and it needs only the pages a search lands on, not the whole interface.
-2. **It knows what must not be translated.** A browser cannot tell the text to type from the text around it. Until release 417 only two places on the site were marked `translate="no"` (the key lists on lesson and drill rows), so a translator was free to change the words of a test while the engine still expected the English letters.
+2. **It knows what must not be translated.** A browser cannot tell the text to type from the text around it. Until release 411 only two places on the site were marked `translate="no"` (the key lists on lesson and drill rows), so a translator was free to change the words of a test while the engine still expected the English letters.
 3. **It supplies what translation cannot:** books, quotes and a course in the language. That is track T, and it does not depend on the interface at all.
 
 The polish: one word for one thing, the site's voice, messages drawn after the page loads (which browsers translate unevenly), the sign-in email, notifications and link previews (which a browser never sees), and a right-to-left layout.
@@ -586,7 +586,7 @@ The owner's choice of December 11, 2026: go one stage at a time, and execute not
 
 | Stage | What ships | What a visitor gets | State |
 |---|---|---|---|
-| 1 | The site made safe for a browser's translator (6.0) | Their browser's translation no longer changes what they type | **Shipped, release 417** |
+| 1 | The site made safe for a browser's translator (6.0) | Their browser's translation no longer changes what they type | **Shipped, release 411** |
 | 2 | Track T for the first four languages (above) | Books, quotes and a course in their language | Held |
 | 3 | Landing pages for one language, Spanish: the home page, the lessons page, the Spanish word list and library pages, each written and reviewed by hand, at `/es/`, with `hreflang` and a sitemap. About ten pages and a few thousand words; no catalog, no extraction. The rest of the site is read through the browser's translator, and the pages say so in one line. | A Spanish speaker can find the site by searching in Spanish | Held |
 | 4 | A pause to measure, from the owner's own numbers: did the Spanish pages bring visitors, and did they stay? | A note for the owner | Held |
@@ -620,7 +620,7 @@ Stage 3 is small on purpose. It tests the one gain a browser's translator cannot
 
 Each has a recommendation and its reason. Questions 3 to 5, 8 to 10, 12 and 14 arise only if the whole interface is translated (stage 6); the rest arise sooner.
 
-0. **After release 417, what next?** Recommended: track T for Spanish, then the Spanish landing pages (stages 2 and 3), then measure. Reason: both are useful whatever is decided later, and the landing pages test whether pages in a language bring visitors before the large cost is taken on. The owner has held all of it for now.
+0. **After release 411, what next?** Recommended: track T for Spanish, then the Spanish landing pages (stages 2 and 3), then measure. Reason: both are useful whatever is decided later, and the landing pages test whether pages in a language bring visitors before the large cost is taken on. The owner has held all of it for now.
 
 1. **Which four languages open first?** Recommended: Spanish, Portuguese (Brazil), French, German, with Spanish as the pilot. Reason: the largest audiences that need no engine, font or layout work, with enough free text for the kit (9.2). Please check this against the site's own numbers first (9.1); they outrank everything here.
 
