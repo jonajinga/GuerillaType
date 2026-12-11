@@ -266,7 +266,7 @@ Most browsers offer to translate a page. That is a fair way to read the site in 
 
 The polish: one word for one thing, the site's voice, messages drawn after the page loads (which browsers translate unevenly), the sign-in email, notifications and link previews (which a browser never sees), and a right-to-left layout.
 
-**Release 418: safe for a browser's translator (shipped December 11, 2026).**
+**Release 417: safe for a browser's translator (shipped December 11, 2026).**
 
 - The text to type says `translate="no"`: the typing page's text box from its first paint, and every box `engine/renderer.js` draws in (a replay and a share card too); the lines of an endless run, a puzzle's prompt, a quiz's answer.
 - So do the keyboard under the text, the hand guide, the typing keyboard on a touch screen, every drawn keyboard, a game's field and what is typed in it, a word list's words, and a codename.
