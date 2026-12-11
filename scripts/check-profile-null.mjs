@@ -350,6 +350,10 @@ console.log("\n## G. Census: who reads the raw storage key");
        group of the list in use. It skips a null element and null-checks
        the profile it settles on, inside a try. */
     "src/wordlists.njk",
+    /* Since release 435: Pinned's pre-paint line counts the pins, to
+       keep their room. It skips a profile that is not an object and
+       null-checks each pin and preset, inside a try. */
+    "src/you-pinned.njk",
   ];
   const files = execList(ROOT);
   eq(JSON.stringify(files), JSON.stringify(EXPECTED),
