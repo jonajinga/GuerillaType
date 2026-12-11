@@ -329,4 +329,11 @@ Held, in the order to start them after the reset:
 9. Training and letter practice (owner, December 11, 10:20, phone screenshot of a drill): "training and letter practice basically are the same thing. We'll need to deconflict those two and present it one way only." Audit both, propose one way to present them with a board, and move the other's addresses so nothing breaks.
 10. The options button (sliders icon) in the header on drill pages sits beside "Back to drills"; it should be right-aligned with the other header buttons (search and help).
 11. Audit F19 (task/qa-audit): in the Nord theme, quiet text (#989fad) on a raised surface (#3b4252) is 3.78 to 1, under 4.5, on 15 of 18 key pages. Lighten Nord's quiet text, and make the themes gate check quiet text against every surface in every theme.
+12. Results card K check at 320x568 with accounts is borderline on main: "Your best on this quote: NNN.NN wpm." just fits 264 px and wraps with some digits. Make the card fit with the line wrapped, or shorten the line.
+13. Quarters speed, the rest: 1280 build still over 500 ms under load, 390 reframes 12%.
 New requests from the owner go in this list.
+
+## December 11, 10:06 UTC
+
+- Live: 416, a page for each part of the guide (936159315, deploying). Guide W2b approved by the owner and in progress (placeholder 421).
+- Ship order next: duels 417 to 420 (migrations 0088 to 0090 and the Worker first), Test sheet, quarters-speed, world-redirects, Coach C1 (write its calm ceilings at merge as measured, owner's standing authority), then no-theme-flash with the Motion switch under one whole release check, then next-line-in-view, load R1, shift fixes, W2b.
