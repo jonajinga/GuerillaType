@@ -331,9 +331,17 @@ Held, in the order to start them after the reset:
 11. Audit F19 (task/qa-audit): in the Nord theme, quiet text (#989fad) on a raised surface (#3b4252) is 3.78 to 1, under 4.5, on 15 of 18 key pages. Lighten Nord's quiet text, and make the themes gate check quiet text against every surface in every theme.
 12. Results card K check at 320x568 with accounts is borderline on main: "Your best on this quote: NNN.NN wpm." just fits 264 px and wraps with some digits. Make the card fit with the line wrapped, or shorten the line.
 13. Quarters speed, the rest: 1280 build still over 500 ms under load, 390 reframes 12%.
+14. Audit F18: the end of a run stalls about 1.9 s with a full profile: 77 parses of a 730 kB profile. A shared parse needs callers that do not change what they read.
+15. Gates failing on main from earlier releases: contents, stats-history, quizzes, ciphers, songs, support, settings-pages, apple, families, background-sound, shared-test, dispatcher, book-reader (page over 200 KB). One cleanup release.
 New requests from the owner go in this list.
 
 ## December 11, 10:06 UTC
 
 - Live: 416, a page for each part of the guide (936159315, deploying). Guide W2b approved by the owner and in progress (placeholder 421).
 - Ship order next: duels 417 to 420 (migrations 0088 to 0090 and the Worker first), Test sheet, quarters-speed, world-redirects, Coach C1 (write its calm ceilings at merge as measured, owner's standing authority), then no-theme-flash with the Motion switch under one whole release check, then next-line-in-view, load R1, shift fixes, W2b.
+
+## December 11, 13:45 UTC
+
+- Live: 417 to 420 duels (migrations 0088 to 0090, Worker 4889d64c), 421 Test sheet (fa671b352).
+- In gates: train 422 (quarters-speed 422, world-redirects 423 with the /menu/you/ ceilings written, next-line 424), branch task/train-422.
+- Ready, every page, one whole release check together: guide W2b (966c08d91), no-theme-flash (98aa0317), Motion switch (53309714), load R1 (fee9c027), shift fixes (af950f6f, adds first-second), Coach C1 (8f17efb29; write its calm ceilings at merge as measured, owner's authority).
