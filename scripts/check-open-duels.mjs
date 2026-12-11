@@ -243,7 +243,7 @@ console.log("\n## L. A finish that leads on (the source; release 405, D4)");
   chk(/d\.passedOn\) > 0/.test(page) && /From \$\{d\.from\.handle\}'s duel/.test(page), "the duel's page says Passed on and From ...'s duel");
   const priv = read("src/privacy.md");
   chk(/its keystrokes and their timing are kept with the duel for as long as the duel is, so that you can press Pass it on/.test(priv) && /Pass it on makes a duel of your own on the same text/.test(priv), "the privacy page says what is kept and what Pass it on shows");
-  chk(existsSync(join(ROOT, "src/changelog/release-406.md")) && /New: Pass it on\./.test(read("src/changelog/release-406.md")), "What's new release 405 is there");
+  chk(existsSync(join(ROOT, "src/changelog/release-405.md")) && /New: Pass it on\./.test(read("src/changelog/release-405.md")), "What's new release 405 is there");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
