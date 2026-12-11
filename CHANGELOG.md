@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 408: A coach that reads your stats (2026-12-11)
+
+The first release of the Coach (plans/coach.md, section 9, C1): the page, with the engine that works out its findings.
+
+- `/coach/` (`src/coach.njk`, `pages/coach-boot.js`, `pages/coach.css`): "What your stats say" shows the three strongest findings, each opening in place to its figures, one button that starts its practice and a link to the report in Stats; the rest sit under "More findings", with their count. With fewer than 10 counted runs the page says how many it still needs and offers Start typing.
+- Everything runs in the browser from the open profile and sends nothing (`engine/coach/`); every sentence comes from the engine, and the page writes none of its own.
+- Learn's menu has Coach first in Training (`clipboard-list`, a Lucide icon); the privacy page says what the Coach reads.
+- Not in this release: the week's plan, "Working on", last week's result, Ask the coach.
+
 ## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
 
 The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."

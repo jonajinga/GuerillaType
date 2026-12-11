@@ -19,6 +19,7 @@ All of it:
 
 - Profiles, settings, runs, daily activity, your texts and your word lists.
 - Per-key and per-bigram timing data used by the adaptive engine.
+- What the Coach says. It reads the stats kept in this browser to work out what to practice, and sends nothing.
 - Your letter practice: for each language and keyboard layout, the letters you have unlocked and each letter's recent speed and accuracy.
 - Theme preference, keyboard layout selection.
 - The search, filters and sort you last chose on the lists of challenges, drills, lessons, word lists, quotes, poems, idioms, parables, stories and speeches.

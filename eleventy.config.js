@@ -266,6 +266,8 @@ const CSS_ORDER = [
   "pages/search.css",
   /* /ranks/ (release 211): the ranks, their insignia and your own. */
   "pages/ranks.css",
+  /* /coach/ (release 408): what your stats say, in a grouped list. */
+  "pages/coach.css",
   /* Phase 6's You pages and public profile (a stub until then). */
   "pages/profile.css",
   "pages/quarters-art.css",
@@ -315,6 +317,8 @@ const PAGE_BUNDLES = {
   search: ["pages/apple.css", "pages/search.css"],
   /* The ranks page (release 211). */
   ranks: ["pages/apple.css", "pages/ranks.css"],
+  /* The Coach (release 408). */
+  coach: ["pages/apple.css", "pages/coach.css"],
   /* /leaderboards/ (release 22 gave it a sheet of its own). */
   /* Release 31: its Filters sheet is the list pages' (list-controls.css). */
   leaderboards: ["pages/apple.css", "pages/leaderboards.css", "pages/popup.css", "pages/profile.css", "pages/list-controls.css"],
@@ -418,6 +422,7 @@ const PAGE_CSS_RULES = [
   [/^\/challenges\/$/, "challenges"],
   [/^\/totals\/$/, "totals"],
   [/^\/ranks\/$/, "ranks"],
+  [/^\/coach\/$/, "coach"],
   [/^\/search\/$/, "search"],
   // The site's book (release 64) shares the totals' sheet.
   [/^\/site-book\/$/, "totals"],

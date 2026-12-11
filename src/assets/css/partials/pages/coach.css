@@ -1,0 +1,21 @@
+/* The Coach page (src/coach.njk, pages/coach-boot.js; release 408): what
+   your stats say, each finding a row that opens in place to its figures,
+   one button and a link to its report. The look is the design board's of
+   December 11, 2026. On a computer the column is 720 px and centered. */
+.coach-page{display:block}
+/* The list stays out of sight until the script has findings to draw (the grouped list sets its own display). */
+.coach-page .glist[hidden]{display:none}
+.coach-finding{width:100%}
+.coach-finding > summary{list-style:none;cursor:pointer}
+.coach-finding > summary::-webkit-details-marker{display:none}
+.coach-finding > summary .icon{flex:none;width:18px;height:18px;color:var(--fg-2);transition:transform .16s}
+.coach-finding[open] > summary .icon{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.coach-finding > summary .icon{transition:none}}
+.coach-finding__body{display:flex;flex-direction:column;gap:var(--space-3);padding:0 var(--space-4) var(--space-4)}
+.coach-facts{display:grid;grid-template-columns:1fr auto;gap:6px var(--space-4);margin:0;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.coach-facts dt{margin:0;overflow-wrap:anywhere}
+.coach-facts dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere}
+.coach-finding__go{margin:0;box-sizing:border-box}
+.coach-finding__more{display:flex;align-items:center;justify-content:center;min-height:44px;margin:-6px 0 -10px;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-1)}
+.coach-more .glist__value{flex:none}
+@media (min-width:900px){.coach-page{max-width:720px;margin-inline:auto;width:100%}}
