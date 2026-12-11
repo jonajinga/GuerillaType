@@ -1,7 +1,7 @@
 ---
-release: 402
+release: 401
 date: 2026-12-10
-order: 430
+order: 429
 title: "Small fixes in Stats and typing"
 labels: [stats, typing-test]
 ---
