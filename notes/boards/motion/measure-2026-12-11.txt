@@ -1,0 +1,8 @@
+x1 today  navStart 1  reveal 34  fcp 54  still 54  vt false  [fcp runs 61,58,61,65,53,53,54,54,49]
+x1 a      navStart 1  reveal 46  fcp 73  still 228  vt false  [fcp runs 74,73,85,70,81,93,66,65,73]
+x1 b      navStart 1  reveal 341  fcp 381  still 577  vt true  [fcp runs 377,390,349,390,382,365,381,345,381]
+x1 c      navStart 144  reveal 193  fcp 216  still 492  vt false  [fcp runs 218,216,214,216,218,212,225,216,216]
+x4 today  navStart 4  reveal 86  fcp 109  still 109  vt false  [fcp runs 109,131,119,88,109,99,104,83,172]
+x4 a      navStart 5  reveal 105  fcp 148  still 437  vt false  [fcp runs 157,247,111,114,148,128,148,157,150]
+x4 b      navStart 5  reveal 409  fcp 469  still 706  vt true  [fcp runs 449,469,551,471,555,407,453,407,517]
+x4 c      navStart 145  reveal 234  fcp 247  still 694  vt false  [fcp runs 288,274,247,241,241,241,328,245,267]

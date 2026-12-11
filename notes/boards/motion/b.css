@@ -1,0 +1,13 @@
+/* Option B: the browser's cross-document View Transitions. */
+@media (prefers-reduced-motion:no-preference){
+  @view-transition{navigation:auto}
+  .site-header{view-transition-name:site-header}
+  .tab-bar{view-transition-name:tab-bar}
+  @keyframes proto-vt-out{to{opacity:0}}
+  @keyframes proto-vt-in{from{opacity:0}}
+  ::view-transition-old(root){animation:var(--m-out) cubic-bezier(.4,0,1,1) both proto-vt-out}
+  ::view-transition-new(root){animation:var(--m-page) cubic-bezier(.22,1,.36,1) both proto-vt-in}
+  ::view-transition-group(site-header),::view-transition-group(tab-bar){animation-duration:var(--m-page)}
+  ::view-transition-old(site-header),::view-transition-old(tab-bar){display:none}
+  ::view-transition-new(site-header),::view-transition-new(tab-bar){animation:none}
+}

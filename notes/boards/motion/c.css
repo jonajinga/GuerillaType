@@ -1,0 +1,5 @@
+/* Option C: the Motion library draws everything; CSS only clears the way. */
+html.m-enter main{opacity:0}
+.site-search[open]{animation:none!important}
+.picture-menu[open]:not([data-closing]){animation:none!important}
+#tt-results:not([hidden]){animation:none!important}

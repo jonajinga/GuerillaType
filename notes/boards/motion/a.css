@@ -1,0 +1,5 @@
+/* Option A: CSS alone. A page change can only be a fade on arrival. */
+@media (prefers-reduced-motion:no-preference){
+  @keyframes proto-page-in{from{opacity:0}}
+  main{animation:proto-page-in var(--m-page) var(--m-ease) both}
+}

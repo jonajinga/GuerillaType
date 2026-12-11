@@ -1,0 +1,15 @@
+/* Prototype: one set of motion tokens, and the closings the site lacks. */
+:root{--m-quick:120ms;--m-in:200ms;--m-out:130ms;--m-page:180ms;--m-big:320ms;
+  --m-ease:cubic-bezier(.22,1,.36,1);--m-ease-out:cubic-bezier(.4,0,1,1);--m-near:4px;--m-far:8px}
+@media (prefers-reduced-motion:no-preference){
+  .site-search{animation:none!important;opacity:0;transform:translateY(calc(-1 * var(--m-near)));
+    transition:opacity var(--m-out) var(--m-ease-out),transform var(--m-out) var(--m-ease-out),display var(--m-out) allow-discrete,overlay var(--m-out) allow-discrete}
+  .site-search[open]{opacity:1;transform:none;transition-duration:var(--m-in);transition-timing-function:var(--m-ease)}
+  @starting-style{.site-search[open]{opacity:0;transform:translateY(calc(-1 * var(--m-near)))}}
+  .site-search::backdrop{opacity:0;transition:opacity var(--m-out) linear,display var(--m-out) allow-discrete,overlay var(--m-out) allow-discrete}
+  .site-search[open]::backdrop{opacity:1;transition-duration:var(--m-in)}
+  @starting-style{.site-search[open]::backdrop{opacity:0}}
+  .picture-menu[open]{animation-duration:var(--m-in)!important}
+  .picture-menu[open][data-closing]{animation-duration:var(--m-out)!important}
+  #tt-results:not([hidden]){animation:results-arrive var(--m-big) var(--m-ease) both!important}
+}
