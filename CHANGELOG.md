@@ -19,7 +19,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 
 ## Release 435: Pages hold still as they load (2026-12-11)
 
-Fix release C of the audit of December 11, 2026 (notes/audit-2026-12-11.md), with F6, F11 and F18. Shifts measured with the CPU four times slower and slow 4G on a phone, and on a computer; before and after in the coordinator's report.
+Fix release C of the audit of December 11, 2026 (notes/audit-2026-12-11.md), with F6 and F11. F18, the end of a run, is split out: its cause is the run's end reading and parsing the stored profiles 77 times (730 kB with a year of runs), and one shared parse is not safe, since callers change what they read (`profiles.js`, readProfiles). Shifts measured with the CPU four times slower and slow 4G on a phone, and on a computer; before and after in the coordinator's report.
 
 - The header and the bottom bar paint whole (F6). `layouts/base.njk` sets `data-shell-wait` on `<html>` in the head and clears it in the line after the bar; while it is set, the header's contents and the bar are `visibility:hidden` with their room kept (`navigation.css`). Set by a script, so with scripts off nothing is held.
 - The You head's kept copy (`tt:you-head-kept`) is tied to `data-head-v`, a hash of `partials/you/header.njk` (`youHeadVersion` in `eleventy.config.js`), not to `cssVersion`, so it outlives a release (F5).
@@ -28,7 +28,6 @@ Fix release C of the audit of December 11, 2026 (notes/audit-2026-12-11.md), wit
 - Pinned writes its empty state in the markup and keeps room for the pins counted in the stored profile (F8).
 - Signed in, the leaderboards' Your place and Ranked's standing keep their room, unseen, until the account service answers (`data-painted`); a Ranked row keeps the room of its line under the name; the games' and the endless boards' loading line stands where the board will be, and the line under the board waits with it; Your public page shows View your page and Share from the first frame when the page was on last time (`tt:pub-on`); Your cache's links at the foot wait, unseen, for the first drawing (F8).
 - The Supply Depot draws only the part on screen first and the others when the page is idle, one a task, skips a redraw whose markup is unchanged, and works out what a profile holds once per task (`engine/depot.js`, `heldNow`), not once per item (F11).
-- The end of a run is partly faster (F18): its long tasks with a year of runs, CPU four times slower, went from 1,012 and 702 ms to about 800 and 150 ms with the Depot's holdings worked out once. The cause of the rest is found: the run's end reads and parses the stored profiles 77 times (730 kB). One shared parse is not safe, since callers change what they read (`profiles.js`, readProfiles), and a copy costs twice a parse; the fix is to hand one profile through the run's end, or to draw the card first and save in the next task.
 - New gate `first-second` (both builds; the site's font files held back, since a face's swap is F7's): the header and the bar against HTML fed in pieces, You with a kept head, the myths, Pinned, and, with accounts, the signed-in pages with the account service answering 1.5 seconds late.
 
 ## Release 415: Pictures in the guide (2026-12-11)
