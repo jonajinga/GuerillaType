@@ -498,7 +498,25 @@ function storageKey() {
 let held = null;
 export function getProfiles() {
   if (held) return held.ps || (held.ps = readProfiles());
-  return readProfiles();
+  return readShared();
+}
+/* One parse for the reads of one task (release 435; audit of December
+   11, 2026, F18). The end of a run read the stored profiles 77 times, a
+   full parse each time: with a year of runs, 730 kB, it held a slow
+   phone for 1.9 seconds. The parse is shared while the stored text is
+   the same, and only until the task ends, so a save, a migration or
+   another tab's write is seen at the next read. A change is never
+   made to the shared copy: updateActive reads its own. */
+let taskRead = null;
+let taskClearing = false;
+function readShared() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY_PROFILES); } catch {}
+  if (raw && taskRead && taskRead.raw === raw) return taskRead.ps;
+  const ps = readProfiles();
+  taskRead = raw ? { raw, ps } : null;
+  if (taskRead && !taskClearing) { taskClearing = true; setTimeout(() => { taskRead = null; taskClearing = false; }, 0); }
+  return ps;
 }
 /* Runs fn, a pass that only reads the profiles and writes nothing, with
    them read and parsed once rather than at each look: the command line
@@ -838,7 +856,8 @@ function parseList(json) {
    whether it removed anything. Only the session recorder passes one
    (engine/session-recorder.js says what it trims and why). */
 export function updateActive(mut, opts = {}) {
-  const ps = getProfiles();
+  /* Its own copy, never the shared one (readShared). */
+  const ps = held ? getProfiles() : readProfiles();
   /* `opts.id`: the profile to change when it is not necessarily the
      active one, such as the profile a run was begun in. A profile
      switched in another tab while the run went on must not receive it

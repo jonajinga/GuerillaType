@@ -55,6 +55,9 @@ function wearer() {
 function paint() {
   const p = getActive();
   if (!p) return;
+  /* The links at the foot show from the first drawing, in their place
+     under what you own (profile.css; release 435). */
+  root.setAttribute("data-painted", "");
   const owned = ownedIds(p);
   /* Gear is what the picture can wear; a keyboard sits on the desk. */
   const gearOwned = owned.filter((id) => itemById(id).slot !== "keyboard");

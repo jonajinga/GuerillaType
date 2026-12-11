@@ -521,6 +521,9 @@ mounted.add(card);
   function paintPublic(session) {
     if (!pub.toggle) return;
     const on = !!(pubServer && pubServer.public);
+    /* Kept for the line in you-page.njk that shows the page's rows from
+       the first frame next time (release 435). */
+    if (pubServer) { try { localStorage.setItem("tt:pub-on", on ? "1" : "0"); } catch {} }
     pub.toggle.checked = on;
     pub.toggle.disabled = !session || !pubServer;
     const handle = (session && session.user && session.user.handle) || (pubServer && pubServer.handle) || "";

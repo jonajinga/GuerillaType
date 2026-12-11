@@ -17,6 +17,20 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 435: Pages hold still as they load (2026-12-11)
+
+Fix release C of the audit of December 11, 2026 (notes/audit-2026-12-11.md), with F6, F11 and F18. Shifts measured with the CPU four times slower and slow 4G on a phone, and on a computer; before and after in the coordinator's report.
+
+- The header and the bottom bar paint whole (F6). `layouts/base.njk` sets `data-shell-wait` on `<html>` in the head and clears it in the line after the bar; while it is set, the header's contents and the bar are `visibility:hidden` with their room kept (`navigation.css`). Set by a script, so with scripts off nothing is held.
+- The You head's kept copy (`tt:you-head-kept`) is tied to `data-head-v`, a hash of `partials/you/header.njk` (`youHeadVersion` in `eleventy.config.js`), not to `cssVersion`, so it outlives a release (F5).
+- An article with no h2 or h3 has no contents list, decided at build time (`layouts/article.njk`, `.article-layout--plain`): the myths' credits page keeps its width from 1024 px (F9).
+- A myth's picture keeps its room from its width and height in the list (`myth-pic--sized`, `library-extras.css`) (F10).
+- Pinned writes its empty state in the markup and keeps room for the pins counted in the stored profile (F8).
+- Signed in, the leaderboards' Your place and Ranked's standing keep their room, unseen, until the account service answers (`data-painted`); a Ranked row keeps the room of its line under the name; the games' and the endless boards' loading line stands where the board will be, and the line under the board waits with it; Your public page shows View your page and Share from the first frame when the page was on last time (`tt:pub-on`); Your cache's links at the foot wait, unseen, for the first drawing (F8).
+- The Supply Depot draws only the part on screen, skips a redraw whose markup is unchanged, and works out what a profile holds once per task (`engine/depot.js`, `heldNow`), not once per item (F11).
+- One parse of the stored profiles serves the reads of one task while the stored text is the same (`profiles.js`, `readShared`); `updateActive` still reads its own copy. The end of a run read and parsed 730 kB 77 times (F18); its long tasks with a year of runs, CPU four times slower, went from 1,012 and 702 ms to 796 and 157 ms. What is left is spread over achievements, missions and coins; drawing the card before the saving is the next step.
+- New gate `first-second` (both builds; the site's font files held back, since a face's swap is F7's): the header and the bar against HTML fed in pieces, You with a kept head, the myths, Pinned, and, with accounts, the signed-in pages with the account service answering 1.5 seconds late.
+
 ## Release 415: Pictures in the guide (2026-12-11)
 
 Release W1 of plans/guide-wiki.md: the guide's media and the gate that keeps it true, used first in seven parts of today's guide. No address, heading or id changes.

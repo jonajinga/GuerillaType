@@ -1,13 +1,20 @@
 ---
 layout: layouts/base.njk
 ---
-<div class="article-layout{% if cta %} has-cta{% endif %}">
-
+{#- A page with no h2 or h3 has no contents list, decided here at build
+    time: the article takes the whole width from the first frame. Until
+    release 435 auto-toc.js hid the list after the page painted, and from
+    1024 px the article then fell into the list's 240 px column (the
+    myths' credits page, audit of December 11, 2026, F9). -#}
+{%- set bodyHtml = content | string -%}
+{%- set plain = not ("<h2" in bodyHtml or "<h3" in bodyHtml) -%}
+<div class="article-layout{% if cta %} has-cta{% endif %}{% if plain %} article-layout--plain{% endif %}">
+{% if not plain %}
   <aside class="article-toc" aria-label="On this page">
     <div class="article-toc__title">On this page</div>
     <nav class="article-toc__list"></nav>
   </aside>
-
+{% endif %}
   <article class="article-body">
     {# Title only (the owner's decision of 31 October 2026: pages keep
        just their titles, and how the site works is told in the guide). #}

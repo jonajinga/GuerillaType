@@ -26,6 +26,8 @@
 @media (min-width:1024px){
   .article-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:var(--space-8)}
   .article-layout.has-cta{grid-template-columns:240px minmax(0,1fr) 280px}
+  .article-layout--plain{grid-template-columns:minmax(0,1fr)}
+  .article-layout--plain.has-cta{grid-template-columns:minmax(0,1fr) 280px}
   .article-layout > .article-toc{margin-bottom:0}
 }
 

@@ -438,6 +438,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-row__art svg{width:100%;height:100%}
 .cache-row__state{flex:none;max-width:45%;white-space:normal;text-align:right}
 .cache-foot{margin-top:var(--space-6)}
+[data-cache][data-hold]:not([data-painted]) .cache-foot{visibility:hidden}
 /* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
 .cache-empty[hidden],.cache-kits[hidden],.cache-note[hidden],.cache-flag[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
 .cache-flag{margin:0 0 var(--space-4)}

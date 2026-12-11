@@ -855,3 +855,11 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
    say everything twice. */
 [data-everything-alone] > .mc--page,[data-everything-alone] > .section-everything > .section-everything__summary{display:none}
 [data-everything-alone] > .section-everything{margin-top:0}
+
+/* The header and the bar paint whole (release 435; audit of December 11,
+   2026, F6): while the page's markup is still arriving, their contents
+   are held unseen with their room kept, until the line after the bar
+   removes data-shell-wait (layouts/base.njk). The header's own band
+   shows from the first frame. */
+html[data-shell-wait] .site-header__inner,
+html[data-shell-wait] .tab-bar{visibility:hidden}

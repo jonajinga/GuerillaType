@@ -134,7 +134,11 @@ const ACCOUNTS_ONLY = ["sync-e2e", "account-card", "public-profile", "leaderboar
    the Worker with an owner and publishes from the desk. */
 /* And release 48's votes: both halves drive a post's page against a
    stand-in service. */
-const LANE_BOTH = ["you-picture", "messages", "board", "votes"];
+/* And release 435's first-second: the accounts-off half holds the
+   header, the bar, You, the myths and Pinned still; the accounts-on half
+   also starts the Worker, signs in, and holds the boards, Ranked, Your
+   cache and Your page still with the service answering late. */
+const LANE_BOTH = ["you-picture", "messages", "board", "votes", "first-second"];
 /* Run against both builds: their sentences differ with accounts on, or
    (bottom-bar, signin-button, nav-scroll, keyboard-paths) the header
    and the bar hold Compete with accounts on; calm keeps a ceiling for

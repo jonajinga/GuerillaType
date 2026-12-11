@@ -200,7 +200,41 @@ function paintSections(p, worn) {
   const had = document.activeElement && root.contains(document.activeElement) && document.activeElement.closest("[data-depot-catalog], [data-depot-keyboards], [data-depot-quarters]") ? document.activeElement : null;
   const ds = had ? had.dataset : {};
   const hadKey = had ? (ds.try ? `[data-try="${ds.try}"]` : ds.buy ? `[data-buy="${ds.buy}"]` : ds.seeQ ? `[data-see-q="${ds.seeQ}"]` : ds.buyQ ? `[data-buy-q="${ds.buyQ}"]` : ds.seeK ? `[data-see-k="${ds.seeK}"]` : ds.buyK ? `[data-buy-k="${ds.buyK}"]` : had.closest("details") ? `#${had.closest("details").id} > summary` : "") : "";
-  cat.innerHTML = GROUPS.map((g) => groupHtml(g.title, g.slots.map((slot) => {
+  /* Only the part on screen is drawn; the others when they are shown
+     (setPart), and none again when its markup is what it already holds
+     (release 435; audit of December 11, 2026, F11: every answer from
+     the account service drew all three parts again, 13,000 elements, a
+     3.6 second freeze on a slow phone). */
+  const changed = [];
+  if (part === "you") { if (writePart(cat, "you", youHtml(p, worn, now))) changed.push(cat); } else stale.add("you");
+  /* Keyboards, the middle part of the switch (pages/depot-keyboards.js). */
+  const kcat = q("[data-depot-keyboards]");
+  if (kcat && keyboards) {
+    if (part === "keyboards") { if (writePart(kcat, "keyboards", groupHtml("Keyboards", keyboards.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(keyboards.cardHtml).join(""), later: s.later.map(keyboards.laterHtml).join("") })).join("")))) changed.push(kcat); } else stale.add("keyboards");
+  }
+  /* Quarters, the other part of the switch (pages/depot-quarters.js). */
+  const qcat = q("[data-depot-quarters]");
+  if (qcat && quarters) {
+    if (part === "quarters") { if (writePart(qcat, "quarters", groupHtml("Quarters", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join("")))) changed.push(qcat); } else stale.add("quarters");
+  }
+  for (const c of changed) for (const d of c.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
+  if (hadKey && changed.length) { const again = root.querySelector(hadKey); if (again) again.focus(); }
+}
+/* A part's markup, written only when it differs from what the part
+   holds. A coin's ids are new in each copy (mark), so they are left out
+   of the comparison. */
+const PART_HTML = new Map();
+const stale = new Set();
+function writePart(el, key, html) {
+  const same = html.replace(/\b(coin-[gc])-c\d+\b/g, "$1");
+  if (PART_HTML.get(key) === same && el.childElementCount) return false;
+  PART_HTML.set(key, same);
+  stale.delete(key);
+  el.innerHTML = html;
+  return true;
+}
+function youHtml(p, worn, now) {
+  return GROUPS.map((g) => groupHtml(g.title, g.slots.map((slot) => {
     const all = ITEMS.filter((it) => it.slot === slot && !it.country);
     /* A shelf with nothing in it is not shown (release 301). */
     if (!all.length) return "";
@@ -214,14 +248,6 @@ function paintSections(p, worn) {
     const cards = (flag ? `<li class="shelf__item depot-item depot-item--find">${mark("find-flag")}</li>` : "") + shown.map((it) => cardHtml(it, p, worn)).join("");
     return sectionHtml({ slot, head: HEADS[slot], state, sig: sigOf(sale), cards, flag, later: later.map(laterHtml).join(""), none: false, note: NOTES[slot] });
   }).join(""))).join("");
-  /* Keyboards, the middle part of the switch (pages/depot-keyboards.js). */
-  const kcat = q("[data-depot-keyboards]");
-  if (kcat && keyboards) kcat.innerHTML = groupHtml("Keyboards", keyboards.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(keyboards.cardHtml).join(""), later: s.later.map(keyboards.laterHtml).join("") })).join(""));
-  /* Quarters, the other part of the switch (pages/depot-quarters.js). */
-  const qcat = q("[data-depot-quarters]");
-  if (qcat && quarters) qcat.innerHTML = groupHtml("Quarters", quarters.sections(p).map((s) => sectionHtml({ ...s, cards: s.shown.map(quarters.cardHtml).join(""), later: s.later.map(quarters.laterHtml).join("") })).join(""));
-  for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
-  if (hadKey) { const again = root.querySelector(hadKey); if (again) again.focus(); }
 }
 /* A group: its title, then its shelves. */
 function groupHtml(title, shelves) {
@@ -477,6 +503,8 @@ function setPart(next) {
   try { sessionStorage.setItem(PART_KEY, part); } catch { /* storage off */ }
   if (!root) return;
   for (const b of root.querySelectorAll("[data-part]")) b.setAttribute("aria-pressed", String(b.dataset.part === part));
+  /* A part not drawn yet, or changed while another was shown, is drawn now. */
+  if (stale.has(part)) { const p = getActive(); paintSections(p, myWorn(p)); }
   for (const pnl of root.querySelectorAll("[data-depot-panel]")) pnl.hidden = pnl.dataset.depotPanel !== part;
   for (const d of root.querySelectorAll(".depot-sec[open]")) if (!d.closest("[hidden]")) fillSection(d);
 }
@@ -546,6 +574,7 @@ function start(el, opts, sc) {
   status = document.getElementById("depot-status");
   sync = null; purse = null; copies = 0; busy = false; drawnMe = ""; flagsDrawn = false;
   openNow = ""; quarters = null; keyboards = null; drawn = new Map(); allOpen = new Set();
+  PART_HTML.clear(); stale.clear();
   chosen = {};
   try { chosen = JSON.parse(localStorage.getItem(OPEN_KEY) || "{}") || {}; } catch { chosen = {}; }
   scope.add(() => { if (root === el) { root = null; sheet = null; } });

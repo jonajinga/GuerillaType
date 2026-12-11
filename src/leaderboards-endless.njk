@@ -67,9 +67,11 @@ hideBreadcrumbs: true
     </div>
   </div>
 
-  <p class="lb__status" id="lbs-status" role="status">Loading the board…</p>
-
+  {#- The loading line stands where the board will be, inside the list,
+      and the line under the board shows with it, so nothing moves when
+      the board arrives (release 435; audit of December 11, 2026, F8). -#}
   <div class="glist">
+    <p class="lb__status" id="lbs-status" role="status">Loading the board…</p>
     <section class="glist__group cp-hero" id="lbs-mine" aria-labelledby="lbs-mine-h" hidden>
       <h2 class="cp-hero__label" id="lbs-mine-h">Your place</h2>
       <p class="cp-hero__big" id="lbs-big"></p>

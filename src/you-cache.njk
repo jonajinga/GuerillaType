@@ -21,6 +21,11 @@
 {% import "partials/you/macros.njk" as you %}
 {% import "partials/apple.njk" as apple %}
 <div class="you-page cache-page" data-cache>
+{#- With scripts on, the links at the foot wait, unseen, for the first
+    drawing of what you own (panels/cache.js, data-painted), so they do
+    not show high and then move down (release 435; audit of December
+    11, 2026, F8). -#}
+<script>document.currentScript.parentElement.setAttribute("data-hold","")</script>
   {{ you.title("Your cache", "You", "/menu/you/", "cache-help", "How outfitting works", "guerillacoin") }}
 
   <figure class="cache-wear">
