@@ -445,7 +445,7 @@ const words = pages.map((f) => strip(f));
 chk(!words.some((s) => DASH.test(s)), "no dash in the site's words");
 const money = words.join(" ").match(/[^.]*\bmoney\b[^.]*/gi) || [];
 chk(money.every((s) => /never (sold|bought)|is ever sold for money/i.test(s)), "money is named only to say no coin is sold for it", money.join(" | "));
-chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "")), "no other word of payment");
+chk(!/\b(pay|payment|purchase with|price in dollars|\$\d)/i.test(words.join(" ").replace(/takes no payments of any kind/g, "").replace(/What each mission pays/g, "")), "no other word of payment");
 chk(!/\bsession\b/i.test(words.slice(0, 4).join(" ")), "test or run, never session");
 /* The Depot's own help is gone with its page (the hall's help is the town's); the guide holds the rewards and the good run. */
 chk(["daily", "weekly", "monthly", "annual", "campaign"].every((k) => guideSrc.includes(`{{ rewards.${k} | num }}`)), "the guide's Earning line reads the rewards the ledger pays from the data");

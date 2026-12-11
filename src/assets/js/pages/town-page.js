@@ -364,16 +364,23 @@ function showPanel(name) {
       }
       return show(spec);
     };
-    /* Back, while a panel waits behind the thing (before the Depot's own Back, which returns to a stand) */
-    dlg.addEventListener("click", (e) => {
-      if (!panelFrom || !e.target.closest("[data-item-back]")) return;
-      e.stopPropagation();
+    const toPanel = () => {
       const from = panelFrom; panelFrom = null;
       showPanel(PANELS[from.kind].title);
       q("[data-town-map-more]").hidden = from.kind !== "map";
       const slot = q("[data-town-panel]"), row = from.el && from.el.isConnected ? from.el : from.sel ? slot.querySelector(from.sel) : null;
       (row || q("#item-sheet-title")).focus();
+    };
+    /* Back, while a panel waits behind the thing (before the Depot's own Back, which returns to a stand) */
+    dlg.addEventListener("click", (e) => {
+      if (!panelFrom || !e.target.closest("[data-item-back]")) return;
+      e.stopPropagation();
+      toPanel();
     }, true);
+    /* A panel that closes the thing's view when its work is done (a trade made, an offer sent) returns to the panel, as Back
+       does: closing the sheet would close the panel too (release 431). The sheet's own Close still closes it all. */
+    const close = core.close;
+    core.close = () => (panelFrom && dlg.open ? toPanel() : close());
   }
 }
 q("#item-sheet")?.addEventListener("close", (e) => {
