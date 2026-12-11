@@ -43,6 +43,7 @@ import { pageMeta } from "./lib/page-meta.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
+import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -192,6 +193,9 @@ const CSS_ORDER = [
      scripts/lib/guide/): a page partial of the article bundle, so only
      the guide's page loads it (it is no use to the home page). */
   "pages/guide-media.css",
+  /* The guide's topics, its A to Z and the trail above an article
+     (plans/guide-wiki.md): the same bundle. */
+  "pages/guide-wiki.css",
   /* The typing test's live keyboard, hands and ticker: only the
      practice page draws them. Out of global.css for its budget (releases
      151 to 157 took it past 42 KB). */
@@ -368,7 +372,7 @@ const PAGE_BUNDLES = {
   drills: ["pages/apple.css", "pages/learn.css", "pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
   challenges: ["pages/apple.css", "pages/learn.css", "pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
   walls: ["pages/apple.css", "pages/stats.css", "pages/site-pages.css"],
-  article: ["pages/apple.css", "pages/article.css", "pages/guide-media.css", "pages/site-pages.css"],
+  article: ["pages/apple.css", "pages/article.css", "pages/guide-media.css", "pages/guide-wiki.css", "pages/site-pages.css"],
   notfound: ["pages/apple.css", "pages/404.css", "pages/site-pages.css"],
   /* The site's own pages that had no page partial (family G): privacy,
      terms, Terrain, Why contribute and a shared run. Offline keeps none,
@@ -464,6 +468,10 @@ const PAGE_CSS_RULES = [
   [/^\/you\//, "profile"],
   [/^\/(reviews|thanks-wall)\/$/, "walls"],
   [/^\/(guide|license|contact-thanks)\/$/, "article"],
+  /* The guide's articles, its topics and its A to Z (src/guide-article.md,
+     guide-topics.md, guide-topic.md, guide-a-z.md). */
+  [/^\/guide\/[^/]+\/$/, "article"],
+  [/^\/guide\/topics\/[^/]+\/$/, "article"],
   [/^\/read\/$/, "read"],
   [/^\/(404\.html|s\/|sw-reset\/)$/, "notfound"],
   [/^\/menu\//, "section"],
@@ -1571,6 +1579,10 @@ export default function (eleventyConfig) {
   /* The guide's pictures, tabs, bar charts and flow charts
      (scripts/lib/guide/shortcodes.mjs; plans/guide-wiki.md). */
   registerGuideMedia(eleventyConfig);
+  /* A guide part as an article's body: its first heading off, the others
+     moved up, and its links to other places in the guide pointed at the
+     pages those places now also are (scripts/lib/guide/article.mjs). */
+  eleventyConfig.addFilter("guideArticleBody", (raw, article, idMap) => guideArticleBody(raw, article, idMap));
   /* An information sheet a page writes itself, around words of its own
      (the You pages' terms, a word list's About), in the markup of the
      sheets the build gives every other information button

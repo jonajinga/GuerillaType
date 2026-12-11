@@ -29,6 +29,19 @@ D6 of plans/duels-and-live-races.md. A duel left no count: its rows went 30 days
 - Words: What's new release 417, the privacy page, the guide's Duels paragraph (no heading renamed), the help sheet.
 - Gates: `open-duels` section M, `menu-coverage` and `signin-button` (the label), Worker tests (`duel-record.test.ts`).
 
+## Release 416: A page for each part of the guide (2026-12-11)
+
+Release W2a of plans/guide-wiki.md, the additive half of the guide's new addresses. /guide/ keeps every word and every id; one row, Topics, is added to it.
+
+- `src/_data/guideWiki.js` maps the guide's 50 parts to articles in 12 topics (48 and 11 without accounts) and fails the build if a part is left out or named twice. It also works out, for every heading id on /guide/, the address it now has as well (`idMap`), which the second half's forwarding will use.
+- An article, `/guide/<article>/` (`src/guide-article.md`), includes its part as /guide/ does. `scripts/lib/guide/article.mjs` takes the part's first heading off, since the page's title says it, moves the other headings up a level, and points a link to another part of the guide at that part's page; a link with nowhere to go fails the build.
+- `/guide/topics/`, a page for each topic, and `/guide/a-z/`, in the site's grouped list.
+- Breadcrumbs take a trail of links from a page's front matter (`crumbs`), with the same BreadcrumbList for search engines; `check-menu-coverage`, I, holds the guide's trails. The article layout takes `noToc` for a page with no sections.
+- The site map lists the topics, the A to Z and every article. The search index (`src/search-pages.njk`) has an entry for each article, marked Guide.
+- `guide-media` checks the pictures and tabs on article pages too.
+- calm: four new kinds of page with their first ceilings, and one more control in the first screen of /guide/ (the Topics row), approved in advance by the coordinating session on December 11, 2026.
+- Not yet: /guide/ as the front page, the old addresses' forwarding, the site's links and information sheets pointing at articles, and Ask the guide reading articles. That is the second half.
+
 ## Release 415: Pictures in the guide (2026-12-11)
 
 Release W1 of plans/guide-wiki.md: the guide's media and the gate that keeps it true, used first in seven parts of today's guide. No address, heading or id changes.

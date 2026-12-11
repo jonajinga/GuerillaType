@@ -15,47 +15,11 @@
    so /guide/#<anchor> lands on it. `level` is 2 for a section and 3
    for a part of one; the site map lists the sections. */
 import { pageSource } from "../../scripts/lib/page-source.mjs";
-
-const accounts = process.env.GT_ACCOUNTS === "1";
-
-const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "-");
-
-/* The guide as this build shows it, as far as headings go: the branches
-   of every {% if %} on site.accounts.enabled are kept or dropped, and
-   every other tag is taken out. Other {% if %} blocks are kept whole. */
-function forThisBuild(md) {
-  const out = [];
-  const stack = [];   // per open {% if %}: null for one that is not about accounts, else { want, on }
-  const shown = () => stack.every((f) => !f || f.on);
-  const re = /\{%-?\s*(if|elif|else|endif)\b([^%]*)-?%\}|\{#[\s\S]*?#\}|\{%[\s\S]*?%\}/g;
-  let at = 0;
-  for (let m; (m = re.exec(md));) {
-    if (shown()) out.push(md.slice(at, m.index));
-    at = re.lastIndex;
-    const [, kw, rest = ""] = m;
-    if (kw === "if") {
-      const c = rest.trim();
-      if (/^site\.accounts\.enabled$/.test(c)) stack.push({ on: accounts });
-      else if (/^not\s+site\.accounts\.enabled$/.test(c)) stack.push({ on: !accounts });
-      else stack.push(null);
-    } else if (kw === "else") {
-      const f = stack[stack.length - 1];
-      if (f) f.on = !f.on;
-    } else if (kw === "endif") stack.pop();
-  }
-  if (shown()) out.push(md.slice(at));
-  return out.join("");
-}
+import { forThisBuild, headingsOf } from "../../scripts/lib/guide/heads.mjs";
 
 export default function () {
   const md = forThisBuild(pageSource("src/guide.md"));
-  const heads = [];
-  for (const line of md.split("\n")) {
-    let m = /^(#{2,3}) (.+)$/.exec(line);
-    if (m) { heads.push({ q: m[2].trim(), anchor: slugify(m[2]), level: m[1].length }); continue; }
-    m = /^<h([23]) id="([^"]+)">(.+?)<\/h\1>/.exec(line);
-    if (m) heads.push({ q: m[3].trim(), anchor: m[2], level: Number(m[1]) });
-  }
+  const heads = headingsOf(md);
   const qa = heads.findIndex((h) => h.anchor === "faq");
   const end = heads.findIndex((h, i) => i > qa && /^Where to go next$/.test(h.q));
   const questions = qa === -1 ? [] : heads.slice(qa + 1, end === -1 ? undefined : end).filter((h) => /\?$/.test(h.q));
