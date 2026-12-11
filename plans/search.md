@@ -1,6 +1,6 @@
 # Search
 
-The owner asked on December 11, 2026, with a phone screenshot of the search panel as it opens today (a field, Close, and an empty screen under them): "When someone clicks into our search button they should be presented smart options: make it world class/best in class." This is the plan. Nothing in it is built. The design board is `notes/boards/search.html`, published privately at https://claude.ai/artifact/Sm3J7ZLNPCSsc31RvZoeTi; its screenshots are in `notes/boards/search-shots/`, and the prototype that drew them, from the built site's own data, is `notes/boards/search-proto/`.
+The owner asked on December 11, 2026, with a phone screenshot of the search panel as it opens today (a field, Close, and an empty screen under them): "When someone clicks into our search button they should be presented smart options: make it world class/best in class." This is the plan. The owner approved the board on December 11, 2026; the decisions are in section 8, and the releases in section 7 are built in order on `task/search`. The design board is `notes/boards/search.html`, published privately at https://claude.ai/artifact/Sm3J7ZLNPCSsc31RvZoeTi; its screenshots are in `notes/boards/search-shots/`, and the prototype that drew them, from the built site's own data, is `notes/boards/search-proto/`.
 
 It builds on what is there: the dialog and the search page (plans/navigation.md, section 12), the command line inside search (plans/parity.md, section 8), the header's Search button (release 371) and the quiet standard (plans/quiet.md). Where the plan changes an earlier decision, it says so.
 
@@ -107,14 +107,14 @@ Today opening search fetches 1.39 MB compressed. The proposal fetches in three s
 | When | What | Size |
 |---|---|---|
 | The panel opens | Nothing. The empty panel is drawn from the profile already in memory and a list in the script. The next lesson's name comes with the first file below. | 0 |
-| The panel opens (asked for at a touch of, or a hover over, the Search button) | **The site index**, `/data/search-index.json`: every page, setting, action, lesson, drill, game and word list. | 1,454 entries with accounts, 133 KB, 27 KB with gzip, 23 KB with brotli (1,428 entries and 22 KB without) |
+| The panel opens (asked for at a touch of, or a hover over, the Search button) | **The site index**, `/data/search-pages.json`, the file search already had, now holding every page, lesson, drill, challenge ladder, game, word list and layout. The settings and actions come with the command line's own file, as before. | Measured at the build (section 10) |
 | The first key | **The titles**: every author, book, story, speech, poem, song, rhyme, fable and idiom by title and author, no text. In the worker, as now. | 6,678 entries, 128 KB with gzip, 106 KB with brotli |
 | Three letters, after a pause of 300 ms, or the search page | **The texts**: the quotes, the words of poems and fables, the facts, the encyclopedia's titles. In the worker, as now. Not fetched when the browser asks to save data; then one row, **Search inside the texts**, fetches them. | 1.2 MB with gzip, as today |
 | One word of three letters or more | **The dictionary**: its letter's list of pages, then the one page that would hold it. | Under 1 KB, then about 8 KB |
 
-- **Built at build time from the site's own data.** `src/search-index.njk` writes the site index from `navigation.js`, `games.js`, `wordlists.js`, `layouts.js`, the lessons and drills, and the settings rows the build already reads for the command line (`scripts/lib/command-index.mjs`). The 93 hand-written pages in `search.js` move into data, so nothing is listed by hand in a script (problem 8). The titles file is written the same way from the library's data.
+- **Built at build time from the site's own data.** `src/search-pages.njk` writes the site index from `navigation.js`, `games.js`, `wordlists.js`, `layouts.js`, the lessons and drills, and the settings rows the build already reads for the command line (`scripts/lib/command-index.mjs`). The 93 hand-written pages in `search.js` move into data, so nothing is listed by hand in a script (problem 8). The titles file, `/data/search-titles.json`, is written at the end of the build from the built library files by the same function that makes the texts' entries (`textEntries` in `search-core.js`), so the two cannot drift.
 - The site index is stored by the service worker with the pages, so search works offline for everything but the texts.
-- The command line's module (14 KB compressed) still arrives when the panel opens; the settings it needs are in the site index, so `/data/commands.json` is no longer fetched a second time.
+- The command line's module (14 KB compressed) and its file of settings still arrive when the panel opens, as before.
 - Results never move what is above them: a group that arrives late (Library, Dictionary) is added below the groups already shown unless the field has changed.
 
 ## 6. The gates
@@ -140,19 +140,25 @@ Each is a branch from main, `task/search`, with its What's new entry and CHANGEL
 
 S1 can ship alone and makes S2 small. If the owner would rather see the panel first, S2 can ship before S1 on today's matching; the empty panel needs none of S1.
 
-## 8. Open questions
+## 8. The decisions (December 11, 2026)
 
-Each has my recommendation and the reason.
+The owner approved the board on December 11, 2026 and chose two answers; the coordinating session decided the rest for the owner the same day, each as recommended.
 
-1. **Recent: results opened, or words typed?** Recommended: **results opened.** A recent result is one press from where it goes, where recent words need a second choice; and what is stored is then only titles of the site's own places, never what a person typed.
-2. **What Start holds.** Recommended: **Start typing (your own test) and Today's quote, with First lesson for a visitor who has passed none.** Two or three rows keep Continue and Start in the first screen above a phone's keyboard. The owner's "30-second test" is one word away: "30" offers it.
-3. **Today's mission in Continue.** Recommended: **yes, in both builds, until it is done.** It is the one thing on the site that is new each day. If the owner finds it pressing, it can leave without changing the rest.
-4. **The order of groups while typing.** Recommended: **the group with the best match first.** A fixed order would put "Theme: Dark" under three pages for "dark". The cost is that groups can change order between keys; rows inside a group do not.
-5. **The texts wait for three letters.** Recommended: **yes.** It saves 1.2 MB for everyone who came for a page, a setting or a book's title, which is most searches. The cost: a quote's words are not found from the first two letters, where they matched almost everything anyway.
-6. **The calm ceilings for the panel rise.** Recommended: **approve the rise, by exactly what is measured at the build,** as for the header's Search (December 9). The empty panel adds words and controls by design; that is the request.
-7. **The command line's "menus" choice** (Settings, Command line list: with it, an empty field lists the sections of Settings). Recommended: **keep it, as a fifth group, Settings, after Places,** so no setting is removed and a person who chose it loses nothing.
-8. **Challenges.** There are several hundred, in ladders. Recommended: **index the ladders, not each rung** ("Speed, 15 seconds" opens the ladder), so Lessons is not buried under rungs that differ by a number.
+1. **Recent holds results opened,** not words typed (the owner). One press goes straight there, and only titles of the site's own places are stored.
+2. **Start** is Start typing (your own test) and Today's quote, with First lesson for a visitor who has passed none.
+3. **Today's mission is in Continue,** in both builds, until it is done.
+4. **The group with the best match comes first** while typing.
+5. **The texts wait for three letters** (the owner).
+6. **The panel's calm ceilings rise** by exactly what is measured at the build, each named in the commit.
+7. **The command line's "menus" choice stays,** as a fifth group, Settings, after Places.
+8. **Challenges are found by ladder,** not by rung.
+
+**What this overturns.** "Search lists nothing until something is typed" (the owner's answer of November 14, 2026; plans/quiet.md, section 8, Other decisions) no longer holds for the search dialog or, from S3, the search page: by the owner's approval of December 11, 2026 the panel opens on Continue, Start, Recent and Places. `check-search`, C, which held the old rule, is restated in the commit that builds the panel (S2).
 
 ## 9. Not in this plan
 
 Search on the account service, searching other people, and anything that sends what a person types off the device. Voice search. A change to the header's Search button or to "/" and Ctrl or Cmd and K, which shipped with the menus (releases 371, 400 and 407).
+
+## 10. As built
+
+Filled in as each release is ready: what was measured, and what differs from the proposal.
