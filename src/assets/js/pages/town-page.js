@@ -593,6 +593,7 @@ const scaleFor = () => { const w = stage.clientWidth || innerWidth; return w < 7
 async function start() {
   const p = getActive();
   lot = lotOf(p);
+  houseOf();
   const first = placeOfPath(location.pathname), shut = atShutStall(location.pathname);
   fileOf(first);
   const [cat, L] = await Promise.all([fetch(`${BASE}catalog.json`).then((r) => r.json()), import("../quarters/iso/art/outside/scene/lib.js")]);

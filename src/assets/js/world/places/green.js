@@ -198,8 +198,14 @@ export function build({ night = false } = {}) {
   /* the lamps along the paths */
   for (const [x, y] of LAMPS) add(`lamp-${x}-${y}`, "", lamp(x, y), [[x - 0.13, y - 0.13, x + 0.13, y + 0.13]]);
   /* the fence along the east and south edges */
-  add("fence-e", "", fence("y", 27.6, 7.6, D - 0.4, "fence-e"), [[27.5, 7.6, 27.7, D - 0.4]]);
-  add("fence-s", "", fence("x", D - 0.4, 0.4, 27.6, "fence-s"), [[0.4, D - 0.5, 27.6, D - 0.3]]);
+  /* in runs of at most 6 units, each its own picture: a frame draws from the runs it shows, and a long fence whole was a picture
+     of nearly 7 MB, mostly empty, which pushed a frame beside your lot past what the canvas draws without painting at once */
+  const runs = (axis, c, a0, a1, id) => {
+    const n = Math.ceil((a1 - a0) / 6 - 1e-6), len = (a1 - a0) / n;
+    for (let i = 0; i < n; i++) { const b0 = a0 + i * len, b1 = b0 + len; add(`${id}-${i}`, "", fence(axis, c, b0, b1, `${id}-${i}`), [axis === "x" ? [b0, c - 0.1, b1, c + 0.1] : [c - 0.1, b0, c + 0.1, b1]]); }
+  };
+  runs("y", 27.6, 7.6, D - 0.4, "fence-e");
+  runs("x", D - 0.4, 0.4, 27.6, "fence-s");
   /* the trees and bushes: the outsides' own */
   const tree = (kind, x, y, s, o = {}) => { const sp = sprite(kind, x, y, s, o); add(`${kind}-${x}-${y}`, "", null, [[x - 0.25, y - 0.25, x + 0.25, y + 0.25]]); fixtures[fixtures.length - 1].sprite = sp.sprite; };
   /* behind the buildings, along the north and west edges */
