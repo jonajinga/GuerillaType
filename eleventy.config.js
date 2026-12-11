@@ -1005,6 +1005,12 @@ export default function (eleventyConfig) {
       fs.mkdirSync(path.resolve("_site/data"), { recursive: true });
       fs.writeFileSync(path.resolve("_site/data/commands.json"), JSON.stringify(out));
     } catch (e) { console.warn("[11ty:commands] the command line's index was not written:", e && e.message); }
+    /* The titles file site search reads at the first key (plans/search.md,
+       section 5), made from the files just built. */
+    try {
+      const { writeSearchTitles } = await import("./scripts/lib/search-titles.mjs");
+      writeSearchTitles(path.resolve("_site"));
+    } catch (e) { console.warn("[11ty:search-titles] the titles file was not written:", e && e.message); }
   });
 
   // CSS concatenation + minification
