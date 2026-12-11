@@ -743,6 +743,9 @@ html[data-menu-switch] .section-panel--cols[hidden]{opacity:0;pointer-events:non
 .mc{display:grid;min-width:0}
 .mc-first{display:flex;flex-direction:column;gap:.5rem;min-width:0}
 .mc a{text-decoration:none}
+/* The next lesson's card goes when every lesson is passed (nav.js sets
+   hidden), and the display rules below must not bring it back. */
+.mc [hidden]{display:none !important}
 .mc .mc-lead{display:flex;align-items:center;gap:.85rem;height:auto;min-height:64px;padding:.75rem .9rem;border-radius:16px;background:color-mix(in srgb, var(--fg-0) 6%, transparent);color:var(--fg-0);line-height:1.25;white-space:normal}
 .mc .mc-lead:hover{background:color-mix(in srgb, var(--fg-0) 10%, transparent);color:var(--fg-0)}
 .mc-lead__icon{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--fg-0);color:var(--bg-0)}
