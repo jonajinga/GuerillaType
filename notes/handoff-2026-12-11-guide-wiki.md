@@ -6,9 +6,9 @@ A session of its own, under a coordinating session that decides for the owner. T
 
 The owner paused the work near the week's usage limit. Start again from `plans/guide-wiki.md`, section 7b, which lists what is live, what is ready and what W2b still has to do.
 
-- **Live:** W0 as release 412, W1 as release 415.
-- **Ready, not merged:** W2a on `task/guide-w2` (one commit on main at 9ffdba980, numbered 418 until renumbered). Its gates pass in both builds but `changelog`, which waits for 416 and 417.
-- **Not started:** W2b and W3 to W11.
+- **Live:** W0 as release 412, W1 as release 415, W2a as release 416.
+- **Ready, not merged:** W2b on `task/guide-w2b` (one commit on main at 936159315, numbered 421 until renumbered), with the owner's Read the guide row in the question mark's box. The coordinating session runs the whole release check for it.
+- **Not started:** W3 to W11. The work stops here again until the owner says to go on.
 - Decisions are in the plan's section 7a. The coordinating session approved each calm raise; each commit names its approval.
 
 ## How the work was done here

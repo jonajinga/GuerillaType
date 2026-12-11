@@ -433,13 +433,15 @@ The owner paused the work on December 11, 2026, near the week's usage limit, and
 |---|---|---|
 | W0, the corrections | Live, as release 412 | main |
 | W1, pictures in the guide | Live, as release 415 | main |
-| W2a, a page for each part | Shipping as release 416 | `task/guide-w2` |
-| W2b, the flip | Being built | `task/guide-w2b`, on top of `task/guide-w2` |
+| W2a, a page for each part | Live, as release 416 | main |
+| W2b, the flip, with Read the guide in the question mark's box | Ready, not merged; numbered 421 until renumbered | `task/guide-w2b`, one commit on main at 936159315 |
 | W3 to W11 | Not started | |
 
 **W2 was split in two**, with the coordinating session's agreement. W2a is additive: each of the guide's 50 parts has a page at `/guide/<article>/` (48 without accounts), in 12 topics, with breadcrumbs, `/guide/topics/`, a page for each topic and `/guide/a-z/`; `/guide/` keeps every word and id and gains one row, Topics. The articles are today's parts, not yet the 283 of the appendix: a part becomes several articles when its topic is rewritten (W3 to W10).
 
-**What W2b still has to do**, in the order that keeps each step small:
+**W2b is built** as the seven steps below describe, and waits for the coordinating session's whole release check. Each gate line that names the guide, and what was done with it, is listed in `notes/guide-wiki-w2b-gates.md`. Three gates failed on W2b for reasons older than it, each checked: `ciphers`, `songs` and `support` fail on the tree from before this work, and `quizzes` fails on a check of a file W2b does not touch.
+
+**What W2b had to do**, in the order that keeps each step small:
 
 1. Move the whole guide to `/guide/all/` and make `/guide/` the front page (search, the tour, the topics, A to Z).
 2. Forward old addresses: `src/_data/guideWiki.js` already works out `idMap`, every heading id of the old page and the address it now has.
