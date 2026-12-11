@@ -279,6 +279,12 @@ function start(root, opts, scope) {
      new listing and the second confirmation are their own dialogs. */
   const core = sheetCore();
   const newSheet = $("#trading-new"), confirm = $("#trading-confirm");
+  /* In GuerillaTown the panel stands inside the item sheet, whose item
+     view hides it while a listing is open; a dialog under a hidden parent
+     is never drawn, so Take it's confirmation would not show. The two
+     dialogs wait in the page's body while the panel is mounted, and go
+     with it (release 431). */
+  for (const d of [newSheet, confirm]) { document.body.append(d); scope.add(() => d.remove()); }
   let opener = null;
   const open = (dlg, from) => { opener = from || document.activeElement; dlg.showModal(); };
   /* Back to what opened the sheet: the same row, drawn again, or when it
