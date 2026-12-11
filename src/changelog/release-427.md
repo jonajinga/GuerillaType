@@ -1,7 +1,7 @@
 ---
-release: 431
+release: 427
 date: 2026-12-11
-order: 459
+order: 455
 title: "A switch for motion"
 labels: [accessibility, settings]
 ---
