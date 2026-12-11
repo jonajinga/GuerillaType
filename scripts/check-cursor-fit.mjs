@@ -291,6 +291,22 @@ const SEEN = async (shapes) => {
       const y = cs.overflowY !== "visible" || mask;
       if (x && a !== document.documentElement && a !== document.body) { b.left = Math.max(b.left, q.left); b.right = Math.min(b.right, q.right); }
       if (y && a !== document.documentElement && a !== document.body) { b.top = Math.max(b.top, q.top); b.bottom = Math.min(b.bottom, q.bottom); }
+      /* A clip-path inset bounds every side by its own amount (the words
+         box leaves room above its first line this way, release 432). Any
+         other clip-path counts as the box. */
+      if (cs.clipPath && cs.clipPath !== "none") {
+        const m = /^inset\(([^)]*?)(?:\s+round[^)]*)?\)$/.exec(cs.clipPath.trim());
+        const px = (v, size) => (/%$/.test(v) ? parseFloat(v) / 100 * size : parseFloat(v));
+        let t = 0, r = 0, bt = 0, l = 0;
+        if (m) {
+          const v = m[1].trim().split(/\s+/);
+          const [v0, v1 = v0, v2 = v0, v3 = v1] = v;
+          t = px(v0, q.height); r = px(v1, q.width); bt = px(v2, q.height); l = px(v3, q.width);
+          if ([t, r, bt, l].some((n) => !Number.isFinite(n))) t = r = bt = l = 0;
+        }
+        b.top = Math.max(b.top, q.top + t); b.bottom = Math.min(b.bottom, q.bottom - bt);
+        b.left = Math.max(b.left, q.left + l); b.right = Math.min(b.right, q.right - r);
+      }
     }
     /* The page's own sides: html and body clip at the window. */
     b.left = Math.max(b.left, 0); b.right = Math.min(b.right, document.documentElement.clientWidth);
@@ -446,7 +462,7 @@ for (const [w, h, kb] of F_CASES) {
       /* The typist's own cursor: a ghost or pace cursor, a second cursor
          racing by choice, is not counted (the owner, December 11, 2026). */
       const seen = [...document.querySelectorAll(".tt-stage .tt-caret:not(.tt-caret--trail)")]
-        .filter((e) => { const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05 && r.width > 0 && r.height > 0; });
+        .filter((e) => { const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0; });
       let masked = false;
       for (let a = caret.parentElement; a; a = a.parentElement) {
         const cs = getComputedStyle(a);

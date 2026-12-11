@@ -410,13 +410,14 @@ export class Renderer {
 
   /* A blank block after the text, as tall as the scroll needs and no
      taller, for the length of a run; resetFollow takes it away. */
-  _ensureFollowRoom(target) {
+  _ensureFollowRoom(target, again = false) {
     try {
       const doc = document.scrollingElement || document.documentElement;
-      /* Measured again after each growth: a short page stretched to the
-         window's height (the footer pushed down) takes up the first
-         growth without growing at all. */
-      for (let k = 0; k < 4; k++) {
+      /* Measured again after each growth when asked (_keepLinesInView,
+         which runs a frame after a key, never inside one): a short page
+         stretched to the window's height (the footer pushed down) takes up
+         the first growth without growing at all. */
+      for (let k = 0; k < (again ? 4 : 1); k++) {
         const maxY = doc.scrollHeight - (window.innerHeight || 0);
         if (target <= maxY) return;
         if (!this._followRoom || !this._followRoom.isConnected) {
@@ -1339,7 +1340,7 @@ export class Renderer {
     if (Math.abs(delta) < 1) return;
     const y0 = window.scrollY || window.pageYOffset || 0;
     const target = Math.max(0, Math.round(y0 + delta));
-    if (delta > 0) this._ensureFollowRoom(target);
+    if (delta > 0) this._ensureFollowRoom(target, true);
     if (this._followHandle) { cancelAnimationFrame(this._followHandle); this._followHandle = null; }
     window.scrollTo(0, target);
     this._wantScrollY = null;

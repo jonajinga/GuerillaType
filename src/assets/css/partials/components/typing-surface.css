@@ -91,15 +91,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      Disabled for long-form modes (custom / book / quote / parable /
      idiom / poem / lesson-literal) where the user wants the full text
      visible at once — the engine adds .tt-text--full to opt out. */
-  height:calc(var(--text-lh, 1.55) * var(--tt-lines, 3) * 1em + var(--tt-room));
-  /* Room above the first line, inside the box and taken back by the
-     margin, so nothing moves: a cursor as tall as the whole line, and the
-     glow, reach a little above the first line's top, and a clip there cut
-     them at the start of the text (the owner's report; the audit of
-     December 11, 2026, F12). The lines above, slid out of the box, stay
-     hidden: the layer that holds them clips (.tt-text__view). */
-  --tt-room:.35em;
-  padding-top:var(--tt-room);margin-top:calc(-1 * var(--tt-room));
+  height:calc(var(--text-lh, 1.55) * var(--tt-lines, 3) * 1em);
   /* Clipped above and below only, and with no mask of its own. A cursor
      centred on the gap before a letter (I-beam, double bar, bracket,
      glow) reaches up to .2em left of the first letter, which stands on
@@ -112,9 +104,19 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      the still layer that holds the lines (.tt-text__view, below), which
      holds no cursor.
      flow-root keeps the block formatting context overflow:hidden gave,
-     so a paragraph's margin stays inside. */
+     so a paragraph's margin stays inside.
+     The clip leaves room above the first line (--tt-room): a cursor as
+     tall as the whole line, and the glow, reach a little above the first
+     line's top, and a clip at the box's top cut them at the start of the
+     text (the owner's report; the audit of December 11, 2026, F12). A
+     clip-path, not overflow, so the box itself does not grow over what
+     stands above it. The lines slid up out of the box stay hidden in that
+     room: the layer that holds them clips at its own top
+     (.tt-text__view). */
   display:flow-root;
-  overflow-x:visible;overflow-y:clip;
+  --tt-room:.35em;
+  overflow:visible;
+  clip-path:inset(calc(-1 * var(--tt-room)) -100vw 0 -100vw);
 }
 /* The fade over the last line in view, on the layer that holds the lines
    and not on the box (above): the layer is the box's height and never
@@ -133,7 +135,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
 }
 .tt-text--full{
   height:auto !important;max-height:none !important;
-  overflow:visible !important;
+  overflow:visible !important;clip-path:none;
   mask-image:none;-webkit-mask-image:none;
 }
 /* Long-form modes don't slide the inner -- the entire passage is
@@ -149,7 +151,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    in full so the user can reach the end of the quote / book / poem. */
 .tt-text--reader, html .tt-text--reader{
   height:auto !important;max-height:none !important;
-  overflow:visible !important;
+  overflow:visible !important;clip-path:none;
 }
 
 /* A text for reading (a book, a quote, a poem, a parable, an idiom),
@@ -214,7 +216,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   height:auto !important;max-height:none !important;
   overflow:hidden !important;
   white-space:nowrap;
-  padding:1.4rem 0;margin-top:0;
+  padding:1.4rem 0;clip-path:none;
   /* One line tall before its words arrive, so they move nothing. */
   min-height:calc(1.4em + 2.8rem);
   font-size:var(--fs-700);
@@ -861,7 +863,7 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
      sliding up as you type, as a word test does (engine/renderer.js,
      _phoneWindow). A word test shown whole by choice keeps every line. */
   html .tt-stage .tt-text:is(.tt-text--full, .tt-text--reader):not(.tt-text--all-lines):not(.tt-text--tape){
-    --tt-lines:4;height:calc(var(--text-lh, 1.55) * 4em + var(--tt-room)) !important;max-height:none !important;overflow-x:visible !important;overflow-y:clip !important;
+    --tt-lines:4;height:calc(var(--text-lh, 1.55) * 4em) !important;max-height:none !important;overflow:visible !important;clip-path:inset(calc(-1 * var(--tt-room)) -100vw 0 -100vw) !important;
   }
   /* Its fade, on the lines as above, so the cursor at a line's start is
      whole here too. */
