@@ -142,6 +142,7 @@ const TIPS = {
   "/correspondence/": "Famous letters, whole.",
   "/myths/": "Greek, Roman, Norse, and Arthurian myths.",
   "/lessons/": "The whole course, in order.",
+  "/coach/": "Advice from your own stats, and what to practice next.",
   "/lessons/?view=training": "The letters course and what to train next.",
   "/practice/?mode=letters": "One new letter at a time.",
   "/practice/?mode=adaptive": "Words built from the keys you miss.",
@@ -210,6 +211,10 @@ const group = (id, label, rows, choices) => ({ id, label, rows: rows.filter(Bool
 /* A section's quick choices as the menus give them (a test's lengths). */
 const quick = (sectionId) => (section(sectionId).quick || { rows: [] }).rows.map((r) => ({ label: r.label, unit: r.unit || "", chips: r.chips.map(([label, href, unranked, signedIn]) => ({ label, href, unranked: unranked || "", signedIn: !!signedIn })) }));
 
+/* The mode groups whose links the old section page held keep the ids
+   its anchors had, so /menu/practice/#endless and its siblings still land. */
+const MODE_IDS = { numbers: "numbers", quizzes: "quizzes", "endless-runs": "endless", "words-and-sayings": "sayings" };
+
 const pages = [];
 
 /* ── Practice ─────────────────────────────────────────────────────── */
@@ -217,17 +222,17 @@ const pages = [];
   const s = section("practice");
   const modeCount = modeGroups.reduce((n, g) => n + g.rows.length, 0);
   pages.push({
-    id: "practice", section: s.label, title: s.everything, href: `${s.page.href}all/`, back: { label: s.label, href: s.page.href },
+    id: "practice", section: s.label, title: s.everything, href: s.page.all, back: { label: s.label, href: s.page.href },
     find: "Find in Practice",
     description: "Every way to type a test here, in one list: the test and its lengths, your texts, dictation, endurance, every mode, and the settings a test reads.",
     groups: [
-      group("start", "Start a test", [
+      group("type", "Start a test", [
         nav("practice", "/"),
         row(s.first.label, s.first.href, s.first.icon, "The day's tasks, and what each one earns."),
         nav("you", "/you/pinned/"),
         row("Zen", "/practice/?mode=zen", "infinity", "No timer and no end. Type until you stop."),
       ], quick("practice")),
-      group("ways", "Ways to type", [
+      group("other", "Ways to type", [
         nav("practice", "/custom/"),
         nav("practice", "/dialogue/"),
         nav("practice", "/endurance/"),
@@ -235,7 +240,7 @@ const pages = [];
         nav("practice", "/dispatcher/"),
         nav("practice", "/modes/", { count: fig(modeCount) }),
       ]),
-      ...modeGroups.map((g) => group(`modes-${g.id}`, g.title, g.rows.map((m) => row(m.name, m.href, m.icon, m.line, m.count ? { count: fig(m.count) } : {})))),
+      ...modeGroups.map((g) => group(MODE_IDS[g.id] || `modes-${g.id}`, g.title, g.rows.map((m) => row(m.name, m.href, m.icon, m.line, m.count ? { count: fig(m.count) } : {})))),
       group("settings", "Settings", [
         nav("library", "/wordlists/", { count: fig(wordlists.length) }),
         ...["typing-test", "while-you-type", "after-a-run", "keyboard", "sound"].map((id) => { const g = settingsGroups.groups.find((x) => x.id === id); return row(settingsCopy.title(id), g.href, g.icon, g.description); }),
@@ -251,14 +256,14 @@ if (ACCOUNTS) {
   const boards = s.groups.flatMap((g) => g.items).filter((i) => i.panelOnly);
   const gameRows = s.groups.find((g) => g.id === "games").items;
   pages.push({
-    id: "compete", section: s.label, title: s.everything, href: `${s.page.href}all/`, back: { label: s.label, href: s.page.href },
+    id: "compete", section: s.label, title: s.everything, href: s.page.all, back: { label: s.label, href: s.page.href },
     find: "Find in Compete",
     description: "Everything to compete in, in one list: ranked runs, every leaderboard, the rating, the weekly leagues, duels, the weekly hour, your rival, and the games.",
     groups: [
       group("ranked", "Ranked runs", [
         nav("compete", "/ranked/", { count: fig(rankedCount) }),
       ], quick("compete")),
-      group("boards", "Leaderboards", [
+      group("leaderboards", "Leaderboards", [
         nav("compete", "/leaderboards/"),
         nav("compete", "/rating/"),
         nav("compete", "/leagues/"),
@@ -267,7 +272,7 @@ if (ACCOUNTS) {
         nav("compete", "/leaderboards/endless/"),
         row("Service board", "/leaderboards/service/", "medal", "Who earned the most service points."),
       ], [{ label: "Boards", unit: "", chips: boards.map((b) => ({ label: b.label, href: b.href, unranked: "", signedIn: false })) }]),
-      group("head", "Head to head", [
+      group("duels", "Head to head", [
         nav("compete", "/d/"),
         nav("compete", "/weekly-hour/"),
         nav("compete", "/you/rival/"),
@@ -284,11 +289,11 @@ if (ACCOUNTS) {
 {
   const s = section("library");
   pages.push({
-    id: "library", section: s.label, title: s.everything, href: `${s.page.href}all/`, back: { label: s.label, href: s.page.href },
+    id: "library", section: s.label, title: s.everything, href: s.page.all, back: { label: s.label, href: s.page.href },
     find: "Find in the Library",
     description: "Everything in the Library, in one list: today's picks, every shelf, books, stories, speeches, plays, quotes, poems, songs, the dictionary, word lists, and what you keep.",
     groups: [
-      group("browse", "Browse", [
+      group("site", "Browse", [
         row(s.first.label, s.first.href, s.first.icon, TIPS["/today/"]),
         nav("library", "/shelves/", { count: fig(shelves.all.length) }),
         row("Authors", "/authors/", "users", "Everyone whose work is here, A to Z.", { count: fig(authorIndex.authors.length) }),
@@ -318,7 +323,7 @@ if (ACCOUNTS) {
         row("Tongue twisters", "/tongue-twisters/", "shuffle", "Hard lines to say, and harder to type.", { count: fig(twisters.length) }),
         nav("library", "/riddles/", { count: fig(riddles.items.length) }),
       ]),
-      group("references", "References", [
+      group("words", "References", [
         nav("library", "/library/dictionary/", { count: fig(dictionaryAz.entries) }),
         nav("library", "/wordlists/", { count: fig(wordlists.length) }),
         nav("library", "/facts/", { count: fig(facts.list.length) }),
@@ -345,7 +350,7 @@ if (ACCOUNTS) {
   const s = section("learn");
   const q = quick("learn");
   pages.push({
-    id: "learn", section: s.label, title: s.everything, href: `${s.page.href}all/`, back: { label: s.label, href: s.page.href },
+    id: "learn", section: s.label, title: s.everything, href: s.page.all, back: { label: s.label, href: s.page.href },
     find: "Find in Learn",
     description: "Everything to learn with, in one list: your next lesson, the whole course, training, every drill and its languages, the challenges, and the guide.",
     groups: [
@@ -354,7 +359,8 @@ if (ACCOUNTS) {
         nav("learn", "/lessons/", { count: fig(lessons.length) }),
         nav("learn", "/lessons/?view=training"),
       ]),
-      group("weak", "Weak spots", [
+      group("training", "Weak spots", [
+        nav("learn", "/coach/"),
         nav("learn", "/practice/?mode=adaptive"),
         nav("learn", "/practice/?mode=letters"),
       ]),
@@ -436,6 +442,8 @@ if (ACCOUNTS) {
 }
 
 for (const p of pages) {
+  for (const g of p.groups) if (g.signedIn === undefined) g.signedIn = g.rows.every((r) => r.signedIn);
+  for (const g of p.groups) if (g.rows.every((r) => r.signedIn)) g.signedIn = true;
   p.rows = p.groups.reduce((n, g) => n + g.rows.length, 0);
   p.links = p.groups.flatMap((g) => [...g.rows.map((r) => r.href), ...g.choices.flatMap((c) => c.chips.map((x) => x.href))]);
 }

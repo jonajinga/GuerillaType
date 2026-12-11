@@ -48,7 +48,9 @@ const YOU = /^\/(stats|settings|highlights|camps|camp-boss|camp-league|groups|gr
 const PLAY = /^\/games\//;
 const COMPETE = /^\/(leaderboards|ranked|rating|most-improved|leagues|weekly-hour|d)\/|^\/you\/rival\/$/;
 const TRAINING = new Set(["letters", "adaptive"]);
-const SECTION_PAGE = /^\/menu\/(practice|learn|library|play|compete|you)\/$/;
+/* A section's page, and since release 436 its Everything page under it
+   (You's page is its own; The site's, /menu/site/, is in no section). */
+const SECTION_PAGE = /^\/menu\/(?:(practice|learn|library|compete)\/(?:all\/)?|(play|you)\/)$/;
 
 export function sectionOf(pathname, search) {
   const p = String(pathname || "/");
@@ -60,7 +62,7 @@ export function sectionOf(pathname, search) {
     return "practice";
   }
   const own = SECTION_PAGE.exec(p);
-  if (own) return own[1];
+  if (own) return own[1] || own[2];
   if (p.startsWith("/practice/")) return "play";
   if (PRACTICE.test(p)) return "practice";
   if (LEARN.test(p)) return "learn";

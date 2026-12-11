@@ -261,6 +261,7 @@ const B = `http://127.0.0.1:${PORT}`;
 const imp = (f) => import(pathToFileURL(resolve(f)).href).then((m) => m.default);
 const nav = await imp("src/_data/navigation.js");
 const site = await imp("src/_data/site.js");
+const everything = await imp("src/_data/everything.js");
 const lessons = await imp("src/_data/lessons.js");
 const drills = await imp("src/_data/drills.js");
 const challenges = await imp("src/_data/challenges.js");
@@ -499,7 +500,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const play = allSecs.find((s) => s.id === "play");
   const built = (await readdir(join(ROOT, "menu"), { withFileTypes: true }).catch(() => []))
     .filter((d) => d.isDirectory()).map((d) => `/menu/${d.name}/`).sort();
-  const want = secPages.map((s) => s.page.href).sort();
+  const want = [...secPages.map((s) => s.page.href), "/menu/site/"].sort();
   /* Release 385 (the owner, December 10, 2026): with accounts Compete
      stands where Play stood and holds the games as its last group, so
      Play is no section there; without accounts Play stays, and its page
@@ -507,7 +508,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const PLAY = !site.accounts.enabled;
   const gamesGroup = PLAY ? null : (allSecs.find((s) => s.id === "compete") || { groups: [] }).groups.find((g) => g.id === "games");
   chk(allSecs.length === 5 && secPages.length === (PLAY ? 4 : 5) && JSON.stringify(built) === JSON.stringify(want),
-    `J. a page for each of the five sections${PLAY ? " but Play" : ""}, You's included, and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
+    `J. a page for each of the five sections${PLAY ? " but Play" : ""}, You's included, and The site's Everything page (release 436), and no other, is built under /menu/`, `built ${built.join(" ")}; the data names ${want.join(" ")}`);
   chk(secPages.every((s) => s.page.href === `/menu/${s.id}/`) && built.includes("/menu/compete/") === !!site.accounts.enabled && !built.includes("/menu/play/") && !!play === PLAY && (PLAY ? play.page.href === "/games/" && play.page.own === true : !!gamesGroup) && linksOf.has("/games/"),
     "J. each is at /menu/<section>/, /menu/compete/ with accounts only (release 125); without accounts Play's page is Games (release 375), with them Play is no section and the games are Compete's last group (release 385); Games is built in both builds, and nothing at /menu/play/");
   {
@@ -524,10 +525,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   {
     const under = [];
     for (const s of secPages) {
-      for (const d of await readdir(join(ROOT, "menu", s.id), { withFileTypes: true }).catch(() => [])) if (d.isDirectory()) under.push(`/menu/${s.id}/${d.name}/`);
+      for (const d of await readdir(join(ROOT, "menu", s.id), { withFileTypes: true }).catch(() => [])) if (d.isDirectory() && !(d.name === "all" && s.page.all === `/menu/${s.id}/all/`)) under.push(`/menu/${s.id}/${d.name}/`);
     }
     chk(under.length === 0 && !("groupPages" in nav) && secPages.every((s) => s.page.groups.every((g) => !("href" in g))),
-      "J. no group has a page of its own any more: nothing is built under /menu/<section>/ (release 125)", under.join(" "));
+      "J. no group has a page of its own any more: nothing is built under /menu/<section>/ (release 125) but its Everything page, /menu/<section>/all/ (release 436)", under.join(" "));
     const redirects = await readFile(join(ROOT, "_redirects"), "utf8");
     const rules = new Map([...redirects.matchAll(/^(\/menu\/\S+)\s+(\S+)\s+(\d{3})\s*$/gm)].map((m) => [m[1], [m[2], m[3]]]));
     /* Every group of release 119 in either build: the build with
@@ -537,9 +538,15 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const OLD = { practice: ["type", "other"], learn: ["lessons", "training", "drills", "challenges"], library: ["site", "long", "short", "verse", "words"],
       play: ["games", "duels", "leaderboards", "week", "together"], you: ["messages", "progress", "people", "yours", "account"] };
     const MOVED = { "play/duels": "compete", "play/leaderboards": "compete", "play/week": "compete", "play/together": "you" };
+    /* Since release 436 a group's links are on its section's Everything
+       page, so an old address lands there, at the group that holds them
+       now (Compete's This week is in Head to head, whose id is duels);
+       You's page is its own Everything page. */
+    const AT = { "compete/week": "duels" };
+    const target = (sec, g) => (sec === "you" ? `/menu/you/#${g}` : `/menu/${sec}/all/#${AT[sec + "/" + g] || g}`);
     const unsent = Object.entries(OLD).flatMap(([sec, ids]) => ids.flatMap((g) => [`/menu/${sec}/${g}`, `/menu/${sec}/${g}/`]
-      .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([sec === "play" && g === "games" ? "/games/" : `/menu/${MOVED[sec + "/" + g] || sec}/#${g}`, "301"]))));
-    chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's page, /menu/<section>/#<group> (Play's Games to Games itself; Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
+      .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([sec === "play" && g === "games" ? "/games/" : target(MOVED[sec + "/" + g] || sec, g), "301"]))));
+    chk(unsent.length === 0, "J. each old group page, with and without its slash, redirects with a 301 to its group on its section's Everything page, /menu/<section>/all/#<group> (You's at /menu/you/#<group>; release 436) (Play's Games to Games itself; Duels, Leaderboards and This week on Compete's, Together on You's since the owner's answer to the menu review, 22 November 2026)", unsent.join(" "));
     chk(!rules.has("/menu/compete") && !rules.has("/menu/compete/") && JSON.stringify(rules.get("/menu/play")) === JSON.stringify(["/games/", "301"]) && JSON.stringify(rules.get("/menu/play/")) === JSON.stringify(["/games/", "301"]),
       "J. /menu/compete/ is a page with no rule of its own, and /menu/play, with and without its slash, redirects with a 301 to Games (release 375)", JSON.stringify([rules.get("/menu/play"), rules.get("/menu/play/")]));
     const ids = secPages.flatMap((s) => s.page.groups.map((g) => [s.id, g.id]));
@@ -548,7 +555,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
        does release 262 with the Library's Letters, myths, and dialogue. */
     const NOW = { practice: [...OLD.practice, "endless", "numbers", "quizzes", "sayings"], learn: OLD.learn, library: [...OLD.library, "letters-myths"], play: ["games"], compete: ["duels", "leaderboards", "week", "games"], you: [...OLD.you, "together", "gear"] };
     const known = ids.filter(([sec, g]) => (NOW[sec] || []).includes(g));
-    chk(known.length === ids.length, "J. every group of this build is one of those, so its anchor is the one its old address redirects to", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
+    chk(known.length === ids.length, "J. every group of this build's menu data is one of those", ids.filter((x) => !known.includes(x)).map((x) => x.join("/")).join(" "));
+    /* And every redirect of this build lands on a group the Everything
+       page has (You's People and Account are the build with accounts'). */
+    const anchors = new Set(everything.pages.flatMap((p) => p.groups.map((g) => `${p.href}#${g.id}`)));
+    const dangling = [...rules.values()].map(([to]) => to).filter((to) => to.includes("#") && !anchors.has(to) && !(!site.accounts.enabled && (/^\/menu\/compete\//.test(to) || /#(people|account|together)$/.test(to))));
+    chk(dangling.length === 0, "J. every old address lands on a group its Everything page has", [...new Set(dangling)].join(" "));
   }
 
   /* By id, every section: Play's data keeps its large places and its
@@ -665,7 +677,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map((c) => [c[0], scriptsOff ? c[1] : c[2] || c[1]])) : []),
       ...(q && q.join ? [["Sign in to get ranked", "/you/account/"]] : []),
       ...pn.blocks.flatMap((b) => b.items).filter((i) => !hiddenNow(i)).map((i) => [i.panelLabel || i.label, i.href]),
-      ...(pn.last.href !== m.section.page.href ? [[pn.last.label, pn.last.href]] : []),
+      [pn.last.label, pn.last.href],
+      ...(pn.more ? [[pn.more.label, pn.more.href]] : []),
     ];
   };
   /* The words of the menu, in the order the page reads them: the first
@@ -681,11 +694,27 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       ...(q ? q.rows.flatMap((r) => [r.label, ...r.chips.filter((c) => !c[3]).map((c) => c[0])]) : []),
       ...(q && q.join ? ["Sign in to get ranked"] : []),
       ...pn.blocks.flatMap((b) => [b.label, ...b.items.filter((i) => !hiddenNow(i)).map((i) => i.panelLabel || i.label)]),
-      ...(pn.last.href !== m.section.page.href ? [pn.last.label] : []),
+      pn.last.label,
+      ...(pn.more ? [pn.more.label] : []),
     ];
   };
-  /* A section's page that has an Everything: every one but You's. */
-  const hasEverything = (m) => m.section.id !== "you" && !!m.section.everything;
+  /* A section's page that leads to an Everything page: every one but
+     You's, whose page is its own list of everything (release 436). */
+  const hasEverything = (m) => m.section.id !== "you" && !!m.section.page.all;
+  /* Release 436 (the owner, December 11, 2026: "These pages should be
+     exhaustive yet useable", and "For mobile be sure to have the
+     Everything in links lead to a page"): what each Everything page
+     holds is src/_data/everything.js. A visitor who is not signed in
+     sees every row and choice but those marked signedIn; with scripts
+     on, nav.js gives a ranked choice its unranked address. */
+  const evPages = everything.pages;
+  const evShownGroups = (p) => p.groups.filter((g) => !(ON && g.signedIn));
+  const evRows = (p) => evShownGroups(p).flatMap((g) => g.rows.filter((r) => !(ON && r.signedIn)).map((r) => [r.label, r.href]));
+  const evChips = (p, scriptsOff = false) => evShownGroups(p).flatMap((g) => g.choices.flatMap((c) => c.chips.filter((x) => !(ON && x.signedIn)).map((x) => [x.label, scriptsOff ? x.href : x.unranked || x.href])));
+  const evLinks = (p, scriptsOff = false) => evShownGroups(p).flatMap((g) => [
+    ...g.rows.filter((r) => !(ON && r.signedIn)).map((r) => [r.label, r.href]),
+    ...g.choices.flatMap((c) => c.chips.filter((x) => !(ON && x.signedIn)).map((x) => [x.label, scriptsOff ? x.href : x.unranked || x.href])),
+  ]);
 
   /* Read one page: its heading, its links and how they are drawn. */
   const readPage = (pg) => pg.evaluate(() => {
@@ -694,59 +723,60 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     /* The build sets an apostrophe as a curly one ("Today’s quote");
        the data has the plain key. */
     const clean = (t) => t.replace(/\s+/g, " ").replace(/’/g, "'").trim();
-    /* A link inside a details that is closed is not shown, whatever the
-       browser's box for it says. */
-    const shown = (e) => e.offsetParent !== null && !(e.closest("details:not([open])") && !e.closest("summary"));
+    const shown = (e) => e.offsetParent !== null;
+    const own = (e) => (e ? clean([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ")) : "");
     const labelOf = (a) => {
-      const l = a.querySelector(".glist__label, .places__label, .mc-lead__label, .mc-row__label");
+      const l = a.querySelector(".glist__label, .mc-lead__label, .mc-row__label");
       return l ? own(l) : clean(a.textContent);
     };
-    const own = (e) => (e ? clean([...e.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ")) : "");
-    /* The Sign in row (You, signed out) and the rows of the groups. A
-       label wraps when it is taller than one line; a value is cut short
+    const pair = (a) => [labelOf(a), a.getAttribute("href")];
+    /* The rows of an Everything page, and You's Sign in row. A label
+       wraps when it is taller than one line; a label or a value is cut
        when its text is wider than its box. */
-    const rows = [...main.querySelectorAll(".glist__row, .places__link")].map((a) => {
-      const list = a.closest(".glist__rows, .places__list");
-      const label = a.querySelector(".glist__label, .places__label");
-      const value = a.querySelector(".glist__value");
-      const sub = a.querySelector(".glist__sub");
+    const rows = [...main.querySelectorAll("[data-everything-groups] .mc-row, .glist__row")].filter((a) => a.tagName === "A").map((a) => {
+      const list = a.closest(".mc-rows, .glist__rows, .glist");
+      const label = a.querySelector(".mc-row__label, .glist__label");
+      const value = a.querySelector(".mc-row__value, .glist__value");
       const lb = list ? list.getBoundingClientRect() : { x: 0, width: 0 };
       const lh = label ? parseFloat(getComputedStyle(label).lineHeight) || 20 : 20;
-      const g = a.closest(".glist__group, .places__lead, .places__group");
-      const kind = a.closest(".places__item--big") ? "big" : a.closest(".places__item--under") ? "under" : a.closest(".places") ? "small" : "row";
-      return { kind, px: parseFloat(getComputedStyle(a).fontSize), bottom: a.getBoundingClientRect().bottom,
-        tag: a.tagName, label: own(label), sub: sub ? clean(sub.textContent) : "", href: a.getAttribute("href"),
+      const g = a.closest("[data-everything-group]");
+      return { tag: a.tagName, label: own(label), href: a.getAttribute("href"), tip: a.getAttribute("data-tip") || "",
         text: clean(a.textContent), value: value && shown(value) ? clean(value.textContent) : "", ...box(a), listX: lb.x, listW: lb.width,
-        group: g && g.id ? g.id : "", menu: !!a.closest("[data-section-page] :is(.glist, .places)"),
-        wraps: !!label && !sub && label.getBoundingClientRect().height > lh * 1.5,
-        cut: !!value && shown(value) && value.scrollWidth > value.clientWidth + 1,
-        icons: [...a.querySelectorAll("svg, img")].filter((e) => !e.closest(".glist__chevron, .disc")).length, chevrons: a.querySelectorAll(".glist__chevron svg").length,
+        group: g && g.id ? g.id : "", menu: !!a.closest("[data-everything-groups]"),
+        wraps: !!label && label.getBoundingClientRect().height > lh * 1.5,
+        cut: (!!label && label.scrollWidth > label.clientWidth + 1) || (!!value && shown(value) && value.scrollWidth > value.clientWidth + 1),
+        icons: a.querySelectorAll(":scope > svg, :scope > .disc").length,
         visible: shown(a),
       };
     });
     const bar = document.getElementById("tab-bar");
     const back = main.querySelector(".page-title__back");
+    const find = main.querySelector("[data-everything-find]");
+    const all = [...main.querySelectorAll(".mc--page:not(.ev-groups) a.mc-all")].pop();
     return {
       h1: [...document.querySelectorAll("h1")].map((h) => clean(h.textContent)),
-      links: [...main.querySelectorAll("a[href]")].filter(shown).map((a) => [labelOf(a), a.getAttribute("href")]),
-      menuLinks: [...main.querySelectorAll(".mc--page a[href]")].filter(shown).map((a) => [labelOf(a), a.getAttribute("href")]),
-      menuBottoms: [...main.querySelectorAll(".mc--page a[href]")].filter(shown).map((a) => a.getBoundingClientRect().bottom),
-      everyLinks: [...main.querySelectorAll("details#everything a[href]")].filter(shown).map((a) => [labelOf(a), a.getAttribute("href")]),
-      summary: (() => { const d = main.querySelector("details#everything"), sm = d && d.querySelector(":scope > summary"); return d && sm ? { open: d.open, text: clean(sm.textContent), h: sm.getBoundingClientRect().height, w: sm.getBoundingClientRect().width, bottom: sm.getBoundingClientRect().bottom, shown: sm.offsetParent !== null } : null; })(),
-      page: !!main.querySelector(".mc--page"),
-      menuShown: !!main.querySelector(".mc--page") && main.querySelector(".mc--page").offsetParent !== null,
-      alone: !!main.querySelector("[data-section-page]") && main.querySelector("[data-section-page]").hasAttribute("data-everything-alone"),
+      links: [...main.querySelectorAll("a[href]")].filter(shown).map(pair),
+      menuLinks: [...main.querySelectorAll(".mc--page:not(.ev-groups) a[href]")].filter(shown).map(pair),
+      menuBottoms: [...main.querySelectorAll(".mc--page:not(.ev-groups) a[href]")].filter(shown).map((a) => a.getBoundingClientRect().bottom),
+      menuSmall: [...main.querySelectorAll(".mc--page a[href]")].filter(shown).filter((a) => a.getBoundingClientRect().height < 43.5 || a.getBoundingClientRect().width < 43.5).map((a) => clean(a.textContent)),
+      everyLinks: [...main.querySelectorAll("[data-everything-groups] a[href]")].filter(shown).map(pair),
+      chips: [...main.querySelectorAll("[data-everything-groups] a.mc-chip")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), name: clean(a.getAttribute("aria-label") || ""), ...box(a) })),
+      jump: [...main.querySelectorAll(".ev-jump a[href]")].filter(shown).map((a) => ({ label: clean(a.textContent), href: a.getAttribute("href"), ...box(a) })),
+      find: find ? { shown: shown(find), label: (main.querySelector("label[for='ev-find']") || { textContent: "" }).textContent.trim(), h: find.querySelector("input").getBoundingClientRect().height } : null,
+      all: all ? { text: clean(all.textContent), href: all.getAttribute("href"), bottom: all.getBoundingClientRect().bottom, ...box(all) } : null,
+      old: main.querySelectorAll("details, .places, [data-everything-alone]").length + (main.querySelector("[data-section-page]") && main.querySelector("[data-section-page]").hasAttribute("data-everything-alone") ? 1 : 0),
+      page: !!main.querySelector(".mc--page:not(.ev-groups)"),
       controls: [...main.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]")].filter(shown).length,
-      groups: [...main.querySelectorAll(".glist__group, .places__lead, .places__group")].filter(shown).map((g) => {
-        const h = g.querySelector(":scope > :is(.glist__title, .places__title)");
-        return { id: g.id, title: h ? clean(h.textContent) : "", named: !!h && g.getAttribute("aria-labelledby") === h.id };
+      groups: [...main.querySelectorAll("[data-everything-groups] > [data-everything-group]")].filter(shown).map((g) => {
+        const h = g.querySelector(":scope > :is(.mc-group__title, .glist__title)");
+        return { id: g.id, title: h ? clean(h.textContent) : "", named: !!h && g.getAttribute("aria-labelledby") === h.id && g.getClientRects().length === 1 };
       }),
+      cols: [...new Set([...main.querySelectorAll("[data-everything-groups] > [data-everything-group]")].filter(shown).map((g) => Math.round(g.getBoundingClientRect().left)))].length,
+      lastBottom: Math.max(0, ...[...main.querySelectorAll("[data-everything-groups] > [data-everything-group]")].filter(shown).map((g) => g.getBoundingClientRect().bottom)),
       words: clean(main.innerText),
       rows,
       back: back ? { label: clean(back.textContent), href: back.getAttribute("href"), ...box(back) } : null,
       filled: main.querySelectorAll(".btn--primary").length,
-      glistW: [...main.querySelectorAll(".glist")].map((l) => l.getBoundingClientRect().width).find((w) => w > 0) || 0,
-      places: !!main.querySelector(".places"),
       scroll: document.documentElement.scrollHeight - innerHeight,
       barTop: bar && bar.getClientRects().length ? bar.getBoundingClientRect().top : innerHeight,
       sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -764,225 +794,212 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     { name: "390x844", viewport: { width: 390, height: 844 }, touch: true },
     { name: "1440x900", viewport: { width: 1440, height: 900 } },
   ];
-  const fitReport = [];
-  const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], primary: [], big: [], fit: [], back: [], sideways: [], current: [], errors: [] };
-  let rowsSeen = 0, rowsAt390 = 0;
+  const FITS = ["/menu/learn/"];
+  const fitReport = [], colReport = [];
+  const bad = { everything: [], h1: [], links: [], repeat: [], words: [], groups: [], rowShape: [], rowSize: [], rowFit: [], counts: [], find: [], held: [], primary: [], back: [], sideways: [], current: [], errors: [] };
+  let rowsSeen = 0, rowsAt390 = 0, findsTried = 0;
+  /* The pages read: each section's page, and each Everything page that
+     is not one of them (You's is both). */
+  const toRead = [
+    ...menuPages.map((m) => ({ href: m.href, m, ev: m.section.id === "you" ? evPages.find((p) => p.id === "you") : null })),
+    ...evPages.filter((p) => p.id !== "you").map((p) => ({ href: p.href, m: null, ev: p })),
+  ];
   for (const size of SIZES) {
     const c = await browser.newContext({ viewport: size.viewport, hasTouch: !!size.touch, isMobile: !!size.touch, serviceWorkers: "block" });
     await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
     const pg = await c.newPage();
     pg.on("pageerror", (e) => bad.errors.push(`${size.name} ${e.message}`));
-    for (const m of menuPages) {
-      const s = m.section;
-      const where = `${m.href} at ${size.name}`;
-      const res = await pg.goto(B + m.href, { waitUntil: "load" });
+    for (const t of toRead) {
+      const { m, ev } = t;
+      const where = `${t.href} at ${size.name}`;
+      const wide = size.viewport.width >= 768;
+      const res = await pg.goto(B + t.href, { waitUntil: "load" });
       if (!res || res.status() !== 200) { bad.links.push(`${where}: not served`); continue; }
       await pg.waitForTimeout(150);
       /* Your picture's row names the picture once its name is worked out
          (a module loaded after the page): wait for it, up to five
          seconds, so a busy machine does not read the row before it is
-         painted. */
-      if (shownGroups(m).some((g) => g.rows.some((r) => r.picture))) {
-        await pg.waitForFunction(() => /\bOriginal\b/.test(document.body.innerText), null, { timeout: 5000 }).catch(() => {});
-      }
-      let got = await readPage(pg);
-      /* Release 407: on a phone the page opens with its menu and then
-         Everything, a details closed until pressed. From 768 px a script
-         opens it from the first paint and sets data-everything-alone on the
-         page, and the style hides the menu and the row's summary: the page
-         is the title and the full list alone. Read as it loads (the menu
-         alone on a phone: its size is measured then), then with Everything
-         open, which pressing its row does. */
-      const hasEv = hasEverything(m);
-      const wide = size.viewport.width >= 768;
-      if (hasEv) {
-        const wantOpen = wide;
-        const sm = got.summary;
-        if (wide) {
-          if (!got.page || got.menuShown || !got.alone || !sm || sm.shown || sm.text !== s.everything || !sm.open) bad.everything.push(`${where}: menu in the page ${got.page}, menu shown ${got.menuShown}, alone ${got.alone}, row ${JSON.stringify(sm)}, wanted the full list alone: open, no menu, no row`);
-        } else if (!got.page || !got.menuShown || got.alone || !sm || !sm.shown || sm.text !== s.everything || sm.open || sm.h < 43.5) bad.everything.push(`${where}: menu ${got.page} shown ${got.menuShown}, alone ${got.alone}, row ${JSON.stringify(sm)}, wanted "${s.everything}" closed under the menu`);
-        if (size.name === "390x844") {
-          fitReport.push({ href: m.href, scroll: got.scroll, menuEnds: Math.round(Math.max(...got.menuBottoms)), rowEnds: sm ? Math.round(sm.bottom) : 0, barTop: Math.round(got.barTop), vh: 844 });
-          /* The address #everything opens it, too. */
-          await pg.goto("about:blank");
-          await pg.goto(B + m.href + "#everything", { waitUntil: "load" });
-          const viaHash = await pg.evaluate(() => ({ open: document.getElementById("everything").open, alone: !!document.querySelector("[data-section-page]").hasAttribute("data-everything-alone") }));
-          if (!viaHash.open) bad.everything.push(`${where}: ${m.href}#everything does not open Everything`);
-          if (viaHash.alone) bad.everything.push(`${where}: ${m.href}#everything sets data-everything-alone below 768 px`);
-          await pg.goto(B + m.href, { waitUntil: "load" });
-          await pg.waitForTimeout(100);
-        }
-        if (!wantOpen) {
-          await pg.click("details#everything > summary");
-          await pg.waitForTimeout(100);
-          if (!(await pg.evaluate(() => document.getElementById("everything").open))) bad.everything.push(`${where}: pressing the row does not open Everything`);
-          else if ((await pg.evaluate(() => document.querySelector("[data-section-page]").hasAttribute("data-everything-alone")))) bad.everything.push(`${where}: pressing the row sets data-everything-alone below 768 px`);
-        }
-        got = await readPage(pg);
-      } else if (got.summary || got.page) bad.everything.push(`${where}: ${m.section.id} has a menu page or an Everything row`);
-      if (!(got.h1.length === 1 && got.h1[0] === m.title)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
-      /* On a phone the menu's links, then, inside Everything, the lists as
-         they were, and no other control but the row that opens it. From
-         768 px the lists alone: no menu link and no row. */
-      const wantMenu = hasEv && !wide ? menuShown(m) : [], wantEvery = expectedShown(m);
-      if (JSON.stringify(got.links) !== JSON.stringify([...wantMenu, ...wantEvery]) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || JSON.stringify(got.everyLinks) !== JSON.stringify(hasEv ? wantEvery : []) || got.controls !== got.links.length + (hasEv && !wide ? 1 : 0)) bad.links.push(`${where}: menu ${JSON.stringify(got.menuLinks)}, everything ${JSON.stringify(got.everyLinks)}, ${got.controls} controls`);
-      /* An address twice in the menu, or twice inside Everything, is a
-         fault; one in both is meant (/custom/ is a chip and a row). */
-      const inMenu = repeats(got.menuLinks.map(([, h]) => h)), inEvery = repeats((hasEv ? got.everyLinks : got.links).map(([, h]) => h));
-      if (inMenu.length || inEvery.length) bad.repeat.push(`${where}: twice in the menu ${inMenu.join(" ") || "none"}; twice in Everything ${inEvery.join(" ") || "none"}`);
-      /* No explanation: the title, the button, the groups' titles and
-         the rows' labels are every word on the page of a new visitor.
-         Your picture's row names the default picture of a new visitor,
-         the gorilla's head with the original face in the mark's own
-         bandana: Original (23 November 2026; it said None before). */
-      /* The Assembly's row says the short form of its line beside it
-         (site.assemblyShort; the owner, 22 November 2026). */
-      const said = (r) => [r.label, ...(r.picture ? ["Original"] : []), ].join(" ");
-      const allowed = [m.title, ...(hasEv && !wide ? [...menuWords(m), m.section.everything] : []), ...(m.signIn ? ["Sign in"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
-      /* The weekly hour's row counts down from the clock alone, for
-         everyone (release 76, M.3; lb/compete-values.js): its value is
-         the one word a new visitor sees beside a label on This week. */
-      const words = got.words.replace(/^(.* Weekly hour) (?:Opens in (?:\d+ d )?\d+ h|Opens in \d+ min|Open now)( .*)?$/, "$1$2").replace(/\b0\/\d+ tasks done/, "0/N tasks done").trim();
-      if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
-      /* Each group shown is a region named by its title, its id the
-         group's, in the data's order. */
-      const wantGroups = shownGroups(m).map((g) => [g.id, g.label]);
-      /* The bar's pages: the large places first, each at least 22 px;
-         every other link plain and smaller; each a 44 px target; at 390 by 844 the page ends above the bar with
-         nothing to scroll, and no label wraps at 390 or 320. */
-      if (m.lead) {
-        const shownRows = got.rows.filter((r) => r.visible);
-        const bigs = shownRows.filter((r) => r.kind === "big");
-        const wantBig = m.lead.rows.slice(0, m.lead.big).filter((r) => !hiddenNow(r)).map((r) => r.label);
-        const firstBig = shownRows.slice(0, bigs.length).every((r) => r.kind === "big");
-        if (!(firstBig && JSON.stringify(bigs.map((r) => r.label)) === JSON.stringify(wantBig) && bigs.every((r) => r.px >= 22 && r.h >= 43.5) && shownRows.filter((r) => r.kind !== "big").every((r) => r.px < 22 && r.h >= 43.5)))
-          bad.big.push(`${where}: ${JSON.stringify(shownRows.map((r) => [r.label, r.kind, r.px, Math.round(r.h)]))}`);
-        if (got.filled) bad.primary.push(`${where}: ${got.filled} filled buttons`);
-        if (size.touch && shownRows.some((r) => r.wraps)) bad.rowFit.push(`${where}: ${shownRows.filter((r) => r.wraps).map((r) => r.label).join(", ")} wrap`);
-      }
-      if (JSON.stringify(got.groups.map((g) => [g.id, g.title])) !== JSON.stringify(wantGroups) || !got.groups.every((g) => g.named)) bad.groups.push(`${where}: ${JSON.stringify(got.groups)}`);
-      const least = size.touch ? 48 : 44;
-      for (const r of got.rows) {
-        rowsSeen++;
-        if (r.kind !== "row") continue;
-        if (!r.visible && ((ON && r.label !== "Sign in" && SIGNED_IN_ROWS.includes(r.href)) || GROUP_ONLY.includes(r.href))) continue;
-        if (!r.visible && r.label === "Sign in") continue;
-        /* A row is its label (and, for Sign in, its line), its value
-           where it shows one, and a chevron; no icon (N3). It is as wide
-           as its list, which is as wide as the page's list, and at
-           least 44 px tall (48 px on a touch screen). At 390 px no
-           label wraps and no value is cut short (the owner, 22 November
-           2026: no cut off text or wrapping). */
-        const wantText = r.label + r.sub + (r.value ? " " + r.value : "");
-        if (!(r.tag === "A" && r.visible && r.text === wantText && r.icons === 0 && r.chevrons === 1 && (r.menu || r.label === "Sign in"))) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.icons} icons, ${r.chevrons} chevrons`);
-        if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && (size.viewport.width >= 1024
-          /* From 1024 px a row is in one of the three columns; the one
-             Sign in row over the groups keeps the narrow column. */
-          ? (r.listW >= 240 && r.listW <= 360) || (r.label === "Sign in" && r.listW > 360 && r.listW <= 545)
-          : Math.abs(r.listW - got.glistW) < 1) && r.x >= 0 && r.x + r.w <= got.width + 0.5)) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
-        if (size.name === "390x844") {
-          rowsAt390++;
-          if (r.wraps || r.cut) bad.rowFit.push(`${where} ${r.label}${r.value ? " / " + r.value : ""}: ${r.wraps ? "wraps" : "cut short"}`);
-        }
-      }
-      if (got.back) bad.back.push(`${where}: ${JSON.stringify(got.back)}`);
+         painted. The find field shows once its module has run. */
+      if (ev && ev.id === "you") await pg.waitForFunction(() => /\bOriginal\b/.test(document.body.innerText), null, { timeout: 5000 }).catch(() => {});
+      if (ev) await pg.waitForFunction(() => { const f = document.querySelector("[data-everything-find]"); return f && !f.hidden; }, null, { timeout: 5000 }).catch(() => {});
+      const got = await readPage(pg);
+      const title = m ? m.title : ev.title;
+      if (!(got.h1.length === 1 && got.h1[0] === title)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
+      if (got.old) bad.everything.push(`${where}: the fold-out list of release 407 is still in the page`);
+      if (got.filled) bad.primary.push(`${where}: ${got.filled} filled buttons`);
       if (got.sideways > 0) bad.sideways.push(`${where}: ${got.sideways} px`);
+
+      if (m && hasEverything(m)) {
+        /* A section's page: its menu, whose last row is Everything in
+           <section>, a link to that page, at every width; no other
+           control, no address twice, and no word but the menu's. */
+        const s = m.section, wantMenu = menuShown(m);
+        const a = got.all;
+        if (!got.page || !a || a.text !== s.everything || a.href !== s.page.all || a.h < 43.5 || a.w < 43.5) bad.everything.push(`${where}: the last row is ${JSON.stringify(a)}, wanted "${s.everything}" to ${s.page.all}`);
+        if (JSON.stringify(got.links) !== JSON.stringify(wantMenu) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || got.everyLinks.length || got.controls !== wantMenu.length) bad.links.push(`${where}: ${JSON.stringify(got.links)}, ${got.controls} controls, wanted ${JSON.stringify(wantMenu)}`);
+        const twice = repeats(got.links.map(([, h]) => h));
+        if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
+        if (got.menuSmall.length) bad.rowSize.push(`${where}: under 44 px: ${got.menuSmall.join(", ")}`);
+        const allowed = [m.title, ...menuWords(m)].join(" ");
+        const words = got.words.replace(/\b0\/\d+ tasks done/, "0/N tasks done").trim();
+        if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 200)}" wanted "${allowed.slice(0, 200)}"`);
+        if (got.back || got.find) bad.back.push(`${where}: a way back or a find field on a section's page`);
+        if (size.name === "390x844") fitReport.push({ href: m.href, scroll: got.scroll, rowEnds: a ? Math.round(a.bottom) : 0, barTop: Math.round(got.barTop) });
+      }
+
+      if (ev) {
+        const p = ev, least = size.touch ? 48 : 44;
+        /* The way back: the section's name, to the section's page, 44 px.
+           You's page and The site's have none. */
+        const wantBack = p.back ? [p.back.label, p.back.href] : null;
+        if (JSON.stringify(got.back ? [got.back.label, got.back.href] : null) !== JSON.stringify(wantBack) || (got.back && (got.back.h < 43.5 || got.back.w < 43.5))) bad.back.push(`${where}: ${JSON.stringify(got.back)}, wanted ${JSON.stringify(wantBack)}`);
+        /* The find field shows, named; on a phone a line of the groups'
+           names jumps down the page, and from 768 px it is not shown. */
+        const wantJump = wide ? [] : evShownGroups(p).map((g) => [g.label, `#${g.id}`]);
+        if (!got.find || !got.find.shown || got.find.label !== p.find || got.find.h < 43.5) bad.find.push(`${where}: the find field is ${JSON.stringify(got.find)}`);
+        if (JSON.stringify(got.jump.map((j) => [j.label, j.href])) !== JSON.stringify(wantJump) || got.jump.some((j) => j.h < 43.5 || j.w < 43.5)) bad.find.push(`${where}: the line of groups is ${JSON.stringify(got.jump.map((j) => [j.label, Math.round(j.w), Math.round(j.h)]))}`);
+        /* Exactly the rows and choices the data names, in order. */
+        const want = evLinks(p);
+        if (JSON.stringify(got.everyLinks) !== JSON.stringify(want)) bad.links.push(`${where}: ${JSON.stringify(got.everyLinks)} wanted ${JSON.stringify(want)}`);
+        const signIn = p.id === "you" && ON ? 1 : 0;
+        const head = p.id === "you" ? got.links.length - signIn - got.jump.length - want.length : (wantBack ? 1 : 0);
+        if (p.id !== "you" && got.controls !== want.length + got.jump.length + head + 1) bad.links.push(`${where}: ${got.controls} controls, wanted the way back, the field, ${got.jump.length} group names and ${want.length} links`);
+        /* A place has one row on a page, and a choice is there once. */
+        const twice = [...repeats(evRows(p).map(([, h]) => h)), ...repeats(evChips(p).map(([, h]) => h))];
+        if (twice.length) bad.repeat.push(`${where}: ${twice.join(" ")}`);
+        /* Each group shown is a region named by its title, whole in its
+           column, its id the group's (its anchor), in the data's order. */
+        if (JSON.stringify(got.groups.map((g) => [g.id, g.title])) !== JSON.stringify(evShownGroups(p).map((g) => [g.id, g.label])) || !got.groups.every((g) => g.named)) bad.groups.push(`${where}: ${JSON.stringify(got.groups)}`);
+        if (size.name === "1440x900") colReport.push({ href: t.href, cols: got.cols, lastBottom: Math.round(got.lastBottom) });
+        /* A row is an icon, its name, and its count or value where it
+           has one; as wide as its list, 44 px tall (48 on a touch
+           screen), its detail a tooltip. At 390 px no name wraps, and at
+           no width is a name or a value cut. */
+        const data = new Map(evShownGroups(p).flatMap((g) => g.rows).map((r) => [r.href, r]));
+        for (const r of got.rows) {
+          rowsSeen++;
+          if (!r.menu) continue;
+          const d = data.get(r.href);
+          if (!r.visible) { if (!(ON && d && d.signedIn) && !(ON && p.groups.some((g) => g.signedIn && g.rows.some((x) => x.href === r.href)))) bad.rowShape.push(`${where} ${r.label}: in the page and not shown`); continue; }
+          if (!d) { bad.rowShape.push(`${where} ${r.label}: not in the data`); continue; }
+          const wantText = r.label + (r.value ? " " + r.value : "");
+          if (!(r.tag === "A" && r.text === wantText && r.icons === 1)) bad.rowShape.push(`${where} ${r.label}: ${r.tag}, "${r.text}", ${r.icons} icons`);
+          if (!(r.h >= least - 0.5 && Math.abs(r.w - r.listW) < 1 && r.x >= 0 && r.x + r.w <= got.width + 0.5 && (!wide || size.viewport.width < 1100 || (r.listW >= 240 && r.listW <= 360)))) bad.rowSize.push(`${where} ${r.label}: ${Math.round(r.w)}x${Math.round(r.h)} in a list ${Math.round(r.listW)} wide`);
+          if (r.cut) bad.rowFit.push(`${where} ${r.label}${r.value ? " / " + r.value : ""}: cut short`);
+          if (size.name === "390x844") { rowsAt390++; if (r.wraps) bad.rowFit.push(`${where} ${r.label}: wraps`); }
+          /* A count is a figure, the one the data worked out. */
+          if (d.count && r.value !== d.count) bad.counts.push(`${where} ${r.label}: "${r.value}", the data says ${d.count}`);
+          if (d.count && !/^\d{1,3}(,\d{3})*$/.test(d.count)) bad.counts.push(`${where} ${r.label}: "${d.count}" is not a figure`);
+          if (d.tip && p.id !== "you" && r.tip !== d.tip.replace(/'/g, "’") && r.tip !== d.tip) bad.rowShape.push(`${where} ${r.label}: tooltip "${r.tip}"`);
+        }
+        for (const x of got.chips) if (x.h < 43.5 || x.w < 43.5 || !x.name.endsWith(x.label) && !x.name.includes(x.label)) bad.rowSize.push(`${where} choice ${x.label}: ${Math.round(x.w)}x${Math.round(x.h)}, named "${x.name}"`);
+        /* The find field narrows the page: the last row's name leaves
+           that row, words no row has leave none and offer the site's
+           search with them, and an empty field brings the page back. */
+        if (size.name !== "320x568") {
+          findsTried++;
+          const lastRow = evRows(p).slice(-1)[0];
+          const shownRows = () => pg.$$eval("[data-everything-groups] :is(.mc-row, a.glist__row)", (els) => els.filter((a) => a.offsetParent !== null).map((a) => a.getAttribute("href")));
+          await pg.fill("#ev-find", lastRow[0]);
+          const one = await shownRows();
+          const groupsLeft = await pg.$$eval("[data-everything-groups] > [data-everything-group]", (els) => els.filter((g) => g.offsetParent !== null).length);
+          await pg.fill("#ev-find", "zzqqxx");
+          const zero = await shownRows();
+          const none = await pg.evaluate(() => { const n = document.querySelector("[data-everything-none]"), a = n && n.querySelector("a"); return { shown: !!n && n.offsetParent !== null, href: a ? a.getAttribute("href") : "", text: n ? n.textContent.replace(/\s+/g, " ").trim() : "" }; });
+          await pg.fill("#ev-find", "");
+          const back = await shownRows();
+          const noneGone = await pg.evaluate(() => document.querySelector("[data-everything-none]").offsetParent === null);
+          if (!(one.includes(lastRow[1]) && one.length >= 1 && one.length < evRows(p).length && groupsLeft >= 1 && groupsLeft < evShownGroups(p).length + (one.length > 1 ? 1 : 0) && zero.length === 0 && none.shown && none.href === "/search/?q=zzqqxx" && none.text === "Nothing here by that name. Search the whole site" && back.length === evRows(p).length && noneGone))
+            bad.find.push(`${where}: "${lastRow[0]}" left ${one.length} rows in ${groupsLeft} groups, "zzqqxx" left ${zero.length} with ${JSON.stringify(none)}, cleared ${back.length} of ${evRows(p).length}`);
+        }
+        /* No explanation: the title, the groups' titles, the rows' names
+           and counts, the choices and their labels. You's page is read
+           below, with who you are over it. */
+        if (p.id !== "you") {
+          const allowed = [...(wantBack ? [wantBack[0]] : []), p.title, p.find, ...(wide ? [] : evShownGroups(p).map((g) => g.label)),
+            ...evShownGroups(p).flatMap((g) => [g.label, ...g.rows.filter((r) => !(ON && r.signedIn)).map((r) => r.label + (r.count ? " " + r.count : "")), ...g.choices.flatMap((ch) => [ch.label, ...ch.chips.filter((x) => !(ON && x.signedIn)).map((x) => x.label)])])].join(" ");
+          const words = got.words.replace(/ (Weekly hour) (?:Opens in (?:\d+ d )?\d+ h|Opens in \d+ min|Open now)( |$)/, " $1$2").trim();
+          if (words !== allowed) bad.words.push(`${where}: "${got.words.slice(0, 260)}" wanted "${allowed.slice(0, 260)}"`);
+        }
+      }
       /* The header marks the section from 768 px (You is a button among
-         the tools); the bar marks it on a phone. */
-      const mark = size.viewport.width >= 768 ? got.current.header : got.current.bar;
-      /* The bar's fifth tab, You, marks You's pages on a phone (release 400;
-         from release 125 until then You had no tab and its page marked none). */
-      const wantMark = [s.id];
+         the tools); the bar marks it on a phone. The site's page is in
+         no section and marks none. */
+      const mark = wide ? got.current.header : got.current.bar;
+      const wantMark = m ? [m.section.id] : ev.id === "site" ? [] : [ev.id];
       if (JSON.stringify(mark) !== JSON.stringify(wantMark)) bad.current.push(`${where}: ${JSON.stringify(mark)}`);
     }
     await c.close();
   }
-  chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages has one h1, its section's name`, bad.h1.slice(0, 3).join(" | "));
-  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control (on a phone the menu's, then Everything's; from 768 px Everything's alone) (release 407)", bad.links.slice(0, 2).join(" | "));
-  chk(bad.repeat.length === 0, "J. no address twice on a menu page", bad.repeat.join(" | "));
-  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels (from 768 px the title and the full list's words only: no menu words, no Everything row) (release 407)", bad.words.slice(0, 2).join(" | "));
-  chk(bad.groups.length === 0, "J. each group is a region named by its title, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
-  chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. on You's page every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
-  chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's below 1024 px and one of three columns from there, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
-  /* You's page on a computer (the section pages, second part): its
-     groups in three columns, each group whole, the page's order kept,
-     and all of it in view at 1440 by 900. */
-  {
-    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, serviceWorkers: "block" });
-    const yp = await ctx.newPage();
-    await yp.goto(B + "/menu/you/", { waitUntil: "load" });
-    await yp.waitForTimeout(400);
-    const y = await yp.evaluate(() => {
-      const groups = [...document.querySelectorAll("[data-section-page='you'] > .glist.ap-rows > .glist__group")].filter((g) => g.getClientRects().length);
-      const xs = [...new Set(groups.map((g) => Math.round(g.getBoundingClientRect().left)))].sort((a, b) => a - b);
-      const whole = groups.every((g) => g.getClientRects().length === 1);
-      const order = groups.map((g) => [Math.round(g.getBoundingClientRect().left), Math.round(g.getBoundingClientRect().top)]);
-      const reads = order.every((o, i) => i === 0 || o[0] > order[i - 1][0] || (o[0] === order[i - 1][0] && o[1] > order[i - 1][1]));
-      const bottoms = xs.map((x) => Math.max(...groups.filter((g) => Math.round(g.getBoundingClientRect().left) === x).map((g) => g.getBoundingClientRect().bottom)));
-      return { n: groups.length, cols: xs.length, whole, reads, lastBottom: Math.round(Math.max(...bottoms)), tallest: Math.round(Math.max(...bottoms) - Math.min(...bottoms)), vh: innerHeight, sideways: document.documentElement.scrollWidth - innerWidth };
-    });
-    await ctx.close();
-    chk(y.n >= 4 && y.cols === 3 && y.whole && y.reads && y.sideways <= 0, "J. at 1440 px You's groups stand in three columns, each group whole, in the page's order", JSON.stringify(y));
-    chk(y.lastBottom <= y.vh, "J. and every group is in view at 1440 by 900, with nothing to scroll for", JSON.stringify(y));
+  /* Exhaustive: every link a section's menus hold (its page's data, its
+     panel's rows, its first step and its quick choices) is on its
+     Everything page, as a row or a choice. */
+  for (const s of allSecs) {
+    const p = evPages.find((x) => x.id === s.id);
+    if (!p) { if (s.id !== "play") bad.held.push(`${s.id} has no Everything page`); continue; }
+    const pn = s.page.panel || {};
+    const menus = [...s.page.links.map((i) => i.href), ...(pn.blocks || []).flatMap((b) => b.items.map((i) => i.href)), ...(pn.first ? [pn.first.href] : []), ...(pn.quick ? pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1])) : [])];
+    const lost = [...new Set(menus)].filter((h) => !p.links.includes(h));
+    if (lost.length) bad.held.push(`${s.id}: ${lost.join(" ")}`);
   }
-  chk(rowsAt390 > 8 && bad.rowFit.length === 0, `J. at 390 px (and 320 on the bar's pages) no label wraps and no value is cut short (${rowsAt390} rows of You's)`, bad.rowFit.slice(0, 4).join(" | "));
-  chk(bad.big.length === 0, "J. on the bar's pages the large places come first, each at least 22 px, and every other link is smaller; each is a 44 px target", bad.big.slice(0, 2).join(" | "));
-  console.log(`  ....  at 390 by 844, Everything closed: ${JSON.stringify(fitReport)}`);
-  /* Measured on the built pages in release 407, Everything closed: Learn's
-     menu and its Everything row end above the bar with nothing to scroll;
-     Practice, Compete and the Library are longer than one screen and
-     scroll (the row ends past the bar until scrolled to). The rule is what
-     is true: only Learn fits. */
-  const FITS = ["/menu/learn/"];
-  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => (r.scroll <= 0 && r.rowEnds <= r.barTop) === FITS.includes(r.href) && (r.scroll > 0) === !FITS.includes(r.href)),
-    "J. at 390 by 844, Everything closed, Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (release 407)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
-  chk(bad.everything.length === 0, "J. on a phone a section's page opens with its menu and then one closed row, Everything in <section>, which opens by being pressed and by the address #everything; from 768 px the page is the full list alone: Everything is open, the page has data-everything-alone, and neither the menu nor the row is shown (release 407)", bad.everything.slice(0, 3).join(" | "));
-  chk(bad.primary.length === 0, "J. no filled button on a section's page: Start typing and Next lesson are large places (the Apple way)", bad.primary.slice(0, 2).join(" | "));
-  chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
+  chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages and the ${evPages.length - 1} other Everything pages has one h1: the section's name, or the page's own ("Everything in the Library")`, bad.h1.slice(0, 3).join(" | "));
+  chk(bad.links.length === 0, "J. a section's page holds exactly its menu's links, the last of them Everything in <section>; an Everything page holds exactly the rows and choices the data names, in order, with its way back, its find field and, on a phone, its groups' names, and no other control (release 436)", bad.links.slice(0, 2).join(" | "));
+  chk(bad.repeat.length === 0, "J. no address twice on a section's page, and on an Everything page no place has two rows and no choice is there twice", bad.repeat.join(" | "));
+  chk(bad.held.length === 0 && evPages.length === (ON ? 6 : 5), "J. every link a section's menus hold is on its Everything page (Practice, Compete with accounts, Library, Learn and You), and The site has a page too", bad.held.join(" | "));
+  chk(bad.words.length === 0, "J. no words on a section's page but its menu's, and none on an Everything page but its title, the way back, the groups' titles, the rows' names and counts, and the choices (release 436)", bad.words.slice(0, 2).join(" | "));
+  chk(bad.groups.length === 0, "J. each group of an Everything page is a region named by its title, whole in its column, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
+  chk(rowsSeen >= 3 * 120 && bad.rowShape.length === 0, "J. every row of an Everything page is a link holding one icon, its name, and its count or value where it has one; its detail is a tooltip, the data's own", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
+  chk(bad.rowSize.length === 0, "J. every row is as wide as its list and at least 44 px tall (48 px on a touch screen), one of three columns from 1100 px; every choice and every link of a section's menu is a 44 px target, and a choice is named by its row's label and its own words", bad.rowSize.slice(0, 3).join(" | "));
+  chk(bad.counts.length === 0, "J. a count beside a row is a figure, the one the build worked out from the data", bad.counts.slice(0, 3).join(" | "));
+  chk(findsTried >= evPages.length * 2 && bad.find.length === 0, "J. the find field shows on every Everything page, named for its section, and narrows the page: a row's name leaves that row, words no row has leave one line that offers the site's search with them, and an empty field brings every row back; on a phone the groups' names stand under it, each a 44 px link to its group, and from 768 px they are not shown", bad.find.slice(0, 2).join(" | "));
+  console.log(`  ....  at 1440 by 900: ${JSON.stringify(colReport)}`);
+  chk(colReport.length === evPages.length && colReport.every((r) => r.cols === 3), "J. at 1440 px the groups of every Everything page stand in three columns", JSON.stringify(colReport));
+  chk(colReport.filter((r) => r.href === "/menu/you/").every((r) => r.lastBottom <= 900), "J. and every group of You's is in view at 1440 by 900, with nothing to scroll for", JSON.stringify(colReport.filter((r) => r.href === "/menu/you/")));
+  chk(rowsAt390 > 100 && bad.rowFit.length === 0, `J. at 390 px no row's name wraps, and at no width is a name or a value cut short (${rowsAt390} rows at 390 px)`, bad.rowFit.slice(0, 4).join(" | "));
+  console.log(`  ....  at 390 by 844: ${JSON.stringify(fitReport)}`);
+  chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => FITS.includes(r.href) === (r.scroll <= 0 && r.rowEnds <= r.barTop)),
+    "J. at 390 by 844 Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (releases 407 and 436)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
+  chk(bad.everything.length === 0, "J. a section's page ends with one row, Everything in <section>, a link to that section's Everything page at every width, 44 px at least; the fold-out list of release 407 is gone from every page (release 436; the owner, December 11, 2026)", bad.everything.slice(0, 2).join(" | "));
+  chk(bad.primary.length === 0, "J. no filled button on a section's page or an Everything page", bad.primary.slice(0, 2).join(" | "));
+  chk(bad.back.length === 0, "J. a section's page has no way back and no find field; an Everything page's way back is its section's name, to its section's page, 44 px; You's and The site's have none", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
-  chk(bad.current.length === 0, "J. each marks its own section, and no other, in the header (from 768 px) and in the bar", bad.current.slice(0, 4).join(" | "));
-  chk(bad.errors.length === 0, "J. no page error on a menu page", bad.errors.slice(0, 2).join(" | "));
-  chk(secPages.every((s) => sectionOf(s.page.href) === s.id) && sectionOf("/menu/library/long/") === null && sectionOf("/menu/") === null && sectionOf("/menu/nothing/") === null && sectionOf("/menu/compete/") === "compete",
-    "J. nav-current.js puts /menu/<section>/ in its section, and nothing else under /menu/ (no group page since release 125)");
+  chk(bad.current.length === 0, "J. each marks its own section, and no other, in the header (from 768 px) and in the bar; The site's page marks none", bad.current.slice(0, 4).join(" | "));
+  chk(bad.errors.length === 0, "J. no page error on a section's page or an Everything page", bad.errors.slice(0, 2).join(" | "));
+  chk(secPages.every((s) => sectionOf(s.page.href) === s.id && (!s.page.all || sectionOf(s.page.all) === s.id)) && sectionOf("/menu/library/long/") === null && sectionOf("/menu/") === null && sectionOf("/menu/nothing/") === null && sectionOf("/menu/site/") === null && sectionOf("/menu/you/all/") === null && sectionOf("/menu/compete/") === "compete",
+    "J. nav-current.js puts /menu/<section>/ and its Everything page in their section, and nothing else under /menu/");
 
-  /* With scripts off the pages are the same lists of links. */
+  /* With scripts off the pages are the same lists of links: a section's
+     page its menu, ranked choices as the build writes them; an Everything
+     page every row and choice, with no find field, since it could not
+     narrow anything. */
   {
     const off = [];
     for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1440, height: 900 }]) {
-    const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, isMobile: !!vp.touch, javaScriptEnabled: false, serviceWorkers: "block" });
-    await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
-    const pg = await c.newPage();
-    /* Release 407: with scripts off the page is its menu and one row. The
-       details is closed at every width (a script opens it), so the menu's
-       links are there, each at least 44 px tall and wide, ranked chips as
-       the build writes them (nav.js changes them for a visitor who is not
-       signed in), and the row, pressed, opens Everything, whose links are
-       there and as large. */
-    const readOff = (pg) => pg.$$eval("main a[href]", (els) => els.filter((a) => a.offsetParent !== null && !(a.closest("details:not([open])") && !a.closest("summary"))).map((a) => {
-      const l = a.querySelector(".glist__label, .places__label, .mc-lead__label, .mc-row__label");
-      const t = l ? [...l.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ") : a.textContent;
-      const r = a.getBoundingClientRect();
-      return [t.replace(/\s+/g, " ").replace(/’/g, "'").trim(), a.getAttribute("href"), r.height, r.width];
-    }));
-    for (const m of menuPages) {
-      await pg.goto(B + m.href, { waitUntil: "load" });
-      const hasEv = hasEverything(m);
-      const closed = await readOff(pg);
-      if (hasEv && await pg.evaluate(() => document.querySelector("[data-section-page]").hasAttribute("data-everything-alone"))) off.push(`${m.href} at ${vp.width}: data-everything-alone is set with scripts off`);
-      const sm = hasEv ? await pg.$eval("details#everything > summary", (e) => ({ open: e.parentElement.open, text: e.textContent.replace(/\s+/g, " ").trim(), h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })) : null;
-      const wantClosed = hasEv ? menuShown(m, true) : expectedShown(m);
+      const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, isMobile: !!vp.touch, javaScriptEnabled: false, serviceWorkers: "block" });
+      await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
+      const pg = await c.newPage();
+      const readOff = (pg, sel) => pg.$$eval(sel, (els) => els.filter((a) => a.offsetParent !== null).map((a) => {
+        const l = a.querySelector(".glist__label, .mc-lead__label, .mc-row__label");
+        const t = l ? [...l.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ") : a.textContent;
+        const r = a.getBoundingClientRect();
+        return [t.replace(/\s+/g, " ").replace(/’/g, "'").trim(), a.getAttribute("href"), r.height, r.width];
+      }));
       const small = (ls) => ls.filter(([, , h, w]) => h < 43.5 || w < 43.5).map(([l, , h, w]) => `${l} ${Math.round(w)}x${Math.round(h)}`);
-      if (JSON.stringify(closed.map(([l, h]) => [l, h])) !== JSON.stringify(wantClosed) || small(closed).length || (hasEv && (sm.open || sm.text !== m.section.everything || sm.h < 43.5 || sm.w < 43.5))) off.push(`${m.href} at ${vp.width}: ${JSON.stringify(closed)} ${JSON.stringify(sm)}`);
-      if (hasEv) {
-        await pg.click("details#everything > summary");
-        await pg.waitForTimeout(100);
-        const open = await readOff(pg);
-        if (JSON.stringify(open.map(([l, h]) => [l, h])) !== JSON.stringify([...wantClosed, ...expectedShown(m)]) || small(open).length) off.push(`${m.href} at ${vp.width} with Everything pressed open: ${JSON.stringify(open)}`);
+      for (const t of toRead) {
+        await pg.goto(B + t.href, { waitUntil: "load" });
+        if (t.m && hasEverything(t.m)) {
+          const links = await readOff(pg, "main a[href]");
+          if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(menuShown(t.m, true)) || small(links).length) off.push(`${t.href} at ${vp.width}: ${JSON.stringify(links)}`);
+        }
+        if (t.ev) {
+          const links = await readOff(pg, "main [data-everything-groups] a[href]");
+          const field = await pg.evaluate(() => { const f = document.querySelector("[data-everything-find]"); return !!f && f.offsetParent !== null; });
+          if (JSON.stringify(links.map(([l, h]) => [l, h])) !== JSON.stringify(evLinks(t.ev, true)) || small(links).length || field) off.push(`${t.href} at ${vp.width}: field shown ${field}; ${JSON.stringify(links).slice(0, 300)}`);
+        }
       }
+      await c.close();
     }
-    await c.close();
-    }
-    chk(off.length === 0, "J. with scripts off, Everything is closed at 390 and 1440 px (the attribute is absent, the menu shows), the menu's links are there and can be pressed (44 px and over each way), and pressing its row opens Everything with its links as large (release 407)", off.slice(0, 2).join(" | "));
+    chk(off.length === 0, "J. with scripts off, at 390 and 1440 px, a section's page is its menu and an Everything page is every row and choice, each a 44 px target, with no find field (release 436)", off.slice(0, 2).join(" | "));
   }
 
   /* Next lesson follows this browser's progress, by the menus' own code
@@ -1015,19 +1032,18 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await seed(order, {});
     await pg.reload({ waitUntil: "load" });
     await pg.waitForFunction(() => document.querySelector('main a.mc-lead[data-nav-item="next-lesson"]').hidden, null, { timeout: 8000 }).catch(() => {});
-    /* Release 407: the card of the menu goes (nav.js hides it), and so does
-       the row in Everything; the lists in Everything, opened, stay, and
-       begin with All lessons. */
-    await pg.click("details#everything > summary").catch(() => {});
-    await pg.waitForTimeout(100);
+    /* The card of the menu goes (nav.js hides it), and so does the row
+       on Learn's Everything page, whose list stays and begins with All
+       lessons (release 436). */
+    const cardGone = await pg.evaluate(() => { const card = document.querySelector('main a.mc-lead[data-nav-item="next-lesson"]'); return !!card && card.hidden && card.offsetParent === null; });
+    await pg.goto(B + "/menu/learn/all/", { waitUntil: "load" });
+    await pg.waitForFunction(() => { const r = document.querySelector('main [data-nav-item="next-lesson"]'); return r && r.offsetParent === null; }, null, { timeout: 8000 }).catch(() => {});
     const done = await pg.evaluate(() => {
-      const card = document.querySelector('main a.mc-lead[data-nav-item="next-lesson"]');
-      const gone = (e) => e.hidden && e.offsetParent === null;
       const items = [...document.querySelectorAll('main [data-nav-item="next-lesson"]')];
-      const links = [...document.querySelectorAll("main details#everything .places__link")].filter((a) => a.offsetParent !== null);
-      return { card: !!card && gone(card), items: items.length, allGone: items.every(gone), first: links.length ? links[0].querySelector(".places__label").textContent.trim() : "", sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      const links = [...document.querySelectorAll("main [data-everything-groups] .mc-row")].filter((a) => a.offsetParent !== null);
+      return { items: items.length, allGone: items.every((e) => e.offsetParent === null), first: links.length ? links[0].querySelector(".mc-row__label").textContent.trim() : "", sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth };
     });
-    chk(done.card && done.items === 2 && done.allGone && done.first === "All lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, from the menu's card and from Everything, and the list stays", JSON.stringify(done));
+    chk(cardGone && done.items === 1 && done.allGone && done.first === "All lessons" && done.sideways <= 0, "J. with every lesson passed Next lesson goes, from the menu's card and from Learn's Everything page, and the list stays", JSON.stringify({ cardGone, ...done }));
 
     await pg.goto(B + "/menu/you/", { waitUntil: "load" });
     await seed([], {});
@@ -1042,13 +1058,12 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const statsRow = you.rows.find((r) => r.label === "Stats") || {};
     chk(lineOf(none) === "" && /best 64(\.00)? wpm/.test(lineOf(you) || ""),
       "J. on You, the Stats row shows its value (streak, level, best speed) once there are runs, and nothing before", JSON.stringify({ before: lineOf(none), after: lineOf(you) }));
-    chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.chevrons === 1 && statsRow.text.startsWith("Stats ") && !statsRow.cut,
+    chk(statsRow.menu && statsRow.h >= 47.5 && Math.abs(statsRow.w - statsRow.listW) < 1 && you.sideways <= 0 && statsRow.icons === 1 && statsRow.text.startsWith("Stats ") && !statsRow.cut,
       "J. and the value is inside the row, read with its name, whole, and the row is as wide as its list", JSON.stringify(statsRow));
     const y = await readPage(pg);
-    const accountGroup = y.rows.filter((r) => r.group === (ON ? "account" : "yours")).map((r) => [r.label, r.href]);
-    chk(ON ? JSON.stringify(accountGroup) === JSON.stringify([["Account", "/you/account/"], ["Settings", "/settings/"]])
-      : JSON.stringify(accountGroup.slice(-1)) === JSON.stringify([["Settings", "/settings/"]]) && !y.rows.some((r) => r.group === "account" || r.href === "/you/account/"),
-      ON ? "J. You's Account group holds the Account row, to the account's own page, and Settings" : "J. with accounts off Settings ends Yours, and there is no Account group or row (the owner, 22 November 2026)", JSON.stringify(accountGroup));
+    const inGroup = (id) => y.rows.filter((r) => r.group === id).map((r) => [r.label, r.href]);
+    chk(JSON.stringify(inGroup("settings")[0]) === JSON.stringify(["All settings", "/settings/"]) && inGroup("settings").length === 1 + (ON ? 10 : 9) && (ON ? JSON.stringify(inGroup("account")) === JSON.stringify([["Account", "/you/account/"]]) : !y.rows.some((r) => r.group === "account" || r.href === "/you/account/")),
+      ON ? "J. You's Account group holds the Account row, to the account's own page; Settings is a group of its own, All settings first and then each of its ten pages (release 436)" : "J. with accounts off there is no Account group or row; Settings is a group of its own, All settings first and then each of its nine pages (release 436)", JSON.stringify([inGroup("account"), inGroup("settings")]));
     await c.close();
   }
 }
@@ -1176,7 +1191,7 @@ chk(lost.length === 0, "B. every page in the sitemap is at most two clicks from 
   const human = await readFile(join(ROOT, "sitemap/index.html"), "utf8");
   const notListed = menuPages.filter((p) => !sitemap.includes(p));
   const notLinked = menuPages.filter((p) => !new RegExp(`href=["']?${p}["'\\s>]`).test(human));
-  chk(notListed.length === 0 && sitemap.filter((p) => p.startsWith("/menu/")).length === (nav.menuPages || []).length, "J. sitemap.xml lists the section pages, Games for Play, and nothing under /menu/ but the pages built there", notListed.join(" "));
+  chk(notListed.length === 0 && sitemap.filter((p) => p.startsWith("/menu/")).length === (nav.menuPages || []).length + everything.built.length && everything.built.every((p) => sitemap.includes(p.href) && new RegExp(`href=["']?${p.href}["'\\s>]`).test(human)), "J. sitemap.xml and the site map list the section pages, Games for Play, and the Everything pages (release 436), and nothing else under /menu/", notListed.join(" "));
   chk(notLinked.length === 0, "J. the site map links every section page", notLinked.join(" "));
 }
 
@@ -1455,6 +1470,7 @@ const panelWant = (s) => {
     ...(q && q.join ? ["/you/account/"] : []),
     ...pn.blocks.flatMap((b) => b.items).filter((i) => !i.signedIn && i.only !== "group").map((i) => i.href),
     pn.last.href,
+    ...(pn.more ? [pn.more.href] : []),
   ];
 };
 const PANEL_WANT = Object.fromEntries(nav.sectionPages.map((s) => [s.id, panelWant(s)]));
@@ -1469,10 +1485,11 @@ chk(nav.sectionPages.filter((s) => s.id !== "you").every((s) => s.page.panel.blo
 /* The last row (partials/nav/menu-contents.njk): Practice's is Every mode,
    Play's (without accounts) All games, and Compete's, Library's, Learn's
    and You's Everything in <section>, to the section's page. */
-chk(nav.sectionPages.filter((s) => !["you", "play", "practice"].includes(s.id)).every((s) => s.page.panel.last.href === s.page.href && s.page.panel.last.label.startsWith("Everything in "))
-  && nav.sectionPages.filter((s) => s.id === "practice").every((s) => s.page.panel.last.href === "/modes/" && s.page.panel.last.label === "Every mode")
+chk(nav.sectionPages.filter((s) => !["you", "play", "practice"].includes(s.id)).every((s) => s.page.panel.last.href === s.page.all && s.page.all === `${s.page.href}all/` && s.page.panel.last.label.startsWith("Everything in ") && !s.page.panel.more)
+  && nav.sectionPages.filter((s) => s.id === "you").every((s) => s.page.panel.last.href === s.page.href && !s.page.all)
+  && nav.sectionPages.filter((s) => s.id === "practice").every((s) => s.page.panel.last.href === "/modes/" && s.page.panel.last.label === "Every mode" && s.page.panel.more.href === "/menu/practice/all/" && s.page.panel.more.label === "Everything in Practice")
   && nav.sectionPages.filter((s) => s.id === "play").every((s) => s.page.panel.last.label === "All games" && s.page.panel.last.href === "/games/") && nav.sectionPages.some((s) => s.id === "play") === !site.accounts.enabled,
-  "G. the last row of a panel is Everything in <section>, to its page; Practice's is Every mode, and Play's, where there is a Play, is All games");
+  "G. the last row of a panel is Everything in <section>, to that section's Everything page (You's to its own page); Practice's is Every mode, with Everything in Practice beside it (release 436), and Play's, where there is a Play, is All games");
 /* Each link of a panel is the kind the menu draws, with the sizes the
    owner set (release 407): every one carries section-panel__link for the
    arrow keys and is at least 44 px tall and wide; a row is an icon and its
@@ -1482,7 +1499,7 @@ const KIND_ICONS = { "mc-lead": 2, "mc-start__link": 1, "mc-chip": 0, "mc-join":
 const kindsWant = (id) => {
   const s = nav.sectionPages.find((x) => x.id === id), pn = s.page.panel, q = pn.quick;
   return [...(pn.first ? ["mc-lead"] : []), ...(q && q.title ? ["mc-start__link"] : []), ...(q ? q.rows.flatMap((r) => r.chips.filter((c) => !c[3]).map(() => "mc-chip")) : []), ...(q && q.join ? ["mc-join"] : []),
-    ...pn.blocks.flatMap((b) => b.items).filter((i) => !i.signedIn && i.only !== "group").map(() => "mc-row"), "mc-all"];
+    ...pn.blocks.flatMap((b) => b.items).filter((i) => !i.signedIn && i.only !== "group").map(() => "mc-row"), "mc-all", ...(pn.more ? ["mc-all"] : [])];
 };
 chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").length === nav.sectionPages.length - 1
     && Object.entries(firstByWidth[w.name].panels || {}).filter(([id]) => id !== "you").every(([id, ls]) => JSON.stringify(ls.map((l) => l.kind)) === JSON.stringify(kindsWant(id)) && ls.every((l) => l.hasText && l.arrow && l.icons === KIND_ICONS[l.kind] && l.h >= 43.5 && l.w >= 43.5))),
@@ -1509,9 +1526,10 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
            and the foot link overlaps no link and no title. */
         const ls = panels[id] || [];
         for (const l of ls) if (w.viewport.width >= 1024 && ((l.lines !== 1 && !["mc-row", "mc-lead"].includes(l.kind)) || l.lines > (l.kind === "mc-lead" ? 3 : 2) || l.cut || l.tx + l.tw > l.vw + 0.5 || l.x < 0)) wraps.push(`${w.name} ${id} ${l.text}: ${l.lines} lines${l.cut ? ", cut" : ""}`);
-        const foot = ls.find((l) => l.last);
+        /* Practice has two foot links (release 436): neither is over the
+           other, a link or a title. */
         const hit = (a, b) => a.x < b.x + b.w - 0.5 && b.x < a.x + a.w - 0.5 && a.y < b.y + b.h - 0.5 && b.y < a.y + a.h - 0.5;
-        for (const o of [...ls.filter((l) => !l.last), ...(f.titles[id] || [])]) if (foot && hit(foot, o)) overlaps.push(`${w.name} ${id}: ${foot.text} over ${o.text}`);
+        for (const foot of ls.filter((l) => l.last)) for (const o of [...ls.filter((l) => l !== foot), ...(f.titles[id] || [])]) if (hit(foot, o)) overlaps.push(`${w.name} ${id}: ${foot.text} over ${o.text}`);
       }
     }
     if (Object.keys(panels).length !== nav.sectionPages.length) bad.push(`${w.name}: panels ${Object.keys(panels).join(",")}`);
@@ -1536,7 +1554,7 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
   for (const sec of nav.sections) {
     /* The section's page: /menu/<section>/, and Games for Play (release
        374). A link to the page itself (Play's All games) is that page. */
-    const html = await readFile(join(ROOT, sec.page.href, "index.html"), "utf8");
+    const html = await readFile(join(ROOT, sec.page.all || sec.page.href, "index.html"), "utf8");
     const there = hrefsIn(html);
     /* A searchOnly item (a game Compete's page leaves to All games) is
        on Games, the page its group's last row opens, so no link is
@@ -1544,10 +1562,10 @@ chk(WIDTHS.filter((x) => x.how === "panels").every((w) => Object.entries(firstBy
     const onGames = hrefsIn(await readFile(join(ROOT, "games", "index.html"), "utf8"));
     for (const g of sec.groups) for (const i of g.items) {
       seen++;
-      if (i.searchOnly ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${i.searchOnly ? "/games/" : sec.page.href} lacks ${i.label} (${i.href})`);
+      if (i.panelOnly ? !there.has(i.href) : i.searchOnly ? !(onGames.has(i.href) && there.has("/games/")) : i.href !== sec.page.href && !there.has(i.href)) missingFrom.push(`${i.searchOnly ? "/games/" : sec.page.all || sec.page.href} lacks ${i.label} (${i.href})`);
     }
   }
-  chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's page /menu/<section>/, or, a game with accounts, on Games, which that page opens`, missingFrom.slice(0, 4).join(" | "));
+  chk(seen === total && missingFrom.length === 0, `G. every item of every section (${seen} in this build) is on its section's Everything page (/menu/<section>/all/; You's and Play's own page), or, a game with accounts, on Games, which that page opens`, missingFrom.slice(0, 4).join(" | "));
 }
 /* With accounts, Site totals sits before Site map (the owner, 22
    November 2026). */

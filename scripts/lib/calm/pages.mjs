@@ -335,6 +335,14 @@ export const PAGES = [
   /* Compete (release 125, back): with accounts only. */
   { slug: "menu-compete", url: "/menu/compete/", builds: ON },
   { slug: "menu-you", url: "/menu/you/", builds: BOTH },
+  /* Everything in a section (release 436; src/everything.njk): a page of
+     its own for each section but You, whose page above is its own, and
+     one for the site. Exhaustive by design, so longer than a menu. */
+  { slug: "everything-practice", url: "/menu/practice/all/", builds: BOTH },
+  { slug: "everything-learn", url: "/menu/learn/all/", builds: BOTH },
+  { slug: "everything-library", url: "/menu/library/all/", builds: BOTH },
+  { slug: "everything-compete", url: "/menu/compete/all/", builds: ON },
+  { slug: "everything-site", url: "/menu/site/", builds: BOTH },
   /* You with ribbons worn (the board "Ribbons on You", December 9,
      2026): the rack under the codename, twelve at wear size. */
   { slug: "menu-you-ribbons", url: "/menu/you/", builds: BOTH, seed: "ribbons", wait: "[data-you-rack]:not([hidden]) svg" },
@@ -633,7 +641,7 @@ export const MAX_DEPTH = 2;
    scroll (plans/quiet.md, standard 11 as restated), and nothing in the
    navigation is more than this many presses from the bar: a tab and
    then a link. */
-export const MENU_PAGE = /^\/menu\//;
+export const MENU_PAGE = /^\/menu\/(?!site\/)[a-z]+\/$/;
 export const MAX_PRESSES = 2;
 /* The list of Settings' groups (release 128, plans/menus.md, answer 3)
    fits one phone screen, 390 by 844, without scrolling. */

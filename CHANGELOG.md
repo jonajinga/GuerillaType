@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 436: Everything in one place, for every section (2026-12-11)
+
+The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".
+
+- A page of everything for Practice, Compete (with accounts), the Library and Learn at `/menu/<section>/all/`, and one for the site at `/menu/site/` (`src/everything.njk`, `src/_data/everything.js`, `partials/menu/everything.njk`). Groups under headings, most used first; a row is a Lucide icon, a name on one line and a count the build computes; choices (a test's lengths, the shelves, the drills' languages, the kinds of challenge) are small round links; a row's detail is a tooltip. Names, addresses and icons the menus hold are looked up in `navigation.js`, so the build stops if a menu loses a link a page names.
+- A find field (`pages/everything.js`) narrows a page by name, tooltip and the search's keywords; with nothing left it offers the site's search with the same words. Hidden with scripts off.
+- A section's page (`/menu/<section>/`) is its menu at every width, ending with a link to its page of everything. The fold-out list of release 407, and the script that showed it alone from 768 px, are gone. Practice's menu, whose last row is Every mode, gains a second last row, Everything in Practice, in the header's panel and on its page (`page.panel.more`).
+- You's page keeps its grouped list and gains an icon on each row, counts beside Achievements and Ranks, a Settings group with each of its pages, and the find field.
+- The old group addresses (`/menu/library/long/` and the rest) redirect to the group on the page of everything. `nav-current.js` puts `/menu/<section>/all/` in its section.
+- Gates: `check-menu-coverage` J is rewritten for the new pages (links from the data in order, one row to a place, counts, the find field, 44 px targets, no name wrapped at 390 px, nothing cut, three columns at 1440 px, scripts off), and holds that every link a section's menus name is on its page of everything; `check-bottom-bar`, `check-rival`, `check-typing-hour` and `check-group-race` read the new rows; calm measures the five new pages.
+
 ## Release 430: A coach that reads your stats (2026-12-11)
 
 The first release of the Coach (plans/coach.md, section 9, C1): the page, with the engine that works out its findings.

@@ -41,7 +41,10 @@ description: "Every page and section on GuerillaType, in one list."
     <summary><h2>Sections</h2>{% inlineSvg "chevron-down" %}</summary>
     <ul>
       {% for s in navigation.sectionPages %}
-      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: every place in this section, under its groups.</li>
+      <li><a href="{{ s.page.href }}">{{ s.label }}</a>: {% if s.page.all %}the section's menu.{% else %}every place in this section, under its groups.{% endif %}</li>
+      {% endfor %}
+      {% for e in everything.built %}
+      <li><a href="{{ e.href }}">{{ e.title }}</a>: every place, under its groups.</li>
       {% endfor %}
     </ul>
   </details>
