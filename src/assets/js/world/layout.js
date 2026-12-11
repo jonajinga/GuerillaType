@@ -16,7 +16,7 @@
 
    Pure: no DOM, no storage. The catalog is the bake's catalog.json. Written fresh for the site. */
 
-import { roomOf, standAt, hangAt, sizeAt, footprint, occupancy, reachable, isBlocked, SQ } from "./grid.js";
+import { roomOf, standAt, hangAt, sizeAt, footprint, occupancy, isBlocked, SQ } from "./grid.js";
 
 export const LAYOUT_V = 1;
 const SIDES = ["N", "E", "S", "W"];
@@ -119,26 +119,73 @@ export function arrange(cat, grid, list = []) {
   /* would the way still lead, in at the front door, into every room it led into (past the door's own squares) and to a side
      of the desk, with this floor thing standing. A corner shut off is allowed: the tent is too small to keep every square. */
   const front = grid.doors.find((d) => d.sides.some((x) => x.room === null)), way = front && front.sides.find((x) => x.room);
-  const doorSq = new Set(grid.doors.flatMap((d) => d.sides.flatMap((x) => x.squares.map(([i, j]) => `${x.room}:${i},${j}`))));
+  /* The walk is done once for each spot tried, so it runs on the squares numbered once (each room's squares in a run, from
+     base), with arrays in place of text keys such as "room:3,4". With text keys, finding the free spots of a full house was most
+     of the 110 ms the page took to read its layout in the gate's slowed browser (measured December 11, 2026). A door's squares
+     lie inside its room (the bake makes them so); one that did not would be left out of the walk. */
+  const base = new Map();
+  let N = 0;
+  for (const r of grid.rooms) { base.set(r.id, N); N += r.nx * r.ny; }
+  const sqOf = (room, i, j) => { const r = roomOf(grid, room); return r && i >= 0 && j >= 0 && i < r.nx && j < r.ny ? base.get(r.id) + j * r.nx + i : -1; };
+  const roomAt = new Array(N), shut = new Uint8Array(N), inDoor = new Uint8Array(N), links = new Map();
+  for (const r of grid.rooms) for (let j = 0; j < r.ny; j++) for (let i = 0; i < r.nx; i++) { const s = base.get(r.id) + j * r.nx + i; roomAt[s] = r; shut[s] = isBlocked(r, i, j) ? 1 : 0; }
+  for (const d of grid.doors) for (const x of d.sides) for (const [i, j] of x.squares) { const s = x.room ? sqOf(x.room, i, j) : -1; if (s >= 0) inDoor[s] = 1; }
+  /* a door square leads to the door squares on its other side */
+  for (const d of grid.doors) {
+    const [p, q] = d.sides;
+    if (!p.room || !q.room) continue;
+    for (const [a, b] of [[p, q], [q, p]]) for (const [i, j] of a.squares) {
+      const s = sqOf(a.room, i, j);
+      if (s >= 0) links.set(s, (links.get(s) || []).concat(b.squares.map(([u, v]) => sqOf(b.room, u, v)).filter((x) => x >= 0)));
+    }
+  }
+  const wayAt = way ? way.squares.map(([i, j]) => sqOf(way.room, i, j)).filter((s) => s >= 0) : [];
+  /* who stands on a square, asked of the occupancy once for each change of the room (gen) */
+  const standGen = new Int32Array(N).fill(-1), standBy = new Array(N);
+  const standing = (s) => { if (standGen[s] !== gen) { const r = roomAt[s], k = s - base.get(r.id); standBy[s] = occ.standing(r.id, k % r.nx, Math.floor(k / r.nx)); standGen[s] = gen; } return standBy[s]; };
+  let walks = 0;
+  const seen = new Int32Array(N), taken = new Int32Array(N);
+  /* extra: the squares a thing tried would cover, as numbers */
   const reach = (skip, extra) => {
-    const free = (r, i, j) => !isBlocked(r, i, j) && !extra.has(`${r.id}:${i},${j}`) && (() => { const k = occ.standing(r.id, i, j); return !k || k === skip; })();
-    const start = way && way.squares.find(([i, j]) => free(roomOf(grid, way.room), i, j));
-    const sq = start ? reachable(grid, way.room, free, start).squares : new Set(), rooms = new Set();
-    for (const k of sq) if (!doorSq.has(k)) rooms.add(k.slice(0, k.indexOf(":")));
+    const w = ++walks;
+    for (const s of extra) if (s >= 0) taken[s] = w;
+    const free = (s) => !shut[s] && taken[s] !== w && (() => { const k = standing(s); return !k || k === skip; })();
+    const rooms = new Set(), start = wayAt.find(free), todo = start === undefined ? [] : [start];
+    while (todo.length) {
+      const s = todo.pop();
+      if (seen[s] === w) continue;
+      seen[s] = w;
+      const r = roomAt[s], b = base.get(r.id), i = (s - b) % r.nx, j = Math.floor((s - b) / r.nx);
+      if (!inDoor[s]) rooms.add(r.id);
+      if (i + 1 < r.nx && free(s + 1)) todo.push(s + 1);
+      if (i > 0 && free(s - 1)) todo.push(s - 1);
+      if (j + 1 < r.ny && free(s + r.nx)) todo.push(s + r.nx);
+      if (j > 0 && free(s - r.nx)) todo.push(s - r.nx);
+      for (const t of links.get(s) || []) if (free(t)) todo.push(t);
+    }
     /* the desk is reached when a square beside it is */
     const de = at.get("hero-desk") || null;
     let desk = !de;
     if (de && !de.desk && !de.wall) {
       const { squares } = standAt(grid, t0("hero-desk"), de);
-      desk = squares.some(([i, j]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => sq.has(`${de.room}:${i + u},${j + v}`)));
+      desk = squares.some(([i, j]) => [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([u, v]) => { const s = sqOf(de.room, i + u, j + v); return s >= 0 && seen[s] === w; }));
     }
     return { rooms, desk };
+  };
+  /* The way as the room stands, before a thing is tried, is the same for every spot tried until something is put or taken,
+     so it is worked out once for each change (gen) and kept. The thing tried counts only when it already stands in the room,
+     since its own squares are then walked as free. */
+  let gen = 0, wayKey = "", wayBefore = null;
+  const reachBefore = (id) => {
+    const k = `${gen}|${occ.has(id) ? id : ""}`;
+    if (k !== wayKey) { wayKey = k; wayBefore = reach(id, []); }
+    return wayBefore;
   };
   const keepsWay = (e) => {
     const t = t0(e.id);
     if (t.under || !way) return true;
-    const mine = new Set(standAt(grid, t, e).squares.map(([i, j]) => `${e.room}:${i},${j}`));
-    const before = reach(e.id, new Set()), after = reach(e.id, mine);
+    const mine = standAt(grid, t, e).squares.map(([i, j]) => sqOf(e.room, i, j));
+    const before = reachBefore(e.id), after = reach(e.id, mine);
     for (const r of before.rooms) if (!after.rooms.has(r)) return false;
     return !before.desk || after.desk;
   };
@@ -194,6 +241,7 @@ export function arrange(cat, grid, list = []) {
     if (!e) return null;
     at.delete(id);
     occ.remove(id);
+    gen++;
     for (const [k, v] of [...desk]) if (v === id) desk.delete(k);
     return e;
   }
@@ -223,6 +271,7 @@ export function arrange(cat, grid, list = []) {
     else if (kind === "floor") occ.place(e.id, t, e);
     else if (kind === "wall") occ.hang(e.id, t, { room: e.room, side: e.wall, k: e.k, z: e.z });
     at.set(e.id, e);
+    gen++;
     return true;
   }
   for (const e of list) put(e);
