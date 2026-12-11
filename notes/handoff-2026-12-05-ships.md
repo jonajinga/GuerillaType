@@ -357,3 +357,4 @@ The owner, in their words: "I'm afraid I went too far with the 3D work. I want t
 - A Fable session (session_019d7yQxcFSvXYNvc1gDqauw) writes plans/back-to-2d.md on task/back-to-2d-plan, with a board and the owner's decisions. It builds nothing.
 - The Quarters session was asked to start no new 3D, town or world work, push what it has without shipping, and list its open branches.
 - Item 13 (quarters speed remainder) and item 5 (more quarters work) on the reset list are on hold behind this plan.
+- Owner's decisions, 20:05 UTC, their words: "Get rid of the walking gorilla entirely as well as town and remove entirely whatever quarters people had, I don't have many users right now anyway. Remove the 3D code entirely." Passed to the plan session as settled: no walking gorilla, no /town/ (old addresses redirect), quarters arrangements deleted, all 3D code and the world bake deleted with no switch. Owned items, keyboards and coins are kept.
