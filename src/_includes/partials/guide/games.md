@@ -1,6 +1,6 @@
 <h2 id="typing-games">Games</h2>
 
-The [games page](/games/) holds the site's typing games, under Play in the menu. The newest game is at the top, large, with **Play** and your best in it, and every other game has a tile with your best in any of its modes. Under each game are its modes, each with your personal best in it: press one to play it.
+The [games page](/games/) holds the site's typing games, under {% if site.accounts.enabled %}Compete{% else %}Play{% endif %} in the menu. Every game has a tile with your best in any of its modes. Under each game are its modes, each with your personal best in it: press one to play it.
 
 Press **Play a random game** if you cannot choose. On a game's own page, each mode's tab shows your best in it, and the information button opens the first paragraph of how to play, which is told in full below.
 

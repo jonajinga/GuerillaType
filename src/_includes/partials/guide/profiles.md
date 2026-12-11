@@ -8,7 +8,6 @@ Multiple profiles per device. Each profile has its own:
 - Run history (last 1,000)
 - Daily activity buckets
 - Achievements
-- Saved texts
 
 Switch profiles in Settings. The practice page reads from and writes to the active profile.
 
