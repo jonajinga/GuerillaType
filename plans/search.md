@@ -184,3 +184,15 @@ Filled in as each release is ready: what was measured, and what differs from the
 - Known and left for S3: on the search page, Show all pressed before the texts arrive is undone when they arrive.
 - Gates, both builds: search 120 and 121 passed; command-line 89; modifiers 147; layouts 131 in each. Its check of the menus' sections had failed with accounts since release 407, on main too, because it held a fixed list with Play in it; it now takes the sections from `src/_data/navigation.js` for the build that is served.
 
+### S2 (release 413, placeholder number), December 11, 2026
+
+- Gates, both builds: search 179 and 181 passed; command-line 89; settings-parity 93; anchors 16; voice 30; public-clean.
+- **Calm, raised by exactly what was measured** (decision 6), the same in both builds unless said:
+  - the search panel, as a new visitor opens it (Start and Places): words 4 to 21 at 390 and at 1440; controls in the first screen 2 to 9 at both; screens tall 0.1 to 0.6 at 1440, where the panel now has its height from the start.
+  - Settings, Accessibility, for the switch Recent searches: words 93 to 95 at 390 and 150 to 152 at 1440 without accounts, 95 to 97 and 162 to 164 with. Its controls in the first screen at 1440 fell by one in each build.
+- Today's mission shows in Continue only once the browser holds some history (a run, a spot or a passed lesson), so a new visitor's panel is Start and Places, as on the board.
+- "Searching…" is said to screen readers and not shown: a line above the list moved the results.
+- Home and End move through the results when the field is empty or an arrow key has moved the highlight; otherwise they move the text cursor.
+- A long choice of a setting from the command line may wrap to a second line at 390 px; it is whole. Gate O leaves the Actions and Settings groups out for that reason.
+- The titles are asked for when the panel opens only if the profile holds a spot to continue; otherwise at the first key, as in S1.
+
