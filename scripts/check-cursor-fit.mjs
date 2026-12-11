@@ -31,7 +31,9 @@
    Settings offers, standing on the first letter before a key is pressed,
    lies inside what the words box and its ancestors let show, and on a
    Pixel 7 and an iPhone 14 as Playwright describes them, the left edge of
-   every shape that has ink there is painted, compared on the screen.
+   every shape that has ink there is painted, compared on the screen. And
+   on a phone with its keyboard open, the cursor's line and the next line
+   stay whole in view, and one cursor shows (F).
 
    A family from fonts.bunny.net that the machine cannot reach is drawn
    in the fallback stack, and is measured as drawn; the count of faces
@@ -372,6 +374,103 @@ for (const name of ["Pixel 7", "iPhone 14"]) {
       if (shown.equals(hidden)) bad.push(`${s}: nothing painted at its left edge (x ${box.x.toFixed(1)})`);
     }
     chk(!bad.length, `E. ${name}, ${theme}: every shape with a left edge paints it at the first letter (${INKED.length} shapes)`, bad.slice(0, 5).join("; "));
+    await ctx.close();
+  }
+}
+
+/* F. The next line in view (the owner's report of December 11, 2026, an
+   iPhone with its keyboard open: "Users need to be able to see the next
+   line at all times"). A headless browser opens no keyboard, so the
+   visual viewport is made shorter by a keyboard's height, as the phone's
+   is, and told it changed. At 320x568, 375x667 and 390x844 with a
+   keyboard of 300 px, and at 320x568 with one of 380 (the keyboard and
+   Safari's bar above it), in a word test, a quote, a poem (a stanza's
+   gap) and zen, before the first
+   key and after four lines typed:
+     - the cursor's line lies whole below the header, inside the box and
+       above the keyboard;
+     - the next line lies whole inside the box, above the fade over its
+       last line, and above the keyboard;
+     - no line is cut by the box's top: the box's top falls between two
+       lines (the lines slide by a whole line, not by a letter's height);
+     - one cursor shows, and no ancestor of it carries a mask. */
+console.log("F. With the phone's keyboard open, the cursor's line and the next are in view");
+const F_CASES = [[320, 568, 300], [375, 667, 300], [390, 844, 300], [320, 568, 380]];
+const F_MODES = [["words", "/practice/?mode=time&duration=60"], ["quote", "/practice/?mode=quote"], ["poem", "/practice/?mode=poem"], ["zen", "/practice/?mode=zen"]];
+for (const [w, h, kb] of F_CASES) {
+  for (const [mode, url] of F_MODES) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, serviceWorkers: "block" });
+    await ctx.addInitScript(() => {
+      const real = window.visualViewport;
+      const fake = new EventTarget();
+      let vh = null;
+      Object.defineProperty(fake, "height", { get: () => (vh == null ? real.height : vh) });
+      Object.defineProperty(fake, "width", { get: () => real.width });
+      Object.defineProperty(fake, "offsetTop", { get: () => 0 });
+      Object.defineProperty(fake, "offsetLeft", { get: () => 0 });
+      Object.defineProperty(fake, "scale", { get: () => 1 });
+      Object.defineProperty(window, "visualViewport", { get: () => fake });
+      window.__setVV = (x) => { vh = x; fake.dispatchEvent(new Event("resize")); };
+    });
+    const p = await ctx.newPage();
+    p.on("pageerror", (e) => chk(false, "no uncaught error on the page", e.message));
+    await p.goto(BASE + url);
+    await p.waitForSelector(".tt-char");
+    await p.waitForFunction(() => window.__tt && typeof window.__tt.target === "string" && window.__tt.target.length > 0, null, { timeout: 15000 });
+    await p.focus("#tt-input");
+    await p.evaluate((kb) => window.__setVV(window.innerHeight - kb), kb);
+    await p.waitForTimeout(500);
+    const look = () => p.evaluate(() => {
+      const vvh = window.visualViewport.height;
+      const box = document.querySelector("#tt-text").getBoundingClientRect();
+      const head = document.querySelector(".site-header");
+      const hb = head ? Math.max(0, head.getBoundingClientRect().bottom) : 0;
+      const caret = document.querySelector("#tt-text .tt-caret:not(.tt-caret--trail)");
+      const kr = caret.getBoundingClientRect();
+      const rects = [...document.querySelectorAll("#tt-text .tt-char")].map((c) => c.getBoundingClientRect()).filter((r) => r.height > 0);
+      const lines = [];
+      for (const r of rects) {
+        const l = lines.find((x) => Math.abs(x.top - r.top) < 3);
+        if (l) l.bottom = Math.max(l.bottom, r.bottom); else lines.push({ top: r.top, bottom: r.bottom });
+      }
+      lines.sort((a, b) => a.top - b.top);
+      const mid = kr.top + kr.height / 2;
+      const ci = lines.findIndex((l) => mid >= l.top - 4 && mid <= l.bottom + 4);
+      const cur = lines[ci], next = lines[ci + 1];
+      const fadeTop = box.top + box.height * 0.75;
+      const seen = [...document.querySelectorAll("#tt-text .tt-caret, #tt-text .tt-pace-caret, #tt-text .tt-ghost-caret, .tt-stage .tt-caret")]
+        .filter((e, k, all) => all.indexOf(e) === k)
+        .filter((e) => { const cs = getComputedStyle(e); const r = e.getBoundingClientRect(); return cs.display !== "none" && cs.visibility !== "hidden" && parseFloat(cs.opacity) > 0.05 && r.width > 0 && r.height > 0; });
+      let masked = false;
+      for (let a = caret.parentElement; a; a = a.parentElement) {
+        const cs = getComputedStyle(a);
+        if ((cs.maskImage || cs.webkitMaskImage || "none") !== "none") masked = true;
+      }
+      /* The box's top between two lines: no line straddles it. */
+      const cut = lines.find((l) => l.top < box.top - 1 && l.bottom > box.top + 1);
+      const r = (x) => Math.round(x);
+      return {
+        cur: cur && { top: r(cur.top), bottom: r(cur.bottom) }, next: next && { top: r(next.top), bottom: r(next.bottom) },
+        curOk: !!cur && cur.top >= Math.max(hb, box.top) - 1 && cur.bottom <= Math.min(vvh, box.bottom) + 1,
+        /* On the text's last line there is no next line to show. */
+        nextOk: ci >= 0 && (!next ? ci === lines.length - 1 : next.top >= box.top - 1 && next.bottom <= Math.min(vvh, box.bottom, fadeTop) + 1),
+        cut: cut ? r(cut.top) : null, shown: seen.length, masked,
+        where: `header ${r(hb)}, box ${r(box.top)} to ${r(box.bottom)}, fade from ${r(fadeTop)}, keyboard from ${r(vvh)}`,
+      };
+    });
+    const name = `F. ${w}x${h}, keyboard ${kb}, ${mode}`;
+    let o = await look();
+    chk(o.curOk && o.nextOk, `${name}, before the first key: the cursor's line and the next lie whole in view`, JSON.stringify({ cur: o.cur, next: o.next }) + "; " + o.where);
+    chk(o.shown === 1 && !o.masked, `${name}, before the first key: one cursor shows, with no mask above it`, `${o.shown} shown, masked ${o.masked}`);
+    const target = await p.evaluate(() => window.__tt.target);
+    const lineLen = Math.max(12, Math.floor((w - 32) / 14));
+    const typeN = Math.min(target.length - 2, lineLen * 4);
+    await p.keyboard.type(target.slice(0, typeN), { delay: 4 });
+    await p.waitForTimeout(700);
+    o = await look();
+    chk(o.curOk && o.nextOk, `${name}, after ${typeN} letters: the cursor's line and the next lie whole in view`, JSON.stringify({ cur: o.cur, next: o.next }) + "; " + o.where);
+    chk(o.cut == null, `${name}, after ${typeN} letters: no line is cut by the box's top`, `a line from ${o.cut}; ${o.where}`);
+    chk(o.shown === 1 && !o.masked, `${name}, after ${typeN} letters: one cursor shows, with no mask above it`, `${o.shown} shown, masked ${o.masked}`);
     await ctx.close();
   }
 }

@@ -125,8 +125,17 @@ export class Renderer {
     this._reducedMotion = null;
     this.inner = document.createElement("div");
     this.inner.className = "tt-text__inner";
+    /* The lines sit in a layer that never moves and carries the fade over
+       the last line in view (typing-surface.css): the lines slide inside
+       it, and the cursor, a sibling, has no masked ancestor. Release 391
+       put the mask on the sliding lines and moved it down as they slid up;
+       Safari on an iPhone showed only the box's top lines then (the
+       owner's report of December 11, 2026). */
+    this.view = document.createElement("div");
+    this.view.className = "tt-text__view";
     container.innerHTML = "";
-    container.appendChild(this.inner);
+    this.view.appendChild(this.inner);
+    container.appendChild(this.view);
 
     this.caret = document.createElement("span");
     this.caret.className = "tt-caret tt-caret--" + caretStyle;
@@ -404,17 +413,22 @@ export class Renderer {
   _ensureFollowRoom(target) {
     try {
       const doc = document.scrollingElement || document.documentElement;
-      const maxY = doc.scrollHeight - (window.innerHeight || 0);
-      if (target <= maxY) return;
-      if (!this._followRoom || !this._followRoom.isConnected) {
-        this._followRoom = document.createElement("div");
-        this._followRoom.className = "tt-follow-room";
-        this._followRoom.setAttribute("aria-hidden", "true");
-        this._followRoom.style.height = "0px";
-        this.container.after(this._followRoom);
+      /* Measured again after each growth: a short page stretched to the
+         window's height (the footer pushed down) takes up the first
+         growth without growing at all. */
+      for (let k = 0; k < 4; k++) {
+        const maxY = doc.scrollHeight - (window.innerHeight || 0);
+        if (target <= maxY) return;
+        if (!this._followRoom || !this._followRoom.isConnected) {
+          this._followRoom = document.createElement("div");
+          this._followRoom.className = "tt-follow-room";
+          this._followRoom.setAttribute("aria-hidden", "true");
+          this._followRoom.style.height = "0px";
+          this.container.after(this._followRoom);
+        }
+        const now = parseFloat(this._followRoom.style.height) || 0;
+        this._followRoom.style.height = Math.ceil(now + (target - maxY) + 8) + "px";
       }
-      const now = parseFloat(this._followRoom.style.height) || 0;
-      this._followRoom.style.height = Math.ceil(now + (target - maxY) + 8) + "px";
     } catch {}
   }
 
@@ -547,6 +561,11 @@ export class Renderer {
     const cr = this.container.getBoundingClientRect();
     const ir = this.inner.getBoundingClientRect();
     this._contW = cr.width;
+    /* The box's height, and whether it holds fewer lines than the text
+       has: a box of two lines that clips (a phone on its side) puts the
+       cursor's line on top; one that grows with its text (zen) does not. */
+    this._boxH = cr.height;
+    this._boxClips = this.inner.offsetHeight > cr.height + 1;
     // ir is post-transform; add back the shift we applied so the caret
     // math stays correct when measured mid-scroll or mid-tape-slide.
     this._innerOffX = (ir.left - cr.left) + (this._tapeShift || 0);
@@ -751,6 +770,9 @@ export class Renderer {
       this._tapeAnimHandle = null;
     }
     this._slide(0);
+    /* A new text is placed in view again (_keepLinesInView). */
+    this._keepAt = null;
+    this._pitch = 0;
     // Every span is new, so every cached position is meaningless.
     // _measure (via moveCaretTo -> _sync) does its own reads, which
     // implicitly flushes the pending layout for the spans we just
@@ -1081,16 +1103,9 @@ export class Renderer {
       /* Before the style writes below, so reading scrollY cannot be
          forced to flush them. */
       this._lastFollow = [contY, h];
+      this._keepArgs = null;
       this._followCaretInPage(contY, h);
-      /* When the phone's keyboard opens or closes, the visible part of
-         the page changes with no key pressed: follow again then
-         (release 103). Bound once. */
-      if (!this._vvBound && window.visualViewport) {
-        this._vvBound = true;
-        window.visualViewport.addEventListener("resize", () => {
-          if (this._lastFollow && this._contDocTop != null) this._followCaretInPage(this._lastFollow[0], this._lastFollow[1]);
-        });
-      }
+      this._bindViewport();
       this.caret.style.left = contX + "px";
       this.caret.style.top = contY + "px";
       return;
@@ -1111,22 +1126,8 @@ export class Renderer {
     if (this._phoneMq && this._phoneMq.matches && (cont.classList.contains("tt-text--full") || cont.classList.contains("tt-text--reader")) && !cont.classList.contains("tt-text--all-lines")) {
       const at = past ? n - 1 : i;
       let prevTop = 0, found = false;
-      for (let j = at - 1, guard = 0; j >= 0 && guard < 400; j--, guard++) {
-        const yj = this._pos[j * 4 + 1], hj = this._pos[j * 4 + 3];
-        if (hj > 0 && yj < y - 1) {
-          /* The first letter of that line: keep walking while it stays on it. */
-          let top = yj;
-          for (let m = j - 1, g2 = 0; m >= 0 && g2 < 400; m--, g2++) {
-            const ym = this._pos[m * 4 + 1], hm = this._pos[m * 4 + 3];
-            if (hm <= 0) continue;
-            if (ym < top - 1) break;
-            top = Math.min(top, ym);
-          }
-          prevTop = this._innerOffY + top;
-          found = true;
-          break;
-        }
-      }
+      const above = this._lineAbove(at, y);
+      if (above != null) { prevTop = this._innerOffY + above; found = true; }
       /* The cursor on the first line of a resumed run: the line before it
          is the text left behind (this.before, drawn as typed but never
          measured). Read once for that line, from the last of those
@@ -1154,48 +1155,206 @@ export class Renderer {
           }
         }
       }
-      const want = Math.max(0, Math.round(prevTop - this._innerOffY));
+      let want = Math.max(0, Math.round(prevTop - this._innerOffY));
+      /* The next line whole above the fade over the box's last line: a
+         stanza's gap above the cursor's line can push it down there, and
+         then the line just typed is given up, never the next (the
+         owner's report of December 11, 2026). */
+      const below = this._lineBelow(at, y);
+      if (below != null && this._boxH > 0 && this._innerOffY + below + (h || lineHeight) - want > this._boxH * 0.75 + 1) {
+        want = Math.max(0, Math.round(y));
+      }
       if (want !== this.scrollPx) {
         this.scrollPx = want;
         this._slide(want);
       }
       this.caret.style.left = contX + "px";
       this.caret.style.top = (contY - this.scrollPx) + "px";
+      /* And the page keeps this line and the next in view, as below. */
+      this._keep(y, h || lineHeight, above, below, this._pitchAt(at, y, above, lineHeight));
       return;
     }
 
-    // contY is untransformed; subtracting the current scroll gives where
-    // the caret sits within the visible viewport.
-    let caretViewportTop = contY - this.scrollPx;
-
-    // Slide up: caret has wrapped past line 2 of the visible viewport.
-    let scrolled = false;
-    while (caretViewportTop > lineHeight * 1.5) {
-      this.scrollPx += lineHeight;
-      caretViewportTop -= lineHeight;
-      scrolled = true;
+    /* The window of lines (the owner's report of December 11, 2026:
+       "Users need to be able to see the next line at all times"). The
+       lines slide by the distance from one line to the next, read from
+       the position cache, and never by the letters' own height: words
+       are inline blocks, so a letter's box is shorter than its line, and
+       sliding by it left the window a few pixels further off each line
+       until a line was cut in half. The line above the cursor's stands
+       at the top of the box when the box holds three lines or more;
+       in a box of two (a phone on its side) the cursor's line does, so
+       the next line is always in the box. */
+    const at = past ? n - 1 : i;
+    const above = this._lineAbove(at, y);
+    const pitch = this._pitchAt(at, y, above, lineHeight);
+    /* A line's box starts half its leading above its letters. */
+    const lead = Math.max(0, (pitch - (h || pitch)) / 2);
+    const keep = this._boxClips && this._boxH > 0 && this._boxH < pitch * 2.5 ? 0 : 1;
+    const rel = y - lead - this.scrollPx;
+    if (rel > pitch * (keep ? 1.5 : 0.5) || rel < -pitch * 0.5) {
+      const target = keep && above != null ? above - lead : y - lead - keep * pitch;
+      const want = Math.max(0, Math.round(target));
+      if (want !== this.scrollPx) {
+        this.scrollPx = want;
+        this._slide(want);
+      }
     }
-    // Slide down: caret rose above line 1 (e.g. from heavy backspace).
-    while (caretViewportTop < 0 && this.scrollPx > 0) {
-      const delta = Math.min(lineHeight, this.scrollPx);
-      this.scrollPx -= delta;
-      caretViewportTop += delta;
-      scrolled = true;
-    }
-    if (scrolled) this._slide(this.scrollPx);
+    const caretViewportTop = contY - this.scrollPx;
 
     this.caret.style.left = contX + "px";
     this.caret.style.top = caretViewportTop + "px";
+
+    this._keep(y, h || lineHeight, above, this._lineBelow(at, y), pitch);
+  }
+
+  /* What the page must keep in view, in the box's own space: the top of
+     the cursor's line, the bottom of the next line, and the top of the
+     line just typed when the box shows it (_keepLinesInView). Checked
+     once a line and not once a key. */
+  _keep(y, h, above, below, pitch) {
+    /* A line's box starts half its leading above its letters; the
+       nearer neighbour gives the step, since a stanza's gap is not one. */
+    const step = Math.min(pitch, above != null && y - above > 1 ? y - above : Infinity, below != null && below - y > 1 ? below - y : Infinity);
+    const lead = Math.max(0, (step - h) / 2);
+    const off = this._innerOffY - this.scrollPx;
+    const cur = off + y - lead;
+    const next = below != null ? off + below + h + lead : off + y + h + lead;
+    const typed = above != null && off + above - lead >= -1 ? off + above - lead : null;
+    this._keepArgs = [cur, next, typed];
+    const atLine = Math.round(cur) + "," + Math.round(next);
+    if (atLine !== this._keepAt) {
+      this._keepAt = atLine;
+      this._keepSoon();
+    }
+    this._bindViewport();
+  }
+
+  /* The top of the line below the one letter `at` stands on, or null on
+     the last line: walk forward to the first letter on a lower line. */
+  _lineBelow(at, y) {
+    const pos = this._pos, n = Math.min(this.chars.length, this._posCount || 0);
+    for (let j = at + 1, guard = 0; j < n && guard < 400; j++, guard++) {
+      const yj = pos[j * 4 + 1], hj = pos[j * 4 + 3];
+      if (hj > 0 && yj > y + 1) return yj;
+    }
+    return null;
+  }
+
+  /* The top of the line above the one letter `at` stands on (its letters'
+     top, y), from the position cache: walk back from the cursor to the
+     first letter on a higher line, then along that line to its start. A
+     few comparisons a key and no layout read. Null on the first line. */
+  _lineAbove(at, y) {
+    const pos = this._pos;
+    for (let j = at - 1, guard = 0; j >= 0 && guard < 400; j--, guard++) {
+      const yj = pos[j * 4 + 1], hj = pos[j * 4 + 3];
+      if (hj > 0 && yj < y - 1) {
+        let top = yj;
+        for (let m = j - 1, g2 = 0; m >= 0 && g2 < 400; m--, g2++) {
+          const ym = pos[m * 4 + 1], hm = pos[m * 4 + 3];
+          if (hm <= 0) continue;
+          if (ym < top - 1) break;
+          top = Math.min(top, ym);
+        }
+        return top;
+      }
+    }
+    return null;
+  }
+
+  /* The distance from one line to the next: from the line above, or on
+     the first line from the line below, and kept for a text of one line. */
+  _pitchAt(at, y, above, fallback) {
+    if (above != null && y - above > 1) return (this._pitch = y - above);
+    if (!this._pitch) {
+      const pos = this._pos, n = Math.min(this.chars.length, this._posCount || 0);
+      for (let j = at + 1, guard = 0; j < n && guard < 400; j++, guard++) {
+        const yj = pos[j * 4 + 1], hj = pos[j * 4 + 3];
+        if (hj > 0 && yj > y + 1) { this._pitch = yj - y; break; }
+      }
+    }
+    return this._pitch || fallback;
+  }
+
+  /* When the phone's keyboard opens or closes, the visible part of the
+     page changes with no key pressed: follow again then (release 103).
+     Bound once, for the window of lines and for a text shown whole. */
+  _bindViewport() {
+    if (this._vvBound || !window.visualViewport) return;
+    this._vvBound = true;
+    window.visualViewport.addEventListener("resize", () => {
+      if (this._keepArgs) this._keepSoon();
+      else if (this._lastFollow && this._contDocTop != null) this._followCaretInPage(this._lastFollow[0], this._lastFollow[1]);
+    });
+  }
+
+  _keepSoon() {
+    if (this._keepHandle) return;
+    this._keepHandle = requestAnimationFrame(() => { this._keepHandle = null; this._keepLinesInView(); });
+  }
+
+  /* The window of lines on a phone, or wherever the keyboard covers part
+     of the page: the cursor's line and the whole of the next one stay in
+     what the person can see, below the header and above the phone's
+     keyboard (the visual viewport) and the site's own typing keyboard.
+     The line just typed shows too when there is room; when there is not,
+     it is the one given up, never the next. The page scrolls only by what
+     is needed, and only when something is out of view. Run a frame after
+     the line changes, so the two rect reads never force a layout inside
+     a keystroke. */
+  _keepLinesInView(again) {
+    const args = this._keepArgs;
+    if (!args || !this.autoScroll || !this.container.isConnected) return;
+    const cont = this.container;
+    if (cont.classList.contains("tt-text--tape") || cont.classList.contains("tt-text--all-lines")) return;
+    const vv = window.visualViewport;
+    const ih = window.innerHeight || 0;
+    const vTop = vv ? Math.max(0, vv.offsetTop || 0) : 0;
+    const vvH = vv && vv.height > 0 ? Math.min(vv.height, ih || vv.height) : ih;
+    if (!this._phoneMq) { try { this._phoneMq = window.matchMedia("(max-width:639.98px)"); } catch {} }
+    const phone = !!(this._phoneMq && this._phoneMq.matches);
+    const inset = window.__ttBottomInset || 0;
+    if (!phone && vvH >= ih - 1 && !inset) return;
+    const vh = vvH - inset;
+    if (vh <= 0) return;
+    const [curTop, nextBottom, typedTop] = args;
+    let cr;
+    try { cr = cont.getBoundingClientRect(); } catch { return; }
+    if (!cr.height) return;
+    let hb = 0;
+    const head = document.querySelector(".site-header");
+    if (head) {
+      const r = head.getBoundingClientRect();
+      if (r.height && r.bottom > 0) hb = Math.max(0, r.bottom - vTop);
+    }
+    const cur = cr.top - vTop + curTop;
+    const typed = typedTop != null ? cr.top - vTop + typedTop : cur;
+    const bottom = cr.top - vTop + nextBottom;
+    let delta = 0;
+    if (bottom > vh) delta = bottom - vh;
+    else if (typed < hb) delta = Math.max(typed - hb, bottom - vh);
+    if (cur - delta < hb) delta = cur - hb;
+    if (Math.abs(delta) < 1) return;
+    const y0 = window.scrollY || window.pageYOffset || 0;
+    const target = Math.max(0, Math.round(y0 + delta));
+    if (delta > 0) this._ensureFollowRoom(target);
+    if (this._followHandle) { cancelAnimationFrame(this._followHandle); this._followHandle = null; }
+    window.scrollTo(0, target);
+    this._wantScrollY = null;
+    /* Looked at again once things settle: the bar at the foot of the
+       page steps aside as a run starts, and a page made shorter by it
+       pulls the scroll back. */
+    if (!again && !this._keepRecheck) {
+      this._keepRecheck = setTimeout(() => { this._keepRecheck = null; this._keepLinesInView(true); }, 300);
+    }
   }
 
   /* Slide the lines up by px (0 for none). The fade over the last line
-     is a mask on the inner element (components/typing-surface.css), not
-     on the box that holds the cursor, so it must move the other way by
-     the same amount to stay on the last line in view: --tt-scroll. */
+     is a mask on the still layer around them (this.view), so nothing
+     else moves. */
   _slide(px) {
     this.inner.style.transform = px > 0 ? `translateY(-${px}px)` : "";
-    if (px > 0) this.inner.style.setProperty("--tt-scroll", px + "px");
-    else this.inner.style.removeProperty("--tt-scroll");
   }
 
   /* The word the cursor is in. A word's trailing space lives inside it
