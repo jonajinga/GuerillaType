@@ -171,6 +171,12 @@
         until pressed, open from 768 px and by the address #everything.
         An address may be in the menu and in Everything, but not twice in
         either. Only Learn's page fits one screen at 390 by 844 now.
+        From 768 px, with scripts on, the script also sets
+        `data-everything-alone` on `div.section-page` and the style hides
+        the menu and the row's summary, so the page is the title and the
+        full list alone (the menu is the header's panel there, and both
+        would say every link twice); with scripts off, or on a phone, the
+        menu shows and Everything is closed until pressed.
         You's page keeps its rows. The group
         pages of release 119 are not built: under /menu/<section>/
         there is no directory, and src/_redirects sends each old
@@ -633,7 +639,10 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   /* Release 401 (the menus' contents, the owner, December 10, 2026): a
      section's page (but You's) opens with its menu, `.mc--page`, the same
      macro as the header's panel, and then `details#everything`, closed on a
-     phone until pressed, which holds the lists above. The menu's links, as
+     phone until pressed, which holds the lists above. From 768 px, with
+     scripts on, the page is that list alone: the menu and the row's summary
+     are hidden (`data-everything-alone`), since the header's panel is the
+     menu there. The menu's links, as
      a new visitor sees them and in the macro's order: the first step, the
      start title's link, every chip of every quick row, the join link
      (Compete's; shown signed out), every row of every block, and the last
@@ -718,6 +727,8 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       everyLinks: [...main.querySelectorAll("details#everything a[href]")].filter(shown).map((a) => [labelOf(a), a.getAttribute("href")]),
       summary: (() => { const d = main.querySelector("details#everything"), sm = d && d.querySelector(":scope > summary"); return d && sm ? { open: d.open, text: clean(sm.textContent), h: sm.getBoundingClientRect().height, w: sm.getBoundingClientRect().width, bottom: sm.getBoundingClientRect().bottom, shown: sm.offsetParent !== null } : null; })(),
       page: !!main.querySelector(".mc--page"),
+      menuShown: !!main.querySelector(".mc--page") && main.querySelector(".mc--page").offsetParent !== null,
+      alone: !!main.querySelector("[data-section-page]") && main.querySelector("[data-section-page]").hasAttribute("data-everything-alone"),
       controls: [...main.querySelectorAll("a, button, input, select, textarea, summary, [tabindex]")].filter(shown).length,
       groups: [...main.querySelectorAll(".glist__group, .places__lead, .places__group")].filter(shown).map((g) => {
         const h = g.querySelector(":scope > :is(.glist__title, .places__title)");
@@ -768,23 +779,29 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
         await pg.waitForFunction(() => /\bOriginal\b/.test(document.body.innerText), null, { timeout: 5000 }).catch(() => {});
       }
       let got = await readPage(pg);
-      /* Release 401: the page opens with its menu and then Everything, a
-         details that a script opens from the first paint at 768 px and wider
-         and that is closed on a phone until pressed. Read as it loads (the
-         menu alone on a phone: its size is measured then), then with
-         Everything open, which pressing its row does. */
+      /* Release 401: on a phone the page opens with its menu and then
+         Everything, a details closed until pressed. From 768 px a script
+         opens it from the first paint and sets data-everything-alone on the
+         page, and the style hides the menu and the row's summary: the page
+         is the title and the full list alone. Read as it loads (the menu
+         alone on a phone: its size is measured then), then with Everything
+         open, which pressing its row does. */
       const hasEv = hasEverything(m);
+      const wide = size.viewport.width >= 768;
       if (hasEv) {
-        const wantOpen = size.viewport.width >= 768;
+        const wantOpen = wide;
         const sm = got.summary;
-        if (!got.page || !sm || !sm.shown || sm.text !== s.everything || sm.open !== wantOpen || sm.h < 43.5) bad.everything.push(`${where}: menu ${got.page}, row ${JSON.stringify(sm)}, wanted "${s.everything}" ${wantOpen ? "open" : "closed"}`);
+        if (wide) {
+          if (!got.page || got.menuShown || !got.alone || !sm || sm.shown || sm.text !== s.everything || !sm.open) bad.everything.push(`${where}: menu in the page ${got.page}, menu shown ${got.menuShown}, alone ${got.alone}, row ${JSON.stringify(sm)}, wanted the full list alone: open, no menu, no row`);
+        } else if (!got.page || !got.menuShown || got.alone || !sm || !sm.shown || sm.text !== s.everything || sm.open || sm.h < 43.5) bad.everything.push(`${where}: menu ${got.page} shown ${got.menuShown}, alone ${got.alone}, row ${JSON.stringify(sm)}, wanted "${s.everything}" closed under the menu`);
         if (size.name === "390x844") {
           fitReport.push({ href: m.href, scroll: got.scroll, menuEnds: Math.round(Math.max(...got.menuBottoms)), rowEnds: sm ? Math.round(sm.bottom) : 0, barTop: Math.round(got.barTop), vh: 844 });
           /* The address #everything opens it, too. */
           await pg.goto("about:blank");
           await pg.goto(B + m.href + "#everything", { waitUntil: "load" });
-          const viaHash = await pg.evaluate(() => document.getElementById("everything").open);
-          if (!viaHash) bad.everything.push(`${where}: ${m.href}#everything does not open Everything`);
+          const viaHash = await pg.evaluate(() => ({ open: document.getElementById("everything").open, alone: !!document.querySelector("[data-section-page]").hasAttribute("data-everything-alone") }));
+          if (!viaHash.open) bad.everything.push(`${where}: ${m.href}#everything does not open Everything`);
+          if (viaHash.alone) bad.everything.push(`${where}: ${m.href}#everything sets data-everything-alone below 768 px`);
           await pg.goto(B + m.href, { waitUntil: "load" });
           await pg.waitForTimeout(100);
         }
@@ -792,14 +809,16 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
           await pg.click("details#everything > summary");
           await pg.waitForTimeout(100);
           if (!(await pg.evaluate(() => document.getElementById("everything").open))) bad.everything.push(`${where}: pressing the row does not open Everything`);
+          else if ((await pg.evaluate(() => document.querySelector("[data-section-page]").hasAttribute("data-everything-alone")))) bad.everything.push(`${where}: pressing the row sets data-everything-alone below 768 px`);
         }
         got = await readPage(pg);
       } else if (got.summary || got.page) bad.everything.push(`${where}: ${m.section.id} has a menu page or an Everything row`);
       if (!(got.h1.length === 1 && got.h1[0] === m.title)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
-      /* The menu's links, then, inside Everything, the lists as they were,
-         and no other control but the row that opens it. */
-      const wantMenu = hasEv ? menuShown(m) : [], wantEvery = expectedShown(m);
-      if (JSON.stringify(got.links) !== JSON.stringify([...wantMenu, ...wantEvery]) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || JSON.stringify(got.everyLinks) !== JSON.stringify(hasEv ? wantEvery : []) || got.controls !== got.links.length + (hasEv ? 1 : 0)) bad.links.push(`${where}: menu ${JSON.stringify(got.menuLinks)}, everything ${JSON.stringify(got.everyLinks)}, ${got.controls} controls`);
+      /* On a phone the menu's links, then, inside Everything, the lists as
+         they were, and no other control but the row that opens it. From
+         768 px the lists alone: no menu link and no row. */
+      const wantMenu = hasEv && !wide ? menuShown(m) : [], wantEvery = expectedShown(m);
+      if (JSON.stringify(got.links) !== JSON.stringify([...wantMenu, ...wantEvery]) || JSON.stringify(got.menuLinks) !== JSON.stringify(wantMenu) || JSON.stringify(got.everyLinks) !== JSON.stringify(hasEv ? wantEvery : []) || got.controls !== got.links.length + (hasEv && !wide ? 1 : 0)) bad.links.push(`${where}: menu ${JSON.stringify(got.menuLinks)}, everything ${JSON.stringify(got.everyLinks)}, ${got.controls} controls`);
       /* An address twice in the menu, or twice inside Everything, is a
          fault; one in both is meant (/custom/ is a chip and a row). */
       const inMenu = repeats(got.menuLinks.map(([, h]) => h)), inEvery = repeats((hasEv ? got.everyLinks : got.links).map(([, h]) => h));
@@ -812,7 +831,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       /* The Assembly's row says the short form of its line beside it
          (site.assemblyShort; the owner, 22 November 2026). */
       const said = (r) => [r.label, ...(r.picture ? ["Original"] : []), ].join(" ");
-      const allowed = [m.title, ...(hasEv ? [...menuWords(m), m.section.everything] : []), ...(m.signIn ? ["Sign in"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
+      const allowed = [m.title, ...(hasEv && !wide ? [...menuWords(m), m.section.everything] : []), ...(m.signIn ? ["Sign in"] : []), ...shownGroups(m).flatMap((g) => [g.label, ...g.rows.filter((r) => !hiddenNow(r)).map(said)])].join(" ");
       /* The weekly hour's row counts down from the clock alone, for
          everyone (release 76, M.3; lb/compete-values.js): its value is
          the one word a new visitor sees beside a label on This week. */
@@ -872,9 +891,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     await c.close();
   }
   chk(bad.h1.length === 0, `J. each of the ${secPages.length} section pages has one h1, its section's name`, bad.h1.slice(0, 3).join(" | "));
-  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control", bad.links.slice(0, 2).join(" | "));
+  chk(bad.links.length === 0, "J. each holds exactly the links the data names, in order, and no other control (on a phone the menu's, then Everything's; from 768 px Everything's alone) (release 401)", bad.links.slice(0, 2).join(" | "));
   chk(bad.repeat.length === 0, "J. no address twice on a menu page", bad.repeat.join(" | "));
-  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels", bad.words.slice(0, 2).join(" | "));
+  chk(bad.words.length === 0, "J. no words but the title, the button, the groups' titles and the rows' labels (from 768 px the title and the full list's words only: no menu words, no Everything row) (release 401)", bad.words.slice(0, 2).join(" | "));
   chk(bad.groups.length === 0, "J. each group is a region named by its title, its id the group's (its anchor), in the data's order", bad.groups.slice(0, 2).join(" | "));
   chk(rowsSeen >= 3 * 40 && bad.rowShape.length === 0, "J. on You's page every link is a row holding its label, its value where it shows one, and a chevron, with no icon; so is the Sign in row, with its line", `${rowsSeen} read; ${bad.rowShape.slice(0, 3).join(" | ")}`);
   chk(bad.rowSize.length === 0, "J. every row of You's page is as wide as its list, which is as wide as the page's below 1024 px and one of three columns from there, and at least 44 px tall (48 px on a touch screen)", bad.rowSize.slice(0, 3).join(" | "));
@@ -910,7 +929,7 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
   const FITS = ["/menu/learn/"];
   chk(fitReport.length === (ON ? 4 : 3) && fitReport.every((r) => (r.scroll <= 0 && r.rowEnds <= r.barTop) === FITS.includes(r.href) && (r.scroll > 0) === !FITS.includes(r.href)),
     "J. at 390 by 844, Everything closed, Learn's page fits one screen, its menu and the Everything row above the bar with nothing to scroll; Practice's, Compete's and the Library's are longer and scroll (release 401)", fitReport.map((r) => `${r.href} scrolls ${r.scroll} px, row ends ${r.rowEnds}, bar ${r.barTop}`).join(" | "));
-  chk(bad.everything.length === 0, "J. a section's page opens with its menu and then one row, Everything in <section>, closed on a phone and open from 768 px, which opens by being pressed and by the address #everything (release 401)", bad.everything.slice(0, 3).join(" | "));
+  chk(bad.everything.length === 0, "J. on a phone a section's page opens with its menu and then one closed row, Everything in <section>, which opens by being pressed and by the address #everything; from 768 px the page is the full list alone: Everything is open, the page has data-everything-alone, and neither the menu nor the row is shown (release 401)", bad.everything.slice(0, 3).join(" | "));
   chk(bad.primary.length === 0, "J. no filled button on a section's page: Start typing and Next lesson are large places (the Apple way)", bad.primary.slice(0, 2).join(" | "));
   chk(bad.back.length === 0, "J. a section's page has no way back", bad.back.slice(0, 2).join(" | "));
   chk(bad.sideways.length === 0, "J. no sideways scroll at 320, 390 and 1440 px", bad.sideways.join(" | "));
@@ -921,10 +940,11 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
 
   /* With scripts off the pages are the same lists of links. */
   {
-    const c = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, javaScriptEnabled: false, serviceWorkers: "block" });
+    const off = [];
+    for (const vp of [{ width: 390, height: 844, touch: true }, { width: 1440, height: 900 }]) {
+    const c = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, hasTouch: !!vp.touch, isMobile: !!vp.touch, javaScriptEnabled: false, serviceWorkers: "block" });
     await c.route("**/*", (r) => (r.request().url().startsWith(B) ? r.continue() : r.abort()));
     const pg = await c.newPage();
-    const off = [];
     /* Release 401: with scripts off the page is its menu and one row. The
        details is closed at every width (a script opens it), so the menu's
        links are there, each at least 44 px tall and wide, ranked chips as
@@ -941,19 +961,21 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
       await pg.goto(B + m.href, { waitUntil: "load" });
       const hasEv = hasEverything(m);
       const closed = await readOff(pg);
+      if (hasEv && await pg.evaluate(() => document.querySelector("[data-section-page]").hasAttribute("data-everything-alone"))) off.push(`${m.href} at ${vp.width}: data-everything-alone is set with scripts off`);
       const sm = hasEv ? await pg.$eval("details#everything > summary", (e) => ({ open: e.parentElement.open, text: e.textContent.replace(/\s+/g, " ").trim(), h: e.getBoundingClientRect().height, w: e.getBoundingClientRect().width })) : null;
       const wantClosed = hasEv ? menuShown(m, true) : expectedShown(m);
       const small = (ls) => ls.filter(([, , h, w]) => h < 43.5 || w < 43.5).map(([l, , h, w]) => `${l} ${Math.round(w)}x${Math.round(h)}`);
-      if (JSON.stringify(closed.map(([l, h]) => [l, h])) !== JSON.stringify(wantClosed) || small(closed).length || (hasEv && (sm.open || sm.text !== m.section.everything || sm.h < 43.5 || sm.w < 43.5))) off.push(`${m.href}: ${JSON.stringify(closed)} ${JSON.stringify(sm)}`);
+      if (JSON.stringify(closed.map(([l, h]) => [l, h])) !== JSON.stringify(wantClosed) || small(closed).length || (hasEv && (sm.open || sm.text !== m.section.everything || sm.h < 43.5 || sm.w < 43.5))) off.push(`${m.href} at ${vp.width}: ${JSON.stringify(closed)} ${JSON.stringify(sm)}`);
       if (hasEv) {
         await pg.click("details#everything > summary");
         await pg.waitForTimeout(100);
         const open = await readOff(pg);
-        if (JSON.stringify(open.map(([l, h]) => [l, h])) !== JSON.stringify([...wantClosed, ...expectedShown(m)]) || small(open).length) off.push(`${m.href} with Everything pressed open: ${JSON.stringify(open)}`);
+        if (JSON.stringify(open.map(([l, h]) => [l, h])) !== JSON.stringify([...wantClosed, ...expectedShown(m)]) || small(open).length) off.push(`${m.href} at ${vp.width} with Everything pressed open: ${JSON.stringify(open)}`);
       }
     }
-    chk(off.length === 0, "J. with scripts off, Everything is closed at every width, the menu's links are there and can be pressed (44 px and over each way), and pressing its row opens Everything with its links as large (release 401)", off.slice(0, 2).join(" | "));
     await c.close();
+    }
+    chk(off.length === 0, "J. with scripts off, Everything is closed at 390 and 1440 px (the attribute is absent, the menu shows), the menu's links are there and can be pressed (44 px and over each way), and pressing its row opens Everything with its links as large (release 401)", off.slice(0, 2).join(" | "));
   }
 
   /* Next lesson follows this browser's progress, by the menus' own code
