@@ -389,12 +389,162 @@ chk(true, "G. the same profile and clock give the same answer, twice, for every 
   }
 }
 
-/* ---- H. The browser half (added with the page) ---- */
+/* ---- H. The browser half ---- */
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
-else console.log("  browser half: not written yet (the page ships with the next step)");
-/* SECTIONS ADDED LATER: the page /coach/ at 390 and 1440 px for three seeded
-   profiles in both builds, one-press links, the Coaching section, labels on
-   one line, 44 px targets, and no request in the build without accounts. */
+else {
+  const BASE = process.env.BASE_URL.replace(/\/$/, "");
+  const { chromium } = await import("./lib/gate-browser.mjs");
+  const browser = await chromium.launch();
+  const improver = histories.find((h) => h.name === "improver-mistakes");
+  const engineOf = results.get("improver-mistakes");
+  const lessonId = JSON.parse(readFileSync(join(ROOT, "_site/data/course-order.json"), "utf8"))[0];
+  const SKIPPED_HOSTS = ["cloud.umami.is", "gateway.umami.is", "api-gateway.umami.dev", "fonts.bunny.net"];
+
+  const open = async (size, mobile, init) => {
+    const ctx = await browser.newContext({ viewport: size, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+    const page = await ctx.newPage();
+    const errs = [], reqs = [];
+    page.on("pageerror", (e) => errs.push(e.message));
+    /* The build with accounts asks a service this gate does not run: a refused connection is not the page's error. */
+    page.on("console", (m) => { if (m.type() === "error" && !/ERR_CONNECTION_REFUSED/.test(m.text())) errs.push(m.text()); });
+    page.on("request", (r) => reqs.push(r.url()));
+    if (init) await page.addInitScript(init);
+    return { ctx, page, errs, reqs };
+  };
+  const geometry = (page, scope) => page.evaluate((sel) => {
+    const root = document.querySelector(sel) || document.body;
+    const out = { hs: document.documentElement.scrollWidth > innerWidth + 1, small: [], clipped: [], wrapped: [] };
+    for (const el of root.querySelectorAll("a, button, summary")) {
+      if (el.closest("[hidden]")) continue;
+      const b = el.getBoundingClientRect();
+      if (b.width && (b.width < 43.5 || b.height < 43.5)) out.small.push(`${el.textContent.trim().slice(0, 24)} ${Math.round(b.width)}x${Math.round(b.height)}`);
+    }
+    for (const el of root.querySelectorAll("*")) {
+      if (el.closest("[hidden]") || el.closest("svg") || !el.clientWidth) continue;
+      if (el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== "inline") out.clipped.push(`${el.tagName}.${el.className}`);
+    }
+    return out;
+  }, scope);
+  const oneLine = (page, sel) => page.evaluate((s) => [...document.querySelectorAll(s)].filter((el) => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    return new Set([...r.getClientRects()].filter((b) => b.width > 1).map((b) => Math.round(b.top / 6))).size > 1;
+  }).map((el) => el.textContent.trim()), sel);
+
+  /* One run of 25 words, typed at `delay` ms a key; with `slip`, every
+     17th key from the fifth is a wrong one. */
+  const typeRun = async (page, url, { slip, delay, mobile }) => {
+    await page.goto(BASE + url, { waitUntil: "load" });
+    await page.waitForFunction(() => window.__tt && window.__tt.target && document.querySelector("#tt-text .tt-char"), null, { timeout: 20000 });
+    const text = await page.$$eval("#tt-text .tt-char", (els) => els.map((e) => (e.classList.contains("tt-char--space") ? " " : e.textContent)).join(""));
+    if (mobile) await page.locator("#tt-text").tap().catch(() => {}); else await page.locator("#tt-text").click().catch(() => {});
+    let i = 0;
+    for (const ch of text) { i++; await page.keyboard.type(slip && i % 17 === 5 && ch !== " " ? (ch === "x" ? "z" : "x") : ch); await page.waitForTimeout(delay); }
+    await page.waitForSelector("#tt-results:not([hidden])", { timeout: 30000 });
+    await page.waitForTimeout(1200);
+    const sum = page.locator("#tt-results-details > summary");
+    if (!(await page.evaluate(() => document.getElementById("tt-results-details").open))) await sum.click();
+    await page.waitForTimeout(400);
+  };
+  const card = (page) => page.evaluate(async () => {
+    const m = await import("/assets/js/profiles.js");
+    const { runCoaching } = await import("/assets/js/engine/coach/run.js");
+    const { speedUnit } = await import("/assets/js/util/speed-unit.js");
+    const p = m.getActive();
+    const secs = [...document.querySelectorAll("#tt-results .results__section")].filter((s) => !s.hidden);
+    const sec = document.getElementById("results-sec-coaching");
+    const items = sec && !sec.hidden ? [...sec.querySelectorAll(".coaching__item")].map((li) => ({ name: li.querySelector(".coaching__name").textContent, fig: li.querySelector(".coaching__fig").textContent.replace(/\s+/g, " ").trim(), tip: li.querySelector(".coaching__fig").getAttribute("data-tip"), label: li.querySelector(".coaching__fig").getAttribute("aria-label"), go: li.querySelector(".coaching__go").getAttribute("href"), goText: li.querySelector(".coaching__go").textContent.trim() })) : [];
+    const keys = [...document.querySelectorAll("#results-sec-keys .results__weakkey")].map((k) => /'(.)': (?:(\d+) ms, )?(?:missed (\d+) of (\d+)|(\d+) typed)/.exec(k.getAttribute("data-tip") || "")).filter(Boolean)
+      .map((x) => ({ k: x[1], ms: Number(x[2] || 0), n: Number(x[4] || x[5] || 0), missed: Number(x[3] || 0) }));
+    const rec = p.sessions[0];
+    const want = runCoaching(rec, p, { unit: speedUnit(p), runKeys: keys }).map((i) => ({ name: i.name, fig: `${i.strong} ${i.rest}`, tip: i.tip, go: i.go.href, goText: i.go.label }));
+    return { first: secs[0] && secs[0].dataset.section, open: !!(sec && sec.open), has: !!(sec && !sec.hidden), items, want };
+  });
+
+  for (const [size, mobile, tag] of [[{ width: 390, height: 844 }, true, "390"], [{ width: 1440, height: 900 }, false, "1440"]]) {
+    /* (a) the Coach as a new visitor */
+    {
+      const { ctx, page, errs, reqs } = await open(size, mobile);
+      await page.goto(BASE + "/coach/", { waitUntil: "load" });
+      await page.waitForTimeout(600);
+      const foreign = reqs.filter((u) => /^https?:/.test(u) && new URL(u).host !== new URL(BASE).host && !SKIPPED_HOSTS.includes(new URL(u).host));
+      const st = await page.evaluate(() => ({ line: document.querySelector(".ap-empty__line").textContent, shown: !document.getElementById("coach-empty").hidden, n: document.querySelectorAll(".coach-finding").length, btns: [...document.querySelectorAll("#coach-empty .btn")].map((b) => b.getAttribute("href")) }));
+      chk(st.shown && st.line === "The coach reads your runs. It needs 10 to say anything true." && st.n === 0 && st.btns.join() === "/", `H. ${tag}: a new visitor sees the empty line, one button and no finding`, JSON.stringify(st));
+      chk(foreign.length === 0, `H. ${tag}: the Coach makes no request to another host`, foreign.join(" "));
+      const g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the empty page has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
+      chk(errs.length === 0, `H. ${tag}: no error on the empty page`, errs.join(" | "));
+      await ctx.close();
+    }
+    /* (b) the Coach with the improver's history */
+    {
+      const { ctx, page, errs } = await open(size, mobile);
+      await page.goto(BASE + "/coach/", { waitUntil: "load" });
+      await page.evaluate(async (p) => { const m = await import("/assets/js/profiles.js"); m.saveProfiles([p]); m.setActiveId(p.id); }, improver.profile);
+      await page.reload({ waitUntil: "load" });
+      await page.waitForSelector(".coach-finding", { timeout: 10000 });
+      const shown = await page.evaluate(() => ({ n: document.querySelectorAll(".coach-finding").length, more: document.querySelector("[data-coach-more] .glist__value")?.textContent }));
+      chk(shown.n === 3 && shown.more === String(engineOf.findings.length - 3), `H. ${tag}: three findings and More findings with the rest counted`, JSON.stringify(shown));
+      await page.locator(".coach-finding summary").first().click();
+      const f0 = engineOf.findings[0];
+      const body = await page.evaluate(() => { const d = document.querySelector(".coach-finding"); return { open: d.open, facts: [...d.querySelectorAll(".coach-facts dt")].map((x) => x.textContent), go: d.querySelector(".coach-finding__go")?.getAttribute("href"), goText: d.querySelector(".coach-finding__go")?.textContent, stats: d.querySelector(".coach-finding__more")?.getAttribute("href") }; });
+      chk(body.open && body.facts.join() === f0.facts.map((x) => x[0]).join() && body.go === f0.go.href && body.goText === f0.go.label && body.stats === (f0.stats && f0.stats.href), `H. ${tag}: a finding opens with its facts and the button the engine gives`, JSON.stringify(body));
+      await page.locator("[data-coach-more]").click();
+      const after = await page.evaluate(() => ({ n: document.querySelectorAll(".coach-finding").length, more: !!document.querySelector("[data-coach-more]"), focus: document.activeElement.closest("summary") ? document.activeElement.closest("details").dataset.finding : "" }));
+      chk(after.n === engineOf.findings.length && !after.more && after.focus === engineOf.findings[3].id, `H. ${tag}: More findings reveals the rest and moves focus to the first of them`, JSON.stringify(after));
+      const g = await geometry(page, "main");
+      chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the findings have no sideways scroll, every control is 44 px, nothing is cut`, JSON.stringify(g));
+      chk(errs.length === 0, `H. ${tag}: no error with findings`, errs.join(" | "));
+      await ctx.close();
+    }
+    /* (c) the results card */
+    {
+      const { ctx, page, errs } = await open(size, mobile);
+      await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
+      const c = await card(page);
+      chk(c.has && c.first === "coaching" && c.open, `H. ${tag}: a run with mistakes has Coaching, first and open`, JSON.stringify({ has: c.has, first: c.first, open: c.open }));
+      chk(c.items.length >= 1 && c.items.length <= 3, `H. ${tag}: one to three items`, c.items.length);
+      chk(JSON.stringify(c.items.map((i) => ({ name: i.name, fig: i.fig, tip: i.tip, go: i.go, goText: i.goText }))) === JSON.stringify(c.want), `H. ${tag}: the items are the engine's for the saved run`, JSON.stringify(c.items) + " vs " + JSON.stringify(c.want));
+      chk(c.items.every((i) => i.label === `${i.fig}. ${i.tip}`), `H. ${tag}: each figure is spoken with its sentence`);
+      const wrapped = await oneLine(page, ".coaching__name, .coaching__fig, .coaching__go");
+      chk(wrapped.length === 0, `H. ${tag}: every name, figure and button is on one line`, wrapped.join(" | "));
+      const g = await geometry(page, "#results-sec-coaching");
+      chk(!g.small.length && !g.clipped.length, `H. ${tag}: Coaching's buttons are 44 px and nothing is cut`, JSON.stringify(g));
+      /* the box closes and stays closed */
+      await page.locator("#results-sec-coaching > summary").click();
+      const kept = await page.evaluate(() => { const p = JSON.parse(localStorage.getItem("tt:profiles") || "null"); return document.getElementById("results-sec-coaching").open; });
+      chk(kept === false, `H. ${tag}: Coaching can be closed`);
+      chk(errs.length === 0, `H. ${tag}: no error on the card`, errs.join(" | "));
+      await ctx.close();
+    }
+    if (tag === "390") {
+      /* a clean run, the switch off, a lesson */
+      {
+        const { ctx, page } = await open(size, mobile);
+        await typeRun(page, "/practice/?mode=words&words=25", { slip: false, delay: 40, mobile });
+        const c = await card(page);
+        chk(!c.has && c.first !== "coaching", "H. a run typed without a mistake has no Coaching section", JSON.stringify({ has: c.has, first: c.first, items: c.items.length }));
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await open(size, mobile);
+        await page.goto(BASE + "/privacy/", { waitUntil: "load" });
+        await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.coachCard = false; return p; }); });
+        await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
+        const c = await card(page);
+        chk(!c.has && c.first !== "coaching", "H. with Coaching on the results card off, no section", JSON.stringify({ has: c.has, first: c.first }));
+        await ctx.close();
+      }
+      {
+        const { ctx, page } = await open(size, mobile);
+        await typeRun(page, `/practice/?lesson=${lessonId}`, { slip: true, delay: 140, mobile });
+        const c = await card(page);
+        chk(!c.has && c.first !== "coaching", "H. a lesson's card has no Coaching section", JSON.stringify({ has: c.has, first: c.first }));
+        await ctx.close();
+      }
+    }
+  }
+  await browser.close();
+}
 
 done();

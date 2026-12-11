@@ -20,7 +20,8 @@ import { cardLayout, arrangeCard, partOn, writeCardPreset, writeCardPart, writeC
 import { speedUnit, speedValue, unitTip } from "../util/speed-unit.js";
 import { showDecimals, shownAccuracy, shownNumber } from "../util/number-look.js";
 import { MARK_BACKSPACE } from "../share/codec.js";
-import { RESULT_ICONS, RESULT_SECTIONS, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
+import { runCoaching } from "../engine/coach/run.js";
+import { RESULT_ICONS, RESULT_SECTIONS, coachingHtml, actionHtml, moreMenuHtml, detailRowHtml, sectionHtml, missedWordsHtml, partsHtml, earnedStackNode } from "../util/results-card-view.js";
 import { talliesHtml } from "../fx/tallies.js";
 import { missionRowsHtml } from "../util/results-missions.js";
 
@@ -75,11 +76,18 @@ function sampleCard(xpHtml) {
     run: sampleRun(),
   };
 }
+/* The sample run's Coaching items, from the engine itself. */
+function sampleCoaching() {
+  return runCoaching({ wpm: 66, raw: 76, acc: 92, ms: 30000, chars: 190, mode: "time", eh: [4, 3, 3, 6] },
+    {}, { unit: speedUnit(), runKeys: [{ k: "d", ms: 310, n: 9, missed: 3 }, { k: "m", ms: 280, n: 7, missed: 2 }, { k: "a", ms: 250, n: 12, missed: 2 }] });
+}
 /* The sample's sections of More about this run, closed, as the card
    draws them. */
 function sampleSections(xpTip) {
   const fig = (v, label) => `<div class="results__metrics"><div class="results__metric"><span class="results__value">${v}</span><span class="results__label">${label}</span></div></div>`;
   const rows = {
+    /* A sample run's three items, as the card draws them. */
+    coaching: [`<div class="results__row results__row--wide"><div class="results__row-body">${coachingHtml(sampleCoaching())}</div></div>`],
     earned: [talliesHtml({
       coins: { before: 1654, after: 1666, reasons: [] },
       xp: { before: 7360, after: 7400, tip: xpTip, bar: { from: 40, to: 46 } },

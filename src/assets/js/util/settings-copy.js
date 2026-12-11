@@ -1814,6 +1814,13 @@ const AFTER_A_RUN = {
           guide: "after-a-run-settings",
           oldNames: [],
         },
+        "pref-cardSection-coaching": {
+          label: "Coaching",
+          spoken: " in More about this run",
+          hint: "Sections of More about this run.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
         "pref-cardSection-earned": {
           label: "Earned",
           spoken: " in More about this run",
@@ -2024,6 +2031,12 @@ const AFTER_A_RUN = {
         "pref-bestFireworks": {
           label: "Fireworks on a new best",
           hint: "A few seconds of fireworks over the page when a run, a game or a mode sets a new personal best. Never while you type, and never when your device asks for less motion. On by default.",
+          guide: "after-a-run-settings",
+          oldNames: [],
+        },
+        "pref-coachCard": {
+          label: "Coaching on the results card",
+          hint: "A section in More about this run that says what a run's mistakes cost you and which key you missed most, with a button to practice each. It reads only the run you just typed, and sends nothing. On by default.",
           guide: "after-a-run-settings",
           oldNames: [],
         },

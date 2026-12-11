@@ -24,6 +24,7 @@ The first release of the Coach (plans/coach.md, section 9, C1): the page, with t
 - `/coach/` (`src/coach.njk`, `pages/coach-boot.js`, `pages/coach.css`): "What your stats say" shows the three strongest findings, each opening in place to its figures, one button that starts its practice and a link to the report in Stats; the rest sit under "More findings", with their count. With fewer than 10 counted runs the page says how many it still needs and offers Start typing.
 - Everything runs in the browser from the open profile and sends nothing (`engine/coach/`); every sentence comes from the engine, and the page writes none of its own.
 - Learn's menu has Coach first in Training (`clipboard-list`, a Lucide icon); the privacy page says what the Coach reads.
+- The results card's More about this run has a Coaching section, first and open (`engine/coach/run.js`, `coachingHtml` in `util/results-card-view.js`): up to three items from the run itself, each a name, one figure with its sentence as a tooltip, and one button. None for a failed, unsaved, short or lesson run. It has a switch in Settings, After a run (`coachCard`, on) and a row in the card editor (`pref-cardSection-coaching`).
 - Not in this release: the week's plan, "Working on", last week's result, Ask the coach.
 
 ## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
