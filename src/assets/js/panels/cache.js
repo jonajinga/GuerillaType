@@ -1,5 +1,4 @@
-/* The Cache, opened in the town's Cache (/town/cache/; its markup in
-   partials/town/panels.njk; plans/guerrilla-theme.md,
+/* The Cache, /you/cache/ (src/you-cache.njk; plans/guerrilla-theme.md,
    "Outfitting, kits and holidays"). Both builds.
 
    Your picture large, wearing what you chose, with the gear counted
@@ -168,7 +167,7 @@ function paint() {
 /* The panel. opts.part (you, keyboards or quarters) is the part the page's
    address names; it beats the one kept for the visit. opts.focusId is the
    id of a row to bring into view and focus. */
-export const mount = definePanel({ page: "/town/cache/", root: "[data-cache]", start });
+export const mount = definePanel({ page: "/you/cache/", root: "[data-cache]", extras: ["item-sheet"], start });
 
 function start(el, opts, scope) {
   root = el;

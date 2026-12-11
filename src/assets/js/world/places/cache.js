@@ -1,5 +1,5 @@
 /* The Cache (plans/world-town.md, sections 2 and 9, phase 5b): the storeroom on the green where what a person owns is kept, 18
-   by 13 units of planked floor. One fixture stands for each part of the Cache panel (panels/cache.js, its switch
+   by 13 units of planked floor. One fixture stands for each part of the Cache the site already shows (/you/cache/, its switch
    of You, Keyboards and Quarters): a rack of gear and a shelf of keyboards on the north wall, and shelves of things for the
    quarters on the west wall. The east half is the storeroom floor: six mats, each holding one real baked quarters thing of
    yours that is not placed in your quarters, chosen by the page from the profile (pages/town-page.js), so the bake keeps only

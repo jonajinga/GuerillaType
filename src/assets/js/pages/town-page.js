@@ -24,32 +24,23 @@
    price, and Enter opens it to buy. The hall always opens at its door.
 
    Guerilla Central. The mission board: walking up says today's mission in a sentence, and Enter, a tap or the action button
-   opens the site's one sheet on the Missions panel (panels/missions.js), as the Missions page showed it in this build, so each
+   opens the site's one sheet on the Missions panel (panels/missions.js), as /you/missions/ shows it in this build, so each
    task links to where it is done. The map room opens the same sheet on the panel's campaign alone (the week's operation,
    when the week has one), with a row to the challenges. On the rail beside the board hangs a pennant for each day of the
    week's campaign done, read from the profile and drawn here as a picture; a day not done has none, and nothing is taken
    away. Central always opens at its door.
 
-   The Cache. One fixture for each part the Cache shows (Gear, Keyboards, Quarters, as the Cache's switch of You, Keyboards
+   The Cache. One fixture for each part the Cache shows (Gear, Keyboards, Quarters, as /you/cache/'s switch of You, Keyboards
    and Quarters): walking up says its name and how many things of yours it holds, counted as the Cache counts them, and Enter,
    a tap or the action button opens the site's one sheet on the Cache panel (panels/cache.js) at that part. On the storeroom's
    mats stand quarters things of yours that are not placed in your quarters, as real baked things: walking up says the name,
    and Enter opens its view. The Cache always opens at its door.
 
    The Trading Post (accounts only). The counter opens the site's one sheet on the Trading Post panel (panels/trading-post.js),
-   as its page showed it. It always opens at its door.
+   as /you/trading-post/ shows it. It always opens at its door.
 
    A panel's row that opens a thing (the Cache's rows, a listing of the Trading Post) shows the thing's view in the same sheet,
    with Back to the panel, as the Depot's cards do: no sheet opens a sheet.
-
-   An address's fragment (section 8). /you/depot/, /you/missions/, /you/cache/ and /you/trading-post/ redirect here, and a
-   redirect keeps the fragment, so each place reads the fragments its old page read, and a spot's own id: the gorilla stands at
-   the spot named, and the spot opens, as Enter would. The hall: #item-<id> and #item-q-<key> open the item's card with its
-   stand behind it, #depot-sec-<shelf> the stand that sells the shelf, #<stand> that stand, and #you or #quarters, the old
-   Depot's parts, stand the gorilla beside the part's first stand without opening it. Central: #board and #map. The Cache:
-   #gear, #keyboards and #quarters, and #<item id> or #q-<key>, which opens the part that holds it at its row. The Trading
-   Post: #counter, and #list-<item>, #offer-<id> and #out-<id>, which the panel lands on. A fragment that names nothing here
-   opens the place as it always opens. Read on arrival and whenever the fragment changes.
 
    Written fresh for the site. */
 
@@ -309,11 +300,10 @@ const PANELS = {
   trading: { file: "trading-post", title: "Trading Post", fail: "The Trading Post could not be opened." },
 };
 let panelP = null, panelFile = "", panelFrom = null;
-/* `with` holds options the panel reads only as it starts (the Trading Post's hash), so a panel given any is mounted afresh */
-const loadPanel = (file, slot, opts = null) => {
-  if (file === panelFile && panelP && !opts) return panelP;
+const loadPanel = (file, slot) => {
+  if (file === panelFile && panelP) return panelP;
   panelFile = file;
-  return (panelP = import(`../panels/${file}.js`).then((m) => m.mount(slot, { compact: true, without: ["#item-sheet"], ...(opts || {}) }).ready).then(async (inst) => {
+  return (panelP = import(`../panels/${file}.js`).then((m) => m.mount(slot, { compact: true, without: ["#item-sheet"] }).ready).then(async (inst) => {
     /* the Trading Post's signed-in part shows with an account signed in, and the one Sign in row without, as on its page */
     if (file === "trading-post") {
       const A = await import("../account.js");
@@ -323,18 +313,16 @@ const loadPanel = (file, slot, opts = null) => {
     return inst;
   }));
 };
-function openPanel(kind, a = {}, { hash = "", row = "" } = {}) {
+function openPanel(kind, a = {}) {
   const dlg = q("#item-sheet"), slot = q("[data-town-panel]"), more = q("[data-town-map-more]"), title = q("#item-sheet-title"), P = PANELS[kind];
   if (!dlg || !slot || !P) return;
-  loadPanel(P.file, slot, hash ? { hash } : null).then(() => {
+  loadPanel(P.file, slot).then(() => {
     slot.dataset.townPanel = kind;
     /* the Cache opens at the part its fixture stands for */
     if (kind === "cache" && a.part) { const b = slot.querySelector(`[data-part="${CSS.escape(a.part)}"]`); if (b && b.getAttribute("aria-pressed") !== "true") b.click(); }
     showPanel(P.title);
     more.hidden = kind !== "map";
-    /* a row an address names (the Cache's #<item id>): in view, with the focus on it */
-    const at = row && slot.querySelector(`#${CSS.escape(row)}`), b = at && (at.matches("button") ? at : at.querySelector("button"));
-    if (b) { at.scrollIntoView({ block: "center" }); b.focus({ preventScroll: true }); } else title.focus();
+    title.focus();
   }).catch((e) => { panelP = null; panelFile = ""; say(`${P.fail} Check the connection and try again.`); console.error(e); });
 }
 /* the panel shown in the sheet, in place of a thing's view */
@@ -364,23 +352,16 @@ function showPanel(name) {
       }
       return show(spec);
     };
-    const toPanel = () => {
+    /* Back, while a panel waits behind the thing (before the Depot's own Back, which returns to a stand) */
+    dlg.addEventListener("click", (e) => {
+      if (!panelFrom || !e.target.closest("[data-item-back]")) return;
+      e.stopPropagation();
       const from = panelFrom; panelFrom = null;
       showPanel(PANELS[from.kind].title);
       q("[data-town-map-more]").hidden = from.kind !== "map";
       const slot = q("[data-town-panel]"), row = from.el && from.el.isConnected ? from.el : from.sel ? slot.querySelector(from.sel) : null;
       (row || q("#item-sheet-title")).focus();
-    };
-    /* Back, while a panel waits behind the thing (before the Depot's own Back, which returns to a stand) */
-    dlg.addEventListener("click", (e) => {
-      if (!panelFrom || !e.target.closest("[data-item-back]")) return;
-      e.stopPropagation();
-      toPanel();
     }, true);
-    /* A panel that closes the thing's view when its work is done (a trade made, an offer sent) returns to the panel, as Back
-       does: closing the sheet would close the panel too (release 431). The sheet's own Close still closes it all. */
-    const close = core.close;
-    core.close = () => (panelFrom && dlg.open ? toPanel() : close());
   }
 }
 q("#item-sheet")?.addEventListener("close", (e) => {
@@ -423,10 +404,10 @@ function spotWords(s, m) {
   if (s.id === "signpost") return "Signpost. Enter opens Places.";
   return `${s.name}. Enter goes in.`;
 }
-function go(spot, how = {}) {
+function go(spot) {
   const a = spot.action || {};
   if (a.places) { openPlaces(); return; }
-  if (a.panel) { openPanel(a.panel, a, how); return; }
+  if (a.panel) { openPanel(a.panel, a); return; }
   if (a.stand) { stock().then((s) => s.open(a.stand === "all" ? "all" : a.stand)); return; }
   if (a.show) { stock().then((s) => s.openItem("q", a.show)); return; }
   if (a.go === "trading-post" && !STALL_OPEN) { say(STALL_WORDS); return; }
@@ -531,40 +512,6 @@ window.addEventListener("popstate", () => {
   if (id !== here) enter(id);
 });
 
-/* ---- an address's fragment: the spot it names, stood at and opened (see the top of this file) ---- */
-const DEPOT_PARTS = { you: "head", quarters: "furniture" };
-async function fromFragment(hash) {
-  if (!room || !placeData || !hash || hash.length < 2) return;
-  let id;
-  try { id = decodeURIComponent(hash.slice(1)); } catch { return; }
-  const spots = placeData.spots, byId = (x) => spots.find((s) => s.id === x && !(s.action && s.action.go)) || null;
-  let spot = null, how = {}, open = true, item = null;
-  if (here === "depot") {
-    const stand = (x) => spots.find((s) => s.action && s.action.stand === x) || null;
-    if (DEPOT_PARTS[id]) { spot = stand(DEPOT_PARTS[id]); open = false; }
-    else if (/^(item|depot-sec)-/.test(id)) {
-      /* a partner's keyboard is known only once the service has said so */
-      if (/^item-/.test(id) && !itemById(id.slice(5))) await (await import("../keyboards/draw.js")).knowPartnerKeyboards();
-      const got = (await import("../panels/depot-stock.js")).fromAddress(id); if (got) { spot = stand(got.stand); item = got.item || null; }
-    } else spot = byId(id);
-  } else if (here === "cache") {
-    const P = (part) => spots.find((s) => s.action && s.action.panel === "cache" && s.action.part === part) || null;
-    if (id === "you") spot = P("you");
-    else if (byId(id)) spot = byId(id);
-    else if (/^q-[a-z0-9:-]+$/.test(id)) { spot = P("quarters"); how = { row: id }; }
-    else { const it = itemById(id); if (it) { spot = P(it.slot === "keyboard" ? "keyboards" : "you"); how = { row: id }; } }
-  } else if (here === "trading-post") {
-    spot = byId(id) || (/^(list|offer|out)-./.test(id) ? spots.find((s) => s.action && s.action.panel === "trading") || null : null);
-    if (spot && spot.id !== id) how = { hash };
-  } else if (here === "central") spot = byId(id);
-  if (!spot) return;
-  room.standAt(spot.at[0], spot.at[1]);
-  if (!open) return;
-  if (item) { stock().then((s) => s.openItem(item.kind, item.key, spot.action.stand)); return; }
-  go(spot, how);
-}
-window.addEventListener("hashchange", () => { entering.then(() => fromFragment(location.hash)); });
-
 /* ---- Places: at most six rows; a letter moves to its row ---- */
 menuButton(placesBtn, placesMenu);
 function openPlaces() { if (placesMenu.hidden) placesBtn.click(); }
@@ -654,7 +601,6 @@ async function start() {
   history.replaceState({ ...(history.state || {}), town: first }, "");
   await enter(first, { first: true, spot: shut ? "stall" : null });
   if (shut) say(STALL_WORDS);
-  else await fromFragment(location.hash);
   /* the theme changed: everything painted again in its colors */
   let mode = modeNow();
   new MutationObserver(() => { const m = modeNow(); if (m !== mode && room) { mode = m; room.repaint({ mode: m }); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["class", "data-theme", "style"] });

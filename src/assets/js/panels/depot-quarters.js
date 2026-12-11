@@ -13,9 +13,9 @@
    headquarters are earned, never sold, and wait under See all with the
    achievement that earns them.
 
-   The Depot's hall sells them at its stands (panels/depot-stock.js),
-   and the Cache and the Trading Post list them; this file says what is
-   in each shelf, draws each picture when it is asked for, with the approved drawings' own code
+   pages/depot-page.js draws the shelves and opens and closes them as
+   it does the gear's; this file says what is in them, draws each
+   picture only as its shelf opens, with the approved drawings' own code
    (assets/js/quarters/art), so the Depot loads no quarters drawing
    until then, and fills the one sheet for every thing
    (social/item-sheet.js) for a quarters thing: Buy, or where it goes.
@@ -26,14 +26,16 @@
    practice too, so Build stays in Your quarters. */
 
 import { getActive } from "../profiles.js";
+import { mount as mountDepot } from "./depot.js";
 import { THINGS, PLACES, OUTSIDE, KINDS, STYLES, STEPS, PREFIX, GRADE_NAMES, NEED_NAMES, FRAMES, FREE_FRAME, priceOfKey, ownsThing, ownsKind, ownsStyle, ownsFrame, stepOf, placesOf, thingById, kindOf, styleOf, artOf, petOfThing, petLookOf, homeById, PET_PLACE } from "../engine/quarters.js";
 import { countryWorn } from "../engine/depot.js";
-import { chooseKind, chooseStyle, chooseArt, placeThing, myKeyboards, clearPlacedKey } from "../social/my-quarters.js";
+import { buyQuartersThing, buyQuartersLook, buyQuartersFrame, chooseKind, chooseStyle, chooseArt, placeThing, myKeyboards, clearPlacedKey } from "../social/my-quarters.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
 import { loadPetArt, petThumb, homeThumb } from "../pets/draw.js";
 import { parsePicture } from "../og/picture.js";
+import { htmlEscape } from "../util/dom.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
 const low = (s) => s.replace(/^./, (c) => c.toLowerCase());
@@ -200,7 +202,7 @@ export function openQuarters(e, ctx, said = "") {
     sale = mySellable(key);
     if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(key)) spec.links.push({ label: "List on the Trading Post", href: `/town/trading-post/#list-${key}` });
+      if (withAccounts() && tradable(key)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${key}` });
     } else if (!sale.ok) {
       spec.note = e.earn ? "Earned things are never sold back."
         : e.what === "home" && sale.reason !== "cooldown" ? "A bed or home that came with your pet is never sold back."
@@ -212,10 +214,10 @@ export function openQuarters(e, ctx, said = "") {
   } else {
     spec.state = "Not yours yet";
     if (e.earn) spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" });
-    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/town/depot/#item-q-${e.key}` });
+    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/you/depot/#item-q-${e.key}` });
     else if (balance < price) {
       spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
-      spec.buttons.push({ label: "Missions", href: "/town/central/#board" });
+      spec.buttons.push({ label: "Missions", href: "/you/missions/" });
     } else spec.buttons.push({ label: "Buy", act: "buy" });
   }
   let busy = false;
@@ -271,3 +273,63 @@ export function openQuarters(e, ctx, said = "") {
   };
   core.show(spec);
 }
+
+/* ctx: { balanceNow, purse(), loadSync, say, mark, onBought } */
+export function mountQuarters(ctx) {
+  if (!sheetCore()) return null;
+  /* The shelves, for panels/depot.js to draw as it draws the gear's. */
+  function sections(p) {
+    return SECTIONS.map((s) => {
+      const all = entriesOf(s.slot, p);
+      const fresh = all.filter((e) => !e.mine && !e.earn);
+      const later = all.filter((e) => !e.mine && e.earn);
+      return { ...s, shown: [...fresh, ...all.filter((e) => e.mine)], later, state: fresh.length ? `${n(fresh.length)} on sale` : "All owned", sig: all.filter((e) => !e.earn).map((e) => e.key).join(",") };
+    });
+  }
+  /* A card, of the gear's own look: the picture, the name, the price or
+     Owned, and Buy. */
+  function cardHtml(e) {
+    const price = priceOf(e);
+    const state = e.mine ? `<span>Owned</span>` : `${ctx.mark("coin")}<span>${n(price)}</span>`;
+    const buy = e.mine ? "" : `<button type="button" class="btn btn--small depot-item__buy" data-buy-q="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
+    return `<li class="shelf__item depot-item" id="item-q-${htmlEscape(e.key)}"${e.mine ? " data-owned" : ""}>`
+      + `<button type="button" class="depot-item__btn" data-see-q="${htmlEscape(e.key)}">`
+      + `<span class="depot-item__art qart${square(e) ? "" : " depot-item__art--scene"}" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+      + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
+      + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
+  }
+  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art qart depot-item__art--scene" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">Earned with ${htmlEscape(NEED_NAMES[e.earn] || "an achievement")}</span></li>`;
+
+  const drawn = new Map();
+  async function fill(d) {
+    const spans = [...d.querySelectorAll("[data-qart]")].filter((s) => !s.closest("[hidden]"));
+    if (!spans.length) return;
+    const p = getActive(), all = entriesOf(d.dataset.slot, p);
+    for (const s of spans) {
+      const e = all.find((x) => x.key === s.dataset.qart);
+      if (!e) continue;
+      const k = `${bandOf(p)}|${e.key}|${e.step || 0}`;
+      if (!drawn.has(k)) drawn.set(k, drawEntry(e));
+      const svg = await drawn.get(k);
+      if (s.isConnected) s.innerHTML = svg;
+    }
+  }
+
+  const buy = async (e) => {
+    if (ctx.purse()) return (await ctx.loadSync()).buyQuartersHere(PREFIX + e.key);
+    return e.what === "thing" || e.what === "home" ? buyQuartersThing(e.key) : e.what === "frame" ? buyQuartersFrame(e.key) : buyQuartersLook(e.key);
+  };
+  const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
+  /* A card pressed: the one sheet. */
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-buy-q], [data-see-q]");
+    if (!b || !b.closest("[data-depot-quarters]")) return;
+    const e = findEntry(b.dataset.buyQ || b.dataset.seeQ);
+    if (e) openQuarters(e, sheetCtx);
+  }, ctx.signal ? { signal: ctx.signal } : undefined);
+  return { sections, cardHtml, laterHtml, fill };
+}
+
+/* The Depot panel opened on this part (panels/host.js). */
+export function mount(el, opts = {}) { return mountDepot(el, { ...opts, part: "quarters" }); }

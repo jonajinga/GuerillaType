@@ -12,16 +12,16 @@
 
    The groups follow the keyboards' own kinds: Boards, Keycaps, Cases,
    Artisan keys, Cables and Wrist rests (engine/keyboard-catalog.js).
-   The Depot's hall sells them at its Keyboards stand (panels/depot-
-   stock.js), and the Cache lists them; this file says what is in each
-   group, draws each picture when it is asked for (keyboards/draw.js
-   loads the drawing code then), and fills
+   pages/depot-page.js draws the shelves and opens them as it does the
+   gear's; this file says what is in them, draws each picture only as its
+   shelf opens (keyboards/draw.js loads the drawing code then), and fills
    the one sheet for every thing (social/item-sheet.js) for a keyboard:
    Buy, or Put on your desk and Take off your desk, Sell back, and List on
    the Trading Post. The purchase and the sale go by the same roads as
    gear's, which the page hands in. */
 
 import { getActive } from "../profiles.js";
+import { mount as mountDepot } from "./depot.js";
 import { partnerItems, partnerDef } from "../engine/partner-keyboards.js";
 import { ITEMS, itemById, priceOf as depotPrice, owns, forSale, countryWorn, GRADE_NAMES, FEATS } from "../engine/depot.js";
 import { KEYBOARD_GROUPS } from "../engine/keyboard-catalog.js";
@@ -30,7 +30,8 @@ import { placeThing, myKeyboards } from "../social/my-quarters.js";
 import { mySellable } from "../social/my-outfit.js";
 import { tradable } from "../engine/trading-post.js";
 import { sheetCore } from "../social/item-sheet.js";
-import { keyboardSvg } from "../keyboards/draw.js";
+import { keyboardSvg, fillKeyboards } from "../keyboards/draw.js";
+import { htmlEscape } from "../util/dom.js";
 
 const n = (v) => Number(v).toLocaleString("en-US");
 const low = (s) => s.replace(/^./, (c) => c.toLowerCase());
@@ -103,7 +104,7 @@ export function openKeyboard(e, ctx, said = "") {
     sale = mySellable(e.id);
     if (sale.ok && ctx.sell) {
       spec.links.push({ label: `Sell back for ${n(sale.coins)} GuerillaCoin`, act: "sell" });
-      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List on the Trading Post", href: `/town/trading-post/#list-${e.id}` });
+      if (withAccounts() && tradable(e.id)) spec.links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${e.id}` });
     } else if (!sale.ok && sale.reason === "earned") {
       spec.note = "Earned things are never sold back.";
     } else if (!sale.ok && sale.reason === "cooldown") {
@@ -113,10 +114,10 @@ export function openKeyboard(e, ctx, said = "") {
     spec.state = "Not yours yet";
     if (e.earn) { spec.line = `${e.earn}, never sold.`; spec.buttons.push({ label: "See achievements", href: "/stats/#achievements" }); }
     else if (!forSale(it, new Date())) spec.line = "Not on sale today.";
-    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/town/depot/#item-${e.key}` });
+    else if (!ctx.buy) spec.buttons.push({ label: "Get it in the Supply Depot", href: `/you/depot/#item-${e.key}` });
     else if (balance < price) {
       spec.line = `You have ${n(balance)}. Missions, achievements, and supply drops earn more.`;
-      spec.buttons.push({ label: "Missions", href: "/town/central/#board" });
+      spec.buttons.push({ label: "Missions", href: "/you/missions/" });
     } else spec.buttons.push({ label: "Buy", act: "buy" });
   }
   if (!spec.note && it && it.partner) spec.note = buildNoteOf(e.id);
@@ -169,3 +170,47 @@ export function openKeyboard(e, ctx, said = "") {
   };
   core.show(spec);
 }
+
+/* ctx: { balanceNow, say, mark, buy(it), sell(it), onBought, onClose } */
+export function mountKeyboards(ctx) {
+  if (!sheetCore()) return null;
+  /* The shelves, for panels/depot.js to draw as it draws the gear's. */
+  function sections(p) {
+    return SECTIONS.map((s) => {
+      const all = entriesOf(s.slot, p);
+      if (!all.length) return null;
+      const fresh = all.filter((e) => !e.mine && !e.earn);
+      /* What is earned and not yet yours waits under See all, with how it is earned (release K8). */
+      const later = all.filter((e) => !e.mine && e.earn);
+      return { ...s, shown: [...fresh, ...all.filter((e) => e.mine)], later, state: fresh.length ? `${n(fresh.length)} on sale` : "All owned", sig: all.map((e) => e.key).join(",") };
+    }).filter(Boolean);
+  }
+  /* A card, of the gear's own look: the picture, the name, the price or
+     Owned, and Buy. */
+  function cardHtml(e) {
+    const price = priceOf(e);
+    const state = e.mine ? `<span>Owned</span>` : `${ctx.mark("coin")}<span>${n(price)}</span>`;
+    const buy = e.mine ? "" : `<button type="button" class="btn btn--small depot-item__buy" data-buy-k="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
+    return `<li class="shelf__item depot-item" id="item-${htmlEscape(e.key)}"${e.mine ? " data-owned" : ""}>`
+      + `<button type="button" class="depot-item__btn" data-see-k="${htmlEscape(e.key)}">`
+      + `<span class="depot-item__art depot-item__art--scene kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="140" aria-hidden="true"></span>`
+      + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
+      + `<span class="depot-item__price">${state}</span></button>${buy}</li>`;
+  }
+  /* A thing earned and not yet yours, under See all: its picture, its name and how it is earned. */
+  const laterHtml = (e) => `<li class="depot-later__item"><span class="depot-item__art depot-item__art--scene kb-art" data-kb="${htmlEscape(e.key)}" data-kb-view="card" data-kb-width="140" aria-hidden="true"></span>`
+    + `<span class="depot-item__name">${htmlEscape(e.name)}</span><span class="depot-later__when">${htmlEscape(e.earn)}</span></li>`;
+  const fill = (d) => fillKeyboards(d);
+  const sheetCtx = { balanceNow: ctx.balanceNow, say: ctx.say, buy: ctx.buy, sell: ctx.sell, changed: () => ctx.onBought(), onClose: () => ctx.onClose?.() };
+  /* A card pressed: the one sheet. */
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-buy-k], [data-see-k]");
+    if (!b || !b.closest("[data-depot-keyboards]")) return;
+    const e = findEntry(b.dataset.buyK || b.dataset.seeK);
+    if (e) openKeyboard(e, sheetCtx);
+  }, ctx.signal ? { signal: ctx.signal } : undefined);
+  return { sections, cardHtml, laterHtml, fill };
+}
+
+/* The Depot panel opened on this part (panels/host.js). */
+export function mount(el, opts = {}) { return mountDepot(el, { ...opts, part: "keyboards" }); }

@@ -60,10 +60,7 @@ export function parse(html) {
       if (tag === "optgroup" && cur.tag === "optgroup") closeTo(cur);
       const node = { tag, attrs: attrsOf(m[3] || ""), kids: [], parent: cur };
       cur.kids.push(node);
-      /* A closing slash stands alone or after a quote: in
-         <template data-panel=/town/central/ > the slash ends an unquoted
-         value, and the element stays open (release 431). */
-      const selfClosed = /(?:^|[\s"'])\/\s*$/.test(m[3] || "");
+      const selfClosed = /\/\s*$/.test(m[3] || "");
       if (VOID.has(tag) || selfClosed) continue;
       if (RAW.has(tag)) {
         const end = html.toLowerCase().indexOf(`</${tag}`, re.lastIndex);

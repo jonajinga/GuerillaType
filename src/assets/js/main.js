@@ -13,6 +13,9 @@ import "./shortcuts.js";
 import "./prefetch.js";
 import "./search.js";
 import "./picture-menu.js";
+/* An address from GuerillaTown comes back to its page with a marker in the query (src/_redirects, plans/back-to-2d.md): take the
+   marker out, so the address shown and shared is the page's own. */
+try { if (location.search === "?p=1") history.replaceState(history.state, "", location.pathname + location.hash); } catch {}
 import "./panel-links.js";
 import "./pwa.js";
 /* The debug overlay loads only when asked for (?debug=1, or tt:debug in
@@ -551,6 +554,8 @@ const map = {
   "you-rival": () => import("./pages/you-boot.js" + _v),
   /* Teams (release 65), under Play, wired as the You pages are. */
   "teams": () => import("./pages/you-boot.js" + _v),
+  /* The Trading Post, in You's Gear group, wired as the You pages are. */
+  "you-trading-post": () => import("./pages/you-boot.js" + _v),
   "you-page": () => import("./pages/you-boot.js" + _v),
   "you-inbox": () => import("./pages/you-boot.js" + _v),
   /* Groups (release 39, F7): under Play, wired as the You pages are. */

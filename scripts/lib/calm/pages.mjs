@@ -186,15 +186,25 @@ export const PAGES = [
   /* Pinned (release 43, plans/boards.md): You, then Pinned, in both
      builds, as a new visitor meets it, with nothing pinned. */
   { slug: "you-pinned", url: "/you/pinned/", builds: BOTH },
-  /* Achievements with practice behind them, as the card rules
-     (measure.mjs, CARD_RULES) need rows to read: the profile is written
-     first (seeds.mjs), the way check-achievements writes its own. */
+  /* Missions (plans/guerrilla-theme.md, item 3), in both builds, as a
+     new visitor meets it: today's mission with nothing typed yet. */
+  { slug: "you-missions", url: "/you/missions/", builds: BOTH },
+  /* Missions and Achievements with practice behind them, as the card
+     rules (measure.mjs, CARD_RULES) need rows to read: the profile is
+     written first (seeds.mjs), the way check-missions and
+     check-achievements write theirs. */
+  { slug: "you-missions-seeded", url: "/you/missions/", builds: BOTH, seed: "missions", wait: ".missions-task" },
   { slug: "stats-achievements", url: "/stats/#achievements-grid", builds: BOTH, seed: "achievements", wait: "#achievements-grid .ach-group", land: true },
   { slug: "you-pay", url: "/you/pay/", builds: BOTH },
   { slug: "you-service", url: "/you/service/", builds: BOTH },
+  /* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5
+     and 6), in both builds, as a new visitor meets them: no coins yet,
+     the gear on sale today, and nothing in the Cache. */
+  { slug: "you-depot", url: "/you/depot/", builds: BOTH },
   /* The workbench (release K3): the keyboard, a line to type on, the
      build's name, one button and the parts' rows closed. */
   { slug: "keyboard", url: "/keyboard/", builds: BOTH },
+  { slug: "you-cache", url: "/you/cache/", builds: BOTH },
   /* Your quarters (plans/quarters.md, Q1), in both builds, as a new
      visitor meets it: before a first run, nothing bought. */
   { slug: "you-quarters", url: "/you/quarters/", builds: BOTH, world: true },
@@ -216,20 +226,12 @@ export const PAGES = [
   { slug: "town-cache", url: "/town/cache/", builds: BOTH, world: true },
   /* The Trading Post in the town (phase 5b): with accounts its hall, at its door; without, the green at the shuttered stall. */
   { slug: "town-trading-post", url: "/town/trading-post/", builds: BOTH, world: true },
-  /* The sheets the places open, by the address that opens them (plans/world-town.md, section 8), where /you/missions/,
-     /you/cache/, /you/depot/ and /you/trading-post/ were measured as pages until they redirected to their places. Missions at
-     the board, as a new visitor meets it and with practice behind it, as the card rules (measure.mjs, CARD_RULES) need rows
-     to read (seeds.mjs, the way check-missions writes its profile); the Cache at its gear rack, with nothing in it; a frame's
-     view in the Depot's hall, Try on and Buy, where the Depot's page measured Trying on; and with accounts only, the Trading
-     Post at its counter, signed out, the Sign in row. */
-  { slug: "town-central-board", url: "/town/central/#board", builds: BOTH, world: true, wait: "#item-sheet[open] [data-missions-tasks]" },
-  { slug: "town-central-board-seeded", url: "/town/central/#board", builds: BOTH, world: true, seed: "missions", wait: "#item-sheet[open] .missions-task" },
-  { slug: "town-cache-gear", url: "/town/cache/#gear", builds: BOTH, world: true, wait: "#item-sheet[open] [data-cache]" },
-  { slug: "town-depot-try", url: "/town/depot/#item-frame-rope", builds: BOTH, world: true, wait: "#item-sheet[open]" },
-  { slug: "town-trading-post-counter", url: "/town/trading-post/#counter", builds: ON, world: true, wait: "#item-sheet[open] [data-trading]" },
   /* A visit (plans/world-town.md, section 7), with accounts only: as the page meets an address with no codename in it, its
      one sentence and a way back (the gates have no account service to draw a person's room from). */
   { slug: "town-visit", url: "/town/visit/", builds: ON, world: true },
+  /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
+     signed out, the Sign in row, as each account page meets a visitor. */
+  { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },
   /* Your picture (release 38): the picture page, in both builds. */
   { slug: "you-picture", url: "/you/picture/", builds: BOTH },
   /* Messages (release 46): a row on You in both builds, as a new
@@ -507,6 +509,8 @@ export const STATES = [
      sheet, its terms. */
   { slug: "open-pinned-help", name: "How pins work", url: "/you/pinned/", builds: BOTH, scope: "#pinned-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pinned-help']", opens: "#pinned-help[open]" }] } } },
+  { slug: "open-depot-help", name: "How GuerillaCoin works", url: "/you/depot/", builds: BOTH, scope: "#depot-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='depot-help']", opens: "#depot-help[open]" }] } } },
   /* Your quarters is the whole window (plans/world-town.md, section 5); More has a state of its own. Since release 396 How
      quarters work is a row of More, two presses (the owner, December 10, 2026: "i modal goes in the ... menu"), so its depth
      is 2, within the standard's two levels. */
@@ -514,6 +518,12 @@ export const STATES = [
     at: { 390: { depth: 1, steps: [quartersMore] }, 844: { depth: 1, steps: [quartersMore] }, 1440: { depth: 1, steps: [quartersMore] } } },
   { slug: "open-quarters-help", name: "How quarters work", url: "/you/quarters/", builds: BOTH, scope: "#quarters-help",
     at: { 390: { depth: 2, steps: [quartersMore, { press: "#quarters-more-menu [data-opens='quarters-help']", opens: "#quarters-help[open]" }] }, 1440: { depth: 2, steps: [quartersMore, { press: "#quarters-more-menu [data-opens='quarters-help']", opens: "#quarters-help[open]" }] } } },
+  /* Trying on (release 196, the Depot redesign board, B11 to B15): a
+     section opened, then a card pressed. */
+  { slug: "open-depot-try", name: "Trying on", url: "/you/depot/", builds: BOTH, scope: "#item-sheet",
+    at: { 390: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] }, 1440: { depth: 2, steps: [{ press: "#depot-sec-frame > summary", opens: "#depot-sec-frame[open]" }, { press: "#depot-sec-frame [data-try]", opens: "#item-sheet[open]" }] } } },
+  { slug: "open-missions-help", name: "How missions work", url: "/you/missions/", builds: BOTH, scope: "#missions-help",
+    at: { 390: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='missions-help']", opens: "#missions-help[open]" }] } } },
   { slug: "open-pay-help", name: "How the Pay book works", url: "/you/pay/", builds: BOTH, scope: "#pay-help",
     at: { 390: { depth: 1, steps: [{ press: "[data-opens='pay-help']", opens: "#pay-help[open]" }] }, 1440: { depth: 1, steps: [{ press: "[data-opens='pay-help']", opens: "#pay-help[open]" }] } } },
   { slug: "open-service-help", name: "How the Service book works", url: "/you/service/", builds: BOTH, scope: "#service-help",
