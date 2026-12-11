@@ -728,7 +728,11 @@ try {
       linkModules("node_modules");
       linkModules(join("workers", "api", "node_modules"));
       stamp(`accounts copy of the tree: up to date in ${clock(Date.now() - t)}`);
-      onBuilt = build(MIRROR, { ...onEnv, HTML_MIN_CACHE: HTML_CACHE }, "accounts");
+      /* GT_SERIAL_BUILDS=1 builds the accounts copy after the other, for a
+         machine short of memory: side by side, the two builds and the
+         world bake were killed on December 11, 2026. */
+      const onBuild = () => build(MIRROR, { ...onEnv, HTML_MIN_CACHE: HTML_CACHE }, "accounts");
+      onBuilt = process.env.GT_SERIAL_BUILDS ? offBuilt.then(onBuild, onBuild) : onBuild();
     }
   } else {
     if (needOn && !existsSync(join(MIRROR, "_site", "index.html"))) throw new Error("--no-build, but there is no accounts build yet. Run once without it.");
