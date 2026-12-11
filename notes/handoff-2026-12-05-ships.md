@@ -303,3 +303,12 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Owner restored D5 (duel from the run just typed; "They can always be reported"): 416, with a Report link. D7 duel of the day 415.
 - Numbers held: 411 menu Custom fields (menu session), 412 to 414 search S1 to S3 (search approved by the owner December 11, Recent = results opened, texts after three letters), 417 translate-safe (languages session; owner answered its questions directly).
 - New plans: guide wiki (Fable session, board pending), languages (plans/languages.md on task/languages-plan), search (plans/search.md on task/search-plan).
+
+## December 11, 09:05 UTC
+
+- Live: 408 to 412 (744a1aadd), then 413 search panel, 414 search page, 415 guide pictures (W1) (9ffdba980).
+- Next in order: duels 416 (Duels page), 417 (today's duel), 418 (duel from your run), 419 (duel from a person's page); migrations 0088 to 0090 and a Worker deploy before that push. Then the Test sheet fix (task/test-sheet 6dfcdd0d4, placeholder 430), no-theme-flash (98aa0317, placeholder 425, whole release check), Quarters world-redirects and quarters-speed, guide W2a, Coach C1, Motion switch (placeholder 431).
+- Building: next line always in view on a phone, with the cursor cut at its start (task/next-line-in-view, placeholder 432); loading R1 and R2 from the QA audit (task/load-r1, task/load-r2, placeholders 433 and 434; R2 plan comes to me first); shifts and smaller audit faults (task/shift-fixes, placeholder 435, adds the first-second gate).
+- QA audit: notes/audit-2026-12-11.md on task/qa-audit. Owner's own-picture and theme flash covered by no-theme-flash.
+- Motion: owner chose browser only, but it must feel like the Motion library (springs as CSS linear()); soft cross-fade; one Motion switch that stills everything. Page change (release 3) waits for a phone reading of the meter, which the owner may upload by hand.
+- Incident, 08:20:41 to 08:21:23 UTC: a wrangler pages command run from workers/api deployed a copy of the account service under another name and took api.guerillatype.com for 42 seconds. Repaired and confirmed through the Cloudflare API. Rule: never run wrangler from workers/api for anything but the account service; the motion session makes no Cloudflare changes.
