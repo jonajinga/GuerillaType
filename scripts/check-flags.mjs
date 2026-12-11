@@ -36,7 +36,7 @@
    Browser (BASE_URL):
      H. The Depot's flag sheet, light and dark, 390 and 1440 px: opened
         from its row, every flag by letter, a search that finds "cote",
-        Owned for a flag you have, few drawings loaded at first, 44 px
+        no row for a flag you have (it is in Your cache), few drawings loaded at first, 44 px
         targets, no sideways scroll. The Cache wearing a flag: the
         picture shows it. With accounts, a codename beside its flag, on
         one line, and none when the switch is off; the flag on its pole
@@ -260,22 +260,23 @@ if (B && built) {
         return {
           rows: s.querySelectorAll(".depot-flag").length,
           letters: [...s.querySelectorAll(".depot-flags__group .glist__title")].map((h) => h.textContent).join(""),
-          owned: !!s.querySelector("#item-flag-cc-fr[data-owned] .depot-card__owned"),
+          owned: !!s.querySelector("#item-flag-cc-fr, [data-owned], .depot-card__owned") || /\bOwned\b/.test(s.textContent),
+          count: document.querySelector("#depot-sec-flag [data-flag-count]").textContent,
           names: [...s.querySelectorAll(".depot-flag__buy")].every((b) => /^Buy the flag of .+ for 50 GuerillaCoin$/.test(b.getAttribute("aria-label"))),
           note: s.querySelector(".depot-flags__note").textContent,
           small44: targets.filter((t) => t[1] < 44 || (t[2] < 44 && t[0] !== "Close")),
           wide: document.documentElement.scrollWidth > window.innerWidth + 1,
         };
       });
-      chk(got.rows === COUNTRIES.length && /^ABC/.test(got.letters), `every flag, by letter (${got.rows})`, got.letters);
-      chk(got.owned && got.names, "a flag you own says so; every Buy names the flag and its price");
+      chk(got.rows === COUNTRIES.length - 1 && /^ABC/.test(got.letters), `every flag you can still buy, by letter (${got.rows})`, got.letters);
+      chk(!got.owned && got.names && got.count === `${COUNTRIES.length - 1} flags`, "a flag you own is not listed, and is not counted on the Flags card; every Buy names the flag and its price", JSON.stringify([got.owned, got.count]));
       chk(!got.note.includes("says nothing about where you live"), "the sheet says it once, in the Depot's i box, not again here (release 296)");
       chk(flagLoads.length > 0 && flagLoads.length < 80, `only the flags in view are loaded (${flagLoads.length})`);
       chk(!got.small44.length && !got.wide, "every target 44 px or more, and no sideways scroll", JSON.stringify(got.small44));
       await p.fill("#depot-flags-search", "cote");
       await p.waitForTimeout(150);
       const found = await p.evaluate(() => ({ rows: [...document.querySelectorAll("#depot-flags .depot-flag .glist__label")].map((x) => x.textContent), st: document.getElementById("depot-flags-status").textContent }));
-      chk(found.rows.join() === "Côte d'Ivoire" && /^1 of 249 flag matches\.$/.test(found.st), "a search, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
+      chk(found.rows.join() === "Côte d'Ivoire" && new RegExp(`^1 of ${COUNTRIES.length - 1} flag matches\\.$`).test(found.st), "a search, blind to accents and case, finds Côte d'Ivoire", JSON.stringify(found));
       await p.fill("#depot-flags-search", "qqq");
       await p.waitForTimeout(150);
       chk(/Try a shorter part of it\./.test(await p.textContent("#depot-flags-status")), "no match says what to do next");

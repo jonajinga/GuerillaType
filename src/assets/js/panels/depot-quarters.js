@@ -260,9 +260,13 @@ export function openQuarters(e, ctx, said = "") {
     if (r.ok) {
       /* A kind bought is lived in at once, every step kept. */
       if (e.what === "kind") chooseKind(e.id);
-      ctx.say(`Bought: ${square(e) ? low(e.name) : e.name}. ${e.what === "home" ? "Choose it under Your pet in your quarters." : e.what === "thing" ? "Place it in your quarters." : e.what === "frame" ? "Choose it under Art in your quarters." : e.what === "kind" ? "Your quarters wear it now." : "Choose it under Outside in your quarters."}`);
+      /* In the Depot a thing bought leaves the shelf: say where it is. */
+      ctx.say(`Bought: ${square(e) ? low(e.name) : e.name}. It is in Your cache.`);
       if (ctx.changed) await ctx.changed();
-      openQuarters(e, ctx, "Bought.");
+      core.show({
+        ...spec, state: "Bought", price: null, priceText: "", note: "", links: [], line: "It is in Your cache.",
+        buttons: [{ label: "Your cache", href: `/you/cache/#q-${e.key}` }, { label: "Done", act: "done" }],
+      });
       return;
     }
     core.set({
@@ -281,18 +285,20 @@ export function mountQuarters(ctx) {
   function sections(p) {
     return SECTIONS.map((s) => {
       const all = entriesOf(s.slot, p);
-      const fresh = all.filter((e) => !e.mine && !e.earn);
+      const sale = all.filter((e) => !e.earn);
+      const fresh = sale.filter((e) => !e.mine);
       const later = all.filter((e) => !e.mine && e.earn);
-      return { ...s, shown: [...fresh, ...all.filter((e) => e.mine)], later, state: fresh.length ? `${n(fresh.length)} on sale` : "All owned", sig: all.filter((e) => !e.earn).map((e) => e.key).join(",") };
+      /* Only what is for sale and not yours: what you own is in Your cache. */
+      return { ...s, shown: fresh, later, state: !sale.length ? "Nothing on sale today" : !fresh.length ? "Nothing left to buy" : `${n(fresh.length)} on sale`, sig: sale.map((e) => e.key).join(",") };
     });
   }
-  /* A card, of the gear's own look: the picture, the name, the price or
-     Owned, and Buy. */
+  /* A card, of the gear's own look: the picture, the name, the price, and
+     Buy. */
   function cardHtml(e) {
     const price = priceOf(e);
-    const state = e.mine ? `<span>Owned</span>` : `${ctx.mark("coin")}<span>${n(price)}</span>`;
-    const buy = e.mine ? "" : `<button type="button" class="btn btn--small depot-item__buy" data-buy-q="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
-    return `<li class="shelf__item depot-item" id="item-q-${htmlEscape(e.key)}"${e.mine ? " data-owned" : ""}>`
+    const state = `${ctx.mark("coin")}<span>${n(price)}</span>`;
+    const buy = `<button type="button" class="btn btn--small depot-item__buy" data-buy-q="${htmlEscape(e.key)}" aria-label="Buy ${htmlEscape(e.name)} for ${n(price)} GuerillaCoin">Buy</button>`;
+    return `<li class="shelf__item depot-item" id="item-q-${htmlEscape(e.key)}">`
       + `<button type="button" class="depot-item__btn" data-see-q="${htmlEscape(e.key)}">`
       + `<span class="depot-item__art qart${square(e) ? "" : " depot-item__art--scene"}" data-qart="${htmlEscape(e.key)}" aria-hidden="true"></span>`
       + `<span class="depot-item__name">${htmlEscape(e.name)}</span>`
@@ -326,6 +332,8 @@ export function mountQuarters(ctx) {
     const b = ev.target.closest("[data-buy-q], [data-see-q]");
     if (!b || !b.closest("[data-depot-quarters]")) return;
     const e = findEntry(b.dataset.buyQ || b.dataset.seeQ);
+    /* Something you own is not shown in the Depot: it is in Your cache. */
+    if (e && e.mine) { location.assign(`/you/cache/#q-${e.key}`); return; }
     if (e) openQuarters(e, sheetCtx);
   }, ctx.signal ? { signal: ctx.signal } : undefined);
   return { sections, cardHtml, laterHtml, fill };

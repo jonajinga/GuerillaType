@@ -752,24 +752,27 @@ if (B && built) {
     await p.locator("#item-sheet [data-act='buy']").click();
     await p.waitForTimeout(250);
     const placed = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, line: d.querySelector("[data-item-line]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), links: [...d.querySelectorAll("[data-item-more] .item-sheet__link")].map((l) => l.textContent.trim()) }; });
-    chk(placed.state === "Not placed" && placed.line === "Bought." && JSON.stringify(placed.buttons) === '["Place in your quarters"]' && JSON.stringify(placed.links) === JSON.stringify(API ? ["Sell back for 25 GuerillaCoin", "List on the Trading Post"] : ["Sell back for 25 GuerillaCoin"]), "bought: Not placed, with Place in your quarters alone, and under it Sell back for half its price (release 302) and, with accounts, List on the Trading Post", JSON.stringify(placed));
+    chk(placed.state === "Bought" && placed.line === "It is in Your cache." && JSON.stringify(placed.buttons) === '["Your cache","Done"]' && !placed.links.length, "bought: the sheet says it is in Your cache and offers the way there; the Depot offers no Place and no Sell back for what you own (release 432)", JSON.stringify(placed));
+    chk(await p.locator("#item-sheet [data-item-buttons] a.btn").getAttribute("href") === "/you/cache/#q-shelf-bamboo", "the way there is Your cache, at that thing");
     await p.keyboard.press("Escape");
     await p.waitForTimeout(100);
     const after = Number((await p.locator("[data-depot-balance]").textContent()).replace(/,/g, ""));
-    chk(after === before - 50 && /^Bought: bamboo shelf\./.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo[data-owned]").count() === 1, "buying the Bamboo shelf spends 50 and marks it owned", `${before} ${after}`);
-    /* Place it from the sheet: Place in your quarters, then Move and Put away. */
-    await p.locator('[data-see-q="shelf-bamboo"]').click();
+    chk(after === before - 50 && /^Bought: bamboo shelf\. It is in Your cache\.$/.test(await p.locator("#depot-status").textContent()) && await p.locator("#item-q-shelf-bamboo").count() === 0, "buying the Bamboo shelf spends 50, and it leaves the shelf for Your cache", `${before} ${after}`);
+    /* Place it from Your cache's sheet: Place in your quarters, then Move and Put away. */
+    await p.goto(`${B}/you/cache/#q-shelf-bamboo`, { waitUntil: "load" });
+    await p.waitForSelector('[data-thing="shelf-bamboo"]', { timeout: 10000 });
+    await p.locator('[data-thing="shelf-bamboo"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     await p.locator("#item-sheet [data-act='place']").click();
     await p.waitForTimeout(150);
-    chk(/^Bamboo shelf stands in the trophy shelf place\.$/.test(await p.locator("#depot-status").textContent()), "Place in your quarters puts it in its place", await p.locator("#depot-status").textContent());
-    await p.locator('[data-see-q="shelf-bamboo"]').click();
+    chk(/^Bamboo shelf stands in the trophy shelf place\.$/.test(await p.locator("#cache-status").textContent()), "Place in your quarters puts it in its place", await p.locator("#cache-status").textContent());
+    await p.locator('[data-thing="shelf-bamboo"]').click();
     await p.waitForSelector("#item-sheet[open]", { timeout: 3000 }).catch(() => {});
     const mv = await p.evaluate(() => { const d = document.getElementById("item-sheet"); return { state: d.querySelector("[data-item-state]").textContent, buttons: [...d.querySelectorAll("[data-item-buttons] .btn")].map((b) => b.textContent.trim()), href: (d.querySelector("[data-item-buttons] a") || {}).href || "" }; });
     chk(mv.state === "On your trophy shelf" && JSON.stringify(mv.buttons) === '["Move in your quarters","Put away"]' && /\/you\/quarters\/$/.test(mv.href), "a placed thing says where it is, and has Move in your quarters and Put away", JSON.stringify(mv));
     await p.locator("#item-sheet [data-act='away']").click();
     await p.waitForTimeout(150);
-    chk(/^The trophy shelf place is empty\.$/.test(await p.locator("#depot-status").textContent()), "Put away empties the place", await p.locator("#depot-status").textContent());
+    chk(/^The trophy shelf place is empty\.$/.test(await p.locator("#cache-status").textContent()), "Put away empties the place", await p.locator("#cache-status").textContent());
     await p.goto(`${B}/you/quarters/`, { waitUntil: "load" });
     await p.waitForSelector(".quarters-outside__svg", { state: "attached" });
     await goIn(p);

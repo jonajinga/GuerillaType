@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-11)
+
+Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want what someone owns to be shown in the supply depot." The one exception is the owner's own: the try-on picture still wears what the person wears. Placeholder number, set at ship.
+
+- `panels/depot.js`, `depot-quarters.js`, `depot-keyboards.js`: a shelf lists only what is on sale and not owned. Its line reads "N on sale", "Nothing left to buy" or "Nothing on sale today"; "All owned", the Owned and Wearing marks and `data-owned` are gone from the Depot's page. The "Gear n/4" line and the count beside Your cache are gone (`you-depot.njk`). The flags sheet and the Flags card count only flags still to buy. Things earned and not yet yours stay under See all with how to earn each (the owner's answer to decision 5).
+- After a buy the sheet says "Bought" and "It is in Your cache.", with Your cache and Done (`social/item-sheet.js`, `keepOut`, passed by the Depot's page alone); the card leaves the shelf and the focus goes to the next card, else the one before, else the shelf's title.
+- On `/you/depot/`, `#item-<id>`, `#item-q-<key>` and a keyboard's id for a thing the person owns go to `/you/cache/#...` (`location.replace`), on arrival and on `hashchange`.
+- Gates: check-depot G2 (new) seeds a profile that owns gear, a flag, a quarters thing and a keyboard, opens every shelf of all three parts and the flags sheet, and finds no owned id, mark or count, and each owned id in Your cache; the Wear, Sell back, Place and Put away steps of check-depot and check-quarters moved to Your cache; check-flags counts the flags still to buy.
+
 ## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
 
 Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board." The release number is a placeholder; the coordinating session renumbers it at ship.
