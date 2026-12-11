@@ -10,13 +10,14 @@
      A. The header's tools are your picture and nothing else; no Search,
         Settings, Sound or Theme button, and no panel of theirs, is in
         the page.
-     F. The sections' panels, the Apple way (the owner's decision of 22
-        November 2026, the design board in plans/boards.md): each is as
-        wide as the window, right under the header; its large places
-        come first, in the data's order, each at least 22 px, then every
-        other link in small type, each a 44 px target, plain text with no
-        icon, chevron or fill; and the whole panel shows, with nothing
-        to scroll, at 1280 by 720 and 1440 by 900.
+     F. The sections' panels (release 407, the menus' contents, the
+        owner, December 10, 2026; plans/menu-overhaul.md, sections 13
+        to 15): each is as wide as the window, right under the header;
+        it opens with its first step or its quick choices where the
+        data gives them (navigation.js, `first` and `quick`); every link
+        is at least 44 px tall and wide and at most 64 px tall; the
+        whole panel shows, with nothing to scroll and the page not
+        scrolling sideways, at 1280 by 720 and 1440 by 900.
      G. The section names, the Apple way (the owner, 22 November 2026:
         "Apple only requires hover to open header navlinks ... drop the
         underlines and arrows"): plain words with no arrow and no
@@ -93,7 +94,6 @@ console.log("\n## F. The sections' panels");
   const { pathToFileURL } = await import("node:url");
   const { resolve } = await import("node:path");
   const nav = (await import(pathToFileURL(resolve("src/_data/navigation.js")).href)).default;
-  const curly = (t) => t.replace(/'/g, "\u2019");
   for (const [w, h] of [[1280, 720], [1440, 900]]) {
     const c = await browser.newContext({ viewport: { width: w, height: h }, serviceWorkers: "block" });
     const q = await c.newPage();
@@ -111,26 +111,29 @@ console.log("\n## F. The sections' panels");
         const head = document.getElementById("site-header").getBoundingClientRect();
         const links = [...el.querySelectorAll(".section-panel__link")].filter((a) => a.getClientRects().length).map((a) => {
           const b = a.getBoundingClientRect();
-          const cs = getComputedStyle(a);
-          const range = document.createRange(); range.selectNodeContents(a);
-          return { label: a.textContent.trim(), big: !!a.closest(".section-panel__row--big"), px: parseFloat(cs.fontSize), h: b.height, lines: new Set([...range.getClientRects()].map((x) => Math.round(x.top / 4))).size,
-            fill: getComputedStyle(a.closest("li")).backgroundColor, extra: a.querySelectorAll("svg, img").length, right: b.right, bottom: b.bottom };
+          return { label: a.textContent.trim(), first: a.matches("[data-menu-first]") ? a.getAttribute("data-menu-first") : "", start: !!a.closest(".mc-start"), w: b.width, h: b.height, right: b.right, bottom: b.bottom };
         });
-        return { left: r.left, right: r.right, width: document.documentElement.clientWidth, top: r.top, headBottom: head.bottom, bottom: r.bottom, h: innerHeight, scrolls: el.scrollHeight - el.clientHeight, links };
+        return { left: r.left, right: r.right, width: document.documentElement.clientWidth, top: r.top, headBottom: head.bottom, bottom: r.bottom, h: innerHeight, scrolls: el.scrollHeight - el.clientHeight, sideways: document.documentElement.scrollWidth - document.documentElement.clientWidth, links };
       }, s.id);
-      /* Release 188 (the owner, November 28, 2026): two large places a section. */
+      /* Release 407: where the data gives a first step or quick choices, the
+         panel opens with them: its first link is the first step, or else
+         the quick choices' title or first choice. */
       const problems = [];
       if (!(Math.abs(got.left) < 1 && Math.abs(got.right - got.width) < 1 && got.top >= got.headBottom - 1 && got.top <= got.headBottom + 2)) problems.push(`placed ${JSON.stringify([got.left, got.right, got.top, got.headBottom])}`);
       if (!(got.bottom <= got.h && got.scrolls <= 0 && got.links.every((l) => l.bottom <= got.h && l.right <= got.width))) problems.push(`does not fit: ends at ${Math.round(got.bottom)} of ${got.h}, scrolls ${got.scrolls}`);
-      /* Release 188 (the owner, November 28, 2026): columns of 15 px links, 36 px rows, no large places. */
-      if (!got.links.every((l) => l.px <= 16 && (l.h >= 35.5 || (l.px <= 12 && l.h >= 16)))) problems.push("a link too large, or under 36 px (the foot link is small)");
-      if (!got.links.every((l) => l.lines === 1 && l.extra <= 1 && /rgba\(0, 0, 0, 0\)|transparent/.test(l.fill))) problems.push("a link wraps, or carries an icon or a fill");
+      if (!got.links.length || !got.links.every((l) => l.h >= 43.5 && l.w >= 43.5 && l.h <= 64.5)) problems.push(`a link under 44 px tall or wide, or over 64 px tall: ${JSON.stringify(got.links.filter((l) => !(l.h >= 43.5 && l.w >= 43.5 && l.h <= 64.5)).map((l) => [l.label, Math.round(l.w), Math.round(l.h)]))}`);
+      if (got.sideways > 0) problems.push(`the page scrolls sideways by ${got.sideways} px`);
+      const sec = nav.sections.find((x) => x.id === s.id);
+      const want = sec.page.panel;
+      if (want.first && got.links[0]?.first !== want.first.id) problems.push(`opens with ${JSON.stringify(got.links[0])}, not the first step ${want.first.id}`);
+      else if (!want.first && want.quick && !got.links[0]?.start) problems.push(`opens with ${JSON.stringify(got.links[0])}, not the quick choices`);
+      if (want.quick && !got.links.some((l) => l.start)) problems.push("no quick choice shows");
       if (problems.length) bad.push(`${s.id}: ${problems.join("; ")}`);
       n++;
       await q.keyboard.press("Escape");
       await q.waitForTimeout(80);
     }
-    chk(n === nav.barSections.length && bad.length === 0, `at ${w}x${h}, each section's panel spans the window under the header, leads with its large places (22 px or more) and fits with nothing to scroll`, bad.join(" | "));
+    chk(n === nav.barSections.length && bad.length === 0, `at ${w}x${h}, each section's panel spans the window under the header, opens with its first step or quick choices where the data gives them, has every link 44 to 64 px tall and at least 44 px wide, and fits with nothing to scroll, the page not scrolling sideways`, bad.join(" | "));
     await c.close();
   }
 }

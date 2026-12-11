@@ -18,7 +18,7 @@ import type { Env } from "../env.js";
    social/open-duels.ts), each a row only when turned off. Release 270
    adds Show my season honors (`honors`, lb/honors.ts), on the same rule,
    and release 403 Rematches from people I dueled (`duel_rematch_any`,
-   social/duels.ts), and release 410 Keep my duel record (`duel_record`,
+   social/duels.ts), and release 413 Keep my duel record (`duel_record`,
    social/duel-record.ts).
 
    prefs_written marks a person's inbox_prefs or feed_prefs row as

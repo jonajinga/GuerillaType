@@ -50,6 +50,7 @@
 
     You is not a section of this row: your picture, at the right, opens
     a menu of its own (release 200, partials/nav/picture-menu.njk). -#}
+{%- import "partials/nav/menu-contents.njk" as mc with context -%}
 {%- macro panelRow(i, url, kind) -%}
                   <li class="section-panel__row{% if kind %} section-panel__row--{{ kind }}{% endif %}"{% if i.id %} data-nav-item="{{ i.id }}"{% endif %}{% if i.only == "group" %} data-group-only{% endif %}>
                     <a class="section-panel__link" href="{{ i.href }}"{% if i.id == "next-lesson" %} data-next-lesson{% endif %}{% if url == i.href %} aria-current="page"{% endif %}>{{ i.label }}{% if kind == "last" %}{% inlineSvg "chevron-right" %}{% endif %}</a>
@@ -69,23 +70,12 @@
                 of rows, and a last row to its page, which lists every link.
                 No titles, so each list is named by the section. -#}
             {%- if pn.blocks %}
-            <div class="section-panel__groups">
-              <div class="section-panel__cols">
-              {%- for g in pn.blocks %}
-              <div class="section-panel__group" data-cols="{{ g.cols }}">
-                <p class="section-panel__label" id="section-group-{{ s.id }}-{{ g.id }}">{{ g.label }}</p>
-                <ul class="section-panel__list" aria-labelledby="section-group-{{ s.id }}-{{ g.id }}">
-                  {%- for i in g.items %}
-{{ panelRow(i, url, "small") }}
-                  {%- endfor %}
-                </ul>
-              </div>
-              {%- endfor %}
-              </div>
-              <ul class="section-panel__list section-panel__more" aria-label="{{ s.label }}, all of it">
-{{ panelRow(pn.last, url, "last") }}
-              </ul>
-            </div>
+            {#- The menus' contents (the owner, December 10, 2026): one
+                first step or quick choices, three small groups with an
+                icon to a row, and a last row to the rest
+                (partials/nav/menu-contents.njk, shared with the
+                section's page). -#}
+{{ mc.contents(s, "panel", url) }}
             {%- else %}
             {%- if lead %}
             <div class="section-panel__lead">

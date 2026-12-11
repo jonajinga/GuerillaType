@@ -73,6 +73,22 @@ eleventyComputed:
   {% endminscript %}</script>
   <script type="module" src="/assets/js/pages/library-continue.js?v={{ cssVersion }}"></script>
   {%- endif %}
+  {#- The menu itself first (the menus' contents, December 10, 2026): the
+      first step, the quick choices and the three groups the header's
+      panel shows, from the same macro. Every other link of the section
+      follows under one closed row, Everything in <section>, so the
+      page opens short and still holds every link, two presses away. -#}
+  {%- if section.id != "you" %}
+  {%- import "partials/nav/menu-contents.njk" as mc with context %}
+{{ mc.contents(section, "page", page.url) }}
+  {%- endif %}
+  {%- if section.id != "you" and section.everything %}
+  <details class="section-everything" id="everything">
+    <summary class="section-everything__summary"><span>{{ section.everything }}</span>{% inlineSvg "chevron-down" %}</summary>
+  {%- endif %}
+  {#- Play (the build without accounts) has no such row: its menu names
+      every game, and All games is its last row. -#}
+  {%- if section.id == "you" or section.everything %}
   {%- if p.lead %}
   <div class="places">
     <section class="places__lead" id="{{ p.lead.id }}" aria-labelledby="section-group-{{ p.lead.id }}">
@@ -112,6 +128,21 @@ eleventyComputed:
     </section>
     {%- endfor %}
   </div>
+  {%- endif %}
+  {%- endif %}
+  {%- if section.id != "you" and section.everything %}
+  </details>
+  {#- On a wide screen the page is reached by the panel's last row, which
+      asks for everything, and the menu itself is in the header's panel.
+      So there the page is the full list alone, as it was before the
+      menus' contents: the script opens the row and marks the page
+      (data-everything-alone), and the stylesheet then leaves out the
+      menu and the row's own summary. With scripts off the page keeps
+      the menu and the closed row at every width. On a phone the row
+      opens when pressed, or by its address. -#}
+  <script>{% minscript %}
+(function () { var d = document.getElementById("everything"); if (!d) return; var wide = !!(window.matchMedia && matchMedia("(min-width: 768px)").matches); if (wide || location.hash === "#everything") d.open = true; if (wide) d.parentNode.setAttribute("data-everything-alone", ""); })();
+  {% endminscript %}</script>
   {%- endif %}
 </div>
 {%- if section.id == "compete" or (section.id == "you" and site.accounts.enabled) %}

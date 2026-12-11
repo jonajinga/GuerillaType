@@ -8938,6 +8938,26 @@ function openModeSheet() {
   const first = (modePickBtn && modePickBtn.offsetParent ? modePickBtn : null) || modeBar.querySelector('[role="radio"][aria-checked="true"]') || modeBar.querySelector(".mode-bar__opt");
   if (first) first.focus();
 }
+/* A menu's Custom choice (the menus' contents, December 10, 2026):
+   /practice/?mode=time&custom=duration, or mode=words&custom=words,
+   opens the page with that length's own field ready to type in. Where
+   the test's setup is a sheet (a phone), the sheet opens first, since
+   the field lives in it. Nothing else reads the parameter. */
+function readyCustomField() {
+  const kind = params.get("custom");
+  if (!modeBar || (kind !== "duration" && kind !== "words")) return;
+  const inp = modeBar.querySelector(`.mode-bar__custom[data-custom="${kind}"]`);
+  if (!inp) return;
+  if (!inp.offsetParent && summaryBtn && summaryBtn.offsetParent) openModeSheet();
+  if (inp.offsetParent) inp.focus({ preventScroll: true });
+}
+/* After the first test is ready, which puts focus in the typing field:
+   the field asked for takes it from there. */
+if (params.get("custom")) {
+  const t0 = Date.now();
+  const wait = () => { if ((hintEl && hintEl.dataset.state === "ready") || Date.now() - t0 > 8000) setTimeout(readyCustomField, 80); else setTimeout(wait, 80); };
+  wait();
+}
 /* The sheet's Mode page (release 189; Mode Picker Design, approved
    November 28, 2026): the first page slides left and the page of every
    mode slides in. Focus goes to its Back button and returns to the Mode

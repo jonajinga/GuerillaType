@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 410: Duels, one page (2026-12-11)
+## Release 413: Duels, one page (2026-12-11)
 
 D6 of plans/duels-and-live-races.md. A duel left no count: its rows went 30 days after it closed, so a rival was a person you could not remember beating, and there was no page to come back to for the duels waiting for you.
 
@@ -26,8 +26,24 @@ D6 of plans/duels-and-live-races.md. A duel left no count: its rows went 30 days
 - Switch: Keep my duel record (`duel_record`, an opt_outs row only when off; Settings, Privacy; the privacy page). Off, every row the person is in is deleted at once and no more is kept.
 - `/d/` (`src/d.njk`, `pages/open-duel-page.js`) is titled Duels: Waiting for you, Your duels, Your record, Open duels, each left out while empty (the last never). Make one is New duel. Your record's row opens the last ten in a sheet (`social/duel-record-sheet.js`), also opened from a public page's row "Your duels with ..." (`pages/u-boot.js`, made in script, never in the page).
 - Menu: Compete's Open duels row reads Duels (the old words stay as keywords), and You's menu has a Duels row among People, signed in (the owner, December 11, 2026: "I think duels should get a place in the You menu"). The page is Compete's and goes back there; `menu-coverage` pins the new row.
-- Words: What's new release 410, the privacy page, the guide's Duels paragraph (no heading renamed), the help sheet.
+- Words: What's new release 413, the privacy page, the guide's Duels paragraph (no heading renamed), the help sheet.
 - Gates: `open-duels` section M, `menu-coverage` and `signin-button` (the label), Worker tests (`duel-record.test.ts`).
+
+## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
+
+The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."
+
+- One component draws a section's menu in both places, the header's panel and the top of the section's page (`partials/nav/menu-contents.njk`), from `page.panel` in `navigation.js`: a first step (`first`), quick choices (`quick`), three blocks at most of four rows at most (`panelCols`, each row with an `icon`), and the last row.
+- Practice: today's mission with its count, then Time, Words and Quote. Compete: Ranked runs as choices, then Leaderboards (60 seconds, 15 seconds, Daily 50 words, All leaderboards), Head to head, and Games. The Library: today's picks, then Long reads, Short reads and References. Learn: the next lesson, Drills and Challenges as choices, then Lessons and Weak spots. Play, without accounts: the eight games as Arcade and Race and puzzle. 911 dispatcher is under Every mode and Everything in Practice only.
+- On a section's page every other link follows under one closed row, Everything in <section> (`details#everything`, `src/menu.njk`), open from the first paint at 768 px and wider.
+- Missions moved to You's Progress (section 15): the page's way back reads You, it lights You, and the row at the top of Games is gone.
+- Signed out, a ranked choice starts the same test unranked: `nav.js` puts each choice's `data-unranked-href` in its `href` before anything can be pressed, and one line offers to sign in. The weekly challenge's passage has no unranked address, so that one choice shows to someone signed in only.
+- `?custom=duration` and `?custom=words` on the typing page focus that length's field (`practice-boot.js`, `readyCustomField`).
+- Every panel is one height, 355 px from 900 px, the tallest's (the owner's rule of November 28, 2026).
+- New item fields in `navigation.js`: `panelOnly` (a row of the menu alone, out of the search and the page's list) and `panelLabel` (the menu's words for it).
+- On a wide screen a section's page is the full list alone (`data-everything-alone`, set by the page's inline script): the menu is the header's panel there, and calm caught the first draft drawing both, every link twice.
+- Gates rewritten to pin the new menus, none loosened: menu-coverage (105 checks in each build), menu-subtext, header-panels, keyboard-paths, signin-button (with a new section for a ranked choice signed out and signed in), missions, bottom-bar. calm's section F now states the press rule as built: a menu's link is two presses from the bar, every other link of a section three, under Everything; with accounts 81 of 115 links are two presses and 34 three.
+- Calm: fourteen ceilings raised at 390 px by what was measured, approved by the coordinating session, and 702 lowered; the list is in plans/quiet.md. Without accounts, You's Your progress holds seven links with Missions in it, allowed until Missions moves again.
 
 ## Release 406: Visit someone's quarters (2026-12-10)
 

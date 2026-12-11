@@ -360,7 +360,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
     if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
     /* The run is kept whatever becomes of its notice. */
     try { await tellFirstTaker(env, d, user.id, user.handle, wpm, at); } catch (e) { console.error("[guerillatype-api] an open duel's first notice failed", e); }
-    /* The pair's record (release 410, duel-record.ts): the maker and this
+    /* The pair's record (release 413, duel-record.ts): the maker and this
        counted challenger. A run not counted is never recorded. */
     try {
       if (d.maker_wpm != null) {

@@ -295,7 +295,7 @@ async function route(request: Request, env: Env, ctx: ExecutionContext): Promise
   if (m === "GET" && pathname === "/duels/open") return openDuels.list(request, env, ctx);
   if (m === "GET" && pathname === "/duels/listing") return openDuels.getListing(request, env, ctx);
   if (m === "PUT" && pathname === "/duels/listing") return openDuels.setListing(request, env, ctx);
-  // The duel record, what waits for you, and Keep my duel record (release 410, D6): above /duels/:id.
+  // The duel record, what waits for you, and Keep my duel record (release 413, D6): above /duels/:id.
   if (m === "GET" && pathname === "/duels/record") return duelRecord.list(request, env, ctx);
   const recordWith = match(pathname, "/duels/record/:handle");
   if (recordWith && m === "GET") return duelRecord.withPerson(request, env, ctx, recordWith.handle!);

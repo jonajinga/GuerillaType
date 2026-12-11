@@ -1,4 +1,4 @@
-/* The duel record (release 410; src/social/duel-record.ts, migration
+/* The duel record (release 413; src/social/duel-record.ts, migration
    0088). Each rule has a test:
 
    - a friends' duel adds one result to the pair when its second run is

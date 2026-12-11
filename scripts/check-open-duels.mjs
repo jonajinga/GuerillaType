@@ -63,7 +63,7 @@
      L. The source of K: migration 0087, the route and the Worker's rules,
         the place list, the actions, the words.
 
-     M. Duels, one page (release 410; D6): the source, in Node, and a
+     M. Duels, one page (release 413; D6): the source, in Node, and a
         browser at 390 and 320 px with the service answered here: /d/
         alone is titled Duels; signed in it holds Waiting for you, Your
         duels, Your record and Open duels in that order, each left out
@@ -254,7 +254,7 @@ console.log("\n## L. A finish that leads on (the source; release 405, D4)");
   chk(existsSync(join(ROOT, "src/changelog/release-405.md")) && /New: Pass it on\./.test(read("src/changelog/release-405.md")), "What's new release 405 is there");
 }
 
-console.log("\n## M. Duels, one page (the source; release 410, D6)");
+console.log("\n## M. Duels, one page (the source; release 413, D6)");
 {
   const idx = read("workers/api/src/index.ts");
   const at = (x) => idx.indexOf(x);
@@ -289,7 +289,7 @@ console.log("\n## M. Duels, one page (the source; release 410, D6)");
   chk(/The record of your duels with a person, three counts and the last ten results, is not deleted with the duels/.test(priv), "and the 30 days it says of duels stays true");
   const u = read("src/assets/js/pages/u-boot.js");
   chk(/async function paintDuelRecord\(handle\)/.test(u) && /Your duels with \$\{handle\}/.test(u) && /if \(!me \|\| me === handle\) return;\s+paintDuelRecord\(handle\)/.test(u) && !/Your duels with/.test(read("src/u.njk")), "a public page shows the viewer their own record in one row, made in script, never in the page");
-  chk(existsSync(join(ROOT, "src/changelog/release-410.md")) && /New: Duels is one page/.test(read("src/changelog/release-410.md")), "What's new release 410 is there");
+  chk(existsSync(join(ROOT, "src/changelog/release-413.md")) && /New: Duels is one page/.test(read("src/changelog/release-413.md")), "What's new release 413 is there");
 }
 
 console.log("\n## D. The link preview of /d/<code>");
@@ -722,7 +722,7 @@ if (BASE && on) {
 
     chk(/location\.replace\(`\/practice\/\?open=/.test(read("src/assets/js/pages/open-duel-page.js")), "the redirect replaces the page, so Back does not bounce");
   }
-  /* ---- M. Duels, one page (release 410; D6), signed in, the service answered here ---- */
+  /* ---- M. Duels, one page (release 413; D6), signed in, the service answered here ---- */
   console.log("\n## M. A browser: Duels, one page");
   {
     const ME = "SwiftWren204", ONE = "CedarHeron219", TWO = "BrassKestrel482", LONG = "AmberHeronGlacier4821";
