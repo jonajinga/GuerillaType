@@ -295,3 +295,11 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - 401 to 406 live (184debe12). 407 menus' contents pushed (0ad8e37b7), deploying; calm F now counts menu links at two presses and the rest at three, under Everything.
 - 408 (old You pages to the town) waits for 407 live; 409 house on the green ready (task/world-lot de88680f), rerun quarters-perf alone at merge.
 - Duels: D5 shelved (browser-chosen word numbers let free text travel; seeded plain tests are the way back, after D10). D6 Duels page takes 410, order 438, migration 0088.
+
+## December 11, 05:00 UTC
+
+- 407 live (0ad8e37b7). 408 (Quarters, old You pages to the town) finishing its menu rows; 409 house on the green ready.
+- 410 D6 Duels page ready (task/duels-d6 fbc195a37, migration 0088, Worker deploy first). Owner (December 11): Duels gets a row in You's menu, People group.
+- Owner restored D5 (duel from the run just typed; "They can always be reported"): 416, with a Report link. D7 duel of the day 415.
+- Numbers held: 411 menu Custom fields (menu session), 412 to 414 search S1 to S3 (search approved by the owner December 11, Recent = results opened, texts after three letters), 417 translate-safe (languages session; owner answered its questions directly).
+- New plans: guide wiki (Fable session, board pending), languages (plans/languages.md on task/languages-plan), search (plans/search.md on task/search-plan).
