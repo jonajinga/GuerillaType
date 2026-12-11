@@ -297,7 +297,8 @@ export async function openScene(o) {
     for (const e of sorted) {
       const w = Math.ceil(e.b.w * dpr) + PAD, h = Math.ceil(e.b.h * dpr) + PAD;
       if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
-      if (regional && cur.length && Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS) close();
+      /* a tile of a larger picture keeps a sheet of its own, so a frame never draws from a sheet it shares */
+      if (regional && cur.length && (e.crop || cur[cur.length - 1].crop || Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS)) close();
       e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
       cur.push(e);
     }
@@ -531,7 +532,15 @@ export async function openScene(o) {
       /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
       const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
       if (!mlayer) drawMarks();
-      const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
+      /* In a place of the town a picture's box can be far larger than what it draws (your house on its lot spans much of the
+         green, sky and all), and the gorilla drawn faintly costs a software canvas a frame of 30 ms or more, so there it counts
+         as hidden only where a picture's own pixels cover one of nine points across the gorilla. */
+      const covers = (it, q) => {
+        if (!regional) return true;
+        for (const u of [0.25, 0.5, 0.75]) for (const v of [0.2, 0.5, 0.8]) { const px = wx0 + (wx1 - wx0) * u, py = wy0 + (wy1 - wy0) * v; if (px >= it.sx && py >= it.sy && px < it.sx + q[2] / dpr && py < it.sy + q[3] / dpr && alphaAt(it.sprite, px - it.sx, py - it.sy) > 120) return true; }
+        return false;
+      };
+      const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0 && covers(it, q); });
       if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
     } else for (const it of split.front) one(it);
     /* the camera moved under the layer of marks: it moves with it */
