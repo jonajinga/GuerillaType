@@ -326,4 +326,6 @@ Held, in the order to start them after the reset:
 6. Live races, after the recorded duels (plans/duels-and-races.md).
 7. Languages beyond translate-safe (held by the owner earlier, plans/languages.md).
 8. Origins (Brewer's), held for a complete source.
+9. Training and letter practice (owner, December 11, 10:20, phone screenshot of a drill): "training and letter practice basically are the same thing. We'll need to deconflict those two and present it one way only." Audit both, propose one way to present them with a board, and move the other's addresses so nothing breaks.
+10. The options button (sliders icon) in the header on drill pages sits beside "Back to drills"; it should be right-aligned with the other header buttons (search and help).
 New requests from the owner go in this list.
