@@ -144,6 +144,7 @@ function showOwn(rec) {
   const key = "own:" + (rec.at || "");
   if (el.dataset.picture === key) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = key;
   ownUrl = URL.createObjectURL(rec.blob);
   const img = pictureImg();
@@ -155,6 +156,7 @@ function showPicture(b) {
   const el = layer();
   if (el.dataset.picture === b.id) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = b.id;
   const f = backgroundFiles(b);
   const picture = document.createElement("picture");
@@ -184,6 +186,7 @@ function showCover(id, url) {
   const el = layer();
   if (el.dataset.picture === id) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = id;
   const img = pictureImg();
   img.src = url;
@@ -196,6 +199,7 @@ function showUrl(url) {
   const key = "url:" + url;
   if (el.dataset.picture === key) return;
   freeOwn();
+  delete el.dataset.early;
   el.dataset.picture = key;
   const img = pictureImg();
   img.referrerPolicy = "no-referrer";

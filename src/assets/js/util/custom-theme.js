@@ -13,6 +13,13 @@ export const THEME_TOKENS = ["--bg-0", "--bg-1", "--bg-2", "--fg-0", "--fg-2", "
 
 const ROOT = document.documentElement;
 const painted = new Set(THEME_TOKENS);
+/* Tokens painted before the first frame from the last page's copy
+   (base.njk, util/paint-mirror.js) are this module's too, so lifting the
+   theme takes them all off. */
+for (let i = 0; i < ROOT.style.length; i++) {
+  const tok = ROOT.style[i];
+  if (/^--[a-z0-9-]+$/i.test(tok) && /^#[0-9a-f]{3,8}$/i.test(ROOT.style.getPropertyValue(tok).trim())) painted.add(tok);
+}
 
 /* Values are restricted to hex colours: a pasted theme may hold url(),
    which would fetch from a host the person never agreed to. */

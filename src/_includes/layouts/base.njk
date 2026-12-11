@@ -90,6 +90,49 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 }catch(e){}})();
 </script>
 
+{# The rest of the look before the first frame (util/paint-mirror.js
+   keeps the copy in tt:paint): the page color, for the moment before
+   the stylesheet and for the phone's status bar; a theme built in
+   Settings; and the background picture, when it is one of the site's
+   own files, fetched at once and laid in place by the script at the top
+   of <body>. The copy counts only when it was taken on the theme just
+   chosen above, so tt:theme stays the one authority for the theme.
+   Every value is checked against what the page itself writes: hex
+   colors, token names, numbers, and paths on this site. #}
+<script>{% minscript %}
+(function(){try{
+  var m = JSON.parse(localStorage.getItem("tt:paint") || "null"), r = document.documentElement, d = document, H = /^#[0-9a-f]{3,8}$/i, N = /^[0-9.]{1,8}$/, P = /^\/(?!\/)[A-Za-z0-9._~\/-]+(\?[A-Za-z0-9=&._-]*)?$/, k, v, e, i, x;
+  if (!m || m.v !== 1 || m.theme !== r.getAttribute("data-theme")) return;
+  if (m.c) for (k in m.c) { v = m.c[k]; if (/^--[a-z0-9-]+$/.test(k) && typeof v == "string" && H.test(v)) r.style.setProperty(k, v); }
+  if (typeof m.bg == "string" && H.test(m.bg)) {
+    e = d.createElement("style"); e.textContent = "html{background-color:" + m.bg + "}"; d.head.appendChild(e);
+    e = d.querySelector('meta[name="theme-color"]'); if (e) e.setAttribute("content", m.bg);
+  }
+  if (m.cs === "dark" || m.cs === "light") { e = d.querySelector('meta[name="color-scheme"]'); if (e) e.setAttribute("content", m.cs); }
+  var p = m.p, s = [], pre = null;
+  if (!p || !/^[a-z0-9:_-]{1,80}$/i.test(p.id) || !/^[a-z0-9:_-]{1,80}$/i.test(p.key) || !P.test(p.src) || typeof p.css != "string" || !/^html\[data-backdrop\]\{[^{}<>@\\]*\}$/.test(p.css) || /url\s*\(/i.test(p.css)) return;
+  for (i = 0; p.s && i < p.s.length && i < 4; i++) { x = p.s[i]; if (x && /^image\/(avif|webp|jpeg)$/.test(x[0]) && /^[a-z0-9:() -]{0,40}$/i.test(x[1]) && P.test(x[2])) s.push(x); }
+  r.setAttribute("data-backdrop", p.id);
+  if (N.test(p.d)) r.setAttribute("data-backdrop-dim", p.d);
+  if (N.test(p.b)) r.setAttribute("data-backdrop-blur", p.b);
+  if (p.f) r.setAttribute("data-backdrop-filter", "");
+  if (p.fit === "contain" || p.fit === "stretch") r.setAttribute("data-backdrop-fit", p.fit);
+  e = d.createElement("style"); e.id = "backdrop-style"; e.textContent = p.css; d.head.appendChild(e);
+  for (i = 0; i < s.length && !pre; i++) if (!s[i][1] || matchMedia(s[i][1]).matches) pre = s[i];
+  e = d.createElement("link"); e.rel = "preload"; e.as = "image"; e.setAttribute("fetchpriority", "high");
+  if (pre) { e.type = pre[0]; e.href = pre[2]; } else e.href = p.src;
+  d.head.appendChild(e);
+  var l = d.createElement("div"), img = d.createElement("img"), pic = s.length ? d.createElement("picture") : null;
+  l.className = "backdrop"; l.setAttribute("aria-hidden", "true"); l.setAttribute("data-early", ""); l.setAttribute("data-picture", p.key);
+  img.className = "backdrop__img"; img.alt = ""; img.decoding = "async"; img.setAttribute("fetchpriority", "high");
+  img.addEventListener("load", function(){ img.classList.add("is-loaded"); }, { once: true });
+  for (i = 0; i < s.length; i++) { x = d.createElement("source"); x.type = s[i][0]; if (s[i][1]) x.media = s[i][1]; x.srcset = s[i][2]; pic.appendChild(x); }
+  if (pic) { pic.appendChild(img); l.appendChild(pic); } else l.appendChild(img);
+  img.src = p.src;
+  window.gtEarlyBackdrop = l;
+}catch(e){}})();
+{% endminscript %}</script>
+
 {# The typing font, its size, the line width and the text layout
    (look.js), from the copy in tt:look, before anything paints: the
    variables and attributes look.js will set, and the local faces scaled
@@ -385,6 +428,10 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     as the window. The head above is the same, so the page still has the
     site's theme, accounts, sync and sheets. -#}
 <body data-page="{{ pageSlug or page.fileSlug or 'page' }}"{% if worldPage %} class="world-page"{% endif %}{% if noThirdPartyScripts %} data-no-third-party="true"{% endif %}>
+{# The background picture laid in place before anything else in the
+   body, so it is there from the first frame (the copy read in the head;
+   backdrop.js takes the layer over). #}
+<script>(function(){var l=window.gtEarlyBackdrop;if(l){try{delete window.gtEarlyBackdrop;document.body.prepend(l);}catch(e){}}})();</script>
 
 <a class="skip-link" href="{% if worldPage %}#stage{% else %}#main{% endif %}">{% if worldPage %}Skip to the scene{% else %}Skip to content{% endif %}</a>
 {% if not worldPage %}
