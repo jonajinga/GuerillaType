@@ -4,9 +4,11 @@ A session of its own, under a coordinating session that decides for the owner. T
 
 ## State
 
-- Phase 1 is done and waits for the board's approval: `plans/guide-wiki.md` on `task/guide-wiki-plan`, with the inventory, the gap, the shape, the media, the gates, twelve releases (W0 to W11) and fourteen open questions.
-- Nothing on the site has changed. Phase 2 starts only when the coordinating session says the board is approved, and builds from origin/main in the plan's order.
-- The board's pictures were made by the scripts in `notes/guide-wiki-proto/`, which write prototype pages into two built sites and photograph them.
+- Phase 1 is approved. The owner approved the board on December 11, 2026 and chose answers of up to five sentences for Ask the guide; the coordinating session settled the other questions (plans/guide-wiki.md, section 7a). A Guide group in the search panel is agreed with the search session, and the entry format is recorded there.
+- **W0, the corrections: ready, not merged.** `task/guide-w0`, release 418 (order 446), one commit on main at 0ad8e37b. Its gates pass in both builds but `changelog`, which waits for releases 408 to 417 to reach main.
+- **W1, pictures in the guide: being built** in the worktree `../gt-w1` on `task/guide-w1` (not yet committed or pushed): the drawers, the shortcodes, the picture maker, the `guide-media` gate, and first uses in eight sections. It needs a calm raise of the guide's `pace`, to be asked with measured numbers.
+- W2 ships on today's search and takes the search plan's index when it lands.
+- The board's pictures were made by the scripts in `notes/guide-wiki-proto/`.
 
 ## Not verified
 
