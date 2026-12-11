@@ -436,6 +436,7 @@ Left for the owner:
 - Moving /you/quarters/ to /town/quarters/, with its redirect.
 - The quarters room's speed at 1280, if the quarters-speed release does not fully fix it.
 - Rows for the eight outsides as they are drawn.
+- New pictures in the guide of the Supply Depot's hall and the mission board. The pictures of the old pages came out with them (release 431).
 
 ## Decided while building the lot (release 408)
 
