@@ -345,3 +345,8 @@ New requests from the owner go in this list.
 - Live: 417 to 420 duels (migrations 0088 to 0090, Worker 4889d64c), 421 Test sheet (fa671b352).
 - In gates: train 422 (quarters-speed 422, world-redirects 423 with the /menu/you/ ceilings written, next-line 424), branch task/train-422.
 - Ready, every page, one whole release check together: guide W2b (966c08d91), no-theme-flash (98aa0317), Motion switch (53309714), load R1 (fee9c027), shift fixes (af950f6f, adds first-second), Coach C1 (8f17efb29; write its calm ceilings at merge as measured, owner's authority).
+
+### December 11, 17:30 UTC: two more for the week's reset
+
+16. The help sheet shifts too much (owner, 17:24, three phone screenshots, dark theme). The sheet is tall on Guide (four common questions, the field, the microphone and Ask) and short on Founder (one name and one button), so switching tabs makes its top jump by about half the screen. When the field takes focus, the phone's keyboard pushes the whole sheet to the top of the screen and the page behind disappears. Fix: one height for the sheet whatever the tab (the taller tab's, with Founder's content at the top and the room below kept), and with the keyboard open, keep the sheet's top where it was and let its own list scroll, or let only the field and buttons rise above the keyboard. Measure the sheet's top edge before and after each tab switch and focus at 390x844; a gate should hold it to 0 px of movement on a tab switch.
+17. The Supply Depot in the town hall: measure again for a freeze on a slow phone. The fix of the shift-fixes release (F11, part-by-part drawing) was written for the old Depot panel, which release 423 replaced, and was dropped at merge.
