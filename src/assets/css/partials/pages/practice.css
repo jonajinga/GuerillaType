@@ -327,12 +327,14 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
    it needs and no taller than the screen, and what it holds fits with
    nothing to scroll. The modes four to a row, the seconds or the words
    and Custom five, a quote's and a dictionary entry's lengths three, a
-   dialogue's four. Tape and Pin share a row under Auto-advance. Under
-   800 px of height (the owner's request of November 22, 2026: "just
-   make it full screen so no scrolling required or put some things two
-   to a row") it covers the screen: Punctuation and Numbers share a row
-   too, the tracks are tighter, Done gives way to Close at the top, and
-   the gaps close up. Under 360 px of width
+   dialogue's four. Auto-advance and Tape are one card of full rows
+   (release 430). Under 800 px of height (the owner's request of
+   November 22, 2026: "just make it full screen so no scrolling
+   required or put some things two to a row") Punctuation and Numbers
+   share a row, the tracks are tighter, Done gives way to Close at the
+   top, and the gaps close up; since release 430 the sheet fits its
+   rows there too, and covers the screen only when they need it (the
+   owner, December 11, 2026). Under 360 px of width
    the switches take a row each and the body scrolls inside itself
    (check-mode-bar, section R). From 768 px the sheet rises from the
    bottom as before. */
@@ -351,21 +353,28 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet .mode-bar input.mode-bar__custom{padding:0;text-align:center}
   .mode-sheet .mode-bar__panel,.mode-sheet .mode-bar__panel[hidden]{gap:var(--space-2)}
   .mode-sheet__foot{padding-top:var(--space-2);padding-bottom:var(--space-3)}
-  /* Tape and Pin share a row under Auto-advance (the board draws none
-     of the three), so the sheet fits with a pin at 375 by 812. */
-  .mode-sheet .mode-bar__panel [data-group="setup"] .glist__rows{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr))}
+  /* Auto-advance and Tape are one card, a row each the full width, with
+     a hairline between, as Word list, Rules and Modifiers are (release
+     430; the owner, December 11, 2026: "tape should be the same width
+     as auto advance"). Tape shared a row with Pin until Pin left for
+     its own menu (release 228), and stood in half a row since. */
   .mode-sheet .mode-bar__panel [data-group="setup"] .glist__row[hidden]{display:none}
-  .mode-sheet .mode-bar__panel [data-group="setup"] #tt-autoadvance,
-  .mode-sheet .mode-bar__panel [data-group="setup"] .glist__rows:has(> [hidden]) > .glist__row{grid-column:1 / -1}
 }
 /* Under 860 px of height a row is 44 px, not 48. */
 @media (max-width:767.98px) and (max-height:859.98px){
   .mode-sheet .mode-bar__panel .glist__row{min-height:var(--tap-target)}
 }
 @media (max-width:767.98px) and (max-height:799.98px){
-  .mode-sheet{inset:0;height:100%;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top)}
-  .mode-sheet[data-page="mode"]{height:100%}
-  .mode-sheet__grip{display:none}
+  /* The sheet fits its rows here too (release 430; the owner, December
+     11, 2026, of the room left under them: "how would you fill that
+     unused white space"; it is not filled). It rises only as high as
+     its rows, with the page dimmed behind it, and takes the whole
+     screen, and scrolls inside itself, only for a test with more rows
+     than fit. From November 22 until then it covered the screen
+     whatever it held. The page of every mode still takes the whole
+     height. */
+  .mode-sheet{max-height:calc(100% - env(safe-area-inset-top))}
+  .mode-sheet[data-page="mode"]{height:calc(100% - env(safe-area-inset-top))}
   .mode-sheet__top{padding-block:var(--space-1)}
   /* Close at the top is the way out here; Done would not fit. */
   .mode-sheet__foot{display:none}
@@ -373,13 +382,14 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet .mode-bar__label{top:-1.375rem;line-height:1.375rem}
   .mode-sheet .mode-bar,
   .mode-sheet .mode-bar__panel,.mode-sheet .mode-bar__panel[hidden]{gap:var(--space-2)}
-  .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__rows{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:var(--space-1);background:none;border-radius:0;overflow:visible}
-  .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__row{gap:var(--space-2);padding:0 var(--space-2) 0 var(--space-3);border-radius:var(--radius);background:var(--bg-1);white-space:nowrap}
-  .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__row[hidden]{display:none}
-  .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__row::before{content:none}
-  /* Auto-advance's name needs the whole row; so does Tape or Pin alone. */
-  .mode-sheet .mode-bar__panel #tt-autoadvance,
-  .mode-sheet .mode-bar__panel [data-group="setup"] .glist__rows:has(> [hidden]) > .glist__row{grid-column:1 / -1}
+  /* Punctuation and Numbers stand side by side, each a cell of its own;
+     one of them alone takes the whole row. Auto-advance and Tape keep
+     their one card of full rows (release 430). */
+  .mode-sheet .mode-bar__panel [data-group="extras"] .glist__rows{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:var(--space-1);background:none;border-radius:0;overflow:visible}
+  .mode-sheet .mode-bar__panel [data-group="extras"] .glist__row{gap:var(--space-2);padding:0 var(--space-2) 0 var(--space-3);border-radius:var(--radius);background:var(--bg-1);white-space:nowrap}
+  .mode-sheet .mode-bar__panel [data-group="extras"] .glist__row[hidden]{display:none}
+  .mode-sheet .mode-bar__panel [data-group="extras"] .glist__row::before{content:none}
+  .mode-sheet .mode-bar__panel [data-group="extras"] .glist__rows:has(> [hidden]) > .glist__row{grid-column:1 / -1}
 }
 /* Under 360 px: the lengths in 14 px too and three to a row (Custom
    keeps 16 px, so a phone does not zoom into it), and a switch to a
@@ -388,7 +398,7 @@ html[data-puzzle="math"] .tt-text .tt-char:not(.tt-char--correct):not(.tt-char--
   .mode-sheet .mode-bar__opt{font-size:var(--fs-200)}
   .mode-sheet .mode-bar__cluster[data-for="time"],
   .mode-sheet .mode-bar__cluster[data-for="words"]{grid-template-columns:repeat(3, minmax(0, 1fr))}
-  .mode-sheet .mode-bar__panel :is([data-group="extras"],[data-group="setup"]) .glist__rows{grid-template-columns:minmax(0, 1fr)}
+  .mode-sheet .mode-bar__panel [data-group="extras"] .glist__rows{grid-template-columns:minmax(0, 1fr)}
 }
 
 /* ---- While you type (release 80, H.3 and H.4; the Apple way, family H,
