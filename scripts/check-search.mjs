@@ -45,10 +45,22 @@
         shortens it).
      I. The /search/ page. The field has a fill and no border, outline
         or ring; a query in the address fills it; results are grouped
-        under a heading per kind with its count; a result is a title, a
-        line and, for long texts, an excerpt, with no card outline and
-        no "Open" call to action. Empty, it lists every page once and
-        says how many.
+        under a heading per kind with its count, each result an icon, a
+        title (the matched words in <b>), a line and, for long texts, an
+        excerpt, with no card outline and no "Open" call to action. A
+        group opened with Show all stays open when the texts arrive.
+        Since the owner's decision of December 11, 2026 (plans/search.md,
+        section 8, item 11) the page with nothing typed shows the panel's
+        groups, in place of Quick links: a new visitor sees Start and
+        Places, as links in lists under headings, no listbox; a seeded
+        profile sees Continue with the real title; Recent lists what was
+        opened from the page and Clear empties it; a result opened from
+        the page is recorded; with no results it says Nothing matches
+        with the query in curly quotes and offers Try (Terrain, Ask the
+        guide only with accounts, Contact). At 390 and 1440 every group
+        title and title the site writes is on one line, nothing is cut,
+        every link and button is 44 by 44 px, and the page does not
+        scroll sideways.
      J. No key lost on a slow machine. With the CPU slowed six times,
         "/", Ctrl+K and your picture's field, each used as soon as the
         page shows (before its script has run) on a first visit and a
@@ -610,8 +622,10 @@ console.log("\nI. the search page");
         field: { fill: fc.backgroundColor, border: fc.borderTopWidth, inputBorder: ic.borderTopWidth, outline: ic.outlineStyle, shadow: ic.boxShadow },
         underline: fc.boxShadow, groups,
         cardBorder: rc && rc.borderTopWidth, cta: document.querySelectorAll(".search-result__cta, .search-result__kind").length,
-        quoteRow: (() => { const q = [...document.querySelectorAll(".search-group")].find((g) => /Quotes/.test(g.textContent)); const a = q && q.querySelector(".search-result"); return a ? [...a.children].map((c) => c.className) : null; })(),
-        poemRow: (() => { const q = [...document.querySelectorAll(".search-group")].find((g) => /^Poems/.test(g.querySelector("h2").textContent.trim())); const a = q && q.querySelector(".search-result"); return a ? [...a.children].map((c) => c.className) : null; })(),
+        quoteRow: (() => { const q = [...document.querySelectorAll(".search-group")].find((g) => /Quotes/.test(g.textContent)); const a = q && q.querySelector(".search-result__text"); return a ? [...a.children].map((c) => c.className) : null; })(),
+        icon: !!document.querySelector(".search-result > svg.icon"),
+        bold: document.querySelectorAll(".search-result__title b").length,
+        poemRow: (() => { const q = [...document.querySelectorAll(".search-group")].find((g) => /^Poems/.test(g.querySelector("h2").textContent.trim())); const a = q && q.querySelector(".search-result__text"); return a ? [...a.children].map((c) => c.className) : null; })(),
         summary: document.getElementById("search-page-summary").textContent,
         total: res.length,
       };
@@ -621,10 +635,11 @@ console.log("\nI. the search page");
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
     /* A group draws its first 50, and Show all says how many it holds
        (owner, 16 November 2026: search was slow). */
-    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Encyclopedia articles", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Letters", "Myths", "Fables", "Idioms", "Dictionary"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
+    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Actions", "Settings", "Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Encyclopedia articles", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Letters", "Myths", "Fables", "Idioms", "Dictionary"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
     chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words, then its author and work`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));
+    chk(r.icon && r.bold > 0, `${label}: each result has its icon, and the matched words of a title are in <b>`, JSON.stringify({ icon: r.icon, bold: r.bold }));
     const all = r.groups.reduce((n, g) => n + g.count, 0);
     chk(r.summary === `${all} ${all === 1 ? "result" : "results"} for "frost"`, `${label}: the summary counts every result, as the headings do`, JSON.stringify(r.summary));
     await ctx.close();
@@ -650,13 +665,6 @@ console.log("\nI. the search page");
     }
     await ctx.close();
   }
-  const ctx = await desk();
-  const p = await ctx.newPage(); watch(p, "I empty");
-  await p.goto(B + "/search/?q=zzqxv", { waitUntil: "load" });
-  await p.waitForFunction(() => /Nothing matches/.test(document.getElementById("search-page-results").textContent), null, { timeout: 15000 }).catch(() => {});
-  const none = await p.evaluate(() => document.getElementById("search-page-results").textContent.trim());
-  chk(/^Nothing matches "zzqxv"\. Try another word, or look through the site map\.$/.test(none), "a search with no results says so and what to do next", JSON.stringify(none));
-  await ctx.close();
 }
 
 /* ---------------------------------------------------------------- J */
@@ -1051,6 +1059,161 @@ const nowIso = () => new Date().toISOString();
     chk(gd.value === "zzqxv" && gd.turns === 0 && asked.length === 0, "K. Ask the guide opens the box with the words in its field, not sent", JSON.stringify({ ...gd, asked }));
   }
   await ctx.close();
+}
+
+/* ------------------------------------------------ I, the empty page */
+console.log("\nI. the search page, nothing typed (the owner's decision of December 11, 2026)");
+{
+  /* The page's groups: sections with a heading and a list, links and buttons. */
+  const pageGroups = (p) => p.evaluate(() => [...document.querySelectorAll("#search-page-results .search-panel__group")].map((g) => ({
+    tag: g.tagName, title: g.querySelector("h2") && g.querySelector("h2").textContent, named: g.getAttribute("aria-labelledby") === (g.querySelector("h2") || {}).id,
+    rows: [...g.querySelectorAll("li > .site-search__row")].map((o) => ({ tag: o.tagName, title: o.querySelector(".site-search__title").textContent, sub: o.querySelector(".site-search__sub") ? o.querySelector(".site-search__sub").textContent : null, href: o.getAttribute("href") })),
+  })));
+  const openEmpty = async (p) => {
+    await p.goto(B + "/search/", { waitUntil: "load" });
+    await p.waitForSelector("#search-page-results .search-panel__group", { timeout: 8000 });
+    await p.waitForTimeout(600);
+  };
+  {
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, "I panel new");
+    await openEmpty(p);
+    const g = await pageGroups(p);
+    chk(JSON.stringify(g.map((x) => x.title)) === '["Start","Places"]' && g.every((x) => x.tag === "SECTION" && x.named), "I. a new visitor sees the groups Start and Places, each a section named by its heading", JSON.stringify(g.map((x) => [x.tag, x.title])));
+    chk(JSON.stringify(g[0] && g[0].rows.map((r) => r.title)) === JSON.stringify(["Start typing", "First lesson", "Today's quote"]) && g[0].rows.every((r) => r.tag === "A") && g[0].rows[1].href === `/practice/?lesson=${order[0]}` && g[0].rows[1].sub === lessonName(order[0]), "I. Start: Start typing, First lesson and Today's quote, as links", JSON.stringify(g[0] && g[0].rows));
+    chk(JSON.stringify(g[1] && g[1].rows.map((r) => [r.tag, r.title, r.href])) === JSON.stringify([["A", "Today", "/today/"], ["A", "Stats", "/stats/"], ["A", "Settings", "/settings/"], ["A", "Guide", "/guide/"]]), "I. Places: Today, Stats, Settings, Guide, as links", JSON.stringify(g[1] && g[1].rows));
+    const roles = await p.evaluate(() => ({ list: document.querySelectorAll("#search-page-results [role=listbox], #search-page-results [role=option]").length, quick: !!document.getElementById("search-quick"), quickText: /Quick links/.test(document.body.textContent), summary: document.getElementById("search-page-summary").textContent, results: document.querySelectorAll(".search-result").length }));
+    chk(roles.list === 0 && !roles.quick && !roles.quickText && roles.summary === "" && roles.results === 0, "I. the groups are no listbox, Quick links are gone, and nothing is counted", JSON.stringify(roles));
+    await p.keyboard.press("Tab");
+    const tab = await p.evaluate(() => ({ tag: document.activeElement.tagName, href: document.activeElement.getAttribute("href"), group: !!document.activeElement.closest(".search-panel__group") }));
+    chk(tab.tag === "A" && tab.href === "/" && tab.group, "I. Tab from the field reaches the first row", JSON.stringify(tab));
+    await ctx.close();
+  }
+  {
+    /* A seeded profile: Continue with the real title. */
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, "I panel seeded");
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    await seedProfile(p, { resume: { [`b:${book.slug}:0:p1`]: { at: nowIso(), offset: 120, len: 4000 } }, passed: { [order[0]]: { wpm: 30, acc: 96, at: nowIso() } } });
+    await openEmpty(p);
+    await p.waitForFunction((t) => [...document.querySelectorAll("#search-page-results .site-search__title")].some((e) => e.textContent === t), book.title, { timeout: 8000 }).catch(() => {});
+    const g = await pageGroups(p);
+    const cont = g.find((x) => x.title === "Continue");
+    chk(!!cont && g.map((x) => x.title).join() === "Continue,Start,Places" && cont.rows[0].title === book.title && cont.rows[0].sub === `Continue · ${book.author}` && cont.rows[0].href === `/library/${encodeURIComponent(book.slug)}/` && cont.rows[1].title === "Next lesson" && cont.rows[1].sub === lessonName(order[1]), "I. a seeded profile sees Continue with the book's real title and the next lesson", JSON.stringify(cont));
+    await ctx.close();
+  }
+  {
+    /* Recent: a result opened from the page is recorded; Clear empties it. */
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, "I recent");
+    await p.goto(B + "/search/?q=privacy%20policy", { waitUntil: "load" });
+    await p.waitForSelector('.search-group[data-kind="Page"] a.search-result', { timeout: 15000 });
+    const first = await p.evaluate(() => { const a = document.querySelector('.search-group[data-kind="Page"] a.search-result'); return { title: a.querySelector(".search-result__title").textContent, href: a.getAttribute("href") }; });
+    await Promise.all([p.waitForURL((u) => u.pathname + u.search + u.hash === first.href || u.pathname === first.href.split("?")[0].split("#")[0], { timeout: 8000 }).catch(() => {}), p.click('.search-group[data-kind="Page"] a.search-result')]);
+    await p.waitForLoadState("load");
+    const kept = await p.evaluate(() => JSON.parse(localStorage.getItem("gt:search-recent") || "[]"));
+    chk(kept.length === 1 && kept[0].url === first.href && kept[0].title === first.title, "I. a result opened from the page is recorded in Recent", JSON.stringify({ first, kept }));
+    await openEmpty(p);
+    let g = await pageGroups(p);
+    const rec = g.find((x) => x.title === "Recent");
+    chk(!!rec && rec.rows.length === 2 && rec.rows[0].title === first.title && rec.rows[0].href === first.href && rec.rows[1].tag === "BUTTON" && rec.rows[1].title === "Clear recent searches", "I. Recent lists what was opened from the page, then the button Clear recent searches", JSON.stringify(rec));
+    await p.click("#search-page-results button.site-search__row--cmd");
+    await p.waitForTimeout(300);
+    g = await pageGroups(p);
+    const left = await p.evaluate(() => ({ key: localStorage.getItem("gt:search-recent"), focus: document.activeElement.id }));
+    chk(!g.some((x) => x.title === "Recent") && !left.key && left.focus === "search-page-input", "I. Clear recent searches empties the list and the group, focus in the field", JSON.stringify({ left, groups: g.map((x) => x.title) }));
+    /* With Recent off nothing is recorded. */
+    await p.evaluate(async () => { const m = await import("/assets/js/util/pref-write.js"); await m.writePreference("recentSearches", false); });
+    await p.goto(B + "/search/?q=privacy%20policy", { waitUntil: "load" });
+    await p.waitForSelector('.search-group[data-kind="Page"] a.search-result', { timeout: 15000 });
+    await Promise.all([p.waitForLoadState("load").catch(() => {}), p.click('.search-group[data-kind="Page"] a.search-result')]);
+    await p.waitForTimeout(600);
+    chk(await p.evaluate(() => localStorage.getItem("gt:search-recent")) === null, "I. with Recent searches off a result opened from the page is not recorded");
+    await ctx.close();
+  }
+  {
+    /* No results. */
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, "I none");
+    await p.goto(B + "/search/?q=zzqxv", { waitUntil: "load" });
+    await p.waitForSelector(".search-nothing", { timeout: 15000 }).catch(() => {});
+    const n = await p.evaluate(() => ({ sentence: (document.querySelector(".search-nothing .search-page__empty") || {}).textContent, rows: [...document.querySelectorAll(".search-nothing .site-search__row")].map((o) => ({ tag: o.tagName, title: o.querySelector(".site-search__title").textContent, sub: (o.querySelector(".site-search__sub") || {}).textContent, href: o.getAttribute("href") })), heading: (document.querySelector(".search-nothing h2") || {}).textContent, summary: document.getElementById("search-page-summary").textContent }));
+    chk(n.sentence === "Nothing matches “zzqxv”." && n.heading === "Try", "I. no results: the sentence says Nothing matches with the query in curly quotes, and the group Try follows", JSON.stringify(n));
+    const want = ["Terrain", ...(ACCOUNTS_BUILD ? ["Ask the guide"] : []), "Contact"];
+    chk(JSON.stringify(n.rows.map((r) => r.title)) === JSON.stringify(want) && n.rows[0].tag === "A" && n.rows[0].href === "/sitemap/" && n.rows.at(-1).tag === "A" && n.rows.at(-1).href === "/contact/" && (!ACCOUNTS_BUILD || (n.rows[1].tag === "BUTTON" && n.rows[1].sub === "About “zzqxv”")), `I. Try: ${want.join(", ")} (Ask the guide, a button, only in the build with accounts)`, JSON.stringify(n.rows));
+    if (ACCOUNTS_BUILD) {
+      await p.click(".search-nothing button.site-search__row");
+      await p.waitForFunction(() => !!document.querySelector(".help-panel__input") && document.querySelector(".help-panel__input").value !== "", null, { timeout: 8000 }).catch(() => {});
+      const gd = await p.evaluate(() => ({ value: (document.querySelector(".help-panel__input") || {}).value, turns: document.querySelectorAll(".help-panel__log > *").length }));
+      chk(gd.value === "zzqxv" && gd.turns === 0, "I. Ask the guide opens the box with the words in its field, not sent", JSON.stringify(gd));
+    }
+    await ctx.close();
+  }
+  {
+    /* Show all pressed before the texts arrive stays open when they do. */
+    const ctx = await desk();
+    const p = await ctx.newPage(); watch(p, "I show all");
+    await p.goto(B + "/search/", { waitUntil: "load" });
+    await p.waitForSelector("#search-page-results .search-panel__group", { timeout: 8000 });
+    await p.evaluate(() => {
+      window.__pressed = null;
+      const out = document.getElementById("search-page-results");
+      new MutationObserver((_, o) => {
+        const b = out.querySelector('.search-group[data-kind="Page"] .search-group__more');
+        if (!b) return;
+        o.disconnect();
+        const g = b.closest(".search-group");
+        b.click();
+        window.__pressed = { count: Number(g.querySelector(".search-group__count").textContent), n: g.querySelectorAll(".search-result").length, texts: !!out.querySelector('.search-group[data-kind="Quote"]') };
+      }).observe(out, { childList: true, subtree: true });
+    });
+    await p.fill("#search-page-input", "key");
+    await p.waitForSelector('.search-group[data-kind="Quote"], .search-group[data-kind="Book"], .search-group[data-kind="Poem"]', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(800);
+    const r = await p.evaluate(() => { const g = document.querySelector('.search-group[data-kind="Page"]'); return { pressed: window.__pressed, n: g ? g.querySelectorAll(".search-result").length : -1, more: g ? !!g.querySelector(".search-group__more") : null, texts: document.querySelectorAll(".search-group").length }; });
+    chk(!!r.pressed && !r.pressed.texts && r.pressed.count > 50 && r.n === r.pressed.count && !r.more && r.texts >= 2, "I. Show all pressed at once after typing three letters is still open after the texts arrive", JSON.stringify(r));
+    await ctx.close();
+  }
+  {
+    /* One line, nothing cut, 44 px, no sideways scroll, in both widths. */
+    const measure = (p) => p.evaluate(() => {
+      const out = document.getElementById("search-page-results");
+      const vis = (e) => e.getClientRects().length > 0;
+      const lines = (e) => { const r = document.createRange(); r.selectNodeContents(e); return new Set([...r.getClientRects()].map((x) => Math.round(x.top / 6))).size; };
+      const wrapped = [];
+      for (const e of out.querySelectorAll(".search-panel__title")) if (vis(e) && lines(e) > 1) wrapped.push(e.textContent);
+      for (const g of out.querySelectorAll(".search-panel__group")) {
+        const name = g.querySelector("h2").textContent;
+        g.querySelectorAll(".site-search__row").forEach((o) => {
+          const t = o.querySelector(".site-search__title");
+          const own = name === "Recent" || (name === "Continue" && /^\/(library|poetry|parables)\//.test(o.getAttribute("href") || ""));
+          if (!own && lines(t) > 1) wrapped.push(t.textContent);
+        });
+      }
+      const cut = [];
+      for (const e of out.querySelectorAll("*")) {
+        const s = getComputedStyle(e);
+        if (s.textOverflow === "ellipsis") cut.push("ellipsis " + e.className);
+        if (e.matches(".site-search__row, .site-search__text, .site-search__title, .site-search__sub, .search-panel__title") && vis(e) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && s.overflow !== "visible") cut.push("clip " + e.className);
+      }
+      const small = [...out.querySelectorAll(".search-panel a, .search-panel button, .search-nothing a, .search-nothing button")].filter((e) => { const r = e.getBoundingClientRect(); return r.width < 44 || r.height < 44; }).map((e) => e.className + " " + Math.round(e.getBoundingClientRect().width) + "x" + Math.round(e.getBoundingClientRect().height));
+      const panel = out.querySelector(".search-panel");
+      return { wrapped, cut, small, side: document.documentElement.scrollWidth - document.documentElement.clientWidth, cols: panel ? getComputedStyle(panel).gridTemplateColumns.split(" ").length : 0, rows: out.querySelectorAll(".site-search__row").length };
+    });
+    for (const [label, mk, cols] of [["1440", () => desk(), 2], ["390", () => phone(), 1]]) {
+      for (const seeded of [false, true]) {
+        const ctx = await mk();
+        const p = await ctx.newPage(); watch(p, `I one line ${label}`);
+        await p.goto(B + "/privacy/", { waitUntil: "load" });
+        if (seeded) await seedProfile(p, { resume: { [`b:${book.slug}:0:p1`]: { at: nowIso(), offset: 120, len: 4000 } }, passed: { [order[0]]: { wpm: 30, acc: 96, at: nowIso() } } });
+        await openEmpty(p);
+        await p.waitForFunction(() => !document.querySelector("#search-page-results .site-search__sub:empty"), null, { timeout: 8000 }).catch(() => {});
+        const m = await measure(p);
+        chk(m.rows > 0 && m.wrapped.length === 0 && m.cut.length === 0 && m.small.length === 0 && m.side <= 0 && m.cols === cols, `I. ${label}, the empty page (${seeded ? "seeded" : "new visitor"}): one line each, nothing cut, every link and button 44 px, no sideways scroll, ${cols} column${cols > 1 ? "s" : ""}`, JSON.stringify(m));
+        await ctx.close();
+      }
+    }
+  }
 }
 
 /* ---------------------------------------------------------------- L */

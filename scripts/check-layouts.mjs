@@ -523,18 +523,21 @@ try {
   await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
   const foundList = await page.evaluate(() => /Ukrainian 5k word list/.test(document.body.innerText));
   chk(found && foundList, "the search page finds a layout and a language list by name", `Gallium ${found}, Ukrainian 5k ${foundList}`);
-  /* /search/ with nothing typed lists nothing (the owner's answer of
-     14 November 2026, plans/quiet.md section 7, stream G), so the
-     per-layout aliases cannot be counted there any more; a query for a
-     layout still finds it by name, above. */
+  /* /search/ with nothing typed shows the panel's groups, no results and
+     no count (the owner's decision of December 11, 2026, plans/search.md,
+     section 8, item 11, replacing the answer of 14 November 2026), so the
+     per-layout aliases cannot be counted there; a query for a layout
+     still finds it by name, above. */
   await page.goto(`${BASE}/search/`);
+  await page.waitForSelector("#search-page-results .search-panel__group", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1500);
   const browse = await page.evaluate(() => ({
     said: document.getElementById("search-page-summary").textContent.trim(),
     cards: document.querySelectorAll(".search-result").length,
+    groups: document.querySelectorAll("#search-page-results .search-panel__group").length,
   }));
-  chk(browse.said === "" && browse.cards === 0,
-    "/search/ with nothing typed lists nothing and counts nothing", JSON.stringify(browse));
+  chk(browse.said === "" && browse.cards === 0 && browse.groups >= 2,
+    "/search/ with nothing typed shows the panel's groups, lists no results and counts nothing", JSON.stringify(browse));
   /* A same-page result from the palette (any layout, while on
      /settings/) closes the palette, lands the picker below the sticky
      header and puts focus on it. It used to leave the dialog open with
@@ -568,21 +571,35 @@ try {
     const r = await fromPalette(how);
     chk(!r.open && r.focused === "set-layout" && r.below, `a layout result picked by ${how} on /settings/ closes the palette and lands on the picker, clear of the header`, JSON.stringify(r));
   }
-  /* "code" still opens with the hand-written code lists and Code mode;
-     the generated ones follow instead of displacing them. */
+  /* "code" still finds the hand-written code lists and Code mode ahead
+     of the generated ones. Since release 413 the palette shows three
+     rows a group (plans/search.md, S2), so it cannot hold all four: no
+     generated list ("Code: Go word list") may stand in it before a
+     hand-written one, and the search page, which lists every page, must
+     show all four before the first generated list. The Morse code
+     modifier (release 16) and Morse code's own row (release 185) also
+     answer "code". */
   await page.evaluate(() => window.openSearch());
   await page.fill(".site-search__input", "code");
   await page.waitForTimeout(800);
   await page.fill(".site-search__input", "cod");
   await page.fill(".site-search__input", "code");
   const codeRows = await page.$$eval(".site-search__row .site-search__title", (els) => els.map((e) => e.textContent));
-  /* The Morse code modifier (release 16) and Morse code's own row
-     (release 185) also answer "code", above them; what matters is that
-     every generated list ("Code: Go word list") comes after. */
+  const HAND = ["Code: JavaScript", "Code: Python", "Code: HTML", "Code mode"];
   const firstMade = codeRows.findIndex((t) => / word list$/.test(t));
-  chk(["Code: JavaScript", "Code: Python", "Code: HTML", "Code mode"].every((t) => codeRows.indexOf(t) !== -1 && (firstMade === -1 || codeRows.indexOf(t) < firstMade)),
-    "\"code\" in the palette still shows JavaScript, Python, HTML and Code mode before the generated lists", JSON.stringify(codeRows.slice(0, 12)));
+  chk(HAND.some((t) => codeRows.includes(t)) && (firstMade === -1 || HAND.every((t) => codeRows.indexOf(t) !== -1 && codeRows.indexOf(t) < firstMade)),
+    "\"code\" in the palette shows hand-written code lists, and no generated list before them", JSON.stringify(codeRows.slice(0, 12)));
   await page.keyboard.press("Escape");
+  {
+    const sp = await page.context().newPage();
+    await sp.goto(BASE + "/search/?q=code", { waitUntil: "load" });
+    await sp.waitForSelector('.search-group[data-kind="Page"] .search-result__title', { timeout: 8000 }).catch(() => {});
+    const rows = await sp.$$eval('.search-group[data-kind="Page"] .search-result__title', (els) => els.map((e) => e.textContent));
+    const made = rows.findIndex((t) => / word list$/.test(t));
+    chk(HAND.every((t) => rows.indexOf(t) !== -1 && (made === -1 || rows.indexOf(t) < made)),
+      "\"code\" on the search page lists JavaScript, Python, HTML and Code mode before the generated lists", JSON.stringify(rows.slice(0, 12)));
+    await sp.close();
+  }
   await page.goto(`${BASE}/sitemap/`);
   /* Read only the layouts item, and compare names exactly. The whole
      page's text already contains "Italian", "Danish", "Ukrainian" and

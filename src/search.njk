@@ -1,15 +1,17 @@
 ---
 layout: layouts/base.njk
 title: "Search"
-description: "Search every page, quote, book, idiom, fable, and poem on GuerillaType."
+description: "Search every page, setting, lesson, book, quote, poem, idiom, fable, and dictionary word on GuerillaType."
 ---
 <header class="page-title ap-title">
   <h1 class="page-title__heading">Search</h1>
 </header>
 
-{#- One field and the results under it, grouped by kind
-    (assets/js/search.js; plans/navigation.md, section 12). The field
-    keeps to the top of the window while the results scroll. -#}
+{#- One field and, under it, the panel's own groups while the field is
+    empty (Continue, Start, Recent, Places) and the results grouped by
+    kind once something is typed (assets/js/search.js; plans/search.md;
+    the owner's decision of December 11, 2026 replaces the Quick links).
+    The field keeps to the top of the window while the results scroll. -#}
 <section class="search-page">
   <div class="search-page__bar">
     <label class="search-page__field">
@@ -27,21 +29,6 @@ description: "Search every page, quote, book, idiom, fable, and poem on Guerilla
       >
     </label>
   </div>
-
-  {#- Quick links (the Apple way, family G, 23 November 2026;
-      plans/guerrilla-theme.md, item 17, and the board's artboard G3):
-      while the field is empty, the places people search for most, as
-      plain rows. search.js hides them once something is typed. -#}
-  <nav class="search-quick" id="search-quick" aria-labelledby="search-quick-title">
-    <h2 class="search-quick__title" id="search-quick-title">Quick links</h2>
-    <ul class="search-quick__list">
-      {%- for l in [["Start typing", "/practice/"], ["Today", "/today/"], ["Lessons", "/lessons/"], ["The Library", "/library/"], ["Your stats", "/stats/"], ["Settings", "/settings/"]] %}
-      <li><a class="search-quick__link" href="{{ l[1] }}">{{ l[0] }}</a></li>
-      {%- endfor %}
-    </ul>
-    <p class="search-quick__note">Search finds every page, author, book, story, poem, quote, idiom and fable. <a href="/sitemap/">Terrain</a> lists every page.</p>
-  </nav>
-  <script>try{if(/[?&]q=[^&]/.test(location.search))document.getElementById("search-quick").hidden=true}catch(e){}</script>
 
   <p id="search-page-summary" class="search-page__summary" role="status"></p>
 
