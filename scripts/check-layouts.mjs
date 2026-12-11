@@ -523,18 +523,21 @@ try {
   await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
   const foundList = await page.evaluate(() => /Ukrainian 5k word list/.test(document.body.innerText));
   chk(found && foundList, "the search page finds a layout and a language list by name", `Gallium ${found}, Ukrainian 5k ${foundList}`);
-  /* /search/ with nothing typed lists nothing (the owner's answer of
-     14 November 2026, plans/quiet.md section 7, stream G), so the
-     per-layout aliases cannot be counted there any more; a query for a
-     layout still finds it by name, above. */
+  /* /search/ with nothing typed shows the panel's groups, no results and
+     no count (the owner's decision of December 11, 2026, plans/search.md,
+     section 8, item 11, replacing the answer of 14 November 2026), so the
+     per-layout aliases cannot be counted there; a query for a layout
+     still finds it by name, above. */
   await page.goto(`${BASE}/search/`);
+  await page.waitForSelector("#search-page-results .search-panel__group", { timeout: 8000 }).catch(() => {});
   await page.waitForTimeout(1500);
   const browse = await page.evaluate(() => ({
     said: document.getElementById("search-page-summary").textContent.trim(),
     cards: document.querySelectorAll(".search-result").length,
+    groups: document.querySelectorAll("#search-page-results .search-panel__group").length,
   }));
-  chk(browse.said === "" && browse.cards === 0,
-    "/search/ with nothing typed lists nothing and counts nothing", JSON.stringify(browse));
+  chk(browse.said === "" && browse.cards === 0 && browse.groups >= 2,
+    "/search/ with nothing typed shows the panel's groups, lists no results and counts nothing", JSON.stringify(browse));
   /* A same-page result from the palette (any layout, while on
      /settings/) closes the palette, lands the picker below the sticky
      header and puts focus on it. It used to leave the dialog open with

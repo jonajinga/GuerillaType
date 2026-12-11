@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 414: Search, the search page (2026-12-11)
+
+The third search release (plans/search.md, S3; the owner's answer of December 11, 2026, section 8, item 11, which replaces the Quick links of November 23).
+
+- With nothing typed, `/search/` shows the panel's groups, made by the functions the dialog uses, as links and buttons in sections with headings; two columns from 768 px. Quick links, their note and their inline script are gone.
+- While typing, the page keeps its groups by kind with counts, excerpts and Show all, and gains the command line's Actions and Settings groups (five rows each at most; a setting's choices list whole), an icon on each result and the matched words set heavier. A result opened from the page is recorded in Recent.
+- Nothing found: the sentence and the Try rows of the dialog.
+- A group opened with Show all stays open across a redraw for the same query (it closed when the texts arrived).
+- The page's description names settings, lessons and dictionary words (`search.njk`, `pageMeta.json`).
+- `check-search`, I, is restated for the groups; `check-layouts` checks "code" in the palette's three rows and, for all four hand-written entries, on the search page.
+
 ## Release 413: Search, the panel (2026-12-11)
 
 The second search release (plans/search.md, S2), after the owner's approval of the board on December 11, 2026 and the answers in the plan's section 8. It overturns "search lists nothing until something is typed" (November 14) for the dialog; `check-search`, C, is restated.
