@@ -153,6 +153,17 @@ The owner approved the board on December 11, 2026 and chose two answers; the coo
 7. **The command line's "menus" choice stays,** as a fifth group, Settings, after Places.
 8. **Challenges are found by ladder,** not by rung.
 
+The owner's further answers, the same day ("Go with all your recommendations"):
+
+9. **The switch** is **Recent searches**, in Settings beside Command line list. Turning it off clears the list.
+10. **The privacy page** gains: "Search keeps the last three results you opened, in this browser only. Clear them from the search panel, or turn Recent searches off in Settings."
+11. **The search page loses its Quick links** in S3 and opens on the panel's own groups. This replaces the Quick links of November 23, 2026 (plans/guerrilla-theme.md, item 17).
+12. **Today's mission opens where its first unfinished task is done,** not the Missions page.
+13. **In the Library a word does not match inside another word:** "lucid" does not find *Pellucidar*. Pages and settings keep the match ("lead" finds Leaderboards).
+14. **The 52 other words ship as they are,** and the list grows as misses are reported.
+15. **Ask the guide stays** as an offer when nothing matches, in the build with accounts; the words are sent only on the press.
+16. **Each release goes to main separately, on the owner's word,** after its gates pass in both builds. The calm numbers are given before S2 is asked for.
+
 **What this overturns.** "Search lists nothing until something is typed" (the owner's answer of November 14, 2026; plans/quiet.md, section 8, Other decisions) no longer holds for the search dialog or, from S3, the search page: by the owner's approval of December 11, 2026 the panel opens on Continue, Start, Recent and Places. `check-search`, C, which held the old rule, is restated in the commit that builds the panel (S2).
 
 ## 9. Not in this plan
