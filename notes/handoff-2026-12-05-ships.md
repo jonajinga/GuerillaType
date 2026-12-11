@@ -289,3 +289,9 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Migrations 0086 and 0087 applied; Worker deployed (version 5c71f507) before the push.
 - Gates: 28 runs passed; five flaky and passed alone (public-profile, open-duels in both builds after the renumber fix, push@accounts, combinations). The combinations 360px corner case passed three of three alone: load noise.
 - Next: 407 menus' contents (menu session), 408 old You pages to the town (Quarters), 409 house on the green. Duels session starts D5 after this lands.
+
+## December 11, 04:00 UTC
+
+- 401 to 406 live (184debe12). 407 menus' contents pushed (0ad8e37b7), deploying; calm F now counts menu links at two presses and the rest at three, under Everything.
+- 408 (old You pages to the town) waits for 407 live; 409 house on the green ready (task/world-lot de88680f), rerun quarters-perf alone at merge.
+- Duels: D5 shelved (browser-chosen word numbers let free text travel; seeded plain tests are the way back, after D10). D6 Duels page takes 410, order 438, migration 0088.
