@@ -417,7 +417,11 @@ The owner approved the board as drawn on December 11, 2026, and chose an answer 
 | 11. Short articles | Decided by the questions file |
 | 12. Giving | Free says only what is true today |
 | 13. W0 first | Yes: W0 is release 418 |
-| 14. A group for the guide in search | Open: the search plan's to decide |
+| 14. A group for the guide in search | A group of its own, Guide, after Pages (the coordinating session and the search session, December 11) |
+
+W2 ships on today's search and takes the search plan's index when its release S1 lands, so neither waits on the other.
+
+**The entry the search plan settled (its release S1, on `task/search`).** The file kept its name, `/data/search-pages.json`, written by `src/search-pages.njk`, of the shape `{ pages, synonyms }`, and is held under 40 KB compressed (20.8 KB at S1). An article is one more entry in that template's loop: `title`, `url`, `section` (the topic), `sub: "Guide"` (the panel groups by it), and `keywords` (the asked words, joined by spaces). The guide's headings, shaped the same way, go through `pageEntry()` and `makeIndex(entries, synonyms)` of `search-core.js` for the guide's own field; `index.query(q, top)` answers, and `index.fix(q)` sets a mistyped query right. This replaces the names section 2.7 guessed at.
 
 Each release is built from origin/main on its own branch, `task/guide-w<N>`, and numbered 418 onward until the coordinating session renumbers at ship.
 
