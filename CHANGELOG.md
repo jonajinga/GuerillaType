@@ -29,6 +29,9 @@ The third release of the owner's menu decisions of December 10, 2026 (plans/menu
 - `?custom=duration` and `?custom=words` on the typing page focus that length's field (`practice-boot.js`, `readyCustomField`).
 - Every panel is one height, 355 px from 900 px, the tallest's (the owner's rule of November 28, 2026).
 - New item fields in `navigation.js`: `panelOnly` (a row of the menu alone, out of the search and the page's list) and `panelLabel` (the menu's words for it).
+- On a wide screen a section's page is the full list alone (`data-everything-alone`, set by the page's inline script): the menu is the header's panel there, and calm caught the first draft drawing both, every link twice.
+- Gates rewritten to pin the new menus, none loosened: menu-coverage (105 checks in each build), menu-subtext, header-panels, keyboard-paths, signin-button (with a new section for a ranked choice signed out and signed in), missions, bottom-bar. calm's section F now states the press rule as built: a menu's link is two presses from the bar, every other link of a section three, under Everything; with accounts 81 of 115 links are two presses and 34 three.
+- Calm: fourteen ceilings raised at 390 px by what was measured, approved by the coordinating session, and 702 lowered; the list is in plans/quiet.md. Without accounts, You's Your progress holds seven links with Missions in it, allowed until Missions moves again.
 
 ## Release 406: Visit someone's quarters (2026-12-10)
 

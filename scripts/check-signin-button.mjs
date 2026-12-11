@@ -257,12 +257,15 @@ if (!ON) {
       const p = await ctx.newPage();
       if (signedIn) await p.addInitScript(() => localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u", handle: "Brave-otter-42" }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })));
       const who = signedIn ? "signed in" : "signed out";
-      /* The page. */
+      /* The page, at a phone's width: from 768 px a section's page is the
+         full list alone and the menu is the header's panel, read next. */
+      await p.setViewportSize({ width: 390, height: 844 });
       await p.goto(B + "/menu/compete/", { waitUntil: "load" });
       await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector(".mc--page a[data-unranked-href]") && (si || document.querySelector(".mc--page a[data-unranked-href]").getAttribute("href") === document.querySelector(".mc--page a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
       const onPage = await p.evaluate(read, ".mc--page");
-      chk(verdict(onPage, signedIn) === "", `${who}, /menu/compete/: ${signedIn ? "the nine keep their /practice/?ranked= addresses, the weekly challenge is shown and the join link is not" : "each of the nine ranked choices that have an unranked address (the weekly challenge has none) has its data-unranked-href (an ordinary /practice/?mode= address, no ranked) as its href, Sign in to get ranked is shown and goes to /you/account/, and the weekly challenge is not shown"}`, verdict(onPage, signedIn));
-      /* The panel, opened. */
+      chk(verdict(onPage, signedIn) === "", `${who}, /menu/compete/ at 390 px: ${signedIn ? "the nine keep their /practice/?ranked= addresses, the weekly challenge is shown and the join link is not" : "each of the nine ranked choices that have an unranked address (the weekly challenge has none) has its data-unranked-href (an ordinary /practice/?mode= address, no ranked) as its href, Sign in to get ranked is shown and goes to /you/account/, and the weekly challenge is not shown"}`, verdict(onPage, signedIn));
+      /* The panel, opened, on a wide screen. */
+      await p.setViewportSize({ width: 1280, height: 800 });
       await p.goto(B + "/", { waitUntil: "load" });
       await p.waitForFunction((si) => document.documentElement.hasAttribute("data-signed-in") === si && !!document.querySelector("#section-panel-compete a[data-unranked-href]") && (si || document.querySelector("#section-panel-compete a[data-unranked-href]").getAttribute("href") === document.querySelector("#section-panel-compete a[data-unranked-href]").dataset.unrankedHref), signedIn, { timeout: 10000 }).catch(() => {});
       await p.click('[data-section="compete"] [data-section-button]');

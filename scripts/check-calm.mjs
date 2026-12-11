@@ -70,13 +70,17 @@
            (the owner, 22 November 2026: full-width rows, "Library and
            Play may scroll a little on a phone"), so its height is held
            by its ceiling like any page's and every menu page is
-           measured at 390. From src/_data/navigation.js, nothing in the
-           navigation is more than two presses from the bar: a tab opens
-           its section's page, which lists every link of the section,
-           the filled button and the rows under the groups' titles (but,
-           with accounts, the six games Compete leaves to All games,
-           three presses: release 385). No group page is built or
-           measured any more.
+           measured at 390. From src/_data/navigation.js, since release
+           407 (the menus' contents; the owner, December 10, 2026: "Too
+           many links", a few in the menu and the rest one step away): a
+           tab opens its section's page, whose menu is the second press
+           (the first step, the quick choices, the rows of its three
+           groups and its last row); every other link of the section is
+           the third, under Everything in <section>, as are, with
+           accounts, the six games Compete leaves to All games (release
+           385). You's page lists every link of You's, two presses.
+           Nothing is more than three presses from the bar. No group
+           page is built or measured any more.
            The list of Settings' groups, /settings/ (release 128), fits
            one phone screen, 390 by 844, without scrolling.
 
@@ -606,14 +610,34 @@ console.log("\nF. the menus");
   /* The list of Settings' groups fits one phone screen (release 128). */
   const one = tasks.filter((t) => t.m && !t.state && t.size === "390" && ONE_SCREEN_PAGE.test(t.url));
   if (!ONLY || one.length) chk(one.length > 0 && one.every((t) => t.m.screens <= MAX_MENU_SCREENS), `the list of Settings' groups fits one phone screen (${one.map((t) => `${t.url} ${t.m.screens}`).join(", ")})`);
-  /* Two presses at most, from the data, as the build has it: the tab
-     (1), then the link on the section's page (2), the filled button or
-     a row under its group's title. */
+  /* From the data, as the build has it: the tab (1), then a link of the
+     section's menu (2), or Everything in <section> and then any other
+     link of the section (3). You's page lists every link of You's (2),
+     and Play's page, where there is one, is its menu and nothing more. */
   const nav = (await import(pathToFileURL(join(ROOT, "src", "_data", "navigation.js")).href)).default;
+  const MAX_REST_PRESSES = MAX_PRESSES + 1;
+  const menuOf = (sec) => {
+    const pn = sec.page.panel || {};
+    return [
+      ...(pn.first ? [pn.first.href] : []),
+      ...(pn.quick ? [...(pn.quick.href ? [pn.quick.href] : []), ...pn.quick.rows.flatMap((r) => r.chips.map((c) => c[1]))] : []),
+      ...(pn.blocks || []).flatMap((blk) => blk.items.map((i) => i.href)),
+      ...(pn.last && pn.last.href !== sec.page.href ? [pn.last.href] : []),
+    ];
+  };
   const presses = new Map();
-  for (const s of nav.sectionPages) {
-    for (const i of s.page.links) presses.set(i.href, 2);
+  const sectionMenus = [];
+  for (const sec of nav.sectionPages) {
+    /* The page a tab opens is itself one press (Games, without accounts). */
+    presses.set(sec.page.href, 1);
+    if (sec.id === "you") { for (const i of sec.page.links) presses.set(i.href, MAX_PRESSES); continue; }
+    if (sec.everything) for (const i of sec.page.links) if (!presses.has(i.href)) presses.set(i.href, MAX_REST_PRESSES);
+    const menu = menuOf(sec);
+    sectionMenus.push([sec.id, menu.length]);
+    for (const href of menu) presses.set(href, MAX_PRESSES);
   }
+  chk(sectionMenus.length > 0 && sectionMenus.every(([, n]) => n >= 3 && n <= 28),
+    `every section's page but You's opens with a menu, whose links are ${MAX_PRESSES} presses from the bar (${sectionMenus.map(([id, n]) => `${id} ${n}`).join(", ")})`);
   const all = nav.sections.flatMap((s) => s.groups.flatMap((g) => g.items));
   /* One named exception (release 385; the owner's approval of the
      medium menu, December 10, 2026): with accounts the games are
@@ -629,10 +653,11 @@ console.log("\nF. the menus");
   const sixGames = BUILD === "on" ? games.slice(2).map((g) => g.url) : [];
   const gamesHeld = !viaGames.length || presses.get("/games/") === 2;
   chk(JSON.stringify(viaGames.map((i) => i.href)) === JSON.stringify(sixGames) && gamesHeld,
-    `the only links three presses from the bar are ${sixGames.length ? "the six games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
+    `the links search alone names in a menu are ${sixGames.length ? "the six games Compete leaves to All games, which is two presses away" : "none"} (release 385)`, viaGames.map((i) => i.href).join(" "));
   for (const i of viaGames) presses.set(i.href, 3);
-  const far = all.filter((i) => !i.searchOnly && !(presses.get(i.href) <= MAX_PRESSES));
-  chk(far.length === 0 && all.length > 30, `nothing else in the navigation is more than ${MAX_PRESSES} presses from the bar (${all.length} links, the farthest ${Math.max(...presses.values())})`, far.map((i) => i.href).join(" "));
+  const far = all.filter((i) => !(presses.get(i.href) <= MAX_REST_PRESSES));
+  const at = (n) => all.filter((i) => presses.get(i.href) === n).length;
+  chk(far.length === 0 && all.length > 30, `nothing in the navigation is more than ${MAX_REST_PRESSES} presses from the bar: of ${all.length} links, ${at(MAX_PRESSES)} are ${MAX_PRESSES} presses away and ${at(MAX_REST_PRESSES)} are ${MAX_REST_PRESSES}, under Everything or All games`, far.map((i) => i.href).join(" "));
   /* A seeded page is a second look at a page with something in it
      (menu-you-ribbons), not another menu page. */
   const measured = PAGES.filter((p) => p.builds.includes(BUILD) && !p.seed).map((p) => p.url).filter((u) => MENU_PAGE.test(u));
