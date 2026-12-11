@@ -1,6 +1,6 @@
 # Languages: the site in other languages, and typing in them
 
-Written December 11, 2026, from the code on main at `0ad8e37b` (release 407). The owner asked, on December 11: "write a world class/best in class plan to get this project into multiple languages so I can serve a broader audience." Nothing in `src/` was changed. Every count below was made from the repository or from a build of it that day; where a figure comes from outside, its source is named in section 12.
+Written December 11, 2026, from the code on main at `0ad8e37b` (release 407). The owner asked, on December 11: "write a world class/best in class plan to get this project into multiple languages so I can serve a broader audience." The plan itself changed nothing in `src/`. On the same day the owner asked whether a browser's own translator would not do, then said: "ship item 1 but hold back on executing everything else." Item 1 is release 408 (section 6.0), and the interface track is recast in stages (section 10). Everything else in this plan waits for the owner's word. Every count below was made from the repository or from a build of it that day; where a figure comes from outside, its source is named in section 12.
 
 Other plans still hold where this one is silent: words belong to the [copy plan](copy.md), the standard of every page to [the quiet redesign](quiet.md), the course to the [lessons plan](lessons.md) and [adaptive training](adaptive-training.md), the boards to the [leaderboards plan](leaderboards.md).
 
@@ -14,7 +14,7 @@ There are two separate jobs, and the site has done most of one of them already.
 **What comes first.** The two jobs run side by side from the first week, because they share no files, but they reach visitors in this order:
 
 - **Typing content first, for the first four languages.** It is the cheaper job, the engine needs no change for it, and every piece is a release a visitor can use the day it ships: Spanish quotes, a French course, German books.
-- **The interface second**, one language at a time, starting with one pilot language. It needs foundations that a visitor never sees (section 6), and those take longer than any translation.
+- **The interface second, and in stages** (the owner, December 11, 2026). A browser's own translator already lets a visitor read most of the site, so the whole interface is not translated on trust. First the site is made safe for that translator (release 408, done). Then a handful of landing pages are translated for one language, to learn whether pages in a language bring visitors. Only then does the owner decide on the whole interface, which needs foundations that a visitor never sees (section 6) and upkeep that never ends.
 - **A language's interface never opens before its typing kit is ready** (section 5, "The kit"). A translated front door that leads to an English library would be a broken promise, and the site's rule is that every sentence must be true.
 
 **The first languages** (section 9): Spanish, Portuguese as written in Brazil, French and German. Then Italian, Polish, Dutch, Turkish, Russian and Indonesian. Then Arabic, Hebrew and Persian, once the layout can run right to left. Then the languages that need new engine work: Hindi, Korean, Japanese and Chinese, in that order.
@@ -255,6 +255,28 @@ The course for a language is built from parts the site already has:
 Lesson ids are permanent (they key saved bests, achievements and share links), so a language's lessons get ids in their own range, and the course's achievements count stages, which exist in every language. Until a language's scripted course is ready, letter training already gives it an adaptive course from the first key, and the kit can open with that if the owner chooses (question 6).
 
 ## 6. The interface
+
+### 6.0 A browser's translator, and what it cannot do
+
+Most browsers offer to translate a page. That is a fair way to read the site in another language, it costs the project nothing, and it covers every language at once. The owner asked on December 11, 2026 what a translation of the site's own would add. Three things, and the rest is polish:
+
+1. **It brings people to the site.** A search engine shows a Spanish speaker Spanish pages. With no Spanish page the site does not appear for a search made in Spanish, and the visitor never arrives to press Translate. This is the main gain, and it needs only the pages a search lands on, not the whole interface.
+2. **It knows what must not be translated.** A browser cannot tell the text to type from the text around it. Until release 408 only two places on the site were marked `translate="no"` (the key lists on lesson and drill rows), so a translator was free to change the words of a test while the engine still expected the English letters.
+3. **It supplies what translation cannot:** books, quotes and a course in the language. That is track T, and it does not depend on the interface at all.
+
+The polish: one word for one thing, the site's voice, messages drawn after the page loads (which browsers translate unevenly), the sign-in email, notifications and link previews (which a browser never sees), and a right-to-left layout.
+
+**Release 408: safe for a browser's translator (shipped December 11, 2026).**
+
+- The text to type says `translate="no"`: the typing page's text box from its first paint, and every box `engine/renderer.js` draws in (a replay and a share card too); the lines of an endless run, a puzzle's prompt, a quiz's answer.
+- So do the keyboard under the text, the hand guide, the typing keyboard on a touch screen, every drawn keyboard, a game's field and what is typed in it, a word list's words, and a codename.
+- The build marks every `<kbd>`, `<code>`, `<pre>` and `<samp>` on every page (the "no-translate" transform in `eleventy.config.js`).
+- The typing text already carries its language (`lang` on the text box, set by `practice-boot.js`), so a translator knows a Spanish test is Spanish.
+- The library's pages are left open to translation on purpose: a reader may want a book's page translated. The text is protected where it is typed.
+- Left for later: a `<kbd>` written by a script after the page loads (13 scripts), and a check in a real browser with its translator on, which no gate here can run.
+- Gate: `npm run translate-safe`.
+
+With this done, a browser's translator is the site's interface in every language until the owner chooses otherwise, and the stages of section 10 decide how far past it to go.
 
 ### 6.1 The shape
 
@@ -558,30 +580,47 @@ Two tracks run side by side. Track T (typing) ships visible releases from the st
 | T11 | Korean composition and its kit | Korean |
 | T12 | The input path; Japanese kana by romaji first, then Japanese and Chinese through an input method | Japanese, Chinese |
 
-### Track I: the interface
+### Track I: the interface, in stages
+
+The owner's choice of December 11, 2026: go one stage at a time, and execute nothing past stage 1 without a new word.
+
+| Stage | What ships | What a visitor gets | State |
+|---|---|---|---|
+| 1 | The site made safe for a browser's translator (6.0) | Their browser's translation no longer changes what they type | **Shipped, release 408** |
+| 2 | Track T for the first four languages (above) | Books, quotes and a course in their language | Held |
+| 3 | Landing pages for one language, Spanish: the home page, the lessons page, the Spanish word list and library pages, each written and reviewed by hand, at `/es/`, with `hreflang` and a sitemap. About ten pages and a few thousand words; no catalog, no extraction. The rest of the site is read through the browser's translator, and the pages say so in one line. | A Spanish speaker can find the site by searching in Spanish | Held |
+| 4 | A pause to measure, from the owner's own numbers: did the Spanish pages bring visitors, and did they stay? | A note for the owner | Held |
+| 5 | The same landing pages for Portuguese, French and German, if stage 4 says so | Three more ways in | Held |
+| 6 | The owner decides on the whole interface. If yes, the phases below. | | Held |
+
+Stage 3 is small on purpose. It tests the one gain a browser's translator cannot give, at a hundredth of the cost of the whole interface, and it commits the site to nothing: ten pages can be kept current by hand, or taken down.
+
+**The whole interface, if stage 6 says yes:**
 
 | Phase | What ships | What a visitor gets |
 |---|---|---|
-| I0 | The owner's answers to section 11; the owner's own numbers read (9.1); the English glossary frozen as the source column | Nothing |
+| I0 | The owner's answers to section 11; the English glossary frozen as the source column | Nothing |
 | I1 | `util/fmt.js`: numbers, dates, lists and plurals through `Intl`, English output proved identical | Nothing |
 | I2 | Written heading ids; logical sides in every stylesheet, proved by pictures; the gate that refuses a physical side | Nothing |
 | I3 | The catalog, `t()`, the formatter, the `i18n` and `i18n-identity` gates, the pseudo languages; then extraction, one area a commit, about 60 commits | Nothing |
 | I4 | The account service: a catalog message for every code, the language on sign-in mail and push records, shared-link previews | Nothing in English |
-| I5 | The language tree in the build (prefixes, `hreflang`, sitemaps, the service worker), the language control, the quiet offer, per-language calm and `i18n-pages` | Nothing until a language is switched on |
-| I6 | **Spanish opens**: tier A and C reviewed, the guide's first sections, What's new from that day, Ask the guide in Spanish | The site in Spanish |
+| I5 | The language tree in the build (prefixes, sitemaps, the service worker), the language control, the quiet offer, per-language calm and `i18n-pages` | Nothing until a language is switched on |
+| I6 | **Spanish opens in full**: tier A and C reviewed, the guide's first sections, What's new from that day, Ask the guide in Spanish | The site in Spanish |
 | I7 | Portuguese (Brazil), French and German open, one a release, each when its kit and review are done | Three more languages |
 | I8 | A pause to measure: upkeep per release, calm in four languages, what readers reported | A note for the owner, and the decision on wave 2 |
 | I9 | Wave 2, one language a release | Six more |
 | I10 | The page's direction for right-to-left languages, the Arabic and Hebrew fonts; Arabic, Hebrew and Persian open | Three more |
 | I11 | Hindi, Korean, Japanese and Chinese interfaces, each after its typing phase | Four more |
 
-**What can start at once, before any answer:** T1 to T3, and I1 and I2. None of them depends on a decision in section 11, none changes what an English visitor sees, and all of them are needed whatever is decided.
+**What is held:** everything but stage 1, by the owner's word of December 11, 2026. When the owner says go, T1 to T3 are the first to start: they depend on no decision in section 11 and are needed whatever is decided about the interface.
 
-**What must not be hurried:** I3. It touches every file a visitor's page is made from. Its safety is the identity gate, and it should run for a few areas a day, not all in one push.
+**What must not be hurried, if it is ever started:** I3. It touches every file a visitor's page is made from. Its safety is the identity gate, and it should run for a few areas a day, not all in one push.
 
 ## 11. Open questions for the owner
 
-Each has a recommendation and its reason.
+Each has a recommendation and its reason. Questions 3 to 5, 8 to 10, 12 and 14 arise only if the whole interface is translated (stage 6); the rest arise sooner.
+
+0. **After release 408, what next?** Recommended: track T for Spanish, then the Spanish landing pages (stages 2 and 3), then measure. Reason: both are useful whatever is decided later, and the landing pages test whether pages in a language bring visitors before the large cost is taken on. The owner has held all of it for now.
 
 1. **Which four languages open first?** Recommended: Spanish, Portuguese (Brazil), French, German, with Spanish as the pilot. Reason: the largest audiences that need no engine, font or layout work, with enough free text for the kit (9.2). Please check this against the site's own numbers first (9.1); they outrank everything here.
 

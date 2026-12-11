@@ -515,6 +515,14 @@ function inlineIcon(name) {
     .trim();
 }
 
+/* translate="no" on every <kbd>, <code>, <pre> and <samp> outside a
+   script or a style (the "no-translate" transform, below). */
+export function keepUntranslated(html) {
+  return String(html).split(/(<script\b[\s\S]*?<\/script>|<style\b[\s\S]*?<\/style>)/gi)
+    .map((part, i) => (i % 2 ? part : part.replace(/<(kbd|code|pre|samp)(?=[\s>])(?![^>]*\btranslate=)/gi, '<$1 translate="no"')))
+    .join("");
+}
+
 export default function (eleventyConfig) {
   // Passthrough
   eleventyConfig.addPassthroughCopy("src/assets/img");
@@ -850,6 +858,16 @@ export default function (eleventyConfig) {
     const out = this.page && this.page.outputPath;
     if (!out || !String(out).endsWith(".html")) return content;
     return curlyCopy(content);
+  });
+  /* Key names, code and anything a person types are not a browser
+     translator's to change (plans/languages.md, section 6.0): every
+     <kbd>, <code>, <pre> and <samp> on a page says translate="no".
+     Scripts and styles are passed over, so a tag written inside a
+     script's string is left as it is. */
+  eleventyConfig.addTransform("no-translate", function (content) {
+    const out = this.page && this.page.outputPath;
+    if (!out || !String(out).endsWith(".html")) return content;
+    return keepUntranslated(content);
   });
 
   // Plugins

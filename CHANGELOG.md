@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 408: Safe for a browser's translator (2026-12-11)
+
+The owner, December 11, 2026, on the languages plan (plans/languages.md, section 6.0): "ship item 1 but hold back on executing everything else." Many visitors read the site through their browser's own translator, and only two places on the site told it what to leave alone.
+
+- The text to type says `translate="no"`: the typing page's text box from its first paint, and every box the renderer draws in (`engine/renderer.js`), which covers a replay and a share card; the lines of an endless run, a puzzle's prompt and a quiz's answer.
+- So do the keyboard under the text, the hand guide, the typing keyboard on a touch screen, every drawn keyboard (`keyboards/draw.js`), a game's field and what is typed in it, a word list's words, and a codename (`social/rank-tag.js`).
+- The build marks every `<kbd>`, `<code>`, `<pre>` and `<samp>` on every page (`keepUntranslated` in `eleventy.config.js`, the "no-translate" transform), passing over scripts and styles.
+- Not marked, on purpose: the pages of the library, where a reader may want a book's page translated to read it. The text is marked where it is typed.
+- Not yet: a `<kbd>` that a script writes after the page loads (13 scripts), which a later release can mark where each is made.
+- Gate: `translate-safe`, new, node only; its third part reads the built site.
+
 ## Release 407: The menus' contents, medium density with quick choices (2026-12-11)
 
 The third release of the owner's menu decisions of December 10, 2026 (plans/menu-overhaul.md, sections 13 to 15): "Medium, but be sure to evaluate expected use of each from most used to least used and order that way. Look up should be References. ... For tests I'd like to see the menus offer quick choices too like Time | 15 - 30 - 60 - Custom."
