@@ -183,7 +183,7 @@ console.log("\n## C. The site's source");
 {
   const nav = read("src/_data/navigation.js");
   const supply = nav.slice(nav.indexOf('id: "gear"'), nav.indexOf("/* The account, with accounts only. */"));
-  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/you\/trading-post\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
+  chk(/\.\.\.\(ACCOUNTS \? \[\{ label: "Trading Post", href: "\/town\/trading-post\/"/.test(supply), "a row in You's Gear group (release 188; Play's Supply group before it), with accounts only");
   const page = tradingTemplate();
   chk(page.length > 500 && /\n\{%- if site\.accounts\.enabled %\}\n<template data-panel="\/town\/trading-post\/">/.test(tradingPanels) && /<\/template>\n\{%- endif %\}\s*$/.test(tradingPanels), "the panel's markup is built only with accounts");
   chk(/you\.title\("Trading Post"/.test(page) && /apple\.tiles\(/.test(page) && /apple\.sheet\("trading-new"/.test(page) && /apple\.confirm\("trading-confirm"/.test(page) && /apple\.empty\(/.test(page) && /you\.signedOut\(/.test(page),
@@ -241,7 +241,7 @@ if (!built) {
     const panelHtml = html.slice(Math.max(start, 0), end);
     chk(!/undefined|\[object/.test(panelHtml) && new RegExp(`arrive ${T.HOLD_DAYS} days later`).test(panelHtml) && new RegExp(`of ${T.LISTING_CAP} open`).test(panelHtml), "the built panel's numbers are filled in from the rules (the limits, the days a trade's coins take), none left blank or undefined");
     chk(ids.length === new Set(ids).size, "no id twice in the page, the panel's template included", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(/href="?\/you\/trading-post\/"?/.test(play), "You's page lists it in Gear");
+    chk(/href="?\/town\/trading-post\/"?/.test(play), "You's page lists it in Gear");
     chk(/Trading Post/.test(guide) && /The Trading Post\./.test(priv) && /The Trading Post/.test(changes), "the guide, the privacy page and What's new say how it works");
   }
   /* the town's Trading Post: a hall with accounts; without them, the green at the shuttered stall, whose sign says why */

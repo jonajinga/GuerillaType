@@ -373,7 +373,7 @@ if (!B || !built) {
           return { cards: [...d.querySelectorAll(".qcard")].map((c) => c.querySelector(".qcard__name").textContent), flag: !!d.querySelector('.qcard input[value="flag-cc-fr"]:checked') && !!d.querySelector('.qcard [data-q-fixed="country-flag"] image'), lead: d.querySelector("[data-quarters-sheet-lead]").textContent, link: (d.querySelector("[data-quarters-sheet-lead] a") || {}).href || "" };
         });
         if (worn && !(r.cards.join() === "Nothing,Your flag" && r.flag && /the flag of France/.test(r.lead))) fl.push(`worn: ${JSON.stringify(r)}`);
-        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/you\/depot\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
+        if (!worn && !(r.cards.length === 0 && /Wear a country flag/.test(r.lead) && /\/town\/depot\/#depot-sec-flag$/.test(r.link))) fl.push(`none: ${JSON.stringify(r)}`);
         await p.keyboard.press("Escape");
       }
       chk(!fl.length, "the Country flag's sheet: Your flag, drawn, up from the first wear; with none worn, a line to the Supply Depot", fl.join("; "));

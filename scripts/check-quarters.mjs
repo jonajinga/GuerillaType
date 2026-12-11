@@ -380,7 +380,7 @@ if (existsSync(join(SITE, "index.html"))) {
   chk(built, "Your quarters is built, at /you/quarters/");
   const unq = (s) => s.replace(/="([^"\s>]*)"/g, "=$1");
   const you = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
-  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/depot\/[\s\S]*?href=\/you\/cache\/[\s\S]*?href=\/you\/quarters\/[\s\S]*?Your quarters/.test(you), "You's Gear group lists Your quarters after the Supply Depot and Your cache");
+  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/town\/depot\/[\s\S]*?href=\/town\/cache\/[\s\S]*?href=\/you\/quarters\/[\s\S]*?Your quarters/.test(you), "You's Gear group lists Your quarters after the Supply Depot and Your cache");
   if (built) {
     const page = readFileSync(join(SITE, "you/quarters/index.html"), "utf8");
     chk(API ? /reach your other devices with your profile/.test(page) && !/stay in this browser/.test(page) : /stay in this browser/.test(page) && !/Signed in/.test(page), "the help's line about other devices only with accounts");

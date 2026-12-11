@@ -465,9 +465,9 @@ if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
   chk(existsSync(join(SITE, "town/depot/index.html")) && existsSync(join(SITE, "town/cache/index.html")), "the Supply Depot's hall and the Cache are built in the town");
   const youMenu = unq(readFileSync(join(SITE, "menu/you/index.html"), "utf8"));
-  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/you\/depot\/[\s\S]*?Supply Depot[\s\S]*?href=\/you\/cache\/[\s\S]*?Your cache/.test(youMenu) && !/href=\/you\/depot\//.test((unq(readFileSync(join(SITE, "games/index.html"), "utf8")).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]) && !existsSync(join(SITE, "menu/play/index.html")), "You's page lists the Supply Depot and Your cache in its Gear group, and Play's page, which is Games since release 375, does not (release 188, the owner, November 28, 2026)");
+  chk(/aria-labelledby=section-group-gear>[\s\S]*?href=\/town\/depot\/[\s\S]*?Supply Depot[\s\S]*?href=\/town\/cache\/[\s\S]*?Your cache/.test(youMenu) && !/href=\/town\/depot\//.test((unq(readFileSync(join(SITE, "games/index.html"), "utf8")).match(/<main\b[\s\S]*?<\/main>/) || [""])[0]) && !existsSync(join(SITE, "menu/play/index.html")), "You's page lists the Supply Depot and Your cache in its Gear group, and Play's page, which is Games since release 375, does not (release 188, the owner, November 28, 2026)");
   const yp = unq(readFileSync(join(SITE, "you/picture/index.html"), "utf8"));
-  chk(/id=picture-gear[^>]*>|href=\/you\/cache\/[^>]*id=picture-gear/.test(yp) && /href=\/you\/cache\//.test(yp), "Your picture, under You, has its Gear row to Your cache");
+  chk(/id=picture-gear[^>]*>|href=\/town\/cache\/[^>]*id=picture-gear/.test(yp) && /href=\/town\/cache\//.test(yp), "Your picture, under You, has its Gear row to Your cache");
   const cacheHtml = readFileSync(join(SITE, "town/cache/index.html"), "utf8");
   chk(API ? /Signed in, what you own and what you wear reach your other devices/.test(cacheHtml) : !/Signed in, what you own/.test(cacheHtml), "the Cache's help names other devices only with accounts");
   const guideHtml = readFileSync(join(SITE, "guide/index.html"), "utf8");
