@@ -24,6 +24,11 @@
    as well. Used by /r/, a shared result -- one person's run, not a
    page of this site. #}
 <meta name="robots" content="noindex, nofollow">
+{%- elif noindexFollow %}
+{# `noindexFollow: true` keeps a page out of search results and the
+   sitemap but lets crawlers follow its links: /guide/all/, which holds
+   every article's words a second time. #}
+<meta name="robots" content="noindex, follow">
 {%- endif %}
 {% if canonicalUrl %}<link rel="canonical" href="{{ canonicalUrl }}">{% else %}<link rel="canonical" href="{{ site.url }}{{ page.url }}">{% endif %}
 {#- A page's own feed, named in its front matter (feed: { url, title }):

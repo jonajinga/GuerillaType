@@ -4,7 +4,7 @@ Missions, campaigns, achievements, [Service](#service) milestones, and supply dr
 
 **Earning.** A daily mission earns {{ rewards.daily | num }} coins, a weekly mission {{ rewards.weekly | num }}, a monthly mission {{ rewards.monthly | num }}, the year's mission {{ rewards.annual | num }}, and a week's campaign {{ rewards.campaign | num }} ([Missions](#missions) has them as a table). Each mission counts once. Each achievement earns {{ rewards.achievement | num }} coins, once, and the ones you earned before count too. Your coins are the sum of what you earned, less what you spent, worked out in your browser from your missions, your achievements, and the runs your profile keeps.
 
-{% guideChart "What each mission pays", [["A daily mission", rewards.daily], ["A weekly mission", rewards.weekly], ["A week's campaign", rewards.campaign], ["A monthly mission", rewards.monthly], ["The year's mission", rewards.annual]], "coins", "What you finish" %}
+{% guideChart "What each mission earns", [["A daily mission", rewards.daily], ["A weekly mission", rewards.weekly], ["A week's campaign", rewards.campaign], ["A monthly mission", rewards.monthly], ["The year's mission", rewards.annual]], "coins", "What you finish" %}
 
 **Supply drops.** Now and then after a good run, a crate on the results card holds 5 to 25 coins, at most once a day. A good run is a personal best, or a run at your usual speed or faster at 96% accuracy or better, of at least 20 words. The run itself decides how many coins the crate holds, so running the same test again cannot change it.{% if site.accounts.enabled %} If two of your devices each find a crate on the same day, the larger one is kept.{% endif %} With reduced motion turned on, the crate is shown open and nothing moves.
 

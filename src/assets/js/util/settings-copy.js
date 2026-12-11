@@ -72,7 +72,7 @@
                           the hint is kept so that Search still finds a
                           setting by its words
                 guide     the id of the nearest heading in the guide
-                          (/guide/#id): the one whose text names the
+                          (its address, /guide/<article>/#id): the one whose text names the
                           setting, else its category's; null where
                           none fits
                 oldNames  names it had before, which Search still finds

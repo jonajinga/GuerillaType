@@ -54,6 +54,7 @@ import * as M from "../src/assets/js/engine/missions.js";
 import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 /* The Missions panel's markup: its template in the town's panels file (it was a page, src/you-missions.njk, until release 431). */
 const missionsTemplate = () => { const s = readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "src/_includes/partials/town/panels.njk"), "utf8"), a = s.indexOf('<template data-panel="/town/central/">'); return s.slice(a, s.indexOf("</template>", a)); };
@@ -828,8 +829,8 @@ if (built) {
   chk(/you\.title\("Missions", "You", "\/menu\/you\/"/.test(missionsTemplate()), "the Missions panel's title names You as its way back (release 407)");
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
-  const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
-  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
+  const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
+  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");

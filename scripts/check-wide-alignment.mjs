@@ -28,6 +28,7 @@
           GT_ACCOUNTS=1 it adds the pages only that build has) */
 import { chromium } from "./lib/gate-browser.mjs";
 import { settled } from "./lib/settled.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
@@ -55,6 +56,7 @@ const PAGES = [
   ["you", "/menu/you/"],
   /* Your quarters and the town's places are the whole window (layouts/world.njk, plans/world-town.md, section 5): they have no page column to align. */
   ["guide", "/guide/"],
+  ["guide-all", GUIDE_ALL],
   ["changelog", "/changelog/"],
   ["mode", "/modes/capitals/"],
   ["stats-panel", "/stats/", { panel: true }],

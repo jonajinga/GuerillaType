@@ -43,6 +43,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { KIND_GROUP, lineFor } from "../src/assets/js/social/push-rules.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -149,7 +150,7 @@ if (!built) {
   const pages = ["u/index.html", "leaderboards/index.html", "you/friends/index.html", "you/friends/people/index.html", "you/inbox/index.html", "camps/index.html"];
   if (!API) {
     chk(pages.every((p) => !existsSync(join(SITE, p))), "none of the pages with Add friend is built");
-    const words = ["privacy/index.html", "guide/index.html", "changelog/index.html", "index.html"].filter((p) => existsSync(join(SITE, p))).filter((p) => /Add friend|friend request/i.test(site(p)));
+    const words = ["privacy/index.html", GUIDE_ALL_FILE, "changelog/index.html", "index.html"].filter((p) => existsSync(join(SITE, p))).filter((p) => /Add friend|friend request/i.test(site(p)));
     chk(!words.length, "and no page speaks of Add friend or a friend request", words.join(", "));
   } else {
     chk(pages.every((p) => existsSync(join(SITE, p))), "each page with Add friend is built");

@@ -63,8 +63,15 @@ export const slugify = (s) => String(s || "").toLowerCase().replace(/[^\w\s-]/g,
 /* The pages the index may hold: an allow list, never a deny list, so a
    new page of the founder's own can never leak in. Each is a path in the
    built site. Settings' words come from settings-copy.js instead, since
-   the built Settings page shows a name and a value only. */
-export const ALLOWED_PAGES = ["/guide/", "/privacy/", "/changelog/", "/lessons/", "/terms/"];
+   the built Settings page shows a name and a value only.
+
+   The guide is not here: its words are in its articles, and
+   scripts/guide-index.mjs adds each article's address from the list the
+   build writes (/data/guide/articles.json, from src/_data/guideWiki.js).
+   The guide's front page, its topics and A to Z are lists, not answers,
+   and /guide/all/ holds every article's words a second time, so none of
+   them is read. */
+export const ALLOWED_PAGES = ["/privacy/", "/changelog/", "/lessons/", "/terms/"];
 
 /* The passages that best match a question: the sum, over the question's
    terms, of each passage's weight for the term times how rare the term

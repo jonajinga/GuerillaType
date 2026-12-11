@@ -41,6 +41,7 @@ import {
   readManifest, speechJson, speechText, wordCheck, sourceFile, jsonFile, slugTaken, pgExcerpt, pgUrl, wsUrl, eraOf,
 } from "./import-speeches.mjs";
 import { typedOk } from "../src/assets/js/util/typeset.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -189,7 +190,7 @@ if (!fs.existsSync(path.join(SITE, "speeches", "index.html"))) {
   chk(notInMap.length === 0, "sitemap.xml lists /speeches/ and every speech's page", some(notInMap));
   const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(human.includes("/speeches/") && slugs.every((s) => human.includes(`/speeches/${s}/`)), "the site map describes the speeches and links every one");
-  const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+  const guide = fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/Speeches<\/h2>/.test(guide) && guide.includes("/speeches/"), "the guide has a section on speeches");
   const license = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   chk(/Speeches:/.test(license) && /Wikisource/.test(license), "the license page credits the sources of the speeches");

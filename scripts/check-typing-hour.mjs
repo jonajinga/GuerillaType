@@ -52,6 +52,7 @@ import {
 import { BOARD_IDS, boardSpec, periodFor, rankedText } from "../src/assets/js/engine/ranked.js";
 import { boardName, errorText, isBoard } from "../src/assets/js/lb/boards.js";
 import { cardView, closedLine, countLine, failText, leftText, rowText, startedText, RANKED_URL, UNRANKED_URL } from "../src/assets/js/lb/hour.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -175,7 +176,7 @@ console.log("\n## D. The site's source");
     "a menu row, Weekly hour, in Compete's This week group; no group drawn for it (M.3; Play's from release 119 to release 124)");
   chk(/permalink: on \? "\/weekly-hour\/" : false/.test(read("src/weekly-hour.11tydata.js")), "the page is built only with accounts");
   const page = read("src/weekly-hour.njk");
-  chk(/href="\/guide\/#weekly-hour" aria-label="How the weekly hour works"/.test(page), "the information button opens the guide's Weekly hour");
+  chk(/href="\/guide\/accounts\/#weekly-hour" aria-label="How the weekly hour works"/.test(page), "the information button opens the guide's Weekly hour");
   chk(/>Type the hour's text</.test(page), "during the hour the card holds one button");
   chk(/if \(u\.pathname === "\/weekly-hour\/"\) return \{ kind: "hour" \};/.test(read("src/assets/js/lb/compete-values.js")), "the This week row counts down from the clock alone");
   const prac = read("src/assets/js/pages/practice-boot.js");
@@ -214,7 +215,7 @@ if (!built) {
   console.log(`\n## E. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'"));
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const page = join(SITE, "weekly-hour", "index.html");
   if (!API) {

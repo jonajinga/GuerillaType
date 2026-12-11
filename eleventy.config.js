@@ -44,6 +44,7 @@ import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
 import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 import { articleBody as guideArticleBody } from "./scripts/lib/guide/article.mjs";
+import guideWikiData from "./src/_data/guideWiki.js";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -936,8 +937,13 @@ export default function (eleventyConfig) {
        command line's index below reads the pages as they ship. A
        section that cannot give a sheet its words fails the build. */
     {
-      const guideOut = results.find((r) => r.url === "/guide/");
-      const guideHtml = guideOut ? guideOut.content : (fs.existsSync("_site/guide/index.html") ? fs.readFileSync("_site/guide/index.html", "utf8") : "");
+      /* The words come from the whole guide on one page, where every
+         heading is; a button's address is an article's, turned back into
+         the id it names. */
+      const guideOut = results.find((r) => r.url === "/guide/all/");
+      const guideHtml = guideOut ? guideOut.content : (fs.existsSync("_site/guide/all/index.html") ? fs.readFileSync("_site/guide/all/index.html", "utf8") : "");
+      const idAt = new Map(Object.entries(guideWikiData.idMap).map(([id, to]) => [to, id]));
+      const idOf = (href) => idAt.get(href) || null;
       const sections = new Map();
       const section = (id) => {
         if (!sections.has(id)) sections.set(id, guideHtml ? guideSection(guideHtml, id) : { problem: "the guide was not built" });
@@ -955,7 +961,7 @@ export default function (eleventyConfig) {
           for (const p of o.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
           if (o.filled) { r.content = o.html; opened = o.filled; }
         }
-        const out = fillGuideSheets(r.content, r.url, section, chevron);
+        const out = fillGuideSheets(r.content, r.url, section, chevron, idOf);
         for (const p of out.problems) problems.set(p, [...(problems.get(p) || []), r.url]);
         if (out.made.length || opened) { fs.writeFileSync(r.outputPath, out.html); r.content = out.html; pages++; }
       }
@@ -1583,6 +1589,21 @@ export default function (eleventyConfig) {
      moved up, and its links to other places in the guide pointed at the
      pages those places now also are (scripts/lib/guide/article.mjs). */
   eleventyConfig.addFilter("guideArticleBody", (raw, article, idMap) => guideArticleBody(raw, article, idMap));
+  eleventyConfig.addFilter("guideArticleList", (list) => list.map((x) => ({ url: x.url, title: x.title, topic: x.topic.title })));
+  /* The address in the guide of an id the guide's headings have (or had:
+     an old id follows its alias). A link written with this fails the
+     build with accounts when the id is nowhere, so it cannot go stale. In
+     the build without them the guide has no part about accounts, and a
+     template that is not written in that build (a bracket, a duel) is
+     still read: an id the guide lacks there leads to the guide's front
+     page. */
+  const guideAddress = (id) => {
+    const to = guideWikiData.hrefOf(String(id));
+    if (to) return to;
+    if (process.env.GT_ACCOUNTS !== "1") return "/guide/";
+    throw new Error(`guideHref: "${id}" is no heading of the guide`);
+  };
+  eleventyConfig.addFilter("guideHref", guideAddress);
   /* An information sheet a page writes itself, around words of its own
      (the You pages' terms, a word list's About), in the markup of the
      sheets the build gives every other information button
@@ -1596,7 +1617,7 @@ export default function (eleventyConfig) {
      with data-opens="account-help". */
   eleventyConfig.addPairedShortcode("infoSheet", (body, id, title, guide) => {
     if (!id || !title || !guide) throw new Error(`infoSheet: give it an id, a title and a section of the guide (got ${JSON.stringify([id, title, guide])})`);
-    return guideSheet({ id, guide, title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: inlineIcon("chevron-right") });
+    return guideSheet({ id, guide, href: guideAddress(guide), title: String(title).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;" }[c])), body: body.trim(), chevron: inlineIcon("chevron-right") });
   });
   /* The same drawing as a <symbol>, for a template that shows one icon
      many times (the theme grid's star, once per theme): the path is

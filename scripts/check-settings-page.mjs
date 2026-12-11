@@ -240,7 +240,7 @@ try {
     chk(all.named, "every category is a region named by its h2");
     chk(all.skip.length === 0, "the headings that show never skip a level", all.skip.join("; "));
     chk(all.hints === 0, "decision 3: the rebuilt groups print no hint under a row", String(all.hints));
-    const infoOk = ([h, l, sheet, head]) => /^\/guide\/#[\w-]+$/.test(h) && /^About [^,]+$/.test(l) && sheet && head;
+    const infoOk = ([h, l, sheet, head]) => /^\/guide\/[\w-]+\/(#[\w-]+)?$/.test(h) && /^About [^,]+$/.test(l) && sheet && head;
     const perPage = GROUPS.map((g) => all.info.filter((x) => x[4] === g).length);
     chk(perPage.every((n) => n === 1) && all.info.every(infoOk), `each group's page has one information button, beside its large title, a link to a heading of the guide named for the group, that opens its sheet on the page (${all.info.length} on ${GROUPS.length} pages)`, JSON.stringify(all.info.filter((x) => !infoOk(x)).slice(0, 3)) + " " + perPage.join(","));
     chk((all.creditInfo || []).length === 1 && all.creditInfo.every(([g, ok]) => g === "sound" && ok), "the one credit line with an i of its own is Sound's, and its i opens the sound's source and license", JSON.stringify(all.creditInfo));

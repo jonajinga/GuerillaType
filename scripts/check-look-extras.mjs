@@ -55,6 +55,7 @@ import path from "node:path";
 import fs from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = process.env.BASE_URL || "";
@@ -494,7 +495,7 @@ const backdropState = (page) => page.evaluate(() => {
   const png = await makePicture(page);
   /* The page shows a name and a value (plans/quiet.md, decision 3):
      what Your picture is and where it is kept is said in the guide. */
-  const hint = await page.evaluate(async () => { const d = new DOMParser().parseFromString(await (await fetch("/guide/")).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, the first card/.test(x.textContent)) || { textContent: "" }).textContent; });
+  const hint = await page.evaluate(async (guideUrl) => { const d = new DOMParser().parseFromString(await (await fetch(guideUrl)).text(), "text/html"); return ([...d.querySelectorAll("p")].find((x) => /^Your picture, the first card/.test(x.textContent)) || { textContent: "" }).textContent; }, GUIDE_ALL);
   chk(/JPEG, PNG, WebP, GIF or AVIF/.test(hint) && /25 MB/.test(hint) && /2,560 pixels/.test(hint) && /never uploaded and never synced/.test(hint) && /backups and the settings file leave it out/.test(hint), "D. the guide states the kinds of file, the size limit, the size it is made, and where it is kept", hint);
   /* The grid: Your picture first, an icon until there is one. */
   await page.evaluate(() => document.getElementById("bg-grid").scrollIntoView());

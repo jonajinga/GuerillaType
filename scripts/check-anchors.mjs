@@ -2,15 +2,20 @@
 /* check-anchors: every address into Settings and the guide stays alive.
 
    A link to a setting is /settings/#<an element's id>, and a link into
-   the guide is /guide/#<a heading's id>. The menus, the search, the
+   the guide was /guide/#<a heading's id>. The menus, the search, the
    command line, other pages, the guide itself and people's bookmarks
-   hold such addresses. Both pages are about to be reworked by several
-   people at once, so the ids they had on 13 November 2026 are kept:
+   hold such addresses. Since release 421 the guide's words are in its
+   articles (/guide/<article>/), the whole guide on one page is
+   /guide/all/, and /guide/ is its front page, which sends an old
+   /guide/#<id> to the article that holds the id. Both pages were
+   reworked by several people at once, so the ids they had on 13
+   November 2026 are kept:
 
      scripts/lib/anchors/settings-ids.json   every element id inside
                                              <main> on /settings/
      scripts/lib/anchors/guide-ids.json      the id of every heading (h2
-                                             and h3) in the guide's text
+                                             and h3) in the guide's text,
+                                             read from /guide/all/
 
    Each file has "ids" (on the page in both builds), "accountsOn" and
    "accountsOff" (on the page in that build only), and "aliases".
@@ -24,6 +29,12 @@
         says: this id is gone, and its address now leads to that one.
         The page's script has to make it so; the gate checks only that
         the new id exists, and that an alias is for an id in the list.
+        For the guide the page is /guide/all/, where every heading is.
+        And each id kept for the guide (an alias too) is in the table
+        on the front page, /guide/ (the script#guide-moved JSON), which
+        is how an old /guide/#<id> finds its article: the address the
+        table gives is a built page, and has the id on it, or, for the
+        article's own first heading, is the article's page.
 
    So an id may be renamed or dropped only with an alias, and the alias
    is where the next person learns that the old address must still work.
@@ -88,8 +99,8 @@ const PAGES = [
     },
   },
   {
-    name: "the guide", file: "guide-ids.json", path: "guide/index.html", floor: 100,
-    what: "The id of every heading (h2 and h3) in the text of the built /guide/ page, as it stood on 13 November 2026 (scripts/check-anchors.mjs): its own id, or the one auto-toc.js makes from its words. An id that leaves the page is listed under aliases, with the id its address now leads to.",
+    name: "the guide", file: "guide-ids.json", path: "guide/all/index.html", floor: 100,
+    what: "The id of every heading (h2 and h3) in the text of the built /guide/all/ page (until release 421 the text of /guide/), as it stood on 13 November 2026 (scripts/check-anchors.mjs): its own id, or the one auto-toc.js makes from its words. An id that leaves the page is listed under aliases, with the id its address now leads to.",
     /* The headings auto-toc.js lists, with the ids it leaves them. */
     ids(root) {
       const body = [...inside(root)].find((n) => hasClass(n, "article-body") || "data-toc-root" in n.attrs);
@@ -191,6 +202,59 @@ for (const { page, list, built } of work) {
   const kept = new Set([...list.ids, ...list.accountsOn, ...list.accountsOff]);
   const stray = Object.keys(list.aliases).filter((id) => !kept.has(id));
   chk(stray.length === 0, `${page.name}: every alias is for an id in the list`, few(stray));
+}
+
+console.log("\nB2. every guide id kept is in the front page's table, and the table's address has it");
+{
+  const guide = work.find((w) => w.page.file === "guide-ids.json");
+  const front = join(SITE, "guide", "index.html");
+  if (!guide || !existsSync(front)) chk(false, "the guide's front page is read", `no guide/index.html in ${SITE}: build the site first`);
+  else {
+    const root = parse(readFileSync(front, "utf8"));
+    const tag = [...inside(root)].find((n) => n.tag === "script" && n.attrs.id === "guide-moved");
+    let table = null;
+    try { table = JSON.parse(words(tag)); } catch { /* reported below */ }
+    chk(!!table && typeof table === "object", "the front page carries its table of old addresses (script#guide-moved)");
+    if (table) {
+      const { list, built } = guide;
+      const want = [...list.ids, ...(built.accounts ? list.accountsOn : list.accountsOff)];
+      const missing = want.filter((id) => !Object.hasOwn(table, id));
+      chk(missing.length === 0, `each of the ${want.length} ids kept for this build is in the table (${Object.keys(table).length} entries)`, few(missing));
+      /* The table's short form (src/_data/guideWiki.js, moved): "slug" is
+         the article's page, "slug#" the id itself in it, "slug#other" an
+         id the old one now leads to. */
+      const pageIds = new Map();
+      const idsOn = (slug) => {
+        if (pageIds.has(slug)) return pageIds.get(slug);
+        const file = join(SITE, "guide", slug, "index.html");
+        let ids = null;
+        if (existsSync(file)) {
+          const r = parse(readFileSync(file, "utf8"));
+          const main = [...inside(r)].find((n) => n.tag === "main") || r;
+          ids = new Set();
+          for (const n of inside(main)) {
+            if (n.attrs.id) ids.add(n.attrs.id);
+            if ((n.tag === "h2" || n.tag === "h3") && words(n).trim()) ids.add(slugify(words(n)));
+          }
+        }
+        pageIds.set(slug, ids);
+        return ids;
+      };
+      const nowhere = [];
+      for (const id of want) {
+        const v = table[id];
+        if (typeof v !== "string") continue;
+        const [slug, hash] = v.split("#");
+        const ids = idsOn(slug);
+        const at = hash === undefined ? "" : hash === "" ? id : hash;
+        if (!ids) nowhere.push(`${id} to /guide/${slug}/, which is not built`);
+        else if (at && !ids.has(at)) nowhere.push(`${id} to /guide/${slug}/#${at}, which is not on that page`);
+      }
+      chk(nowhere.length === 0, "every address in the table is a built article, with the id on it (or, for an article's first heading, the article's page)", few(nowhere));
+      const stray = Object.keys(table).filter((id) => !list.ids.includes(id) && !list.accountsOn.includes(id) && !list.accountsOff.includes(id) && !Object.hasOwn(list.aliases, id));
+      chk(stray.length === 0, "the table holds only ids the list keeps, or their aliases", few(stray));
+    }
+  }
 }
 
 console.log("\nC. Stats: the ids of merged parts lead to the parts that took their place");

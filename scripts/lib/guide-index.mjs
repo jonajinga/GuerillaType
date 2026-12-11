@@ -90,11 +90,16 @@ export function cut(text) {
   return out;
 }
 
-/* One page's passages. `url` is the page's address, such as /guide/. */
-export function passagesOf(url, html) {
+/* One page's passages. `url` is the page's address, such as /privacy/.
+   An article of the guide (`article`) opens with its title and its
+   opening paragraph, not under a heading of its own: those passages are
+   filed under the article's title as their heading, which is where the
+   guide's first section, with the same words for its title, put them. */
+export function passagesOf(url, html, { article = false } = {}) {
   const { title, sections } = sectionsOf(html);
   const out = [];
-  for (const s of sections) {
+  for (const [i, s] of sections.entries()) {
+    if (article && i === 0 && !s.heading) s.heading = title;
     /* A scrap of a few words, such as a page's own line before its first
        heading, answers nothing. */
     for (const text of cut(s.text)) if (text.split(" ").length >= 8) out.push({ url: s.id ? `${url}#${s.id}` : url, title, heading: s.heading, text });

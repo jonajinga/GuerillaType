@@ -53,6 +53,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -285,7 +286,7 @@ if (!API) {
   chk(!/addEventListener\("push"|notificationclick|showNotification/.test(sw) && /addEventListener\("fetch"/.test(sw), "the service worker has no push handler, and its own rules");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   chk(await p.evaluate(() => !/notification|push service/i.test(document.querySelector("main").textContent)), "the privacy page says nothing of notifications");
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("notifications") && !/Get these on this device|Turn on notifications/i.test(document.body.textContent)), "nor does the guide");
   await ctx.close();
   chk(!errors.length, "no page errors", errors.join(" | "));

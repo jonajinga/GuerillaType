@@ -49,6 +49,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
 import { findsSetting } from "./lib/settings-pages.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 function chk(ok, label, detail = "") {
@@ -439,7 +440,7 @@ console.log("\nG. The ? list");
   await p.waitForSelector("#shortcuts-overlay[open]");
   const list3 = await p.evaluate(() => [...document.querySelectorAll("#shortcuts-overlay .shortcuts-group__title")].map((h) => h.textContent));
   chk(JSON.stringify(list3) === JSON.stringify(["In a test", "Anywhere"]), "G. in a quote test the list stays as it was, two groups", JSON.stringify(list3));
-  const guide = await (await fetch(B + "/guide/")).text();
+  const guide = await (await fetch(B + GUIDE_ALL)).text();
   chk(/Restart and skip in a long text/.test(guide) && /Shift \+ Enter/.test(guide) && /Previous quote/.test(guide), "G. the guide describes them");
   await ctx.close();
 }

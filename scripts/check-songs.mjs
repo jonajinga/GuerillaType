@@ -43,6 +43,7 @@ import { typedOk } from "../src/assets/js/util/typeset.js";
 import { plainKey, baseLetter } from "../src/assets/js/engine/plain-keys.js";
 import { songShard as pageShard, SHARDS as PAGE_SHARDS } from "../src/assets/js/songs/data.js";
 import { songShard as cardShard, SONG_SHARDS as CARD_SHARDS } from "../lib/og/resolve.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
@@ -166,7 +167,7 @@ if (!fs.existsSync(path.join(SITE, "songs", "index.html"))) {
   chk(added <= 30, "the songs add at most 30 files: the list, its data, the songs' files and one card", `${added}`);
   const human = fs.readFileSync(path.join(SITE, "sitemap", "index.html"), "utf8");
   chk(human.includes('href="/songs/"') || human.includes("href=/songs/"), "the site map describes the songs");
-  const guide = fs.readFileSync(path.join(SITE, "guide", "index.html"), "utf8");
+  const guide = fs.readFileSync(path.join(SITE, GUIDE_ALL_FILE), "utf8");
   chk(/>Songs<\/h2>/.test(guide) && guide.includes("/songs/"), "the guide has a section on songs");
   const license = fs.readFileSync(path.join(SITE, "license", "index.html"), "utf8");
   const books = [...new Set(M.map((s) => s.source.ebook))];

@@ -2,15 +2,21 @@
    41a.1 and 41a.2, the owner's answers of 15 November 2026).
 
    Every information button (components/info-button.css) is a link to
-   its section of the guide, so it goes there with scripts off. With
+   its place in the guide, an article's address, /guide/<article>/ or
+   /guide/<article>/#<id> (src/_data/guideWiki.js, idMap), so it goes
+   there with scripts off. With
    scripts on it opens a sheet on the page instead (util/opens.js): a
    bottom sheet on a phone, the site's dialog on a wider screen. The
    sheet holds the section's title, its opening paragraph, More in the
    guide (the same link, in the same tab) and Close.
 
    The opening paragraph is taken from the built guide when the site is
-   built, so the guide stays the one source of the words. The build
-   (eleventy.config.js, eleventy.after) reads _site/guide/index.html and,
+   built, so the guide stays the one source of the words. A button's
+   address is turned back into the id of the heading it names (the
+   reverse of idMap, `idOf` below), and the words are those of that
+   heading on the whole guide on one page, /guide/all/, where every
+   heading is. The build (eleventy.config.js, eleventy.after) reads
+   _site/guide/all/index.html and,
    in every page it wrote that has an information button, gives each
    button the sheet it opens, written at the end of the page's <main>
    (so the copy of Settings or Stats that opens over another page,
@@ -89,7 +95,7 @@ function endOf(html, tag, at) {
   return m ? { start: m.index, end: re.lastIndex } : null;
 }
 
-/* The section of the built guide that `/guide/#id` opens: its title and
+/* The section of the built whole guide (/guide/all/) with the id `id`: its title and
    the HTML of its opening paragraph, ready for a sheet. Or, where it
    cannot make one, { problem } in words for the build to print. */
 export function guideSection(html, id) {
@@ -157,13 +163,15 @@ export function guideSection(html, id) {
 /* Lucide's x (src/assets/img/icons/x.svg), drawn as inlineSvg draws it. */
 const X = `<svg class="icon icon--x" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
 /* One sheet. `id` names the dialog (its title is `${id}-title`),
-   `guide` the section of the guide that More in the guide opens,
+   `guide` the id of the section the words are from, `href` the address
+   More in the guide opens (the button's own),
    `title` and `body` are HTML; `chevron` (the Lucide chevron-right) is
    no longer drawn, since More in the Field Manual is a plain link (the
    board's B1), and is taken so callers need not change. `fromGuide`
    marks the words as the guide's own, which the calm gate counts as
    content, as it does the guide's body (plans/quiet.md, section 5). */
-export function sheet({ id, guide, title, body, chevron, fromGuide = false }) {
+export function sheet({ id, guide, href, title, body, chevron, fromGuide = false }) {
+  if (!href) throw new Error(`sheet ${id}: it needs the address More in the guide opens`);
   /* The board's B1 (plans/boards.md, "The Apple way, family B"): the
      grip on a phone, the title large with Close round beside it, the
      words, and More in the Field Manual as a plain link. `chevron` is
@@ -177,11 +185,11 @@ export function sheet({ id, guide, title, body, chevron, fromGuide = false }) {
     + `</div>`
     + `<div class="dialog__body info-sheet__body">`
     + `<div class="info-sheet__text"${fromGuide ? " data-calm-content" : ""}>${body}</div>`
-    + `<p class="info-sheet__more"><a class="info-sheet__link" href="/guide/#${esc(guide)}">More in the guide</a></p>`
+    + `<p class="info-sheet__more"><a class="info-sheet__link" href="${esc(href)}">More in the guide</a></p>`
     + `</div></dialog>`;
 }
 
-/* The id of the sheet a page gives `/guide/#guide`. Settings and Stats
+/* The id of the sheet a page gives the button that leads to the section `guide`. Settings and Stats
    also open over other pages (panels.js), so the page's first folder
    leads the id and two pages never share one. */
 export function sheetId(url, guide) {
@@ -224,39 +232,56 @@ export function fillOpenings(page, section) {
   return { html, filled, problems };
 }
 
+/* An address inside the guide that a button may lead to, /guide/<article>/
+   or /guide/<article>/#<id>. The pages of the guide that are lists are
+   no article. */
+const GUIDE_HREF = /^\/guide\/([\w-]+)\/(?:#([\w-]+))?$/;
+const LISTS = new Set(["topics", "a-z", "all"]);
+export const isArticleHref = (href) => { const m = GUIDE_HREF.exec(href); return !!m && !LISTS.has(m[1]); };
+
 /* A page's information buttons that lead into the guide and open no
-   sheet of the page's own: [{ guide }], in page order. */
-export function guideButtons(page) {
+   sheet of the page's own: [{ guide, href }], in page order. `idOf`
+   turns a button's address into the id of the heading it names (null
+   where the address is no place in the guide). A button whose address
+   is an article's but names no heading has `guide: null`. */
+export function guideButtons(page, idOf) {
   const out = [];
   for (const m of page.matchAll(INFO_LINK)) {
     const a = m[1];
     if (!isInfo(a) || attr(a, "data-opens")) continue;
     const href = attr(a, "href") || "";
-    const hm = /^\/guide\/#([\w-]+)$/.exec(href);
-    if (hm) out.push({ guide: hm[1] });
+    if (isArticleHref(href)) out.push({ guide: idOf(href), href });
   }
   return out;
 }
 
 /* The page with a sheet for each information button that leads into the
    guide: each button names its sheet (data-opens), and the sheets close
-   the page's <main>. `section(id)` is guideSection over the built guide.
-   Returns { html, made: [guide ids], problems: [words] }. */
-export function fillPage(page, url, section, chevron) {
-  const wanted = [...new Set(guideButtons(page).map((b) => b.guide))];
-  if (!wanted.length) return { html: page, made: [], problems: [] };
+   the page's <main>. `section(id)` is guideSection over the built whole
+   guide; `idOf` is as for guideButtons. Returns { html, made: [guide
+   ids], problems: [words] }. */
+export function fillPage(page, url, section, chevron, idOf) {
+  const buttons = guideButtons(page, idOf);
   const problems = [];
+  for (const b of buttons) if (!b.guide) problems.push(`an information button leads to ${b.href}, which is no heading of the guide`);
+  const found = buttons.filter((b) => b.guide);
+  const wanted = [...new Set(found.map((b) => b.guide))];
+  if (!wanted.length) return { html: page, made: [], problems };
   const sheets = [];
-  for (const guide of wanted) {
-    const s = section(guide);
+  const done = new Set();
+  for (const b of found) {
+    if (done.has(b.guide)) continue;
+    done.add(b.guide);
+    const s = section(b.guide);
     if (s.problem) { problems.push(s.problem); continue; }
-    sheets.push(sheet({ id: sheetId(url, guide), guide, title: s.title, body: s.text, chevron, fromGuide: true }));
+    sheets.push(sheet({ id: sheetId(url, b.guide), guide: b.guide, href: b.href, title: s.title, body: s.text, chevron, fromGuide: true }));
   }
   let html = page.replace(INFO_LINK, (tag, a) => {
     if (!isInfo(a) || attr(a, "data-opens")) return tag;
-    const hm = /^\/guide\/#([\w-]+)$/.exec(attr(a, "href") || "");
-    if (!hm || !wanted.includes(hm[1])) return tag;
-    return `<a${a} data-opens="${sheetId(url, hm[1])}" aria-haspopup="dialog">`;
+    const href = attr(a, "href") || "";
+    const g = isArticleHref(href) ? idOf(href) : null;
+    if (!g || !wanted.includes(g)) return tag;
+    return `<a${a} data-opens="${sheetId(url, g)}" aria-haspopup="dialog">`;
   });
   const end = html.lastIndexOf("</main>");
   if (end < 0) problems.push("the page has no <main> to hold its sheets");

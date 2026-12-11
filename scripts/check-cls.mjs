@@ -17,6 +17,7 @@
           the page of You is checked only in the build with accounts,
           GT_ACCOUNTS=1) */
 import { chromium, settingsAsBuilt } from "./lib/gate-browser.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 /* Settings as a visitor has it: its groups apart, not merged (lib/gate-browser.mjs). */
 settingsAsBuilt();
@@ -49,6 +50,7 @@ const PAGES = [
   ["recipes", "/recipes/"],
   ["the dictionary", "/library/dictionary/"],
   ["guide", "/guide/"],
+  ["the whole guide", GUIDE_ALL],
   ["changelog", "/changelog/"],
   ["ranks", "/ranks/"],
   ["games", "/games/"],

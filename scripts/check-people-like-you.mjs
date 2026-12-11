@@ -47,6 +47,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -228,7 +229,7 @@ if (!API) {
   watch(p);
   await p.goto(B + "/stats/", { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("people-like-you") && ![...document.querySelectorAll("#stats-nav .glist__label")].some((l) => /People like you/.test(l.textContent))), "Stats has no People like you, and no row for it");
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   chk(await p.evaluate(() => !document.getElementById("people-like-you") && !document.getElementById("people-like-you-in-stats") && !/People like you/.test(document.body.textContent)), "the guide says nothing of it");
   await p.goto(B + "/privacy/", { waitUntil: "load" });
   chk(await p.evaluate(() => !/People like you|synced profiles/.test(document.body.textContent)), "nor does the privacy page");

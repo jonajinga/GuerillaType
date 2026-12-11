@@ -55,6 +55,7 @@ import * as T from "../src/assets/js/engine/trading-post.js";
 import { FLAG_DIR, FLAG_VERSION, flagCode, flagItemId, flagSrc, ownFlag } from "../lib/og/flags.js";
 import { outfitSvg, LARGE_PX } from "../lib/og/outfit.js";
 import { tidyFlag, FLAGS_OUT } from "./vendor-flags.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -205,10 +206,10 @@ else {
   const dep = site("town/depot/index.html"), cch = site("town/cache/index.html"), prv = site("privacy/index.html");
   chk(dep.length > 0 && cch.length > 0, "the Depot's hall and the Cache are built in the town (the old pages redirect there)");
   chk(existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/fr.svg`)) && existsSync(join(SITE, `assets/vendor/flags-${FLAG_VERSION}/LICENSE`)), "the drawings and their licence are served");
-  const every = ["index.html", "guide/index.html", "you/index.html", "town/index.html"].map(site).join("\n");
+  const every = ["index.html", GUIDE_ALL_FILE, "you/index.html", "town/index.html"].map(site).join("\n");
   chk(!/flags-7\.6\.0\/[a-z]{2}\.svg/.test(every + dep + cch), "no page names a flag drawing in its HTML: each is loaded only where one shows");
   if (ACC) chk(/id="?cache-flag-toggle"?[\s>]/.test(cch) && /Your flag beside your codename/.test(prv), "with accounts: Your cache's switch and the privacy paragraph");
-  else chk(!/cache-flag-toggle/.test(cch) && !/beside your codename/.test(prv + site("guide/index.html")), "without accounts: no switch, and no word of a codename's flag");
+  else chk(!/cache-flag-toggle/.test(cch) && !/beside your codename/.test(prv + site(GUIDE_ALL_FILE)), "without accounts: no switch, and no word of a codename's flag");
 }
 
 /* ------------------------------------------------------------ browser */

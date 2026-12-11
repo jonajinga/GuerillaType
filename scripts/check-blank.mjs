@@ -30,6 +30,7 @@ import fs from "node:fs";
 import { blankRows, blankOf, blankSaid, MIN_CHARS, MAX_CHARS, MIN_WORD } from "../src/assets/js/puzzles/blank.js";
 import { blockedIn } from "../src/assets/js/engine/wordfilter.js";
 import { counter, openBrowser, ready, typeRun, card, session, overflow } from "./lib/puzzle-gate.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "";
 const { chk, done } = counter();
@@ -73,7 +74,7 @@ if (B) {
     chk(!!row && row.href === "/practice/?mode=blank" && row.text.includes(`${rows.length.toLocaleString("en-US")} sentences`), "More modes opens a blank and counts them", JSON.stringify(row));
     const served = await (await p.goto(B + "/data/blanks.json")).json();
     chk(JSON.stringify(served) === JSON.stringify(rows), "/data/blanks.json is the sentences chosen");
-    const guide = await (await p.goto(B + "/guide/")).text();
+    const guide = await (await p.goto(B + GUIDE_ALL)).text();
     chk(/id="?blank-mode/.test(guide) && /judged like any other letter/.test(guide), "the guide's section tells how the mode works");
     await ctx.close();
   }

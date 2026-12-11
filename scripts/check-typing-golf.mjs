@@ -38,6 +38,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { pathToFileURL, fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { readFileSync } from "node:fs";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
@@ -127,16 +128,16 @@ console.log("\n## 3. The page");
   const d = await p.evaluate(() => ({
     title: document.title, slug: document.body.dataset.page, game: window.__ttGame.id,
     modes: [...document.querySelectorAll("[data-gx-mode]")].map((b) => b.dataset.gxMode),
-    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash,
+    howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href"),
     holes: JSON.parse(document.getElementById("gx-holes").textContent),
   }));
   chk(resp.status() === 200 && /Typing Golf/.test(d.title) && d.slug === "practice-typing-golf" && d.game === "golf", `${URL_} is Typing Golf, in the games' shell`, JSON.stringify({ ...d, holes: undefined }));
-  chk(d.modes.join() === "short,long" && d.howto === "#typing-golf", "two courses, short and long, and How to play in the guide", JSON.stringify(d.modes));
+  chk(d.modes.join() === "short,long" && d.howto === await guideHrefAt("typing-golf", B), "two courses, short and long, and How to play in the guide", JSON.stringify(d.modes));
   chk(JSON.stringify(d.holes) === JSON.stringify(pagesHoles), "the page carries the courses' holes");
   await p.goto(B + "/games/", { waitUntil: "load" });
   const g = await p.evaluate(() => ({ card: !!document.querySelector('.game-item[data-game-id="golf"] a[href="/practice/typing-golf/"]'), rows: [...document.querySelectorAll('.game-item[data-game-id="golf"] .game-mode')].map((a) => a.getAttribute("href")) }));
   chk(g.card && g.rows.join() === "/practice/typing-golf/,/practice/typing-golf/?mode=long", "the games page lists it, a row for each course", JSON.stringify(g));
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   const gd = await p.evaluate(() => { const h = document.getElementById("typing-golf"); return { h: !!h, d: !!(h && h.nextElementSibling && h.nextElementSibling.matches("details.article-more")), text: h && h.nextElementSibling ? h.nextElementSibling.textContent : "" }; });
   chk(gd.h && gd.d && /par/.test(gd.text) && /Backspace/.test(gd.text) && /scorecard/.test(gd.text), "the guide has its How to play", JSON.stringify({ h: gd.h, d: gd.d }));
   const html = await (await fetch(B + "/sitemap/")).text().catch(() => "");
