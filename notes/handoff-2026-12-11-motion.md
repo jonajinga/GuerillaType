@@ -19,3 +19,25 @@ The browser alone: CSS inside a page, the browser's cross-document View Transiti
 - `check-cls`'s "the page of You is there" passes against `python3 -m http.server` on a directory listing, since `_site/you/` has no index file.
 - The fonts' host and the browser makers' documentation are not reachable from this container, so Firefox's support for page-to-page transitions (reported in version 162) is not confirmed from its maker's notes.
 - Nothing is built until the coordinating session says the board is approved. Then the releases in the plan's order, from `origin/main`, each with its What's new entry.
+
+## Later the same day: release 431 is built, and the work stops there
+
+The owner's answers are in plans/motion.md, at the top. The owner then asked, near the week's usage limit, that release 431 be finished and reported and the rest wait.
+
+### Release 431, the Motion switch: `task/motion-switch`, ready for the coordinating session to ship
+
+Numbers 431 and order 459 are placeholders. Not merged to main.
+
+- What it is: Settings, Accessibility, Motion, on from the start. Off, it sets `data-motion="off"` on the root and `gt:motion` on the device, and stills everything the device's own setting stills. `util/motion.js` is the one place scripts ask. No motion is added.
+- When a device asks for less motion, the switch shows off and cannot be pressed; why is its tooltip and its description, never a sentence on the page (the owner's rule of December 9).
+- Gates, both builds, second run: settings-parity, anchors and screen-reader passed; cls, voice, public-clean, flash and modifiers passed in the first run and their files are unchanged since. `motion` passed 55 of 55 alone in each build. `calm` passes with the approved raise on `/settings/accessibility/` (plans/quiet.md records it).
+- Not clean, and why: `changelog` fails only on "408 to 430 missing", the placeholder number. `typing-perf` failed 2 to 3 cases of a quote with the on-screen keyboard on, at a p99 of 4.2 to 5.1 ms against 4, as unchanged main does here (3 cases). `motion` failed one or two checks when run beside other gates (a 150 ms animation over before it was looked at; a 4 second wait) and passed alone: its timing is too tight under load and should be loosened.
+- At ship: give the entry its number and order, let the build rewrite `workers/api/seeds/board-past-releases.sql`, and by the standing rule a change to the layout's head wants the whole release run.
+
+### The mistake at the host
+
+With the owner's leave to work in the hosting account, a command meant to make a small project for the meter was run from `workers/api`. The tool turned it into a deploy of the account service under a new name, with the live database, the hourly job and the address api.guerillatype.com, which it took from the real service for 42 seconds (08:20:41 to 08:21:23 UTC). The address was put back and the copy deleted; the real service was never redeployed; the owner confirmed sign-in works. No session is to change anything at the host for this work, and that tool is never run from `workers/api` for anything but that service.
+
+### Not begun
+
+Release 2 (one feel, the spring) and release 3 (the page change, which waits on a reading from a real phone). See plans/motion.md, "Where the work stopped".
