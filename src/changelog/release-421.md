@@ -1,7 +1,7 @@
 ---
-release: 430
+release: 421
 date: 2026-12-11
-order: 458
+order: 449
 title: "The test's settings sheet fits its rows"
 labels: [typing-test]
 ---
