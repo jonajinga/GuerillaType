@@ -11,6 +11,8 @@ import worker from "../src/index.js";
 import { clearAll, signIn, ORIGIN, API, typeRun, pack } from "./social-helpers.js";
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { sweepOpenDuels } from "../src/social/open-duels.js";
+import { numbersOf, textOfNumbers, boardOfNumbers, DUEL_LIST } from "../../../src/assets/js/engine/word-numbers.js";
+import { DUEL_WORDS } from "../../../src/assets/js/engine/duel-words.js";
 
 let ipSeq = 0;
 const ip = () => `203.4.${(ipSeq >> 8) & 255}.${ipSeq++ & 255}`;
@@ -514,5 +516,129 @@ describe("Pass it on (D4)", () => {
     await sweepOpenDuels(env as any);
     expect(await n()).toBe(0);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE code = ?").bind(d.code).first<any>()).n).toBe(0);
+  });
+});
+
+describe("a run's words as numbers (engine/word-numbers.js)", () => {
+  const some = (n: number) => Array.from({ length: n }, (_, i) => DUEL_WORDS[(i * 7) % 900]);
+  it("round-trips a text of 10, 25, 50 or 100 words", () => {
+    for (const n of [10, 25, 50, 100]) {
+      const text = some(n).join(" ");
+      const nums = numbersOf(text)!;
+      expect(nums).toHaveLength(n);
+      expect(textOfNumbers(nums)).toBe(text);
+      expect(boardOfNumbers(nums)).toBe(`words-${n}`);
+    }
+  });
+  it("is null for a word outside the list, a wrong count, anything but lowercase words, and bad numbers", () => {
+    const ten = some(10);
+    expect(numbersOf([...ten.slice(0, 9), "zzzqx"].join(" "))).toBeNull();
+    expect(numbersOf(some(11).join(" "))).toBeNull();
+    expect(numbersOf(some(9).join(" "))).toBeNull();
+    expect(numbersOf(ten.join("  "))).toBeNull();
+    expect(numbersOf(ten.join(" ") + " ")).toBeNull();
+    expect(numbersOf([...ten.slice(0, 9), "The"].join(" "))).toBeNull();
+    expect(numbersOf([...ten.slice(0, 9), "the,"].join(" "))).toBeNull();
+    const nums = numbersOf(ten.join(" "))!;
+    expect(textOfNumbers([...nums.slice(0, 9), 1.5])).toBeNull();
+    expect(textOfNumbers([...nums.slice(0, 9), -1])).toBeNull();
+    expect(textOfNumbers([...nums.slice(0, 9), DUEL_WORDS.length])).toBeNull();
+    expect(textOfNumbers(nums.slice(0, 9))).toBeNull();
+    expect(textOfNumbers(Array.from({ length: 101 }, () => 0))).toBeNull();
+    expect(textOfNumbers("the of and" as any)).toBeNull();
+    expect(boardOfNumbers(nums.slice(0, 3))).toBeNull();
+  });
+});
+
+describe("the run just typed is the open duel (D5, migration 0090)", () => {
+  const nums = (n = 10, at = 3) => Array.from({ length: n }, (_, i) => (i * 5 + at) % 300);
+  const logOf = (numbers: number[], seed = 7) => {
+    const text = textOfNumbers(numbers)!;
+    return pack(typeRun(text, boardOfNumbers(numbers)!, { seed }));
+  };
+  const make = (who: { h: Record<string, string> }, body: unknown) => call("POST", "/duels/open", { h: who.h, body });
+
+  it("is made already typed, with the maker's numbers, and a challenger replays the same text", async () => {
+    const a = await signIn(), b = await signIn();
+    const words = nums(10);
+    const made = await make(a, { list: DUEL_LIST, words, log: logOf(words) });
+    expect(made.status).toBe(200);
+    expect(made.body).toMatchObject({ made: true, board: "words-10", seed: 0, text: textOfNumbers(words) });
+    const row = await env.DB.prepare("SELECT maker_wpm, maker_acc, maker_at, words FROM open_duels WHERE code = ?").bind(made.body.code).first<any>();
+    expect(row.maker_wpm).toBeGreaterThan(0);
+    expect(row.maker_at).toBeTruthy();
+    expect(row.words).toBe(textOfNumbers(words));
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duel_logs WHERE code = ?").bind(made.body.code).first<any>()).n).toBe(1);
+    const seen = (await call("GET", `/duels/open/${made.body.code}`, { h: b.h })).body;
+    expect(seen.text).toBe(textOfNumbers(words));
+    expect(seen.words).toBeUndefined();
+    expect(seen.maker.wpm).toBe(row.maker_wpm);
+    expect((await call("GET", `/duels/open/${made.body.code}/ghost`)).body).toMatchObject({ text: textOfNumbers(words), wpm: row.maker_wpm });
+    const took = await call("POST", `/duels/open/${made.body.code}/run`, { h: b.h, body: { log: logOf(words, 3) } });
+    expect(took.status).toBe(200);
+    expect(took.body.me.wpm).toBeGreaterThan(0);
+    /* The board's own text for seed 0 is another text: this log would be refused on it. */
+    const wrong = await call("POST", `/duels/open/${made.body.code}/run`, { h: (await signIn()).h, body: { log: pack(typeRun(rankedText("words-10", 0), "words-10", { seed: 3 })) } });
+    expect(wrong.status).toBe(422);
+  });
+
+  it("refuses a forged log and a word list that is not one", async () => {
+    const a = await signIn();
+    const words = nums(10);
+    const forged = pack(typeRun(textOfNumbers(words)!.slice(0, 20), "words-10", { seed: 7 }));
+    const bad = await make(a, { list: DUEL_LIST, words, log: forged });
+    expect([bad.status, bad.body.error]).toEqual([422, "refused"]);
+    for (const w of [[...words.slice(0, 9), 99999], nums(11), nums(9), [...words.slice(0, 9), 1.5], [...words.slice(0, 9), -1], "the of", { 0: 1 }]) {
+      const r = await make(a, { list: DUEL_LIST, words: w, log: logOf(words) });
+      expect([r.status, r.body.error]).toEqual([400, "bad_words"]);
+    }
+    expect((await make(a, { list: DUEL_LIST, words, log: "!" })).body.error).toBe("bad_log");
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ?").bind(a.u.id).first<any>()).n).toBe(0);
+  });
+
+  it("answers 409 list before anything else when the word list is not the service's", async () => {
+    const a = await signIn();
+    const words = nums(10);
+    for (const list of [undefined, "00000000", 5]) {
+      const r = await make(a, { list, words: "junk", log: "!" });
+      expect([r.status, r.body.error]).toEqual([409, "list"]);
+    }
+    expect((await make(a, { list: DUEL_LIST, words, log: logOf(words) })).status).toBe(200);
+  });
+
+  it("holds three open at a time", async () => {
+    const a = await signIn();
+    const words = nums(25);
+    for (let i = 0; i < 3; i++) expect((await make(a, { list: DUEL_LIST, words, log: logOf(words, i + 1) })).status).toBe(200);
+    expect((await make(a, { list: DUEL_LIST, words, log: logOf(words, 9) })).body.error).toBe("too_many");
+  });
+
+  it("shows in Your duels with its length from its text, and records its result in the duel record", async () => {
+    const a = await signIn(), b = await signIn();
+    const words = nums(25);
+    const d = (await make(a, { list: DUEL_LIST, words, log: logOf(words) })).body;
+    const mine = (await call("GET", "/duels/open", { h: a.h })).body.mine;
+    expect(mine.find((x: any) => x.code === d.code)).toMatchObject({ words: d.text.split(" ").length, made: true });
+    expect((await call("GET", "/duels/record", { h: a.h })).body.rows).toHaveLength(0);
+    expect((await call("POST", `/duels/open/${d.code}/run`, { h: b.h, body: { log: logOf(words, 3) } })).status).toBe(200);
+    const rows = (await call("GET", "/duels/record", { h: a.h })).body.rows;
+    expect(rows).toHaveLength(1);
+    const detail = (await call("GET", `/duels/record/${b.u.handle}`, { h: a.h })).body;
+    expect(detail.results).toHaveLength(1);
+    expect(detail.results[0].kind).toBe("open");
+  });
+
+  it("is passed on with its text", async () => {
+    const a = await signIn(), b = await signIn();
+    const words = nums(25);
+    const d = (await make(a, { list: DUEL_LIST, words, log: logOf(words) })).body;
+    await call("POST", `/duels/open/${d.code}/run`, { h: b.h, body: { log: logOf(words, 3) } });
+    const p = await call("POST", `/duels/open/${d.code}/pass`, { h: b.h });
+    expect(p.status).toBe(200);
+    expect(p.body.text).toBe(textOfNumbers(words));
+    const row = await env.DB.prepare("SELECT words FROM open_duels WHERE code = ?").bind(p.body.code).first<any>();
+    expect(row.words).toBe(textOfNumbers(words));
+    const c = await signIn();
+    expect((await call("POST", `/duels/open/${p.body.code}/run`, { h: c.h, body: { log: logOf(words, 5) } })).status).toBe(200);
   });
 });

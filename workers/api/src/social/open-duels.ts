@@ -59,8 +59,9 @@ import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
 import { recordResult } from "./duel-record.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
-import { DUEL_BOARD, askOpenRematch, isDuelBoard, sharedOpenDuel } from "./duels.js";
+import { DUEL_BOARD, askOpenRematch, checkList, duelText, isDuelBoard, sharedOpenDuel } from "./duels.js";
 import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
+import { boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
 import { OPEN_DAYS, MAX_OPEN } from "../../../../src/assets/js/social/open-duels.js";
 import type { Env } from "../env.js";
@@ -102,10 +103,17 @@ export async function ensureOpenDuels(env: Env): Promise<void> {
   made = true;
 }
 
-type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null };
+type Row = { code: string; maker_id: string; board: string; seed: number; maker_wpm: number | null; maker_acc: number | null; maker_at: string | null; created_at: string; ends_at: string; handle: string; told_takers: number; told_at: string | null; parent: string | null; words: string | null };
 /* The length of a duel's text, from its board. */
 const wordsOf = (board: string): number => (boardSpec(board) as { words?: number } | null)?.words || 25;
 const gone = () => new HttpError(404, "no_duel", "That duel is not open. It may have ended.");
+const badWords = () => new HttpError(400, "bad_words", "That run cannot be a duel.");
+
+/* The text a replay of this duel's run is checked against, or undefined
+   for the board's own text for its seed. Wherever a duel's text is built
+   from (board, seed), a duel with a kept text uses it instead. The text
+   is the one the service built from numbers it validated (duelText). */
+const targetOf = (d: { words: string | null }): string | undefined => duelText(d) ?? undefined;
 
 async function rowOf(env: Env, code: string): Promise<Row | null> {
   const c = normalizeInvite(code);
@@ -124,26 +132,47 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   await limitUser(env, user.id);
   await ensureOpenDuels(env);
   /* An optional body { board }: one of DUEL_BOARDS, else the default. The
-     request used to carry none, so an empty body is fine. */
+     request used to carry none, so an empty body is fine. A body
+     { list, words, log } (D5) is the run just typed: its words as numbers in
+     the site's own list (engine/duel-words.js, whose version `list` names),
+     with its keystroke log. */
   let board = DUEL_BOARD;
-  const bytes = await readBodyCapped(request, 512, "Too much to send.");
+  const bytes = await readBodyCapped(request, MAX_LOG_CHARS + 1024, "Too much to send.");
   let raw: Record<string, unknown> = {};
   if (bytes.byteLength) {
     try { raw = JSON.parse(new TextDecoder().decode(bytes)); } catch { raw = {}; }
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   }
-  if (raw.board !== undefined) {
+  const typed = raw.words !== undefined;
+  if (typed) checkList(raw.list);
+  const text = typed ? textOfNumbers(raw.words) : null;
+  if (typed) {
+    if (!text) throw badWords();
+    board = boardOfNumbers(raw.words)!;
+  } else if (raw.board !== undefined) {
     if (!isDuelBoard(raw.board)) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = raw.board as string;
   }
   const live = await env.DB.prepare(`SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = ? AND ends_at > ?`).bind(user.id, nowIso()).first<{ n: number }>();
   if ((live?.n ?? 0) >= MAX_OPEN) throw new HttpError(409, "too_many", `You can have ${MAX_OPEN} open duels at a time.`);
-  const seed = crypto.getRandomValues(new Uint32Array(1))[0]!;
+  /* The run just typed (D5): replayed against the text the numbers
+     build, and kept as the maker's run, so the duel is made already
+     typed. A run the replay refuses answers its 422. */
+  const kept = typed ? await checkedRun(board, 0, raw.log, badWords, text!) : null;
+  const seed = typed ? 0 : crypto.getRandomValues(new Uint32Array(1))[0]!;
   const at = nowIso();
   const ends = isoIn(OPEN_DAYS * DAY_MS);
   for (let i = 0; i < 5; i++) {
     const code = randomInvite();
     try {
+      if (kept) {
+        await env.DB.batch([
+          env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+            .bind(code, user.id, board, seed, kept.wpm, kept.acc, at, at, ends, text!),
+          env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(code, raw.log),
+        ]);
+        return json({ code, board, seed, endsAt: ends, made: true, text }, request, env, { headers: NO_STORE });
+      }
       await env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?)`)
         .bind(code, user.id, board, seed, at, ends).run();
       return json({ code, board, seed, endsAt: ends }, request, env, { headers: NO_STORE });
@@ -173,6 +202,10 @@ async function view(env: Env, d: Row, viewer: string) {
        maker has typed it and before they have. */
     open: !ended && (mine ? !d.maker_at : !!d.maker_at && !own),
   };
+  /* A duel made from a run just typed (D5) carries its text, which the service built
+     from the numbers it was sent, so the browser types the same text. */
+  const kept = duelText(d);
+  if (kept) out.text = kept;
   /* A duel passed on says whose it came from, unless a block stands
      between the viewer and that maker (D4). */
   if (d.parent) {
@@ -346,7 +379,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, cod
   const d = await rowOf(env, code);
   if (!d || (user.id !== d.maker_id && (!d.maker_at || (await blockedEither(env, user.id, d.maker_id))))) throw gone();
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  const { wpm, acc } = checkedRun(d.board, d.seed, body.log, gone);
+  const { wpm, acc } = checkedRun(d.board, d.seed, body.log, gone, targetOf(d));
   const at = nowIso();
   if (user.id === d.maker_id) {
     const done = await env.DB.prepare(`UPDATE open_duels SET maker_wpm = ?, maker_acc = ?, maker_at = ? WHERE code = ? AND maker_at IS NULL`)
@@ -396,7 +429,7 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
   const d = await rowOf(env, code);
   if (!d || !d.maker_at || user.id === d.maker_id || (await blockedEither(env, user.id, d.maker_id))) throw gone();
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  const answer = (c: string, endsAt: string) => json({ code: c, board: d.board, seed: d.seed, endsAt, made: true }, request, env, { headers: NO_STORE });
+  const answer = (c: string, endsAt: string) => json({ code: c, board: d.board, seed: d.seed, endsAt, made: true, ...(duelText(d) ? { text: duelText(d) } : {}) }, request, env, { headers: NO_STORE });
   const had = await env.DB.prepare(`SELECT code, ends_at FROM open_duels WHERE maker_id = ? AND parent = ?`).bind(user.id, d.code).first<{ code: string; ends_at: string }>();
   if (had) return answer(had.code, had.ends_at);
   const mine = await env.DB.prepare(
@@ -410,8 +443,8 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
     const c = randomInvite();
     try {
       await env.DB.batch([
-        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, parent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-          .bind(c, user.id, d.board, d.seed, mine.wpm, mine.acc, mine.at, nowIso(), ends, d.code),
+        env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, parent, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+          .bind(c, user.id, d.board, d.seed, mine.wpm, mine.acc, mine.at, nowIso(), ends, d.code, d.words),
         env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(c, mine.log),
       ]);
       return answer(c, ends);
@@ -448,7 +481,8 @@ export async function ghost(request: Request, env: Env, ctx: ExecutionContext, c
   const viewer = session ? session.user.id : "";
   if (viewer && viewer !== d.maker_id && (await blockedEither(env, viewer, d.maker_id))) throw gone();
   const r = await env.DB.prepare(`SELECT log FROM open_duel_logs WHERE code = ?`).bind(d.code).first<{ log: string }>();
-  return json({ log: r ? r.log : null, wpm: d.maker_wpm, board: d.board, seed: d.seed }, request, env, { headers: NO_STORE });
+  const kept = duelText(d);
+  return json({ log: r ? r.log : null, wpm: d.maker_wpm, board: d.board, seed: d.seed, ...(kept ? { text: kept } : {}) }, request, env, { headers: NO_STORE });
 }
 
 /* What a link preview of /d/<code> shows (functions/d/[[code]].js): the

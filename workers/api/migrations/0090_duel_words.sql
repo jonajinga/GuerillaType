@@ -1,0 +1,21 @@
+-- Duels on the run just typed (plans/duels-and-live-races.md, D5;
+-- src/social/open-duels.ts and src/social/duels.ts).
+--
+-- A run typed on a plain words test, 10, 25, 50 or 100 words, every word
+-- in the site's own list (engine/duel-words.js, the words of en-1k), can
+-- be the duel itself, with no second run. The browser sends the run's
+-- words as numbers, each one a place in that list, with the list's
+-- version and the run's keystroke log. The service checks the version,
+-- builds the text from the numbers, replays the log against it and keeps
+-- what its replay gives.
+--
+-- open_duels.words and duels.words: the text of such a duel, a string of
+--   the site's own lowercase words joined by single spaces, which the
+--   service built itself from numbers it validated, or null for a duel
+--   whose text is its board's own text for its seed, as every duel was
+--   before. Where a row has it, the text is this, and the seed (0) is not
+--   used. The text is kept, not the numbers, so a duel never depends on
+--   the list after it is made. No text a person wrote is ever stored.
+--   Kept as long as the duel is, and deleted with it.
+ALTER TABLE open_duels ADD COLUMN words TEXT;
+ALTER TABLE duels ADD COLUMN words TEXT;
