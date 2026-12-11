@@ -33,8 +33,11 @@
 
   {{ row.group("motion") }}
     {{ row.toggle("pref-motion", { checked: true, describedby: "pref-motion-note" }) }}
-    {# Says why the switch is off and still when the device asks for less motion. Filled by settings-boot.js. #}
-    <p class="settings-note" id="pref-motion-note" role="status"></p>
+    {# Why the switch is off and still when the device asks for less motion:
+       never shown (no status sentence on screen), read by a screen reader
+       as the switch's description, and shown as its tooltip. Filled by
+       settings-boot.js. #}
+    <p id="pref-motion-note" hidden></p>
   {{ row.endgroup("motion") }}
 
   {#- Links, not copies: every setting lives in one place, and these

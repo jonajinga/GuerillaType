@@ -488,7 +488,13 @@ export async function mountSettings({ signal } = {}) {
     el.disabled = forced;
     if (forced) el.setAttribute("aria-disabled", "true"); else el.removeAttribute("aria-disabled");
     el.checked = forced ? false : (prefs || (getActive().preferences || {})).motion !== false;
-    if (note) note.textContent = forced ? "This device asks for less motion, so motion is off." : "";
+    /* No status sentence on screen (the owner, December 9, 2026): the
+       reason is the switch's tooltip and its description, which a screen
+       reader hears. The note stays hidden; aria-describedby reads it. */
+    const why = forced ? "This device asks for less motion, so motion is off." : "";
+    if (note) note.textContent = why;
+    const hit = el.closest("label") || el;
+    if (why) hit.setAttribute("title", why); else hit.removeAttribute("title");
   }
   if (document.getElementById("pref-motion")) onMotionChange(() => paintMotionSwitch());
   function syncPreferences() {
