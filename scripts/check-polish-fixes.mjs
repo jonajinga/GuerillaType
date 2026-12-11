@@ -34,6 +34,7 @@
    (needs _site served; an OG_SKIP=1 build is fine) */
 import { switchSide } from "./lib/theme-side.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -196,7 +197,7 @@ console.log("\nE. a first visit is not mistaken for old data");
   }));
   /* A visit stores nothing until the first save (profiles.js,
      getProfiles): the Default a visitor types into is held in memory. */
-  for (const path of ["/", "/practice/", "/practice/?book=39-steps&ch=0&page=0", "/library/39-steps/", "/privacy/", "/guide/"]) {
+  for (const path of ["/", "/practice/", "/practice/?book=39-steps&ch=0&page=0", "/library/39-steps/", "/privacy/", "/guide/", GUIDE_ALL]) {
     await p.goto(B + path, { waitUntil: "load" });
     await p.waitForTimeout(800);
     const r = await trace();

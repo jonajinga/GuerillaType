@@ -65,6 +65,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, join } from "node:path";
 import { settingsPagesHtml } from "./lib/settings-pages.mjs";
+import { GUIDE_ALL, GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "").replace(/\/$/, "");
@@ -95,7 +96,7 @@ console.log("\nS. the source");
        125: the ids of every one of their <main>s. */
     const s = ids(settingsPagesHtml(site).split(/<main[^>]*>/).slice(1).map((x) => x.split("</main>")[0]).join(""));
     const t = ids(mainOf(readFileSync(join(site, "stats/index.html"), "utf8")));
-    const pages = ["index.html", "practice/index.html", "library/pinocchio/index.html", "lessons/index.html", "guide/index.html", "custom/index.html", "practice/game/index.html", "quotes/index.html"];
+    const pages = ["index.html", "practice/index.html", "library/pinocchio/index.html", "lessons/index.html", GUIDE_ALL_FILE, "custom/index.html", "practice/game/index.html", "quotes/index.html"];
     const clash = [];
     for (const p of pages) {
       if (!existsSync(join(site, p))) continue;
@@ -513,7 +514,7 @@ console.log("\nH. open, close, open again: nothing twice");
    opens over the guide at its own #keyboard with the id on the page once,
    and the old address into the guide still leads to its heading. */
 {
-  const { ctx, p } = await open("/guide/");
+  const { ctx, p } = await open(GUIDE_ALL);
   const had = await p.evaluate(() => !!document.getElementById("keyboard-settings") && !document.getElementById("keyboard") && !document.getElementById("gt-panel"));
   await p.evaluate(() => window.gtOpenPanel("/settings/#keyboard", null));
   await ready(p, "settings");
@@ -522,11 +523,11 @@ console.log("\nH. open, close, open again: nothing twice");
   await closeWith(p, "esc");
   const back = await p.evaluate(() => !!document.getElementById("keyboard-settings") && !document.getElementById("keyboard"));
   chk(had && s.dups === 1 && s.inPanel && s.focus === "keyboard-title" && back, "Settings opens over the guide at its own #keyboard, the id on the page once, and the guide's heading is #keyboard-settings", JSON.stringify(s) + " back=" + back);
-  await p.goto(B + "/guide/#keyboard", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL + "#keyboard", { waitUntil: "load" });
   await p.waitForFunction(() => location.hash === "#keyboard-settings", null, { timeout: 5000 }).catch(() => {});
   await p.waitForTimeout(600);
   const old = await p.evaluate(() => ({ hash: location.hash, top: Math.round(document.getElementById("keyboard-settings").getBoundingClientRect().top) }));
-  chk(old.hash === "#keyboard-settings" && old.top >= 0 && old.top < 300, "the old address /guide/#keyboard leads to the guide's Keyboard heading", JSON.stringify(old));
+  chk(old.hash === "#keyboard-settings" && old.top >= 0 && old.top < 300, "the old address /guide/all/#keyboard leads to the guide's Keyboard heading", JSON.stringify(old));
   await ctx.close();
 }
 
@@ -612,7 +613,7 @@ console.log("\nJ. reduced motion");
 
 /* ── K. nothing underneath moves ────────────────────────────────────── */
 console.log("\nK. nothing on the page underneath moves");
-for (const [url, vw] of [["/practice/", DESK], ["/guide/", DESK], ["/", PHONE]]) {
+for (const [url, vw] of [["/practice/", DESK], [GUIDE_ALL, DESK], ["/", PHONE]]) {
   const { ctx, p } = await open(url, vw);
   await p.evaluate(() => window.scrollTo(0, 240));
   await p.waitForTimeout(200);

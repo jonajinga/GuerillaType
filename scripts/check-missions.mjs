@@ -54,6 +54,7 @@ import * as M from "../src/assets/js/engine/missions.js";
 import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -824,8 +825,8 @@ if (built) {
     "Missions' page's way back reads You and goes to /menu/you/ (release 407)", (main(missionsPage).match(/<a href=[^>]* class=page-title__back>[\s\S]*?<\/a>/) || [""])[0].replace(/<svg[\s\S]*?<\/svg>/, "").slice(0, 120));
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");
-  const guide = readFileSync(join(SITE, "guide/index.html"), "utf8").replace(/<[^>]+>/g, "");
-  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, "guide/index.html"), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
+  const guide = readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8").replace(/<[^>]+>/g, "");
+  chk(/id=missions\b/.test(unq(readFileSync(join(SITE, GUIDE_ALL_FILE), "utf8"))) && /Campaigns\./.test(guide), "the guide's Missions, with its anchor");
   chk(API ? /The field report\./.test(guide) : !/field report/i.test(guide), API ? "with accounts, the guide's field report" : "without accounts, the guide never names a field report");
   chk(!API || existsSync(join(SITE, "ranked/index.html")), "with accounts, a ranked task's page, Ranked runs, is built");
   const changes = readFileSync(join(SITE, "changelog/index.html"), "utf8");

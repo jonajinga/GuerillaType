@@ -37,6 +37,7 @@ import { chromium } from "./lib/gate-browser.mjs";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -192,7 +193,7 @@ console.log("\nF. a question offers the guide");
   await page.fill("#c-question", "Why is paste disabled?");
   await page.waitForTimeout(500);
   const links = await page.$$eval("#c-faq-list a", (as) => as.map((a) => ({ t: a.textContent, h: a.getAttribute("href") })));
-  chk(links.length >= 1 && /paste/i.test(links[0].t) && links[0].h === "/guide/#why-is-paste-blocked", "the matching part of the guide is offered first, linked to its section", JSON.stringify(links[0] || null));
+  chk(links.length >= 1 && /paste/i.test(links[0].t) && links[0].h === await guideHrefAt("why-is-paste-blocked", B), "the matching part of the guide is offered first, linked to its section", JSON.stringify(links[0] || null));
   await ctx.close();
 }
 

@@ -68,6 +68,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
 import { confirmOk } from "./lib/confirm-ok.mjs";
+import { guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -372,7 +373,7 @@ try {
   chk(rk.cards.length === 7 && rk.cards.every((r) => r[0] === "/you/account/" && /: Sign in$/.test(r[1])) && rk.start === "2 minutes: Sign in" && rk.startHref === "/you/account/", "signed out, every row of the Ranked runs page, Another run's too, leads to Sign in and says so", JSON.stringify(rk));
   chk(rk.standing, "and shows no standing line");
   chk(/^(\d+ h \d+ min|\d+ min) left$/.test(rk.reset), "Today's title says how long its board has left", rk.reset);
-  chk(rk.info === "/guide/#ranked-runs", "the rules are in the guide, behind the information button", rk.info);
+  chk(rk.info === await guideHrefAt("ranked-runs", B), "the rules are in the guide, behind the information button", rk.info);
   chk(rk.signedOut && anonApi.length === 0, "it says an account is needed, and asks the API for nothing", anonApi.map((x) => x.p).join(", "));
   anonApi = [];
   await ap.goto(B + "/practice/?ranked=words-50", { waitUntil: "load" });

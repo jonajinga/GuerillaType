@@ -419,7 +419,9 @@ function gatesFor(files) {
       for (const g of ["word-filter", "word-lists", "quotes", "idioms", "poetry", "parables", "book-chapters", "typeable-census", "og-images"]) add(g, f);
     }
     if (/^(src\/assets\/support\/|src\/support[^/]*\.njk$|src\/_data\/support\.js$|src\/_includes\/partials\/support-banner\.njk$|scripts\/lib\/tree-mirror\.mjs$)/.test(f)) add("support", f);
-    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-tabs\.js|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);
+    if (/^(scripts\/lib\/guide\/|scripts\/guide-shots\.mjs|src\/assets\/guide\/|src\/assets\/css\/partials\/pages\/guide-(?:media|wiki)\.css|src\/assets\/js\/guide-(?:tabs|find)\.js|src\/guide-[a-z-]+-data\.njk|src\/_includes\/partials\/guide\/|src\/guide(?:-[a-z-]+)?\.(?:md|11tydata\.js)|src\/_data\/guideWiki\.js)/.test(f)) add("guide-media", f);
+    /* The front page's table of old addresses, the ids it holds, and the sheets' addresses. */
+    if (/^(src\/guide(?:-front)?\.md|src\/_data\/guideWiki\.js|scripts\/lib\/(?:guide\/addresses|guide-sheets)\.mjs|src\/guide-(?:find|articles)-data\.njk|src\/assets\/js\/guide-find\.js)/.test(f)) for (const g of ["anchors", "info-sheets", "guide", "tour"]) add(g, f);
     if (/\.(njk|md|html)$/.test(f) || /^src\/.*copy/.test(f)) add("voice", f);
     /* Every script and stylesheet must minify (release-check gate "minify"). */
     if (/^(scripts\/minify-js\.mjs|src\/assets\/(js|css)\/)/.test(f)) add("minify", f);

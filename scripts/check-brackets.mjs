@@ -58,6 +58,7 @@ import {
   MIN_PLAYERS, ROUND_DAYS, decideTyped, endedLine, firstRound, matchRow, nameOf, nextRound, roundLine, roundName, roundsFor, settleMatch, shuffled,
 } from "../src/assets/js/social/bracket.js";
 import { MIN_MEMBERS, RELAY_BOARD, TURN_HOURS, nextAfter, partRow, partsOf, timeText, totalMs } from "../src/assets/js/social/relay.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -231,13 +232,13 @@ if (!built) {
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'")).replace(/ ([.,;:])/g, "$1");
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog", "index.html")) ? text(site("changelog/index.html")) : "";
   const pages = [join(SITE, "bracket", "index.html"), join(SITE, "relay", "index.html")];
   if (!API) {
     chk(pages.every((p) => !existsSync(p)), "no Bracket page and no Relay page");
-    chk(!/href="?\/(bracket|relay)\//.test(site("guide/index.html")), "no link to either");
+    chk(!/href="?\/(bracket|relay)\//.test(site(GUIDE_ALL_FILE)), "no link to either");
     /* "Brackets" is also a cursor's shape and a kind of punctuation. */
     chk(!/\brelay|Brackets and relays|bracket of duels|Bracket row/i.test(guide + priv + changes), "the guide, the privacy page and What's new say nothing of a bracket or a relay");
   } else {
@@ -248,7 +249,7 @@ if (!built) {
       const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
       chk(ids.length === new Set(ids).size, `no id twice on the ${name} page`, ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
     }
-    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/bracket\/"?/.test(site("guide/index.html")) && /href="?\/relay\/"?/.test(site("guide/index.html")), "the guide's paragraph is there, with its links");
+    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/bracket\/"?/.test(site(GUIDE_ALL_FILE)) && /href="?\/relay\/"?/.test(site(GUIDE_ALL_FILE)), "the guide's paragraph is there, with its links");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
     chk(/Brackets and relays/.test(changes), "68's entry is on What's new");
   }

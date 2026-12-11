@@ -17,9 +17,17 @@
      articles   every article in topic order: { slug, title, part, url, topic,
                 group, first, sections, ids, description, metaTitle }
      byLetter   [{ key, label, articles }] for the A to Z page
-     idMap      for every heading id on /guide/ in this build, the address it
+     idMap      for every heading id on /guide/all/ in this build, the address it
                 also lives at: the article's first heading is /guide/<slug>/,
-                any other is /guide/<slug>/#<id> */
+                any other is /guide/<slug>/#<id>
+     aliases    the ids the guide once had, and the id each leads to now
+                (scripts/lib/anchors/guide-ids.json)
+     hrefOf(id) the address of an id, an old one too, or null
+     moved      the forwarding table the front page carries (src/guide-front.md):
+                for every id kept for this build, in a short form, where it is
+                now ("slug" is /guide/slug/, "slug#" is /guide/slug/#<the id>,
+                "slug#other" is /guide/slug/#other)
+     finds      the entries of /data/guide/find.json */
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -175,6 +183,7 @@ for (const t of TOPICS) {
         first: first.anchor,
         sections: inner.length,
         ids: [...new Set(ids)],
+        heads: inner,
         description: fits(o) ? o : `${x.title}, in the guide: ${t.line.charAt(0).toLowerCase()}${t.line.slice(1)}`,
         metaTitle: `${x.title} in the guide`.length <= TITLE_MAX ? `${x.title} in the guide` : x.title,
       };
@@ -212,4 +221,34 @@ for (const x of [...articles].sort((p, q) => sortKey(p.title).localeCompare(sort
 }
 byLetter.sort((p, q) => (p.key === "0 to 9" ? -1 : q.key === "0 to 9" ? 1 : p.key.localeCompare(q.key)));
 
-export default { topics, articles, byLetter, idMap };
+/* The ids the guide had on 13 November 2026, and the ones renamed since:
+   an old id leads to the id it names (an id still on the page leads to
+   itself). */
+const kept = JSON.parse(readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "scripts", "lib", "anchors", "guide-ids.json"), "utf8"));
+const aliases = kept.aliases || {};
+const hrefOf = (id) => idMap[id] || (Object.hasOwn(aliases, id) && idMap[aliases[id]]) || null;
+
+/* The forwarding table: every id kept for this build (and every alias),
+   with the address it now has. The pages themselves are checked by
+   scripts/check-anchors.mjs; an id with no address is left out here and
+   fails there. */
+const moved = {};
+for (const id of [...kept.ids, ...(accounts ? kept.accountsOn : kept.accountsOff), ...Object.keys(aliases)]) {
+  const to = hrefOf(id);
+  if (!to) continue;
+  const m = /^\/guide\/([\w-]+)\/(?:#([\w-]+))?$/.exec(to);
+  moved[id] = m[2] ? `${m[1]}#${m[2] === id ? "" : m[2]}` : m[1];
+}
+
+/* A heading's words as a reader sees them, for the search's rows. */
+const plainWords = (q) => q.replace(/\[([^\]]+)\]\([^)]*\)/g, "$1").replace(/<[^>]+>/g, "").replace(/[*_`]/g, "").replace(/\s+/g, " ").trim();
+
+/* /data/guide/find.json: an entry for each article, and one for each of
+   its headings (the search on the front page, src/assets/js/guide-find.js). */
+const finds = [];
+for (const x of articles) {
+  finds.push({ title: x.title, url: x.url, section: x.topic.title, sub: "Guide" });
+  for (const h of x.heads) finds.push({ title: plainWords(h.q), url: `${x.url}#${h.anchor}`, section: x.title, sub: "Guide", w: 0.8 });
+}
+
+export default { topics, articles, byLetter, idMap, aliases, hrefOf, moved, finds };

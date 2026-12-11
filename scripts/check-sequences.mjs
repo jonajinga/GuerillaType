@@ -52,6 +52,7 @@ import { checkSeqRun } from "../src/assets/js/sequences/seq-check.js";
 import { LAYOUTS } from "../src/assets/js/engine/layouts.js";
 import * as M from "../src/assets/js/sequences/seq-modes.js";
 import { pageSource } from "./lib/page-source.mjs";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -291,7 +292,7 @@ else {
   chk(existsSync(join(SITE, "endless/index.html")) && existsSync(join(SITE, "data/digits/pi-00.json")), "the forwarding page and the digits are built");
   chk(!/<loc>[^<]*\/\/[^/<]+\/endless\/</.test(existsSync(join(SITE, "sitemap.xml")) ? readFileSync(join(SITE, "sitemap.xml"), "utf8") : ""), "/endless/ is out of the sitemap");
   chk(existsSync(join(SITE, "leaderboards/endless/index.html")) === accountsOn, `the boards' page ${accountsOn ? "is" : "is not"} built`);
-  const g = text("guide/index.html");
+  const g = text(GUIDE_ALL_FILE);
   chk(/Endless runs/.test(g) && /Endless boards/.test(g) === accountsOn, `the guide's boards part ${accountsOn ? "is" : "is not"} there`);
 }
 

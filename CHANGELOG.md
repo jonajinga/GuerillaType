@@ -17,6 +17,21 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 421: The guide opens on its front page (2026-12-11)
+
+Release W2b of plans/guide-wiki.md, the flip. /guide/ is the guide's front page (a search, the tour, the topics, A to Z and a row for the whole guide); the whole guide on one page, every heading id it ever had, is /guide/all/.
+
+- `/guide/` (`src/guide-front.md`) carries a table of old addresses (`script#guide-moved`, from `guideWiki.moved`) and a script that, when the address has a `#id`, sends the visitor to the article that holds the id before the page is drawn. `/guide/topics/` redirects to `/guide/` (`src/_redirects`); a topic's page stays.
+- `/guide/all/` (`src/guide.md`) keeps its parts, its in-page search, and every heading id; it is `noindex, follow` (`noindexFollow` in `layouts/base.njk`, and out of the sitemap).
+- `src/assets/js/guide-find.js` searches `/data/guide/find.json` (an entry for each article and each heading in one) with the site search's own matcher.
+- The site's own links, 54 in 38 files, point at articles; a template that writes one from a variable uses the `guideHref` filter, which fails the accounts build when the id is nowhere.
+- Information sheets: a button's address is turned back into the heading it names and the words come from `/guide/all/`; More in the guide is the button's own address.
+- Contact page suggestions and the site map read the articles; `faqIndex` now reads `{% if site.accounts.enabled -%}` as a build condition.
+- Ask the guide's index is made from the articles (`/data/guide/articles.json`), never from `/guide/all/`.
+- The owner, December 11, 2026: "There's no simple way to read the guide, we should add this in our ? Menu in the guide section nicely." The Guide tab of the question mark's box (`help/panel.js`, with accounts) opens with one row, Read the guide, a link to `/guide/`; it stays once a question is asked. `check-guide` holds it.
+- The coins chart's title is "What each mission earns": "pays" tripped `check-depot`'s rule against any word of payment, which release 415 shipped with.
+- `check-anchors` holds the table: each kept id is on `/guide/all/` and in the table, and the table's address has it. Gates that read the guide's text read `/guide/all/` (`scripts/lib/guide/addresses.mjs`).
+
 ## Release 416: A page for each part of the guide (2026-12-11)
 
 Release W2a of plans/guide-wiki.md, the additive half of the guide's new addresses. /guide/ keeps every word and every id; one row, Topics, is added to it.

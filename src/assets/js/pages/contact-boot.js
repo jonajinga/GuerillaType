@@ -231,7 +231,7 @@ if (form) {
       for (const { f } of best) {
         const li = document.createElement("li");
         const a = document.createElement("a");
-        a.href = `/guide/#${f.anchor}`;
+        a.href = f.url;
         a.textContent = f.q;
         li.append(a);
         faqList.append(li);

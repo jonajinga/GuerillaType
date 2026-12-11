@@ -56,6 +56,7 @@ import { fileURLToPath } from "node:url";
 import {
   MAX_LISTED, MAX_RUN_CHARS, MIN_MEMBERS, madeText, placeText, rankGroups, scoreOf, scoreText, weekText,
 } from "../src/assets/js/social/group-league.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -196,13 +197,13 @@ if (!built) {
   console.log(`\n## D. The build, with accounts ${API ? "on" : "off"}`);
   const text = (html) => squash(html.replace(/<[^>]+>/g, " ")
     .replace(/&#39;|&#x27;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/[‘’]/g, "'")).replace(/ ([.,;:])/g, "$1");
-  const guide = text(site("guide/index.html"));
+  const guide = text(site(GUIDE_ALL_FILE));
   const priv = text(site("privacy/index.html"));
   const changes = existsSync(join(SITE, "changelog", "index.html")) ? text(site("changelog/index.html")) : "";
   const page = join(SITE, "camp-league", "index.html");
   if (!API) {
     chk(!existsSync(page), "no Camp league page");
-    chk(!/\/camp-league\//.test(site("guide/index.html")), "no link to it");
+    chk(!/\/camp-league\//.test(site(GUIDE_ALL_FILE)), "no link to it");
     chk(!/group league|camp league|Group against group/i.test(guide + priv + changes), "the guide, the privacy page and What's new say nothing of the camp league");
   } else {
     chk(existsSync(page), "the page is built");
@@ -210,7 +211,7 @@ if (!built) {
     chk(text(html).includes(PAGE_NOTE) && HELP_RULE.test(text(html)), "with its one line on the score, and the rule in its i box");
     const ids = [...html.matchAll(/\sid="?([\w-]+)"?/g)].map((m) => m[1]);
     chk(ids.length === new Set(ids).size, "no id twice in the page", ids.filter((x, i) => ids.indexOf(x) !== i).slice(0, 5).join(" "));
-    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/camp-league\/"?/.test(site("guide/index.html")), "the guide's paragraph is there, with its link");
+    chk(GUIDE.every((s) => guide.includes(s)) && /href="?\/camp-league\/"?/.test(site(GUIDE_ALL_FILE)), "the guide's paragraph is there, with its link");
     chk(PRIVACY.every((s) => priv.includes(s)), "and the privacy paragraph", PRIVACY.filter((s) => !priv.includes(s)).join(" | "));
     chk(/Group against group/.test(changes), "67's entry is on What's new");
   }

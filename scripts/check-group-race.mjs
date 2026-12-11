@@ -39,6 +39,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const B = (process.env.BASE_URL || "http://localhost:8765").replace(/\/$/, "");
@@ -127,7 +128,7 @@ if (!API) {
   await page.goto(B + "/practice/?grouprace=abcdefgh1234", { waitUntil: "load" });
   await page.waitForSelector("#tt-grouprace:not([hidden])", { timeout: 15000 });
   chk(/not part of this version/.test(await page.textContent("#tt-grouprace")), "a group race's address says group races are not part of this version");
-  for (const url of ["/privacy/", "/guide/"]) {
+  for (const url of ["/privacy/", GUIDE_ALL]) {
     await page.goto(B + url, { waitUntil: "load" });
     const words = await page.evaluate(() => document.querySelector("main").textContent);
     chk(!/(group|camp) race/i.test(words), `${url} says nothing of a camp race`);

@@ -42,6 +42,7 @@
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-quick-menu.mjs
           (npm run quick-menu; needs _site served, an OG_SKIP=1 build is fine) */
 import { chromium } from "./lib/gate-browser.mjs";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -221,13 +222,13 @@ console.log("\nC. The help window is gone, and so is the test's More");
   chk(!m.more && !m.help && m.fn === "undefined" && !m.modal, "C. no More menu on the test, and nothing on the page opens the help window", JSON.stringify(m));
   const main = await (await p.request.get(B + "/assets/js/main.js")).text();
   chk(!/info-modal/.test(main), "C. the site's script no longer loads the help window");
-  const guide = await (await p.request.get(B + "/guide/")).text();
+  const guide = await (await p.request.get(B + GUIDE_ALL)).text();
   const plain = guide.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
   chk(!/help and feedback/.test(plain) && !/With no Esc key on a phone, an End test button/.test(plain) && !/shortcuts overlay/.test(plain) && !/Quick settings/.test(plain) && /opens over the test, leaving it as it was/.test(plain) && /Restart, Pause and End test take its place/.test(plain),
     "C. the guide no longer mentions the help window or Quick settings, and says Settings opens over the test and what the header does during a run");
-  await p.goto(B + "/guide/#keyboard-shortcuts", { waitUntil: "load" });
+  await p.goto(B + await guideHrefAt("keyboard-shortcuts", B), { waitUntil: "load" });
   await p.waitForTimeout(400);
-  chk(await p.evaluate(() => { const h = document.getElementById("keyboard-shortcuts"); return !!h && h.textContent.trim() === "Keyboard shortcuts"; }), "C. the guide's shortcuts section answers to the address the list links to");
+  chk(await p.evaluate(() => { const h = document.querySelector("main h1"); return !!h && h.textContent.trim() === "Keyboard shortcuts"; }), "C. the guide's shortcuts section answers to the address the list links to");
   await ctx.close();
 }
 
@@ -256,7 +257,7 @@ console.log("\nD. ? opens a short list of keyboard shortcuts");
   chk(d && has("Ctrl + K", /^Search/) && has("/", /^Search/) && has("?", /^This list/) && has("Alt + T", /light and dark/) && has("Alt + letter", /H home.*X your texts/),
     "D. and the site's: Ctrl+K, /, ?, Alt+T and Alt with a letter", JSON.stringify(d && d.rows.slice(4)));
   chk(d && !d.rows.some(([k]) => /Alt \+ R|F11|Space/.test(k)), "D. and none the site does not have (Alt+R was retired)");
-  chk(d && d.links.includes("/guide/#keyboard-shortcuts") && d.links.includes("/settings/#pref-singleKeyShortcutsOff"), "D. it links to the guide's full table and to the one-key switch", JSON.stringify(d && d.links));
+  chk(d && d.links.includes(await guideHrefAt("keyboard-shortcuts", B)) && d.links.includes("/settings/#pref-singleKeyShortcutsOff"), "D. it links to the guide's full table and to the one-key switch", JSON.stringify(d && d.links));
   await p.keyboard.press("Escape");
   await p.waitForTimeout(150);
   const closed = await p.evaluate(() => ({ open: document.getElementById("shortcuts-overlay").open, focus: document.activeElement.tagName + ":" + (document.activeElement.getAttribute("href") || "") }));

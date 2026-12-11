@@ -10,14 +10,15 @@
         are left out of a build without them.
    Browser (BASE_URL), in the build that is served, at 390x844 and at
    1440x900:
-     B. The guide offers Take the tour as a row at its top, and Settings
-        and Learn do not (release 204).
+     B. The guide's front page, /guide/, offers Take the tour as a row
+        under its search and above its topics, and Settings and Learn do
+        not (release 204; the front page, release 421).
      C. From the guide's link, Next walks every step on its own page: the
         card is a non-modal dialog with the step's heading, focus moves
         to it, its buttons are at least 44 px, its target is on the page
         with an outline and described by the card, the card never covers
         the target and stays on the screen (on a phone, at the bottom,
-        above the tab bar), the guide's section it links exists, and the
+        above the tab bar), the guide's article (or place in one) it links is a built page with that place on it, and the
         page has no sideways scroll.
      D. On the results step, a typed run moves the card to the results,
         still clear of them.
@@ -68,10 +69,17 @@ if (B) {
   const list = stepsFor(accounts);
   console.log(`\n  (the build ${accounts ? "with" : "without"} accounts: ${list.length} steps)`);
 
-  const guideHtml = await (await fetch(B + "/guide/")).text();
-  const ids = new Set([...guideHtml.matchAll(/\sid="?([^"\s>]+)/g)].map((m) => m[1]));
-  const missing = list.filter((s) => s.guide && !ids.has(s.guide));
-  chk(!missing.length, "every section of the guide a step links is on the guide", missing.map((s) => s.guide).join());
+  /* A step's guide is an address, /guide/<article>/ or /guide/<article>/#<id>:
+     the page is built and the id is on it. */
+  const missing = [];
+  for (const s of list) {
+    if (!s.guide) continue;
+    const [path, id] = s.guide.split("#");
+    const res = await fetch(B + path);
+    const html = res.ok ? await res.text() : "";
+    if (!res.ok || (id && !new RegExp(`\\sid="?${id}[\\s">]`).test(html))) missing.push(s.guide);
+  }
+  chk(!missing.length, "every place in the guide a step links is a built page, with its id on it", missing.join());
 
   const state = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem("tt:tour") || "null"); } catch { return null; } });
   const cardOn = (p, id) => p.waitForFunction((want) => { const c = document.getElementById("tour-card"); return c && !c.hidden && c.dataset.step === want && c.getBoundingClientRect().width > 0; }, id, { timeout: 20000 });
@@ -117,10 +125,10 @@ if (B) {
     const link = await p.evaluate(() => {
       const a = document.querySelector("main a[data-tour-start]");
       if (!a) return null;
-      const h2 = [...document.querySelectorAll("main h2")][1];
+      const h2 = document.querySelector("main h2");
       return { text: a.textContent.trim(), href: a.getAttribute("href"), early: !h2 || a.getBoundingClientRect().top < h2.getBoundingClientRect().top };
     });
-    chk(!!link && link.text === "Take the tour" && link.href === "/?tour" && link.early, `the guide offers Take the tour in its first section (${at})`, JSON.stringify(link));
+    chk(!!link && link.text === "Take the tour" && link.href === "/?tour" && link.early, `the guide's front page offers Take the tour before its topics (${at})`, JSON.stringify(link));
     {
       const q = await ctx.newPage();
       /* Release 204 (the owner, November 28, 2026): the tour left the
@@ -132,9 +140,9 @@ if (B) {
       const top = await p.evaluate(() => {
         const a = document.querySelector("main a[data-tour-start]");
         const first = document.querySelector("main .guide-search");
-        return a && first ? { row: a.classList.contains("glist__row"), above: a.getBoundingClientRect().top < first.getBoundingClientRect().top } : null;
+        return a && first ? { row: a.classList.contains("glist__row"), below: a.getBoundingClientRect().top > first.getBoundingClientRect().top } : null;
       });
-      chk(!!top && top.row && top.above, `the tour is a row at the top of the guide, above its search (${at})`, JSON.stringify(top));
+      chk(!!top && top.row && top.below, `the tour is a row on the guide's front page, under its search (${at})`, JSON.stringify(top));
       await q.goto(B + "/menu/learn/", { waitUntil: "load" });
       const inLearn = await q.evaluate(() => [...document.querySelectorAll("main a")].some((a) => a.getAttribute("href") === "/?tour"));
       chk(!inLearn, `Learn no longer offers the tour (${at})`, String(inLearn));
@@ -168,7 +176,7 @@ if (B) {
       const small = g.buttons.filter((b) => b.w < 43.5 || b.h < 43.5);
       if (g.buttons.length !== 3 || small.length) bad.buttons.push(`${where}: ${g.buttons.map((b) => `${b.id} ${Math.round(b.w)}x${Math.round(b.h)}`).join(", ")}`);
       if (g.sideways > 0) bad.sideways.push(`${where}: ${g.sideways} px`);
-      if (g.more !== (s.guide ? `/guide/#${s.guide}` : "")) bad.more.push(`${where}: ${g.more}`);
+      if (g.more !== (s.guide || "")) bad.more.push(`${where}: ${g.more}`);
 
       if (s.id === "results") {
         await p.focus("#tt-input");

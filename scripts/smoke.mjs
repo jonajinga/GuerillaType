@@ -4,6 +4,7 @@
    informative pages render. */
 
 import { chromium } from "playwright";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const BASE = process.env.BASE_URL || "http://localhost:8080";
 
@@ -181,7 +182,7 @@ for (const slug of ["practice", "learn", "library", "you"]) {
 }
 
 // 10. User guide loads with TOC populated
-await page.goto(BASE + "/guide/");
+await page.goto(BASE + GUIDE_ALL);
 await page.waitForTimeout(700);
 const guideToc = await page.$$eval(".article-toc__list a", (els) => els.length);
 check("guide: TOC populated", guideToc >= 8, `got ${guideToc}`);
@@ -226,7 +227,7 @@ check("shortcuts: overlay opens with ?", overlayOpen);
 if (overlayOpen) await page.keyboard.press("Escape");
 
 // 15. TOC click scrolls near the heading (within 130px)
-await page.goto(BASE + "/guide/");
+await page.goto(BASE + GUIDE_ALL);
 await page.waitForTimeout(700);
 // Find a TOC link past the first ~5 sections so there's room to scroll.
 const tocClickInfo = await page.evaluate(async () => {

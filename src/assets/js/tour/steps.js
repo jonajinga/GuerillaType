@@ -12,7 +12,8 @@
      then:    for the results, where it points once a run has ended,
               with the words it says then (thenText);
      title, text: the card's heading and its one or two sentences;
-     guide:   the guide's section that tells the rest;
+     guide:   the guide's article (or a place in one) that tells the rest,
+              as an address; "" for none;
      accounts: shown only in a build with accounts.
 
    Every sentence is true in both builds: a step about accounts is left
@@ -29,7 +30,7 @@ export const STEPS = Object.freeze([
     targets: ["#tt-text"],
     title: "The typing test",
     text: "This is the test, ready to type. It starts with your first key. Tab and then Enter starts it again, and Esc ends it.",
-    guide: "practice-modes",
+    guide: "/guide/practice-modes/",
   },
   {
     id: "mode-bar",
@@ -37,7 +38,7 @@ export const STEPS = Object.freeze([
     targets: ["#tt-mode-bar", "#tt-mode-summary"],
     title: "The mode bar",
     text: "Choose the kind of test and its length here. Options holds punctuation, numbers, the word list, the rules and the modifiers. Your last choice is kept.",
-    guide: "practice-modes",
+    guide: "/guide/practice-modes/",
   },
   {
     id: "results",
@@ -47,7 +48,7 @@ export const STEPS = Object.freeze([
     text: "Type these ten words, and your results show when you finish. Or press Next to go on.",
     then: ["#tt-results .results__head", "#tt-results"],
     thenText: "Your speed, your accuracy and your time. Under them, Next test, Repeat and Practice my mistakes, and More holds Share and the details.",
-    guide: "test-behavior",
+    guide: "/guide/test-behavior/",
   },
   {
     id: "lessons",
@@ -55,7 +56,7 @@ export const STEPS = Object.freeze([
     targets: ["#next-lesson", ".lesson-row"],
     title: "Lessons",
     text: "The course starts with a few keys of the home row and adds a few at a time. Nothing is locked: open any lesson whenever you like.",
-    guide: "lessons",
+    guide: "/guide/lessons/",
   },
   {
     id: "library",
@@ -65,7 +66,7 @@ export const STEPS = Object.freeze([
     targets: ["#library-rec-title", "#library-list"],
     title: "The library",
     text: "Public-domain books to type, a page at a time, on shelves you scroll sideways. Every book is listed below them.",
-    guide: "library",
+    guide: "/guide/library/",
   },
   {
     id: "book",
@@ -76,7 +77,7 @@ export const STEPS = Object.freeze([
     targets: [".book-header__go", ".book-header"],
     title: "A book",
     text: "A book's page shows how far you have typed. Press Continue to type on from your place, or Read to read it; your place is kept wherever you stop.",
-    guide: "library",
+    guide: "/guide/library/",
   },
   {
     id: "texts",
@@ -84,7 +85,7 @@ export const STEPS = Object.freeze([
     targets: [".uploader"],
     title: "Your texts",
     text: "Paste a text or choose a file, such as an EPUB, a PDF or a Word file, and type it here. Your texts stay in this browser.",
-    guide: "your-texts",
+    guide: "/guide/your-texts/",
   },
   {
     id: "games",
@@ -92,7 +93,7 @@ export const STEPS = Object.freeze([
     targets: [".game-item"],
     title: "Games",
     text: "Each game is a list of its modes. Press a mode to play it; your personal best shows beside it.",
-    guide: "typing-games",
+    guide: "/guide/games/",
   },
   {
     id: "stats",
@@ -100,7 +101,7 @@ export const STEPS = Object.freeze([
     targets: [".stats-tiles", ".stats-first"],
     title: "Stats",
     text: "Stats fills in as you type: your speed over time, your accuracy, your streak and the keys to work on next. The reports go further.",
-    guide: "stats",
+    guide: "/guide/stats/",
   },
   {
     id: "settings",
@@ -111,7 +112,7 @@ export const STEPS = Object.freeze([
     phoneTargets: [".settings-groups .glist__rows li:first-child", ".settings-groups"],
     title: "Settings",
     text: "Each row is a group of settings, with a page of its own. Find a setting, at the top, finds any of them by name.",
-    guide: "settings",
+    guide: "/guide/settings/",
   },
   {
     id: "search",
@@ -123,7 +124,7 @@ export const STEPS = Object.freeze([
     phoneTargets: ["#you-tab", "#section-button-you"],
     title: "Your menu",
     text: "Your menu holds Settings, Sound and what is yours. Your picture opens it, or You in the bar on a phone. Search finds any page, text or setting by name; press / or Ctrl K on any page.",
-    guide: "search",
+    guide: "/guide/search/",
   },
   {
     id: "account",
@@ -131,7 +132,7 @@ export const STEPS = Object.freeze([
     targets: [".signin-lead", "#account-signed-out", "#you-title"],
     title: "An account, if you want one",
     text: "Signing in is optional and locks nothing. It keeps your runs on every device you sign in on, and puts your runs on the leaderboards.",
-    guide: "accounts-leaderboards-and-public-profiles",
+    guide: "/guide/accounts/",
     accounts: true,
   },
   {
@@ -140,7 +141,7 @@ export const STEPS = Object.freeze([
     targets: ["#lb-boardhead", "#lb-board"],
     title: "Leaderboards",
     text: "Boards for each test and language, by day, week, month and year, each with when it resets. A run is checked by its replay before it counts.",
-    guide: "accounts-leaderboards-and-public-profiles",
+    guide: "/guide/accounts/",
     accounts: true,
   },
   {

@@ -28,6 +28,7 @@
           BASE_URL=http://127.0.0.1:8623 node scripts/check-content-style.mjs */
 import { GENRES } from "./lib/book-facts.mjs";
 import { chromium } from "./lib/gate-browser.mjs";
+import { GUIDE_ALL } from "./lib/guide/addresses.mjs";
 
 const B = process.env.BASE_URL || "http://localhost:8765";
 let pass = 0, fail = 0;
@@ -423,7 +424,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open("/");
   const PAGES = ["/lessons/", "/drills/", "/challenges/", "/games/", "/wordlists/", "/library/", "/quotes/", "/idioms/",
     "/parables/", "/poetry/", "/custom/", "/settings/", "/stats/", "/contact/", "/search/", "/why-contribute/",
-    "/guide/", "/privacy/", "/terms/", "/license/", "/sitemap/", "/wordlists/en-1k/"];
+    "/guide/", GUIDE_ALL, "/privacy/", "/terms/", "/license/", "/sitemap/", "/wordlists/en-1k/"];
   const extras = [];
   for (const path of PAGES) {
     const res = await p.request.get(B + path);
@@ -447,7 +448,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
          (components/page-title.css: "One short sentence, if the title
          needs it"), as the renamed pages carry since release 134: one
          sentence, no more. */
-      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/#new-to-touch-typing"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
+      .replace(new RegExp(String.raw`<p[^>]*\blessons-reading\b[^>]*>New to touch typing\? <a[^>]*href="?\/guide\/new-to-touch-typing\/"?[^>]*>Start with the guide<\/a>\.` + pEnd), "")
       .replace(new RegExp(String.raw`<p[^>]*\bpage-title__lede\b[^>]*>([^.!?]*[.!?])\s*` + pEnd), "")
       .replace(/<!--[\s\S]*?-->/g, "").replace(/\s+/g, "");
     if (left) extras.push(`${path}: ${left.slice(0, 90)}`);
@@ -489,7 +490,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
   const { ctx, p } = await open("/stats/");
   const html = await p.content();
   const text = await p.evaluate(() => document.body.textContent.replace(/\s+/g, " "));
-  chk(/href="?\/guide\/#keyboard-heatmap/.test(html), "J1 /stats/ links to the guide's account of the heatmap");
+  chk(/href="?\/guide\/stats\/#keyboard-heatmap/.test(html), "J1 /stats/ links to the guide's account of the heatmap");
   chk(!/Green keys|Red keys|Gray keys/.test(text), "J1 /stats/ says nothing of Green, Red or Gray keys");
   await ctx.close();
 }
@@ -656,7 +657,7 @@ for (const path of ["/library/", "/quotes/", "/wordlists/", "/contribute/"]) {
    was on /stats/, and a reader who meets it in the guide never sees the
    corrected line. Both pages now carry the same three claims. */
 {
-  const { ctx, p } = await open("/guide/");
+  const { ctx, p } = await open(GUIDE_ALL);
   const got = await p.evaluate(() => {
     const heads = [...document.querySelectorAll("h2, h3")];
     const h = heads.find((e) => e.textContent.trim().replace(/\s*#$/, "") === "Keyboard heatmap");

@@ -6,7 +6,6 @@ metaTitle: "Guide, A to Z"
 noToc: true
 crumbs:
   - { label: "Guide", href: "/guide/" }
-  - { label: "Topics", href: "/guide/topics/" }
 permalink: /guide/a-z/
 ---
 {#- Every article of the guide by its title, a leading "The ", "A " or

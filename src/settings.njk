@@ -169,7 +169,7 @@ try { if (sessionStorage.getItem("tt:settings-changed-only") === "1") document.d
     said is lost. A note that is a warning, or sits on a sub-page,
     stays under its rows (settings-copy.js, `beside`). -#}
 {%- set about = settingsCopy.about(entry.id) %}
-<div class="page-title__actions settings-group-head__info"><a class="info-btn" href="/guide/#{{ about.guide }}" aria-label="About {{ settingsCopy.title(entry.id) | striptags }}" aria-haspopup="dialog" data-opens="settings-about">{% inlineSvg "info" %}</a></div>
+<div class="page-title__actions settings-group-head__info"><a class="info-btn" href="{{ about.guide | guideHref }}" aria-label="About {{ settingsCopy.title(entry.id) | striptags }}" aria-haspopup="dialog" data-opens="settings-about">{% inlineSvg "info" %}</a></div>
 </header>
 <p class="visually-hidden" id="settings-announce" role="status"></p>
 {#- Show only changed, turned on on the list, holds here too: this row

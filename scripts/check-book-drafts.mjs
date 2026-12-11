@@ -39,6 +39,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, dirname, resolve, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { pageStarts } from "../src/assets/js/engine/book-structure.js";
+import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -158,13 +159,13 @@ if (!existsSync(join(SITE, "library"))) {
   const listPages = ["library/index.html", ...(existsSync(join(SITE, "library/page")) ? readdirSync(join(SITE, "library/page")).map((n) => `library/page/${n}/index.html`) : [])];
   const rows = listPages.reduce((n, f) => n + (readFileSync(join(SITE, f), "utf8").match(/data-slug="?[a-z0-9]/g) || []).length, 0);
   chk(rows === LIVE.length, "and lists that many, over its pages", `${rows} on ${listPages.length} pages`);
-  const guide = ((text("guide/index.html").match(/holds ([\d,]+) public-domain books/) || [])[1] || "").replace(/,/g, "");
+  const guide = ((text(GUIDE_ALL_FILE).match(/holds ([\d,]+) public-domain books/) || [])[1] || "").replace(/,/g, "");
   chk(Number(guide) === LIVE.length, "the guide's count of books is the books on the site", `${guide}`);
   /* The FAQ joined the guide on 8 November 2026; the sentence about the
      longest book is in the guide's part on your texts now. */
   const longest = LIVE.map((s) => ({ s, b: readBook(s) })).sort((x, y) => y.b.charCount - x.b.charCount)[0].b;
   liveShown = longest;
-  const guideText = text("guide/index.html");
+  const guideText = text(GUIDE_ALL_FILE);
   const longCount = (guideText.match(/the longest of the (\d+) books/) || [])[1];
   chk(Number(longCount) === LIVE.length && guideText.includes(`length of ${longest.title}, the longest`), "the guide names the longest book on the site and counts them", `${longest.title}; ${longCount}`);
 }

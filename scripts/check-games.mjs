@@ -52,10 +52,11 @@
           (GAMES=catch,race to run some games only) */
 import { chromium } from "./lib/gate-browser.mjs";
 import sharp from "sharp";
+import { GUIDE_ALL, guideHrefAt } from "./lib/guide/addresses.mjs";
 
 const B = (process.env.BASE_URL || "http://127.0.0.1:8765").replace(/\/$/, "");
 /* The guide's ids, for the information button on each start screen. */
-const guideIds = new Set([...(await (await fetch(B + "/guide/")).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
+const guideIds = new Set([...(await (await fetch(B + GUIDE_ALL)).text()).matchAll(/\sid="?([\w-]+)/g)].map((m) => m[1]));
 const ONLY = (process.env.GAMES || "").split(",").filter(Boolean);
 let pass = 0, fail = 0;
 const chk = (ok, name, detail = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${detail !== "" ? "  " + String(detail).slice(0, 260) : ""}`); ok ? pass++ : fail++; };
@@ -188,7 +189,7 @@ for (const view of VIEWS) {
           pressed: btns.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.gxMode),
           bests: Object.fromEntries(btns.map((b) => [b.dataset.gxMode, (b.querySelector("[data-gx-best]") || {}).textContent || ""])),
           line: !document.getElementById("gx-mode-line").hidden,
-          howto: (document.querySelector('#gx-start .info-btn[href^="/guide/#"]') || {}).hash || "",
+          howto: (document.querySelector('#gx-start .info-btn[href^="/guide/"]') || document.body).getAttribute("href") || "",
           under: document.querySelectorAll("#gx-start .page-title p").length,
           about: [(document.querySelector("#gx-start .info-btn") || {}).dataset.opens || "", ((document.querySelector("#page-about .info-sheet__lede") || {}).textContent || "").trim()],
           start: !!document.getElementById("game-start") && !document.getElementById("game-start").disabled,
@@ -200,7 +201,7 @@ for (const view of VIEWS) {
       /* Release 379: the game's goal is the first line of the
          information window, with nothing under the title. */
       if (mode === g.modes[0][0]) chk(a.under === 0 && a.about[0] === "page-about" && a.about[1] === GOALS.get(String(a.title)), `A. ${tag}: no line under the title; the goal is the first line of the information window`, JSON.stringify([a.under, a.about]));
-      if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === "#" + String(a.title).toLowerCase().replace(/ /g, "-") && guideIds.has(a.howto.slice(1)), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
+      if (mode === g.modes[0][0]) chk(!a.line && Object.values(a.bests).every((t) => t === "") && a.howto === await guideHrefAt(String(a.title).toLowerCase().replace(/ /g, "-"), B) && guideIds.has(String(a.title).toLowerCase().replace(/ /g, "-")), `A. ${tag}: no mode line, no best on a tab before a round, How to play in the guide`, JSON.stringify(a));
       if (mode === "best") chk(!a.line && a.bests.easy === ", personal best 30.00 wpm" && a.bests.best === "", `A. ${tag}: a tab carries its mode's best, and only its own`, JSON.stringify(a.bests));
 
       /* B */
@@ -453,10 +454,10 @@ if (!ONLY.length) {
 if (!ONLY.length) {
   console.log("\nHow to play in the guide");
   const { ctx, p } = await newPage(VIEWS[0]);
-  await p.goto(B + "/guide/", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL, { waitUntil: "load" });
   await p.waitForTimeout(300);
   const shut = await p.evaluate(() => ["catch-the-word", "typing-race", "boss-battle", "punctuation-storm", "star-shooter", "typing-golf", "skyline-guard", "ciphers"].map((id) => { const h = document.getElementById(id), d = h && h.nextElementSibling; return !!(d && d.matches("details.article-more") && !d.open); }));
-  await p.goto(B + "/guide/#typing-race", { waitUntil: "load" });
+  await p.goto(B + GUIDE_ALL + "#typing-race", { waitUntil: "load" });
   await p.waitForTimeout(900);
   const opened = await p.evaluate(() => { const h = document.getElementById("typing-race"); const r = h.getBoundingClientRect(); return { open: h.nextElementSibling.open, top: Math.round(r.top), others: document.querySelectorAll("details.article-more[open]").length }; });
   chk(shut.every(Boolean) && opened.open && opened.others === 1 && opened.top >= 0 && opened.top < 300, "How to play: a closed section under each game's heading; a link to the heading opens it and lands on it", JSON.stringify({ shut, opened }));
