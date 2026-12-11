@@ -3,13 +3,16 @@
    The run just typed can be a duel only if the account service can
    rebuild its text and replay the keystrokes against it. No text may
    travel, so the browser sends each word's place in the site's own
-   frozen English list (engine/ranked-words.js), and the service builds
-   the words from the numbers. Every word is one the site wrote.
+   English list (engine/duel-words.js, the words of en-1k, whose version,
+   DUEL_LIST, travels with the request), and the service builds the words
+   from the numbers. Every word is one the site wrote.
 
    Shared, unchanged, by the browser and the API Worker (which imports
    it by relative path, as it imports ranked.js). Pure: no DOM, no
    fetch, no globals. */
-import { RANKED_WORDS } from "./ranked-words.js";
+import { DUEL_LIST, DUEL_WORDS } from "./duel-words.js";
+
+export { DUEL_LIST };
 
 /* The lengths a duel may be. */
 export const WORD_COUNTS = Object.freeze([10, 25, 50, 100]);
@@ -19,7 +22,7 @@ let PLACE = null;
 function placeOf(word) {
   if (!PLACE) {
     PLACE = new Map();
-    RANKED_WORDS.forEach((w, i) => { if (!PLACE.has(w)) PLACE.set(w, i); });
+    DUEL_WORDS.forEach((w, i) => { if (!PLACE.has(w)) PLACE.set(w, i); });
   }
   return PLACE.get(word);
 }
@@ -44,12 +47,12 @@ export function numbersOf(text) {
    place in the list. */
 export function validNumbers(numbers) {
   return Array.isArray(numbers) && WORD_COUNTS.includes(numbers.length)
-    && numbers.every((i) => Number.isInteger(i) && i >= 0 && i < RANKED_WORDS.length);
+    && numbers.every((i) => Number.isInteger(i) && i >= 0 && i < DUEL_WORDS.length);
 }
 
 /* The text of the numbers, words joined by single spaces, or null. */
 export function textOfNumbers(numbers) {
-  return validNumbers(numbers) ? numbers.map((i) => RANKED_WORDS[i]).join(" ") : null;
+  return validNumbers(numbers) ? numbers.map((i) => DUEL_WORDS[i]).join(" ") : null;
 }
 
 /* The board a run of these numbers is typed on, or null. */

@@ -22,7 +22,7 @@ import { call, anonHeaders, clearAll, pack, signIn, typeRun } from "./social-hel
 import { rankedText } from "../../../src/assets/js/engine/ranked.js";
 import { seriesState, roundWinner } from "../../../src/assets/js/social/best-of.js";
 import { sweepSeries } from "../src/social/duel-series.js";
-import { textOfNumbers } from "../../../src/assets/js/engine/word-numbers.js";
+import { DUEL_LIST, textOfNumbers } from "../../../src/assets/js/engine/word-numbers.js";
 
 beforeEach(async () => {
   await env.DB.prepare("DELETE FROM open_duel_logs").run();
@@ -269,16 +269,17 @@ describe("the run just typed is the friends' duel (D5, migration 0088)", () => {
 
   it("records the sender's run, and the friend types the same text", async () => {
     const { a, b } = await pair();
-    const res = await call("POST", "/duels", a.h, { to: b.u.handle, words, log: logOf(words) });
+    const res = await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words, log: logOf(words) });
     expect(res.status).toBe(200);
     const made = await res.json<any>();
-    expect(made).toMatchObject({ board: "words-10", seed: 0, made: true, words });
+    expect(made).toMatchObject({ board: "words-10", seed: 0, made: true, text: textOfNumbers(words) });
     const mine = await getDuel(a, made.id);
     expect(mine.open).toBe(false);
     expect(mine.mine.wpm).toBeGreaterThan(0);
-    expect(mine.words).toEqual(words);
+    expect(mine.text).toBe(textOfNumbers(words));
+    expect(mine.words).toBeUndefined();
     const theirs = await getDuel(b, made.id);
-    expect(theirs).toMatchObject({ open: true, words, mine: null, theyTyped: true });
+    expect(theirs).toMatchObject({ open: true, text: textOfNumbers(words), mine: null, theyTyped: true });
     expect((await notices(b)).some((n) => n.kind === "duel")).toBe(true);
     const sent = await call("POST", `/duels/${made.id}/run`, b.h, { log: logOf(words, 3) });
     expect(sent.status).toBe(200);
@@ -286,7 +287,7 @@ describe("the run just typed is the friends' duel (D5, migration 0088)", () => {
     expect(after.theirs.wpm).toBe(mine.mine.wpm);
     expect(after.mine.wpm).toBeGreaterThan(0);
     /* The board's own text for seed 0 is another text. */
-    const second = await call("POST", "/duels", a.h, { to: b.u.handle, words, log: logOf(words, 5) });
+    const second = await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words, log: logOf(words, 5) });
     const m2 = await second.json<any>();
     const wrong = await call("POST", `/duels/${m2.id}/run`, b.h, { log: pack(typeRun(rankedText("words-10", 0), "words-10", { seed: 3 })) });
     expect(wrong.status).toBe(422);
@@ -294,21 +295,30 @@ describe("the run just typed is the friends' duel (D5, migration 0088)", () => {
 
   it("refuses a forged log, bad words, a handicap and a best of three, and spends nothing", async () => {
     const { a, b } = await pair();
-    const forged = await call("POST", "/duels", a.h, { to: b.u.handle, words, log: pack(typeRun(textOfNumbers(words)!.slice(0, 20), "words-10", { seed: 7 })) });
+    const forged = await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words, log: pack(typeRun(textOfNumbers(words)!.slice(0, 20), "words-10", { seed: 7 })) });
     expect(forged.status).toBe(422);
     for (const w of [[...words.slice(0, 9), 99999], words.slice(0, 9), "the of", [...words.slice(0, 9), 0.5]]) {
-      const r = await call("POST", "/duels", a.h, { to: b.u.handle, words: w, log: logOf(words) });
+      const r = await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words: w, log: logOf(words) });
       expect([r.status, (await r.json<any>()).error]).toEqual([400, "bad_words"]);
     }
-    expect((await call("POST", "/duels", a.h, { to: b.u.handle, words, log: logOf(words), handicap: true })).status).toBe(400);
-    expect((await call("POST", "/duels", a.h, { to: b.u.handle, words, log: logOf(words), best: 3 })).status).toBe(400);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words, log: logOf(words), handicap: true })).status).toBe(400);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words, log: logOf(words), best: 3 })).status).toBe(400);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(0);
-    expect((await call("POST", "/duels", a.h, { to: b.u.handle, words, log: logOf(words) })).status).toBe(200);
+    expect((await call("POST", "/duels", a.h, { to: b.u.handle, list: DUEL_LIST, words, log: logOf(words) })).status).toBe(200);
+  });
+
+  it("answers 409 list when the word list is not the service's, and makes nothing", async () => {
+    const { a, b } = await pair();
+    for (const list of [undefined, "00000000"]) {
+      const r = await call("POST", "/duels", a.h, { to: b.u.handle, list, words, log: logOf(words) });
+      expect([r.status, (await r.json<any>()).error]).toEqual([409, "list"]);
+    }
+    expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(0);
   });
 
   it("is only for a friend", async () => {
     const a = await signIn(), s = await signIn();
-    const r = await call("POST", "/duels", a.h, { to: s.u.handle, words, log: logOf(words) });
+    const r = await call("POST", "/duels", a.h, { to: s.u.handle, list: DUEL_LIST, words, log: logOf(words) });
     expect(r.status).toBe(404);
     expect((await env.DB.prepare("SELECT COUNT(*) AS n FROM duels").first<any>()).n).toBe(0);
   });

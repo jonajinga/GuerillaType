@@ -19,8 +19,8 @@
    results card (social/duel-share.js). Nothing is sent until a row is
    chosen. Without `run` the sheet is as it was.
 
-     Anyone with the link   POST /duels/open { words, log }
-     a friend               POST /duels { to, words, log }
+     Anyone with the link   POST /duels/open { list, words, log }
+     a friend               POST /duels { to, list, words, log }
 
    The board is the length of the test just typed when a duel can be that
    long (10, 25, 50 or 100 words), and 25 words otherwise. Signed out,
@@ -34,7 +34,7 @@ import { setCodename } from "./rank-tag.js";
 import { signedInHandle } from "./add-friend.js";
 import { icon } from "../util/icons.js";
 import { speedText, speedUnit } from "../util/speed-unit.js";
-import { numbersOf, boardOfNumbers } from "../engine/word-numbers.js";
+import { DUEL_LIST, numbersOf, boardOfNumbers } from "../engine/word-numbers.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url } from "../share/codec.js";
 
@@ -70,7 +70,7 @@ export function duelRunOf({ text, keylog, wpm } = {}) {
 
 export function openDuelSheet({ words, run, card } = {}) {
   /* A run that is the duel sets the length itself. */
-  const sent = run && Array.isArray(run.numbers) && run.log && card ? { words: run.numbers, log: run.log } : null;
+  const sent = run && Array.isArray(run.numbers) && run.log && card ? { list: DUEL_LIST, words: run.numbers, log: run.log } : null;
   const board = sent ? boardOfNumbers(run.numbers) : boardForWords(words);
   const opener = document.activeElement;
   const d = document.createElement("dialog");
@@ -126,8 +126,19 @@ export function openDuelSheet({ words, run, card } = {}) {
     say(sent ? "Sending your run…" : "Making your duel…");
     try {
       const m = await api();
-      const made = await make(m);
-      if (sent) {
+      let made;
+      let withRun = !!sent;
+      try { made = await make(m, withRun); }
+      catch (e) {
+        /* A site and a service built from different word lists: this
+           press makes a duel on a fresh text instead, as if the run were
+           not eligible, and the person is never stuck. */
+        if (!(withRun && e && e.code === "list")) throw e;
+        withRun = false;
+        say("Making your duel…");
+        made = await make(m, false);
+      }
+      if (withRun) {
         const share = await import("./duel-share.js");
         shown(share, made);
         d.close();
@@ -153,7 +164,7 @@ export function openDuelSheet({ words, run, card } = {}) {
   link.className = "glist__row";
   link.id = "duel-anyone";
   link.innerHTML = `<span class="glist__icon">${icon("link")}</span><span class="glist__label">Anyone with the link</span>`;
-  link.addEventListener("click", () => choose((m) => m.makeOpenDuel(sent || board), (r) => `/practice/?open=${encodeURIComponent(r.code)}`, (share, made) => share.mountOpenShare(card, made, run.wpm)));
+  link.addEventListener("click", () => choose((m, withRun) => m.makeOpenDuel(withRun ? sent : board), (r) => `/practice/?open=${encodeURIComponent(r.code)}`, (share, made) => share.mountOpenShare(card, made, run.wpm)));
   group("").append(li(link));
 
   /* Friends: people who follow you back, the latest first. A list that
@@ -178,7 +189,7 @@ export function openDuelSheet({ words, run, card } = {}) {
       name.className = "glist__label";
       setCodename(name, f.handle, undefined);
       b.append(discNode(f.handle, "", f.pic), name);
-      b.addEventListener("click", () => choose((m) => m.startDuel(f.handle, sent || board), (r) => `/practice/?duel=${encodeURIComponent(r.id)}`, (share) => share.mountAsked(card, f.handle)));
+      b.addEventListener("click", () => choose((m, withRun) => m.startDuel(f.handle, withRun ? sent : board), (r) => `/practice/?duel=${encodeURIComponent(r.id)}`, (share) => share.mountAsked(card, f.handle)));
       ul.append(li(b));
     }
     const all = document.createElement("a");

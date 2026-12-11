@@ -38,9 +38,10 @@ export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST"
    this text), or a words board (words-10, 25, 50, 100: D1) sets its
    length; without it the service picks a fresh text of 25 words. */
 export const startDuel = (to, board) =>
-  apiFetch("/duels", { method: "POST", body: JSON.stringify(board && typeof board === "object" ? { to, words: board.words, log: board.log } : board ? { to, board } : { to }) });
-/* An object `{ words, log }` in place of `board` (D5) makes the run just
-   typed the duel: its words as numbers in the site's own list
+  apiFetch("/duels", { method: "POST", body: JSON.stringify(board && typeof board === "object" ? { to, list: board.list, words: board.words, log: board.log } : board ? { to, board } : { to }) });
+/* An object `{ list, words, log }` in place of `board` (D5) makes the run just
+   typed the duel: its words as numbers in the site's own list (engine/duel-words.js,
+   `list` its version; a service on another list answers 409 "list")
    (engine/word-numbers.js) with its keystroke log, replayed by the
    service, and the answer carries `made: true`. */
 /* POST /duels { to, handicap: true, avg? } (release 58): a handicap duel.
@@ -110,9 +111,9 @@ export function inboxErrorText(err) {
 /* `board`, one of words-10, words-25, words-50 and words-100 (D1), sets the
    length of its text; without it, 25 words. */
 export const makeOpenDuel = (board) => apiFetch("/duels/open", board
-  ? { method: "POST", body: JSON.stringify(typeof board === "object" ? { words: board.words, log: board.log } : { board }) }
+  ? { method: "POST", body: JSON.stringify(typeof board === "object" ? { list: board.list, words: board.words, log: board.log } : { board }) }
   : { method: "POST" });
-/* An object `{ words, log }` in place of `board` (D5) makes the run just
+/* An object `{ list, words, log }` in place of `board` (D5) makes the run just
    typed the duel, already typed: see startDuel. */
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
    pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone

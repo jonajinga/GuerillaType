@@ -28,7 +28,6 @@
    panel says what a duel or a race needs. */
 
 import { rankedText, boardSpec } from "../engine/ranked.js";
-import { textOfNumbers } from "../engine/word-numbers.js";
 import { openShare } from "../social/duel-share.js";
 import { verifyRun } from "../engine/verify.js";
 import { encodeLog, toBase64Url, decodeLog, fromBase64Url } from "../share/codec.js";
@@ -53,11 +52,18 @@ const speed = (wpm) => speedText(Number(wpm) || 0, speedUnit());
 /* The length of a duel's text, from its board (10, 25, 50 or 100 words;
    25 when the board has no count of its own, as a quote's has none). */
 const wordsOfBoard = (board) => { const sp = boardSpec(board); return (sp && sp.words) || 25; };
-/* A duel made from a run just typed (D5) carries its words as numbers in
-   the site's own list: its text is built from them, and its count is
-   theirs. Any other duel's text is its board's own for its seed. */
-const textOfDuel = (d) => (d.words ? textOfNumbers(d.words) : rankedText(d.board, d.seed));
-const wordsOfDuel = (d) => (Array.isArray(d.words) ? d.words.length : wordsOfBoard(d.board));
+/* A duel made from a run just typed (D5) carries its text: a string of
+   the site's own lowercase words that the service built itself, from
+   numbers it checked against its own list. It is typed as it is, once
+   it matches this strict pattern, and its count is its words'. Any
+   other duel's text is its board's own for its seed. */
+const DUEL_TEXT = /^[a-z]+( [a-z]+){9,99}$/;
+const textOfDuel = (d) => {
+  if (d.text === undefined || d.text === null) return rankedText(d.board, d.seed);
+  if (typeof d.text !== "string" || !DUEL_TEXT.test(d.text)) throw new Error("bad text");
+  return d.text;
+};
+const wordsOfDuel = (d) => (typeof d.text === "string" && DUEL_TEXT.test(d.text) ? d.text.split(" ").length : wordsOfBoard(d.board));
 const tryAgain = `<button type="button" class="btn btn--primary" onclick="location.reload()">Try again</button>`;
 
 /* ---- a duel ---- */

@@ -15,7 +15,7 @@ import { recordBossDamage } from "./shared-boss.js";
 import { addRound, afterRound, seriesOf, seriesView, startSeries } from "./duel-series.js";
 import { BEST_OF } from "../../../../src/assets/js/social/best-of.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
-import { boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
+import { DUEL_LIST, boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
 import type { Env } from "../env.js";
 
@@ -73,14 +73,21 @@ interface DuelRow {
   words: string | null;
 }
 
-/* The numbers a duel's text was built from (D5, migration 0088), or null
-   for a duel whose text is its board's own for its seed. */
-export function duelWords(d: { words: string | null }): number[] | null {
-  if (!d.words) return null;
-  try {
-    const n = JSON.parse(d.words);
-    return textOfNumbers(n) ? n : null;
-  } catch { return null; }
+/* The text of a duel made from a run just typed (D5, migration 0088), or
+   null for a duel whose text is its board's own for its seed. It is the
+   text the service built itself, from numbers it validated against its
+   own list (engine/word-numbers.js), and stored: a string of the site's
+   own lowercase words, so a duel never depends on the list after it is
+   made. No text a person wrote is ever stored. Checked again on the way
+   out. */
+export const TEXT_RE = /^[a-z]+( [a-z]+){9,99}$/;
+export function duelText(d: { words: string | null }): string | null {
+  return d.words && TEXT_RE.test(d.words) ? d.words : null;
+}
+/* A request that carries a run's words names the list it numbered them
+   against; a service built from another list answers 409 "list". */
+export function checkList(list: unknown): void {
+  if (list !== DUEL_LIST) throw new HttpError(409, "list", "The word list has changed. Reload the page.");
 }
 
 type Average = { avg: number; replayed: boolean };
@@ -125,9 +132,9 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
   return json({ avg: r.runs >= MIN_REPLAYED ? r.avg : null, runs: r.runs, min: MIN_REPLAYED }, request, env);
 }
 
-/* POST /duels { to, words, log } (D5): the run just typed is the duel.
+/* POST /duels { to, list, words, log } (D5): the run just typed is the duel.
    `words` is the run's text as numbers, each a place in the site's own
-   list (engine/word-numbers.js), and `log` its keystroke log. The text is
+   list (engine/word-numbers.js), `list` that list's version (else 409), and `log` its keystroke log. The text is
    built from the numbers, the log replayed against it, and the duel made
    with the sender's run already recorded as any first run is; the friend
    types the same text. Not with a handicap or a best of three.
@@ -147,6 +154,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const body = await readJsonObject(request, MAX_LOG_CHARS + 1024, "Too much to send.");
   let board = DUEL_BOARD;
   const typed = body.words !== undefined;
+  if (typed) checkList(body.list);
   const text = typed ? textOfNumbers(body.words) : null;
   if (typed) {
     if (!text || body.board !== undefined) throw new HttpError(400, "bad_words", "That run cannot be a duel.");
@@ -162,7 +170,7 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
   if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
   /* Replayed before anything is spent or made: a refused run is a 422. */
-  const kept = typed ? { words: body.words as number[], run: checkedRun(board, 0, body.log, () => new HttpError(400, "bad_words", "That run cannot be a duel."), text!) } : undefined;
+  const kept = typed ? { text: text!, run: checkedRun(board, 0, body.log, () => new HttpError(400, "bad_words", "That run cannot be a duel."), text!) } : undefined;
   const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best, kept });
   return json(out, request, env);
 }
@@ -178,7 +186,7 @@ function bestOf(raw: unknown, handicap: boolean, board: string): 1 | 3 {
 /* Ask a friend to a duel, as POST /duels and a rematch both do: the
    checks, the averages for a handicap, one of the day's sends, the duel
    and, for a best of three, its series; and the friend's notice. */
-async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean; kept?: { words: number[]; run: Checked } }) {
+async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean; kept?: { text: string; run: Checked } }) {
   const { board, handicap, best } = o;
   /* `unfriended` (D2) is set only by a rematch between two who shared a
      counted open duel: it waives the friend check, and nothing else. */
@@ -211,7 +219,7 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (kept) {
     await env.DB.prepare(
       `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    ).bind(id, me, target, board, seed, now, endsAt, JSON.stringify(kept.words)).run();
+    ).bind(id, me, target, board, seed, now, endsAt, kept.text).run();
     /* The sender's run, recorded as a first run is (recordRun). */
     await recordRun(env, id, me, "a", board, kept.run);
   } else if (handicap) {
@@ -236,7 +244,7 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (o.rematch) data.rematch = true;
   if (o.unfriended) data.openRematch = true;
   await putNotice(env, target, me, "duel", data, id);
-  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}), ...(kept ? { made: true, words: kept.words } : {}) };
+  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}), ...(kept ? { made: true, text: kept.text } : {}) };
 }
 
 /* Two who shared a counted open duel in the last 30 days: one made it,
@@ -273,7 +281,7 @@ function view(d: DuelRow, me: string, other: string | null, pic: string | null =
     id: d.id, board: d.board, seed: d.seed, endsAt: d.ends_at,
     /* A duel made from a run just typed (D5): the numbers its text is
        built from, so the browser builds the same text. */
-    ...(duelWords(d) ? { words: duelWords(d) } : {}),
+    ...(duelText(d) ? { text: duelText(d) } : {}),
     open: d.ends_at > nowIso() && !mineAt,
     with: other,
     /* The friend's picture, always (release 41b, social/pictures.ts). */
@@ -391,8 +399,7 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
   if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
   /* A duel made from a run just typed (D5) replays against its words. */
-  const kept = duelWords(d);
-  const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), kept ? textOfNumbers(kept)! : undefined);
+  const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), duelText(d) ?? undefined);
   await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
   let shared: string[] = [];

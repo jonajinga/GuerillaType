@@ -58,7 +58,7 @@ import { ensureDefaults, notOptedOut, optedOut, setOptOut } from "./defaults.js"
 import { picturesFor } from "./pictures.js";
 import { putNotice } from "./inbox.js";
 import { MAX_LOG_CHARS, checkedRun } from "./replay.js";
-import { DUEL_BOARD, askOpenRematch, isDuelBoard, sharedOpenDuel } from "./duels.js";
+import { DUEL_BOARD, askOpenRematch, checkList, duelText, isDuelBoard, sharedOpenDuel } from "./duels.js";
 import { boardSpec } from "../../../../src/assets/js/engine/ranked.js";
 import { boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
 import { normalizeInvite, randomInvite } from "../../../../src/assets/js/social/invites.js";
@@ -108,22 +108,11 @@ const wordsOf = (board: string): number => (boardSpec(board) as { words?: number
 const gone = () => new HttpError(404, "no_duel", "That duel is not open. It may have ended.");
 const badWords = () => new HttpError(400, "bad_words", "That run cannot be a duel.");
 
-/* The numbers a duel's text was built from (D5, migration 0088), or null
-   for a duel whose text is its board's own for its seed. */
-export function wordsKept(d: { words: string | null }): number[] | null {
-  if (!d.words) return null;
-  try {
-    const n = JSON.parse(d.words);
-    return textOfNumbers(n) ? n : null;
-  } catch { return null; }
-}
 /* The text a replay of this duel's run is checked against, or undefined
    for the board's own text for its seed. Wherever a duel's text is built
-   from (board, seed), a duel with words uses these instead. */
-const targetOf = (d: { words: string | null }): string | undefined => {
-  const n = wordsKept(d);
-  return n ? textOfNumbers(n)! : undefined;
-};
+   from (board, seed), a duel with a kept text uses it instead. The text
+   is the one the service built from numbers it validated (duelText). */
+const targetOf = (d: { words: string | null }): string | undefined => duelText(d) ?? undefined;
 
 async function rowOf(env: Env, code: string): Promise<Row | null> {
   const c = normalizeInvite(code);
@@ -143,8 +132,9 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
   await ensureOpenDuels(env);
   /* An optional body { board }: one of DUEL_BOARDS, else the default. The
      request used to carry none, so an empty body is fine. A body
-     { words, log } (D5) is the run just typed: its words as numbers in
-     the site's own list, with its keystroke log. */
+     { list, words, log } (D5) is the run just typed: its words as numbers in
+     the site's own list (engine/duel-words.js, whose version `list` names),
+     with its keystroke log. */
   let board = DUEL_BOARD;
   const bytes = await readBodyCapped(request, MAX_LOG_CHARS + 1024, "Too much to send.");
   let raw: Record<string, unknown> = {};
@@ -153,6 +143,7 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) raw = {};
   }
   const typed = raw.words !== undefined;
+  if (typed) checkList(raw.list);
   const text = typed ? textOfNumbers(raw.words) : null;
   if (typed) {
     if (!text) throw badWords();
@@ -176,10 +167,10 @@ export async function make(request: Request, env: Env, ctx: ExecutionContext): P
       if (kept) {
         await env.DB.batch([
           env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-            .bind(code, user.id, board, seed, kept.wpm, kept.acc, at, at, ends, JSON.stringify(raw.words)),
+            .bind(code, user.id, board, seed, kept.wpm, kept.acc, at, at, ends, text!),
           env.DB.prepare(`INSERT INTO open_duel_logs (code, log) VALUES (?, ?)`).bind(code, raw.log),
         ]);
-        return json({ code, board, seed, endsAt: ends, made: true, words: raw.words }, request, env, { headers: NO_STORE });
+        return json({ code, board, seed, endsAt: ends, made: true, text }, request, env, { headers: NO_STORE });
       }
       await env.DB.prepare(`INSERT INTO open_duels (code, maker_id, board, seed, created_at, ends_at) VALUES (?, ?, ?, ?, ?, ?)`)
         .bind(code, user.id, board, seed, at, ends).run();
@@ -210,10 +201,10 @@ async function view(env: Env, d: Row, viewer: string) {
        maker has typed it and before they have. */
     open: !ended && (mine ? !d.maker_at : !!d.maker_at && !own),
   };
-  /* A duel made from a run just typed (D5) carries the numbers its text
-     is built from, so the browser builds the same text. */
-  const kept = wordsKept(d);
-  if (kept) out.words = kept;
+  /* A duel made from a run just typed (D5) carries its text, which the service built
+     from the numbers it was sent, so the browser types the same text. */
+  const kept = duelText(d);
+  if (kept) out.text = kept;
   /* A duel passed on says whose it came from, unless a block stands
      between the viewer and that maker (D4). */
   if (d.parent) {
@@ -422,7 +413,7 @@ export async function pass(request: Request, env: Env, ctx: ExecutionContext, co
   const d = await rowOf(env, code);
   if (!d || !d.maker_at || user.id === d.maker_id || (await blockedEither(env, user.id, d.maker_id))) throw gone();
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
-  const answer = (c: string, endsAt: string) => json({ code: c, board: d.board, seed: d.seed, endsAt, made: true, ...(wordsKept(d) ? { words: wordsKept(d) } : {}) }, request, env, { headers: NO_STORE });
+  const answer = (c: string, endsAt: string) => json({ code: c, board: d.board, seed: d.seed, endsAt, made: true, ...(duelText(d) ? { text: duelText(d) } : {}) }, request, env, { headers: NO_STORE });
   const had = await env.DB.prepare(`SELECT code, ends_at FROM open_duels WHERE maker_id = ? AND parent = ?`).bind(user.id, d.code).first<{ code: string; ends_at: string }>();
   if (had) return answer(had.code, had.ends_at);
   const mine = await env.DB.prepare(
@@ -474,8 +465,8 @@ export async function ghost(request: Request, env: Env, ctx: ExecutionContext, c
   const viewer = session ? session.user.id : "";
   if (viewer && viewer !== d.maker_id && (await blockedEither(env, viewer, d.maker_id))) throw gone();
   const r = await env.DB.prepare(`SELECT log FROM open_duel_logs WHERE code = ?`).bind(d.code).first<{ log: string }>();
-  const kept = wordsKept(d);
-  return json({ log: r ? r.log : null, wpm: d.maker_wpm, board: d.board, seed: d.seed, ...(kept ? { words: kept } : {}) }, request, env, { headers: NO_STORE });
+  const kept = duelText(d);
+  return json({ log: r ? r.log : null, wpm: d.maker_wpm, board: d.board, seed: d.seed, ...(kept ? { text: kept } : {}) }, request, env, { headers: NO_STORE });
 }
 
 /* What a link preview of /d/<code> shows (functions/d/[[code]].js): the

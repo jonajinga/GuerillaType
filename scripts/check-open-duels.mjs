@@ -81,6 +81,7 @@
    Usage: node scripts/check-open-duels.mjs (npm run open-duels)
           BASE_URL=http://127.0.0.1:8765 npm run open-duels */
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { spawnSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -180,7 +181,7 @@ console.log("\n## G. Duel on the results card (the source)");
   chk(!/tt-send-friend|send-run\.js|openSendRun/.test(boot) && !existsSync(join(ROOT, "src/assets/js/social/send-run.js")), "Send to a friend is gone from More");
   const sheet = read("src/assets/js/social/duel-sheet.js");
   chk(/className = "dialog duel-sheet"/.test(sheet) && /glist__row/.test(sheet) && /Anyone with the link/.test(sheet) && /All friends/.test(sheet) && /A duel needs an account, so the site knows who is who\./.test(sheet), "the sheet is the site's dialog and grouped list, and says what a duel needs");
-  chk(/makeOpenDuel\(sent \|\| board\)/.test(sheet) && /startDuel\(f\.handle, sent \|\| board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
+  chk(/makeOpenDuel\(withRun \? sent : board\)/.test(sheet) && /startDuel\(f\.handle, withRun \? sent : board\)/.test(sheet) && /MAX_FRIENDS = 5/.test(sheet), "a row makes the duel of the test's length; at most five friends");
   const dr = read("src/assets/js/pages/duel-run.js") + read("src/assets/js/social/duel-share.js");
   chk(/id="tt-open-copy"/.test(dr) && /id="tt-open-share-btn"/.test(dr) && /Link copied\./.test(dr) && !/share its link from the duel's page/.test(dr), "the maker's card shows the link, Share and Copy link, and no longer sends them to the duel's page");
 }
@@ -265,11 +266,15 @@ console.log("\n## M. The run just typed is the duel (the source; release 410, D5
 {
   const wn = read("src/assets/js/engine/word-numbers.js");
   const code = wn.replace(/\/\*[\s\S]*?\*\//g, "");
-  chk(/export function numbersOf/.test(wn) && /export function textOfNumbers/.test(wn) && /export const boardOfNumbers/.test(wn) && /from "\.\/ranked-words\.js"/.test(wn), "engine/word-numbers.js has numbersOf, textOfNumbers and boardOfNumbers, built on the site's frozen list");
+  chk(/export function numbersOf/.test(wn) && /export function textOfNumbers/.test(wn) && /export const boardOfNumbers/.test(wn) && /from "\.\/duel-words\.js"/.test(wn) && /export \{ DUEL_LIST \}/.test(wn) && !/ranked-words/.test(code), "engine/word-numbers.js has numbersOf, textOfNumbers and boardOfNumbers, built on the list of engine/duel-words.js, and exports its version");
   chk(!/\b(document|window|fetch|localStorage|navigator)\b/.test(code) && (code.match(/^import /gm) || []).length === 1, "and is pure: no DOM, no fetch, one import");
   const { numbersOf, textOfNumbers, boardOfNumbers } = await import(join(ROOT, "src/assets/js/engine/word-numbers.js"));
-  const { RANKED_WORDS } = await import(join(ROOT, "src/assets/js/engine/ranked-words.js"));
-  const ten = Array.from({ length: 10 }, (_, i) => RANKED_WORDS[i * 3]).join(" ");
+  const { DUEL_WORDS, DUEL_LIST } = await import(join(ROOT, "src/assets/js/engine/duel-words.js"));
+  /* The list is generated, not frozen: it must be what en-1k.json says today. */
+  const want = spawnSync(process.execPath, [join(ROOT, "scripts/build-duel-words.mjs"), "--print"], { encoding: "utf8" }).stdout;
+  chk(want.length > 100 && read("src/assets/js/engine/duel-words.js") === want, "engine/duel-words.js is what scripts/build-duel-words.mjs writes from src/data/words/en-1k.json today; if not, run `node scripts/build-duel-words.mjs`");
+  chk(DUEL_WORDS.length === JSON.parse(read("src/data/words/en-1k.json")).length && /^[0-9a-f]{8}$/.test(DUEL_LIST), "it holds every word of en-1k, and a version of 8 hex");
+  const ten = Array.from({ length: 10 }, (_, i) => DUEL_WORDS[i * 3]).join(" ");
   chk(textOfNumbers(numbersOf(ten)) === ten && boardOfNumbers(numbersOf(ten)) === "words-10" && numbersOf(ten + " zzzqx") === null && numbersOf(ten.replace(/^\w+/, "zzzqx")) === null && textOfNumbers([1.5, ...Array(9).fill(0)]) === null, "it round-trips a text, and refuses a word outside the list and a float");
   const od = read("workers/api/src/social/open-duels.ts");
   const ds = read("workers/api/src/social/duels.ts");
@@ -282,23 +287,24 @@ console.log("\n## M. The run just typed is the duel (the source; release 410, D5
   chk(/textOfNumbers\(raw\.words\)/.test(make) && /"bad_words", "That run cannot be a duel\."/.test(od) && /checkedRun\(board, 0, raw\.log, badWords, text!\)/.test(make) && /made: true/.test(make), "make rebuilds the text from the numbers (400 bad_words), replays the log against it, and answers made: true");
   chk(/maker_wpm, maker_acc, maker_at, created_at, ends_at, words\) VALUES/.test(make) && /kept\.wpm, kept\.acc/.test(make) && /INSERT INTO open_duel_logs \(code, log\)/.test(make), "and keeps the maker's numbers from the replay, the log, and the words");
   chk(/checkedRun\(d\.board, d\.seed, body\.log, gone, targetOf\(d\)\)/.test(od), "a challenger's replay is against the kept words");
-  chk(/out\.words = kept/.test(od) && /seed: d\.seed, \.\.\.\(kept \? \{ words: kept \}/.test(od) && /ends_at, parent, words\) VALUES/.test(od) && /mine\.at, nowIso\(\), ends, d\.code, d\.words/.test(od), "view, ghost and pass carry the words");
+  chk(/out\.text = kept/.test(od) && /seed: d\.seed, \.\.\.\(kept \? \{ text: kept \}/.test(od) && /ends_at, parent, words\) VALUES/.test(od) && /mine\.at, nowIso\(\), ends, d\.code, d\.words/.test(od), "view, ghost and pass carry the text, and pass copies it");
   chk(/MAX_OPEN/.test(make) && /too_many/.test(make), "at most MAX_OPEN open duels holds");
-  chk(/\{ to, words, log \}/.test(ds) && /async function recordRun/.test(ds) && (ds.match(/await recordRun\(/g) || []).length === 2 && /body\.handicap !== undefined \|\| body\.best !== undefined/.test(ds) && /checkedRun\(d\.board, d\.seed, body\.log, [^;]*duelWords\(d\)|textOfNumbers\(kept\)/.test(ds), "a friend's duel takes { to, words, log }, records the sender's run by the same path the second typist's goes, refuses a handicap and a best of three with it, and replays the friend against the words");
-  chk(/\.\.\.\(duelWords\(d\) \? \{ words: duelWords\(d\) \} : \{\}\)/.test(ds), "and its view carries the words");
+  chk(/\{ to, list, words, log \}/.test(ds) && /checkList\(body\.list\)/.test(ds) && /checkList\(raw\.list\)/.test(make) && /"list", "The word list has changed\. Reload the page\."/.test(ds) && /async function recordRun/.test(ds) && (ds.match(/await recordRun\(/g) || []).length === 2 && /body\.handicap !== undefined \|\| body\.best !== undefined/.test(ds) && /checkedRun\(d\.board, d\.seed, body\.log, [^;]*duelText\(d\)/.test(ds), "a friend's duel takes { to, words, log }, records the sender's run by the same path the second typist's goes, refuses a handicap and a best of three with it, and replays the friend against the words");
+  chk(/\.\.\.\(duelText\(d\) \? \{ text: duelText\(d\) \} : \{\}\)/.test(ds) && /\.bind\(id, me, target, board, seed, now, endsAt, kept\.text\)/.test(ds), "its view carries the text, and the text, not the numbers, is what the duel keeps");
   const sheet = read("src/assets/js/social/duel-sheet.js");
   chk(/export function duelRunOf/.test(sheet) && /verifyRun\(\{ target: text, log: keylog, board: boardOfNumbers\(numbers\) \}\)/.test(sheet) && /f\.startsWith\("bot_"\)/.test(sheet) && /<= 0\.5/.test(sheet), "the browser offers a run only when its own replay accepts it and reads the card's speed within 0.5 wpm");
   chk(/This run: \$\{wordsOf\(board\)\} words, \$\{speedText\(/.test(sheet) && /duel-share\.js/.test(sheet) && /mountOpenShare\(card, made, run\.wpm\)/.test(sheet) && /mountAsked\(card, f\.handle\)/.test(sheet), "the sheet reads \"This run: 25 words, 87 wpm\", and shows the link or the asked line on the card");
+  chk(/e\.code === "list"/.test(sheet) && /made = await make\(m, false\)/.test(sheet) && /list: DUEL_LIST/.test(sheet), "a 409 list from the service sends this press the fresh-text way, silently, and the request names the list");
   const share = read("src/assets/js/social/duel-share.js");
   chk(/export function openShare/.test(share) && /export function mountAsked/.test(share) && /has been asked\./.test(share) && !/function openShare/.test(read("src/assets/js/pages/duel-run.js")) && /from "\.\.\/social\/duel-share\.js"/.test(read("src/assets/js/pages/duel-run.js")), "openShare lives in social/duel-share.js, used by the sheet and by duel-run.js");
   const run = read("src/assets/js/pages/duel-run.js");
-  chk(/d\.words \? textOfNumbers\(d\.words\) : rankedText\(d\.board, d\.seed\)/.test(run) && /Array\.isArray\(d\.words\) \? d\.words\.length/.test(run), "a duel with words types the text of its numbers, and counts them");
+  chk(/DUEL_TEXT = \/\^\[a-z\]\+\( \[a-z\]\+\)\{9,99\}\$\//.test(run) && /DUEL_TEXT\.test\(d\.text\)\) throw/.test(run) && /text\.split\(" "\)\.length/.test(run), "a duel with a text types it, once it matches the strict pattern, and counts its words");
   const boot = read("src/assets/js/pages/practice-boot.js");
   chk(/m\.duelRunOf\(\{ text: targetStr, keylog: r\.keylog, wpm: exactWpm\(r\) \}\)/.test(boot) && /barMode\(\) === "words" \? m\.duelRunOf/.test(boot) && /openDuelSheet\(run \? \{ words, run, card: resultsEl \} : \{ words \}\)/.test(boot), "the Duel button hands the sheet the run only for a words test, and only the length otherwise");
   const api = read("src/assets/js/net/inbox-api.js");
   chk(/case "bad_words"/.test(api) && /words: board\.words, log: board\.log/.test(api), "the site's calls send { words, log }, and say bad_words in words");
   const priv = read("src/privacy.md");
-  chk(/When you choose a row in the Duel sheet for a run you just typed, the run's words are sent as their numbers in this site's own list of words, with its keystroke log/.test(priv) && /Nothing is sent until you choose a row\./.test(priv) && priv.indexOf("**A run you just typed, as a duel.**") > priv.indexOf("**Open duels.**") && priv.indexOf("**A run you just typed, as a duel.**") < priv.indexOf("**The list of open duels.**"), "the privacy page says it, beside the open duels' sentences");
+  chk(/When you choose a row in the Duel sheet for a run you just typed, the run's words are sent as their numbers in this site's own list of words, with the list's version and its keystroke log/.test(priv) && /Nothing is sent until you choose a row\./.test(priv) && priv.indexOf("**A run you just typed, as a duel.**") > priv.indexOf("**Open duels.**") && priv.indexOf("**A run you just typed, as a duel.**") < priv.indexOf("**The list of open duels.**"), "the privacy page says it, beside the open duels' sentences");
   chk(/It never carries the text you typed, the title of one of your texts, or your keystrokes\./.test(priv), "and What a link carries is still true");
   const t = existsSync(join(ROOT, "workers/api/test/open-duels.test.ts")) ? read("workers/api/test/open-duels.test.ts") : "";
   const t2 = existsSync(join(ROOT, "workers/api/test/duels-part-two.test.ts")) ? read("workers/api/test/duels-part-two.test.ts") : "";
@@ -396,7 +402,7 @@ if (BASE && on) {
        module, answered here with one that finds no word in the list, so
        Duel does what it did before the run could be the duel. */
     await ctx.route(/\/word-numbers[^/]*\.js(\?.*)?$/, (route) => route.fulfill({ status: 200, contentType: "text/javascript",
-      body: "export const WORD_COUNTS=[10,25,50,100];export const numbersOf=()=>null;export const validNumbers=()=>false;export const textOfNumbers=()=>null;export const boardOfNumbers=()=>null;export default{numbersOf,textOfNumbers,boardOfNumbers,validNumbers,WORD_COUNTS};" }));
+      body: "export const DUEL_LIST=\"stub\";export const WORD_COUNTS=[10,25,50,100];export const numbersOf=()=>null;export const validNumbers=()=>false;export const textOfNumbers=()=>null;export const boardOfNumbers=()=>null;export default{numbersOf,textOfNumbers,boardOfNumbers,validNumbers,WORD_COUNTS};" }));
     const page = await ctx.newPage();
     const asked = [];
     const errors = [];
@@ -475,7 +481,7 @@ if (BASE && on) {
   console.log("\n## N. A browser: the run just typed is the duel");
   {
     const ME = "SwiftWren204", FRIEND = "CedarHeron219", NEW = "WXYZ-2345";
-    const { numbersOf, textOfNumbers } = await import(join(ROOT, "src/assets/js/engine/word-numbers.js"));
+    const { numbersOf, textOfNumbers, DUEL_LIST } = await import(join(ROOT, "src/assets/js/engine/word-numbers.js"));
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", permissions: ["clipboard-read", "clipboard-write"] });
     const page = await ctx.newPage();
     const asked = [];
@@ -492,8 +498,8 @@ if (BASE && on) {
       if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
       if (u.pathname === "/friends") return send(200, { following: [{ handle: FRIEND, mutual: true, public: false, pic: null }], followers: [] });
       const ends = new Date(Date.now() + 7 * 864e5).toISOString();
-      if (req.method() === "POST" && u.pathname === "/duels/open") { openBody = JSON.parse(req.postData() || "{}"); return send(200, { code: NEW, board: "words-10", seed: 0, endsAt: ends, made: true, words: openBody.words }); }
-      if (req.method() === "POST" && u.pathname === "/duels") { friendBody = JSON.parse(req.postData() || "{}"); return send(200, { id: "FriendDuel42", board: "words-10", seed: 0, endsAt: ends, handicap: false, made: true, words: friendBody.words }); }
+      if (req.method() === "POST" && u.pathname === "/duels/open") { openBody = JSON.parse(req.postData() || "{}"); return send(200, { code: NEW, board: "words-10", seed: 0, endsAt: ends, made: true, text: textOfNumbers(openBody.words) }); }
+      if (req.method() === "POST" && u.pathname === "/duels") { friendBody = JSON.parse(req.postData() || "{}"); return send(200, { id: "FriendDuel42", board: "words-10", seed: 0, endsAt: ends, handicap: false, made: true, text: textOfNumbers(friendBody.words) }); }
       return send(404, { error: "not_found", message: "Not here." });
     });
     await page.addInitScript((me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} }, ME);
@@ -515,7 +521,7 @@ if (BASE && on) {
     const nav0 = navigated;
     await page.click("#duel-anyone");
     await page.waitForFunction(() => !!document.getElementById("tt-open-share") && !document.getElementById("duel-sheet"), null, { timeout: 15000 });
-    chk(!!openBody && Array.isArray(openBody.words) && openBody.words.length === 10 && openBody.words.every((n) => Number.isInteger(n)) && typeof openBody.log === "string" && openBody.log.length > 10 && openBody.board === undefined, "Anyone with the link posts the 10 numbers and the log, and not a board alone", JSON.stringify(openBody).slice(0, 200));
+    chk(!!openBody && openBody.list === DUEL_LIST && Array.isArray(openBody.words) && openBody.words.length === 10 && openBody.words.every((n) => Number.isInteger(n)) && typeof openBody.log === "string" && openBody.log.length > 10 && openBody.board === undefined, "Anyone with the link posts the 10 numbers and the log, and not a board alone", JSON.stringify(openBody).slice(0, 200));
     chk(!!openBody && textOfNumbers(openBody.words) === typed, "and the numbers are the words that were typed");
     chk(navigated === nav0 && new URL(page.url()).pathname === "/practice/", "the page does not navigate", page.url());
     const card = await page.evaluate(() => {
@@ -531,7 +537,7 @@ if (BASE && on) {
     await page.waitForSelector("#tt-duel-asked", { timeout: 15000 });
     const told = await page.$eval("#tt-duel-asked", (e) => e.textContent);
     chk(told === `${FRIEND} has been asked.`, "a friend's row posts the same and the card says \"CedarHeron219 has been asked.\"", told);
-    chk(!!friendBody && friendBody.to === FRIEND && Array.isArray(friendBody.words) && friendBody.words.length === 10 && typeof friendBody.log === "string" && friendBody.board === undefined && JSON.stringify(friendBody.words) === JSON.stringify(openBody.words), "with the handle, the numbers and the log");
+    chk(!!friendBody && friendBody.list === DUEL_LIST && friendBody.to === FRIEND && Array.isArray(friendBody.words) && friendBody.words.length === 10 && typeof friendBody.log === "string" && friendBody.board === undefined && JSON.stringify(friendBody.words) === JSON.stringify(openBody.words), "with the handle, the numbers and the log");
     chk(navigated === nav0 && !(await page.$("#duel-sheet")), "still no navigation, and the sheet is closed");
     chk(!!(await page.$("#tt-open-share")), "and the link is still on the card");
     chk(!errors.length, "no page errors", errors.join(" | "));
