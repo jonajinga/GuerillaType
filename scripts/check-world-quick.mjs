@@ -22,6 +22,9 @@
      Footprints   no fixture's picture reaches past the box of its footprint by more than MARGIN and a tenth of its height
                   (its cast shadow); a tree or a bush, drawn by the outsides' own code, by its canopy's reach
      Ceilings     the place's paths at most PATHS, and its file at most FILE_KB compressed
+     Houses       (the green) every kind's step with the new outside has its house baked alone (houses/<kind>-<step>.txt), which
+                  fits the band kept for your lot; the lot it needs (world/lot.js, as the page blocks it) leaves its gate on a
+                  free square of the lane, reached from the first door; each file is at most HOUSE_KB compressed
 
    Usage: node scripts/check-world-quick.mjs [--place=green] [--report]   (npm run world-quick -- --place=green)
           --report prints each measure's worst, to set the ceilings from. */
@@ -30,7 +33,7 @@ import { readFileSync, existsSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { join } from "node:path";
 import { registerArt } from "./lib/world-node.mjs";
-import { ensureBaked, PLACE_IDS } from "./world-bake.mjs";
+import { ensureBaked, PLACE_IDS, HOUSE_KINDS, HOUSE_STEPS } from "./world-bake.mjs";
 
 const arg = (name) => { const a = process.argv.find((x) => x.startsWith(`--${name}=`)); return a ? a.slice(name.length + 3) : null; };
 const REPORT = process.argv.includes("--report");
@@ -42,6 +45,8 @@ const MARGIN = 0.25, CAST = 0.1, CANOPY = 0.62;
 const PATHS = { green: 5100, depot: 4300, central: 1700, cache: 1250, "trading-post": 1200 };
 /* a place's file, compressed (plans/world-town.md, section 2) */
 const FILE_KB = 200;
+/* a house's file, compressed: the largest, the Mountain cabin's Lookout, measured 24 KB on December 11, 2026, and a half more */
+const HOUSE_KB = 36;
 /* the places a door may go to: the town's places, and the pages that stand for them until they are built */
 const PLACES = new Set(["quarters", "green", "depot", "central", "cache", "trading-post"]);
 
@@ -191,6 +196,34 @@ for (const id of ids) {
   chk(paths <= ceiling, `the place has at most ${ceiling.toLocaleString("en-US")} paths`, `${paths.toLocaleString("en-US")} paths`);
   const kb = gzipSync(raw, { level: 9 }).length / 1024;
   chk(kb <= FILE_KB, `its file is at most ${FILE_KB} KB compressed`, `${kb.toFixed(1)} KB (${(raw.length / 1024).toFixed(0)} KB raw)`);
+
+  /* ---- the houses on your lot (phase 6) ---- */
+  if (id === "green") {
+    const { lotFor, blockLot } = await import("../src/assets/js/world/lot.js");
+    const B = data.band, missing = [], wide = [], shut = [], heavy = [];
+    let most = 0, mostId = "";
+    for (const kind of HOUSE_KINDS) for (const step of HOUSE_STEPS) {
+      const f = join(dir, "houses", `${kind}-${step}.txt`), name = `${kind}-${step}`;
+      if (!existsSync(f)) { missing.push(name); continue; }
+      const raw2 = readFileSync(f), h = JSON.parse(raw2.toString("utf8"));
+      if (!h.p || !h.fb || !h.door) { missing.push(`${name} (incomplete)`); continue; }
+      const plan = lotFor(h, B), L = plan.L;
+      if (L.x0 < B.x0 - 1e-6 || L.x1 > B.x1 + 1e-6 || L.y0 < B.y0 - 1e-6 || plan.oy + h.fb[3] > B.y1 + 1e-6) wide.push(`${name} ${(h.fb[2] - h.fb[0]).toFixed(1)} by ${(h.fb[3] - h.fb[1]).toFixed(1)}`);
+      const g2 = blockLot(grid, L), free2 = walkable(g2, null), map2 = squaresOf(g2, free2), first2 = doors.find((d) => d.id !== "lot") || first;
+      if (!free2(plan.gate[0], plan.gate[1]) || !wayTo(map2, first2.at, plan.gate)) shut.push(name);
+      const kb2 = gzipSync(raw2, { level: 9 }).length / 1024;
+      if (kb2 > most) { most = kb2; mostId = name; }
+      if (kb2 > HOUSE_KB) heavy.push(`${name} ${kb2.toFixed(1)} KB`);
+    }
+    const n = HOUSE_KINDS.length * HOUSE_STEPS.length;
+    chk(!missing.length, "every kind's step with the new outside has its house baked alone", missing.join(", ") || `${n} houses`);
+    chk(!!B && !wide.length, "every house fits the band kept for your lot", wide.join(", ") || (B ? `band ${(B.x1 - B.x0).toFixed(1)} by ${(B.y1 - B.y0).toFixed(1)}` : "no band"));
+    chk(!shut.length, "with each house's lot blocked, its gate is a free square of the lane, reached from the first door", shut.join(", ") || `${n} lots`);
+    chk(!heavy.length, `each house's file is at most ${HOUSE_KB} KB compressed`, heavy.join(", ") || `the largest ${most.toFixed(1)} KB (${mostId})`);
+    /* the fenced lot, for a kind with no new outside: its gate on the lane, reached with the lot blocked */
+    const lotSpot = spots.find((s) => s.id === "lot"), g3 = blockLot(grid, data.lot), free3 = walkable(g3, null);
+    chk(!!lotSpot && free3(lotSpot.at[0], lotSpot.at[1]) && !!wayTo(squaresOf(g3, free3), (doors.find((d) => d.id !== "lot") || first).at, lotSpot.at), "with the fenced lot blocked, its gate is a free square reached from the first door");
+  }
 }
 
 console.log(`\n${pass} passed, ${fail} failed  (${Date.now() - t0} ms)`);

@@ -285,9 +285,12 @@ export async function openScene(o) {
   const optsOf = () => ({ color, dpr, streaks, patterns, boxes });
   /* Paint a list of pictures onto sheets, each made one bitmap: one flush for each. A sheet holds at most SHEET_PIXELS, as the
      backdrop's bands do: in a software canvas a bitmap much larger than that is copied whole inside each call that draws from it,
-     so one sheet of a large place's fixtures (the green's buildings and trees) cost a frame 25 ms; sheets of 8 MB do not. The
-     quarters keep one sheet, as measured for them. */
-  const SHEET_PIXELS = 2000000;
+     so one sheet of a large place's fixtures (the green's buildings and trees) cost a frame 25 ms; sheets of 8 MB do not. And a
+     frame that draws from more than about 36 MB of bitmaps in all (each counted whole, however little of it is drawn) is
+     painted at once inside the frame, 26 ms on the gate's slowed browser (measured December 11, 2026), so a place's sheets
+     hold a quarter of a million pixels, and a frame draws from little more than what it shows. The quarters keep one sheet, as
+     measured for them. */
+  const SHEET_PIXELS = 250000;
   function paintSheet(list) {
     if (!list.length) return;
     const PAD = Math.ceil(2 * dpr), MAXW = 2048; // whole pixels: a picture cut from a fractional place is drawn the slow way
@@ -297,17 +300,23 @@ export async function openScene(o) {
     for (const e of sorted) {
       const w = Math.ceil(e.b.w * dpr) + PAD, h = Math.ceil(e.b.h * dpr) + PAD;
       if (x + w > MAXW && x > 0) { x = 0; y += rowH; rowH = 0; }
-      if (regional && cur.length && Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS) close();
+      /* a tile of a larger picture keeps a sheet of its own, so a frame never draws from a sheet it shares */
+      if (regional && cur.length && (e.crop || cur[cur.length - 1].crop || Math.max(aw, x + w) * (y + Math.max(rowH, h)) > SHEET_PIXELS)) close();
       e.src = [x, y, w - PAD, h - PAD]; x += w; rowH = Math.max(rowH, h); aw = Math.max(aw, x);
       cur.push(e);
     }
     close();
     for (const sh of sheets) {
       const c = new OffscreenCanvas(sh.w, sh.h), cx = c.getContext("2d");
-      for (const e of sh.list) paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+      for (const e of sh.list) {
+        /* a tile of a larger picture is cut from the whole, painted once */
+        if (e.cut) { cx.setTransform(1, 0, 0, 1, 0, 0); cx.drawImage(e.cut(), Math.round(e.crop[0] * dpr), Math.round(e.crop[1] * dpr), e.src[2], e.src[3], e.src[0], e.src[1], e.src[2], e.src[3]); }
+        else paint(e.b, { ...optsOf(), into: { canvas: c, x: cx, dx: e.src[0], dy: e.src[1] } });
+      }
       const bmp = c.transferToImageBitmap();
       for (const e of sh.list) { if (e.bmp && e.bmp !== bmp) e.old = e.bmp; e.bmp = bmp; }
     }
+    for (const e of list) if (e.uncut) e.uncut();
   }
   /* The shell's painting is recorded once, as the calls paint() makes on its context, and replayed onto the backdrop each time
      the backdrop is made again: the recording holds no pixels. A shell with a rim (paint.js: it paints on layers of its own,
@@ -486,15 +495,21 @@ export async function openScene(o) {
     const bySheet = new Map();
     for (const w of walls) if (w.sprite.bmp) { if (!bySheet.has(w.sprite.bmp)) bySheet.set(w.sprite.bmp, []); bySheet.get(w.sprite.bmp).push(w); }
     let changed = false;
-    for (const [bmp, list] of bySheet) if (list.every((w) => !hit(w, keep))) { bmp.close(); for (const w of list) { w.sprite.bmp = null; masks.delete(w.sprite); } changed = true; }
-    const need = walls.filter((w) => !w.sprite.bmp && hit(w, r)).map((w) => w.sprite);
+    /* your house's tiles are painted together, once, and kept: cutting a tile means painting the whole house first */
+    for (const [bmp, list] of bySheet) if (list.every((w) => !hit(w, keep) && !w.sprite.cut)) { bmp.close(); for (const w of list) { w.sprite.bmp = null; masks.delete(w.sprite); } changed = true; }
+    /* a fixture the page adds in tiles (your house) is painted after the first paint, with the rest, so the first paint stays
+       as quick as the place's own */
+    const cutNeeded = !view0 && walls.some((w) => w.sprite.cut && !w.sprite.bmp && hit(w, r));
+    const need = walls.filter((w) => !w.sprite.bmp && (w.sprite.cut ? cutNeeded : hit(w, r))).map((w) => w.sprite);
     if (need.length) { paintSheet(need); changed = true; t.regionPaints = (t.regionPaints || 0) + 1; }
     return changed;
   }
-  const stale = () => !bd || cam[0] < bd.x0 || cam[1] < bd.y0 || cam[0] + vw > bd.x0 + bd.cw + 1e-6 || cam[1] + vh > bd.y0 + bd.ch + 1e-6;
+  /* within a device pixel: the camera at the place's far edge can lie a fraction of a pixel past a backdrop rounded to whole
+     pixels, which painted the backdrop again on every check (seven times before the green's first paint, from your lot's gate) */
+  const stale = () => !bd || cam[0] < bd.x0 - 1 / cr || cam[1] < bd.y0 - 1 / cr || cam[0] + vw > bd.x0 + bd.cw + 1 / cr || cam[1] + vh > bd.y0 + bd.ch + 1 / cr;
   function drawBackdrop() {
     if (regional && stale()) { paintBackdrop(); if (regionWalls()) { reorder(); splitAround(true); } }
-    if (!bd || cam[0] < bd.x0 || cam[1] < bd.y0 || cam[0] + vw > bd.x0 + bd.cw + 1e-6 || cam[1] + vh > bd.y0 + bd.ch + 1e-6) paintBackdrop();
+    if (stale()) paintBackdrop();
     const w = canvas.width, h = canvas.height;
     const sx = Math.max(0, Math.min(bd.W - w, Math.round((cam[0] - bd.x0) * cr))), sy = Math.max(0, Math.min(bd.H - h, Math.round((cam[1] - bd.y0) * cr)));
     /* each band whole, at an offset the canvas clips: a part of a bitmap is copied out before it is drawn (software canvas) */
@@ -504,6 +519,18 @@ export async function openScene(o) {
      is in front; what moves is drawn in the same pass */
   /* A frame is drawn once, however many things changed it: the page's frame moves the walker and then the camera, and each asks for a
      frame; the drawing is done when that turn of the page's code ends (a microtask), before the screen is next painted. */
+  /* the alpha of each picture, made when first asked (alphaAt): for a press, and for whether the gorilla is covered */
+  const masks = new WeakMap();
+  /* The gorilla seen through what stands in front of it, drawn from a faint copy of its sheet made once at THROUGH: a draw at a lower globalAlpha makes this software canvas paint the whole frame at once, 29 ms on the gate's slowed
+     browser beside your lot, where the lane runs by the fence (measured December 11, 2026). */
+  const faint = new WeakMap();
+  function blitFaint(x, it) {
+    const s = it.sprite, r = srcOf(s);
+    /* one faint copy of the gorilla's whole sheet of poses, so a walk draws from one bitmap that does not change */
+    let f = faint.get(s.bmp);
+    if (!f) { const c = new OffscreenCanvas(s.bmp.width, s.bmp.height), cx = c.getContext("2d"); cx.globalAlpha = THROUGH; cx.drawImage(s.bmp, 0, 0); f = c.transferToImageBitmap(); faint.set(s.bmp, f); }
+    x.drawImage(f, r[0], r[1], r[2], r[3], dx(it), dy(it), dsize(r[2]), dsize(r[3]));
+  }
   let dirty = false;
   /* the thing held under the pointer (hold): drawn by the page over the canvas, so the room leaves it out */
   let heldId = null;
@@ -526,8 +553,16 @@ export async function openScene(o) {
       /* what stands in front of the gorilla lets it show through, faintly, so it is never lost behind a wall or a wardrobe */
       const r = srcOf(walker.sprite), wx0 = walker.sx, wy0 = walker.sy, wx1 = wx0 + r[2] / dpr, wy1 = wy0 + r[3] / dpr;
       if (!mlayer) drawMarks();
-      const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0; });
-      if (hidden) { ctx.globalAlpha = THROUGH; blit(ctx, walker); ctx.globalAlpha = 1; }
+      /* In a place of the town a picture's box can be far larger than what it draws (your house on its lot spans much of the
+         green, sky and all), and the gorilla drawn faintly costs a software canvas a frame of 30 ms or more, so there it counts
+         as hidden only where a picture's own pixels cover one of nine points across the gorilla. */
+      const covers = (it, q) => {
+        if (!regional) return true;
+        for (const u of [0.25, 0.5, 0.75]) for (const v of [0.2, 0.5, 0.8]) { const px = wx0 + (wx1 - wx0) * u, py = wy0 + (wy1 - wy0) * v; if (px >= it.sx && py >= it.sy && px < it.sx + q[2] / dpr && py < it.sy + q[3] / dpr && alphaAt(it.sprite, px - it.sx, py - it.sy) > 120) return true; }
+        return false;
+      };
+      const hidden = split.front.some((it) => { const s = it.sprite, q = s && s.bmp ? srcOf(s) : null; return q && it.sx < wx1 && it.sx + q[2] / dpr > wx0 && it.sy < wy1 && it.sy + q[3] / dpr > wy0 && covers(it, q); });
+      if (hidden) blitFaint(ctx, walker);
     } else for (const it of split.front) one(it);
     /* the camera moved under the layer of marks: it moves with it */
     if (mlayer && (!mcam || mcam[0] !== cam[0] || mcam[1] !== cam[1])) paintLayer();
@@ -546,11 +581,33 @@ export async function openScene(o) {
   /* a wall, or a place's fixture; a fixture with a lit drawing (on) shows it from dusk to dawn */
   /* A fixture's list is decoded when it is first painted; its place and size come from its bounds alone (decode's own sums), so a
      place's fixtures off the screen cost nothing before the first frame. */
-  const wallsOf = () => sh.walls.filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).map((wl, n) => {
+  /* A fixture the page adds (addWalls: your house on its lot, from houses/<kind>-<step>.txt) carries its own colors (t) and is
+     moved by at, a point of the place its own origin stands on: its picture shifts by that point's place on the screen. */
+  /* A fixture the page adds is cut into tiles of at most TILE points a side once painted, each its own picture with the
+     fixture's box, so a frame draws from the tiles it shows and not the whole (the sheets' limit above): the Treetop village
+     whole at 1440 by 900 was about 4 million pixels and cost a frame 22 ms. The tiles overlap by two points so no seam shows
+     at a fractional ratio. */
+  const TILE = 320;
+  const wallsOf = () => [...sh.walls, ...(o.addWalls || [])].filter((wl) => !wl.only || (o.only && o.only.has(wl.only))).flatMap((wl, n) => {
     const p = wl.on && timeName(time) !== "day" ? wl.on : wl.p, [x0, y0, x1, y1] = p.b.map((v) => v / 10), pad = 3, r1 = (v) => Math.round(v * 10) / 10;
-    const vx = r1(x0 * k - pad), vy = r1(y0 * k - pad);
-    const sprite = { ox: 0, oy: 0, bmp: null, m: { w: Math.ceil((x1 - x0) * k + 2 * pad), h: Math.ceil((y1 - y0) * k + 2 * pad) }, _b: null, get b() { return this._b || (this._b = decode(p, sh.t, { k, weights: cat.weights, ns: "s:" })); } };
-    return { key: `wall:${wl.id}:${n}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite, sx: vx - frame[0], sy: vy - frame[1] };
+    const [mx, my] = wl.at ? pj(wl.at[0], wl.at[1], 0).map((v) => v / k) : [0, 0];
+    const vx = r1((x0 + mx) * k - pad), vy = r1((y0 + my) * k - pad), tk = wl.t || sh.t;
+    const W0 = Math.ceil((x1 - x0) * k + 2 * pad), H0 = Math.ceil((y1 - y0) * k + 2 * pad);
+    let whole = null, raster = null;
+    const full = () => whole || (whole = decode(p, tk, { k, weights: cat.weights, ns: wl.t ? `h:${wl.id}:` : "s:" }));
+    /* the whole picture painted once, for its tiles to be cut from; let go once they are (paintSheet) */
+    const cut = () => {
+      if (!raster) { const b = full(), c = new OffscreenCanvas(Math.max(1, Math.ceil(b.w * dpr)), Math.max(1, Math.ceil(b.h * dpr))); paint(b, { ...optsOf(), into: { canvas: c, x: c.getContext("2d"), dx: 0, dy: 0 } }); raster = c; }
+      return raster;
+    };
+    const uncut = () => { raster = null; };
+    const nx = wl.at ? Math.ceil(W0 / TILE) : 1, ny = wl.at ? Math.ceil(H0 / TILE) : 1, tiled = nx * ny > 1, out = [];
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const cx = tiled ? i * TILE : 0, cy = tiled ? j * TILE : 0, cw = tiled ? Math.min(TILE + 2, W0 - cx) : W0, ch = tiled ? Math.min(TILE + 2, H0 - cy) : H0;
+      const sprite = { ox: 0, oy: 0, bmp: null, m: { w: cw, h: ch }, crop: tiled ? [cx, cy] : null, cut: tiled ? cut : null, uncut, _b: null, get b() { if (this._b) return this._b; const b = full(); return (this._b = tiled ? { ...b, vx: b.vx + cx, vy: b.vy + cy, w: cw, h: ch } : b); } };
+      out.push({ key: `wall:${wl.id}:${n}${tiled ? `:${i},${j}` : ""}`, id: `wall:${wl.id}`, wall: true, bb: wl.bb, sprite, sx: vx + cx - frame[0], sy: vy + cy - frame[1] });
+    }
+    return out;
   });
   walls = wallsOf();
   const attach = (list) => { for (const it of list) if (!it.sprite && !it.page) it.sprite = picOf(it.id, it.r); };
@@ -618,7 +675,6 @@ export async function openScene(o) {
   const done = drawnAll.then(() => new Promise((ok) => idle(ok))).then(() => makeG(["idle", "walk1", "walk2", "type", "carry"]));
 
   /* ---- a press: the floor square under it, and the thing whose own pixels are there, front to back ---- */
-  const masks = new WeakMap();
   function alphaAt(s, px, py) {
     let m = masks.get(s);
     if (!m) {
@@ -782,7 +838,7 @@ export async function openScene(o) {
       if (sh.shellOn) shell = shellOf();
       paintShell();
       /* a place's fixtures with a lit drawing take the one for the hour */
-      if (sh.walls.some((wl) => wl.on)) { for (const w of walls) if (w.sprite.bmp) w.sprite.bmp.close(); walls = wallsOf(); }
+      if ([...sh.walls, ...(o.addWalls || [])].some((wl) => wl.on)) { for (const w of walls) if (w.sprite.bmp) w.sprite.bmp.close(); walls = wallsOf(); }
       const list = [...new Set([...pics.values(), ...(regional ? [] : walls.map((w) => w.sprite))])];
       paintSheet(list);
       if (regional) { for (const w of walls) if (w.sprite.bmp) { w.sprite.bmp.close(); w.sprite.bmp = null; masks.delete(w.sprite); } paintBackdrop(); regionWalls(); reorder(); }
