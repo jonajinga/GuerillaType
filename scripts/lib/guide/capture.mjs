@@ -1,0 +1,45 @@
+/* Opening a picture's state, for the maker and the gate alike, so they
+   cannot drift: a new context for each picture, at its size and theme,
+   with the motion reduced and the help button off; the page opened to
+   network idle; the random numbers seeded; the steps; a pause; the site's header, tab bar and help button taken
+   out of the picture; then the fingerprint of what the picture shows. */
+import { fingerprint } from "./fingerprint.mjs";
+
+export const SIZES = {
+  phone: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  computer: { viewport: { width: 1024, height: 640 }, isMobile: false, hasTouch: false },
+};
+
+export async function openShot(browser, base, shot, size, theme) {
+  const s = SIZES[size];
+  const ctx = await browser.newContext({ viewport: s.viewport, deviceScaleFactor: (shot.scale && shot.scale[size]) || 2, isMobile: s.isMobile, hasTouch: s.hasTouch, colorScheme: theme, reducedMotion: "reduce", serviceWorkers: "block" });
+  await ctx.addInitScript((t) => { try { localStorage.setItem("tt:theme", t); localStorage.setItem("gt:help", "off"); } catch (e) {} }, theme);
+  /* A page that draws words or tips at random draws the same ones every
+     time, so the picture and the gate see one state. */
+  await ctx.addInitScript(() => { let a = 0x9e3779b9; Math.random = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; });
+  const page = await ctx.newPage();
+  await page.goto(base.replace(/\/$/, "") + shot.url, { waitUntil: "networkidle" });
+  for (const [kind, a, b] of shot.steps || []) {
+    if (kind === "click") await page.click(a);
+    else if (kind === "type") await page.fill(a, b);
+    else if (kind === "wait") await page.waitForTimeout(a);
+    else if (kind === "waitFor") await page.waitForSelector(a);
+    else throw new Error(`${shot.name}: no step "${kind}"`);
+  }
+  await page.waitForTimeout(400);
+  /* A picture shows the page's content, not the site's frame: from the
+     header's bottom edge down, with the phone's tab bar and the help
+     button out of sight. chrome: true keeps the whole viewport. */
+  let top = 0;
+  if (!shot.frame && !shot.chrome) {
+    await page.addStyleTag({ content: "#tab-bar,.help-fab{display:none!important}" });
+    top = Math.ceil(await page.evaluate(() => { const h = document.getElementById("site-header"); return h ? h.getBoundingClientRect().bottom : 0; }));
+  }
+  const vp = s.viewport;
+  return {
+    ctx, page, top,
+    fp: () => fingerprint(page, shot.frame, top),
+    png: () => (shot.frame ? page.locator(shot.frame).screenshot({ type: "png" })
+      : page.screenshot({ type: "png", clip: { x: 0, y: top, width: vp.width, height: vp.height - top } })),
+  };
+}

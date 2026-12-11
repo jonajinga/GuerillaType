@@ -42,6 +42,7 @@ import { buildAuthorIndex } from "./lib/authors.js";
 import { pageMeta } from "./lib/page-meta.js";
 import { writeDictionaryAz } from "./lib/dictionary-az.js";
 import { authorLinksHtml, workLinkHtml, sourceHref as linkHref } from "./src/assets/js/util/work-links.js";
+import { register as registerGuideMedia } from "./scripts/lib/guide/shortcodes.mjs";
 const themesCss = themesData.themesCss;
 
 /* OneDrive + Eleventy race-condition guard. On Windows with this
@@ -187,6 +188,10 @@ const CSS_ORDER = [
   "pages/game.css",
   "pages/games.css",
   "pages/article.css",
+  /* The guide's pictures, tabs, charts and flow charts (shortcodes in
+     scripts/lib/guide/): a page partial of the article bundle, so only
+     the guide's page loads it (it is no use to the home page). */
+  "pages/guide-media.css",
   /* The typing test's live keyboard, hands and ticker: only the
      practice page draws them. Out of global.css for its budget (releases
      151 to 157 took it past 42 KB). */
@@ -363,7 +368,7 @@ const PAGE_BUNDLES = {
   drills: ["pages/apple.css", "pages/learn.css", "pages/drills.css", "pages/contribute.css", "pages/quotes.css", "pages/list-controls.css"],
   challenges: ["pages/apple.css", "pages/learn.css", "pages/challenges.css", "pages/quotes.css", "pages/list-controls.css"],
   walls: ["pages/apple.css", "pages/stats.css", "pages/site-pages.css"],
-  article: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
+  article: ["pages/apple.css", "pages/article.css", "pages/guide-media.css", "pages/site-pages.css"],
   notfound: ["pages/apple.css", "pages/404.css", "pages/site-pages.css"],
   /* The site's own pages that had no page partial (family G): privacy,
      terms, Terrain, Why contribute and a shared run. Offline keeps none,
@@ -550,6 +555,10 @@ export default function (eleventyConfig) {
      when played. Written by scripts/make-bg-audio.mjs; credits:
      THIRD-PARTY-NOTICES.md, "Background sound". */
   eleventyConfig.addPassthroughCopy("src/assets/audio");
+  /* The guide's screenshots, written by scripts/guide-shots.mjs and named
+     in scripts/lib/guide/shots.lock.json; the guide's pages point at them
+     with a ?v= of the file's hash. */
+  eleventyConfig.addPassthroughCopy("src/assets/guide");
   /* Vendored third-party code the browser needs but npm cannot deliver:
      the satori bundle and HarfBuzz's wasm, plus their licences. Nothing
      on a page visit touches any of it -- share/local-card.js imports it
@@ -1535,6 +1544,9 @@ export default function (eleventyConfig) {
     return `<span class="mascot" data-mascot="${face}">${mascotSvg(face, { size })}</span>`;
   });
   eleventyConfig.addShortcode("inlineSvg", (name) => inlineIcon(name));
+  /* The guide's pictures, tabs, bar charts and flow charts
+     (scripts/lib/guide/shortcodes.mjs; plans/guide-wiki.md). */
+  registerGuideMedia(eleventyConfig);
   /* An information sheet a page writes itself, around words of its own
      (the You pages' terms, a word list's About), in the markup of the
      sheets the build gives every other information button

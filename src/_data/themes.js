@@ -625,7 +625,12 @@ function themeFileCss(t) {
   const sel = `:root[data-theme="${t.id}"]`;
   return (t.source ? notice + "\n" : "")
     + `${sel}{color-scheme:${t.mode};${decls};${m.paper}}`
-    + `${sel} .theme-toggle__sun{display:${m.sun}}${sel} .theme-toggle__moon{display:${m.moon}}\n`;
+    + `${sel} .theme-toggle__sun{display:${m.sun}}${sel} .theme-toggle__moon{display:${m.moon}}`
+    /* A dark theme shows the guide's dark pictures and hides the light
+       ones; a light theme's file says nothing, since light is the
+       default (pages/guide-media.css). */
+    + (t.mode === "dark" ? `${sel} .gw-shot__img--light{display:none}${sel} .gw-shot__img--dark{display:block}` : "")
+    + "\n";
 }
 
 /* The files to write: { id: css } for every theme but the defaults. */

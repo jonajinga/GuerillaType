@@ -2,6 +2,15 @@
 
 The [home page](/) and the [practice page](/practice/) hold the same test. The mode bar above the text sets it up. Its first button, **Mode**, names the test and opens the list of every mode: the tests (time, words, quote, dialogue and dictionary, then zen, which is practice and sets no test best), then the [More modes](#more-modes). [Letter practice](/practice/?mode=letters) and [Adaptive practice](/practice/?mode=adaptive) are chosen from Learn. After Mode come the length for that mode, a custom length of your own, and **Options**. Options holds punctuation and numbers, the word list, the rules, named in one word (standard, assisted, strict, expert, or master), the modifiers, and three switches for this kind of test: **Auto-advance**, **Tape** and **Pin**.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "practice", "phone", "The typing test on a phone: lines of words to type, and a Take the tour button.", "The typing test on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "practice", "computer", "The typing test on a computer: the time choices, lines of words to type, and a Take the tour button.", "The typing test on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 Press **Rules** to change the rules in **Test rules**. On a phone one button names the test, such as "Time · 30 s", and opens the same choices in a sheet. Beside them sits Restart (on a phone, once you start typing). Sound is in your picture's menu at the top right: a small window that turns every sound on or off and sets the key sound and the background sound.
 
 **Settings** is in You's menu, or the Menu on a phone, and opens over the test, leaving it as it was. Search is beside You (in the Menu on a phone), and the contact form is at the foot of every page. The guide and the contact form are also in the phone's Menu.{% if site.accounts.enabled %} **Suggest to a friend** is on the results card, in its More.{% endif %}
