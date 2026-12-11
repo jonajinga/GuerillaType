@@ -1077,6 +1077,7 @@ if (pageInput && pageOut) {
      texts arriving) keeps them open. `rest` holds what a kind of text
      sent for its rest. */
   let more = { q: "", kinds: new Set(), rest: new Map() };
+  let lastHtml = "";
   /* The rows of the page that are buttons (commands, Clear, Ask the
      guide), by data-idx; the groups of the panel and Try fill it too. */
   let pageRows = [];
@@ -1210,7 +1211,11 @@ if (pageInput && pageOut) {
         : "";
       return;
     }
-    pageOut.innerHTML = cmdGroups(cmds) + groups.map((g) => group(g.kind, g.results, g.count)).join("");
+    /* Drawn again only when it differs: the page is asked to draw as
+       each of the pages, the commands, the titles and the texts
+       arrives, and most of those change nothing that shows. */
+    const html = cmdGroups(cmds) + groups.map((g) => group(g.kind, g.results, g.count)).join("");
+    if (html !== lastHtml || !pageOut.querySelector(".search-group")) { pageOut.innerHTML = html; lastHtml = html; }
   };
   redraws.add(() => { asked = null; pageFix = null; pageFixAsked = null; renderPage(); });
   refreshes.add(renderPage);

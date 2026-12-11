@@ -516,12 +516,18 @@ try {
     && lay.filter((p) => !p.alias).length === 1,
     "generated word lists rank with the hand-written ones (Library); layouts are one page plus aliases, not Settings",
     JSON.stringify({ sections: [...new Set(index.map((p) => p.section))], nonAlias: lay.filter((p) => !p.alias).map((p) => p.title) }));
+  /* Read as the results' text, not as what is drawn: a group is drawn
+     only when it is near the screen (content-visibility), so for one
+     frame after each redraw its rows are in the page and not yet in
+     innerText, and the page redraws as the pages, the commands, the
+     titles and the texts arrive. */
+  const inResults = (re) => page.evaluate((src) => new RegExp(src).test((document.getElementById("search-page-results") || document.body).textContent), re.source);
   await page.goto(`${BASE}/search/?q=Gallium`);
-  await page.waitForFunction(() => /Gallium keyboard layout/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
-  const found = await page.evaluate(() => /Gallium keyboard layout/.test(document.body.innerText));
+  await page.waitForFunction(() => /Gallium keyboard layout/.test(document.getElementById("search-page-results").textContent), null, { timeout: 15000 }).catch(() => {});
+  const found = await inResults(/Gallium keyboard layout/);
   await page.goto(`${BASE}/search/?q=Ukrainian 5k`);
-  await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.body.innerText), null, { timeout: 15000 }).catch(() => {});
-  const foundList = await page.evaluate(() => /Ukrainian 5k word list/.test(document.body.innerText));
+  await page.waitForFunction(() => /Ukrainian 5k word list/.test(document.getElementById("search-page-results").textContent), null, { timeout: 15000 }).catch(() => {});
+  const foundList = await inResults(/Ukrainian 5k word list/);
   chk(found && foundList, "the search page finds a layout and a language list by name", `Gallium ${found}, Ukrainian 5k ${foundList}`);
   /* /search/ with nothing typed shows the panel's groups, no results and
      no count (the owner's decision of December 11, 2026, plans/search.md,
