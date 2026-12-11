@@ -101,29 +101,45 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
      line was a mask here, and a mask clips to the box: release 383 asked
      it not to (mask-clip:no-clip), which Chrome honours and Safari, and
      so every browser on an iPhone, does not. The fade is now a mask on
-     the lines themselves (.tt-text__inner, below), which hold no cursor.
+     the still layer that holds the lines (.tt-text__view, below), which
+     holds no cursor.
      flow-root keeps the block formatting context overflow:hidden gave,
-     so a paragraph's margin stays inside. */
+     so a paragraph's margin stays inside.
+     The clip leaves room above the first line (--tt-room): a cursor as
+     tall as the whole line, and the glow, reach a little above the first
+     line's top, and a clip at the box's top cut them at the start of the
+     text (the owner's report; the audit of December 11, 2026, F12). A
+     clip-path, not overflow, so the box itself does not grow over what
+     stands above it. The lines slid up out of the box stay hidden in that
+     room, and the lines below it add nothing to the page's height: the
+     layer that holds them clips (.tt-text__view). */
   display:flow-root;
-  overflow-x:visible;overflow-y:clip;
+  --tt-room:.35em;
+  overflow:visible;
+  clip-path:inset(calc(-1 * var(--tt-room)) -100vw 0 -100vw);
 }
-/* The fade over the last line in view, on the lines and not on the box
-   (above): the size of the box (--tt-lines lines), and moved down by as
-   much as the lines slide up (--tt-scroll, engine/renderer.js _slide),
-   so it stays on the last line in view. No-repeat: nothing outside it
-   shows, as the box's clip already ensures. Not for a text shown whole,
-   the tape or zen, which have no fade. */
-.tt-stage:not([data-mode="zen"]) .tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__inner{
+/* The fade over the last line in view, on the layer that holds the lines
+   and not on the box (above): the layer is the box's height and never
+   moves, and the lines slide inside it (engine/renderer.js, _slide). In
+   release 391 the fade was a mask on the sliding lines, moved down as
+   they slid up; on an iPhone, Safari left it where it began, and only
+   the box's top lines showed (the owner's report of December 11, 2026).
+   Not for a text shown whole, the tape or zen, which have no fade. */
+.tt-text__view{display:block}
+/* The layer clips the lines above and below (overflow, so the lines
+   beyond the box add nothing to the page's height); the cursor, outside
+   it, has the box's own room above. Zen's box grows to a ceiling, and
+   the layer takes the same one. */
+.tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__view{overflow-x:visible;overflow-y:clip;max-height:inherit}
+.tt-stage:not([data-mode="zen"]) .tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__view{
+  height:100%;
   -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
   mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
-  -webkit-mask-size:100% calc(var(--text-lh, 1.55) * var(--tt-lines, 3) * 1em);
-  mask-size:100% calc(var(--text-lh, 1.55) * var(--tt-lines, 3) * 1em);
   -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-  -webkit-mask-position:0 var(--tt-scroll, 0px);mask-position:0 var(--tt-scroll, 0px);
 }
 .tt-text--full{
   height:auto !important;max-height:none !important;
-  overflow:visible !important;
+  overflow:visible !important;clip-path:none;
   mask-image:none;-webkit-mask-image:none;
 }
 /* Long-form modes don't slide the inner -- the entire passage is
@@ -139,7 +155,7 @@ html[data-touch="true"] .tt-restart-prompt{bottom:calc(100% - 44px);max-height:4
    in full so the user can reach the end of the quote / book / poem. */
 .tt-text--reader, html .tt-text--reader{
   height:auto !important;max-height:none !important;
-  overflow:visible !important;
+  overflow:visible !important;clip-path:none;
 }
 
 /* A text for reading (a book, a quote, a poem, a parable, an idiom),
@@ -204,7 +220,7 @@ html[data-text-indent="on"] .tt-text:not(.tt-text--tape):not(:is([data-kind="poe
   height:auto !important;max-height:none !important;
   overflow:hidden !important;
   white-space:nowrap;
-  padding:1.4rem 0;
+  padding:1.4rem 0;clip-path:none;
   /* One line tall before its words arrive, so they move nothing. */
   min-height:calc(1.4em + 2.8rem);
   font-size:var(--fs-700);
@@ -414,7 +430,7 @@ html[data-test-link="test"] .tt-test-link .tt-test-link__acts{display:inline-fle
 /* Smooth scrolling between lines: the three-line window slides. Not on
    tape, which the renderer eases itself, nor on a text shown whole,
    which never slides. */
-.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 140ms ease-out,-webkit-mask-position 140ms ease-out,mask-position 140ms ease-out}
+.tt-stage[data-look~="smooth"] .tt-text:not(.tt-text--tape):not(.tt-text--full):not(.tt-text--reader) .tt-text__inner{transition:transform 140ms ease-out}
 /* Flipped colors: the text still to type is bright, the typed text dim. */
 .tt-stage[data-look~="flip"] .tt-char:not(.tt-char--correct):not(.tt-char--incorrect):not(.tt-char--extra){color:var(--fg-0)}
 .tt-stage[data-look~="flip"] .tt-char--correct{color:var(--fg-2)}
@@ -851,16 +867,15 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
      sliding up as you type, as a word test does (engine/renderer.js,
      _phoneWindow). A word test shown whole by choice keeps every line. */
   html .tt-stage .tt-text:is(.tt-text--full, .tt-text--reader):not(.tt-text--all-lines):not(.tt-text--tape){
-    --tt-lines:4;height:calc(var(--text-lh, 1.55) * 4em) !important;max-height:none !important;overflow-x:visible !important;overflow-y:clip !important;
+    --tt-lines:4;height:calc(var(--text-lh, 1.55) * 4em) !important;max-height:none !important;overflow:visible !important;clip-path:inset(calc(-1 * var(--tt-room)) -100vw 0 -100vw) !important;
   }
   /* Its fade, on the lines as above, so the cursor at a line's start is
      whole here too. */
-  html .tt-stage:not([data-mode="zen"]) .tt-text:is(.tt-text--full, .tt-text--reader):not(.tt-text--all-lines):not(.tt-text--tape) > .tt-text__inner{
+  html .tt-stage:not([data-mode="zen"]) .tt-text:is(.tt-text--full, .tt-text--reader):not(.tt-text--all-lines):not(.tt-text--tape) > .tt-text__view{
+    height:100%;overflow-x:visible;overflow-y:clip;
     -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
     mask-image:linear-gradient(180deg,#000 0%,#000 75%,transparent 100%);
-    -webkit-mask-size:100% calc(var(--text-lh, 1.55) * 4em);mask-size:100% calc(var(--text-lh, 1.55) * 4em);
     -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
-    -webkit-mask-position:0 var(--tt-scroll, 0px);mask-position:0 var(--tt-scroll, 0px);
   }
   /* The bar cursors were shorter here (1.05em) and, under 480 px, moved
      down by a fixed .22em; the cursor now takes its place from the
@@ -884,6 +899,9 @@ html:not([data-touch="true"]) .tt-stage[data-focus-known="true"][data-focused="f
 @media (max-height:480px) and (orientation:landscape){
   .tt-stage{margin-block:var(--space-2);padding:var(--space-2) 0}
   .tt-text:not(.tt-text--full):not(.tt-text--reader){--tt-lines:2}
+  /* Two lines are the cursor's and the next (engine/renderer.js), so
+     neither fades. */
+  html .tt-stage:not([data-mode="zen"]) .tt-text:not(.tt-text--full):not(.tt-text--reader):not(.tt-text--tape) > .tt-text__view{-webkit-mask-image:none;mask-image:none}
   .tt-stage__hint{margin-bottom:var(--space-2);text-transform:none;letter-spacing:normal}
 }
 
