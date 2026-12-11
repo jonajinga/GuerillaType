@@ -4,7 +4,11 @@
    between the field and its results, and the highlighted result shown
    by a fill. The field's focus is a 2 px line under it in ink, not a
    ring around it. Nothing in it moves once it is open: the list has a
-   fixed height and scrolls inside it. */
+   fixed height and scrolls inside it. The list is grouped (release S2,
+   plans/search.md): a group is a title and its rows, a row an icon, a
+   title and a line under it; from 768 px the empty panel is two
+   columns. Every title the site writes is on one line; a name wraps
+   onto another line and is never cut. */
 
 /* ── The dialog ─────────────────────────────────────────── */
 .site-search{
@@ -50,23 +54,34 @@
   font-family:var(--font-sans);font-size:.875rem;
 }
 .site-search__close:hover{background:var(--bg-1);color:var(--fg-0)}
-.site-search__panel{display:flex;flex-direction:column;height:min(460px, 62vh)}
+.site-search__panel{display:flex;flex-direction:column;height:min(480px, 66vh)}
 .site-search__panel[hidden]{display:none}
-.site-search__results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.375rem}
+.site-search__results{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:.25rem .375rem .5rem}
+.site-search__cols{display:block}
+.site-search__cols > div,
+.site-search__group{min-width:0}
+.site-search__group-title{margin:0;padding:.625rem .75rem .25rem;color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem;font-weight:var(--fw-semibold);line-height:1.3}
 .site-search__row{
-  display:flex;flex-direction:column;justify-content:center;gap:2px;
-  min-height:52px;padding:.375rem .75rem;border-radius:var(--radius-sm);
+  display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:.75rem;
+  min-height:44px;padding:.3125rem .75rem;border-radius:var(--radius-sm);
   color:inherit;text-decoration:none;cursor:pointer;
 }
+.site-search__row--two{min-height:52px}
+.site-search__row > .icon{flex:0 0 auto;width:20px;height:20px;color:var(--fg-2)}
 .site-search__row[aria-selected="true"]{background:var(--bg-2)}
+.site-search__text{display:flex;flex-direction:column;gap:1px;min-width:0}
 .site-search__title,
 .site-search__sub{display:block;min-width:0;overflow-wrap:anywhere}
-.site-search__title{color:var(--fg-0);font-family:var(--font-sans);font-size:1rem;font-weight:var(--fw-medium);line-height:1.3}
+.site-search__title{color:var(--fg-0);font-family:var(--font-sans);font-size:.9375rem;font-weight:var(--fw-medium);line-height:1.3}
+.site-search__title b{font-weight:var(--fw-bold, 700)}
 .site-search__sub{color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem;line-height:1.3}
-.site-search__none{margin:0;padding:var(--space-4) 1.125rem;color:var(--fg-2);font-family:var(--font-sans);font-size:.9375rem}
+/* A line still to come keeps its height. */
+.site-search__sub:empty::before{content:"\200b"}
+.site-search__none{margin:0;padding:.875rem 1.125rem .25rem;color:var(--fg-1);font-family:var(--font-sans);font-size:.9375rem;overflow-wrap:anywhere}
 .site-search__none[hidden]{display:none}
 .site-search__note{margin:0;padding:.625rem 1.125rem 0;color:var(--fg-2);font-family:var(--font-sans);font-size:.8125rem}
 .site-search__note[hidden]{display:none}
+.site-search__foot[hidden]{display:none}
 .site-search__foot{
   flex:0 0 auto;display:flex;justify-content:flex-end;
   padding:0 .375rem;box-shadow:inset 0 1px 0 var(--rule-soft);
@@ -87,7 +102,14 @@
   .site-search::backdrop{background:var(--bg-0)}
   .site-search__head{padding:0 max(.25rem, env(safe-area-inset-right)) 0 max(1rem, env(safe-area-inset-left))}
   .site-search__panel{flex:1 1 auto;min-height:0;height:auto}
-  .site-search__row{min-height:56px}
+  .site-search__row{min-height:48px}
+  .site-search__row--two{min-height:56px}
+}
+/* From 768 px: a wider dialog, and the empty panel in two columns,
+   Continue and Start on the left, Recent, Places and Settings on the right. */
+@media (min-width:768px){
+  .site-search{width:min(680px, calc(100vw - 32px))}
+  .site-search__cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:.375rem;align-items:start}
 }
 @media (hover:none){
   .site-search__close:hover{background:transparent;color:var(--fg-2)}

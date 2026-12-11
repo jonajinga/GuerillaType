@@ -261,12 +261,15 @@ const DEFAULT_PREFERENCES = {
        backgroundFit     "cover" | "contain" | "stretch"
        backgroundUrl     the address of a picture, used when background is "url"
        commandList       "flat" | "menus": the command line in Search
+       recentSearches    the last three results opened from Search are kept
+                         in this browser (gt:search-recent), outside the
+                         profile; off keeps and shows none (release S2)
        teasing           a teasing remark on the results card */
   lockCorrectWords: false, ignoreLeadSpace: false, minBurstMode: "fixed", quickEnd: true,
   hideExtraLetters: false, liveBurst: "seconds", timerFlash: false, tapeBy: "letter",
   showKeyTips: true, focusWarning: false, focusBlur: true, glarses: false, bestFireworks: true, fpsLimit: 0,
   errorSoundAlone: false, backgroundFit: "cover", backgroundUrl: "",
-  commandList: "flat", teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
+  commandList: "flat", recentSearches: true, teasing: false,   // stayed off on 23 November 2026, as the daily goal did (notes/defaults.md)
   /* Ghosts on the daily text (release 59; engine/crowd.js): faint
      cursors of earlier runs of the daily text from today. On. */
   crowdGhosts: true,

@@ -36,6 +36,12 @@
 /assets/audio/*
   Cache-Control: public, max-age=31536000, immutable
 
+# The guide's pictures (src/assets/guide/shots/, written by
+# scripts/guide-shots.mjs). The guide names each with a ?v= of its hash,
+# so an address never holds two files.
+/assets/guide/*
+  Cache-Control: public, max-age=31536000, immutable
+
 # Share cards. Built fresh on every deploy into _site/og/**, so they
 # cannot be immutable -- a card's URL never changes but its contents do
 # when the corpus or the card design does. A day is long enough for the

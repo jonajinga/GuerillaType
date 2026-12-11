@@ -2,6 +2,15 @@
 
 {# Counted from the course (src/_data/lessons.js, engine/course.js), so the numbers stay true as lessons come and go. #}The course's {{ lessons.length | num }} lessons, in {{ modeLists.lessons.groups.length }} stages, take you from one-key home-row drills to fluent typing across the full keyboard, then on through numbers, symbols, reading, prose, poetry, and speeches.
 
+{% guideTabs "Device" %}
+{% guideTab "On a phone" %}
+{% guideShot "lessons", "phone", "The lessons page on a phone: the Course and Training switch, the next lesson with its Type button, and the start of the course list.", "The lessons page on a phone." %}
+{% endguideTab %}
+{% guideTab "On a computer" %}
+{% guideShot "lessons", "computer", "The lessons page on a computer: the Course and Training switch and the next lesson with its Type button.", "The lessons page on a computer." %}
+{% endguideTab %}
+{% endguideTabs %}
+
 Every lesson uses only the keys the course has taught before it, or the one or two it is there to teach. Words come either from a filtered dictionary (every letter must be in the lesson's key set) or, for very small key sets, groupings of the lesson's keys, weighted toward the keys you miss. The pair lessons use real words that hold the pairs they name. Later lessons are set texts. A lesson counts as passed at {{ course.passAcc }}% accuracy, at a speed that starts at {{ course.passWpm }} wpm on the home row and rises stage by stage to {{ course.passWpmLast }} wpm in the last; the practice page names each lesson's speed under its text. Nothing is locked: every lesson opens whenever you like.
 
 **Reviews.** After every fifth lesson of the course comes a short review, built when you type it from the keys taught so far, with more of the ones you miss most. It is practice: it passes no lesson and counts toward no stage. A lesson you did not pass comes back the next day: the lessons page marks it **Review** and offers it before your next lesson.
