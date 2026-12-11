@@ -282,3 +282,10 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - Renumbered plan: 400 header and bar (task/header-bar 51367f554, being checked here: gear-room, cls, signin-button, you-picture, upgrade), 401 menus' contents (menu session, building), 402 gate-fixes (Lessons hides; Stats empty mode list over report; dialogue long word at 320 px), 403 to 406 duels D1 to D4 (stacked task/duels-d1..d4; results card "first" with accounts 11 to 12 approved), 407 visits and 408 old /you/ pages move into /town/ (Quarters session; 408 waits for 401 before touching navigation.js).
 - Depot gate now waits up to 5 s for the dressed You picture (f1e024488); gear-room's "nothing worn covers a line of text" flake is likely the same timing.
 - typing-perf keyboard-on p99 reported failing on plain main by the gate-fixes session; asked for the measured value alone at an idle moment.
+
+## December 11: train 401 to 406 pushed (184debe12)
+
+- 401 small fixes in Stats and typing; 402 to 405 duels D1 to D4; 406 visit someone's quarters.
+- Migrations 0086 and 0087 applied; Worker deployed (version 5c71f507) before the push.
+- Gates: 28 runs passed; five flaky and passed alone (public-profile, open-duels in both builds after the renumber fix, push@accounts, combinations). The combinations 360px corner case passed three of three alone: load noise.
+- Next: 407 menus' contents (menu session), 408 old You pages to the town (Quarters), 409 house on the green. Duels session starts D5 after this lands.
