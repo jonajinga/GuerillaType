@@ -2252,7 +2252,7 @@ const PRIVACY = {
           oldNames: [],
           accountsOnly: true,
         },
-        /* Release 416 (plans/duels-and-live-races.md, D6): kept by the
+        /* Release 417 (plans/duels-and-live-races.md, D6): kept by the
            account service (GET and PUT /duels/recording). */
         "privacy-duel-record": {
           label: "Keep my duel record",

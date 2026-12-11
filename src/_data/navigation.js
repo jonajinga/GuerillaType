@@ -325,7 +325,7 @@ const sections = [
         label: "Duels",
         line: "Your duels, your record, and duels anyone can take",
         items: [
-          /* Duels (release 416, D6): what waits for you, your duels, your
+          /* Duels (release 417, D6): what waits for you, your duels, your
              record and the open duels. It was Open duels. */
           { label: "Duels", href: "/d/", panel: "Head to head", at: 1, icon: "swords", big: 4, keywords: "open duels open duel duels challenge link anyone race the same text faster seven days qr code record rival waiting new duel" },
         ],
@@ -780,7 +780,7 @@ const sections = [
         items: [
           { label: "Friends", href: "/you/friends/", signedIn: true, panel: "People", at: 1, icon: "users", keywords: "friends feed share follow following followers people block blocked codename handle rank" },
           /* Discover (release 203): people to add, each with a reason. */
-          /* Duels (release 416), on You's menu too, by the owner's word of
+          /* Duels (release 417), on You's menu too, by the owner's word of
              December 11, 2026: "I think duels should get a place in the
              You menu". The page is Compete's and goes back there. */
           { label: "Duels", href: "/d/", signedIn: true, icon: "swords", keywords: "duels duel waiting for you your duels your record rival open duels new duel" },

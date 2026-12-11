@@ -1,4 +1,4 @@
-/* Your record with one person (release 416; plans/duels-and-live-races.md,
+/* Your record with one person (release 417; plans/duels-and-live-races.md,
    D6): the count, written "3 to 1" with yours first, and the speeds and
    dates of the last ten duels with them. Opened from a row of Your record
    on Duels (pages/open-duel-page.js) and from the row "Your duels with

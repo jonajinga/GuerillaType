@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 416: Duels, one page (2026-12-11)
+## Release 417: Duels, one page (2026-12-11)
 
 D6 of plans/duels-and-live-races.md. A duel left no count: its rows went 30 days after it closed, so a rival was a person you could not remember beating, and there was no page to come back to for the duels waiting for you.
 
@@ -26,7 +26,7 @@ D6 of plans/duels-and-live-races.md. A duel left no count: its rows went 30 days
 - Switch: Keep my duel record (`duel_record`, an opt_outs row only when off; Settings, Privacy; the privacy page). Off, every row the person is in is deleted at once and no more is kept.
 - `/d/` (`src/d.njk`, `pages/open-duel-page.js`) is titled Duels: Waiting for you, Your duels, Your record, Open duels, each left out while empty (the last never). Make one is New duel. Your record's row opens the last ten in a sheet (`social/duel-record-sheet.js`), also opened from a public page's row "Your duels with ..." (`pages/u-boot.js`, made in script, never in the page).
 - Menu: Compete's Open duels row reads Duels (the old words stay as keywords), and You's menu has a Duels row among People, signed in (the owner, December 11, 2026: "I think duels should get a place in the You menu"). The page is Compete's and goes back there; `menu-coverage` pins the new row.
-- Words: What's new release 416, the privacy page, the guide's Duels paragraph (no heading renamed), the help sheet.
+- Words: What's new release 417, the privacy page, the guide's Duels paragraph (no heading renamed), the help sheet.
 - Gates: `open-duels` section M, `menu-coverage` and `signin-button` (the label), Worker tests (`duel-record.test.ts`).
 
 ## Release 415: Pictures in the guide (2026-12-11)

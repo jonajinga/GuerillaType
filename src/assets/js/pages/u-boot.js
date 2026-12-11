@@ -850,7 +850,7 @@ async function boot() {
   show("u-card");
 }
 
-/* Your duels with this person (release 416, D6): one row, "3 to 1", only
+/* Your duels with this person (release 417, D6): one row, "3 to 1", only
    when you are signed in and have a record with them (GET /duels/record/
    :handle answers). It is made here and never sits in the page, so nobody
    else's copy of it holds anything about it. A press opens the last ten. */

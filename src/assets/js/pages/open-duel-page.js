@@ -1,6 +1,6 @@
 /* /d/ and /d/<code>: duels and open duels (release 97; src/d.njk).
 
-   /d/ alone is Duels (release 416; plans/duels-and-live-races.md, D6).
+   /d/ alone is Duels (release 417; plans/duels-and-live-races.md, D6).
    Signed in, it holds four parts, each a titled list that is left out
    while it is empty: Waiting for you (GET /duels/waiting: a friend's duel
    or a rematch you have not typed, with Type), Your duels (your open

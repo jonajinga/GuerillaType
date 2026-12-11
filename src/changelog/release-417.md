@@ -1,7 +1,7 @@
 ---
-release: 416
+release: 417
 date: 2026-12-11
-order: 444
+order: 445
 title: "Duels, one page"
 labels: [compete, friends]
 accounts: true
