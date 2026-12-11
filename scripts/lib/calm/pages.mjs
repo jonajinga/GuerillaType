@@ -226,6 +226,9 @@ export const PAGES = [
   { slug: "town-cache", url: "/town/cache/", builds: BOTH, world: true },
   /* The Trading Post in the town (phase 5b): with accounts its hall, at its door; without, the green at the shuttered stall. */
   { slug: "town-trading-post", url: "/town/trading-post/", builds: BOTH, world: true },
+  /* A visit (plans/world-town.md, section 7), with accounts only: as the page meets an address with no codename in it, its
+     one sentence and a way back (the gates have no account service to draw a person's room from). */
+  { slug: "town-visit", url: "/town/visit/", builds: ON, world: true },
   /* The Trading Post (plans/guerrilla-theme.md), with accounts only:
      signed out, the Sign in row, as each account page meets a visitor. */
   { slug: "you-trading-post", url: "/you/trading-post/", builds: ON },

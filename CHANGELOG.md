@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 406: Visit someone's quarters (2026-12-10)
+
+Plan section 7 of plans/world-town.md, in the build with accounts. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `/town/visit/?u=<handle>` (`src/town-visit.njk`, `pages/visit-page.js`), written only when accounts are on: the person's room fills the window on the world layout, drawn by `publicWorld` (quarters/public-room.js) on `mountRoom` with `readOnly`, so walking and Look around work and Arrange, the Cache and saving do not exist. Its data is the public profile (`GET /u/<handle>`, without credentials, as the profile asks it when the page has no copy); nothing new is sent or stored. The title, the hidden heading and the live region name whose quarters these are.
+- The bar: Leave (back to `/u/<handle>`), Out to your green (`door-open`, to `/town/`) and More (Look around, Full screen). Enter in the room's doorway also leads to `/town/`: `room-page.js` now lets a read-only room's door call `onExit`, which only the visit passes.
+- Hidden quarters, an unknown codename, an address with none, or a service out of reach each get one sentence and a way back (the profile when there is one, else your green).
+- `publicParts` (quarters/public-room.js) is the profile's old code for the Art place's piece, the desk keyboard and the pet, moved so the profile and a visit draw the same things. The 128-thing limit is `engine/layout-public.js`'s, unchanged.
+- The profile's quarters part gains a Visit link beside Go inside (`#u-quarters-visit`).
+- Calm: `town-visit` measured with accounts on, as the page meets an address with no codename; its ceiling is its first measurement.
+
 ## Release 405: A finish that leads on (2026-12-10)
 
 D4 of plans/duels-and-live-races.md. The finish of an open duel led nowhere: a challenger read one sentence ("You typed 91 wpm; BrassKestrel482 typed 87 wpm. You were faster.") and had no next step, though a person who has just beaten a duel is the likeliest to make one. Now the card ends on a list of the two, the faster first, and offers what comes next. The release number is a placeholder; the coordinating session renumbers it. "Watch the replay" and the share card are later releases.

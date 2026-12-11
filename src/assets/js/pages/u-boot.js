@@ -323,67 +323,13 @@ async function paintQuarters(s, data, sh) {
   $("u-shelf").hidden = true;
   sec.hidden = true;
   if (!q) return;
-  const { publicRoom, publicOutside, publicHouse, publicWorld, houseChunks } = await import("../quarters/public-room.js");
+  const { publicRoom, publicOutside, publicHouse, publicWorld, houseChunks, publicParts } = await import("../quarters/public-room.js");
   /* Drawn at the column's width (the part itself is still hidden here). */
   const w = Math.round(sec.parentElement.getBoundingClientRect().width) || 320;
-  /* The Art place (release 253): the piece up at this visit, in its
-     frame. The pictures' list loads only when the part has art, and an
-     account service older than the Art place sends none: no painting. */
-  let art = null;
-  const raw = q.places && typeof q.places === "object" ? q.places.art : null;
-  if (raw && typeof raw === "object" && Array.isArray(raw.pieces) && raw.pieces.length) {
-    try {
-      const A = await import("../engine/quarters-art.js");
-      const { frameById } = await import("../engine/quarters.js");
-      const clean = A.cleanArt(raw), piece = A.pieceNow(clean, new Date());
-      if (piece) art = { piece, href: A.pieceThumb(piece), frame: clean.frame, label: `${A.pieceLabel(piece)}, in the ${frameById(clean.frame).name.replace(/^./, (c) => c.toLowerCase())}` };
-    } catch { art = null; }
-  }
-  /* The keyboard on the desk, while Show my keyboard is on (the summary
-     carries it only then): its drawing loads here, with the room. */
-  let keyboard = null;
-  const chosen = sh.keyboard && q.places && typeof q.places.keyboard === "string" ? q.places.keyboard : "";
-  /* The desk draws the build the summary carries (release K7), small, on the
-     keyboard chosen for the desk or, with none, on the site's own board; its
-     light is Steady. */
-  const hasBuild = sh.keyboard && s.build && typeof s.build === "object" && !Array.isArray(s.build);
-  if (chosen || hasBuild) {
-    try {
-      const K = await import("../keyboards/draw.js");
-      await K.loadKeyboardArt();
-      await K.knowPartnerKeyboards();
-      let worn = null, pub = null;
-      if (hasBuild) {
-        const [P, B] = await Promise.all([import("../keyboards/parts.js"), import("../keyboards/public-build.js")]);
-        pub = B.cleanPublicBuild(s.build, P.partOf);
-        if (pub) worn = P.wornOf(B.buildOfPublic(pub), new Set(pub.parts)).values;
-      }
-      const kid = chosen || (pub ? K.PLAIN_ID : "");
-      const info = kid && (kid === K.PLAIN_ID ? { name: `A keyboard, the ${pub.name} build` } : K.keyboardInfo(kid));
-      if (info) {
-        /* what the house needs to draw it: the definition on the desk, wearing the build's parts, and the underglow the build names
-           ("accent" and "ink" are the page's own colors) */
-        const glow = (pub && pub.settings && pub.settings.underglow) || "", def = K.deskDef(kid, null, worn);
-        const own = glow === "accent" || glow === "ink" ? getComputedStyle(document.documentElement).getPropertyValue(glow === "accent" ? "--accent" : "--fg-0").trim() : "";
-        keyboard = { markup: K.keyboardMarkup(kid, "desk", { layout: "qwerty", worn }), name: info.name, house: def ? { id: kid, def, glow, under: /^#[0-9a-f]{6}$/i.test(own) ? own : "" } : null };
-      }
-    } catch { keyboard = null; }
-  }
-  /* The pet in its bed or home (release 308, WQ9): its looks are ids of the
-     site's own lists, each made whole here again, and its drawing loads
-     here, with the room. */
-  let pet = null;
-  const pid = q.places && typeof q.places.pet === "string" ? q.places.pet : "";
-  if (pid) {
-    try {
-      const { petOfThing, petLook } = await import("../engine/quarters.js");
-      const a = petOfThing(pid), D = await import("../pets/draw.js");
-      if (a) { await D.loadPetArt(); const look = petLook(q.pet, a.id); const part = D.roomPet(a.id, look, new Date()); if (part) pet = { part, name: look.name, kind: a.name.replace(/^./, (c) => c.toLowerCase()), asleep: D.petAsleepNow(a.id), house: { animal: a.id, look: { home: look.home, coat: look.coat, cloth: look.cloth, collar: look.collar }, asleep: D.petAsleepNow(a.id) } }; }
-    } catch { pet = null; }
-  }
+  /* the Art place's piece, the keyboard on the desk and the pet, as a visit draws them too (public-room.js publicParts) */
+  const { art, keyboard, pet, house } = await publicParts(s, sh);
   const roomOpts = { keyboard, pet, achievements: num(s.achievements, 0, 10000) ?? 0, pic: data.pic || "", handle: data.handle, w: Math.max(320, w), art, activity: sh.activity && s.activity && typeof s.activity === "object" ? s.activity : null, bests: sh.records && s.bests && typeof s.bests === "object" ? s.bests : null };
   /* The quarters on a profile is the isometric house, framed whole. The flat picture is only for a house that would not load. */
-  const house = { keyboard: (keyboard && keyboard.house) || null, pet: (pet && pet.house) || null };
   /* The room on the world's canvas (plans/world.md, phase 2), where a visitor may walk: it is drawn at its box's size, so
      the part shows first. The house's picture, then the flat picture, stand in for a room that will not load. */
   const host = $("u-quarters-art"), fig0 = host.closest("figure");
@@ -418,6 +364,10 @@ async function paintQuarters(s, data, sh) {
     setQuartersView(fig, "inside");
     toggle.hidden = true;
   }
+  /* Visit: the same room filling the window, where a visitor walks (plans/world-town.md, section 7) */
+  const visit = $("u-quarters-visit");
+  visit.href = `/town/visit/?u=${encodeURIComponent(data.handle)}`;
+  visit.hidden = false;
   const since = longDate(q.since);
   $("u-quarters-step").textContent = since ? `${room.name}, since ${since}` : room.name;
   sec.hidden = false;

@@ -21,7 +21,7 @@
      onLook                   called when L is pressed: the page opens its Look around menu
      escape                   called by Escape when nothing is carried (the page puts the focus on Leave)
      helpAfter                the element the help line follows (the page's bar)
-     readOnly                 a visit: walking only, no Arrange and no Cache
+     readOnly                 a visit: walking only, no Arrange and no Cache (with onExit, its door still leads out)
      label                    the room's name for a screen reader in place of "Inside the <name>": text, or a function of
                               the ids in the room (a visit's room in words)
      cover, maxS              draw for a window (scene.js framing): the canvas is the host's box, the place fills it and is
@@ -467,7 +467,8 @@ export async function mountRoom(host, o0) {
     const k = e.key.toLowerCase();
     if (k === "escape") { e.preventDefault(); if (!putBack()) { if (o.escape) o.escape(); else (o.tools && !menuBox ? arrangeBtn : el).focus(); } return; }
     if (k === "l" && o.onLook) { e.preventDefault(); o.onLook(); return; }
-    if (o.readOnly) return;
+    /* a visit arranges nothing, but its door still leads out (/town/visit/) */
+    if (o.readOnly) { if (k === "enter" && atWayOut()) { e.preventDefault(); o.onExit(); } return; }
     if (k === "e") { e.preventDefault(); if (st.carry) setDown(); else if (st.beside.length) pickUp(st.beside[st.pick]); else say("Nothing is beside you to pick up."); }
     else if (k === "n" && !st.carry && st.beside.length > 1) { e.preventDefault(); st.pick = (st.pick + 1) % st.beside.length; st.said = ""; lookAround(); }
     else if (k === "r" && st.carry) { e.preventDefault(); turnCarried(); }

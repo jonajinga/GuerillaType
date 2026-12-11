@@ -413,3 +413,16 @@ Decided December 10, 2026, under the owner's authority:
 3. **No band behind the outside.** The new outsides draw no sky of their own; the page painted their sky beside, above and below the drawing but not behind it, so the stage's ground showed through its box. The view now paints the same sky behind the drawing.
 
 While doing it, two older costs came out: the gorilla's rest redrew the whole room every frame while it held anything, and a flame's flicker redrew it during a drag.
+
+## Decided while building visits
+
+Each follows the plan's reasoning (section 7); the owner may overrule any of them.
+
+1. **A visit is its own page,** `/town/visit/?u=<handle>`, written only in the build with accounts, since a build without accounts has no public profiles. It is not one of the town's places in `partials/town/page.njk`: those are drawn from baked places, and a visit is a person's room, drawn by the same code as the profile's small room (`publicWorld`, on `mountRoom` with `readOnly`).
+2. **Its bar is the quarters' bar, not the green's:** Leave, back to the profile; a door icon, Out to your green, that goes to `/town/`; and More, with Look around and Full screen. Places is left out: a visit is in somebody else's room, and the door already leads to your own town.
+3. **Enter in the doorway leads to your green too.** A read-only room used to ignore Enter; it now calls the page's way out when one is given. The profile gives none, so its small room is unchanged.
+4. **No help window.** The keys are the room's description for a screen reader ("Arrow keys or WASD walk. Escape leaves the room."), and walking by touch is a press, as everywhere in the town.
+5. **One sentence and a way back,** chosen by what went wrong: quarters hidden ("<handle> does not show their quarters.", back to the profile), a codename the service does not know, an address with none, or a service out of reach. Each is said in the live region as well.
+6. **The profile and a visit draw the same things.** The profile's code for the Art place's piece, the desk keyboard and the pet moved to `publicParts` in `quarters/public-room.js`, so a visit shows them exactly when the profile does. The gorilla walking is the plain one, as on the profile: the summary carries no gear.
+7. **Calm measures the page with no codename,** since the gates have no account service to draw a room from. Its ceiling is that first measurement.
+8. **The friends' signpost on the green waits.** It is not small: the green would need the list of people you follow who show their quarters, which is a new request to the account service from every green, a new spot on a baked place, and a menu of its own. It belongs with the next release of the town.
