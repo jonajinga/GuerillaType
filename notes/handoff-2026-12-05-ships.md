@@ -359,3 +359,7 @@ The owner, in their words: "I'm afraid I went too far with the 3D work. I want t
 - Item 13 (quarters speed remainder) and item 5 (more quarters work) on the reset list are on hold behind this plan.
 - Owner's decisions, 20:05 UTC, their words: "Get rid of the walking gorilla entirely as well as town and remove entirely whatever quarters people had, I don't have many users right now anyway. Remove the 3D code entirely." Passed to the plan session as settled: no walking gorilla, no /town/ (old addresses redirect), quarters arrangements deleted, all 3D code and the world bake deleted with no switch. Owned items, keyboards and coins are kept.
 - Owner, 20:10 UTC, their words: "Two separate pages and I don't want what someone owns to be shown in the supply depot." Settled: the Depot and Your cache are separate pages; the Depot shows only what is for sale, nothing a person owns. Passed to the plan session.
+
+### December 11, 22:00 UTC: one more for the week's reset
+
+18. Results card (owner, 21:57, phone screenshot): "XP belongs in the earned section of the results card and missed words belongs in the word section" (the owner typed "do", read as XP: the yellow "XP 5,454." line sits on the card's face under raw and consistency). Move the XP line into Earned and the Missed words chips into Words, both inside More about this run; the face keeps the figures, the one finding line and the level line. Check that nothing is said twice once moved (the owner's rule of December 9) and that both sections can still be hidden in Settings, After a run.
