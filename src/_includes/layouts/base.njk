@@ -343,9 +343,13 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     slow phone the faces came 3.5 to 4 seconds after the text, behind the
     scripts, and the letters changed shape under the reader's eyes.
     Nothing about fonts is asked for before the first frame, so the
-    stylesheet has the connection to itself. -#}
+    stylesheet has the connection to itself, and the module preloads wait
+    for these faces (__gtFonts, a second at most): asked for together, a
+    hundred scripts took an equal share of a slow connection and the
+    faces still came at five seconds, where alone they come in a few
+    tenths of a second. -#}
 {%- set ff = [firstFonts.ui] %}{% if preloadPractice %}{% set ff = ff.concat([firstFonts.typing]) %}{% endif %}
-<script>(function(){var d=document,r=d.documentElement;var w=navigator.serviceWorker;if(w&&w.controller)r.setAttribute("data-fonts-cached","");var f={{ ff | dump | safe }},id=r.getAttribute("data-typing-font-id");requestAnimationFrame(function(){setTimeout(function(){var css="";for(var i=0;i<f.length;i++){if(i&&id&&id!=="jetbrains-mono")continue;var p=d.createElement("link");p.rel="preload";p.as="font";p.type="font/woff2";p.crossOrigin="anonymous";p.href=f[i].href;d.head.appendChild(p);css+=f[i].rule;}var s=d.createElement("style");s.textContent=css;d.head.appendChild(s);var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";d.head.appendChild(l);},0);});})();</script>
+<script>(function(){var d=document,r=d.documentElement;var w=navigator.serviceWorker;if(w&&w.controller)r.setAttribute("data-fonts-cached","");var f={{ ff | dump | safe }},id=r.getAttribute("data-typing-font-id");requestAnimationFrame(function(){setTimeout(function(){var css="",P=[];for(var i=0;i<f.length;i++){if(i&&id&&id!=="jetbrains-mono")continue;var p=d.createElement("link");p.rel="preload";p.as="font";p.type="font/woff2";p.crossOrigin="anonymous";p.href=f[i].href;d.head.appendChild(p);P.push(new Promise(function(o){p.onload=p.onerror=o;}));css+=f[i].rule;}window.__gtFonts=Promise.all(P);var s=d.createElement("style");s.textContent=css;d.head.appendChild(s);var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";d.head.appendChild(l);},0);});})();</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
 {#- A page's modules, all at once, so the browser does not discover them
     one level of imports at a time. The typing test (preloadPractice,
@@ -362,10 +366,11 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     draws its title and text from a small data file first
     (partials/practice/typing-shell.njk, __ttWait): the requests wait for
     that, a second at most, so they do not share the connection with it
-    either. check-book-speed reads the list from data-late-modules. -#}
+    either. Every other page's requests wait for the first faces (__gtFonts, set by
+    the fonts' script above). check-book-speed reads the list from data-late-modules. -#}
 {%- set lateModules = practiceShell.modules if preloadPractice else (pageModules[preloadModules] if preloadModules else null) %}
 {%- if lateModules %}
-<script data-late-modules>requestAnimationFrame(function(){setTimeout(function(){var go=function(){var m={{ lateModules | dump | safe }},v="?v={{ cssVersion }}";for(var i=0;i<m.length;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}},w=window.__ttWait;if(w&&w.then)Promise.race([w,new Promise(function(r){setTimeout(r,1000);})]).then(go,go);else go();},0);});</script>
+<script data-late-modules>requestAnimationFrame(function(){setTimeout(function(){var go=function(){var m={{ lateModules | dump | safe }},v="?v={{ cssVersion }}";for(var i=0;i<m.length;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}},w=window.__ttWait||window.__gtFonts;if(w&&w.then)Promise.race([w,new Promise(function(r){setTimeout(r,1000);})]).then(go,go);else go();},0);});</script>
 {%- endif %}
 
 {# JSON-LD: site-wide WebSite + Organization + SoftwareApplication +
