@@ -312,3 +312,18 @@ The owner, going to bed: "you have full permissions to make all decisions to kee
 - QA audit: notes/audit-2026-12-11.md on task/qa-audit. Owner's own-picture and theme flash covered by no-theme-flash.
 - Motion: owner chose browser only, but it must feel like the Motion library (springs as CSS linear()); soft cross-fade; one Motion switch that stills everything. Page change (release 3) waits for a phone reading of the meter, which the owner may upload by hand.
 - Incident, 08:20:41 to 08:21:23 UTC: a wrangler pages command run from workers/api deployed a copy of the account service under another name and took api.guerillatype.com for 42 seconds. Repaired and confirmed through the Cloudflare API. Rule: never run wrangler from workers/api for anything but the account service; the motion session makes no Cloudflare changes.
+
+## Waiting for the week to reset (owner, December 11, 09:15 UTC)
+
+The owner is close to the week's usage limit: "don't initiate any new work just note it and prepare it for when my week resets." Work already in hand finishes and ships; nothing new starts. Each session was told to finish its current release, then stop and note where it stopped in its plan.
+
+Held, in the order to start them after the reset:
+1. Loading R2, bundling the scripts (plans/bundling.md, written but not built).
+2. Guide wiki W2b and later (plans/guide-wiki.md).
+3. Coach releases after the one in hand (plans/coach.md).
+4. Motion releases 2 and 3 (plans/motion.md); release 3 also needs the meter's phone reading.
+5. Further quarters work (the Quarters session's plan).
+6. Live races, after the recorded duels (plans/duels-and-races.md).
+7. Languages beyond translate-safe (held by the owner earlier, plans/languages.md).
+8. Origins (Brewer's), held for a complete source.
+New requests from the owner go in this list.
