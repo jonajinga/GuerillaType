@@ -17,6 +17,19 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 410: The run just typed is the duel (2026-12-11)
+
+D5 of plans/duels-and-live-races.md. Duel on the results card still asked for a second run: the sheet made a duel on a fresh text, and the person typed it. A person who has just typed a good run wants to send that run. The service cannot take a text on trust and no free text may travel, so the browser sends the run's words as numbers, each a place in the site's own frozen list (`engine/ranked-words.js`), with the keystroke log. The release number is a placeholder; the coordinating session renumbers it.
+
+- `engine/word-numbers.js` (pure, shared with the Worker by relative import): `numbersOf(text)`, `textOfNumbers(numbers)`, `boardOfNumbers(numbers)`. Lowercase words and single spaces only, every word in the list, 10, 25, 50 or 100 of them; anything else is null.
+- Migration 0088 adds the nullable `words TEXT` (JSON) to `open_duels` and `duels`. The Worker never adds it at run time.
+- `POST /duels/open` takes `{ words, log }` beside `{ board }`: it rebuilds the text (400 `bad_words`), replays the log with `checkedRun` against it (a refused run answers its 422), and inserts the duel already typed (maker's numbers from the replay, the log in `open_duel_logs`, the words, seed 0), answering `made: true`. Wherever a duel's text came from (board, seed), a duel with words uses them: a challenger's replay, the view and the ghost (which carry `words`), and Pass it on (which copies them).
+- `POST /duels` takes `{ to, words, log }` the same way: the sender's run is recorded by `recordRun`, the one function the second typist's run goes through too (their numbers, one claim of the log, time typed, team and boss), and the friend replays against the words. Not with a handicap or a best of three.
+- Browser: at Duel, `duelRunOf` (in `social/duel-sheet.js`) offers the run only when its text is words from the list and this browser's own replay accepts it (the Worker's refusals and the `bot_` rule) and reads the card's speed within 0.5 wpm, so a run typed with settings that change what a key means falls back to the fresh text. The sheet reads "This run: 25 words, 87 wpm"; a row sends the run, the sheet closes, and the card shows the link (Share, Copy link) or "CedarHeron219 has been asked." with no navigation. `openShare` moved to `social/duel-share.js`, used by the sheet and by the open duel's own card. `duel-run.js` types the text of a duel's numbers when it has them.
+- Why: it removes the second run, the largest cost left in a duel. A stolen log cannot become another text, since the service replays against the numbers it was sent and keeps only what its replay gives.
+- Words: What's new release 410, the privacy page (what is sent, and when), the guide's Duel after a test.
+- Gates: `open-duels` (new sections M and N), the Worker tests, `voice`, `changelog`, `public-clean`.
+
 ## Release 406: Visit someone's quarters (2026-12-10)
 
 Plan section 7 of plans/world-town.md, in the build with accounts. The release number is a placeholder; the coordinating session renumbers it at ship.

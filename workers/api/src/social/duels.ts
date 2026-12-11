@@ -15,6 +15,7 @@ import { recordBossDamage } from "./shared-boss.js";
 import { addRound, afterRound, seriesOf, seriesView, startSeries } from "./duel-series.js";
 import { BEST_OF } from "../../../../src/assets/js/social/best-of.js";
 import { isQuoteBoard } from "../../../../src/assets/js/engine/ranked.js";
+import { boardOfNumbers, textOfNumbers } from "../../../../src/assets/js/engine/word-numbers.js";
 import { AVG_RUNS, MIN_REPLAYED, shareOf } from "../../../../src/assets/js/social/handicap.js";
 import type { Env } from "../env.js";
 
@@ -69,6 +70,17 @@ interface DuelRow {
   b_wpm: number | null; b_acc: number | null; b_at: string | null;
   handicap: number; a_avg: number | null; a_avg_replayed: number | null;
   b_avg: number | null; b_avg_replayed: number | null; b_ok: number | null;
+  words: string | null;
+}
+
+/* The numbers a duel's text was built from (D5, migration 0088), or null
+   for a duel whose text is its board's own for its seed. */
+export function duelWords(d: { words: string | null }): number[] | null {
+  if (!d.words) return null;
+  try {
+    const n = JSON.parse(d.words);
+    return textOfNumbers(n) ? n : null;
+  } catch { return null; }
 }
 
 type Average = { avg: number; replayed: boolean };
@@ -113,7 +125,14 @@ export async function average(request: Request, env: Env, ctx: ExecutionContext)
   return json({ avg: r.runs >= MIN_REPLAYED ? r.avg : null, runs: r.runs, min: MIN_REPLAYED }, request, env);
 }
 
-/* POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
+/* POST /duels { to, words, log } (D5): the run just typed is the duel.
+   `words` is the run's text as numbers, each a place in the site's own
+   list (engine/word-numbers.js), and `log` its keystroke log. The text is
+   built from the numbers, the log replayed against it, and the duel made
+   with the sender's run already recorded as any first run is; the friend
+   types the same text. Not with a handicap or a best of three.
+
+   POST /duels { to, board?, handicap?, avg?, best? } -> { id, board, seed, endsAt, handicap, series? }.
    `board`, when given, is a quote's own board or one of DUEL_BOARDS;
    without it, DUEL_BOARD.
    `handicap: true` makes it a handicap duel; `avg` is the browser's own
@@ -125,9 +144,15 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   assertTrustedOrigin(request, env);
   const { user } = await requireUser(request, env, ctx);
   await limitUser(env, user.id);
-  const body = await readJsonObject(request, 512, "Too much to send.");
+  const body = await readJsonObject(request, MAX_LOG_CHARS + 1024, "Too much to send.");
   let board = DUEL_BOARD;
-  if (body.board !== undefined) {
+  const typed = body.words !== undefined;
+  const text = typed ? textOfNumbers(body.words) : null;
+  if (typed) {
+    if (!text || body.board !== undefined) throw new HttpError(400, "bad_words", "That run cannot be a duel.");
+    if (body.handicap !== undefined || body.best !== undefined) throw new HttpError(400, "bad_words", "A run you just typed is a plain duel, with no handicap and no best of three.");
+    board = boardOfNumbers(body.words)!;
+  } else if (body.board !== undefined) {
     if (typeof body.board !== "string" || !(isQuoteBoard(body.board) || isDuelBoard(body.board))) throw new HttpError(400, "bad_board", "A duel cannot be typed on that text.");
     board = body.board;
   }
@@ -136,7 +161,9 @@ export async function start(request: Request, env: Env, ctx: ExecutionContext): 
   const best = bestOf(body.best, handicap, board);
   const target = typeof body.to === "string" ? await userIdByHandle(env, body.to) : null;
   if (target === user.id) throw new HttpError(400, "self", "That is your own codename.");
-  const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best });
+  /* Replayed before anything is spent or made: a refused run is a 422. */
+  const kept = typed ? { words: body.words as number[], run: checkedRun(board, 0, body.log, () => new HttpError(400, "bad_words", "That run cannot be a duel."), text!) } : undefined;
+  const out = await askDuel(env, user.id, target, { board, handicap, avg: body.avg, best, kept });
   return json(out, request, env);
 }
 
@@ -151,7 +178,7 @@ function bestOf(raw: unknown, handicap: boolean, board: string): 1 | 3 {
 /* Ask a friend to a duel, as POST /duels and a rematch both do: the
    checks, the averages for a handicap, one of the day's sends, the duel
    and, for a best of three, its series; and the friend's notice. */
-async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean }) {
+async function askDuel(env: Env, me: string, target: string | null, o: { board: string; handicap: boolean; avg: unknown; best: 1 | 3; rematch?: boolean; unfriended?: boolean; kept?: { words: number[]; run: Checked } }) {
   const { board, handicap, best } = o;
   /* `unfriended` (D2) is set only by a rematch between two who shared a
      counted open duel: it waives the friend check, and nothing else. */
@@ -178,9 +205,16 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   }
   await spendSend(env, me);
   const id = randomToken(12);
-  const seed = randomSeed();
+  const kept = o.kept;
+  const seed = kept ? 0 : randomSeed();
   const endsAt = new Date(Date.now() + DUEL_HOURS * 3600_000).toISOString();
-  if (handicap) {
+  if (kept) {
+    await env.DB.prepare(
+      `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, words) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    ).bind(id, me, target, board, seed, now, endsAt, JSON.stringify(kept.words)).run();
+    /* The sender's run, recorded as a first run is (recordRun). */
+    await recordRun(env, id, me, "a", board, kept.run);
+  } else if (handicap) {
     await env.DB.prepare(
       `INSERT INTO duels (id, a_id, b_id, board, seed, created_at, ends_at, handicap, a_avg, a_avg_replayed, b_avg, b_avg_replayed)
        VALUES (?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)`,
@@ -202,7 +236,7 @@ async function askDuel(env: Env, me: string, target: string | null, o: { board: 
   if (o.rematch) data.rematch = true;
   if (o.unfriended) data.openRematch = true;
   await putNotice(env, target, me, "duel", data, id);
-  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}) };
+  return { id, board, seed, endsAt, handicap, ...(series ? { series } : {}), ...(kept ? { made: true, words: kept.words } : {}) };
 }
 
 /* Two who shared a counted open duel in the last 30 days: one made it,
@@ -237,6 +271,9 @@ function view(d: DuelRow, me: string, other: string | null, pic: string | null =
   const both = !!(mineAt && theirsAt);
   return {
     id: d.id, board: d.board, seed: d.seed, endsAt: d.ends_at,
+    /* A duel made from a run just typed (D5): the numbers its text is
+       built from, so the browser builds the same text. */
+    ...(duelWords(d) ? { words: duelWords(d) } : {}),
     open: d.ends_at > nowIso() && !mineAt,
     with: other,
     /* The friend's picture, always (release 41b, social/pictures.ts). */
@@ -311,6 +348,31 @@ async function nextRound(env: Env, seriesId: string, a: string, b: string, round
   return id;
 }
 
+type Checked = ReturnType<typeof checkedRun>;
+
+/* What recording a run does, for the one who typed it: the numbers the
+   replay gave, once, then what a counted run adds. A run just typed and
+   sent as a duel (D5) and a run typed on a duel's text both come here. */
+async function recordRun(env: Env, id: string, userId: string, col: "a" | "b", board: string, c: Checked): Promise<void> {
+  const { wpm, acc, ms, correctChars, entries } = c;
+  const at = nowIso();
+  const done = await env.DB.prepare(
+    `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
+  ).bind(wpm, acc, at, id).run();
+  if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
+  /* A run counts once (release 246, lb/fairness.ts): a log accepted
+     before, here or on a board, adds nothing more. */
+  if (await claimLog(env, await fingerprint(entries), "duel", id, userId)) {
+    /* A team (release 65): the run's characters count toward the week. */
+    await recordTeamRun(env, userId, correctChars);
+    /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
+    await recordTime(env, userId, { board, ms, acc, active: activeMsOfLog(entries) });
+    /* A counted run: damage to the boss of each group this person is in
+       (release 69, social/shared-boss.ts). */
+    await recordBossDamage(env, userId, correctChars);
+  }
+}
+
 /* POST /duels/:id/run { log } -> the duel, with your numbers, and
    `shared`: the ids of the shared achievements finishing it earned you
    and your friend (release 62), most often none.
@@ -328,24 +390,10 @@ export async function run(request: Request, env: Env, ctx: ExecutionContext, id:
   if (a ? d.a_at : d.b_at) throw new HttpError(409, "typed", "You have already typed this duel.");
   if (d.ends_at <= nowIso()) throw new HttpError(410, "ended", "This duel has ended.");
   if (d.handicap && !a && d.b_ok !== 1) throw new HttpError(409, "accept_first", "Accept the handicap first, in your inbox.");
-  const { wpm, acc, ms, correctChars, entries } = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."));
-  const at = nowIso();
-  const col = a ? "a" : "b";
-  const done = await env.DB.prepare(
-    `UPDATE duels SET ${col}_wpm = ?, ${col}_acc = ?, ${col}_at = ? WHERE id = ? AND ${col}_at IS NULL`,
-  ).bind(wpm, acc, at, id).run();
-  if (!done.meta.changes) throw new HttpError(409, "typed", "You have already typed this duel.");
-  /* A run counts once (release 246, lb/fairness.ts): a log accepted
-     before, here or on a board, adds nothing more. */
-  if (await claimLog(env, await fingerprint(entries), "duel", id, user.id)) {
-    /* A team (release 65): the run's characters count toward the week. */
-    await recordTeamRun(env, user.id, correctChars);
-    /* Time typed (release 88, lb/time-skill.ts): the replay's own length. */
-    await recordTime(env, user.id, { board: d.board, ms, acc, active: activeMsOfLog(entries) });
-    /* A counted run: damage to the boss of each group this person is in
-       (release 69, social/shared-boss.ts). */
-    await recordBossDamage(env, user.id, correctChars);
-  }
+  /* A duel made from a run just typed (D5) replays against its words. */
+  const kept = duelWords(d);
+  const checked = checkedRun(d.board, d.seed, body.log, () => new HttpError(404, "not_found", "That duel is gone."), kept ? textOfNumbers(kept)! : undefined);
+  await recordRun(env, id, user.id, a ? "a" : "b", d.board, checked);
   const after = (await env.DB.prepare(`SELECT * FROM duels WHERE id = ?`).bind(id).first<DuelRow>())!;
   let shared: string[] = [];
   if (after.a_at && after.b_at) {

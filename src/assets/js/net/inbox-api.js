@@ -38,7 +38,11 @@ export const sendRun = ({ to, q, f }) => apiFetch("/inbox/run", { method: "POST"
    this text), or a words board (words-10, 25, 50, 100: D1) sets its
    length; without it the service picks a fresh text of 25 words. */
 export const startDuel = (to, board) =>
-  apiFetch("/duels", { method: "POST", body: JSON.stringify(board ? { to, board } : { to }) });
+  apiFetch("/duels", { method: "POST", body: JSON.stringify(board && typeof board === "object" ? { to, words: board.words, log: board.log } : board ? { to, board } : { to }) });
+/* An object `{ words, log }` in place of `board` (D5) makes the run just
+   typed the duel: its words as numbers in the site's own list
+   (engine/word-numbers.js) with its keystroke log, replayed by the
+   service, and the answer carries `made: true`. */
 /* POST /duels { to, handicap: true, avg? } (release 58): a handicap duel.
    `avg` is this browser's average of its last 30 runs, which the service
    uses only when it has too few replayed runs of yours. */
@@ -93,6 +97,7 @@ export function inboxErrorText(err) {
     case "off": return "They have duels turned off.";
     case "rematch_off": return "They have turned off rematches from people they dueled.";
     case "not_shared": return "You can ask for a rematch only from a duel you both took.";
+    case "bad_words": return "That run cannot be a duel.";
     case "rate_limited": return "Too many requests just now. Wait a minute and try again.";
     case "unauthenticated": return "You are signed out. Sign in again to use the inbox.";
     case "not_friend": return "You can send this only to a friend.";
@@ -104,7 +109,11 @@ export function inboxErrorText(err) {
 /* Open duels (release 97; workers/api/src/social/open-duels.ts). */
 /* `board`, one of words-10, words-25, words-50 and words-100 (D1), sets the
    length of its text; without it, 25 words. */
-export const makeOpenDuel = (board) => apiFetch("/duels/open", board ? { method: "POST", body: JSON.stringify({ board }) } : { method: "POST" });
+export const makeOpenDuel = (board) => apiFetch("/duels/open", board
+  ? { method: "POST", body: JSON.stringify(typeof board === "object" ? { words: board.words, log: board.log } : { board }) }
+  : { method: "POST" });
+/* An object `{ words, log }` in place of `board` (D5) makes the run just
+   typed the duel, already typed: see startDuel. */
 /* GET /duels/open?show=all|near|friends&wpm=N -> { duels: [{ code, handle,
    pic, wpm, words, at, endsAt }] } (release 203): the open duels anyone
    can take, newest first, at most 50. Signed out it shows all. */

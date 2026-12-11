@@ -9,6 +9,19 @@
      Anyone with the link   POST /duels/open { board }  -> /practice/?open=<code>
      a friend               POST /duels { to, board }   -> /practice/?duel=<id>
 
+   The run just typed is the duel (D5) when the account service can
+   rebuild it: a plain words test of 10, 25, 50 or 100 words, every word
+   in the site's own list, that this browser's own replay accepts. The
+   sheet is then given `run`, { numbers, log, wpm }, reads "This run: 25
+   words, 87 wpm", and choosing a row sends the run, its words as
+   numbers (engine/word-numbers.js) with its keystroke log, and goes
+   nowhere: the link, or "<codename> has been asked.", appears on the
+   results card (social/duel-share.js). Nothing is sent until a row is
+   chosen. Without `run` the sheet is as it was.
+
+     Anyone with the link   POST /duels/open { words, log }
+     a friend               POST /duels { to, words, log }
+
    The board is the length of the test just typed when a duel can be that
    long (10, 25, 50 or 100 words), and 25 words otherwise. Signed out,
    the sheet says what a duel needs and offers Sign in; nothing is asked
@@ -20,6 +33,10 @@ import { discNode } from "./person.js";
 import { setCodename } from "./rank-tag.js";
 import { signedInHandle } from "./add-friend.js";
 import { icon } from "../util/icons.js";
+import { speedText, speedUnit } from "../util/speed-unit.js";
+import { numbersOf, boardOfNumbers } from "../engine/word-numbers.js";
+import { verifyRun } from "../engine/verify.js";
+import { encodeLog, toBase64Url } from "../share/codec.js";
 
 export const DUEL_LENGTHS = [10, 25, 50, 100];
 const MAX_FRIENDS = 5;
@@ -29,8 +46,32 @@ const api = () => import("../net/inbox-api.js");
 export const boardForWords = (words) => `words-${DUEL_LENGTHS.includes(Number(words)) ? Number(words) : 25}`;
 const wordsOf = (board) => Number(board.slice(6));
 
-export function openDuelSheet({ words } = {}) {
-  const board = boardForWords(words);
+/* What keeps a run from counting (workers/api/src/social/replay.ts). */
+const REFUSED = new Set(["board", "empty", "too_long", "bad_log", "skip", "paused", "stopped", "short", "overrun", "speed", "cursor"]);
+
+/* The run just typed as a duel (D5): { numbers, log, wpm }, or null when
+   it cannot be one and Duel makes a fresh text, as before. It can when
+   its text is a plain words test whose every word is in the site's list,
+   and this browser's own replay of the keystrokes accepts it and reads
+   the speed the card shows, within half a word a minute. A run typed
+   with settings that change what a key means reads differently and so
+   falls back here. `text` is the text that was typed, `keylog` its
+   keystrokes and `wpm` the card's speed. */
+export function duelRunOf({ text, keylog, wpm } = {}) {
+  try {
+    const numbers = numbersOf(String(text || ""));
+    if (!numbers || !Array.isArray(keylog) || !keylog.length) return null;
+    const v = verifyRun({ target: text, log: keylog, board: boardOfNumbers(numbers) });
+    if (v.flags.some((f) => REFUSED.has(f) || f.startsWith("bot_"))) return null;
+    if (!(Math.abs(v.wpm - Number(wpm)) <= 0.5)) return null;
+    return { numbers, log: toBase64Url(encodeLog(keylog, { quantum: 1 })), wpm: Number(wpm) };
+  } catch { return null; }
+}
+
+export function openDuelSheet({ words, run, card } = {}) {
+  /* A run that is the duel sets the length itself. */
+  const sent = run && Array.isArray(run.numbers) && run.log && card ? { words: run.numbers, log: run.log } : null;
+  const board = sent ? boardOfNumbers(run.numbers) : boardForWords(words);
   const opener = document.activeElement;
   const d = document.createElement("dialog");
   d.className = "dialog duel-sheet";
@@ -46,7 +87,9 @@ export function openDuelSheet({ words } = {}) {
       <div class="glist glist--inset" id="duel-sheet-groups"></div>
       <p class="glist__footnote" id="duel-sheet-status" role="status"></p>
     </div>`;
-  d.querySelector("#duel-sheet-test").textContent = `${wordsOf(board)} words`;
+  d.querySelector("#duel-sheet-test").textContent = sent
+    ? `This run: ${wordsOf(board)} words, ${speedText(Number(run.wpm) || 0, speedUnit())}`
+    : `${wordsOf(board)} words`;
   const groups = d.querySelector("#duel-sheet-groups");
   const status = d.querySelector("#duel-sheet-status");
   const say = (t) => { status.textContent = t || ""; };
@@ -76,13 +119,20 @@ export function openDuelSheet({ words } = {}) {
   const li = (child) => { const x = document.createElement("li"); x.append(child); return x; };
   const busy = (on) => { for (const b of d.querySelectorAll("button.glist__row")) b.disabled = on; };
 
-  /* Make the duel, then go to its text. */
-  async function choose(make, where) {
+  /* Make the duel, then go to its text; or, for the run just typed, show
+     what was made on the card and close, going nowhere. */
+  async function choose(make, where, shown) {
     busy(true);
-    say("Making your duel…");
+    say(sent ? "Sending your run…" : "Making your duel…");
     try {
       const m = await api();
       const made = await make(m);
+      if (sent) {
+        const share = await import("./duel-share.js");
+        shown(share, made);
+        d.close();
+        return;
+      }
       location.assign(where(made));
     } catch (e) {
       busy(false);
@@ -103,7 +153,7 @@ export function openDuelSheet({ words } = {}) {
   link.className = "glist__row";
   link.id = "duel-anyone";
   link.innerHTML = `<span class="glist__icon">${icon("link")}</span><span class="glist__label">Anyone with the link</span>`;
-  link.addEventListener("click", () => choose((m) => m.makeOpenDuel(board), (r) => `/practice/?open=${encodeURIComponent(r.code)}`));
+  link.addEventListener("click", () => choose((m) => m.makeOpenDuel(sent || board), (r) => `/practice/?open=${encodeURIComponent(r.code)}`, (share, made) => share.mountOpenShare(card, made, run.wpm)));
   group("").append(li(link));
 
   /* Friends: people who follow you back, the latest first. A list that
@@ -128,7 +178,7 @@ export function openDuelSheet({ words } = {}) {
       name.className = "glist__label";
       setCodename(name, f.handle, undefined);
       b.append(discNode(f.handle, "", f.pic), name);
-      b.addEventListener("click", () => choose((m) => m.startDuel(f.handle, board), (r) => `/practice/?duel=${encodeURIComponent(r.id)}`));
+      b.addEventListener("click", () => choose((m) => m.startDuel(f.handle, sent || board), (r) => `/practice/?duel=${encodeURIComponent(r.id)}`, (share) => share.mountAsked(card, f.handle)));
       ul.append(li(b));
     }
     const all = document.createElement("a");
@@ -140,4 +190,4 @@ export function openDuelSheet({ words } = {}) {
   return d;
 }
 
-export default { openDuelSheet, boardForWords, DUEL_LENGTHS };
+export default { openDuelSheet, duelRunOf, boardForWords, DUEL_LENGTHS };
