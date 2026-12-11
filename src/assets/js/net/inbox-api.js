@@ -120,6 +120,11 @@ export const makeOpenDuel = (board) => apiFetch("/duels/open", board
    can take, newest first, at most 50. Signed out it shows all. */
 export const listOpenDuels = (show = "all", wpm = 0) =>
   apiFetch(`/duels/open?show=${enc(show)}${wpm > 0 ? `&wpm=${enc(Math.round(wpm * 100) / 100)}` : ""}`, { quiet: true });
+/* GET /duels/open/by/:handle -> { duels: [{ code, wpm, words, at, endsAt }] }
+   (release 420, D8): one person's open duels as the list shows them, for
+   their public page: at most 3, newest first. An account service from
+   before it answers 404, which is read as none. */
+export const listOpenDuelsBy = (handle) => apiFetch(`/duels/open/by/${enc(handle)}`, { quiet: true });
 /* PUT /duels/open/:code/listed { listed }: its maker takes one duel off
    the list, or back on; the link works either way. */
 export const setOpenDuelListed = (code, listed) => apiFetch(`/duels/open/${enc(code)}/listed`, { method: "PUT", body: JSON.stringify({ listed: !!listed }) });

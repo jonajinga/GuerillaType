@@ -664,6 +664,128 @@ try {
   chk(!sApi.some((x) => /^(PUT|DELETE|POST) /.test(x)), "the owner reading their own page writes nothing", sApi.join(", "));
   await signedPage.close();
 
+  /* ---- F2 ---- */
+  console.log("\n## F2. Duel from a person's page (release 420; plans/duels-and-live-races.md, D8)");
+  {
+    /* A signed-in stand-in for the account service, as the open-duels gate
+       has it: an unknown route is 404, never 401, which would sign the
+       page out. The profile itself is the Function's output, so this page
+       asks the service only what a signed-in visitor's page asks. */
+    const ME = "SwiftWren204", NEWID = "d-417-new", OPEN = { code: "KQRT-2345", wpm: 87, words: 25 };
+    const visitJ = async ({ width = 390, state = "friends", open = [OPEN], post = null }) => {
+      const jctx = await browser.newContext({ viewport: { width, height: 844 }, serviceWorkers: "block" });
+      const jp = await jctx.newPage();
+      const out = { jctx, jp, asked: [], posts: [], errors: [] };
+      jp.on("pageerror", (e) => out.errors.push(String(e)));
+      await jp.route((u) => u.origin === apiUrl.origin && u.pathname !== `/u/${handle}`, async (route) => {
+        const req = route.request();
+        const u = new URL(req.url());
+        out.asked.push(`${req.method()} ${u.pathname}`);
+        const hdr = { "Access-Control-Allow-Origin": B, "Access-Control-Allow-Credentials": "true" };
+        const send = (status, body) => route.fulfill({ status, contentType: "application/json", headers: hdr, body: JSON.stringify(body) });
+        if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: { ...hdr, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE" } });
+        if (u.pathname === "/auth/me") return send(200, { user: { id: "u-1", handle: ME }, expiresAt: new Date(Date.now() + 864e5).toISOString() });
+        if (req.method() === "GET" && u.pathname === "/friends/state") return send(200, { states: { [handle]: state } });
+        if (req.method() === "GET" && u.pathname === `/duels/open/by/${handle}`) return send(200, { duels: open });
+        if (req.method() === "POST" && u.pathname === "/duels") {
+          out.posts.push(JSON.parse(req.postData() || "{}"));
+          return post ? send(post.status, post.body) : send(200, { id: NEWID, board: "words-25", seed: 5, endsAt: new Date(Date.now() + 864e5).toISOString() });
+        }
+        return send(404, { error: "not_found", message: "Not here." });
+      });
+      await jp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fnOut.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fnOut.html }));
+      await jp.addInitScript((me) => { try { localStorage.setItem("tt:session.v1", JSON.stringify({ user: { id: "u-1", handle: me }, expiresAt: new Date(Date.now() + 864e5).toISOString(), lastVerifiedAt: new Date().toISOString() })); } catch {} }, ME);
+      await jp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await jp.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+      await jp.waitForFunction(() => { const f = document.getElementById("u-follow"); return f && !f.hidden; }, null, { timeout: 15000 });
+      await jp.waitForTimeout(500);
+      return out;
+    };
+    const lookJ = (jp) => jp.evaluate(() => {
+      const shown = (el) => !!el && !el.hidden && !el.closest("[hidden]") && el.getClientRects().length > 0;
+      const box = (el) => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), r: Math.round(r.right) }; };
+      const duel = document.getElementById("u-duel"), follow = document.getElementById("u-follow");
+      const row = document.querySelector("#u-open-duel .glist__row");
+      const scope = [...document.querySelectorAll(".u-head__acts, .u-head__note, #u-open-duel")];
+      const inScope = scope.flatMap((r) => [r, ...r.querySelectorAll("*")]).filter(shown);
+      return {
+        duel: shown(duel) ? { text: duel.textContent.trim(), ...box(duel), cls: duel.className, icon: !!duel.querySelector("svg") } : null,
+        follow: shown(follow) ? { text: follow.textContent.trim(), ...box(follow), state: follow.dataset.friendState } : null,
+        row: row ? { label: row.children[0].textContent.trim(), value: row.children[1].textContent.trim(), href: row.getAttribute("href"), tag: row.tagName } : null,
+        rows: document.querySelectorAll("#u-open-duel .glist__row").length,
+        clipped: inScope.filter((e) => e.scrollWidth > e.clientWidth + 1 && !["inline", "contents"].includes(getComputedStyle(e).display) && getComputedStyle(e).overflowX !== "visible").map((e) => e.id || e.className),
+        ellipsis: inScope.some((e) => getComputedStyle(e).textOverflow === "ellipsis"),
+        tiny: inScope.filter((e) => e.children.length === 0 && e.textContent.trim() && parseFloat(getComputedStyle(e).fontSize) < 12).map((e) => e.id || e.className),
+        acts: [...document.querySelectorAll(".u-head__acts > *")].filter(shown).map((e) => ({ id: e.id, ...box(e) })),
+        over: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        note: document.getElementById("u-follow-note").hidden ? "" : document.getElementById("u-follow-note").textContent,
+      };
+    });
+    for (const width of [390, 320]) {
+      const j = await visitJ({ width });
+      const L = await lookJ(j.jp);
+      chk(!!L.duel && L.duel.text === "Duel" && !L.duel.icon && /\bbtn\b/.test(L.duel.cls), `${width} px: a friend's page has Duel, the site's ordinary button, with no icon`, JSON.stringify(L.duel));
+      chk(!!L.follow && L.follow.state === "friends" && !!L.duel && L.duel.x > L.follow.x && L.duel.y >= L.follow.y - 2 && L.duel.y <= L.follow.y + L.follow.h, `${width} px: Duel stands beside Friends, after it`, JSON.stringify([L.follow, L.duel]));
+      chk(!!L.duel && L.duel.h >= 44 && !!L.follow && L.follow.h >= 44 && L.acts.every((b) => b.h >= 44), `${width} px: the header's buttons are 44 px tall or more`, JSON.stringify(L.acts));
+      /* At 390 the buttons share one line; at 320, if they cannot, each wraps whole to the next line and none is cut. */
+      const lines = new Set(L.acts.map((b) => b.y));
+      chk(width === 390 ? lines.size === 1 : L.acts.every((b) => b.x >= 0 && b.r <= width), width === 390 ? "390 px: Friends, Duel, Share and More are on one line" : "320 px: each button is whole inside the page, wrapping to a second line when they cannot share one", JSON.stringify(L.acts));
+      chk(L.clipped.length === 0 && !L.ellipsis && L.over <= 0, `${width} px: nothing in the header or the row is cut off, and nothing is off the page`, JSON.stringify({ c: L.clipped, e: L.ellipsis, o: L.over }));
+      chk(L.tiny.length === 0, `${width} px: no text under 12 px there`, L.tiny.join(","));
+      chk(!!L.row && L.row.label === "Open duel" && /* The site's own speed text: two places. */ /^87(\.00)? wpm · 25 words$/.test(L.row.value) && L.row.href === `/d/${OPEN.code}` && L.row.tag === "A" && L.rows === 1, `${width} px: a friend's open duel is one row, Open duel, 87 wpm · 25 words, the whole row a link to /d/<code>`, JSON.stringify(L.row));
+      chk(j.asked.includes("GET /friends/state") && j.asked.includes(`GET /duels/open/by/${handle}`), `${width} px: the page asked where the two stand, and for their open duels`, j.asked.join(", "));
+      if (width === 390) {
+        await j.jp.click("#u-duel");
+        await j.jp.waitForURL((u) => u.pathname === "/practice/" && u.searchParams.get("duel") === NEWID, { timeout: 15000 }).catch(() => {});
+        chk(new URL(j.jp.url()).searchParams.get("duel") === NEWID && new URL(j.jp.url()).pathname === "/practice/", "one press on Duel goes to /practice/?duel=<id>", j.jp.url());
+        chk(j.posts.length === 1 && JSON.stringify(j.posts[0]) === JSON.stringify({ to: handle }), "after one POST /duels with that handle and no board: a plain duel", JSON.stringify(j.posts));
+      }
+      chk(j.errors.length === 0, `${width} px: no page errors`, j.errors.join(" | "));
+      await j.jctx.close();
+    }
+    /* What the service says no with is written in the page's status line. */
+    for (const [post, say] of [
+      [{ status: 409, body: { error: "open", message: "x" } }, `You already have a duel open with ${handle}.`],
+      [{ status: 403, body: { error: "off", message: "x" } }, `${handle} has duels turned off.`],
+      [{ status: 429, body: { error: "daily_limit", message: "x" } }, "You can send 20 a day. Try again tomorrow."],
+    ]) {
+      const j = await visitJ({ post });
+      await j.jp.click("#u-duel");
+      await j.jp.waitForFunction(() => { const n = document.getElementById("u-follow-note"); return !n.hidden && n.textContent; }, null, { timeout: 10000 }).catch(() => {});
+      const L = await lookJ(j.jp);
+      chk(L.note === say && new URL(j.jp.url()).pathname === `/u/${handle}`, `a duel the service refuses (${post.body.error}) says so in the status line and stays on the page`, `${L.note} | ${j.jp.url()}`);
+      await j.jctx.close();
+    }
+    /* Not friends, or a request not answered: nothing can be sent, so no Duel. */
+    for (const state of ["none", "asked", "asks_you"]) {
+      const j = await visitJ({ state });
+      const L = await lookJ(j.jp);
+      chk(L.duel === null && !!L.follow, `with the state "${state}", the page shows no Duel button`, JSON.stringify(L.duel));
+      chk(!!L.row && L.row.label === "Open duel" && L.row.href === `/d/${OPEN.code}`, `and its open duel still shows as a row, a link to /d/<code>`, JSON.stringify(L.row));
+      await j.jctx.close();
+    }
+    {
+      const j = await visitJ({ state: "none", open: [] });
+      const L = await lookJ(j.jp);
+      chk(L.row === null && L.duel === null, "a page whose owner has no listed open duel shows no row", JSON.stringify(L.row));
+      await j.jctx.close();
+    }
+    {
+      /* Signed out, the page asks the service nothing: no row, no button. */
+      const sctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+      const sp = await sctx.newPage();
+      const asked = [];
+      sp.on("request", (r) => { if (looksLikeApi(r.url())) asked.push(new URL(r.url()).pathname); });
+      await sp.route(`${B}/u/${handle}`, (route) => route.fulfill({ status: fnOut.status, headers: { "content-type": "text/html; charset=utf-8" }, body: fnOut.html }));
+      await sp.goto(`${B}/u/${handle}`, { waitUntil: "load" });
+      await sp.waitForSelector("#u-card:not([hidden])", { timeout: 15000 });
+      await sp.waitForTimeout(500);
+      chk(await sp.evaluate(() => !document.getElementById("u-open-duel") && document.getElementById("u-duel").hidden), "signed out, there is no Duel and no open-duel row", "");
+      chk(asked.length === 0, "and the page asks the account service nothing", asked.join(" "));
+      await sctx.close();
+    }
+  }
+
   /* ---- G ---- */
   console.log("\n## G. Republished after a sync, only when it changed, from any page");
   await page.goto(B + "/stats/", { waitUntil: "load" });

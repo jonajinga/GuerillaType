@@ -37,6 +37,7 @@
    open duels anyone can take, newest first, on /d/.
 
      GET  /duels/open?show=all|near|friends&wpm=N   { duels: [...] }, at most MAX_LISTED
+     GET  /duels/open/by/:handle                    one person's, for their page (release 420): at most 3
      PUT  /duels/open/:code/listed { listed }       the maker takes one off the list, or back on
      GET  /duels/listing                            { on }: List my open duels
      PUT  /duels/listing { on }                     { on }
@@ -294,6 +295,35 @@ export async function list(request: Request, env: Env, ctx: ExecutionContext): P
   return json({
     duels: (r.results ?? []).map((x) => ({ code: x.code, handle: x.handle, pic: x.pic || null, wpm: x.wpm, words: wordsOf(x.board), at: x.at, endsAt: x.endsAt })),
     mine: mineRows,
+  }, request, env, { headers: NO_STORE });
+}
+
+/* GET /duels/open/by/:handle (release 420, D8): one person's open duels as
+   the list shows them, for their public page: at most three, newest
+   first, { code, wpm, words, at, endsAt }. The list's own rules and
+   nothing more: typed by its maker, still open, the maker has List my
+   open duels on and has not taken that one off, no block either way, and
+   never your own. The handle is the page's own address, so it is not
+   repeated in the answer. */
+export const MAX_BY_PERSON = 3;
+export async function listBy(request: Request, env: Env, ctx: ExecutionContext, handle: string): Promise<Response> {
+  const session = await authenticate(request, env, ctx).catch(() => null);
+  const viewer = session ? session.user.id : "";
+  if (viewer) await limitUser(env, viewer); else await limitClient(env, request);
+  await Promise.all([ensureOpenDuels(env), ensureDefaults(env)]);
+  const maker = await userIdByHandle(env, handle);
+  if (!maker) return json({ duels: [] }, request, env, { headers: NO_STORE });
+  const r = await env.DB.prepare(
+    `SELECT d.code, d.board, d.maker_wpm AS wpm, d.maker_at AS at, d.ends_at AS endsAt
+       FROM open_duels d
+      WHERE d.maker_id = ?1 AND d.maker_id != ?2 AND d.maker_at IS NOT NULL AND d.ends_at > ?3
+        AND ${notOptedOut("d.maker_id", "open_duels_listed")}
+        AND NOT EXISTS (SELECT 1 FROM open_duel_unlisted x WHERE x.code = d.code)
+        AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ?2 AND b.blocked_id = d.maker_id) OR (b.user_id = d.maker_id AND b.blocked_id = ?2))
+      ORDER BY d.maker_at DESC LIMIT ${MAX_BY_PERSON}`,
+  ).bind(maker, viewer, nowIso()).all<{ code: string; board: string; wpm: number; at: string; endsAt: string }>();
+  return json({
+    duels: (r.results ?? []).map((x) => ({ code: x.code, wpm: x.wpm, words: wordsOf(x.board), at: x.at, endsAt: x.endsAt })),
   }, request, env, { headers: NO_STORE });
 }
 

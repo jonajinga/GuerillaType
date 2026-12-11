@@ -156,6 +156,68 @@ describe("the list of open duels (release 203)", () => {
     expect(await codes(b.h)).toHaveLength(2);
   });
 
+  it("lists one person's, for their page (D8): at most three, newest first, by the list's own rules", async () => {
+    const a = await signIn(), b = await signIn(), c = await signIn();
+    const by = async (h: Record<string, string> | undefined, handle = a.u.handle) => (await call("GET", `/duels/open/by/${handle}`, { h })).body.duels as any[];
+    const first = await typed(a);
+    const untyped = (await call("POST", "/duels/open", { h: a.h })).body;
+    const second = await typed(a);
+    const seen = await by(b.h);
+    expect(seen.map((x) => x.code)).toEqual([second.code, first.code]);
+    expect(Object.keys(seen[0]).sort()).toEqual(["at", "code", "endsAt", "words", "wpm"]);
+    expect(seen[0]).toMatchObject({ words: 25 });
+    expect(seen[0].wpm).toBeGreaterThan(0);
+    expect(seen.map((x) => x.code)).not.toContain(untyped.code);
+    /* Signed out sees what the list shows, and nobody sees their own. */
+    expect((await by(undefined)).map((x) => x.code)).toEqual([second.code, first.code]);
+    expect(await by(a.h)).toEqual([]);
+    /* The same rows the list shows for that maker. */
+    expect((await call("GET", "/duels/open", { h: b.h })).body.duels.map((x: any) => x.code)).toEqual(seen.map((x) => x.code));
+    /* An unknown or malformed handle is an empty answer, not an error. */
+    expect(await by(b.h, "NoSuchHandle999")).toEqual([]);
+    expect((await call("GET", "/duels/open/by/x%20y", { h: b.h })).body.duels).toEqual([]);
+    /* One taken off the list. */
+    await call("PUT", `/duels/open/${first.code}/listed`, { h: a.h, body: { listed: false } });
+    expect((await by(b.h)).map((x) => x.code)).toEqual([second.code]);
+    await call("PUT", `/duels/open/${first.code}/listed`, { h: a.h, body: { listed: true } });
+    /* List my open duels off. */
+    await call("PUT", "/duels/listing", { h: a.h, body: { on: false } });
+    expect(await by(b.h)).toEqual([]);
+    await call("PUT", "/duels/listing", { h: a.h, body: { on: true } });
+    expect(await by(b.h)).toHaveLength(2);
+    /* Ended. */
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() - 1000).toISOString(), second.code).run();
+    expect((await by(b.h)).map((x) => x.code)).toEqual([first.code]);
+    await env.DB.prepare("UPDATE open_duels SET ends_at = ? WHERE code = ?").bind(new Date(Date.now() + 86400000).toISOString(), second.code).run();
+    /* A block either way. */
+    await call("POST", `/blocks/${b.u.handle}`, { h: a.h });
+    expect(await by(b.h)).toEqual([]);
+    expect(await by(c.h)).toHaveLength(2);
+    await call("DELETE", `/blocks/${b.u.handle}`, { h: a.h });
+    await call("POST", `/blocks/${a.u.handle}`, { h: b.h });
+    expect(await by(b.h)).toEqual([]);
+  });
+
+  it("never lists more than three of one person's, though they may hold more", async () => {
+    const a = await signIn(), b = await signIn();
+    await typed(a); await typed(a); await typed(a);
+    for (const code of ["ZZZ2-AAAA", "ZZZ3-AAAA"]) {
+      await env.DB.prepare(
+        `INSERT INTO open_duels (code, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at)
+         SELECT ?, maker_id, board, seed, maker_wpm, maker_acc, maker_at, created_at, ends_at FROM open_duels LIMIT 1`,
+      ).bind(code).run();
+    }
+    const n = (await env.DB.prepare("SELECT COUNT(*) AS n FROM open_duels WHERE maker_id = (SELECT id FROM users WHERE handle = ?)").bind(a.u.handle).first<{ n: number }>())!.n;
+    expect(n).toBeGreaterThan(3);
+    expect((await call("GET", `/duels/open/by/${a.u.handle}`, { h: b.h })).body.duels).toHaveLength(3);
+  });
+
+  it("does not answer for one that its maker has not typed", async () => {
+    const a = await signIn(), b = await signIn();
+    await call("POST", "/duels/open", { h: a.h });
+    expect((await call("GET", `/duels/open/by/${a.u.handle}`, { h: b.h })).body.duels).toEqual([]);
+  });
+
   it("tells its maker their own open duels, typed or not, and whether each is listed", async () => {
     const a = await signIn(), b = await signIn();
     const typedOne = await typed(a);

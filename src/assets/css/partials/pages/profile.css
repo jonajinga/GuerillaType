@@ -47,8 +47,10 @@
 .u-head__badges{display:inline-flex;flex-wrap:wrap;gap:var(--space-1) var(--space-2)}
 .u-head__badges[hidden]{display:none}
 .u-badge-word{color:var(--fg-1);font-weight:var(--fw-semibold)}
-.u-head__acts{display:flex;align-items:center;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
+.u-head__acts{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--space-2);margin-top:var(--space-3)}
 .u-head__follow{min-width:9rem}
+.u-head__duel{min-width:5rem}
+.u-head__duel[hidden]{display:none}
 .u-head__follow[aria-pressed="true"]{background:var(--bg-2);color:var(--fg-0)}
 .u-head__note{margin:var(--space-2) 0 0;font-size:var(--fs-200);color:var(--fg-1)}
 .u-tiles{width:100%;margin:var(--space-4) 0 0;text-align:left}
