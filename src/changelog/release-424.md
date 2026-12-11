@@ -1,7 +1,7 @@
 ---
-release: 432
+release: 424
 date: 2026-12-11
-order: 460
+order: 452
 title: "The next line stays in view"
 labels: [typing-test]
 ---
