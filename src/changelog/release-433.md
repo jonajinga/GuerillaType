@@ -1,0 +1,14 @@
+---
+release: 433
+date: 2026-12-11
+order: 461
+title: "Your quarters, a picture again"
+labels: [profiles]
+---
+- Better: Your quarters are a picture of your room again. Each place in it is a button: press one and choose what stands there.
+- Better: The page has the site's header and menus again, like every other page.
+- Better: Walking, and arranging things by hand, are gone, and the gorilla that walked there with them.
+- Better: Your quarters start fresh, with nothing placed. Everything you own is in Your cache, and the steps you built, your kinds and styles, and your pet's looks are as they were. Press a place to put a thing back.
+{% if site.accounts.enabled -%}
+- Better: A person's page shows their quarters as a picture. Visit is gone.
+{% endif -%}

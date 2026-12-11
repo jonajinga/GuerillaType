@@ -119,7 +119,7 @@ for (let p = PORT_LO + 3; p <= PORT_HI; p++) gatePorts.push(p);
 /* ── the gates ────────────────────────────────────────────────────── */
 /* Gates whose page is gone: the quarters went back to a flat picture on December 11, 2026 (plans/back-to-2d.md), so Arrange
    and the room's rules have nothing to test. Their files stay until the 3D code is deleted (release four). */
-const RETIRED = new Set(["quarters-arrange", "room-rules"]);
+const RETIRED = new Set(["quarters-arrange", "room-rules", "world"]);
 const ALL = readdirSync(join(ROOT, "scripts"))
   .map((f) => /^check-(.+)\.mjs$/.exec(f)?.[1]).filter((g) => g && !RETIRED.has(g)).sort();
 const src = (g) => readFileSync(join(ROOT, "scripts", `check-${g}.mjs`), "utf8");
