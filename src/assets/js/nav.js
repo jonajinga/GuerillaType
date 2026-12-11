@@ -266,7 +266,9 @@ items.forEach((item) => {
   });
   /* A link followed closes the panel, so the next page does not paint
      under it if the browser keeps this one for Back. */
-  panel.addEventListener("click", (e) => { if (e.target.closest("a[href]")) closePanel(item, false); });
+  /* A press on a link closes the panel, but not on Custom, which opens
+     its number field in the panel (release 409, menu-custom.js). */
+  panel.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && !a.matches("a.mc-chip[data-custom]")) closePanel(item, false); });
 });
 
 /* Hover to open, for a mouse only ((hover: hover) and (pointer: fine)):
@@ -321,6 +323,9 @@ window.addEventListener("resize", () => {
    ends the run (navigation.md, section 8, "Escape order"). */
 doc.addEventListener("keydown", (e) => {
   if (e.key !== "Escape" || e.defaultPrevented) return;
+  /* Custom's number field, open in a panel (release 409): Escape closes
+     the field first, and its own handler does that (menu-custom.js). */
+  if (e.target && e.target.closest && e.target.closest(".mc-custom")) return;
   const open = openItem();
   if (open) {
     e.preventDefault();
@@ -394,6 +399,16 @@ const whenIdle = (fn) => ("requestIdleCallback" in window ? requestIdleCallback(
 if (!doc.documentElement.hasAttribute("data-signed-in")) {
   doc.querySelectorAll("a[data-unranked-href]").forEach((a) => { a.setAttribute("href", a.dataset.unrankedHref); });
 }
+/* Custom in a menu (release 409): a press turns its row into a number
+   field and a Start button, in place (menu-custom.js, fetched at the
+   first press). A press with a modifier key, or with scripts off, is
+   the plain link: the typing page with its length field ready. */
+doc.addEventListener("click", (e) => {
+  const chip = e.target && e.target.closest ? e.target.closest("a.mc-chip[data-custom]") : null;
+  if (!chip || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  import("./menu-custom.js").then((m) => m.openCustom(chip)).catch(() => { location.assign(chip.href); });
+});
 /* Today's mission, the first step of Practice's menu: how many of its
    tasks are done, as "1/3", counted in this browser from the open
    profile as the Missions page counts them. The engine is fetched when

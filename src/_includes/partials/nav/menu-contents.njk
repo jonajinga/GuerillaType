@@ -11,7 +11,9 @@
                        (the Library), the next lesson (Learn);
       quick choices    rows of small links under a title, each a test
                        ready to type: a label, then its lengths. A press
-                       starts the test. With `join`, one quiet line for a
+                       starts the test; Custom turns its row into a number
+                       field and a Start button (menu-custom.js, release
+                       411). With `join`, one quiet line for a
                        visitor who is not signed in; nothing waits on it;
       the groups       three at most, four rows at most, each row an icon
                        and its words;
@@ -50,7 +52,7 @@
         <span class="mc-choice__label" id="{{ ns }}-q{{ loop.index }}">{{ r.label }}</span>
         <span class="mc-choice__chips">
           {%- for c in r.chips %}
-          <a class="mc-chip{{ link }}" href="{{ c[1] }}"{% if c[2] %} data-unranked-href="{{ c[2] }}"{% endif %}{% if c[3] %} data-signed-in-only{% endif %} aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
+          <a class="mc-chip{{ link }}" href="{{ c[1] }}"{% if c[2] %} data-unranked-href="{{ c[2] }}"{% endif %}{% if c[3] %} data-signed-in-only{% endif %}{% if "custom=duration" in c[1] %} data-custom="duration"{% elif "custom=words" in c[1] %} data-custom="words"{% endif %} aria-label="{{ r.label }}, {{ c[0] }}{% if r.unit and c[0] != "Custom" %} {{ r.unit }}{% endif %}">{{ c[0] }}</a>
           {%- endfor %}
         </span>
       </div>

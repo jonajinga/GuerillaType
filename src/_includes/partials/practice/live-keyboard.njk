@@ -13,7 +13,7 @@
     <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#d33682 22%,var(--bg-2))"></span>R pinky</span>
     <span class="live-kb__legend-item"><span class="live-kb__legend-swatch" style="background:color-mix(in oklab,#b88930 22%,var(--bg-2))"></span>thumb</span>
   </div>
-  <svg id="tt-live-keyboard-svg" class="live-kb__svg" viewBox="0 0 720 220"></svg>
+  <svg id="tt-live-keyboard-svg" class="live-kb__svg notranslate" translate="no" viewBox="0 0 720 220"></svg>
   <p class="live-kb__finger" id="tt-live-keyboard-finger" aria-live="off"></p>
 </aside>
 
@@ -27,7 +27,7 @@
 {#- Released in release 17 (src/_data/held.js): without the box, nothing
     keeps room for it and nothing draws it. -#}
 {% if held.handGuide %}<div class="hands" id="tt-hands" hidden aria-hidden="true">
-  <svg id="tt-hands-svg" class="hands__svg" viewBox="-30 -44 460 190" focusable="false"></svg>
+  <svg id="tt-hands-svg" class="hands__svg notranslate" translate="no" viewBox="-30 -44 460 190" focusable="false"></svg>
 </div>{% endif %}
 
 {# Ticker — keystroke-by-keystroke pulse strip + per-keystroke WPM
