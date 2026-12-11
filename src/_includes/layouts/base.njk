@@ -298,11 +298,28 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     (partials/practice/early-data.njk). -#}
 {%- if headScript %}
 {% include headScript %}{% endif %}
+{#- The typing face, asked for beside the stylesheet on the typing test
+    (src/_data/firstFonts.js, release 433), unless the copy in tt:look
+    (the script above) chose another font. A script, and before the
+    stylesheet, because an inline script after a stylesheet waits for it. -#}
+{%- if preloadPractice %}
+<script>(function(){var r=document.documentElement,id=r.getAttribute("data-typing-font-id");if(id&&id!=="jetbrains-mono")return;var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href="{{ firstFonts.typing.href }}";document.head.appendChild(l);})();</script>
+{%- endif %}
 <link rel="stylesheet" href="/assets/css/global.css?v={{ cssVersion }}">
 {#- The page's own partials (eleventy.config.js, PAGE_BUNDLES), after the
     shared sheet. A page that matches no rule there gets them all. -#}
 {%- set pageCssName = page.url | pageCss %}{% if pageCssName %}
 <link rel="stylesheet" href="/assets/css/page-{{ pageCssName }}.css?v={{ cssVersion }}">{% endif %}
+{#- The interface's face, and on the typing test the typing face,
+    preloaded and declared here (src/_data/firstFonts.js, release 433), so
+    they arrive with the stylesheet and ahead of the page's scripts: on a
+    slow phone they came 3.5 to 4 seconds after the text was shown, behind
+    the scripts, and the letters changed shape under the reader's eyes.
+    font-display: swap keeps the size-matched fallback on screen until
+    each arrives, so the text is readable from the first frame and nothing
+    moves. fonts.css, added after the first frame, declares the rest. -#}
+<link rel="preload" href="{{ firstFonts.ui.href }}" as="font" type="font/woff2" crossorigin>
+<style>{{ firstFonts.ui.rule | safe }}{% if preloadPractice %}{{ firstFonts.typing.rule | safe }}{% endif %}</style>
 {#- Data a page's script will fetch first, named in its front matter
     (preloadData: ["/data/quotes.json"]), so the fetch starts with the
     page instead of after the script chain has loaded. The page's
@@ -310,12 +327,6 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
     the credentials of a same-origin fetch(), so the preload is used. #}
 {%- if preloadData %}{% for href in preloadData %}
 <link rel="preload" href="{{ href }}" as="fetch" crossorigin>{% endfor %}{% endif %}
-{#- A page drawn by its scripts names its modules (preloadModules: "stats";
-    src/_data/pageModules.js), so the whole chain is fetched at once,
-    after the stylesheets, rather than one level of imports at a time
-    (release 395). Each carries the build's ?v=, as the imports do. #}
-{%- if preloadModules %}{% for m in pageModules[preloadModules] %}
-<link rel="modulepreload" href="{{ m }}?v={{ cssVersion }}">{% endfor %}{% endif %}
 {# The fonts' own stylesheet, added once the first frame has been drawn:
    the page shows at once in the size-matched fallbacks (tokens.css) and
    swaps to the fonts when they arrive, and on a slow phone the fonts do
@@ -342,20 +353,25 @@ if (t !== "light" && t !== "dark" && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(t)) documen
 {%- if site.accounts.enabled %}<script>try{var s=JSON.parse(localStorage.getItem("tt:session.v1")||"null");if(s&&s.user&&!(s.expiresAt&&Date.parse(s.expiresAt)<=Date.now())){document.documentElement.setAttribute("data-signed-in","");var g=JSON.parse(localStorage.getItem("gt:in-group")||"null");if(g&&g.uid===s.user.id&&g.n>0)document.documentElement.setAttribute("data-in-group","")}}catch(e){}</script>{% endif %}
 <script>(function(){var d=document;var w=navigator.serviceWorker;if(w&&w.controller)d.documentElement.setAttribute("data-fonts-cached","");requestAnimationFrame(function(){setTimeout(function(){var l=d.createElement("link");l.rel="stylesheet";l.href="/assets/css/fonts.css?v={{ cssVersion }}";d.head.appendChild(l);},0);});})();</script>
 <noscript><link rel="stylesheet" href="/assets/css/fonts.css?v={{ cssVersion }}"></noscript>
-{#- The typing test's modules, all at once (plans/app.md, section 5):
-    main.js, practice-boot.js and everything they import, so the browser
-    does not discover them one level of imports at a time. The list is
-    read from the import lines at build time (src/_data/practiceShell.js),
-    and each carries the build's ?v=, the same as the imports do. Asked
-    for once the first frame is drawn, like the fonts above: the text is
-    already in that frame, and sixty requests made sooner would share a
-    slow phone's connection with the stylesheet the frame waits for.
-    A lesson, quote or book page draws its title and text from a small
-    data file first (partials/practice/typing-shell.njk, __ttWait): the
-    requests wait for that, a second at most, so they do not share the
-    connection with it either. -#}
-{%- if preloadPractice %}
-<script>requestAnimationFrame(function(){setTimeout(function(){var go=function(){var m={{ practiceShell.modules | dump | safe }},v="?v={{ cssVersion }}";for(var i=0;i<m.length;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}},w=window.__ttWait;if(w&&w.then)Promise.race([w,new Promise(function(r){setTimeout(r,1000);})]).then(go,go);else go();},0);});</script>
+{#- A page's modules, all at once, so the browser does not discover them
+    one level of imports at a time. The typing test (preloadPractice,
+    plans/app.md, section 5) lists main.js, practice-boot.js and
+    everything they import, read from the import lines at build time
+    (src/_data/practiceShell.js); a page drawn by its scripts names its
+    list in its front matter (preloadModules: "stats";
+    src/_data/pageModules.js, release 395). Each carries the build's ?v=,
+    the same as the imports do.
+    Asked for once the first frame is drawn, as the fonts are above: a
+    hundred requests made sooner share a slow phone's connection with
+    the stylesheet the frame waits for, which held Stats' first paint to
+    four seconds on a phone (release 433). A lesson, quote or book page
+    draws its title and text from a small data file first
+    (partials/practice/typing-shell.njk, __ttWait): the requests wait for
+    that, a second at most, so they do not share the connection with it
+    either. check-book-speed reads the list from data-late-modules. -#}
+{%- set lateModules = practiceShell.modules if preloadPractice else (pageModules[preloadModules] if preloadModules else null) %}
+{%- if lateModules %}
+<script data-late-modules>requestAnimationFrame(function(){setTimeout(function(){var go=function(){var m={{ lateModules | dump | safe }},v="?v={{ cssVersion }}";for(var i=0;i<m.length;i++){var l=document.createElement("link");l.rel="modulepreload";l.href=m[i]+v;document.head.appendChild(l);}},w=window.__ttWait;if(w&&w.then)Promise.race([w,new Promise(function(r){setTimeout(r,1000);})]).then(go,go);else go();},0);});</script>
 {%- endif %}
 
 {# JSON-LD: site-wide WebSite + Organization + SoftwareApplication +
