@@ -1,0 +1,16 @@
+[
+  ["dark mode", "dark theme"], ["night mode", "dark theme"], ["light mode", "light theme"],
+  ["caret", "cursor"], ["custom text", "your texts"], ["custom texts", "your texts"], ["my texts", "your texts"],
+  ["dashboard", "stats"], ["insights", "stats"], ["statistics", "stats"], ["analytics", "stats"],
+  ["pb", "personal best"], ["record", "personal best"], ["records", "personal bests"],
+  ["wpm", "speed"], ["mute", "sound"], ["volume", "sound"], ["audio", "sound"],
+  ["text size", "font size"], ["bigger text", "font size"], ["zoom", "font size"],
+  ["poems", "poetry"], ["verse", "poetry"], ["novels", "books"], ["ebooks", "books"],
+  ["faq", "questions"], ["help", "guide"], ["manual", "guide"], ["tutorial", "lessons"], ["course", "lessons"],
+  ["ten key", "numpad"], ["10 key", "numpad"], ["number pad", "numpad"],
+  ["colors", "theme"], ["colours", "theme"], ["skin", "theme"],
+  ["session", "test"], ["exam", "test"], ["one minute", "60 second"], ["1 minute", "60 second"], ["two minutes", "120 second"],
+  ["sitemap", "terrain"], ["site map", "terrain"], ["feedback", "contact"],
+  ["login", "sign in"], ["log in", "sign in"], ["signup", "sign in"], ["sign up", "sign in"], ["register", "sign in"],
+  ["rankings", "leaderboards"], ["ranking", "leaderboards"], ["scoreboard", "leaderboards"]
+]

@@ -2,20 +2,26 @@
 
 Challenges are practice tests with concrete goals: each has a target speed and accuracy, and you clear it by reaching both. Each challenge keeps its own best, for each profile{% if not site.accounts.enabled %} on this device{% endif %}; a challenge is practice, so it sets no personal best for a test. {% if site.accounts.enabled %}Challenges are scored on this device, just you against your own bar; the public boards are separate, on [Leaderboards](/leaderboards/).{% else %}There are no leaderboards and no online scoring: just you against your own bar.{% endif %}
 
-- **Sprint:** 60 seconds, 60 wpm, 95% accuracy.
-- **Marathon:** 5 minutes, 50 wpm, 96%.
-- **100 Words / 500 Words:** endurance.
-- **Quote chase:** type a literary quote at speed.
-- **Mountain climb:** words get progressively harder as you climb.
-- **Pangram run:** every letter in the alphabet, in one sentence.
-- **Numbers gauntlet:** numbers only.
-- **Punctuation gauntlet:** apostrophes, hyphens, periods.
-- **Code mode:** function, const, return.
-- **Zen:** no goal, no end.
+Challenges come in ladders. A ladder is one goal at rising speeds, and each speed is a tier: Speed, 1 minute has a tier at 20 wpm, one at 30 wpm, and so on up. The ladders are in families:
 
-There are {{ challenges.length }} in all. The rest include five speed tiers, each 60 seconds, from Bronze (40 wpm at 92%) to Diamond (130 wpm at 98%); endurance runs as long as the Hour of power; and precision runs such as Perfect 100, Stop on error and No backspace.
+- **Speed:** type for 15 seconds, 30 seconds, 1 minute or 2 minutes at the tier's speed or faster, with 95% accuracy.
+- **Distance:** type 25, 50, 100, 200, 500 or 1,000 words at the tier's speed or faster, with 95% accuracy.
+- **Accuracy:** type 50, 100 or 250 words at 97%, 98%, 99% or 100% accuracy.
+- **Endurance:** type for 5, 10, 20, 30 or 60 minutes and hold the tier's speed at 96% accuracy.
+- **Consistency:** type for 1 or 2 minutes at an even speed, word by word.
+- **No fixing:** type 50, 100 or 200 words without Backspace.
+- **Stop on error:** the cursor stops at every wrong key until it is right.
+- **Second wind:** type for 3, 5 or 10 minutes; only the second half counts.
+- **Languages:** 60 seconds of one word list.
+- **Code:** 50 tokens of one programming language.
+- **Numbers, symbols and capitals:** numbers, punctuation, symbols or acronyms in capitals, alone.
+- **Real texts:** a quote, a poem, a speech or a pangram, picked at random.
+- **Your keys:** 50 words chosen for the keys you type slowest or miss most.
+- **Special:** Mountain climb, where the words get harder as you climb; Alphabet sprint; Numbers and alphabet; and Code marathon.
 
-If you are new to them, start with Sprint. Then work the precision runs while your accuracy is under 95%, the speed tiers once it is steady, and the endurance runs when a one-minute test goes well but a five-minute one does not.
+There are {{ challenges.length }} in all. Five tiers of Speed, 1 minute have names: Bronze (40 wpm), Silver (70 wpm), Gold (90 wpm), Platinum (110 wpm) and Diamond (130 wpm), each at 95% accuracy.
+
+If you are new to them, start with Speed, 1 minute. Then work Accuracy and No fixing while your accuracy is under 95%, Speed once it is steady, and Endurance when a one-minute test goes well but a five-minute one does not.
 
 ### The month and the year
 

@@ -8,7 +8,7 @@
     <script>(function(){var m=new URLSearchParams(location.search).get("mode");if(/^({{ puzzleModes.hiding | join("|") }})$/.test(m||""))document.documentElement.setAttribute("data-puzzle-hide","")})()</script>
     <div class="tt-puzzle" id="tt-puzzle" hidden>
       <p class="tt-puzzle__label" id="tt-puzzle-label"></p>
-      <div class="tt-puzzle__prompt" id="tt-puzzle-prompt"></div>
+      <div class="tt-puzzle__prompt" id="tt-puzzle-prompt" translate="no"></div>
       <div class="tt-puzzle__acts">
         <button type="button" class="btn btn--small" id="tt-puzzle-again" aria-keyshortcuts="Shift+Enter" hidden>Play it again</button>
         <button type="button" class="btn btn--small" id="tt-puzzle-show" aria-keyshortcuts="Control+Enter Meta+Enter">Show the word</button>
@@ -40,7 +40,7 @@
       <div class="tt-endless__box tt-quiz__box" id="tt-quiz-box">
         <label class="sr-only" for="tt-quiz-input" id="tt-quiz-input-label">Your answer</label>
         <input class="tt-endless__input" id="tt-quiz-input" type="text" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-describedby="tt-quiz-said tt-quiz-status" data-form-type="other" data-1p-ignore="" data-lpignore="true" data-bwignore="true">
-        <div class="tt-quiz__area" id="tt-quiz-area" aria-hidden="true"></div>
+        <div class="tt-quiz__area" id="tt-quiz-area" translate="no" aria-hidden="true"></div>
       </div>
       <p class="tt-endless__status" id="tt-quiz-status" role="status"></p>
       <p class="tt-endless__keys tt-quiz__keys"><span class="tt-endless__keys-words" id="tt-quiz-keys"><kbd>Space</kbd> answers. <kbd>Esc</kbd> ends the run.</span> <button type="button" class="btn btn--small" id="tt-quiz-pass" aria-keyshortcuts="Control+Enter Meta+Enter">Pass</button> <button type="button" class="btn btn--small tt-endless__end" id="tt-quiz-end">End the run</button></p>

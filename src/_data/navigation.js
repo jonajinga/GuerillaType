@@ -845,7 +845,7 @@ const sections = [
              month's and a year's tasks, done alone against your own
              practice. In Play from November 23, 2026, in Compete's Games
              from release 386, and in You's Progress in release 407; since
-             release 408 it is the board of Guerilla Central, so it stands
+             release 431 it is the board of Guerilla Central, so it stands
              with the town's places (plans/world-town.md, section 8). */
           { label: "Missions", href: "/town/central/", panel: "Gear", at: 5, icon: "target", keywords: "missions mission daily weekly monthly annual yearly campaign campaigns tasks orders goals this week" },
           /* The Trading Post (plans/guerrilla-theme.md), with accounts

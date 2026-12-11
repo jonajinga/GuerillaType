@@ -32,7 +32,7 @@ The [Trading Post](/town/trading-post/), a market hall in GuerillaTown, is where
 
 **The trade.** Both sides confirm: the trader by listing or countering, and you by pressing Trade. The account service then swaps the items at once, all together or not at all, after checking that each side still owns what it gives. Coins you receive in a trade arrive 3 days later, and until then they cannot be spent or traded; the Trading Post shows them under Coins on the way.
 
-**Grades.** Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Supply Depot; Revolutionary gear is earned by feats, never sold: the Signal flare frame for a 100-day streak, and the Aurora effect for reaching Legend rank. A Unique item will show its number in its run, such as 14 of 250, once numbered runs come.
+**Grades.** Every item carries its grade's mark: Standard, Rare, Unique or Revolutionary. Standard, Rare and Unique gear is sold in the Supply Depot; Revolutionary gear is earned by feats, never sold: the Signal flare frame for a 100-day streak, the Aurora effect for reaching Legend rank, and the three keyboard things named under Buying. A Unique item will show its number in its run, such as 14 of 250, once numbered runs come.
 
 **Turning it off.** Nothing of yours is listed until you list it, and Withdraw the listing takes it down at once. The privacy page says what the account service keeps.
 {% endif %}

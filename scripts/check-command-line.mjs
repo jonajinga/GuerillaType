@@ -483,6 +483,8 @@ console.log("\nH. keyboard and screen reader");
   await p.fill(".site-search__input", "");
   await p.keyboard.type("hide mistakes", { delay: 30 });
   await p.waitForTimeout(900);
+  /* The count is said once the titles have answered (they load at the first key). */
+  await p.waitForFunction(() => /^\d+ results?$/.test(document.querySelector("#site-search [role=status]").textContent), null, { timeout: 8000 }).catch(() => {});
   const s = await p.evaluate(() => {
     const i = document.querySelector(".site-search__input");
     const opts = [...document.querySelectorAll("#site-search [role=option]")];

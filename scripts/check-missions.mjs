@@ -55,7 +55,7 @@ import * as R from "../src/assets/js/engine/run-counts.js";
 import * as F from "../src/assets/js/engine/field-report.js";
 import { localDayIso } from "../src/assets/js/util/format.js";
 
-/* The Missions panel's markup: its template in the town's panels file (it was a page, src/you-missions.njk, until release 408). */
+/* The Missions panel's markup: its template in the town's panels file (it was a page, src/you-missions.njk, until release 431). */
 const missionsTemplate = () => { const s = readFileSync(join(resolve(dirname(fileURLToPath(import.meta.url)), ".."), "src/_includes/partials/town/panels.njk"), "utf8"), a = s.indexOf('<template data-panel="/town/central/">'); return s.slice(a, s.indexOf("</template>", a)); };
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -799,11 +799,11 @@ const unq = (html) => html.replace(/="([^"\s>]*)"/g, "=$1");
 const API = built ? apiOf(readFileSync(join(SITE, "index.html"), "utf8")) : null;
 if (built) {
   console.log(`\n## The build, with accounts ${API ? "on" : "off"}`);
-  chk(existsSync(join(SITE, "town/central/index.html")) && !existsSync(join(SITE, "you/missions/index.html")), "Guerilla Central, which holds Missions, is built, and Missions has no page of its own (release 408)");
+  chk(existsSync(join(SITE, "town/central/index.html")) && !existsSync(join(SITE, "you/missions/index.html")), "Guerilla Central, which holds Missions, is built, and Missions has no page of its own (release 431)");
   /* Release 407 (the menus' contents, the owner, December 10, 2026):
      Missions left Compete's Games and Play's Games and the top of the
      Games page, and became the first step of Practice's menu, in its
-     panel and on its page. Since release 408 Missions is the board of
+     panel and on its page. Since release 431 Missions is the board of
      Guerilla Central: You's row stands in Gear, beside the town's other
      places, and goes to the place; Practice's first step opens the
      board (/town/central/#board). With accounts there is no Play panel;
@@ -818,13 +818,13 @@ if (built) {
   const pmMenu = home.slice(home.search(/id=picture-menu\b/));
   const pmProgress = (pmMenu.match(/id=pm-group-progress>[\s\S]*?<\/section>/) || [""])[0], pmGear = (pmMenu.match(/id=pm-group-gear>[\s\S]*?<\/section>/) || [""])[0];
   chk(!/Missions</.test(pmProgress) && /<a href=\/town\/central\/[^>]*>[\s\S]*?Missions<\/span>/.test(pmGear) && MISSIONS.test(main(youPage)),
-    "Missions is in You's Gear, not Progress: in your picture's menu, and on /menu/you/, going to Guerilla Central (releases 407 and 408)");
+    "Missions is in You's Gear, not Progress: in your picture's menu, and on /menu/you/, going to Guerilla Central (releases 407 and 431)");
   const practicePanel = panelOf(home, "practice"), practiceFirst = (main(practicePage).match(/<div class=mc-first>[\s\S]*?<a\b[^>]*>/) || [""])[0];
   chk(/<div class=mc-first>\s*<a href=\/town\/central\/#board[^>]*data-menu-first=mission/.test(practicePanel.slice(practicePanel.indexOf("<div class=mc-first>"))) && /<a href=\/town\/central\/#board[^>]*data-menu-first=mission/.test(practiceFirst) && /data-mission-count/.test(practicePanel) && /data-mission-count/.test(main(practicePage)),
-    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot, and opens the mission board (releases 407 and 408)");
+    "Missions is the first step of Practice's menu, in its panel and on /menu/practice/, with its count spot, and opens the mission board (releases 407 and 431)");
   chk(!MISSIONS.test(main(games)) && !MISSIONS.test(panelOf(home, "compete")) && !MISSIONS.test(panelOf(home, "play")) && (!API || !MISSIONS.test(main(page("menu/compete")))),
     "Missions is not in Compete's Games or Play's, not in Compete's page, and not on /games/ (release 407)");
-  /* The panel's own title (hidden in the sheet) names You as its way back, as release 407 made the page's (release 408). */
+  /* The panel's own title (hidden in the sheet) names You as its way back, as release 407 made the page's (release 431). */
   chk(/you\.title\("Missions", "You", "\/menu\/you\/"/.test(missionsTemplate()), "the Missions panel's title names You as its way back (release 407)");
   chk(API ? !/id=section-panel-play\b/.test(home) && !/id=section-panel-play\b/.test(games) : /id=section-panel-play\b/.test(home) && !MISSIONS.test(panelOf(home, "play")),
     API ? "with accounts, there is no Play panel (release 385)" : "without accounts, there is a Play panel, with no Missions in it (release 407)");

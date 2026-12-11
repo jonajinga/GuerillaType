@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 6 AND changelog = 'release-99' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 6 AND u.status = 'live');
 
--- 297 new posts, one feature each, oldest first.
+-- 301 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'problems', 'Resuming keeps what you typed', 'Going back to a text you left part way keeps what you had already typed on the page.', 'live', '["typing-test","help"]', NULL, NULL, 'release-1', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-1' AND title = 'Resuming keeps what you typed');
@@ -1819,3 +1819,27 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-10T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-401' AND title = 'Small fixes in Stats and typing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Your house on the green, full size', 'On the green, your quarters stand on your lot as large as the buildings around them, for the Field quarters, the Treehouse village, the Houseboat, the Mountain cabin, and the Desert outpost, at every step. Your lot grows to fit your house. The thing you set at your Yard stands on your lot, in front of your house. Your lot now lies along the south of the green, beside a lane down its east side. Walk up to it from the lane to hear your house''s name, and press Enter to go in. From dusk, your house''s windows and lamps glow, where it has them, as the green''s lamps do.', 'live', '["profiles"]', NULL, NULL, 'release-408', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-408' AND title = 'Your house on the green, full size');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-408' AND title = 'Your house on the green, full size' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Custom in a menu takes your own count', 'Custom in a menu takes your own time or word count, and starts the test.', 'live', '["typing-test"]', NULL, NULL, 'release-409', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-409' AND title = 'Custom in a menu takes your own count');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-409' AND title = 'Custom in a menu takes your own count' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search forgives your typing', 'Search opens faster, most of all on a phone. Search finds a single lesson, drill, or challenge ladder by its name. Type one word and Search shows its entry in the dictionary, with the definition. Search reads a plural as its singular and takes words in any order. "carol christmas" finds *A Christmas Carol*. Search knows other words for the same thing. "font size" finds Text size, and "poems" finds Poetry. When nothing matches, a mistyped word is set right, and a line above the results says what was searched. "setings" finds Settings. In the Library, a word no longer matches in the middle of another word. With your browser set to save data, Search looks inside quotes and other texts only when you choose Search inside the texts.', 'live', '["help","library","lessons"]', NULL, NULL, 'release-410', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-410' AND title = 'Search forgives your typing');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-410' AND title = 'Search forgives your typing' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Safe to read through your browser''s translator', 'If your browser translates the site for you, it now leaves the text you type as it is. Before, a translator could change the words on the screen while the test still expected the original letters. Key names such as Tab and Enter, the keyboard under the text, the words in a game, a word list''s words, and people''s codenames stay as they are too.', 'live', '["languages","typing-test"]', NULL, NULL, 'release-411', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-411' AND title = 'Safe to read through your browser''s translator');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-411' AND title = 'Safe to read through your browser''s translator' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

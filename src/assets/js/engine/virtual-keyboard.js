@@ -80,6 +80,8 @@ export function mountVirtualKeyboard(o = {}) {
     host.className = "vkbd";
     host.id = "tt-vkbd";
     host.setAttribute("role", "group");
+    // Key names stay as the keyboard prints them, whatever translates the page.
+    host.setAttribute("translate", "no");
     document.body.appendChild(host);
     bind();
     mounted = true;

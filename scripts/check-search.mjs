@@ -57,10 +57,32 @@
         same and the test does not start. Closing with Escape and pressing "/" at
         once opens it again with the whole word (focus had stayed in the
         hidden field, and the keys went there).
+     M. Forgiving (plans/search.md, section 4). A table of queries and
+        what each must put first, or among the first three, in the
+        dialog: a plural ("quotes", "poems"), another word for the same
+        thing ("caret"), words in any order ("carol christmas"), a word
+        set right ("chirstmas carol", "setings"), which says so in one
+        line above the list, `Results for "christmas carol"`, and says
+        nothing for a query that matches as typed ("quote"); a lesson or
+        a drill ("home row"); the dictionary ("lucid" shows a row of it,
+        and not Pellucidar: a match inside a word of a title does not
+        count for the texts); and, in the build with accounts only,
+        "lead" still finds Leaderboards (the pages do match inside a
+        word).
+     N. What loads (plans/search.md, section 5). Opening the dialog
+        requests the pages (/data/search-pages.json) and nothing of the
+        texts; the first key requests the titles (search-titles.json) and
+        not the quotes; three letters and a pause of 300 ms request the
+        texts; with the browser asking to save data they are not
+        requested, a last row, "Search inside the texts", shows, and
+        picking it requests them. The pages file is under 40 KB
+        compressed and the titles file under 160 KB (read from _site).
 
    Usage: BASE_URL=http://127.0.0.1:PORT node scripts/check-search.mjs
-   (npm run search; needs _site served; an OG_SKIP=1 build is fine) */
+   (npm run search; needs _site served; an OG_SKIP=1 build is fine; set
+   GT_ACCOUNTS=1 when the site served is the build with accounts) */
 import { readFileSync, existsSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { chromium } from "./lib/gate-browser.mjs";
@@ -398,6 +420,7 @@ console.log("\nC. quiet; D. a combobox over a listbox; F. closing; G. nothing mo
   await p.keyboard.type("fox");
   await p.waitForTimeout(100);
   const h1 = await p.evaluate(() => Math.round(document.getElementById("site-search").getBoundingClientRect().height));
+  await p.waitForFunction(() => [...document.querySelectorAll("#site-search .site-search__sub")].some((s) => /^Fable/.test(s.textContent)), null, { timeout: 8000 }).catch(() => {});
   await p.waitForTimeout(1600);
   const late = await p.evaluate(() => ({ h: Math.round(document.getElementById("site-search").getBoundingClientRect().height), kinds: [...document.querySelectorAll("#site-search .site-search__sub")].map((s) => s.textContent.split(" · ")[0]), shifts: window.__shifts }));
   chk(h1 === late.h && late.kinds.includes("Fable"), "G. results arriving late (the fables, held back) leave the dialog's height as it was", JSON.stringify({ before: h1, after: late.h, kinds: [...new Set(late.kinds)] }));
@@ -549,7 +572,7 @@ console.log("\nI. the search page");
     const ctx = await mk();
     const p = await ctx.newPage(); watch(p, `I ${label}`);
     await p.goto(B + "/search/?q=frost", { waitUntil: "load" });
-    await p.waitForFunction(() => document.querySelectorAll(".search-group").length > 1, null, { timeout: 15000 }).catch(() => {});
+    await p.waitForFunction(() => document.querySelector('.search-group[data-kind="Quote"]'), null, { timeout: 15000 }).catch(() => {});
     const r = await p.evaluate(() => {
       const i = document.getElementById("search-page-input");
       const f = i.closest(".search-page__field");
@@ -573,7 +596,7 @@ console.log("\nI. the search page");
     chk(/2px/.test(r.underline), `${label}: its focus is a line under it`, r.underline);
     /* A group draws its first 50, and Show all says how many it holds
        (owner, 16 November 2026: search was slow). */
-    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Encyclopedia articles", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Letters", "Myths", "Fables", "Idioms"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
+    chk(r.groups.length >= 2 && r.groups.every((g) => g.n > 0 && (g.count === g.n ? !g.more : g.n === 50 && g.more === `Show all ${g.count.toLocaleString("en-US")}`)) && r.groups.map((g) => g.title).every((t) => ["Pages", "Authors", "Quotes", "Books", "Stories", "Speeches", "Poems", "Songs", "Encyclopedia articles", "Rhymes", "Tongue twisters", "Self-talk", "Facts", "Letters", "Myths", "Fables", "Idioms", "Dictionary"].includes(t)), `${label}: grouped under a heading per kind, each with its count`, JSON.stringify(r.groups));
     chk(r.cardBorder === "0px" && r.cta === 0, `${label}: no outlined cards, no kind label in each row, no "Open" call to action`, JSON.stringify({ border: r.cardBorder, cta: r.cta }));
     chk(JSON.stringify(r.quoteRow) === '["search-result__title","search-result__sub"]', `${label}: a quote is its words, then its author and work`, JSON.stringify(r.quoteRow));
     chk(!r.poemRow || JSON.stringify(r.poemRow) === '["search-result__title","search-result__sub","search-result__excerpt"]', `${label}: a poem adds a short excerpt`, JSON.stringify(r.poemRow));
@@ -587,6 +610,9 @@ console.log("\nI. the search page");
     const ctx = await desk();
     const p = await ctx.newPage(); watch(p, "I many");
     await p.goto(B + "/search/?q=the", { waitUntil: "load" });
+    /* The texts' groups come when they are in; a click before would be
+       drawn over by them. */
+    await p.waitForSelector('.search-group[data-kind="Quote"]', { timeout: 15000 }).catch(() => {});
     await p.waitForSelector(".search-group__more", { timeout: 15000 }).catch(() => {});
     const before = await p.evaluate(() => { const g = document.querySelector(".search-group__more").closest(".search-group"); return { n: g.querySelectorAll(".search-result").length, count: Number(g.querySelector(".search-group__count").textContent), id: g.getAttribute("aria-labelledby") }; }).catch(() => null);
     chk(before && before.n === 50 && before.count > 50, "I. a big group draws its first 50, its heading counting them all", JSON.stringify(before));
@@ -602,7 +628,7 @@ console.log("\nI. the search page");
   const ctx = await desk();
   const p = await ctx.newPage(); watch(p, "I empty");
   await p.goto(B + "/search/?q=zzqxv", { waitUntil: "load" });
-  await p.waitForTimeout(1500);
+  await p.waitForFunction(() => /Nothing matches/.test(document.getElementById("search-page-results").textContent), null, { timeout: 15000 }).catch(() => {});
   const none = await p.evaluate(() => document.getElementById("search-page-results").textContent.trim());
   chk(/^Nothing matches "zzqxv"\. Try another word, or look through the site map\.$/.test(none), "a search with no results says so and what to do next", JSON.stringify(none));
   await ctx.close();
@@ -685,6 +711,144 @@ console.log("\nJ. no key lost on a slow machine");
     const r = await box(p);
     chk(r.open && r.value === "frost", `closed with Escape and "/" pressed at once (try ${i + 1}): open again with the whole word`, JSON.stringify(r));
     await ctx.close();
+  }
+}
+
+/* ---------------------------------------------------------------- M */
+console.log("\nM. forgiving");
+{
+  const ACCOUNTS = process.env.GT_ACCOUNTS === "1";
+  const ctx = await desk();
+  const p = await ctx.newPage(); watch(p, "M");
+  await p.goto(B + "/privacy/", { waitUntil: "load" });
+  await p.evaluate(() => window.openSearch());
+  const read = () => p.evaluate(() => ({
+    rows: [...document.querySelectorAll("#site-search [role=option]")].map((a) => ({ title: a.querySelector(".site-search__title")?.textContent || "", sub: a.querySelector(".site-search__sub")?.textContent || "" })),
+    note: (() => { const n = document.querySelector("#site-search .site-search__note"); return n && !n.hidden ? n.textContent : ""; })(),
+    status: document.querySelector("#site-search [role=status]").textContent,
+  }));
+  /* Types the query, waits for what is wanted to show (never a fixed
+     time), then reads the list. `wanted` is checked in the page. */
+  const find = async (q, wanted) => {
+    await p.fill(".site-search__input", q);
+    await p.waitForFunction(([w]) => {
+      const rows = [...document.querySelectorAll("#site-search [role=option]")].map((a) => ({ title: a.querySelector(".site-search__title")?.textContent || "", sub: a.querySelector(".site-search__sub")?.textContent || "" }));
+      const n = document.querySelector("#site-search .site-search__note");
+      return new Function("rows", "note", `return (${w})(rows, note)`)(rows, n && !n.hidden ? n.textContent : "");
+    }, [wanted], { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(250);
+    /* The status line follows once typing pauses. */
+    await p.waitForFunction(() => document.querySelector("#site-search [role=status]").textContent !== "", null, { timeout: 4000 }).catch(() => {});
+    return read();
+  };
+  const top3 = (r) => r.rows.slice(0, 3).map((x) => x.title);
+  /* Another word for the same thing: "caret" is the cursor. A setting's
+     name is in the command line's index (/data/commands.json). */
+  const cursorHere = (() => { try { return json("commands.json").rows.some((r) => /^Cursor/i.test(r.name || "")); } catch { return false; } })();
+  const CASES = [
+    ["quotes", "(rows) => rows.slice(0, 3).some((x) => /^Quote(s| mode)$/.test(x.title))", (r) => top3(r).some((t) => /^Quote(s| mode)$/.test(t)), "Quote mode or Quotes among the first three"],
+    /* The command line's own rows (a setting named for poems) rank above
+       any page, as they always have; Poetry is the first place. */
+    ["poems", "(rows) => rows.some((x) => x.title === 'Poetry')", (r) => { const first = r.rows.find((x) => !/^Settings?\b/.test(x.sub)); return !!first && first.title === "Poetry"; }, "Poetry first among the places (settings named for poems come before)"],
+    ["caret", "(rows) => rows.slice(0, 3).some((x) => /^Cursor/.test(x.title))", (r) => top3(r).some((t) => /^Cursor/.test(t)), "a result starting Cursor among the first three" + (cursorHere ? "" : " (this build's commands name no Cursor setting)")],
+    ["dashboard", "(rows) => rows.slice(0, 3).some((x) => /^(Your )?stats$/i.test(x.title))", (r) => top3(r).some((t) => /^(Your )?stats$/i.test(t)), "Stats among the first three"],
+    ["carol christmas", "(rows) => rows.slice(0, 3).some((x) => x.title === 'A Christmas Carol')", (r) => top3(r).includes("A Christmas Carol"), "A Christmas Carol among the first three"],
+    ["home row", "(rows) => rows.some((x) => /^(Lesson|Drill)/.test(x.sub))", (r) => r.rows.some((x) => /^(Lesson|Drill)/.test(x.sub)), "a lesson or a drill"],
+  ];
+  for (const [q, want, ok, label] of CASES) {
+    const r = await find(q, want);
+    chk(ok(r) && !r.note, `M. "${q}" finds ${label}, with no note`, JSON.stringify({ top: top3(r), sub: r.rows.slice(0, 3).map((x) => x.sub), note: r.note }));
+  }
+  for (const [q, title, fixedTo] of [["chirstmas carol", "A Christmas Carol", "christmas carol"], ["setings", "Settings", "settings"]]) {
+    const r = await find(q, `(rows, note) => !!note && rows.slice(0, 3).some((x) => x.title === ${JSON.stringify(title)})`);
+    await p.waitForFunction(() => { const n = document.querySelector("#site-search .site-search__note"); return !n.hidden && document.querySelector("#site-search [role=status]").textContent === n.textContent; }, null, { timeout: 4000 }).catch(() => {});
+    r.status = (await read()).status;
+    chk(top3(r).includes(title) && r.note === `Results for “${fixedTo}”` && r.status === r.note, `M. "${q}" shows ${title} among the first three, and says “Results for ${fixedTo}”`, JSON.stringify({ top: top3(r), note: r.note, status: r.status }));
+  }
+  {
+    const r = await find("lucid", "(rows) => rows.some((x) => /^Dictionary/.test(x.sub.replace(/\\s+/g, ' ')))");
+    chk(r.rows.some((x) => /^Dictionary · /.test(x.sub)) && !r.rows.some((x) => x.title === "Pellucidar"), "M. \"lucid\" shows a Dictionary row, and no row titled Pellucidar (a match inside a word of a short title does not count for the texts)", JSON.stringify(r.rows.slice(0, 4)));
+  }
+  {
+    const r = await find("quote", "(rows) => rows.length > 0");
+    await p.waitForTimeout(600);
+    const again = await read();
+    chk(r.rows.length > 0 && !r.note && !again.note, "M. \"quote\" matches as typed, and shows no note", JSON.stringify({ note: again.note, n: again.rows.length }));
+  }
+  if (ACCOUNTS) {
+    const r = await find("lead", "(rows) => rows.some((x) => x.title === 'Leaderboards')");
+    chk(r.rows.some((x) => x.title === "Leaderboards"), "M. \"lead\" still finds Leaderboards (the pages match inside a word)", JSON.stringify(r.rows.slice(0, 4)));
+  } else console.log("  SKIP  M. \"lead\" finds Leaderboards (the build without accounts has none; set GT_ACCOUNTS=1 for the other)");
+  await ctx.close();
+}
+
+/* ---------------------------------------------------------------- N */
+console.log("\nN. what loads");
+{
+  const logged = async (ctx) => {
+    const reqs = [];
+    ctx.on("request", (r) => { try { reqs.push(new URL(r.url()).pathname); } catch {} });
+    return reqs;
+  };
+  const has = (reqs, name) => reqs.some((u) => u.endsWith("/" + name));
+  {
+    const ctx = await desk();
+    const reqs = await logged(ctx);
+    const p = await ctx.newPage(); watch(p, "N");
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    await p.waitForTimeout(500);
+    reqs.length = 0;
+    await p.keyboard.press("Control+KeyK");
+    await p.waitForFunction(() => document.getElementById("site-search")?.open, null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(1000);
+    chk(has(reqs, "search-pages.json") && !["search-titles.json", "quotes-list.json", "library.json"].some((f) => has(reqs, f)), "N. opening the dialog requests the pages and none of the titles, the quotes or the library", JSON.stringify(reqs.filter((u) => /\/data\//.test(u))));
+    await p.keyboard.type("f");
+    await p.waitForTimeout(1000);
+    chk(has(reqs, "search-titles.json") && !has(reqs, "quotes-list.json"), "N. one letter requests the titles and not the quotes", JSON.stringify(reqs.filter((u) => /\/data\//.test(u))));
+    await p.keyboard.type("ox");
+    await p.waitForTimeout(600);
+    await p.waitForFunction(() => performance.getEntriesByType("resource").length >= 0, null).catch(() => {});
+    const waited = Date.now();
+    while (!has(reqs, "quotes-list.json") && Date.now() - waited < 3000) await p.waitForTimeout(100);
+    chk(has(reqs, "quotes-list.json") && has(reqs, "library.json"), "N. three letters and a pause of 600 ms request the texts", JSON.stringify(reqs.filter((u) => /\/data\//.test(u)).slice(-4)));
+    await ctx.close();
+  }
+  {
+    /* The browser asks to save data. */
+    const ctx = await desk();
+    await ctx.addInitScript(() => { try { Object.defineProperty(navigator, "connection", { get: () => ({ saveData: true, effectiveType: "3g" }) }); } catch {} });
+    const reqs = await logged(ctx);
+    const p = await ctx.newPage(); watch(p, "N save-data");
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    await p.keyboard.press("Control+KeyK");
+    await p.keyboard.type("fox");
+    await p.waitForFunction(() => [...document.querySelectorAll("#site-search .site-search__title")].some((e) => e.textContent === "Search inside the texts"), null, { timeout: 8000 }).catch(() => {});
+    await p.waitForTimeout(700);
+    const row = await p.evaluate(() => {
+      const rows = [...document.querySelectorAll("#site-search [role=option]")];
+      const r = rows.find((a) => a.querySelector(".site-search__title")?.textContent === "Search inside the texts");
+      return { found: !!r, last: !!r && rows[rows.length - 1] === r, sub: r ? r.querySelector(".site-search__sub") !== null : null, command: !!r && r.hasAttribute("data-cmd") };
+    });
+    chk(!has(reqs, "quotes-list.json"), "N. with data saving on, three letters and a pause do not request the texts", JSON.stringify(reqs.filter((u) => /\/data\//.test(u))));
+    chk(row.found && row.last && row.sub === false && row.command, "N. and the last row is \"Search inside the texts\", a row like a command with no line under it", JSON.stringify(row));
+    await p.click("#site-search [data-cmd=\"search-texts\"]");
+    const t0 = Date.now();
+    while (!has(reqs, "quotes-list.json") && Date.now() - t0 < 5000) await p.waitForTimeout(100);
+    const open = await p.evaluate(() => !!document.getElementById("site-search").open);
+    chk(has(reqs, "quotes-list.json") && open, "N. picking it requests the texts, and the dialog stays open", JSON.stringify({ open }));
+    await p.waitForFunction(() => ![...document.querySelectorAll("#site-search .site-search__title")].some((e) => e.textContent === "Search inside the texts"), null, { timeout: 15000 }).catch(() => {});
+    const gone = await p.evaluate(() => ![...document.querySelectorAll("#site-search .site-search__title")].some((e) => e.textContent === "Search inside the texts"));
+    chk(gone, "N. and the row is gone once they are in");
+    await ctx.close();
+  }
+  {
+    const gz = (f) => { const p = resolve("_site/data", f); return existsSync(p) ? gzipSync(readFileSync(p)).length : null; };
+    const pages = gz("search-pages.json"), titles = gz("search-titles.json");
+    if (pages == null || titles == null) console.log("  SKIP  N. the sizes of the two files (no _site/data here; run from the repository root after a build)");
+    else {
+      chk(pages < 40 * 1024, `N. /data/search-pages.json is under 40 KB with gzip`, `${(pages / 1024).toFixed(1)} KB`);
+      chk(titles < 160 * 1024, `N. /data/search-titles.json is under 160 KB with gzip`, `${(titles / 1024).toFixed(1)} KB`);
+    }
   }
 }
 

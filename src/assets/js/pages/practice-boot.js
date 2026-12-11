@@ -13,6 +13,7 @@ import { offerAccount } from "../social/account-invite.js";
 import { sendRecord, siteTextKey, typicalSpeed, pbToday, othersLine } from "../engine/site-totals.js";
 import { readLog, PIECE_MS } from "../engine/active-time.js";
 import { FLAG_WPM } from "../engine/limits.js";
+import { readCustomLength } from "../engine/custom-length.js";
 import { reportService, markRunPoints } from "../service-report.js";
 import { percentileExpected } from "../lb/percentile.js";
 import { runBookKey, cardLine, SITE_BOOK_PATH } from "../engine/site-book.js";
@@ -7965,7 +7966,6 @@ const modeBar = document.getElementById("tt-mode-bar");
 const testBar = document.getElementById("tt-bar");
 const PRESET_DURATIONS = new Set([15, 30, 60, 120]);
 const PRESET_WORDS = new Set([10, 25, 50, 100]);
-const CUSTOM_LIMITS = { duration: [5, 3600], words: [1, 1000] };
 const QUOTE_LENGTHS = new Set(["short", "medium", "long", "very-long", "any"]);
 
 /* The mode as the bar shows it: tape is a time test on one line. */
@@ -8846,10 +8846,11 @@ function bindModeBar() {
   modeBar.querySelectorAll(".mode-bar__custom").forEach((inp) => {
     const kind = inp.dataset.custom;
     const apply = (viaKeyboard) => {
-      const raw = parseInt(String(inp.value).replace(/\D+/g, ""), 10);
-      if (!Number.isFinite(raw)) { syncModeBar(); return; }
-      const [min, max] = CUSTOM_LIMITS[kind];
-      const v = Math.min(max, Math.max(min, raw));
+      /* One rule for a custom length, shared with Custom in a menu
+         (engine/custom-length.js). */
+      const read = readCustomLength(kind, inp.value);
+      if (!read) { syncModeBar(); return; }
+      const v = read.value;
       const same = kind === "duration" ? state.duration === v && barMode() === "time" : state.words === v && barMode() === "words";
       if (same && plainTest()) { syncModeBar(); return; }
       applyChoice(kind === "duration" ? { mode: "time", duration: v } : { mode: "words", words: v }, { viaKeyboard });
@@ -8946,6 +8947,19 @@ function openModeSheet() {
 function readyCustomField() {
   const kind = params.get("custom");
   if (!modeBar || (kind !== "duration" && kind !== "words")) return;
+  /* With a length (release 409: Custom in a menu takes the count there,
+     /practice/?mode=time&custom=duration&length=45), the test starts at
+     that length as if it had been typed in this page's own field: the
+     same choice is applied, so it is kept as the person's own length
+     and the address is rewritten. A length outside the limits is not
+     applied, and the field is readied instead. */
+  const asked = params.has("length") ? readCustomLength(kind, params.get("length")) : null;
+  if (asked && asked.ok) {
+    const same = kind === "duration" ? state.duration === asked.value && barMode() === "time" : state.words === asked.value && barMode() === "words";
+    if (!same || !plainTest()) applyChoice(kind === "duration" ? { mode: "time", duration: asked.value } : { mode: "words", words: asked.value }, { viaKeyboard: true });
+    else { rewriteAddress(); }
+    return;
+  }
   const inp = modeBar.querySelector(`.mode-bar__custom[data-custom="${kind}"]`);
   if (!inp) return;
   if (!inp.offsetParent && summaryBtn && summaryBtn.offsetParent) openModeSheet();
