@@ -288,7 +288,8 @@ else {
     await p.evaluate(() => { for (const d of document.querySelectorAll("[data-depot-keyboards] details")) d.open = true; });
     await p.waitForFunction(() => { const m = [...document.querySelectorAll('[data-depot-keyboards] [data-kb][data-kb-view="portrait"]')]; return m.length > 0 && m.every((el) => el.querySelector("svg")); }, null, { timeout: 15000 }).catch(() => {});
     const shop = await cards();
-    hold("the Shop", shop, IDS.filter((id) => SHOP_ART[id].kind.startsWith("keyboard-")).length);
+    /* The shelves hold what is for sale and not yet owned (release 432); what is earned waits under See all. */
+    hold("the Shop", shop, IDS.filter((id) => SHOP_ART[id].kind.startsWith("keyboard-")).length - own.length - 3);
     const old = await p.evaluate(() => document.querySelectorAll('[data-depot-keyboards] [data-kb]:not([data-kb-view="portrait"])').length);
     chk(old === 0, "the Shop: no keyboard card is left on its old drawing", old);
     chk((await twice()).length === 0, "the Shop: no id is used twice on the page", (await twice()).join(", "));

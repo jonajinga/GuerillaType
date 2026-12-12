@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 218 new posts, one feature each, oldest first.
+-- 219 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1339,6 +1339,12 @@ INSERT INTO board_posts (board, title, summary, status, labels, response, respon
 INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-431' AND title = 'The Supply Depot, Missions, and Your cache are pages again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Everything in one place, for every section', 'Each section has a page that lists everything in it. Practice has every mode and every length of test, the Library has every shelf and every kind of text, and Learn has every drill, by row and by language. Each of those pages has a field at the top that finds a place by name as you type. A row shows how much is behind it: the number of books, quotes, lessons, drills, and the rest. The site has such a page too, with the guide, the roadmap, the reviews, and the legal pages. On a phone, Everything in Practice, in the Library, and in Learn each open a page of their own, where they used to unfold in place. Practice''s menu has a row for Everything in Practice, beside Every mode. You lists each page of Settings, and shows an icon on every row. Compete has a page of everything too: every ranked run, every board, duels, and all the games.', 'live', '["typing-test","library","lessons","help"]', NULL, NULL, 'release-433', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Keyboard parts shown as the parts they are', 'On the Keyboards shelves, every card now shows the thing itself. A cable is drawn as a cable, an artisan key as that one key, a wrist rest as a wrist rest, and a set of keycaps as keycaps. Before, most of these cards showed the same whole keyboard. A whole keyboard is drawn from the front and a little above, with depth, and fills its card. These drawings keep their own colors in the light theme and the dark theme, and a dark thing carries a thin light edge so it stands out on a dark card. Your keyboards and parts are drawn the same way in the list of what you own. A keyboard or a part listed on the Trading Post is drawn the same way.', 'live', '["profiles","look-and-sound"]', NULL, NULL, 'release-470', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-470' AND title = 'Keyboard parts shown as the parts they are');
