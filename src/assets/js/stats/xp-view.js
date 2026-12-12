@@ -97,6 +97,43 @@ const SKIPPED = {
   failed: "A failed run counts toward nothing.",
 };
 
+/* XP's row in the Earned section of More about this run (the owner,
+   December 12, 2026: "XP belongs in the earned section"), for a run
+   whose XP did not rise; a rise is the XP tally's (fx/tallies.js). A
+   short figure on one line, and every word of the old XP line in its
+   tooltip: { value, tip }, or null for a run with nothing to say. */
+export function xpEarnedFigure(xp) {
+  if (!xp || xp.skipped === "none") return null;
+  const said = [];
+  let value;
+  if (xp.skipped) {
+    value = "No change";
+    said.push("No change to XP.", SKIPPED[xp.skipped] || "");
+  } else if (xp.pending) {
+    value = "Not worked out";
+    said.push("XP not worked out.", "The word list it is measured against did not load. Your next run will show it.");
+  } else if (xp.provisional) {
+    value = "Soon";
+    said.push("XP and level soon.", `Your level on ${trackLabel(xp.track)} shows after a few more runs of 30 seconds or more.`);
+  } else {
+    const ch = xp.change == null ? null : Math.round(xp.change);
+    value = ch == null ? fmt(xp.xp) : ch > 0 ? `${fmt(xp.xp)}, up ${fmt(ch)}` : ch < 0 ? `${fmt(xp.xp)}, down ${fmt(-ch)}` : `${fmt(xp.xp)}, no change`;
+    said.push(`XP ${value}.`);
+    if (xp.reason) said.push(String(xp.reason).replace(/\.?$/, "."));
+    if (xp.langChanged && xp.lang) said.push(`Your level on ${trackLabel(xp.track)} is now measured on everyday ${languageName(xp.lang)}, the language you type most on it.`);
+    if (ch != null && ch < 0 && !xp.reason) said.push("One run moves XP only a little; a few runs in a row show a real change.");
+  }
+  if (xp.level >= 1 && !xp.provisional) {
+    const up = xp.levelBefore >= 1 && xp.level > xp.levelBefore;
+    const first = !(xp.levelBefore >= 1) && !xp.skipped;
+    const down = xp.levelBefore >= 1 && xp.level < xp.levelBefore;
+    const what = `${levelOn(xp.level, xp.track)}: ${bandWords(xp.level)}`;
+    said.push(up ? `New level. ${what}.` : first ? `Your first level. ${what}.` : down ? `${what}, down from level ${fmt(xp.levelBefore)}.` : `${what}.`);
+  }
+  if (Array.isArray(xp.parts) && xp.parts.length === 4 && !xp.skipped) said.push(`${fmt(xp.parts[0])} for speed, ${fmt(xp.parts[1])} for keys, ${fmt(xp.parts[2])} for words, ${fmt(xp.parts[3])} for consistency.`);
+  return { value, tip: said.filter(Boolean).join(" ") };
+}
+
 /* The results card's line, from the `xp` the recorder put in its meta
    (engine/session-recorder.js, skillStep). The change is always shown,
    gain or loss, with its reason when one is clear (the owner's decision

@@ -31,10 +31,13 @@
   <div class="glist" id="fjoin-form-box">
     <div class="glist__group">
       <h2 class="glist__title"><label for="fjoin-code">The code you were given</label></h2>
+      {#- Find starts disabled, and the page's script turns it on once it
+          handles the form (pages/family-join-page.js): pressed before then,
+          the form would submit as a plain page load and lose the code. #}
       <form id="fjoin-form" class="glist__rows" novalidate>
         <div class="glist__row you-field">
           <input type="text" id="fjoin-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="FAM-2493" maxlength="12" required>
-          <button type="submit" class="btn btn--small" id="fjoin-find">Find the family</button>
+          <button type="submit" class="btn btn--small" id="fjoin-find" disabled>Find the family</button>
         </div>
       </form>
       <p class="glist__footnote">The code works once and ends in seven days.</p>
