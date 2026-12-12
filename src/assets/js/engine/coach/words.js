@@ -114,13 +114,36 @@ export function kindOfMistake({ kind, share, total, runs }) {
   };
 }
 
-export function lateMistakes({ early, late, runs }) {
+export function lateMistakes({ early, late, runs, speed = null, unit }) {
+  const keys = `1 key in ${late} late, against 1 in ${early} early`;
+  if (speed && speed.fades) {
+    return {
+      title: "Your speed and accuracy slip late in a test",
+      sub: `You start at ${sp(speed.first, unit)} and end at ${fig(speed.last, unit)}, with ${keys}.`,
+      facts: [["Second half", `1 key in ${late}`], ["First half", `1 key in ${early}`], ["First quarter", sp(speed.first, unit)], ["Last quarter", sp(speed.last, unit)]],
+      go: "Start a 30-second test",
+      stats: "Early and late in Stats",
+    };
+  }
   return {
     title: "More mistakes late in a test",
-    sub: `1 key in ${late} late, against 1 in ${early} early.`,
-    facts: [["Second half", `1 key in ${late}`], ["First half", `1 key in ${early}`], ["Runs counted", String(runs)]],
+    sub: `${keys}.`,
+    facts: [["Second half", `1 key in ${late}`], ["First half", `1 key in ${early}`], ["Runs counted", String(runs)],
+      ...(speed ? [["First to last quarter", `${fig(speed.first, unit)} to ${sp(speed.last, unit)}`]] : [])],
     go: "Start a 30-second test",
     stats: "Early and late in Stats",
+  };
+}
+
+/* Speed that falls over an ordinary test (C4); the figures are the means
+   of the first and the last quarter of the runs counted. */
+export function fades({ first, last, runs, unit }) {
+  return {
+    title: "Your speed fades late in a test",
+    sub: `You start at ${sp(first, unit)} and end at ${fig(last, unit)}.`,
+    facts: [["First quarter", sp(first, unit)], ["Last quarter", sp(last, unit)], ["Runs counted", String(runs)]],
+    go: "Start a stamina run",
+    stats: "Speed in Stats",
   };
 }
 
@@ -290,6 +313,17 @@ export function runLate({ late, total }) {
     strong: `${late}/${total}`,
     rest: "mistakes late",
     tip: `${late} of your ${total} mistakes came in the second half.`,
+    go: "Test for 30 seconds",
+  };
+}
+
+/* This run's last quarter against its first: "6 wpm slower". */
+export function runFade({ first, last, unit }) {
+  return {
+    name: "Late in the run",
+    strong: `${gapFig(first, last, unit)} ${unitOf(unit)}`,
+    rest: "slower",
+    tip: `You started at ${fig(first, unit)} ${unitOf(unit)} and ended at ${fig(last, unit)}.`,
     go: "Test for 30 seconds",
   };
 }
