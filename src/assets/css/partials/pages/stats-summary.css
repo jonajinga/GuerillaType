@@ -517,5 +517,5 @@ html[data-stats-drawing] .stats-view:not([data-off]) > :not(.stats-view__head),h
 
 /* The figure in a report's one line, in bold; a gain in the good color
    (the owner, December 12, 2026). */
-.stats-fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
-.stats-fig--up{color:var(--good)}
+.stats-line__fig{font-weight:var(--fw-semibold);color:var(--fg-0);font-variant-numeric:tabular-nums}
+.stats-line__fig--up{color:var(--good)}

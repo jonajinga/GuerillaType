@@ -438,11 +438,11 @@ const fromZero = graphsFromZero(profile.preferences);
 const previewHtml = (text) => {
   const t = String(text || "");
   let m = /^(Up|Down) (.+)$/.exec(t);
-  if (m) return `${m[1]} <b class="stats-fig${m[1] === "Up" ? " stats-fig--up" : ""}">${htmlEscape(m[2])}</b>`;
+  if (m) return `${m[1]} <b class="stats-line__fig${m[1] === "Up" ? " stats-line__fig--up" : ""}">${htmlEscape(m[2])}</b>`;
   m = /^([^:]+: )(.+)$/.exec(t);
-  if (m) return `${htmlEscape(m[1])}<b class="stats-fig">${htmlEscape(m[2])}</b>`;
+  if (m) return `${htmlEscape(m[1])}<b class="stats-line__fig">${htmlEscape(m[2])}</b>`;
   m = /^([\d,.]+)( .+)$/.exec(t);
-  if (m) return `<b class="stats-fig">${htmlEscape(m[1])}</b>${htmlEscape(m[2])}`;
+  if (m) return `<b class="stats-line__fig">${htmlEscape(m[1])}</b>${htmlEscape(m[2])}`;
   return htmlEscape(t);
 };
 const preview = (id, text) => {
