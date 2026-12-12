@@ -41,7 +41,21 @@ html[data-help="off"] .help-fab,html[data-zen] .help-fab{display:none}
 body[data-running] .help-fab{visibility:hidden}
 @media print{.help-fab{display:none !important}}
 
-.help-panel .dialog__body{display:flex;flex-direction:column;gap:var(--space-3)}
+/* Held still (the owner, December 12, 2026: "Too much shifting here"):
+   the panel is a column of three, the tabs, a scroll area and a foot.
+   The rows and the answers scroll inside the area, which grows downward;
+   the question box stays pinned in the foot. On a phone the sheet keeps
+   one height for both tabs and for every answer, and when the keyboard
+   opens its top edge stays put while its foot rises to the keyboard
+   (help/panel.js, fitKeyboard, sets --help-kb and --help-vv). */
+.help-panel[open]{display:flex;flex-direction:column;overflow:hidden}
+.help-panel::before,.help-panel .dialog__head{flex:none}
+.help-panel .dialog__body{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding-bottom:0}
+.help-panel__scroll{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:var(--space-3);overflow-y:auto;overscroll-behavior:contain}
+.help-panel__foot{flex:none;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3) 0 var(--space-4)}
+@media (max-width:639.98px){
+  .help-panel.dialog{bottom:var(--help-kb, 0px);height:min(calc(min(88svh, 40rem) - var(--help-kb, 0px)), calc(var(--help-vv, 100svh) - var(--space-2)));max-height:none}
+}
 .help-panel__log{display:flex;flex-direction:column;gap:var(--space-3);margin:0;padding:0;list-style:none}
 .help-panel__q{align-self:flex-end;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);overflow-wrap:anywhere}
 .help-panel__a{margin:0;color:var(--fg-0);line-height:1.5;overflow-wrap:anywhere}
@@ -83,14 +97,15 @@ body[data-running] .help-fab{visibility:hidden}
 .help-panel .dialog__head{gap:var(--space-2)}
 .help-panel__tabs{flex:1 1 auto;display:inline-flex}
 .help-panel__tab{flex:1 1 0;min-height:44px;white-space:nowrap}
-.help-panel__pane{display:flex;flex-direction:column;gap:var(--space-3)}
+.help-panel__pane{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
 .help-panel__pane[hidden]{display:none}
 /* The Founder tab, tightened (the owner, December 10, 2026: "poorly
    formatted"): a short head line, messages close together in a run from
    one side and a little apart where the side changes, each with a
    squarer corner on its own side; the founder's filled in a quiet tone,
    yours in the panel's; the hand-over and the delete small, at the foot. */
-.help-chat{display:flex;flex-direction:column;gap:var(--space-2)}
+.help-chat{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.help-chat > .help-panel__scroll{gap:var(--space-2)}
 .help-founder{display:flex;align-items:center;gap:var(--space-2);margin:0 0 var(--space-1);font-weight:600;color:var(--fg-0)}
 .help-founder__pic{position:relative;display:inline-flex;flex:none}
 .help-founder__disc{width:32px;height:32px}

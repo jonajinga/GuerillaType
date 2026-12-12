@@ -1558,7 +1558,10 @@ export default function (eleventyConfig) {
        page can name it for the typing test's way back (tt:book-first). */
     author: book.author || "",
     alone: titleAlone(book.title, book.author, shellGeneric || (shellGeneric = libraryGenericTitles())),
-    chapters: book.chapters.map((c) => ({ title: c.title, n: c.n, pages: c.pages, c: c.c || 0, w: c.w || 0 })),
+    /* Each chapter as [title, n, pages, c, w], without its five key
+       names: 929 chapters (poetry-bierce) carried 28 KB of them. The page
+       makes the objects again (partials/book-reader.njk). */
+    chapters: book.chapters.map((c) => [c.title, c.n, c.pages, c.c || 0, c.w || 0]),
     first: book.first,
   }).replace(/</g, "\\u003c"));
 

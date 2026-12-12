@@ -227,7 +227,9 @@ chk(headDisagree.length === 0, "the head reads every code as expandSetup does, a
 console.log("\n## F. The sources");
 const boot = read("src/assets/js/pages/practice-boot.js");
 /* Share is a button of the card since the board's card (plans/apple-
-   sitewide.md, phase 3); Share this test leads the card's More menu. */
+   sitewide.md, phase 3); Share this test leads the card's More menu.
+   Since release 403 More holds no Send to a friend (Duel took its place
+   on the card), so Suggest to a friend follows it. */
 /* The menu itself is drawn by util/results-card-view.js (moreMenuHtml,
    December 9, 2026), with the card's items first and Edit this card
    last; the card hands it its items in order. */
@@ -235,7 +237,7 @@ const view = read("src/assets/js/util/results-card-view.js");
 const menuAt = view.indexOf('id="tt-card-menu"');
 const menuCall = (boot.match(/moreMenuHtml\(\[([^\]]*)\]\)/) || [])[1] || "";
 chk(menuAt > 0 && view.indexOf("items.filter(Boolean)", menuAt) > menuAt && view.indexOf("items.filter(Boolean)", menuAt) < view.indexOf('"Edit this card"', menuAt)
-  && /^\s*shareTestBtn\s*,\s*sendBtn\b/.test(menuCall) && !/\bshareBtn\b/.test(menuCall) && /row\.splice\(1, 0, shareBtn\)/.test(boot), "Share this test leads the card's More menu, and Share stands beside the first action", menuCall);
+  && /^\s*shareTestBtn\s*,\s*suggestBtn\s*$/.test(menuCall) && !/\b(shareBtn|sendBtn)\b/.test(menuCall) && /row\.splice\(1, 0, shareBtn\)/.test(boot), "Share this test leads the card's More menu, and Share stands beside the first action", menuCall);
 chk(/menuItem\(ICONS\.link, "Share this test", "button", `id="tt-share-test" type="button"`\)/.test(boot) && /testLinkOffer\(pinTarget\(\)\)/.test(boot), "an item of the menu, offered by the test as Pin keeps it");
 chk(/function rewriteAddress\(\) \{\n  \/\*[^\n]*\*\/\n  syncTestLink\(\{ choice: true \}\);/.test(boot) && /function handleFinish\(result\) \{\n  flushStarted\(\);\n  testLinkRunEnded\(\);/.test(boot), "the line goes at a choice in the bar, or after its run");
 const shell = pageSource("src/_includes/partials/practice/typing-shell.njk").replace(/\r\n/g, "\n");

@@ -131,8 +131,7 @@
    util/results-layout.js moves them and marks a hidden one data-off: it
    stays on the card (Enter still presses the first action) and is drawn
    nowhere. A part with nothing in it takes no room. */
-.results__parts > [data-off],
-.results__parts > .results__xp-part:empty{display:none!important}
+.results__parts > [data-off]{display:none!important}
 /* Numbers that are not in the top row, smaller, in a row at their place. */
 .results__numbers{margin:0 0 var(--space-4)}
 .results__numbers .results__value{font-size:var(--fs-600)}
@@ -140,22 +139,11 @@
 /* The best and what it beat, side by side with a gap, as in the line
    over the speed (release 275). */
 .results__pb{display:flex;flex-wrap:wrap;align-items:center;gap:.2rem .75rem;margin:0 0 var(--space-3)}
-.results__xp-part{margin:0 0 var(--space-4)}
-.results__xp-part .results__xp{margin:0}
-/* Centered, as the rest of the card's face (the owner, December 9,
-   2026), the level bar under the words at a reading width. */
-.results--run .results__xp-part .results__xp{grid-template-columns:minmax(0,1fr);justify-items:center;max-width:28rem;margin-inline:auto;text-align:center}
-.results--run .results__xp-part .results__xp .xp-meter{width:100%}
-/* The gain is in the earned row already: said once. */
-.results[data-earned-xp] .results__xp-part .results__xp-change{display:none}
-/* Missed words: each word the run had a wrong key in. */
-.results__missed{margin:0 0 var(--space-4)}
-.results__missed[hidden]{display:none}
-.results__missed-title{margin:0 0 .3rem;font-family:var(--font-sans);font-size:var(--fs-200);font-weight:var(--fw-semibold);line-height:1.4;color:var(--fg-2)}
-.results__missed-words{display:flex;flex-wrap:wrap;gap:.35rem;margin:0}
-.results__missed-word{padding:.15rem .5rem;font-family:var(--font-typing, var(--font-mono));font-size:var(--fs-300);color:var(--fg-0);background:color-mix(in oklab, var(--bad) 10%, var(--bg-2));border-radius:var(--radius-sm)}
-.results__missed-more,
-.results__missed-none{margin:0;align-self:center;font-family:var(--font-sans);font-size:var(--fs-200);color:var(--fg-2)}
+/* A short figure in a row of More about this run (XP in Earned, Missed
+   words in Words), its words in its tooltip. One line at 390 px; it
+   wraps before it is ever cut. */
+.results__figure{display:inline-block;font-variant-numeric:tabular-nums;color:var(--fg-0);overflow-wrap:anywhere;cursor:help}
+.results__figure:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:var(--radius-sm)}
 /* The chart's height, when the layout asks for another. */
 .results[data-chart-height="short"] .results__chart .run-detail__chart{height:150px}
 .results[data-chart-height="tall"] .results__chart .run-detail__chart{height:320px}
@@ -184,8 +172,6 @@
    chart and the parts that show them are hidden; the actions stay. */
 .results[data-glarses] .results__head,
 .results[data-glarses] .results__chart,
-.results[data-glarses] .results__xp-part,
-.results[data-glarses] .results__missed,
 .results[data-glarses] #tt-quote-best,
 .results[data-glarses] .results__details{display:none !important}
 .results__challenge{
@@ -528,7 +514,6 @@
 .results--run .results__challenge{justify-content:center;padding:0;background:transparent}
 .results--run .results__break{justify-content:center}
 .results--run :is(.results__chart, .results__details-body, .results__letters){text-align:left}
-.results--run .results__missed-words{justify-content:center}
 
 /* The actions: the two main buttons on the first line, equal; the rest
    on the line under them, quiet words with no fill. The line between is

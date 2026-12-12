@@ -1,14 +1,17 @@
 ---
 release: 433
-date: 2026-12-11
+date: 2026-12-12
 order: 461
-title: "Your quarters, a picture again"
-labels: [profiles]
+title: "Everything in one place, for every section"
+labels: [typing-test, library, lessons, help]
 ---
-- Better: Your quarters are a picture of your room again. Each place in it is a button: press one and choose what stands there.
-- Better: The page has the site's header and menus again, like every other page.
-- Better: Walking is gone, and so is moving things about the room yourself, and the gorilla that walked there.
-- Better: Your quarters start fresh, with nothing placed. Everything you own is in Your cache, and the steps you built, your kinds and styles, and your pet's looks are as they were. Press a place to put a thing back.
+- New: Each section has a page that lists everything in it. Practice has every mode and every length of test, the Library has every shelf and every kind of text, and Learn has every drill, by row and by language.
+- New: Each of those pages has a field at the top that finds a place by name as you type.
+- New: A row shows how much is behind it: the number of books, quotes, lessons, drills, and the rest.
+- New: The site has such a page too, with the guide, the roadmap, the reviews, and the legal pages.
+- Better: On a phone, Everything in Practice, in the Library, and in Learn each open a page of their own, where they used to unfold in place.
+- Better: Practice's menu has a row for Everything in Practice, beside Every mode.
+- Better: You lists each page of Settings, and shows an icon on every row.
 {% if site.accounts.enabled -%}
-- Better: A person's page shows their quarters as a picture. Visit is gone.
+- New: Compete has a page of everything too: every ranked run, every board, duels, and all the games.
 {% endif -%}

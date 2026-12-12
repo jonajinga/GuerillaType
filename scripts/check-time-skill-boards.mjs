@@ -45,6 +45,7 @@ import {
 } from "../src/assets/js/engine/time-skill.js";
 import { HUB_GROUPS, hubName, hubBoardFor } from "../src/assets/js/lb/boards.js";
 import { GUIDE_ALL_FILE } from "./lib/guide/addresses.mjs";
+import { duelRecording, recordsAfterRefusal } from "./lib/duel-recording.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SITE = join(ROOT, "_site");
@@ -108,7 +109,10 @@ console.log("\n## B. The account service");
     "an accepted ranked run counts by the replay's own numbers, its active time included (release 311; release 246: a quote's own board takes a ticket and counts once, so it adds time too), and nothing while posting is off");
   chk(/spec\.hour\) \{\s*await recordHourRun[\s\S]{0,200}await recordTime\(/.test(routes), "the weekly hour's run counts its time");
   chk(/await deleteTimeSkill\(env, user\.id\);/.test(routes), "Remove my entries takes both");
-  chk(/await recordTime\(env, user\.id, \{ board: d\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/duels.ts")) && /await recordTime\(env, user\.id, \{ board: r\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/group-races.ts")),
+  /* Since release 419 a duel's run, sent or just typed, is recorded in
+     one place, recordRun, from the replay (scripts/lib/duel-recording.mjs). */
+  const dRec = duelRecording(read("workers/api/src/social/duels.ts"));
+  chk(recordsAfterRefusal(dRec, "await recordTime(env, userId, { board, ms, acc, active: activeMsOfLog(entries) });") && /await recordTime\(env, user\.id, \{ board: r\.board, ms, acc, active: activeMsOfLog\(entries\) \}\);/.test(read("workers/api/src/social/group-races.ts")),
     "a duel's run and a group race's run count by their replay, by its active time (release 311)");
   chk(/await sweepTimeSkill\(env, runsAt\);/.test(read("workers/api/src/sweep.ts")), "the hourly sweep deletes ended windows");
   const mig = existsSync(join(ROOT, "workers/api/migrations/0052_time_skill.sql")) ? read("workers/api/migrations/0052_time_skill.sql") : "";

@@ -36,7 +36,7 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-11-21T12:00:00.000Z' FROM board_posts
   WHERE id = 12 AND changelog = 'release-98' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = 12 AND u.status = 'live');
 
--- 218 new posts, one feature each, oldest first.
+-- 220 new posts, one feature each, oldest first.
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
   SELECT 'ideas', 'Compete in the menu', 'Compete became a menu of its own, with the leaderboards and the ranked runs.', 'live', '["compete","settings"]', NULL, NULL, 'release-4', 0, NULL, NULL, '2026-11-12T12:00:00.000Z', '2026-11-12T12:00:00.000Z'
   WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-4' AND title = 'Compete in the menu');
@@ -1340,8 +1340,20 @@ INSERT INTO board_updates (id, post_id, status, body, at)
   SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
   WHERE changelog = 'release-431' AND title = 'The Supply Depot, Missions, and Your cache are pages again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
 INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
-  SELECT 'ideas', 'Your quarters, a picture again', 'Your quarters are a picture of your room again. Each place in it is a button: press one and choose what stands there. The page has the site''s header and menus again, like every other page. Walking is gone, and so is moving things about the room yourself, and the gorilla that walked there. Your quarters start fresh, with nothing placed. Everything you own is in Your cache, and the steps you built, your kinds and styles, and your pet''s looks are as they were. Press a place to put a thing back. A person''s page shows their quarters as a picture. Visit is gone.', 'live', '["profiles"]', NULL, NULL, 'release-433', 0, NULL, NULL, '2026-12-11T12:00:00.000Z', '2026-12-11T12:00:00.000Z'
-  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-433' AND title = 'Your quarters, a picture again');
+  SELECT 'ideas', 'Everything in one place, for every section', 'Each section has a page that lists everything in it. Practice has every mode and every length of test, the Library has every shelf and every kind of text, and Learn has every drill, by row and by language. Each of those pages has a field at the top that finds a place by name as you type. A row shows how much is behind it: the number of books, quotes, lessons, drills, and the rest. The site has such a page too, with the guide, the roadmap, the reviews, and the legal pages. On a phone, Everything in Practice, in the Library, and in Learn each open a page of their own, where they used to unfold in place. Practice''s menu has a row for Everything in Practice, beside Every mode. You lists each page of Settings, and shows an icon on every row. Compete has a page of everything too: every ranked run, every board, duels, and all the games.', 'live', '["typing-test","library","lessons","help"]', NULL, NULL, 'release-433', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section');
 INSERT INTO board_updates (id, post_id, status, body, at)
-  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-11T12:00:00.000Z' FROM board_posts
-  WHERE changelog = 'release-433' AND title = 'Your quarters, a picture again' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-433' AND title = 'Everything in one place, for every section' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'Search finds the page before the guide', 'Search finds Your stats and All games before the guide''s articles. A book with hundreds of chapters opens a little sooner. The Supply crates background shows KEYS whole on its card. The menus'' quick choices, such as 15, 30, and 60, are plain words. On Join a family, Find waits until the page is ready.', 'live', '["help","library","profiles","typing-test"]', NULL, NULL, 'release-434', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-434' AND title = 'Search finds the page before the guide');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-434' AND title = 'Search finds the page before the guide' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');
+INSERT INTO board_posts (board, title, summary, status, labels, response, response_at, changelog, from_sender, message_id, user_id, created_at, updated_at)
+  SELECT 'ideas', 'XP and missed words find their places on the results card', 'What a run did to your XP is in the Earned section of More about this run, said once, and no longer a part of the card''s face. Missed words is in the Words section, as a count such as 4/15. Point at it, or focus or tap it, for the words themselves. Ask the guide holds still on a phone. Both tabs keep one height, the question box stays above the keyboard, and an answer grows inside the panel instead of moving it.', 'live', '["typing-test","settings","help"]', NULL, NULL, 'release-435', 0, NULL, NULL, '2026-12-12T12:00:00.000Z', '2026-12-12T12:00:00.000Z'
+  WHERE NOT EXISTS (SELECT 1 FROM board_posts WHERE changelog = 'release-435' AND title = 'XP and missed words find their places on the results card');
+INSERT INTO board_updates (id, post_id, status, body, at)
+  SELECT lower(hex(randomblob(6))), id, 'live', NULL, '2026-12-12T12:00:00.000Z' FROM board_posts
+  WHERE changelog = 'release-435' AND title = 'XP and missed words find their places on the results card' AND NOT EXISTS (SELECT 1 FROM board_updates u WHERE u.post_id = board_posts.id AND u.status = 'live');

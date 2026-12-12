@@ -651,6 +651,8 @@ try {
         current: [...nav.querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute("href")),
         nav: getComputedStyle(nav).display !== "none", sticky: getComputedStyle(nav).position === "sticky",
         top: el ? Math.round((el.closest(".stats-section") || el).getBoundingClientRect().top) : null,
+        /* A part with nothing to show stays out: Lessons with no lesson run (the quiet redesign, December 9, 2026), the only part this fresh browser may find hidden. */
+        gone: !!(el && (el.closest(".stats-section") || el).hidden),
         header: Math.round(document.getElementById("site-header").getBoundingClientRect().bottom),
         focusIn: !!(el && (el.closest(".stats-section") || el).contains(document.activeElement)),
         sideways: document.documentElement.scrollWidth - innerWidth,
@@ -688,7 +690,7 @@ try {
       await p.waitForTimeout(3000);
       const r = await state(p, hash.slice(1));
       const part = hash.slice(1) !== view;
-      chk(r.view === view && r.shown.join() === view && (!part || (r.top >= r.header - 2 && (r.top < r.header + 140 || r.bottom))) && r.sideways <= 0, `/stats/${hash} shows ${view}${part ? ", at that part" : ""}`, JSON.stringify(r));
+      chk(r.view === view && r.shown.join() === view && (!part || (r.gone && /^#lesson-trends/.test(hash)) || (r.top >= r.header - 2 && (r.top < r.header + 140 || r.bottom))) && r.sideways <= 0, `/stats/${hash} shows ${view}${part ? ", at that part" : ""}`, JSON.stringify(r));
       await ctx.close();
     }
     {

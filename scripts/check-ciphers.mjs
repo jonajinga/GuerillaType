@@ -262,7 +262,10 @@ console.log("\n## 5. The page");
       inCompete: document.querySelectorAll('#section-panel-compete a[href="/practice/ciphers/"]').length,
       all: [...document.querySelectorAll('#section-panel-compete a[href="/games/"]')].map(group) };
   });
-  if (m.play) chk(m.n === 1 && !m.big && m.group.join() === "Games", "Play's panel lists it once, a row of its Games group, not among large places", JSON.stringify(m));
+  /* The menus' contents (the owner, December 10, 2026; src/_data/
+     navigation.js, GAME_PLACE): Play's panel is two groups of games,
+     Arcade and Race and puzzle, and Ciphers is a row of the second. */
+  if (m.play) chk(m.n === 1 && !m.big && m.group.join() === "Race and puzzle", "Play's panel lists it once, a row of its Race and puzzle group, not among large places", JSON.stringify(m));
   else chk(m.inCompete === 0 && m.all.join() === "Games", "with accounts there is no Play: Compete's panel keeps All games, which holds it, in its Games group, and does not name it", JSON.stringify(m));
   chk(errors.length === 0, "no console errors", errors.join(" | "));
   await ctx.close();

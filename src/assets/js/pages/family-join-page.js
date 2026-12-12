@@ -104,6 +104,10 @@ export function mountFamilyJoin() {
     }
   });
 
+  /* The form is handled now: Find, disabled in the page until here, can be
+     pressed (src/families-join.njk). */
+  find.disabled = false;
+
   go.addEventListener("click", async () => {
     if (!code) return;
     go.disabled = true;

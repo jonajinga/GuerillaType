@@ -269,7 +269,7 @@ items.forEach((item) => {
      under it if the browser keeps this one for Back. */
   /* A press on a link closes the panel, but not on Custom, which opens
      its number field in the panel (release 409, menu-custom.js). */
-  panel.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && !a.matches("a.mc-chip[data-custom]")) closePanel(item, false); });
+  panel.addEventListener("click", (e) => { const a = e.target.closest("a[href]"); if (a && !a.matches("a.mc-pick[data-custom]")) closePanel(item, false); });
 });
 
 /* Hover to open, for a mouse only ((hover: hover) and (pointer: fine)):
@@ -363,8 +363,9 @@ function passedLessons() {
 }
 function nameNextLesson() {
   doc.querySelectorAll("[data-next-lesson]").forEach((a) => {
-    /* On a section's page the label is a span of its own (src/menu.njk). */
-    const t = a.querySelector(".places__label, .section-panel__text") || a;
+    /* In a menu and on an Everything page the label is a span of its
+       own, beside the row's icon (menu-contents.njk, menu/everything.njk). */
+    const t = a.querySelector(".mc-row__label, .section-panel__text") || a;
     if (t.textContent !== NEXT_LESSON) t.textContent = NEXT_LESSON;
   });
 }
@@ -405,7 +406,7 @@ if (!doc.documentElement.hasAttribute("data-signed-in")) {
    first press). A press with a modifier key, or with scripts off, is
    the plain link: the typing page with its length field ready. */
 doc.addEventListener("click", (e) => {
-  const chip = e.target && e.target.closest ? e.target.closest("a.mc-chip[data-custom]") : null;
+  const chip = e.target && e.target.closest ? e.target.closest("a.mc-pick[data-custom]") : null;
   if (!chip || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();
   import("./menu-custom.js").then((m) => m.openCustom(chip)).catch(() => { location.assign(chip.href); });

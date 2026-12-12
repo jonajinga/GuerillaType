@@ -90,7 +90,7 @@ const markOf = (p) => p.evaluate(() => window.__gtGroupMark);
 /* The row on a section page and in the header's panel, as shown now. */
 const rowState = (p) => p.evaluate((href) => {
   const shown = (el) => !!el && getComputedStyle(el.closest("li")).display !== "none" && el.getClientRects().length > 0;
-  const onPage = document.querySelector(`main :is(a.glist__row, a.places__link)[href="${href}"]`);
+  const onPage = document.querySelector(`main :is(a.glist__row, a.mc-row)[href="${href}"]`);
   const inPanel = document.querySelector(`#section-panel-you a[href="${href}"]`);
   return {
     page: !!onPage, pageShown: shown(onPage),

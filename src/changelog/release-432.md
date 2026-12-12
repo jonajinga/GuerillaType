@@ -1,6 +1,6 @@
 ---
 release: 432
-date: 2026-12-11
+date: 2026-12-12
 order: 460
 title: "The Supply Depot sells, and Your cache keeps"
 labels: [profiles]
