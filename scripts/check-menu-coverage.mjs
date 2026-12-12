@@ -448,12 +448,7 @@ for (const u of menuLinks) {
   let html = "";
   try { html = await readFile(fileOf(pathOf(n)), "utf8"); } catch { missing.push(u); continue; }
   const hash = u.includes("#") ? u.split("#")[1] : "";
-  /* A place in GuerillaTown names a spot, not an id: the town page
-     walks to the spot and opens it (release 431, pages/town-page.js). */
-  const place = /^\/town\/([\w-]+)\/$/.exec(pathOf(n));
-  const spot = place && hash && existsSync(resolve("src/assets/js/world/places", `${place[1]}.js`))
-    && new RegExp(`\\bid: "${hash}"`).test(readFileSync(resolve("src/assets/js/world/places", `${place[1]}.js`), "utf8"));
-  if (hash && !spot && !new RegExp(`id=["']?${hash.replace(/[-]/g, "\\-")}["'\\s>]`).test(html)) badHash.push(u);
+  if (hash && !new RegExp(`id=["']?${hash.replace(/[-]/g, "\\-")}["'\\s>]`).test(html)) badHash.push(u);
 }
 chk(menuLinks.length >= 30, "A. the menus and the footer have their links (sanity)", `${menuLinks.length} links, ${one.size} distinct pages`);
 chk(missing.length === 0, "A. every first-click link opens a built page", missing.join(" "));
@@ -515,9 +510,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const onGames = linksOf.get("/games/") || new Set();
     const held = PLAY ? play.groups.flatMap((g) => g.items) : gamesGroup.items;
     const lost = held.map((i) => norm(i.href, "/games/")).filter((h) => h && h !== "/games/" && !onGames.has(h));
-    /* Release 407: Missions is You's now (Gear since release 431); /games/
-       has no Missions row, and the games group names none. */
-    chk(held.length >= 9 && lost.length === 0 && !onGames.has("/town/central/") && !held.some((i) => i.href === "/town/central/"), `J. Games holds every link ${PLAY ? "Play's data lists" : "of Compete's Games group, the six games Compete's page leaves to it among them"}, and no Missions row (it is You's, release 407)`, lost.join(" "));
+    /* Release 407: Missions is You's now (Your progress); /games/ has no
+       Missions row, and the games group names none. */
+    chk(held.length >= 9 && lost.length === 0 && !onGames.has("/you/missions/") && !held.some((i) => i.href === "/you/missions/"), `J. Games holds every link ${PLAY ? "Play's data lists" : "of Compete's Games group, the six games Compete's page leaves to it among them"}, and no Missions row (it is You's, release 407)`, lost.join(" "));
   }
   /* The group pages of release 119 are gone (release 125): nothing is
      built under a section's page, the data names none, and each old
@@ -1225,17 +1220,15 @@ function repeats(list) { return list.filter((u, i) => list.indexOf(u) !== i); }
 const desk = surfaces.panels || { menu: [], footer: [], header: [] };
 const phoneSurf = surfaces.bar || { menu: [] };
 /* Release 407: an address is twice in no one menu. Two menus share an
-   address in one way, meant: a signed-out visitor's ranked chip in
+   address in two ways, both meant: Today's mission is Practice's first step
+   and a row of You's Progress, and a signed-out visitor's ranked chip in
    Compete's menu is the unranked test, the address of the same choice in
-   Practice's (nav.js; the data's `unrankedHref`). Since release 431
-   Today's mission, Practice's first step, opens the mission board
-   (/town/central/#board) and You's Gear row the place (/town/central/),
-   so Missions is no longer one address in two menus. */
+   Practice's (nav.js; the data's `unrankedHref`). */
 const inOnePanel = Object.entries(desk.panels || {}).flatMap(([id, ls]) => repeats(ls.map((l) => l.href)).map((h) => `${id} ${h}`));
 const acrossPanels = [...new Set(repeats(Object.values(desk.panels || {}).flatMap((ls) => [...new Set(ls.map((l) => l.href))])))];
-const sharedOk = new Set([...nav.sectionPages.flatMap((x) => (x.page.panel.quick ? x.page.panel.quick.rows.flatMap((r) => r.chips.map((c) => c[2]).filter(Boolean)) : []))]);
-chk(inOnePanel.length === 0 && acrossPanels.every((h) => sharedOk.has(h)) && repeats(desk.header).length === 0,
-  "F. no address twice in one header panel, and in two only the unranked tests Compete's ranked chips become for a visitor not signed in (releases 407 and 431)", `${inOnePanel.join(" ")}; in two panels: ${acrossPanels.join(" ")}`);
+const sharedOk = new Set(["/you/missions/", ...nav.sectionPages.flatMap((x) => (x.page.panel.quick ? x.page.panel.quick.rows.flatMap((r) => r.chips.map((c) => c[2]).filter(Boolean)) : []))]);
+chk(inOnePanel.length === 0 && acrossPanels.includes("/you/missions/") && acrossPanels.every((h) => sharedOk.has(h)) && repeats(desk.header).length === 0,
+  "F. no address twice in one header panel, and in two only Missions (Practice's first step, a row of You's Progress) and the unranked tests Compete's ranked chips become for a visitor not signed in (release 407)", `${inOnePanel.join(" ")}; in two panels: ${acrossPanels.join(" ")}`);
 const buttonItems = panelItems.filter((i) => i.headerButton);
 /* Release 200 (the owner's design of November 28, 2026): the header has
    no link of its own, your picture being its one tool; Settings is a
@@ -1333,8 +1326,8 @@ const MAX_GROUPS = 6, MAX_LINKS = 6;
    Release 185 raises Compete's Leaderboards group by exactly one, to seven,
    for Endless boards (the owner, 24 November 2026, answer A4 of
    notes/decisions-2026-11-24.md: "raise Compete cap by one"). */
-chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS + (s.id === "you" ? 1 : 0) && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && shown(g).length >= 1 && (shown(g).length <= MAX_LINKS || (s.id === "play" && g.id === "games") || (s.id === "compete" && g.id === "leaderboards" && shown(g).length <= MAX_LINKS + 1)))),
-  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (a row of the menu alone, panelOnly, is no link of a section), Play's Games aside, Compete's Leaderboards at seven (releases 119, 125, 185)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
+chk(nav.sections.every((s) => s.groups.length >= 1 && s.groups.length <= MAX_GROUPS + (s.id === "you" ? 1 : 0) && s.groups.every((g) => typeof g.label === "string" && g.label && typeof g.line === "string" && g.line && shown(g).length >= 1 && (shown(g).length <= MAX_LINKS || (s.id === "play" && g.id === "games") || (s.id === "compete" && g.id === "leaderboards" && shown(g).length <= MAX_LINKS + 1) || (s.id === "you" && g.id === "progress" && shown(g).length <= MAX_LINKS + (site.accounts.enabled ? 0 : 1))))),
+  `G. every section is at most ${MAX_GROUPS} titled groups, each with its line and at most ${MAX_LINKS} links (a row of the menu alone, panelOnly, is no link of a section), Play's Games aside, Compete's Leaderboards at seven (releases 119, 125, 185) and, without accounts, You's Your progress at seven, Missions having come into it (release 407)`, perSection.map(([l, c, g, most]) => `${l} ${c} in ${g}, at most ${most}`).join("; "));
 /* A group's line says what it holds in a few plain words: no count,
    which a line could not keep true, and short enough for two lines on
    a phone. */
@@ -1396,12 +1389,10 @@ const ROWS = [
   ["you", "News", site.accounts.enabled ? ["Inbox", "Messages", "Feedback"] : ["Messages", "Feedback"]],
   /* Missions were Play's from 23 November 2026 (the owner: "Shouldn't
      missions go into play?"); release 407 (the menus' contents, the
-     owner, December 10, 2026) put them in You's Your progress, and
-     release 431 in Gear, beside the town's other places, as Guerilla
-     Central's board (plans/world-town.md, section 8). */
+     owner, December 10, 2026) puts them in You's Your progress, fourth. */
   /* Without accounts, the Pay book and the Service book after Personal
      bests (release 349; the owner, December 8, 2026). */
-  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Ranks"]],
+  ["you", "Your progress", site.accounts.enabled ? ["Stats", "Personal bests", "Achievements", "Missions", "Ranks", "Share my progress"] : ["Stats", "Personal bests", "Pay book", "Service book", "Achievements", "Missions", "Ranks"]],  // Missions since release 407: it left Games for You's Your progress
   /* Highlights and notes, beside the other things you keep (the menu
      review, 22 November 2026). */
   ["you", "Yours", site.accounts.enabled ? ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench"] : ["Pinned", "Your collections", "Highlights and notes", "Your picture", "Workbench", "Settings"]],
@@ -1409,7 +1400,7 @@ const ROWS = [
      group from 23 November 2026, You's Gear group since release 188 (the
      owner, November 28, 2026), and The Cache is Your cache; Your
      quarters beside them (plans/quarters.md, Q1). */
-  ["you", "Gear", site.accounts.enabled ? ["Supply Depot", "Your cache", "Your quarters", "Missions", "Trading Post"] : ["Supply Depot", "Your cache", "Your quarters", "Missions"]],
+  ["you", "Gear", site.accounts.enabled ? ["Supply Depot", "Your cache", "Your quarters", "Trading Post"] : ["Supply Depot", "Your cache", "Your quarters"]],
   ...(site.accounts.enabled ? [["you", "Account", ["Account", "Settings"]]] : []),
 ];
 const wrongRows = ROWS.filter(([sec, grp, want]) => JSON.stringify(rowsOf(sec, grp)) !== JSON.stringify(want)).map(([sec, grp]) => `${sec}/${grp}: ${rowsOf(sec, grp).join(", ")}`);
@@ -1429,7 +1420,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
      and no other item anywhere is. */
   const quiet = panelItems.filter((i) => i.searchOnly).map((i) => i.href);
   chk(JSON.stringify(quiet) === JSON.stringify(site.accounts.enabled ? want.slice(2).map((g) => g.url) : []), "G. the only items kept off a section's page are Compete's games after the first two, which All games holds (release 385)", quiet.join(" "));
-  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.some((h) => h.startsWith("/town/central/")) && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
+  chk(want.every((g) => inPlay.includes(g.url)) && JSON.stringify(gamesRows) === JSON.stringify([...want.map((g) => g.title), "All games"]) && !inPlay.includes("/you/missions/") && inPlay.includes("/games/") && !panelItems.some((i) => i.section === "learn" && (i.href === "/games/" || games.some((g) => g.url === i.href))),
     `G. ${HOLDER === "play" ? "Play's" : "Compete's"} Games holds every game, in games.js's order, and All games, and not Missions, which is You's now (release 407; the owner, December 10, 2026), and Learn holds none (release 125)`, gamesRows.join(", "));
   /* What the header's menu shows of the games (release 407): Compete's Games
      block is Catch the Word, Typing Race and All games, three rows; Play's two
@@ -1774,9 +1765,6 @@ console.log("\n## K. One name, one way back");
     "/challenges/": "All challenges is the row; Challenges is the page",
     "/stats/": "Your stats",
     "/settings/": "the first group of Settings",
-    /* The rows that land in GuerillaTown's places (release 431): each page is titled for its place. */
-    "/town/cache/": "Your cache is the row; The Cache is the place",
-    "/town/central/": "Missions is the row; Guerilla Central, which holds the mission board, is the place",
   };
   const noBack = [], wrongBack = [], wrongTitle = [], missing = [];
   let seen = 0;
@@ -1817,7 +1805,7 @@ console.log("\n## K. One name, one way back");
   chk(noBack.length === 0, "K. each shows a way back above its title", noBack.join(" | "));
   chk(wrongBack.length === 0, "K. the way back goes to the page's own section, and is named for it", wrongBack.join(" | "));
   chk(wrongTitle.length === 0, "K. each page is titled what its link calls it", wrongTitle.join(" | "));
-  chk(Object.keys(OWN_PARENT).length <= 12 && Object.keys(OWN_TITLE).length <= 11 /* nine, and the two rows that land in places, release 431 */, "K. the pages left out stay few, each with its reason", `${Object.keys(OWN_PARENT).length} and ${Object.keys(OWN_TITLE).length}`);
+  chk(Object.keys(OWN_PARENT).length <= 12 && Object.keys(OWN_TITLE).length <= 9, "K. the pages left out stay few, each with its reason", `${Object.keys(OWN_PARENT).length} and ${Object.keys(OWN_TITLE).length}`);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

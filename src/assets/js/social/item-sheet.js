@@ -232,7 +232,7 @@ export function mountItemSheet(o) {
     const s = mySellable(id);
     const links = [];
     if (s.ok) links.push({ label: `Sell back for ${n(s.coins)} GuerillaCoin`, act: "sell" });
-    if (ACCOUNTS && tradable(id)) links.push({ label: "List on the Trading Post", href: `/town/trading-post/#list-${id}` });
+    if (ACCOUNTS && tradable(id)) links.push({ label: "List on the Trading Post", href: `/you/trading-post/#list-${id}` });
     let note = "";
     if (!s.ok) note = s.reason === "earned" ? "Earned gear is never sold back." : s.reason === "cooldown" ? `Just received in a trade. It can be sold back ${longDay(s.ready) === longDay(new Date().toISOString()) ? "later today" : `on ${longDay(s.ready)}`}.` : "";
     core.show(base(it, {
@@ -270,7 +270,7 @@ export function mountItemSheet(o) {
     if (!cur || busy) return;
     const it = itemById(cur.id);
     if (act === "try") { tryIt(cur.id, false, true); return; }
-    if (act === "missions") { location.href = "/town/central/#board"; return; }
+    if (act === "missions") { location.href = "/you/missions/"; return; }
     if (act === "keep") { ownIt(cur.id); return; }
     if (act === "sell") { askSell(); return; }
     if (act === "wear" || act === "off") {

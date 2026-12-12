@@ -160,7 +160,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .signin-lead__list li{display:flex;align-items:flex-start;gap:var(--space-2);color:var(--fg-1)}
 .signin-lead__list svg{flex:none;width:20px;height:20px;margin-top:.1em}
 
-/* Missions (plans/guerrilla-theme.md, item 3; panels/missions.js):
+/* Missions (plans/guerrilla-theme.md, item 3; pages/missions-page.js):
    today's mission large, the campaign's seven marks, then the rest as
    plain rows. */
 .missions-today{margin:0 0 var(--space-6)}
@@ -191,6 +191,12 @@ html[data-age13="no"] .signin-under{display:flex}
 .missions-mark[aria-current] .missions-mark__day{color:var(--fg-0);font-weight:var(--fw-semibold)}
 .missions-campaign__text{margin:0;font-family:var(--font-sans);font-size:var(--fs-300);line-height:1.4;color:var(--fg-1)}
 .missions-rest{display:flex;flex-direction:column;gap:var(--space-5)}
+/* Before the first drawing, when this device keeps none from today
+   (src/you-missions.njk): the three parts hold their place unseen, and
+   the page is a window tall, so nothing below them moves when they
+   arrive (release 391). */
+.missions-page[data-missions-pending]{min-height:100vh}
+.missions-page[data-missions-pending] > :is(.missions-today,.missions-campaign,.missions-rest){visibility:hidden}
 .missions-won[hidden]{display:none}
 /* The week's operation and its dispatch, and the season's badge beside
    its mission (release 270). */
@@ -252,21 +258,81 @@ html[data-age13="no"] .signin-under{display:flex}
 .inbox__report kbd{font-family:var(--font-mono)}
 
 
-/* The Supply Depot's cards and the Cache (plans/guerrilla-theme.md,
-   items 5 and 6): the Depot's stock sheet in the town (panels/depot-
-   stock.js) draws gear on your character in cards, a grade mark and a
-   price on each, and the Trading Post's rows carry the same grade and
-   price. The coin is brass in both themes; everything else is the
-   theme's ink and paper. The Depot's own page, its shelves, its two
-   columns and its sheet of country flags went when /you/depot/ became
-   the hall (plans/world-town.md, section 8). */
-.cache-group .glist__title{margin:0 0 var(--space-2)}
+/* The Supply Depot and the Cache (plans/guerrilla-theme.md, items 5 and
+   6; pages/depot-page.js, pages/cache-page.js): your GuerillaCoin large,
+   then cards of gear drawn on your character, a grade mark and a price
+   on each. The coin is brass in both themes; everything else is the
+   theme's ink and paper. */
+.depot-purse{margin:0 0 var(--space-5)}
+.depot-purse__count{display:flex;align-items:center;gap:var(--space-2);margin:0;font-family:var(--font-sans)}
+.depot-purse__count .coin{flex:none;width:36px;height:36px}
+.depot-purse__num{font-size:var(--fs-800, 2.5rem);font-weight:var(--fw-semibold);line-height:1.1;font-variant-numeric:tabular-nums;color:var(--fg-0)}
+.depot-purse__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
+.depot-catalog{display:flex;flex-direction:column;gap:var(--space-5);margin-top:var(--space-5)}
+.depot-group .glist__title,.cache-group .glist__title{margin:0 0 var(--space-2)}
+.depot-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:var(--space-3)}
+.depot-card{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);padding:var(--space-3);border-radius:var(--radius);background:var(--bg-1);text-align:center;font-family:var(--font-sans);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* The kinds drawn in their own box (release 195; lib/og/item-views.js). */
+.depot-card__art .item-bg{border-radius:var(--radius-sm, 6px)}
 .item-cursor-line{display:inline-flex;align-items:flex-end;font-family:var(--font-mono);font-size:calc(var(--cursor-h, 48px) * .62);line-height:1;color:var(--fg-1);gap:.02em}
+.depot-card__how{font-size:var(--fs-200);color:var(--fg-2)}
+.depot-card__art{display:block;width:112px;height:112px;line-height:0}
+.depot-card__art svg{width:100%;height:100%}
+.depot-card__name{font-weight:var(--fw-medium);color:var(--fg-0);line-height:1.3}
+.depot-card__season{font-size:var(--fs-100);color:var(--fg-1)}
+.depot-card__meta{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--space-1) var(--space-3);font-size:var(--fs-200);color:var(--fg-1)}
 .depot-grade,.depot-price{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .depot-grade svg,.depot-price svg{flex:none}
 .depot-price{color:var(--fg-0);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums}
 /* The Trading Post's tile of coins: the drawing, then the number. */
 .trading-tiles .ap-tile__value .coin{display:inline-block;width:24px;height:24px;margin-right:.25em;vertical-align:-.12em}
+.depot-card__buy{margin-top:auto;min-width:88px;min-height:44px}
+.depot-card__owned{display:inline-flex;align-items:center;gap:4px;margin-top:auto;min-height:44px;color:var(--fg-1);text-decoration:none}
+.depot-card__owned svg{width:16px;height:16px}
+
+/* Country flags' sheet (release flags): a search, then rows by letter. */
+.depot-flags__note,.depot-flags__status{margin:0 0 var(--space-3);color:var(--fg-1)}
+.depot-flags input.depot-flags__search{width:100%;min-height:var(--tap-target);margin:0 0 var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-1);font-size:var(--fs-300)}
+.depot-flags__list{display:flex;flex-direction:column;gap:var(--space-4)}
+.depot-flag{align-items:center;gap:var(--space-3)}
+.depot-flag .glist__label{flex:1 1 auto;min-width:0}
+.depot-flag__img{flex:none;width:32px;height:24px;border-radius:2px;box-shadow:0 0 0 1px var(--rule-soft)}
+.depot-flag__buy{min-width:72px;min-height:44px}
+.depot-flag .depot-card__owned{margin-top:0}
+/* Release 196 (the Depot redesign board, B1 to B16): your character
+   large at the top, the sections as shelves that start closed, cards
+   that try their item on, and the item sheet with its dashed ring. */
+.depot-me{display:flex;flex-direction:column;align-items:center;text-align:center;margin:0 0 var(--space-5);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+.depot-me__pic{width:176px;height:176px;line-height:0}
+.depot-me__pic svg{width:100%;height:100%}
+@media (min-width:768px){.depot-me__pic{width:240px;height:240px}}
+.depot-me .depot-purse__count{justify-content:center;margin-top:var(--space-3)}
+.depot-me__line{margin:var(--space-1) 0 0;color:var(--fg-1);font-family:var(--font-sans)}
+.depot-rows{margin:0 0 var(--space-6)}
+.depot-foot{margin:var(--space-6) 0 0}
+.depot-group{margin:0 0 var(--space-5)}
+.depot-group__title{margin:0 0 var(--space-2);font-family:var(--font-sans);font-size:var(--fs-500);font-weight:var(--fw-semibold)}
+.depot-group__shelves{display:flex;flex-direction:column;gap:var(--space-2)}
+.depot-catalog{gap:var(--space-2);margin-top:0}
+.depot-catalog > *,.depot-sec__body{min-width:0}
+.depot-sec{border-radius:var(--radius);background:var(--bg-1);font-family:var(--font-sans)}
+.depot-sec__sum{display:flex;align-items:center;gap:var(--space-3);min-height:72px;padding:var(--space-2) var(--space-4);cursor:pointer;list-style:none;border-radius:var(--radius)}
+.depot-sec__sum::-webkit-details-marker{display:none}
+.depot-sec__sum:focus-visible{outline:2px solid var(--focus, var(--fg-0));outline-offset:2px}
+.depot-sec__words{display:flex;flex-direction:column;flex:1 1 auto;min-width:0}
+.depot-sec__title{margin:0;font-size:var(--fs-400);font-weight:var(--fw-semibold);line-height:1.25}
+.depot-sec__state{color:var(--fg-1);font-size:var(--fs-200)}
+.depot-sec__chev{flex:none;display:inline-flex;color:var(--fg-1);transition:transform var(--t-fast) var(--ease)}
+.depot-sec__chev svg{width:20px;height:20px}
+.depot-sec[open] > .depot-sec__sum .depot-sec__chev{transform:rotate(180deg)}
+.depot-sec__body{padding:0 var(--space-4) var(--space-4)}
+.depot-sec__tools{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-3);margin:0 0 var(--space-1)}
+.depot-sec__all{border:0;background:none;padding:0 var(--space-2);cursor:pointer}
+/* positioned, so what a card hides for a screen reader is clipped with the row */
+.depot-row{position:relative;grid-auto-columns:9.5rem;gap:var(--space-3)}
+@media (max-width:767.98px){.depot-row{grid-auto-columns:8.5rem;gap:var(--space-3);margin-inline:calc(-1 * var(--space-4));padding-inline:var(--space-4);scroll-padding-inline:var(--space-4)}}
+.depot-sec--all .depot-row{grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));overflow:visible}
+@media (max-width:767.98px){.depot-sec--all .depot-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .depot-item{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-2);--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .depot-item__btn{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;gap:var(--space-1);width:100%;min-height:44px;padding:var(--space-2);border:0;border-radius:var(--radius);background:var(--bg-0);color:var(--fg-0);font:inherit;text-align:center;cursor:pointer}
 .depot-item__btn:hover{background:var(--bg-2)}
@@ -274,9 +340,40 @@ html[data-age13="no"] .signin-under{display:flex}
 .depot-item__art svg{width:100%;height:100%}
 .depot-item__art--scene{aspect-ratio:8/5}
 .depot-item__art .item-bg{border-radius:var(--radius-sm, 6px)}
+.depot-item__art--find{display:flex;align-items:center;justify-content:center;color:var(--fg-1)}
+.depot-item__art--find svg{width:40%;height:40%}
 .depot-item__name{font-weight:var(--fw-medium);line-height:1.3;overflow-wrap:anywhere}
+.depot-item__season,.depot-later__when{font-size:var(--fs-100);color:var(--fg-1)}
 .depot-item__price{margin-top:auto;display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-200);font-weight:var(--fw-semibold);font-variant-numeric:tabular-nums;color:var(--fg-0)}
 .depot-item[data-owned] .depot-item__price{color:var(--fg-1);font-weight:var(--fw-regular, 400)}
+.depot-item__buy{align-self:center;min-width:72px;min-height:44px}
+.depot-later{margin-top:var(--space-4)}
+.depot-later__list{list-style:none;margin:var(--space-2) 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(8.5rem,1fr));gap:var(--space-3)}
+@media (max-width:767.98px){.depot-later__list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.depot-later__item{display:flex;flex-direction:column;align-items:center;gap:var(--space-1);text-align:center;opacity:.6;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
+/* Wider on a computer (release 239; the owner, November 30, 2026: "the
+   supply depot page is really tall on desktops"). From 768 px the page
+   takes the site's whole column (--max-width, less the gutters) and an
+   open shelf is a grid of cards across it, every card of a row as tall
+   as the tallest. From 1024 px, two columns: your picture, coins and
+   rows on the left, held under the header while the shelves scroll on
+   the right; a left column taller than the window scrolls with the page
+   (data-unstuck, pages/depot-page.js). Below 768 px nothing changes. */
+@media (min-width:768px){
+  .you-page.depot-page{--page-col:none;max-width:none}
+  .depot-side{max-width:34rem;margin-inline:auto}
+  .depot-row,.depot-sec--all .depot-row{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:var(--space-3);overflow:visible}
+  .depot-later__list{grid-template-columns:repeat(auto-fill,minmax(8rem,1fr))}
+  /* Every card is already in the grid: See all stays only where it adds
+     what is not on sale today, or opens the flags. */
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools > :not(.info-btn){display:none}
+  .depot-sec:not(:has([data-later])):not([data-slot="flag"]) .depot-sec__tools:not(:has(.info-btn)){display:none}
+}
+@media (min-width:1024px){
+  .depot-layout{display:grid;grid-template-columns:20rem minmax(0,1fr);gap:var(--space-6);align-items:start}
+  .depot-side{max-width:none;margin:0;position:sticky;top:calc(var(--header-h, 64px) + var(--space-4))}
+  .depot-side[data-unstuck]{position:static}
+}
 .item-sheet{--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .item-sheet__body{display:flex;flex-direction:column;align-items:center;text-align:center;font-family:var(--font-sans)}
 .item-sheet__pic{width:200px;height:200px;display:flex;align-items:center;justify-content:center;line-height:0;border-radius:50%}
@@ -335,7 +432,7 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-wear__list{color:var(--fg-1);max-width:36ch}
 .cache-note{text-align:center;color:var(--fg-1)}
 .cache-items{display:flex;flex-direction:column;gap:var(--space-5)}
-.cache-part{margin:0 0 var(--space-4)}
+.cache-part,.depot-part{margin:0 0 var(--space-4)}
 /* A row of Your cache: the thing's picture, its name, and where it is at the right. It opens the one sheet, so it has no chevron. */
 .cache-row{align-items:center;gap:var(--space-3);min-height:64px;text-align:left;--ink-c:var(--fg-0);--paper-c:var(--bg-0);--pic-ink:var(--fg-0);--pic-paper:var(--bg-2)}
 .cache-row__name{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-weight:var(--fw-medium);color:var(--fg-0)}
@@ -345,10 +442,10 @@ html[data-age13="no"] .signin-under{display:flex}
 .cache-foot{margin-top:var(--space-6)}
 [data-cache][data-hold]:not([data-painted]) .cache-foot{visibility:hidden}
 /* The empty Cache is the Apple way's empty state (apple.empty, ap-empty--in). */
-.cache-empty[hidden],.cache-kits[hidden],.cache-note[hidden],.cache-flag[hidden],[data-cache-panel][hidden]{display:none}
+.cache-empty[hidden],.cache-kits[hidden],.cache-note[hidden],.cache-flag[hidden],[data-cache-panel][hidden],.depot-panel[hidden]{display:none}
 .cache-flag{margin:0 0 var(--space-4)}
 .cache-kits{margin-top:var(--space-6)}
-/* The Trading Post (partials/town/panels.njk; panels/trading-post.js):
+/* The Trading Post (src/you-trading-post.njk; pages/trading-post-page.js):
    the shared tiles, quiet rows with the item's drawing at their head,
    the shared sheet for a listing, an offer and a new listing. Ink and
    paper are the theme's; only the grade marks, the coin and the gear's

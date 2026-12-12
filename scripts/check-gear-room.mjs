@@ -75,7 +75,7 @@ console.log("N. The boxes and the room");
   chk(ring.every((x) => Math.abs(x - 18 / 176) < 0.002), "a frame on a small picture takes the ring's room on every side (and two units to spare)", JSON.stringify(ring));
   chk(gearRoom(["neck-tags", "head-cap", "back-radio", "face-grass", "neck-scarf"], true)[2] === gearRoom(["neck-tags"], true)[2] && gearRoom(["head-cap", "back-radio", "face-grass", "head-party", "neck-tags"], true)[2] < tags[2], "only the first four pieces count, as only they are drawn");
   /* Only your own picture wears anything: fillDisc's fifth argument. */
-  const OWN = new Set(["picture-menu-card.js", "social/run-who.js", "pages/you-head.js", "pages/you-picture-row.js", "pages/picture-boot.js", "panels/cache.js"]);
+  const OWN = new Set(["picture-menu-card.js", "social/run-who.js", "pages/you-head.js", "pages/you-picture-row.js", "pages/picture-boot.js", "pages/cache-page.js", "panels/cache.js"]);
   const { readdirSync, statSync } = await import("node:fs");
   const walk = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? (f === "vendor" || f === "og" ? [] : walk(p)) : f.endsWith(".js") ? [p] : []; });
   const JS = join(ROOT, "src/assets/js");
@@ -168,7 +168,7 @@ if (!BASE) {
     return { ctx, p, errors };
   }
 
-  /* In the page: put `worn` on the disc (or draw the try-on in the Depot's item view),
+  /* In the page: put `worn` on the disc (or draw the Depot's try-on),
      wait for the drawing, and return every crossing of a worn item's
      box, or the patch's, with a line of text near the picture. */
   const MEASURE = async ({ sel, worn, who, rank, depot }) => {
@@ -250,8 +250,8 @@ if (!BASE) {
   const SURFACES = [
     { name: "Your picture: the preview and its name", path: "/you/picture/", sel: "[data-picture-preview]", rank: 0 },
     { name: "You's head", path: "/menu/you/", sel: "[data-you-disc]", rank: 3 },
-    { name: "the Cache's preview", path: "/town/cache/#gear", sel: "#item-sheet[open] [data-cache-preview]", rank: 0 },
-    { name: "the Supply Depot's try-on, in the item's own view", path: "/town/depot/#item-frame-rope", sel: "#item-sheet[open] .item-sheet__pic", depot: true },
+    { name: "the Cache's preview", path: "/you/cache/", sel: "[data-cache-preview]", rank: 0 },
+    { name: "the Supply Depot's try-on", path: "/you/depot/", sel: "[data-depot-me]", depot: true },
     ...(ACCOUNTS ? [
       { name: "the picture menu's card", path: "/practice/", sel: "[data-pm-disc]", rank: 3, menu: true },
       { name: "the results card's who typed it", path: "/practice/?mode=words&words=10", sel: ".results__who-pic", rank: 3, run: true },
@@ -259,12 +259,6 @@ if (!BASE) {
   ];
 
   async function ready(s, p) {
-    /* A town place opens the site's one sheet from the address; wait for it and for what the surface needs in it. */
-    if (s.path.startsWith("/town/")) {
-      await p.waitForFunction(() => document.documentElement.dataset.townReady === "1", null, { timeout: 15000 }).catch(() => {});
-      await p.waitForSelector(s.sel, { timeout: 15000 }).catch(() => {});
-      await p.waitForTimeout(400);
-    }
     if (s.menu) {
       await p.waitForFunction(() => typeof window.openPictureMenu === "function", null, { timeout: 10000 }).catch(() => {});
       /* 320 and 390 px at 900 px tall are phones in portrait: the bar's You tab opens the menu there (release 400). */

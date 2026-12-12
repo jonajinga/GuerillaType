@@ -27,6 +27,13 @@ The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. 
 - You's page keeps its grouped list and gains an icon on each row, counts beside Achievements and Ranks, a Settings group with each of its pages, and the find field.
 - The old group addresses (`/menu/library/long/` and the rest) redirect to the group on the page of everything. `nav-current.js` puts `/menu/<section>/all/` in its section.
 - Gates: `check-menu-coverage` J is rewritten for the new pages (links from the data in order, one row to a place, counts, the find field, 44 px targets, no name wrapped at 390 px, nothing cut, three columns at 1440 px, scripts off), and holds that every link a section's menus name is on its page of everything; `check-bottom-bar`, `check-rival`, `check-typing-hour` and `check-group-race` read the new rows; calm measures the five new pages.
+## Release 431: The Supply Depot, Missions, and Your cache are pages again (2026-12-11)
+
+Release one of plans/back-to-2d.md. The owner, December 11, 2026: "I'm afraid I went too far with the 3D work. I want to revert back to a simple 2D quarters, supply depot, cache, trading post, and missions board." The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The merge of release 423 (`cf05cd737`) is reverted: `/you/depot/`, `/you/cache/`, `/you/missions/` and `/you/trading-post/` are pages again with their page scripts, the Depot's own panel (`panels/depot.js`), their information sheets, their calm ceilings at their last values, the guide's sentences and its eight pictures. The menus' rows, Practice's first step, and the links that ask for missions point at the pages. Missions is under Progress in You, where release 407 put it. The four 301s under `/you/` are gone from `src/_redirects`. The two stray `.orig` files are not restored.
+- `src/_redirects`: `/town/depot/`, `/town/central/`, `/town/cache/` and `/town/trading-post/`, each with and without its slash, answer 302 to the page with `?p=1`. A browser that kept release 423's 301 for the page's address does not match the marked address, so it cannot loop; `main.js` takes the marker out of the address. The build without accounts has no Trading Post page, as before release 423, so its `/town/trading-post/` leads to the 404 page there; the live site has accounts.
+- Still as they were: the quarters, the green, and the halls, which are reached only by walking in from the green until release four. The Supply Depot still shows what a person owns; release two ends that.
 
 ## Release 430: A coach that reads your stats (2026-12-11)
 
