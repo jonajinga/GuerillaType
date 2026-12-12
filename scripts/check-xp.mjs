@@ -61,7 +61,7 @@ const { recordSession } = await mod("src/assets/js/engine/session-recorder.js");
 const { buildSummary, currentStreak, MAX_BESTS } = await mod("src/assets/js/engine/public-summary.js");
 const { setReferenceWords } = await mod("src/assets/js/engine/skill-ref.js");
 const K = await mod("src/assets/js/engine/skill.js");
-const { xpResultHtml } = await mod("src/assets/js/stats/xp-view.js");
+const { xpResultHtml, xpEarnedFigure } = await mod("src/assets/js/stats/xp-view.js");
 const S = await mod("scripts/xp-model/sim.mjs");
 
 const words = S.words("en-1k");
@@ -182,6 +182,13 @@ console.log("\n## D. The card's line");
   chk(/^XP and level soon\. Your level on Dvorak shows after a few more runs of 30 seconds or more\.$/.test(text(xpResultHtml({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }))), "a new track says what it needs");
   chk(/data-xp="7377" data-change="-127"/.test(loss) && /data-tip="5,720 for speed, 600 for keys, 657 for words, 400 for consistency\."/.test(loss), "the numbers are on the line for the page, and the parts in its tooltip");
   chk(![gain, loss].join("").match(/[–—]/), "no dashes");
+  /* XP in the Earned section (the owner, December 12, 2026): a short
+     figure on one line, every word of the line above in its tooltip. */
+  const fig = (x) => xpEarnedFigure(x);
+  const fl = fig({ ...base, change: -127, reason: "" });
+  chk(fl.value === "7,377, down 127" && fl.tip === "XP 7,377, down 127. One run moves XP only a little; a few runs in a row show a real change. Level 12 on QWERTY (US): 55 up to 60 wpm. 5,720 for speed, 600 for keys, 657 for words, 400 for consistency.", "Earned's XP row: a loss as a short figure, its words in the tooltip", JSON.stringify(fl));
+  chk(fig({ ...base, skipped: "assisted", change: null }).value === "No change" && /^No change to XP\. Runs with assists count toward your stats but not your level\./.test(fig({ ...base, skipped: "assisted", change: null }).tip), "Earned's XP row: a run that does not count says why, in the tooltip");
+  chk(fig({ track: "dvorak|keyboard", fed: true, provisional: true, level: 0 }).value === "Soon" && fig({ ...base, change: 0 }).value === "7,377, no change" && fig({ skipped: "none" }) === null, "Earned's XP row: a new track, no change, and nothing for a run recorded without its keys");
 }
 
 /* ------------------------------------------------------------------ */

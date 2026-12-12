@@ -47,6 +47,10 @@
      founder's picture with a dot, and its name says so; closed or away,
      the gorilla head;
    - the panel's two tabs, Guide and Founder, on one line at 390 px;
+   - the sheet holds still at 390 by 844 (December 12, 2026): one height
+     for both tabs, a scroll area and a pinned box; the keyboard (a
+     visual viewport 336 px shorter) keeps its top edge and lifts its
+     foot above the keyboard; an answer moves nothing but the scroll area;
    - the Founder tab: the handle with its Founder mark; a conversation
      both ways, with the browser's number as the socket's first message
      and never in its address; the founder leaving reaches the open tab
@@ -590,6 +594,61 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
 }
 
 {
+  /* The sheet holds still (the owner, December 12, 2026: "Too much
+     shifting here when doing different things with the help feature").
+     At 390 by 844: one height for both tabs; the phone's keyboard,
+     stood in for by a visual viewport 336 px shorter, leaves the sheet's
+     top edge where it was and lifts its foot to the keyboard, so the
+     question box is never covered and the browser has nothing to push;
+     an answer grows inside the scroll area and moves nothing else. */
+  const away = liveService();
+  away.on = false;
+  const { ctx, p } = await open("/library/", { width: 390, height: 844, reduced: true, live: away });
+  await p.click("#help-fab-button");
+  await p.waitForSelector("#help-panel[open]");
+  await p.waitForTimeout(300);
+  const at = () => p.evaluate(() => {
+    const d = document.getElementById("help-panel");
+    const pane = d.querySelector(".help-panel__pane:not([hidden])");
+    const f = pane && pane.querySelector(".help-panel__input, .help-chat__away:not([hidden]) button");
+    const vv = window.visualViewport;
+    const r = (el) => { const b = el.getBoundingClientRect(); return { top: Math.round(b.top), bottom: Math.round(b.bottom) }; };
+    const sc = pane && pane.querySelector(".help-panel__scroll");
+    return { sheet: r(d), head: r(d.querySelector(".dialog__head")).top, field: f ? r(f) : null, vvBottom: Math.round(vv.offsetTop + vv.height),
+      scroll: !!sc && getComputedStyle(sc).overflowY === "auto", foot: !!f && !!f.closest(".help-panel__foot") };
+  });
+  const still = (a, b) => Math.abs(a.sheet.top - b.sheet.top) <= 1 && Math.abs(a.sheet.bottom - b.sheet.bottom) <= 1 && Math.abs(a.head - b.head) <= 1;
+  const g0 = await at();
+  chk(g0.scroll && g0.foot && g0.sheet.bottom === 844 && g0.sheet.top > 56, "at 390: the Guide tab is a scroll area with the question box pinned in the foot, the sheet at the window's foot, under the header", JSON.stringify(g0));
+  await p.click("#help-tab-founder");
+  await p.waitForSelector("#help-pane-founder .help-panel__foot", { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(500);
+  const f0 = await at();
+  chk(still(g0, f0) && f0.scroll && f0.foot, "at 390: the Founder tab has the same height and place as the Guide tab, its conversation scrolling, its box or inbox button pinned", JSON.stringify([g0.sheet, f0.sheet, f0.foot]));
+  await p.click("#help-tab-guide");
+  await p.waitForTimeout(200);
+  const g1 = await at();
+  chk(still(f0, g1), "at 390: and back to Guide, nothing moves", JSON.stringify([f0.sheet, g1.sheet]));
+  await p.evaluate(() => { const vv = window.visualViewport; Object.defineProperty(vv, "height", { configurable: true, get: () => window.innerHeight - 336 }); vv.dispatchEvent(new Event("resize")); });
+  await p.waitForTimeout(200);
+  const k = await at();
+  chk(Math.abs(k.sheet.top - g1.sheet.top) <= 1 && Math.abs(k.head - g1.head) <= 1 && k.sheet.bottom <= k.vvBottom + 1 && k.field && k.field.bottom <= k.vvBottom,
+    "at 390: the keyboard opens, the sheet's top stays put, and its foot, with the question box, sits above the keyboard", JSON.stringify(k));
+  await p.fill("#help-panel-q", "How do I turn off the background picture?");
+  await p.keyboard.press("Enter");
+  await p.waitForSelector(".help-panel__sources a", { timeout: 8000 });
+  await p.waitForTimeout(300);
+  const a = await at();
+  const seen = await p.evaluate(() => { const sc = document.querySelector("#help-pane-guide .help-panel__scroll"); const t = sc.querySelector(".help-panel__log > li:last-child"); const s = sc.getBoundingClientRect(), b = t.getBoundingClientRect(); return b.top >= s.top - 1 && b.top < s.bottom; });
+  chk(still(k, a) && a.field.bottom <= a.vvBottom && seen, "at 390: an answer arrives inside the scroll area, in view, and the sheet and the box do not move", JSON.stringify([k.sheet, a.sheet, a.field, seen]));
+  await p.evaluate(() => { const vv = window.visualViewport; delete vv.height; vv.dispatchEvent(new Event("resize")); });
+  await p.waitForTimeout(200);
+  const c = await at();
+  chk(still(g1, c), "at 390: the keyboard closes, and the sheet is as it was", JSON.stringify([g1.sheet, c.sheet]));
+  await ctx.close();
+}
+
+{
   /* Common questions (the owner, December 10, 2026): before the first
      question, links to this site's guide only, each landing on a real
      id; gone once a question is asked. And Read aloud beside an answer,
@@ -615,7 +674,7 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
     "before the first question, the common questions, each a link into the guide", JSON.stringify(rows));
   /* Read the guide (the owner, December 11, 2026): the tab's first row
      opens the guide's front page, and stays once a question is asked. */
-  const read = await p.evaluate(() => { const a = document.querySelector("#help-pane-guide > .help-panel__read"); const r = a && a.getBoundingClientRect(); return a && { first: a === a.parentElement.firstElementChild, href: a.getAttribute("href"), text: a.textContent.trim(), h: Math.round(r.height), lines: Math.round(a.querySelector("span").getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight)) }; });
+  const read = await p.evaluate(() => { const a = document.querySelector("#help-pane-guide > .help-panel__scroll > .help-panel__read"); const r = a && a.getBoundingClientRect(); return a && { first: a === a.parentElement.firstElementChild, href: a.getAttribute("href"), text: a.textContent.trim(), h: Math.round(r.height), lines: Math.round(a.querySelector("span").getBoundingClientRect().height / parseFloat(getComputedStyle(a).lineHeight)) }; });
   chk(read && read.first && read.href === "/guide/" && read.text === "Read the guide" && read.h >= 44 && read.lines === 1, "the Guide tab opens with Read the guide, a link to the guide's front page, 44 px, on one line", JSON.stringify(read));
   await p.fill("#help-panel-q", "How do I turn off the background picture?");
   await p.click(".help-panel__form button[type=submit]");
