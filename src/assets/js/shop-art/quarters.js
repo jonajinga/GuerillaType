@@ -18,6 +18,7 @@ function bodyOf(s) {
   const by = {};
   for (const m of s.matchAll(/<(?:path|use|rect|circle)\b[^>]*>/g)) { const c = (/ fill="(#[0-9A-Fa-f]{6})"/.exec(m[0]) || [])[1]; if (c && !/opacity/.test(m[0])) by[c.toUpperCase()] = (by[c.toUpperCase()] || 0) + ((/ d="([^"]*)"/.exec(m[0]) || [0, ""])[1].length || 12); }
   delete by[EDGE];
+  if (Object.keys(by).length > 1) delete by["#FFFFFF"];
   return Object.entries(by).sort((a, b) => b[1] - a[1]).map(([c]) => c)[0] || "#8A6A4A";
 }
 function reinked(key, draw) {
