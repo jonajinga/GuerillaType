@@ -21,14 +21,21 @@
     In the phone menu (`inMenu`, release 125: You's links moved there)
     Your picture is a plain row: the menu has no script to draw the
     picture, and the page's id stays the page's. -#}
-{%- macro row(i, sectionId, inMenu) -%}
-        <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}>
-          <a class="glist__row" href="{{ i.href }}"{% if i.note == "assembly" %} data-tip="{{ site.assemblyShort }}"{% endif %}{% if i.href == "/you/picture/" and not inMenu %} id="you-picture-row"{% endif %}{% if inMenu and page.url == i.href %} aria-current="page"{% endif %}>
+{#- `ev` (release 436, You's page as its page of everything,
+    src/_data/everything.js): the row also holds its Lucide icon before
+    its name, its count where the data has one, its detail as a tooltip,
+    and on its item the words the find field matches. -#}
+{%- macro row(i, sectionId, inMenu, ev) -%}
+        <li{% if i.only == "group" %} data-group-only{% endif %}{% if i.signedIn %} data-signed-in-only{% endif %}{% if ev %} data-find="{{ (i.label + " " + i.tip + " " + i.keywords) | lower }}"{% endif %}>
+          <a class="glist__row" href="{{ i.href }}"{% if i.note == "assembly" %} data-tip="{{ site.assemblyShort }}"{% elif ev and i.tip %} data-tip="{{ i.tip }}"{% endif %}{% if i.href == "/you/picture/" and not inMenu %} id="you-picture-row"{% endif %}{% if inMenu and page.url == i.href %} aria-current="page"{% endif %}>
             {%- if i.href == "/you/picture/" and not inMenu %}
             <span class="disc you-picture__disc" data-you-picture aria-hidden="true"></span>
             {%- endif %}
+            {%- if ev and i.icon and i.href != "/you/picture/" %}{% inlineSvg i.icon %}{% endif %}
             <span class="glist__label">{{ i.label }}</span>
-            {%- if i.note == "you" %}
+            {%- if ev and i.count %}
+            <span class="glist__value">{{ i.count }}</span>
+            {%- elif i.note == "you" %}
             <span class="glist__value" data-you-summary hidden></span>
             {%- elif i.note == "inbox" %}
             <span class="glist__value" data-notice-count hidden></span>
