@@ -43,6 +43,18 @@
    recorded duel, which is the same duel: /practice/?open=<code> for its
    maker and /d/<code> for anyone else. A person is never stuck.
 
+   A group race (release 505, L4) is the same page with two to eight seats.
+   Its lobby lists every seat, one row each; the maker presses Start once
+   at least two seats are ready (live/messages.js, "start"), and a seat not
+   ready when the countdown ends sits that round out: the page says "The
+   race has started. You can join the next one." and shows the results when
+   they come. In the race every other racer's cursor is drawn on a
+   computer; on a phone only the one just ahead of the person and the one
+   just behind. The place list holds everyone, one row each, and the finish
+   lists everyone who raced, with the trophy on the winner. After a race
+   Race again is a seat's Ready for the next round, and the maker's Start
+   begins it. A group race adds nothing to a duel record.
+
    A signed-out visitor (release 504, L3) joins from the link as a guest:
    the account service makes a codename for the visit and signs a token
    (POST /live/guest), kept in this tab's session storage for its two
@@ -65,6 +77,7 @@ import { speedText, speedUnit } from "../util/speed-unit.js";
 import { icon } from "../util/icons.js";
 import { PHRASES } from "../social/phrases.js";
 import { sayButton, SAID_MS } from "../live/say.js";
+import { PaceCaret } from "../engine/pace-caret.js";
 
 const apiTagged = () => !!document.querySelector('meta[name="gt-api"]');
 /* What keeps a run from counting (workers/api/src/social/replay.ts). */
@@ -116,7 +129,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     code, client: null, text: "", board: "", words: 25, mine: false, mineKnown: false,
     seats: new Map(), me: -1, roomState: "connecting", startSeq: 0, consumed: 0, start: null, waiters: [],
     view: "connecting", closedWhy: "", asked: false, note: sessionGet(NOTE_KEY) || "",
-    samples: [], theirFin: null, result: null, own: null, doneSent: false, againFrom: -1,
+    tracks: new Map(), makerN: -1, kind: "duel", cap: 0, sat: false, racers: null, result: null, own: null, doneSent: false, againFrom: -1,
     engine: null, phase: "idle", lastSend: 0, lastI: -1, lastE: -1, frame: 0, ticker: 0,
     lastPlace: 0, lastPlaceAt: 0, lastRender: 0, lastSig: "", readyFocus: false, everOpen: false, lastThem: "", api: null,
     guest: null, said: new Map(), saidTimer: 0, muted: storedMutes(code),
@@ -125,6 +138,20 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   let account = null;
   let inboxApi = null;
   const themN = () => { for (const n of S.seats.keys()) if (n !== S.me) return n; return -1; };
+  const group = () => S.kind === "group";
+  /* A group's Start belongs to its maker, and makership passes on when the
+     maker goes (the room says who, by seat number). */
+  const isMaker = () => S.me >= 0 && S.makerN === S.me;
+  /* Each racer's positions, as the room passed them on. */
+  const track = (n) => { let t = S.tracks.get(n); if (!t) { t = { samples: [], fin: null }; S.tracks.set(n, t); } return t; };
+  /* The other seats racing this round, by seat number. A duel's one other
+     seat always races; a group's are the ones that were ready at the start. */
+  const others = () => [...S.seats.values()].filter((x) => x.n !== S.me && (!S.racers || S.racers.has(x.n))).sort((a, b) => a.n - b.n);
+  const caretOf = new Map();
+  function dropCarets() {
+    for (const c of caretOf.values()) { if (c.pc) c.pc.destroy(); else if (c.el && c.el.parentNode) c.el.remove(); }
+    caretOf.clear();
+  }
   const seatOf = (n) => S.seats.get(n) || null;
   const them = () => seatOf(themN());
   const meSeat = () => seatOf(S.me);
@@ -302,14 +329,28 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     return li;
   };
 
-  function seatList(cap = 2) {
+  /* A duel shows its two seats. A group shows each seat taken and one
+     more that reads Waiting while there is room (up to eight). */
+  const seatCap = () => (group() ? S.cap || 8 : 2);
+  function seatList() {
     const ul = el("ul", "live-seats");
     ul.id = `${P}-seats`;
     ul.setAttribute("aria-label", "Seats");
     const ns = [...S.seats.keys()].sort((a, b) => a - b);
     for (const n of ns) ul.append(seatRow(n, S.seats.get(n)));
-    for (let i = ns.length; i < cap; i++) ul.append(seatRow(-1 - i, null));
+    const rows = group() ? Math.min(seatCap(), ns.length + 1) : 2;
+    for (let i = ns.length; i < rows; i++) ul.append(seatRow(-1 - i, null));
     return ul;
+  }
+  /* Start (a group's maker): at least two seats are ready, this one among
+     them. Race again is a seat's Ready after a race, so the same count. */
+  const readyCount = () => [...S.seats.values()].filter((x) => x.ready && x.here !== false).length;
+  const canStart = () => { const m = meSeat(); return !!m && m.ready && readyCount() >= 2; };
+  function pressStart() {
+    const m = meSeat();
+    if (!m || !S.client || !canStart()) return;
+    S.client.start();
+    S.readyFocus = true;
   }
 
   /* The lobby, and the same view while waiting to race again. */
@@ -321,8 +362,16 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     mark.innerHTML = `${icon("radio")}<span>Live</span>`;
     const h = el("h2", "ranked-panel__title", again ? "Race again" : `${S.words} words`);
     h.id = `${P}-title`;
-    panel.append(mark, h, seatList());
-    const full = S.seats.size >= 2;
+    panel.append(mark, h);
+    /* A seat that sat the round out sees how it went. */
+    if (again && group() && S.sat && S.result) {
+      const holder = el("div", "live-list");
+      holder.id = `${P}-sat-list`;
+      holder.append(finishList(rowsFromResult()));
+      panel.append(holder);
+    }
+    panel.append(seatList());
+    const full = S.seats.size >= seatCap();
     if (!full && !again) {
       const url = duelUrl(S.code, location.origin);
       const box = el("div", "duel-share live-link");
@@ -348,7 +397,26 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       panel.append(box);
     }
     const main = el("p", "ranked-panel__actions");
-    if (again) {
+    const startLine = (text) => { const line = el("p", "ranked-panel__status", text); line.id = `${P}-start-line`; line.setAttribute("role", "status"); return line; };
+    if (again && group()) {
+      const b = btn(`${P}-again`, "Race again", "btn btn--primary");
+      b.disabled = S.asked || S.me < 0;
+      b.addEventListener("click", () => raceAgain());
+      main.append(b);
+      panel.append(main);
+      if (isMaker()) {
+        const st = btn(`${P}-start`, "Start");
+        st.disabled = !canStart();
+        st.addEventListener("click", () => pressStart());
+        main.append(st);
+        if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
+      } else if (S.makerN >= 0) {
+        const line = el("p", "ranked-panel__status", S.asked ? "Waiting for the maker to start." : "Press Race again to join the next round.");
+        line.id = `${P}-again-line`;
+        line.setAttribute("role", "status");
+        panel.append(line);
+      }
+    } else if (again) {
       const t = them();
       const b = btn(`${P}-again`, "Race again", "btn btn--primary");
       b.disabled = S.asked || !t;
@@ -366,6 +434,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       ready.addEventListener("click", () => { const mm = meSeat(); if (mm && S.client) { S.client.ready(!mm.ready); /* the room does not echo it back to the sender */ S.seats.set(S.me, { ...mm, ready: !mm.ready }); lobby(); } });
       main.append(ready);
       panel.append(main);
+      if (group() && isMaker()) {
+        const st = btn(`${P}-start`, "Start");
+        st.disabled = !canStart();
+        st.addEventListener("click", () => pressStart());
+        main.append(st);
+        if (st.disabled) { st.setAttribute("aria-describedby", `${P}-start-line`); panel.append(startLine("Start needs at least two ready seats.")); }
+      } else if (group() && S.makerN >= 0) {
+        const line = el("p", "ranked-panel__status", m && m.ready ? "You are ready. The maker starts the race." : "Press Ready. The maker starts the race.");
+        line.id = `${P}-wait-line`;
+        line.setAttribute("role", "status");
+        panel.append(line);
+      }
     }
     const more = el("div", "ranked-panel__actions live-panel__more");
     const leave = btn(`${P}-leave`, "Leave");
@@ -403,7 +483,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       fallback: ["The live race could not open", "Nothing has gone wrong. This duel is recorded: type it, and whoever you sent it to can type it when they like."],
       lobby: ["This race closed", "Nobody joined in 15 minutes, so the race closed. The duel is still there, recorded."],
       over: ["This race is over", "It has ended. The duel is still there, recorded."],
-      full: ["This race is full", "Two people are racing. You can still take the duel as a recording."],
+      full: ["This race is full", group() ? "Every seat is taken. You can still take the duel as a recording." : "Two people are racing. You can still take the duel as a recording."],
       started: ["This race has started", "It is under way without you. You can still take the duel as a recording."],
       taken: ["You joined this race from another tab", "That tab has the seat. You can take the duel as a recording here."],
       left: ["You left the race", "The duel is still there, recorded."],
@@ -435,8 +515,10 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.asked = true;
     S.readyFocus = true;
     if (S.client) S.client.again();
+    /* In a group, Race again is this seat's Ready for the next round. */
+    if (group() && meSeat()) S.seats.set(S.me, { ...meSeat(), ready: true });
     /* The page's own restart asks for the next text, which waits here. */
-    if (typeof window.ttRestart === "function") window.ttRestart(); else paintLobby();
+    if (typeof window.ttRestart === "function" && !S.sat) window.ttRestart(); else paintLobby();
   }
   function askLeave() {
     confirmBox.hidden = false;
@@ -502,8 +584,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   }
 
   /* ---- the other cursor, on this run's own clock (B5) ---- */
-  function theirChars(t) {
-    const a = S.samples;
+  function theirChars(t, tr = track(themN())) {
+    const a = tr.samples;
     const total = S.text.length;
     if (!a.length) return 0;
     let k = a.length - 1;
@@ -511,13 +593,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (k < 0) return a[0].ms > 0 ? a[0].i * Math.max(0, t) / a[0].ms : 0;
     const lo = a[k], hi = a[k + 1];
     if (hi) return lo.i + (hi.i - lo.i) * ((t - lo.ms) / Math.max(1, hi.ms - lo.ms));
-    if (S.theirFin !== null) return total;
+    if (tr.fin !== null) return total;
     const prev = k > 0 ? a[k - 1] : null;
     const rate = prev && lo.ms > prev.ms ? (lo.i - prev.i) / (lo.ms - prev.ms) : lo.ms > 0 ? lo.i / lo.ms : 0;
     return Math.min(total, lo.i + Math.max(0, rate) * Math.min(Math.max(0, t - lo.ms), COAST_MS));
   }
-  const theirWpm = () => {
-    const a = S.samples;
+  const theirWpm = (tr = track(themN())) => {
+    const a = tr.samples;
     if (!a.length) return 0;
     const l = a[a.length - 1];
     return l.ms > 0 ? (l.i / 5) / (l.ms / 60000) : 0;
@@ -529,16 +611,40 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     return ms > 0 ? (e.cursor / 5) / (ms / 60000) : 0;
   };
 
+  /* A group race draws every other cursor on a computer; on a phone only the
+     one just ahead of this person and the one just behind (B4). */
+  function showNearest() {
+    const e = S.engine;
+    if (!e || !e.startTs || !caretOf.size) return;
+    const all = wide.matches;
+    const ms = e.now() - e.startTs;
+    const mine = e.cursor;
+    let ahead = null, behind = null;
+    if (!all) {
+      for (const n of caretOf.keys()) {
+        const c = theirChars(ms, track(n));
+        if (c >= mine) { if (!ahead || c < ahead[1]) ahead = [n, c]; }
+        else if (!behind || c > behind[1]) behind = [n, c];
+      }
+    }
+    for (const [n, car] of caretOf) {
+      const d = all || (ahead && ahead[0] === n) || (behind && behind[0] === n) ? "" : "none";
+      if (car.el.style.display !== d) car.el.style.display = d;
+    }
+  }
+
   /* ---- the place list in the race ---- */
   function racingRows() {
-    const m = meSeat(), t = them();
+    const m = meSeat();
     const mine = S.engine ? S.engine.cursor : 0;
-    const theirs = S.samples.length ? S.samples[S.samples.length - 1].i : 0;
     const rows = [
-      { handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: myWpm(), i: mine },
+      { n: S.me, handle: m ? m.handle : "You", pic: m ? m.pic : null, rankNo: m && m.rank ? m.rank : undefined, you: true, wpm: myWpm(), i: mine },
     ];
-    if (t) rows.push({ handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(), i: theirs, gone: !t.here });
-    rows.sort((a, b) => b.i - a.i);
+    for (const t of others()) {
+      const tr = track(t.n);
+      rows.push({ n: t.n, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), i: tr.samples.length ? tr.samples[tr.samples.length - 1].i : 0, gone: !t.here });
+    }
+    rows.sort((a, b) => b.i - a.i || (a.you ? -1 : b.you ? 1 : a.n - b.n));
     let place = 0, prev = null;
     rows.forEach((r, k) => { if (prev === null || r.i !== prev) place = k + 1; prev = r.i; r.place = place; });
     return rows;
@@ -548,6 +654,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (!force && now - S.lastRender < SEND_GAP_MS) return;
     const rows = racingRows();
     const sig = rows.map((r) => `${r.handle}:${r.place}:${Math.round(r.wpm)}:${r.gone ? 1 : 0}`).join("|");
+    if (group()) showNearest();
     S.lastRender = now;
     if (sig === S.lastSig) return;
     S.lastSig = sig;
@@ -592,13 +699,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       }
     }
     if (S.phase === "racing" || S.phase === "countdown") drawRaceList(false);
+    if (group() && S.phase === "racing") showNearest();
     S.frame = requestAnimationFrame(frame);
   }
 
   /* ---- what the room says ---- */
   function newRound() {
-    S.samples = [];
-    S.theirFin = null;
+    S.tracks = new Map();
     S.result = null;
     S.own = null;
     S.doneSent = false;
@@ -617,6 +724,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
 
   function onRoom(m) {
     S.board = m.board;
+    S.kind = m.kind;
+    S.makerN = Number.isInteger(m.maker) ? m.maker : -1;
     S.words = wordsOfBoard(m.board);
     if (stateRef) stateRef.words = S.words;
     S.me = m.you ? m.you.n : -1;
@@ -644,11 +753,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function paintLobby() {
     if (S.phase === "countdown" || S.phase === "racing" || S.view === "closed") return;
     if (panel.hidden && S.phase !== "idle") return;
+    /* A seat sitting a round out keeps its one line until the results. */
+    if (S.sat && S.roomState !== "finished" && S.roomState !== "lobby") return;
     lobby();
   }
 
   function onSeat(m) {
     const was = S.seats.get(m.n);
+    if (m.maker) {
+      S.makerN = m.n;
+      const who = seatOf(m.n);
+      say(m.n === S.me ? "You can start the next race." : `${who ? who.handle : "Someone"} can start the next race.`);
+    }
     if (m.left) { if (was && m.n !== S.me) S.lastThem = was.handle; S.seats.delete(m.n); }
     else if (m.join) {
       S.seats.set(m.n, m.join);
@@ -667,6 +783,9 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function onStart(m) {
     newRound();
     S.roomState = "countdown";
+    /* Who races this round: a duel's two, or the group's ready seats that
+       are here; the room made the same list. */
+    S.racers = new Set([...S.seats.values()].filter((x) => !group() || (x.ready && x.here !== false)).map((x) => x.n));
     S.start = { board: m.board, seed: m.seed, at: m.at };
     S.startSeq += 1;
     S.start.n = S.startSeq;
@@ -679,26 +798,31 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
 
   function onPos(m) {
     if (m.n === S.me) return;
-    S.samples.push({ i: m.i, ms: m.ms });
+    track(m.n).samples.push({ i: m.i, ms: m.ms });
   }
   function onFin(m) {
     if (m.n === S.me) return;
-    S.theirFin = m.ms;
-    S.samples.push({ i: S.text.length, ms: m.ms });
+    const tr = track(m.n);
+    tr.fin = m.ms;
+    tr.samples.push({ i: S.text.length, ms: m.ms });
     if (S.phase === "finished") renderFinish();
   }
   function onResult(m) {
     S.roomState = "finished";
     S.result = m.list;
+    /* A new round starts from nobody ready: the room cleared the flags. */
+    S.seats = new Map([...S.seats].map(([n, x]) => [n, { ...x, ready: false }]));
     if (S.phase === "countdown" || S.phase === "racing") {
       /* The room's clock ran out under this person. */
       S.phase = "finished";
     }
+    if (S.sat) { paintLobby(); return; }
     renderFinish();
   }
   function onAgain(m) {
     if (m.n === S.me) return;
     S.againFrom = m.n;
+    if (group()) return;
     const t = seatOf(m.n);
     const line = document.getElementById(`${P}-again-line`) || document.getElementById(`${P}-again-note`);
     if (t) {
@@ -753,6 +877,7 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     cancelAnimationFrame(S.frame);
     clearTimeout(S.ticker);
     keys(false);
+    dropCarets();
     stage.classList.remove("is-live-hold");
     overlay.remove();
     show("", "Starting…");
@@ -769,6 +894,8 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       /* A 404 means no such room or live races off: the recorded duel, with no socket tried. */
       let gone = false, facts = null;
       try { facts = await S.api.getLiveFacts(S.code); } catch (e) { gone = !!(e && e.status === 404); }
+      if (facts && Number.isInteger(facts.cap) && facts.cap > 0) S.cap = facts.cap;
+      if (facts && facts.kind === "group") S.kind = "group";
       if (gone) { closedView("fallback"); return null; }
       if (!who) {
         /* Signed out (L3): a guest may join only a lobby that is open, and
@@ -789,8 +916,17 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     }
     if (S.roomState === "finished" || S.consumed > 0) { S.view = "lobby"; paintLobby(); }
     else if (S.view === "lobby") paintLobby();
-    const start = await waitForStart();
+    let start = await waitForStart();
+    /* A group race: a seat that was not ready when the countdown began sits
+       this round out, and takes the next start it is ready for. */
+    while (start && group() && !(S.racers && S.racers.has(S.me))) {
+      S.consumed = start.n;
+      S.sat = true;
+      sitView();
+      start = await waitForStart();
+    }
     if (!start) return null;
+    S.sat = false;
     S.consumed = start.n;
     S.phase = "countdown";
     S.view = "race";
@@ -804,6 +940,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     panel.replaceChildren();
     stage.hidden = false;
     return S.text;
+  }
+  /* A seat that is not racing this round (L4): one line, and Leave. */
+  function sitView() {
+    S.view = "lobby";
+    const lv = btn(`${P}-leave`, "Leave");
+    lv.addEventListener("click", () => leaveNow());
+    show(`${S.words} words`, "The race has started. You can join the next one.", [lv]);
   }
   /* A codename for this visit, kept in the tab for the token's two hours. */
   async function joinGuest() {
@@ -838,7 +981,18 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     delete stage.dataset.liveGo;
     keys(true);
     S.phase = "countdown";
-    say(`Both ready. The race starts in ${Math.max(1, Math.round((goAt() - Date.now()) / 1000))} seconds.`);
+    const secs = Math.max(1, Math.round((goAt() - Date.now()) / 1000));
+    say(group() ? `The race starts in ${secs} seconds.` : `Both ready. The race starts in ${secs} seconds.`);
+    if (group() && engine.renderer) {
+      /* The first other cursor is the page's pace cursor (ghost); the rest
+         are made here, each on its own racer's positions. */
+      for (const t of others()) {
+        if (caretOf.has(t.n)) continue;
+        const pc = new PaceCaret(engine, 40, "line", (ms) => theirChars(ms, track(t.n)));
+        pc.el.append(discNode(t.handle, "tt-pace-caret__who", t.pic, t.rank || undefined, { patch: false }));
+        caretOf.set(t.n, { el: pc.el, pc });
+      }
+    }
     drawRaceList(true);
     tickCountdown();
     cancelAnimationFrame(S.frame);
@@ -865,15 +1019,16 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
      the pace cursor), with their picture riding on it. */
   function ghost() {
     if (S.phase !== "countdown" && S.phase !== "racing") return null;
-    const t = them();
+    const t = group() ? others()[0] || null : them();
     return {
       wpm: 40,
       from: t ? t.handle : "",
-      charsAt: (ms) => theirChars(ms),
+      charsAt: (ms) => theirChars(ms, track(t ? t.n : themN())),
       decorate: (node) => {
         if (!t || !node) return;
         const d = discNode(t.handle, "tt-pace-caret__who", t.pic, t.rank || undefined, { patch: false });
         node.append(d);
+        if (group()) caretOf.set(t.n, { el: node, pc: null });
       },
     };
   }
@@ -885,18 +1040,34 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   function rowsFromResult() {
     const list = S.result || [];
     const counted = list.filter((r) => r.state === "counted");
-    const tie = counted.length === 2 && Math.abs(counted[0].wpm - counted[1].wpm) < 0.5;
+    /* Within half a wpm of the leader is a tie: those rows are all first and
+       nobody takes the trophy. */
+    const tie = counted.length >= 2 && Math.abs(counted[0].wpm - counted[1].wpm) < 0.5;
     return list.map((r) => {
       const s = seatOf(r.n);
+      const level = r.state === "counted" && tie && Math.abs(counted[0].wpm - r.wpm) < 0.5;
       const row = {
-        n: r.n, place: r.state === "counted" ? (tie ? 1 : r.place) : list.length, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
+        n: r.n, place: level ? 1 : r.place, handle: s ? s.handle : "A racer", pic: s ? s.pic : null,
         rankNo: s && s.rank ? s.rank : undefined, you: r.n === S.me, wpm: r.wpm, acc: r.acc,
-        won: r.state === "counted" && counted.length === 2 && !tie && r.place === 1,
+        won: r.state === "counted" && counted.length >= 2 && !tie && r.place === 1,
       };
       if (r.state === "not counted") { row.note = "Not counted"; row.figures = false; }
       else if (r.state === "did not finish") { row.note = "Did not finish"; row.figures = false; }
       return row;
     });
+  }
+  /* The list of a finished race, a row for each racer; a row with no result
+     has its note in place of figures. */
+  function finishList(rows) {
+    const ol = placeList(rows);
+    ol.querySelectorAll(".place-list__row").forEach((li, k) => {
+      if (rows[k].figures === false) {
+        const f = li.querySelector(".place-list__figures");
+        if (f) f.remove();
+        li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}, ${rows[k].note}`);
+      }
+    });
+    return ol;
   }
 
   function ownRow(note) {
@@ -909,19 +1080,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     if (!box) return;
     const holder = box.querySelector(`#${P}-list`) || (() => { const d = el("div", "live-list"); d.id = `${P}-list`; verdict.after(d); return d; })();
     let ol, rowsNow;
-    const t = them();
     const keep = document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
     if (S.result) {
       const rows = rowsFromResult();
       rowsNow = rows;
-      ol = placeList(rows);
-      ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-        if (rows[k].figures === false) {
-          const f = li.querySelector(".place-list__figures");
-          if (f) f.remove();
-          li.setAttribute("aria-label", `${ordinal(rows[k].place)}, ${rows[k].handle}, ${rows[k].note}`);
-        }
-      });
+      ol = finishList(rows);
       const mine = (S.result || []).find((r) => r.n === S.me);
       if (mine) {
         verdict.textContent = mine.state === "counted"
@@ -933,13 +1096,13 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
       /* A moment of the browser's own figure, then the replay's. */
       const rows = [ownRow(S.own && S.own.refused ? "Not counted" : "")];
       rowsNow = rows;
-      if (t) {
-        const tw = theirWpm();
-        rows.push({ n: themN(), place: 2, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: tw, acc: 0, note: S.theirFin !== null ? "Finished" : "Still typing" });
+      for (const t of others()) {
+        const tr = track(t.n);
+        rows.push({ n: t.n, place: rows.length + 1, handle: t.handle, pic: t.pic, rankNo: t.rank || undefined, wpm: theirWpm(tr), acc: 0, note: tr.fin !== null ? "Finished" : "Still typing" });
       }
       ol = placeList(rows);
       ol.querySelectorAll(".place-list__row").forEach((li, k) => {
-        if (k === 1) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm()) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
+        if (k >= 1) { const a = li.querySelector(".place-list__acc"); if (a) a.remove(); if (!theirWpm(track(rows[k].n))) { const f = li.querySelector(".place-list__figures"); if (f) f.remove(); } }
       });
     }
     ol.classList.add("place-list--finish");
@@ -976,11 +1139,11 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     const note = el("p", "ranked-result__friend-note");
     note.id = `${P}-again-note`;
     note.setAttribute("role", "status");
-    if (S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
+    if (!group() && S.againFrom >= 0 && t) note.textContent = `${t.handle} wants to race again.`;
     box.append(note);
     again.focus({ preventScroll: false });
     /* Add friend, when the two are not friends (the site's own button). */
-    if (t && !S.guest && /^[A-Za-z0-9-]{3,64}$/.test(t.handle) && !t.guest) {
+    if (!group() && t && !S.guest && /^[A-Za-z0-9-]{3,64}$/.test(t.handle) && !t.guest) {
       import("../social/add-friend.js").then(async (m) => {
         const states = await m.friendStates([t.handle]);
         const b = m.friendButton(t.handle, states || new Map([[t.handle, "none"]]), (msg) => { note.textContent = msg; });
@@ -994,16 +1157,17 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
     S.phase = "finished";
     keys(false);
     cancelAnimationFrame(S.frame);
+    dropCarets();
     document.body.classList.remove("is-live");
     bar.hidden = true;
     places.hidden = true;
     const head = resultsEl.querySelector(".results__head");
     box = el("section", "ranked-result live-result");
     box.id = `${P}-result`;
-    box.setAttribute("aria-label", "Live duel");
+    box.setAttribute("aria-label", group() ? "Live race" : "Live duel");
     const eyebrow = el("p", "ranked-result__eyebrow");
-    eyebrow.innerHTML = `${icon("radio")}<span>Live duel${them() ? " with " : ""}</span>`;
-    if (them()) { const n = el("span", "live-result__name"); setCodename(n, them().handle, them().rank || undefined); eyebrow.append(n); }
+    eyebrow.innerHTML = `${icon("radio")}<span>${group() ? "Live race" : `Live duel${them() ? " with " : ""}`}</span>`;
+    if (!group() && them()) { const n = el("span", "live-result__name"); setCodename(n, them().handle, them().rank || undefined); eyebrow.append(n); }
     verdict = el("p", "ranked-result__verdict");
     verdict.id = `${P}-verdict`;
     verdict.setAttribute("role", "status");
@@ -1040,8 +1204,12 @@ export function createLiveRun({ id, stage, hintEl } = {}) {
   }
 
   return {
-    board: null, label: "Live duel",
-    get caption() { return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`; },
+    board: null,
+    get label() { return group() ? "Live race" : "Live duel"; },
+    get caption() {
+      if (group()) return `Live race: ${S.words} words, with ${Math.max(0, others().length)} others.`;
+      return them() ? `Live duel: ${S.words} words, with ${them().handle}.` : `Live duel: ${S.words} words.`;
+    },
     ghost, applyState, engineConfig: () => RANKED_ENGINE, nextText, started, decorateResults,
   };
 }

@@ -52,6 +52,12 @@
      a friend               the same, then POST /live/race/<code>/ask { to }
                             (one inbox notice: "<codename> asks you to race now")
 
+   With Live on and more than one friend wanted (release 505, L4), a row
+   under the friends, Race several friends, turns the friends into a
+   choice of two to seven and Make the race makes a group room of up to
+   eight seats (POST /live/race { code, kind: "group", seats: 8 }) and
+   asks each one chosen (the same notice). The lobby is the same page.
+
    A run just typed is not the duel then: a live duel is typed together on
    a fresh text. Off, or when the service answers 404, everything is as
    before. The choice is kept on this device. Built in script, with the site's dialog and
@@ -70,6 +76,9 @@ import { rankedText } from "../engine/ranked.js";
 
 export const DUEL_LENGTHS = [10, 25, 50, 100];
 const MAX_FRIENDS = 5;
+/* A group race: two to seven friends besides the person who makes it. */
+const MIN_GROUP = 2;
+const MAX_GROUP = 7;
 const api = () => import("../net/inbox-api.js");
 const liveApi = () => import("../net/live-api.js");
 const LIVE_STATUS_KEY = "gt-live-on";
@@ -195,7 +204,7 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
     return ul;
   };
   const li = (child) => { const x = document.createElement("li"); x.append(child); return x; };
-  const busy = (on) => { for (const b of d.querySelectorAll("button.glist__row")) b.disabled = on; };
+  const busy = (on) => { for (const b of d.querySelectorAll("button.glist__row, #duel-group-go")) b.disabled = on; };
 
   /* Make the duel, then go to its text; or, for the run just typed, show
      what was made on the card and close, going nowhere. */
@@ -241,6 +250,7 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
   /* Live: the switch is made, on top, only once the service has said it is
      on, so a sheet without live races has no trace of it. */
   let liveBox = null;
+  let liveSync = () => {};
   const liveOn = () => !!liveBox && liveBox.checked;
   function addLiveSwitch() {
     const ul = group("");
@@ -260,10 +270,11 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
         ? (sent ? "You race at the same time, on a fresh text. The run you just typed is not used." : "You race at the same time, on a fresh text.")
         : "A recorded duel: you type it, and they type it when they like.";
     };
-    liveBox.addEventListener("change", () => { saveLiveChoice(liveBox.checked); paint(); });
+    liveBox.addEventListener("change", () => { saveLiveChoice(liveBox.checked); paint(); liveSync(); });
     paint();
     ul.append(li(row));
     section.append(note);
+    liveSync();
   }
   liveIsOn().then((on) => { if (on && d.isConnected) addLiveSwitch(); });
 
@@ -301,6 +312,41 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
     }
   }
 
+  /* A group race: an open duel with no run, a group room, an ask for each
+     friend chosen, and the lobby. A friend who could not be asked is named
+     in a line on the lobby; the link is there to share. */
+  async function chooseLiveGroup(handles) {
+    busy(true);
+    say("Making your live race…");
+    try {
+      const m = await api();
+      const lv = await liveApi();
+      const made = await m.makeOpenDuel(board);
+      try { await lv.makeLiveGroup(made.code); }
+      catch (e) {
+        if (e && m.notReady(e)) {
+          tabPut(LIVE_STATUS_KEY, "0");
+          busy(false);
+          say("Live races are not open right now. Choose one friend, and the duel is recorded.");
+          return;
+        }
+        throw e;
+      }
+      const failed = [];
+      for (const h of handles) {
+        try { await lv.askLiveRace(made.code, h); } catch (e) { failed.push(h); }
+      }
+      try {
+        if (failed.length) sessionStorage.setItem("gt-live-note", `${failed.join(", ")} could not be asked. Share the link instead.`);
+        else sessionStorage.removeItem("gt-live-note");
+      } catch { /* the lobby still opens */ }
+      location.assign(`/practice/?live=${encodeURIComponent(made.code)}`);
+    } catch (e) {
+      busy(false);
+      say((await api()).inboxErrorText(e));
+    }
+  }
+
   const link = document.createElement("button");
   link.type = "button";
   link.className = "glist__row";
@@ -316,14 +362,28 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
     let friends = [];
     try {
       const r = await (await import("../net/social-api.js")).getFriends();
-      friends = (r && Array.isArray(r.following) ? r.following : []).filter((x) => x && x.mutual && x.handle).reverse().slice(0, MAX_FRIENDS);
+      friends = (r && Array.isArray(r.following) ? r.following : []).filter((x) => x && x.mutual && x.handle).reverse().slice(0, MAX_GROUP);
     } catch (e) {
       say((await api()).inboxErrorText(e));
       return;
     }
     if (!friends.length || !d.isConnected) return;
     const ul = group("Friends");
-    for (const f of friends) {
+    const rows = [];
+    const chosen = new Set();
+    let several = false;
+    let go = null;
+    const paintChoice = () => {
+      for (const r of rows) {
+        const on = chosen.has(r.f.handle);
+        r.b.setAttribute("aria-pressed", on ? "true" : "false");
+        const mark = r.b.querySelector(".duel-sheet__mark");
+        if (mark) mark.innerHTML = on ? icon("check") : "";
+      }
+      if (go) go.disabled = chosen.size < MIN_GROUP || chosen.size > MAX_GROUP;
+      say(several ? (chosen.size >= MIN_GROUP ? `${chosen.size} friends chosen.` : `Choose ${MIN_GROUP} to ${MAX_GROUP} friends.`) : "");
+    };
+    friends.forEach((f, k) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "glist__row person";
@@ -333,8 +393,62 @@ export function openDuelSheet({ words, run, card, quote, name } = {}) {
       setCodename(name, f.handle, undefined);
       b.append(discNode(f.handle, "", f.pic), name);
       const recordedFriend = () => choose((m, withRun) => m.startDuel(f.handle, withRun ? sent : board), (r) => `/practice/?duel=${encodeURIComponent(r.id)}`, (share) => share.mountAsked(card, f.handle));
-      b.addEventListener("click", () => (liveOn() ? chooseLive(f.handle, recordedFriend) : recordedFriend()));
-      ul.append(li(b));
+      b.addEventListener("click", () => {
+        if (several) {
+          if (chosen.has(f.handle)) chosen.delete(f.handle); else if (chosen.size < MAX_GROUP) chosen.add(f.handle);
+          paintChoice();
+          return;
+        }
+        liveOn() ? chooseLive(f.handle, recordedFriend) : recordedFriend();
+      });
+      const row = li(b);
+      /* The sixth and seventh friend are there only to be chosen for a group. */
+      if (k >= MAX_FRIENDS) row.hidden = true;
+      rows.push({ b, f, row });
+      ul.append(row);
+    });
+    /* Race several friends (L4): only with Live on, and only with two
+       friends to choose. */
+    if (friends.length >= MIN_GROUP) {
+      const more = document.createElement("button");
+      more.type = "button";
+      more.className = "glist__row";
+      more.id = "duel-several";
+      more.setAttribute("aria-pressed", "false");
+      more.innerHTML = `<span class="glist__label">Race several friends</span>`;
+      const goBtn = document.createElement("button");
+      goBtn.type = "button";
+      goBtn.className = "btn btn--primary duel-sheet__go";
+      goBtn.id = "duel-group-go";
+      goBtn.textContent = "Make the race";
+      goBtn.disabled = true;
+      go = goBtn;
+      const goRow = li(goBtn);
+      goRow.hidden = true;
+      const sync = () => {
+        const live = liveOn();
+        more.parentNode.hidden = !live;
+        if (!live && several) toggle(false);
+      };
+      const toggle = (on) => {
+        several = on;
+        chosen.clear();
+        more.setAttribute("aria-pressed", on ? "true" : "false");
+        more.querySelector(".glist__label").textContent = on ? "Choose one friend instead" : "Race several friends";
+        goRow.hidden = !on;
+        rows.forEach((r, k) => {
+          if (on) { r.b.setAttribute("aria-pressed", "false"); if (!r.b.querySelector(".duel-sheet__mark")) { const mk = document.createElement("span"); mk.className = "glist__chevron duel-sheet__mark"; mk.setAttribute("aria-hidden", "true"); r.b.append(mk); } r.row.hidden = false; }
+          else { r.b.removeAttribute("aria-pressed"); r.b.querySelector(".duel-sheet__mark")?.remove(); r.row.hidden = k >= MAX_FRIENDS; }
+        });
+        paintChoice();
+      };
+      more.addEventListener("click", () => toggle(!several));
+      goBtn.addEventListener("click", () => { if (chosen.size >= MIN_GROUP && chosen.size <= MAX_GROUP) chooseLiveGroup([...chosen]); });
+      ul.append(li(more), goRow);
+      more.parentNode.hidden = true;
+      /* The switch may come after the list, and may be turned off. */
+      liveSync = sync;
+      sync();
     }
     const all = document.createElement("a");
     all.className = "glist__row";

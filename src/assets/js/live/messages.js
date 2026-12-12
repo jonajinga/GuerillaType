@@ -18,13 +18,13 @@ export const PROTOCOL = 1;
 
 /* B12's two lists, in the plan's order. The gate (scripts/check-live.mjs)
    pins both against the plan. */
-export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "p", "done", "say", "mute", "again", "away", "snap", "leave"]);
+export const CLIENT_TYPES = Object.freeze(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave"]);
 export const SERVER_TYPES = Object.freeze(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "err"]);
 
 /* Why a socket is about to close, or why a message was refused (B8, B12). */
 export const ERR_CODES = Object.freeze([
   "bad_message", "too_big", "rate", "too_many_bad", "version", "not_open", "full", "closed",
-  "watching", "not_racing", "taken_over", "lobby_timeout", "not_counted", "blocked", "busy",
+  "watching", "not_racing", "taken_over", "lobby_timeout", "not_counted", "blocked", "busy", "not_maker", "too_few",
 ]);
 
 export const KINDS = Object.freeze(["duel", "group"]);
@@ -48,6 +48,7 @@ const CLIENT = {
   hello: { v: (v) => v === PROTOCOL, "seat?": (v) => v === null || (typeof v === "string" && TOKEN_RE.test(v)) },
   sync: { c: (v) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v < 1e15 },
   ready: { on: isBool },
+  start: {},
   p: { i: (v) => isInt(v, 0, MAX_CHARS), ms: (v) => isInt(v, 0, MAX_MS), e: (v) => isInt(v, 0, MAX_CHARS) },
   done: { ms: (v) => isInt(v, 0, MAX_MS) },
   say: { k: (v) => isInt(v, 0, PHRASES.length - 1) },
@@ -74,10 +75,11 @@ const SERVER = {
     kind: (v) => KINDS.includes(v), state: (v) => STATES.includes(v),
     you: (v) => v === null || (!!v && typeof v === "object" && exact(v, { n: (x) => isInt(x, 0, MAX_SEAT), token: (x) => typeof x === "string" && TOKEN_RE.test(x) })),
     seats: (v) => Array.isArray(v) && v.length <= MAX_SEAT + 1 && v.every(seatRow),
+    "maker?": (v) => isInt(v, 0, MAX_SEAT),
     watching: (v) => isInt(v, 0, 1000), board: (v) => typeof v === "string" && v.length <= 40,
   },
   sync: { c: (v) => typeof v === "number" && Number.isFinite(v), s: (v) => typeof v === "number" && Number.isFinite(v) },
-  seat: { n: (v) => isInt(v, 0, MAX_SEAT), "join?": seatRow, "ready?": isBool, "here?": isBool, "away?": isBool, "left?": (v) => v === true },
+  seat: { n: (v) => isInt(v, 0, MAX_SEAT), "join?": seatRow, "ready?": isBool, "here?": isBool, "away?": isBool, "left?": (v) => v === true, "maker?": (v) => v === true },
   start: { board: (v) => typeof v === "string" && v.length <= 40, seed: (v) => isInt(v, 0, 4294967295), at: (v) => typeof v === "number" && Number.isFinite(v) },
   p: { n: (v) => isInt(v, 0, MAX_SEAT), i: (v) => isInt(v, 0, MAX_CHARS), ms: (v) => isInt(v, 0, MAX_MS), e: (v) => isInt(v, 0, MAX_CHARS) },
   say: { n: (v) => isInt(v, 0, MAX_SEAT), k: (v) => isInt(v, 0, PHRASES.length - 1) },

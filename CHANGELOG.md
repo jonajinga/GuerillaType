@@ -17,6 +17,17 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 505: The live group race (2026-12-12)
+
+L4 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setting and no migration.
+
+- A group room (`kind: "group"`, 2 to 8 seats) is made from the Duel sheet. With Live on and two or more friends, a new row, Race several friends, turns the friend rows into a choice of two to seven; Make the race makes the open duel and a group room (`POST /live/race { kind: "group", seats: 8 }`) and sends each friend the same `live_duel` notice ("<codename> asks you to race now."). The link `/d/<code>` and `/practice/?live=<code>` work as for a duel, and `/d/` says "Everyone in the race types the same text at the same time." for a group.
+- A group never starts by itself. A new browser message, `start`, is the maker's: refused as `not_maker` for anyone else, `too_few` with fewer than two seats ready (the maker counts), and `busy` in a duel or while a round is under way. A seat not ready, or not here, when it is pressed sits the round out. After a race, Race again is a seat's Ready for the next round and the maker's Start begins it; when the maker leaves or is gone, makership passes to the lowest-numbered seat still here (`room.maker`, and `seat` with `maker: true`), so a group is never left with nobody to press Start; the room closes only when nobody else is here.
+- The page (`pages/live-run.js`): the lobby lists every seat, one row each, with Start for the maker, disabled until two seats including the maker are ready. A seat sitting a round out reads "The race has started. You can join the next one." and then sees the results and Race again. In the race a computer draws every other cursor with its picture; a phone draws only the cursor just ahead and the one just behind. The place list shows every racer, a row each. The finish lists everyone who raced, did-not-finish last, with the trophy on the winner. The live region says "The race starts in 5 seconds.", "Go.", "You are 2nd of 5." and "You finished 2nd of 5: 84 wpm."
+- A group race adds nothing to a duel record (the room records only a duel's two).
+- Left out: a camp's Races page. Today's group race there is a 24-hour recorded race of a group, its text and its runs kept by `social/group-races.ts`; a live room is named by an open duel's code and keeps its results in `live_race_runs`, so a Live choice there would need a second result path. Watching and replays are L5.
+- Privacy page and guide each gain a sentence for groups.
+
 ## Release 504: Guests and Say (2026-12-12)
 
 L3 of live races (`plans/duels-and-live-races.md`, Part B, B19). No Worker setting and no migration: the room already seated a guest and already passed on `say` and `mute`; this release is the browser's end of both.

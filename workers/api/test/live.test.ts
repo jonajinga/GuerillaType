@@ -6,7 +6,8 @@
    fails the replay gets no result; the room's own time check; a full duel
    room, a watcher who sees positions and cannot send one; a socket that
    drops and returns; away; every limit; guests; blocks; the alarms; Race
-   again.
+   again; a group race (L4): Start and its refusals, seats that sit a round out,
+   eight seats.
 
    The room reads Date.now() for its clock (it runs no timer), so these
    tests move it by hand and a race that takes half a minute takes none. */
@@ -177,14 +178,14 @@ describe("the switch and the routes", () => {
 
 describe("the message shapes (B12)", () => {
   it("lists the plan's types, in its order", () => {
-    expect([...CLIENT_TYPES]).toEqual(["hello", "sync", "ready", "p", "done", "say", "mute", "again", "away", "snap", "leave"]);
+    expect([...CLIENT_TYPES]).toEqual(["hello", "sync", "ready", "start", "p", "done", "say", "mute", "again", "away", "snap", "leave"]);
     expect([...SERVER_TYPES]).toEqual(["room", "sync", "seat", "start", "p", "say", "fin", "result", "again", "err"]);
   });
 
   it("accepts every message of B12 and refuses the rest", () => {
     const good = [
       { t: "hello", v: 1, seat: null }, { t: "hello", v: 1 }, { t: "hello", v: 1, seat: "A".repeat(43) }, { t: "sync", c: 1234.5 },
-      { t: "ready", on: true }, { t: "p", i: 4, ms: 900, e: 0 }, { t: "done", ms: 14000 }, { t: "say", k: 3 }, { t: "mute", n: 1, on: false },
+      { t: "ready", on: true }, { t: "start" }, { t: "p", i: 4, ms: 900, e: 0 }, { t: "done", ms: 14000 }, { t: "say", k: 3 }, { t: "mute", n: 1, on: false },
       { t: "again" }, { t: "away", on: true }, { t: "snap" }, { t: "leave" },
     ];
     for (const m of good) expect(parseClient(JSON.stringify(m)).ok, JSON.stringify(m)).toBe(true);
@@ -566,10 +567,12 @@ describe("phrases, muting and blocking", () => {
     send(B, { t: "snap" });
     expect((await B.next("room")).seats.map((s: any) => s.handle)).toEqual([a.u.handle, b.u.handle]);
     expect(B.seen.some((m) => m.t === "seat" && m.join?.handle === c.u.handle)).toBe(false);
-    /* Group: the maker's Ready with two ready starts it; B and C race. */
+    /* Group: the maker's Start, with two ready, begins it; B and C race. */
     send(A, { t: "ready", on: true });
     send(B, { t: "ready", on: true });
     send(C.s, { t: "ready", on: true });
+    await settle();
+    send(A, { t: "start" });
     const start = await A.next("start");
     t = start.at + 100;
     send(B, { t: "p", i: 6, ms: 1000, e: 0 });
@@ -906,5 +909,213 @@ describe("L2: the maker leaves the lobby", () => {
     expect((await B2.next("err")).code).toBe("closed");
     await settle();
     expect((await call("GET", `/live/race/${code}`)).body.open).toBe(false);
+  });
+});
+
+
+describe("L4: the live group race", () => {
+  async function group(n: number) {
+    const people: Person[] = [];
+    for (let i = 0; i < n; i++) people.push(await signIn());
+    const { code, board } = await makeRoom(people[0]!, "group", 8);
+    const socks: Sock[] = [];
+    for (const p of people) socks.push((await seated(code, p)).s);
+    return { people, socks, code, board };
+  }
+  const ready = async (s: Sock, on = true) => { send(s, { t: "ready", on }); await settle(); };
+
+  it("seats eight, and a ninth person watches and cannot ready or start", async () => {
+    const g = await group(8);
+    const nine = await signIn();
+    const N = await seated(g.code, nine);
+    expect(N.first.you).toBeNull();
+    expect(N.first.seats).toHaveLength(8);
+    expect(isServerMessage(N.first)).toBe(true);
+    expect((await call("GET", `/live/race/${g.code}`)).body).toMatchObject({ kind: "group", open: true, seats: 8, cap: 8 });
+    send(N.s, { t: "ready", on: true });
+    expect((await N.s.next("err")).code).toBe("watching");
+    send(N.s, { t: "start" });
+    expect((await N.s.next("err")).code).toBe("watching");
+  });
+
+  it("never starts by itself: Start is the maker's, and needs two ready", async () => {
+    const g = await group(3);
+    const [A, B, C] = g.socks as [Sock, Sock, Sock];
+    /* Everyone ready is still not a start. */
+    await ready(A); await ready(B); await ready(C);
+    expect(A.seen.some((m) => m.t === "start")).toBe(false);
+    /* Not the maker. */
+    send(B, { t: "start" });
+    expect((await B.next("err")).code).toBe("not_maker");
+    /* Fewer than two ready. A second passes, for the room's four messages a second. */
+    tick(1100);
+    await ready(B, false); await ready(C, false); await ready(A, false);
+    send(A, { t: "start" });
+    expect((await A.next("err")).code).toBe("too_few");
+    /* Refusals are not strikes: the socket is still open. */
+    expect(A.closed()).toBeNull();
+    tick(1100);
+    await ready(B);
+    send(A, { t: "start" });
+    const start = await A.next("start");
+    expect(isServerMessage(start)).toBe(true);
+    expect(start.at).toBe(t + COUNTDOWN_MS);
+    expect((await B.next("start")).seed).toBe(start.seed);
+    expect((await C.next("start")).seed).toBe(start.seed);
+    /* Already racing. */
+    send(A, { t: "start" });
+    expect((await A.next("err")).code).toBe("busy");
+    expect(A.closed()).toBeNull();
+  });
+
+  it("has no Start in a duel", async () => {
+    const a = await signIn(), b = await signIn();
+    const { code } = await makeRoom(a);
+    const A = (await seated(code, a)).s;
+    await seated(code, b);
+    send(A, { t: "ready", on: true });
+    send(A, { t: "start" });
+    expect((await A.next("err")).code).toBe("busy");
+  });
+
+  it("leaves a seat that was not ready out of the round, lists those who raced with did-not-finish last, and keeps it out of a duel record", async () => {
+    const g = await group(4);
+    const [A, B, C, D] = g.socks as [Sock, Sock, Sock, Sock];
+    const [a, b, c] = g.people as [Person, Person, Person, Person];
+    void c;
+    await ready(A); await ready(B); await ready(C);
+    send(A, { t: "start" });
+    const start = await A.next("start");
+    await D.next("start");
+    t = start.at + 50;
+    const text = rankedText(g.board, start.seed);
+    /* The seat that was not ready has no cursor to send and no run to submit. */
+    send(D, { t: "p", i: 1, ms: 100, e: 0 });
+    expect((await D.next("err")).code).toBe("not_racing");
+    expect((await submit(g.code, g.people[3]!, pack(runOf(text, g.board, 5).log))).status).toBe(409);
+    const fast = runOf(text, g.board, 3), slow = runOf(text, g.board, 9, (r) => 150 + Math.floor(r() * 260));
+    tick(slow.ms);
+    expect((await submit(g.code, a, fast.log)).status).toBe(200);
+    expect((await submit(g.code, b, slow.log)).status).toBe(200);
+    /* C never sends a run: the clock and its grace run out. */
+    t = start.at + raceClockMs(text.length) + RUN_GRACE_MS + 1;
+    await runDurableObjectAlarm(room(g.code));
+    const res = await D.next("result");
+    expect(isServerMessage(res)).toBe(true);
+    expect(res.list.map((r: any) => [r.n, r.place, r.state])).toEqual([[0, 1, "counted"], [1, 2, "counted"], [2, 3, "did not finish"]]);
+    expect(await A.next("result")).toEqual(res);
+    /* Kept as a group's race, with the two runs; no duel record for anyone. */
+    await settle();
+    const row = await env.DB.prepare("SELECT kind, ended_at FROM live_races").first<any>();
+    expect(row.kind).toBe("group");
+    expect(row.ended_at).toBeTruthy();
+    for (const p of [a, b, c]) expect((await call("GET", "/duels/record", { h: p.h })).body.rows).toHaveLength(0);
+
+    /* Race again: a seat says it is ready, the maker's Start begins the next round. */
+    send(A, { t: "start" });
+    expect((await A.next("err")).code).toBe("too_few");
+    send(D, { t: "again" });
+    expect(await A.next("again")).toEqual({ t: "again", n: 3 });
+    await settle();
+    expect(A.seen.some((m) => m.t === "seat" && m.n === 3 && m.ready === true)).toBe(true);
+    send(A, { t: "start" });
+    const second = await A.next("start");
+    expect(second.seed).not.toBe(start.seed);
+    expect((await env.DB.prepare("SELECT id FROM live_races ORDER BY id").all<any>()).results!.map((r) => r.id)).toEqual([`${g.code}.1`, `${g.code}.2`]);
+    /* Only the maker and D were ready for it: B and C sit round two out. */
+    t = second.at + 50;
+    send(B, { t: "p", i: 1, ms: 100, e: 0 });
+    expect((await B.next("err")).code).toBe("not_racing");
+  });
+
+  const madeMaker = (s: Sock, n: number) => s.seen.some((m) => m.t === "seat" && m.maker === true && m.n === n);
+
+  it("closes a group room when its maker leaves and nobody else is here, so the link is the recorded duel", async () => {
+    const g = await group(2);
+    const [A, B] = g.socks as [Sock, Sock];
+    send(B, { t: "leave" });
+    await settle();
+    expect((await call("GET", `/live/race/${g.code}`)).body.open).toBe(true);
+    send(A, { t: "leave" });
+    expect((await A.next("err")).code).toBe("closed");
+    await settle();
+    expect((await call("GET", `/live/race/${g.code}`)).body.open).toBe(false);
+  });
+
+  it("hands Start to the lowest seat still here when the maker leaves the lobby", async () => {
+    const g = await group(3);
+    const [A, B, C] = g.socks as [Sock, Sock, Sock];
+    send(A, { t: "leave" });
+    await settle();
+    expect(madeMaker(B, 1) && madeMaker(C, 1)).toBe(true);
+    expect((await call("GET", `/live/race/${g.code}`)).body.open).toBe(true);
+    send(C, { t: "snap" });
+    const snap = await C.next("room");
+    expect(snap.maker).toBe(1);
+    expect(isServerMessage(snap)).toBe(true);
+    await ready(B); await ready(C);
+    send(C, { t: "start" });
+    expect((await C.next("err")).code).toBe("not_maker");
+    send(B, { t: "start" });
+    expect((await B.next("start")).board).toBe(g.board);
+  });
+
+  it("lets a race finish and list its results when the maker leaves mid-race, then the new maker starts the next round", async () => {
+    const g = await group(3);
+    const [A, B, C] = g.socks as [Sock, Sock, Sock];
+    await ready(A); await ready(B); await ready(C);
+    send(A, { t: "start" });
+    const start = await A.next("start");
+    t = start.at + 50;
+    const text = rankedText(g.board, start.seed);
+    send(A, { t: "leave" });
+    await settle();
+    expect(madeMaker(B, 1)).toBe(true);
+    const fast = runOf(text, g.board, 3), slow = runOf(text, g.board, 9, (r) => 150 + Math.floor(r() * 260));
+    tick(slow.ms);
+    expect((await submit(g.code, g.people[1]!, fast.log)).status).toBe(200);
+    expect((await submit(g.code, g.people[2]!, slow.log)).status).toBe(200);
+    const res = await C.next("result");
+    expect(res.list.map((r: any) => [r.n, r.state])).toEqual([[1, "counted"], [2, "counted"], [0, "did not finish"]]);
+    /* Only the new maker's Start works. */
+    send(C, { t: "start" });
+    expect((await C.next("err")).code).toBe("not_maker");
+    send(B, { t: "start" });
+    expect((await B.next("err")).code).toBe("too_few");
+    send(C, { t: "again" });
+    await settle();
+    send(B, { t: "start" });
+    expect((await B.next("start")).seed).not.toBe(start.seed);
+  });
+
+  it("hands Start on when the maker leaves at the finish, and the results stay", async () => {
+    const g = await group(3);
+    const [A, B, C] = g.socks as [Sock, Sock, Sock];
+    await ready(A); await ready(B); await ready(C);
+    send(A, { t: "start" });
+    const start = await A.next("start");
+    t = start.at + 50;
+    const text = rankedText(g.board, start.seed);
+    const logs = [runOf(text, g.board, 3), runOf(text, g.board, 5), runOf(text, g.board, 9, (r) => 150 + Math.floor(r() * 260))];
+    tick(logs[2]!.ms);
+    for (let i = 0; i < 3; i++) expect((await submit(g.code, g.people[i]!, logs[i]!.log)).status).toBe(200);
+    const res = await B.next("result");
+    expect(res.list).toHaveLength(3);
+    send(A, { t: "leave" });
+    await settle();
+    expect(madeMaker(B, 1) && madeMaker(C, 1)).toBe(true);
+    expect((await call("GET", "/live/race/" + g.code)).body.state).toBe("finished");
+    send(C, { t: "again" });
+    await settle();
+    send(B, { t: "start" });
+    expect((await B.next("start")).seed).not.toBe(start.seed);
+  });
+
+  it("holds Start to the message shapes: no keys, and the room's refusals are named", () => {
+    expect(isClientMessage({ t: "start" })).toBe(true);
+    expect(isClientMessage({ t: "start", n: 1 })).toBe(false);
+    expect(parseClient(JSON.stringify({ t: "start" })).ok).toBe(true);
+    expect(CLIENT_TYPES).toContain("start");
+    for (const code of ["not_maker", "too_few", "busy"]) expect(isServerMessage({ t: "err", code })).toBe(true);
   });
 });

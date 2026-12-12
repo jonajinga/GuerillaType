@@ -153,8 +153,10 @@ export class RaceRoom extends DurableObject<Env> {
     const r = this.race()!;
     const me = att.role === "seat" ? att.n : -1;
     const seats = this.seats().filter((s) => me < 0 || s.n === me || !this.hidden(me, s.n)).map((s) => this.view(s));
+    const maker = r.kind === "group" ? this.seatByKey(r.maker)?.n : undefined;
     return {
       t: "room", kind: r.kind, state: this.phase(r), board: r.board, watching: this.watching(),
+      ...(maker !== undefined ? { maker } : {}),
       you: att.role === "seat" ? { n: att.n, token: await this.tokenFor(r, att.key) } : null,
       seats,
     };
@@ -311,11 +313,12 @@ export class RaceRoom extends DurableObject<Env> {
     switch (msg.t) {
       case "hello": return this.hello(ws, att, msg.seat as string | null | undefined);
       case "sync": send(ws, { t: "sync", c: msg.c, s: now }); return;
-      case "snap": this.sweepGone(); await this.sendRoom(ws, att); return;
+      case "snap": this.sweepGone(); this.checkMaker(); await this.sendRoom(ws, att); return;
       case "away": return this.onAway(ws, att, !!msg.on);
       case "leave": return this.onLeave(ws, att);
       case "mute": return this.onMute(ws, att, msg.n as number, !!msg.on);
       case "ready": return this.onReady(ws, att, r, !!msg.on);
+      case "start": return this.onStart(ws, att, r);
       case "p": return this.onP(ws, att, r, msg.i as number, msg.ms as number, msg.e as number);
       case "done": return this.onDone(ws, att, r, msg.ms as number);
       case "say": return this.onSay(ws, att, msg.k as number);
@@ -329,6 +332,7 @@ export class RaceRoom extends DurableObject<Env> {
     await this.ctx.blockConcurrencyWhile(async () => {
       const r = this.race()!;
       this.sweepGone();
+      this.checkMaker();
       const mine = this.seatByKey(att.key);
       if (mine) {
         if (token && !timingSafeEqual(await sha256Hex(token), mine.token_hash)) { this.err(ws, "bad_message", 4400); return; }
@@ -390,6 +394,27 @@ export class RaceRoom extends DurableObject<Env> {
     }
   }
 
+  /* Makership of a group passes to the lowest-numbered seat that is here
+     (other than `exceptN`); everyone is told by a seat message with
+     `maker`. False when nobody else is here. */
+  private passMaker(exceptN: number | null, except?: WebSocket): boolean {
+    const r = this.race();
+    if (!r || r.kind !== "group") return false;
+    const next = this.seats().find((x) => x.n !== exceptN && this.isHere(x.n, except));
+    if (!next) return false;
+    this.setRace({ maker: next.key });
+    this.fanout({ t: "seat", n: next.n, maker: true }, null, except);
+    return true;
+  }
+  /* A maker whose socket has been gone past the grace hands the room on,
+     the next time anyone asks (no timer). */
+  private checkMaker() {
+    const r = this.race();
+    if (!r || r.kind !== "group") return;
+    const ms = this.seatByKey(r.maker);
+    if (ms && !this.isHere(ms.n) && ms.gone_at != null && ms.gone_at < this.now() - RECONNECT_GRACE_MS) this.passMaker(ms.n);
+  }
+
   /* A lobby seat whose person has been gone past the grace is freed, the
      next time anyone asks (no timer, B6). */
   private sweepGone() {
@@ -398,6 +423,7 @@ export class RaceRoom extends DurableObject<Env> {
     const limit = this.now() - RECONNECT_GRACE_MS;
     for (const s of this.seats()) {
       if (s.gone_at != null && s.gone_at < limit && !this.isHere(s.n)) {
+        if (s.key === r.maker) this.passMaker(s.n);
         this.run(`DELETE FROM seat WHERE n = ?`, s.n);
         this.run(`DELETE FROM hide WHERE a = ? OR b = ?`, s.n, s.n);
         this.fanout({ t: "seat", n: s.n, left: true }, null);
@@ -417,16 +443,24 @@ export class RaceRoom extends DurableObject<Env> {
       const s = this.seatByN(att.n);
       /* The maker of a duel leaving its lobby, by Leave or by Type it now,
          closes the room (B2): the link is the recorded duel from then on. */
-      if (s && r.state === "lobby" && r.kind === "duel" && s.key === r.maker) {
-        await this.closeRoom("closed");
-        return;
+      if (s && s.key === r.maker) {
+        /* A group's Start is the maker's alone (L4): when the maker goes,
+           the lowest-numbered seat still here takes over, so the room is
+           never left with nobody to press Start. With nobody else here a
+           lobby (or a finished group) closes, and a duel's maker leaving
+           its lobby closes it, as before. */
+        const handed = r.kind === "group" && this.passMaker(s.n, ws);
+        if (!handed && (r.state === "lobby" || (r.kind === "group" && r.state === "finished"))) {
+          await this.closeRoom("closed");
+          return;
+        }
       }
       if (s) {
         if (r.state === "lobby" || (r.state === "finished")) {
           this.run(`DELETE FROM seat WHERE n = ?`, s.n);
           this.run(`DELETE FROM hide WHERE a = ? OR b = ?`, s.n, s.n);
           this.fanout({ t: "seat", n: s.n, left: true }, null, ws);
-          if (r.state === "finished") await this.maybeAgain();
+          if (r.state === "finished" && r.kind === "duel") await this.maybeAgain();
         } else if (s.racer && !DONE_STATES.includes(s.state)) {
           /* Leaving a race gives it up: listed as did not finish. */
           this.run(`UPDATE seat SET state = 'did not finish', gone_at = ? WHERE n = ?`, this.now(), s.n);
@@ -452,19 +486,36 @@ export class RaceRoom extends DurableObject<Env> {
     await this.maybeStart();
   }
 
-  /* B3, B4: a duel starts when both seats are ready. A group race starts
-     when its maker is ready and at least two are; whoever is not ready by
-     then watches. (B12 has no Start message, so the maker's Ready is the
-     start; L4 may add one.) */
+  /* B3: a duel starts when both seats are ready. A group race (L4) never
+     starts by itself: its maker presses Start (onStart). */
   private async maybeStart() {
     const r = this.race()!;
-    if (r.state !== "lobby") return;
+    if (r.state !== "lobby" || r.kind !== "duel") return;
     const seats = this.seats();
     const ready = seats.filter((s) => s.ready);
-    const go = r.kind === "duel"
-      ? seats.length === r.cap && ready.length === seats.length
-      : ready.length >= 2 && ready.some((s) => s.key === r.maker);
-    if (go) await this.startCountdown(ready.map((s) => s.n));
+    if (seats.length === r.cap && ready.length === seats.length) await this.startCountdown(ready.map((s) => s.n));
+  }
+
+  /* start (L4, B4): the maker of a group race begins the round once at
+     least two seats are ready, counting the maker, whose Start is also
+     their own Ready. A seat not ready, or not here, does not race this
+     round. In a lobby the ready seats are the ones that pressed Ready;
+     after a race they are the ones that pressed Race again. The refusals
+     are not strikes: a person who presses Start at the wrong moment has
+     done nothing wrong. */
+  private async onStart(ws: WebSocket, att: Att, r: Race) {
+    if (att.role !== "seat") { this.err(ws, "watching"); return; }
+    if (r.kind !== "group" || (r.state !== "lobby" && r.state !== "finished")) { this.err(ws, "busy"); return; }
+    const me = this.seatByN(att.n);
+    if (!me || me.key !== r.maker) { this.err(ws, "not_maker"); return; }
+    const flag = r.state === "lobby" ? "ready" : "again";
+    const going = this.seats().filter((s) => s.n !== me.n && s[flag] && this.isHere(s.n));
+    if (going.length < 1) { this.err(ws, "too_few"); return; }
+    if (!me.ready) {
+      this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, me.n);
+      this.fanout({ t: "seat", n: me.n, ready: true }, me.n, ws);
+    }
+    await this.startCountdown([me.n, ...going.map((s) => s.n)].sort((a, b) => a - b));
   }
 
   /* The room picks the seed when the countdown is called and sends it with
@@ -535,6 +586,13 @@ export class RaceRoom extends DurableObject<Env> {
     if (r.state !== "finished") { this.err(ws, "closed"); return; }
     this.run(`UPDATE seat SET again = 1 WHERE n = ?`, att.n);
     this.fanout({ t: "again", n: att.n }, att.n, ws);
+    if (r.kind === "group") {
+      /* In a group, Race again is the seat's Ready for the next round; the
+         maker's Start begins it. */
+      this.run(`UPDATE seat SET ready = 1 WHERE n = ?`, att.n);
+      this.fanout({ t: "seat", n: att.n, ready: true }, att.n, ws);
+      return;
+    }
     await this.maybeAgain();
   }
 
@@ -542,7 +600,7 @@ export class RaceRoom extends DurableObject<Env> {
      has pressed it, a new countdown starts on a fresh text. */
   private async maybeAgain() {
     const r = this.race()!;
-    if (r.state !== "finished") return;
+    if (r.state !== "finished" || r.kind !== "duel") return;
     const seats = this.seats();
     if (seats.length < 2) return;
     /* Everyone who raced and is still here must press it; anyone else
@@ -572,7 +630,7 @@ export class RaceRoom extends DurableObject<Env> {
     const list = this.seats().filter((s) => s.racer)
       .sort((a, b) => order(a.state) - order(b.state) || (b.wpm ?? 0) - (a.wpm ?? 0) || (a.ms ?? 0) - (b.ms ?? 0) || a.n - b.n)
       .map((s, idx) => ({ n: s.n, place: idx + 1, wpm: s.wpm ?? 0, acc: s.acc ?? 0, ms: s.ms ?? 0, state: s.state }));
-    this.run(`UPDATE seat SET again = 0`);
+    this.run(`UPDATE seat SET again = 0, ready = 0`);
     this.setRace({ state: "finished", endedAt: this.now() });
     await this.ctx.storage.setAlarm(this.now() + CLEAR_AFTER_MS);
     this.fanout({ t: "result", list }, null);

@@ -364,6 +364,7 @@ From a browser to the room:
 | `hello` | `v`, `seat` (a token, or none) | First message; asks for a seat or to watch |
 | `sync` | `c` | The browser's clock, to be answered |
 | `ready` | `on` | Ready, or not |
+| `start` | | A group race's maker begins the round (L4) |
 | `p` | `i`, `ms`, `e` | Position: characters typed right, milliseconds on the person's run clock, mistakes |
 | `done` | `ms` | The last letter is typed; the log follows by request |
 | `say` | `k` | A phrase, by its number in the site's list |
@@ -377,7 +378,7 @@ From the room to a browser:
 
 | `t` | Keys | Meaning |
 |---|---|---|
-| `room` | `kind`, `state`, `you`, `seats`, `watching`, `board` | The whole state. A seat is `n`, `handle`, `pic`, `rank`, `guest`, `ready`, `here` |
+| `room` | `kind`, `state`, `you`, `seats`, `watching`, `board`, and for a group `maker` | The whole state. A seat is `n`, `handle`, `pic`, `rank`, `guest`, `ready`, `here` |
 | `sync` | `c`, `s` | The browser's clock back, and the room's |
 | `seat` | `n` and what changed | Someone joined, left, is ready, is away |
 | `start` | `board`, `seed`, `at` | The text, by board and seed, and the start time on the room's clock |
@@ -503,6 +504,8 @@ L1 is built as release 502 with `LIVE_ON` "0" (December 12, 2026): the room, its
 L2 is built as release 503 with `LIVE_ON` "1" (December 12, 2026): the live duel between two signed-in people on the typing page (`/practice/?live=<code>`, `pages/live-run.js`), the Live switch on the Duel sheet (`GET /live/status`), Join the race on `/d/<code>`, the inbox notice `live_duel` (`POST /live/race/<code>/ask`), the duel record on a finished live duel, and the two-browser half of `check-live`. Not in it: guests and Say (L3), groups (L4), watching and replays (L5). A reload in the middle of a race cannot rejoin it, since the room does not send the text again; the page offers the recorded duel.
 
 L3 is built as release 504 (December 12, 2026): a signed-out visitor joins a live duel from its link (`/d/<code>` with a room open, or `/practice/?live=<code>`) as a guest, with a codename the service makes for that visit (`POST /live/guest`, the token kept in the tab for its two hours) and the daily limit for a signed-out browser answered in a plain sentence; Say, a pop-up button of the inbox's own phrases (`social/phrases.js`), and a mute button on each other seat's row, in the lobby and at the finish and never in the race (`live/say.js`, `pages/live-run.js`). A guest may send phrases and race again (Q11). A phrase shows under its seat's row for 6 seconds and is said as "<codename>: <phrase>". The Worker changed only in the limit's sentence, now computed from `LIVE_GUEST_DAILY`. Not in it: groups (L4), watching and replays (L5); a guest's run is kept 30 days with the race but nothing plays it yet.
+
+L4 is built as release 505 (December 12, 2026): the live group race, two to eight seats, from the Duel sheet. With Live on, Race several friends turns the friend rows into a choice of two to seven, and Make the race opens a group room (`POST /live/race { kind: "group", seats: 8 }`) and sends each friend the `live_duel` notice, whose sentence ("<codename> asks you to race now.") fits both. A group never starts by itself: the browser message `start` (added to B12; refusals `not_maker`, `too_few`, `busy`) is the maker's, once at least two seats are ready, the maker counting. A seat not ready, or not here, sits the round out and reads "The race has started. You can join the next one."; after a race, Race again is a seat's Ready for the next round and the maker's Start begins it. The lobby lists every seat; the race draws every other cursor on a computer and, on a phone, only the one just ahead and the one just behind; the place list shows every racer, a row each; the finish lists everyone who raced, did-not-finish last, from the replay. A group race adds nothing to a duel record. Where the plan was silent: when a group's maker leaves or is gone, the lowest-numbered seat still here becomes the maker (`room` carries `maker`, a `seat` message with `maker: true` says who changes; the page says "<codename> can start the next race.") and the room closes only when nobody else is here; the ninth person is a watcher, as a third person is in a duel. Not in it: a camp's Races page (today's group race there is a 24-hour recorded race of a group with its own seed and results, `social/group-races.ts`, and a live room is named by an open duel's code and keeps its results in `live_race_runs`, so a Live choice there needs a second result path and is left for a release of its own); watching and replays (L5).
 
 ### B20. In outline: the live inbox and presence (L6, L7)
 

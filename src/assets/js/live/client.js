@@ -3,7 +3,7 @@
 
    createLiveClient({ code, url }) opens the room's socket and speaks the
    messages of live/messages.js: one typed sender for each message a
-   browser may send (ready, position, done, say, mute, again, away, snap,
+   browser may send (ready, start, position, done, say, mute, again, away, snap,
    leave) and one handler for each the room may send, set with `on`.
    What arrives is checked against messages.js first; anything that does
    not fit is dropped, since a room is another person's browser at one
@@ -157,6 +157,7 @@ export function createLiveClient({ code, url, WebSocketImpl, storage = null }) {
     syncNow,
     /* The typed senders, one for each message of B12 a browser may send. */
     ready: (on) => write({ t: "ready", on: !!on }),
+    start: () => write({ t: "start" }),
     position(i, ms, e) {
       const now = Date.now();
       while (sentP.length && now - sentP[0] > 1000) sentP.shift();

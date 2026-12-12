@@ -14,6 +14,8 @@ export const getLiveStatus = () => apiFetch("/live/status", { quiet: true });
 /* POST /live/race { code, kind: "duel", seats: 2 } -> { code, kind, seats, board }:
    the room for an open duel's code. */
 export const makeLiveRace = (code) => apiFetch("/live/race", { method: "POST", body: JSON.stringify({ code, kind: "duel", seats: 2 }) });
+/* The same call for a group race (L4): up to eight seats, started by its maker. */
+export const makeLiveGroup = (code) => apiFetch("/live/race", { method: "POST", body: JSON.stringify({ code, kind: "group", seats: 8 }) });
 /* POST /live/race/<code>/ask { to } -> { ok }: one inbox notice to a friend. */
 export const askLiveRace = (code, to) => apiFetch(`/live/race/${enc(code)}/ask`, { method: "POST", body: JSON.stringify({ to }) });
 /* GET /live/race/<code> -> { open, kind, state, seats, cap, here, watching } */
