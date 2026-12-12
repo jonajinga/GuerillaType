@@ -13,7 +13,8 @@
      E. The summary: under 2 KB, one or two characters or an id from a
         fixed list for every string, and no marked word from a profile
         reaches it or any finding.
-     F. runCoaching: the Coaching section of the results card.
+     F. runCoaching: the Coaching section of the results card (which
+        starts closed, release 450).
      G. Determinism and purity: the same answer twice, and nothing in
         engine/coach reaches a page, storage, the network or a clock.
      H. The browser half (added with the page): skipped without BASE_URL.
@@ -28,6 +29,10 @@
      O. Ask the coach in the browser, with the service stubbed: only in the
         build with accounts. In the build without, the page and the scripts
         and styles it loads hold no word of it.
+     P. The answer's shape (release 469), in node: no sentence is cut and no
+        character dropped, a decimal is one number, both replies of the
+        service are read, the challenges the service may name are current,
+        and the newest run is in the summary.
 
    Usage: node scripts/check-coach.mjs            (npm run coach)
           BASE_URL=http://127.0.0.1:8765 node scripts/check-coach.mjs */
@@ -41,7 +46,7 @@ import { coach, runCoaching, checkSummary, SUMMARY_FIELDS, makePlan, matches, pr
 import { planWords } from "../src/assets/js/engine/coach/words.js";
 import { targetFor } from "../src/assets/js/engine/coach/findings.js";
 import { KIND_IDS, AIM_IDS, UNIT_IDS, FINDING_IDS, MEASURE_IDS, NEW_RUNS } from "../src/assets/js/engine/coach/kinds.js";
-import { MODE_IDS, LAYOUT_IDS, TREND_STATES } from "../src/assets/js/engine/coach/summary.js";
+import { MODE_IDS, LAYOUT_IDS, TREND_STATES, summarize } from "../src/assets/js/engine/coach/summary.js";
 import { KINDS } from "../src/assets/js/engine/error-kinds.js";
 import { makeHistories, NOW, markers, runRecord } from "./lib/coach/histories.mjs";
 import { counted } from "../src/assets/js/stats/kept-range.js";
@@ -55,7 +60,8 @@ import { reviewDue, courseOrder, COURSE_STAGES, stageIds, stageOf, passRule } fr
 import { readSplits, fatigueOf } from "../src/assets/js/engine/endurance-analysis.js";
 import { buildSnapshot } from "../src/assets/js/stats/progress-snapshot.js";
 import { speedFigure } from "../src/assets/js/util/speed-figure.js";
-import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
+import { askSummary, planPart, sentRows, numbersIn, checkNumbers, practiceLinks, localPath, unverified, lastTurns, readTurns, answerLines, cleanSteps, readReply, spoken, sameWords, challengeButton, turnParts, UNCHECKED, TURNS } from "../src/assets/js/engine/coach/ask.js";
+import { build as buildChallenges, aimOf, LIMIT as CHALLENGE_LIMIT } from "./coach-challenges.mjs";
 import { aboutOwnStats } from "../src/assets/js/help/coach-handover.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -349,7 +355,7 @@ for (const h of histories) {
   let threw = false;
   try { checkSummary(results.get("improver-mistakes").summary, 100); } catch { threw = true; }
   chk(threw, "E. checkSummary throws over its byte limit");
-  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 26 && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
+  chk(SUMMARY_FIELDS.includes("kind") && SUMMARY_FIELDS.includes("findings") && !SUMMARY_FIELDS.includes("name") && SUMMARY_FIELDS.length === 27 && SUMMARY_FIELDS.includes("plan"), "E. the fields are the plan's table, and the plan's part (release 433)", SUMMARY_FIELDS.length);
 }
 
 /* ---- F. The Coaching section of the results card ---- */
@@ -900,6 +906,106 @@ console.log("N. Ask the coach");
   chk(aboutOwnStats("Why am I stuck at 54 wpm?") && aboutOwnStats("how can I fix my mistakes") && aboutOwnStats("is my accuracy good enough") && !aboutOwnStats("How do I turn off the sound?") && !aboutOwnStats("What are the best keys for a gaming keyboard?") && !aboutOwnStats("How does accuracy work?"), "N. the guide's hand-over: a question about your own stats, and not one about how something works");
 }
 
+/* ---- P. The answer's shape, in node ---- */
+console.log("P. The answer's shape");
+{
+  /* The page cuts nothing: a line break starts a paragraph, and that is all. */
+  for (const text of ["Your accuracy is 93.4% now.", "You are at 97.5%, so a 98% accuracy challenge would also help."]) {
+    chk(answerLines(text).length === 1 && answerLines(text)[0] === text, `P. "${text}" is shown whole, in one paragraph`, JSON.stringify(answerLines(text)));
+  }
+  const ANSWERS = [
+    "Your accuracy is 93.4% now.",
+    "You are at 97.5%, so a 98% accuracy challenge would also help.",
+    "Slow down. Then try again! Is that clear? Yes. It is 54.3 wpm, not 54. Mr. Smith says v1.2 is fine... or e.g. this.",
+    "First line.\nSecond line, with 3.14 in it.\n\nThird line after a blank one.",
+    "  Padded line.  \n  Another.  ",
+    "No end mark",
+    "93.4",
+    ".5% is not a sentence, and 1,200.5 is one number.",
+    "Line one.\r\nLine two.",
+    "",
+  ];
+  const norm = (t) => String(t).split(/\n+/).map((x) => x.trim()).filter(Boolean).join("\n");
+  const bad = ANSWERS.filter((t) => answerLines(t).join("\n") !== norm(t) || answerLines(t).join("").replace(/\s+/g, "") !== t.replace(/\s+/g, ""));
+  chk(bad.length === 0, "P. for every answer the shown text, joined, is the input with only its line breaks changed", JSON.stringify(bad));
+  chk(answerLines(null).length === 0 && answerLines(undefined).length === 0 && answerLines("\n\n").length === 0, "P. nothing, or only line breaks, is no paragraph");
+  chk(numbersIn("Your accuracy is 93.4% now.").join() === "93.4" && checkNumbers("Your accuracy is 93.4% now.", { acc: { now: 93.4 } }, "").ok, "P. 93.4% is one number, 93.4 (not 93 and 4)");
+  chk(!checkNumbers("Your accuracy is 93.4% now.", { acc: { now: 94 } }, "").ok && checkNumbers("Your accuracy is 93.4% now.", { acc: { now: 93.4 } }, "").ok && checkNumbers("Your accuracy is 93.4% now.", {}, "is it 93.4% yet").ok, "P. 93.4% passes when the summary or the question holds 93.4, and fails when it holds 94");
+
+  /* Both replies are read. */
+  const newer = readReply({ found: true, opening: "  Slow down.\nThen type clean. ", steps: [{ text: " Drill  q. ", practice: "drill-keys", challenge: "" }, { text: "Try one.", practice: "", challenge: "ac-50-98-40" }, { text: "", practice: "quote", challenge: "" }, { text: "Both.", practice: "quote", challenge: "ac-50-98-40" }, { text: "Over three.", practice: "", challenge: "" }, { text: 5 }, null], sources: [], answer: "ignored", practice: ["test-60"] });
+  chk(newer && newer.opening === "Slow down.\nThen type clean." && newer.steps.length === 3 && newer.steps[0].text === "Drill q." && newer.steps[1].challenge === "ac-50-98-40" && newer.steps[2].practice === "quote" && newer.steps[2].challenge === "" && newer.practice.length === 0 && newer.text === spoken(newer.opening, newer.steps), "P. a reply with an opening and steps: one line to a step, at most three, no empty step, and practice over a challenge", JSON.stringify(newer));
+  chk(readReply({ opening: "Only this.", steps: [] }).steps.length === 0 && readReply({ steps: [{ text: "Only a step.", practice: "", challenge: "" }] }).opening === "", "P. an answer may be an opening alone, or steps alone");
+  const olderReply = readReply({ found: true, answer: "First.\nSecond.", practice: ["drill-keys", "ZEBRA", "quote", "drill-keys", "stamina", "mix-ups"], sources: [] });
+  chk(olderReply && olderReply.opening === "First.\nSecond." && olderReply.steps.length === 0 && olderReply.practice.join() === "drill-keys,quote,stamina" && olderReply.text === "First.\nSecond.", "P. a reply from a service from before (answer and practice): the answer is the opening, its practice buttons stand under it", JSON.stringify(olderReply));
+  chk(readReply(null) === null && readReply({}) === null && readReply({ answer: "  " }) === null && readReply({ opening: " ", steps: [{ text: "", practice: "quote", challenge: "" }] }) === null && readReply("x") === null, "P. a reply with no answer is none");
+  chk(cleanSteps("x").length === 0 && cleanSteps([{ text: "A", practice: "../evil", challenge: "../evil" }])[0].practice === "" && cleanSteps([{ text: "A", challenge: "../evil" }])[0].challenge === "" && cleanSteps([{ text: "A", challenge: "mountain-climb" }])[0].challenge === "mountain-climb", "P. a practice id outside the list, and a challenge id of no id's shape, are dropped");
+  chk(sameWords("Drill your weakest keys.", "drill your weakest keys") && sameWords("One 60-second test at 96% or better", "one 60 second test at 96 or better!") && !sameWords("Drill your weakest keys", "Drill your weakest keys now") && !sameWords("", "") && !sameWords("...", "!!"), "P. a step and a button are the same when they differ only in case and punctuation");
+  const list = [{ id: "ac-50-98-40", name: "Accuracy, 50 words at 98%, 40 wpm", mode: "words", words: 50 }, { id: "sp-60-90", name: "Speed, 1 minute, 90 wpm", mode: "time", durationSec: 60 }, { id: "old-one", alias: "sp-60-90" }];
+  const cb = challengeButton("sp-60-90", list);
+  chk(cb && cb.label === "Speed, 1 minute, 90 wpm" && cb.href === "/practice/?mode=time&duration=60&challenge=sp-60-90" && challengeButton("ac-50-98-40", list).href === "/practice/?mode=words&words=50&challenge=ac-50-98-40", "P. a challenge's button is its own name and the address the challenges page gives it");
+  chk(challengeButton("nope", list) === null && challengeButton("old-one", list) === null && challengeButton("sp-60-90", null) === null && challengeButton(5, list) === null, "P. an id the site's list does not hold gives no button");
+  {
+    const live = JSON.parse(readFileSync(join(ROOT, "_site/data/challenges.json"), "utf8"));
+    const ids = [...new Set(["sp-60-90", "ac-50-98-40", "mk-numbers-50-40", "yk-45", "mountain-climb"])];
+    chk(ids.every((id) => { const b = challengeButton(id, live); return b && /^\/practice\/\?mode=\w+(&duration=\d+)?(&words=\d+)?&challenge=[a-z0-9-]+$/.test(b.href) && b.label.length > 3; }), "P. real challenges from the built site's list have buttons that name them and open them");
+  }
+  const t0 = turnParts({ q: "Q", a: "Old answer.", practice: ["quote", "ZEBRA"] });
+  const t1 = turnParts({ q: "Q", a: "Open.\nStep.", opening: "Open.", steps: [{ text: "Step.", practice: "quote", challenge: "" }], practice: [] });
+  chk(t0.opening === "Old answer." && t0.steps.length === 0 && t0.practice.join() === "quote" && t1.opening === "Open." && t1.steps.length === 1 && t1.practice.length === 0, "P. a turn kept before steps draws its answer as the opening, with its buttons under it", JSON.stringify([t0, t1]));
+  const back2 = readTurns(JSON.stringify([{ q: "Q", a: "Open.\nStep.", opening: "Open.", steps: [{ text: "Step.", practice: "quote", challenge: "ZEBRA" }, { text: "" }], practice: [], sources: [], unchecked: false }, { q: "Old", a: "Old answer.", practice: ["quote"] }]));
+  chk(back2[0].opening === "Open." && back2[0].steps.length === 1 && back2[0].steps[0].practice === "quote" && back2[0].steps[0].challenge === "" && !("opening" in back2[1]) && !("steps" in back2[1]), "P. a turn read back keeps its opening and steps, and an old turn gains none");
+  const sentBack = lastTurns([{ q: "Q1", a: spoken("Opening one.", [{ text: "Step one.", practice: "", challenge: "" }, { text: "Step two.", practice: "", challenge: "" }]), opening: "Opening one.", steps: [] }]);
+  chk(sentBack.length === 1 && sentBack[0].a === "Opening one.\nStep one.\nStep two.", "P. a turn goes back as history with what the coach said: the opening and the steps' texts, one to a line", JSON.stringify(sentBack));
+
+  /* A page from before this release against this release's service: it reads `answer` as a string and `practice` as a list of known ids. */
+  {
+    const service = { found: true, opening: "Slow down.", steps: [{ text: "Drill q.", practice: "drill-keys", challenge: "" }, { text: "Try one.", practice: "", challenge: "ac-50-98-40" }], sources: [], answer: "Slow down.\nDrill q.\nTry one.", practice: ["drill-keys"] };
+    const oldPage = (r) => ({ answer: r && typeof r.answer === "string" ? r.answer.trim() : "", practice: Array.isArray(r.practice) ? r.practice.filter((id) => typeof id === "string" && PRACTICE_IDS.includes(id)).slice(0, 3) : [] });
+    const seen = oldPage(service);
+    chk(seen.answer === "Slow down.\nDrill q.\nTry one." && seen.practice.join() === "drill-keys" && Array.isArray(service.sources), "P. a page from before this release still reads this release's reply: answer as a string, practice as a list of ids");
+    chk(spoken(service.opening, service.steps) === service.answer, "P. the reply's answer is the opening and the steps' texts, one to a line");
+  }
+
+  /* The challenges the service may name */
+  {
+    const want = await buildChallenges();
+    const have = readFileSync(join(ROOT, "workers/api/src/coach/challenges.gen.ts"), "utf8");
+    chk(want === have, "P. workers/api/src/coach/challenges.gen.ts is current (node scripts/coach-challenges.mjs)");
+    const rows = [...have.matchAll(/^  (\{"id":.*\}),$/gm)].map((m) => JSON.parse(m[1]));
+    const live = JSON.parse(readFileSync(join(ROOT, "_site/data/challenges.json"), "utf8")).filter((c) => !c.alias);
+    chk(rows.length === CHALLENGE_LIMIT && new Set(rows.map((r) => r.id)).size === rows.length, `P. ${rows.length} challenges, each once`);
+    chk(rows.every((r) => { const c = live.find((x) => x.id === r.id); return c && c.name === r.name && r.aim && r.aim.split(" ").length <= 10 && c.blurb.startsWith(r.aim.slice(0, 12)) && !/[.,;]$/.test(r.aim); }), "P. each is in the site's list with the same name, and its aim (10 words or fewer) is the front of its own blurb");
+    const fam = new Set(rows.map((r) => live.find((x) => x.id === r.id).family));
+    chk(["speed", "accuracy", "endurance", "marks", "yours", "texts", "code", "language", "consistency", "nofix"].every((f) => fam.has(f)) && rows.some((r) => /^mk-punctuation/.test(r.id)) && rows.some((r) => /^yk-/.test(r.id)), "P. the choice covers speed, accuracy, stamina, punctuation and a person's own keys", [...fam].join());
+    chk(aimOf("Type for 15 seconds at 20 wpm or faster, with 95% accuracy.") === "Type for 15 seconds at 20 wpm or faster" && aimOf("Short one.") === "Short one" && aimOf("The cursor stops at every wrong key until it is right. 50 words.") === "The cursor stops at every wrong key", "P. an aim is the front of the blurb, cut at a phrase and never on a small word");
+    const block = rows.map((r) => `${r.id}: ${r.name}. ${r.aim}`).join("\n");
+    console.log(`  (the challenges block is ${new TextEncoder().encode(block).length} bytes for ${rows.length} of ${live.length} challenges)`);
+  }
+
+  /* The newest run in the summary */
+  {
+    const withLast = histories.filter((x) => results.get(x.name).summary.last);
+    chk(withLast.length >= 10, "P. the summary holds the newest run for every history that has runs", withLast.length);
+    const x = histories.find((h) => h.name === "improver-mistakes");
+    const sm = results.get(x.name).summary;
+    const newest = x.profile.sessions.filter((s) => counted(s) && !s.failed && countsAsRun(s)).sort((a, b) => Date.parse(b.at) - Date.parse(a.at))[0];
+    chk(sm.last && sm.last.wpm === Math.round(newest.wpm * 10) / 10 && sm.last.acc === Math.round(newest.acc * 10) / 10 && sm.last.days === sm.since && Object.keys(sm.last).every((k) => ["wpm", "acc", "secs", "mode", "days"].includes(k)) && (sm.last.mode === undefined || MODE_IDS.includes(sm.last.mode)), "P. last is the newest counted run: speed, accuracy, seconds, kind as an id, days since it", JSON.stringify(sm.last));
+    const cpm = summarize(x.profile, { now: NOW, unit: "cpm" });
+    chk(cpm.last.wpm === Math.round(newest.wpm * 5 * 10) / 10, "P. last's speed is in the person's unit", JSON.stringify(cpm.last));
+    const dirty = checkSummary({ ...sm, last: { wpm: 50, acc: 90, secs: 60, mode: "ZEBRAQUARTZ", days: 1 } });
+    chk(!("last" in dirty), "P. a last run with a kind that is not an id is dropped whole");
+    const ok = checkSummary({ ...sm, last: { wpm: 50, acc: 90, secs: 60, mode: "time", days: 1, extra: "ZEBRAQUARTZ" } });
+    chk(JSON.stringify(ok.last) === JSON.stringify({ wpm: 50, acc: 90, secs: 60, mode: "time", days: 1 }), "P. a last run keeps only its five fields");
+    chk(checkSummary({ ...sm, last: "ZEBRAQUARTZ" }).last === undefined && checkSummary({ ...sm, last: null }).last === null, "P. a last run that is not an object is dropped");
+    const row = sentRows(sm).find((r) => r.field === "last");
+    chk(row && row.label === "Your last run" && /\d+ ?(wpm|cpm|cps)/.test(row.value) && /%/.test(row.value) && /seconds/.test(row.value) && /ago$/.test(row.value) && !/undefined|NaN/.test(row.value), "P. What is sent has a row for the newest run", row && row.value);
+    voice("P. the newest run's row keeps the voice", [["label", "Your last run"]]);
+    const worst = Math.max(...histories.map((h) => new TextEncoder().encode(JSON.stringify(askSummary({ ...h.profile, coach: advance(h.profile, results.get(h.name), { now: NOW }).coach }, results.get(h.name), { now: NOW }))).length));
+    chk(worst <= 2048, `P. the largest summary sent, with the plan and the newest run, is ${worst} bytes, under 2 KB`);
+  }
+}
+
 /* ---- H. The browser half ---- */
 console.log("H. Browser");
 if (!process.env.BASE_URL) console.log("  browser half: skipped, no BASE_URL");
@@ -985,6 +1091,21 @@ else {
       const g = await geometry(page, "main");
       chk(!g.hs && !g.small.length && !g.clipped.length, `H. ${tag}: the empty page has no sideways scroll, no small control, nothing cut`, JSON.stringify(g));
       chk(errs.length === 0, `H. ${tag}: no error on the empty page`, errs.join(" | "));
+      /* The information sheet (release 469): plain words, and true in this build. */
+      const sheet = await page.evaluate(() => {
+        const d = document.getElementById("coach-about");
+        return { accounts: !!document.querySelector('meta[name="gt-api"]'), parts: d ? [...d.querySelectorAll(".info-sheet__text > p, .info-sheet__text dt, .info-sheet__text dd")].map((x) => x.textContent.replace(/\s+/g, " ").trim()) : null };
+      });
+      const SHEET = [
+        "The coach reads your runs and tells you what stands out. For each thing, it gives you one way to practice. It waits until you have 10 runs, because fewer would be a guess.",
+        "What it uses", "Only the stats kept in this browser: your speed, your accuracy, and the keys that slow you down or go wrong. Press a finding to see the numbers behind it.",
+        "Your week", "On your first visit each week, the coach makes a short plan. The steps tick themselves as you type. The plan gives no coins or points.",
+        ...(sheet.accounts
+          ? ["When you ask a question", "Your question goes out with a summary of your stats, never the words of a run. The information button under the field shows the whole summary. To turn questions off, go to Settings, then Profile and data, then Privacy, and turn off Ask the coach."]
+          : ["What is sent", "Nothing. The coach works in this browser."]),
+      ];
+      chk(sheet.parts && JSON.stringify(sheet.parts) === JSON.stringify(SHEET), `H. ${tag}: the information sheet is the decided copy for this build (${sheet.accounts ? "with" : "without"} accounts)`, JSON.stringify(sheet.parts));
+      voice(`H. ${tag}: the information sheet keeps the voice`, SHEET.map((t) => ["text", t]));
       await ctx.close();
     }
     /* (b) the Coach with the improver's history */
@@ -1013,7 +1134,10 @@ else {
       const { ctx, page, errs } = await open(size, mobile);
       await typeRun(page, "/practice/?mode=words&words=25", { slip: true, delay: 140, mobile });
       const c = await card(page);
-      chk(c.has && c.first === "coaching" && c.open, `H. ${tag}: a run with mistakes has Coaching, first and open`, JSON.stringify({ has: c.has, first: c.first, open: c.open }));
+      chk(c.has && c.first === "coaching" && !c.open, `H. ${tag}: a run with mistakes has Coaching, first and closed (the owner, December 12, 2026)`, JSON.stringify({ has: c.has, first: c.first, open: c.open }));
+      /* Closed, its items are not drawn on screen: open it to measure them. */
+      await page.locator("#results-sec-coaching > summary").click();
+      await page.waitForTimeout(250);
       chk(c.items.length >= 1 && c.items.length <= 3, `H. ${tag}: one to three items`, c.items.length);
       chk(JSON.stringify(c.items.map((i) => ({ name: i.name, fig: i.fig, tip: i.tip, go: i.go, goText: i.goText }))) === JSON.stringify(c.want), `H. ${tag}: the items are the engine's for the saved run`, JSON.stringify(c.items) + " vs " + JSON.stringify(c.want));
       chk(c.items.every((i) => i.label === `${i.fig}. ${i.tip}`), `H. ${tag}: each figure is spoken with its sentence`);
@@ -1021,10 +1145,13 @@ else {
       chk(wrapped.length === 0, `H. ${tag}: every name, figure and button is on one line`, wrapped.join(" | "));
       const g = await geometry(page, "#results-sec-coaching");
       chk(!g.small.length && !g.clipped.length, `H. ${tag}: Coaching's buttons are 44 px and nothing is cut`, JSON.stringify(g));
-      /* the box closes and stays closed */
+      /* it opens and closes by hand, and neither is remembered */
+      const opened = await page.evaluate(() => document.getElementById("results-sec-coaching").open);
       await page.locator("#results-sec-coaching > summary").click();
-      const kept = await page.evaluate(() => { const p = JSON.parse(localStorage.getItem("tt:profiles") || "null"); return document.getElementById("results-sec-coaching").open; });
-      chk(kept === false, `H. ${tag}: Coaching can be closed`);
+      const closed = await page.evaluate(() => document.getElementById("results-sec-coaching").open);
+      const stored = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); const rs = (m.getActive().preferences || {}).resultSections; return !!(rs && Object.hasOwn(rs, "coaching")); });
+      chk(opened === true && closed === false, `H. ${tag}: Coaching opens and closes by hand`);
+      chk(stored === false, `H. ${tag}: its open state is not remembered`);
       chk(errs.length === 0, `H. ${tag}: no error on the card`, errs.join(" | "));
       await ctx.close();
     }
@@ -1251,6 +1378,8 @@ else {
 
   const open = async (size, mobile) => {
     const ctx = await browser.newContext({ viewport: size, isMobile: mobile, hasTouch: mobile, serviceWorkers: "block" });
+    /* The page's text without the information sheet, which names the coach's questions on purpose. */
+    await ctx.addInitScript(() => { window.__noSheet = () => { const c = document.body.cloneNode(true); for (const d of c.querySelectorAll("#coach-about")) d.remove(); return c.textContent; }; });
     const page = await ctx.newPage();
     const errs = [];
     page.on("pageerror", (e) => errs.push(e.message));
@@ -1298,6 +1427,10 @@ else {
   const turnsOf = (page) => page.evaluate(() => [...document.querySelectorAll(".coach-ask__turn")].map((t) => ({
     q: t.querySelector(".coach-ask__q").textContent,
     a: [...t.querySelectorAll(".coach-ask__a")].map((p) => p.textContent),
+    opening: [...t.querySelectorAll(".coach-ask__opening")].map((p) => p.textContent),
+    steps: [...t.querySelectorAll(".coach-ask__steps > li")].map((li) => ({ text: [...li.querySelectorAll(".coach-ask__a")].map((p) => p.textContent).join(" "), buttons: [...li.querySelectorAll(".coach-ask__do a")].map((a) => [a.textContent, a.getAttribute("href")]) })),
+    list: t.querySelector(".coach-ask__steps") ? t.querySelector(".coach-ask__steps").tagName : "",
+    loose: [...t.querySelectorAll(":scope > .coach-ask__do a")].map((a) => [a.textContent, a.getAttribute("href")]),
     buttons: [...t.querySelectorAll(".coach-ask__do a")].map((a) => [a.textContent, a.getAttribute("href")]),
     sources: [...t.querySelectorAll(".coach-ask__sources a")].map((a) => a.getAttribute("href")),
     inner: t.querySelector(".coach-ask__a") ? t.querySelector(".coach-ask__a").innerHTML : "",
@@ -1314,7 +1447,10 @@ else {
     await seed(page, mk.profile);
     await page.waitForTimeout(500);
     const html = await (await fetch(BASE + "/coach/")).text();
-    chk(!/Ask the coach|coach-ask|coach-sent|What is sent|\/coach\/ask/i.test(html), "O. without accounts: the page's HTML holds no word of Ask the coach");
+    /* The information sheet says, in this build, "What is sent. Nothing."; the rest of the page holds no word of it. */
+    const sheetOff = html.match(/<dialog[^>]*id="?coach-about"?[\s\S]*?<\/dialog>/);
+    chk(sheetOff && /<dt>What is sent(<\/dt>)?<dd>Nothing\. The coach works in this browser\./.test(sheetOff[0]) && !/Ask the coach|When you ask a question|beside the field/.test(sheetOff[0]), "O. without accounts: the information sheet says what is sent: nothing, and holds no word of asking");
+    chk(!/Ask the coach|coach-ask|coach-sent|What is sent|\/coach\/ask/i.test(html.replace(/<dialog[^>]*id="?coach-about"?[\s\S]*?<\/dialog>/, "")), "O. without accounts: the page's HTML, apart from that sheet, holds no word of Ask the coach");
     /* What the page really loaded: every script and style it asked for. */
     const seen = new Set(reqs.filter((u) => u.startsWith(BASE) && /\.(js|css)(\?|$)/.test(u)).map((u) => new URL(u).pathname));
     const hits = [];
@@ -1325,7 +1461,7 @@ else {
       if (/Ask the coach|coach-ask|coach-sent|\/coach\/ask|askCoachAgreed/i.test(t)) hits.push(path);
     }
     chk(seen.size > 5 && hits.length === 0, `O. without accounts: none of the ${seen.size} scripts and styles the page loaded holds a word of it`, hits.join(", "));
-    const live = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(document.body.textContent) }));
+    const live = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(window.__noSheet()) }));
     chk(!live.ask && !live.dlg && !live.text, "O. without accounts: with findings shown, the page has no field, no window and no word of them", JSON.stringify(live));
     chk(!reqs.some((u) => /\/coach\/ask/.test(u)) && errs.length === 0, "O. without accounts: no request to the route, no error", errs.join(" | "));
     await ctx.close();
@@ -1346,7 +1482,7 @@ else {
         const calls = await stub(page, () => ({ json: {} }));
         await page.goto(BASE + "/coach/", { waitUntil: "load" });
         await page.waitForTimeout(500);
-        const out = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(document.body.textContent) }));
+        const out = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(window.__noSheet()) }));
         chk(!out.ask && !out.text && calls.length === 0 && errs.length === 0, `O. ${tag}: a new visitor, with no findings, has no field and no word of it`, JSON.stringify(out) + errs.join("|"));
         await ctx.close();
       }
@@ -1354,18 +1490,27 @@ else {
       const { ctx, page, errs } = await open(size, mobile);
       const SOURCES = [{ url: "/guide/#stats", title: "Guide", heading: "Stats" }, { url: "https://evil.example/x", title: "Evil", heading: "" }, { url: "//evil.example/y", title: "Evil", heading: "" }, { url: "javascript:alert(1)", title: "Evil", heading: "" }];
       let mode = "good";
+      let aloneText = "";
       const calls = await stub(page, (body, n) => {
         const S = body.summary;
-        if (mode === "good") return { json: { found: true, answer: `Your speed is ${S.speed.now} ${S.unit} and you typed on ${S.days.d28} of the last 28 days. Mistakes cost you more than speed, so aim for ${S.acc.now}% first.\n\n<b>Slow</b> down on the keys that go wrong. <img src=x onerror=alertme>`, practice: ["drill-keys", "bogus-id", "test-accuracy", "mix-ups", "quote"], sources: SOURCES } };
-        if (mode === "bad-number") return { json: { found: true, answer: `Your speed rose to 999 ${S.unit} this week.`, practice: ["test-60"], sources: [] } };
-        return { json: { found: true, answer: "Type a little each day.", practice: [], sources: [] } };
+        if (mode === "good") return { json: { found: true, opening: `Your speed is ${S.speed.now} ${S.unit} and you typed on ${S.days.d28} of the last 28 days. <b>Slow</b> down.`, steps: [
+          { text: aloneText, practice: "drill-keys", challenge: "" },
+          { text: `Aim for ${S.acc.now}% first. <img src=x onerror=alertme>`, practice: "test-accuracy", challenge: "ac-50-98-40" },
+          { text: "Then try one that rewards clean typing.", practice: "", challenge: "sp-60-90" },
+          { text: "A fourth step is never shown.", practice: "quote", challenge: "" },
+        ], sources: SOURCES, answer: "ignored by this page", practice: ["quote"] } };
+        if (mode === "bad-number") return { json: { found: true, opening: `Your speed rose to 999 ${S.unit} this week.`, steps: [], sources: [] } };
+        if (mode === "bad-step-number") return { json: { found: true, opening: "Keep going.", steps: [{ text: "Type 777 words today.", practice: "quote", challenge: "" }], sources: [] } };
+        return { json: { found: true, opening: "Type a little each day.", steps: [], sources: [] } };
       });
       await seed(page, pr);
-      const first = await page.evaluate(() => { const s = document.getElementById("ask"); return { has: !!s, title: s && s.querySelector("h2").textContent, label: !!document.querySelector("label[for=coach-q]"), btn: s && s.querySelector("button[type=submit]").textContent, link: s && s.querySelector("[data-opens=coach-sent]").textContent, last: s && s === document.querySelector("[data-coach-findings]").lastElementChild, placeholder: s && document.getElementById("coach-q").placeholder, dlg: document.getElementById("coach-sent") && document.getElementById("coach-sent").open }; });
-      chk(first.has && first.title === "Ask the coach" && first.label && first.btn === "Ask" && first.link === "What is sent" && first.last && first.dlg === false, `O. ${tag}: with findings, the page ends with Ask the coach: a field, Ask and What is sent`, JSON.stringify(first));
+      const first = await page.evaluate(() => { const s = document.getElementById("ask"); const i = s && s.querySelector(".coach-ask__note .info-btn"); return { has: !!s, title: s && s.querySelector("h2").textContent, label: !!document.querySelector("label[for=coach-q]"), btn: s && s.querySelector("button[type=submit]").textContent, note: s && s.querySelector(".coach-ask__noteText").textContent, i: i ? { label: i.getAttribute("aria-label"), opens: i.dataset.opens, href: i.getAttribute("href"), tip: i.dataset.tip, sameAsPage: i.getAttribute("href") === document.querySelector('.info-btn[data-opens="coach-about"]').getAttribute("href") } : null, oldLink: !!(s && (s.querySelector(".coach-ask__sent") || /A summary of your stats goes with your question/.test(s.textContent))), last: s && s === document.querySelector("[data-coach-findings]").lastElementChild, placeholder: s && document.getElementById("coach-q").placeholder, dlg: document.getElementById("coach-sent") && document.getElementById("coach-sent").open, turns: document.querySelectorAll(".coach-ask__turn").length }; });
+      chk(first.has && first.title === "Ask the coach" && first.label && first.btn === "Ask" && first.last && first.dlg === false && first.turns === 0, `O. ${tag}: with findings, the page ends with Ask the coach: a field and Ask`, JSON.stringify(first));
+      chk(first.note === "Asking sends your question and a summary of your stats." && first.i && first.i.label === "What is sent" && first.i.opens === "coach-sent" && first.i.tip === "What is sent" && first.i.sameAsPage && !first.oldLink, `O. ${tag}: from the start, one line under the field with the site's information button beside it, and no underlined link or old line`, JSON.stringify([first.note, first.i, first.oldLink]));
       chk(await page.evaluate(() => !document.getElementById("pref-askCoach") && getComputedStyle(document.getElementById("ask")).display !== "none"), `O. ${tag}: the section shows with no account`);
-      /* the window before the first send */
-      await ask(page, "Why am I stuck at 54?");
+      aloneText = await page.evaluate(async () => { const A = await import("/assets/js/engine/coach/ask.js"); const g = window.gtCoach; return A.practiceLinks(["drill-keys"], g.view, { now: Date.now(), unit: g.unit })[0].label.toLowerCase() + "."; });
+      /* the information button opens What is sent, before any question */
+      await page.click(".coach-ask__note .info-btn");
       await page.waitForSelector("#coach-sent[open]", { timeout: 3000 });
       const win = await page.evaluate(async () => {
         const A = await import("/assets/js/engine/coach/ask.js");
@@ -1374,54 +1519,75 @@ else {
         const d = document.getElementById("coach-sent");
         return {
           title: d.querySelector("h2").textContent,
+          sheet: d.classList.contains("info-sheet") && !!d.querySelector(".info-sheet__text") && !!d.querySelector(".info-sheet__more a"),
           rows: [...d.querySelectorAll(".coach-sent li")].map((li) => [li.children[0].textContent, li.children[1].textContent]),
-          want: want.map((r) => [r.label, r.value]),
-          buttons: [...d.querySelectorAll(".ap-pair button")].map((b) => b.textContent),
+          lists: [...d.querySelectorAll(".coach-sent li.coach-sent__list")].map((li) => [li.dataset.field, li.querySelectorAll(".coach-sent__line").length]),
+          want: want.map((r) => [r.label, r.lines ? r.lines.join(" ") : r.value]),
+          wantLists: want.filter((r) => r.lines).map((r) => [r.field, r.lines.length]),
+          buttons: [...d.querySelectorAll("button")].map((b) => b.textContent.trim()),
           never: d.querySelector(".coach-sent__never").textContent,
         };
       });
-      chk(win.title === "What is sent" && win.rows.length >= 8 && JSON.stringify(win.rows) === JSON.stringify(win.want), `O. ${tag}: before the first send, What is sent shows the rows of exactly the summary`, win.rows.length + " rows");
-      chk(win.buttons.join("|") === "Not now|Ask with my summary" && /^Never sent: /.test(win.never) && calls.length === 0, `O. ${tag}: two buttons, the line of what is never sent, and nothing has been sent`, JSON.stringify([win.buttons, calls.length]));
+      chk(win.title === "What is sent" && win.sheet && win.rows.length >= 8 && JSON.stringify(win.rows) === JSON.stringify(win.want), `O. ${tag}: the information button opens What is sent, an information sheet with a row for exactly the summary, before any question`, win.rows.length + " rows");
+      chk(JSON.stringify(win.lists) === JSON.stringify(win.wantLists) && win.lists.some(([f, n]) => f === "modes" && n >= 2), `O. ${tag}: each kind of typing, and every other list, is a line of its own`, JSON.stringify(win.lists));
+      chk(win.buttons.join("|") === "Close" && /^Never sent: /.test(win.never) && calls.length === 0, `O. ${tag}: only Close, the line of what is never sent, and nothing has been sent`, JSON.stringify([win.buttons, calls.length]));
       const g1 = await geom(page, "#coach-sent");
-      chk(!g1.hs && !g1.small.length && !g1.clipped.length, `O. ${tag}: the window has no sideways scroll, no small control and nothing cut`, JSON.stringify(g1));
-      /* Not now */
-      await page.click("#coach-sent [data-coach-not], #coach-sent .ap-pair .btn:not(.btn--primary)", { timeout: 3000 }).catch(async () => { await page.getByRole("button", { name: "Not now" }).click(); });
-      await page.waitForTimeout(250);
-      const nn = await page.evaluate(() => ({ open: document.getElementById("coach-sent").open, kept: document.getElementById("coach-q").value }));
-      const agreedNow = await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).askCoachAgreed === true; });
-      chk(!nn.open && nn.kept === "Why am I stuck at 54?" && calls.length === 0 && !agreedNow, `O. ${tag}: Not now sends nothing, remembers nothing and keeps the question`, JSON.stringify([nn, calls.length, agreedNow]));
-      /* the link reopens it, before agreement with the same two buttons */
-      await page.click("[data-opens=coach-sent]");
-      await page.waitForSelector("#coach-sent[open]");
-      chk(await page.evaluate(() => document.querySelectorAll("#coach-sent .ap-pair button").length === 2), `O. ${tag}: the What is sent link opens the same window`);
+      chk(!g1.hs && !g1.small.length && !g1.clipped.length, `O. ${tag}: the sheet has no sideways scroll, no small control and nothing cut`, JSON.stringify(g1));
+      /* scrolled to its end, the last row lies inside the sheet, at 844 and at 600 tall */
+      const reach = (pg) => pg.evaluate(async () => {
+        const d = document.getElementById("coach-sent");
+        d.scrollTop = d.scrollHeight;
+        await new Promise((r) => setTimeout(r, 150));
+        const dr = d.getBoundingClientRect(), rows = [...d.querySelectorAll(".coach-sent li")], last = rows[rows.length - 1].getBoundingClientRect();
+        const never = d.querySelector(".coach-sent__never").getBoundingClientRect(), more = d.querySelector(".info-sheet__more a").getBoundingClientRect();
+        const clipped = [...d.querySelectorAll(".coach-sent *")].filter((e) => e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== "inline").length;
+        const vis = Math.min(dr.bottom, innerHeight);
+        return { ok: last.bottom <= vis + 1 && never.bottom <= vis + 1 && more.bottom <= vis + 1 && last.top >= dr.top && clipped === 0, last: Math.round(last.bottom), never: Math.round(never.bottom), more: Math.round(more.bottom), vis: Math.round(vis), clipped, scrolls: d.scrollHeight > d.clientHeight };
+      });
+      const r844 = await reach(page);
+      chk(r844.ok, `O. ${tag}: scrolled to its end, the last row, the never line and the guide link lie inside the sheet (${size.height} tall)`, JSON.stringify(r844));
+      if (mobile) {
+        await page.setViewportSize({ width: size.width, height: 600 });
+        await page.waitForTimeout(250);
+        const r600 = await reach(page);
+        chk(r600.ok && r600.scrolls, `O. ${tag}: the same at 600 tall: the sheet scrolls and the last row is reachable`, JSON.stringify(r600));
+        await page.setViewportSize(size);
+        await page.waitForTimeout(250);
+      }
       await page.keyboard.press("Escape");
       await page.waitForTimeout(250);
-      chk(calls.length === 0 && await page.evaluate(() => !document.getElementById("coach-sent").open), `O. ${tag}: Escape is Not now`);
-      /* Ask with my summary */
-      await page.click(".coach-ask__form button[type=submit]");
-      await page.waitForSelector("#coach-sent[open]");
-      await page.getByRole("button", { name: "Ask with my summary" }).click();
+      chk(calls.length === 0 && await page.evaluate(() => !document.getElementById("coach-sent").open), `O. ${tag}: Escape closes the sheet and nothing is sent`);
+      /* The first Ask sends at once */
+      await ask(page, "Why am I stuck at 54?");
       await page.waitForSelector(".coach-ask__turn", { timeout: 5000 });
-      chk(calls.length === 1, `O. ${tag}: Ask with my summary sends one request`, calls.length);
+      chk(calls.length === 1 && await page.evaluate(() => !document.getElementById("coach-sent").open), `O. ${tag}: the first Ask sends one request at once, with no window before it`, calls.length);
       const body = calls[0];
       const sentText = JSON.stringify(body).toUpperCase();
       chk(body.q === "Why am I stuck at 54?" && Array.isArray(body.history) && body.history.length === 0 && /^[A-Za-z0-9_-]{16,64}$/.test(body.browser) && Object.keys(body).sort().join() === "browser,history,q,summary", `O. ${tag}: the request is the question, the tab's turns, the summary and the browser's number`, Object.keys(body).join());
       chk(markers.every((m) => !sentText.includes(m)) && new TextEncoder().encode(JSON.stringify(body.summary)).length <= 2048, `O. ${tag}: no marked word (profile name, missed and slow words, mix-ups, texts, books) is in the request, and the summary is under 2 KB`);
       chk(JSON.stringify(checkSummary(body.summary)) === JSON.stringify(body.summary) && strings(body.summary).every((x) => Array.from(x).length <= 2 || ALLOWED.has(x)) && SUMMARY_FIELDS.length >= Object.keys(body.summary).length && Object.keys(body.summary).every((k) => SUMMARY_FIELDS.includes(k)), `O. ${tag}: every string sent is one or two characters or an id`);
-      chk(JSON.stringify(sentRows(body.summary).map((r) => [r.label, r.value])) === JSON.stringify(win.rows), `O. ${tag}: what was sent is what the window showed`);
-      chk(await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return (m.getActive().preferences || {}).askCoachAgreed === true; }), `O. ${tag}: the agreement is kept in the profile`);
+      chk(JSON.stringify(sentRows(body.summary).map((r) => [r.label, r.lines ? r.lines.join(" ") : r.value])) === JSON.stringify(win.rows), `O. ${tag}: what was sent is what the sheet showed`);
+      chk(await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); return !Object.hasOwn(m.getActive().preferences || {}, "askCoachAgreed"); }), `O. ${tag}: no agreement is written to the profile`);
+      await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoachAgreed = false; return p; }); });
       const t1 = (await turnsOf(page))[0];
-      const want = await page.evaluate(async () => { const A = await import("/assets/js/engine/coach/ask.js"); const g = window.gtCoach; return A.practiceLinks(["drill-keys", "test-accuracy", "mix-ups", "quote"], g.view, { now: Date.now(), layout: g.view.settings && g.view.settings.layout, unit: g.unit }).map((l) => [l.label, l.href]); });
-      chk(t1.q === "Why am I stuck at 54?" && t1.a.length >= 2 && t1.a.every((x) => x.length > 0 && x.length < 260), `O. ${tag}: the answer is in short paragraphs under the question`, JSON.stringify(t1.a));
-      chk(t1.a.join(" ").includes("<b>Slow</b>") && !/<b>|<img/.test(t1.inner) && await page.evaluate(() => !document.querySelector(".coach-ask__turn b, .coach-ask__turn img")), `O. ${tag}: the answer is drawn as text, never as markup`);
-      chk(JSON.stringify(t1.buttons) === JSON.stringify(want) && t1.buttons.length === 3 && !t1.buttons.some(([, h]) => /bogus|evil/.test(h)), `O. ${tag}: the practice buttons are the engine's, in the model's order, an unknown id dropped, at most three`, JSON.stringify(t1.buttons));
+      const want = await page.evaluate(async () => { const A = await import("/assets/js/engine/coach/ask.js"); const g = window.gtCoach; return ["drill-keys", "test-accuracy"].map((id) => A.practiceLinks([id], g.view, { now: Date.now(), layout: g.view.settings && g.view.settings.layout, unit: g.unit })[0]).map((l) => [l.label, l.href]); });
+      const sp = calls[0].summary.speed.now, d28 = calls[0].summary.days.d28, accNow = calls[0].summary.acc.now;
+      chk(t1.q === "Why am I stuck at 54?" && t1.opening.length === 1 && t1.opening[0] === `Your speed is ${sp} wpm and you typed on ${d28} of the last 28 days. <b>Slow</b> down.` && t1.list === "OL" && t1.steps.length === 3, `O. ${tag}: the answer is one opening paragraph and a numbered list of three steps (a fourth is not shown)`, JSON.stringify([t1.opening, t1.list, t1.steps.length]));
+      chk(t1.a.join(" ").includes("<b>Slow</b>") && t1.a.join(" ").includes("<img src=x onerror=alertme>") && !/<b>|<img/.test(t1.inner) && await page.evaluate(() => !document.querySelector(".coach-ask__turn b, .coach-ask__turn img")), `O. ${tag}: the answer is drawn as text, never as markup`);
+      chk(t1.steps[0].text === "" && t1.steps[0].buttons.length === 1 && JSON.stringify(t1.steps[0].buttons[0]) === JSON.stringify(want[0]), `O. ${tag}: a button that says what its step says stands alone`, JSON.stringify(t1.steps[0]));
+      chk(t1.steps[1].text === `Aim for ${accNow}% first. <img src=x onerror=alertme>` && JSON.stringify(t1.steps[1].buttons) === JSON.stringify([want[1]]), `O. ${tag}: a step with both a practice and a challenge keeps the practice button`, JSON.stringify(t1.steps[1]));
+      chk(t1.steps[2].text === "Then try one that rewards clean typing." && JSON.stringify(t1.steps[2].buttons) === JSON.stringify([["Speed, 1 minute, 90 wpm", "/practice/?mode=time&duration=60&challenge=sp-60-90"]]) && t1.loose.length === 0, `O. ${tag}: a challenge button is the challenge's real name and its own address, under its step`, JSON.stringify(t1.steps[2]));
+      chk(t1.buttons.length === 3 && !t1.buttons.some(([, h]) => /bogus|evil/.test(h)), `O. ${tag}: one button to a step, three in all`, JSON.stringify(t1.buttons));
       chk(JSON.stringify(t1.sources) === JSON.stringify(["/guide/#stats"]), `O. ${tag}: a source is a link only when it is a path on this site`, JSON.stringify(t1.sources));
+      const order = await page.evaluate(() => { const t = document.querySelector(".coach-ask__turn"); const kids = [...t.children].map((c) => c.className.split(" ")[0]); return kids; });
+      chk(order.join() === "coach-ask__q,coach-ask__a,coach-ask__steps,coach-ask__sources", `O. ${tag}: under the question: the opening, the steps, then the sources`, order.join());
       const g2 = await geom(page, "#ask");
       chk(!g2.hs && !g2.small.length && !g2.clipped.length, `O. ${tag}: the field and the conversation have no sideways scroll, no small control and nothing cut`, JSON.stringify(g2));
       /* a second question: history; then a number that is not in the summary */
       await ask(page, "What should I do before a typing test on Friday?");
       await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 2, null, { timeout: 5000 });
-      chk(calls.length === 2 && calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q && calls[1].history[0].a === t1.a.join("\n\n").replace(/\n\n/g, "\n\n") || calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q, `O. ${tag}: the first turn goes with the second question`, JSON.stringify(calls[1].history).slice(0, 120));
+      const spokenFirst = [`Your speed is ${sp} wpm and you typed on ${d28} of the last 28 days. <b>Slow</b> down.`, aloneText, `Aim for ${accNow}% first. <img src=x onerror=alertme>`, "Then try one that rewards clean typing."].join("\n");
+      chk(calls.length === 2 && calls[1].history.length === 1 && calls[1].history[0].q === calls[0].q && calls[1].history[0].a === spokenFirst, `O. ${tag}: the first turn goes with the second question as what the coach said: the opening and the steps' texts, one to a line`, JSON.stringify(calls[1].history).slice(0, 200));
       mode = "bad-number";
       await ask(page, "How fast will I be next month?");
       await page.waitForFunction(() => document.querySelectorAll(".coach-ask__turn").length === 3, null, { timeout: 5000 });
@@ -1482,17 +1648,52 @@ else {
       const before = calls.length;
       await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoach = false; return p; }); });
       await page.waitForFunction(() => !document.getElementById("ask"), null, { timeout: 4000 }).catch(() => {});
-      const off = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(document.body.innerText), q: !!document.getElementById("coach-q") || !!document.querySelector(".coach-ask") }));
+      const off = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), dlg: !!document.getElementById("coach-sent"), text: /Ask the coach|What is sent/.test(window.__noSheet()), q: !!document.getElementById("coach-q") || !!document.querySelector(".coach-ask") }));
       chk(!off.ask && !off.dlg && !off.text && !off.q, `O. ${tag}: with the switch off, the section, the window and every word of them leave the page at once`, JSON.stringify(off));
       await page.reload({ waitUntil: "load" });
       await page.waitForSelector(".coach-finding");
       await page.waitForTimeout(400);
-      const off2 = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(document.body.textContent), findings: document.querySelectorAll(".coach-finding").length }));
+      const off2 = await page.evaluate(() => ({ ask: !!document.getElementById("ask"), text: /Ask the coach|What is sent/.test(window.__noSheet()), findings: document.querySelectorAll(".coach-finding").length }));
       chk(!off2.ask && !off2.text && off2.findings >= 3 && calls.length === before, `O. ${tag}: off, after a reload: findings and plan still show, no field, and the route is never called`, JSON.stringify([off2, calls.length - before]));
       await page.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences.askCoach = true; return p; }); });
       await page.waitForSelector("#ask", { timeout: 4000 });
       chk(true, `O. ${tag}: turned on again, the field comes back`);
       await ctx.close();
+      /* (c) both shapes of the service's reply, odd ids, a number in a step, and a tab from before this release */
+      {
+        const { ctx: c3, page: p3, errs: e3 } = await open(size, mobile);
+        let v = "old";
+        const calls3 = await stub(p3, (body) => {
+          if (v === "old") return { json: { found: true, answer: "Your accuracy is 93.4% now.\nSlow down on the keys that go wrong.", practice: ["drill-keys", "bogus", "test-accuracy"], sources: [] } };
+          if (v === "decimal") return { json: { found: true, opening: "You are at 97.5%, so a 98% accuracy challenge would also help.", steps: [], sources: [] } };
+          if (v === "odd") return { json: { found: true, opening: "Two ideas.", steps: [{ text: "No button here.", practice: "bogus-id", challenge: "no-such-challenge" }, { text: "Nor here.", practice: "", challenge: "../evil" }], sources: [] } };
+          return { json: { found: true, opening: "Keep going.", steps: [{ text: "Type 777 words today.", practice: "quote", challenge: "" }], sources: [] } };
+        });
+        await seed(p3, mk.profile);
+        await p3.evaluate(async () => { const m = await import("/assets/js/profiles.js"); m.updateActive((p) => { p.preferences = p.preferences || {}; p.preferences.askCoachAgreed = true; return p; }); });
+        const asked = async (q, n, mode) => { v = mode; await ask(p3, q); await p3.waitForFunction((k) => document.querySelectorAll(".coach-ask__turn").length === k, n, { timeout: 5000 }); return (await turnsOf(p3))[n - 1]; };
+        const o1 = await asked("Is 93.4% a good accuracy?", 1, "old");
+        const wantOld = await p3.evaluate(async () => { const A = await import("/assets/js/engine/coach/ask.js"); const g = window.gtCoach; return A.practiceLinks(["drill-keys", "test-accuracy"], g.view, { now: Date.now(), unit: g.unit }).map((l) => [l.label, l.href]); });
+        chk(o1.opening.join("\n") === "Your accuracy is 93.4% now.\nSlow down on the keys that go wrong." && o1.list === "" && JSON.stringify(o1.loose) === JSON.stringify(wantOld), `O. ${tag}: a service from before this release (answer and practice): the answer is the opening, in paragraphs, and its buttons stand under it`, JSON.stringify(o1));
+        const o2 = await asked("You are at 97.5%, so would a 98% accuracy challenge help?", 2, "decimal");
+        chk(o2.opening.length === 1 && o2.opening[0] === "You are at 97.5%, so a 98% accuracy challenge would also help." && o2.list === "", `O. ${tag}: a sentence with decimals is shown whole, from its first character`, JSON.stringify(o2.opening));
+        chk(calls3[1].history.length === 1 && calls3[1].history[0].a === "Your accuracy is 93.4% now.\nSlow down on the keys that go wrong.", `O. ${tag}: an answer from a service from before goes back as history in full`);
+        const o3 = await asked("What now?", 3, "odd");
+        chk(o3.opening.join() === "Two ideas." && o3.steps.length === 2 && o3.steps.every((st) => st.buttons.length === 0) && o3.steps[0].text === "No button here." && o3.steps[1].text === "Nor here.", `O. ${tag}: a practice id or a challenge id the page does not know gives no button, and its step stays`, JSON.stringify(o3.steps));
+        const o4 = await asked("What should I type?", 4, "step-number");
+        const u4 = await p3.evaluate(() => { const t = document.querySelectorAll(".coach-ask__turn")[3]; return t.textContent; });
+        chk(u4.includes("could not be checked against your stats") && !u4.includes("777") && !u4.includes("Keep going"), `O. ${tag}: a number in a step, not in the summary, fails the check for the whole answer`, u4.slice(0, 120));
+        const g4 = await geom(p3, "#ask");
+        chk(!g4.hs && !g4.small.length && !g4.clipped.length, `O. ${tag}: every shape of answer: no sideways scroll, no small control, nothing cut`, JSON.stringify(g4));
+        /* a tab from before this release: a string answer and a practice list */
+        await p3.evaluate(() => sessionStorage.setItem("gt:coach:chat", JSON.stringify([{ q: "Old question", a: "Old answer, line one.\nOld answer, line two.", practice: ["quote", "bogus"], sources: [], unchecked: false }])));
+        await p3.reload({ waitUntil: "load" });
+        await p3.waitForSelector(".coach-ask__turn");
+        const old = (await turnsOf(p3))[0];
+        chk(old.q === "Old question" && old.opening.join("|") === "Old answer, line one.|Old answer, line two." && old.list === "" && old.loose.length === 1 && /quote/.test(old.loose[0][1]), `O. ${tag}: a turn kept in the tab before this release still draws: its answer as the opening, its button under it`, JSON.stringify(old));
+        chk(e3.length === 0, `O. ${tag}: no error with any shape of reply`, e3.join(" | "));
+        await c3.close();
+      }
     }
     /* Settings, Privacy: the switch */
     {
@@ -1524,7 +1725,8 @@ else {
       const T = out.text.replace(/[\u2018\u2019]/g, "'");
       chk(out.has && /only when you press Ask/.test(T) && /Anthropic, the model provider that answers Ask the guide/.test(T) && /anthropic\.com\/legal\/privacy/.test(await page.content()) && !/OpenAI|Google|Gemini|Claude|Haiku/.test(T), "O. the privacy page's Coach part says what is sent, to the same model provider as Ask the guide, and names no other", T.slice(0, 120));
       chk(/20 questions a day/.test(T) && /8 when you are signed out/.test(T) && /deletes each day's count after two days/.test(T) && /Nothing about your questions, the answers or the summary is kept/.test(T) && /sessionStorage/.test(T) && /Settings → Profile and data → Privacy → Ask the coach/.test(T), "O. it gives the limits, what is kept, the tab's storage and how to turn it off");
-      chk(/never holds the text of a run/.test(T) && /under 2 KB/.test(T) && /this week's plan/.test(T), "O. it lists what the summary holds and what it never holds");
+      chk(/is sent only when you press Ask, with the summary of your stats\. The line under the field says so, and its information button shows exactly what goes/.test(T) && !/Ask with my summary|a window shows|agreed to send|you agreed/.test(await page.evaluate(() => document.body.textContent.replace(/\s+/g, " "))), "O. the privacy page says a question is sent when you press Ask, that the line and its information button show what goes, and no longer speaks of a window or an agreement");
+            chk(/never holds the text of a run/.test(T) && /under 2 KB/.test(T) && /this week's plan/.test(T), "O. it lists what the summary holds and what it never holds");
       chk(await page.evaluate(() => /Ask the coach: Settings → Profile and data → Privacy → Ask the coach/.test(document.body.textContent.replace(/\s+/g, " ")) || /Ask the coach:\s*Settings/.test(document.body.textContent)), "O. Your data, your call names the switch");
       await ctx.close();
     }

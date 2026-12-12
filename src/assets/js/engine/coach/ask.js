@@ -15,6 +15,14 @@
                                                   strongest finding, shown in place of
                                                   an answer that fails the check
      lastTurns(turns)                             the turns sent as history
+     answerLines(text)                            the paragraphs of a text: line breaks
+                                                  start them, no character is dropped
+     readReply(reply)                             the service's reply as { opening, steps,
+                                                  practice, text }, from the new shape or
+                                                  from a service from before it
+     sameWords(a, b)                              two texts equal, case and punctuation aside
+     challengeButton(id, challenges)              a step's challenge as { label, href }, from
+                                                  the site's own list, or null
 
    The model writes no link and no address: it names practice by id, and
    an id outside PRACTICE_IDS is dropped. Pure: no page, no storage, no
@@ -28,6 +36,7 @@ import { targetFor } from "./findings.js";
 import { drillHref } from "../confusions.js";
 import { MODE_NAMES } from "../../stats/mode-names.js";
 import { LAYOUT_LIST } from "../layouts.js";
+import { challengeHref } from "../mode-lists.js";
 
 /* Turns of the conversation sent with a question. */
 export const TURNS = 4;
@@ -94,12 +103,21 @@ const n = (v) => (typeof v === "number" ? String(r1(v)) : "");
 const plural = (k, one, many) => (k === 1 ? one : many);
 
 /* One row for each field a summary holds: { field, label, value }. A field
-   with nothing in it has no row. `unit` is the summary's own. */
+   with nothing in it has no row. `unit` is the summary's own. A row whose
+   value is a list (kinds of typing, weak keys, slow pairs, mix-ups,
+   findings, the plan's steps) also has `lines`, one entry for each item,
+   which the page sets one to a line; `value` is the same list on one
+   line. */
 export function sentRows(summary) {
   const s = isObj(summary) ? summary : {};
   const u = s.unit || "wpm";
   const rows = [];
-  const add = (field, label, value) => { if (value !== "" && value != null) rows.push({ field, label, value: String(value) }); };
+  const add = (field, label, value, lines) => {
+    if (value === "" || value == null) return;
+    const row = { field, label, value: String(value) };
+    if (Array.isArray(lines) && lines.length) row.lines = lines.map(String);
+    rows.push(row);
+  };
   const list = (xs) => xs.join(", ");
   const semi = (xs) => xs.join("; ");
   const sp = (v) => (has(v) ? `${n(v)} ${u}` : "");
@@ -113,6 +131,16 @@ export function sentRows(summary) {
   if (isObj(s.days)) add("days", "Days with typing", `${n(s.days.d14)} of 14, ${n(s.days.d28)} of 28`);
   if (isObj(s.minutes)) add("minutes", "Minutes typed", `${n(s.minutes.d7)} in 7 days, ${n(s.minutes.d28)} in 28 days`);
   if (has(s.since)) add("since", "Days since your last run", n(s.since));
+  if (isObj(s.last)) {
+    const l = s.last;
+    const bits = [];
+    if (has(l.wpm)) bits.push(sp(l.wpm));
+    if (has(l.acc)) bits.push(pct(l.acc));
+    if (has(l.secs)) bits.push(`${n(l.secs)} seconds`);
+    if (l.mode) bits.push(MODE_NAMES[l.mode] || l.mode);
+    if (has(l.days)) bits.push(`${n(l.days)} ${plural(l.days, "day", "days")} ago`);
+    add("last", "Your last run", list(bits));
+  }
   if (isObj(s.speed)) {
     const now = s.speed.now, prev = s.speed.prev;
     add("speed", "Speed, now and before", has(now) ? (has(prev) ? `${n(now)} and ${n(prev)} ${u}` : sp(now)) : "");
@@ -126,24 +154,24 @@ export function sentRows(summary) {
     add("length", "Usual run", has(s.length.median) ? `${n(s.length.median)} seconds` : "");
     if (has(s.length.short)) add("length", "Runs under 30 seconds", `${Math.round(s.length.short * 100)}%`);
   }
-  if (Array.isArray(s.modes) && s.modes.length) add("modes", "Kinds of typing", semi(s.modes.map((m) => `${MODE_NAMES[m.m] || m.m}: ${n(m.n)} ${plural(m.n, "run", "runs")}, ${n(m.wpm)} ${u}, ${n(m.acc)}%`)));
-  if (Array.isArray(s.keys) && s.keys.length) add("keys", "Weakest keys", semi(s.keys.map((k) => `${k.k} at ${n(k.acc)}%, ${n(k.ms)} ms`)));
-  if (Array.isArray(s.pairs) && s.pairs.length) add("pairs", "Slowest pairs of keys", semi(s.pairs.map((p) => `${p.p}, ${n(p.ms)} ms`)));
-  if (Array.isArray(s.mixups) && s.mixups.length) add("mixups", "Keys you mix up", list(s.mixups));
+  if (Array.isArray(s.modes) && s.modes.length) { const L = s.modes.map((m) => `${MODE_NAMES[m.m] || m.m}: ${n(m.n)} ${plural(m.n, "run", "runs")}, ${n(m.wpm)} ${u}, ${n(m.acc)}%`); add("modes", "Kinds of typing", semi(L), L); }
+  if (Array.isArray(s.keys) && s.keys.length) { const L = s.keys.map((k) => `${k.k} at ${n(k.acc)}%, ${n(k.ms)} ms`); add("keys", "Weakest keys", semi(L), L); }
+  if (Array.isArray(s.pairs) && s.pairs.length) { const L = s.pairs.map((p) => `${p.p}, ${n(p.ms)} ms`); add("pairs", "Slowest pairs of keys", semi(L), L); }
+  if (Array.isArray(s.mixups) && s.mixups.length) add("mixups", "Keys you mix up", list(s.mixups), s.mixups);
   if (isObj(s.mistakes)) {
     const sh = isObj(s.mistakes.shares) ? Object.entries(s.mistakes.shares).filter(([, v]) => v > 0).map(([k, v]) => `${(kindWords[k] && kindWords[k].name) || k} ${n(v)}%`) : [];
-    add("mistakes", "Kinds of mistake", list(sh));
+    add("mistakes", "Kinds of mistake", list(sh), sh);
     if (has(s.mistakes.late)) add("mistakes", "Late mistakes against early", `${n(s.mistakes.late)} times`);
   }
-  if (Array.isArray(s.pauses) && s.pauses.length) add("pauses", "Keys you pause before", list(s.pauses));
+  if (Array.isArray(s.pauses) && s.pauses.length) add("pauses", "Keys you pause before", list(s.pauses), s.pauses);
   if (isObj(s.lessons)) add("lessons", "Lessons", `${n(s.lessons.passed)} passed, stage ${n(s.lessons.stage)}, ${n(s.lessons.reviewDue)} to review`);
   if (isObj(s.letters) && s.letters.open > 0) add("letters", "Letters open in letter practice", n(s.letters.open));
   if (isObj(s.long) && has(s.long.minutes)) add("long", "Longest run", `${n(s.long.minutes)} minutes${has(s.long.fade) ? `, speed down ${n(s.long.fade)}% across it` : ""}`);
   if (isObj(s.other)) add("other", "Another layout", `${layoutName(s.other.layout)}, ${n(s.other.wpm)} ${u}`);
-  if (Array.isArray(s.findings) && s.findings.length) add("findings", "Findings shown", list(s.findings));
+  if (Array.isArray(s.findings) && s.findings.length) add("findings", "Findings shown", list(s.findings), s.findings);
   if (isObj(s.plan)) {
     const p = s.plan;
-    if (Array.isArray(p.steps) && p.steps.length) add("plan", "This week's plan", semi(p.steps.map((x) => `${x.id} ${n(x.done)} of ${n(x.of)}`)));
+    if (Array.isArray(p.steps) && p.steps.length) { const L = p.steps.map((x) => `${x.id} ${n(x.done)} of ${n(x.of)}`); add("plan", "This week's plan", semi(L), L); }
     if (isObj(p.sittings)) add("plan", "Sittings this week", `${n(p.sittings.done)} of ${n(p.sittings.of)}`);
     if (isObj(p.last)) {
       const l = p.last;
@@ -282,7 +310,9 @@ export function unverified(result) {
 /* ── The conversation ──────────────────────────────────────────────── */
 
 /* The last TURNS turns that carry an answer, as { q, a } for the service.
-   A turn whose answer was not shown is not sent back. */
+   `a` is what the coach said: the opening and the steps' texts, one to a
+   line, so the model can see its earlier answers and not repeat them. A
+   turn whose answer was not shown is not sent back. */
 export function lastTurns(turns) {
   if (!Array.isArray(turns)) return [];
   return turns
@@ -291,16 +321,111 @@ export function lastTurns(turns) {
     .map((t) => ({ q: t.q.slice(0, MAX_QUESTION), a: t.a }));
 }
 
+/* ── The answer ────────────────────────────────────────────────────── */
+
+/* The most steps an answer has. */
+export const MAX_STEPS = 3;
+const ONE_LINE = (x) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim() : "");
+const CHALLENGE_ID = /^[a-z0-9][a-z0-9-]{0,40}$/i;
+
+/* The paragraphs of a text: each line break starts one. Nothing else is
+   done to it. No sentence is cut, so no character of the text is lost:
+   the paragraphs, joined with line breaks, are the text with its line
+   breaks and the spaces around them changed. */
+export function answerLines(text) {
+  return String(text == null ? "" : text).split(/\n+/).map((x) => x.trim()).filter(Boolean);
+}
+
+/* Steps as the page keeps them: at most three, one line each, none with no
+   text, a practice id only from PRACTICE_IDS, a challenge id only of the
+   shape an id has, and never both (the practice is kept). */
+export function cleanSteps(v) {
+  if (!Array.isArray(v)) return [];
+  const out = [];
+  for (const x of v) {
+    if (out.length >= MAX_STEPS) break;
+    if (!isObj(x)) continue;
+    const text = ONE_LINE(x.text);
+    if (!text) continue;
+    const practice = typeof x.practice === "string" && PRACTICE_IDS.includes(x.practice) ? x.practice : "";
+    const challenge = !practice && typeof x.challenge === "string" && CHALLENGE_ID.test(x.challenge) ? x.challenge : "";
+    out.push({ text, practice, challenge });
+  }
+  return out;
+}
+
+/* What the coach said, as one text, a line to each part: the opening and
+   the steps' texts. This is what goes back to the service as history, and
+   what the number check reads. */
+export const spoken = (opening, steps) => [ONE_LINE(opening), ...steps.map((x) => x.text)].filter(Boolean).join("\n");
+
+/* A reply of the service as { opening, steps, practice, text }, or null
+   when it holds no answer. The service and the site are deployed at
+   different times, so both shapes are read:
+
+     { opening, steps: [{ text, practice, challenge }] }   this release's
+     { answer, practice: [ids] }                           a service from before: the
+                                                           answer is the opening, and its
+                                                           practice ids are buttons under it
+
+   `practice` is the old shape's list, and is empty for the new one, whose
+   buttons are in its steps. */
+export function readReply(reply) {
+  if (!isObj(reply)) return null;
+  if (typeof reply.opening === "string" || Array.isArray(reply.steps)) {
+    const opening = typeof reply.opening === "string" ? reply.opening.trim() : "";
+    const steps = cleanSteps(reply.steps);
+    const text = spoken(opening, steps);
+    return text ? { opening, steps, practice: [], text } : null;
+  }
+  const answer = typeof reply.answer === "string" ? reply.answer.trim() : "";
+  if (!answer) return null;
+  const practice = Array.isArray(reply.practice) ? [...new Set(reply.practice.filter((id) => typeof id === "string" && PRACTICE_IDS.includes(id)))].slice(0, 3) : [];
+  return { opening: answer, steps: [], practice, text: answer };
+}
+
+/* Two texts compared without case and punctuation. A button whose words
+   are its step's words stands alone. */
+const plain = (t) => String(t == null ? "" : t).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+export const sameWords = (a, b) => plain(a) !== "" && plain(a) === plain(b);
+
+/* A challenge's button from the site's own list (/data/challenges.json):
+   its name and the address its own page gives it. An id the list does not
+   hold, or an old id's entry, gives null. */
+export function challengeButton(id, challenges) {
+  if (typeof id !== "string" || !Array.isArray(challenges)) return null;
+  const c = challenges.find((x) => isObj(x) && !x.alias && x.id === id);
+  return c && typeof c.name === "string" && c.name ? { label: c.name, href: challengeHref(c) } : null;
+}
+
+/* A turn as the page draws it: { opening, steps, practice }. A turn kept
+   in the tab before this release has only `a` and a `practice` list: `a`
+   is its opening, and its buttons stand under it. */
+export function turnParts(turn) {
+  const t = isObj(turn) ? turn : {};
+  const opening = typeof t.opening === "string" ? t.opening : typeof t.a === "string" ? t.a : "";
+  return {
+    opening,
+    steps: cleanSteps(t.steps),
+    practice: Array.isArray(t.practice) ? t.practice.filter((x) => typeof x === "string" && PRACTICE_IDS.includes(x)).slice(0, 3) : [],
+  };
+}
+
 /* Turns read back from a tab's storage: only the fields a turn has. */
 export function readTurns(text) {
   let v;
   try { v = JSON.parse(text); } catch { return []; }
   if (!Array.isArray(v)) return [];
-  return v.filter((t) => isObj(t) && typeof t.q === "string").slice(-12).map((t) => ({
-    q: t.q.slice(0, MAX_QUESTION),
-    a: typeof t.a === "string" ? t.a : "",
-    practice: Array.isArray(t.practice) ? t.practice.filter((x) => typeof x === "string" && PRACTICE_IDS.includes(x)).slice(0, 3) : [],
-    sources: Array.isArray(t.sources) ? t.sources.filter((x) => isObj(x) && localPath(x.url)).slice(0, 3).map((x) => ({ url: x.url, title: String(x.title || ""), heading: String(x.heading || "") })) : [],
-    unchecked: !!t.unchecked,
-  }));
+  return v.filter((t) => isObj(t) && typeof t.q === "string").slice(-12).map((t) => {
+    const turn = {
+      q: t.q.slice(0, MAX_QUESTION),
+      a: typeof t.a === "string" ? t.a : "",
+      practice: Array.isArray(t.practice) ? t.practice.filter((x) => typeof x === "string" && PRACTICE_IDS.includes(x)).slice(0, 3) : [],
+      sources: Array.isArray(t.sources) ? t.sources.filter((x) => isObj(x) && localPath(x.url)).slice(0, 3).map((x) => ({ url: x.url, title: String(x.title || ""), heading: String(x.heading || "") })) : [],
+      unchecked: !!t.unchecked,
+    };
+    if (typeof t.opening === "string") turn.opening = t.opening;
+    if (Array.isArray(t.steps)) turn.steps = cleanSteps(t.steps);
+    return turn;
+  });
 }
