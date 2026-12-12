@@ -17,7 +17,7 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
-## Release 436: Everything in one place, for every section (2026-12-11)
+## Release 433: Everything in one place, for every section (2026-12-11)
 
 The owner, December 11, 2026: "The pages that hold 'Everything in Library' etc. are not full and complete. ... These pages should be exhaustive yet useable, offering easy and well organized choices", and "For mobile be sure to have the Everything in links lead to a page".
 
