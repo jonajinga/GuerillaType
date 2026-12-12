@@ -844,8 +844,8 @@
   "description": "Notes of thanks from typists, published only with their writers' permission, and a link to say thank you yourself."
  },
  "/today/": {
-  "title": "Today's book, passage, fact, and speech",
-  "description": "Type today's book, passage, fact, speech, and daily text, the same for everyone, with new picks each day at your own midnight."
+  "title": "Today's picks to type",
+  "description": "Type today's picks, the same for everyone: something short, a quote, verse, prose, a speech, and the daily text. New at your own midnight."
  },
  "/tongue-twisters/": {
   "title": "Tongue twisters",

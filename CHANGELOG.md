@@ -17,6 +17,54 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 464: Today, with everyone (2026-12-12)
+
+T5 of plans/todays-picks.md, "With everyone", in the build with accounts only. The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `src/today.njk`: a group under the week, With everyone, inside `site.accounts.enabled`: Today's duel (to Duels, `/d/`), Daily board (to `/leaderboards/?board=daily`), and the hardest word today, which moves here from the end of the set's list. The build without accounts has no such group, no row of it, and no script for it.
+- The values are written by `lb/compete-values.js`, which the page loads with accounts: the board's place as Compete's rows show it ("41st/212", spoken "41st of 212", or "Not entered"), and a new kind for the row marked `data-compete-value="daily-duel"`. Signed out, those two rows are plain links and neither is asked for; the hardest word is everyone's and is asked for either way, as before.
+- Today's duel says To type, Won, Lost, Tied or Nobody yet (`today/everyone.js`, `duelState`). It reads `GET /duels/daily?peek=1`, which chooses no opponent, so opening Today never starts a duel.
+- **The account service changes, and ships with this release** (`workers/api/src/social/daily-duel.ts`): the peek's answer gains `won` and `tie` once the duel is typed, and `none: true` where no duel is chosen yet and nobody has a run to race. Nothing is written and no opponent is named. The change is additive: the site before it ignores the new fields, and this site against the service before it says "Typed" for a typed duel and "To type" otherwise. No migration. The service's own tests cover it (`test/daily-duel.test.ts`, 22 passing).
+- The plan wrote the board's place as 41/212. It is shown as Compete's rows show it, 41st/212, so one thing has one form on the site.
+- `check-daily-duel` gains T (the group with a person signed in, each state of the duel, the place, and signed out). `check-today` gains Q. `check-missed-words` follows the row to its group.
+
+## Release 463: Today has a week, a day's address, and a picture to share (2026-12-12)
+
+T4 of plans/todays-picks.md, "Days and sharing". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- A day's address: `/today/?day=<date>` opens that day's set, its date under the title, and its own marks. A day that is not real, is before the first day of the deal, or has not come yet for the reader opens today (`shownDay` in `today.js`).
+- The week: seven rings under the list (beside it at 64rem and wider), one for each of the last seven days, each filled by the share of that day's set typed and named "Monday, December 7: 2 of 6 typed". A ring opens its day, and the day shown is marked. The rings are one group with one stop for the Tab key, and the arrow keys move among them, so the calm gate counts them as one control. No streak, by decision 4.
+- Share today (`share/today-share.js`, `share/today-picture.js`): shown once a pick is typed, and the primary button once all six are. It shares a square picture drawn in the browser, as the daily run's is: the title, the date, the count, a row for each pick with a block, its kind and its speed, and the site's address. The model has no place for a name or for any word of a pick. Where the device has no share of its own, the daily run's sheet opens, which now takes its sentence and its file's name from the caller. The results card of the last pick says Share today and opens the day with the button in view.
+- How a pick opens: each pick in `/data/daily/<YYYY>-<MM>.json` gains `o`, whole sentences of its first paragraph or whole lines of its first verse, 240 characters at most, never cut and never ending on the author's own ellipsis; left out where the first sentence alone is longer and where the pick is named by those words. On a wide screen the next pick's opening stands beside the list in the reading face.
+- `check-today` gains O and P: the day's address, the week, the openings, the picture's model and that only its own strings are drawn, and on the page the rings, a past day, a day not yet come, the sheet, and the wide layout.
+
+## Release 462: Today marks what you have typed (2026-12-12)
+
+T3 of plans/todays-picks.md, "Marks and the button". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- `src/assets/js/today/marks.js`: `profile.todayPicks`, one entry for a pick of a day, `"<day>.<slot>": { wpm, at }`, the speed of its fastest run. Marks of the last 35 days are kept. The page adds `pick=<day>.<slot>` to each row's address.
+- The practice page (`pages/practice-boot.js`) reads the day's set once for an address with `pick=`, and takes the run for that pick only where the address is the one the set gives the slot. A pick typed to its end and saved is marked. The results card's first action is Next pick, the first pick of that day not yet typed, and Back to Today after the last; the More menu gains The whole book, The whole story or The whole speech after a paragraph of one. A plain run loads none of this.
+- The Today page: the count beside the date ("2/6", spoken "2 of 6 typed"), the primary button Start the next pick, which keeps its room and is hidden when all six are typed, a typed row's speed in the person's unit in place of the time and a check in place of the chevron, and a rule at the edge of the next pick. Share today takes the button's place after the last pick in T4.
+- The Library's first card, in the menu and on the section page, shows the count, written by `nav.js` when the page is idle, as Practice's shows the mission's.
+- Sync: `todayPicks` travels in the blob and is folded as the other bests are, the faster run per pick (`sync/merge.js`). The account service stores the blob as it is and needs no change. The privacy page needs no new sentence: the marks travel only as the rest of the profile does.
+- `check-today` gains M and N (marks in node, and in the browser a pick typed to its end, the count, the button, the card and the menu). `check-sync-merge` gains a test for the marks.
+
+## Release 461: Today turns through the kinds of the Library (2026-12-12)
+
+T2 of plans/todays-picks.md, "The set of six". The release number is a placeholder; the coordinating session renumbers it at ship.
+
+- The set is one table, `src/assets/js/today/set.js`: six slots (something short, a quote, verse, prose, a speech, the daily text), the kinds of each, a word, a phrase, a Lucide icon and a list for every kind, and the caps (60 words for something short, 400 for the rest). The page, the data, the guide and the gate read it, so the sentence that names the set and the count of kinds are computed.
+- `src/_data/dailyPicks.js` is rewritten. Days are counted from November 1, 2026, and dealt one after another: a slot turns through its kinds by the day and takes the next of that kind in a fixed shuffled order, so nothing comes twice until its kind has been all used. The date comes first: a speech given on the date is the day's speech (145 dates of the year), and a text of an author born or died on the date takes its slot (35 entries). Each pick carries its address, the parts of its name, its reason, and its words and characters. The files are `/data/daily/<YYYY>-<MM>.json`, from November 2026 to a year and two months past the build; the twelve files by month and `/data/on-this-day.json` are gone, with `onThisDay.js` and `authorDays.js`.
+- Reasons, the first that holds: the date ("Given on this day in 1826", "Born on this day in 1775"); a round year, only where the year is surely the work's own, a book's, a story's, a letter's or a speech's ("100 years old this year", "Given 150 years ago"); the work's own facts ("A poem of 1891", "Fiction of 1863", "Collected in 1884", "A Norse myth", a fact's topic). At most 28 characters; the longest today is 25.
+- Departures from the plan's wording, each for truth. "A novel of 1863" is "Fiction of 1863", since the shelf holds novellas too. "First printed 100 years ago" is "100 years old this year". "This week" is not a reason: a pick that took its slot for a week would come seven days running, so only the date itself counts. A riddle's pick types its answer, as Riddles mode does, so its length is the answer's.
+- One quote for the day (decision 7): the set's quote is Today's quote, by one rule, `quoteOfDay` in `engine/quotes.js`, which the build and the page share. Its day is now the reader's own date, in the engine and in the two hand copies for the first paint (`early-data.njk`, `typing-shell.njk`).
+- Picks never featured (decision 6): `src/data/never-featured.json`, empty. An id there is kept out of the deal and out of the date's picks; a quote there carries `nf` in its file and Today's quote passes it over. No text is changed and the text stays in the Library.
+- A short text with no title (a proverb, an idiom, a fact, a riddle, a rhyme) is named by its own words, and is dealt only where that line is 60 characters or fewer, which fits two lines at 390 px: 1,553 proverbs, 715 idioms, 902 rhymes, 67 riddles and 65 facts.
+- The row is a grid: the kind's icon, the kind and the typing time on the first line, then the pick and its reason across the whole width. A row keeps its room before it is filled. The Fact, The whole book, The whole speech and On this day rows are gone; the whole text returns on the results card in T3.
+- The guide's section is rewritten from the table. `check-today` is rewritten (50 checks with a browser): the table, every day's set, lengths counted again from each kind's source, the deal, the date's picks, one quote, the never list, the built files, and the page at 390 px, where one pick of every kind opens ready to type. `check-author-dates`, `check-book-lines` and `check-ghost-crowd` follow.
+
+## Release 460: Today shows its date, and the day is your own (2026-12-12)
+
 ## Release 442: The page change (2026-12-12)
 
 The third release of plans/motion.md: the browser's cross-document view transition, a soft cross-fade from page to page (the owner's answer of December 11, 2026). It adds no script that draws anything.
@@ -71,6 +119,7 @@ T1 of plans/todays-picks.md, "Mend the page". The owner approved the plan as rec
 - The typing time keeps its own room and never wraps (`.today-page__time`).
 - The fact's entry in `/data/daily/<MM>.json` gains `first`, its first sentence, whole. The row shows it in a line with room for two lines and opens `/practice/?book=fact:<id>`, where it opened the reader. So that the sentence always fits, the day's fact is dealt from the 130 facts whose first sentence is 72 characters or fewer, so a fact comes about three times a year until the set of six (T2) deals across years. No fact leaves the Library.
 - `check-today` pins the date line, the reader's date, the order of the rows, the time on one line at 390 px, the fact's sentence and address, every fact's sentence within two lines, and the daily text's tooltip. `check-book-lines` reads the fact's new address and line.
+
 
 ## Release 437: A plan for the week (2026-12-12)
 

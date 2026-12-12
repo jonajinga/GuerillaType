@@ -195,7 +195,7 @@ console.log("\n## F. The rules in the code");
   chk(/data-id="everyone-missed" data-everyone [^>]*hidden>/.test(tpl) && /\{%- if everyone %\}/.test(tpl), "the drill's row is hidden until the answer");
   chk(/dl\.rows\(L, site\.accounts\.enabled\)/.test(read("src/drills.njk")) && !/everyone/.test(read("src/drills-language.njk")), "only on /drills/, and only with accounts");
   const today = read("src/today.njk");
-  chk(/\{%- if site\.accounts\.enabled %\}\s*<li id="today-hardest" hidden>/.test(today), "Today's row is in the build with accounts only, hidden until the answer");
+  chk(/\{%- if site\.accounts\.enabled %\}\s*<div class="glist ap-rows today-everyone">[\s\S]*?<li id="today-hardest" hidden>[\s\S]*?\{%- endif %\}/.test(today) && today.split('id="today-hardest"').length === 2, "Today's row is in the build with accounts only, in the group With everyone, hidden until the answer");
   const drills = read("src/assets/js/pages/drills-boot.js");
   chk(/skip: \(r\) => \(r\.el === everyoneRow && !everyone\)/.test(drills), "Drills leaves the row out of the list and its count until the answer");
   const routes = read("workers/api/src/totals/routes.ts");
