@@ -776,9 +776,9 @@ for (const [w, h] of [[390, 844], [1440, 900]]) {
   await p.click(`.help-panel__faq li:nth-child(4) button`);
   const one = await p.evaluate(() => { const t = document.querySelectorAll(".help-panel__turn"); const li = t[t.length - 1]; const sc = document.querySelector(".help-panel__scroll"); const r = li && li.getBoundingClientRect(), s = sc.getBoundingClientRect();
     return li && { n: t.length, q: li.querySelector(".help-panel__q").textContent, a: li.querySelector(".help-panel__a").textContent, src: [...li.querySelectorAll(".help-panel__sources a")].map((x) => [x.textContent, x.getAttribute("href"), Math.round(x.getBoundingClientRect().height)]),
-      seen: r.top >= s.top - 1 && r.top < s.bottom, faq: !document.querySelector(".help-panel__faq").hidden, hand: !!li.querySelector(".help-panel__hand") }; });
+      seen: r.top >= s.top - 1 && r.top < s.bottom, faq: !document.querySelector(".help-panel__faq").hidden, hand: !!li.querySelector(".help-panel__hand") || !!li.querySelector(".help-panel__note") }; });
   chk(one && one.n === 1 && one.q === f0.q && one.a === f0.a && one.faq && !one.hand && asked === 0 && p.url() === here,
-    "pressing one shows its question and its fixed answer in the sheet, at once, with no request and no leaving the page, and the list stays", JSON.stringify(one) + ` asked ${asked}`);
+    "pressing one shows its question and its fixed answer in the sheet, at once, with no request, no leaving the page and no handing on, and the list stays", JSON.stringify(one) + ` asked ${asked}`);
   chk(one && one.src.length === 1 && one.src[0][1] === f0.url && one.src[0][0] === (f0.heading ? `${f0.title}: ${f0.heading}` : f0.title) && one.src[0][2] >= 44 && one.seen,
     "its article's link is under the answer, 44 px, and the answer is brought into view", JSON.stringify(one && one.src));
   await p.click(`.help-panel__faq li:nth-child(4) button`);

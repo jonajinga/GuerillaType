@@ -57,6 +57,12 @@ body[data-running] .help-fab{visibility:hidden}
   .help-panel.dialog{bottom:var(--help-kb, 0px);height:min(calc(min(88svh, 40rem) - var(--help-kb, 0px)), calc(var(--help-vv, 100svh) - var(--space-2)));max-height:none}
 }
 .help-panel__log{display:flex;flex-direction:column;gap:var(--space-3);margin:0;padding:0;list-style:none}
+/* Before any question the list of answers is empty and takes no room, and
+   the common questions sit a little closer under Read the guide, so that
+   nine of them and the row above fit the phone's sheet with nothing to
+   scroll (help/faq.js; check-guide). */
+.help-panel__log:empty{display:none}
+.help-panel__read + .help-panel__faq{margin-top:calc(var(--space-2) - var(--space-3))}
 .help-panel__q{align-self:flex-end;max-width:85%;margin:0;padding:.5rem .75rem;border-radius:calc(var(--radius) * 1.5);background:var(--bg-2);color:var(--fg-0);overflow-wrap:anywhere}
 .help-panel__a{margin:0;color:var(--fg-0);line-height:1.5;overflow-wrap:anywhere}
 .help-panel__sources{display:flex;flex-direction:column;gap:0;margin:var(--space-1) 0 0;padding:0;list-style:none}

@@ -198,7 +198,8 @@ function turnNode(turn) {
      them; the guide never sees them (help/coach-handover.js). Not while the
      coach's switch is off. */
   const prefs = (getActive() || {}).preferences || {};
-  if (turn.q && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
+  /* A common question has its answer already, so it is not handed on. */
+  if (turn.q && !turn.common && aboutOwnStats(turn.q) && prefs.askCoach !== false) {
     li.append(el("p", "help-panel__note", "The coach answers that from your stats."));
     const ul = el("ul", "help-panel__sources");
     const a = el("a", null, "Ask the coach");

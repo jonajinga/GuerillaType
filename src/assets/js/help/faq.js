@@ -18,7 +18,7 @@ export const FAQ = Object.freeze([
     a: "Yes. Every feature is there for every visitor, and there is no advertising. An account is optional and locks nothing." },
   { q: "Where do I start?", url: "/guide/where-to-start/", title: "Where to start",
     a: "If you are new to touch typing, start with the lessons, in order, and take a one-minute test when they feel easy. If you can already touch type, take a test and let stats show you what to practice." },
-  { q: "Do I need an account?", url: "/guide/accounts/", title: "Accounts",
+  { q: "Do I need an account?", url: "/guide/accounts/", title: "Accounts, leaderboards and public profiles",
     a: "No. You do not need an account to use anything on the site. Without one, your runs, settings and progress are kept in this browser, on this device. Signing in is optional and locks nothing." },
   { q: "Where is my progress kept?", url: "/guide/quick-start/#where-your-progress-is-kept", title: "Quick start", heading: "Where your progress is kept",
     a: "In this browser, on this device, unless you sign in. Clearing the browser's site data clears it too, so make a copy first with Backup and transfer, in Settings under Profile and data." },
@@ -30,8 +30,6 @@ export const FAQ = Object.freeze([
     a: "A personal best comes only from a test that is finished, long enough, and typed with no modifier. A run that sets none is still saved, and the results card says why." },
   { q: "How do I turn off sounds?", url: "/guide/settings/#sound-settings", title: "Settings", heading: "Sound",
     a: "Sound starts off. To stop the key sounds, set Sound theme to Off in Settings, under Sound. A background sound never starts by itself." },
-  { q: "How do I change the theme?", url: "/guide/settings/#look-settings", title: "Settings", heading: "Look",
-    a: "Settings, in your menu, holds Theme: Light, Dark or System. All settings, at its foot, has every theme under Look." },
   { q: "Does it work offline?", url: "/guide/offline-and-installing/", title: "Offline and installing",
     a: "Every page you open while you are connected is kept in your browser, so you can open it again without a connection. Pages you have never opened need a connection, and so do sharing a result and sending a form." },
 ]);
