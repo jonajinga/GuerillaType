@@ -260,13 +260,20 @@ function readSpots(spots, oldChapters) {
     if (from < texts.length) {
       const g = pageGeometry(texts, from);
       if (g.len === len) {
+        /* The spot is kept exactly where it is, a space or the end of a
+           paragraph included: the reader moves on past white space when it
+           opens, and a carried spot that did the same would move by a
+           character each time the text was edited (hard test, December
+           12, 2026). */
         let acc = 0;
         let hit = null;
-        for (let i = from; i < Math.min(texts.length, from + PARAS_PER_PAGE); i++) {
-          const t = texts[i];
-          if (offset < acc) break;
-          if (offset < acc + t.length) { let c = offset - acc; while (c < t.length && /\s/.test(t[c])) c++; if (c < t.length) { hit = { para: i, char: c }; break; } }
-          acc += t.length + 1;
+        if (offset < g.len) {
+          for (let i = from; i < Math.min(texts.length, from + PARAS_PER_PAGE); i++) {
+            const t = texts[i];
+            if (offset < acc) break;
+            if (offset <= acc + t.length) { hit = { para: i, char: offset - acc }; break; }
+            acc += t.length + 1;
+          }
         }
         if (hit) { out.push({ ch, para: hit.para, char: hit.char, form: "page", offset, len, at: r.at, key: k }); continue; }
       }
@@ -277,6 +284,49 @@ function readSpots(spots, oldChapters) {
     }
   }
   return out;
+}
+
+/* Where a place that is `rc` characters into old paragraph `a` is in
+   paragraph `b`, which is `a` with something changed: the text both share
+   at the start and at the end is found, and a place before the change stays
+   where it is, a place after it moves by exactly the change in length, and
+   a place inside it goes to where the change starts. */
+export function shiftInParagraph(a, b, rc) {
+  a = String(a); b = String(b);
+  let p = 0;
+  const max = Math.min(a.length, b.length);
+  while (p < max && a[p] === b[p]) p++;
+  let s = 0;
+  while (s < max - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++;
+  if (rc <= p) return rc;
+  if (rc >= a.length - s) return rc + (b.length - a.length);
+  return p;
+}
+
+/* For an old paragraph that was changed (no equal paragraph in the new
+   text), the new paragraph it became: where the paragraphs between the same
+   two surviving neighbours are as many on both sides, the first of one is the
+   first of the other, and so on. -1 for any other. */
+function pairChanged(map, newCount) {
+  const pair = new Array(map.length).fill(-1);
+  const used = new Uint8Array(newCount);
+  for (const g of map) if (g >= 0) used[g] = 1;
+  let i = 0;
+  while (i < map.length) {
+    if (map[i] >= 0) { i++; continue; }
+    let j = i;
+    while (j < map.length && map[j] < 0) j++;
+    const lo = i > 0 ? map[i - 1] : -1;
+    let hi = newCount;
+    if (j < map.length) hi = map[j];
+    if (lo < hi) {
+      const fresh = [];
+      for (let k = lo + 1; k < hi; k++) if (!used[k]) fresh.push(k);
+      if (fresh.length === j - i) for (let k = 0; k < fresh.length; k++) pair[i + k] = fresh[k];
+    }
+    i = j;
+  }
+  return pair;
 }
 
 /* carryPlace({ oldChapters, newChapters, typed, last, spots, now })
@@ -301,6 +351,15 @@ export function carryPlace({ oldChapters, newChapters, typed = {}, last = {}, sp
   const oldTexts = textsOf(oldChapters), newTexts = textsOf(newChapters);
   const oStarts = startsOf(oldChapters), nStarts = startsOf(newChapters);
   const map = matchParagraphs(oldTexts, newTexts);
+  const pair = pairChanged(map, newTexts.length);
+  /* Where a place `rc` characters into old paragraph `f` is in the new
+     text: the same paragraph, or the one it became, or nowhere. */
+  const follow = (f, rc) => {
+    if (f < 0 || f >= map.length) return null;
+    if (map[f] >= 0) return { flat: map[f], char: rc };
+    if (pair[f] >= 0) return { flat: pair[f], char: shiftInParagraph(oldTexts[f], newTexts[pair[f]], rc) };
+    return null;
+  };
   const flatOld = (ch, para) => (oStarts[ch] === undefined ? -1 : oStarts[ch] + para);
   const nPos = (flat) => { const ch = locateIn(nStarts, flat); return { ch, para: flat - nStarts[ch] }; };
 
@@ -339,16 +398,15 @@ export function carryPlace({ oldChapters, newChapters, typed = {}, last = {}, sp
     return true;
   };
   for (const s of oldSpots) {
-    const f = flatOld(s.ch, s.para);
-    const g = f >= 0 ? map[f] : -1;
-    if (g < 0) continue;
+    const t = follow(flatOld(s.ch, s.para), s.char);
+    if (!t) continue;
     if (s.form === "para") {
-      const p = nPos(g);
+      const p = nPos(t.flat);
       const key = `${p.ch}:p${p.para}`;
-      outSpots[key] = { at: s.at, offset: s.char, len: newTexts[g].length };
-      spotAt[key] = { flat: g, char: s.char };
+      outSpots[key] = { at: s.at, offset: t.char, len: newTexts[t.flat].length };
+      spotAt[key] = { flat: t.flat, char: t.char };
     } else {
-      putSpot(g, s.char, s.at);
+      putSpot(t.flat, t.char, s.at);
     }
   }
 
@@ -359,7 +417,9 @@ export function carryPlace({ oldChapters, newChapters, typed = {}, last = {}, sp
     const f = flatOld(place0.ch, place0.para) + (place0.kind === "spot" ? 0 : 1);
     const char = place0.kind === "spot" ? place0.char : 0;
     if (f >= 0) {
+      const fol = place0.kind === "spot" && f < oldTexts.length ? follow(f, char) : null;
       if (f < oldTexts.length && map[f] >= 0) want = { flat: map[f], char };
+      else if (fol) want = fol;
       else {
         /* The nearest paragraph before it that survived; the place is the one after it. */
         let q = Math.min(f, oldTexts.length) - 1;

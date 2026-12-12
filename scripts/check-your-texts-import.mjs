@@ -43,8 +43,9 @@
    Usage: node scripts/check-your-texts-import.mjs
           BASE_URL=http://127.0.0.1:8765 node scripts/check-your-texts-import.mjs */
 import * as F from "./lib/your-texts-fixtures.mjs";
-import { extract, compose, titleFromText } from "../src/assets/js/engine/import-prep.js";
+import { extract, compose, titleFromText, isMarkup } from "../src/assets/js/engine/import-prep.js";
 import { reflowText } from "../src/assets/js/engine/reflow.js";
+import { pdfTitleOf } from "../src/assets/js/engine/import-parsers.js";
 import { buildRecord, chunk, sanitize, dropUntypeable } from "../src/assets/js/engine/custom-text.js";
 
 const BASE = process.env.BASE_URL || "";
@@ -63,7 +64,7 @@ const paras = (t) => String(t).split(/\n\n/).filter(Boolean);
 const junk = (t) => /PK\u0003|<\/?[a-z][^>]*>|\\rtf|\\par\b|fonttbl|&[a-z]+;|&#\d+;|�|[\x00-\x08]/i.test(t);
 const file = async (name, buf) => {
   const x = await extract({ name, bytes: new Uint8Array(buf) });
-  return { x, c: compose({ raw: x.cleaned, chapters: x.chapters, perText: PER }) };
+  return { x, c: compose({ raw: x.cleaned, chapters: x.chapters, perText: PER, markup: isMarkup(x.format) }) };
 };
 const titles = (c) => c.record.structure.map((ch) => ch.title);
 const WANT_CH = S.chapters.map((c) => c.title);
@@ -138,6 +139,13 @@ for (const [name, buf, re] of [
   chk(re.test(msg), `A. ${name} is turned away with what to do`, msg);
 }
 
+{
+  /* A PDF's own title is used unless it is a placeholder, a file's name or an address. */
+  const bad = ["about:blank", "https://example.com/page", "www.example.com/a/b", "example.com", "file:///C:/x.pdf", "Microsoft Word - draft", "Report.docx", "untitled", ""];
+  chk(bad.every((t) => pdfTitleOf(t) === ""), "A. a PDF title that is a placeholder, a file's name or an address is ignored", JSON.stringify(bad.filter((t) => pdfTitleOf(t) !== "")));
+  chk(["The Salt Road", "Mr.Smith's Year", "Notes on a Harbour: 1850", "Moby-Dick"].every((t) => pdfTitleOf(t) === t), "A. …and a real title is kept");
+}
+
 console.log("\n## B. Paragraphs come back");
 {
   const w = reflowText(F.fixture("word-paste.txt"));
@@ -181,6 +189,29 @@ console.log("\n## C. Characters no key types");
   const row = c.notes.find((n) => n.id === "emoji");
   chk(row && row.count === 6 && /no key types them/.test(row.label), "C. the preview lists the emoji with why", row && row.label);
   chk(c.notes.some((n) => n.id === "accents"), "C. …and the accents joined to their letters");
+  /* A ligature has no key: it is its letters, in every kind (hard test, December 12, 2026). */
+  chk(sanitize("\uFB01nd and \uFB02ow, e\uFB03cient, o\uFB00") === "find and flow, efficient, off", "C. ligatures (U+FB00 to U+FB06) are spelled as their letters");
+  for (const kind of ["prose", "verse", "code", "list"]) {
+    const l = compose({ raw: "\uFB01rst line of it\n\uFB02ow on the next\nand a third one", paste: true, kind, perText: PER });
+    const r = l.notes.find((n) => n.id === "ligatures");
+    chk(r && r.count === 2 && /^[A-Za-z]/.test(l.record.body) && !/[\uFB00-\uFB06]/.test(l.record.body), `C. ${kind}: the preview counts the ligatures it spelled out`, r && r.label);
+  }
+  /* Words that look like HTML are kept as typed in a paste and in a plain-text file; a markup file has them taken out. */
+  {
+    const enc = (t) => new TextEncoder().encode(t);
+    const body = "An <aside> here and Tom &amp; Jerry, and a </div> there.\n\nSecond paragraph of the text.";
+    const t = await extract({ name: "a.txt", bytes: enc(body) });
+    const tc = compose({ raw: t.cleaned, chapters: t.chapters, perText: PER, markup: isMarkup(t.format) });
+    chk(tc.record.body.includes("<aside>") && tc.record.body.includes("&amp;") && tc.record.body.includes("</div>") && !tc.notes.some((n) => n.id === "tags"), "C. a .txt file keeps <aside>, </div> and &amp;, and the preview says nothing was taken out", tc.record.body);
+    const m = await extract({ name: "a.md", bytes: enc(body) });
+    const mc = compose({ raw: m.cleaned, chapters: m.chapters, perText: PER, markup: isMarkup(m.format) });
+    chk(mc.record.body.includes("<aside>"), "C. a .md file keeps <aside>", mc.record.body);
+    const pc = compose({ raw: body, paste: true, perText: PER });
+    chk(pc.record.body.includes("<aside>") && !pc.notes.some((n) => n.id === "tags"), "C. a paste keeps <aside>, and the preview says nothing was taken out", pc.record.body);
+    const h = await extract({ name: "a.html", bytes: enc("<html><body><p>An <b>aside</b> here &amp; there.</p><p>Second <i>paragraph</i>.</p></body></html>") });
+    const hc = compose({ raw: h.cleaned, chapters: h.chapters, perText: PER, markup: isMarkup(h.format) });
+    chk(!/<[a-z\/]/i.test(hc.record.body) && hc.record.body.includes("aside here & there"), "C. an .html file still has its tags taken out", hc.record.body);
+  }
   chk(sanitize("Wait… then") === "Wait... then" && sanitize("待つ……") === "待つ……", "C. an ellipsis is three dots, except beside Chinese or Japanese");
 }
 
@@ -205,6 +236,48 @@ console.log("\n## D. The preview's record is what is saved; adjustments do what 
   chk(segs.length === 1 && segs[0] === "One. Two.\n\nThree. Four.\n\nFive.", "D. a segment keeps its paragraph breaks", JSON.stringify(segs));
   chk(titleFromText(reflowText(F.fixture("pdf-viewer-paste.txt")).text) !== "The orchard had not been pruned in years, and the trees had"
     && titleFromText(reflowText(F.fixture("word-paste.txt")).text) === "The Lighthouse Keeper’s Year", "D. a paste is titled from its first line when that reads as a title");
+}
+
+console.log("\n## C2. A scan's clutter in pasted and plain text");
+{
+  /* Running heads, page numbers and a contents list with dot leaders, as a scan of
+     a printed book leaves them (hard test, December 12, 2026). Taken out only of
+     prose, only with the cleanup switch on, and counted. */
+  const scan = F.fixture("scan-clutter.txt");
+  const rows = (c) => Object.fromEntries(c.notes.filter((n) => n.clutter).map((n) => [n.id, n.count]));
+  const c = compose({ raw: scan, paste: true, perText: PER });
+  chk(JSON.stringify(rows(c)) === JSON.stringify({ heads: 9, folios: 17, leaders: 24 }), "C2. a paste: running heads, page numbers and contents lines are counted in the list of changes", JSON.stringify(rows(c)));
+  chk(!/CYCLOPAEDIA OF COMMON THINGS/.test(c.record.body.replace("A SMALL CYCLOPAEDIA OF COMMON THINGS", "")) && !/\.{4,}/.test(c.record.body) && !/\bbut the 7 common\b/.test(c.record.body), "C2. …and gone from the words");
+  chk(c.record.body.includes("Several improvements were made in the last century, but the common sort still follows"), "C2. …a sentence a page number split is whole again");
+  chk(!c.record.structure.some((ch) => ch.title === "CYCLOPAEDIA OF COMMON THINGS"), "C2. …a repeated head is not a chapter title", c.record.structure.map((ch) => ch.title).join(" | "));
+  chk(c.ocr.total >= 50 && c.ocr.changes.some((x) => x.clutter), "C2. …and the panel under the box lists them", c.ocr.total);
+  const off = compose({ raw: scan, paste: true, perText: PER, clean: false });
+  chk(/\.{4,}/.test(off.record.body) && off.record.body.includes("CYCLOPAEDIA OF COMMON THINGS") && !off.notes.some((n) => n.clutter), "C2. with the cleanup switch off, nothing is taken out");
+  chk(off.ocr.changes.some((x) => x.clutter), "C2. …and the panel still offers it");
+  for (const kind of ["verse", "code", "list"]) {
+    const k = compose({ raw: scan, paste: true, perText: PER, kind });
+    chk(!k.notes.some((n) => n.clutter) && /\.{4,}/.test(k.record.body) && k.record.body.includes("CYCLOPAEDIA OF COMMON THINGS"), `C2. ${kind}: nothing is taken out`);
+  }
+  const x = await extract({ name: "scan.txt", bytes: new TextEncoder().encode(scan) });
+  chk(x.ocr.changes.filter((n) => n.clutter).length === 3 && !/\.{4,}/.test(x.cleaned) && /\.{4,}/.test(x.text), "C2. a .txt file: the same, in the cleaned version only", JSON.stringify(x.ocr.changes.map((n) => [n.id, n.count])));
+  const again = compose({ raw: c.record.body, paste: true, perText: PER });
+  chk(!again.notes.some((n) => n.clutter), "C2. running it again finds nothing more");
+
+  const page = (i) => `Page ${i} opens with a long run of ordinary sentences, so that the text between two running heads is of real length. The harbour was quiet that morning and the boats lay still on the water, each tied by a rope to its post, and the gulls walked the stones in the sun. Nobody on the quay spoke of the weather, since all of them knew what it would do, and the day went on in its usual way until the bell was struck at noon and the men went home to eat. `.repeat(2).trim();
+  const make = (head) => Array.from({ length: 8 }, (_, i) => head(i)).join("\n\n");
+  const alt = make((i) => `${page(i + 1)}\n\n${i % 2 ? "THE LAMPLIGHTER" : "A HARBOUR TOWN"}\n\n${i + 1}`);
+  const a = compose({ raw: alt, paste: true, perText: PER });
+  chk(rows(a).heads === 8 && rows(a).folios === 8 && !/THE LAMPLIGHTER|A HARBOUR TOWN/.test(a.record.body), "C2. heads that alternate left and right are two repeated lines", JSON.stringify(rows(a)));
+  const changing = make((i) => `${page(i + 1)}\n\nThe Harbour Town ${100 + i * 2}\n\n`);
+  chk(compose({ raw: changing, paste: true, perText: PER }).notes.some((n) => n.id === "heads" && n.count === 8), "C2. a head with a number that changes counts as one line");
+  const two = make((i) => `${page(i + 1)}\n\n${i < 2 ? "A HARBOUR TOWN" : ""}`);
+  chk(!compose({ raw: two, paste: true, perText: PER }).notes.some((n) => n.clutter), "C2. a line seen only twice is kept");
+  const chapters = make((i) => `Chapter ${i + 1}\n\n${page(i + 1)}\n\n* * *\n\n${page(i + 1)}\n\nYes.\n\nYes.\n\nYes.`);
+  chk(!compose({ raw: chapters, paste: true, perText: PER }).notes.some((n) => n.clutter), "C2. chapter headings, scene breaks and a short answer said three times are kept");
+  const sparse = make((i) => `${page(i + 1)}\n\n${[3, 1, 9, 2, 5, 4, 6, 7][i]}`);
+  chk(!compose({ raw: sparse, paste: true, perText: PER }).notes.some((n) => n.id === "folios"), "C2. numbers on their own lines that do not rise are kept");
+  const lead2 = "Contents\n\nOne ..... 3\nTwo ..... 4\n\n" + page(1);
+  chk(!compose({ raw: lead2, paste: true, perText: PER }).notes.some((n) => n.clutter), "C2. two dotted lines are not a contents list");
 }
 
 if (!BASE) {

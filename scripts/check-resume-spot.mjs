@@ -262,6 +262,53 @@ console.log("\nC2. a paragraph typed alone is remembered by its page");
   } else console.log("  (skipped: the first page has one paragraph, or a long first one)");
 }
 
+/* ---------------------------------------------------------------- C3 */
+console.log("\nC3. a page typed in two visits is wholly typed (hard test, December 12, 2026)");
+{
+  /* Type part of a page, leave, come back, finish it: the paragraphs typed on the first visit
+     are marked typed, as they are when the page is typed straight through. A page left by
+     leaving is not a run: nothing is recorded for it but its spot. */
+  const typedKeys = (slugOf) => p.evaluate((sl) => { const bp = (JSON.parse(localStorage.getItem("tt:profiles") || "[]")[0] || {}).bookProgress || {}; return Object.keys((bp[sl] || {}).typed || {}).sort(); }, slugOf);
+  const twoVisits = async (label, url, slugOf, want, firstVisitFraction) => {
+    await p.goto(B + url, { waitUntil: "load" });
+    await p.evaluate((sl) => { const all = JSON.parse(localStorage.getItem("tt:profiles") || "[]"); if (all[0]) { if (all[0].bookProgress) delete all[0].bookProgress[sl]; if (all[0].resume) for (const k of Object.keys(all[0].resume)) if (k.startsWith(`b:${sl}:`)) delete all[0].resume[k]; } localStorage.setItem("tt:profiles", JSON.stringify(all)); }, slugOf);
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready();
+    const t = await target();
+    await typeN(Math.floor(t.length * firstVisitFraction));
+    await p.goto(B + "/privacy/", { waitUntil: "load" });
+    chk((await typedKeys(slugOf)).length === 0, `${label}: leaving a page part way marks nothing`, JSON.stringify(await typedKeys(slugOf)));
+    await p.goto(B + url, { waitUntil: "load" });
+    await ready();
+    const rest = await target();
+    await p.click(".tt-stage").catch(() => {});
+    for (const ch of rest) await p.keyboard.type(keyFor(ch, true), { delay: 12 });
+    await p.waitForSelector("#tt-results:not([hidden]):not([data-guard])", { timeout: 30000 }).catch(() => {});
+    await p.waitForTimeout(300);
+    const got = await typedKeys(slugOf);
+    const whole = want ? JSON.stringify(got) === JSON.stringify(want) : got.length >= 2 && got.every((k, i) => k === `0:p${i}`);
+    chk(whole, `${label}: finished on a second visit, every paragraph of the page is typed`, JSON.stringify({ want, got }));
+  };
+  const ownTwo = await p.evaluate(async () => {
+    const ct = await import("/assets/js/engine/custom-text.js");
+    const raw = ["The lamp on the desk burned low.", "The rain kept on at the window all night.", "Nobody came by the road that evening.", "At last the kettle began to sing."].join("\n\n");
+    const r = await ct.saveText({ title: "Two visits", raw });
+    return r.id;
+  });
+  const ownSlug = `custom:${ownTwo}`;
+  const ownUrl = `/practice/?book=${encodeURIComponent(ownSlug)}&ch=0&page=0`;
+  await twoVisits("C3. your text, stopped in the third paragraph", ownUrl, ownSlug, ["0:p0", "0:p1", "0:p2", "0:p3"], 0.6);
+  await twoVisits("C3. your text, stopped just after the first paragraph", ownUrl, ownSlug, ["0:p0", "0:p1", "0:p2", "0:p3"], 0.23);
+  /* A library book's page: the same, where the first page is short enough to type here. */
+  const firstPage = paras.slice(0, 6);
+  const total = firstPage.reduce((n, x) => n + x.text.length + 1, 0);
+  if (firstPage.length >= 2 && total < 2200) {
+    /* A library page may hold more paragraphs than the six a text of yours does: every paragraph of
+       it, from the first, is marked, none left out. */
+    await twoVisits("C3. a library book's page", pageUrl, slug, null, 0.55);
+  } else console.log(`  (library page skipped: its first page is ${total} characters, too long to type twice here)`);
+}
+
 /* ---------------------------------------------------------------- D */
 console.log("\nD. a poem by its id");
 const poems = JSON.parse(readFileSync(resolve("_site/data/poetry.json"), "utf8"));

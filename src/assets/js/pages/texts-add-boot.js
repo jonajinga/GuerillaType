@@ -16,15 +16,14 @@
    line still drawn between steps. Nothing a person imports leaves this
    browser. */
 
-import { saveText, ocrNoiseReport, planEviction, removedRoomNote, removedTakeRoom, listRemoved, LIMITS } from "../engine/custom-text.js";
+import { saveText, planEviction, removedRoomNote, removedTakeRoom, listRemoved, LIMITS } from "../engine/custom-text.js";
 import { openForEdit, saveEdit as saveEditedText } from "../engine/text-edit.js";
 import { chaptersToBox, EDIT_BOX_MAX, boxLength } from "../engine/text-box.js";
 import { idbSupported, keepStorage } from "../engine/custom-store.js";
 import { backupKind, restoreBackup } from "../engine/texts-backup.js";
 import { cleanFilenameTitle, readPdfPages, FORMAT_NAME } from "../engine/import-parsers.js";
 import { sniffFormat, notTextMessage, fileTooLarge } from "../engine/import-formats.js";
-import { titleFromText } from "../engine/import-prep.js";
-import { reflowText } from "../engine/reflow.js";
+import { titleFromText, isMarkup, scanReport } from "../engine/import-prep.js";
 import { $, toast, htmlEscape } from "../util/dom.js";
 import { confirmModal } from "../util/modal.js";
 import { nf, plural, chapterUrl, TEXTS_URL, textUrl, rememberSaid, EDIT_PREFIX } from "./texts-shared.js";
@@ -349,11 +348,19 @@ const PANEL_COPY = {
   },
 };
 
+/* The lead when lines of page clutter are among the changes: they are
+   places in the text, not marks. */
+const PANEL_PLACES = {
+  file: (n) => `${nf.format(n)} ${n === 1 ? "place" : "places"} in this file looked like scanning leftovers rather than the book, and ${n === 1 ? "was" : "were"} cleaned up:`,
+  paste: (n) => `${nf.format(n)} ${n === 1 ? "place" : "places"} in this text ${n === 1 ? "looks" : "look"} like scanning leftovers rather than writing, and will be cleaned up when you save:`,
+};
+
 function renderOcrPanel(report, source) {
   if (!ocrPanel || !ocrSummary || !ocrChanges) return;
   if (!report.total) { hideOcrPanel(); return; }
   const copy = PANEL_COPY[source] || PANEL_COPY.file;
-  ocrSummary.textContent = copy.lead(report.total);
+  const clutter = report.changes.some((c) => c.clutter);
+  ocrSummary.textContent = clutter ? (PANEL_PLACES[source] || PANEL_PLACES.file)(report.total) : copy.lead(report.total);
   ocrChanges.innerHTML = report.changes
     .map((c) => `<li>${htmlEscape(c.label)} <span class="ocr-panel__n">· ${nf.format(c.count)}</span></li>`)
     .join("");
@@ -396,7 +403,7 @@ function runPasteScan() {
   /* Scanned with its paragraphs put back, as it will be saved: a list
      bullet from Word is formatting, not a scanner's stray mark. */
   const report = text.trim() && shownKind !== "code"
-    ? ocrNoiseReport(reflowText(text).text)
+    ? scanReport(text, { kind: shownKind }).ocr
     : { text: "", total: 0, changes: [] };
   applyPasteReport(report);
 }
@@ -500,14 +507,14 @@ function planOut() {
    else the box's own text. */
 function currentInput() {
   if (EDIT) return { edit: true, clean: editClean, perText: perText(), raw: textEl.value, kind: kindChoice };
-  const base = { clean: cleanChoice, plan: planOut(), perText: perText(), paste: true, kind: kindChoice };
+  const base = { clean: cleanChoice, plan: planOut(), perText: perText(), paste: true, kind: kindChoice, markup: isMarkup(fileFormat) };
   if (fileRef && textEl.value === shownValue) return { ...base, ref: fileRef.ref, variant: cleanChoice ? "cleaned" : "text" };
   return { ...base, raw: textEl.value };
 }
 const hasText = (input) => !!(input.ref || (input.raw && input.raw.trim()));
 const inputLength = (input) => (input.ref ? (input.variant === "text" ? fileRef.length : fileRef.cleanedLength) : input.raw.length);
 
-const sameInput = (a, b) => !!a && !!b && a.raw === b.raw && a.ref === b.ref && a.variant === b.variant && a.clean === b.clean && a.kind === b.kind
+const sameInput = (a, b) => !!a && !!b && a.raw === b.raw && a.ref === b.ref && a.variant === b.variant && a.clean === b.clean && a.kind === b.kind && a.markup === b.markup
   && JSON.stringify(a.plan) === JSON.stringify(b.plan) && a.perText === b.perText;
 
 function schedulePreview(ms = 250) {

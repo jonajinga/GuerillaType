@@ -290,12 +290,35 @@ const P12 = alpha(12);
   const five = alpha(5).map((x) => "Lead " + x).concat(P12);
   const r2 = carryPlace({ oldChapters: a, newChapters: chOf(five), typed: old, spots });
   eq([r2.place.flat, r2.place.char, Object.keys(r2.spots)], [13, 5, ["0:p2"]], "B. when its page changes the spot is filed under the new page");
-  // The spot's paragraph changed: no spot, and the place is the start of its new words.
-  const ed = P12.slice(); ed[8] = "Paragraph i says something plain, and says it again.";
+  // The spot's paragraph was replaced whole: no spot, and the place is the start of its new words.
+  const ed = P12.slice(); ed[8] = "Quite other words stand here now, and nothing of the old ones is left.";
   const r3 = carryPlace({ oldChapters: a, newChapters: chOf(ed), typed: old, spots });
-  eq([Object.keys(r3.spots).length, r3.place.flat, r3.place.char], [0, 8, 0], "B. a spot in a paragraph that changed is dropped, and the place is the start of the new paragraph");
+  eq([Object.keys(r3.spots).length, r3.place.flat, r3.place.char], [1, 8, 0], "B. a spot in a paragraph replaced whole goes to the start of the new paragraph");
   chk(!(r3.place.flat === 8 && r3.place.char > 0), "B. a character offset into changed words is never kept");
   eq(keysOf(r3), ["0:p0", "0:p1", "0:p2", "0:p3", "0:p4", "0:p5", "0:p6", "0:p7"], "B. and the marks before it all stay");
+  /* An edit inside the place's own paragraph moves the place by exactly the change in length (hard test, December 12, 2026). */
+  {
+    const t8 = P12[8];
+    const at = 20;   // the place is 20 characters into paragraph 8
+    const sp = { "0:p1": { at: "2026-12-10T11:00:00.000Z", offset: startIn(P12, 8) + at, len: pageLen(P12, 1) } };
+    const go = (text) => { const l = P12.slice(); l[8] = text; return carryPlace({ oldChapters: a, newChapters: chOf(l), typed: old, spots: sp }); };
+    const off = (r) => r.spots["0:p1"] && r.spots["0:p1"].offset - startIn(P12, 8);
+    eq([off(go("Zz" + t8.slice(2))), go("Zz" + t8.slice(2)).place.char], [at, at], "B. a word before the place changed to one of the same length: the place stays");
+    eq(off(go("Z" + t8.slice(3))), at - 2, "B. a word before the place made two characters shorter: the place moves back by two");
+    eq(off(go("Zzzzz" + t8.slice(1))), at + 4, "B. a word before the place made four characters longer: the place moves on by four");
+    eq(off(go(t8.slice(0, t8.length - 1) + "!?")), at, "B. an edit after the place leaves it alone");
+    eq(go(t8.slice(0, at - 3) + "-" + t8.slice(at + 3)).place.char, at - 3, "B. an edit that covers the place puts it at the start of the edit");
+    // The place on a space, and at the end of a paragraph, is kept to the character.
+    const sp2 = { "0:p1": { at: "2026-12-10T11:00:00.000Z", offset: startIn(P12, 8) + t8.indexOf(" "), len: pageLen(P12, 1) } };
+    const same = carryPlace({ oldChapters: a, newChapters: chOf(P12.map((x, i) => (i === 7 ? x.replace(/\w+$/, (w) => w.toUpperCase()) : x))), typed: old, spots: sp2 });
+    eq(same.spots["0:p1"].offset, sp2["0:p1"].offset, "B. a place on a space is not moved when another paragraph is edited");
+    const sp3 = { "0:p1": { at: "2026-12-10T11:00:00.000Z", offset: startIn(P12, 8) + t8.length, len: pageLen(P12, 1) } };
+    const end = carryPlace({ oldChapters: a, newChapters: chOf(P12), typed: old, spots: sp3 });
+    eq(end.spots, sp3, "B. a place at the very end of a paragraph is kept");
+    const shorter = P12.slice(); shorter[7] = shorter[7].replace(/\w+ /, "");
+    const cut = carryPlace({ oldChapters: a, newChapters: chOf(shorter), typed: old, spots: sp2 });
+    eq(cut.spots["0:p1"].offset, sp2["0:p1"].offset - (P12[7].length - shorter[7].length), "B. a word taken out of an earlier paragraph moves a place on a space by exactly its length");
+  }
   // A spot that does not fit the old text is left out, as the reader leaves it out.
   const bad = carryPlace({ oldChapters: a, newChapters: chOf(P12), typed: {}, spots: { "0:p1": { at: "2026-12-10T11:00:00.000Z", offset: 10, len: 7 } } });
   eq([bad.spots, bad.place], [{}, null], "B. a spot saved for another cut of the page is ignored");
@@ -913,6 +936,7 @@ console.log("\n## P. A removed text, and the guide");
     "Edit, in More on a text's page, opens the text in the same box that adds one.",
     "Your place goes with the words.",
     "A paragraph you changed, added or split is untyped again.",
+    "When you changed words in the paragraph you stopped in, your spot moves with the words around it, or goes to the start of your change if the change covers it.",
     "Not found in the current text",
     "Duplicate, in More, makes a second text with the same words, chapters and folder",
   ]) chk(guide.includes(sentence), `P. the guide says: ${sentence.slice(0, 70)}`);

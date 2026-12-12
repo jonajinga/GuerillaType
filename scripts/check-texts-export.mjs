@@ -33,8 +33,53 @@ import { readFile } from "node:fs/promises";
 import { chromium } from "./lib/gate-browser.mjs";
 import { openTexts, openText, openAdd, addText, pressItem } from "./lib/texts-pages.mjs";
 
+/* ── N. One text as a file, and the file added back (node) ─────────────
+   Plain text and Markdown give the same title, the same chapters and the
+   same words when they are added again, and the kind is guessed again from
+   the words: no doubled title, no extra chapter, and a poem is still verse
+   (hard test, December 12, 2026). */
+let nPass = 0, nFail = 0;
+const nchk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x && !ok ? "  " + x : ""}`); ok ? nPass++ : nFail++; };
+{
+  class Mem { constructor() { this.m = new Map(); } get length() { return this.m.size; } key(i) { return [...this.m.keys()][i] ?? null; } getItem(k) { return this.m.has(k) ? this.m.get(k) : null; } setItem(k, v) { this.m.set(k, String(v)); } removeItem(k) { this.m.delete(k); } clear() { this.m.clear(); } }
+  globalThis.window = new EventTarget();
+  globalThis.document = { visibilityState: "visible", addEventListener() {}, removeEventListener() {}, querySelector: () => null, documentElement: { setAttribute() {}, removeAttribute() {} } };
+  globalThis.localStorage = new Mem();
+  const { installFakeIdb } = await import("./lib/fake-idb.mjs");
+  installFakeIdb();
+  const { buildRecord } = await import("../src/assets/js/engine/custom-text.js");
+  const { asPlainText, asMarkdown } = await import("../src/assets/js/engine/texts-backup.js");
+  const { extract, compose, isMarkup } = await import("../src/assets/js/engine/import-prep.js");
+  const { guessKind } = await import("../src/assets/js/engine/text-kind.js");
+  const F = await import("./lib/your-texts-fixtures.mjs");
+  const poem = "At dusk he comes along the quay,\n    his ladder on his shoulder slung,\nand one by one the flames break free\n    where lately only shadow hung.\n\nHe does not hurry; does not stay;\n    he knows each post by wind and rust,\nand, passing, tips his cap to day\n    and leaves the evening to its dust.\n\n        The gulls come in; the boats go dark;\n        a bell is struck at either end;\n    and over all the harbour's arc\n        the small gold beads of light descend.";
+  const code = "// the <cells> of the ledger, a [row] and \"<tag>\"\nfunction tally(rows) {\n    const t = {};\n    for (const r of rows) {\n        t[r.id] = a &amp;&amp; b;\n    }\n    return t;\n}";
+  const cases = [
+    ["a book with chapters", F.fixture("book-chapters.txt"), "prose", "The Salt Road"],
+    ["plain notes", "First paragraph of the plain notes, long enough to stand alone.\n\nSecond paragraph of the plain notes goes here.\n\nThird.", "prose", "Plain notes"],
+    ["a poem", poem, "verse", "The Lamplighter"],
+    ["code", code, "code", "Ledger"],
+  ];
+  const words = (r) => r.structure.map((c) => c.paragraphs.map((p) => p.text).join("\n")).join("\n");
+  for (const [what, raw, kind, title] of cases) {
+    const rec = buildRecord({ raw, kind });
+    for (const fmt of ["txt", "md"]) {
+      const file = fmt === "md" ? asMarkdown(title, rec.structure, kind) : asPlainText(title, rec.structure);
+      const x = await extract({ name: "text." + fmt, bytes: new TextEncoder().encode(file) });
+      const gk = guessKind(x.plain);
+      const back = compose({ raw: gk !== "prose" ? x.plain : x.cleaned, chapters: gk !== "prose" ? null : x.chapters, perText: 12e6, paste: true, kind: gk, markup: isMarkup(x.format) });
+      nchk(x.title === title, `${what}, .${fmt}: the same title`, x.title);
+      nchk(JSON.stringify(back.record.structure.map((c) => c.title)) === JSON.stringify(rec.structure.map((c) => c.title)), `${what}, .${fmt}: the same chapters, none added`, JSON.stringify(back.record.structure.map((c) => c.title)));
+      nchk(words(back.record) === words(rec) && !words(back.record).includes(title + "\n"), `${what}, .${fmt}: the same words, the title not typed again`);
+      nchk(gk === kind, `${what}, .${fmt}: the kind is guessed again`, gk);
+    }
+  }
+  const amp = asMarkdown("T", [{ title: "Full text", paragraphs: [{ text: "Tom &amp; Jerry and <aside> here." }] }]);
+  const ax = await extract({ name: "t.md", bytes: new TextEncoder().encode(amp) });
+  nchk(ax.text === "Tom &amp; Jerry and <aside> here.", "a Markdown file keeps &amp; and <aside> as written", JSON.stringify(ax.text));
+}
 const B = process.env.BASE_URL;
-if (!B) { console.log("texts-export: needs BASE_URL (a built site, served); skipped"); process.exit(0); }
+if (!B) { console.log(`texts-export: needs BASE_URL (a built site, served); the browser half skipped\n\n${nPass} passed, ${nFail} failed`); process.exit(nFail ? 1 : 0); }
 let pass = 0, fail = 0;
 const chk = (ok, n, x = "") => { console.log(`  ${ok ? "PASS" : "FAIL"}  ${n}${x ? "  " + x : ""}`); ok ? pass++ : fail++; };
 const b = await chromium.launch();
@@ -389,5 +434,5 @@ chk(!fit.sideways, "nothing scrolls sideways");
 await phone.ctx.close();
 
 await b.close();
-console.log(`\n${pass} passed, ${fail} failed`);
-process.exit(fail ? 1 : 0);
+console.log(`\n${pass + nPass} passed, ${fail + nFail} failed`);
+process.exit(fail || nFail ? 1 : 0);

@@ -22,7 +22,7 @@
 
    Nothing here reads or writes anything but the one IndexedDB record a
    save asks for. */
-import { extract, compose } from "./import-prep.js";
+import { extract, compose, isMarkup } from "./import-prep.js";
 import { clipToSentence, chunk, countWords } from "./custom-text.js";
 import { buildChapters, PARAS_PER_PAGE, FULL_TEXT_TITLE } from "./chapter-detect.js";
 import { putDoc } from "./texts-db.js";
@@ -104,7 +104,7 @@ export async function handle(op, args, progress) {
     if (progress) progress(0, 0, "preview");
     const ref = keep(files, KEEP_FILES, "f" + ++seq, { text: x.text, plain: x.plain, cleaned: x.cleaned === x.text ? null : x.cleaned, chapters: x.chapters });
     const useClean = args.clean !== false;
-    const c = composeAndKeep({ ref, variant: useClean ? "cleaned" : "text", clean: useClean, perText: args.perText, paste: true, kind: "auto" });
+    const c = composeAndKeep({ ref, variant: useClean ? "cleaned" : "text", clean: useClean, perText: args.perText, paste: true, kind: "auto", markup: isMarkup(x.format) });
     const head = args.head || 50000;
     return {
       extract: {

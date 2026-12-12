@@ -84,13 +84,17 @@ export function asPlainText(title, chapters) {
 
 /* Markdown marks in the words themselves are escaped, so "*" in a text
    stays a "*" when the file is read again, here or anywhere else. */
-const mdInline = (s) => String(s).replace(/([\\`*_[\]])/g, "\\$1");
+const mdInline = (s) => String(s).replace(/([\\`*_[\]])/g, "\\$1").replace(/&(?=#?\w+;)/g, "&amp;");
 const mdLine = (s) => mdInline(s).replace(/^(\s*)([#>+-])/, "$1\\$2").replace(/^(\s*\d+)\.(\s)/, "$1\\.$2");
-export function asMarkdown(title, chapters) {
+/* The lines of a text of verse or code are each written with a hard line
+   break (two spaces) and keep their indentation, so reading the file
+   again gives the lines back and not one run-on paragraph. */
+export function asMarkdown(title, chapters, kind = "prose") {
+  const lined = kind === "verse" || kind === "code";
   const out = ["# " + mdInline(String(title || "").trim() || "Untitled")];
   for (const c of chapters || []) {
     if (namedChapter(c)) out.push("## " + mdInline(String(c.title).trim()));
-    out.push(...parasOf(c).map(mdLine));
+    out.push(...parasOf(c).map((t) => (lined ? t.split("\n").map((l) => mdLine(l) + "  ").join("\n") : mdLine(t))));
   }
   return out.join("\n\n") + "\n";
 }
@@ -107,7 +111,7 @@ export async function exportText(id, format = "txt") {
     chapters = [{ title: FULL_TEXT_TITLE, paragraphs: segs.join("\n\n").split(/\n[ \t]*\n+/).map((text) => ({ text })) }];
   }
   const md = format === "md";
-  const body = md ? asMarkdown(item.title, chapters) : asPlainText(item.title, chapters);
+  const body = md ? asMarkdown(item.title, chapters, item.kind) : asPlainText(item.title, chapters);
   return {
     name: `${fileStem(item.title)}.${md ? "md" : "txt"}`,
     blob: new Blob([body], { type: md ? "text/markdown;charset=utf-8" : "text/plain;charset=utf-8" }),

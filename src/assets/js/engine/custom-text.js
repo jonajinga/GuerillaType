@@ -322,6 +322,8 @@ function isWelded(s, i) {
    stood at the START of that pass, so removing one glyph can never
    change the verdict on its neighbour mid-pass. Across passes it can,
    which is why the caller loops -- see ocrNoiseReport. */
+const LIGATURES = { "\uFB00": "ff", "\uFB01": "fi", "\uFB02": "fl", "\uFB03": "ffi", "\uFB04": "ffl", "\uFB05": "st", "\uFB06": "st" };
+const TAGISH = /<(?:\/?[A-Za-z][^<>\n]{0,80}|[?!][^<>\n]{0,200})>/g;
 function keepStray(s, i) {
   const c = s[i];
   const prev = i > 0 ? s[i - 1] : "";
@@ -391,7 +393,17 @@ export function ocrNoiseReport(input) {
      ends the loop. */
   for (;;) {
   const before = s;
+  /* A tag-shaped word such as <aside> or </div> is typed as it stands
+     (words pasted from plain text are kept as typed): its two brackets
+     are never scanner debris. */
+  const tags = [];
+  if (before.includes("<")) for (const t of before.matchAll(TAGISH)) tags.push(t.index, t.index + t[0].length);
+  let ti = 0;
   s = s.replace(NOISE_RE, (m, off) => {
+    if (tags.length) {
+      while (ti < tags.length && tags[ti + 1] <= off) ti += 2;
+      if (ti < tags.length && off >= tags[ti] && off < tags[ti + 1] && (m === "<" || m === ">")) return m;
+    }
     if (keepStray(before, off)) return m;
     /* Counted separately from a free-standing stray. A user who saw
        "all^r" on the typing surface and then saw it cleaned needs a row
@@ -430,7 +442,7 @@ export function ocrNoiseReport(input) {
     guillemets: 'Guillemets (« », << >>) turned into "',
     quotes: "Other quote look-alikes turned into \" or '",
     ellipsis: 'Clipped ellipsis repaired ("?.." became "?...")',
-    strays: "Stray scanner marks removed (* ^ | \\ ~ • ° < >)",
+    strays: "Stray marks removed, scanner marks and footnote marks alike (* † ‡ § ¶ ^ | \\ ~ • ° ¤ ¦ ¬ ∗ ™ < >)",
     welded: 'Scanner marks removed from inside words ("all^r" became "allr")',
   };
   const changes = Object.keys(LABELS)
@@ -475,8 +487,8 @@ setTidy(tidyOld);
    import path. Pass `{ clean: false }` when the user has switched the
    import preview's checkbox off, and store that on the record (see
    saveText) so the display path honours the same choice. */
-export function sanitize(raw, { clean = true, keepIndent = false } = {}) {
-  return sanitizeReport(raw, { clean, keepIndent }).text;
+export function sanitize(raw, { clean = true, keepIndent = false, markup = false } = {}) {
+  return sanitizeReport(raw, { clean, keepIndent, markup }).text;
 }
 
 /* What each rule in sanitizeReport() is called in the import preview.
@@ -492,16 +504,25 @@ export const SANITIZE_LABELS = {
   spaces: "Special spaces (no-break, thin, wide) made into ordinary spaces",
   tabs: "Tabs made into spaces",
   accents: "Accents joined to their letters",
+  ligatures: "Ligatures such as \uFB01 and \uFB02 spelled as their letters",
   ellipsis: "Each ellipsis (\u2026) spelled as three dots, one key each",
 };
 
 /* sanitize(), with a count of what each step changed. The preview on
    /texts/add/ shows `changes`; saveText keeps `text`. One function, so
    the list a person reads is the list of what was done. */
-export function sanitizeReport(raw, { clean = true, keepIndent = false } = {}) {
+export function sanitizeReport(raw, { clean = true, keepIndent = false, markup = false } = {}) {
   let s = String(raw || "");
   const counts = {};
   const add = (k) => () => { counts[k] = (counts[k] || 0) + 1; return ""; };
+  /* `markup` says the words came out of a file that is markup (a web
+     page, EPUB, Word, OpenDocument or RTF file): only there are tags
+     taken out and codes such as &amp; turned into characters. Words that
+     were pasted or read from a plain-text file are kept as typed, so
+     "An <aside> here" and `a &amp;&amp; b` stay what they were written.
+     Everything else below (controls, pictures, spaces, tabs) is as for
+     any text. */
+  if (markup) {
   // Strip script/style blocks entirely
   s = s.replace(/<script[\s\S]*?<\/script>/gi, add("tags"));
   s = s.replace(/<style[\s\S]*?<\/style>/gi, add("tags"));
@@ -516,12 +537,15 @@ export function sanitizeReport(raw, { clean = true, keepIndent = false } = {}) {
   // Decode common entities
   const ent = (to) => () => { counts.entities = (counts.entities || 0) + 1; return to; };
   s = s.replace(/&nbsp;/g, ent(" ")).replace(/&amp;/g, ent("&")).replace(/&lt;/g, ent("<")).replace(/&gt;/g, ent(">")).replace(/&quot;/g, ent('"')).replace(/&#39;/g, ent("'"));
+  }
   // Normalize line endings + collapse blank-line runs
   s = s.replace(/\r\n?/g, "\n").replace(/\n{3,}/g, "\n\n");
   // Strip control chars except \t \n
   s = s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, add("controls"));
   // Pictures and undecodable characters: no key types them.
   s = dropUntypeable(s, counts);
+  // A ligature (\uFB01) has no key: it is its letters ("fi"), for every kind.
+  s = s.replace(/[\uFB00-\uFB06]/g, (m) => { counts.ligatures = (counts.ligatures || 0) + 1; return LIGATURES[m]; });
   // Reduce whitespace and invisibles to what a keyboard can produce.
   s = normalizeTypeable(s, counts);
   // One glyph cannot stand for three keys (engine/plain-keys.js).
@@ -943,14 +967,14 @@ function setChapCount(id, n) {
    hand the result back to saveText() as `prepared` -- what was
    previewed is then what is saved, and a 5 MB book is not worked
    through twice on the page's own thread. */
-export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS, kind: asked = "prose" }) {
+export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_TEXT_CHARS, kind: asked = "prose", markup = false }) {
   /* The kind (engine/text-kind.js): verse, code or a list keeps its lines
      and, for verse and code, its indentation. Code is not a scanned book,
      so the cleanup of scanner marks is not run on it, whatever the
      person's answer for the text. */
   const kind = kindOf({ kind: asked });
   const lined = kind !== "prose";
-  const rep = sanitizeReport(lined ? prepareKindText(raw) : raw, { clean: clean && kind !== "code", keepIndent: lined });
+  const rep = sanitizeReport(lined ? prepareKindText(raw) : raw, { clean: clean && kind !== "code", keepIndent: lined, markup });
   const content = rep.text;
 
   // Truncate here rather than in sanitize, so the result can say so.
@@ -983,7 +1007,7 @@ export function buildRecord({ raw, clean = true, chapters = null, perText = MAX_
         ? chapters
             .map((c, i) => ({
               title: String((c && c.title) || "").replace(/\s+/g, " ").trim().slice(0, 120) || `Section ${i + 1}`,
-              body: sanitize(lined ? prepareKindText((c && c.body) || "") : ((c && c.body) || ""), { clean: clean && kind !== "code", keepIndent: lined }),
+              body: sanitize(lined ? prepareKindText((c && c.body) || "") : ((c && c.body) || ""), { clean: clean && kind !== "code", keepIndent: lined, markup }),
             }))
             .filter((c) => c.body)
         : null;

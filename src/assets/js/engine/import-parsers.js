@@ -255,6 +255,18 @@ function titleOf(own, filename) {
   return t || cleanFilenameTitle(filename);
 }
 
+/* A PDF's own title, or "" when it is not one: many PDFs carry the
+   program's placeholder, the source file's name, or the address of the
+   page they were printed from ("about:blank", "www.example.com/page"),
+   and the file's own name is the better title then. */
+export function pdfTitleOf(own) {
+  const t = String(own == null ? "" : own).trim();
+  if (/^(untitled|microsoft word - .*|.*\.(docx?|pdf|txt|indd|tex))$/i.test(t)) return "";
+  if (/^(about|blob|data|file|javascript|chrome|mailto):/i.test(t) || /^[a-z][a-z0-9+.-]*:\/\//i.test(t)) return "";
+  if (!/\s/.test(t) && (/^www\./i.test(t) || /^[\w-]+(\.[\w-]+)+\/\S*$/.test(t) || /^[\w-]+(\.[\w-]+)*\.(com|org|net|edu|gov|io|info|co|uk|de|fr)$/i.test(t))) return "";
+  return t;
+}
+
 /* parseFile(file, onProgress): { format, title, text, chapters, notes }
    for every format this page reads, on the page's own thread. The page
    normally reads files in its worker (pages/custom-boot.js); this is the
@@ -845,9 +857,7 @@ export async function readPdfPages(bytes, onProgress) {
   let title = "";
   try {
     const meta = await doc.getMetadata();
-    title = String((meta && meta.info && meta.info.Title) || "").trim();
-    // Many PDFs carry the program's placeholder, or the source file's name.
-    if (/^(untitled|microsoft word - .*|.*\.(docx?|pdf|txt|indd|tex))$/i.test(title)) title = "";
+    title = pdfTitleOf(meta && meta.info && meta.info.Title);
   } catch {}
   const raw = [];
   for (let i = 1; i <= doc.numPages; i++) {

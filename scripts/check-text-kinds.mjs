@@ -82,6 +82,8 @@ const { buildRecord } = await import("../src/assets/js/engine/custom-text.js");
 const { chaptersToBox, boxToChapters, fits } = await import("../src/assets/js/engine/text-box.js");
 const { checkEntry } = await import("../src/assets/js/engine/texts-backup.js");
 const { compose } = await import("../src/assets/js/engine/import-prep.js");
+const { carryInProfile } = await import("../src/assets/js/engine/text-edit.js");
+const { typedChapters } = K;
 
 /* ── the samples ─────────────────────────────────────────────────── */
 const PROSE = "It was a bright cold day in April, and the clocks were striking thirteen. Winston Smith, his chin nuzzled into his breast in an effort to escape the vile wind, slipped quickly through the glass doors of Victory Mansions.";
@@ -111,6 +113,17 @@ eq(K.guessKind(BOOK), "prose", "a book with chapters is prose");
 eq(K.guessKind(LONG_WITH_CONTENTS), "prose", "a long book that opens with a contents list is prose (the start alone reads as a list)");
 eq(K.guessKind("The dog barked.\n\nThe cat ran off.\n\nIt was a quiet day in the town.\n\nNobody came by."), "prose", "short paragraphs of sentences are prose");
 eq(K.guessKind("Dear Sam,\nThanks for the book; I read it twice.\nIt was good.\nSee you soon,\nAnna"), "prose", "a short letter is prose");
+{
+  /* A poem whose lines start in lower case (hard test, December 12, 2026) is
+     verse when its lines are ragged or stepped in; prose wrapped at one
+     width, at 72 or at 100 columns, stays prose. */
+  const LOWER = "At dusk he comes along the quay,\n    his ladder on his shoulder slung,\nand one by one the flames break free\n    where lately only shadow hung.\n\nHe does not hurry; does not stay;\n    he knows each post by wind and rust,\nand, passing, tips his cap to day\n    and leaves the evening to its dust.\n\n        The gulls come in; the boats go dark;\n        a bell is struck at either end;\n    and over all the harbour's arc\n        the small gold beads of light descend.";
+  eq(K.guessKind(LOWER), "verse", "a poem whose lines start in lower case, stepped in and out, is verse");
+  const wrap = (t, w) => t.split("\n\n").map((para) => { const out = []; let line = ""; for (const word of para.split(/\s+/)) { if ((line + " " + word).trim().length > w) { out.push(line); line = word; } else line = (line + " " + word).trim(); } out.push(line); return out.join("\n"); }).join("\n\n");
+  const para1 = "it was a bright cold day in April, and the clocks were striking thirteen. winston smith, his chin nuzzled into his breast in an effort to escape the vile wind, slipped quickly through the glass doors of Victory Mansions, though not quickly enough to prevent a swirl of gritty dust from entering along with him. ".repeat(3);
+  const para2 = "the hallway smelt of boiled cabbage and old rag mats. at one end of it a coloured poster, too large for indoor display, had been tacked to the wall. it depicted simply an enormous face, more than a metre wide. ".repeat(2);
+  for (const w of [72, 100]) eq(K.guessKind(wrap(para1 + "\n\n" + para2, w)), "prose", `prose wrapped at ${w} columns, its lines starting in lower case, stays prose`);
+}
 eq(K.guessKind(("Roses are red\nViolets are blue\nSugar is sweet\nAnd so are you\n\n").repeat(3)), "verse", "a rhyme in short lines is verse");
 eq([K.kindOf({ kind: "verse" }), K.kindOf({ kind: "code" }), K.kindOf({ kind: "list" }), K.kindOf({ kind: "bogus" }), K.kindOf({}), K.kindOf(null)], ["verse", "code", "list", "prose", "prose", "prose"], "a record's kind is one of three, else prose");
 
@@ -139,6 +152,33 @@ eq(K.kindParagraphs("- milk\n- eggs\n\n1. bread", "list"), ["- milk", "- eggs", 
   eq(first.structure[0].paragraphs[0].text, "  indented first line\nsecond", "the indentation of the first line is kept");
   const own = buildRecord({ raw: "x = a  |  b ;\n~ y", kind: "code", clean: true });
   chk(/\|/.test(own.body) && /~/.test(own.body), "code is not cleaned of scanner marks");
+}
+{
+  /* Code is kept as written (hard test, December 12, 2026): a <word> in a
+     comment, a "<tag>" in a string and an &amp; are its own words. */
+  const src = "// the <cells> are drawn here\nconst s = \"<tag>\";\nif (a &amp;&amp; b &lt; c) {\n  x = '<br/>';\n}";
+  const rec = buildRecord({ raw: src, kind: "code" });
+  eq(rec.body, src, "code keeps <cells>, \"<tag>\" and &amp; exactly");
+  eq(rec.changes.filter((c) => c.id === "tags" || c.id === "entities"), [], "code: nothing is counted as a tag or an entity taken out");
+  const prev = compose({ raw: src, kind: "code", paste: true });
+  eq([prev.record.body, prev.notes.filter((c) => c.id === "tags" || c.id === "entities")], [src, []], "code: the preview keeps the words and lists no tags removed");
+  const edited = compose({ raw: src, kind: "code", edit: true });
+  eq([edited.record.body, edited.notes.filter((c) => c.id === "tags" || c.id === "entities")], [src, []], "code: an edit keeps the words and lists no tags removed");
+  /* Anything typed or read as plain text keeps what looks like HTML, in
+     every kind; only a file that is markup has its tags taken out
+     (coordinator's decision, December 12, 2026). */
+  const asp = "An <aside> here, a </div> there, and Tom &amp; Jerry.";
+  for (const kind of ["prose", "verse", "list"]) {
+    const r = compose({ raw: asp + "\nSecond line of it\nThird line of it", kind, paste: true });
+    chk(r.record.body.includes("<aside>") && r.record.body.includes("</div>") && r.record.body.includes("&amp;"), `${kind}: pasted text keeps <aside>, </div> and &amp;`, r.record.body);
+    eq(r.notes.filter((c) => c.id === "tags" || c.id === "entities"), [], `${kind}: the preview does not say tags were taken out`);
+  }
+  const clean = compose({ raw: asp, kind: "prose", paste: true, clean: true });
+  chk(clean.record.body.includes("<aside>") && clean.record.body.includes("</div>"), "the scanner cleanup leaves a tag-shaped word alone");
+  const file = compose({ raw: "A <b>bold</b> word &amp; more.", kind: "prose", paste: true, markup: true });
+  eq([file.record.body, file.notes.filter((c) => c.id === "tags").length], ["A bold word & more.", 1], "a markup file has its tags taken out and its codes turned into characters");
+  const plainFile = compose({ raw: "A <b>bold</b> word.", kind: "prose", paste: true, markup: false });
+  eq(plainFile.record.body, "A <b>bold</b> word.", "a .txt or .md file is kept as typed");
 }
 {
   const c = compose({ raw: CODE, kind: "auto", paste: true });
@@ -195,6 +235,33 @@ console.log("\n## N5. The box of an edit, in every kind");
   const verseChapters = [{ title: "First", paragraphs: [{ id: "p0", text: "a\n  b" }] }, { title: "Second", paragraphs: [{ id: "p0", text: "# c\nd" }] }];
   chk(fits(verseChapters, 500, "verse"), "verse with chapters, and a stanza line that starts with #, fits");
   eq(boxToChapters(chaptersToBox(verseChapters, "verse"), 500, "verse").map((c) => c.title), ["First", "Second"], "verse keeps its chapter titles");
+}
+
+console.log("\n## N5b. An edit keeps the place in code and in verse");
+{
+  /* The place is an offset into the words as they are typed, which leave a line's
+     indentation out. An edit before it moves it by the change in length, an edit after
+     it leaves it alone, in a text of any kind (hard test, December 12, 2026). */
+  const codeText = "function tally(rows) {\n    const totals = {};\n    for (const row of rows) {\n        totals[row.id] = convert(row.total);\n    }\n    return totals;\n}";
+  const verseText = "At dusk he comes along the quay,\n    his ladder on his shoulder slung,\nand one by one the flames break free\n    where lately only shadow hung.";
+  for (const [kind, text, word, longer] of [["code", codeText, "tally", "tallyAll"], ["verse", verseText, "dusk", "twilight"]]) {
+    const mk = (t) => [{ title: "Full text", paragraphs: [{ id: "p0", text: t }] }];
+    const oldCh = mk(text), newCh = mk(text.replace(word, longer));
+    const typedLen = typedChapters(oldCh, kind)[0].paragraphs[0].text.length;
+    const at = Math.floor(typedLen * 0.7);
+    const prof = () => ({ bookProgress: {}, resume: { "b:custom:c_abc12345:0:p0": { at: "2026-12-10T11:00:00.000Z", offset: at, len: typedLen } } });
+    const key = "b:custom:c_abc12345:0:p0";
+    const p1 = prof();
+    carryInProfile(p1, "c_abc12345", oldCh, newCh, "2026-12-12T10:00:00.000Z", { old: kind, next: kind });
+    eq([p1.resume[key] && p1.resume[key].offset, p1.resume[key] && p1.resume[key].len], [at + (longer.length - word.length), typedLen + (longer.length - word.length)], `${kind}: a word before the place made longer moves the place by exactly the change`);
+    const after = text.slice(0, -2) + "Q" + text.slice(-2);
+    const p2 = prof();
+    carryInProfile(p2, "c_abc12345", oldCh, mk(after), "2026-12-12T10:00:00.000Z", { old: kind, next: kind });
+    eq([p2.resume[key] && p2.resume[key].offset], [at], `${kind}: a word after the place changed leaves the place alone`);
+    const p3 = prof();
+    carryInProfile(p3, "c_abc12345", oldCh, oldCh, "2026-12-12T10:00:00.000Z", { old: kind, next: kind });
+    eq([p3.resume[key] && p3.resume[key].offset], [at], `${kind}: an edit that changes nothing keeps the place`);
+  }
 }
 
 console.log("\n## N6. Export all carries the kind");
@@ -478,6 +545,27 @@ await seedTexts(p, [CODE_TEXT, VERSE_TEXT, LIST_TEXT, PROSE_TEXT]);
 await ctx.close();
 
 // ══ C: verse ═════════════════════════════════════════════════════
+console.log("\n## B2. Accented letters, as in a library book");
+{
+  /* A text of your own typed by chapter is a book: a plain letter types its accented
+     form (e for \u00e9, n for \u00f1, u for \u00fc, c for \u00e7), as in the site's library, and a letter with
+     no such base (\u00f8, \u00df, \u0153) needs its own character (engine/plain-keys.js). */
+  ({ ctx, p } = await open(1440));
+  const ACC = { id: "c_acc", title: "Zanzibar Accents", chapters: [{ title: "Full text", paragraphs: ["Caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade."] }] };
+  await seedTexts(p, [ACC]);
+  await goPractice(p, practiceUrl(ACC.id));
+  chk(await p.evaluate(() => window.__tt.plainLetters === true), "B2. your text, typed by chapter, lets a plain letter type its accented form (as a library book does)");
+  await p.click("#tt-stage").catch(() => {});
+  await p.focus("#tt-input").catch(() => {});
+  for (const ch of "Cafe nino uber facade.") await p.keyboard.type(ch, { delay: 15 });
+  await p.waitForTimeout(300);
+  const st = await p.evaluate(() => ({ errors: window.__tt.errors, done: !!window.__tt.finished || document.getElementById("tt-stage").dataset.state === "done" }));
+  chk(st.errors === 0 && st.done, "B2. \"Cafe nino uber facade.\" types \"Caf\u00e9 ni\u00f1o \u00fcber fa\u00e7ade.\" with no error", JSON.stringify(st));
+  const { baseLetter } = await import("../src/assets/js/engine/plain-keys.js");
+  eq(["\u00e9", "\u00f1", "\u00fc", "\u00e7", "\u00f8", "\u00df", "\u0153"].map(baseLetter), ["e", "n", "u", "c", "\u00f8", "\u00df", "\u0153"], "B2. a plain letter stands for \u00e9, \u00f1, \u00fc and \u00e7; \u00f8, \u00df and \u0153 are typed as themselves, in a library book and in your text alike");
+  await ctx.close();
+}
+
 console.log("\n## C. Verse keeps its lines");
 for (const width of [1440, 390]) {
   ({ ctx, p } = await open(width, 900));

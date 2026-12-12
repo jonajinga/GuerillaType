@@ -22,22 +22,57 @@ import { reflowText, reflowNotes } from "./reflow.js";
 import { buildRecord, sanitizeReport, ocrNoiseReport, countWords } from "./custom-text.js";
 import { detectChapters, paragraphsOf, FULL_TEXT_TITLE, OPENING_TITLE } from "./chapter-detect.js";
 import { boxToChapters } from "./text-box.js";
+import { scanClutter } from "./scan-clutter.js";
 import { guessKind, kindOf, prepareKindText, kindParagraphs, hasChapters } from "./text-kind.js";
+
+/* The formats whose words are markup, so tags and codes are taken out of
+   them. A paste and a plain-text file (.txt, .md) are kept as typed. */
+export const MARKUP_FORMATS = new Set(["html", "epub", "docx", "odt", "rtf"]);
+export const isMarkup = (format) => MARKUP_FORMATS.has(format);
+
+/* What the scanner cleanup would do to a text as it stands, for the panel
+   under the box: the clutter of a scan (engine/scan-clutter.js: running
+   heads, page numbers, a contents list with dots) in a text of prose,
+   then the stray marks. Both are in one list, as one report. `applied`
+   is the text with the clutter out, which is what the rest is made
+   from when the cleanup switch is on. */
+export function scanReport(raw, { kind = "prose" } = {}) {
+  const text = String(raw == null ? "" : raw);
+  const clutter = kind === "prose" ? scanClutter(text) : { text, total: 0, changes: [] };
+  const marks = kind === "code" ? { total: 0, changes: [] } : ocrNoiseReport(reflowText(clutter.text).text);
+  return { clutter, applied: clutter.text, ocr: { total: marks.total + clutter.total, changes: [...clutter.changes, ...marks.changes] } };
+}
 
 /* A file, as bytes (or a PDF already read into pages on the page). */
 export async function extract({ name, bytes, pdf }, onProgress) {
   let r;
   if (pdf) r = { format: "pdf", title: pdf.title, text: pdfPagesToText(pdf.pages), chapters: [], notes: [] };
   else r = await parseBytes(name, bytes, onProgress);
+  /* A plain-text file whose first line is its title, alone above a blank
+     line (the file Export makes), has that line as the text's title and
+     not again as its first words, as a Markdown file's "# title", a Word
+     file's title and an EPUB's are. */
+  let leadTitle = "";
+  if (r.format === "txt") {
+    const m = /^\s*([^\n]+)[ \t]*\n[ \t]*\n+(?=\S)/.exec(String(r.text || ""));
+    const t = m ? firstLineTitle(m[1]) : "";
+    if (t) { leadTitle = t; r = { ...r, text: String(r.text).slice(m[0].length) }; }
+  }
   if (onProgress) onProgress(0, 0, "paragraphs");
   // A PDF's lines are always the page's, never the writer's.
   const flow = reflowText(r.text, { wrapped: r.format === "pdf" });
   const chapters = (r.chapters || []).map((c) => ({ ...c, body: reflowText(c.body).text }));
-  const ocr = ocrNoiseReport(flow.text);
+  /* A plain-text file has no step that takes a scan's running heads and
+     page numbers out, as a PDF does: it is done here, on its own lines,
+     before they are joined into paragraphs. */
+  const clutter = r.format === "txt" && guessKind(r.text) === "prose" ? scanClutter(r.text) : { text: r.text, total: 0, changes: [] };
+  const flowClean = clutter.total ? reflowText(clutter.text) : flow;
+  const marks = ocrNoiseReport(flowClean.text);
+  const ocr = { text: marks.text, total: marks.total + clutter.total, changes: [...clutter.changes, ...marks.changes] };
   return {
     format: r.format,
     formatName: FORMAT_NAME[r.format] || "file",
-    title: r.format === "txt" ? (firstLineTitle(flow.text) || r.title) : r.title,
+    title: r.format === "txt" ? (leadTitle || firstLineTitle(flow.text) || r.title) : r.title,
     text: flow.text,
     /* The file's own text with its lines as they were, before the
        paragraphs were put back: what a text of verse, code or a list
@@ -88,20 +123,25 @@ export function titleFromText(text) {
    Returns { record, chapters, front, notes, ocr, stats }. `chapters` is
    the list the person can adjust, before the plan; `record` is the
    result after it, and is what saveText() stores. */
-export function compose({ raw, clean = true, chapters: fileChapters = null, plan = {}, perText, paste = false, edit = false, kind: asked = "prose" }) {
+export function compose({ raw, clean = true, chapters: fileChapters = null, plan = {}, perText, paste = false, edit = false, kind: asked = "prose", markup = false }) {
   /* The kind (engine/text-kind.js): "auto" is guessed from the words as
      they were written, before any line was joined; verse, code and a list
      keep their lines, so the paragraphs are not put back and the file's
      own chapters are not used. */
   const kind = asked === "auto" ? guessKind(raw) : kindOf({ kind: asked });
   const lined = kind !== "prose";
-  if (edit) return { ...composeEdit({ raw, clean, perText, kind }), kind };
+  if (edit) return { ...composeEdit({ raw, clean, perText, kind, markup }), kind };
   const chapters = lined ? null : fileChapters;
+  /* A scan's running heads, page numbers and dotted contents lines, in a
+     paste of prose, are found on its own lines before they are joined
+     into paragraphs, and are taken out when the cleanup switch is on. */
+  const scan = !lined && paste ? scanClutter(raw) : { text: raw, total: 0, changes: [] };
   const flow = lined ? { text: prepareKindText(raw), counts: {}, examples: {}, mode: "" }
-    : paste ? reflowText(raw) : { text: String(raw || ""), counts: {}, examples: {}, mode: "" };
+    : paste ? reflowText(clean ? scan.text : raw) : { text: String(raw || ""), counts: {}, examples: {}, mode: "" };
   const text = flow.text;
-  const san = sanitizeReport(text, { clean: clean && kind !== "code", keepIndent: lined });
-  const ocr = kind === "code" ? { total: 0, changes: [] } : ocrNoiseReport(text);
+  const san = sanitizeReport(text, { clean: clean && kind !== "code", keepIndent: lined, markup });
+  const marks = kind === "code" ? { total: 0, changes: [] } : ocrNoiseReport(text);
+  const ocr = { total: marks.total + scan.total, changes: [...scan.changes, ...marks.changes] };
   const content = san.text;
 
   // The chapters a person can adjust: the format's, or found in the text.
@@ -149,10 +189,12 @@ export function compose({ raw, clean = true, chapters: fileChapters = null, plan
     chapters: final,
     perText,
     kind,
+    markup,
   });
 
   const notes = [
     ...reflowNotes(flow),
+    ...(clean ? scan.changes : []),
     ...san.changes,
   ];
   if (record.truncatedFrom) {
@@ -202,14 +244,14 @@ function frontMatter(content, found) {
    key types (sanitize), and `clean` is the text's own answer about
    scanner marks. A text over the ceiling is not cut here: `truncatedFrom`
    says so and the page refuses, since an edit must never lose the end. */
-function composeEdit({ raw, clean = true, perText, kind = "prose" }) {
+function composeEdit({ raw, clean = true, perText, kind = "prose", markup = false }) {
   const lined = kind !== "prose";
   const list = boxToChapters(lined ? prepareKindText(raw) : raw, 500, kind);
   const structure = [];
   const notes = [];
   const byId = new Map();
   for (const c of list) {
-    const san = sanitizeReport(c.paragraphs.join("\n\n"), { clean: clean && kind !== "code", keepIndent: lined });
+    const san = sanitizeReport(c.paragraphs.join("\n\n"), { clean: clean && kind !== "code", keepIndent: lined, markup });
     for (const ch of san.changes) {
       const had = byId.get(ch.id);
       if (had) had.count = (had.count || 0) + (ch.count || 0);

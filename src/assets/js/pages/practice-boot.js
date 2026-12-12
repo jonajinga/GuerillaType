@@ -1825,34 +1825,59 @@ function typedLeadSpot() {
   if (k === 0 || k >= ids.length) return null;
   return { offset: ends[k - 1] + 1, lead: true };
 }
+/* The paragraphs of the page that a run resumed at `offset` leaves behind
+   and that were typed, in an earlier visit that was left before the end:
+   those that end at or before the offset and start at or after `skip`, the
+   part left out on purpose. Their ids, for the marks a finished run writes
+   (a page typed in two visits is wholly typed). */
+function paraIdsBefore(offset, skip) {
+  const ids = state._pageParaIds, ends = state._pageParaEnds;
+  if (!(Array.isArray(ids) && Array.isArray(ends) && ids.length === ends.length)) return [];
+  const out = [];
+  for (let i = 0; i < ids.length; i++) {
+    const start = i === 0 ? 0 : (ends[i - 1] || 0) + 1;
+    if ((ends[i] || 0) <= offset && start >= skip) out.push(ids[i]);
+  }
+  return out;
+}
 function resumeAt(key, full) {
   state._spotKey = key;
   state._spotFull = full;
   state._spotFullLen = targetLength(full);
   state._resumeFrom = 0;
   state._spotResumed = false;
+  state._skipBefore = 0;
+  state._typedBeforeIds = [];
   if (!key) return full;
   const fresh = key !== lastSpotKey;
   lastSpotKey = key;
   const chosen = startAt && startAt.key === key ? startAt : null;
   startAt = null;
   if (!chosen && !fresh) return full;
-  const spot = chosen ? { offset: chosen.at } : (readSpot(key, state._spotFullLen) || typedLeadSpot());
+  const own = chosen && !chosen.back;   // a spot the person chose to start from
+  const saved = own ? null : readSpot(key, state._spotFullLen);
+  const spot = chosen ? { offset: chosen.at } : (saved || typedLeadSpot());
   const cut = spot ? sliceTarget(full, spot.offset) : null;
   if (chosen) dropAtParam();
   if (!cut) return full;
   state._resumeFrom = cut.offset;
   state._spotResumed = true;
+  /* What lies before a spot that a run of the person's own left is typed;
+     what lies before a spot they chose to start from is not (the marks a
+     run writes at its end; a first paragraph not yet typed, `lead`, was
+     marked already). */
+  state._skipBefore = own ? cut.offset : (saved && saved.skip) || 0;
+  state._typedBeforeIds = own || spot.lead ? [] : paraIdsBefore(cut.offset, state._skipBefore);
   dropParasBefore(cut.offset);
   const pct = Math.round((cut.offset / state._spotFullLen) * 100);
   /* Where typing stopped, found for an address that named no page
      (a Wikipedia article's Type and Continue typing): the person's own
      place, said as one. */
   if (chosen && chosen.back) {
-    saveSpot(key, cut.offset, state._spotFullLen);
+    saveSpot(key, cut.offset, state._spotFullLen, state._skipBefore);
     setTimeout(() => toast(`Back where you stopped, ${pct}% of the way in. Restart begins it from the top.`), 0);
   } else if (chosen) {
-    saveSpot(key, cut.offset, state._spotFullLen);
+    saveSpot(key, cut.offset, state._spotFullLen, state._skipBefore);
     setTimeout(() => toast(`Typing from the spot you chose, ${pct}% of the way in. Restart begins it from the top.`), 0);
   } else if (spot.lead) {
     /* Kept as the page's spot, so the next visit draws from it before
@@ -1891,7 +1916,7 @@ function saveSpotOfRun() {
     const cur = Number(engine.cursor) || 0;
     if (cur <= 0 || cur === state._spotSaved) return;
     state._spotSaved = cur;
-    saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen);
+    saveSpot(key, (state._resumeFrom || 0) + cur, state._spotFullLen, state._skipBefore);
   } catch {}
 }
 addEventListener("pagehide", saveSpotOfRun);
@@ -2074,6 +2099,8 @@ async function buildText() {
   state._spotFull = null;
   state._spotFullLen = 0;
   state._resumeFrom = 0;
+  state._skipBefore = 0;
+  state._typedBeforeIds = [];
   state._spotSaved = 0;
   state._spotResumed = false;
   state._spotJoins = null;
@@ -4352,7 +4379,7 @@ function handleFinish(result) {
     const reached = Number(result.endCursor) || 0;
     const done = reached >= (Number(result.targetLen) || 0);
     if (done) saveSpot(state._spotKey, 0, state._spotFullLen);
-    else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen);
+    else if (reached > 0) saveSpot(state._spotKey, (state._resumeFrom || 0) + reached, state._spotFullLen, state._skipBefore);
     state._spotSaved = reached;
   }
   /* The speed a Repeat races, when that is turned on: this try's,
@@ -4593,6 +4620,12 @@ function handleFinish(result) {
         const start = i === 0 ? 0 : (ends[i - 1] || 0) + 1;
         if ((ends[i] || 0) <= reached && !skippedWithin(result, start, ends[i] || 0)) completedIds.push(pid);
       });
+      /* A page left part way and finished on a later visit: the paragraphs
+         typed on the first visit, before the spot the run resumed at, are
+         typed too (the same as a page typed straight through). */
+      if (Array.isArray(state._typedBeforeIds) && state._typedBeforeIds.length) {
+        completedIds = state._typedBeforeIds.filter((pid) => !completedIds.includes(pid)).concat(completedIds);
+      }
     }
     /* Popular passages (release 74): each paragraph typed to the end, of
        a site book, counts once for this device, by the book's own

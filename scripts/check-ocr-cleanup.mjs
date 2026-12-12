@@ -158,6 +158,16 @@ eq(rep.total, 3, "the report counts three changes in that passage");
 eq(JSON.stringify(rep.changes.map((c) => [c.id, c.count])),
   JSON.stringify([["guillemets", 1], ["ellipsis", 1], ["strays", 1]]),
   "…and names them, so the import preview can say what it did");
+
+/* A * or a dagger used as a footnote mark is taken out like any stray mark, and the
+   line in the preview says what it covers, naming every glyph it removes (hard test,
+   December 12, 2026: the line used to leave out the dagger). */
+{
+  const f = ocrNoiseReport("The anchor holds the vessel.* The old kind had a stock.\u2020 Dew\u2021 is next.");
+  const row = f.changes.find((c) => c.id === "strays");
+  chk(f.total === 3 && row && row.count === 3 && /footnote marks/.test(row.label) && ["*", "\u2020", "\u2021"].every((g) => row.label.includes(g)),
+    "a footnote mark (*, a dagger, a double dagger) is counted under a line that names footnote marks and each glyph removed", row && row.label);
+}
 chk(rep.changes.every((c) => c.label && typeof c.label === "string" && c.label.length > 3),
   "…each with a label a person can read",
   JSON.stringify(rep.changes.map((c) => c.label)));
@@ -1303,7 +1313,7 @@ chk(st.hidden === false, "a paste whose ONLY noise is welded inside words still 
 chk(st.rows.some((r) => /inside words/.test(r) && /all\^r/.test(r)),
   "…and one of the rows on screen names the welded shape the user saw",
   JSON.stringify(st.rows));
-chk(!st.rows.some((r) => /^Stray scanner marks removed/.test(r)),
+chk(!st.rows.some((r) => /^Stray marks removed/.test(r)),
   "…and it is NOT filed under \"stray scanner marks\", which would describe the wrong thing",
   JSON.stringify(st.rows));
 eq(st.box, P["caret-in-word"],

@@ -52,7 +52,8 @@
             than half end a sentence; 8 in 10 lines of 3 words or more (a
             letter's "Dear Sam," and "Anna" are not verse); fewer than half (after the first of
             each block) start in lower case, which is how a wrapped
-            paragraph runs on; and some block of 2 or more lines (a
+            paragraph runs on, unless the lines are plainly not wrapped
+            (ragged, with some line stepped in or out); and some block of 2 or more lines (a
             stanza).
      Prose  everything else: a paragraph, wrapped prose, one-line
             paragraphs (their lines are long and end sentences), a book
@@ -178,15 +179,29 @@ function guessWindow(text) {
   if (avgWords <= 3 && pct(lens, 0.9) <= 48 && sentences < n * 0.2) return "list";
 
   /* Verse. */
-  let after = 0, lower = 0, stanza = false;
+  let after = 0, lower = 0, stanza = false, stepped = 0;
+  const wrapLens = [];
   for (const block of src.split(/\n[ \t]*\n+/)) {
     const ls = block.split("\n").filter((l) => l.trim());
     if (ls.length >= 2) stanza = true;
-    for (let i = 1; i < ls.length; i++) { after++; if (/^["'“‘(]?\p{Ll}/u.test(ls[i].trim())) lower++; }
+    for (let i = 1; i < ls.length; i++) {
+      after++;
+      if (/^["'“‘(]?\p{Ll}/u.test(ls[i].trim())) lower++;
+      if (Math.abs(leadSpaces(ls[i]) - leadSpaces(ls[0])) >= 2) stepped++;
+    }
+    for (let i = 0; i < ls.length - 1; i++) wrapLens.push(ls[i].trim().length);
   }
+  /* Lines that start in lower case read as a wrapped paragraph, unless the
+     lines are plainly not wrapped: wrapped prose breaks every line near one
+     width (each close to the longest, the last of a paragraph excepted) and
+     keeps one indentation; verse is ragged, or steps in and out. */
+  const wide = wrapLens.length ? Math.max(...wrapLens) : 0;
+  const nearWide = wrapLens.filter((x) => x >= wide - Math.max(6, wide * 0.12)).length;
+  const ragged = wrapLens.length >= 4 && nearWide < wrapLens.length * 0.7;
+  const notWrapped = stepped >= 2 || ragged;
   const full = trimmed.filter((l) => wordsIn(l) >= 3).length;
   if (n >= 4 && pct(lens, 0.5) <= 65 && pct(lens, 0.9) <= 90 && avgWords >= 3 && full >= n * 0.8 && sentences <= n * 0.5
-    && (after ? lower < after * 0.5 : true) && stanza) return "verse";
+    && (after ? lower < after * 0.5 || notWrapped : true) && stanza) return "verse";
   return "prose";
 }
 
