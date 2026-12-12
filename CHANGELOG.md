@@ -17,6 +17,10 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 468: One tooltip at a time (2026-12-12)
+
+A tooltip asked for by focus showed 80 ms later if its element was still pointed at or focused. On the results card the chart sat under a resting pointer, so when the focus passed from the chart to the word strip within those 80 ms, the chart's tooltip opened anyway, over the word's, and no blur came to close it (check-stats-history failed on it). tooltips.js now asks after what brought the tooltip: one wanted for focus shows only while the focus is still there. check-scroll-jolt's "did follow the caret down" read the sample taken after the final key, when the results card places itself at the top by design; it now reads the last key typed before that. A build from before release 449 failed it the same way, so that release did not cause it.
+
 ## Release 467: Clearer lines on Training and the Coach page (2026-12-12)
 
 - From the audit board of December 12; the last of its items. No words changed.

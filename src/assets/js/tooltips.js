@@ -145,10 +145,17 @@ function targetOf(node) {
   return el && el.closest ? el.closest(TARGET) : null;
 }
 /* Is the person still on it? A tooltip built after the pointer arrived
-   missed its own mouseenter, so it is shown by hand, once. */
-function stillWanted(el) {
-  try { return el.matches(":hover") || el === document.activeElement || el.contains(document.activeElement); }
-  catch { return false; }
+   missed its own mouseenter, so it is shown by hand, once. It asks only
+   after what brought it: a tooltip wanted for focus shows only while
+   the focus is still there. Asked "pointed at or focused", a chart that
+   only sat under a resting pointer took the focus, lost it to the word
+   strip within the wait, and then showed anyway, over the word's own
+   tooltip, with no blur left to close it (release 468). */
+function stillWanted(el, how) {
+  try {
+    const focused = el === document.activeElement || el.contains(document.activeElement);
+    return how === "focusin" ? focused : el.matches(":hover") || focused;
+  } catch { return false; }
 }
 function giveNativeTitle(el) {
   giveSrcTip(el);
@@ -181,7 +188,7 @@ function onInterest(e) {
     if (!mod) { giveNativeTitle(el); return; }
     bindElement(el);
     const inst = el._tippy;
-    if (inst) setTimeout(() => { if (stillWanted(el)) inst.show(); }, 80);
+    if (inst) setTimeout(() => { if (stillWanted(el, e.type)) inst.show(); }, 80);
   };
   if (_tippy) go(_tippy);
   else loadTippy().then(go);
