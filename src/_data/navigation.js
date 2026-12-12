@@ -887,8 +887,9 @@ const sections = [
 /* The owner's renames of 22 November 2026, words only, every address
    kept: Guide is the Field Manual, What's new is The Wire ("whats new
    is now The Wire"), Contact is the Dead Drop, Site totals is Strength
-   in Numbers, and Site map is Terrain. Each keeps its old name among
-   its keywords, so search still finds it. */
+   in Numbers, and Site map is Terrain. On December 12, 2026 they became
+   Site stats and Sitemap. Each keeps its old names among its keywords,
+   so search still finds it. */
 const footer = [
   /* The Assembly (the board of release 47, Ideas and problems until the
      owner's word of 22 November 2026: "Ideas and problems needs a fun
@@ -903,8 +904,8 @@ const footer = [
   { label: "Privacy", href: "/privacy/", keywords: "privacy policy data privacy-first analytics no cookies" },
   /* Site totals (release 19), in the footer since 22 November 2026 (the
      owner): what everyone typed together, with accounts only. */
-  ...(ACCOUNTS ? [{ label: "Everyone's totals", href: "/totals/", keywords: "strength in numbers site totals everyone community runs characters typed languages layouts" }] : []),
-  { label: "Terrain", href: "/sitemap/", keywords: "terrain site map sitemap full index pages every page one list terms of use license" },
+  ...(ACCOUNTS ? [{ label: "Site stats", href: "/totals/", keywords: "everyone's totals everyones totals strength in numbers site totals everyone community runs characters typed languages layouts" }] : []),
+  { label: "Sitemap", href: "/sitemap/", keywords: "terrain site map sitemap full index pages every page one list terms of use license" },
 ];
 
 /* What a section's page holds (see `page` above): its main places in

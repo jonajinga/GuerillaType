@@ -50,10 +50,13 @@ export const GUIDE_ALIASES = {
   "people-like-you": "people-like-you-in-stats",
   /* 22 November 2026: Site totals became Strength in Numbers (the
      owner's rename), and its heading says so. */
-  "site-totals": "everyones-totals",
+  "site-totals": "site-stats",
   /* December 10, 2026: Strength in Numbers became Everyone's totals
      (plain names, release 393), and its heading says so. */
-  "strength-in-numbers": "everyones-totals",
+  "strength-in-numbers": "site-stats",
+  /* December 12, 2026: Everyone's totals became Site stats (plain
+     names), and its heading says so. */
+  "everyones-totals": "site-stats",
   /* Release 255: Stats merged parts (Recent runs into History, the
      Records timeline into Personal bests, Keys at a glance and the
      character report into the keyboard), and their guide headings

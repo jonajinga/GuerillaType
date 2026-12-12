@@ -94,8 +94,8 @@ export default [
      words live here now. */
   { title: "Terms", url: "/terms/", section: "More", keywords: "terms of use plain-english" },
   { title: "License", url: "/license/", section: "More", keywords: "license cc0 public domain dedication copyright code open free third party credits" },
-  /* Terrain and the Dead Drop since 22 November 2026 (the owner's
-     renames), found by their old names too. */
-  { title: "Terrain", url: "/sitemap/", section: "More", keywords: "site map sitemap every page" },
+  /* Sitemap (Terrain from 22 November 2026) and the Dead Drop since
+     22 November 2026 (the owner's renames), found by their old names too. */
+  { title: "Sitemap", url: "/sitemap/", section: "More", keywords: "terrain site map every page" },
   { title: "Contact", url: "/contact/", section: "More", keywords: "contact feedback write to me" },
 ];

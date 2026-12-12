@@ -264,8 +264,9 @@
     "tags-presets-and-favorites": "tags-pins-and-favorites",
     "notifications": "your-notifications",
     "people-like-you": "people-like-you-in-stats",
-    "site-totals": "everyones-totals",
-    "strength-in-numbers": "everyones-totals",
+    "site-totals": "site-stats",
+    "strength-in-numbers": "site-stats",
+    "everyones-totals": "site-stats",
     "keys-at-a-glance-and-per-finger-errors": "fingers-in-stats"
   }
 }

@@ -17,6 +17,15 @@ Private release notes, newest first. Moved here from the public /changelog/ page
 - The account service stores an email address, a generated handle and sessions, and nothing it is offered beyond that: not the name or picture a provider hands over. Delete account, in Settings, removes everything at once. The privacy page has a section on it.
 - The Account card works from the keyboard. A question about a profile keeps its focus while sync runs, focus stays with the profile you answered about, and signing out or deleting the account leaves focus on the card. A question about a profile you have since deleted goes away. The card never says "Everything is up to date" while a profile waits for your answer, and if the sync code cannot load it says so, and Sync now reloads the page.
 
+## Release 490: Sitemap and Site stats (2026-12-12)
+
+The owner, December 12, 2026: the page at /sitemap/, called Terrain since November 22, is called Sitemap, and the page at /totals/, called Everyone's totals since December 10 (Strength in Numbers before), is called Site stats. Each person's own page keeps the name Stats. Addresses do not change. Placeholder number, set at ship.
+
+- Names changed in `src/sitemap-human.njk`, `src/totals.njk`, `src/_data/pageMeta.json`, the footer links and search entries (`navigation.js`, `searchPages.js`, `searchSynonyms.js`, `search.js`), the guide's heading "Site stats" and its mentions, and the privacy page. Old names stay among the search keywords and synonyms (Terrain, site map, Everyone's totals, Strength in Numbers, site totals).
+- Guide aliases: `everyones-totals`, `strength-in-numbers` and `site-totals` all lead to `site-stats` (`util/guide-aliases.js`, `scripts/lib/anchors/guide-ids.json`).
+- Gates updated with the names: check-menu-coverage, check-menu-subtext, check-search, check-voice, check-site-totals.
+- What's new: `src/changelog/release-490.md`, one line for each rename (the Site stats line only with accounts).
+
 ## Release 432: The Supply Depot sells, and Your cache keeps (2026-12-12)
 
 Release two of plans/back-to-2d.md. The owner, December 11, 2026: "I don't want what someone owns to be shown in the supply depot." The one exception is the owner's own: the try-on picture still wears what the person wears. Placeholder number, set at ship.

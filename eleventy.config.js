@@ -381,7 +381,7 @@ const PAGE_BUNDLES = {
   article: ["pages/apple.css", "pages/article.css", "pages/guide-media.css", "pages/guide-wiki.css", "pages/site-pages.css"],
   notfound: ["pages/apple.css", "pages/404.css", "pages/site-pages.css"],
   /* The site's own pages that had no page partial (family G): privacy,
-     terms, Terrain, Why contribute and a shared run. Offline keeps none,
+     terms, Sitemap, Why contribute and a shared run. Offline keeps none,
      since the service worker keeps no page stylesheet for it. */
   site: ["pages/apple.css", "pages/article.css", "pages/site-pages.css"],
   /* A shared run (/r/) draws the results card, which the other site pages
