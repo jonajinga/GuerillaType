@@ -46,7 +46,7 @@ export default {
       {
         slug: "kept-in-this-browser", title: "What is kept in this browser",
         summary: "A plain list of what the site stores on your device, what stays for one tab only, and what clearing your browser data would take.",
-        asks: ["what is stored on my device", "where is my data", "clear browser data", "what is saved in my browser", "are my texts saved", "how much room does the site use"],
+        asks: ["what is stored on my device", "what data stays on my device", "where is my data", "clear browser data", "what is saved in my browser", "are my texts saved", "how much room does the site use"],
         also: ["what-a-profile-holds", "backups", "delete-everything", "privacy"],
       },
     ] },

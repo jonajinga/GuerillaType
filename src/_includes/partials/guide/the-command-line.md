@@ -1,6 +1,6 @@
 <h2 id="the-command-line">The command line</h2>
 
-[Search](/guide/search/) is also a command line. Type a setting's name or one of its values, and the result says what `Enter` will do.
+Search is also a command line. Type a setting's name or one of its values, and the result says what `Enter` will do. [Search](/guide/search/) tells how to open it.
 
 ### Change a setting or start a test
 
@@ -41,4 +41,4 @@ The first five work on the typing test, so Search offers them only there. `test 
 
 ### While a run is going
 
-Nothing changes under a run, and Search pauses nothing. A setting you choose there waits until the run ends, and the note says so. Starting a test, restarting and repeating act at once.
+During a run, Search pauses nothing, and a setting you change there waits until the run ends. The note says so. Starting a test, restarting and repeating act at once.
