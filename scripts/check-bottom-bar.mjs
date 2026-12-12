@@ -617,7 +617,8 @@ console.log("\nH. no tab opens a sheet");
   chk(deeper.url === "/songs/" && deeper.tab === "true", "and Songs, a row under Verse on that page, opens its page, where Library is current: the bar, Everything, then Songs", JSON.stringify(deeper));
   await p.goBack({ waitUntil: "load" });
   await p.goBack({ waitUntil: "load" });
-  chk(new URL(p.url()).pathname === "/quotes/", "and Back, twice, returns to the page the tab was pressed on", p.url());
+  await p.goBack({ waitUntil: "load" });
+  chk(new URL(p.url()).pathname === "/quotes/", "and Back, three times (Songs, Everything, the section's page), returns to the page the tab was pressed on", p.url());
 
   /* A history entry an old sheet left behind (a restored browser tab):
      nothing reads it, Back returns to the same page, and no error. */

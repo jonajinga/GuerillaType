@@ -10,10 +10,13 @@
     screen reader by their row's label and their own words.
 
     data-find holds what the field matches: the name, the tooltip and
-    the search's keywords, in lower case (pages/everything.js). With
-    scripts off the field is not shown and the page is the whole list. -#}
+    the search's keywords, in lower case (pages/everything.js). The field
+    is in the page from the first paint, so nothing moves when its script
+    arrives; with scripts off a style leaves it out and the page is the
+    whole list. -#}
 {%- macro find(p) -%}
-<div class="ev-find" role="search" data-everything-find hidden>{% inlineSvg "search" %}<label class="visually-hidden" for="ev-find">{{ p.find }}</label><input class="ev-find__field" id="ev-find" type="search" placeholder="{{ p.find }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
+<noscript><style>.ev-find{display:none}</style></noscript>
+<div class="ev-find" role="search" data-everything-find>{% inlineSvg "search" %}<label class="visually-hidden" for="ev-find">{{ p.find }}</label><input class="ev-find__field" id="ev-find" type="search" placeholder="{{ p.find }}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"></div>
 <nav class="ev-jump" aria-label="Groups"><ul class="ev-jump__list">
   {%- for g in p.groups %}
   <li{% if g.signedIn %} data-signed-in-only{% endif %}><a href="#{{ g.id }}">{{ g.label }}</a></li>

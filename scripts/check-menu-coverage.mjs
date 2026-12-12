@@ -540,9 +540,9 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
     const MOVED = { "play/duels": "compete", "play/leaderboards": "compete", "play/week": "compete", "play/together": "you" };
     /* Since release 436 a group's links are on its section's Everything
        page, so an old address lands there, at the group that holds them
-       now (Compete's This week is in Head to head, whose id is duels);
+       now;
        You's page is its own Everything page. */
-    const AT = { "compete/week": "duels" };
+    const AT = {};
     const target = (sec, g) => (sec === "you" ? `/menu/you/#${g}` : `/menu/${sec}/all/#${AT[sec + "/" + g] || g}`);
     const unsent = Object.entries(OLD).flatMap(([sec, ids]) => ids.flatMap((g) => [`/menu/${sec}/${g}`, `/menu/${sec}/${g}/`]
       .filter((from) => JSON.stringify(rules.get(from)) !== JSON.stringify([sec === "play" && g === "games" ? "/games/" : target(MOVED[sec + "/" + g] || sec, g), "301"]))));
@@ -821,7 +821,6 @@ for (const u of (nav.sectionPages || []).map((s) => s.page.href)) if (!linksOf.h
          seconds, so a busy machine does not read the row before it is
          painted. The find field shows once its module has run. */
       if (ev && ev.id === "you") await pg.waitForFunction(() => /\bOriginal\b/.test(document.body.innerText), null, { timeout: 5000 }).catch(() => {});
-      if (ev) await pg.waitForFunction(() => { const f = document.querySelector("[data-everything-find]"); return f && !f.hidden; }, null, { timeout: 5000 }).catch(() => {});
       const got = await readPage(pg);
       const title = m ? m.title : ev.title;
       if (!(got.h1.length === 1 && got.h1[0] === title)) bad.h1.push(`${where}: ${JSON.stringify(got.h1)}`);
@@ -1442,7 +1441,7 @@ chk(wrongRows.length === 0, "G. the rows of Practice, Training, Browse, Together
     ? [["games", "Games", ["Catch the Word", "Typing Race", "All games"]]]
     : [["arcade", "Arcade", ["Catch the Word", "Star Shooter", "Skyline Guard", "Punctuation Storm"]], ["race-and-puzzle", "Race and puzzle", ["Typing Race", "Boss Battle", "Typing Golf", "Ciphers"]]];
   chk(blockRows(wantBlocks.map((b) => b[0])) === JSON.stringify(wantBlocks)
-    && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.href : games.length === 8 && games.every((g) => wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
+    && (HOLDER === "compete" ? holder.page.panel.last.href === holder.page.all : games.length === 8 && games.every((g) => wantBlocks.flatMap((b) => b[2]).includes(g.title)) && holder.page.panel.last.href === "/games/" && holder.page.panel.last.label === "All games"),
     `G. ${HOLDER === "play" ? "Play's menu holds the eight games in two blocks, Arcade and Race and puzzle, and ends with All games" : "Compete's menu shows its Games as three rows: Catch the Word, Typing Race and All games, which holds the rest"} (release 407)`, blockRows(wantBlocks.map((b) => b[0])));
 }
 chk(!panelItems.some((i) => ["/camps/race/"].includes(i.href)) && !panelItems.some((i) => i.href === "/totals/") && !panelItems.some((i) => i.section === "you" && i.href === "/you/rival/") && nav.sections.some((s) => s.id === "compete") === !!site.accounts.enabled,

@@ -1,5 +1,5 @@
 /* Everything in a section (src/everything.njk, and You's page): the find
-   field. It shows only where this script runs, and narrows the page to
+   field. It narrows the page to
    the rows and choices whose name, tooltip or search words hold what was
    typed. A group with nothing left goes with its rows; with nothing left
    at all one line offers the site's search with the same words. Nothing
@@ -35,7 +35,6 @@ function narrow() {
 }
 
 if (box && field && root) {
-  box.hidden = false;
   field.addEventListener("input", narrow);
   /* A page restored from the back-forward cache keeps what was typed. */
   if (field.value) narrow();

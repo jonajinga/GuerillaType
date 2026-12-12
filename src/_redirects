@@ -53,8 +53,8 @@
 /menu/play/duels/ /menu/compete/all/#duels 301
 /menu/play/leaderboards /menu/compete/all/#leaderboards 301
 /menu/play/leaderboards/ /menu/compete/all/#leaderboards 301
-/menu/play/week /menu/compete/all/#duels 301
-/menu/play/week/ /menu/compete/all/#duels 301
+/menu/play/week /menu/compete/all/#week 301
+/menu/play/week/ /menu/compete/all/#week 301
 /menu/play/together /menu/you/#together 301
 /menu/play/together/ /menu/you/#together 301
 /menu/you/messages /menu/you/#messages 301

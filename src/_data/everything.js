@@ -274,6 +274,10 @@ if (ACCOUNTS) {
       ], [{ label: "Boards", unit: "", chips: boards.map((b) => ({ label: b.label, href: b.href, unranked: "", signedIn: false })) }]),
       group("duels", "Head to head", [
         nav("compete", "/d/"),
+      ]),
+      /* This week keeps its name and its anchor: the privacy page and the
+         guide send a reader to Compete, This week, Your rival. */
+      group("week", "This week", [
         nav("compete", "/weekly-hour/"),
         nav("compete", "/you/rival/"),
       ]),
